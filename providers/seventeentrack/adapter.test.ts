@@ -1412,6 +1412,11 @@ describe('17TRACK result parsing', () => {
     expect(times(190199, [row('2026-12-13', '11:07:44', '-04:00', 'MISSISSAUGA'), row('2026-12-12', '11:07:44', '-05:00', 'MISSISSAUGA'),
       row('2026-12-11', '09:00:00', '+01:00', 'MSL', 'Arrived at GOFO Regional Agency')])?.map(([time]) => time)).toEqual([
       '2026-12-13T16:07:44.000Z', '2026-12-12T16:07:44.000Z', '2026-12-11T08:00:00.000Z']);
+    // At "US" alone, New York's summer offset in winter is set aside too; its winter one, and any at another country, is kept.
+    expect(times(190199, [row('2026-12-13', '11:07:44', '-04:00', 'US', 'Package received by carrier. Origin scan'),
+      row('2026-12-12', '11:07:44', '-05:00', 'US'), row('2026-12-11', '11:07:44', '+02:00', 'FR'), row('2026-12-10', '11:07:44', '+08:00', 'US'),
+      row('2026-07-14', '11:07:44', '-04:00', 'US')])?.map(([time]) => time)).toEqual(['2026-12-13T16:07:44.000Z',
+      '2026-12-12T16:07:44.000Z', '2026-12-11T09:07:44.000Z', '2026-12-10T03:07:44.000Z', '2026-07-14T15:07:44.000Z']);
     // Another leg keeps an offset that is not the airport's own, as a line on Beijing's clock states.
     expect(times(192088, [row('2026-12-08', '23:10:00', '-04:00', 'JFK'), row('2026-12-07', '12:57:06', '+08:00', 'JFK'),
       row('2026-12-06', '12:00:00', '-04:00', 'New York')])?.map(([time]) => time)).toEqual([

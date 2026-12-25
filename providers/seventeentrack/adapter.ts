@@ -332,7 +332,8 @@ function summerLabel(raw: Record<string, unknown>, wall: string, zone: string): 
  * The clock of the airport a row names, when the offset beside it is not that airport's. JS Express states an airport's
  * summer offset all year ("JFK" at -04:00 in December) and another city's at Singapore, and its own adapter reads such a
  * row on the airport's clock. Any other leg's row at an airport does so where its label is the airport's summer offset in
- * winter, and so does JS Express's at a town: Canada Post gives the same second on Toronto's winter clock.
+ * winter, and so does JS Express's at a town: Canada Post gives the same second on Toronto's winter clock. JS Express's row
+ * at "US" alone, -04:00 in December too, is on New York's.
  */
 function outOfSeasonZone(raw: Record<string, unknown>, jsExpress: boolean): string | null {
   const wall = rawClock(raw);
@@ -341,7 +342,8 @@ function outOfSeasonZone(raw: Record<string, unknown>, jsExpress: boolean): stri
   const code = AIRPORT_CODE.test(location);
   if (!code && !jsExpress) return null;
   const town = code ? null : locatePlace(location);
-  const zone = code ? airportTimeZone(location) : town?.precision === 'city' ? placeTimeZone(town) : null;
+  const zone = code ? airportTimeZone(location) : town?.precision === 'city' ? placeTimeZone(town)
+    : countryCode(location) === 'US' ? 'America/New_York' : null;
   if (!zone) return null;
   return (jsExpress && code && !GOFO_ROW.test(text(raw.description))) || summerLabel(raw, wall, zone) ? zone : null;
 }

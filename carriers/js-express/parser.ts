@@ -275,6 +275,11 @@ function destinationInstant(local: string, offset: string, country: string | nul
   return offset === '+00:00' && neverUtc ? stated.toISO({ suppressMilliseconds: true }) : null;
 }
 
+// JS Express's steps of the last mile in the US, from the label to the regional hub, are placed at "US" and state New York's
+// summer offset all year, as its rows at an airport do ("JFK" at -04:00 in December): their digits are New York's.
+const usStepZone = (offset: string, location: string, country: string | null): string | null =>
+  country === 'US' && location.toUpperCase() === 'US' && offset === '-04:00' ? 'America/New_York' : null;
+
 // The steps of the courier abroad that JS Express adds 72, 144, … hours after the hand-over (`is_add`), scanned or not.
 const COURIER_STEPS = /^(?:local courier (?:has received the parcel|in transshipment)|being processed at local sorting center|sorting completed, awaiting transshipment|arrived at local delivery point|en route to delivery point)\.?$/i;
 // The steps it writes at origin and in the customs warehouse the same way, without a place: the departure from origin, the
@@ -540,7 +545,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     const ctt = cttExpressRelayZone(description, country === 'PT');
     const stated = ctt ? null : statedInstant(local, offset, description, added && placeless);
     const zone = stated ? null : ctt ?? (country && partnerRecordInUtc(scan, scans) ? 'UTC' : null) ?? scanZone(local, description, location, label, straightship, uspsFeed, emile)
-      ?? gofoSiteZone(description, location, country);
+      ?? gofoSiteZone(description, location, country) ?? usStepZone(offset, location, country);
     const time = stated ?? (zone ? isoTime(local, zone)?.iso
       : (placeless ? destinationInstant(local, offset, country) : null)
         ?? ownInstant(scan, placeless, usCouriers || (privateUs && !location && US_LABEL.test(description))));

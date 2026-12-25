@@ -193,7 +193,8 @@ carrier.
   and the sea line's steps are in transit and its forecasts move nothing. Its rows at an airport's
   code are on the airport's clock, whatever offset stands beside them: JS Express states an
   airport's summer offset all year, `-04:00` at JFK in December. A town's summer offset in winter
-  is set aside the same way, as is that of any other leg at an airport's code.
+  is set aside the same way, as is that of any other leg at an airport's code, and its rows at "US"
+  alone are on New York's clock.
 - BRT's leg (carrier key 199997) shows its "FOR DELIVERY" round, which BRT's page dates by
   its day alone, at midnight; it keeps its day as `local_time`.
   FedEx's leg (100003) shows FedEx's pickup, which FedEx sends at midnight with no offset, the

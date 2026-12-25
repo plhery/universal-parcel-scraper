@@ -1352,6 +1352,20 @@ describe('JS Express tracking adapter', () => {
     expect(unknown.events?.[0]).toMatchObject({ provider_code: 'DSD', stage: 'delivered', stage_source: 'carrier_map' });
   });
 
+  it("dates its steps of the last mile in the US on New York's clock, though they state its summer offset in winter too", () => {
+    const step = (date: string, status: string, timeZone = '-04:00', address = 'US') => ({ ...row(date, address, status), timeZone });
+    const read = (country: string, ...rows: object[]) => parseJsExpress(waybill(rows, { country }), DELIVERED).events
+      ?.map((event) => [event.time ?? `local ${event.local_time}`, event.location]);
+    expect(read('United States', step('2026-12-12 05:21:40', 'Package en route to regional processing center.'),
+      step('2026-12-08 02:41:51', 'Package received by carrier. Origin scan'),
+      // At another offset or without a place, the row keeps its wall clock.
+      step('2026-12-07 04:12:33', 'Sample step', '+01:00'), step('2026-12-06 02:53:14', 'Sample step', '-04:00', ''),
+      step('2026-07-06 02:53:14', 'Label created.US Shipping information received'))).toEqual([
+      ['2026-12-12T05:21:40-05:00', undefined], ['2026-12-08T02:41:51-05:00', undefined],
+      ['local 2026-12-07T04:12:33', undefined], ['local 2026-12-06T02:53:14', undefined], ['2026-07-06T02:53:14-04:00', undefined]]);
+    expect(read('Canada', step('2026-12-08 02:41:51', 'Package received by carrier. Origin scan'))).toEqual([['local 2026-12-08T02:41:51', 'US']]);
+  });
+
   it("reads its sea line's notes on Beijing's clock, wherever they are placed and whatever offset they state", () => {
     // Synthetic notes shaped like the line's: at +01:00 or on the port's or terminal's clock, most would come the day
     // after the local day they name.

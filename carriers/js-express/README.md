@@ -139,8 +139,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   as the destination post's and courier's rows are, and on UTC when its offset is +00:00 and none of
   the destination's clocks ever is: the destination courier's record of the merchant's data, which
   then comes a minute after the Chinese warehouse's inbound scan, at the instant the courier's own
-  tracker gives it, and at which a universal provider's copy of it lands. The country code alone is
-  the parcel's destination, not the row's place, and is left out. GOFO's rows at a site's
+  tracker gives it, and at which a universal provider's copy of it lands. JS Express's steps of the
+  last mile in the US, placed at "US", state `-04:00` in December too, as its rows at an airport do:
+  they are on New York's clock. The country code alone is the parcel's destination, not the row's
+  place, and is left out. GOFO's rows at a site's
   three-letter code, such as its regional agency in Marseille ("MSL"), are on the destination's
   clock when it keeps one: the code is GOFO's, not an airport's. Other rows at an
   airport's code or without a place keep `local_time`, as do other couriers' rows: iMile's name
