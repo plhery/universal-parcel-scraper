@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, R
 import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, firstOccurrence } from '../../core/time/index.js';
+import { calendarDay, countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isSpeedafReturning, speedafStage } from './status.js';
@@ -69,6 +69,16 @@ function warehouseRow(wording: string): { description: string; location: string 
   if (!labels) return null;
   const rest = wording.slice(labels[0].length);
   return { description: rest.charAt(0).toUpperCase() + rest.slice(1), location: WAREHOUSE_CITY.exec(labels[1]!.trim())?.[1] ?? null };
+}
+
+// The country customs or the central warehouse there is in, by its name: "【South Africa】Customs Clearance Completed",
+// "Arrived at the port of 【Kazakhstan】". Any other name in these brackets is a site's own.
+const COUNTRY_ROW = /^(?:Arrived at the port of\s*)?【([^【】]{4,60})】/i;
+
+/** The country a scan's wording says it happened in, as the wording writes it. */
+function countryOf(wording: string): string | undefined {
+  const name = clean(COUNTRY_ROW.exec(wording)?.[1], 60);
+  return countryCode(name) ? name : undefined;
 }
 
 /** Spaces before punctuation, empty brackets and separators at either end removed. */
@@ -177,11 +187,12 @@ function projectRow(row: Record<string, unknown>, taxDue: boolean): { key: strin
   const description = warehouse?.description ?? wording;
   if (!description) throw new SchemaError(PROVIDER, 'Speedaf returned a scan without wording');
   const when = scanTime(row);
+  const location = warehouse?.location ?? countryOf(description);
   const staged = speedafStage(code, speedafStageWording(description));
   const event: CarrierEvent = {
     ...when,
     description,
-    ...(warehouse?.location ? { location: warehouse.location } : {}),
+    ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(isSpeedafReturning(code) ? { return_state: 'under_way' as const } : {}),

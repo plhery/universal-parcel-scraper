@@ -48,10 +48,11 @@ own but use the same tracker. Tracked through the lookup its tracking page makes
 - The notice to collect a parcel names its site, the pickup point, but not the code itself.
 - The page hides action `-2` unless the waybill carries its exception flag, and the adapter does
   the same.
-- Sites are Speedaf's own names and codes inside the wording, so scans have no location. The
+- Sites are Speedaf's own names and codes inside the wording, so their scans have no location. The
   Chinese warehouses' rows open with labels in square brackets, the warehouse and then a
   department cut at a fixed length: the adapter takes the city as the scan's place and leaves
-  the labels out of the wording.
+  the labels out of the wording. The rows of the destination's customs and of the first warehouse
+  there open with the country's name in 【】, which is the scan's place.
 - `taxPayStatus` is 1 while a tax is to pay, when the page links to the payment, and 2 once it is
   paid. While it is 1, the scans that carry the link ask the recipient for the duties. The link
   itself, the proof-of-delivery photo and the scanning device are not kept.

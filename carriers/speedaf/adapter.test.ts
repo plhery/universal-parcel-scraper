@@ -110,6 +110,22 @@ describe('Speedaf HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/Problem|pod\/view|topay|Android/);
   });
 
+  it('places a customs or warehouse scan in the country its wording opens with, and no scan at a site\'s own name', () => {
+    const placed = (msgEng: string) => parseSpeedaf(changed('delivered', (_body, entry) => {
+      entry.tracks = [{ ...entry.tracks.find((row) => row.action === '370')!, msgEng }];
+    }), DELIVERED).events![0]!;
+    const read = parseSpeedaf(fixture('delivered'), DELIVERED).events!;
+    expect(read.find((event) => event.provider_code === '370')).toMatchObject({ location: 'South Africa' });
+    expect(read.filter((event) => event.location).map((event) => event.location)).toEqual(['South Africa', 'Guangzhou']);
+    expect(placed('【Reunion】Arrived at DC Warehouse')).toMatchObject({ location: 'Reunion', description: '【Reunion】Arrived at DC Warehouse' });
+    expect(placed('Arrived at the port of 【Kazakhstan】')).toMatchObject({ location: 'Kazakhstan' });
+    // The destination a scan at the border sends the parcel on to, and the network's sites.
+    for (const elsewhere of ['Passed through the port, being shipped to 【Kazakhstan】', '【SMP01-Site】scanned for delivery',
+      'Arrived at Site【South Africa】']) {
+      expect(placed(elsewhere), elsewhere).not.toHaveProperty('location');
+    }
+  });
+
   it('names the courier of the newest round, never the one who collected the parcel, and only to the owner', () => {
     const round = (msgEng: string) => parseSpeedaf(changed('delivered', (_body, entry) => {
       entry.tracks = entry.tracks.slice(2);
