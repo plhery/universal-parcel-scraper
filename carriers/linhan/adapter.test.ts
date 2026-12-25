@@ -168,7 +168,9 @@ describe('LinHan International HTTP adapter', () => {
   it('keeps a destination it cannot name as the tracker writes it, and none when it gives none', () => {
     expect(parseLinhan(changed('in-transit', (item) => { item.toCountry = '样例国'; }), IN_TRANSIT))
       .toMatchObject({ destination_country_name: '样例国' });
-    expect(parseLinhan(changed('in-transit', (item) => { item.toCountry = '中国香港'; }), IN_TRANSIT)).toMatchObject({ destination_country: 'HK' });
+    for (const [name, code] of [['中国香港', 'HK'], ['阿联酋', 'AE'], ['沙特', 'SA']] as const) {
+      expect(parseLinhan(changed('in-transit', (item) => { item.toCountry = name; }), IN_TRANSIT)).toMatchObject({ destination_country: code });
+    }
     expect(parseLinhan(changed('in-transit', (item) => { item.toCountry = 'Germany'; }), IN_TRANSIT)).toMatchObject({ destination_country: 'DE' });
     const blank = parseLinhan(changed('in-transit', (item) => { item.toCountry = ''; }), IN_TRANSIT);
     expect(blank).not.toHaveProperty('destination_country');
