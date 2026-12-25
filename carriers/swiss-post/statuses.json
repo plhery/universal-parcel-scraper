@@ -1448,6 +1448,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "departed_origin_country"
+    },
+    {
+      "code": "PARCEL.*.2.4000",
+      "wording": "Zugestellt",
+      "stage": "delivered",
+      "language": "de",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "delivered"
     }
   ]
 }

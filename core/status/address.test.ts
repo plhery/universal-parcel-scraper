@@ -78,6 +78,7 @@ describe('wrong addresses', () => {
       'Delivery Exception, Incorrect/Insufficient Address',
       'Delivery Failed - Address Could Not Be Located.',
       'Delivery Failed - Incorrect Address.',
+      'Delivery Failed: Recipient address unknown/incorrect',
       'Delivery attempt (incorrect address)',
       'Delivery exception — Incorrect address',
       'Delivery failed Note: Delivery address could not be located. Please verify and provide correct address information. For assistance, Contact SwiftX at …',

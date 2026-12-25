@@ -44,7 +44,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Handed over to Forwarder",
@@ -67,14 +68,16 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "handed_to_airline"
     },
     {
       "wording": "Departure from the Airport",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "flight_departed"
     },
     {
       "wording": "Arrival at Destination Airport",

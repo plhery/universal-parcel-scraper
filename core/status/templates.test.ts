@@ -256,6 +256,9 @@ describe('scan templates', () => {
     // Too little is left without the name, or the words are not the scan's.
     expect(scanTemplate('not-a-carrier', { description: '离开【示例】' })).toBeUndefined();
     expect(scanTemplate('not-a-carrier', { description: '邮件到达处理中心【示例】，物流问题请联系客服' })).toBeUndefined();
+    // Three characters say enough of a step that is done, not of one that names no more than a move.
+    expect(scanTemplate('china-post', { description: '已妥投【DE Example 00000 DELIVERED】' })).toEqual({ id: 'delivered', language: 'zh' });
+    expect(scanTemplate('china-post', { description: '运输中【示例】' })).toBeUndefined();
   });
 
   it('gives every shared wording to a carrier with no record of its own', () => {

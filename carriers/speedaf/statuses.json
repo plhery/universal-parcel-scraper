@@ -59,6 +59,9 @@
     {"code": "370", "wording": "【<town>】Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "import_customs_cleared"},
     {"code": "5", "wording": "Shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"code": "220", "wording": "Cargo flight departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_departed"},
-    {"code": "375", "wording": "【…】Arrived at DC Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
+    {"code": "375", "wording": "【…】Arrived at DC Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "190", "wording": "[…] processing, order has been outbounded", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
+    {"code": "181", "wording": "[…] processing assembling operation", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
+    {"code": "150", "wording": "[…] processing, order has been inbounded", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"}
   ]
 }

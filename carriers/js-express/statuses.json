@@ -478,6 +478,8 @@
     {"code": "DIG", "wording": "Die Sendung von 【】 in 【】 ist unterwegs zur Zustellung.", "language": "de", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"},
     {"code": "OIT", "wording": "On the Way, Arrived at USPS Facility -> Your item arrived at our … facility on …. The item is currently in transit to the destination.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "OIT", "wording": "国际运输环节中", "english": "In international transport", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "ZTO International's step after the export clearance, in the words its own English has for it.", "template": "on_the_way"},
-    {"wording": "Your order has been shipped from iMile Köln DC Center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "iMile's sentence for one of its German centres.", "template": "departed_facility"}
+    {"wording": "Your order has been shipped from iMile Köln DC Center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "iMile's sentence for one of its German centres.", "template": "departed_facility"},
+    {"code": "DSD", "wording": "【…】Delivered, Receiver Type:【】.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered"},
+    {"code": "OCP", "wording": "Presented to export customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "in_customs"}
   ]
 }

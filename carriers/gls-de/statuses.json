@@ -99,6 +99,8 @@
     {"wording": "Fehlerhafte Lockerbuchung: Umverfügung zum Paketshop", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"wording": "Die geänderte Zustelloption wurde im GLS System erfasst und wird wunschgemäß umgesetzt.", "language": "de", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_preference_set"},
     {"wording": "Le colis ne peut pas être livré. Un complément d'adresse est nécessaire.", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "wrong_address"},
-    {"wording": "The driver has received the order to pick up the parcel during the day.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_carrier_pickup"}
+    {"wording": "The driver has received the order to pick up the parcel during the day.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_carrier_pickup"},
+    {"wording": "Das Paket wurde erfolgreich zugestellt", "stage": "delivered", "language": "de", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered"},
+    {"wording": "The parcel has reached the parcel center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"}
   ]
 }

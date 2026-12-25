@@ -49,7 +49,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Relayed scans of the destination country's delivery partner on an outbound item, in whole minutes."
+      "note": "Relayed scans of the destination country's delivery partner on an outbound item, in whole minutes.",
+      "template": "processing_at_facility"
     },
     {
       "code": "4",
@@ -151,7 +152,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The app files it under customs, but its words are the destination's sorting, after the item arrived abroad (code 40)."
+      "note": "The app files it under customs, but its words are the destination's sorting, after the item arrived abroad (code 40).",
+      "template": "processing_at_facility"
     },
     {
       "code": "83",

@@ -1600,6 +1600,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "received_by_carrier"
+    },
+    {
+      "code": "OriginalWarehouseDeparture",
+      "wording": "Parcel departure in … Sorting Centre.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_sorting_center"
     }
   ]
 }

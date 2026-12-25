@@ -1,13 +1,13 @@
 {
   "carrier": "ed-post",
   "entries": [
-    {"wording": "Package details received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order's registration. The tracker writes its spaces as question marks, which the shared cleaning turns back into spaces."},
+    {"wording": "Package details received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order's registration. The tracker writes its spaces as question marks, which the shared cleaning turns back into spaces.", "template": "shipment_info_received"},
     {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The Guangzhou receiving point taking the parcel in, after the order's registration and before the operations centre sends it on: the first scan in the forwarder's hands.", "template": "received_by_carrier"},
     {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "english": "Departed the operations centre", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaves the Shenzhen operations centre.", "template": "departed_facility"},
     {"code": "CO_C_CR", "wording": "Out of warehouse, waiting for matching flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's custom track row: the parcel has left the warehouse and waits for a flight. Listed as a planned step."},
     {"wording": "Estimated flight departure time (ETD: …)", "language": "en", "stage": null, "confirmedBy": "live", "note": "Names the booked flight's departure day, read as an ellipsis, before the take-off. A forecast, not a movement, so the parcel keeps the stage of the scan before it."},
     {"wording": "Departed from airport of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight leaves China."},
-    {"wording": "The flight has landed and will be handed over to the warehouse after customs clearance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight lands in Europe; import clearance follows."},
+    {"wording": "The flight has landed and will be handed over to the warehouse after customs clearance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight lands in Europe; import clearance follows.", "template": "flight_landed"},
     {"wording": "Import customs clearance completed awaiting extraction", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Import clearance done; the parcel waits to be collected from the airport."},
     {"wording": "Sent to warehouse, waiting for scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel reaches the delivery carrier's depot and waits for its first scan there."},
     {"wording": "Shipment not yet received or processed", "language": "en", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live", "note": "GOFO's label row, copied on GOFO's wall clock: the delivery carrier holds the parcel's data, not the parcel."},

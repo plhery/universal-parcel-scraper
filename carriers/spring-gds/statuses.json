@@ -975,7 +975,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "customs_status_updated"
     },
     {
       "code": "2121/transit",
@@ -1002,6 +1003,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "held_at_depot"
+    },
+    {
+      "code": "17100",
+      "wording": "Acceptance",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
     }
   ]
 }

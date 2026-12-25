@@ -17,7 +17,7 @@
     {"code": "CLC12", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen on a domestic item."},
     {"code": "CLC14", "wording": "Unsuccessful delivery attempt", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},
     {"code": "CLC0", "wording": "Yet to be received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-23", "note": "Logged days before the counter takes the item: announced, not yet received."},
-    {"code": "CLC55", "wording": "Received - shipment under processing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-23", "note": "Logged after the counter acceptance and its processing scan, before export customs."},
+    {"code": "CLC55", "wording": "Received - shipment under processing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-23", "note": "Logged after the counter acceptance and its processing scan, before export customs.", "template": "processing_at_facility"},
     {"code": "P-10", "wording": "Arrived at", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-23", "note": "Arrival in the destination country, which follows the wording, before import customs."},
     {"code": "P-78", "wording": "Item presented to import Customs", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-23"},
     {"code": "P-65", "wording": "Shipped to", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-23", "note": "Sent on in the destination country after import customs; the place follows the wording."},
