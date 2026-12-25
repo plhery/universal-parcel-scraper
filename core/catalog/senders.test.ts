@@ -8,7 +8,7 @@ describe('senderMayBePrivate', () => {
   });
 
   it('says a shop deliverer’s and a freight carrier’s is a firm', () => {
-    for (const id of ['budbee', 'paack', 'trunkrs', 'saia', 'rl-carriers', 'heppner', 'la-poste', 'evri-uk'])
+    for (const id of ['budbee', 'paack', 'trunkrs', 'saia', 'rl-carriers', 'heppner', 'la-poste', 'evri-uk', 'oak-harbor', 'topdelivery'])
       expect(senderMayBePrivate(id), id).toBe(false);
   });
 
