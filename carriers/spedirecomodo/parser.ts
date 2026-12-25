@@ -69,7 +69,7 @@ function wallClock(text: string): string {
 function detail($: CheerioAPI, heading: string): string {
   const values = $('.tracking-courier-subtitle .ship-detail-text').filter((_, node) => {
     const before = $(node).prevAll('hr').first()[0]?.prev;
-    return clean($(before).text(), 40) === heading;
+    return Boolean(before) && clean($(before!).text(), 40) === heading;
   });
   return values.length === 1 ? clean(values.text(), 160) : '';
 }

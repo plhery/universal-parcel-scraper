@@ -64,8 +64,8 @@ describe('Paperfly HTTP adapter', () => {
       receiver_address: 'House 0, Sample Road, Sample Town\nSample Upazila, Sample District' });
     expect(viewerText(result)).not.toMatch(/SAMPLE RIDER|01000000|Sample /);
     // The rider of an earlier round isn't the parcel's any more.
-    const moved = fixture('delivered') as { status: string; timeline: { date_time: string; message: string }[] };
-    moved.timeline = [{ date_time: '2026-01-08 09:00:00', message: 'Reached delivery point' }, ...moved.timeline.filter(({ message }) => !/^(?:Invoiced|Delivered)/.test(message))];
+    const moved = fixture('delivered');
+    moved.timeline = [{ date_time: '2026-01-08 09:00:00', message: 'Reached delivery point' }, ...moved.timeline.filter(({ message }) => !/^(?:Invoiced|Delivered)/.test(String(message)))];
     expect(parsePaperfly({ ...moved, status: 'Hold' }, DELIVERED)).not.toHaveProperty('courier_name');
     expect(result.events!.map((event) => [event.time, event.description, event.stage ?? null])).toEqual([
       ['2026-01-07T18:30:00+06:00', 'Invoiced', null],

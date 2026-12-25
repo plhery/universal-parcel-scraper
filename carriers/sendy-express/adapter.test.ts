@@ -109,7 +109,7 @@ describe('Sendy Express replies', () => {
   it('names no captain once the parcel is back at a hub', () => {
     const [, out, hub, ...before] = fixture(SAMPLE).trackings;
     const back = { ...hub, created_at: '2023-03-21T12:00:00.000000Z' };
-    const result = parseSendy(reply({ status: String(hub!.en_name), trackings: [back, out, hub, ...before] }), OTHER);
+    const result = parseSendy(reply({ status: String(hub!.en_name), trackings: [back, out!, hub!, ...before] }), OTHER);
     expect(result.current_stage).toBe('in_transit');
     expect(result).not.toHaveProperty('courier_name');
     expect(result).not.toHaveProperty('courier_phone');

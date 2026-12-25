@@ -256,7 +256,10 @@ describe('DSV tracking adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'several_parcels' }));
     expect(pickDsvShipment({ data: [...air, ...road] }, BOOKING))
       .toEqual({ ...ROAD, number: 'ZZR0000000042', sender: 'Example Sender Ltd',
-        recipient: { receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n11111 RECEIVERTOWN', destination_country: 'XB' } });
+        recipient: { receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n11111 RECEIVERTOWN' } });
+    // The fixture's country code belongs to no country.
+    const abroad = road.map(row => ({ ...row, consignee: { ...row.consignee as object, countryCode: 'SE' } }));
+    expect(pickDsvShipment({ data: abroad }, BOOKING)).toMatchObject({ recipient: { destination_country: 'SE' } });
   });
 
   it('takes letters and digits myDSV searches, without a request for anything else', async () => {

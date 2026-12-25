@@ -2488,6 +2488,7 @@
       "last_update": "2026-01-16T21:07:00+01:00",
       "delivered_at": "2026-01-16T21:07:00+01:00",
       "weight_kg": 0.2,
+      "sender_name": "SAMPLE SHOP",
       "events": [
         {
           "description": "Delivered",
