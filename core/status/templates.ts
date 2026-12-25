@@ -81,11 +81,14 @@ const keyed = <T>(keys: Readonly<Record<string, T>> | undefined, key: string): T
 
 /** What a carrier's own entries say of a scan: a template, null where they keep one apart from every template, or undefined. */
 function ownTemplate(keys: ReturnType<typeof templateKeys>[number], code: string, wording: string) {
-  const named = code ? keyed(keys.both, `${code} ${wording}`) : undefined;
+  // An entry can leave out the stop that ends the scan's sentence, or have one the scan leaves out.
+  const bare = sharedWording(wording);
+  const forms = [wording, bare, `${bare}.`];
+  const named = code ? forms.map((form) => keyed(keys.both, `${code} ${form}`)).find((key) => key !== undefined) : undefined;
   if (named !== undefined) return named;
   const byCode = keyed(keys.codes, code);
   if (byCode !== undefined) return byCode;
-  const byWording = keyed(keys.wordings, wording);
+  const byWording = forms.map((form) => keyed(keys.wordings, form)).find((key) => key !== undefined);
   return byWording !== undefined ? byWording : Object.entries(keys.patterns ?? {}).find(([source]) => matches(source, wording))?.[1];
 }
 

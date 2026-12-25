@@ -79,9 +79,16 @@ const given = (wording, language, stage) => {
 const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
 /**
  * The wordings that stay with the carriers that template them, however many do: a facility's scan or a flight's, import
- * charges or cash on delivery, customs clearance done or begun, papers customs or the delivery company misses.
+ * charges or cash on delivery, customs clearance done or begun, papers customs or the delivery company misses, a parcel
+ * collected from its sender, for the round or by its recipient, or goods at the airport, a branch or a collection point where
+ * it starts, passes or waits.
  */
-const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required', 'despacho aduaneiro', 'incomplete documentation']);
+const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required', 'despacho aduaneiro', 'incomplete documentation',
+  'your parcel has been collected', 'shipment ready for collection', 'registered for collection', 'your order has been received',
+  'arrived at the post office', 'arrived at the collection point', 'arrived to the branch', 'transferred to pick-up location',
+  'collected at the post office', 'the parcel has been collected and is on its way', 'the goods have been picked up',
+  'packet has arrived at the final destination', 'arrival at the collection center', 'arrival processing center',
+  'arrived at transit logistics facility', 'domestic sorting center inbound', 'the package has arrived at the operation center']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));
@@ -103,6 +110,8 @@ const says = (template, stage) => template?.stage === null || stage === template
 const carriers = {};
 /** Every wording of an entry, in `shared` form: its template keys, the carriers that name one, and each carrier's stage. */
 const wordingUse = new Map();
+/** By carrier, the wordings of its entries that name no template, with each entry's code and stage. */
+const untold = new Map();
 for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   const file = `carriers/${folder}/statuses.json`;
   if (!existsSync(path.join(root, file))) continue;
@@ -118,8 +127,8 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   const { entries } = read(file);
   /** The templates each wording has, to key the ones a code tells apart by both. */
   const said = new Map();
-  for (const { wording, template, language, code } of entries) {
-    if (!wording || !template || code === undefined || placeholder.test(wording)) continue;
+  for (const { wording, template, language } of entries) {
+    if (!wording || !template || placeholder.test(wording)) continue;
     const key = normalize(wording);
     said.set(key, (said.get(key) ?? new Set()).add(`${template}/${language}`));
   }
@@ -140,7 +149,10 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
         wordingUse.set(key, use);
       }
     }
-    if (entry.template === undefined) return;
+    if (entry.template === undefined) {
+      if (entry.stage && entry.wording && !placeholder.test(entry.wording)) untold.set(folder, [...untold.get(folder) ?? [], entry]);
+      return;
+    }
     const template = templates[entry.template];
     if (!template) return problems.push(`${file} entry ${at}: unknown template ${entry.template}`);
     if (!entry.language) return problems.push(`${file} entry ${at}: a templated entry needs its language`);
@@ -206,6 +218,26 @@ const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: sta
   return settled ? [[wording, [template, language]]] : [];
 }).sort(([a], [b]) => a.localeCompare(b));
 
+// A carrier that files a shared wording under another step may mean something else by it, as the South African Post Office by
+// "FINAL DELIVERY", its last notice to collect. No template tells that scan where it would end the parcel's way or call the reader to
+// collect it, nor where the wording is one word ("Arrived", the driver at the door); by the scan's code where another code of the
+// carrier's agrees, a template of its own included ("Arrival", the empty truck at the shipper). A longer wording means what it
+// says and keeps the template.
+const ending = new Set(['delivered', 'ready_for_pickup', 'returned']);
+const sharedTemplate = new Map(sharedKeys.map(([wording, [template]]) => [wording, templates[template]]));
+for (const [folder, entries] of untold) {
+  for (const { code, wording, stage } of entries) {
+    const template = sharedTemplate.get(shared(wording)) ?? templates[carriers[folder]?.wordings?.[normalize(wording)]?.[0]];
+    if (!template || says(template, stage) || !(ending.has(template.stage) || oneWord.test(shared(wording)))) continue;
+    const key = normalize(wording);
+    const agrees = [...wordingUse.get(shared(wording))?.stages ?? []].some((stated) => stated.endsWith(` ${folder}`) && says(template, stated.split(' ')[0]));
+    if (agrees && code === undefined) continue;
+    const [kind, told] = agrees ? ['both', `${code} ${key}`] : ['wordings', key];
+    const own = (carriers[folder] ??= {})[kind] ??= {};
+    if (!Object.hasOwn(own, told)) own[told] = null;
+  }
+}
+
 /** The shared sentences whose sites results show without the 【】, as `scanWords` leaves them. */
 const siteKeys = sharedKeys.flatMap(([wording, key]) => {
   if (!wording.includes('【】') || han.test(wording)) return [];
@@ -232,11 +264,11 @@ const content = [
   '  readonly wordings?: Readonly<Record<string, ScanTemplateKey | null>>;',
   '  readonly patterns?: Readonly<Record<string, ScanTemplateKey>>;',
   '}>> = {',
-  ...Object.entries(carriers).flatMap(([carrier, keys]) => [
+  ...Object.entries(carriers).sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([carrier, keys]) => [
     `  ${JSON.stringify(carrier)}: {`,
-    ...Object.entries(keys).flatMap(([kind, map]) => [
+    ...['both', 'codes', 'wordings', 'patterns'].filter((kind) => keys[kind]).map((kind) => [kind, keys[kind]]).flatMap(([kind, map]) => [
       `    ${kind}: {`,
-      ...Object.entries(map).map(([key, value]) => `      ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
+      ...(kind === 'patterns' ? Object.entries(map) : Object.entries(map).sort(([a], [b]) => a.localeCompare(b))).map(([key, value]) => `      ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
       '    },',
     ]),
     '  },',

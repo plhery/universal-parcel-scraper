@@ -1082,7 +1082,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
-      "template": "at_sorting_center"
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "PKE",

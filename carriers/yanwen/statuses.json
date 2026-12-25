@@ -1907,7 +1907,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "Colis Privé's take-over after Yanwen's batch handover to it: that handover, on the way, where Colis Privé's own map reads its first scan as the acceptance."
+      "note": "Colis Privé's take-over after Yanwen's batch handover to it: that handover, on the way, where Colis Privé's own map reads its first scan as the acceptance.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Votre colis est arrivé sur notre agence régionale de distribution.",
