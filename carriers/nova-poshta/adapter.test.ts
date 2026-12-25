@@ -166,6 +166,9 @@ describe('Nova Poshta movement parser', () => {
     value.alternativeNumbersGWNew.push({ name: 'ClientOrder', number: 'ORDER-1' }, { name: 'UPS', number: '1z999aa10123456784' });
     expect(parseNovaPoshtaHistory(value, NUMBER)).toMatchObject({ dimensions_text: '40 × 30 × 20.5 cm', destination_country: 'DE',
       delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784' });
+    // The size an import from China comes with, whatever it weighs.
+    value.parcels[0] = { ...value.parcels[0], length: 11, width: 6, height: 6 };
+    expect(parseNovaPoshtaHistory(value, NUMBER)).not.toHaveProperty('dimensions_text');
     value.parcels.push({ number: '59099999999980', length: 10, width: 10, height: 10 });
     value.alternativeNumbersGWNew = value.alternativeNumbersGWNew.filter((reference: { name: string }) => reference.name !== 'UPS');
     value.alternativeNumbersGWNew.push({ name: 'constructor', number: 'ABCDEFGH1234' });
@@ -194,6 +197,14 @@ describe('Nova Poshta movement parser', () => {
     ] });
     // Nothing is still to come once the parcel is collected.
     expect(parseNovaPoshtaHistory(history(), NUMBER)).not.toHaveProperty('planned_events');
+  });
+  it('places an import\'s scan without a town or a terminal in the country it names', () => {
+    const value = history();
+    const row = (hour: string, country_code: unknown, more: object = {}) => ({ ...value.tracking[0], date: `2026-01-01T${hour}:00:00.000000Z`, settlement_name: null,
+      event: 'FlightArrived', event_name: 'Arrived at the airport', code: '81', country_code, division_coordinates: { latitude: null, longitude: null }, ...more });
+    value.tracking = [row('08', 'HU'), row('09', 'UA', { division_coordinates: { latitude: 52.15566, longitude: 20.98474 } }),
+      row('10', null), row('11', 'HU', { settlement_name: 'Sample City' }), row('12', 'QQ')];
+    expect(parseNovaPoshtaHistory(value, NUMBER).events!.map(event => event.location)).toEqual([undefined, 'Sample City', undefined, undefined, 'Hungary']);
   });
   it('binds rerouted movements only to returned delivery references', () => {
     const value = history(); value.alternativeNumbersGWNew.push({ name: 'NPU_Redirecting', number: '59000000000002' });

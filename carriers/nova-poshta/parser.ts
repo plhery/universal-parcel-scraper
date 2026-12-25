@@ -7,7 +7,7 @@ import { isDayAhead } from '../../core/result/window.js';
 import type { Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { movementStage, STAGES } from './stages.js';
@@ -25,6 +25,16 @@ const PARTNERS: Readonly<Record<string, string>> = { UPS: 'ups', PylonLogisticsU
 const DELIVERY_REFERENCES = new Set(['NPU', 'NPU_Redirecting']);
 // The waybill a parcel goes back to its sender under. The feed goes on with that waybill's movements.
 const RETURN_REFERENCE = 'NPU_Return';
+const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
+/**
+ * A movement's town. The legs of an import before Ukraine's own network, an airport's or a sorting centre's, come with neither town
+ * nor terminal, only a country: it is the place. A terminal's movement can name Ukraine for one in Warsaw, so its country is not read.
+ */
+function movementPlace(row: Record<string, unknown>): string {
+  const town = clean(row.settlement_name, 200), country = clean(row.country_code, 8).toUpperCase();
+  const terminal = isRecord(row.division_coordinates) && typeof row.division_coordinates.latitude === 'number';
+  return town || terminal || countryCode(country) !== country ? town : ENGLISH_REGIONS.of(country)!;
+}
 function movementTime(value: unknown): string | undefined {
   const text = clean(value, 64);
   // Luxon normalizes impossible offsets; those must remain unresolved.
@@ -141,7 +151,7 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
     if (typeof row.event_status !== 'string' || !['passed', 'now', 'future'].includes(row.event_status)) throw new SchemaError(PROVIDER, 'Nova Poshta returned an invalid movement state');
     const description = clean(row.event_name, 1000), code = clean(row.code, 32);
     const timeText = clean(row.date, 64), time = movementTime(timeText);
-    const location = clean(row.settlement_name, 200);
+    const location = movementPlace(row);
     // A dated future rail point is a plan, not a completed scan.
     if (row.event_status === 'future') {
       if (description && time) ahead.push({ time, description, ...(location ? { location } : {}) });
@@ -216,11 +226,13 @@ function collectionRounds(events: CarrierEvent[]): void {
     else return;
   }
 }
+// The size every import from China comes with, whatever it weighs.
+const IMPORT_SIZE = '11 × 6 × 6';
 /** A single parcel's declared size; a multi-piece waybill has no one size. */
 function dimensionsOf(parcels: unknown): { dimensions_text: string } | undefined {
   if (!Array.isArray(parcels) || parcels.length !== 1 || !isRecord(parcels[0])) return undefined;
   const sides = [parcels[0].length, parcels[0].width, parcels[0].height];
-  return sides.every(side => typeof side === 'number' && Number.isFinite(side) && side > 0 && side < 10_000)
+  return sides.every(side => typeof side === 'number' && Number.isFinite(side) && side > 0 && side < 10_000) && sides.join(' × ') !== IMPORT_SIZE
     ? { dimensions_text: `${sides.join(' × ')} cm` } : undefined;
 }
 function partnerOf(payload: Record<string, unknown>): { delivery_carrier: string; delivery_tracking_number: string } | undefined {
