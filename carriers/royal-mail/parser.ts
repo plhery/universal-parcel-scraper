@@ -245,7 +245,11 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   if (mailpiece.events !== undefined && !Array.isArray(mailpiece.events)) {
     throw new SchemaError('Royal Mail', 'Royal Mail returned invalid tracking events');
   }
-  const listed: unknown[] = Array.isArray(mailpiece.events) ? mailpiece.events : [];
+  // A scan can come without a wording, its code and clock alone, beside a summary without a status: it says nothing and is
+  // left out while the history has others.
+  const given: unknown[] = Array.isArray(mailpiece.events) ? mailpiece.events : [];
+  const named = given.filter(raw => !isRecord(raw) || cleanScalar(raw.eventName).replace(/\*\*/g, '').trim());
+  const listed = named.length ? named : given;
   // The summary repeats the newest scan's code, wording, clock and place as the history lists them. The
   // history can lag it by minutes, a delivery missing from it: a summary scan newer than every listed one
   // is that scan, and keeps the history's form for when the history lists it.
@@ -372,7 +376,10 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const category = royalMailSummaryStage(summaryCategory, statusText) ?? undefined;
   const worded = category !== 'pending' ? category
     : royalMailStage(statusText) ?? (MOVED.has(newest?.stage ?? '') ? newest?.stage as Stage : category);
-  const summaryStage = (wordless ? newest?.stage as Stage | undefined ?? royalMailEventStage(cleanScalar(summary.lastEventCode, 64)) : null) ?? worded;
+  // The newest scan's code tells where the item is when that scan came without a wording.
+  const lastCode = cleanScalar(summary.lastEventCode, 64);
+  const unworded = given.length > listed.length && lastCode !== newest?.provider_code ? royalMailEventStage(lastCode) : undefined;
+  const summaryStage = (wordless ? unworded ?? newest?.stage as Stage | undefined ?? royalMailEventStage(lastCode) : null) ?? worded;
   const repeated = newest?.stage_source === 'carrier_map' && !(receiptAccepted && newest.stage === 'in_transit')
     && (Boolean(lastTime) && lastTime === newest.time
       || events.every(event => event.time) && cleanScalar(summary.lastEventCode, 64) === newest.provider_code);
@@ -400,7 +407,6 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const delivered = stage === 'delivered';
   // A summary that calls the item collected or delivered on a Customer Service Point's collection
   // makes that collection the recipient's: the delivery.
-  const lastCode = cleanScalar(summary.lastEventCode, 64);
   const newestClock = newest?.time ?? newest?.local_time ?? newest?.provider_time_text;
   const sameCollection = lastText && newestClock
     ? (lastTime && newest?.time ? Date.parse(lastTime) === Date.parse(newest.time) : lastText === newestClock)

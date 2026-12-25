@@ -1216,6 +1216,8 @@ describe('classifyWording', () => {
       ['ADMITIDO EN OFICINA DE CORREOS', 'accepted'], ['Admisión país de origen', 'accepted'],
       // USPS before its acceptance scan, and CTT's acceptance.
       ['Shipment Received, Package Acceptance Pending, ZIP Code 10001', 'registered'],
+      ['USPS electronic receipt of item for mailing', 'accepted'],
+      ['USPS electronic receipt of item for mailing -> USPS electronic data indicates receipt of your package at our Self-Service Kiosk', 'accepted'],
       ['Aceite', 'accepted'],
       ['Aceite. O envio foi aceite. O processo de envio foi iniciado.', 'accepted'],
       // DHL Express's round.

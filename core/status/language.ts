@@ -1038,6 +1038,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/or awaiting processing|ou en attente de traitement|oder wartet auf.*bearbeitung|o in attesa di elaborazione/.test(text)) return 'registered';
   // USPS's "Shipment Received, Package Acceptance Pending": the item reached USPS before its acceptance scan, as USPS's map reads it.
   if (/^shipment received,? package acceptance pending\b/.test(text)) return 'registered';
+  // Its receipt of an item at a counter or a self-service kiosk, whose sentence calls it electronic: USPS has the item, as its map reads it.
+  // "USPS in possession of item" is left unread: under a forwarder's scans it is a hand-over on the way.
+  if (/^usps electronic receipt of item for mailing\b/.test(text)) return 'accepted';
   // SEKO's OmniParcel "Tracking number allocated & order ready", created but not dispatched, as SEKO's map reads it;
   // a provider relays it without the ampersand. NZ Post's "Tracking number allocated to parcel", as its own map reads
   // it, and the same notice as a sentence: "The sender has allocated a tracking number to your parcel.".

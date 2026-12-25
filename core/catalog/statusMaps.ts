@@ -1339,6 +1339,7 @@ import { statusMap as wcxex } from '../../carriers/wcxex/status.js';
 import { statusMap as rongding } from '../../carriers/rongding/status.js';
 import { statusMap as tengyun } from '../../carriers/tengyun/status.js';
 import { statusMap as tianzheng } from '../../carriers/tianzheng/status.js';
+import { statusMap as huiganwuSupplyChain } from '../../carriers/huiganwu-supply-chain/status.js';
 import { statusMap as lionQueen } from '../../carriers/lion-queen/status.js';
 import { statusMap as shengtu } from '../../carriers/shengtu/status.js';
 import { statusMap as szst } from '../../carriers/szst/status.js';
@@ -1869,6 +1870,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   rongding,
   tengyun,
   tianzheng,
+  'huiganwu-supply-chain': huiganwuSupplyChain,
   'lion-queen': lionQueen,
   shengtu,
   szst,

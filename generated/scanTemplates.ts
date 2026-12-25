@@ -3317,6 +3317,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "报关已放行": ["export_customs_cleared","zh"],
     },
   },
+  "huiganwu-supply-chain": {
+    wordings: {
+      "arrived at airport of destination": ["arrived_destination_airport","en"],
+      "arriving at the international airport to abroad": ["arrived_origin_airport","en"],
+      "customs clearance": ["in_customs","en"],
+      "depart from the airport in china": ["flight_departed","en"],
+      "shipment information received": ["shipment_info_received","en"],
+    },
+  },
   "huiyu": {
     wordings: {
       "the electronic cargo information has been received": ["shipment_info_received","en"],
@@ -8581,6 +8590,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arriving at the delivery station": ["arrived_delivery_depot","en"],
   "arriving at the destination airport": ["arrived_destination_airport","en"],
   "arriving at the destination city, about to distribute to the post office": ["arrived_delivery_region","en"],
+  "arriving at the international airport to abroad": ["arrived_origin_airport","en"],
   "arriving at the transit hub, waiting for distribution": ["arrived_facility","en"],
   "arrivo al punto di ritiro / all’ufficio di recapito": ["arrived_delivery_depot","it"],
   "arrivo nel paese di destinazione": ["arrived_destination_country","it"],
@@ -9031,6 +9041,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "départ du pays/région de transit": ["leaving_transit_country","fr"],
   "depart from facility to service provider": ["departed_facility","en"],
   "depart from local facility": ["departed_facility","en"],
+  "depart from the airport in china": ["flight_departed","en"],
   "depart from the original airport": ["flight_departed","en"],
   "depart from the sorting center": ["departed_sorting_center","en"],
   "depart hub": ["departed_facility","en"],

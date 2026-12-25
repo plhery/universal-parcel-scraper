@@ -1,4 +1,16 @@
 {
   "carrier": "huiganwu-supply-chain",
-  "entries": []
+  "entries": [
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The order as the forwarder enters it, before its centre has the parcel.", "template": "shipment_info_received"},
+    {"wording": "Nanchang processing center has received, the shipment arrived at the processing center", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The forwarder's own centre takes the parcel in: its first scan. The map reads the sentence with any centre's name."},
+    {"wording": "Nanchang Processing Center, Leaving the collection point 【Nanchang Processing Center】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The parcel leaves the forwarder's centre. The map reads the sentence with any centre's name."},
+    {"wording": "Airport processing center, The shipment leaving the processing center【Airport processing center】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The parcel leaves the centre at the airport. The map reads the sentence with any centre's name."},
+    {"wording": "Arriving at the international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "At the airport its flight leaves from. An older row opens with the country: \"China, arriving at the international airport to abroad\".", "template": "arrived_origin_airport"},
+    {"wording": "Depart from the airport in China", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "flight_departed"},
+    {"wording": "Arrived at airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_destination_airport"},
+    {"wording": "Customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "At the airport of arrival, before the warehouse abroad or USPS has the parcel.", "template": "in_customs"},
+    {"wording": "The Shipment has arrived at the overseas warehouse for processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25"},
+    {"wording": "The Shipment is being processed at the overseas warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25"},
+    {"wording": "The Shipment has been mailed and is awaiting scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The forwarder's row beside USPS's own scans: the parcel is with USPS."}
+  ]
 }

@@ -2,25 +2,14 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { classifyWording, type ClassifiedWording } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { normalizeKingtransNumber, readKingtrans, type KingtransTenant } from '../yinghui/kingtrans.js';
+import { huiganwuStage, statusMap } from './status.js';
 
 /** Huiganwu Supply Chain's tenant of the Kingtrans platform, which answers over plain HTTP only. */
 export const ORIGIN = 'http://fjq.kingtrans.net';
 
-/**
- * The shared wording rules read every row seen, so the carrier has no wordings of its own; a row they do not read
- * has no stage.
- */
-const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
-function stage(description: string): ClassifiedWording | null {
-  const worded = classifyWording(description, 'in_transit');
-  return worded.source !== 'none' ? worded : null;
-}
-
-export const TENANT: KingtransTenant = { carrier: 'huiganwu-supply-chain', provider: 'Huiganwu Supply Chain', origin: ORIGIN, stage, statusMap };
+export const TENANT: KingtransTenant = { carrier: 'huiganwu-supply-chain', provider: 'Huiganwu Supply Chain', origin: ORIGIN, stage: huiganwuStage, statusMap };
 
 const normalize = (raw: string): string => normalizeKingtransNumber(raw, TENANT.provider);
 

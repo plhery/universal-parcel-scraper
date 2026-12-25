@@ -16,8 +16,10 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Notes
 
-- Rows keep their wall clocks with no instant, as the platform gives no zone. Rows are staged by the
-  shared wording rules; a row they do not read has no stage.
+- Rows keep their wall clocks with no instant, as the platform gives no zone. Its own rows and
+  USPS's, which follow in USPS's words, are staged by [status.ts](status.ts); a row neither it nor the
+  shared wording rules read has no stage. USPS's acceptance comes after the line has moved the parcel,
+  so it is a step on the way.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the
   carrier instead of probing it.
 

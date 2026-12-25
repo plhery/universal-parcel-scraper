@@ -1144,6 +1144,14 @@ describe('Royal Mail lookup steps', () => {
     const result = await lookup({ lastEventCode: 'EVKNA', lastEventDateTime: '2026-01-20T09:45:57+00:00' }, events);
     expect(result).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery Attempted - No Answer', last_update: '2026-01-20T09:45:57Z' });
     expect(result.events).toHaveLength(2);
+    // A newer scan without a wording is left out: its code, where the map knows it, says where the item is.
+    const unworded = (eventCode: string) => lookup({ lastEventCode: eventCode, lastEventDateTime: '2026-01-20T17:30:00+00:00' },
+      [{ eventCode, eventDateTime: '2026-01-20T17:30:00+00:00', locationName: 'Example Depot' }, ...events]);
+    const left = await unworded('EVXXX');
+    expect(left).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery Attempted - No Answer' });
+    expect(left.events).toEqual(result.events);
+    await expect(unworded('EVNDA')).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
+    await expect(lookup({}, [{ eventCode: 'EVXXX', eventDateTime: '2026-01-20T17:30:00+00:00' }])).rejects.toMatchObject({ name: 'SchemaError' });
     await expect(lookup({}, [])).rejects.toMatchObject({ name: 'SchemaError' });
     // Without the history, the summary's own newest scan stands in, and a summary with nothing at all still fails.
     await expect(lookup({ lastEventCode: 'EVKNA', lastEventName: '**Delivery Attempted - No Answer**' }))
