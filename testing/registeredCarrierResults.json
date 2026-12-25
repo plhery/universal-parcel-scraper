@@ -1707,7 +1707,7 @@
           "stage": "customs",
           "time": "2026-09-05T01:24:00-04:00",
           "time_zone": "America/Santiago",
-          "time_zone_basis": "carrier"
+          "time_zone_basis": "place"
         },
         {
           "local_time": "2026-08-31T19:20:00",
@@ -1717,7 +1717,7 @@
           "stage": "accepted",
           "time": "2026-08-31T19:20:00-04:00",
           "time_zone": "America/Santiago",
-          "time_zone_basis": "carrier"
+          "time_zone_basis": "neighbour"
         }
       ]
     }

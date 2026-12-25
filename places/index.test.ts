@@ -765,6 +765,30 @@ describe('locatePlace', () => {
     expect(locatePlace('ŁAZY (PL)', { carriers: ['inpost'], countries: ['PL'] })).toMatchObject({ country: 'PL', name: 'Łazy', latitude: 52.082 });
     expect(locatePlace('Łazy', { countries: ['PL'] })).toMatchObject({ country: 'PL', name: 'Łazy', latitude: 50.428 });
     expect(locatePlace('Bobes, Asturias, ES', { carriers: ['amazon-shipping'], countries: ['ES'] })).toMatchObject({ country: 'ES', name: 'Bobes', latitude: 43.396 });
+    // SPX names its centre in Shenzhen the same way in every country it delivers in.
+    expect(locatePlace('ShiYan', { carriers: ['spx-my'], countries: ['MY'] })).toMatchObject({ country: 'CN', latitude: 22.686, longitude: 113.932 });
+    // Santiago's airport, which the carriers of Chile call the airport, and nobody else's.
+    for (const location of ['AEROPUERTO', 'AEROPUERTO - SCL']) {
+      expect(locatePlace(location, { carriers: ['chilexpress'], countries: ['CL'] }), location)
+        .toMatchObject({ country: 'CL', name: 'Santiago', site: 'Arturo Merino Benítez International Airport', latitude: -33.389 });
+    }
+    expect(locatePlace('AEROPUERTO', { countries: ['ES'] })).toBeNull();
+    // A district of Santiago, not Independência in Brazil; a post office on Lima's Avenida Tomás Valle, not a town Tomas.
+    expect(locatePlace('SHIPIT INDEPENDENCIA', { carriers: ['chilexpress'], countries: ['CL'] })).toMatchObject({ country: 'CL', latitude: -33.422 });
+    expect(locatePlace('OFICINA POSTAL TOMAS VALLE', { carriers: ['serpost'], countries: ['PE'] })).toMatchObject({ country: 'PE', latitude: -12.008, longitude: -77.059 });
+    // Tampilisan is a town of the province Zamboanga del Norte, far from the city of Zamboanga.
+    expect(locatePlace('OP Tampilisan Zamboanga Del Norte Hub', { carriers: ['spx-ph'], countries: ['PH'] })).toMatchObject({ country: 'PH', name: 'Tampilisan', latitude: 7.976 });
+    // Towns written another way than the gazetteer does.
+    expect(place('Madeena', ['SA'])).toMatchObject({ country: 'SA', latitude: 24.471, longitude: 39.611 });
+    expect(locatePlace('Baha', { carriers: ['naqel'], countries: ['SA'] })).toMatchObject({ country: 'SA', latitude: 20.014 });
+    expect(locatePlace('Farrukh Nagar', { carriers: ['valmo'], countries: ['IN'] })).toMatchObject({ country: 'IN', latitude: 28.467 });
+    // Joom writes Hong Kong under China's code, and towns by their UN/LOCODE before their country's.
+    for (const [location, country, name] of [['HONG KONG, CN', 'HK', 'Hong Kong'], ['CNSZX, CN', 'CN', 'Shenzhen'], ['BELGG, BE', 'BE', 'Liège']] as const) {
+      expect(locatePlace(location, { carriers: ['joom-logistics'] }), location).toMatchObject({ country, name, precision: 'city' });
+    }
+    // Overseas Express's hub for Croatia, and YITU's short names of the towns its parcels leave China from.
+    expect(locatePlace('HUB (Central)', { carriers: ['overseas-express'], countries: ['HR'] })).toMatchObject({ country: 'HR', name: 'Hrvatski Leskovac' });
+    expect(locatePlace('YW', { carriers: ['yitu'], countries: ['CN'] })).toMatchObject({ country: 'CN', latitude: 29.309 });
   });
 
   it('takes a longer place name for the place it names, not for a town that shares a word of it', () => {
