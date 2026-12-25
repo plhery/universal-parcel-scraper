@@ -46,7 +46,9 @@ collected. Tracked through the lookup its tracking app makes, with the delivery 
 - `collected_by_customer` on a parcel whose objective is `return_to_sender_customer_collection` is
   the seller's collection: the app says the order was returned to the seller, so it reads returned.
 - A parcel sent for collection gets its shop as the pickup point, and `collection_deadline_at`, until
-  when the shop keeps it, as its deadline. The shop a seller dropped a parcel off at is not one.
+  when the shop keeps it, as its deadline. The shop a seller dropped a parcel off at is not one. Nor is
+  the shop once the parcel comes to the recipient's address instead or goes back, or the one where the
+  seller collects a return, unless the seller's postcode was given.
 - The recipient's address is read: its street lines, then the town and postcode, and its country,
   the destination. A courier's note
   on a scan, such as where the parcel was left, follows its words in brackets.

@@ -216,6 +216,30 @@ describe('Relay HTTP adapter', () => {
     expect(collected).not.toHaveProperty('pickup_deadline');
   });
 
+  it('names no shop the recipient has nothing to collect at', () => {
+    const then = (change: Row, ...statuses: string[]) => parseRelaytech(changed('collection', (shipment) => {
+      Object.assign(shipment, { delivery_status: statuses.at(-1), ...change });
+      statuses.forEach((status, index) => shipment.events.push({ status, timestamp: `2026-05-${14 + index}T09:00:00+01:00` }));
+    }), COLLECTION);
+    // "Your pickup window has ended, so we're delivering your order to your address instead."
+    const door = 'collection_expired_converted_to_delivery';
+    for (const steps of [[door], [door, 'out_for_delivery'], [door, 'out_for_delivery', 'delivered'], ['return_to_sender_pending'], ['rts_parcel_dispatched']]) {
+      const result = then({}, ...steps);
+      expect(result, steps.join()).not.toHaveProperty('pickup_point');
+      expect(result, steps.join()).not.toHaveProperty('pickup_deadline');
+    }
+    // Sent to a shop again after that.
+    expect(then({}, door, 'awaiting_customer_collection')).toMatchObject({ pickup_point: expect.stringMatching(/^Example Collection Shop\n/), pickup_deadline: expect.any(String) });
+    // "Your order is ready for seller's collection at …": the shop is the seller's, who can ask with their own postcode.
+    const seller = (viewer: string) => parseRelaytech(changed('collection', (shipment) => {
+      Object.assign(shipment, { viewer, objective: 'return_to_sender_customer_collection' });
+      shipment.events[0]!.status = 'awaiting_parcel_drop_off';
+    }), COLLECTION);
+    expect(seller('destination')).not.toHaveProperty('pickup_point');
+    expect(seller('destination')).not.toHaveProperty('pickup_deadline');
+    expect(seller('origin')).toMatchObject({ pickup_point: expect.stringMatching(/^Example Collection Shop\n/), pickup_deadline: '2026-05-12T18:00:00+01:00' });
+  });
+
   it('keeps an offset-less clock as the wall clock it is, and words a slug', () => {
     const result = parseRelaytech(changed('collection', (shipment) => {
       shipment.events = [

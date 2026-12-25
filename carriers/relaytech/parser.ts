@@ -22,6 +22,9 @@ const SLUG = /^[a-z0-9]+(?:[-_][a-z0-9]+)+$/;
 // The parcel goes back to its seller, who collects it at a shop.
 const SELLER_COLLECTION = 'return_to_sender_customer_collection';
 const COLLECTION = new Set(['customer_collection', SELLER_COLLECTION]);
+// The collection's steps: the last one says whether the parcel still goes to the shop, or to the recipient's address after all.
+const TO_THE_DOOR = 'collection_expired_converted_to_delivery';
+const COLLECTION_STEPS = new Set(['preparing_customer_collection', 'awaiting_customer_collection', TO_THE_DOOR]);
 const REATTEMPT = new Set(['delivery_failed_will_reattempt', 'reattempting_delivery']);
 const ZONE = 'Europe/London';
 const SETTLED: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'exception', 'ready_for_pickup']);
@@ -120,6 +123,21 @@ function answersTo(data: Record<string, unknown>, number: string): boolean {
   const ids = ['tracking_number', 'parcel_label_id', 'barcode_number'].map((key) => normalizeTrackingNumber(text(data, key, 64)));
   if (!ids[0]) throw new SchemaError(PROVIDER, 'Relay returned a shipment without its tracking ID');
   return ids.includes(number);
+}
+
+/** Whether the collection is the seller's, at the end of a return: the app shows its page for a parcel a seller dropped off at a shop. */
+const sellerCollects = (data: Record<string, unknown>, events: readonly CarrierEvent[]): boolean => code(data, 'objective') === SELLER_COLLECTION
+  && events.some((event) => event.provider_code === 'awaiting_parcel_drop_off');
+
+/**
+ * Whether the recipient has nothing to collect at the shop the shipment names: the app says there is no need to go
+ * once the parcel comes to their address, names no shop once it goes back, and calls the seller's collection the seller's.
+ */
+function nothingToCollect(data: Record<string, unknown>, stage: Stage | undefined, events: readonly CarrierEvent[]): boolean {
+  if (sellerCollects(data, events)) return code(data, 'viewer') === 'destination';
+  const current = code(data, 'delivery_status');
+  const step = COLLECTION_STEPS.has(current) ? current : events.find((event) => COLLECTION_STEPS.has(event.provider_code ?? ''))?.provider_code;
+  return stage === 'returned' || step === TO_THE_DOOR;
 }
 
 /** The shop a parcel sent for collection waits at: its name, then its address. */
@@ -249,8 +267,7 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
 
   const current = code(payload, 'delivery_status');
   // "Your order has been returned to the seller": the collection at the end of a return is the seller's.
-  const collectedBack = code(payload, 'objective') === SELLER_COLLECTION
-    && events.some((event) => event.provider_code === 'awaiting_parcel_drop_off');
+  const collectedBack = sellerCollects(payload, events);
   if (collectedBack) for (const event of events) if (event.provider_code === 'collected_by_customer') event.stage = 'returned';
   if (!events.length && !current) throw new NoHistoryError(PROVIDER);
   const scanned = events.find((event) => event.stage);
@@ -264,7 +281,8 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
   const deliveredScan = events.find((event) => event.stage === 'delivered');
   const deliveredAt = stage === 'delivered'
     ? instant(payload, 'parcel_delivered_at')?.iso ?? (deliveredScan?.time || null) : null;
-  const pickup = pickupPoint(payload);
+  const collects = !nothingToCollect(payload, stage, events);
+  const pickup = collects ? pickupPoint(payload) : null;
   const sender = retailer(payload, events);
   const note = deliveryNote(payload, stage);
   return {
@@ -276,7 +294,7 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     ...estimate(payload, stage, newestInstant, shown),
     ...(pickup ? { pickup_point: pickup } : {}),
-    ...keptUntil(payload, stage),
+    ...(collects ? keptUntil(payload, stage) : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...destinationOf(payload),
     ...(note ? { delivery_note: note } : {}),
