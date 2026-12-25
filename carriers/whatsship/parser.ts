@@ -61,6 +61,9 @@ function scanStatus(code: string, description: string): (ClassifiedStatus & { so
 /** Stages whose scan is made at or near the recipient's door; a scan with no stage is treated as one. */
 const AT_THE_DOOR: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 
+/** The numbered feed opens a scan with its site, the site's city and a third field, which can be empty: "[Site, City, ] …". */
+const SITE_IN_WORDS = /^\[[^,\]]*,\s*([^,\]]*[^,\]\s])\s*,[^,\]]*\]/;
+
 interface Scan {
   event: CarrierEvent;
   /** The place field of a scan at the door, which can be the recipient's address. */
@@ -96,8 +99,9 @@ function scan(row: Record<string, unknown>, index: number): Scan {
   const place = [...new Set(['ProcessCity', 'ProcessProvince', 'ProcessCountry'].map(key => text(row, key, 120)).filter(Boolean))].join(', ');
   // The relayed feeds name a scan's place in one field; on a delivery it can be the recipient's address.
   const field = place || typeof row.ProcessLocation !== 'string' ? '' : clean(row.ProcessLocation, 120);
-  const door = AT_THE_DOOR.has(current?.stage ?? 'delivered') ? field : '';
-  const location = place || (door ? '' : field);
+  const atTheDoor = AT_THE_DOOR.has(current?.stage ?? 'delivered');
+  const door = atTheDoor ? field : '';
+  const location = place || (atTheDoor ? '' : field || SITE_IN_WORDS.exec(description)?.[1] || '');
   return {
     event: { ...(parsed ? { time: parsed.iso } : { local_time: raw }), description, ...(code ? { provider_code: code } : {}),
       ...(location ? { location } : {}), ...(current ? { stage: current.stage, stage_source: current.source } : {}) },

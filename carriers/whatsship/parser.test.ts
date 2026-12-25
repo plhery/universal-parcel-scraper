@@ -322,6 +322,15 @@ describe('WhatsShip public order-reference parser', () => {
     expect(places('12 Synthetic Street, Los Angeles')).toEqual([['delivered', undefined], ['out_for_delivery', undefined], ['in_transit', 'Los Angeles']]);
   });
 
+  it('takes the city the numbered feed writes behind its site for a scan without a place of its own', () => {
+    const row = (minute: string, TrackNodeCode: string, ProcessContent: string, ProcessCountry = '') =>
+      scan({ ProcessDate: `2026-01-10T09:${minute}:00`, TrackNodeCode, ProcessContent, ProcessCountry });
+    const words = 'Express Has Been Loaded and Ready to Be Sent to the next Station.';
+    expect(parseWhatsShip(reply([row('01', '30', `[ Synthetic Operation Center, , ] ${words}`), row('02', '30', `[Synthetic Hub, Ezhou City, ] ${words}`),
+      row('03', '649', '[GB] Express Transfer, Please Wait Patiently', 'GB'), row('04', '204', '[Synthetic Depot, Synthetic Lane, GB] on Delivery')]), NUMBER)
+      .events!.map(({ location }) => location)).toEqual([undefined, 'GB', 'Ezhou City', undefined]);
+  });
+
   it('uses comparable source order for a mixed local and explicit-offset feed', () => {
     const result = parseWhatsShip(reply([
       scan(),
