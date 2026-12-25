@@ -44,11 +44,14 @@ describe('Aramex direct tracking', () => {
     const readdressed = html.replace('</th></tr>\n', `</th></tr>\n${row('The delivery address has been updated')}${row('Updated delivery address required from customer')}`);
     expect(parseAramex(readdressed, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
-  it('takes "Aramex Update" for no city', () => {
+  it('takes "Aramex Update", the firm\'s own name and a stand-in for no city', () => {
     const row = (city: string, country: string) => `<tr><th></th><td><div class="date-time"><span class="date">03 Jan 26</span><span class="time">15:00</span></div></td><td><div class="addr"><span class="city">${city}</span><span class="country">${country}</span></div></td><td class="activity">Shipment charges paid</td></tr>`;
     const place = (city: string, country: string) => parseAramex(html.replace('</th></tr>\n', `</th></tr>\n${row(city, country)}`), NUMBER).events?.[0]?.location;
     expect([place('Aramex Update', 'Example Country'), place('Aramex Update', ''), place('Example City', 'Example Country')])
       .toEqual(['Example Country', undefined, 'Example City, Example Country']);
+    // The page can write town and country in the country's cell.
+    expect([place('', 'ARAMEX, Example Country'), place('', '00000-Dummy, Example Country'), place('Example Warehouse ,', 'Example Country')])
+      .toEqual(['Example Country', 'Example Country', 'Example Warehouse, Example Country']);
   });
   it('names the carrier a shipment was forwarded by, and its number', () => {
     const forwarded = (partner: string) => parseAramex(html.replace('</th></tr>\n', `</th></tr>\n<tr><th></th><td><div class="date-time"><span class="date">03 Jan 26</span><span class="time">15:00</span></div></td><td><div class="addr"></div></td><td class="activity">Shipment update: Shipment forwarded by ${partner} under tracking number 1Z999AA10123456784</td></tr>`), NUMBER);

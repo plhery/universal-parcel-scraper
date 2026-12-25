@@ -61,8 +61,6 @@ export function parseAramex(html: string, number: string): CarrierResult {
   if (rows.length > 500) throw new SchemaError('Aramex', 'Aramex returned excessive shipment history');
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
-  // A network notice stands "Aramex Update" where a scan has its city.
-  const city = (text: string) => /^aramex update$/i.test(text) ? '' : text;
   rows.each((_, row) => {
     if (!$(row).children('td').length) return;
     if ($(row).find('td.activity').length !== 1) throw new SchemaError('Aramex', 'Aramex returned an incomplete scan row');
@@ -75,7 +73,7 @@ export function parseAramex(html: string, number: string): CarrierResult {
     const clockText = [day, clock].filter(Boolean).join(' ');
     const parsed = fromLooseFormat(clockText, 'dd MMM yy HH:mm', { locale: 'en', zone: 'UTC' });
     const local = parsed.isValid ? parsed.toISO({ includeOffset: false, suppressMilliseconds: true }) : null;
-    const location = [city(clean($(row).find('.addr .city').text(), 120)), clean($(row).find('.addr .country').text(), 80)].filter(Boolean).join(', ');
+    const location = placeOf(clean($(row).find('.addr .city').text(), 120), clean($(row).find('.addr .country').text(), 80));
     const key = `${local ?? clockText}\u0000${description}\u0000${location}`;
     if (seen.has(key)) return;
     seen.add(key);
@@ -107,6 +105,12 @@ export function parseAramex(html: string, number: string): CarrierResult {
     ...deliveryPartner(events, requested),
     events: events.slice(0, 100) };
 }
+
+// What stands where a row has no town: a notice's "Aramex Update", Aramex's own name, and a stand-in ("00000-Dummy").
+const NO_TOWN = /^(?:aramex(?: update)?|(?:\d+-)?dummy)$/i;
+/** A row's place from its two cells, either of which can hold town and country both. */
+const placeOf = (...cells: string[]): string => cells.flatMap((cell) => cell.split(',')).map((part) => part.trim())
+  .filter((part) => part && !NO_TOWN.test(part)).join(', ');
 
 /** The carrier the newest hand-over names, once the catalog knows it, and that carrier's number. */
 function deliveryPartner(events: readonly CarrierEvent[], requested: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
