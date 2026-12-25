@@ -33,7 +33,8 @@ added in brackets. The sender's and the recipient's names are read, and who took
 parcel is the signatory. Branch names and phones are not read.
 
 A delivered or returned parcel's answer is a summary: the shipment date from the details, and
-the summary status at the last process time, in the delivery unit's city and county. It is
+the summary status at the last process time, in the delivery unit's city and county. The
+shipment date is given to the minute, as the movement list gave the same scan. The answer is
 marked as a summary, so an enabled universal provider with the full history can replace it.
 The summary status sets the current stage once the parcel is delivered or returned, and for a
 return that has not reached its sender; the newest movement does otherwise. The English

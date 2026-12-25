@@ -208,7 +208,9 @@ export function parseYurtici(detail: unknown, movements: unknown, raw: string, s
   const listed = movements === undefined ? [] : movementsOf(movements);
   const scans = [...listed];
   if (!scans.length) {
-    const issued = stamp(detail.Title);
+    // The movement list gives the same scan to the minute: with the seconds the details add, it would be told twice
+    // once the tracker stops listing movements.
+    const issued = stamp(detail.Title)?.replace(/\d\d$/, '00');
     const departure = cityCounty(detail.DepartureCityName, detail.DepartureCountyName);
     if (issued) scans.push({ local: issued, event: { local_time: issued, description: ISSUED,
       ...(departure ? { location: departure } : {}), stage: 'accepted', stage_source: 'carrier_map' } });
