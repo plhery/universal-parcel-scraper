@@ -1538,7 +1538,7 @@ describe('classifyWording', () => {
       ['The item is expected to be delivered today', 'out_for_delivery'],
       ['The parcel is expected to be delivered during the day.', 'out_for_delivery'],
       ['Consegna prevista nel corso della giornata odierna', 'out_for_delivery'],
-      ['Left the hub', 'in_transit'], ['Delivery booked in', 'in_transit'], ['Missing item found——Urging the carrier to process the goods', 'in_transit'],
+      ['Left the hub', 'in_transit'], ['Reached Nagpur Hub', 'in_transit'], ['Left Navi Mumbai Hub', 'in_transit'], ['Delivery booked in', 'in_transit'], ['Missing item found——Urging the carrier to process the goods', 'in_transit'],
       ['The shipment was booked onto an aircraft', 'in_transit'],
       // The same leg in German, and the parcel handed to the post of the country it leaves.
       ['Die Sendung wurde auf ein Flugzeug gebucht', 'in_transit'], ['Die Sendung ist mit Flug XX123 abgeflogen', 'in_transit'],

@@ -699,6 +699,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A UK courier's trunk and depot scans, as universal providers relay them: the parcel leaving its hub, and its delivery
   // booked in at the delivering depot before the round.
   if (/^left the hub$|^delivery booked in$/.test(text)) return 'in_transit';
+  // A courier's hub by its town ("Reached Nagpur Hub", "Left Rajkot Hub").
+  if (/^(?:left|reached) (?!at\b)(?:the )?(?:[\p{L}.'-]{1,30} ){1,3}hub$/u.test(text)) return 'in_transit';
   // Next Level's scans in Bulgaria, as universal providers relay them: its hub taking the parcel in, and the round, whose
   // forecast is for the same day.
   if (/^received in hub$/.test(text)) return 'in_transit';
