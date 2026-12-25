@@ -1550,6 +1550,16 @@ describe('17TRACK result parsing', () => {
       ['2026-12-15T11:10:00.000Z', 'America/New_York', 'place'],
       ['2026-12-11T22:14:00.000Z', 'America/New_York', 'place'],
     ]);
+    // So do UniUni's rows, told by their "Parcel …" at a town, a state, for some a ZIP code, and US; the rows Juxi keys in beside them stay on the place's clock.
+    expect(parse17TrackResponse(reply(190384, 'US', [
+      row('2026-12-19', '05:20:00', 'Parcel has been delivered', 'Bellflower,CA,US'),
+      row('2026-12-19', '00:10:00', 'Parcel is out for delivery', 'Bellflower,CA,90706,US'),
+      row('2026-12-17', '09:30:00', 'Arrived at Facility(中文:Arrived at Facility)', 'Bellflower, CA 90706'),
+    ]), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-12-18T21:20:00.000Z', 'America/Los_Angeles', 'place'],
+      ['2026-12-18T16:10:00.000Z', 'America/Los_Angeles', 'place'],
+      ['2026-12-17T17:30:00.000Z', 'America/Los_Angeles', 'place'],
+    ]);
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, 'US', [row('2026-11-08', '11:14:15', 'Arrived', 'Miami,FL')]), number).events?.[0]?.time)
       .toBe('2026-11-08T03:14:15.000Z');

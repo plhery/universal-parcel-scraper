@@ -27,6 +27,10 @@ const SCHEDULE = /^(?:estimated time of (?:arrival|departure)|hora estimada de (
 const ECHO = /[(（]中文[:：]/u;
 // A US place as a delivering carrier's own feed writes it: a town, a state's code and a ZIP code ("St Paul, MN 55114").
 const FEED_PLACE = /,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/;
+// UniUni's feed: "Parcel has been delivered" at a town, a state, for some a ZIP code, and the country, joined by bare commas
+// ("Bellflower,CA,US", "Bellflower,CA,90706,US").
+const UNIUNI_PLACE = /^[^,]+,[A-Z]{2}(?:,\d{5})?,US$/;
+const UNIUNI_WORDING = /^parcel\s/i;
 // A Royal Mail office as its scans are placed, whose locality the gazetteer may not know ("GB SAMPLE DO").
 const BRITISH_OFFICE = /^GB\s+\p{L}/u;
 
@@ -40,11 +44,16 @@ const BRITISH_OFFICE = /^GB\s+\p{L}/u;
  * Chicago's the bare one came seven hours after the check that first returned it. On another, USPS's
  * own rows put the round in Bethlehem at 7 pm and the pickup at the post office after the check
  * that returned it; on Beijing's the round came at 6 am and the pickup that afternoon.
+ *
+ * UniUni's rows are told one by one, by how it words and places them: on California's clock a delivery
+ * came hours after the check that first returned it, and a round left at a quarter to eleven at night;
+ * on Beijing's both fell in the afternoon and the morning.
  */
 export function juxiExpressFeedRows(rows: readonly { location: string; wording: string }[]): boolean[] {
   const bare = rows.map(({ wording }) => !ECHO.test(wording));
   const feed = rows.some(({ location }, index) => bare[index] && FEED_PLACE.test(location.trim()));
-  return bare.map((own) => feed && own);
+  return rows.map(({ location, wording }, index) => bare[index]!
+    && (feed || (UNIUNI_PLACE.test(location.trim()) && UNIUNI_WORDING.test(wording.trim()))));
 }
 
 /**
