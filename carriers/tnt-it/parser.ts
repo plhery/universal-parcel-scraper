@@ -29,6 +29,8 @@ const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 // Left the origin depot.
 const DEPARTED = '07';
+// The depot of a transit scan that is at none: the network's own name.
+const NETWORK = /^NETWORK TNT$/i;
 // The stages at which a delivery is still ahead.
 const AHEAD: ReadonlySet<Stage | undefined> = new Set<Stage | undefined>(['registered', 'accepted', 'in_transit', 'out_for_delivery', 'failed_attempt']);
 
@@ -48,7 +50,7 @@ interface Scan { event: CarrierEvent; timestamp: number; index: number }
 /**
  * One consignment's scans, newest first. Each is a depot's wall clock in
  * Italy, to the minute, with a day that drops its leading zero. The depot is
- * the location when the reply marks it for display.
+ * the location when the reply marks it for display and it names one.
  */
 function history(consignment: XmlNode): Scan[] {
   const rows = children(consignment, 'StatusDetails');
@@ -60,7 +62,8 @@ function history(consignment: XmlNode): Scan[] {
     const description = field(row, 'StatusDescription');
     const time = zonedTime(`${field(row, 'StatusDate', 16)} ${field(row, 'StatusTime', 16)}`, 'd/M/yyyy H:mm', ZONE);
     if (!description || !time) throw new SchemaError(PROVIDER, 'TNT Italy returned an incomplete scan');
-    const location = field(row, 'TrackingDisplayDepot', 4) === 'Y' ? field(row, 'Depot', 120) : '';
+    const depot = field(row, 'TrackingDisplayDepot', 4) === 'Y' ? field(row, 'Depot', 120) : '';
+    const location = NETWORK.test(depot) ? '' : depot;
     const key = JSON.stringify([time.iso, code, description, location]);
     if (seen.has(key)) return;
     seen.add(key);

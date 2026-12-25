@@ -61,6 +61,9 @@ describe('TNT Italy HTTP adapter', () => {
     // The recipient was out, and the parcel goes out again another day.
     const missed = parseTntItaly(fixture('in-transit').replace('CDATA[XX]', 'CDATA[70]'), IN_TRANSIT);
     expect(missed.events?.map((event) => [event.provider_code, event.stage])).toEqual([['12', 'in_transit'], ['70', 'failed_attempt'], ['07', 'in_transit']]);
+    // A scan at no depot carries the network's name in its place.
+    const between = parseTntItaly(fixture('in-transit').replace('>FORLÌ SAMPLE</Depot>', '>NETWORK TNT</Depot>'), IN_TRANSIT);
+    expect(between.events?.map((event) => event.location)).toEqual([undefined, undefined, 'SAMPLETOWN']);
     // Winter scans are an hour closer to UTC.
     const winter = parseTntItaly(fixture('in-transit').replaceAll('/10/2026', '/01/2027'), IN_TRANSIT);
     expect(winter.events!.map((event) => event.time)).toEqual(['2027-01-10T05:02:00+01:00', '2027-01-10T01:30:00+01:00', '2027-01-09T19:15:00+01:00']);

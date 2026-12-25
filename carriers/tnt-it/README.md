@@ -29,7 +29,8 @@ consignments belong to [TNT](../tnt/README.md). Tracked through the lookup its t
 - Waybills are reused. The reply lists every shipment under the number, and the one with the most
   recent scan is the parcel.
 - A scan's depot is its location only where the reply marks it for display, as the page does. A
-  parcel left at a FedEx Location has no depot until the courier collects it.
+  parcel left at a FedEx Location has no depot until the courier collects it, and a transit scan's
+  "NETWORK TNT" names the whole network, so it is no place.
 - A courier's collection has no scan of its own. The origin depot's departure (`07`) right
   after the booking is the acceptance; after a drop-off at a FedEx Location it is in transit.
 - The due date is the expected delivery while the parcel is on its way and the day has not passed,
