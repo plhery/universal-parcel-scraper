@@ -23,12 +23,13 @@ export function normalizeStoNumber(raw: string): string {
 
 /**
  * The scanning facility and its province and city, as the places lookup reads
- * Chinese towns ("广东广州转运中心, 广东省广州市"). Facility names alone abbreviate both.
+ * Chinese towns ("广东广州转运中心, 广东省广州市"). Facility names alone abbreviate both. A city that is its own
+ * province comes as both ("上海", "上海市") and is named once.
  */
 function scanLocation(scan: Record<string, unknown>): string {
   const province = clean(scan.opOrgProvinceName, 50);
   const city = clean(scan.opOrgCityName, 50);
-  const region = province && city && city !== province ? `${province}${city}` : city || province;
+  const region = province && city && !city.startsWith(province) ? `${province}${city}` : city || province;
   return [clean(scan.opOrgName, 100), region].filter(Boolean).join(', ');
 }
 

@@ -177,6 +177,9 @@ describe('STO trace parser', () => {
     delete value.data[3].opOrgName;
     expect(parseSto(value, NUMBER).events?.slice(0, 4).map(event => event.location))
       .toEqual(['示例公司, 上海市', '示例公司', '浙江省示例市', '示例市']);
+    // A city that is its own province is named once, though STO writes the two apart.
+    value.data[0].opOrgProvinceName = '上海';
+    expect(parseSto(value, NUMBER).events?.[0]?.location).toBe('示例公司, 上海市');
   });
 
   it('keeps the newest weight a scan measured', () => {
