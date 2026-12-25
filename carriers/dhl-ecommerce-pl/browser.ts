@@ -1,5 +1,6 @@
 import { BudgetExceededError, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
@@ -36,6 +37,13 @@ function pickupPoint(events: readonly CarrierEvent[]): string {
   return dhlPolandPoint(events.find((event) => event.stage === 'ready_for_pickup')!.description ?? '');
 }
 
+/** Who took the parcel at its newest delivery, from scans newest first; one that took it before it moved on is not told. */
+function signerOf(events: readonly CarrierEvent[]): string | undefined {
+  const deliveries = sinceLastMove(events.slice(Math.max(0, events.findIndex((event) => event.stage === 'delivered'))))
+    .filter((event) => event.stage === 'delivered');
+  return deliveries.map((event) => dhlPolandReceiver(event.description!).signer).find(Boolean);
+}
+
 /** Facility clocks remain local: international rows do not identify their zone. `readAt` is when the page was read, in milliseconds. */
 export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt = Date.now()): CarrierResult {
   if (isRecord(payload) && payload.challenge === true) throw new ChallengeError(PROVIDER);
@@ -43,7 +51,6 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt 
     || !Array.isArray(payload.events) || payload.events.length > 500) {
     throw new SchemaError(PROVIDER, 'DHL Poland returned a different or invalid history');
   }
-  let signer = '';
   const listed = payload.events.map((row: unknown): CarrierEvent => {
     if (!isRecord(row) || typeof row.date !== 'string' || typeof row.time !== 'string'
       || typeof row.location !== 'string' || row.location.length > 200
@@ -61,8 +68,6 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt 
       .replace(/^(The shipment has reached DHL terminal) in \./i, '$1.');
     if (!description) throw new SchemaError(PROVIDER, 'DHL Poland returned an empty scan');
     const stage = dhlPolandScanStage(description);
-    // The page lists the newest scan first.
-    if (stage === 'delivered') signer ||= receiver.signer;
     const location = clean(row.location, 200);
     return { local_time: `${day}T${time}:00`, description,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
@@ -73,6 +78,7 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt 
   });
   const events = listed.filter((event) => !ahead.some((plan) => plan.event === event));
   if (!events.length) throw new IndeterminateError(PROVIDER, 'DHL Poland returned no scan history');
+  const signer = signerOf(events);
   const point = pickupPoint(events);
   const asked = events.map((event) => SAFE_PLACE.exec(event.description!)).find(Boolean);
   // A parcel at a locker or point was not left where the recipient asked.

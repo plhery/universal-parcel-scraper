@@ -374,6 +374,17 @@ describe('DHL Poland optional history enrichment', () => {
     expect(requests[0]).toMatchObject({ url: `${endpoint}?sn=${WAYBILL}&lang=en-gb`, skipHttp: true, captureResponses: [endpoint] });
   });
 
+  it('names who the history says took the parcel only while the portal calls it delivered', async () => {
+    const taken = { ...capture, body: JSON.stringify({ ...history, events: [{ ...history.events[0], description: 'Delivered to customer. The shipment received by Jane Example' }] }) };
+    const signer = async (change = {}) => {
+      const payload = clone();
+      Object.assign(shipment(payload), change);
+      return (await adapter({ ...environment(portal(() => Response.json(payload))), trawl: browser([taken]) }).track({ number: NUMBER })).signed_by;
+    };
+    expect(await signer()).toBe('Jane Example');
+    expect(await signer({ status: 'TT_DOR_ZWN', timelineStep: 'ReturnToSender' })).toBeUndefined();
+  });
+
   it('asks the portal and the history page in Polish for a Polish reader and in English for any other', async () => {
     for (const [language, asked] of [['pl-PL', 'pl'], ['de', 'en'], [undefined, 'en']] as const) {
       const requests: unknown[] = [];

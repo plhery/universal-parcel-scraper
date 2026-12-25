@@ -37,6 +37,15 @@ describe('DHL Poland browser history', () => {
     expect(parseDhlPolandHistory(polish, WAYBILL).events?.[0]?.description).toBe('Przesyłka doręczona do Odbiorcy.');
     expect(parseDhlPolandHistory(polish, WAYBILL)).not.toHaveProperty('signed_by');
   });
+  it('names who took the newest delivery, not one before the parcel moved on', () => {
+    const signed = (...descriptions: string[]) => parseDhlPolandHistory({ number: WAYBILL, events: descriptions.map((description, index) =>
+      ({ date: '04.03.2026', time: `${String(20 - index)}:15`, location: '', description })) }, WAYBILL).signed_by;
+    const taken = 'Delivered to customer. The shipment received by Jane Example';
+    const sorted = 'The shipment is handled in Sorting Center';
+    expect(signed('Delivered to customer.', taken, 'With delivery courier')).toBe('Jane Example');
+    expect(signed('Delivered to customer.', 'With delivery courier', sorted, taken)).toBeUndefined();
+    expect(signed('Delivered to customer. The shipment received by John Sample', sorted, taken)).toBe('John Sample');
+  });
   it('notes the safe place the recipient asked for, unless the parcel waits at a point', () => {
     const asked = (words: string, newest = 'With delivery courier') => {
       const payload = history();

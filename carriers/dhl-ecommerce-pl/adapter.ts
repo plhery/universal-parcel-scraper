@@ -106,8 +106,8 @@ export class DhlEcommercePlTracker {
         const started = performance.now();
         const summary = await read(signal, Math.min(15_000, firstAttemptMs(remainingMs)));
         if (!waybill) throw new IndeterminateError(PROVIDER, 'DHL Poland returned no waybill for its history page');
-        const history = await dhlPolandBrowser(this.options.trawl!, waybill, signal, remainingMs - (performance.now() - started) - 500, language);
-        return { ...summary, ...history };
+        const { signed_by: signer, ...history } = await dhlPolandBrowser(this.options.trawl!, waybill, signal, remainingMs - (performance.now() - started) - 500, language);
+        return { ...summary, ...history, ...(signer && summary.current_stage === 'delivered' ? { signed_by: signer } : {}) };
       } },
       { id: 'direct', recovers: error => confirmed !== undefined || recoverableByDefault(error),
         run: async ({ signal, remainingMs }) => confirmed ?? read(signal, firstAttemptMs(remainingMs)) },

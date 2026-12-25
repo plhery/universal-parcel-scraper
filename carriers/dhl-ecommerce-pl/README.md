@@ -42,7 +42,8 @@ day the reply still gives is not one DHL promises. History rows retain
 facility-local clocks without an invented offset, including international scans.
 Unknown history wording remains unclassified. A delivery's sentence names who
 took the parcel ("The shipment received by …"): it stays in the scan's words and
-gives `signed_by`. Without the history, the API's description of a delivery can
+gives `signed_by` while the API calls the parcel delivered, for its newest delivery
+only. Without the history, the API's description of a delivery can
 name the signer too. The scan of a parcel waiting at a DHL BOX locker or DHL POP
 point gives its name and address as `pickup_point`, without the opening hours,
 kept once the parcel is collected there and not once it goes back.
