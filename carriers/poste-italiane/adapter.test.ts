@@ -536,6 +536,25 @@ describe('Poste Italiane response parsing', () => {
     for (const internal of ['99999', '08:20', 'Test Depot']) expect(serialized).not.toContain(internal);
   });
 
+  it('reads the town of an office from its address when the movement has no field for it', () => {
+    const wording = 'la spedizione è stata presa in carico presso il Punto Poste';
+    const place = (denominazioneUfficio: string, luogo: string) => parsePosteItalianeTrackingResponse(parcel({ stato: '3', listaMovimenti: [
+      { ...movement(wording, 1767225600000), denominazioneUfficio, indirizzoUfficio: 'VIA DI PROVA 1', capUfficio: '00000', provinciaUfficio: 'XX', luogo },
+    ] }), TRACKING_NUMBER).events?.[0]?.location;
+    const shop = place('TABACCHERIA N. 9', 'TABACCHERIA N. 9 VIA DI PROVA 1, 00000 EXAMPLE TOWN (XX)');
+    expect(shop).toBe('TABACCHERIA N. 9, EXAMPLE TOWN (XX), 00000, IT');
+    // An office called after its town is not told twice.
+    const office = place('EXAMPLE TOWN', 'Ufficio Postale EXAMPLE TOWN VIA DI PROVA 1, 00000 EXAMPLE TOWN (XX)');
+    expect(office).toBe('EXAMPLE TOWN (XX), 00000, IT');
+    // A scan stored with the office alone, or with its postcode, gains the town in place.
+    const same = (location: string, stored: string) => sameInstantIdentityPolicy.matches!(
+      { description: wording, location } as never, { description: wording, location: stored } as never);
+    for (const stored of ['TABACCHERIA N. 9', 'TABACCHERIA N. 9, 00000, IT']) expect(same(shop!, stored), stored).toBe(true);
+    for (const stored of ['EXAMPLE TOWN', 'EXAMPLE TOWN, 00000, IT']) expect(same(office!, stored), stored).toBe(true);
+    expect(same(shop!, 'TABACCHERIA N. 99, 00000, IT')).toBe(false);
+    expect(same(shop!, 'TABACCHERIA')).toBe(false);
+  });
+
   it('names the office the envelope holds a waiting parcel at when its scan names none', () => {
     const waiting = movement('disponibile per il ritiro dal giorno lavorativo successivo alla data indicata', 1767484800000);
     expect(parsePosteItalianeTrackingResponse(parcel({ stato: '4', listaMovimenti: [waiting] }), TRACKING_NUMBER))

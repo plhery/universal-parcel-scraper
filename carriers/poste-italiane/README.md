@@ -188,7 +188,8 @@ it is its receipt from that post and reads as transit.
   meaning of the page's own words. "Resa al mittente" there is a parcel Poste could not deliver, which
   it goes on following or does not give back, so it starts the return and is not its end.
 - A post-office scan names its office, which becomes the event location with the office's town,
-  province and postcode: `ROMA 99, ROMA (RM), 00100, IT`. Other scans keep `luogo` only when it
+  province and postcode: `ROMA 99, ROMA (RM), 00100, IT`. A movement without a town field, as a
+  Punto Poste's, ends its address in the town. An office called after its town is told once. Other scans keep `luogo` only when it
   is a town and province, such as `PESCARA (PE)`, a delivery "dalla sede operativa di" that town,
   or a point's address, whose town, province and postcode it ends in. The location adds the
   country, `PESCARA (PE), IT`, because many provinces share a country's code and a final code

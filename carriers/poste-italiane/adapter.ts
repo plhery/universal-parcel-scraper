@@ -153,12 +153,17 @@ function pointOf(movement: Record<string, unknown>): { town: string; lines: stri
   return { town: `${place}, ${postcode}, IT`, lines: [`${kind}${office}`, street, `${postcode} ${place}`].join('\n') };
 }
 
-/** Where an office's scan was: the office, then its town, postcode and country when the movement gives them. */
+/**
+ * Where an office's scan was: the office, then its town, postcode and country when the movement
+ * gives them, in fields of their own or in its line of address. An office called after its town is told once.
+ */
 function officePlace(movement: Record<string, unknown>): string {
-  const [office, code, town, province] = ['denominazioneUfficio', 'capUfficio', 'comuneUfficio', 'provinciaUfficio']
+  const [office, code, comune, province] = ['denominazioneUfficio', 'capUfficio', 'comuneUfficio', 'provinciaUfficio']
     .map(key => clean(movement[key], 80)) as [string, string, string, string];
-  const parts = [town && /^[A-Z]{2}$/.test(province) ? `${town} (${province})` : town, /^\d{5}$/.test(code) ? code : ''].filter(Boolean);
-  return !office || !parts.length ? office : [office, ...parts, 'IT'].join(', ');
+  const parts = [comune && /^[A-Z]{2}$/.test(province) ? `${comune} (${province})` : comune, /^\d{5}$/.test(code) ? code : ''].filter(Boolean);
+  const place = (!comune && pointOf(movement)?.town) || (parts.length ? [...parts, 'IT'].join(', ') : '');
+  if (!office || !place) return office;
+  return place.startsWith(`${office} (`) ? place : `${office}, ${place}`;
 }
 
 /** The product the parcel travels under; letter-post items echo their own number instead. */
