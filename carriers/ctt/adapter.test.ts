@@ -383,6 +383,11 @@ describe('CTT response parsing', () => {
     for (const secret of ['sender@example.invalid', 'SenderEmail', 'RecipientAddress', 'ReceptorName']) {
       expect(serialized).not.toContain(secret);
     }
+    // A delivery released with the recipient's PIN names nobody.
+    const delivered = { DateTime: '2026-01-01T10:00:00Z', State: 'Entregue', StateId: 12, Event: 'O envio foi entregue.', EventCode: 'EMI', Local: 'Test Depot' };
+    for (const [ReceptorName, signer] of [['RECETOR COM PIN', 'Recipient'], ['EXEMPLO PINTO', 'EXEMPLO PINTO']]) {
+      expect(parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ Events: { List: [{ ...delivered, ReceptorName }] } }) } }, TRACKING_NUMBER).signed_by).toBe(signer);
+    }
     // An address without a Portuguese postcode after its last comma stays as written.
     const abroad = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ RecipientAddress: '1 Example Street, Example Town' }) } }, TRACKING_NUMBER);
     expect(abroad.receiver_address).toBe('1 Example Street, Example Town');

@@ -322,8 +322,8 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
       events,
     };
   }
-  // Who received a delivered parcel, on its delivery scan.
-  const receptor = latest.classified!.status === 'delivered' ? clean(latest.row.ReceptorName, 120) : '';
+  // Who received a delivered parcel, on its delivery scan. "RECETOR COM PIN" is whoever gave the PIN CTT sent the recipient.
+  const receptor = latest.classified!.status === 'delivered' ? clean(latest.row.ReceptorName, 120).replace(/^recetor com pin$/i, 'Recipient') : '';
   // Where a parcel waits and until when, on the scan that says so: the tracker reads "Local até 5 Janeiro".
   const stage = latest.classified!.stage;
   const point = stage === 'ready_for_pickup' && AT_POINT.test(clean(latest.row.Event, 500)) ? latest.event.location : '';

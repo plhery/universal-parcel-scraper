@@ -105,7 +105,7 @@ carrier.
   place and is dropped.
 - The recipient's name (`Recipient`) and address (`RecipientAddress`, else the town of
   `RecipientPostalCodeAndTown`) are read, and on a delivered parcel who received it
-  (`ReceptorName`, on the delivery's scan). A Portuguese postcode and town after the
+  (`ReceptorName`, on the delivery's scan; "RECETOR COM PIN", a delivery released with the PIN CTT sends, reads as the recipient). A Portuguese postcode and town after the
   address's last comma go on a line of their own. The sender's name (`Sender`) is read when the
   record gives it, the sender's e-mail is not.
   The recipient's country (`RecipientCountryCode`) is the destination, and sets the clocks above.
