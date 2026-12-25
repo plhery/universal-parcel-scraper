@@ -104,22 +104,27 @@ describe('OMGO tracking parser', () => {
       ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'], ['registered', 'carrier_map']]);
   });
 
-  it("dates GOFO's row at its site code on the clock of a destination that keeps one, not on an airport's", () => {
-    const parcel = (country: string, message = 'Arrived at GOFO Regional Destination Facility') => {
+  it("dates GOFO's rows in France on China's clock, as OMGO writes them, and leaves other rows to their place", () => {
+    const parcel = (country: string) => {
       const value = payload();
       Object.assign(value.data.tracking_data[0], { destinationCountry: country, trackHistory: [
-        { location: '', time: '2026-02-03 22:00', message: 'The package left sorting center' },
-        { location: 'MSL', time: '2026-02-03 21:00', message },
+        { location: 'EXAMPLEVILLE', time: '2026-02-05 03:34', message: 'Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）' },
+        { location: 'EXAMPLEVILLE', time: '2026-02-05 00:52', message: 'The driver is out for delivery' },
+        { location: 'MSL', time: '2026-02-03 21:12', message: 'Arrived at GOFO Regional Destination Facility' },
+        { location: 'Paris', time: '2026-02-02 22:18', message: 'The package left sorting center' },
+        { location: 'Paris', time: '2026-02-01 09:00', message: 'Arrived at Terminal Location' },
+        { location: 'Guangzhou', time: '2026-01-24 01:32', message: 'Parcel received at Guangzhou Sorting Centre.' },
+        { location: 'FR', time: '2026-01-21 11:20', message: 'Your package is being prepared by the sender and will be handed over to us soon' },
+        { location: '', time: '2026-01-21 11:20', message: 'Parcel Data Received' },
       ] });
       return parse(value);
     };
-    // The row beside it, at no place, takes its clock.
-    expect(finishAdapterAnswer('omgo', parcel('FR')).events!.map(event => [event.local_time, event.time, event.time_zone_basis])).toEqual([
-      ['2026-02-03T22:00', '2026-02-03T22:00:00+01:00', 'neighbour'], ['2026-02-03T21:00', '2026-02-03T21:00:00+01:00', 'place'],
-    ]);
-    // The United States keep several clocks, and a row that does not name GOFO is not at GOFO's site.
-    expect(parcel('US').events!.some(event => event.time)).toBe(false);
-    expect(parcel('FR', 'Arrived at Terminal Location').events!.some(event => event.time)).toBe(false);
+    const dated = finishAdapterAnswer('omgo', parcel('FR')).events!.map(event => new Date(event.time!).toISOString().slice(0, 16));
+    // The delivery at 20:34 in France, the round at 17:52, and both rows of the order's data at one moment.
+    expect(dated).toEqual(['2026-02-04T19:34', '2026-02-04T16:52', '2026-02-03T13:12', '2026-02-02T14:18', '2026-02-01T08:00',
+      '2026-01-23T17:32', '2026-01-21T03:20', '2026-01-21T03:20']);
+    // Seen in France alone: elsewhere the rows keep their wall clock.
+    expect(parcel('DE').events!.some(event => event.time)).toBe(false);
   });
 
   it.each(statuses.entries)('maps the observed wording $wording', entry => {

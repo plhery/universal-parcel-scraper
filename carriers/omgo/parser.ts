@@ -6,7 +6,6 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { omgoStage } from './status.js';
 
 export const OMGO_MAX_BYTES = 1_000_000;
@@ -51,14 +50,14 @@ function clock(value: unknown): { time?: string; local_time?: string; provider_t
 }
 
 /**
- * GOFO's rows at a site's three-letter code, such as "MSL" for its agency in Marseille: the code is GOFO's, not the
- * airport's in Alabama. On a parcel to a country of one clock the row is on that clock, as GOFO France's own scans are.
+ * GOFO's rows on a parcel to France, which OMGO writes on China's clock as it does its own: GOFO's order data has the
+ * minute of OMGO's, and on France's clock its rounds and deliveries would fall in the small hours.
  */
-function gofoSiteClock(event: CarrierEvent, country: string | null): Partial<CarrierEvent> {
-  if (!country || hasSeveralClocks(country) || !/\bGOFO\b/i.test(event.description ?? '') || !/^[A-Z]{3}$/.test(event.location ?? '')) return {};
-  const zone = mainZone(country);
-  const time = zone && event.local_time ? isoTime(event.local_time, zone)?.iso : undefined;
-  return time ? { time, time_zone: zone!, time_zone_basis: 'place' } : {};
+const GOFO_ROW = /\bGOFO\b|^(?:your package is being prepared by the sender|arrived at sorting center$|the package left sorting center$|the driver is out for delivery$)/i;
+const GOFO_CLOCK = 'Asia/Shanghai';
+function gofoClock(event: CarrierEvent): void {
+  const time = GOFO_ROW.test(event.description ?? '') && event.local_time ? isoTime(event.local_time, GOFO_CLOCK)?.iso : undefined;
+  if (time) Object.assign(event, { time, time_zone: GOFO_CLOCK, time_zone_basis: 'carrier' });
 }
 
 export function parseOmgoTrackingJson(json: string, rawNumber: string): CarrierResult {
@@ -105,7 +104,7 @@ export function parseOmgoTrackingJson(json: string, rawNumber: string): CarrierR
     const event: CarrierEvent = { description, ...clock(scan.time),
       ...(clean(scan.location) ? { location: clean(scan.location) } : {}),
       ...(stage ? { stage, stage_source: mapped ? 'carrier_map' : wording!.source } : {}) };
-    Object.assign(event, gofoSiteClock(event, country));
+    if (country === 'FR') gofoClock(event);
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
