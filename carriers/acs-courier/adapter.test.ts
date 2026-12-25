@@ -165,6 +165,14 @@ describe('ACS Courier HTTP adapter', () => {
     }
   });
 
+  it('reads a parcel its sender sends to a pickup point as on its way there', () => {
+    const payload = fixture('failed-attempt');
+    payload.items[0]!.statusHistory[5]!.info = "POINT PICKUP-SENDER'S REQUEST";
+    const result = parseAcs(payload, ATTEMPTED);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: "Not delivered (POINT PICKUP-SENDER'S REQUEST)" });
+    expect(result).not.toHaveProperty('pickup_point');
+  });
+
   it('keeps the estimated day only while the parcel moves and the day is still ahead', () => {
     const moving = fixture('failed-attempt');
     moving.items[0]!.statusHistory = moving.items[0]!.statusHistory.slice(0, 4);

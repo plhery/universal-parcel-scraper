@@ -68,8 +68,9 @@ its reason after the scan's wording, unless it is an e-mail address. ACS's [web 
 document](https://www.acscourier.net/media/syoaswsf/acs-web-services.pdf) lists the reasons with
 their status and settles that a charge refused or unpaid and a parcel not accepted are a refusal
 rather than a failed round, and that a parcel ordered to be collected at the office waits at the
-branch of that scan. The adapter reads none of the notes, which repeat the recipient, the
-sender or branch phone fields, the progress rail or the summary delivery date.
+branch of that scan. A parcel sent to a pickup point at the sender's request, a reason the document
+does not list, is on its way there. The adapter reads none of the notes, which repeat the recipient,
+the sender or branch phone fields, the progress rail or the summary delivery date.
 
 ## Limitations
 
