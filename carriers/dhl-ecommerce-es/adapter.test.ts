@@ -263,6 +263,39 @@ describe('DHL eCommerce Iberia parser', () => {
     expect(parseDhlEcommerceEs(clone(), NUMBER).events?.find((event) => event.provider_code === 'ES')?.stage).toBe('in_transit');
   });
 
+  it('keeps a parcel waiting at its ServicePoint when the way there is written after the arrival', () => {
+    const payload = clone();
+    const [, arrival, way] = payload.Tracking;
+    payload.Tracking = [{ ...way!, Date: arrival!.Date, Time: '23:10' }, ...payload.Tracking.filter((row) => row !== way).slice(1)];
+    const result = parseDhlEcommerceEs(payload, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: POINT, last_status_text: arrival!.Description });
+    expect(result.events?.[0]).toMatchObject({ provider_code: 'ES', stage: 'ready_for_pickup', stage_source: 'none' });
+  });
+
+  it('waits at the ServicePoint after a "Delivered" written minutes before the arrival there', () => {
+    const payload = clone();
+    const arrival = payload.Tracking[1]!;
+    payload.Tracking = [arrival, { ...payload.Tracking[2]!, Code: 'R', SolutionCode: 'REP', Description: 'Delivered' }, ...payload.Tracking.slice(5)];
+    expect(parseDhlEcommerceEs(payload, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: POINT,
+      last_status_text: arrival.Description });
+  });
+
+  it('reads the scans after the start of a return as the way back, whose delivery is the sender\'s', () => {
+    const scan = (Code: string, Description: string, Town: string, Time: string) => ({ Date: '20/03/2026', Time, Description, Code, Town });
+    const payload = clone();
+    const back = [scan('ZZZ', 'Departed from', 'Barcelona', '18:00'), scan('RT', 'Shipment being returned to sender', 'Valencia', '12:00'),
+      scan('ZZZ', 'Arrived at', 'Valencia', '09:00')];
+    payload.Tracking = back;
+    const moving = parseDhlEcommerceEs(payload, NUMBER);
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Departed from Barcelona' });
+    expect(moving.events?.map((event) => [event.stage, event.return_state])).toEqual([['exception', 'under_way'], ['exception', undefined], ['in_transit', undefined]]);
+    payload.Tracking = [scan('R', 'Delivered', 'Barcelona', '20:00'), ...back];
+    expect(parseDhlEcommerceEs(payload, NUMBER)).toMatchObject({ current_stage: 'returned' });
+    // A round where the return was announced brings the parcel to its recipient after all.
+    payload.Tracking = [scan('A', 'Out for delivery', 'Valencia', '18:00'), ...back.slice(1)];
+    expect(parseDhlEcommerceEs(payload, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery' });
+  });
+
   it('leaves a malformed clock out and never guesses one', () => {
     const payload = clone();
     payload.Tracking[0]!.Date = '31/02/2026';

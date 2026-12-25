@@ -2,6 +2,7 @@ import { isCttExpressTrackingNumber } from '../../core/detection/cttExpress.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -13,8 +14,8 @@ const MAX_SCANS = 1_000;
 const MAX_EVENTS = 100;
 /** Stages that end a parcel's journey; a later notice does not undo them. */
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
-/** A later delivery round or failed attempt shows the journey had not ended. */
-const ROUND: readonly Stage[] = ['out_for_delivery', 'failed_attempt'];
+/** A later delivery round, failed attempt or wait at a ServicePoint shows the journey had not ended. */
+const ROUND: readonly Stage[] = ['out_for_delivery', 'failed_attempt', 'ready_for_pickup'];
 /** The registration scan is filed under head office, which is not a place. */
 const HEAD_OFFICE = new Set(['central', 'center', 'centro']);
 
@@ -139,16 +140,18 @@ export function parseDhlEcommerceEs(payload: unknown, rawNumber: string): Carrie
   }
   // The shipment's data can reach DHL after the parcel: hours after the pickup, the day after an arrival. It then keeps
   // the stage of the scan before it, and the parcel's newest scan stands. So does a note on the delivery ("Additional
-  // instructions for the delivery have been updated").
+  // instructions for the delivery have been updated"), and the way to the ServicePoint written after the arrival there.
   const papers = new Set<CarrierEvent>();
   let before: Stage | undefined;
   for (const event of [...events].reverse()) {
-    if ((event.provider_code === 'DOC' || isDhlEcommerceEsNote(event.provider_code)) && before) {
+    if (before && (event.provider_code === 'DOC' || isDhlEcommerceEsNote(event.provider_code)
+      || (event.provider_code === 'ES' && before === 'ready_for_pickup'))) {
       Object.assign(event, { stage: before, stage_source: 'none' });
       papers.add(event);
     }
     before = event.stage ?? before;
   }
+  readAnnouncedReturn(events, { starts: (event) => event.provider_code === 'RT' });
   const latest = events.find((event) => !papers.has(event))!;
   const final = events.findIndex((event) => event.stage && FINAL.includes(event.stage));
   const reopened = events.slice(0, Math.max(final, 0)).some((event) => event.stage && ROUND.includes(event.stage));

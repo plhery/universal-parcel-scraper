@@ -47,10 +47,14 @@ the gateway behind its customer tracking page. German DHL Paket is
   it keeps that scan's stage; alone it is the registration. A note that the delivery's
   instructions changed (`OBS`) moves nothing and keeps the stage before it too.
 - A delivery stays the current stage when a notice follows it, but not when a
-  later delivery round or failed attempt shows it came early.
+  later delivery round, failed attempt or arrival at a ServicePoint shows it came
+  early: "Delivered" can be written minutes before the parcel starts to wait there.
+- The scans after "Shipment being returned to sender" (`RT`) are the way back once one is
+  at another place, and a delivery there is the sender's.
 - "On its way to our DHL ServicePoint" (`ES`) straight after "Out for delivery"
   is the round taking the parcel there: out for delivery. After a failed
-  attempt it stays in transit. The recipient's request for a ServicePoint
+  attempt it stays in transit, and written after the arrival there it leaves
+  the parcel waiting. The recipient's request for a ServicePoint
   (`SPO`), written at the minute of its result (`AS`) and listed after it, is
   put first.
 - The weight is shown in kilos, and the page's product is the service. The country is that of the
