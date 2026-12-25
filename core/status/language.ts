@@ -513,6 +513,11 @@ const COLLECTED_BY_CARRIER = new RegExp(String.raw`\b(?:by|from|par|de|du|vom|vo
  */
 const WAYBILL_CREATED = /^(?:the |your |a |new )?(?:(?:air ?|e )?way ?bill|awb|(?:shipping |shipment )?label(?: for (?:the |your |this )?(?:parcel|package|shipment|item|order))?)(?: (?:number|no\.?|#))? (?:(?:has (?:now )?been|have (?:now )?been|was|is) )?(?:successfully )?(?:generated|created|issued|printed)(?: successfully)?(?: for [a-z0-9#&./]+)?(?=$|[\s,;:.!?])/;
 /**
+ * USPS's notice that it has the sender's data but not the parcel, as lines and other posts copy it: "Pre-Shipment, USPS
+ * Awaiting Item", "Pre-Shipment Info Sent to USPS, USPS Awaiting Item", "Pre-Shipment Info Sent to Norway".
+ */
+const PRE_SHIPMENT = /^pre[ -]?shipment(?: info(?:rmation)? sent to [a-z][a-z .'-]{1,40})?(?:, [a-z][a-z .'-]{1,40} awaiting item)?\.?$/;
+/**
  * The parcel ready for the courier to collect or the sender to post, after its label ("… and the package is ready for
  * collection or mailing"): still with the sender, not at a counter for the recipient.
  */
@@ -841,6 +846,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Every rule below reads only what happened, never a delivery still to come.
   const reported = deliveryForecastRemainder(text);
   if (reported !== undefined) return reported ? trackingLanguageStage(reported) : undefined;
+  if (PRE_SHIPMENT.test(text)) return 'registered';
   // A waybill or label generated is registration, unless the rest of the scan
   // reports more: "Waybill generated, departed facility" is in transit. Postal Ninja opens Melhor Envio's label row
   // with "Added to the system.".

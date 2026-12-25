@@ -629,6 +629,7 @@
     {"wording": "Processing at Transit Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility", "note": "SpeedX's scan, relayed."},
     {"wording": "Arrival at Designated Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility", "note": "SpeedX's \"Arrival at Destination Facility\", relayed."},
     {"wording": "Parcel processed by carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility", "note": "SpeedX's \"Processing at Designated Facility\", relayed."},
+    {"wording": "Item Successfully Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered", "note": "SpeedX's delivery, relayed at the second of its own scan."},
     {"wording": "Item Out For Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery", "note": "SpeedX's round, relayed."}
   ]
 }

@@ -170,6 +170,6 @@ export const huahanPartnerZone = (description: string, location = ''): string | 
     : EVRI_ROW.test(description.trim()) ? 'Europe/London'
       : !location && description.trim().toLowerCase() === GOFO_LABEL ? 'America/Los_Angeles' : POST_NOTICES[description.trim().toLowerCase()] ?? null;
 
-/** USPS's notice that it has the sender's data, which USPS dates by its day alone and HuaHan relays at midnight: that day. */
+/** USPS's notices that it has the sender's data and awaits the item, which USPS dates by the day alone and HuaHan relays at midnight: that day. */
 export const huahanDayAlone = (description: string, local: string): string =>
-  /^pre-shipment info sent to usps\b/i.test(description) && local.endsWith('T00:00:00') ? local.slice(0, 10) : local;
+  /^pre-shipment(?: info sent to usps\b|, usps awaiting item$)/i.test(description) && local.endsWith('T00:00:00') ? local.slice(0, 10) : local;
