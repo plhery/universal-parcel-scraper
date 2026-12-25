@@ -181,6 +181,18 @@ describe('TopYou HTTP adapter', () => {
     ]);
   });
 
+  it('takes the depot iMile’s sentence names for a relayed scan without a place, and no depot’s code', () => {
+    const placed = (record: string, location: string | null = null) => parseTopyou(changed('in-transit', (track) => {
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push({ ...last, id: '900010', changeDate: '2026/04/18 06:18:31', location, record, status: '20' });
+    }), IN_TRANSIT).events![0]!.location;
+    expect(placed('Delivery, Your order has arrived at Exampletown01')).toBe('Exampletown01');
+    expect(placed('In Transit, Your order has been shipped from iMile Exampletown DC Center.')).toBe('iMile Exampletown DC Center');
+    expect(placed('Received, 【iMile Exampletown DC Center】Your order has been received.')).toBe('iMile Exampletown DC Center');
+    expect(placed('Delivery, Your order has arrived at Exampletown01', 'Example City')).toBe('Example City');
+    for (const none of ['Delivery, Your order has arrived at DEU D', 'Delivery, Your order has assigned delivery driver.']) expect(placed(none)).toBeUndefined();
+  });
+
   it('reads its "undeliverable and will be destroyed" beside iMile’s unfinished round as that round, on China’s clock', () => {
     const relayed = (reason: string) => parseTopyou(changed('in-transit', (track) => {
       const last = track.trackInfo!.at(-1)!;

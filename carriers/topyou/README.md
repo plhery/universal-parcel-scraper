@@ -80,7 +80,7 @@ undeliverable and will be destroyed" (35) comes at the second of iMile's "Route 
 iMile brings the parcel on a later round, so it is transit, shown as "Delivery round not completed"; a
 wording under 35 that no rule knows is an exception. iMile's scans, in Germany, come as iMile's label for the step,
 a comma and iMile's sentence ("Delivery, Our delivery associate is out for delivery."), and iMile's
-own map stages the sentence. CTT Express's, in Spain, come as CTT's label alone or before a comma and CTT's sentence,
+own map stages the sentence, whose depot is the scan's place when TopYou gives none. CTT Express's, in Spain, come as CTT's label alone or before a comma and CTT's sentence,
 and CTT's own map stages the label. After its "En devolución" the parcel goes back to the sender, so a delivery then is
 the return's end. The end of iMile's attempt after the driver's reason is that attempt told again, and
 after "Route not completed" it is the parcel back at the station, as in iMile's own results. DPD's scans in Austria come in DPD Austria's English wording, up to

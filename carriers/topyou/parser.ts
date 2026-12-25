@@ -8,7 +8,7 @@ import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { alpha3Country } from '../../places/alpha3.js';
-import { isRelayed, isRelayedDelivery, lastmileNumber, readAttemptEnds, shownWording, startsCttReturn, topyouStage, withoutLastmile } from './status.js';
+import { imileRelayDepot, isRelayed, isRelayedDelivery, lastmileNumber, readAttemptEnds, shownWording, startsCttReturn, topyouStage, withoutLastmile } from './status.js';
 
 export const PROVIDER = 'TopYou';
 // A long history is a few kilobytes.
@@ -123,7 +123,7 @@ function projectRow(row: Record<string, unknown>): { key: string; clock: string;
   const relayed = isRelayed(description);
   const clock = scanClock(row, description, relayed || UTC_MILESTONE.test(description));
   // TopYou's own scans state China's offset; the delivery carriers' relayed scans state another or the same.
-  const location = place(row, text(row, 'timeZone', 8) === OWN_OFFSET && !relayed);
+  const location = place(row, text(row, 'timeZone', 8) === OWN_OFFSET && !relayed) || imileRelayDepot(description);
   const staged = topyouStage(code, description);
   const shown = shownWording(description);
   const event: CarrierEvent = {

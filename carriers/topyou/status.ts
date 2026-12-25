@@ -5,7 +5,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import type { CarrierEvent } from '../../core/result/index.js';
 import { classifyCttExpressStatus } from '../ctt-express/status.js';
 import { imileLabelledStage, imilePutOff } from '../imile/status.js';
-import { IMILE_AT_STATION } from '../imile/wording.js';
+import { IMILE_AT_STATION, imileSentenceDepot } from '../imile/wording.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -94,6 +94,10 @@ export function readAttemptEnds(events: readonly CarrierEvent[]): void {
 
 /** Whether TopYou relays the scan from iMile: iMile's step label and a sentence iMile's map knows. */
 export const isImileRelay = (wording: string): boolean => imileRelayStage(wording) !== undefined;
+
+/** The depot a scan relayed from iMile names after iMile's step label: "Delivery, Your order has arrived at Exampletown01". */
+export const imileRelayDepot = (wording: string): string => (isImileRelay(wording)
+  ? imileSentenceDepot(wording.replace(/^[a-z][a-z ]{2,30}, /i, '')) : '');
 
 // GOFO's scans TopYou relays in English, in France, Italy and the Netherlands: its regional depot,
 // sorting centre, local depot, delivery round and delivery ("Delivered by Hand to Recipient."). TopYou's own first-mile sorting scans name the first mile.

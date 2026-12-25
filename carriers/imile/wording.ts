@@ -63,3 +63,16 @@ export function imileDisplayWording(wording: string, location: string): string {
 export function withoutOperator(wording: string): string {
   return wording.replace(OPERATOR, '');
 }
+
+// The depot a sentence names: "Your order has arrived at Exampletown01", "Your order has been shipped from iMile Exampletown DC
+// Center.", or the one it opens with, "【iMile Exampletown DC Center】Your order has been received.".
+const DEPOT = /^【([^【】]{2,60})】\s*Your order\b|^Your order has (?:arrived at|been shipped from) ([^【】,，]{2,60}?)\.?$/i;
+// A depot by its code alone, "DEU D", which names no town.
+const DEPOT_CODE = /^[A-Z]{2,4}(?:[ -][A-Z]{1,3}\d{0,2})?$/;
+
+/** The depot iMile's sentence names, for a carrier that relays the sentence without a place; nothing for a depot's code. */
+export function imileSentenceDepot(sentence: string): string {
+  const [, opening, named] = DEPOT.exec(sentence.trim()) ?? [];
+  const depot = (opening ?? named ?? '').trim();
+  return DEPOT_CODE.test(depot) ? '' : depot;
+}
