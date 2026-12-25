@@ -636,6 +636,12 @@ describe('locatePlace', () => {
     expect(place('Москва')).toMatchObject({ country: 'RU', name: 'Moscow' });
     expect(place('Київ 01001')).toMatchObject({ country: 'UA', name: 'Kyiv' });
     expect(place('МОСКВА')).toMatchObject({ country: 'RU', name: 'Moscow' });
+    // A small town too, and one whose first word another town is called.
+    expect(place('Печора, Russia')).toMatchObject({ precision: 'city', country: 'RU', name: 'Pechora' });
+    expect(place('Обь, Russia')).toMatchObject({ precision: 'city', country: 'RU', latitude: 54.989 });
+    expect(place('Лесной Городок, Russia')).toMatchObject({ country: 'RU', name: 'Lesnoy Gorodok' });
+    // A name several towns share says none of them.
+    expect(place('Первомайский, Russia')).toBeNull();
   });
 
   it('keeps the North Caucasus on Moscow’s clock, and Astrakhan on its own', () => {
@@ -662,6 +668,9 @@ describe('locatePlace', () => {
     expect(place('กรุงเทพมหานคร')).toMatchObject({ country: 'TH', name: 'Bangkok' });
     expect(place('เชียงใหม่')).toMatchObject({ country: 'TH', name: 'Chiang Mai' });
     expect(place('หาดใหญ่ 00000')).toMatchObject({ country: 'TH', name: 'Hat Yai' });
+    // Small towns too.
+    expect(place('ΕΥΚΑΡΠΙΑ', ['GR'])).toMatchObject({ country: 'GR', latitude: 40.688 });
+    expect(place('ปากช่อง', ['TH'])).toMatchObject({ country: 'TH', name: 'Pak Chong' });
   });
 
   it('reads a town a carrier names after the city it serves as that town', () => {

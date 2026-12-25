@@ -38,6 +38,8 @@ const CHINESE_COUNTRIES = new Set(['CN', 'HK', 'MO', 'TW']);
 const CYRILLIC_COUNTRIES = new Set(['RU', 'BY', 'UA', 'KZ', 'KG', 'TJ', 'MN', 'BG', 'RS', 'MK']);
 const GREEK_COUNTRIES = new Set(['GR', 'CY']);
 const THAI_COUNTRIES = new Set(['TH']);
+// Their small towns too: a name in the country's own script is no word of another country's scans ("Печора").
+const ALPHABET_COUNTRIES = new Set([...CYRILLIC_COUNTRIES, ...GREEK_COUNTRIES, ...THAI_COUNTRIES]);
 const SKIPPED_FEATURES = new Set(['PPLH', 'PPLQ', 'PPLW', 'PPLCH']);
 // Chinese carriers lead with the province ("广东省深圳市"); GeoNames names them only in English.
 const CHINESE_PROVINCES = {
@@ -118,9 +120,11 @@ const alternatesFrom = (country) => (MULTILINGUAL.has(country) ? BILINGUAL_FROM 
  */
 function alternateKeys(id, alternates, country, population, primary) {
   const keys = new Set();
-  if (Number(population) < alternatesFrom(country)) return keys;
+  const small = Number(population) < alternatesFrom(country);
+  if (small && !ALPHABET_COUNTRIES.has(country)) return keys;
   const printed = printedNames.get(id);
   for (const other of alternates.split(',')) {
+    if (small && !native(other, country)) continue;
     if (latin(other) && other === other.toLowerCase() ? !CHINESE_COUNTRIES.has(country)
       : !printed?.has(other) || !(latin(other) || native(other, country))) continue;
     // Three Latin letters are a code or a stray transliteration more often
@@ -189,7 +193,7 @@ const countryLanguages = new Map(lines(await readFile(await download('countryInf
   .map(([code, , , , , , , , , , , , , , , languages]) => [code, new Set([...PRINTED_LANGUAGES, ...languages.split(',').map((language) => language.split('-')[0])])]));
 // The languages carriers print, for each place large enough for other names.
 const printedLanguages = new Map([...cities, ...[...dumps.values()].flat()]
-  .filter(([, , , , , , , , country, , , , , , population]) => Number(population) >= alternatesFrom(country))
+  .filter(([, , , , , , , , country, , , , , , population]) => ALPHABET_COUNTRIES.has(country) || Number(population) >= alternatesFrom(country))
   .map(([id, , , , , , , , country]) => [id, countryLanguages.get(country) ?? new Set(PRINTED_LANGUAGES)]));
 const printedNames = new Map();
 const alternateNames = spawn('unzip', ['-p', await download('alternateNamesV2.zip', 'https://download.geonames.org/export/dump/alternateNamesV2.zip'), 'alternateNamesV2.txt']);

@@ -72,8 +72,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   named in Japanese ("営業所", or a word in kana) is in no other country, unless it names a
   world city. A site whose Chinese name places nothing is placed by the English after it in brackets, a country's
   code opening it naming the town's country ("…航空站点（BE Liege …）").
-- A larger town of a country written in Cyrillic, Greek or Thai also matches by its names in
-  that script ("Тюмень", "ΑΘΗΝΑ", "เชียงใหม่"). Thai's vowel and tone marks are part of its words.
+- A town of a country written in Cyrillic, Greek or Thai also matches by its names in
+  that script, however small ("Тюмень", "ΑΘΗΝΑ", "เชียงใหม่"). Thai's vowel and tone marks are part of its words.
 - A country also goes by its Chinese or Japanese name ("日本"), Taiwan as Chinese posts write
   it, as part of China ("中国台湾") or in its formal characters ("臺灣"), and a few others as
   Chunghwa Post does ("英國及北愛爾蘭").
