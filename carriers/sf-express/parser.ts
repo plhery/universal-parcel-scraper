@@ -131,10 +131,14 @@ const PICKUP_SITES: ReadonlyMap<string, RegExp> = new Map([
   ['125', /\bpick up your shipment at\s*【([^【】]*\p{L}[^【】]*)】/iu],
   ['657', /\bSF CVS\s*[(（]\s*([^()（）]*\p{L}[^()（）]*?)\s*[)）]/iu],
 ]);
+// A store's brackets can hold its address and phone too: "SF CVS (<store>，<address>，联系电话：<phone>)".
+const STORE_PHONE = /\s*[，,]?\s*(?:联系电话|聯繫電話|contact (?:number|phone))\s*[:：].*$/isu;
 /** The locker or store a waiting parcel's remark names, its address on the next line when the remark gives one. */
 function pickupSite(remark: string, code: string): string | undefined {
-  const site = PICKUP_SITES.get(code)?.exec(remark)?.[1];
-  return site?.split(ADDRESS).map((part) => clean(part, 200)).filter(Boolean).join('\n');
+  const site = PICKUP_SITES.get(code)?.exec(remark)?.[1]?.replace(STORE_PHONE, '');
+  const parts = site?.split(ADDRESS) ?? [];
+  const [name = '', address = ''] = parts.length === 1 && code === '657' ? parts[0]!.split(/[，,](.*)/su) : parts;
+  return [name, address].map((part) => clean(part, 200)).filter(Boolean).join('\n') || undefined;
 }
 
 // A courier's remark names them and gives their number: "… is being delivered by <name> (contact

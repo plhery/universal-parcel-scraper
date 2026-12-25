@@ -251,6 +251,9 @@ describe('SF Express public route parsing', () => {
     expect(parse(waiting('125', LOCKER), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例丰巢柜' });
     expect(parse(waiting('657', STORE), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例便利店' });
     expect(parse(waiting('125', LOCKER.replace('柜】', '柜，Address：示例路1号】')), NUMBER).pickup_point).toBe('示例丰巢柜\n示例路1号');
+    // A store's address and phone in the same brackets: the phone is no part of where it stands.
+    expect(parse(waiting('657', STORE.replace('便利店', '便利店，示例市示例镇示例路1号，示例超市隔壁，联系电话：13000000000')), NUMBER).pickup_point)
+      .toBe('示例便利店\n示例市示例镇示例路1号，示例超市隔壁');
     const collected = waiting('125', LOCKER);
     collected.result[0]!.signed = true;
     collected.result[0]!.routes.push(copy().result[0]!.routes.at(-1)!);
