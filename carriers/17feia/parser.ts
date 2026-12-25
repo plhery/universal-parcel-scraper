@@ -49,8 +49,8 @@ const ROAD_COUNTRIES: Readonly<Record<string, string>> = {
  */
 const stampedHere = (label: string, local: string): boolean => !local.endsWith(':00') && label !== '' && label !== DELIVERED_LABEL
   && !Object.hasOwn(ROAD_COUNTRIES, label) && seventeenFeiaLabelStage(label, '') !== undefined;
-/** A line's system name where a place would go, as "DE-DHL-server" on a domestic return: no place. */
-const SYSTEM_PLACE = /-server$/i;
+/** A line's system name where a place would go, as "DE-DHL-server" on a domestic return, or DPD's own: no place. */
+const SYSTEM_PLACE = /-server$|^DPD$/i;
 // States whose places keep different clocks, so a state does not settle a clock's zone.
 const SPLIT_STATES = new Set(['AK', 'AZ', 'FL', 'ID', 'IN', 'KS', 'KY', 'MI', 'ND', 'NE', 'NV', 'OR', 'SD', 'TN', 'TX']);
 const MAX_ROWS = 500;
@@ -146,9 +146,10 @@ function projectRow(row: unknown, readAt: number, partner: string | undefined): 
   const places = [text(row, 'location', 200), text(row, 'city', 200)].filter((part) => part && !SYSTEM_PLACE.test(part));
   const place = places.find((part) => part.toUpperCase() !== country) ?? places[0]
     ?? (Object.hasOwn(ROAD_COUNTRIES, label) ? ROAD_COUNTRIES[label]! : '');
-  // A relayed place often ends with its country already, as `Town, MA, US` or `FR`.
+  // A relayed place often ends with its country already, as `Town, MA, US`, `FR` or `Town (FR)`.
   const parts = place.split(/,\s*/);
-  const written = parts.at(-1)?.toUpperCase() === country ? parts.pop()! : /^[A-Z]{2}$/.test(country) ? country : '';
+  const written = parts.at(-1)?.toUpperCase() === country ? parts.pop()!
+    : /^[A-Z]{2}$/.test(country) && !place.endsWith(`(${country})`) ? country : '';
   const postcode = text(row, 'postalCode', 16);
   const location = [...parts, /\d/.test(postcode) && parts.some(Boolean) && !place.includes(postcode) ? postcode : '', written].filter(Boolean).join(', ');
   const staged = seventeenFeiaStage(label, description);
