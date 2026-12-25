@@ -679,6 +679,36 @@
       "firstSeen": "2026-12-24",
       "template": "arrived_facility",
       "note": "The last mile's warehouse in the United States, half a day after its hub sent the parcel on."
+    },
+    {
+      "code": "2",
+      "wording": "Your Colissimo is being processed at the local sorting site.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "at_sorting_center",
+      "note": "La Poste's local sorting site, on the morning of the delivery or the day before."
+    },
+    {
+      "code": "2",
+      "wording": "Your parcel has arrived at its delivery hub. We are preparing its delivery.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "preparing_delivery",
+      "note": "La Poste's delivery site getting the parcel ready for the round, read as La Poste's own map reads it."
+    },
+    {
+      "code": "3",
+      "wording": "Your parcel has been delivered in your letter box.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "delivered_mailbox",
+      "note": "La Poste's delivery to the letter box."
     }
   ]
 }

@@ -184,6 +184,10 @@ describe('Deppon history', () => {
     expect(read(estimate, track('2026-03-11 09:00:00', 'ORDER_CANCEL', '您的订单已取消'), track('2026-03-10 09:00:00', 'SHOUTCAR', '下单成功')))
       .toMatchObject({ current_stage: 'exception', expected_delivery: null });
     expect(read(track('2026-03-12 09:00:00', 'ERROR', '收方客户拒收：其他,快递员:示例'), arrival)).toMatchObject({ current_stage: 'exception' });
+    const refused = [track('2026-03-12 09:00:00', 'FAILED', '客户拒签，货物退回中'), track('2026-03-12 09:00:00', 'OPERATETRACK', '此单转寄最新网点中，请耐心等待'), arrival];
+    expect(read(...refused)).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map' });
+    // The branch sends it on: a scan after it says no more than that the parcel moves.
+    expect(read(track('2026-03-12 20:00:00', 'DEPARTURE', '离开示例经营分部，下一部门示例转运场'), ...refused)).toMatchObject({ current_stage: 'in_transit' });
     expect(read(track('2026-03-12 09:00:00', 'ERROR', '暂未联系上客户（电话无人接听）,快递员:示例'), arrival)).toMatchObject({ current_stage: 'failed_attempt' });
     expect(read(track('2026-03-13 09:00:00', 'OPERATETRACK', '此单换新单号退回新网点中，请耐心等待。新单号为：DPK000000000002'),
       track('2026-03-12 09:00:00', 'SIGNED', '正常签收'), arrival)).toMatchObject({ status: 'exception', current_stage: 'returned' });

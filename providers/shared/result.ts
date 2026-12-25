@@ -332,8 +332,8 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // their recipient, as a provider relays it with a non-breaking hyphen: "ULD breakdown completed, awaiting pick‑up in" a place.
   if (/^uld breakdown completed, awaiting pick[-\u2010\u2011]?up in [^,]{1,40}$/iu.test(description)) return 'in_transit';
   // myBRT's progress bar, as a provider relays it: the shipment handed to BRT, which BRT's own page calls its collection
-  // (RITIRATA). "Consegnata" names the hand-over to BRT, not the delivery.
-  if (/^spedizione consegnata a brt[.!]?$/i.test(description)) return 'accepted';
+  // (RITIRATA). "Consegnata" names the hand-over to BRT, not the delivery, and so does its English, "Shipment delivered to BRT".
+  if (/^(?:spedizione consegnata a|shipment delivered to) brt[.!]?$/i.test(description)) return 'accepted';
   // CTT's code 14, the parcel waiting at its pickup point, as CTT's own map reads it, which Ship24 relays with CTT's
   // description after the title ("No ponto de entrega - Chegou ao ponto de entrega."). Other carriers' "chegou ao ponto
   // de entrega" names the station their courier leaves from.
