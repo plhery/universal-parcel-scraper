@@ -1,4 +1,3 @@
 {
-  "tracks[].channel_entity": "The line the shipment goes by. Only a made-up reply fills it, so whether it names a service or a subcontractor isn't known.",
   "tracks[].track[].attachment[].*": "Files put beside a scan."
 }

@@ -17,8 +17,9 @@ by rail and truck, cleared and delivered to the door. Its site is www.chaodajian
 - A waybill can be asked by its waybill, warehouse (入仓号) or customer order number. Waybills whose numbers do not
   include the one asked are refused, as are several waybills under one warehouse or order number. Asked by another of
   its numbers, the waybill number is kept as the shipment number.
-- Rows give no zone: each keeps its wall clock in `local_time`. A row's site code is kept as its location. The
-  service, the customer order number and the rows' attachments are not kept.
+- Rows give no zone: each keeps its wall clock in `local_time`. A row's site code is kept as its location, and
+  `channel_entity`, which the view heads as the means of transport, as the service. The customer order number and
+  the rows' attachments are not kept.
 
 ## Limitations
 

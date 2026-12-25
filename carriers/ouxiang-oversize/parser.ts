@@ -62,8 +62,9 @@ function eventOf(row: unknown, index: number): { index: number; event: CarrierEv
 /**
  * The reply for one number. An empty `tracks` is not found; another code is an inconclusive refusal. Of the waybills
  * listed, those whose waybill, warehouse or customer order number is the one asked are kept; none is a reply for
- * another number, several different ones are ambiguous. Rows keep their wall clock, newest first. The service and the
- * customer order number stay behind, as do the rows' attachments.
+ * another number, several different ones are ambiguous. Rows keep their wall clock, newest first. `channel_entity` is
+ * the service, which the view heads as the means of transport. The customer order number and the rows' attachments stay
+ * behind.
  */
 export function parseOuxiang(payload: unknown, raw: string): CarrierResult {
   const number = normalizeOuxiangNumber(raw);
@@ -97,6 +98,7 @@ export function parseOuxiang(payload: unknown, raw: string): CarrierResult {
   const worded = (status ? ouxiangStage(status) : null)
     ?? (events[0]?.stage ? { stage: events[0].stage as Stage, source: events[0].stage_source! } : null);
   const destination = countryCode(clean(waybill.country, 60));
+  const service = named(waybill.channel_entity, 80);
   const shipment = numbers(waybill)[0];
   return {
     status: worded ? languageStageStatus(worded.stage) : 'unknown',
@@ -106,6 +108,7 @@ export function parseOuxiang(payload: unknown, raw: string): CarrierResult {
     ...(events[0] ? { last_update_local: events[0].local_time } : {}),
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(shipment && shipment !== number ? { shipment_number: shipment } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
