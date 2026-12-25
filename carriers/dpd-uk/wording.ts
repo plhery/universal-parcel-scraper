@@ -1,5 +1,7 @@
 // The driver's name after "Your driver", as in "Your driver Sample won't be back today" or "Your DPD driver Sample has been delayed".
-const DRIVER = /\b(your (?:dpd )?driver)\s+(?!(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)[^.,;!?]{1,60}?(?=\s+(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)/gi;
+const DRIVER = /\b(your (?:dpd )?driver)\s+(?!(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)([^.,;!?]{1,60}?)(?=\s+(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)/gi;
+// The summary while the parcel is on its round: "Your Sample Shop order will be delivered today by Sample, your DPD driver, between 10:14 and 11:14."
+const ROUND_BY = /\b(will be delivered today by)\s+([^,;]{1,60}),\s+(your dpd driver)\b/i;
 
 // Who a delivery was handed to or signed by, after "delivered". A return to the sender names no one.
 const TAKER = /(\bdelivered)\s+(?:to\s+.+|and\s+signed\s+(?:for\s+)?by\s+.+|signed\s+(?:for\s+)?by\s+.+)$/i;
@@ -7,8 +9,14 @@ const TO_SENDER = /\bdelivered (?:back )?to (?:the )?(?:sender|shipper)\b/i;
 
 /** A sentence without the driver or the person it names, as the map and the identity policy read it. */
 export function withoutNames(sentence: string): string {
-  const text = sentence.replace(DRIVER, '$1');
+  const text = sentence.replace(DRIVER, '$1').replace(ROUND_BY, '$1 $3');
   return TO_SENDER.test(text) ? text : text.replace(TAKER, '$1');
+}
+
+/** The driver a sentence names, or an empty string. */
+export function driverIn(sentence: string): string {
+  const name = (ROUND_BY.exec(sentence)?.[2] ?? [...sentence.matchAll(DRIVER)][0]?.[2] ?? '').trim();
+  return /^\p{Lu}/u.test(name) ? name : '';
 }
 
 // The account a return goes back to, by its name: "Your parcel is on its way back to Sample Shop". Back to DPD's depot,
@@ -23,12 +31,14 @@ export function signerIn(sentence: string): string {
 /**
  * A sentence as DPD UK's map reads it: in lower case with straight apostrophes and single
  * spaces, without its closing full stop, the time of its scan the summary appends, the hour the
- * round's notice gives for the delivery and later drops, or the name of the sender a return goes back to.
+ * round's notice gives for the delivery and later drops, the name of the sender a return goes back to, or the shop, the
+ * hour and the advice in the summary of a round.
  */
 export function dpdUkWording(sentence: string): string {
   return sentence.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
     .replace(/ at (?:[01]?\d|2[0-3]):[0-5]\d on [a-z]{3} \d{1,2} [a-z]+ \d{4}$/, '').replace(/[.!]+$/, '')
     .replace(/^(your parcel will be with you today) between (?:[01]?\d|2[0-3]):[0-5]\d and (?:[01]?\d|2[0-3]):[0-5]\d$/, '$1')
+    .replace(/^your (?:.{1,120} )?order (will be delivered today by your dpd driver)(?:[,.] .*)?$/, 'your order $1')
     .replace(BACK_TO_ACCOUNT, '$1 to the sender');
 }
 

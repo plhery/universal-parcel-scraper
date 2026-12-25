@@ -33,6 +33,7 @@
     "history",
     "location",
     "sender_name",
+    "courier_name",
     "delivery_partner",
     "delivery_tracking_number"
   ],
@@ -47,6 +48,7 @@
       "eta",
       "location",
       "sender_name",
+      "driver_name",
       "delivery_partner",
       "delivery_tracking_number"
     ],
@@ -56,6 +58,7 @@
       "location",
       "sender_name",
       "recipient_details",
+      "driver_name",
       "delivery_partner",
       "delivery_tracking_number"
     ],

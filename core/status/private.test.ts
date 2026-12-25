@@ -122,6 +122,9 @@ describe('private delivery details', () => {
     'The package was handed to Ann Example.. It is currently on the way for delivery',
     "First Mile Pickup: A courier has been assigned to pick up the goods. The courier's name is Ann Example, and contact information is 13000000000",
     'Created. Parcel created by Ann Example at AMS',
+    "We missed you. Your driver Al won't be back today but we'll be back Wed 28 October with your parcel",
+    'Your DPD driver Al has been delayed',
+    'Your Example Shop order will be delivered today by Al, your DPD driver, between 10:14 and 11:14.',
   ])('finds the courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(true);
   });
@@ -165,6 +168,9 @@ describe('private delivery details', () => {
     'The package has been given to our local partner, and it is on the way',
     'The parcel was not yet handed over to GLS.',
     'The shipment has been created by the sender',
+    "We missed you. Your driver won't be back today but you can still rearrange your delivery.",
+    'Your DPD driver has been delayed',
+    'Your order will be delivered today by your DPD driver',
   ])('finds no courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });

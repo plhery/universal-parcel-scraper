@@ -7,6 +7,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DpdUkTracker } from './adapter.js';
 import { sameInstantIdentityPolicy } from './identity.js';
 import { normalizeDpdUkNumber, parseDpdUkHistory, parseDpdUkReference } from './parser.js';
@@ -552,14 +553,35 @@ describe('DPD UK public history projection', () => {
     expect(project(payload).current_stage).toBe('returned');
   });
 
-  it("keeps the driver's name a scan gives", () => {
+  it("keeps the driver's name a scan gives, a field until the parcel moves on, unseen by people it is shared with", () => {
     const payload = fixture();
     payload.detail.data.trackingStatusCurrent = "We missed you. Your driver Sample won't be back today but we'll be back Wed 28 October with your parcel";
     payload.history.data[0].eventText = payload.detail.data.trackingStatusCurrent;
     const result = project(payload);
-    expect(result).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
+    expect(result).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map', courier_name: 'Sample',
       last_status_text: "We missed you. Your driver Sample won't be back today but we'll be back Wed 28 October with your parcel" });
     expect(result.events?.[0]).toMatchObject({ stage: 'failed_attempt', description: result.last_status_text });
+    expect(viewerText(result)).not.toContain('Sample');
+    payload.history.data.unshift({ eventDate: '2026-01-06 21:10:00', eventLocation: 'DPD', eventText: 'Your parcel is at our depot' });
+    payload.detail.data.trackingStatusCurrent = 'Your parcel is at our depot';
+    expect(project(payload)).toMatchObject({ current_stage: 'in_transit' });
+    expect(project(payload)).not.toHaveProperty('courier_name');
+    // A round without the driver's name has none to give.
+    payload.history.data[0].eventText = payload.detail.data.trackingStatusCurrent = "We missed you. Your driver won't be back today but you can still rearrange your delivery.";
+    payload.history.data.splice(1, 1);
+    expect(project(payload)).not.toHaveProperty('courier_name');
+  });
+
+  it("reads the round's summary, which names the shop, the driver and the hour, and hides it from people the parcel is shared with", () => {
+    const payload = fixture();
+    payload.history.data.shift();
+    payload.detail.data.trackingStatusCurrent = "Your Example Shop order will be delivered today by Sample, your DPD driver, between 10:14 and 11:14. Your one hour timeslot can't be changed";
+    const result = project(payload);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map', courier_name: 'Sample',
+      last_status_text: payload.detail.data.trackingStatusCurrent });
+    expect(viewerText(result)).not.toContain('Sample');
+    expect(statusMapAnswer({ carrier: 'dpd-uk', providerCode: null, description: payload.detail.data.trackingStatusCurrent }))
+      .toMatchObject({ kind: 'mapped', stage: 'out_for_delivery' });
   });
 
   it('maps the observed partner wording without assigning numeric codes', () => {

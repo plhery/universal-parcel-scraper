@@ -80,7 +80,9 @@ on HTTP.
   collection, the delivery; its words alone name no one, so elsewhere it keeps
   no stage.
 - Scans keep DPD UK's sentence, with the driver or the person who took the parcel
-  when it names them; a name after "signed for by" is `signed_by`. The map and the
+  when it names them; a name after "signed for by" is `signed_by`, and the driver's is
+  `courier_name` until the parcel moves on. The page's summary names the driver, the shop
+  and the hour while the parcel is on its round. The map and the
   identity policy read the sentence without the names. The round's notice gives
   the hour of the delivery, then drops it once the round is over. A depot scan
   is reworded as the parcel moves on: it has arrived at the depot, then is there

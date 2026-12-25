@@ -4,6 +4,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { windowEstimate } from '../../core/result/window.js';
@@ -13,7 +14,7 @@ import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { dpdNetworkZone, recorderPlace } from './clock.js';
 import { classifyDpdUkWording, COLLECTED } from './status.js';
-import { dpdUkWording, isDpdUkNotice, signerIn, withoutNames } from './wording.js';
+import { dpdUkWording, driverIn, isDpdUkNotice, signerIn, withoutNames } from './wording.js';
 
 export const PROVIDER = 'DPD UK';
 
@@ -105,6 +106,8 @@ const DELAYED = /^(?:there has been a delay with your delivery|there is a delay 
 const DAY_MOVED = /^(?:the parcel will now be delivered on an alternative date as requested|as requested, your parcel will now be delivered to your dpd pickup shop)$/;
 // Where a parcel is no longer expected, whatever its scans said before.
 const PAST_ESTIMATE: ReadonlySet<string | undefined> = new Set(['delivered', 'ready_for_pickup', 'exception', 'returned']);
+// Where a parcel has left its last round, whose driver is no longer the recipient's.
+const MOVED_ON: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs']);
 
 const dayOf = (text: string): DateTime => DateTime.fromFormat(text, 'd MMMM yyyy', { locale: 'en', zone: 'UTC' });
 const dayOfScan = (day: string): DateTime => DateTime.fromISO(day, { zone: 'UTC' });
@@ -303,6 +306,8 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   const estimate = stated ?? named;
   const issue = isRecord(detail.issueDetails) ? detail.issueDetails : {};
   const signer = current.stage !== 'delivered' ? '' : clean(signerIn(retained.find(event => event.stage === 'delivered')?.description ?? '') || signerIn(summary), 120);
+  // The driver of the round: the summary names them while they are on it, and a missed round's scan after it.
+  const drivers = [...(current.source !== 'none' && MOVED_ON.has(current.stage) ? [] : [summary]), ...sinceLastMove(retained).map(event => event.description!)];
   // On a parcel its sender hands in, a return among them, the reply does not say which side its consumer is.
   const consumer = isRecord(detail.consumer) && !handedIn ? detail.consumer : {};
   const receiver = clean(consumer.name, 160);
@@ -314,6 +319,7 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(handedIn ? { sender_name: null } : sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}), ...(signer ? { signed_by: signer } : {}),
+    ...courierFields(drivers.map(sentence => ({ name: driverIn(sentence) }))),
     ...partnerLeg(detail.partnerRef, number), ...(/^\d{10}$/.test(consignment) ? { shipment_number: consignment } : {}),
     ...(estimate ? { expected_delivery: estimate } : stated === undefined && !past ? { expected_delivery_withdrawn: true } : {}),
     ...(past ? {} : unreadEstimates({ estimatedDeliveryDate: named ? null : detail.estimatedDeliveryDate, 'issueDetails.issueDelayDays': issue.issueDelayDays })),

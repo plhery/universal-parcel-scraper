@@ -38,6 +38,8 @@ const VERIFIED_WORDING: Readonly<Record<string, Stage>> = {
   'return to consignor has been requested': 'exception',
   // It names the sender's account (`dpdUkWording`).
   'your parcel is on its way back to the sender': 'exception',
+  // The summary of a round, with the driver, the shop and the hour left out.
+  'your order will be delivered today by your dpd driver': 'out_for_delivery',
   'we have x-rayed your parcel as part of our normal security procedures': 'in_transit',
   "we've received your order details, but have not yet received your parcel": 'registered',
   "we've received your order details, and we're expecting your parcel shortly": 'registered',
