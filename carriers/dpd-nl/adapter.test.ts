@@ -147,7 +147,7 @@ describe('DPD Netherlands guest tracking', () => {
     ['Spain', 'ES', 'seur'], ['Italy', 'IT', 'brt'],
   ])('hands a parcel DPD places in %s at its delivery depot or later to that unit under the same number', async (_country, countryCode, carrier) => {
     const result = await dpdNl(guest(placed(countryCode))).track({ number: NUMBER });
-    expect(result).toMatchObject({ status: 'delivered', delivery_carrier: carrier });
+    expect(result).toMatchObject({ status: 'delivered', delivery_carrier: carrier, destination_country: countryCode });
     expect(result.delivery_tracking_number).toBeUndefined();
     expect(deliveryHandoff('dpd-nl', NUMBER, result)).toEqual({ carrier, number: NUMBER, basis: 'partner' });
     // A label's check character stays on the number the parcel is filed under.
@@ -155,6 +155,18 @@ describe('DPD Netherlands guest tracking', () => {
     const reply = fixture('out-for-delivery.json');
     reply.status = { ...reply.status, description: 'AT_DELIVERY_CENTER', countryCode };
     await expect(dpdNl(guest(Response.json(reply))).track({ number: NUMBER })).resolves.toMatchObject({ delivery_carrier: carrier });
+  });
+
+  it("reads the destination in the depot that delivers, but not on the way there nor on a parcel that went back", async () => {
+    const destination = async (description: string, earlier?: string) => {
+      const reply = fixture('delivered.json');
+      reply.status = { ...reply.status, description, countryCode: 'BE' };
+      if (earlier) reply.parcelHistory = [{ ...reply.parcelHistory[0], description: earlier }, ...reply.parcelHistory];
+      return (await dpdNl(guest(Response.json(reply))).track({ number: NUMBER })).destination_country;
+    };
+    expect(await destination('AT_DELIVERY_CENTER')).toBe('BE');
+    expect(await destination('IN_TRANSIT')).toBeUndefined();
+    expect(await destination('AT_DELIVERY_CENTER', 'RETURN_TO_SENDER')).toBeUndefined();
   });
 
   it.each(['ORDER_CREATED', 'PARCEL_HANDED', 'IN_TRANSIT', 'RETURN_TO_SENDER'])(

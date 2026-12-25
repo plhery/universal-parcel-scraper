@@ -41,7 +41,8 @@ Netherlands' business unit.
   milestone.
 - A verified scan names the shop a parcel waits at by its id alone. The German DPD app's service
   gives that shop's name and address, as for [DPD Switzerland](../dpd/README.md#notes). The
-  delivery address's country is the destination.
+  delivery address's country is the destination, and without it the country of the depot that
+  delivers, as DPD's current status names it.
 - A clock DPD names no zone for is read in Dutch time.
 - [DPD's map](../dpd/status.ts) stages the codes, and the codes it leaves unmapped stay so
   ([status.ts](status.ts)).
@@ -49,7 +50,7 @@ Netherlands' business unit.
 ## Limitations
 
 - Without the postcode the reply has no places, sender, recipient or pickup point.
-- No weight. The delivery window comes with DPD's email notice of the round, in a verified reply.
+- The delivery window comes with DPD's email notice of the round, in a verified reply.
 - The guest service drops older parcels and then answers as for an unknown number.
 
 ## Numbers

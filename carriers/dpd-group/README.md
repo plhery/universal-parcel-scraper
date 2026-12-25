@@ -32,7 +32,8 @@ wherever DPD places it, as [DPD Belgium](../dpd-be/README.md) does.
 - A parcel DPD places in a country whose unit has a source of its own, at its delivery depot or
   later, names that unit as its `delivery_carrier`, as DPD Belgium's lookups do.
 - With the postcode, the reply gives the delivery address, whose country is the destination, and the
-  shop a parcel waits at, as for [DPD Belgium](../dpd-be/README.md#notes).
+  shop a parcel waits at, as for [DPD Belgium](../dpd-be/README.md#notes). Without it, the country of
+  the depot that delivers is the destination.
 - A clock DPD names no zone for is read in Belgian time, as under Belgium's selector.
 - [DPD's map](../dpd/status.ts) stages the codes, and the codes it leaves unmapped stay so
   ([status.ts](status.ts)).

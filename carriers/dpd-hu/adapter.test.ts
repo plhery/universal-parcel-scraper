@@ -87,6 +87,7 @@ describe('DPD Hungary guest tracking', () => {
       if (result.delivered_at) produced.add('delivered_at');
       if (result.events?.some(event => event.provider_code)) produced.add('provider_code');
       if (result.delivery_carrier) produced.add('delivery_partner');
+      if (result.destination_country) produced.add('destination_country');
     }
     expect([...produced].sort()).toEqual([...CAPABILITIES].sort());
   });

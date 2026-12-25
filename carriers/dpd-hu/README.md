@@ -39,6 +39,7 @@ the myDPD guest service with Hungary's business unit.
   no place, so the answer is marked `history_truncated` for enabled providers to complete.
   The milestones can come out of order and are sorted newest first.
 - The catalog asks for no postcode: the guest lookup answers without one.
+- The country of the depot that delivers, as DPD's current status names it, is the destination.
 - A clock DPD names no zone for is read in Hungarian time.
 - [DPD's map](../dpd/status.ts) stages the codes, and the codes it leaves unmapped stay so
   ([status.ts](status.ts)).

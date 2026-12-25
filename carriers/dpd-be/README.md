@@ -50,7 +50,8 @@ through the myDPD guest service with Belgium's business unit.
   milestone.
 - A verified scan names the shop a parcel waits at by its id alone. The German DPD app's service
   gives that shop's name and address, as for [DPD Switzerland](../dpd/README.md#notes). The
-  delivery address's country is the destination.
+  delivery address's country is the destination, and without it the country of the depot that
+  delivers, as DPD's current status names it.
 - A clock DPD names no zone for is read in Belgian time.
 - [DPD's map](../dpd/status.ts) stages the codes, and the codes it leaves unmapped stay so
   ([status.ts](status.ts)).

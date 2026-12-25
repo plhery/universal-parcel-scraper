@@ -311,7 +311,7 @@ function apiSender(payload: JsonObject, current: JsonObject): string | null {
  * The recipient of a verified lookup: the name with the company, and the address with its street
  * first, what completes it (`additionalAddress`, the building) and the postcode and town. DPD's
  * delivery postcode (`gttsZipCode`) stands in for an address without one. The address's country is
- * the parcel's destination.
+ * the parcel's destination, which a guest's reply tells by the depot that delivers.
  */
 function apiRecipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
   const receiver = isRecord(payload.receiver) ? payload.receiver : {};
@@ -1282,8 +1282,11 @@ export class DPDTracker {
     if (this.country !== 'CH') requireGuestActivity(payload, result);
     const current = isRecord(payload.status) ? payload.status : {};
     const placed = known(current.countryCode).toUpperCase();
-    if (this.handsTo && Object.hasOwn(this.handsTo, placed) && DELIVERY_SIDE.has(known(current.description).toUpperCase())) {
-      result.delivery_carrier = this.handsTo[placed];
+    if ((this.handsTo || this.country === 'CH') && DELIVERY_SIDE.has(known(current.description).toUpperCase())) {
+      if (this.handsTo && Object.hasOwn(this.handsTo, placed)) result.delivery_carrier = this.handsTo[placed];
+      // On a parcel going back, the depot that delivers is its sender's.
+      if (!result.destination_country && /^[A-Z]{2}$/.test(placed)
+        && !result.events?.some((event) => event.return_state || event.stage === 'returned')) result.destination_country = placed;
     }
     // Without verified scans DPD gives each milestone once, with its newest
     // date and no place: the scans between, and earlier rounds of a milestone,
