@@ -92957,7 +92957,7 @@
     },
     "canaryUrl": "https://post.magnit.ru/tracking/",
     "trackingSearchUrl": "https://post.magnit.ru/tracking/",
-    "helpUrl": "https://post.magnit.ru/contacts/",
+    "helpUrl": "https://post.magnit.ru/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -104080,7 +104080,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "helpUrl": "http://www.onixcargo.com/index.php?m=home&c=Lists&a=index&tid=6",
+    "helpUrl": "https://onixcargo.com/en/contact/",
     "linkRules": [],
     "detectionRules": []
   },
