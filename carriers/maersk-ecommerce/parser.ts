@@ -15,7 +15,7 @@ export const MAERSK_MAX_BYTES = 1_000_000;
 // number for a parcel SpeedX delivers.
 const NUMBER = /^1M(?:(?=[A-Z0-9]{0,6}[A-Z])[A-Z0-9]{7}\d{10}|SPX[A-Z]{3}\d{18})$/;
 const MAX_EVENTS = 100;
-const LOCAL_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
+const LOCAL_CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})([+-](?:0\d|1[0-4]):[0-5]\d)?$/;
 const OFFSET = /^[+-](?:0\d|1[0-4]):[0-5]\d$/;
 
 /** The last-mile carriers Maersk names, as catalog ids, by the destination for a network with one company per country. */
@@ -46,13 +46,14 @@ function text(record: Record<string, unknown>, key: string, max: number): string
 
 /**
  * A scan's clock. Maersk states an offset for its own scans and most
- * partners'; that clock is an instant and must agree with `utcDateTime`.
+ * partners', in a field of its own or behind the clock, as on Colis Privé's;
+ * that clock is an instant and must agree with `utcDateTime`.
  * A partner scan without one, such as DPD's, keeps its wall clock.
  */
 function scanClock(row: Record<string, unknown>): Pick<CarrierEvent, 'time' | 'local_time'> {
-  const local = text(row, 'localDateTime', 32);
-  const offset = text(row, 'timeZoneOffset', 8);
-  if (!LOCAL_CLOCK.test(local)) throw new SchemaError(PROVIDER, 'Maersk eCommerce returned an invalid scan clock');
+  const [, local, written] = LOCAL_CLOCK.exec(text(row, 'localDateTime', 32)) ?? [];
+  if (!local) throw new SchemaError(PROVIDER, 'Maersk eCommerce returned an invalid scan clock');
+  const offset = written ?? text(row, 'timeZoneOffset', 8);
   if (!offset) return { local_time: local };
   if (!OFFSET.test(offset)) throw new SchemaError(PROVIDER, 'Maersk eCommerce returned an invalid scan offset');
   const time = explicitOffsetTime(`${local}${offset}`);

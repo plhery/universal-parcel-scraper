@@ -44,7 +44,7 @@ TrackYourParcel answers a parcel's page to a plain `GET`, in the same two steps:
   as a change to the parcel's data, gets none, so the scan before keeps its stage. A code the map
   does not know is an exception when Maersk flags it as one, else takes the group of the tracker's
   progress rail. The group alone never makes a delivery.
-- A scan with an offset is an instant, checked against the reply's UTC clock. Some partners' scans,
+- A scan with an offset, in its own field or behind the clock, is an instant, checked against the reply's UTC clock. Some partners' scans,
   such as DPD's, state none and keep their wall clocks.
 - The reply names the last-mile carrier and its number. When the catalog tracks that carrier in the
   destination country and its rule fits the number, they become `delivery_carrier` and

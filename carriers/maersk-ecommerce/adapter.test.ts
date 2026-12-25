@@ -105,6 +105,13 @@ describe('Maersk eCommerce HTTP adapter', () => {
       whole.trackingEvents[0] = { ...whole.trackingEvents[0], timeZoneOffset: '+02:00', utcDateTime: '2026-08-13T07:28:00Z' };
     }, 'delivered'), DELIVERED);
     expect(dated).toMatchObject({ delivered_at: '2026-08-13T09:28:00+02:00', last_update: '2026-08-13T09:28:00+02:00' });
+    // Some parcels' scans carry the offset behind the clock too, or there alone.
+    for (const timeZoneOffset of ['+02:00', undefined]) {
+      const written = parseMaersk(changed((whole) => {
+        whole.trackingEvents[0] = { ...whole.trackingEvents[0], localDateTime: '2026-08-13T09:28:00+02:00', timeZoneOffset, utcDateTime: '2026-08-13T07:28:00Z' };
+      }, 'delivered'), DELIVERED);
+      expect(written).toMatchObject({ delivered_at: '2026-08-13T09:28:00+02:00' });
+    }
   });
 
   it('proposes only a partner the catalog tracks whose rule fits the number', () => {
@@ -169,7 +176,9 @@ describe('Maersk eCommerce HTTP adapter', () => {
       (whole: Reply) => { whole.trackingEvents[0] = { ...whole.trackingEvents[0], maerskStatusCode: 'SAMPLE' }; },
       (whole: Reply) => { whole.trackingEvents[0] = { ...whole.trackingEvents[0], localDateTime: '2026-04-06 16:10' }; },
       (whole: Reply) => { whole.trackingEvents[0] = { ...whole.trackingEvents[0], timeZoneOffset: '+25:00' }; },
+      (whole: Reply) => { whole.trackingEvents[0] = { ...whole.trackingEvents[0], localDateTime: '2026-04-06T16:10:00+25:00' }; },
       // A stated offset whose instant is not the reply's UTC clock.
+      (whole: Reply) => { whole.trackingEvents[0] = { ...whole.trackingEvents[0], localDateTime: '2026-04-06T16:10:00-05:00' }; },
       (whole: Reply) => { whole.trackingEvents[0] = { ...whole.trackingEvents[0], timeZoneOffset: '-05:00' }; },
     ]) expect(() => parseMaersk(changed(change), PARCEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
