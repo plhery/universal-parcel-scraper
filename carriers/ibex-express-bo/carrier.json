@@ -24,6 +24,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "courier_name"
   ],
   "portal": {
@@ -32,6 +33,7 @@
     "canaryUrl": "https://www.ibex.com.bo/",
     "shows": [
       "history",
+      "location",
       "status",
       "actual_delivery_date",
       "estimated_delivery_date",
@@ -42,6 +44,7 @@
     ],
     "scraped": [
       "history",
+      "location",
       "status",
       "actual_delivery_date",
       "driver_name"

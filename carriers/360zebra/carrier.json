@@ -30,7 +30,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "location"
   ],
   "portal": {
     "helpUrl": "https://www.360zebra.com/web/contact",

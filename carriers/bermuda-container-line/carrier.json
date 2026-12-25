@@ -26,6 +26,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "weight"
   ],
   "portal": {
@@ -36,11 +37,13 @@
     "shows": [
       "status",
       "history",
+      "location",
       "weight"
     ],
     "scraped": [
       "status",
       "history",
+      "location",
       "weight"
     ],
     "discarded": [],

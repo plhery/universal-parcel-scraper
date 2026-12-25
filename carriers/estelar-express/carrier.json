@@ -16,13 +16,13 @@
     "steps": ["direct"],
     "localClocks": true
   },
-  "capabilities": ["history"],
+  "capabilities": ["history", "location"],
   "portal": {
     "url": "https://estelarexpress.gelotra.com/rastrearguia?guia={trackingNumber}",
     "searchUrl": "https://estelarexpress.gelotra.com/rastrearguia",
     "canaryUrl": "https://estelarexpress.gelotra.com/rastrearguia",
-    "shows": ["history", "actual_delivery_date", "delivery_details", "documents"],
-    "scraped": ["history", "status"],
+    "shows": ["history", "location", "actual_delivery_date", "delivery_details", "documents"],
+    "scraped": ["history", "location", "status"],
     "discarded": ["delivery_details", "documents"],
     "unavailable": ["scan_offsets"]
   },

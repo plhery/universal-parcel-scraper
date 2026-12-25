@@ -28,6 +28,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "sender_name",
     "signed_by"
   ],

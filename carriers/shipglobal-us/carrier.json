@@ -32,6 +32,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code"
   ],
   "portal": {
@@ -42,11 +43,13 @@
     "shows": [
       "status",
       "history",
+      "location",
       "provider_code"
     ],
     "scraped": [
       "status",
       "history",
+      "location",
       "provider_code"
     ],
     "discarded": [],

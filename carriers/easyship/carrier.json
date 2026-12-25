@@ -32,6 +32,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "eta",
     "service_name",
     "delivery_partner",
@@ -42,8 +43,8 @@
     "searchUrl": "https://www.trackmyshipment.co/",
     "helpUrl": "https://support.easyship.com/",
     "canaryUrl": "https://www.trackmyshipment.co/",
-    "shows": [],
-    "scraped": [],
+    "shows": ["location"],
+    "scraped": ["location"],
     "discarded": [],
     "unavailable": []
   },

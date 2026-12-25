@@ -34,6 +34,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code",
     "delivery_tracking_number",
     "destination_country",
@@ -49,6 +50,7 @@
     "shows": [
       "status",
       "history",
+      "location",
       "provider_code",
       "delivery_tracking_number",
       "destination_country",
@@ -58,6 +60,7 @@
     "scraped": [
       "status",
       "history",
+      "location",
       "provider_code",
       "delivery_tracking_number",
       "destination_country",

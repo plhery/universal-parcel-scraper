@@ -28,6 +28,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code",
     "signed_by",
     "courier_name",
@@ -41,12 +42,14 @@
     "shows": [
       "status",
       "history",
+      "location",
       "driver_name",
       "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
+      "location",
       "provider_code",
       "pickup_point",
       "signatory",

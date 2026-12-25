@@ -28,6 +28,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "pickup_point",
     "weight",
     "delivered_at",
@@ -48,6 +49,7 @@
     "shows": [
       "status",
       "history",
+      "location",
       "pickup_point",
       "weight",
       "delivered_at"
@@ -55,6 +57,7 @@
     "scraped": [
       "status",
       "history",
+      "location",
       "pickup_point",
       "weight",
       "delivered_at",

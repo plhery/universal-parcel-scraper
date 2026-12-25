@@ -29,6 +29,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "eta",
     "sender_name",
     "courier_name",
@@ -42,6 +43,7 @@
     "shows": [
       "status",
       "history",
+      "location",
       "eta",
       "sender_name",
       "driver_name",
@@ -52,6 +54,7 @@
     "scraped": [
       "status",
       "history",
+      "location",
       "eta",
       "sender_name",
       "recipient_name",

@@ -25,6 +25,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "destination_country",
     "receiver_address",
     "receiver_name"

@@ -27,6 +27,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "delivery_carrier",
     "delivery_tracking_number"
   ],

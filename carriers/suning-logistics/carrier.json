@@ -27,6 +27,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "signed_by",
     "courier_name",
     "courier_phone",

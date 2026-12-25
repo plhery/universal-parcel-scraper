@@ -26,6 +26,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "eta",
     "receiver_address",
     "receiver_name",
@@ -40,6 +41,7 @@
     "shows": [
       "status",
       "history",
+      "location",
       "eta",
       "recipient_name",
       "recipient_address",
@@ -49,6 +51,7 @@
     "scraped": [
       "status",
       "history",
+      "location",
       "eta",
       "recipient_address",
       "recipient_name",
@@ -57,7 +60,6 @@
     ],
     "discarded": [],
     "unavailable": [
-      "location",
       "weight",
       "service_name",
       "provider_code"

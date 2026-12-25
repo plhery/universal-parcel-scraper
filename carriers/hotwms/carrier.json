@@ -24,6 +24,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "offset_timestamps",
     "delivery_partner",
     "delivery_tracking_number"
@@ -33,12 +34,14 @@
     "shows": [
       "status",
       "history",
+      "location",
       "delivery_partner",
       "delivery_tracking_number"
     ],
     "scraped": [
       "status",
       "history",
+      "location",
       "delivery_partner",
       "delivery_tracking_number"
     ],

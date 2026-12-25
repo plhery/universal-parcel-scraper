@@ -30,7 +30,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "courier_phone"
+    "courier_phone",
+    "location"
   ],
   "portal": {
     "url": "https://www.jtexpress.com.br/trajectoryQuery?waybillNo={trackingNumber}&type=0",
@@ -38,10 +39,12 @@
     "helpUrl": "https://www.jtexpress.com.br/contactus/orderFeedback",
     "canaryUrl": "https://www.jtexpress.com.br/trajectoryQuery",
     "shows": [
-      "driver_phone"
+      "driver_phone",
+      "location"
     ],
     "scraped": [
-      "driver_phone"
+      "driver_phone",
+      "location"
     ],
     "discarded": [],
     "unavailable": []

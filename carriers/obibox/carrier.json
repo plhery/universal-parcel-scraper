@@ -26,6 +26,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code",
     "offset_timestamps",
     "eta",

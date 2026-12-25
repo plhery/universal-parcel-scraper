@@ -28,6 +28,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code",
     "delivered_at",
     "destination_country"
@@ -40,6 +41,7 @@
     "shows": [
       "status",
       "history",
+      "location",
       "offset_timestamps",
       "origin_country",
       "destination_country",
@@ -48,6 +50,7 @@
     "scraped": [
       "status",
       "history",
+      "location",
       "provider_code",
       "delivered_at",
       "destination_country"

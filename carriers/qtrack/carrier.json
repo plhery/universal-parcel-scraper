@@ -22,7 +22,8 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "location"
   ],
   "portal": {
     "url": "https://qtrack.io/home/{trackingNumber}",

@@ -37,6 +37,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "delivery_note"
   ],
   "portal": {

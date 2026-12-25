@@ -25,7 +25,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "location"
   ],
   "portal": {
     "url": "https://paqmex.com/rastreo?guias={trackingNumber}",
@@ -34,12 +35,14 @@
     "shows": [
       "status",
       "history",
+      "location",
       "actual_delivery_date",
       "origin_and_destination"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "location"
     ],
     "discarded": [
       "origin_and_destination"

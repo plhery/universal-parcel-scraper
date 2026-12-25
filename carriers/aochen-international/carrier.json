@@ -28,6 +28,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "destination_country"
   ],
   "portal": {

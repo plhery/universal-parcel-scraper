@@ -28,6 +28,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "destination_country",
     "signed_by",
     "receiver_name",
@@ -43,6 +44,7 @@
     "shows": [
       "status",
       "history",
+      "location",
       "destination_country",
       "related_tracking_numbers",
       "customer_reference",
@@ -58,6 +60,7 @@
     "scraped": [
       "status",
       "history",
+      "location",
       "destination_country",
       "signatory",
       "driver_name",

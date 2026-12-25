@@ -242,7 +242,8 @@ describe('Ecoscooting parcel history', () => {
     const postcodeOnly = fixture(); postcodeOnly.packageParam.toZipcode = 1234; postcodeOnly.packageParam.toCity = { name: 'Example City' };
     expect(parseEcoscooting(postcodeOnly, NUMBER).receiver_address).toBe('1234');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    const evidence: Record<string, boolean> = { history: !!result.events?.length, weight: result.weight_kg === 4.301, delivered_at: !!result.delivered_at,
+    const placed = fixture(); Object.assign(placed.statuses[0], { location: 'Ejemplo' });
+    const evidence: Record<string, boolean> = { history: !!result.events?.length, location: parseEcoscooting(placed, NUMBER).events?.[0]?.location === 'Ejemplo', weight: result.weight_kg === 4.301, delivered_at: !!result.delivered_at,
       pickup_point: parseEcoscooting(pickupFixture(), NUMBER).pickup_point === PICKUP_POINT,
       receiver_address: !!result.receiver_address, pickup_code: !!parseEcoscooting(pickupFixture(), NUMBER).pickup_code };
     for (const capability of metadata.capabilities) expect(evidence[capability], capability).toBe(true);

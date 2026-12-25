@@ -28,7 +28,8 @@
     "eta",
     "delivered_at",
     "offset_timestamps",
-    "sender_name"
+    "sender_name",
+    "location"
   ],
   "portal": {
     "url": "https://www.doordash.com/orders/drive?trackingNumber={trackingNumber}",
@@ -42,7 +43,8 @@
       "recipient_address",
       "driver_name",
       "coordinates",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "location"
     ],
     "scraped": [
       "status",
@@ -50,7 +52,8 @@
       "eta",
       "delivered_at",
       "sender_name",
-      "recipient_address"
+      "recipient_address",
+      "location"
     ],
     "discarded": [
       "eta_window",
@@ -60,7 +63,6 @@
     ],
     "unavailable": [
       "history",
-      "location",
       "weight",
       "service_name"
     ]

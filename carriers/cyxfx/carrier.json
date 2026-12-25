@@ -29,6 +29,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code",
     "destination_country",
     "delivery_partner",

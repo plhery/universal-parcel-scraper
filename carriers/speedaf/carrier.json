@@ -53,6 +53,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code",
     "delivered_at",
     "destination_country",
@@ -69,6 +70,7 @@
     "shows": [
       "status",
       "history",
+      "location",
       "signatory",
       "driver_name",
       "driver_phone",
@@ -80,6 +82,7 @@
     "scraped": [
       "status",
       "history",
+      "location",
       "provider_code",
       "delivered_at",
       "destination_country",
@@ -98,7 +101,6 @@
       "eta",
       "weight",
       "service_name",
-      "location",
       "delivery_partner",
       "delivery_tracking_number",
       "sender_name",

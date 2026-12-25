@@ -29,6 +29,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "delivery_tracking_number"
   ],
   "portal": {
