@@ -31,6 +31,8 @@ tracking page on bestfulfillpacket.com asks.
 - Some scans of a parcel between carriers have no wording, only a time and a generic sub-status;
   they are left out.
 - A United States place's trailing ZIP code is a part of its own in the location: `TOWN, ST, 00000`.
+- A partner writes its site in China, `HZ`, with the parcel's destination country after it, before the flight: only the
+  site is kept. The line's own name in the place of its warehouse is no place.
 - The last-mile carrier's number comes from the reply's `localNumber`, or else from the scan
   `Last Mile Tracking Number: …`, and is kept as the delivery number, including when the reply has no scans. The reply's summary status is
   not read; the scans decide.

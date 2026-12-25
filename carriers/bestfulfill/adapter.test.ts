@@ -67,6 +67,15 @@ describe('BestFulfill Packet tracking', () => {
     expect(events.find((event) => event.description === 'PICK UP')).toMatchObject({ location: 'Sample Origin', stage: 'accepted' });
   });
 
+  it('places no site in China in the destination, and nothing at the line\'s own name', () => {
+    const at = (location: string) => parseBestfulfill({ ...fixture(), destCountry: 'GB', events: [{ time: '2026-01-07T08:32:40+08:00', location,
+      content: 'Picked up', status: '' }] }, NUMBER).events![0]!;
+    expect(at('HZ, GB')).toMatchObject({ location: 'HZ', stage: 'accepted' });
+    expect(at('HZ, CN').location).toBe('HZ, CN');
+    expect(at('Sample Town, GB').location).toBe('Sample Town, GB');
+    expect(at('BESTFULFILL')).not.toHaveProperty('location');
+  });
+
   it('leaves out the scans the service lists without words, and keeps a parcel that has others', () => {
     const reply = fixture();
     const scans = parseBestfulfill(reply, NUMBER).events!.length;

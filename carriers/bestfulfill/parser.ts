@@ -20,6 +20,10 @@ const MAX_EVENTS = 300;
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
 // The ZIP code a United States facility's place ends with.
 const ZIP = /\s+(\d{5}(?:-\d{4})?)$/;
+// A partner's site in China, with the parcel's destination where its own country belongs, before the flight.
+const CHINESE_SITE = /^(HZ), (?!CN$)[A-Z]{2}$/;
+// The line's own name in the place of its warehouse.
+const OWN_NAME = /^bestfulfill$/i;
 // The scan that names the delivery carrier's number: "Last Mile Tracking Number: 9200…".
 const LAST_MILE = /^last mile tracking number:\s*([A-Z0-9]{8,40})$/i;
 
@@ -44,7 +48,8 @@ function scanOf(value: unknown): CarrierEvent {
   if (!INSTANT.test(time) || !explicitOffsetTime(time) || !description || (code && !/^[A-Za-z]+(?:_[A-Za-z]+)?$/.test(code))) {
     throw new SchemaError(PROVIDER, 'BestFulfill Packet returned an invalid scan');
   }
-  const location = text(value.location, 120).replace(ZIP, ', $1');
+  const place = text(value.location, 120).replace(ZIP, ', $1').replace(CHINESE_SITE, '$1');
+  const location = OWN_NAME.test(place) ? '' : place;
   const stage = bestfulfillStage(code || null, description);
   return { time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
     ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
