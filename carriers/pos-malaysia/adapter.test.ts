@@ -276,6 +276,19 @@ describe('Pos Malaysia response parsing', () => {
     expect(result.events?.[0]?.local_time).toBe('2026-02-23T09:20:00');
   });
 
+  it('tells the sorting of an item sent abroad once, on Malaysia\'s clock', () => {
+    const sorting = (date: string, code: string, office: string) =>
+      detail('Your parcel has arrived at our facility for sorting', 'Sorting in progress', date, code, office);
+    const scans = (...rows: unknown[]) => parsePosMalaysiaTrackingResponse(payload([{ ...INTERNATIONAL, tracking_data: rows }]), 'RR000000005MY')
+      .events!.map(event => [event.provider_code, event.local_time]);
+    const leaving = detail('Your parcel is being transported to destination country', 'Transfer in progress', '05 Mar 2026, 11:30:10 AM', 'TN008', '');
+    expect(scans(leaving, sorting('05 Mar 2026, 10:15:00 AM', '01', 'In Transit'), sorting('05 Mar 2026, 02:15:40 AM', 'TN001', '')))
+      .toEqual([['TN008', '2026-03-05T11:30:10'], ['TN001', '2026-03-05T10:15:40']]);
+    // The scan of another moment stays.
+    expect(scans(sorting('06 Mar 2026, 10:15:00 AM', '01', 'In Transit'), sorting('05 Mar 2026, 02:15:40 AM', 'TN001', '')))
+      .toEqual([['01', '2026-03-06T10:15:00'], ['TN001', '2026-03-05T10:15:40']]);
+  });
+
   it('reads an item sent back to its sender as returned', () => {
     const result = parsePosMalaysiaTrackingResponse(payload([item({ connote_id: 'RR000000005MY',
       sender_data: { sender_country: 'MY' }, recipient_data: { receipient_country: 'SV' }, process_status: 'RETURNED', tracking_data: [
