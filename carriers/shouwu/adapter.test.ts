@@ -690,6 +690,17 @@ describe('Shouwu International HTTP adapter', () => {
     expect(answer.result.last_update).toBe('2026-04-13T07:30:00+08:00');
   });
 
+  it("ends iMile's round with the remark that it was not completed, not with the parcel back at its station hours later", () => {
+    const round = (remark: string) => parseShouwu(changed((traces, order) => {
+      order.countryCodeTwo = 'IT';
+      traces.splice(0, traces.length, trace(1775968200 + 86400, '【ROM 10】 Back To DS.', 'IT'), trace(1775950200 + 86400, remark, 'IT'),
+        trace(1775943000 + 86400, '【ROM 10】Shipment out for delivery.', 'IT'), trace(1775932200, 'Shipment arrived in the destination country', 'IT'));
+    }), DELIVERED).events!.slice(0, 2).map((event) => [event.stage, event.stage_source]);
+    expect(round('<Route not completed>')).toEqual([['in_transit', 'carrier_map'], ['in_transit', 'carrier_map']]);
+    // A reason of iMile's for a round that failed: its return to the station tells that attempt again.
+    expect(round('<Traffic, Strike, Bad weather >')).toEqual([['failed_attempt', 'none'], ['failed_attempt', 'carrier_map']]);
+  });
+
   it('reads an agent’s rows abroad on their place’s clock once its flight would land hours too early on Beijing’s', async () => {
     // Live shape: an agent's flight left Guangzhou at 03:23 and landed at Amsterdam at 07:51, which no flight does in four hours.
     const times = async (traces: Row[], country = 'ES') => {
