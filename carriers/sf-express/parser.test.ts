@@ -438,7 +438,7 @@ describe('SF Express public route parsing', () => {
       ['The package is on 【a flight from Sample Airport to , with a stopover at ANC01R 】and has already taken off.', 'Sample Airport'],
       ['The package is on a flight and has already taken off.', undefined],
       ['The shipment has arrived at【 Sample service point】', 'Sample service point'],
-      ['The shipment has arrived at【US Sampleville Business Station05S】', 'US Sampleville Business Station05S'],
+      ['The shipment has arrived at【US Sampleville Business Station05S】', 'Sampleville Business Station05S, US'],
     ]);
   });
 
@@ -495,7 +495,7 @@ describe('SF Express public route parsing', () => {
     routes[4]!.remark = 'Shipment in transit at Sample Town, please wait in patience';
     const centres = parse(value, NUMBER).events!;
     expect(centres[3]).toMatchObject({ description: routes[2]!.remark, location: '样本国际件操作中心' });
-    expect(centres[2]).toMatchObject({ description: routes[3]!.remark, location: 'CN Sample Province Sample Parcels Center' });
+    expect(centres[2]).toMatchObject({ description: routes[3]!.remark, location: 'Sample Province Sample Parcels Center, CN' });
     expect(centres[4]).not.toHaveProperty('location');
     expect(centres[5]).toMatchObject({ description: routes[0]!.remark, location: 'Sample Town, EX, US' });
     expect(centres[1]).toMatchObject({ description: routes[4]!.remark, location: 'Sample Town' });
@@ -511,7 +511,7 @@ describe('SF Express public route parsing', () => {
     expect(events[3]).not.toHaveProperty('location');
     expect(events[2]).toMatchObject({ description: routes[3]!.remark });
     expect(events[2]).not.toHaveProperty('location');
-    expect(events[4]?.location).toBe('ZZ Sample Town Subcontractor 03A');
+    expect(events[4]?.location).toBe('Sample Town Subcontractor 03A, ZZ');
   });
 
   it('reads customs clearance before the first flight as the export clearance, in transit, and customs after it as customs', () => {

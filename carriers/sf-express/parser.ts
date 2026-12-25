@@ -152,7 +152,8 @@ const withoutContact = (text: string): string => CONTACT.test(text) ? text.repla
 // departure (302) and arrival (305), "The shipment has departed from A ,has been sent to B" and
 // "The shipment has arrived atA". A remark about a courier or whoever signed may name a person
 // there instead, and a country code given twice, "AU,AU", is no place. The place waited in leads
-// with its country and ends with its town, "US,TX,TOWN"; it reads town first, "TOWN, TX, US".
+// with its country and ends with its town, "US,TX,TOWN"; it reads town first, "TOWN, TX, US". So does a
+// site SF names behind its country's code: "CN Example Province Example Hub", "US TOWN Gateway01A".
 const PERSON = /courier|deliver(?:y|er) ?(?:man|person|staff)|sign(?:ed|er)|recipient|收派员|快递员|派件员|配送员|签收|簽收|联系|聯繫/iu;
 // A remark saying when SF will next update the shipment names that time in its brackets: "at 【22日凌晨】".
 const UPDATE_AT = /\bupdate your shipment status at\b/iu;
@@ -165,6 +166,7 @@ const CENTRE: ReadonlyMap<string, RegExp> = new Map([
 ]);
 const COUNTRY_TWICE = /^([A-Z]{2})\s*[,，]\s*\1$/iu;
 const COUNTRY_FIRST = /^[A-Z]{2}\s*[,，]/u;
+const COUNTRY_BEFORE = /^([A-Z]{2})\s+(\p{L}[^,，]*)$/u;
 // SF names its own network nodes abroad by country, "CB" (cross-border), a role and a node code, with no
 // town: "CN CB Subcontractor01AB", "CN CB 01A". The scan stays; its node code is no place.
 const NODE_ONLY = /^[A-Z]{2}(?:\s+CB)?(?:\s+(?:subcontractor|business(?:\s+station)?|gateway|distribution\s+cent(?:er|re)|service\s+point))?\s*\d[A-Z0-9]*$/iu;
@@ -178,7 +180,8 @@ function scanSite(remark: string, code: string): string | undefined {
   const flight = bracketed && site ? FLIGHT.exec(site) : null;
   const place = flight ? flight[1] : site;
   if (!place || place.length > 100 || COUNTRY_TWICE.test(place) || NODE_ONLY.test(place) || PERSON.test(remark) || UPDATE_AT.test(remark)) return undefined;
-  return waited && COUNTRY_FIRST.test(place) ? place.split(/[,，]/u).map((part) => part.trim()).filter((part) => part && !DEPOT_CODE.test(part)).reverse().join(', ') : place;
+  return waited && COUNTRY_FIRST.test(place) ? place.split(/[,，]/u).map((part) => part.trim()).filter((part) => part && !DEPOT_CODE.test(part)).reverse().join(', ')
+    : place.replace(COUNTRY_BEFORE, '$2, $1');
 }
 
 // A site's own code, given with each of its scans: an area code of mainland China, Hong Kong or Macau and the site's
