@@ -279,7 +279,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"aks-express":"https://www.aks.rs/pracenje-posiljke/"',
   '"aland-post":"https://www.alandpost.ax/"',
   '"alaska-air-cargo":"https://alaska-icargo.ibsplc.aero/icargoportal/portal/loginFlow"',
-  '"albatomi":"https://www.albatomi.ro/"',
+  '"albatomi":"https://albatomi.ro/tracking"',
   '"albicarv":"https://portal.ibero4.pt/pt/tracking"',
   '"alem-tat":"https://www.alemtat.kz/tracking/"',
   '"alfa-delivery-kz":"https://adskz.com/en"',

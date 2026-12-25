@@ -279,7 +279,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"aks-express":{"trackingSearchUrl":"https://www.aks.rs/pracenje-posiljke/","helpUrl":"https://www.aks.rs/kontakt/"}',
   '"aland-post":{"trackingSearchUrl":"https://www.alandpost.ax/en/track","helpUrl":"https://www.alandpost.ax/en/customer-service"}',
   '"alaska-air-cargo":{"trackingSearchUrl":"https://alaska-icargo.ibsplc.aero/icargoportal/portal/loginFlow","helpUrl":"https://www.alaskacargo.com/faqs"}',
-  '"albatomi":{"trackingSearchUrl":"https://www.albatomi.ro/","helpUrl":"https://www.albatomi.ro/contact"}',
+  '"albatomi":{"trackingSearchUrl":"https://albatomi.ro/tracking","helpUrl":"https://albatomi.ro/contact"}',
   '"albicarv":{"trackingSearchUrl":"https://portal.ibero4.pt/pt/tracking"}',
   '"alem-tat":{"trackingSearchUrl":"https://www.alemtat.kz/tracking/","helpUrl":"https://www.alemtat.kz/contacts/"}',
   '"alfa-delivery-kz":{"trackingSearchUrl":"https://adskz.com/en"}',

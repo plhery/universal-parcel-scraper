@@ -1780,7 +1780,7 @@ import { statusMap as universal } from '../../providers/status.js';
 import { statusMap as peExpress3 } from '../../carriers/3pe-express/status.js';
 import { statusMap as adexAl } from '../../carriers/adex-al/parser.js';
 import { statusMap as adsIntl } from '../../carriers/ads-intl/parser.js';
-import { statusMap as albatomi } from '../../carriers/albatomi/parser.js';
+import { statusMap as albatomi } from '../../carriers/albatomi/status.js';
 import { statusMap as aochenInternational } from '../../carriers/aochen-international/parser.js';
 import { statusMap as atcExpress } from '../../carriers/atc-express/parser.js';
 import { statusMap as banling } from '../../carriers/banling/parser.js';

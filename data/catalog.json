@@ -12425,10 +12425,20 @@
       "mode": "automatic",
       "adapter": "albatomi"
     },
-    "canaryUrl": "https://www.albatomi.ro/",
-    "trackingSearchUrl": "https://www.albatomi.ro/",
-    "helpUrl": "https://www.albatomi.ro/contact",
-    "linkRules": [],
+    "canaryUrl": "https://albatomi.ro/tracking",
+    "trackingUrlTemplate": "https://albatomi.ro/tracking?awb={trackingNumber}",
+    "trackingSearchUrl": "https://albatomi.ro/tracking",
+    "helpUrl": "https://albatomi.ro/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "albatomi.ro",
+          "www.albatomi.ro"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "query": "(?:^|&)awb=([A-Za-z0-9]{6,40})(?=&|$)"
+      }
+    ],
     "detectionRules": []
   },
   "albatros-logistics": {

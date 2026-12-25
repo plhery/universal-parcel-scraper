@@ -4337,6 +4337,10 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.dimex\.ws\/otslezhivanie-nakladnyh\/(?:\?nomer=00000001&lng=rus)?$/,
     marker: /Информации по накладной не найдено/,
     shipmentNotFound: { status: 404, marker: /Информации по накладной не найдено/ } },
+  // The server writes the number into the form's field and its notice into the page.
+  { carrier: 'albatomi', number: 'ZZ9837465012738',
+    route: /^https:\/\/albatomi\.ro\/tracking\?awb=ZZ9837465012738$/,
+    marker: /AWB-ul nu a fost găsit/ },
   // The page writes the number in its field as the full waybill, НФ-09999999, and shows its notice only when it has one.
   { carrier: 'nord-wheel', number: '9999999',
     route: /^https:\/\/nordw\.ru\/tracking\/\?n=9999999$/,

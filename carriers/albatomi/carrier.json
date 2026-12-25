@@ -25,21 +25,28 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://www.albatomi.ro/",
-    "helpUrl": "https://www.albatomi.ro/contact",
-    "canaryUrl": "https://www.albatomi.ro/",
+    "url": "https://albatomi.ro/tracking?awb={trackingNumber}",
+    "searchUrl": "https://albatomi.ro/tracking",
+    "helpUrl": "https://albatomi.ro/contact",
+    "canaryUrl": "https://albatomi.ro/tracking",
     "shows": [
       "status",
+      "history",
       "coordinates"
     ],
-    "scraped": [
-      "status"
-    ],
-    "discarded": [
-      "coordinates"
-    ],
+    "scraped": [],
+    "discarded": [],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "albatomi.ro",
+        "www.albatomi.ro"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "query": "(?:^|&)awb=([A-Za-z0-9]{6,40})(?=&|$)"
+    }
+  ],
   "detection": []
 }
