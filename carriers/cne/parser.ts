@@ -126,6 +126,11 @@ const INPOST_UK_CLOCK = 'UTC+1';
 // came seven hours after iMile's own scan of it.
 const IMILE_ROW = /^\s*【[^】]+】/;
 
+// DHL's notice of a Packstation, a locker only Germany has. It comes without a place while CNE still has the parcel in
+// China, and keeps Germany's clock as DHL's other rows do.
+const PACKSTATION = /\bPackstation\b/;
+const GERMANY = 'Europe/Berlin';
+
 export function normalizeCneNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   if (!/^[A-Z0-9]{6,40}$/.test(number)) throw new InvalidInputError(PROVIDER, 'CNE requires an alphanumeric parcel reference');
@@ -141,8 +146,9 @@ function scanTime(value: string) {
 
 // CNE's clocks name no zone, and its legs cross zones: a valid one stays a
 // wall clock in `local_time`, never placed in a zone, unless its label is one
-// CNE writes on Beijing time or a relayed CTT Express status, its row iMile's, or
-// its place an InPost site in Britain.
+// CNE writes on Beijing time, a relayed CTT Express status or DHL's notice of a
+// Packstation, its row iMile's, or its place an InPost site in Britain. Colis
+// Privé gives CNE the day of its scans alone, which CNE writes at midnight.
 function scanClock(value: string, description: string, location: string, portugal: boolean, imile: boolean): { time?: string; local_time?: string; provider_time_text?: string } {
   const instant = scanTime(value);
   if (instant) return { time: instant.iso };
@@ -155,7 +161,9 @@ function scanClock(value: string, description: string, location: string, portuga
     const relayed = description.includes(',') ? cttExpressRelayZone(commaLabelOf(description), portugal) : null;
     if (relayed) return { time: isoTime(local, relayed)!.iso };
     if (INPOST_UK_SITE.test(location)) return { time: isoTime(local, INPOST_UK_CLOCK)!.iso };
-    return { local_time: local };
+    const packstation = PACKSTATION.test(description) ? isoTime(local, GERMANY) : null;
+    if (packstation) return { time: packstation.iso };
+    return { local_time: value.endsWith(' 00:00:00') ? local!.slice(0, 10) : local };
   }
   return value ? { provider_time_text: value } : {};
 }

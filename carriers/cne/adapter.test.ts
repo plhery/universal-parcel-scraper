@@ -211,6 +211,34 @@ describe('CNE response projection', () => {
     expect(parseCne(payload, HANDOFF_NUMBER)).not.toHaveProperty('last_update_local');
   });
 
+  it("reads DHL's notice of a Packstation on Germany's clock, also while CNE has the parcel in China", () => {
+    const payload = handoffFixture();
+    payload.Response_Info.status = '2'; payload.Response_Info.Destination = 'DE';
+    payload.trackingEventList.splice(0, Infinity,
+      { date: '2026-02-01 09:00:00', place: 'CN.CNE East China Sort Facility', details: 'Shipment Processed', state: 1 },
+      { date: '2026-02-01 20:16:00', place: '', details: 'A Packstation was selected as the new delivery address.', state: '' },
+      { date: '2026-02-02 21:18:00', place: 'CN.CNE East China Sort Facility', details: 'Shipment Loaded', state: 1 },
+    );
+    expect(dateLocalClocks('cne', parseCne(payload, HANDOFF_NUMBER)).events?.map(event => event.time)).toEqual([
+      '2026-02-02T21:18:00+08:00', '2026-02-01T20:16:00+01:00', '2026-02-01T09:00:00+08:00',
+    ]);
+  });
+
+  it('gives a scan written at midnight to the second as its day alone', () => {
+    const payload = handoffFixture();
+    payload.Response_Info.status = '3'; payload.Response_Info.Destination = 'LU';
+    payload.trackingEventList.push(
+      { date: '2026-02-08 00:00:00', place: 'Belgium', details: 'Arrived At The Delivery Company', state: 2 },
+      { date: '2026-02-10 00:00:00', place: '', details: 'Votre colis est en cours de distribution par le livreur', state: 2 },
+      { date: '2026-02-10 00:00:00', place: '', details: 'Votre colis a été livré', state: 3 },
+    );
+    const result = dateLocalClocks('cne', parseCne(payload, HANDOFF_NUMBER));
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-02-10' });
+    expect(result.events?.slice(0, 3).map(event => [event.stage, event.time, event.local_time])).toEqual([
+      ['delivered', undefined, '2026-02-10'], ['out_for_delivery', undefined, '2026-02-10'], ['in_transit', undefined, '2026-02-08'],
+    ]);
+  });
+
   it("reads CTT Express's relayed statuses two hours after its instants, whatever Madrid's offset", () => {
     const payload = handoffFixture();
     payload.trackingEventList.push(
