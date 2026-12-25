@@ -138,6 +138,18 @@ describe('SpeedX tracking page', () => {
     expect(start('51001', 'Origin Town, EX')).toEqual([['51001', 'Origin Town, EX'], ['50001', 'Origin Town, EX']]);
   });
 
+  it('leaves the label without a place when the first scan after it stands in another town', () => {
+    const label = (city: string, keep = 7) => parse(withData((_data, events) => {
+      Object.assign(events[events.length - 1]!, { location: city, city });
+      events.splice(0, 7 - keep);
+    })).events!.at(-1)!;
+    // The town of a later scan is none it started in.
+    for (const city of ['Label Town, EX', 'Sample Hub, EX']) expect(label(city)).toMatchObject({ provider_code: '50001', description: 'Shipping Label Created' });
+    for (const city of ['Label Town, EX', 'Sample Hub, EX']) expect(label(city)).not.toHaveProperty('location');
+    // Before any scan, nothing says that the parcel starts elsewhere.
+    expect(label('Label Town, EX', 1)).toMatchObject({ location: 'Label Town, EX' });
+  });
+
   it('reads the drop at a parcelshop before the shop\'s waiting scan as a notice on the round', () => {
     const shop = (drop: boolean, waiting: boolean) => parse(withData((_data, events) => {
       const last = Object.assign(events[0]!, { eventCode: '57701', category: 'LAST_MILE_DELIVERED', eventDescription: 'Waiting for collection from Parcelshop', eventSupplementalInfo: null });
