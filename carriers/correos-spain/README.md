@@ -71,9 +71,9 @@ Correos de Chile (`correos-chile`) are separate carriers.
   `codEvento`, the only field the status map reads.
 - Only `codEvento` is mapped, never the `desTextoResumen` prose. Each event keeps it as
   `provider_code`, so the app reviews an unmapped scan by its code. `statusMap` answers by code,
-  and by wording only for `G01L020V`, which the queue held before events kept their code. It
-  leaves `A1234568`, a row whose only text is that placeholder-like code, without a stage on
-  purpose: the parcel keeps the stage of the scan before it.
+  and by wording only for `G01L020V`, which the queue held before events kept their code. A row
+  whose only text is the placeholder-like code `A1234568` is no scan and is left out; the map
+  leaves it without a stage for the rows stored with it.
 - A parcel held for an incorrect address goes through `M01E020R` (held after the round, a failed
   attempt), `M01E320R` (on hold awaiting the sender's instructions, an exception), `M01E330V`
   (instructions received, left without a stage so the hold's stage stays) and `M02E360V` (hold
@@ -102,7 +102,9 @@ Correos de Chile (`correos-chile`) are separate carriers.
   absent) and are read as `Europe/Madrid`.
 - A delivery unit on the Canary Islands (its `codired` opens with 35 or 38) stamps Madrid's clock
   too, an hour ahead of the islands' own: read on the islands' clock, its rounds and deliveries
-  came out up to an hour after the moment the tracker first showed them.
+  came out up to an hour after the moment the tracker first showed them. One admission can
+  still come twice, an hour apart to the second, the later just after the collection from the
+  sender: it is read once, at the later time.
 - The catalog zone is `Europe/Madrid` too. Ship24 ("Correos de España") relays the same wall clocks
   without a real offset, so they are read on that clock and land on the instants the adapter gives,
   except an origin post's scans (below).
@@ -137,7 +139,7 @@ Correos de Chile (`correos-chile`) are separate carriers.
 - `nombre_cliente` is the recipient's name, read as `receiver_name`, and `direccion_cliente` the
   delivery address, `receiver_address`. On a delivered parcel, `firma_receptor` gives `signed_by`
   when it is a name. The phone number is not read.
-- At most 20 events are returned, newest first.
+- At most 100 events are returned, newest first.
 - Not used: scraping `correos.es/.../detalle`. It is a JavaScript app and its HTML carries no
   history.
 

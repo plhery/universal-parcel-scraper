@@ -45,7 +45,10 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 /** `fetchBounded` repeats a request that failed in transit once, after this pause. */
 const TRANSIENT_RETRY_DELAY_MS = 1_000;
 const MAX_RESPONSE_BYTES = 1_000_000;
-const MAX_EVENTS_TO_RETURN = 20;
+const MAX_EVENTS_TO_RETURN = 100;
+/** The whole text of a row that is no scan, its placeholder-like code. */
+const PLACEHOLDER = 'A1234568';
+const HOUR_MS = 60 * 60 * 1000;
 
 const STAMP_FORMAT = 'dd/MM/yyyy HH:mm:ss';
 
@@ -215,7 +218,7 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
   if (rawEvents !== undefined && !Array.isArray(rawEvents)) {
     throw new SchemaError('Correos', 'Correos returned invalid tracking history');
   }
-  const parsed: Array<{ event: CarrierEvent; classified: ClassifiedStatus | undefined; timestamp: number; row: JsonObject }> = [];
+  const read: Array<{ event: CarrierEvent; classified: ClassifiedStatus | undefined; timestamp: number; row: JsonObject }> = [];
   const seen = new Set<string>();
   const rows = scanRows(envelope);
   const codes = rows.map(eventCode).filter(Boolean);
@@ -229,12 +232,12 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
     const description = clean(rawEvent.desTextoResumen, 500) || correosSpainEnglishSummary(code) || code;
     const time = parsedTime(rawEvent.fecEvento, rawEvent.horEvento,
       abroad.has(rawEvent) ? correosDestinationZone(destination) : correosOriginZone(requested, { code }));
-    if (!time || !description) return;
+    if (!time || !description || description === PLACEHOLDER) return;
     const identity = `${time.time ?? time.local_time}\u0000${description}\u0000${code}`;
     if (seen.has(identity)) return;
     seen.add(identity);
     const classified = classifyCorreosSpainStatus(code);
-    parsed.push({
+    read.push({
       // An unmapped code keeps no stage: the sync classifies the wording and
       // records where the stage came from instead of assuming movement here.
       event: {
@@ -255,6 +258,9 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
   if (/^\d+$/.test(requested) && codes.length > 0 && codes.every(isCorreosExpressCode)) {
     throw new InvalidInputError('Correos', 'Correos Express tracks this shipment', { reason: 'other_carrier' });
   }
+  // One admission can come twice, an hour apart to the second: the earlier is on the Canary Islands' clock.
+  const admissions = new Set(read.filter(({ event }) => event.provider_code === 'A010000V').map(({ timestamp }) => timestamp));
+  const parsed = read.filter(({ event, timestamp }) => event.provider_code !== 'A010000V' || !admissions.has(timestamp + HOUR_MS));
   // The localizador lists oldest first; the parcel state is the latest entry.
   if (listsNewestFirst(parsed.map(({ event }) => event)) === false) parsed.reverse();
   parsed.sort((left, right) => right.timestamp - left.timestamp);

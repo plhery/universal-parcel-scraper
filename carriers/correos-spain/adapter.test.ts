@@ -254,6 +254,33 @@ describe('Correos Spain response parsing', () => {
     expect(domestic.events?.map((item) => item.stage)).toEqual(['in_transit', 'accepted']);
   });
 
+  it('reads an admission listed twice, an hour apart to the second, once and at the later time', () => {
+    const codes = (eventos: unknown[]) => parseCorreosSpainTrackingResponse([envelope({ eventos })], TRACKING_NUMBER).events
+      ?.map((item) => [item.provider_code, item.time]);
+    expect(codes([
+      event('A010000V', '27/04/2026', '16:20:33', 'Admitido.'),
+      event('HI10002V', '27/04/2026', '17:18:05', 'Envío recogido'),
+      event('A010000V', '27/04/2026', '17:20:33', 'Admitido.'),
+    ])).toEqual([['A010000V', '2026-04-27T17:20:33+02:00'], ['HI10002V', '2026-04-27T17:18:05+02:00']]);
+    // Another minute, or another scan, is a scan of its own.
+    expect(codes([event('A010000V', '27/04/2026', '16:20:32', 'Admitido.'), event('A010000V', '27/04/2026', '17:20:33', 'Admitido.')])).toHaveLength(2);
+    expect(codes([event('P040000V', '27/04/2026', '16:20:33', 'Clasificado'), event('P040000V', '27/04/2026', '17:20:33', 'Clasificado')])).toHaveLength(2);
+  });
+
+  it('leaves out a row whose only text is its placeholder-like code', () => {
+    const result = parseCorreosSpainTrackingResponse([envelope({
+      eventos: [event('H01R390V', '27/04/2026', '13:16:00', 'Realizado intento de entrega'), event('A1234568', '28/04/2026', '07:44:00', 'A1234568')],
+    })], TRACKING_NUMBER);
+    expect(result.events).toHaveLength(1);
+    expect(result).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Realizado intento de entrega' });
+  });
+
+  it('keeps the first scans of a long history', () => {
+    const eventos = [event('A090000V', '01/04/2026', '08:00:00', 'Prerregistrado'),
+      ...Array.from({ length: 24 }, (_, day) => event('P040000V', `${String(day + 2).padStart(2, '0')}/04/2026`, '08:00:00', 'Clasificado'))];
+    expect(parseCorreosSpainTrackingResponse([envelope({ eventos })], TRACKING_NUMBER).events?.at(-1)).toMatchObject({ stage: 'registered' });
+  });
+
   it('keeps scans of one instant in the localizador’s order', () => {
     const result = parseCorreosSpainTrackingResponse([envelope({
       eventos: [
