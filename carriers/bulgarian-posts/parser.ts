@@ -23,8 +23,9 @@ const DOMESTIC = /^PS[0-9A-Z]{11}$/;
 const EMPTY_DATE = /^0001-/;
 const WRONG_CODE = 'Грешен код на пратката';
 const NOT_TRACKED = /^Пратката не подлежи на проследяване/;
-// An IPS event name ends with its leg: the destination's post makes the inbound ones.
+// An IPS event name tells its leg: the destination's post makes the inbound ones, the posting country's the outbound ones.
 const INBOUND = /\(Inb\)$/;
+const OUTBOUND = /\(Otb\)/;
 const BULGARIA = new Set(['BULGARIA', 'БЪЛГАРИЯ']);
 const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
 
@@ -56,16 +57,17 @@ interface Place {
  * Where a scan happened. `office_name` is the country, a comma and the office:
  * "BULGARIA, SOFIA LC/AO". Domestic scans write Bulgaria in Bulgarian and put
  * the office's postcode before its name. The English reply leaves the country
- * of Bulgarian delivery offices blank (", PS 9999"), which the Bulgarian reply
- * names as Bulgaria; a blank country is Bulgaria only for such an office. The
- * postcode ends the place, after the country.
+ * of Bulgarian post offices blank (", PS 9999"), which the Bulgarian reply
+ * names as Bulgaria; a blank country is Bulgaria only for such an office, or
+ * where the scan is one of the way out of Bulgaria (`leaving`). The postcode
+ * ends the place, after the country.
  */
-function placeOf(office: string): Place {
+function placeOf(office: string, leaving: boolean): Place {
   const comma = office.indexOf(',');
   const country = comma < 0 ? '' : office.slice(0, comma).trim();
   const facility = (comma < 0 ? office : office.slice(comma + 1)).trim();
   const bulgarian = country ? BULGARIA.has(country.toLocaleUpperCase('bg'))
-    : /^PS \d{4}$/.test(facility) || /^[Ѐ-ӿ]/.test(facility);
+    : /^PS \d{4}$/.test(facility) || /^[Ѐ-ӿ]/.test(facility) || (leaving && /\p{L}/u.test(facility));
   if (bulgarian) {
     const name = facility.replace(/(?:^|\s)(?:PS\s*)?\d{4}(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
     const postcode = /(?:^|\s)(?:PS\s*)?(\d{4})(?=\s|$)/.exec(facility)?.[1] ?? '';
@@ -97,13 +99,13 @@ function clockOf(raw: string, bulgarian: boolean): { time: string } | { local_ti
 }
 
 /** A scan, and the country of one of the inbound leg, which the destination's post makes. */
-function scanOf(row: unknown): { event: CarrierEvent; inbound: string | null } {
+function scanOf(row: unknown, issuer: string): { event: CarrierEvent; inbound: string | null } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Bulgarian Posts returned an invalid scan');
   const name = text(row, 'event_name', 200);
   if (!name) throw new SchemaError(PROVIDER, 'Bulgarian Posts returned a scan without wording');
   // The page shows the detail beside the event, such as the item's customs status.
   const detail = text(row, 'status_name', 120);
-  const place = placeOf(text(row, 'office_name', 160));
+  const place = placeOf(text(row, 'office_name', 160), issuer === 'BG' && OUTBOUND.test(name));
   const staged = bulgarianPostsStage(name);
   return { inbound: INBOUND.test(name) ? place.country : null, event: {
     ...clockOf(text(row, 'date_reg', 40), place.bulgarian),
@@ -143,7 +145,7 @@ export function parseBulgarianPosts(payload: unknown, rawNumber: string): Carrie
   const events: CarrierEvent[] = [];
   const inbound = new Map<CarrierEvent, string>();
   for (const row of rows) {
-    const { event, inbound: country } = scanOf(row);
+    const { event, inbound: country } = scanOf(row, issuer);
     // A scan the reply lists twice is kept once.
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;

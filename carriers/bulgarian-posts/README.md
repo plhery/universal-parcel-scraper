@@ -46,7 +46,8 @@ tracking page makes.
 - `office_name` is the country, a comma and the office. Domestic scans write the country in
   Bulgarian and put the office's postcode before its town. The English reply leaves the country
   of Bulgarian post offices blank, which the Bulgarian reply fills in, so a blank country counts
-  as Bulgaria only for `PS` and a postcode, or an office named in Cyrillic.
+  as Bulgaria only for `PS` and a postcode, an office named in Cyrillic, or a scan of the outbound
+  leg (`(Otb)`) of an item whose number ends in BG.
 - An office's postcode ends the place, after the country: `ПРИМЕРНО, Bulgaria, 9999`, or
   `Bulgaria, 9999` for a post office named only by its postcode. The office an item waits at, or was
   collected from, is its pickup point.

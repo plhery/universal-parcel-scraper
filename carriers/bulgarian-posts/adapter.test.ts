@@ -184,6 +184,17 @@ describe('Bulgarian Posts tracking adapter', () => {
     expect(scans[0]).toMatchObject({ stage: 'failed_attempt' });
   });
 
+  it('names Bulgaria for an office without its country on the way out of an item posted there', () => {
+    const scans = parseBulgarianPosts({ parcels: [
+      row('2026-05-01T08:00:00', ', Sample Office', 'Receive item from customer (Otb)'),
+      row('2026-05-09T08:00:00', ', Sample Hub', 'Receive item at location (Inb)'),
+    ], bulpost: { is_bulpost: false, html: null } }, OUTBOUND).events!;
+    expect(scans.map(event => [event.time ?? event.local_time, event.location])).toEqual([
+      ['2026-05-09T08:00:00', 'Sample Hub'],
+      ['2026-05-01T08:00:00+03:00', 'Sample Office, Bulgaria'],
+    ]);
+  });
+
   it('keeps a newest-first reply as it is, a repeated scan once and the newest stage under an unknown wording', () => {
     const reversed = parseBulgarianPosts(edited('delivered', payload => { payload.parcels.reverse(); }), DELIVERED);
     expect(reversed.events).toEqual(parseBulgarianPosts(fixture('delivered'), DELIVERED).events);
