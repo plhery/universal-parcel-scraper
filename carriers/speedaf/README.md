@@ -43,8 +43,8 @@ own but use the same tracker. Tracked through the lookup its tracking page makes
   scanning clerk and the recipient, and in some countries the courier's phone. The adapter
   removes the clerk's name. The courier, their phone and the recipient who signed stay in the
   wording, which is staged without them. The recipient who signed gives `signed_by`, and the
-  courier of the newest delivery round `courier_name`, with the phone when it isn't masked. The
-  courier who collected the parcel is not the one who brings it.
+  courier of the newest delivery round `courier_name`, with the phone when it isn't masked, until
+  the parcel moves on. The courier who collected the parcel is not the one who brings it.
 - The notice to collect a parcel names its site, the pickup point, but not the code itself.
 - The page hides action `-2` unless the waybill carries its exception flag, and the adapter does
   the same.

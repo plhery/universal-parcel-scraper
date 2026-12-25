@@ -1,6 +1,7 @@
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
@@ -100,9 +101,9 @@ export function speedafSigner(wording: string): string {
 // The courier of a delivery round, in 【】 after their label, then their phone in a second pair where the country shows it.
 const ROUND_COURIER = /(?:(?:delivery|the) courier is|派件员是)\s*【([^】]*)】(?:\s*【([^】]*)】)?/i;
 
-/** The courier the newest delivery round names, masked or not, with their phone when it is whole. */
+/** The courier the newest delivery round names, masked or not, with their phone when it is whole; none once the parcel moved on. */
 function roundCourier(newestFirst: readonly CarrierEvent[]): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
-  for (const { stage, description } of newestFirst) {
+  for (const { stage, description } of sinceLastMove(newestFirst)) {
     const match = stage === 'out_for_delivery' ? ROUND_COURIER.exec(description ?? '') : null;
     const name = clean(match?.[1], 100);
     if (!/\p{L}/u.test(name)) continue;

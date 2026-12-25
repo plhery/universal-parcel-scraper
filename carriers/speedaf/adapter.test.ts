@@ -126,6 +126,16 @@ describe('Speedaf HTTP adapter', () => {
     expect(shared).not.toMatch(/Sample Courier|0000000000|SAMPLE RECIPIENT/);
   });
 
+  it('names no courier once the parcel moved on from their round', () => {
+    const moved = parseSpeedaf(changed('delivered', (_body, entry) => {
+      const arrival = entry.tracks.find((row) => row.subAction === '3002')!;
+      entry.tracks = [{ ...arrival, time: '2026-04-30 09:00:00' }, ...entry.tracks.slice(2)];
+    }), DELIVERED);
+    expect(moved.events!.slice(0, 2).map((event) => event.stage)).toEqual(['in_transit', 'out_for_delivery']);
+    expect(moved).not.toHaveProperty('courier_name');
+    expect(moved).not.toHaveProperty('courier_phone');
+  });
+
   it('asks the recipient for the duties on the scans that link to their payment, until they are paid', () => {
     const pending = (taxPayStatus: number) => parseSpeedaf(changed('delivered', (_body, entry) => {
       entry.taxPayStatus = taxPayStatus;
