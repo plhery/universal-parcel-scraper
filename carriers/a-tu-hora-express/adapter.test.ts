@@ -144,6 +144,7 @@ describe('A Tu Hora Express HTTP adapter', () => {
     // A final status turns it into the delivery date, which the history already gives.
     expect(expected(changed('in-transit', (data) => { data.ultEstado!.estadoFinal = true; }))).toBeNull();
     expect(expected(changed('delivered', (data) => { data.boMuestraFechaPrevista = true; }), DELIVERED_GUID, DELIVERED_CREDENTIAL)).toBeNull();
+    expect(parseATuHora(changed('in-transit', (data) => { data.pesoOri = 2.3499999999999996; }), IN_TRANSIT_CREDENTIAL, IN_TRANSIT_GUID).weight_kg).toBe(2.35);
     for (const weight of [0, -1, '2.35', 10_000, null]) {
       expect(parseATuHora(changed('in-transit', (data) => { data.pesoOri = weight; }), IN_TRANSIT_CREDENTIAL, IN_TRANSIT_GUID), String(weight))
         .not.toHaveProperty('weight_kg');

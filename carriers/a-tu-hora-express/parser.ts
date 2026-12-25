@@ -144,10 +144,10 @@ function serviceNumber(data: Record<string, unknown>): string {
   return `${agency.trim()}${note.trim()}`;
 }
 
-/** The weight the page shows, when the shipment has one. */
+/** The weight the page shows, when the shipment has one, to the gram: the reply can give it with a sum's stray digits. */
 function weight(data: Record<string, unknown>): number | null {
   const value = data.pesoOri;
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 10_000 ? value : null;
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0.001 && value < 10_000 ? Math.round(value * 1000) / 1000 : null;
 }
 
 /** The recipient's name and address, with the delivery postcode the tracker was asked with. */

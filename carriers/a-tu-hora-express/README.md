@@ -43,7 +43,7 @@ makes.
 - The page shows `fecEntr` as the expected day only when `boMuestraFechaPrevista` is set and the
   day is not before the departure, and as the delivery day once the status is final. The adapter
   keeps it as `expected_delivery` under the same rule while the shipment is open.
-- `pesoOri` is the weight the page shows, kept when above zero.
+- `pesoOri` is the weight the page shows, kept to the gram when above zero.
 - The recipient, `nomDes`, is returned as `receiver_name`, and the street and town, `dirDes` and
   `pobDes`, with the delivery postcode as `receiver_address`.
 - Once a parcel is delivered, the page shows who received it, `pod.nom`, and the driver's remark,
