@@ -2666,7 +2666,7 @@
     "carrier": "kex",
     "pattern": "^[A-Z]{3,5}\\d{11}$",
     "kind": "by_design",
-    "reason": "Longer prefixed consignments, such as KEX or account-coded ones, also vary by sender and share their shape with other carriers."
+    "reason": "Longer consignments under a sender's or account's letters vary and share their shape with other carriers; those under KEX's own initials have a rule."
   },
   {
     "carrier": "kex",

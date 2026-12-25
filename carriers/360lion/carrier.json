@@ -109,7 +109,7 @@
     {
       "id": "360lion-1",
       "pattern": "^WSH[A-Z]{2}\\d{10}YQ$",
-      "confidence": "low"
+      "confidence": "high"
     },
     {
       "id": "360lion-2",

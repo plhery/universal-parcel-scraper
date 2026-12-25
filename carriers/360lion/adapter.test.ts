@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -12,13 +12,17 @@ import { lionUrl, normalizeLionNumber, parseLion, parseLionReply } from './parse
 import { lionGroup, lionRail, lionScan, statusMap } from './status.js';
 
 describe('360Lion numbers', () => {
+  it('reads WSH, two letters, ten digits and YQ as its own waybill', () => {
+    for (const number of ['WSHMX0000000001YQ', 'wshbr 0000000001yq']) expect(detectCarrierMatch(number), number).toMatchObject({ carrier: '360lion', confidence: 'high' });
+    for (const other of ['WSHMX000000001YQ', 'WSHMX0000000001', 'WSHM00000000001YQ', 'WSXMX0000000001YQ']) expect(detectCarrierMatch(other).carrier, other).not.toBe('360lion');
+  });
+
   it('suggests 360Lion for AR and ten digits and asks its tracker, but not for other countries\' letters', () => {
     for (const number of ['AR0000000001', 'ar 0000000001']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ confidence: 'low' });
       expect(detectCarrierMatch(number).candidates, number).toContain('360lion');
       for (const countryHint of [undefined, 'AR', 'CN']) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).toContain('360lion');
     }
-    expect(recognitionCandidates(NUMBER).map(candidate => candidate.carrier)).toContain('360lion');
     for (const other of ['AR000000001', 'AR00000000001', 'AB0000000001', 'MX0000000001', 'CO0000000001', 'XAR0000000001']) {
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('360lion');
     }

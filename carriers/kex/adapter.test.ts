@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -37,6 +39,16 @@ const tracked = (url: string) => {
   return parts[2];
 };
 const CLOUDFLARE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
+
+describe('KEX Express numbers', () => {
+  it('suggests KEX Express for its own initials alone and asks its tracker', () => {
+    for (const number of ['KEXZZ0000000001', 'KEX00000000001']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ confidence: 'low', candidates: ['kex'] });
+      expect(recognitionAskedCarriers(number), number).toEqual(['kex']);
+    }
+    for (const other of ['KEXZZ000000001', 'KEX0000000001', DELIVERED, PLATFORM]) expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('kex');
+  });
+});
 
 describe('KEX Express HTTP adapter', () => {
   it("posts the number as the page's search does, in its encoded track parameter, through the supplied transport", async () => {

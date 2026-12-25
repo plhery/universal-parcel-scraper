@@ -49,12 +49,14 @@ the delivery number, and the shared hand-off asks J&T about the first two.
 
 ## Numbers
 
-Archived lookups on its former tracker show WSH, a two-letter destination country, ten digits and
-YQ, and a complaint about a SHEIN parcel that ProShips delivered in Colombia gives a number of the
-same layout. The samples come from two sources, so the rule is low. The tracker also answers for
-a destination country's two letters and ten digits. Detection offers 360Lion for AR and ten
-digits, the layout its parcels to Argentina carry, with a low rule that Aramex's two letters and
-ten digits share, and recognition asks the tracker. Other countries' letters stay unclaimed.
+Its waybills are WSH, the short name other trackers list it under, a two-letter destination, ten
+digits and YQ. Archived lookups on its former tracker, buyers' complaints and the examples of other
+tracking sites all show that layout, so detection reads it as 360Lion's at high confidence.
+
+The tracker also answers for a destination country's two letters and ten digits. Detection offers
+360Lion for AR and ten digits, the layout its parcels to Argentina carry, with a low rule that
+Aramex's two letters and ten digits share, and recognition asks the tracker. Other countries'
+letters stay unclaimed.
 
 Parcels to Colombia can carry J&T Express Colombia's `JTC` waybill. The tracker answers some of them with its own scans
 and files others as not found. J&T Colombia's rule claims the number, so 360Lion is listed among its `origins`.

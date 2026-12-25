@@ -103,5 +103,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "kex-1",
+      "pattern": "^KEX(?:[A-Z]{2}\\d{10}|\\d{11})$",
+      "confidence": "low"
+    }
+  ]
 }

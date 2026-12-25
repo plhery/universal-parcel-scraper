@@ -126198,8 +126198,24 @@
   {
     "input": "KEX10444216680",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "kex"
+    ],
+    "asked": [
+      "kex"
+    ]
+  },
+  {
+    "input": "KEXZZ9999999901",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "kex"
+    ],
+    "asked": [
+      "kex"
+    ]
   },
   {
     "input": "KEY3000376",
@@ -150367,24 +150383,42 @@
     ]
   },
   {
-    "input": "WSHMX3470977206YQ",
-    "carrier": "unknown",
-    "confidence": "low",
+    "input": "WSHBR3262235735YQ",
+    "carrier": "360lion",
+    "confidence": "high",
     "candidates": [
       "360lion"
-    ],
-    "asked": [
+    ]
+  },
+  {
+    "input": "WSHMX1546915369YQ",
+    "carrier": "360lion",
+    "confidence": "high",
+    "candidates": [
+      "360lion"
+    ]
+  },
+  {
+    "input": "WSHMX2510647389YQ",
+    "carrier": "360lion",
+    "confidence": "high",
+    "candidates": [
+      "360lion"
+    ]
+  },
+  {
+    "input": "WSHMX3470977206YQ",
+    "carrier": "360lion",
+    "confidence": "high",
+    "candidates": [
       "360lion"
     ]
   },
   {
     "input": "WSHMX3480507994YQ",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "360lion",
+    "confidence": "high",
     "candidates": [
-      "360lion"
-    ],
-    "asked": [
       "360lion"
     ]
   },
@@ -155113,12 +155147,9 @@
   },
   {
     "input": "wshco1623528065yq",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "360lion",
+    "confidence": "high",
     "candidates": [
-      "360lion"
-    ],
-    "asked": [
       "360lion"
     ]
   },

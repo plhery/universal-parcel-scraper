@@ -7361,7 +7361,7 @@
     "detectionRules": [
       {
         "pattern": "^WSH[A-Z]{2}\\d{10}YQ$",
-        "confidence": "low"
+        "confidence": "high"
       },
       {
         "pattern": "^AR\\d{10}$",
@@ -83131,7 +83131,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^KEX(?:[A-Z]{2}\\d{10}|\\d{11})$",
+        "confidence": "low"
+      }
+    ]
   },
   "kex-express-hk": {
     "displayName": "KEX Express Hong Kong",

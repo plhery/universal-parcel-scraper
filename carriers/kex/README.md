@@ -53,6 +53,8 @@ lookup its tracking page makes.
 
 - No weight, service name or pickup point.
 - International SF Express parcels, whose history the tracker relays from SF, are not read.
+- Cloudflare, in front of the site, refuses addresses in some countries, Germany among them, with
+  HTTP 403. A host there needs a route through another country, such as Thailand.
 - Returned parcels have not been seen beyond the rail's returned step.
 - Parcels drop out of the tracker some months after delivery and then answer as unknown.
 
@@ -61,10 +63,11 @@ lookup its tracking page makes.
 The tracker asks for a consignment number. Archived lookups show a letter prefix of three to
 five letters, often naming the shop or account that booked the parcel, followed by nine to
 eleven digits; some senders add two letters at the end. Prefixes vary by sender and the same
-shapes are printed by other carriers, so no rule claims them. The adapter takes eight to twenty
-letters and digits, as the tracker does. Recognition can tell a known number from an unknown
-one, but without a rule offering KEX Express it is not asked; a caller names the carrier or
-pastes a tracking page link. The samples and their sources are in [`numbers.json`](numbers.json).
+shapes are printed by other carriers, so a rule offers KEX Express, at low confidence, only for
+its own initials: KEX with eleven digits, or with two letters and ten. The adapter takes eight to
+twenty letters and digits, as the tracker does. Recognition asks the tracker about the numbers
+the rule offers; for the others a caller names the carrier or pastes a tracking page link. The
+samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

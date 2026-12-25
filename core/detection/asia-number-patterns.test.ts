@@ -1276,8 +1276,8 @@ describe('Asiafly, ShunBang Express, Topex Logistics, 360Lion, Cititrans, SYD Ex
     }
   });
 
-  it('suggests 360Lion and We World Express for their prefixes, two letters, ten digits and YQ', () => {
-    expect(detectCarrierMatch('WSHMX1234567890YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['360lion'] });
+  it('reads 360Lion’s and suggests We World Express for their prefixes, two letters, ten digits and YQ', () => {
+    expect(detectCarrierMatch('WSHMX1234567890YQ')).toMatchObject({ carrier: '360lion', confidence: 'high' });
     expect(detectCarrierMatch('WWETA1234567890YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['we-world-express'] });
     for (const number of ['WSHM11234567890YQ', 'WSHMX123456789YQ', 'WSHMX1234567890ZZ', 'WWETA12345678901YQ', 'WWET11234567890YQ', 'WWXTA1234567890YQ']) {
       const candidates = detectCarrierMatch(number).candidates ?? [];

@@ -15,11 +15,8 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "360lion"
-        ]
+        "carrier": "360lion",
+        "confidence": "high"
       },
       "note": "An archived lookup on 360Lion's former tracker asks for this number; the capture does not hold the answer, and the current tracker no longer knows it."
     },
@@ -37,13 +34,67 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "360lion"
-        ]
+        "carrier": "360lion",
+        "confidence": "high"
       },
       "note": "An archived lookup on 360Lion's former tracker asks for this number; the capture does not hold the answer, and the current tracker no longer knows it."
+    },
+    {
+      "number": "WSHMX1546915369YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/360lion",
+        "date": "2026-12-25",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "360lion",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for 360Lion offers it to try. 360Lion's tracker answers it with its scans to a delivery by J&T Express Mexico."
+    },
+    {
+      "number": "WSHMX2510647389YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trackingmore.com/review-360lion.html",
+        "date": "2020-09-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "360lion",
+        "confidence": "high"
+      },
+      "note": "A buyer in Mexico gives it in a review of 360Lion. The current tracker no longer knows it."
+    },
+    {
+      "number": "WSHBR3262235735YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/360lion-express/",
+        "date": "2026-12-25",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "360lion",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for 360Lion gives it as its example. 360Lion's current tracker does not know it."
     },
     {
       "number": "AR9999999901",
