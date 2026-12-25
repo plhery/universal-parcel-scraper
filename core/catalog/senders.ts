@@ -17,7 +17,7 @@ const FIRMS_SEND: ReadonlySet<CarrierId> = new Set<CarrierId>([
   'hi-trans', 'iflow', 'intelcom', 'istore-isend', 'jitsu', 'jts-express', 'khazenly', 'king-solutions',
   'kwick-box', 'l-post', 'la-poste', 'labaih', 'lightning-express', 'logistiq', 'm24-logistics', 'maersk-ecommerce',
   'mailamericas', 'melhor-envio', 'moova', 'mylerz', 'navex', 'nova-global', 'numark-transportation', 'oak-harbor',
-  'obibox', 'oocl', 'orian', 'paack', 'paket-cl', 'pargo', 'peninsula-truck-lines', 'pilot-freight', 'postex',
+  'obibox', 'oocl', 'orian', 'paack', 'paket-cl', 'pargo', 'passport', 'peninsula-truck-lines', 'pilot-freight', 'postex',
   'precision-deliveries', 'relaytech', 'rhenus-de', 'rivigo', 'rl-carriers', 'rxo', 'ryder-last-mile', 'saia',
   'schoeni', 'shaq-express', 'shipblu', 'shiprocket', 'slgtrax', 'spaceship', 'speedx', 'starlinks-global',
   'steadfast', 'stwles', 'sway', 'tcxfx', 'tiui', 'topdelivery', 'total-express', 'trans-express-lk',
