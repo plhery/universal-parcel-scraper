@@ -1,4 +1,6 @@
+import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -447,6 +449,38 @@ describe('HuaHan guest tracking', () => {
       expect(events[1]).toMatchObject({ local_time: '2026-01-03T08:14:00', time_zone: zone, time_zone_basis: 'carrier', stage: 'registered' });
     });
 
+  it("reads GOFO's label without a place on GOFO's clock, and USPS's notice at midnight as its day", () => {
+    const relayed = fixture();
+    Object.assign(relayed.data[0]!, { Status: 'Departed from origin facility', Local_Carrier: '', Local_Number: '', Country_code: 'US' });
+    relayed.data[0]!.Detail = [
+      { Occur_date: '2026-01-04 11:20:00', Status: 'DF', Comment: 'Departed from origin facility', track_area: 'SHENZHEN' },
+      { Occur_date: '2026-01-03 04:31:00', Status: '', Comment: 'Shipping Label Created', track_area: '' },
+      { Occur_date: '2026-01-03 04:31:00', Status: '', Comment: 'Shipping Label Created', track_area: 'Chicago, IL' },
+      { Occur_date: '2026-01-03 00:00:00', Status: '', Comment: 'Pre-Shipment Info Sent to USPS', track_area: '' },
+      { Occur_date: '2026-01-02 09:10:00', Status: '', Comment: 'Pre-Shipment Info Sent to USPS', track_area: '' },
+    ];
+    const events = parseHuahan(relayed, NUMBER).events!;
+    expect(events[1]).toMatchObject({ time: '2026-01-03T04:31:00-08:00', local_time: '2026-01-03T04:31:00', time_zone: 'America/Los_Angeles',
+      time_zone_basis: 'carrier', stage: 'registered' });
+    expect(events.slice(2).map((event) => [event.time, event.local_time])).toEqual([
+      [undefined, '2026-01-03T04:31:00'], [undefined, '2026-01-03'], [undefined, '2026-01-02T09:10:00']]);
+  });
+
+  it('holds back the start of the import clearance, which HuaHan lists ahead, until it is due', () => {
+    const ahead = fixture();
+    Object.assign(ahead.data[0]!, { Status: 'Import Customs clearance started', Local_Carrier: '', Local_Number: '', Country_code: 'NL' });
+    const digits = (hours: number, zone: string) => DateTime.now().plus({ hours }).setZone(zone).toFormat('yyyy-MM-dd HH:mm:ss');
+    ahead.data[0]!.Detail = [
+      { Occur_date: digits(-1, 'Asia/Shanghai'), Status: 'LD', Comment: 'Arrived at destination airport', track_area: 'NL' },
+      { Occur_date: digits(3, 'Europe/Amsterdam'), Status: 'QG', Comment: 'Import Customs clearance started', track_area: 'NL' },
+      { Occur_date: digits(-14, 'Asia/Hong_Kong'), Status: 'QF', Comment: 'Departed from airport of Origin', track_area: 'HK' },
+    ];
+    const instance = adapter({ fetcher: vi.fn<typeof fetch>(), trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    const result = finishAdapterAnswer('huahan', parseHuahan(ahead, NUMBER), instance.plannedScans);
+    expect(result.events!.map((event) => event.provider_code)).toEqual(['LD', 'QF']);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Arrived at destination airport' });
+  });
+
   it("reads Posta Romana's arrival from abroad, which Landmark Global takes for UTC, at the post's own digits", () => {
     const relayed = fixture();
     Object.assign(relayed.data[0]!, { Status: 'In transit', Local_Carrier: '', Local_Number: '', Country_code: 'RO' });
@@ -500,10 +534,34 @@ describe('HuaHan guest tracking', () => {
     // The clearance starts four hours after the arrival, at 06:34 in Amsterdam.
     expect(events[2]).toMatchObject({ local_time: '2026-01-06T09:34:00', time: '2026-01-06T09:34:00+08:00',
       time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier', location: 'NL' });
-    for (const index of [0, 1, 3]) expect(events[index]).not.toHaveProperty('time');
+    expect(events[1]).toMatchObject({ local_time: '2026-01-06T06:34:00', time: '2026-01-06T06:34:00+01:00', time_zone: 'Europe/Amsterdam', time_zone_basis: 'place' });
+    for (const index of [0, 3]) expect(events[index]).not.toHaveProperty('time');
     // A partner's copy with a full stop keeps the airport's clock.
     journey.data[0]!.Detail = [{ Occur_date: '2026-01-06 09:34:00', Status: 'LD', Comment: 'Arrived at destination airport.', track_area: 'Los Angeles' }];
     expect(parseHuahan(journey, NUMBER).events![0]).not.toHaveProperty('time');
+  });
+
+  it("tells the airport's clock from the digits of the clearance's start, and shows no place in the line's code", () => {
+    const started = (Occur_date: string, country: string, track_area = country) => {
+      const journey = fixture();
+      Object.assign(journey.data[0]!, { Status: 'Import Customs clearance started', Local_Carrier: '', Local_Number: '', Country_code: country });
+      journey.data[0]!.Detail = [
+        { Occur_date, Status: 'QG', Comment: 'Import Customs clearance started', track_area },
+        { Occur_date: '2026-01-07 09:34:08', Status: 'LD', Comment: 'Arrived at destination airport', track_area },
+      ];
+      return parseHuahan(journey, NUMBER).events![0]!;
+    };
+    expect(started('2026-01-06 23:34:08', 'US')).toMatchObject({ time: '2026-01-06T23:34:08-06:00', time_zone: 'America/Chicago', time_zone_basis: 'place' });
+    expect(started('2026-01-07 00:34:08', 'US')).toMatchObject({ time: '2026-01-07T00:34:08-05:00', time_zone: 'America/New_York' });
+    const coded = started('2026-01-06 21:34:08', 'US', 'A3');
+    expect(coded).toMatchObject({ time_zone: 'America/Los_Angeles' });
+    expect(coded).not.toHaveProperty('location');
+    // No zone of the country keeps the offset.
+    const summer = started('2026-01-07 07:34:08', 'HU');
+    expect(summer).toMatchObject({ time: '2026-01-07T07:34:08+02:00', local_time: '2026-01-07T07:34:08' });
+    expect(summer).not.toHaveProperty('time_zone');
+    // Any other hour is a scan's.
+    expect(started('2026-01-07 07:35:08', 'HU')).not.toHaveProperty('time');
   });
 
   it('puts the import clearance the reply lists under the arrival over it, and tells it as the latest step', () => {
@@ -515,7 +573,7 @@ describe('HuaHan guest tracking', () => {
     journey.data[0]!.Detail = [arrival, started, departed];
     const result = parseHuahan(journey, NUMBER);
     expect(result).toMatchObject({ current_stage: 'customs', provider_code: 'QG', last_status_text: 'Import Customs clearance started',
-      last_update: null, last_update_local: '2026-01-06T22:34:00' });
+      last_update: '2026-01-06T22:34:00+01:00' });
     expect(result.events!.map(event => event.provider_code)).toEqual(['QG', 'LD', 'QF']);
     // Before the clearance, the arrival is the latest step.
     journey.data[0]!.Detail = [arrival, departed];

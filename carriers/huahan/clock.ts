@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon';
+import { DateTime, FixedOffsetZone } from 'luxon';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
@@ -82,6 +82,28 @@ export function huahanAbroadZone(location: string, destination: string | null, d
   return found.precision === 'country' && !found.region ? countryTimeZone(found.country) : placeTimeZone(found);
 }
 
+/** How long after the flight's arrival HuaHan writes the start of the import clearance. */
+const CLEARANCE_STARTS_MS = 4 * 3_600_000;
+// The clocks of the airports it flies to in a country of several.
+const AIRPORT_ZONES: Readonly<Record<string, readonly string[]>> = { US: ['America/New_York', 'America/Chicago', 'America/Los_Angeles'],
+  CA: ['America/Toronto', 'America/Vancouver'] };
+
+/**
+ * The start of the import clearance (`QG`, "Import Customs clearance started"), which HuaHan's system writes four hours after
+ * the flight's `arrival` (`LD`) to the second: that instant, at the offset its digits show, and the zone of `country`, the
+ * airport's, that keeps that offset, which tells New York's clock from Chicago's. Null for any other row.
+ */
+export function huahanClearanceStart(description: string, local: string, arrival: string | undefined, country: string | null): { time: string; zone?: string } | null {
+  if (!arrival || description.trim().toLowerCase() !== 'import customs clearance started') return null;
+  const at = (isoTime(arrival, HUAHAN_ZONE)?.timestamp ?? Number.NaN) + CLEARANCE_STARTS_MS;
+  const minutes = (Date.parse(`${local}Z`) - at) / 60_000;
+  if (!Number.isInteger(minutes / 60) || Math.abs(minutes) > 12 * 60) return null;
+  const zones = country ? AIRPORT_ZONES[country] ?? [countryTimeZone(country)] : [];
+  const zone = zones.find((name) => name && DateTime.fromMillis(at, { zone: name }).offset === minutes);
+  const time = DateTime.fromMillis(at, { zone: zone ?? FixedOffsetZone.instance(minutes) }).toISO({ suppressMilliseconds: true })!;
+  return { time, ...(zone ? { zone } : {}) };
+}
+
 const MONTH = '(January|February|March|April|May|June|July|August|September|October|November|December)';
 // USPS's sentence for a scan, with the facility's clock after the day ("… on December 4, 2026 at 11:48 am.") or before it
 // ("Your item was delivered in or at the mailbox at 3:08 pm on December 5, 2026 in …").
@@ -141,6 +163,13 @@ const POST_NOTICES: Readonly<Record<string, string>> = {
  * collection came eight hours before Evri's own rows of the same steps, which state their offset.
  */
 const EVRI_ROW = /^(?:we[’']?re expecting your parcel to arrive with us soon\b|parcel accepted by evri gateway$|we[’']?ve collected your parcel$)/i;
-export const huahanPartnerZone = (description: string): string | null =>
+/** GOFO's label, relayed before the hand-off with no place, on GOFO's own clock: Beijing's put it sixteen hours early. */
+const GOFO_LABEL = 'shipping label created';
+export const huahanPartnerZone = (description: string, location = ''): string | null =>
   description.toLowerCase() === CTT_NOTICE ? 'Europe/Madrid' : DHL_PAKET_ROW.test(description) ? DHL_PAKET_ZONE
-    : EVRI_ROW.test(description.trim()) ? 'Europe/London' : POST_NOTICES[description.trim().toLowerCase()] ?? null;
+    : EVRI_ROW.test(description.trim()) ? 'Europe/London'
+      : !location && description.trim().toLowerCase() === GOFO_LABEL ? 'America/Los_Angeles' : POST_NOTICES[description.trim().toLowerCase()] ?? null;
+
+/** USPS's notice that it has the sender's data, which USPS dates by its day alone and HuaHan relays at midnight: that day. */
+export const huahanDayAlone = (description: string, local: string): string =>
+  /^pre-shipment info sent to usps\b/i.test(description) && local.endsWith('T00:00:00') ? local.slice(0, 10) : local;

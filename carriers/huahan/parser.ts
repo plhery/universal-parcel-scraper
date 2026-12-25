@@ -9,7 +9,7 @@ import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { withoutOwnPlace } from '../../providers/shared/result.js';
-import { HUAHAN_ZONE, huahanBeijingArrival, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, landmarkManifest, landmarkRomanianArrival } from './clock.js';
+import { HUAHAN_ZONE, huahanBeijingArrival, huahanClearanceStart, huahanDayAlone, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, landmarkManifest, landmarkRomanianArrival } from './clock.js';
 import { huahanNotice, huahanStage } from './status.js';
 
 export const PROVIDER = 'HuaHan Logistics';
@@ -197,8 +197,9 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
     const description = location ? withoutOwnPlace(written, location) : written;
     const staged = huahanStage(code, description);
     // Landmark Global's record of the sender's data names its own office, not a place the parcel has been.
-    const place = landmark && landmarkManifest({ description, code }) ? '' : location;
-    return { local_time, description, ...(code ? { provider_code: code } : {}), ...(place ? { location: place } : {}),
+    // "A3" is a code of the line's.
+    const place = (landmark && landmarkManifest({ description, code })) || /^[A-Z]\d$/.test(location) ? '' : location;
+    return { local_time: huahanDayAlone(description, local_time), description, ...(code ? { provider_code: code } : {}), ...(place ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
   // Oldest first: a notice keeps the stage of the scan before it, and an acceptance after the hand-off to
@@ -238,11 +239,14 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
   // The scans after the hand-off to the destination carrier (JY) relay that
   // carrier's own clock: a destination of one zone places them, Landmark
   // Global's relay its own. HuaHan's own scans keep their wall clocks, but for its arrival at the destination
-  // airport, on Beijing's.
+  // airport, on Beijing's, and the start of the import clearance, dated from it.
   const zones = huahanRelayZones(events.map((event) => ({ description: event.description!, code: event.provider_code })), country ?? null);
+  const arrivalAt = events.find((event) => huahanBeijingArrival(event.description!))?.local_time;
   const placed = events.map(({ local_time, ...event }, index): CarrierEvent => {
+    const started = local_time ? huahanClearanceStart(event.description!, local_time, arrivalAt, countryCode(event.location ?? '') ?? country ?? null) : null;
+    if (started) return { local_time, time: started.time, ...event, ...(started.zone ? { time_zone: started.zone, time_zone_basis: 'place' } : {}) };
     const partnerZone = !local_time ? null : huahanBeijingArrival(event.description!) ? HUAHAN_ZONE
-      : landmark ? null : huahanPartnerZone(event.description!);
+      : landmark ? null : huahanPartnerZone(event.description!, event.location);
     if (partnerZone) {
       const time = isoTime(local_time, partnerZone)?.iso;
       return time ? { local_time, time, ...event, time_zone: partnerZone, time_zone_basis: 'carrier' } : { local_time, ...event };

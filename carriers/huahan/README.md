@@ -71,7 +71,13 @@ to the destination carrier's scans.
   name no place, are on Germany's clock: on the Chinese warehouse's they came seven hours before
   DHL's own rows of the same steps. Canada Post's and Poczta Polska's records of the sender's data
   (`Electronic information submitted by shipper`, `Electronic item data received`) are on Ottawa's
-  and Poland's.
+  and Poland's. GOFO's label, relayed before the hand-off with no place, is on Los Angeles's: Beijing's put it
+  sixteen hours before GOFO's own row. USPS dates its notice of the sender's data by the day alone,
+  which HuaHan relays at midnight: the row keeps the day.
+- HuaHan's system writes the start of the import clearance four hours after the flight's arrival, to the
+  second, on the airport's clock: the row is dated from the arrival, and its digits tell which of a
+  country's clocks the airport keeps. It can be listed before then: a row dated after the lookup is held
+  back until it is due.
 - The reply can list a destination carrier's scan twice at the same minute: in that carrier's
   words at its place, and in HuaHan's generic words without one. The placed line stays, with
   the generic line's code when it came without one, so it keeps the code's stage.

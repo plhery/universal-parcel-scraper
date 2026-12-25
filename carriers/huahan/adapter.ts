@@ -130,5 +130,5 @@ export const adapter: AdapterFactory = environment => {
   if (browserProxy) browserContextProxy(browserProxy);
   const tracker = new HuahanTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent,
     trawl: environment.trawl, browserProxy });
-  return { id: 'huahan', recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'huahan', recordsSteps: true, plannedScans: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context) };
 };
