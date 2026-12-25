@@ -28,22 +28,27 @@ const CARRIER_KEYS: Readonly<Record<string, number>> = {
   'inpost': 100043, // InPost (PL)
   'intelcom': 100555, // Intelcom (CA)
   'japan-post': 10021, // Japan Post
+  'jd-logistics': 191121, // JD Logistics: detection reads some of its series (JDAP) as nobody's.
   'korea-post': 11054, // ePOST (Domestic): its S10 numbers report as ePOST, 11051.
   'landmark-global': 100021, // Landmark Global
   'loggi': 100457, // Loggi Express BR: its eight-character codes read as another carrier's or nobody's.
   'mrw': 100175, // MRW
   'nova-poshta': 100035, // Nova Poshta
   'packeta': 100132, // Packeta
+  'paquetexpress': 100147, // Paquetexpress
   'planzer': 100734, // Planzer Parcel
   'poste-italiane': 9071, // Poste Italiane
   'purolator': 100042, // Purolator
   'relais-colis': 100461, // RelaisColis
+  'skypostal': 100149, // SkyPostal: 17TRACK reads its history for a while, and answers a later ask.
+  'tnt': 100004, // TNT
   'ukrposhta': 21021, // Ukrposhta
   'yamato': 100062, // Yamato
 };
 
 /** Other keys the same carrier's scans report under, which need no second lookup. */
 const SAME_CARRIER_KEYS: Readonly<Record<string, readonly number[]>> = {
+  'jd-logistics': [190302], // JD Worldwide, for its FS numbers.
   'korea-post': [11051],
 };
 

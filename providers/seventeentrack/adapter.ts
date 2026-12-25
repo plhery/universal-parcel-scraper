@@ -237,6 +237,28 @@ const CORREOS_SPAIN = 19181;
 const CTT = 16101;
 
 /**
+ * 17TRACK's carrier 100149, SkyPostal, shows SkyPostal's wall clocks under the
+ * offset of the country each row names. SkyPostal's own steps there, the
+ * landing, the customs and the hand-over, stand on Miami's clock, as its
+ * adapter reads them (carriers/skypostal/parser.ts): under Brazil's offset a
+ * flight of eight hours landed after six. The delivering partner's rows are on
+ * their country's.
+ */
+const SKYPOSTAL = 100149;
+const SKYPOSTAL_STEP = /^(?:FLIGHT DEPARTED|ARRIVED IN (?:TRANSIT )?COUNTRY|DELIVERED FROM AIRLINE TO OPERATOR|(?:PRE )?CUSTOMS ENTRY|CLEARANCE AUTHORIZED BY CUSTOMS|CUSTOMS CLEARED|DELIVERED TO LAST MILE PROVIDER|TENDERED TO LOCAL CARRIER)$/i;
+
+/**
+ * The rows of SkyPostal's leg that stand on Miami's clock. The partner writes
+ * TENDERED TO LOCAL CARRIER too, in its own town, a day or more after SkyPostal
+ * handed it the parcel; SkyPostal's own comes within hours.
+ */
+function skypostalSteps(rows: readonly unknown[]): boolean[] {
+  const scans = rows.map((raw) => (isRecord(raw) ? { wording: text(raw.description).trim().toUpperCase(), at: wallMillis(raw) } : { wording: '', at: Number.NaN }));
+  const handed = Math.min(...scans.filter(({ wording, at }) => wording === 'DELIVERED TO LAST MILE PROVIDER' && !Number.isNaN(at)).map(({ at }) => at));
+  return scans.map(({ wording, at }) => SKYPOSTAL_STEP.test(wording) && !(wording === 'TENDERED TO LOCAL CARRIER' && at - handed >= 86_400_000));
+}
+
+/**
  * 17TRACK's carrier 19251, Swiss Post, whose leg relays the destination post's
  * scans as Swiss Post does (carriers/swiss-post/clock.ts).
  */
@@ -1229,6 +1251,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const destination = chinaPostDestinationRows(chinaPostRows);
     const landings = chinaPostLandings(chinaPostRows, chinaPostBound);
     const salvador = reported.key === CORREO_EL_SALVADOR;
+    const miami = reported.key === SKYPOSTAL && provider.events.length <= MAX_EVENTS ? skypostalSteps(provider.events) : [];
     const sender = salvador && isValidS10TrackingNumber(number) ? countryTimeZone(number.slice(-2)) : null;
     const bound = reported.key === SWISS_POST ? recipientCountry(shipment) : null;
     const laPosteProduct = reported.key === LA_POSTE && isValidS10TrackingNumber(number) ? numberProduct(number) : '';
@@ -1386,18 +1409,18 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || dpdGroup || sent !== undefined || sending !== undefined || mexican !== undefined
         || copied !== undefined || japanCountry !== undefined || korean !== undefined || postnlUtc || postnlArrived || aramexZone || sdhTown || dhlAbroad !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
-      const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
-      const airport = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted || season ? null
+      const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted || miami[index] ? null : seasonZone(raw, labelled, now);
+      const airport = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted || season || miami[index] ? null
         : outOfSeasonZone(raw, reported.key === JS_EXPRESS);
       // A destination post's copy of the origin post's scan keeps that post's digits under whatever offset labels them, its own included.
-      const wall = stated ?? posted ?? mexican?.wall ?? saudi ?? (jsZone || airport || relayed || hywl || firstLineAbroad || sending !== undefined || japanCountry !== undefined || dhlAbroad !== undefined
+      const wall = stated ?? posted ?? mexican?.wall ?? saudi ?? (jsZone || miami[index] || airport || relayed || hywl || firstLineAbroad || sending !== undefined || japanCountry !== undefined || dhlAbroad !== undefined
         || (relay && exchange) || (reported.key === SEVENTEEN_FEIA && abroad.has(index)) ? rawClock(raw)
         : read || season ? facilityWall(raw) : null);
       // A label its mailer wrote on UTC, which the facility's zone dates after the read, as USPS's adapter reads it.
       const scanned = facility && wall ? uspsRowZone(wall, facility, text(raw.description), now.toMillis()) : facility;
       // The zone the wall clock is read on, and how it was chosen.
       const at = (zone: string | null, basis: ZoneBasis): Placed | null => zone ? { zone, basis } : null;
-      const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : saudi ? at(RIYADH, 'carrier') : jsZone ? at(jsZone, 'carrier') : airport ? at(airport, 'place') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
+      const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : saudi ? at(RIYADH, 'carrier') : jsZone ? at(jsZone, 'carrier') : miami[index] ? at('America/New_York', 'carrier') : airport ? at(airport, 'place') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, juxiAbroad === 'UTC' ? 'carrier' : 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, uspsPartner ? 'carrier' : 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
         : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
@@ -1511,7 +1534,8 @@ export class SeventeenTrackTracker {
    * `carrier` is the catalog carrier the parcel is filed under. When 17TRACK's own
    * detection finds no history, is still polling, or finds only another carrier's,
    * the lookup is asked again for that carrier, as a visitor picks one on the page. That answer wins
-   * when it has at least as many dated scans.
+   * when it has at least as many dated scans. While 17TRACK still reads that carrier, a lookup whose
+   * detection found nothing ends as pending.
    */
   async fetch(trackingNumber: string, budgetMs = this.options.timeoutMs ?? 30_000, signal?: AbortSignal, postcode: string | null = null,
     carrier: string | null = null): Promise<CarrierResult> {
@@ -1533,8 +1557,10 @@ export class SeventeenTrackTracker {
           const hinted = await this.lookup(number, postcode, keys[0], left, signal);
           const dated = datedScans(hinted).length;
           if (dated > 0 && ('error' in detected || dated >= datedScans(detected.result).length)) return hinted;
-        } catch {
-          // The carrier's own answer adds nothing; the first one stands.
+        } catch (error) {
+          // 17TRACK is still reading the carrier: the next check comes back for it, where "no history" would put it off.
+          if ('error' in detected && isSeventeenTrackLookupError(error) && error.reason === 'lookup_pending') throw error;
+          // Otherwise the carrier's own answer adds nothing; the first one stands.
         }
         return settled(detected);
       },

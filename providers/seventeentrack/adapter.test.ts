@@ -989,6 +989,31 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, rows), number).events?.[4]?.time).toBe('2026-12-02T05:58:00.000Z');
   });
 
+  it('reads SkyPostal\'s own steps on Miami\'s clock, and the delivering partner\'s rows under their country\'s offset', () => {
+    const row = (day: string, time: string, description: string, timezone = '-03:00', location = 'BR') => ({
+      time_iso: `2026-11-${day}T${time}${timezone}`, time_utc: null, time_raw: { date: `2026-11-${day}`, time, timezone },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const reply = (key: number, events: unknown[]) => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key, name: 'SkyPostal', country: 'US' }, events }] } } }] });
+    const times = (key: number, events: unknown[]) => parse17TrackResponse(reply(key, events), number).events
+      ?.map((event) => [event.description, event.time, event.time_zone]);
+    const rows = [row('16', '09:30:00', 'OUT FOR DELIVERY'), row('13', '14:00:00', 'TENDERED TO LOCAL CARRIER'),
+      row('11', '08:20:00', 'TENDERED TO LOCAL CARRIER'), row('10', '16:00:00', 'DELIVERED TO LAST MILE PROVIDER'),
+      row('10', '07:15:00', 'CUSTOMS ENTRY'), row('10', '04:30:00', 'ARRIVED IN COUNTRY'), row('09', '20:10:00', 'FLIGHT DEPARTED', '-05:00', 'US')];
+    expect(times(100149, rows)).toEqual([
+      ['OUT FOR DELIVERY', '2026-11-16T12:30:00.000Z', undefined],
+      // The partner's own hand-over, days after SkyPostal gave it the parcel.
+      ['TENDERED TO LOCAL CARRIER', '2026-11-13T17:00:00.000Z', undefined],
+      ['TENDERED TO LOCAL CARRIER', '2026-11-11T13:20:00.000Z', 'America/New_York'],
+      ['DELIVERED TO LAST MILE PROVIDER', '2026-11-10T21:00:00.000Z', 'America/New_York'],
+      ['CUSTOMS ENTRY', '2026-11-10T12:15:00.000Z', 'America/New_York'],
+      ['ARRIVED IN COUNTRY', '2026-11-10T09:30:00.000Z', 'America/New_York'],
+      ['FLIGHT DEPARTED', '2026-11-10T01:10:00.000Z', 'America/New_York']]);
+    expect(parse17TrackResponse(reply(100149, rows), number).events?.[4]).toMatchObject({ time_zone_basis: 'carrier', provider_time_iso: '2026-11-10T07:15:00-03:00' });
+    // Another feed keeps 17TRACK's reading.
+    expect(times(100999, [row('10', '07:15:00', 'CUSTOMS ENTRY')])).toEqual([['CUSTOMS ENTRY', '2026-11-10T10:15:00.000Z', undefined]]);
+  });
+
   it('reads Quick Rabbit\'s rows on Madrid\'s clock, not under the -04:00 17TRACK adds', () => {
     const row = (date: string, time: string, timezone: string | null = null) => ({
       time_iso: `${date}T${time}${timezone ?? '-04:00'}`, time_utc: null, time_raw: { date, time, timezone },
@@ -2651,6 +2676,18 @@ describe('17TRACK carrier choice', () => {
     await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'gls-fr')).rejects.toMatchObject({ name: 'SeventeenTrackNoHistoryError' });
   });
 
+  it('says it is still reading the carrier it was asked for, where its detection found nothing', async () => {
+    const polling = { meta: { code: 200 }, shipments: [{ number, code: 100, shipment: null }] };
+    const skypostal = { url: `https://t.17track.net/en#nums=${number}&fc=100149` };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(captured(noHistory())).mockResolvedValueOnce(captured(polling, skypostal));
+    await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'skypostal')).rejects.toMatchObject({
+      name: 'SeventeenTrackLookupError', reason: 'lookup_pending', providerCode: 100 });
+    expect(lookups(fetcher)).toEqual([`https://t.17track.net/en#nums=${number}`, skypostal.url]);
+    // Another carrier's scans stand while it reads.
+    fetcher.mockReset().mockResolvedValueOnce(captured(reply(2151, 'Correios Brazil', [20]))).mockResolvedValueOnce(captured(polling, skypostal));
+    await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'skypostal')).resolves.toMatchObject({ reported_carriers: ['Correios Brazil'] });
+  });
+
   it('names Loggi for its codes, which 17TRACK reads as nobody\'s', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(captured(noHistory()))
       .mockResolvedValueOnce(captured(reply(100457, 'Loggi Express BR', [20]), { url: `https://t.17track.net/en#nums=${number}&fc=100457` }));
@@ -2672,7 +2709,9 @@ describe('17TRACK carrier choice', () => {
 
   it('asks once when the detected carrier is the filed one, none is listed, or 17TRACK did not answer', async () => {
     // Korea Post is asked for its domestic service; its international one is the same carrier.
+    // So is JD Logistics' international feed, which 17TRACK names JD Worldwide.
     for (const [data, carrier] of [[reply(GLS_FR, 'GLS (FR)', [20]), 'gls-fr'], [reply(11051, 'ePOST', [20]), 'korea-post'],
+      [reply(190302, 'JD Worldwide', [20]), 'jd-logistics'],
       [noHistory(), null], [noHistory(), 'unknown'],
       [{ meta: { code: -14 }, shipments: [] }, 'gls-fr'], [{ meta: { code: 200 }, shipments: [{ number, code: 402, shipment: null }] }, 'gls-fr'],
     ] as const) {

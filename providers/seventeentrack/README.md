@@ -35,7 +35,10 @@ One step, `trawl`, with a 30 s budget:
    in [carriers.ts](carriers.ts) and the first answer has no history, is still polling when
    the page settles, or has none from that carrier, the page is loaded again with 17TRACK's
    key for it (`&fc={key}`), as a visitor picks a carrier on the page. That answer is kept when it has at least as many dated
-   scans; otherwise the first one stands. It needs 5 s of the budget left.
+   scans; otherwise the first one stands. It needs 5 s of the budget left. 17TRACK reads some
+   carriers for longer than a lookup lasts, SkyPostal for one, and has the history for a later
+   ask: when the first answer found nothing, such a lookup ends as pending (`lookup_pending`),
+   not as one without history.
 
 This needs the pinned TRAWL compatibility build ([ops/trawl](../../trawl/README.md)).
 TRAWL 1.3.1 ignores capture requests. Stock 2.0.1 refuses compressed bodies and can
@@ -208,6 +211,11 @@ carrier.
   labels them `+00:00`: hours early against the offset Neighbour Express's own service states. A
   row is read on the clock of the province its place names (`Canada/ON/Town`); one that names none
   keeps its wall clock in `local_time`.
+- SkyPostal's leg (carrier key 100149) shows SkyPostal's wall clocks under the offset of the
+  country each row names. SkyPostal's own steps there, from the flight to the hand-over, are read
+  on Miami's clock, as [SkyPostal's adapter](../../carriers/skypostal/README.md) reads them. The
+  delivering partner's rows, and its own `TENDERED TO LOCAL CARRIER` a day or more after
+  SkyPostal's hand-over, keep 17TRACK's reading.
 - DPD China's leg (carrier key 101032) shows DPD China's wall clocks, each the scanning
   facility's, and 17TRACK labels them all with China's offset: its scans at the destination came
   hours early. Its rows are dated by their place as [DPD China's adapter](../../carriers/dpd-cn/README.md)
