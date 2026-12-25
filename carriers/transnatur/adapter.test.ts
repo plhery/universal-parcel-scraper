@@ -71,17 +71,17 @@ describe('TransNatur HTTP adapter', () => {
     const { fetcher } = hub({ polls: [opened('shipment.html')] });
     const result = await carrier(fetcher).track({ number: SHIPMENT });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'SCHEDULED FOR DELIVERY', last_update: null, last_update_local: '2026-03-09T08:46:00', expected_delivery: null });
+      last_status_text: 'SCHEDULED FOR DELIVERY', last_update: null, last_update_local: '2026-03-09T09:00:00', expected_delivery: null });
     expect(result.events!.map((event) => [event.local_time, event.stage, event.description, event.location ?? null])).toEqual([
-      ['2026-03-09T08:46:00', 'in_transit', 'SCHEDULED FOR DELIVERY', 'France'],
-      ['2026-03-07T03:35:00', 'in_transit', 'AGENT\'S TERMINAL DEPARTURE', 'BEGLES, France'],
-      ['2026-03-06T16:16:00', 'in_transit', 'AGENT\'S TERMINAL ARRIVAL', 'BEGLES, France'],
+      ['2026-03-09T09:00:00', 'in_transit', 'SCHEDULED FOR DELIVERY', 'France'],
+      ['2026-03-07T04:00:00', 'in_transit', 'AGENT\'S TERMINAL DEPARTURE', 'BORDEAUX, France'],
+      ['2026-03-06T16:30:00', 'in_transit', 'AGENT\'S TERMINAL ARRIVAL', 'BORDEAUX, France'],
       // The repeated departure is kept once.
-      ['2026-03-04T22:45:00', 'in_transit', 'TRANSNATUR TERMINAL DEPARTURE', 'PATERNA, Spain'],
-      ['2026-03-02T20:13:00', 'in_transit', 'TRANSNATUR TERMINAL ARRIVAL', 'PATERNA, Spain'],
-      ['2026-03-02T14:46:00', 'registered', 'SCHEDULED FOR PICK UP', null],
-      ['2026-03-02T14:17:00', 'registered', 'FILE OPENED', null],
-      ['2026-03-02T09:52:00', 'accepted', 'PICKED UP', 'Spain'],
+      ['2026-03-04T23:00:00', 'in_transit', 'TRANSNATUR TERMINAL DEPARTURE', 'PATERNA, Spain'],
+      ['2026-03-02T21:00:00', 'in_transit', 'TRANSNATUR TERMINAL ARRIVAL', 'PATERNA, Spain'],
+      ['2026-03-02T15:30:00', 'registered', 'SCHEDULED FOR PICK UP', null],
+      ['2026-03-02T15:00:00', 'registered', 'FILE OPENED', null],
+      ['2026-03-02T10:00:00', 'accepted', 'PICKED UP', 'Spain'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('history_truncated');
@@ -91,7 +91,7 @@ describe('TransNatur HTTP adapter', () => {
     const { fetcher } = hub({ polls: [opened('shipment.html')] });
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: SHIPMENT, carrier: 'transnatur' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'transnatur', source: 'transnatur', result: { current_stage: 'in_transit' } });
-    expect(answer.result.events.at(-1)).toMatchObject({ local_time: '2026-03-02T09:52:00', time: '2026-03-02T09:52:00+01:00', stage: 'accepted' });
+    expect(answer.result.events.at(-1)).toMatchObject({ local_time: '2026-03-02T10:00:00', time: '2026-03-02T10:00:00+01:00', stage: 'accepted' });
     expect(answer.result.events.find((event) => event.description === 'FILE OPENED')).toMatchObject({ stage: 'in_transit' });
   });
 
@@ -158,8 +158,8 @@ describe('TransNatur page', () => {
 
   it('rejects a page it cannot read for certain', () => {
     expect(() => parseTransnatur(page((html) => html.replace('04/03/2026', '31/02/2026')), SHIPMENT)).toThrow(/invalid step time/);
-    expect(() => parseTransnatur(page((html) => html.replace('09:52', '9:52')), SHIPMENT)).toThrow(/invalid step time/);
-    expect(() => parseTransnatur(page((html) => html.replace('20:13', '24:13')), SHIPMENT)).toThrow(/invalid step time/);
+    expect(() => parseTransnatur(page((html) => html.replace('10:00', '1:00')), SHIPMENT)).toThrow(/invalid step time/);
+    expect(() => parseTransnatur(page((html) => html.replace('21:00', '24:00')), SHIPMENT)).toThrow(/invalid step time/);
     expect(() => parseTransnatur(page((html) => html.replace('>PICKED UP<', '><')), SHIPMENT)).toThrow(/without wording/);
     expect(() => parseTransnatur(page((html) => html.replace(/<td role="gridcell">/, '<td role="gridcell"></td><td role="gridcell">')), SHIPMENT))
       .toThrow(/changed history row/);
