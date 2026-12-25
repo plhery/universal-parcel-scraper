@@ -9,6 +9,10 @@ The Hungarian parcel-locker network. Tracked through its public tracking page.
 2. `retry`: one more try when the request fails to reach Foxpost or hangs. The first try gets
    half of the budget.
 
+While a parcel waits, one more request reads the page of the locker or point that the parcel's page
+links to, for its address. It is taken only when that page has the point's name, and kept for a day;
+without it the point keeps its name alone. Recognition leaves it out.
+
 - The page names the parcel it shows; it must be the requested number, otherwise
   `SchemaError`.
 - A number Foxpost does not know returns the form again with its "not found" notice:

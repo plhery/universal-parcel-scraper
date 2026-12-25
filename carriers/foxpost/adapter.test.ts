@@ -257,6 +257,25 @@ describe('Foxpost direct tracking', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it("gives a waiting parcel's locker the address of its own page, and stands without it", async () => {
+    const waiting = history(['2026.06.03 10:05', 'Automatában', OPERIN], ['2026.06.01 08:03', 'Létrejött', CREATE]);
+    const page = (name: string, address: string) => `<html lang="hu"><main role="main"><div class="row"><div><h3><strong>${name}</strong></h3></div>`
+      + `<div class="col-md-8"><div class="col-12 col-md-8 mt-4">\n  ${address}   </div><div class="col-12 mb-md-3">Az áruház mellett.</div></div></div></main></html>`;
+    const LOCKER = 'FOXPOST A-BOX Minta Bevásárlóközpont';
+    const served = (point: () => Response, body = waiting) => vi.fn<typeof fetch>(async (url) => String(url).includes('/~/') ? point() : reply(body));
+    const fetcher = served(() => reply(page(LOCKER, '9999 Mintafalva, Minta utca 1.')));
+    const instance = adapter(environment(fetcher));
+    expect(await instance.track({ number: NUMBER })).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: `${LOCKER}\n9999 Mintafalva, Minta utca 1.` });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`https://foxpost.hu/csomagkovetes/?code=${NUMBER}`, 'https://foxpost.hu/~/hu999']);
+    // The next check has the locker's page in hand, and recognition does not need it.
+    await instance.track({ number: NUMBER });
+    await instance.recognize!(NUMBER);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    for (const point of [() => reply(page('FOXPOST A-BOX Másik', '9999 Mintafalva, Minta utca 1.')), () => reply(page(LOCKER, 'Hamarosan')), () => reply('', 404), () => reply('', 503)]) {
+      expect(await new FoxpostTracker({ fetcher: served(point) }).fetch(NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: LOCKER });
+    }
+  });
+
   it('tells a Packeta number Foxpost does not know from a moved page', async () => {
     const moved = (location: string, status = 302) => vi.fn(async () => reply('', status, { Location: location })) as unknown as typeof fetch;
     await expect(new FoxpostTracker({ fetcher: moved('https://tracking.packeta.com/hu/Z1234567890') }).fetch('Z1234567890'))

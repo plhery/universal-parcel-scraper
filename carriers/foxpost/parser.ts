@@ -80,12 +80,18 @@ function sentenceOf(node: Selection): string {
   return clean(description.text(), 500);
 }
 
+/** The tracker's reply for one parcel, as `readFoxpost` reads it. */
+export function parseFoxpost(html: string, raw: string, readAt?: Date): CarrierResult {
+  return readFoxpost(html, raw, readAt).result;
+}
+
 /**
- * The tracker's reply for one parcel: its scans and the locker it waits at.
- * The page binds to the parcel by the number it shows; a number it does not
- * know returns the form with a notice instead.
+ * The tracker's reply for one parcel: its scans and the locker it waits at,
+ * with the path of the locker's own page. The page binds to the parcel by the
+ * number it shows; a number it does not know returns the form with a notice
+ * instead.
  */
-export function parseFoxpost(html: string, raw: string, readAt = new Date()): CarrierResult {
+export function readFoxpost(html: string, raw: string, readAt = new Date()): { result: CarrierResult; pointPage: string } {
   const number = normalizeFoxpostNumber(raw);
   const $ = load(html);
   if ($('form#form-parcel-tracking').length !== 1) throw new IndeterminateError(PROVIDER, 'Foxpost did not return its tracking page');
@@ -158,7 +164,7 @@ export function parseFoxpost(html: string, raw: string, readAt = new Date()): Ca
   const atPoint = POINT_PAGE.test(link) && stage !== 'returned' && !newest.return_state && (stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
   const point = atPoint && methodTerm ? clean(methodTerm.next('dd').text(), 200) : '';
 
-  return {
+  const result: CarrierResult = {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description!,
@@ -170,4 +176,13 @@ export function parseFoxpost(html: string, raw: string, readAt = new Date()): Ca
     ...(point ? { pickup_point: point } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
+  return { result, pointPage: point ? link : '' };
+}
+
+/** The point with the address its own page gives, when the page is the point the parcel's page names. */
+export function foxpostPointAddress(html: string, point: string): string | null {
+  const $ = load(html);
+  const heading = $('main h3').filter((_, node) => clean($(node).text(), 200) === point);
+  const address = clean(heading.closest('.row').find('.mt-4').first().text(), 200);
+  return heading.length === 1 && /^\d{4} \p{L}/u.test(address) ? `${point}\n${address}` : null;
 }
