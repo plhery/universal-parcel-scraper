@@ -165,12 +165,14 @@ describe('J&T Express Middle East HTTP adapter', () => {
       const branch = (scanNetworkCity: string, scanNetworkProvince: string) => ({ ...first, statusCode: 5, scanNetworkCity, scanNetworkProvince });
       answer.details = [
         { ...branch('Riyadh', 'Riyadh Province'), scanTime: '2026-07-06 19:20:00', status: 'In transit', customerTracking: 'The parcel left [Sample 01]' },
+        { ...branch('Sample District', 'Al Ain'), scanNetworkCountryCode: 'UAE', scanTime: '2026-07-06 10:20:00', status: 'In transit', customerTracking: 'The parcel left [Sample 02]' },
         { ...branch('Jabal Ali', 'Dubai'), scanTime: '2026-07-05 23:10:30', status: 'In transit', customerTracking: 'The parcel had been transported to the last-mile delivery party' },
         { ...branch('Jabal Ali', 'Dubai'), scanTime: '2026-07-05 13:10:30', status: 'Signed', customerTracking: 'The parcel has completed customs clearance' },
       ];
     }), IN_TRANSIT);
     expect(result.events!.map((event) => [event.time, event.description, event.stage])).toEqual([
-      ['2026-07-06T19:20:00+03:00', 'In transit', 'in_transit'], ['2026-07-06T00:10:30+04:00', 'Handed over to the local delivery company', 'in_transit'],
+      ['2026-07-06T19:20:00+03:00', 'In transit', 'in_transit'], ['2026-07-06T11:20:00+04:00', 'In transit', 'in_transit'],
+      ['2026-07-06T00:10:30+04:00', 'Handed over to the local delivery company', 'in_transit'],
       ['2026-07-05T14:10:30+04:00', 'Customs Clearance', 'customs']]);
     expect(result).toMatchObject({ current_stage: 'in_transit' });
     expect(result).not.toHaveProperty('delivered_at');

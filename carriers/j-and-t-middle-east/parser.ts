@@ -59,7 +59,7 @@ const CLEARED = /\bcompleted customs clearance\b/iu;
 const CLEARED_LABEL = 'Customs Clearance';
 // A parcel put on a station's shelf, before a round or after one that failed, which J&T heads `Delivering` as it does the round.
 const SHELVED = normalizeStatusWording('Shelf Scan');
-// The Emirates, as a scan names its branch's province: their clock is an hour ahead of the one the lookup asks for.
+// The Emirates, as a scan names its branch's province or, under a city's name such as Al Ain, its country: their clock is an hour ahead of the one the lookup asks for.
 const EMIRATE = /^(?:Abu Dhabi|Ajman|Dubai|Fujairah|Ras Al[- ]Khaimah|Sharjah|Umm Al[- ]Quwain)$/iu;
 
 /** What the trackers that share this reply, each a J&T operation's own, do not share. */
@@ -147,13 +147,18 @@ function scheduledDelivery(sentence: string, operation: JAndTOperation): Schedul
   return from && to && from.timestamp < to.timestamp ? { day, from: from.iso, to: to.iso } : { day };
 }
 
+/** The scanning branch's country. */
+const countryOf = (row: Record<string, unknown>): string => {
+  const code = clean(row.scanNetworkCountryCode, 8).toUpperCase();
+  return J_AND_T_COUNTRIES.get(code) ?? alpha3Country(code) ?? '';
+};
+
 /** The scanning branch's town, province and country, a province named as its town once. */
 function branchPlace(row: Record<string, unknown>): string {
-  const code = clean(row.scanNetworkCountryCode, 8).toUpperCase();
   const town = clean(row.scanNetworkCity, 100);
   const province = clean(row.scanNetworkProvince, 100);
   const named = [town, province.toLowerCase() === town.toLowerCase() ? '' : province].filter(Boolean);
-  return named.length ? [...named, J_AND_T_COUNTRIES.get(code) ?? alpha3Country(code)].filter(Boolean).join(', ') : '';
+  return named.length ? [...named, countryOf(row)].filter(Boolean).join(', ') : '';
 }
 
 /** Who took the parcel, who it is for and who brings it, as a scan names them. */
@@ -191,8 +196,8 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
   const scanType = clean(row.scanTypeName, 60);
   const label = CLEARED.test(sentence) ? CLEARED_LABEL : normalizeStatusWording(scanType) === SHELVED ? scanType
     : jAndTMiddleEastMove(headed, sentence) ?? headed;
-  const province = clean(row.scanNetworkProvince, 100);
-  const clock = EMIRATE.test(province) ? { ...operation, zone: 'Asia/Dubai' } : operation;
+  const emirates = countryOf(row) === 'AE' || EMIRATE.test(clean(row.scanNetworkProvince, 100));
+  const clock = emirates ? { ...operation, zone: 'Asia/Dubai' } : operation;
   const { iso, timestamp } = scanInstant(row, clock);
   const raw = cleanScalar(row.statusCode, 8);
   const code = /^\d{1,4}$/.test(raw) ? raw : '';
