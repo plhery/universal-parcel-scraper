@@ -7104,6 +7104,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'saudia-cargo', number: '06599999992',
     route: /^https:\/\/sal\.sa\/trackshipment\?trackId=06599999992$/i,
     marker: /make sure to write the full AWB number/ },
+  // The page looks an order up only with its delivery postcode, so the link opens the empty form.
+  { carrier: 'jp-home', number: 'IKEA100000001',
+    route: /^https:\/\/jphome\.eu\/suivi-de-livraison\/$/,
+    marker: /Saisissez la référence indiquée dans votre e-mail/, forwarding: 'none' },
 ];
 
 /**

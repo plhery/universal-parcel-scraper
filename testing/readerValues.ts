@@ -80,6 +80,7 @@ export const readerValuesUnasked = {
   'j-and-t-eg': OWN_TEST,
   'j-and-t-pe': NO_SAMPLE,
   'jd-logistics': BROWSER,
+  'jp-home': OWN_TEST,
   'maersk-ecommerce': OWN_TEST,
   'mondial-relay': BROWSER,
   paack: OWN_TEST,

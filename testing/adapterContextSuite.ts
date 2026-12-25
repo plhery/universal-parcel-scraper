@@ -1774,6 +1774,7 @@ export const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   zexpress: ['900000000001'],
   'dpd-ar': ['05400000000001'],
   'amalgamated-distribution': ['0000099'],
+  'jp-home': ['IKEA100000001'],
   // Braspress tracks by a CPF, a person's tax id: the one ending of 100 whose check digits complete these nine digits,
   // found here and never written down.
   braspress: [Array.from({ length: 100 }, (_, ending) => `123456789${String(ending).padStart(2, '0')}`).find((number) => isValidCpf(number))!],
