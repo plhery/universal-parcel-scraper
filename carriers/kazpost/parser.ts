@@ -116,6 +116,8 @@ function worded(value: unknown, max: number): string {
 
 // The phone a sender wrote at the end of the receiver's address.
 const PHONE_AT_END = /[\s,;]*\+\d[\d\s()-]{8,}$/;
+// And the one after the receiver's name, which comes without its "+" too.
+const PHONE_AFTER_NAME = /[\s,;]+\+?\d[\d\s()-]{8,}$/;
 
 /**
  * The item's summary: its status and the code behind it, its weight in
@@ -134,7 +136,7 @@ function summaryOf(reply: unknown, number: string): Summary {
     code: clean(summary.status_code, 60),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 ? { weight } : {}),
     ...(country ? { country } : {}),
-    name: worded(receiver.name, 120),
+    name: worded(receiver.name, 120).replace(PHONE_AFTER_NAME, ''),
     address: [worded(receiver.address, 240).replace(PHONE_AT_END, ''), postcodeOf(receiver.x_postindex)].filter(Boolean).join(', '),
     sender: sender.includes('*') ? '' : sender,
     ...(zone ? { zone } : {}),

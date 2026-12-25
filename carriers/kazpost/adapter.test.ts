@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, KAZPOST_TRACKING_API, KazpostTracker, kazpostUrls } from './adapter.js';
 import { kazpostJson, normalizeKazpostNumber, parseKazpost } from './parser.js';
 import { isHiddenKazpostCode, kazpostStage, kazpostUndone, kazpostWording, statusMap } from './status.js';
@@ -209,6 +210,11 @@ describe('Kazpost tracking adapter', () => {
     expect(unnamed).not.toHaveProperty('sender_name');
     expect(party({ name: 'Ana Ejemplo', address: 'Calle Inventada 3  +00000000000', x_postindex: '000000' }, {}))
       .toMatchObject({ receiver_name: 'Ana Ejemplo', receiver_address: 'Calle Inventada 3' });
+    for (const phone of [' 7000000000', ', +7 (700) 000-00-00']) {
+      const phoned = party({ name: `Тестовый Получатель${phone}`, address: 'улица Вымышленная, дом 9', x_postindex: '000009' }, {});
+      expect(phoned.receiver_name, phone).toBe('Тестовый Получатель');
+      expect(viewerText(phoned), phone).not.toMatch(/Получатель|Вымышленная|700/u);
+    }
     const hidden = history(SUMMARY_ONLY, [{ date: '01.02.2026', activity: [scan('10:00:00', 'TRN'), scan('09:00:00', 'Act_G')] }]);
     expect(parseKazpost({ ...summary, status: 'Выдан', status_code: 'BOXISS', weight: 0, sender: {}, receiver: {} }, hidden, SUMMARY_ONLY))
       .toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Выдан',
