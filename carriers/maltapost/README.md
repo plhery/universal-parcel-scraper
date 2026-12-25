@@ -52,6 +52,9 @@ wall clock MaltaPost gives them. Places are the post office or the country of a 
 event; MaltaPost's own name and a foreign office number are dropped. The pickup point is the
 MaltaPost office an item waits at, while it waits there or once it was collected there.
 
+The reply names no destination country. An item whose first scan is another post's posting, its
+export customs or its office of exchange is on its way to Malta, unless it is going back.
+
 The reply also carries the recipient's name, masked, and their locality, which are read as the
 recipient's name and address. Its payment flags are not read.
 

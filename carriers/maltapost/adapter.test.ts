@@ -116,6 +116,18 @@ describe('MaltaPost tracking adapter', () => {
     expect(parseMaltaPost(leaving, RETURNED)).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
+  it('sends an item another post took in to Malta, unless it is going back or left Malta itself', () => {
+    const waiting = edited('returned', payload => { payload.movements!.splice(0, 3); });
+    expect(parseMaltaPost(waiting, RETURNED).destination_country).toBe('MT');
+    expect(parseMaltaPost(JSON.parse(text('returned')), RETURNED)).not.toHaveProperty('destination_country');
+    // An item first seen at MaltaPost's own counter may go anywhere.
+    const posted = edited('returned', payload => {
+      payload.movements!.splice(0, 3);
+      Object.assign(payload.movements!.at(-1)!, { isForeignMovement: false });
+    });
+    expect(parseMaltaPost(posted, RETURNED)).not.toHaveProperty('destination_country');
+  });
+
   it('names the post office an item waits at, and the one it was collected from', () => {
     const waiting = edited('returned', payload => { payload.movements!.splice(0, 3); });
     expect(parseMaltaPost(waiting, RETURNED)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',

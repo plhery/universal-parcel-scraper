@@ -74,6 +74,9 @@ function wordingOf(row: Record<string, unknown>): string {
   return [...new Set(parts)].join('. ');
 }
 
+/** The posting, the outward office of exchange and export customs: the steps before an item leaves its country. */
+const POSTED_ABROAD = /^(?:EM[ABC]|EX[AC])(?:\/|$)/;
+
 interface Scan {
   readonly event: CarrierEvent;
   readonly key: string;
@@ -181,6 +184,9 @@ export function parseMaltaPost(payload: unknown, rawNumber: string): CarrierResu
     }
   }
   const point = waiting && !waiting.foreign ? waiting.event.location ?? '' : '';
+  // The reply names no country. An item another post took in and sent off is on its way to Malta.
+  const first = scans.at(-1)!;
+  const inbound = !returning && first.foreign && POSTED_ABROAD.test(first.event.provider_code!);
   const events = scans.map(scan => scan.event);
   const recipient = clean(payload.obfuscatedRecipient, 200);
   const locality = clean(payload.destination, 200);
@@ -193,6 +199,7 @@ export function parseMaltaPost(payload: unknown, rawNumber: string): CarrierResu
     last_update_local: scans[0]!.event.local_time!,
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(inbound ? { destination_country: 'MT' } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(locality ? { receiver_address: locality } : {}),
     events: events.slice(0, MAX_EVENTS),
