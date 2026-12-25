@@ -39,7 +39,8 @@ Budget: 45 s by default (max 60 s), including the TRAWL transport allowance.
   several clocks, and the postcode gives the office's
   ([`russian-post/clock.ts`](../russian-post/clock.ts)), Vladivostok's seven hours ahead of
   Moscow's.
-- `additional_description` is the place: a country and office, or an office's postcode.
+- `additional_description` is the place: a country and office, or a Moldovan office's postcode alone
+  (`MD2006`), which the adapter gives its country.
 - Some replies carry the sender's and the recipient's names, read into `sender_name` and
   `receiver_name`, and the weight, which the adapter does not read: nothing says its unit.
 

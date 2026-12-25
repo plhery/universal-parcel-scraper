@@ -46,7 +46,7 @@ describe('Poșta Moldovei parser', () => {
     expect(result.events).toHaveLength(9);
     expect(result.events!.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'customs', 'customs', 'in_transit',
       'in_transit', 'in_transit', 'in_transit', 'accepted']);
-    expect(result.events![0]).toMatchObject({ local_time: '2024-08-16T07:44:38', location: 'MD2006' });
+    expect(result.events![0]).toMatchObject({ local_time: '2024-08-16T07:44:38', location: 'MD2006, Moldova' });
   });
 
   it('dates a posting at a Russian office the tracker names by its postcode on that office\'s clock', () => {
