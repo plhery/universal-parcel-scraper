@@ -25,7 +25,8 @@ method of its e-Pak web service, which shop integrations call.
 - Clocks are Argentina's wall clock with milliseconds and no offset. The service's
   `Tracking_Pieza_ConIdEstado` sends the same clocks with `-03:00`, and OCA delivers only in
   Argentina, which has a single zone without daylight saving. The clocks are read in Buenos Aires
-  time to the second.
+  time to the second. A row at exactly midnight, as the collection still to be made has, carries
+  its day alone.
 - `Tracking_Pieza_ConIdEstado` also numbers each state, but it leaves out some states the
   plain method lists, so the adapter does not use it.
 - A scan's description is OCA's Spanish state without the branch, which becomes the location.

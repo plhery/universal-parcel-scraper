@@ -19,6 +19,8 @@ const DIFFGRAM = 'urn:schemas-microsoft-com:xml-diffgram-v1';
 // A wall clock to the second, mostly with a fraction.
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 const ZONE = 'America/Argentina/Buenos_Aires';
+// The state of a collection still to be made carries its day at exactly midnight: a day without its hour.
+const MIDNIGHT = 'T00:00:00';
 // The branch the service appends to each state.
 const BRANCH = /(?:^|\s)-\s+Suc:.*$/i;
 // Bot checks and block pages a CDN or firewall could put in place of the reply.
@@ -48,9 +50,10 @@ function field(row: XmlNode, name: string, maxLength = 200): string {
 /**
  * A scan's clock: Argentina's wall clock, without an offset. The service's
  * sibling method that sends the same scans as dates gives them `-03:00`, and
- * Argentina has one zone, without daylight saving.
+ * Argentina has one zone, without daylight saving. A row at exactly midnight
+ * carries its day alone.
  */
-function scanTime(value: string): string {
+function scanTime(value: string): { shown: Pick<CarrierEvent, 'time' | 'local_time'>; at: number } {
   const match = CLOCK.exec(value);
   const wall = match ? `${match[1]}T${match[2]}` : '';
   // UTC only checks the calendar fields. Luxon rolls 24:00 over to the next day.
@@ -58,7 +61,8 @@ function scanTime(value: string): string {
   if (!match || !checked.isValid || checked.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== wall) {
     throw new SchemaError(PROVIDER, 'OCA returned an invalid scan time');
   }
-  return firstOccurrence(DateTime.fromISO(wall, { zone: ZONE })).toISO({ suppressMilliseconds: true })!;
+  const instant = firstOccurrence(DateTime.fromISO(wall, { zone: ZONE }));
+  return { shown: wall.endsWith(MIDNIGHT) ? { local_time: match[1]! } : { time: instant.toISO({ suppressMilliseconds: true })! }, at: instant.toMillis() };
 }
 
 /**
@@ -81,16 +85,16 @@ function readRow(row: XmlNode, number: string, order: number): Scan {
   if (echoed !== number) throw new IndeterminateError(PROVIDER, 'OCA answered for another shipment');
   const description = ocaWording(field(row, 'Desdcripcion_Estado', 300), field(row, 'Descripcion_Motivo', 120));
   if (!description) throw new SchemaError(PROVIDER, 'OCA returned a scan without its state');
-  const time = scanTime(field(row, 'fecha', 32));
+  const { shown, at } = scanTime(field(row, 'fecha', 32));
   const location = field(row, 'SUC', 160).replace(/^Suc:\s*/i, '');
   const staged = ocaStage(description);
   const event: CarrierEvent = {
-    time,
+    ...shown,
     ...(location ? { location } : {}),
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, at: DateTime.fromISO(time).toMillis(), order };
+  return { event, at, order };
 }
 
 /**
@@ -119,7 +123,7 @@ export function parseOca(xml: string, raw: string): CarrierResult {
   const seen = new Set<string>();
   // Newest first; equal clocks put the later row first.
   const ordered = rows.map((row, order) => readRow(row, number, order)).filter(({ event }) => {
-    const identity = JSON.stringify([event.time, event.description, event.location]);
+    const identity = JSON.stringify([event.time ?? event.local_time, event.description, event.location]);
     if (seen.has(identity)) return false;
     seen.add(identity);
     return true;
@@ -140,9 +144,10 @@ export function parseOca(xml: string, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: newest.description!,
-    last_update: newest.time!,
+    last_update: newest.time ?? null,
+    ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
-    ...(delivery ? { delivered_at: delivery.time! } : {}),
+    ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(branch ? { pickup_point: `Sucursal ${branch}` } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

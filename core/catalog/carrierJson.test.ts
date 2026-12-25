@@ -73,7 +73,8 @@ describe('carrier.json', () => {
     // Exelot gives instants; a scan in China keeps the clock beside China's zone, which dates it.
     // AMASS gives its scans as instants; only a step still ahead has a day alone.
     // TNT gives instants, and the day of a French label announced without its hour.
-    const unflagged = ['amass', 'apd-parcel', 'asap-couriers', 'bfe-express', 'cathedis', 'cdek', 'dpd', 'exelot', 'fan-courier-international', 'fedex', 'fst-express', 'guatex', 'gzyl', 'iflow', 'kec-ecommerce', 'la-poste', 'lufthansa-cargo', 'max-pakket', 'neighbour-express', 'postplus', 'raben', 'shipter', 'solitair', 'spaceship', 'tfmxpress', 'tnt', 'united-airlines-cargo', 'ups', 'usps', 'yanwen', 'yfhex', 'yuema-express'];
+    // OCA gives instants; only a collection still to be made has a day alone.
+    const unflagged = ['amass', 'apd-parcel', 'asap-couriers', 'bfe-express', 'cathedis', 'cdek', 'dpd', 'exelot', 'fan-courier-international', 'fedex', 'fst-express', 'guatex', 'gzyl', 'iflow', 'kec-ecommerce', 'la-poste', 'lufthansa-cargo', 'max-pakket', 'neighbour-express', 'oca', 'postplus', 'raben', 'shipter', 'solitair', 'spaceship', 'tfmxpress', 'tnt', 'united-airlines-cargo', 'ups', 'usps', 'yanwen', 'yfhex', 'yuema-express'];
     const writes = (folder: string) => readdirSync(path.join(carriersDirectory, folder))
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
       .some((file) => /[{ ,]local_time:/.test(readFileSync(path.join(carriersDirectory, folder, file), 'utf8')));

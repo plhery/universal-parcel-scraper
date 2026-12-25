@@ -82,12 +82,17 @@ describe('OCA HTTP adapter', () => {
       // The state already names its reason, with the service's padding.
       ['No entregado (Domicilio cerrado)', 'failed_attempt'],
     ]);
-    expect(result.events!.slice(-4).map((event) => [event.time, event.description])).toEqual([
+    // The state before the collection carries its day alone.
+    expect(result.events!.slice(-4).map((event) => [event.time ?? event.local_time, event.description])).toEqual([
       ['2026-06-02T22:12:13-03:00', 'Procesado en OCA'],
       ['2026-06-02T22:12:13-03:00', 'En Proceso en OCA'],
       ['2026-06-02T17:46:28-03:00', 'Retirado en Origen'],
-      ['2026-06-01T00:00:00-03:00', 'En proceso de Retiro'],
+      ['2026-06-01', 'En proceso de Retiro'],
     ]);
+    // A parcel still to be collected has no other scan, so no hour of a last update either.
+    const announced = fixture('in-transit').replace(/(<\/Table>)[\s\S]*(?=<\/NewDataSet>)/, '$1');
+    expect(parseOca(announced, IN_TRANSIT)).toMatchObject({ current_stage: 'registered', last_update: null, last_update_local: '2026-06-01',
+      events: [{ local_time: '2026-06-01', description: 'En proceso de Retiro' }] });
   });
 
   it('reads a return to the sender and a later pickup at the branch', () => {
