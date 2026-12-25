@@ -351,6 +351,10 @@ describe('WanbExpress', () => {
     expect(wanbStage('CustomsArrival', 'Customs inspection has not yet released')).toBe('in_transit');
     // The destination's customs agent has the parcel: customs, unlike the origin's inspection above.
     expect(wanbStage('InCustomsArrival', 'Customs clearance agent received the shipment in destination country.')).toBe('customs');
+    // Its clearance done, then the airline's freight station with the cargo ready for the line: nothing for the recipient to collect.
+    expect(wanbStage('InCustomsCleared', 'Custom clearance completed')).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: 'The freight station has issued a pick-up notice' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(wanbStage(null, 'The parcel has been successfully picked up and is being prepared for transportation.')).toBe('in_transit');
     expect(wanbStage(null, 'The parcel arrives at the distribution center and is prepared for transport to the next destination.')).toBe('in_transit');
     // Waiting at the sorting centre for the partner that delivers it.

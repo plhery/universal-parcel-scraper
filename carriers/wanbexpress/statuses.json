@@ -62,6 +62,16 @@
       "note": "The destination's customs agent taking the parcel in, hours after the flight's arrival and before CustomsCleared."
     },
     {
+      "code": "InCustomsCleared",
+      "wording": "Custom clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The destination's customs agent done with the clearance, beside the delivering post's own release.",
+      "template": "import_customs_cleared"
+    },
+    {
       "code": "CustomsArrival",
       "wording": "Customs inspection has not yet released",
       "language": "en",
@@ -669,6 +679,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
       "note": "The destination's customs taking the parcel in, without a code, an hour before the line coded CustomsCleared."
+    },
+    {
+      "wording": "The freight station has issued a pick-up notice",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The airline's freight station has the cargo ready for the line's agent to collect, not for the recipient.",
+      "template": "awaiting_terminal_pickup"
     },
     {
       "wording": "The parcel has been successfully picked up and is being prepared for transportation.",

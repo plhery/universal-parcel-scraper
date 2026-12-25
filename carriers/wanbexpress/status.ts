@@ -13,6 +13,8 @@ const STAGES: Readonly<Record<string, Stage>> = {
   CustomsArrival: 'in_transit',
   // The destination's customs agent taking the parcel in, after the flight and before CustomsCleared.
   InCustomsArrival: 'customs',
+  // The same agent's clearance done, sent beside the delivering post's own release ("Item was released by Customs").
+  InCustomsCleared: 'in_transit',
   LinehaulArrival: 'in_transit', CustomsCleared: 'in_transit', SupplierAndLastMileReceive: 'in_transit',
   // The last-mile depot's departure before the local depot's receipt (LastMileWarehouseReceive) on a parcel to Germany.
   LastMileWarehouseDeparture: 'in_transit',
@@ -143,6 +145,8 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['delivery from processing center', 'in_transit'],
   // The destination's customs taking the parcel in, an hour before its line coded CustomsCleared.
   ['arrive dest customs', 'customs'],
+  // The airline's freight station has the cargo ready for the line's agent to collect, not for the recipient.
+  ['the freight station has issued a pick-up notice', 'in_transit'],
   // The last-mile partner's collection after the clearance, its transit centre's dispatch and its distribution
   // centre's arrival before the round: the collection is the journey going on, not a new acceptance.
   ['the parcel has been successfully picked up and is being prepared for transportation.', 'in_transit'],

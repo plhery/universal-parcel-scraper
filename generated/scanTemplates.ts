@@ -9484,6 +9484,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "scheduled for delivery": ["delivery_scheduled","en"],
       "shipment order created": ["shipment_info_received","en"],
       "shipping order created.": ["shipment_info_received","en"],
+      "the freight station has issued a pick-up notice": ["awaiting_terminal_pickup","en"],
       "the package is in transit within the country": ["on_the_way","en"],
       "the shipment has been postponed and will probably be delivered on the next working day": ["delivery_postponed_next_day","en"],
       "we have your parcel. please check back for updates": ["received_by_carrier","en"],
