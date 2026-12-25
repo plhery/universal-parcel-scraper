@@ -220,6 +220,10 @@ fallback')`.
   at the lookup but not at the scan, the scan is read on that clock at its own date. Spain,
   Portugal and the states and provinces split between zones keep FedEx's label. A scan read
   this way takes over the row an earlier release stored with FedEx's label.
+- Of a shipment months old FedEx can keep the delivery alone, on the wall clock of its place with `+00:00`
+  for its offset. In a country none of whose clocks is on UTC that day, the scan and the delivery are read
+  on the place's own clock: its state's or country's, else its town's. A town the place reader doesn't know
+  keeps the wall clock without an offset.
 
 ## Mobile API lead
 

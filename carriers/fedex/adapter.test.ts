@@ -431,6 +431,32 @@ describe('FedEx structured response', () => {
     ]);
   });
 
+  it('reads a delivery kept with +00:00 for its offset on the clock of its place', () => {
+    const read = (date: string, scanLocation: string, time = '13:37:00') => {
+      const payload = inTransitFixture();
+      const shipment = (payload.output as { packages: Record<string, unknown>[] }).packages[0]!;
+      Object.assign(shipment, {
+        keyStatus: 'Delivered', keyStatusCD: 'DL', actDeliveryDt: `${date}T${time}+00:00`,
+        scanEventList: [{ date, time, gmtOffset: '+00:00', scanLocation, status: 'Delivered', statusCD: 'DL', scanDetails: '' }],
+      });
+      const result = parseFedExTrackingResponse(payload, IN_TRANSIT_NUMBER, Date.parse('2026-12-20T12:00:00Z'));
+      const [scan] = result.events ?? [];
+      return [scan?.time ?? null, scan?.local_time ?? null, result.last_update, result.delivered_at ?? null];
+    };
+    const at = (time: string) => [time, null, time, time];
+    expect(read('2026-02-03', 'RALEIGH, NC')).toEqual(at('2026-02-03T13:37:00-05:00'));
+    expect(read('2026-07-03', 'STOCKHOLM SE')).toEqual(at('2026-07-03T13:37:00+02:00'));
+    // Both ends of Tennessee, which keeps two clocks.
+    expect(read('2026-02-03', 'KNOXVILLE, TN')).toEqual(at('2026-02-03T13:37:00-05:00'));
+    expect(read('2026-02-03', 'MEMPHIS, TN')).toEqual(at('2026-02-03T13:37:00-06:00'));
+    // A town no list knows leaves the wall clock.
+    expect(read('2026-02-03', 'QXZVILLE, TN')).toEqual([null, '2026-02-03T13:37:00', null, null]);
+    // +00:00 is Britain's own offset in winter, and the Canaries'.
+    expect(read('2026-02-03', 'LONDON GB')).toEqual(at('2026-02-03T13:37:00Z'));
+    expect(read('2026-07-03', 'LONDON GB')).toEqual(at('2026-07-03T13:37:00+01:00'));
+    expect(read('2026-02-03', 'LAS PALMAS ES')).toEqual(at('2026-02-03T13:37:00Z'));
+  });
+
   it('keeps a parcel delivered when an option is asked for after its delivery', () => {
     const payload = inTransitFixture();
     const shipment = (payload.output as { packages: Record<string, unknown>[] }).packages[0]!;
