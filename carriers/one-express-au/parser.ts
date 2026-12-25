@@ -16,7 +16,7 @@ export const CARRIER = 'one-express-au';
 export const ONE_EXPRESS_MAX_BYTES = 512 * 1024;
 // Letters and digits with a digit.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/;
-// "2026-12-16 10:38:38", a wall clock.
+// "2026-10-05 09:00:00", a wall clock.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
 // The two buttons over the rows: OneExpress's own number, and the delivering carrier's or 暂未更新 (not known yet).
 const OWN = /^一速递单号\s*[:：]\s*([A-Za-z0-9 -]{1,64})$/u;
