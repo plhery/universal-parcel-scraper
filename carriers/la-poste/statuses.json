@@ -620,7 +620,8 @@
       "language": "fr",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "delivery_failed_next_day"
     },
     {
       "code": "DISIECIN/MD3",

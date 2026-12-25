@@ -1,7 +1,7 @@
 {
   "carrier": "trendyol-express",
   "entries": [
-    {"code": "ACCEPTED", "wording": "Gönderi Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "The parcel was taken in, at a branch or from the sender."},
+    {"code": "ACCEPTED", "wording": "Gönderi Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "The parcel was taken in, at a branch or from the sender.", "template": "received_by_carrier"},
     {"code": "AT_TRANSFER_CENTER", "wording": "Transfer Merkezinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "At a branch, sorting centre or main hub, which the scan names.", "template": "at_sorting_center"},
     {"code": "ON_JOURNEY_TO_TRANSFER_CENTER", "wording": "Gönderi Yolda", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "template": "on_the_way"},
     {"code": "ON_JOURNEY_TO_XDOCK", "wording": "Gönderi Yolda", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "On the way to the delivery branch."},

@@ -6,7 +6,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "The line has the order; the parcel is not yet in its hands."
+      "note": "The line has the order; the parcel is not yet in its hands.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt",
@@ -25,13 +26,15 @@
       "wording": "Item inbound in sorting center.",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Item outbound in sorting center.",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_sorting_center"
     },
     {
       "wording": "Item departed from origin.",

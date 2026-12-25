@@ -11,7 +11,7 @@
     {"code": "COLLECTING", "wording": "Teslim Almaya Çıktı", "stage": "registered", "language": "tr", "confirmedBy": "live", "note": "The courier is on the way to collect a return."},
     {"code": "COLLECTING", "wording": "Kurye iade gönderisini almaya çıktı", "stage": "registered", "language": "tr", "confirmedBy": "live", "note": "The courier is on the way to collect a return."},
     {"code": "UNABLE_TO_COLLECT", "wording": "Teslim alınamadı: Alıcı İade'den vazgeçmiş", "stage": "exception", "language": "tr", "confirmedBy": "live", "note": "The courier could not collect the return; the reply's reason follows the colon, here that the customer gave the return up."},
-    {"code": "COLLECTED", "wording": "Gönderi Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "Collected from the merchant."},
+    {"code": "COLLECTED", "wording": "Gönderi Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "Collected from the merchant.", "template": "received_by_carrier"},
     {"code": "COLLECTED", "wording": "Teslim Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "A return collected from the customer. The reply names the person who handed it over after a dash."},
     {"code": "COLLECTED", "wording": "Dağıtım Merkezine Ulaştı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "A collected return reached the branch."},
     {"code": "TRANSFERRING_COLLECT", "wording": "Transfer Sürecinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Arrived at the first transfer centre."},
@@ -37,6 +37,6 @@
     {"code": "WAITING_FOR_DISPATCH", "wording": "İade Şubesinde", "stage": "exception", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "At the branch that hands a parcel back to its sender, with or without a failed delivery before it: the return under way."},
     {"code": "TRANSFERRING_RETURN", "wording": "İade gönderisi teslimat şubesine ulaştı", "stage": "exception", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "What a customer sends back reached the next branch. The adapter reads it as in transit, as the reply types the shipment a customer's return."},
     {"code": "TRANSFERRING_COLLECT", "wording": "Transfer merkezine gönderiliyor", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "On the truck from the collecting branch to its transfer centre."},
-    {"code": "READY", "wording": "Gönderi Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Taken over from the merchant at the branch or warehouse that collects for HepsiJET, at the same clock as the first Transfer Sürecinde."}
+    {"code": "READY", "wording": "Gönderi Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Taken over from the merchant at the branch or warehouse that collects for HepsiJET, at the same clock as the first Transfer Sürecinde.", "template": "received_by_carrier"}
   ]
 }

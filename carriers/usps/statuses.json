@@ -12,7 +12,7 @@
     { "wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-09-20", "note": "The delivering post office's arrival, followed by the delivery round or the delivery, not a wait for collection.", "template": "arrived_facility" },
     { "wording": "In Transit", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Official Tracking API vocabulary." },
     { "wording": "Arrived at USPS Regional Facility", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "" },
-    { "wording": "Departed USPS Regional Facility", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "" },
+    { "wording": "Departed USPS Regional Facility", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "", "template": "departed_facility" },
     { "wording": "Arrived at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-17", "note": "A sorting facility after acceptance, not acceptance itself.", "template": "arrived_facility" },
     { "wording": "Accepted at USPS Origin Facility", "language": "en", "stage": "accepted", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: in_transit." },
     { "wording": "Acceptance", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-29", "note": "The origin post's posting on incoming international mail, dated on its clock, before \"Processed Through Facility\" abroad.", "template": "received_by_carrier"},

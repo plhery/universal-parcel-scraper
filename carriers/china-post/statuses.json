@@ -610,6 +610,33 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24"
+    },
+    {
+      "wording": "中国邮政已收取邮件",
+      "language": "zh",
+      "english": "China Post has received the mail",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "寄达地海关允许进口",
+      "language": "zh",
+      "english": "Import allowed by destination customs",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "import_customs_cleared"
+    },
+    {
+      "wording": "您的邮件正途经【…】",
+      "language": "zh",
+      "english": "Passing through",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "on_the_way"
     }
   ]
 }
