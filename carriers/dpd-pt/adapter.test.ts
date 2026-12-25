@@ -287,6 +287,20 @@ describe('DPD Portugal tracking adapter', () => {
     ]);
   });
 
+  it("dates a hub scan abroad on Lisbon's clock, and leaves the others to their places", () => {
+    const body = edit($ => $('tbody').html([
+      ['PEC', '05-07-2026', '07:10', '', 'https://www.google.com/maps/search/?api=1&query=40.628165%2C-7.883411'],
+      ['HUB', '02-07-2026', '19:45', 'DE', ''], ['INB', '10-12-2026', '19:45', '056', ''], ['HUB', '01-07-2026', '09:20', 'PT', ''],
+    ].map(([code, day, time, comment, at]) => `<tr><td>${code}</td><td>${day}</td><td>${time}</td><td>PASSAGEM POR HUB</td>
+      <td>${comment}</td><td class="map-link">${at ? `<a href="${at}">Ver Mapa</a>` : ''}</td></tr>`).join('')));
+    expect(parseDpdPt(body, DELIVERED).events?.map(event => [event.location, event.local_time, event.time, event.time_zone_basis])).toEqual([
+      ['Viseu', '2026-07-05T07:10:00', undefined, undefined],
+      ['Germany', '2026-07-02T19:45:00', '2026-07-02T19:45:00+01:00', 'carrier'],
+      ['Belgium', '2026-12-10T19:45:00', '2026-12-10T19:45:00+00:00', 'carrier'],
+      ['Portugal', '2026-07-01T09:20:00', undefined, undefined],
+    ]);
+  });
+
   it('leaves out the expected delivery day, which is dated when DPD set it', () => {
     const forecast = history(['714', '20-10-2026', '16:25', 'DATA PREVISTA DE ENTREGA'], ['INB', '20-10-2026', '16:09', 'ENTRADA EM ARMAZÉM']);
     expect(parseDpdPt(forecast, DELIVERED)).toMatchObject({ last_status_text: 'ENTRADA EM ARMAZÉM', last_update_local: '2026-10-20T16:09:00' });

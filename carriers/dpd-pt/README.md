@@ -40,8 +40,10 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
 - A number typed with the label's check character is looked up by its fourteen digits, as in
   [dpd](../dpd/README.md); a character that does not match is refused as a typo. The tracker
   itself answers a wrong character with its not-found notice.
-- Times have no zone, and DPD Portugal also delivers on the Azores and lists hub scans abroad,
-  so they stay wall clocks.
+- Times have no zone, and DPD Portugal also delivers on the Azores, so the scans in Portugal stay
+  wall clocks, which their place dates. Hub scans abroad are on Lisbon's clock and gain that instant
+  (`time_zone_basis: carrier`): DPD Germany's and DPD Belgium's own records of the same scans, whose
+  offsets are stated, come at the same minute read so, and an hour off on the hub's clock.
 - The codes are mapped in [status.ts](status.ts). A courier's collection accepts the parcel
   unless an earlier scan already moved it, as at the pickup point where the sender dropped it.
   The point's hand-over to DPD (012) does the same when the tracker lists no drop-off before it.
