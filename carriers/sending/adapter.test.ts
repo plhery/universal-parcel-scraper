@@ -83,6 +83,12 @@ describe('Sending tracking adapter', () => {
     expect(result.events?.[1]).toMatchObject({ description: 'Recibido papelería ejemplo', stage: 'out_for_delivery', stage_source: 'none' });
     const unnamed = edit($ => $('#tracking td.info h1').eq(1).text('Recibido'));
     expect(parseSending(unnamed, DELIVERED)).not.toHaveProperty('signed_by');
+    // One of an earlier delivery, before the parcel went out again, names nobody who has it now.
+    const row = (clock: string, words: string) => `<tr><td class="time">${clock}</td><td class="info"><h1>${words}</h1></td></tr>`;
+    const again = edit($ => $('#tracking tr').first().before('<tr><td class="date" colspan="2">15 septiembre 2026</td></tr>',
+      row('12:00', 'El envio ha sido entregado'), row('10:00', 'Tu envio esta en reparto')));
+    expect(parseSending(again, DELIVERED)).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-09-15T12:00:00' });
+    expect(parseSending(again, DELIVERED)).not.toHaveProperty('signed_by');
     // A page without the recipient's block gives no address.
     expect(parseSending(edit($ => $('#info').remove()), DELIVERED)).not.toHaveProperty('receiver_address');
   });

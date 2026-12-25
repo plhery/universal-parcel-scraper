@@ -158,7 +158,10 @@ export function parseSending(html: string, raw: string): CarrierResult {
     source = 'carrier_map';
     text = clean($(`#timeline td[fase="${phase}"] span`).first().text(), 80) || phase;
   }
-  const receipt = stage === 'delivered' ? events.find(isDeliveryReceipt) : undefined;
+  // A receipt from before the parcel's last round is an earlier delivery's.
+  const round = events.find(event => event.stage && event.stage !== 'delivered')?.local_time ?? '';
+  const receipt = stage === 'delivered'
+    ? events.find(event => isDeliveryReceipt(event) && event.local_time! >= round.slice(0, event.local_time!.length)) : undefined;
   const signedBy = receipt ? sendingReceiver(receipt.description!) : '';
   const address = recipientTown($);
   const instruction = events.map(event => INSTRUCTION.exec(event.description!)?.[1]).find(Boolean);
