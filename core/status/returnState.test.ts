@@ -36,6 +36,8 @@ describe('a wording that says the parcel goes back', () => {
     // La Poste's sentence with its apostrophes lost, as other carriers copy it.
     'Votre envoi na pas été retiré par son destinataire dans les délais impartis. Il va être retourné à lexpéditeur.',
     'Return received at the warehouse',
+    // JD's parcel its sender calls back.
+    '应寄件人的要求，快件将退回',
   ])('%s', (wording) => {
     expect(wordedReturnState(wording)).toBe('under_way');
     expect(returnState({ stage: 'exception', description: wording })).toBe('under_way');
@@ -158,6 +160,20 @@ describe('withReturnStates', () => {
       { description: '【Example Town】Order delivery failed, returning to sender.', stage: 'exception' },
       { description: '【Example RC】Return parcel already been abandoned .', stage: 'exception', provider_leg: 'return' },
     )).toEqual(['under_way', 'called_off']);
+  });
+
+  it('ends a return whose parcel is lost or searched for on the way, however often the carrier says so', () => {
+    const back: CarrierEvent = { description: 'The receiver refused the delivery and it will be returned to the sender.', stage: 'exception' };
+    for (const description of ['Parcel lost', 'Paquete perdido', 'Przesyłka została zagubiona', 'The shipment has been lost.', 'LOST IN TRANSIT',
+      'The malfunction resulted in the Parcel lost of the order', "We've begun an investigation to locate the package.", 'A claim has been issued for your package.', '包裹丢失']) {
+      const lost: CarrierEvent = { description, stage: 'exception', provider_leg: 'return' };
+      expect(states(back, lost, lost), description).toEqual(['under_way', 'called_off', 'called_off']);
+      expect(states({ ...lost, provider_leg: undefined }), description).toEqual([undefined]);
+    }
+    // Found, it goes on its way back.
+    const found: CarrierEvent = { description: 'Arrived at the hub', stage: 'exception', provider_leg: 'return' };
+    expect(states(back, { description: 'Parcel lost', stage: 'exception' }, found)).toEqual(['under_way', 'called_off', 'under_way']);
+    expect(states(back, { ...found, description: 'Forwarded to lost and found' })).toEqual(['under_way', 'under_way']);
   });
 
   it("puts what the carrier's own status says of the return on the newest scan, or on an answer without scans", () => {

@@ -142,6 +142,8 @@ const OTHER_LANGUAGES: Wordings[] = [
   { // Chinese and Japanese.
     says: [
       String.raw`(?:正在|开始|開始|已[经經]?|被|海关)(?:退回|退件|退运|返回)|】退回|(?:退件|退回)中|退件(?:扫描|掃描)|(?:代理|国外|由自提[点點])退件|退回(?:件扫描|寄件人|发件人|發件人|商家|卖家)|返回商[戶户]|発送元へ返送(?!済)|返送中|返品|差出人(?:に|へ)返(?:送|還|却)`,
+      // JD's parcel that its sender calls back.
+      '应寄件人的?要求[，,] ?快件将退回',
     ],
     unless: [String.raw`(?:如果?|若)(?:未|不|无|無|超|逾|无人)|未退|可能|申[请請]退|退[件回]申[请請]|逾期|将于|安检|包裹已退件|退(?:回)?[仓倉]|返品(?:不可|依頼|受付|申請)|場合`],
   },
@@ -177,8 +179,17 @@ const NAMES_SENDER = new RegExp([
 /** The return itself out or waiting: that round and that wait are the sender's, though no sender is named. */
 const RETURN_ITSELF = /^(?:your )?return(?: shipment| parcel| package)? (?:is )?(?:out for delivery|ready (?:to collect|for (?:pick ?up|collection)))\b|^devolucion disponible en\b/u;
 
-/** What a carrier says of a parcel it destroys or, as iMile's return centre, gives up, which then goes back to nobody. */
-const DESTROYED = /\b(?:(?:item|package|parcel|shipment|order|was|is|been|being|be) (?:disposed of+|destroyed|discarded|scrapped)|detruit|vernichtet|destruid[oa]|distrutt[oa]|zniszczon[aeoy]|return parcel already been abandoned)\b|(?:已|被)销毁|廃棄/u;
+/**
+ * What a carrier says of a parcel it destroys, loses or looks for, or, as iMile's return centre, gives up, which then goes
+ * back to nobody.
+ */
+const GONE = new RegExp([
+  String.raw`\b(?:item|package|parcel|shipment|order|was|is|been|being|be) (?:disposed of+|destroyed|discarded|scrapped)\b|\breturn parcel already been abandoned\b`,
+  String.raw`\b(?:detruit|vernichtet|destruid[oa]|distrutt[oa]|zniszczon[aeoy])\b|(?:已|被)销毁|廃棄`,
+  String.raw`\blost\b(?! (?:and|&) found)|\b(?:colis|envoi) perdu\b|\bverloren\b|\b(?:perdid|extraviad|smarrit)[oa]\b|\bzagubion[aeoy]\b|丢失|遗失|紛失`,
+  // UPS, once it no longer finds the parcel.
+  String.raw`\binvestigation to locate the package\b|\bclaim has been issued\b`,
+].join('|'), 'u');
 
 /** What a problem's wording says of a return in words that mean it with any carrier, or undefined when it says nothing. */
 export function wordedReturnState(wording: string | null | undefined): ReturnState | undefined {
@@ -237,7 +248,7 @@ const ASKED = /\b(?:request\w*|asked)\b/;
 /**
  * An answer whose scans say what the carrier says of a return (`returnState`), in `return_state`, read with the scans
  * before them. On a leg back to the sender (`provider_leg`), every movement and missed round goes on with the return, and a
- * notice that repeats the stage before it (`stage_source` `none`) repeats its state. A parcel destroyed on that way ends it.
+ * notice that repeats the stage before it (`stage_source` `none`) repeats its state. A parcel destroyed or lost on that way ends it.
  * A customer's own return to a shop is such a leg too, but it is the whole trip or follows a delivery: its scans say
  * nothing of a return under way unless their words do. A carrier's own status can say it before a scan does, in the
  * answer's `return_state` or its wording: the newest scan carries it then, and an answer without scans keeps it itself.
@@ -268,7 +279,7 @@ export function withReturnStates({ return_state: said, ...result }: CarrierResul
     if (leg && (MOVEMENT.has(stage) || (going && stage === 'failed_attempt'))) state ??= 'under_way';
     const before = events[index + 1];
     if (event.stage_source === 'none' && before?.return_state === 'under_way' && before.stage === stage) state ??= 'under_way';
-    if (going && stage === 'exception' && DESTROYED.test(text)) state = 'called_off';
+    if ((going || before?.return_state === 'called_off') && stage === 'exception' && GONE.test(text)) state = 'called_off';
     if (state) going = state === 'under_way';
     events[index] = state ? { ...event, return_state: state } : event;
   }

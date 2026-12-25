@@ -834,6 +834,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The courier could not reach the recipient and the delivery moves to the time named, as after a new time agreed with them (200003): a round of its own follows."
+    },
+    {
+      "wording": "换单打印，新运单号…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "Relabelled under a new waybill, as JD does when the sender calls the parcel back: the way back that starts there reads it as the return (returnTrip.ts)."
     }
   ]
 }

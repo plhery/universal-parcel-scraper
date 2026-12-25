@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { returnTripOf } from '../../core/catalog/statusMaps.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { withReturnTrip, withStoppedParcel } from './returnTrip.js';
 
 // Synthetic USPS wordings, newest first, as a provider relays them.
@@ -126,6 +127,16 @@ describe('a provider copy of a parcel JD or YTO stopped', () => {
     expect(read).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(read.events!.map((event) => [event.stage, event.provider_leg ?? null])).toEqual([
       ['exception', 'return'], ['exception', 'return'], ['exception', null], ['in_transit', null]]);
+  });
+
+  it('reads a parcel its sender calls back the same way, its refusal and its new label after that among the scans', () => {
+    const read = withReturnStates(withStoppedParcel(answer([scan('2026-10-04T12:00:00Z', '换单打印，新运单号JDEXAMPLE', 'in_transit'),
+      scan('2026-10-04T10:01:00Z', '您的快件派送不成功【原因：客户无理由拒收】', 'failed_attempt'),
+      scan('2026-10-04T10:00:00Z', '应寄件人的要求，快件将退回', 'failed_attempt'),
+      scan('2026-10-04T05:00:00Z', '您的快件正在派送中', 'out_for_delivery')])));
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(read.events!.map((event) => [event.stage, event.return_state ?? null])).toEqual([
+      ['exception', 'under_way'], ['failed_attempt', 'under_way'], ['failed_attempt', 'under_way'], ['out_for_delivery', null]]);
   });
 
   it('leaves a history the stop ends, or without one, as it is', () => {

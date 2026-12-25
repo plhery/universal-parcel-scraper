@@ -48,26 +48,27 @@ export function withReturnTrip(result: CarrierResult, carrier?: string | null): 
   } : {}) };
 }
 
-// JD's words for a parcel it stopped at the sender's request, "您的快件已拦截成功，正在退回寄件人", and YTO's for one a
-// branch sends back, "您的快件已被【…】安排退回，退回原因：…".
-const STOPPED = /[拦攔]截成功[，,] ?正在退回|已被【[^】]{1,60}】安排退回/;
+// JD's words for a parcel it stopped at the sender's request, "您的快件已拦截成功，正在退回寄件人" or "应寄件人的要求，快件将退回",
+// and YTO's for one a branch sends back, "您的快件已被【…】安排退回，退回原因：…".
+const STOPPED = /[拦攔]截成功[，,] ?正在退回|应寄件人的?要求[，,] ?快件将退回|已被【[^】]{1,60}】安排退回/;
 
 /**
  * A provider's copy of a history in which JD or YTO stopped the parcel and sends it back. Both word their scans on the
  * way back as those on the way out ("您的快件已到达", and "请您及时取件" to the sender at a station), so the scans after
- * the stop read as the way back (`returnLegStage`): the recipient no longer gets the parcel.
+ * the stop read as the way back (`returnLegStage`), a missed round among them: the recipient no longer gets the parcel.
  */
 export function withStoppedParcel(result: CarrierResult): CarrierResult {
   const events: CarrierEvent[] = Array.isArray(result.events) ? result.events : [];
   const stop = events.reduce((oldest, event, index) => (STOPPED.test(event.description ?? '') ? index : oldest), -1);
   if (stop < 1) return result;
   const read = events.map((event, index): CarrierEvent => {
-    const stage = index < stop && event.stage ? returnLegStage(event.stage as Stage) : event.stage;
-    return stage === event.stage ? event : { ...event, stage, stage_source: 'carrier_map', provider_leg: 'return' };
+    if (index >= stop || !event.stage || event.stage === 'pending') return event;
+    const stage = returnLegStage(event.stage as Stage);
+    return { ...event, provider_leg: 'return', ...(stage === event.stage ? {} : { stage, stage_source: 'carrier_map' }) };
   });
   const current = read.findIndex((event) => event.stage && event.stage !== 'pending');
   const stage = read[current]?.stage as Stage | undefined;
-  return { ...result, events: read, ...(stage && read[current] !== events[current] ? {
+  return { ...result, events: read, ...(stage && stage !== events[current]!.stage ? {
     status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
   } : {}) };
 }
