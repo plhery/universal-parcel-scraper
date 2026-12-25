@@ -15,8 +15,9 @@ numbers are separate.
 - The page writes back the number it answered for, which must be the number asked.
 - It words the statuses in Croatian, and the adapter shows each in English (`statuses.json`), with the page's own words
   in `original_description`.
-- A status the map does not know is left out and the history is marked as not whole, so the universal providers are
-  asked too: it could be the delivery. Add each new wording to `statuses.json` once an order shows what it means.
+- A status the map does not know is shown in the page's own words, without a stage, and the history is marked as not
+  whole, so the universal providers are asked too: it could be the delivery. Add each new wording to `statuses.json`
+  once an order shows what it means.
 - Times are on the clock that all four countries share.
 - An order without a status still lists its pieces' barcodes: the order is known and has no history yet. A number with
   neither is not found.
