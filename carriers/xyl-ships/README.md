@@ -16,7 +16,7 @@ The reply must name the requested number as its `transfer_no`. Each scan states 
 offset (`+08:00`), so events carry instants. The scans arrive newest first; their `order` field is
 the order's id, not a position. Places and wordings come with quotes and ampersands escaped for
 HTML (`&#039;` for an apostrophe), which the adapter reads back. The recipient's street and town become
-`receiver_address`, and the reply's country `destination_country`. Its interface has a sender's and a
+`receiver_address`, and the reply's country, a code or an English name, `destination_country`. Its interface has a sender's and a
 recipient's name too, but no reply gives them. The rows in the destination city are placed at the recipient's town
 as the order gives it. An order can give the whole address there, as on its street line: that place
 keeps only its parts without a number, the town, so a parcel on its way to the post office is not

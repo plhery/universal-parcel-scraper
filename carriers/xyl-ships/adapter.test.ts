@@ -57,10 +57,13 @@ describe('XYL-Ships tracker', () => {
     const bare = fixture();
     bare.data.receiving_address = null;
     delete bare.data.receiving_city;
-    bare.data.destination_country = 'United States';
+    bare.data.destination_country = 'Europe';
     const result = parseXylShips(bare, NUMBER);
     expect(result).not.toHaveProperty('receiver_address');
     expect(result).not.toHaveProperty('destination_country');
+    const named = fixture();
+    named.data.destination_country = 'Croatia';
+    expect(parseXylShips(named, NUMBER).destination_country).toBe('HR');
     const town = fixture();
     town.data.receiving_address = '';
     expect(parseXylShips(town, NUMBER).receiver_address).toBe('Sample City');

@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { plannedDelivery } from '../../core/result/written.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, unescapeHtmlQuotes } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { templateRow, xylShipsStage } from './status.js';
@@ -80,7 +80,8 @@ export function parseXylShips(payload: unknown, raw: string): CarrierResult {
   }
   const stage = latest.stage as Stage | undefined;
   const address = [street, city !== street ? city : ''].filter(Boolean).join('\n');
-  const country = typeof record.destination_country === 'string' && /^[A-Z]{2}$/.test(record.destination_country) ? record.destination_country : '';
+  // By its code, or by its English name: "Croatia".
+  const country = countryCode(record.destination_country);
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!, last_update: latest.time!,
