@@ -182,6 +182,30 @@ function onDestinationClock(events: CarrierEvent[], country: string, lastMile: s
   });
 }
 
+// UPS's take-over from the batch and its departure from the hub it was handed over at.
+const UPS_HUB_SCAN = /^(?:package processed|departed ups facility)$/i;
+
+/**
+ * UPS's first scans after the batch's hand-over on the hand-over's clock. Yanwen states every UPS scan without a place
+ * at -05:00 with the digits of the facility's own clock, which USPS's rows of the same scans name: Fontana's or
+ * Bensenville's. The first departure is from the hub of the hand-over; where the parcel is after it, no row says.
+ */
+function onUpsHubClock(events: CarrierEvent[]): CarrierEvent[] {
+  const handOver = events.find((event) => event.provider_code === 'LH40' && !event.location)?.time;
+  if (!handOver) return events;
+  const { zone } = DateTime.fromISO(handOver, { setZone: true });
+  const times = new Map(events.flatMap((event) => {
+    if (event.location || !UPS_HUB_SCAN.test(event.description ?? '')) return [];
+    const time = DateTime.fromISO(event.time!, { setZone: true }).setZone(zone, { keepLocalTime: true });
+    return time >= DateTime.fromISO(handOver) ? [[event, time] as const] : [];
+  }));
+  const departure = Math.min(...[...times].flatMap(([event, time]) => /^departed/i.test(event.description ?? '') ? [time.toMillis()] : []));
+  return events.map((event) => {
+    const time = times.get(event);
+    return time && time.toMillis() <= departure ? { ...event, time: time.toISO({ suppressMilliseconds: true })! } : event;
+  });
+}
+
 // iMile's network in Australia dates every scan on Brisbane's clock, Melbourne's and Sydney's too: Yanwen states its scans
 // with the place in 【】 at +10:00. In plain words the same digits come at +00:00, ten hours after China Post's relay of
 // the same round. The hand-over to its courier tells the plain rows from another line's.
@@ -318,13 +342,13 @@ function canadaPostOnTownClock(events: CarrierEvent[], country: string): Carrier
   });
 }
 
-// USPS's "In Transit to Next Facility" steps ("…, Arriving On Time") are dated by their day alone; Yanwen relays one
-// at midnight on the facility's offset.
-const USPS_DAY_STEP = /^in transit to next facility\b/i;
+// USPS's "In Transit to Next Facility" steps ("…, Arriving On Time") are dated by their day alone, and so is the arrival at
+// Australia's cargo terminal; Yanwen relays one at midnight on the facility's offset.
+const DAY_STEP = /^(?:in transit to next facility\b|vehicle arrives at the cargo terminal$)/i;
 
-/** A relayed USPS step dated by its day alone keeps that day, not a midnight USPS never gave. */
+/** A relayed step dated by its day alone keeps that day, not a midnight nobody gave. */
 function onDayAlone(event: CarrierEvent): CarrierEvent {
-  if (!USPS_DAY_STEP.test(event.description ?? '') || typeof event.time !== 'string') return event;
+  if (!DAY_STEP.test(event.description ?? '') || typeof event.time !== 'string') return event;
   const shown = DateTime.fromISO(event.time, { setZone: true });
   if (shown.hour || shown.minute || shown.second || shown.millisecond) return event;
   const day: CarrierEvent = { ...event, local_time: shown.toISODate()! };
@@ -447,7 +471,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const local = canadaPostOnTownClock(withoutUtcCopies(scanned), country);
     const lastMile = clean(columns.eq(1).text(), 64).toUpperCase();
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
-    const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(onImileAustraliaClock(local, country), country, lastMile), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
+    const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(onImileAustraliaClock(onUpsHubClock(local), country), country, lastMile), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
     // The page lists its rows by their digits, whatever their offsets: a Canadian evening under Beijing's morning.
     const ordered = [...clocked].sort((one, other) => Date.parse(other.time!) - Date.parse(one.time!));
     const events = withNotices(ordered.map(onDayAlone));

@@ -68,7 +68,11 @@ parcel, is a notice as well, and so are "Order information received", alone or w
 its announcement before any scan took the parcel in: bpost's "Arrival at facilities"
 came hours before Yanwen's pickup and days before the flight.
 USPS dates its "In Transit to Next Facility" steps by their day alone; Yanwen
-relays them at midnight, so one at 00:00:00 keeps its day as `local_time`.
+relays them at midnight, so one at 00:00:00 keeps its day as `local_time`. So does
+"Vehicle Arrives at the cargo terminal" in Australia.
+UPS's scans in the United States name no place and come under -05:00 with the digits of the
+facility's own clock. Those at the hub of the batch's hand-over, up to the first departure, are read
+on the hand-over's clock. Where the parcel is after it, no row says, and the offset stays.
 
 Partner scans can start with their country's code, as in "UA.In the New Post
 Office"; the map reads the words after it. A scan of the code alone names no

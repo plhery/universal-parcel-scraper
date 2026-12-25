@@ -919,6 +919,30 @@ describe('Yanwen result projection', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
   });
 
+  it("reads UPS's scans at the hub of the batch handover on the handover's clock, whatever offset they state", () => {
+    const rows: Row[] = [
+      ['2026-12-24', '09:26:00 [GMT-05]', '', 'Departed UPS Facility'],
+      ['2026-12-23', '21:37:00 [GMT-05]', '', 'Arrived at UPS Facility'],
+      ['2026-12-22', '05:19:00 [GMT-05]', '', 'Departed UPS Facility'],
+      ['2026-12-21', '15:24:00 [GMT-05]', '', 'Package processed'],
+      ['2026-12-21', '12:52:00 [GMT-08]', '', 'Batch delivery to carrier', 'LH40'],
+    ];
+    expect(history(rows, '运输途中', 'US').events?.map((event) => event.time)).toEqual([
+      // After the first departure no row says where the parcel is.
+      '2026-12-24T09:26:00-05:00', '2026-12-23T21:37:00-05:00',
+      '2026-12-22T05:19:00-08:00', '2026-12-21T15:24:00-08:00', '2026-12-21T12:52:00-08:00']);
+    // Before the departure is scanned, the take-over is read the same way.
+    expect(history(rows.slice(3), '运输途中', 'US').events?.map((event) => event.time)).toEqual(['2026-12-21T15:24:00-08:00', '2026-12-21T12:52:00-08:00']);
+  });
+
+  it("keeps the day alone of the arrival at Australia's cargo terminal, which comes at midnight", () => {
+    const events = history([
+      ['2026-12-17', '00:00:00 [GMT+11]', '', 'Vehicle Arrives at the cargo terminal'],
+      ['2026-12-16', '11:38:00 [GMT+11]', '', 'Vehicle Arrives at the cargo terminal'],
+    ], '运输途中', 'AU').events;
+    expect(events?.map((event) => event.time ?? event.local_time)).toEqual(['2026-12-17', '2026-12-16T11:38:00+11:00']);
+  });
+
   it("reads DHL eCommerce's intake after Yanwen's batch handover in the United States as transit", () => {
     for (const wording of ['PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', 'DEPARTURE ORIGIN DHL ECOMMERCE FACILITY']) {
       expect(yanwenStatus(wording), wording).toEqual({ status: 'in_transit', stage: 'in_transit' });
