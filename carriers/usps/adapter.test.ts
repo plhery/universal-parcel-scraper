@@ -484,6 +484,35 @@ describe('USPS rendered page', () => {
     expect(parseUSPSTrackingHtml(page(), 'CW000000005NL')).toMatchObject({ last_status_text: 'Origin Post is Preparing Shipment', current_stage: 'registered' });
   });
 
+  it('reads an item from abroad through customs, from the clearance to its delivery', () => {
+    const scan = (detail: string, place: string, date: string) => `<div class="tb-step"><p class="tb-status-detail">${detail}</p>`
+      + `<p class="tb-location">${place}</p><p class="tb-date">${date}</p></div>`;
+    const steps = [
+      scan('Delivered, In/At Mailbox', 'SAMPLE CITY, IL 60601', 'October 24, 2026, 1:12 pm'),
+      scan('Out for Delivery', 'SAMPLE CITY, IL 60601', 'October 24, 2026, 7:40 am'),
+      scan('Customs Clearance Processing Complete', 'ISC CHICAGO IL (USPS)', 'October 21, 2026, 4:05 pm'),
+      scan('Customs Clearance', 'ISC CHICAGO IL (USPS)', 'October 20, 2026, 9:30 am'),
+      scan('Processed Through Facility', 'ISC CHICAGO IL (USPS)', 'October 20, 2026, 9:12 am'),
+      scan('Acceptance', 'NETHERLANDS', 'October 15, 2026, 6:07 pm'),
+    ];
+    const read = (banner: string, rows: string[]) => parseUSPSTrackingHtml('<html><head><title>USPS Tracking</title></head><body><div class="track-bar-container">'
+      + `<span id="trackingNum">CW000000005NL</span><div class="latest-update-banner-wrapper"><div class="banner-header">${banner}</div></div>`
+      + `<div class="current-tracking-status-wrapper">${rows.join('').replace('"tb-step"', '"tb-step current-step"')}</div></div></body></html>`, 'CW000000005NL');
+    const held = read('In Transit', steps.slice(3));
+    expect(held).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_status_text: 'Customs Clearance' });
+    expect(held.events?.map(({ stage, location, time, local_time }) => [stage, location, time ?? local_time])).toEqual([
+      ['customs', 'ISC CHICAGO IL (USPS)', '2026-10-20T09:30:00-05:00'],
+      ['in_transit', 'ISC CHICAGO IL (USPS)', '2026-10-20T09:12:00-05:00'],
+      ['accepted', 'NETHERLANDS', '2026-10-15T18:07:00'],
+    ]);
+    const delivered = read('Delivered', steps);
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-10-24T13:12:00-05:00' });
+    expect(delivered.events?.map(({ stage }) => stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'customs', 'in_transit', 'accepted']);
+    // Charges the recipient has to pay hold it at customs.
+    expect(read('Alert', [scan('Payment of charges - Item being held, addressee being notified', 'SAMPLE CITY, IL 60601', 'October 22, 2026, 10:12 am'), ...steps.slice(2)]))
+      .toMatchObject({ current_stage: 'customs' });
+  });
+
   it('keeps the stage of the scan before the redelivery reminder, a notice with no source of its own', () => {
     const step = (detail: string, date: string) => `<div class="tb-step"><p class="tb-status-detail">${detail}</p>`
       + `<p class="tb-location">EXAMPLE CITY, CA 90001</p><p class="tb-date">${date}</p></div>`;
