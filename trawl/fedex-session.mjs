@@ -496,8 +496,12 @@ export class FedExSessions {
       mark('pageMs');
       const consent = page.getByRole('button', { name: 'REJECT OPTIONAL COOKIES', exact: true });
       marks.consent = 'absent';
-      try { await consent.click({ timeout: timeout(4_000) }); marks.consent = 'clicked'; }
-      catch { timeout(); }
+      // The banner comes with a context's first pages, if at all. A kept session's page takes the
+      // click when the banner is there, and does not wait four seconds for one that is not.
+      if (session.lastVerifiedAt === undefined || await consent.isVisible()) {
+        try { await consent.click({ timeout: timeout(4_000) }); marks.consent = 'clicked'; }
+        catch { timeout(); }
+      }
       const another = page.getByRole('button', { name: 'Track Another Shipment', exact: true });
       const input = page.locator('input[id^="tracking_number_"]').first();
       try { await another.click({ timeout: timeout(5_000) }); marks.menu = 'clicked'; }
