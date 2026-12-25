@@ -15,6 +15,7 @@ import { readDhlRoundLoading } from '../dhl/loading.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
+import { imileOrderClosed, imileRelayedReturn } from '../imile/status.js';
 import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage, shouwuTimerRow } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
 import {
@@ -495,7 +496,8 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   readDhlRoundLoading(scans.map(({ event }) => event));
   // After a row that sent the parcel back, a move or a round is the way back, and a delivery, as DHL's to a business
   // customer after its return to origin, is the return delivered to the sender. A row sending it back after the return was delivered, as the line's "Return to
-  // sender" after DPD's, is that same return.
+  // sender" after DPD's, is that same return. iMile's return centre says it in words that mean it with no other carrier, and
+  // closes the order seconds later: both say here that the return is under way, where the order closed alone is a problem.
   let returning = false;
   let returned = false;
   for (const { event } of [...scans].reverse()) {
@@ -503,6 +505,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     if (returned && sendsBack && event.stage === 'exception') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
     if (sendsBack || (event.stage === 'returned' && event.stage_source === 'carrier_map')) returning = true;
     else if (returning && event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
+    if (event.stage === 'exception' && (imileRelayedReturn(event.description!) || (returning && imileOrderClosed(event.description!)))) event.return_state = 'under_way';
     if (event.stage === 'returned') returned = true;
   }
   return { status, country: destination, events: scans.map((scan) => scan.event), newest: scans[0]?.timestamp ?? -Infinity,

@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { readLateRegistrations } from '../../core/result/registration.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -1490,6 +1491,26 @@ describe('Shouwu International status vocabulary', () => {
       }), DELIVERED);
       expect(parsed, sender).toMatchObject({ current_stage: 'exception',
         events: [{ stage: 'exception', return_state: 'under_way' }, { stage: 'exception' }, { stage: 'ready_for_pickup' }] });
+    }
+  });
+
+  it("says that the parcel goes back where iMile's return centre does, with the order it closes beside it", () => {
+    const parsed = (...rows: Row[]) => withReturnStates(parseShouwu(changed((traces, order) => {
+      order.traceStatus = 'TRACE_STATUS_FAILED';
+      traces.splice(0, traces.length, ...rows);
+    }), DELIVERED));
+    const closed = trace(1776900002, '【Example RC】Order Closed.');
+    const shipped = trace(1776500000, '【Example Town】Arrived.');
+    for (const wording of ['【Example RC】Shipment returned.', '【Example RDC】Shipment received.']) {
+      expect(parsed(closed, trace(1776900000, wording), shipped), wording).toMatchObject({ current_stage: 'exception',
+        events: [{ stage: 'exception', return_state: 'under_way' }, { stage: 'exception', return_state: 'under_way' }, { stage: 'in_transit' }] });
+      // A move after it is the way back, and a delivery the sender's.
+      expect(parsed(trace(1776990000, 'Delivered.'), trace(1776950000, '【Example Town】Arrived.'), trace(1776900000, wording)).events, wording)
+        .toMatchObject([{ stage: 'returned' }, { stage: 'exception', return_state: 'under_way' }, { stage: 'exception', return_state: 'under_way' }]);
+    }
+    // The order closed alone says nothing of a return, nor does the depot's receipt on the way to the recipient.
+    for (const rows of [[closed, shipped], [trace(1776900000, '【Example DC Center】Received.'), shipped]]) {
+      for (const event of parsed(...rows).events!) expect(event).not.toHaveProperty('return_state');
     }
   });
 

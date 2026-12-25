@@ -71,6 +71,8 @@ numbers `shouwu-1` offers.
   delivered to the sender: returned, which refines Undelivered and Delivered alike. A row that sends
   the parcel back after its return was delivered, as the line's "Return to sender" after DPD's, is
   that same return.
+  iMile's return centre says the return as "【…】Shipment returned." and closes the order seconds
+  later: both are the return under way. The order closed alone is a problem that names no return.
 - Shouwu's status turns Delivered once the last mile leaves the parcel at a pickup point, as iMile
   in Germany and DPD in France do. While that scan is the newest, the parcel waits there: the
   recipient's collection has a scan of its own.

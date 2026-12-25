@@ -2,7 +2,7 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { SUB_STAGES } from '../../providers/seventeentrack/status.js';
 import { withoutPartnerLink } from '../dhl/identity.js';
-import { imileLabelledStage, imileRelayedStage } from '../imile/status.js';
+import { imileLabelledStage, imileRelayedReturn, imileRelayedStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly code?: string; readonly wording?: string; readonly stage?: string | null }
@@ -221,11 +221,12 @@ function relayedSentence(wording: string): Stage | undefined {
 
 // Rows that send the parcel back to its sender: DHL's "Shipment will be returned to origin-Bad address", DPD's
 // "Shipment will be returned to sender.", the Italian last mile's "Back to Sender for reason: …", La Poste's "… Il va être
-// retourné à lexpéditeur.", whose apostrophe the feed drops, and the line's own "Return to sender".
+// retourné à lexpéditeur.", whose apostrophe the feed drops, and the line's own "Return to sender". iMile's return
+// centres say it in sentences of their own (`imileRelayedReturn`): "【Example RC】Shipment returned.".
 const SENDS_BACK = /^shipment will be returned to (?:origin|sender)\b|^back to sender for reason: \S|\bil va être retourné à l['’]?expéditeur\b|^return to sender$/;
 
 /** Whether a scan's wording sends the parcel back to its sender. */
-export const shouwuSendsBack = (wording: string): boolean => SENDS_BACK.test(normalizeStatusWording(wording));
+export const shouwuSendsBack = (wording: string): boolean => SENDS_BACK.test(normalizeStatusWording(wording)) || imileRelayedReturn(wording);
 
 /** The stage of a parcel's status code. */
 export function shouwuStatusStage(code: string): Stage | undefined {

@@ -177,8 +177,8 @@ const NAMES_SENDER = new RegExp([
 /** The return itself out or waiting: that round and that wait are the sender's, though no sender is named. */
 const RETURN_ITSELF = /^(?:your )?return(?: shipment| parcel| package)? (?:is )?(?:out for delivery|ready (?:to collect|for (?:pick ?up|collection)))\b|^devolucion disponible en\b/u;
 
-/** What a carrier says of a parcel it destroys, which then goes back to nobody. */
-const DESTROYED = /\b(?:(?:item|package|parcel|shipment|order|was|is|been|being|be) (?:disposed of+|destroyed|discarded|scrapped)|detruit|vernichtet|destruid[oa]|distrutt[oa]|zniszczon[aeoy])\b|(?:已|被)销毁|廃棄/u;
+/** What a carrier says of a parcel it destroys or, as iMile's return centre, gives up, which then goes back to nobody. */
+const DESTROYED = /\b(?:(?:item|package|parcel|shipment|order|was|is|been|being|be) (?:disposed of+|destroyed|discarded|scrapped)|detruit|vernichtet|destruid[oa]|distrutt[oa]|zniszczon[aeoy]|return parcel already been abandoned)\b|(?:已|被)销毁|廃棄/u;
 
 /** What a problem's wording says of a return in words that mean it with any carrier, or undefined when it says nothing. */
 export function wordedReturnState(wording: string | null | undefined): ReturnState | undefined {

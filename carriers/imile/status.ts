@@ -247,6 +247,13 @@ export const imileSentenceStage = (code: string, wording: string): Stage | null 
  * way to the recipient say "Your order has been received." or "Received.".
  */
 const RELAYED_RETURN: ReadonlyMap<string, Stage> = new Map([['shipment received', 'exception'], ['shipment returned', 'exception']]);
+const CENTRE_FIRST = /^\s*【[^】]+】/;
+
+/** Whether a relayed scan is one of those sentences, its centre in 【】 before it: the parcel goes back to its sender. */
+export const imileRelayedReturn = (wording: string): boolean => CENTRE_FIRST.test(wording) && RELAYED_RETURN.has(imilePhrase(wording));
+
+/** Whether a relayed scan closes the delivery order without a delivery, as iMile does beside its return. */
+export const imileOrderClosed = (wording: string): boolean => CENTRE_FIRST.test(wording) && imilePhrase(wording) === 'order closed';
 
 /**
  * The stage one of iMile's sentences gives its scan as another tracker relays it, without a code:
@@ -254,7 +261,7 @@ const RELAYED_RETURN: ReadonlyMap<string, Stage> = new Map([['shipment received'
  * a scan that moves nothing.
  */
 export function imileRelayedStage(wording: string): Stage | undefined {
-  if (!/^\s*【[^】]+】/.test(wording)) return undefined;
+  if (!CENTRE_FIRST.test(wording)) return undefined;
   const stage = phraseStage('', wording);
   return stage === undefined ? RELAYED_RETURN.get(imilePhrase(wording)) : stage ?? undefined;
 }

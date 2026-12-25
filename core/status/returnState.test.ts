@@ -153,6 +153,11 @@ describe('withReturnStates', () => {
       { description: 'Parcel destroyed', stage: 'exception' },
     )).toEqual(['under_way', 'called_off']);
     expect(states({ description: 'Parcel destroyed', stage: 'exception' })).toEqual([undefined]);
+    // iMile's return centre giving the parcel up.
+    expect(states(
+      { description: '【Example Town】Order delivery failed, returning to sender.', stage: 'exception' },
+      { description: '【Example RC】Return parcel already been abandoned .', stage: 'exception', provider_leg: 'return' },
+    )).toEqual(['under_way', 'called_off']);
   });
 
   it("puts what the carrier's own status says of the return on the newest scan, or on an answer without scans", () => {
