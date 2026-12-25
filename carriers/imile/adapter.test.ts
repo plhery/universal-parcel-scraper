@@ -1020,10 +1020,12 @@ describe('Cainiao’s leg in front of iMile’s history', () => {
       const transport = () => site(FIRST, { [DELIVERED]: fixture('delivered') }, { cainiao });
       await new ImileTracker({ fetcher: transport(), signing: FIRST.signing, now: () => now }).fetch(DELIVERED);
       // The host's store gets the number's tag, never the number.
-      expect(saved.filter(({ key }) => !key.startsWith('cainiao-pace/'))).toEqual([{ key: `imile-cainiao-unknown/${serviceTag(DELIVERED)}`, until: now + CAINIAO_UNKNOWN_MS }]);
+      const own = saved.filter(({ key }) => !key.startsWith('cainiao-pace/'));
+      expect(own).toEqual([{ key: `imile-cainiao-unknown/${serviceTag(DELIVERED)}`, until: now + CAINIAO_UNKNOWN_MS }]);
       expect(JSON.stringify(saved)).not.toContain(DELIVERED);
-      // A process that starts within the day leaves the number unasked on any transport, until the day is over.
-      await keepAdapterHolds({ load: async () => saved, save: async () => undefined });
+      // A process that starts within the day leaves the number unasked on any transport, until the day is over. Cainiao's
+      // pacing, saved beside it, is left out: taken up, it would hold for every later test of this process.
+      await keepAdapterHolds({ load: async () => own, save: async () => undefined });
       await new ImileTracker({ fetcher: transport(), signing: FIRST.signing, now: () => now }).fetch(DELIVERED);
       expect(cainiao).toHaveBeenCalledTimes(1);
       now += CAINIAO_UNKNOWN_MS + 1;

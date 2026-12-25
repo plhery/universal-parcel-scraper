@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { resolveShopTrackingLink, shopTrackingLink } from './index.js';
 import { track123ReplyOrder, track123ReplyParcels } from './track123.js';
 
-// Synthetic: shops, order numbers and buyers in the shapes Track123's page writes into its address.
-const PAGE = 'https://www.example-shop.com/apps/track123';
+// Synthetic: shops, order numbers and buyers in the shapes Track123's page writes into its address. The shop is this file's own: a shop's domain is read once per process, for every platform.
+const PAGE = 'https://www.track123-shop.example/apps/track123';
 const BUYER = btoa('buyer~@example.com');
 const UPS = '1Z999AA10123456784';
 const DHL = '00340000000000000001';
@@ -33,15 +33,15 @@ const QUERY = 'https://shp.track123.com/shopify/api/order/anonymous-query';
 
 describe('Track123 tracking pages', () => {
   it('knows a shop\'s Track123 page, under a language or not', () => {
-    expect(shopTrackingLink(`${PAGE}?nums=${UPS}`)).toEqual({ platform: 'track123', shop: 'example-shop.com', url: `${PAGE}?nums=${UPS}` });
+    expect(shopTrackingLink(`${PAGE}?nums=${UPS}`)).toEqual({ platform: 'track123', shop: 'track123-shop.example', url: `${PAGE}?nums=${UPS}` });
     expect(shopTrackingLink('https://example-shop.myshopify.com/en-de/apps/track123?order=1001')).toMatchObject({ platform: 'track123', shop: 'example-shop' });
-    expect(shopTrackingLink('https://www.example-shop.com/pages/track123?order=1001')).toBeUndefined();
+    expect(shopTrackingLink('https://www.track123-shop.example/pages/track123?order=1001')).toBeUndefined();
   });
 
   it('reads a page\'s numbers with no request', async () => {
     const { requests, fetcher } = recording([]);
     await expect(resolveShopTrackingLink(`${PAGE}?nums=${UPS},${DHL}`, { fetcher })).resolves.toEqual({
-      platform: 'track123', shop: 'example-shop.com', status: 'resolved',
+      platform: 'track123', shop: 'track123-shop.example', status: 'resolved',
       parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }, expect.objectContaining({ trackingNumber: DHL })],
     });
     expect(requests).toHaveLength(0);
@@ -61,7 +61,7 @@ describe('Track123 tracking pages', () => {
       })],
     ]);
     await expect(resolveShopTrackingLink(link, { fetcher })).resolves.toEqual({
-      platform: 'track123', shop: 'example-shop.com', status: 'resolved',
+      platform: 'track123', shop: 'track123-shop.example', status: 'resolved',
       parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }, { trackingNumber: DHL, carrier: 'dhl', confidence: 'high' }],
       order: { number: '#1001' },
     });

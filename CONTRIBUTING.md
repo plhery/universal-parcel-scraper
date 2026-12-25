@@ -29,6 +29,15 @@ npm run test:package     # packs the tarball, installs it and imports every entr
 `npm test` and `npm run test:scripts` run at most four test files at once, so several checkouts
 can test side by side. `--maxWorkers` changes it for one `npm test`.
 
+Test files share the modules their worker has loaded, since many of them load every adapter. A test
+therefore leaves things as it found them: `testing/worker/setup.ts` puts back timers, spies and stubbed
+globals after each file, and fails a file that leaves another global, environment variable or process
+listener changed. A file that calls `vi.mock`, `vi.doMock` or `vi.resetModules` gets a process to itself:
+[alone.ts](testing/worker/alone.ts) finds it by those calls, so write them in the test file and not in a
+helper, which `testing/worker/setup.test.ts` checks. What a module keeps for the whole process, such as a
+shop's domain or a session, also stays for the next file: a test that counts requests takes a host or a
+name no other test file uses.
+
 ## Fix a carrier
 
 Start with the carrier's README in `carriers/<id>/`. It says how the site is read and which

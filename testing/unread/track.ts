@@ -40,12 +40,12 @@ const FRAMES = 14;
 interface Root { tree: object; code: boolean }
 interface TrackedText extends Text { [TEXT]: string; [LOOK]?: Look; [FROM]?: TrackedText }
 
-let roots: Root[] = [];
+const roots = new Set<Root>();
 let texts: TrackedText[] = [];
 /** What code asked each object of a reply for, by key. */
 let looks = new WeakMap<object, Map<string, Look>>();
-let proxies = new WeakMap<object, object>();
-let rootOf = new WeakMap<object, Root>();
+const proxies = new WeakMap<object, object>();
+const rootOf = new WeakMap<object, Root>();
 let listed: { target: object; key: PropertyKey | null } | null = null;
 /** The text nodes a cheerio `text()` under way has read, which are marked once it is known how many there were. */
 let block: Set<TrackedText> | null = null;
@@ -106,7 +106,10 @@ function mark(target: object, key: string, look: Look): void {
   if (reader() !== 'code') return;
   keys.set(key, look);
   const root = rootOf.get(target);
-  if (root) root.code = true;
+  if (!root) return;
+  root.code = true;
+  // A reply an earlier file of this worker parsed counts for each file that reads it.
+  roots.add(root);
 }
 
 const handler: ProxyHandler<object> = {
@@ -144,7 +147,7 @@ function proxied(value: object, root: Root): object {
 export function watched<T>(value: T): T {
   if (!isTree(value)) return value;
   const root: Root = { tree: value, code: false };
-  roots.push(root);
+  roots.add(root);
   return proxied(value, root) as T;
 }
 
@@ -314,12 +317,13 @@ function textValues(nodes: readonly TrackedText[], values: Values): void {
 
 /** What was parsed since the last call, `seen` included when given, and forgets it. Trees no code asked for anything are no replies. */
 export function takeSeen(seen: Seen = { json: {}, markup: {} }): Seen {
-  for (const root of roots) if (root.code) treeValues(root, seen.json);
+  for (const root of roots) {
+    if (root.code) treeValues(root, seen.json);
+    root.code = false;
+  }
   textValues(texts, seen.markup);
-  roots = [];
+  roots.clear();
   texts = [];
   looks = new WeakMap();
-  proxies = new WeakMap();
-  rootOf = new WeakMap();
   return seen;
 }

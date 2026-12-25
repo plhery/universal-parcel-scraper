@@ -6,9 +6,12 @@ import { TrackingError } from '../facade/index.js';
 import { failureText, main } from './index.js';
 
 const number = '1Z999AA10123456784';
+const interrupts = process.listeners('SIGINT');
 afterEach(() => {
   // `serve` closes its server on these signals; emitting one here ends it without ending the test process.
   process.emit('SIGTERM');
+  // The other signal still waits to close it: the test process goes on, so its listener goes.
+  for (const listener of process.listeners('SIGINT')) if (!interrupts.includes(listener)) process.off('SIGINT', listener);
   vi.restoreAllMocks();
 });
 
