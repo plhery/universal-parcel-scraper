@@ -36,7 +36,8 @@
     "provider_code",
     "eta_window",
     "pickup_point",
-    "signed_by"
+    "signed_by",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://tracking.dpd.pt/pt?reference={trackingNumber}",

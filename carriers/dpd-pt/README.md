@@ -65,7 +65,11 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   day holds while only messages, depot scans up to it and its own round follow; a round on another
   day, a failed attempt or a request from the recipient ends it. The name on the
   proof of delivery that delivered the parcel is its signatory; a return's to the sender, or
-  one that later scans take back, gives none.
+  one that later scans take back, gives none. A locker there is where the parcel was left, and a
+  country's code, as on depot scans, is dropped.
+- The driver who hands a parcel to its pickup point can leave a proof of delivery too, minutes after
+  the point's own scan and under the point's name. The parcel still waits there: that proof keeps
+  the point's stage, and the collection's own is the delivery.
 - The page only names the pickup point. Its address comes from the list of Pickup shops and lockers
   that DPD Portugal's web service gives online shops without a key
   (`GET https://webservices.chronopost.pt:7554/PUDOPoints/rest/PUDOPoints/Country/PT`,

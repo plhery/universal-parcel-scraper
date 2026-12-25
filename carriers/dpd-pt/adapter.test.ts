@@ -101,15 +101,39 @@ describe('DPD Portugal tracking adapter', () => {
     ]);
     expect(JSON.stringify(result)).not.toContain('PT00001');
     // The recipient's collection there names the point; a door delivery after it does not.
-    const collected = history(['POD', '14-10-2026', '15:52', 'PROVA DE ENTREGA', 'RECIPIENT'], ['706', '14-10-2026', '09:00', 'HORÁRIO DE ENTREGA ENVIADA AO DESTINATÁRIO'],
+    const collected = history(['POD', '14-10-2026', '15:52', 'PROVA DE ENTREGA', 'Ana Exemplo'], ['706', '14-10-2026', '09:00', 'HORÁRIO DE ENTREGA ENVIADA AO DESTINATÁRIO'],
       ['002', '13-10-2026', '18:45', 'RECEPCIONADO PELO PONTO DE ENTREGA', 'LOJA EXEMPLO'], ['001', '13-10-2026', '18:21', 'ENTREGUE PELA DPD NO PONTO DE ENTREGA', 'PT00002']);
-    expect(parseDpdPt(collected, DELIVERED)).toMatchObject({ current_stage: 'delivered', pickup_point: 'LOJA EXEMPLO', signed_by: 'RECIPIENT' });
+    expect(parseDpdPt(collected, DELIVERED)).toMatchObject({ current_stage: 'delivered', pickup_point: 'LOJA EXEMPLO', signed_by: 'Ana Exemplo' });
     const door = history(['POD', '15-10-2026', '11:00', 'PROVA DE ENTREGA'], ['OFD', '15-10-2026', '08:00', 'EM DISTRIBUIÇÃO'],
       ['002', '13-10-2026', '18:45', 'RECEPCIONADO PELO PONTO DE ENTREGA', 'LOJA EXEMPLO']);
     expect(parseDpdPt(door, DELIVERED).pickup_point).toBeUndefined();
     const unnamed = history(['002', '13-10-2026', '18:45', 'RECEPCIONADO PELO PONTO DE ENTREGA']);
     expect(parseDpdPt(unnamed, DELIVERED)).toMatchObject({ current_stage: 'ready_for_pickup' });
     expect(parseDpdPt(unnamed, DELIVERED).pickup_point).toBeUndefined();
+  });
+
+  it('reads the proof of delivery that hands the parcel to its pickup point as no delivery, and the collection after it as one', () => {
+    const point: Row[] = [['POD', '13-10-2026', '10:33', 'PROVA DE ENTREGA', 'LOCKER LOJA'], ['002', '13-10-2026', '10:32', 'RECEPCIONADO PELO PONTO DE ENTREGA', 'LOCKER LOJA EXEMPLO']];
+    const waiting = parseDpdPt(history(...point), DELIVERED);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'LOCKER LOJA EXEMPLO', last_status_text: 'RECEPCIONADO PELO PONTO DE ENTREGA' });
+    expect(waiting).not.toHaveProperty('signed_by');
+    expect(waiting).not.toHaveProperty('delivery_note');
+    expect(parseDpdPt(history(['POD', '14-10-2026', '17:21', 'PROVA DE ENTREGA', 'Ana Exemplo'], ...point), DELIVERED))
+      .toMatchObject({ current_stage: 'delivered', pickup_point: 'LOCKER LOJA EXEMPLO', signed_by: 'Ana Exemplo' });
+    // A shop that signs the next day signs for the collection.
+    expect(stages(history(['POD', '14-10-2026', '10:33', 'PROVA DE ENTREGA', 'LOCKER LOJA'], point[1]!))).toEqual([['POD', 'delivered'], ['002', 'ready_for_pickup']]);
+  });
+
+  it('tells no country code as a signer, and a locker as where the parcel was left', () => {
+    const signed = (comment: string) => parseDpdPt(history(['POD', '14-10-2026', '12:00', 'PROVA DE ENTREGA', comment], ['HUB', '12-10-2026', '12:00', 'CHEGADA AO HUB', 'ES']), DELIVERED);
+    expect(signed('ES')).not.toHaveProperty('signed_by');
+    expect(signed('ES Ana Exemplo').signed_by).toBe('Ana Exemplo');
+    // The first two letters of a name that no scan writes as a country.
+    expect(signed('JO Exemplo').signed_by).toBe('JO Exemplo');
+    const left = signed('LOCKER');
+    expect(left).toMatchObject({ current_stage: 'delivered', delivery_note: 'LOCKER' });
+    expect(left).not.toHaveProperty('signed_by');
+    expect(viewerText(left)).not.toContain('LOCKER');
   });
 
   it('reads an invalid PIN at the door as a notice, so the proof of delivery after it or at its minute is the delivery', () => {

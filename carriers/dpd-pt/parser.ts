@@ -4,6 +4,7 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -64,6 +65,31 @@ interface Scan { code: string; comment: string; event: CarrierEvent }
 /** The comment of a failed attempt in words, such as the missing door number, not a pickup point's code or a reference. */
 function attemptNote(comment: string, wording: string): string {
   return /\p{L}{4}/u.test(comment) && !/^\p{L}+\d+$/u.test(comment) && comment.toLowerCase() !== wording.toLowerCase() ? comment : '';
+}
+
+/** The minutes after a pickup point's own scan in which the driver's proof of delivery there is the hand-over to it. */
+const HAND_OVER_MINUTES = 15;
+
+/**
+ * The driver's proof of delivery at a pickup point: it follows the point's own scan by minutes and names the point,
+ * where the recipient's collection names whoever collected.
+ */
+function handedToPoint(proof: Scan, before: Scan | undefined): boolean {
+  if (proof.code !== DPD_PT_DELIVERY || before?.code !== DPD_PT_POINT_RECEIPT || !/\p{L}{3}/u.test(proof.comment)) return false;
+  const minutes = DateTime.fromISO(proof.event.local_time!, { zone: 'UTC' }).diff(DateTime.fromISO(before.event.local_time!, { zone: 'UTC' }), 'minutes').minutes;
+  return minutes <= HAND_OVER_MINUTES && before.comment.toLowerCase().startsWith(proof.comment.toLowerCase());
+}
+
+/**
+ * Who took the parcel, or where it was left, as "LOCKER": the comment on the newest proof of delivery that is the
+ * delivery, not one that later scans take back or a return's to the sender. A country's code there is a depot's, as on
+ * the parcel's other scans, and is dropped, before a name too.
+ */
+function takerOf(newestFirst: readonly Scan[]): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  const comment = newestFirst.find(({ code, event }) => code === DPD_PT_DELIVERY && event.stage === 'delivered' && event.stage_source !== 'none')?.comment ?? '';
+  if (dpdPtCountry(comment)) return {};
+  const [, country, name] = /^([A-Z]{2}) (.+)$/.exec(comment) ?? [];
+  return signerOrSpot(name && newestFirst.some(scan => scan.comment === country) ? name : comment);
 }
 
 /**
@@ -189,9 +215,9 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
   oldestFirst.forEach(({ code, event }, index) => {
     const movedOn = moves.includes(true, index + 1);
     // A proof of delivery that later scans take back, as the parcel back at
-    // the depot to go out again, delivered nothing: like a notice, it keeps
-    // the stage of the scan before it.
-    if (isDpdPtNotice(code) || (code === DPD_PT_DELIVERY && !returning && movedOn)) {
+    // the depot to go out again, or that hands the parcel to its pickup point
+    // delivered nothing: like a notice, it keeps the stage of the scan before it.
+    if (isDpdPtNotice(code) || (code === DPD_PT_DELIVERY && !returning && movedOn) || handedToPoint(oldestFirst[index]!, oldestFirst[index - 1])) {
       Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
       return;
     }
@@ -220,9 +246,6 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
   const decider = events.find(event => event.stage && event.stage_source !== 'none');
   const stage = decider?.stage as Stage | undefined;
   const point = stage === 'ready_for_pickup' || stage === 'delivered' ? pickupPoint(scans) : null;
-  // Who took the parcel: the name on the newest proof of delivery that is the delivery, not one
-  // that later scans take back or a return's to the sender.
-  const signatory = scans.find(({ code, event }) => code === DPD_PT_DELIVERY && event.stage === 'delivered' && event.stage_source !== 'none')?.comment;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.stage_source } : {}),
@@ -231,7 +254,7 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
     last_update_local: events[0]!.local_time,
     expected_delivery: deliveryWindow(scans, stage) ?? expectedDay(scans, stage),
     ...(point ? { pickup_point: point } : {}),
-    ...(signatory ? { signed_by: signatory } : {}),
+    ...takerOf(scans),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
