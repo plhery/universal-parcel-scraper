@@ -33,7 +33,8 @@ Recognition stays HTTP-only.
   wall clocks.
 - The lines are mapped in [status.ts](status.ts). A line under a failed delivery saying the
   recipient or the system booked a new day is dropped; the scans after it show the new round.
-  The notice after a new delivery date and the delivery proof button are dropped too.
+  The notice after a new delivery date, the delivery proof button and the label of the button to a
+  collection point's address are dropped too.
 - The page lists scans of the same minute in no fixed order, so a delivery or a return at the
   newest minute decides the parcel's stage.
 - The progress bar's last step can contradict the scans, so only its delivery estimate is
