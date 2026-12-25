@@ -149,6 +149,25 @@ describe('Profit Fields guest history', () => {
     expect(parseProfitFields(data, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'SIGNED' });
   });
 
+  it("does not take the destination a consolidated line writes ahead of its places for a scan's place", () => {
+    const data = fixture(), row = data.data.items[0];
+    row.destination = 'Italy'; row.status = 'transit'; row.nodeStatus = 'CLEARED';
+    const scans: [string, string, string | undefined][] = [
+      ['Custom clearance completed', 'IT', 'IT'],
+      ['Parcel arrives at Airport, Parcel Arrival', 'IT', 'IT'],
+      ['Parcel is leaving Airport, Parcel Leaving Port', 'IT', undefined],
+      ['Parcel departure in Transit Facility, Parcel Departure', 'IT, Linehaul Agent', undefined],
+      ['Customs declaration completed', 'IT', undefined],
+      ['Parcel departure in Shenzhen Sorting Centre.', 'IT, Shenzhen', 'Shenzhen'],
+      ['Parcel received at Shenzhen Sorting Centre.', 'IT, Shenzhen', 'Shenzhen'],
+      ['Order Submited.', 'IT', undefined],
+      ['Parcel Data Received', 'IT', undefined],
+    ];
+    row.timeline = scans.map(([eventEn, location], index) => ({ ...row.timeline[0], nodeStatus: null, eventEn, location,
+      time: `2026-07-${String(20 - index).padStart(2, '0')} 10:00:00` }));
+    expect(parseProfitFields(data, NUMBER).events!.map(event => event.location)).toEqual(scans.map(([, , place]) => place));
+  });
+
   it('validates scans beyond the projection cap and never fabricates timeline rows from the diagram', () => {
     const data = fixture(), row = data.data.items[0];
     row.timeline = Array.from({ length: 101 }, (_, i) => ({ ...row.timeline[0], time: `2026-07-${String(28 - Math.floor(i / 4)).padStart(2, '0')} 10:${String(i % 4).padStart(2, '0')}:00` }));

@@ -6,7 +6,7 @@ import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { profitFieldsStage } from './status.js';
+import { beforeLanding, profitFieldsStage } from './status.js';
 
 export const PROVIDER = 'Profit Fields';
 export const PROFIT_FIELDS_ENDPOINT = 'https://8dt.com/api/tracking/query';
@@ -63,6 +63,17 @@ function statusWording(wording: string): string {
   return wording.split(/https?:\/\/|(?:recipient|consignee|signed\s+by|received\s+by|phone|签收人|收件人|电话)\s*[:：]?/i, 1)[0]!.trim();
 }
 
+/**
+ * A scan's place. The consolidated line writes the parcel's destination ahead of each of them, alone where it names no
+ * town: its sorting centre is "IT, Shenzhen", and the order, the export and the take-off are "IT" too.
+ */
+function scanPlace(location: string, wording: string, destination: string | null): string {
+  const [, code, town = ''] = /^([A-Z]{2})(?:\s*,\s*(\S.*))?$/.exec(location) ?? [];
+  if (!code || code !== destination) return location;
+  if (town && wording.toLowerCase().includes(`${town.toLowerCase()} sorting cent`)) return town;
+  return beforeLanding(wording) && (!town || /^linehaul agent$/i.test(town)) ? '' : location;
+}
+
 // Who took the parcel or where the courier left it, as iMile's delivery says it: "Delivered, Receiver Type:【Back door】.".
 const RECEIVER_TYPE = /\bReceiver Type\s*[:：]\s*【\s*([^【】]{1,80}?)\s*】/iu;
 // SpeedX's delivery names the place in its own words: "Delivered. Position: Lobby".
@@ -97,11 +108,13 @@ export function parseProfitFields(payload: unknown, raw: string): CarrierResult 
   if (record.found !== true || identity(record, 'trackingNumber') !== number || !Array.isArray(record.timeline)
     || record.timeline.length > 500) throw new SchemaError(PROVIDER, 'Profit Fields returned an unbound parcel or invalid history');
   if (!record.timeline.length) throw new NoHistoryError(PROVIDER, 'Profit Fields returned no dated history');
+  const destination = record.destination === null || record.destination === undefined ? '' : text(record.destination, 100);
+  const country = countryCode(destination);
   const summary = state(record.nodeStatus), events: CarrierEvent[] = [], seen = new Set<string>();
   for (const row of record.timeline as unknown[]) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Profit Fields returned an invalid scan');
     const code = state(row.nodeStatus), wording = description(row), stage = profitFieldsStage(code, statusWording(wording));
-    const location = row.location === null || row.location === undefined ? '' : text(row.location, 250);
+    const location = row.location === null || row.location === undefined ? '' : scanPlace(text(row.location, 250), wording, country);
     const event: CarrierEvent = { ...clock(row.time, row.timeZone), description: wording,
       ...(code ? { provider_code: code } : {}), ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
@@ -119,8 +132,6 @@ export function parseProfitFields(payload: unknown, raw: string): CarrierResult 
     partner = identity(record, 'transferNumber');
     if (!/^(?=.*\d)[A-Z0-9]{5,40}$/.test(partner)) throw new SchemaError(PROVIDER, 'Profit Fields returned an invalid partner reference');
   }
-  const destination = record.destination === null || record.destination === undefined ? '' : text(record.destination, 100);
-  const country = countryCode(destination);
   const receiver = record.receiver === null || record.receiver === undefined ? '' : text(record.receiver, 120);
   // `carrier` is a commodity label, not the delivery company. Keep the declared transfer number whole.
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
