@@ -154,6 +154,17 @@ describe('ACS Courier HTTP adapter', () => {
     }
   });
 
+  it('reads a parcel to be collected at the office as waiting there', () => {
+    for (const info of ['ORDER FOR OFFICE PICKUP', 'ΕΝΤΟΛΗ ΠΑΡΑΛΑΒΗΣ ΑΠΟ ΓΡΑΦΕΙΟ']) {
+      const payload = fixture('failed-attempt');
+      payload.items[0]!.statusHistory[5]!.info = info;
+      const result = parseAcs(payload, ATTEMPTED);
+      expect(result, info).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: result.events![1]!.location,
+        last_status_text: `Not delivered (${info})` });
+      expect(result.pickup_point, info).toBeTruthy();
+    }
+  });
+
   it('keeps the estimated day only while the parcel moves and the day is still ahead', () => {
     const moving = fixture('failed-attempt');
     moving.items[0]!.statusHistory = moving.items[0]!.statusHistory.slice(0, 4);

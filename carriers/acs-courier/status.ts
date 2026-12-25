@@ -50,6 +50,8 @@ const UNDELIVERED = 'not delivered (';
 // The reasons ACS lists under its status 1, denial of delivery: the charge refused or not payable, the parcel not
 // accepted, the recipient dead. Another round does not follow them.
 const REFUSED = /^not delivered \((?:refus|denial|αρνηση|μη αποδοχη|αδυναμια πληρωμης|απεβιωσε)/;
+// Its reason for a parcel to be collected at the office, which holds it from then on: no round failed.
+const AT_OFFICE = /^not delivered \((?:order for office pickup|εντολη παραλαβης απο γραφειο)\)$/;
 
 /** Messages to the recipient: no movement, so the parcel keeps its stage. */
 const NOTICES = ['SENT NOTIFICATION', 'SENT EMAIL NOTIFICATION', 'New delivery instructions received'];
@@ -62,7 +64,7 @@ const NOTICE_KEYS = new Set(NOTICES.map(normalizeStatusWording));
 /** The stage the wording alone gives a scan, if any. */
 export function acsScanStage(wording: string): Stage | undefined {
   const key = normalizeStatusWording(wording);
-  if (key.startsWith(UNDELIVERED)) return REFUSED.test(key) ? 'exception' : 'failed_attempt';
+  if (key.startsWith(UNDELIVERED)) return REFUSED.test(key) ? 'exception' : AT_OFFICE.test(key) ? 'ready_for_pickup' : 'failed_attempt';
   return SCAN_KEYS.get(key) ?? PREFIXES.find(([prefix]) => key.startsWith(prefix) && key.length > prefix.length)?.[1];
 }
 

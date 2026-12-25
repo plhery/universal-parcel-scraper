@@ -58,8 +58,8 @@ no number for the parcel there.
 Scan clocks are wall clocks without an offset; the tracker shows them in the viewer's own zone.
 They stay local times. A pickup or delivery dated midnight exactly is a day without a clock.
 The reply's expected delivery day, which the page does not show, is kept while the parcel
-moves and the day has not passed. The pickup point is the SmartPoint's name, once the parcel
-waits there or was collected from it.
+moves and the day has not passed. The pickup point is the name of the SmartPoint or branch, once the
+parcel waits there or was collected from it.
 
 The reply names the recipient and their address, masked, and each scan's information can hold a
 masked signatory or sender name or a delivery problem's reason. The adapter reads the recipient
@@ -67,7 +67,8 @@ fields, the information on a delivery as its signatory, and the information on a
 its reason after the scan's wording, unless it is an e-mail address. ACS's [web services
 document](https://www.acscourier.net/media/syoaswsf/acs-web-services.pdf) lists the reasons with
 their status and settles that a charge refused or unpaid and a parcel not accepted are a refusal
-rather than a failed round. The adapter reads none of the notes, which repeat the recipient, the
+rather than a failed round, and that a parcel ordered to be collected at the office waits at the
+branch of that scan. The adapter reads none of the notes, which repeat the recipient, the
 sender or branch phone fields, the progress rail or the summary delivery date.
 
 ## Limitations
