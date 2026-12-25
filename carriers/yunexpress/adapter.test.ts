@@ -14,6 +14,7 @@ import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { isYunExpressDataRecord, isYunExpressNotice, statusMap, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const NUMBER = 'YT0000000000000001';
@@ -988,6 +989,25 @@ describe('YunExpress captured response projection', () => {
     rows[0].ProcessContent = 'Arrived at sorting center -----';
     Object.assign(item.TrackInfo.LastTrackEvent, { ProcessContent: 'Arrived at sorting center -', ProcessLocation: '' });
     expect(parse(payload, NUMBER).events?.[0]).toMatchObject({ description: 'Arrived at sorting center -', location: '' });
+  });
+
+  it("reads no place in DPD's word for who holds the parcel, newest or older, over the row stored with it", () => {
+    const payload = fixture();
+    const item = payload.ResultList[0];
+    item.TrackInfo.DestinationCountryCode = 'EE';
+    const rows = item.TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: unknown[] }) => group.ProcessDetailList);
+    rows[0].ProcessContent = 'Parcel was picked up by consignee from Pickup point.----Delivered  At the consignee';
+    Object.assign(item.TrackInfo.LastTrackEvent, { ProcessContent: 'Parcel was picked up by consignee from Pickup point.', ProcessLocation: 'Delivered  At the consignee' });
+    rows[1].ProcessContent = 'Parcel was delivered by courier to pickup point.----In pickup point';
+    rows[2].ProcessContent = 'Parcel was scanned by courier before going out of terminal for delivery to consignee.----At the courier';
+    rows[3].ProcessContent = 'cel was accepted in terminal.----In terminal';
+    rows[4].ProcessContent = 'Arrived at sort facility----Terminal In, EE';
+    const events = parse(payload, NUMBER).events!;
+    expect(events.slice(0, 5).map((event) => [event.location, event.stage])).toEqual([
+      ['', 'delivered'], ['', 'ready_for_pickup'], ['', 'out_for_delivery'], ['', 'in_transit'], ['Terminal In, EE', 'in_transit']]);
+    const scan = (location: string) => ({ stage: 'ready_for_pickup', description: 'Parcel was delivered by courier to pickup point.', location, providerCode: '' });
+    expect(sameInstantIdentityPolicy.matches?.(scan(''), scan('In pickup point'))).toBe(true);
+    expect(sameInstantIdentityPolicy.matches?.(scan(''), scan('Exampletown'))).toBe(false);
   });
 
   it('names the last-mile carrier its notes link to only when that carrier offers the reference', () => {

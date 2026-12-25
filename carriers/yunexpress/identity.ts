@@ -1,14 +1,14 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { chinaPostAirline } from '../china-post/status.js';
-import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDhlPreAdvice, isYunExpressWarehousePickup, withoutParcelNumber, withoutRepeatedParts } from './status.js';
+import { chinaPostOffice, chinaPostRelayEnglish, isPartnerState, isYunExpressDhlPreAdvice, isYunExpressWarehousePickup, withoutParcelNumber, withoutRepeatedParts } from './status.js';
 
 const normalized = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 const wording = (scan: SameInstantScan) => normalized(withoutParcelNumber(scan.description.trim()));
 /**
- * A stored row's place: an airline stored as one (邮政航空) is none, and so is the country DHL's
- * pre-advice or the warehouse's pickup named; a part stored twice in a row is read once.
+ * A stored row's place: an airline stored as one (邮政航空) is none, and so is DPD's word for who holds the parcel and the
+ * country DHL's pre-advice or the warehouse's pickup named; a part stored twice in a row is read once.
  */
-const place = (scan: SameInstantScan) => chinaPostAirline(scan.location)
+const place = (scan: SameInstantScan) => chinaPostAirline(scan.location) || isPartnerState(scan.location)
   || ((isYunExpressDhlPreAdvice(scan.description) || isYunExpressWarehousePickup(scan.description)) && /^[A-Z]{2}$/.test(scan.location.trim())) ? '' : withoutRepeatedParts(scan.location.trim());
 
 /** One row, by its wording and place. Yuntrack's rows have no code. */

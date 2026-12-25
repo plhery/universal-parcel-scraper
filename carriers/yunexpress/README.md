@@ -125,7 +125,9 @@ for them later on. The line's pickup at the sender's warehouse
 ("Pick up at shipper's warehouse") names the destination country too, and is on China's clock:
 read on Chile's, it came after the operation hub's scans it precedes. A partner's place can give
 its town twice ("MADRID, MADRID, ES"), which is read once, and the row takes over
-the one an app stored with the repeat.
+the one an app stored with the repeat. DPD's rows in Estonia name who holds the parcel where its
+place belongs ("In terminal", "At the courier", "In pickup point", "Delivered At the consignee"),
+so they have no place.
 
 GOFO's and CTT Express's "In Transit" rows end with the parcel's number in brackets, which is left out.
 

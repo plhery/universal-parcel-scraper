@@ -25,7 +25,7 @@ import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, isCttExpressRow, namesCttExpress, yunExpressNoticeZone, yunExpressOriginLeg } from './clock.js';
-import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, isYunExpressWarehousePickup, keepBrokerAfterClearance, withoutMarkup, withoutParcelNumber, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
+import { chinaPostOffice, chinaPostRelayEnglish, isPartnerState, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, isYunExpressWarehousePickup, keepBrokerAfterClearance, withoutMarkup, withoutParcelNumber, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const API = 'https://services.yuntrack.com/Track/Query';
 const MAX_BYTES = 1_000_000;
@@ -456,7 +456,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
         && split.fullDescription === clean(last.ProcessContent, MAX_BYTES) && split.fullLocation === clean(last.ProcessLocation, MAX_BYTES);
       const { fullDescription, fullLocation } = (events.length === 0 ? splits.find(isLast) : undefined) ?? splits[0]!;
       const description = withoutParcelNumber(clean(withoutMarkup(fullDescription), 500));
-      const location = /^-+$/.test(fullLocation) || isYunExpressDataRecord(description) ? ''
+      const location = /^-+$/.test(fullLocation) || isPartnerState(fullLocation) || isYunExpressDataRecord(description) ? ''
         : withoutRepeatedParts(clean(withoutMarkup(fullLocation), 200));
       // The portal can list an older row with a place but no wording. It names
       // no status, so it is skipped; the newest row must still say something.

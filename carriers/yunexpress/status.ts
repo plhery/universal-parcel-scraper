@@ -706,6 +706,12 @@ export function isYunExpressDataRecord(description: string): boolean {
   return DATA_RECORDS.has(normalizeStatusWording(description));
 }
 
+// Who holds the parcel, which DPD in Estonia writes where its place belongs.
+const PARTNER_STATE = /^(?:in terminal|at the courier|in pickup point|delivered at the consignee)$/i;
+
+/** Whether a relayed row's place is DPD's word for who holds the parcel, and no place. */
+export const isPartnerState = (location: string): boolean => PARTNER_STATE.test(location.replace(/\s+/g, ' ').trim());
+
 const DHL_PRE_ADVICE = normalizeStatusWording('Shipment in transit to DHL');
 
 /**
