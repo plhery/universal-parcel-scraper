@@ -570,6 +570,32 @@ describe('PostNL ambiguity and clock safety', () => {
     expect(result.current_stage).toBe(stage);
   });
 
+  it('leaves a parcel released from customs in the second it entered it in transit', () => {
+    const scan = (status: number, category: string, status_description: string, datetime_local = '2026-12-08T10:20:00Z') => (
+      { status, category, status_description, datetime_local, country_code: 'KZ', country_name: 'KAZAKHSTAN' });
+    const result = parsePostNLTrackingResponse(payload([
+      scan(31, 'Customs', 'The item is at customs'), scan(30, 'Arrived', 'The item has been processed in the country of destination'),
+      scan(38, 'Customs', 'The item is released by customs'), scan(134, 'Arrived', 'The item has arrived in the country of destination', '2026-12-07T13:40:00Z'),
+    ]), number);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'The item is released by customs' });
+    expect(result.events?.map((event) => event.provider_code)).toEqual(['38/customs', '31/customs', '30/arrived', '134/arrived']);
+    // A release before the parcel is held again stays where it is.
+    expect(parsePostNLTrackingResponse(payload([scan(31, 'Customs', 'The item is at customs', '2026-12-08T10:21:00Z'),
+      scan(38, 'Customs', 'The item is released by customs')]), number).current_stage).toBe('customs');
+  });
+
+  it("dates La Poste's scans in Réunion on Paris's clock, and shows them at the island's hour", () => {
+    const scan = (status: number, category: string, status_description: string, datetime_local: string) => (
+      { status, category, status_description, datetime_local, country_code: 'RE', country_name: 'REUNION' });
+    const result = parsePostNLTrackingResponse(payload([
+      scan(37, 'Delivered', 'The item has been delivered successfully', '2026-12-08T08:50:00Z'),
+      scan(30, 'Arrived', 'The item has been processed in the country of destination', '2026-12-07T05:15:00Z'),
+      scan(135, 'Arrived', 'The consignment has arrived in the country of destination', '2026-11-19T14:30:00Z'),
+    ]), number);
+    expect(result.events?.map((event) => event.time)).toEqual(['2026-12-08T11:50:00+04:00', '2026-12-07T08:15:00+04:00', '2026-11-19T14:30:00+04:00']);
+    expect(result.delivered_at).toBe('2026-12-08T11:50:00+04:00');
+  });
+
   it.each([
     [37, '37/processing'], ['3054', '3054/processing'], [' 74 ', '74/processing'], [-1, undefined], [1.5, undefined], ['B24', undefined], [null, undefined],
   ])('keeps only a numeric scan code as the provider code: %j', (status, expected) => {
@@ -1094,6 +1120,15 @@ describe('PostNL domestic tracker', () => {
     // Spain's islands keep a clock of their own: its scans keep PostNL's label.
     expect(times('ES')?.slice(0, 3).map(([, time]) => time)).toEqual(
       ['2026-11-30T14:10:00+01:00', '2026-11-30T14:10:00+01:00', '2026-11-29T09:05:00+01:00']);
+  });
+
+  it('reads a release from customs after the customs scan of its second, whichever list names it', () => {
+    const customs = { observationDate: '2026-12-09T20:30:00+01:00', observationCode: 'X03', description: 'Arrived in destination country, customs clearance in progress' };
+    const release = { observationDate: '2026-12-09T20:30:00+01:00', observationCode: 'X04', description: 'Shipment has been released from customs and forwarded to the addressee' };
+    const result = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 3, message: 'Synthetic phase' }, observations: [customs],
+      analyticsInfo: { allObservations: [customs, release] } })), barcode, 'RU');
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: release.description });
+    expect(result.events?.map((event) => event.provider_code)).toEqual(['X04', 'X03']);
   });
 
   it("reads the destination's round and its new delivery time on that country's clock, as its other scans", () => {

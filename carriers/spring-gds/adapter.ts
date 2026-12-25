@@ -43,7 +43,7 @@ import { paused } from '../../core/runner/pause.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTime, settleGuessedClocks, type FeedClock, type ParsedTime } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTime, settleGuessedClocks, type FeedClock, type ParsedTime } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
@@ -199,9 +199,34 @@ function scanClock(event: JsonObject): ScanClock {
   const local = { local_time: wall.replace(/\.000$/, '') };
   const country = text(event.country_code).trim() || text(event.country_name).trim();
   if (!country) return { ...local, guesses: [wallInZone(wall, postnlRecordZone(eventCode(event.status)))] };
+  // La Poste writes its own scans in Réunion on Paris's clock; the consignment's arrival (135) is on the island's.
+  if (countryCode(country) === 'RE' && eventCode(event.status) !== '135') {
+    const paris = wallInZone(wall, 'Europe/Paris');
+    const iso = paris && DateTime.fromMillis(paris.timestamp, { zone: 'Indian/Reunion' }).toISO({ suppressMilliseconds: true });
+    return iso ? { ...local, known: { iso, timestamp: paris.timestamp } } : local;
+  }
   const zone = countryTimeZone(country);
   // A country alone cannot distinguish mainland clocks from island clocks.
   return zone && !['Europe/Madrid', 'Europe/Lisbon'].includes(zone) ? { ...local, known: wallInZone(wall, zone) } : local;
+}
+
+/** The customs scans and the release from customs, by the codes of the international tracker (31, 34, 38) and the domestic one (X03, X04). */
+const IN_CUSTOMS = new Set(['31', '34', 'X03']);
+const CUSTOMS_RELEASE = new Set(['38', 'X04']);
+
+/**
+ * The scans, newest first, with a release from customs after the customs scan of the same second: the post abroad can
+ * send both at once, and the trackers list them in any order.
+ */
+function releasesLast(scans: readonly JsonObject[], code: (scan: JsonObject) => string, at: (scan: JsonObject) => string | number): JsonObject[] {
+  const ordered = [...scans];
+  for (let index = 1; index < ordered.length; index += 1) {
+    if (!CUSTOMS_RELEASE.has(code(ordered[index]!))) continue;
+    let top = index;
+    while (top > 0 && at(ordered[top - 1]!) === at(ordered[index]!)) top -= 1;
+    if (ordered.slice(top, index).some((scan) => IN_CUSTOMS.has(code(scan)))) ordered.splice(top, 0, ...ordered.splice(index, 1));
+  }
+  return ordered;
 }
 
 /** The digits a stamp is written in, without its offset label. */
@@ -273,7 +298,7 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
   if (!Array.isArray(item.events)) {
     throw new SchemaError(PROVIDER, 'PostNL returned invalid tracking history');
   }
-  const rawEvents = recordArray(item.events);
+  const rawEvents = releasesLast(recordArray(item.events), (event) => eventCode(event.status) ?? '', (event) => text(event.datetime_local));
   if (rawEvents.length !== item.events.length) {
     throw new SchemaError(PROVIDER, 'PostNL returned an invalid tracking event');
   }
@@ -394,14 +419,16 @@ function domesticObservations(collo: JsonObject, observations: readonly JsonObje
   const all = record(collo.analyticsInfo).allObservations;
   const listed = Array.isArray(all) && all.length <= 500 && all.every(isRecord) ? [...all].reverse() : [];
   const seen = new Set<string>();
-  return [...observations, ...listed].filter((observation) => {
+  const once = [...observations, ...listed].filter((observation) => {
     const description = domesticText(observation.description);
     const at = observedAt(observation);
     const key = JSON.stringify([text(observation.observationCode).trim(), at > Number.NEGATIVE_INFINITY ? at : text(observation.observationDate).trim(), description]);
     if (seen.has(key)) return false;
     seen.add(key);
     return !postNLDomesticNotice(description);
-  }).sort((a, b) => Math.sign(observedAt(b) - observedAt(a)) || 0);
+  });
+  return releasesLast(once.sort((a, b) => Math.sign(observedAt(b) - observedAt(a)) || 0),
+    (observation) => text(observation.observationCode).trim().toUpperCase(), observedAt);
 }
 
 /** The fields of the domestic reply that hold whichever tracker has the newer scan. */

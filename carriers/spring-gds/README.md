@@ -137,6 +137,10 @@ it; everything user-facing says PostNL.
   those parcels' records then fall before the reply. A destination with several zones,
   Portugal included, gives the wall clock alone, and Spain keeps the label, which is its
   mainland's clock. The crossing of the border is PostNL's scan and keeps the label.
+- La Poste writes its scans in Réunion on Paris's clock, to the minute of its own tracker, so they are dated so and
+  shown at the island's hour. The consignment's arrival (135) is the island's own.
+- The post abroad can send a parcel's entry into customs and its release in one second, which either tracker lists in
+  any order. The release is read as the later one: otherwise the parcel stays in customs until its next scan.
 - Stamps with seven fraction digits (customs, bagging) carry a real `Z`: read as local
   times, they would break the list's order. Two customs stamps dated since August 2026 are
   the exception, the pre-declaration's receipt (6010) and the duties' confirmation (6061):
