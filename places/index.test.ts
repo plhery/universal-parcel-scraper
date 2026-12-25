@@ -1248,9 +1248,36 @@ describe('placesForEvents', () => {
     expect(route(['Santo Domingo Province, Santo Domingo'], { destinationCountry: 'DO' })).toEqual(['Santo Domingo, DO']);
   });
 
+  it("places a carrier's own names for its sites, and a town under a spelling the gazetteer lacks", () => {
+    // By the name a carrier gives a hub, on its parcels alone.
+    for (const [location, carrier, expected] of [['HUB International', 'fan-courier', 'Arad, RO'], ['HUB KIPROU', 'acs-courier', 'Nicosia, CY'],
+      ['KDT ATHINAS', 'elta', 'Athens, GR'], ['HUB MEX', 'estafeta', 'Cuautitlán Izcalli, MX'], ['BARBERA', 'nacex', 'Barberà del Vallès, ES'],
+      ['Airport (MKC)', 'freightways-global', 'Auckland, NZ'], ['國際航空郵件科', 'chunghwa-post', 'Taoyuan, TW'], ['Bial Hub', 'blue-dart', 'Bengaluru, IN'],
+      ['CDD ESCOBAR', 'correo-argentino', 'Belén de Escobar, AR'], ['Dpd Kerry', 'dpd-ie', 'Farranfore, IE']] as const) {
+      expect(route([location], { carriers: [carrier] }), location).toEqual([expected]);
+      expect(route([location]), location).toEqual([null]);
+    }
+    expect(placesForEvents(['DPD-BE-LUX (196)'], { carriers: ['brt'] })[0]).toMatchObject({ precision: 'country', country: 'BE' });
+    // The branch is named by its quarter, then its street, or by its town: neither Belgrano nor Paraná in Brazil.
+    expect(placesForEvents(['Monserrat (av Belgrano)', 'Parana (av. Churruarin)'], { carriers: ['andreani'] }))
+      .toMatchObject([{ country: 'AR', name: 'Buenos Aires', site: 'Monserrat' }, { country: 'AR', name: 'Paraná' }]);
+    // Freightways ends a round's name with its depot's code: no town named Bay in China.
+    expect(route(['EXAMPLE TOWN / EXAMPLE BAY (AKLN)'], { carriers: ['post-haste'], destinationCountry: 'NZ' })).toEqual(['Auckland, NZ']);
+    // For every carrier: a city in Chinese or Russian, a district in Thai, another spelling, a village.
+    expect(route(['东京', '韩国首尔', 'Лос-Анджелес', 'เมืองปทุมธานี, ปทุมธานี', 'RETHIMNO', 'CTP COM. RIVADAVIA', 'dao Erritsø', 'EMC Brucargo, BE']))
+      .toEqual(['Tokyo, JP', 'Seoul, KR', 'Los Angeles, US', 'Pathum Thani, TH', 'Rethymno, GR', 'Comodoro Rivadavia, AR', 'Erritsø, DK', 'Machelen, BE']);
+    // The towns that share such a name stay: Dongjingcheng in Heilongjiang, Elk Grove in California, Tremblay in Brittany.
+    expect(route(['东京城镇'], { destinationCountry: 'CN' })).toEqual(['Dongjingcheng, CN']);
+    expect(placesForEvents(['Elk Grove, IL', 'Elk Grove, CA'], { destinationCountry: 'US' })).toMatchObject([{ latitude: 42.004 }, { latitude: 38.409 }]);
+    const tremblay = (carrier: string) => placesForEvents(['TREMBLAY'], { carriers: [carrier], destinationCountry: 'FR' })[0];
+    expect([tremblay('tnt')?.latitude, tremblay('chronopost')?.latitude]).toEqual([48.98, 48.422]);
+  });
+
   it('reads an Indian quarter named with Nagar as no town of Nagar', () => {
     const india = { destinationCountry: 'IN', carriers: ['blue-dart'] };
-    expect(route(['Anna Nagar', 'Laxman Nagar Hub', 'Krishna Nagar HO', 'A B Nagar', 'A.B. Nagar Hub'], india)).toEqual([null, null, null, null, null]);
+    expect(route(['Laxman Nagar Hub', 'Krishna Nagar HO', 'A B Nagar', 'A.B. Nagar Hub'], india)).toEqual([null, null, null, null]);
+    // But where Blue Dart has a branch in one, its city.
+    expect(route(['Anna Nagar', 'Transport Nagar'], india)).toEqual(['Chennai, IN', 'Lucknow, IN']);
     expect(route(['Nagar', 'Kanpur Nagar', 'Ulhas Nagar', 'Ulhas Nagar Hub', 'Rudrapur Udham Singh Nagar'], india))
       .toEqual(['Nagar, IN', 'Kanpur, IN', 'Ulhasnagar, IN', 'Ulhasnagar, IN', 'Rudrapur, IN']);
   });
