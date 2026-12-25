@@ -627,6 +627,9 @@ describe('DPD Poland parcels sent on to a new address', () => {
     const result = await new DpdPlTracker({ fetcher: pages({ [NUMBER]: first, [SECOND]: absent(SECOND) }) }).fetch(NUMBER);
     expect(result).toEqual(parseDpdPl(first, NUMBER));
     expect(result).toMatchObject({ current_stage: 'in_transit', delivery_tracking_number: SECOND });
+    expect(result).not.toHaveProperty('history_truncated');
+    // A page that can't be read hides scans the parcel may have.
+    expect(await new DpdPlTracker({ fetcher: pages({ [NUMBER]: first }) }).fetch(NUMBER)).toEqual({ ...parseDpdPl(first, NUMBER), history_truncated: true });
     const circling = pages({ [NUMBER]: first, [SECOND]: readdressed(SECOND, NUMBER, '2026-07-04', ...collected('2026-07-03')) });
     expect((await new DpdPlTracker({ fetcher: circling }).fetch(NUMBER)).events).toHaveLength(8);
     expect(circling).toHaveBeenCalledTimes(4);
@@ -640,7 +643,7 @@ describe('DPD Poland parcels sent on to a new address', () => {
         init!.signal!.addEventListener('abort', () => { reject(init!.signal!.reason as Error); }, { once: true });
       }));
     };
-    expect(await new DpdPlTracker({ fetcher: hanging() }).fetch(NUMBER, { budgetMs: 700 })).toEqual(parseDpdPl(first, NUMBER));
+    expect(await new DpdPlTracker({ fetcher: hanging() }).fetch(NUMBER, { budgetMs: 700 })).toEqual({ ...parseDpdPl(first, NUMBER), history_truncated: true });
     const caller = new AbortController();
     setTimeout(() => { caller.abort(new Error('synthetic cancellation')); }, 50);
     await expect(new DpdPlTracker({ fetcher: hanging() }).fetch(NUMBER, { budgetMs: 5_000, signal: caller.signal })).rejects.toThrow('synthetic cancellation');
