@@ -131,7 +131,7 @@ Outcomes:
   flight landed at, where it follows that landing (on India's clock, an Auckland hand-over came
   after Auckland's office of exchange received the bag). After a direct flight, that landing is its own
   flight's, which counts once India's clock would put the hand-over after the take-off: a New York hand-over
-  came in mid-flight. One that names no office and follows no
+  came in mid-flight. It then has no place: the office it names is India's. One that names no office and follows no
   landing keeps its label. Replies that give India Post's own codes write the hand-over
   as a receipt (`ItemReceived`, "RECEIVED") whose flight remark leaves from the office, and the
   landing as `TransportLegCompleted`: they are read the same way. The mail's loading for a flight

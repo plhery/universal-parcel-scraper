@@ -625,6 +625,12 @@ describe('India Post response normalization', () => {
       ['2026-11-12T13:20:00-05:00', 'ItemReceived'], ['2026-11-12T13:20:00-05:00', 'HandedOverToAirportFacility'],
       ['2026-11-12T08:35:00-05:00', 'AircraftArrived'], ['2026-11-11T22:40:00+05:30', 'AircraftTakeOff'],
     ]);
+    // Neither is at the Indian office they name; a hand-over before the flight is.
+    const places = (events: Array<Record<string, unknown>>) =>
+      (parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, events), SAMPLE_NUMBER).events ?? []).map((event) => event.location);
+    expect(places([takenOff, landed, handOver('2026-11-12T13:20:00.000000Z'),
+      row('2026-11-12T13:20:00.000000Z', 'ItemReceived', 'EXAMPLE FOREIGN POST OFFICE', '')])).toEqual(['', '', '', 'Delhi Airport (DEL), India']);
+    expect(places([takenOff, landed, handOver('2026-11-11T16:05:00.000000Z')])).toEqual(['', 'Delhi Airport (DEL), India', 'EXAMPLE FOREIGN POST OFFICE']);
     // Before the take-off it is India's hand-over, also for the same flight another day; and without the take-off nothing says it flew.
     const clockOf = (events: Array<Record<string, unknown>>) => times(events).find(([, code]) => code === 'HandedOverToAirportFacility')?.[0];
     expect(clockOf([takenOff, landed, handOver('2026-11-11T16:05:00.000000Z')])).toBe('2026-11-11T16:05:00+05:30');
