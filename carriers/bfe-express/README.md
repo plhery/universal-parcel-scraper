@@ -28,6 +28,10 @@ provider's copy reads the same. A row the map did not know is kept whole, place 
 wording is mapped, [identity.ts](identity.ts) lets the row stored that way keep its place in the
 history.
 
+Five days to the second after a parcel's last scan, BFE's tracker writes "En tránsito" or "En transporte" by itself.
+Nobody scanned the parcel, so the row keeps the stage before it, and a failed delivery stays one. After a round it is in
+transit, since that round is over.
+
 Each scan states its offset, as "(GMT-03:00)", and keeps it. Scans follow the page's order
 numbers, newest first. BFE's status `Delivered` decides the stage when the last scan's wording
 is unknown. Its planned day is kept while the parcel is on its way and no scan is later. The
