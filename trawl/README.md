@@ -276,9 +276,10 @@ per pooled browser and discards it on expiry (`FEDEX_SESSION_IDLE_MS`, two hours
 sessions far more often than kept ones, and a kept one it refuses costs no more than a new one. A context is verified when the
 edge accepted its last lookup and FedEx answered for that number, with tracking or with its
 answer that it has none; each lookup still submits and captures its own request. A refusal,
-an unreadable reply or another number's reply ends it. TRAWL's named sessions do not
-replace it: FedEx's API refuses the tracking call a kept session page makes for a tracking URL,
-and the untrusted input of a session eval never sends one.
+an unreadable reply or another number's reply ends it. A new session waits up to four seconds
+for FedEx's cookie banner; a kept one clicks it only when it already shows. TRAWL's named
+sessions do not replace it: FedEx's API refuses the tracking call a kept session page makes for
+a tracking URL, and the untrusted input of a session eval never sends one.
 
 TRAWL replaces a browser after `BROWSER_RECYCLE_AFTER_CONTEXTS` new contexts, which ends
 its FedEx session; a new session is usually refused. A browser with a verified FedEx session

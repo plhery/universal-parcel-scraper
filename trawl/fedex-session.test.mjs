@@ -65,7 +65,8 @@ function fixture(replies = [], settings = {}) {
       }, following.after ?? 0);
       opened = false;
       };
-      return { evaluate: act, click: async () => {
+      return { evaluate: act, isVisible: async () => name === 'REJECT OPTIONAL COOKIES' && Boolean(settings.consentShown?.()), click: async () => {
+        if (name === 'REJECT OPTIONAL COOKIES') settings.consentClicks?.push(entered);
         if (settings.mouseStallsBeforeSubmit && name instanceof RegExp) throw new Error('Mouse stalled');
         if (settings.mouseStallsBeforeMenu && name === 'Track Another Shipment') throw new Error('Mouse stalled');
         if (settings.consentAbsent && name === 'REJECT OPTIONAL COOKIES') throw new Error('Not found');
@@ -139,6 +140,27 @@ test('a new session gives its page less time than a kept one, and never more tha
   await f.run(NUMBER, { maxTimeout: 8_000 });
   await f.run(NUMBER, { maxTimeout: 40_000 });
   assert.deepEqual(pageTimeouts.slice(2), [8_000, FEDEX_NEW_PAGE_MS]);
+  await f.close();
+});
+
+test('waits for the cookie banner in a new session, and in a kept one clicks only a banner that shows', async () => {
+  const consentClicks = [];
+  let shown = false;
+  const f = fixture([{}, {}, {}, { status: 403 }, {}], { consentClicks, consentShown: () => shown });
+  await f.run();
+  assert.equal(consentClicks.length, 1);
+  assert.equal((await f.run(OTHER)).reason, 'fedex-session-reused');
+  assert.equal(consentClicks.length, 1);
+  shown = true;
+  assert.equal((await f.run()).reason, 'fedex-session-reused');
+  assert.equal(consentClicks.length, 2);
+  shown = false;
+  // The refusal ends the kept session, so the lookup after it opens a new one.
+  await f.run();
+  assert.equal(consentClicks.length, 2);
+  await f.run();
+  assert.equal(consentClicks.length, 3);
+  assert.deepEqual(f.requests, [NUMBER, OTHER, NUMBER, NUMBER, NUMBER]);
   await f.close();
 });
 
@@ -278,7 +300,7 @@ test('caps an automatic response sequence and leaves no response listeners behin
 test('refusal diagnostics distinguish a new browser from a reused verified session without live data', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const reports = [];
-  const f = fixture([{ status: 403 }, {}, { status: 401 }, { status: 403 }], { onRefusal: fields => reports.push(fields) });
+  const f = fixture([{ status: 403 }, {}, { status: 401 }, { status: 403 }], { consentShown: () => true, onRefusal: fields => reports.push(fields) });
   await f.run();
   t.mock.timers.tick(10);
   await f.run();
