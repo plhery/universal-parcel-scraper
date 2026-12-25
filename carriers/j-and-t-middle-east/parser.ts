@@ -219,6 +219,9 @@ const isProblem = (event: CarrierEvent): boolean => PROBLEM_PARCEL.has(normalize
 // Nobody met at the door or on the phone: after a failed attempt, the courier's next try, though no new round was scanned.
 const NOBODY_MET = /\((?:No answer|Customer not home)\b/i;
 
+// A parcel the courier could not collect from its sender, and the day that names is the next try to collect it.
+const COLLECTION = /\(Pickup-/i;
+
 /** The refusal or failure a reply that is not a success stands for. */
 function failure(payload: Record<string, unknown>, provider: string): Error {
   const code = payload.code;
@@ -296,7 +299,8 @@ export function parseJAndTOperation(payload: unknown, raw: string, operation: JA
   // The newest scan of a round names its courier; who collected the parcel is somebody else.
   const courier = sorted.find(({ people }, index) => people.courier.name && ROUND.has(newestFirst[index]!.stage))?.people.courier;
   // The day the newest problem parcel was put off to stands until the parcel is back with its sender, delivered or scanned on a later day.
-  const planned = sorted.find(({ event }) => isProblem(event))?.scheduled;
+  const problem = sorted.find(({ event }) => isProblem(event));
+  const planned = problem && !COLLECTION.test(problem.event.description!) ? problem.scheduled : null;
   const expected = planned && stage !== 'delivered' && !newest.provider_leg && planned.day >= (newest.time ?? '').slice(0, 10) ? planned : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

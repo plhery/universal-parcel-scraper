@@ -242,6 +242,9 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(told([round, putOff])).toMatchObject({ last_status_text: 'Abnormal Parcel (Customer not home)', expected_delivery_from: '2026-07-03T09:00:00+03:00',
       expected_delivery: '2026-07-03T12:00:00+03:00' });
     expect(told([round, putOff, ['2026-07-03 08:30:00', 'Delivering']]).expected_delivery).toBe('2026-07-03T12:00:00+03:00');
+    // Put off to another day for its collection from the sender: no day for the recipient.
+    expect(told([['2026-07-01 09:00:00', 'Order creation'], ['2026-07-02 18:30:50', 'Abnormal Parcel', problem('[Pickup-No answer]', 'Scheduled to [2026-07-03 09:00-12:00，')]]))
+      .toMatchObject({ current_stage: 'exception', last_status_text: 'Abnormal Parcel (Pickup-No answer)', expected_delivery: null });
     // The day alone, where the sentence gives no hours or some that are no window.
     for (const slot of ['', ' 12:00-09:00', ' 09:00-25:00']) {
       const day = told([round, ['2026-07-02 18:30:50', 'Abnormal Parcel', problem('[Customer not home]', `Scheduled to [2026-07-03${slot}，`)]]);
