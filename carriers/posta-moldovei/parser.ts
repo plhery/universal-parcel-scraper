@@ -52,17 +52,20 @@ function wallClock(value: string): string {
 
 // The office a letter from Russia is posted at, which the tracker names by its postcode alone: "Russian Federation (the) - 101000".
 const RUSSIAN_OFFICE = /^Russian Federation \(the\) - (\d{6})$/;
+// A Moldovan office the tracker names by its postcode alone, without a country: "MD2006".
+const MOLDOVAN_OFFICE = /^MD\d{4}$/;
 
 function scanOf(log: unknown): CarrierEvent {
   if (!isRecord(log)) throw new SchemaError(PROVIDER, 'Poșta Moldovei returned an invalid scan');
   const description = text(log, 'description', 200);
   if (!description) throw new SchemaError(PROVIDER, 'Poșta Moldovei returned a scan without wording');
   const local = wallClock(text(log, 'created_at', 32));
-  // "Moldova (the Republic of) - CNT CHISINAU", "Germany - FRANKFURT A DEA IPZ 1", or an
-  // office's postcode ("MD2006").
-  const location = text(log, 'additional_description', 120);
+  // "Moldova (the Republic of) - CNT CHISINAU", "Germany - FRANKFURT A DEA IPZ 1", or a
+  // Moldovan office's postcode, which the country's name follows here.
+  const place = text(log, 'additional_description', 120);
+  const location = MOLDOVAN_OFFICE.test(place) ? `${place}, Moldova` : place;
   // Russia keeps eleven clocks, and the postcode says which one the office is on.
-  const zone = russianPostcodeZone(RUSSIAN_OFFICE.exec(location)?.[1] ?? '');
+  const zone = russianPostcodeZone(RUSSIAN_OFFICE.exec(place)?.[1] ?? '');
   const time = zone ? isoTime(local, zone)?.iso : undefined;
   const staged = postaMoldoveiStage(description);
   return {
