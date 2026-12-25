@@ -66,7 +66,7 @@ then the Ukrainian, and the English city and country as the place. A row's detai
 wording in brackets, unless it holds an e-mail address. The one of a parcel ready for pickup is the branch
 that holds it, its pickup point, kept once it is collected, and ends with the last day the
 branch keeps it ("Keeping till 05.12"), its `pickup_deadline`; that day has no year and is the first one
-from the row's own day on. A final-mile carrier's shop comes with its opening hours, which stay in the scan's words. Status notes are not read. The page hides delivery attempts of code 1628 and the
+from the row's own day on. A reminder of the wait names no branch, so the row before it tells both. A final-mile carrier's shop comes with its opening hours, which stay in the scan's words. Status notes are not read. The page hides delivery attempts of code 1628 and the
 Chinese consolidator's own registration; the adapter drops them too, and keeps once a scan two
 feeds report. Codes come from Meest Post's client API documentation and the tracker. An American
 sender's dispatch to Meest ("Shipped from New Jersey, USA") comes without a code among Meest's coded

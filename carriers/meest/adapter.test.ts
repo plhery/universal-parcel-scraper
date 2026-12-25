@@ -218,6 +218,17 @@ describe('Meest HTTP adapter', () => {
     const collected = parseMeest(reply.replace('Synthetic street 1<', 'Synthetic street 1. Keeping till 22.03<'), DOMESTIC);
     expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Branch No. 0 Zhytomyr, Synthetic street 1' });
     expect(collected).not.toHaveProperty('pickup_deadline');
+    // A reminder names no branch: the parcel still waits at the one before it, until the same day.
+    const received = reply.slice(last, reply.indexOf('</items>', last) + '</items>'.length);
+    const reminder = received.replace('>1622<', '>1220<').replace('>Shipment received<', '>We remind you, the parcel is waiting in the parcelshop<').replace('2026-03-19 12:44:06', '2026-03-19 00:42:56');
+    const kept = waiting.replace('Synthetic street 1<', 'Synthetic street 1. Keeping till 22.03<').replace('</result_table>', `${reminder}</result_table>`);
+    expect(parseMeest(kept, DOMESTIC)).toMatchObject({ current_stage: 'ready_for_pickup', last_update_local: '2026-03-19T00:42:56',
+      pickup_point: 'Branch No. 0 Zhytomyr, Synthetic street 1', pickup_deadline: '2026-03-22' });
+    expect(parseMeest(kept.replace('</result_table>', `${received}</result_table>`), DOMESTIC)).toMatchObject({ current_stage: 'delivered',
+      pickup_point: 'Branch No. 0 Zhytomyr, Synthetic street 1' });
+    // Gone out again since, it waits nowhere.
+    const out = received.replace('>1622<', '>1315<').replace('2026-03-19 12:44:06', '2026-03-19 08:00:00');
+    expect(parseMeest(kept.replace('</result_table>', `${out}${received}</result_table>`), DOMESTIC)).not.toHaveProperty('pickup_point');
     const contact = parseMeest(waiting.replace('Synthetic street 1<', 'Synthetic street 1, sender@example.invalid<'), DOMESTIC);
     expect(contact.pickup_point).toBeUndefined();
     expect(contact.events![0]!.description).toBe('Shipment ready for pickup');

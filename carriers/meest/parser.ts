@@ -33,6 +33,8 @@ const DAY_ONLY = new Set(['00:00:00', '00:00:01']);
 const HIDDEN_CODE = '1628';
 // A parcel's registration with Meest.
 const REGISTERED = '100';
+// A reminder that the parcel still waits, which seldom names the branch again.
+const REMINDER = '1220';
 // A partner feed's note of the final-mile carrier: "Delivery by BOXNOW with barcode 0000000000".
 const PARTNER = /\b(?:to be delivered to|delivery by)\s+([A-Za-z][A-Za-z0-9 .&'-]{1,40}?)(?:\s+with barcode\s+([A-Z0-9]{4,40}))?\s*\.?$/i;
 
@@ -295,7 +297,8 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
   const stage = newest.stage as Stage | undefined;
   const destination = destinationOf(rows);
   // The branch holds the parcel until the row after it hands it over.
-  const waited = events[stage === 'delivered' ? 1 : 0]?.stage === 'ready_for_pickup' ? shown[stage === 'delivered' ? 1 : 0] : undefined;
+  const waiting = shown.slice(stage === 'delivered' ? 1 : 0).find(row => row.detail || row.code !== REMINDER);
+  const waited = waiting && events[shown.indexOf(waiting)]!.stage === 'ready_for_pickup' ? waiting : undefined;
   const branch = waited && branchOf(waited);
 
   return {
