@@ -138,9 +138,9 @@ describe('XendNow replies', () => {
     const result = parseXendnow(personal, card, SAMPLE);
     expect(result.signed_by).toBe('Invented Receiver');
     expect(parseXendnow(personal.slice(1), card, SAMPLE)).not.toHaveProperty('signed_by');
-    // The courier can write a word for no one.
-    const nobody = personal.map((row) => ({ ...row, receiver_name: '', remark: 'Received by customer' }));
-    expect(parseXendnow(nobody, card, SAMPLE)).not.toHaveProperty('signed_by');
+    // The courier can write a word for the recipient.
+    const customer = personal.map((row) => ({ ...row, receiver_name: '', remark: 'Received by customer' }));
+    expect(parseXendnow(customer, card, SAMPLE).signed_by).toBe('Recipient');
     const text = viewerText(result);
     for (const value of ['Invented', '000000000000', 'invented-signature', 'invented-proof', '0000000000', 'family member', 'Mon-Thu']) {
       expect(text).not.toContain(value);

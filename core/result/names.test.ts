@@ -51,4 +51,39 @@ describe('names and addresses in a result', () => {
     expect(tidied('sender_name', 'shop@example.com')).toBeUndefined();
     expect(tidied('receiver_address', '12 Example Street\nperson@example.com\nExampletown')).toBe('12 Example Street\nExampletown');
   });
+
+  it('reads a word for the recipient as "Recipient" where somebody signed, and as no name elsewhere', () => {
+    for (const word of ['CUSTOMER', 'El mismo', 'Titular', 'destinatário', 'Destinataire', 'Empfänger', 'odbiorca', 'Получатель', '客户本人', 'Cliente.']) {
+      expect(tidied('signed_by', word), word).toBe('Recipient');
+      expect(tidied('receiver_name', word.replace('.', '')), word).toBeUndefined();
+    }
+    // The apps know these and word them themselves.
+    for (const word of ['Self', 'RECIPIENT', '本人', '收件人']) {
+      expect(tidied('signed_by', word)).toBe(word);
+      expect(tidied('receiver_name', word)).toBeUndefined();
+    }
+    for (const nobody of ['OK', '已签收', 'Delivered', 'signature', 'NO SIGNATURE']) expect(tidied('signed_by', nobody)).toBeUndefined();
+    for (const name of ['Customer Example', 'Cliente Exemplo Ltda', 'Kunde', 'Seal', 'Portaria']) expect(tidied('signed_by', name)).toBe(name);
+  });
+
+  it('leaves out an identity number with its letter, before a name or after it', () => {
+    for (const numbered of ['Example Person 00000000T', 'Example Person X0000000T', '00000000T Example Person', 'DNI 00000000 Example Person', 'Example Person 00000000-T']) {
+      expect(tidied('signed_by', numbered), numbered).toBe('Example Person');
+    }
+    expect(tidied('signed_by', '00000000T')).toBeUndefined();
+    expect(tidied('signed_by', 'Example 00000000 T Person')).toBe('Example T Person');
+  });
+
+  it('leaves out the parts of an address nobody filled in', () => {
+    expect(tidied('receiver_address', '12 Example Street, null, Exampletown')).toBe('12 Example Street, Exampletown');
+    expect(tidied('receiver_address', 'null, 12 Example Street\n-\n00000 Exampletown')).toBe('12 Example Street\n00000 Exampletown');
+    expect(tidied('receiver_address', '12 Example Street\n00000 Exampletown, null')).toBe('12 Example Street\n00000 Exampletown');
+    expect(tidied('receiver_address', 'null,null')).toBeUndefined();
+    for (const address of ['12-14 Example Street, Exampletown', 'Nullstraße 1, 00000 Exampletown', 'Example - Street 1\nExampletown']) expect(tidied('receiver_address', address)).toBe(address);
+  });
+
+  it('drops a destination country nobody filled in', () => {
+    for (const nothing of ['-', 'N/A', 'null']) expect(tidied('destination_country_name', nothing)).toBeUndefined();
+    expect(tidied('destination_country_name', 'Example Islands')).toBe('Example Islands');
+  });
 });

@@ -28,7 +28,8 @@ describe('Fastway South Africa tracking', () => {
     const result = signed('SAMPLE RECEIVER');
     expect(result.signed_by).toBe('SAMPLE RECEIVER');
     expect(viewerText(result)).not.toMatch(/SAMPLE|RECEIVER/);
-    for (const name of ['', '-', 'N/A', 'Customer']) expect(signed(name), name).not.toHaveProperty('signed_by');
+    expect(signed('Customer').signed_by).toBe('Recipient');
+    for (const name of ['', '-', 'N/A']) expect(signed(name), name).not.toHaveProperty('signed_by');
     // A regional signature can be the on-forwarder's.
     expect(signed('SAMPLE RECEIVER', 'Signature obtained')).not.toHaveProperty('signed_by');
   });
