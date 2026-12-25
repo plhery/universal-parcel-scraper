@@ -412,6 +412,11 @@ describe('UPS API reply', () => {
     expect(expected([activity('95', 'We are trying to get the security access our driver needs for this delivery. / Your delivery has been rescheduled for the next business day.', {}, 'X')])).toBe('2026-08-05');
     expect(expected([activity('OT', 'Out For Delivery Today', next), activity('DS', 'Processing at UPS Facility', next), MISSED])).toBe('2026-08-05');
     expect(expected([MISSED], [{ type: 'RDD', date: '20260806' }])).toBe('2026-08-06');
+    // A day named for a parcel that waits to be collected or goes back is no delivery's.
+    for (const code of ['2Q', 'JA']) {
+      const words = code === 'JA' ? "We're returning this package to the sender." : 'Delivered to UPS Access Point™ ';
+      expect(expected([activity(code, words, next), MISSED], [{ type: 'SDD', date: '20260804' }])).toBeNull();
+    }
     for (const later of [activity('49', 'The receiver was not available at the time of the final delivery attempt.', next, 'X'),
       activity('HM', 'The package has been redirected and forwarded to the delivery center.'),
       activity('ZA', 'Delivery to a UPS Access Point™ location is pending.'),

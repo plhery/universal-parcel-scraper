@@ -827,6 +827,17 @@ describe('UPS structured response', () => {
       .toEqual({ kind: 'unknown' });
   });
 
+  it('expects no delivery on the scheduled day once the parcel waits to be collected or goes back', () => {
+    const round = scan('OT', 'Out For Delivery Today', '20260804 09:12:04');
+    const expected = (...later: Record<string, unknown>[]) => parseUPSTrackingResponse(withScans([...later, round],
+      { scheduledDeliveryDateDetail: { monthCMSKey: 'cms.stapp.aug', dayNum: '4' } }), TRACKING_NUMBER, TODAY).expected_delivery;
+    expect(expected()).toBe('2026-08-04');
+    expect(expected(scan('2Q', 'Delivered to UPS Access Point&#8482; ', '20260804 12:22:39'))).toBeNull();
+    const back = scan('JA', 'We&#39;re returning this package to the sender.', '20260804 16:53:00');
+    expect(expected(back)).toBeNull();
+    expect(expected(scan('DP', 'Departed from Facility', '20260805 10:06:00'), back)).toBeNull();
+  });
+
   it('names the access point and its address only while the parcel waits there', () => {
     const waiting = parseUPSTrackingResponse(withScans([
       scan('ZP', 'UPS Access Point&#8482; possession ', '20260811 09:22:52'),
@@ -995,6 +1006,8 @@ describe('UPS structured response', () => {
     expect(left).toMatchObject({ current_stage: 'delivered', last_status_text: 'DELIVERED (Front Door)', delivery_note: 'Front Door',
       events: [{ description: 'DELIVERED (Front Door)', stage: 'delivered', provider_code: 'KB' }, { description: 'Out For Delivery Today' }] });
     expect(viewerText(left)).not.toContain('Front Door');
+    // "Other" tells no place.
+    expect(parseUPSTrackingResponse(withScans([scan('KB', 'DELIVERED', '20260804 15:10:00')], { leftAt: 'Other' }), TRACKING_NUMBER, TODAY)).not.toHaveProperty('delivery_note');
     const onRound = parseUPSTrackingResponse(withScans([scan('OT', 'Out For Delivery Today', '20260804 09:12:04')], { leftAt: 'Front Door' }), TRACKING_NUMBER, TODAY);
     expect(onRound.events?.[0]?.description).toBe('Out For Delivery Today');
     expect(onRound).not.toHaveProperty('delivery_note');

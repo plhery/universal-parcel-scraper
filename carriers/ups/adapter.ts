@@ -372,6 +372,12 @@ function returnLeg(events: CarrierEvent[]): void {
   }
 }
 
+const goesBack = (events: readonly CarrierEvent[]): boolean => events.some((event) => isUpsReturnStart(event.provider_code, event.description ?? ''));
+
+/** Whether a day UPS names is a delivery to the receiver: none is once the parcel waits to be collected or goes back. */
+const awaitsRound = (events: readonly CarrierEvent[], stage: Stage | undefined, delivered: boolean): boolean =>
+  !delivered && stage !== 'ready_for_pickup' && !goesBack(events);
+
 const NOT_RECEIVED_YET = /,\s*UPS has not received the package yet\.?\s*$/i;
 /** The stages a damage report leaves as they are. */
 const KEPT_THROUGH_DAMAGE: ReadonlySet<string> = new Set(['delivered', 'returned', 'ready_for_pickup', 'failed_attempt']);
@@ -713,13 +719,13 @@ export function parseUPSTrackingResponse(
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: decider?.description || statusText,
     last_update: newest?.time ?? null,
-    expected_delivery: delivered ? null : expectedDelivery(detail, today) ?? promisedDay(events),
+    expected_delivery: awaitsRound(events, stage, delivered) ? expectedDelivery(detail, today) ?? promisedDay(events) : null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(shipTo ? { receiver_address: shipTo } : {}),
     ...(taker ? { signed_by: taker } : {}),
-    ...(leftAt ? { delivery_note: leftAt } : {}),
+    ...(leftAt && leftAt !== 'Other' ? { delivery_note: leftAt } : {}),
     ...(service ? { service_name: service } : {}),
     ...(postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
     events,
@@ -977,7 +983,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
   const delivered = stage ? stage === 'delivered' : status === 'delivered';
   const deliveredAt = delivered ? decider?.time : undefined;
   // Nothing is owed for a parcel delivered or going back.
-  const reachesReceiver = !delivered && stage !== 'returned' && !events.some((event) => isUpsReturnStart(event.provider_code, event.description ?? ''));
+  const reachesReceiver = !delivered && stage !== 'returned' && !goesBack(events);
   const addresses = Array.isArray(detail.packageAddress) ? detail.packageAddress.filter(isRecord) : [];
   const destination = addresses.find((entry) => cleanScalar(entry.type).toUpperCase() === 'DESTINATION');
   const country = destination && isRecord(destination.address) ? cleanScalar(destination.address.countryCode, 8).toUpperCase() : '';
@@ -1002,7 +1008,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: decider?.description || statusText,
     last_update: newest?.time ?? null,
-    expected_delivery: delivered ? null : apiEstimate(detail) ?? promisedDay(events),
+    expected_delivery: awaitsRound(events, stage, delivered) ? apiEstimate(detail) ?? promisedDay(events) : null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(waitsThere && isRecord(detail.accessPointInformation) ? collectByDay(stage, detail.accessPointInformation.pickupByDate) : {}),
@@ -1010,7 +1016,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(shipTo ? { receiver_address: shipTo } : {}),
     ...(taker ? { signed_by: taker } : {}),
-    ...(leftAt ? { delivery_note: leftAt } : {}),
+    ...(leftAt && leftAt !== 'Other' ? { delivery_note: leftAt } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(dimensions ? { dimensions_text: dimensions } : {}),

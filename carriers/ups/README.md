@@ -146,6 +146,7 @@ that USPS's page does not find.
   "City, ST 12345" when a state or province is named and "12345 City" otherwise. Once the parcel
   is delivered, `receivedBy` is `signed_by`, and where the courier left it (the page's `leftAt`, the
   API's `deliveryInformation.location`) is `delivery_note` and closes the delivering scan's words: "DELIVERED (Front Door)".
+  "Other" names no place, so it is no `delivery_note`.
   The API also names the destination, which becomes `receiver_name`.
 - `weight_kg` and `dimensions_text` come from the API, in the units its reply names.
 - A government agency's release and "A hold on your package has been resolved." move the parcel on
@@ -217,6 +218,7 @@ that USPS's page does not find.
   and gives no `delivered_at`. An `F4` at another time keeps that time.
 - The scheduled delivery date has no year, and a late parcel keeps the day it missed. The adapter
   picks the last year that puts it at most 90 days ahead.
+- A parcel that waits to be collected or goes back has no estimate, whatever day the reply names.
 - The API's rescheduled day (`RDD`), else its scheduled day (`SDD`), is the estimate. A
   `deliveryTime` window with a start and an end makes it a slot on that day
   (`YYYY-MM-DD HH:MM–HH:MM`); end of day (`EOD`) and a commit time (`CMT`) leave the day.
