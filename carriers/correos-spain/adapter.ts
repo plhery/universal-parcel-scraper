@@ -158,6 +158,18 @@ function destinationScans(rows: readonly JsonObject[], requested: string): Set<J
   return found;
 }
 
+/** The one title of a failed attempt that tells why: "Intento de entrega. Ausente". */
+const REASON_IN_TITLE = 'H01R420V';
+
+/**
+ * A scan's words: its title, or, for a failed attempt whose title gives no reason ("Realizado intento de entrega"), the
+ * sentence beside it, which does.
+ */
+function wordsOf(row: JsonObject, code: string): string {
+  const failed = classifyCorreosSpainStatus(code)?.stage === 'failed_attempt' && code !== REASON_IN_TITLE;
+  return (failed && clean(row.desTextoAmpliado, 500)) || clean(row.desTextoResumen, 500);
+}
+
 /** The reply's shipment, in a single-element array, or bare as some error bodies come. */
 const envelopeOf = (payload: unknown): unknown => (Array.isArray(payload) ? payload[0] : payload);
 
@@ -227,9 +239,9 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
   const officeCode = cleanScalar(envelope.codired, 16);
   rows.forEach((rawEvent) => {
     const code = eventCode(rawEvent);
-    // desTextoResumen is worded in the language codIdioma names. A code the
+    // Both texts are worded in the language codIdioma names. A code the
     // reply leaves without one, as the English does HI10002V, takes its English.
-    const description = clean(rawEvent.desTextoResumen, 500) || correosSpainEnglishSummary(code) || code;
+    const description = wordsOf(rawEvent, code) || correosSpainEnglishSummary(code) || code;
     const time = parsedTime(rawEvent.fecEvento, rawEvent.horEvento,
       abroad.has(rawEvent) ? correosDestinationZone(destination) : correosOriginZone(requested, { code }));
     if (!time || !description || description === PLACEHOLDER) return;

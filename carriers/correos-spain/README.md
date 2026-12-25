@@ -74,6 +74,9 @@ Correos de Chile (`correos-chile`) are separate carriers.
   and by wording only for `G01L020V`, which the queue held before events kept their code. A row
   whose only text is the placeholder-like code `A1234568` is no scan and is left out; the map
   leaves it without a stage for the rows stored with it.
+- A failed attempt's title seldom tells why ("Realizado intento de entrega", or "In delivery" in
+  English), so its scan shows the sentence of `desTextoAmpliado` instead: the recipient was absent,
+  the parcel waits at the post office, another attempt follows. `H01R420V` says it in its title.
 - A parcel held for an incorrect address goes through `M01E020R` (held after the round, a failed
   attempt), `M01E320R` (on hold awaiting the sender's instructions, an exception), `M01E330V`
   (instructions received, left without a stage so the hold's stage stays) and `M02E360V` (hold

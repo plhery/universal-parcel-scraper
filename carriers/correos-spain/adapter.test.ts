@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy, statusMapAnswer } from '../../app.js';
 import { IndeterminateError, NotFoundError, SchemaError, InvalidInputError } from '../../core/errors/index.js';
 import { readNewestStage } from '../../core/result/unstaged.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
   normalizeCorreosSpainTrackingNumber,
@@ -31,8 +32,8 @@ const CAPABILITIES = (JSON.parse(
   readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'),
 ) as { capabilities: string[] }).capabilities;
 
-function event(code: string, fecha: string, horEvento: string, resumen: string) {
-  return { codEvento: code, fecEvento: fecha, horEvento, desTextoResumen: resumen, desTextoAmpliado: resumen };
+function event(code: string, fecha: string, horEvento: string, resumen: string, ampliado = resumen) {
+  return { codEvento: code, fecEvento: fecha, horEvento, desTextoResumen: resumen, desTextoAmpliado: ampliado };
 }
 
 function envelope(overrides: Record<string, unknown> = {}) {
@@ -265,6 +266,28 @@ describe('Correos Spain response parsing', () => {
     // Another minute, or another scan, is a scan of its own.
     expect(codes([event('A010000V', '27/04/2026', '16:20:32', 'Admitido.'), event('A010000V', '27/04/2026', '17:20:33', 'Admitido.')])).toHaveLength(2);
     expect(codes([event('P040000V', '27/04/2026', '16:20:33', 'Clasificado'), event('P040000V', '27/04/2026', '17:20:33', 'Clasificado')])).toHaveLength(2);
+  });
+
+  it('tells why an attempt failed where the title does not', () => {
+    const shown = (...scan: Parameters<typeof event>) => {
+      const { events } = parseCorreosSpainTrackingResponse([envelope({ eventos: [event('H020000V', '27/04/2026', '08:46:00', 'En reparto'), event(...scan)] })], TRACKING_NUMBER);
+      const { description, stage, provider_code: providerCode } = events![0]!;
+      return [stage, description, scanTemplate('correos-spain', { description: description!, providerCode })?.id];
+    };
+    const at = ['27/04/2026', '13:16:00'] as const;
+    expect(shown('H01R390V', ...at, 'Realizado intento de entrega', 'Destinatario ausente, se procederá a nuevo intento'))
+      .toEqual(['failed_attempt', 'Destinatario ausente, se procederá a nuevo intento', 'recipient_absent']);
+    const office = 'Absent recipient. The shipment will be available for collection the next working day after the date of the notice in the relevant Post Office';
+    expect(shown('H01R424V', ...at, 'Delivery has been attempted', office)).toEqual(['failed_attempt', office, 'failed_to_pickup_point']);
+    // In English its title is the one of a parcel out for delivery.
+    expect(shown('H06P010V', ...at, 'In delivery', 'Shipment waiting for the next attempt to deliver'))
+      .toEqual(['failed_attempt', 'Shipment waiting for the next attempt to deliver', 'delivery_failed_retry']);
+    expect(scanTemplate('correos-spain', { description: 'In delivery', providerCode: 'H06P010V' })?.id).toBe('delivery_failed_retry');
+    expect(scanTemplate('correos-spain', { description: 'In delivery', providerCode: 'H020000V' })?.id).toBe('out_for_delivery');
+    // A title that tells the reason stays, as does any other scan's, and an attempt without the sentence keeps its title.
+    expect(shown('H01R420V', ...at, 'Intento de entrega. Ausente', 'Another sentence')).toEqual(['failed_attempt', 'Intento de entrega. Ausente', 'recipient_absent']);
+    expect(shown('P040000V', ...at, 'Clasificado', 'Another sentence')).toEqual(['in_transit', 'Clasificado', 'processed_sorting_center']);
+    expect(shown('H01R390V', ...at, 'Realizado intento de entrega', '')).toEqual(['failed_attempt', 'Realizado intento de entrega', 'delivery_failed']);
   });
 
   it('leaves out a row whose only text is its placeholder-like code', () => {
