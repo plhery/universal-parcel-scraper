@@ -4,6 +4,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { MAX_SHIPMENT_PARCELS } from '../../core/result/parcels.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
@@ -106,8 +107,20 @@ function deliveryAddress(contact: unknown): string {
   return [contact.street, contact.town_name].map((part) => clean(part, 200)).filter(Boolean).join(', ');
 }
 
+/** The label codes of a shipment's packages, when its reference names more than one: the reply holds the scans of the first alone. */
+export function cttExpressPackages(payload: unknown, reference: string): string[] {
+  const data = isRecord(payload) ? payload.data : undefined;
+  const count = isRecord(data) && data.shipping_code === reference && reference.length === 22 ? data.item_count : undefined;
+  return typeof count === 'number' && Number.isInteger(count) && count > 1 && count <= MAX_SHIPMENT_PARCELS
+    ? Array.from({ length: count }, (_, index) => `${reference}${String(index + 1).padStart(3, '0')}`) : [];
+}
+
 export function parseCttExpress(payload: unknown, number: string): CarrierResult {
-  const requested = normalizeCttExpressNumber(number);
+  return parseCttExpressCode(payload, normalizeCttExpressNumber(number));
+}
+
+/** Reads the reply for a shipment reference, or for a package code `cttExpressPackages` gave. */
+export function parseCttExpressCode(payload: unknown, requested: string): CarrierResult {
   if (!isRecord(payload)) throw new SchemaError('CTT Express');
   // CTT's tracker answers one of these for every shipment while its own credential for the
   // history service has lapsed or is missing, in spells of up to an hour or so: the tracker is
@@ -130,8 +143,9 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   if (!history.events.length) throw new IndeterminateError('CTT Express', 'CTT Express returned no tracking scans');
   // The public response contains one package's history. Shipment completion
   // cannot be inferred from one delivered package of a multi-piece shipment, so
-  // a shipment reference needs a single piece; a package code's history is the
-  // history of the package it names, whatever the shipment's count.
+  // a shipment reference needs a single piece, and one of several is read through
+  // its packages' codes; a package code's history is the history of the package it
+  // names, whatever the shipment's count.
   // Official label specification: 22 shipment digits + 3 parcel-counter digits.
   const packageAsked = requested.length === 25;
   const count = data.item_count;

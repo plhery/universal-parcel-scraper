@@ -1,18 +1,20 @@
 # CTT Express
 
-Its former name, Tourline Express, is an alias. Tracks single-piece Spanish shipment references and complete package codes through the anonymous JSON route
+Its former name, Tourline Express, is an alias. Tracks Spanish shipment references and complete package codes through the anonymous JSON route
 used by the official public tracking app.
 
 ## How it works
 
 One GET requests shipment history using the complete input. The returned shipment must match exactly and
-its package code must identify the sole package according to the carrier's
+its package code must be that of a package it holds, according to the carrier's
 [label specification](https://transfer.cttexpress.com/IT/export/integra/Shipment_Number_Calculation_and_Package_Codes_of_CttExpress.pdf).
 Package inputs retain their counter and must match the returned package exactly.
-The public response contains only one package's scans, so a multi-piece shipment's
-reference stays inconclusive: it answers with another package's scans, which cannot
-say the shipment is complete. A package code of a multi-piece shipment reads its own
-package's scans. Portuguese postal references use the universal providers.
+The public response contains only one package's scans, the first's for a shipment of
+several, which cannot say the shipment is complete. The packages of such a shipment are
+read one after another by their codes, the reference and a three-digit counter: the first
+one still on its way stands for the shipment, and it is delivered once all are. A shipment
+of more than six stays inconclusive. A package code reads its own package's scans.
+Portuguese postal references use the universal providers.
 In spells of about an hour, sometimes two in a row, CTT's tracker answers `Invalid token.` or `JWT
 Token is required.` for every shipment, the official tracking page included: the token its own
 server uses for the history service has lapsed or is missing. The tracking page sends the number

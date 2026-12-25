@@ -5,6 +5,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { lastParcelOut, MAX_SHIPMENT_PARCELS } from '../../core/result/parcels.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
@@ -93,25 +94,21 @@ export function correosSpainTrackingUrl(rawTrackingNumber: string): string {
 
 const code = (value: unknown) => clean(value, 64).toLocaleUpperCase('en-US').replace(/[\s.-]/g, '');
 
-/**
- * The parcel code behind an expedition code, from the public tracker's search.
- * An expedition of several parcels has no single history: it stays inconclusive.
- */
-export function parseCorreosSpainExpeditionResponse(payload: unknown, expeditionCode: string): string {
+/** The codes of the parcels an expedition code stands for, from the public tracker's search. */
+export function parseCorreosSpainExpeditionResponse(payload: unknown, expeditionCode: string): string[] {
   const requested = normalizeCorreosSpainTrackingNumber(expeditionCode);
   const shipments: unknown = isRecord(payload) ? payload.shipment : undefined;
   if (!Array.isArray(shipments) || !shipments.every(isRecord)) {
     throw new SchemaError('Correos', 'Correos returned an invalid expedition response');
   }
-  const parcels = new Set(shipments.filter((shipment) => code(shipment.expeditionCode) === requested)
-    .map((shipment) => code(shipment.shipmentCode)));
-  if (parcels.size === 0) throw new SchemaError('Correos', 'Correos returned a different expedition');
-  if (parcels.size > 1) throw new IndeterminateError('Correos', 'Correos expedition holds several parcels');
-  const [parcel] = parcels;
-  if (!parcel || !/^[A-Z0-9]{4,40}$/.test(parcel)) {
+  const parcels = [...new Set(shipments.filter((shipment) => code(shipment.expeditionCode) === requested)
+    .map((shipment) => code(shipment.shipmentCode)))];
+  if (!parcels.length) throw new SchemaError('Correos', 'Correos returned a different expedition');
+  if (!parcels.every((parcel) => /^[A-Z0-9]{4,40}$/.test(parcel))) {
     throw new SchemaError('Correos', 'Correos did not return the expedition parcel');
   }
-  return parcel;
+  if (parcels.length > MAX_SHIPMENT_PARCELS) throw new IndeterminateError('Correos', 'Correos expedition holds too many parcels to read');
+  return parcels;
 }
 
 /**
@@ -427,25 +424,28 @@ export class CorreosSpainTracker {
       if (!response.ok) throw new UpstreamHttpError('Correos tracking', response.status);
       return { response, bytes };
     };
-    let parcel = trackingNumber;
+    const read = async (parcel: string): Promise<CarrierResult> => {
+      // The localizador words its scans in the language codIdioma names, whatever Accept-Language says.
+      const { bytes } = await request(`${TRACKING_ENDPOINT}/${encodeURIComponent(parcel)}`
+        + `?codAplicacion=60&codCanal=3&codIdioma=${language}&indUltEvento=N`);
+      // A code the search returns as its own parcel is tracked as any parcel code.
+      const payload = parseJsonBytes(bytes, 'Correos tracking');
+      const destination = await this.destination(payload, parcel, budget.signal, budget.remainingMs());
+      const { result, office } = parseTracking(payload, parcel, parcel === trackingNumber ? undefined : trackingNumber, destination);
+      // The localizador names the office holding the parcel without its address, which the office locator adds.
+      if (office && result.pickup_point) {
+        const address = await this.officeAddress(office, result.pickup_point, budget.signal, budget.remainingMs());
+        if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
+      }
+      return result;
+    };
+    let parcels = [trackingNumber];
     if (expedition) {
       const found = await request(`${EXPEDITION_ENDPOINT}?${new URLSearchParams({ text: trackingNumber, language: 'ES' })}`);
       if (found.response.status === 204) throw new NotFoundError('Correos');
-      parcel = parseCorreosSpainExpeditionResponse(parseJsonBytes(found.bytes, 'Correos tracking'), trackingNumber);
+      parcels = parseCorreosSpainExpeditionResponse(parseJsonBytes(found.bytes, 'Correos tracking'), trackingNumber);
     }
-    // The localizador words its scans in the language codIdioma names, whatever Accept-Language says.
-    const { bytes } = await request(`${TRACKING_ENDPOINT}/${encodeURIComponent(parcel)}`
-      + `?codAplicacion=60&codCanal=3&codIdioma=${language}&indUltEvento=N`);
-    // A code the search returns as its own parcel is tracked as any parcel code.
-    const payload = parseJsonBytes(bytes, 'Correos tracking');
-    const destination = await this.destination(payload, parcel, budget.signal, budget.remainingMs());
-    const { result, office } = parseTracking(payload, parcel, parcel === trackingNumber ? undefined : trackingNumber, destination);
-    // The localizador names the office holding the parcel without its address, which the office locator adds.
-    if (office && result.pickup_point) {
-      const address = await this.officeAddress(office, result.pickup_point, budget.signal, budget.remainingMs());
-      if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
-    }
-    return result;
+    return parcels.length === 1 ? read(parcels[0]!) : lastParcelOut('Correos', parcels, read);
   }
 
   /**

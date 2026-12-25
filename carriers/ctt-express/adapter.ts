@@ -1,10 +1,11 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { lastParcelOut } from '../../core/result/parcels.js';
 import { runSteps } from '../../core/runner/index.js';
 import { isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { CttExpressTokenReply, normalizeCttExpressNumber, parseCttExpress } from './parser.js';
+import { cttExpressPackages, CttExpressTokenReply, normalizeCttExpressNumber, parseCttExpress, parseCttExpressCode } from './parser.js';
 
 const ENDPOINT = 'https://wct.cttexpress.com/p_track_redis_v2.php';
 
@@ -26,10 +27,10 @@ export class CttExpressTracker {
   fetch(raw: string, context: TrackingContext = {}) {
     const number = normalizeCttExpressNumber(raw);
     let empty = 0;
-    const read = async (signal: AbortSignal, timeoutMs: number) => {
+    const reply = async (code: string, signal: AbortSignal, timeoutMs: number): Promise<unknown> => {
       signal.throwIfAborted();
       const url = new URL(ENDPOINT);
-      url.searchParams.set('sc', number);
+      url.searchParams.set('sc', code);
       const { response, bytes } = await fetchBounded(url, { signal, headers: { Accept: 'application/json',
         Origin: 'https://shipping-tracking.production.cloud2.cttexpress.com', 'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: 'CTT Express', timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: 1_000_000,
@@ -42,10 +43,15 @@ export class CttExpressTracker {
         throw ++empty > 1 ? new NotFoundError('CTT Express', 'CTT Express has no shipment under this number')
           : new EmptyReply('CTT Express', 'CTT Express returned an empty tracking reply');
       }
-      let payload: unknown;
-      try { payload = parseJsonBytes(bytes, 'CTT Express'); }
+      try { return parseJsonBytes(bytes, 'CTT Express'); }
       catch (cause) { throw new UnreadableReply('CTT Express', 'CTT Express returned invalid tracking JSON', { cause }); }
-      return parseCttExpress(payload, number);
+    };
+    const read = async (signal: AbortSignal, timeoutMs: number) => {
+      const until = performance.now() + timeoutMs;
+      const payload = await reply(number, signal, timeoutMs);
+      const packages = cttExpressPackages(payload, number);
+      return packages.length ? lastParcelOut('CTT Express', packages, async (code) =>
+        parseCttExpressCode(await reply(code, signal, until - performance.now()), code)) : parseCttExpress(payload, number);
     };
     // A body that is not JSON, like a request that fails to reach the service, is read once
     // more. So is the reply of a tracker without its own token, which costs a tenth of a second:

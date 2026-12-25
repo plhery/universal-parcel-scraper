@@ -431,11 +431,13 @@ describe('Correos Spain response parsing', () => {
     expect(parseCorreosSpainTrackingResponse([envelope({ eventos: express })], TRACKING_NUMBER).events).toHaveLength(2);
   });
 
-  it('names the single parcel of an expedition and leaves several inconclusive', () => {
+  it('names the parcels of an expedition and leaves a large one inconclusive', () => {
     const shipment = (shipmentCode: string, expeditionCode = EXPEDITION) => ({ shipmentCode, expeditionCode, events: [] });
-    expect(parseCorreosSpainExpeditionResponse({ type: 'expeditions', shipment: [shipment(PARCEL)] }, EXPEDITION)).toBe(PARCEL);
-    expect(parseCorreosSpainExpeditionResponse({ shipment: [shipment('pl00zz 0000000010100000y'), shipment(PARCEL)] }, EXPEDITION)).toBe(PARCEL);
-    expect(() => parseCorreosSpainExpeditionResponse({ shipment: [shipment(PARCEL), shipment('PL00ZZ0000000020100000F')] }, EXPEDITION))
+    expect(parseCorreosSpainExpeditionResponse({ type: 'expeditions', shipment: [shipment(PARCEL)] }, EXPEDITION)).toEqual([PARCEL]);
+    expect(parseCorreosSpainExpeditionResponse({ shipment: [shipment('pl00zz 0000000010100000y'), shipment(PARCEL)] }, EXPEDITION)).toEqual([PARCEL]);
+    expect(parseCorreosSpainExpeditionResponse({ shipment: [shipment(PARCEL), shipment('PL00ZZ0000000020100000F')] }, EXPEDITION))
+      .toEqual([PARCEL, 'PL00ZZ0000000020100000F']);
+    expect(() => parseCorreosSpainExpeditionResponse({ shipment: Array.from({ length: 7 }, (_, index) => shipment(`PL00ZZ00000000${index}0100000F`)) }, EXPEDITION))
       .toThrow(IndeterminateError);
     // Another expedition's parcel, an empty list and a missing code are no answer about this one.
     for (const payload of [{ shipment: [shipment(PARCEL, 'PL00ZZ000000002S')] }, { shipment: [] }, { shipment: [shipment('')] },
@@ -749,6 +751,22 @@ describe('CorreosSpainTracker fetch', () => {
     });
     expect((await tracker.fetch(EXPEDITION)).status).toBe('delivered');
     expect(seen).toEqual([search, localizador(EXPEDITION)]);
+  });
+
+  it('follows the parcel of an expedition still on its way until every one is delivered', async () => {
+    const SECOND = 'PL00ZZ0000000020100000F';
+    const moving = [event('C010000V', '14/10/2026', '09:00:00', 'In transit')];
+    const lookup = (second: Record<string, unknown>) => new CorreosSpainTracker({ timeoutMs: 1_000, fetcher: async (input) => {
+      const url = String(input);
+      if (url.includes('searchengines')) {
+        return response({ type: 'expeditions', shipment: [PARCEL, SECOND].map((shipmentCode) => ({ shipmentCode, expeditionCode: EXPEDITION })) });
+      }
+      return response([envelope({ codExpedicion: EXPEDITION, ...(url.includes(SECOND) ? { codEnvio: SECOND, ...second } : { codEnvio: PARCEL }) })]);
+    } }).fetch(EXPEDITION);
+    expect((await lookup({ eventos: moving })).status).toBe('in_transit');
+    expect((await lookup({})).status).toBe('delivered');
+    // A parcel without scans leaves the expedition open, not unknown.
+    await expect(lookup({ eventos: null, error: { codError: '3', desError: 'Sin Trazabilidad en Minerva' } })).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
   it('surfaces transport and schema failures distinctly', async () => {

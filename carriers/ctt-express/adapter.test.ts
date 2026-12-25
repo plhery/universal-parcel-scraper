@@ -145,11 +145,35 @@ describe('CTT Express direct tracking', () => {
     await expect(new CttExpressTracker({ fetcher: recovered }).fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
   });
 
+  it('reads a shipment of several packages through their codes, and calls it delivered once all are', async () => {
+    const [first, second] = [`${NUMBER}001`, `${NUMBER}002`];
+    const delivered = (day: string) => [...clone().data.shipping_history.events,
+      { code: '2100', description: 'Entregado', type: 'STATUS', source: 'ITEM_STATUS_V2', event_date: `${day}T10:00:00Z` }];
+    const asked: string[] = [];
+    const tracker = (histories: Record<string, unknown[]>) => new CttExpressTracker({ fetcher: (async (url) => {
+      const code = new URL(String(url)).searchParams.get('sc') ?? '';
+      asked.push(code);
+      // The reference's own reply holds the first package's scans.
+      return json({ error: null, data: { ...fixture.data, shipping_code: code, item_count: 2,
+        shipping_history: { item_code: code === NUMBER ? first : code, events: histories[code === NUMBER ? first : code] } } });
+    }) });
+    await expect(tracker({ [first]: delivered('2026-01-05'), [second]: fixture.data.shipping_history.events }).fetch(NUMBER))
+      .resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(asked).toEqual([NUMBER, first, second]);
+    await expect(tracker({ [first]: delivered('2026-01-06'), [second]: delivered('2026-01-05') }).fetch(NUMBER))
+      .resolves.toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-06T10:00:00Z' });
+    // The first package still on its way speaks for the shipment.
+    asked.length = 0;
+    await expect(tracker({ [first]: fixture.data.shipping_history.events, [second]: [] }).fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(asked).toEqual([NUMBER, first]);
+    await expect(tracker({ [first]: delivered('2026-01-05'), [second]: [] }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
+  });
+
   it('keeps an unreadable body a schema failure and reads a definite answer once', async () => {
     const unreadable = vi.fn<typeof fetch>(async () => new Response('<html></html>'));
     await expect(new CttExpressTracker({ fetcher: unreadable }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });
     expect(unreadable).toHaveBeenCalledTimes(2);
-    const multi = vi.fn<typeof fetch>(async () => json({ ...fixture, data: { ...fixture.data, item_count: 2 } }));
+    const multi = vi.fn<typeof fetch>(async () => json({ ...fixture, data: { ...fixture.data, item_count: 7 } }));
     await expect(new CttExpressTracker({ fetcher: multi }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
     const other = vi.fn<typeof fetch>(async () => json({ ...fixture, data: { ...fixture.data, shipping_code: OTHER } }));
     await expect(new CttExpressTracker({ fetcher: other }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });

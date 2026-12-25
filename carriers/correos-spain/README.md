@@ -24,7 +24,7 @@ Correos de Chile (`correos-chile`) are separate carriers.
    The localizador only knows parcel codes. An expedition code is resolved first with one
    `GET https://api1.correos.es/digital-services/searchengines/api/v1/envios?text={code}&language=ES`,
    the keyless search behind the public tracker. It lists the expedition's parcels and answers
-   204 for a code it does not know. The parcel is then tracked as above, and its envelope must
+   204 for a code it does not know. Each parcel is then tracked as above, and its envelope must
    name the expedition in `codExpedicion`.
 
    While the parcel awaits collection, the envelope names the office (`nom_codired`) and gives
@@ -59,8 +59,9 @@ Correos de Chile (`correos-chile`) are separate carriers.
   characters' codes modulo 23. Correos publishes no formula; this one holds for every public
   code in `numbers.json`. Detection and the adapter share it through
   `core/detection/correosSpain.ts`. A sum cannot see two characters swapped.
-- An expedition of several parcels is inconclusive: one parcel's history does not describe the
-  others. Each parcel can still be tracked by its own code.
+- The parcels of an expedition of several are read one after another: the first one still on its
+  way stands for the expedition, and it is delivered once all are. One of more than six stays
+  inconclusive. Each parcel can still be tracked by its own code.
 - On an item sent abroad, the destination post's scans, after it left Spain's exchange office
   (`C010000V`) and before a return, carry that post's wall clock: Royal Mail's own scans have the
   same minutes on London time. They are read on the destination's clock when it keeps one and is
