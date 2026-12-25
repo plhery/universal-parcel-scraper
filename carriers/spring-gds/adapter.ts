@@ -32,7 +32,7 @@ import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { DateTime } from 'luxon';
 import {
-  CarrierError, IndeterminateError, InputRequiredError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError,
+  IndeterminateError, InputRequiredError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError,
   UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -995,10 +995,8 @@ export class PostNLTracker {
             if (!address) {
               throw new InputRequiredError(PROVIDER, 'postcode', 'PostNL\'s domestic tracker takes a Dutch delivery postcode, or another country\'s with that country', { reason: 'postcode_mismatch' });
             }
-            // The domestic tracker's own failure, unless it found nothing either.
-            if (previousError instanceof CarrierError && !(previousError instanceof IndeterminateError && previousError.reason === 'portal_not_found')) {
-              throw previousError;
-            }
+            // The domestic tracker's own failure, a page or nothing in place of its reply among them, unless it found nothing either.
+            if (previousError instanceof Error && !(previousError instanceof IndeterminateError && previousError.reason === 'portal_not_found')) throw previousError;
             throw new IndeterminateError(PROVIDER, 'PostNL found no parcel for that barcode and postcode', { reason: 'portal_not_found' });
           }
         },

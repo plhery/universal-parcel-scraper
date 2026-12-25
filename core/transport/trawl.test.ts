@@ -115,6 +115,13 @@ describe('TrawlClient.scrape', () => {
         name: 'TrawlError', kind: 'transport', status: statusCode, message: `The tracking page answered HTTP ${statusCode}`,
       });
     }
+    // So is a service that is not at its address, as when a proxy before it answers.
+    for (const status of [404, 410]) {
+      const absent = new TrawlClient('http://trawl:8191', async () => new Response('404 page not found', { status }));
+      for (const read of [absent.scrape({ url: 'https://e.test' }, options), absent.solve('https://e.test', options)]) {
+        await expect(read).rejects.toMatchObject({ name: 'TrawlError', kind: 'transport', status, message: `The browser service answered HTTP ${status}` });
+      }
+    }
     await expect(client({ html: '<html/>', tier: 3, statusCode: 404 }).scrape({ url: 'https://e.test' }, { ...options, allowHttpStatuses: [404], requireSolved: false }))
       .resolves.toMatchObject({ statusCode: 404 });
     await expect(client({ html: '<html/>', tier: 1, statusCode: 200 }).scrape({ url: 'https://e.test' }, { ...options, requireSolved: false })).resolves.toMatchObject({ tier: 1 });

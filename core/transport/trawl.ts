@@ -215,6 +215,12 @@ export function trawlBody(value: JsonObject, maxBytes = DEFAULT_MAX_BYTES): stri
   return bytes ? decodeText(Uint8Array.from(bytes)) : '';
 }
 
+const MISSING = [404, 410];
+/** Fails a call the browser service was not there to take, as when a proxy before it answers: it says nothing of the parcel. */
+function refuseMissingService(provider: string, status: number): void {
+  if (MISSING.includes(status)) throw new TrawlError(provider, `The browser service answered HTTP ${status}`, { status });
+}
+
 export class TrawlClient {
   readonly endpoint: URL;
 
@@ -298,9 +304,10 @@ export class TrawlClient {
       fetcher: this.requestFetcher(options),
       // An HTTP-only lookup has exactly one upstream outcome. TRAWL wraps its
       // blocked responses in HTTP 500, including upstream 429 and HTTP 200 walls.
-      allowHttpStatuses: request.maxTier === 1 ? [500] : undefined,
+      allowHttpStatuses: request.maxTier === 1 ? [...MISSING, 500] : MISSING,
     });
     throwIfEnded(options);
+    refuseMissingService(options.provider, response.status);
     let value: unknown;
     try { value = parseJsonBytes(bytes, options.provider); }
     catch (error) {
@@ -353,7 +360,7 @@ export class TrawlClient {
   /** Legacy command API (`request.get`): returns the solved page HTML. */
   async solve(url: string, options: TrawlCallOptions): Promise<string> {
     throwIfEnded(options);
-    const { bytes } = await fetchBounded(this.commandUrl(), {
+    const { bytes, response } = await fetchBounded(this.commandUrl(), {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       // TRAWL 1.9 stopped solving a page's embedded form widgets on this API unless asked; earlier
@@ -364,8 +371,10 @@ export class TrawlClient {
       timeoutMs: options.timeoutMs + TRANSPORT_ALLOWANCE_MS,
       maxBytes: options.maxBytes ?? DEFAULT_MAX_BYTES,
       fetcher: this.requestFetcher(options),
+      allowHttpStatuses: MISSING,
     });
     throwIfEnded(options);
+    refuseMissingService(options.provider, response.status);
     const payload = parseJsonBytes(bytes, options.provider);
     const solution = isRecord(payload) && isRecord(payload.solution) ? payload.solution : {};
     if (isRecord(payload) && payload.status === 'ok' && [200, 302].includes(Number(solution.status))
