@@ -75,6 +75,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['200019', MOVING],
   ['200000', MOVING],
   ['10032', MOVING],
+  // Arrived at a sorting center, in the minute it leaves it again under 10054.
+  ['200072', MOVING],
   ['10054', MOVING],
   // On board a flight about to take off, after leaving a sorting center.
   ['200073', MOVING],

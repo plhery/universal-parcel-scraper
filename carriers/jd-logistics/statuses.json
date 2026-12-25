@@ -407,6 +407,15 @@
       "note": "A cross-border parcel clearing customs, after the town. Read by its words."
     },
     {
+      "code": "200072",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility",
+      "note": "Arrived at a sorting center (您的快件已到达【…】), in the minute it leaves it again under 10054."
+    },
+    {
       "code": "10054",
       "language": "zh",
       "stage": "in_transit",
