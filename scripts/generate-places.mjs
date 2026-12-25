@@ -63,7 +63,8 @@ const CJK_DIVISION = /[省市区县縣區镇鎮乡鄉]$/u;
 // Names carriers still print that GeoNames gives in English or as renamed: Mexico City was
 // the Distrito Federal until 2016, and Brasília's is the Distrito Federal of Brazil. SF Express
 // writes Zhejiang the old way, Chekiang.
-// Indonesian carriers name the province in Indonesian ("GROBOGAN, JAWA TENGAH").
+// Indonesian carriers name the province in Indonesian ("GROBOGAN, JAWA TENGAH"), Dutch ones theirs in Dutch
+// ("Example Village, Noord-Brabant").
 const REGION_ALIASES = {
   'MX.09': ['distrito federal'], 'BR.07': ['distrito federal'], 'CN.02': ['chekiang'],
   'ID.01': ['nanggroe aceh darussalam'], 'ID.04': ['dki jakarta'], 'ID.07': ['jawa tengah'], 'ID.08': ['jawa timur'],
@@ -74,6 +75,7 @@ const REGION_ALIASES = {
   'ID.35': ['kepulauan bangka belitung', 'bangka belitung'], 'ID.38': ['sulawesi selatan'], 'ID.39': ['papua barat'],
   'ID.40': ['kepulauan riau'], 'ID.41': ['sulawesi barat'], 'ID.42': ['kalimantan utara'], 'ID.PD': ['papua barat daya'],
   'ID.PE': ['papua pegunungan'], 'ID.PS': ['papua selatan'], 'ID.PT': ['papua tengah'],
+  'NL.02': ['fryslan'], 'NL.06': ['noord brabant'], 'NL.07': ['noord holland'], 'NL.11': ['zuid holland'],
 };
 // What a region's name adds to the place it names: "Inner Mongolia Autonomous Region", "Gyeonggi-do".
 const REGION_WORDS = /\s+(autonomous region|special administrative region|region|province|prefecture|voivodeship|oblast|do)$/;

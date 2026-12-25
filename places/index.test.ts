@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { locatePlace, nameExchangeOffices, placesForEvents, placeTimeZone, restoreLostLetters } from './index.js';
+import { airportTimeZone, locatePlace, nameExchangeOffices, placesForEvents, placeTimeZone, restoreLostLetters } from './index.js';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -615,7 +615,8 @@ describe('locatePlace', () => {
     // Taiwan as Chinese posts write it, as part of China or in its formal characters.
     for (const location of ['中国台湾', '臺灣']) expect(place(location), location).toMatchObject({ precision: 'country', country: 'TW' });
     // Countries by the names Chunghwa Post writes.
-    for (const [location, country] of [['英國及北愛爾蘭', 'GB'], ['大陸地區', 'CN'], ['韓國', 'KR'], ['澳大利亞', 'AU']] as const) {
+    for (const [location, country] of [['英國及北愛爾蘭', 'GB'], ['大陸地區', 'CN'], ['韓國', 'KR'], ['澳大利亞', 'AU'], ['多明尼加', 'DO'],
+      ['俄羅斯聯邦', 'RU'], ['荷蘭王國', 'NL']] as const) {
       expect(place(location), location).toMatchObject({ precision: 'country', country });
     }
     // A site abroad by its Chinese name with its English in brackets, which can open with the country's code.
@@ -1121,6 +1122,37 @@ describe('placesForEvents', () => {
     // A point far from the town its scan names is not used.
     expect(placesForEvents(['Patna GPO 800001'], { carrierCountries: ['IN'], points: [{ latitude: 28.6448, longitude: 77.2167 }] })[0])
       .toMatchObject({ latitude: 25.594, longitude: 85.136 });
+  });
+
+  it('places a site whose text names no town at the carrier\'s own point, in a country the parcel is in', () => {
+    const at = (location: string, point: { latitude: number; longitude: number }, carrier: string) =>
+      placesForEvents([location], { carriers: [carrier], points: [point] })[0];
+    expect(at('SOCE', { latitude: 13.6, longitude: 100.83 }, 'spx-th'))
+      .toEqual({ latitude: 13.6, longitude: 100.83, precision: 'city', country: 'TH', name: 'Bang Bo District' });
+    // A town of the name abroad gives way to it: Pinang here is a quarter of Tangerang, not Penang in Malaysia.
+    expect(at('Pinang Hub', { latitude: -6.22, longitude: 106.67 }, 'spx-id')).toMatchObject({ latitude: -6.22, longitude: 106.67, country: 'ID' });
+    // A town the text names where the parcel is stays, and so does no place for a point in a country the parcel isn't in.
+    expect(at('Chiang Mai', { latitude: 13.6, longitude: 100.83 }, 'spx-th')).toMatchObject({ country: 'TH', name: 'Chiang Mai' });
+    expect(at('SOCE', { latitude: 48.85, longitude: 2.35 }, 'spx-th')).toBeNull();
+    // A country named alone is told more closely by a point inside it.
+    expect(at('Thailand', { latitude: 13.6, longitude: 100.83 }, 'spx-th')).toMatchObject({ precision: 'city', name: 'Bang Bo District' });
+  });
+
+  it('reads "USA" as the United States, never as the airport of Concord', () => {
+    for (const destinationCountry of ['US', 'DE']) {
+      expect(placesForEvents(['Shenzhen', 'USA', 'Los Angeles, CA'], { destinationCountry })[1]).toMatchObject({ precision: 'country', country: 'US' });
+    }
+    expect(airportTimeZone('USA')).toBeNull();
+  });
+
+  it('reads a Dutch province after a town as its province, and alone as the Netherlands', () => {
+    const dutch = (location: string) => locatePlace(location, { countries: ['NL'] });
+    expect(dutch('Example Street, Waalre, Noord-Brabant')).toMatchObject({ country: 'NL', name: 'Waalre' });
+    for (const text of ['Example Street, Example Village, Noord-Holland', 'Noord-Brabant', 'ZUID-HOLLAND, Netherlands']) {
+      expect(dutch(text), text).toMatchObject({ precision: 'country', country: 'NL' });
+    }
+    expect(locatePlace('Zuid-Holland')).toMatchObject({ precision: 'country', country: 'NL' });
+    expect(dutch('Amsterdam Noord')).toMatchObject({ precision: 'city', country: 'NL' });
   });
 
   it('places the logistics sites Mondial Relay names, as the app asks for a French carrier', () => {

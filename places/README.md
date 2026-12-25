@@ -227,7 +227,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   a namesake abroad. Carriers still print some regions' former names: "Distrito Federal" is
   Mexico City's on a Mexican parcel and Brasília's on a Brazilian one. A region named by points
   of the compass alone places its country only where the parcel is: Royal Mail's "South West
-  Parcel Hub" is not in Cameroon.
+  Parcel Hub" is not in Cameroon. Nor is such a word in a region's name a town:
+  "Noord-Holland" is not Amsterdam's quarter Noord.
 - A town nothing confirms needs 15,000 people. Otherwise the scan gets no place: a wrong
   dot is worse than none. Postcodes only confirm a name, never stand in for one. A name a
   division's word follows ("Houjie District") is no town GeoNames counts no people in.
@@ -469,12 +470,15 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
 - A carrier's own coordinates, supplied through the `points` option, move a scan
   to the facility when they are within 30 km of the town its text names. Scans with the same
   text share a point, so a carrier that places some scans of an office keeps them together.
+  Where the text names no town ("SOCE"), or one only in a country nothing puts the parcel in,
+  the scan is at the point, under the name of the nearest town of 15,000 people, or of any, within
+  30 km in a country the parcel is in.
 
 ## Data
 
 `node scripts/generate-places.mjs` builds `places.tsv.br`: GeoNames towns of 1,000 people
 or more and first-level regions (by the local name in a country's dump where it reads one:
-"Catalunya", and by the Indonesian names of Indonesia's provinces: "Jawa Tengah"), the postal localities of Switzerland, Liechtenstein, their
+"Catalunya", and by the Indonesian and Dutch names of Indonesia's and the Netherlands' provinces: "Jawa Tengah", "Noord-Brabant"), the postal localities of Switzerland, Liechtenstein, their
 neighbours, the Benelux and the United States, the Canadian municipalities postal areas are named after (Canada
 Post still addresses Scarborough and North York, now part of Toronto), or after their parts
 when no town in Canada has their name ("Lachine East"), the municipalities of

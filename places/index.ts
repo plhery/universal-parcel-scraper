@@ -106,7 +106,7 @@ const AIRPORT_NAME_WORDS = new Set(`
   city county metropolitan
 `.trim().split(/\s+/));
 // Region names too vague to place a scan in their country on their own.
-const VAGUE_REGIONS = new Set('central capital north south east west centre center islands national federal'.split(' '));
+const VAGUE_REGIONS = new Set('central capital north south east west centre center islands national federal noord zuid oost'.split(' '));
 const LEADING_WORDS = new Set(['de', 'du', 'des', 'di', 'da', 'del', 'della', 'von', 'of']);
 // A part of China by a point of the compass, as carriers name their centres there ("South China Transit
 // Center"), or the mainland.
@@ -1296,7 +1296,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         const namesake = (scope: readonly Region[]) => place.thousands >= NAMESAKE_THOUSANDS
           && own.some((region) => region.country === place.country
             && scope.some((other) => other.country === region.country && other.admin1 === region.admin1));
-        if (within.length && !inside(within) && !namesake(within)) continue;
+        // A point of the compass in a region's name is no town at all: "Noord-Holland" is not Amsterdam's quarter Noord.
+        if (within.length && (VAGUE_REGIONS.has(phrase.key) || (!inside(within) && !namesake(within)))) continue;
         if (named.length && !inside(named) && !(fieldIndex === 0 && namesake(named))
           && !(unbacked && place.thousands >= NAMESAKE_THOUSANDS)) continue;
         // Nor is a town outside the province the text states: SF Express's "CN Guangdong Province Shengli Industrial
@@ -1870,9 +1871,12 @@ const AIR_CARGO_CARRIERS: ReadonlySet<string> = new Set([
   'virgin-atlantic-cargo', 'virgin-australia-cargo', 'westjet-cargo',
 ]);
 
-/** The airport of an IATA code as carriers write one: three capitals that are no facility word ("HUB"). */
+/**
+ * The airport of an IATA code as carriers write one: three capitals that are no facility word ("HUB").
+ * "USA" is the country, not the airport of Concord in North Carolina.
+ */
 function airportCode(data: Gazetteer, code: string): Airport | undefined {
-  return /^[A-Z]{3}$/.test(code) && !FACILITY_WORDS.has(code.toLowerCase()) ? data.airports.get(code) : undefined;
+  return /^[A-Z]{3}$/.test(code) && code !== 'USA' && !FACILITY_WORDS.has(code.toLowerCase()) ? data.airports.get(code) : undefined;
 }
 
 /**
@@ -2035,6 +2039,33 @@ function atPoint(place: EventPlace | null, point: EventPoint | null | undefined)
   if (!place || !point || place.precision !== 'city') return place;
   if (distanceKm(place.latitude, place.longitude, point.latitude, point.longitude) > POINT_MAX_KM) return place;
   return { ...place, latitude: point.latitude, longitude: point.longitude };
+}
+
+const pointCache = new Map<string, EventPlace | null>();
+
+/**
+ * The town at the carrier's own point, for a scan whose text names none ("SOCE", SPX's sorting centre by
+ * Bangkok): the nearest town of some size, else the nearest of any, in one of the countries the parcel is
+ * known to be in. A point in another country is as likely a mistake of the carrier's.
+ */
+function townAtPoint({ latitude, longitude }: EventPoint, countries: readonly string[]): EventPlace | null {
+  const key = `${countries.join(',')}|${latitude}|${longitude}`;
+  if (pointCache.has(key)) return pointCache.get(key)!;
+  const data = gazetteer();
+  let nearest: { index: number; distance: number; sized: boolean } | null = null;
+  for (const country of new Set(countries)) {
+    for (const index of countryPlaces(country)) {
+      const distance = distanceKm(latitude, longitude, data.latitude[index]!, data.longitude[index]!);
+      const sized = data.population[index]! >= UNCONFIRMED_MIN_THOUSANDS;
+      if (distance > POINT_MAX_KM || (nearest && (nearest.sized === sized ? nearest.distance <= distance : nearest.sized))) continue;
+      nearest = { index, distance, sized };
+    }
+  }
+  const place: EventPlace | null = nearest && { latitude, longitude, precision: 'city',
+    country: data.codes[data.country[nearest.index]!]!, name: data.names[nearest.index]! };
+  if (pointCache.size >= CACHE_SIZE) pointCache.clear();
+  pointCache.set(key, place);
+  return place;
 }
 
 const cache = new Map<string, Located | null>();
@@ -2363,10 +2394,16 @@ export function placesForEvents(
     if (found && guessed(found) && !base.includes(found.place.country)
       && !clocked.some((other, at) => other?.place.country === found.place.country && !other.partOf && !dropped.has(at))) dropped.add(index);
   });
+  const known = [...new Set([...base, ...clocked.flatMap((found, index) => found?.text && !dropped.has(index) ? [found.place.country] : [])])];
   const places = locations.map((location, index) => {
-    const found = clocked[index];
-    if (!found || !location || dropped.has(index)) return null;
-    return atPoint(found.place, points[index] ?? pointAt.get(location.trim()));
+    if (!location) return null;
+    const point = points[index] ?? pointAt.get(location.trim());
+    const place = dropped.has(index) ? null : atPoint(clocked[index]?.place ?? null, point);
+    // The carrier's own point places a scan whose text names no town, or one only in a country nothing puts the parcel
+    // in: SPX Indonesia's "Pinang Hub" is by Tangerang, not in Penang.
+    if (!point || (place?.precision === 'city' && (known.includes(place.country) || place.latitude === point.latitude))) return place;
+    const town = townAtPoint(point, place?.precision === 'country' ? [place.country] : place ? base : known);
+    return town ?? place;
   });
   if (!stages.length) return places;
   const away = awayScans(places, stages, times, destinationCountry);
