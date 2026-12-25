@@ -49,6 +49,8 @@ const BRACKETED = /[[(（][^[\]()（）]{0,60}[\])）]/gu;
 const TAIL = /[，,。;；\s]*(?:联系电话|请保持电话|如有|如需|感谢使用|期待再次).*$/u;
 // The place in ZTO's trace sentences, in square brackets: "快件到达[南昌中转部]".
 const BRACKETED_PLACE = /\[([^[\]]{1,40})\]/gu;
+// The country before its city, on the take-off from Japan: "[日本][东京]干线航班起飞[日本国际机场]".
+const COUNTRY_FIRST = /^\[日本\](?=\[)/u;
 // The network's name there, or a site it gives by its code alone ("ZTO0000"), is no place.
 const NETWORK = /^(?:中通(?:国际|快递)?|ZTO\d*)$/iu;
 const ZTO = /中通/u;
@@ -108,7 +110,7 @@ export function gjsWording(content: string): GjsWording {
   text = text.replace(PERSON, '$1').replace(SIGNER, '').replace(BRACKETED, (part) => (PHONE.test(part) ? '' : part)).replace(TAIL, '');
   const phone = PHONE.exec(text);
   const step = clean(phone ? text.slice(0, phone.index) : text, 300).replace(/[\s，,；;。:：、/]+$/u, '');
-  location ??= [...step.matchAll(BRACKETED_PLACE)].map((match) => match[1]!).find((place) => !NETWORK.test(place));
+  location ??= [...step.replace(COUNTRY_FIRST, '').matchAll(BRACKETED_PLACE)].map((match) => match[1]!).find((place) => !NETWORK.test(place));
   const place = location ? clean(location, 80) : '';
   const signedBy = shown.signedBy ?? SIGNED_BY.exec(content)?.[1]!.trim();
   const pickupPoint = shown.pickupPoint ?? HELD_BY.exec(content)?.[1]!.trim();
