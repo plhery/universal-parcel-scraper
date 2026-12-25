@@ -4,6 +4,8 @@ import { imileMappedStage } from '../imile/status.js';
 
 const STAGES: Readonly<Record<string, Stage>> = {
   DataReceived: 'registered', SupplierDataReceived: 'registered', OriginalWarehouseReceive: 'accepted',
+  // WanbExpress collecting the parcel from the sender, hours before its sorting centre's receipt.
+  PickUp: 'accepted',
   OriginalWarehouseProcess: 'in_transit', OriginalWarehouseDeparture: 'in_transit',
   LinehaulAgencyReceive: 'in_transit', LinehaulAgencyDeparture: 'in_transit', LinehaulDeparture: 'in_transit',
   // The origin's export inspection, between the line-haul agent's customs declaration and its departure: the journey
@@ -222,6 +224,7 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['transferred to imile or the local carrier', 'in_transit'],
   // GOFO's, UniUni's and SpeedX's facilities in North America before the round.
   ['arrived at gofo delivery station', 'in_transit'],
+  ['arrived at gofo regional hub', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],
   ['loaded on vehicle', 'in_transit'],
   ['your parcel has been assigned to a delivery driver', 'in_transit'],

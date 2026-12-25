@@ -1354,6 +1354,24 @@
       "template": "arrived_delivery_depot"
     },
     {
+      "code": "PickUp",
+      "wording": "Parcel picked up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "picked_up",
+      "note": "WanbExpress collecting the parcel from the sender, hours before its sorting centre's receipt."
+    },
+    {
+      "wording": "Arrived at GOFO Regional Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_sorting_center"
+    },
+    {
       "wording": "Departed GOFO Regional Hub",
       "language": "en",
       "stage": "in_transit",

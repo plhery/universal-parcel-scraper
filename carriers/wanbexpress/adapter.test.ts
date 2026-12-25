@@ -174,6 +174,28 @@ describe('WanbExpress', () => {
       '2031-04-14T11:33:05Z', '2031-04-14T11:33:03Z', '2031-04-14T11:15:16Z', '2031-04-14T10:33:05Z', '2031-04-13T08:00:00Z']);
   });
 
+  it('reads GOFO\'s rows in the United States back on Pacific time, three hours after the instant WanbExpress states, and its agents\' as stated', () => {
+    const rows = [
+      { Time: '2031-01-14T09:20:31Z', TimeZone: 8, Source: 'System', Content: 'Parcel picked up', Status: 'PickUp', Location: 'Example' },
+      // The label, at the second of the sorting centre's receipt; it can fall on a whole minute.
+      { Time: '2031-01-15T08:41:00Z', TimeZone: -5, Source: 'Supplier', Content: 'Shipping Label Created', Status: 'SupplierDataReceived', Location: '' },
+      { Time: '2031-01-15T11:41:00Z', TimeZone: 8, Source: 'System', Content: 'Parcel received at Example Sorting Centre.', Status: 'OriginalWarehouseReceive', Location: 'Example' },
+      // Another partner's row, dated on China's clock before the flight.
+      { Time: '2031-01-17T03:12:40Z', TimeZone: 8, Source: 'Supplier', Content: 'Parcel departed from the transit facility', Status: null, Location: '' },
+      { Time: '2031-01-20T14:05:00Z', TimeZone: -5, Source: 'System', Content: 'Custom clearance completed', Status: 'CustomsCleared', Location: '' },
+      { Time: '2031-01-21T21:14:52Z', TimeZone: -5, Source: 'Supplier', Content: 'Arrived at GOFO Regional Hub', Status: null, Location: 'Example' },
+      // Whatever offset the row states, its wall clock there is Pacific time's, in summer too.
+      { Time: '2031-07-02T21:14:52Z', TimeZone: -4, Source: 'Supplier', Content: 'Departed GOFO Regional Hub', Status: null, Location: 'Example' },
+    ];
+    const events = (courier: string) => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: null,
+      Metadata: { OriginCountryCode: 'CN', DestinationCountryCode: 'US', TrackingNumber: courier }, TrackPoints: rows } }, number).events!;
+    const times = events('GFUS01099999999999').map((event) => [event.time, event.stage]);
+    expect(times).toEqual([['2031-07-03T00:14:52Z', 'in_transit'], ['2031-01-22T00:14:52Z', 'in_transit'], ['2031-01-20T14:05:00Z', 'in_transit'], ['2031-01-17T03:12:40Z', 'in_transit'],
+      ['2031-01-15T11:41:00Z', 'accepted'], ['2031-01-15T11:41:00Z', 'registered'], ['2031-01-14T09:20:31Z', 'accepted']]);
+    // On a parcel another courier delivers, the rows keep the instants WanbExpress states.
+    expect(events('XY987654321098765').map((event) => event.time)).toContain('2031-01-21T21:14:52Z');
+  });
+
   it('reads Posti\'s sentences on a parcel to Finland back on the UTC clock Posti hands WanbExpress, and shows them on Finland\'s', () => {
     const point = (Time: string, Content: string, TimeZone = 2) => ({ Time, TimeZone, Source: 'Supplier', Content, Status: null, Location: '' });
     const rows = [

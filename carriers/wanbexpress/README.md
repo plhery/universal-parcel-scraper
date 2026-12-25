@@ -37,7 +37,7 @@ not-found. The reply's status (`Delivered`, `InTransit`, `OutForDelivery`) sets 
 stage, but it calls the parcel in transit from the sorting centre's receipt, its acceptance: until
 a scan moves the parcel further, the newest scan's stage stands.
 Scans carry UTC instants; their display offsets are not applied a second time.
-J&T Express Australia's, Hermes Germany's and Posti's scans are the exceptions. J&T hands them over on its
+J&T Express Australia's, Hermes Germany's, Posti's and GOFO's scans are the exceptions. J&T hands them over on its
 China clock (UTC+8), Hermes and Posti on UTC, and WanbExpress dates that wall clock as the row's own zone
 (`TimeZone` 10, 1 or 2): J&T's and Posti's come two hours early, Hermes's an hour. On a parcel whose courier
 number is J&T Australia's, a partner's row in one of J&T's sentences is read back on the China
@@ -49,6 +49,10 @@ be Posti's, a partner's row in one of Posti's sentences ("The item is in sorting
 at the second of Posti's own scan, and shown on Finland's clock. The partners' scans carry seconds;
 the rows WanbExpress's agents enter, in Australia, are stamped to the whole minute, even the
 handover in J&T's pickup sentence, which J&T's reply does not list, and keep their instant.
+GOFO hands over its scans in the United States on Pacific time wherever they are, and WanbExpress dates
+them on Eastern time, three hours early. On a parcel whose courier number is GOFO's there, a
+partner's row dated on a US offset is read back on Pacific time, which matches GOFO's own tracker to
+the second.
 On a parcel CTT Express takes to Portugal, CTT Portugal's steps (its operations centre's receipt, a
 round, a failed attempt, a pickup point's availability and the delivery) come with the offset [CTT Express](../ctt-express/README.md)
 gives them, an hour early, and are read on Lisbon's clock as its own adapter reads them; they take

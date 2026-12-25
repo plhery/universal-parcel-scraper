@@ -56,7 +56,7 @@ const POSTI_SENTENCE = /^The item /;
 const PORTUGAL_LEG: ReadonlySet<string> = new Set(['LastMileWarehouseProcess', 'LastMileOutForDelivery', 'LastMileDeliveryTried', 'LastMileWaitForCollection', 'LastMileDelivered']);
 
 /**
- * A scan's instant. Three couriers pass WanbExpress their scans on another clock than the row's,
+ * A scan's instant. Four couriers pass WanbExpress their scans on another clock than the row's,
  * and WanbExpress dates them as if that wall clock were the row's own zone, its `TimeZone`:
  * J&T Express Australia on J&T's China clock (UTC+8), so its copies come `TimeZone` − 8 hours
  * early (10 in Melbourne), and Hermes Germany and Posti on UTC, so their rows come `TimeZone` hours
@@ -70,6 +70,11 @@ const PORTUGAL_LEG: ReadonlySet<string> = new Set(['LastMileWarehouseProcess', '
  * seconds; the rows WanbExpress's agents enter, the flight, customs and handover rows in
  * Australia, are stamped to the whole minute, even the handover in J&T's pickup sentence, which
  * J&T's own reply does not list. Those, and every other row, keep the instant WanbExpress states.
+ * GOFO passes its scans in the United States on Pacific time wherever they are, and WanbExpress dates them on Eastern
+ * time: a scan in New Jersey comes three hours before the instant GOFO's own tracker gives it, and the label three
+ * hours before the warehouse's receipt of the same second. On a parcel whose courier number is GOFO's there, a partner's
+ * row dated on a US offset is read back on Pacific time, a label's on a whole minute too: the agents' rows are
+ * WanbExpress's own.
  * On a parcel CTT Express takes to Portugal (`portugal`), CTT Portugal's steps keep the offset CTT Express gives them,
  * Madrid's on Lisbon's wall clock (`lisbonClock` in its parser): an hour early, and read back on Lisbon's.
  */
@@ -79,6 +84,11 @@ function scanTime(row: Record<string, unknown>, content: string, courier: string
     return isoTime(DateTime.fromISO(time).setZone('Europe/Madrid').toISO({ includeOffset: false, suppressMilliseconds: true }) ?? '', 'Europe/Lisbon')?.iso ?? time;
   }
   const zone = row.TimeZone;
+  if (time && courier === 'gofo' && row.Source === 'Supplier' && typeof zone === 'number' && Number.isInteger(zone) && zone >= -10 && zone <= -4) {
+    const wall = DateTime.fromISO(time, { zone: 'UTC' }).plus({ hours: zone }).toISO({ includeOffset: false, suppressMilliseconds: true });
+    const pacific = isoTime(wall ?? '', 'America/Los_Angeles')?.iso;
+    return (pacific && DateTime.fromISO(pacific).toUTC().toISO({ suppressMilliseconds: true })) || time;
+  }
   const clock = courier === 'j-and-t-au' ? (jAndTAuMappedStage(content.replace(/[\s,.]+$/u, '')) ? 8 : null)
     : courier === 'hermes-de' && (!row.Status || HERMES_SENTENCE.test(content)) ? 0
       : courier === 'posti' && POSTI_SENTENCE.test(content) ? 0 : null;
