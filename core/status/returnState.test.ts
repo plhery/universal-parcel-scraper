@@ -24,7 +24,7 @@ describe('a wording that says the parcel goes back', () => {
     'Colis en retour vers son expéditeur', 'Rücksendung an den Absender', 'Die Sendung konnte nicht zugestellt werden und wird zurückgeschickt.',
     'In fase di restituzione al mittente', 'No ha sido posible la entrega: se devolverá al remitente', 'Objeto devolvido ao remetente após 3 tentativas',
     'Het pakket gaat terug naar de verzender', 'Przesyłka wraca do nadawcy', 'Zásilka se vrací odesílateli', 'Paketet skickas tillbaka till avsändaren',
-    'Επιστροφή στον αποστολέα', 'Gönderi İade Sürecinde', '未能妥投，正在退回寄件人', '退回中', '派送失敗:由自提點退件', '国外退件', '差出人に返送',
+    'Επιστροφή στον αποστολέα', 'Gönderi İade Sürecinde', '未能妥投，正在退回寄件人', '退回中', '派送失敗:由自提點退件', '国外退件', '国内退件', '差出人に返送',
     // Started, on its way or entered in a return flow, in the words of single carriers.
     'Package has entered the return flow', 'Shipment in return cycle', 'Returning order', 'In Route to Return', 'Return ready to collect',
     'Package has been confirmed to be returned', 'Retour en cours', 'IN RESTITUZIONE', 'Rientro al mittente', 'Devolução iniciada',
