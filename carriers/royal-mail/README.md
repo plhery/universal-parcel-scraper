@@ -104,7 +104,8 @@ errors and confirmed answers. An unavailable browser fails fast.
 - A delivery's scan time becomes `delivered_at`. The details reply's
   destination country becomes `destination_country`.
 - An estimate whose start and end clocks fall on its day becomes that window;
-  otherwise, or when the window opens at midnight, it is the day.
+  otherwise, or when the window opens at midnight, it is the day. An item that waits to be
+  collected or goes back has none.
 - The postcode Royal Mail appends to a Post Office branch in brackets is a part of the
   scan's place of its own. A partner abroad can place a scan by its postcode alone, or by the
   first half of a Canadian one, which is then followed by the destination country.

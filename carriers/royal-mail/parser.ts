@@ -413,7 +413,8 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   }
   const deliveredAt = !delivered ? null : trimmed.find(event => event.stage === 'delivered' && event.time)?.time
     ?? (COLLECTIONS.has(lastCode) || royalMailEventStage(lastCode) === 'delivered' ? lastTime : null);
-  const estimate = delivered ? null : expectedDelivery(mailpiece.estimatedDelivery);
+  // No delivery is to come for an item that waits to be collected or goes back.
+  const estimate = delivered || goingBack || stage === 'ready_for_pickup' ? null : expectedDelivery(mailpiece.estimatedDelivery);
   const signer = !delivered ? '' : cleanScalar(SIGNER.exec(trimmed.find(event => event.stage === 'delivered')?.description ?? '')?.[1]
     ?? SIGNER.exec(statusText)?.[1], 120);
   const point = pickupPoint(stage ?? undefined, trimmed);

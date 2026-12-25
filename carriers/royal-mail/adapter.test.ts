@@ -256,6 +256,7 @@ describe('Royal Mail structured response', () => {
     const result = parseRoyalMailTrackingResponse({ mailPieces: {
       mailPieceId: DELIVERED_NUMBER,
       summary: { statusCategory: 'Ready for collection', statusDescription: 'Available for collection' },
+      estimatedDelivery: { date: '2026-01-05' },
       events: [
         { eventCode: 'EVPLA', eventName: 'Available for collection', eventDateTime: '2026-01-03T11:01:05+00:00', locationName: 'Example Post Office' },
         { eventCode: 'EVKLC', eventName: 'Delivered to your collection point', eventDateTime: '2026-01-03T10:56:35+00:00', locationName: 'Example DO' },
@@ -266,6 +267,8 @@ describe('Royal Mail structured response', () => {
     expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
       ['EVPLA', 'ready_for_pickup'], ['EVKLC', 'in_transit'], ['EVKOP', 'in_transit'], ['EVGPD', 'out_for_delivery'],
     ]);
+    // It waits for its recipient: no delivery is to come.
+    expect(result.expected_delivery).toBeNull();
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
     expect(result).not.toHaveProperty('delivered_at');
   });
