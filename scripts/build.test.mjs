@@ -16,6 +16,12 @@ export const REGISTRY = {
 };
 `;
 
+const COMPILED_MAPS = `import { statusMap as acme } from '../../carriers/acme/status.js';
+export const STATUS_MAPS = {
+    acme,
+};
+`;
+
 // Run the real build orchestration; stand-ins isolate version/asset handling
 // from TypeScript and Vite, which have their own package checks.
 test('build derives source and shipped OpenAPI versions from the manifest, including prereleases', t => {
@@ -31,7 +37,8 @@ test('build derives source and shipped OpenAPI versions from the manifest, inclu
   writeFileSync(path.join(root, 'scripts/canary-report.mjs'), 'export {};\n');
   for (const [name, source] of [
     ['tsc', "import{mkdirSync,writeFileSync}from'node:fs';mkdirSync('dist/cli',{recursive:true});writeFileSync('dist/cli/index.js','');"
-      + `mkdirSync('dist/generated');writeFileSync('dist/generated/registry.js',${JSON.stringify(COMPILED_REGISTRY)});`],
+      + "mkdirSync('dist/generated');mkdirSync('dist/core/catalog',{recursive:true});"
+      + `writeFileSync('dist/generated/registry.js',${JSON.stringify(COMPILED_REGISTRY)});writeFileSync('dist/core/catalog/statusMaps.js',${JSON.stringify(COMPILED_MAPS)});`],
     ['vite', ''],
   ]) {
     const binary = path.join(root, 'bin', name);
@@ -59,6 +66,8 @@ test('build derives source and shipped OpenAPI versions from the manifest, inclu
     }
     assert.equal(readFileSync(path.join(root, 'dist/generated/registry.js'), 'utf8'), COMPILED_REGISTRY);
     assert.match(readFileSync(path.join(root, 'dist/generated/registry.node.js'), 'utf8'), /get "acme"\(\)/);
+    assert.equal(readFileSync(path.join(root, 'dist/core/catalog/statusMaps.js'), 'utf8'), COMPILED_MAPS);
+    assert.match(readFileSync(path.join(root, 'dist/core/catalog/statusMaps.node.js'), 'utf8'), /get acme\(\)/);
   }
   // Release builds first, then npm assigns the final prerelease version.
   const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).scripts;

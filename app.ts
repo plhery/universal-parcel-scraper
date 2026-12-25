@@ -17,7 +17,7 @@ export { universalCarrierHints } from './providers/shared/hints.js';
 export { capabilityUrlAddress, capabilityUrlFromAddress, capabilityUrlTakesAddress, type LinkAddress } from './core/catalog/inputs.js';
 export { recognitionAskedCarriers } from './core/catalog/recognition.js';
 export { senderMayBePrivate } from './core/catalog/senders.js';
-export { relayedWordingStage, statusMapAnswer, type ObservedStatus, type StatusMapAnswer } from './core/catalog/statusMaps.js';
+export { relayedWordingStage, statusMapAnswer, type ObservedStatus, type StatusMapAnswer } from '#status-maps';
 export { normalizeStatusWording } from './core/status/statusMap.js';
 export { returnState, type ReturnScan, type ReturnState } from './core/status/returnState.js';
 export { neverTellsArrival, sentBack } from './core/status/sentBack.js';

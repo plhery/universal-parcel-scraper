@@ -34,11 +34,11 @@ decision based on an earlier check belong to whoever calls it.
   static imports under each condition, and `npm run test:package` bundles the packed package
   for a browser. Detection and the carriers' names read days and countries from `core/time/day.ts`
   and `core/time/zones.ts`, so a browser that recognizes a number loads no date library.
-- Node loads an adapter when it is first asked for, so a server starts without thousands of
-  modules it may never use. The package's `#registry` import gives Node a copy of the registry
-  whose entries load on first use, which the build writes from the compiled one
-  ([lazy-modules.mjs](scripts/lazy-modules.mjs)). A bundler, which sets the `module` condition,
-  gets the compiled one, where every adapter is an import it can follow.
+- Node loads an adapter or a carrier's status map when it is first asked for, so a server starts
+  without thousands of modules it may never use. The package's `#registry` and `#status-maps`
+  imports give Node a copy of each list whose entries load on first use, which the build writes
+  from the compiled one ([lazy-modules.mjs](scripts/lazy-modules.mjs)). A bundler, which sets the
+  `module` condition, gets the compiled lists, where every module is an import it can follow.
 - `universal-parcel-scraper/places` loads its gazetteer on first use.
   [Its README](places/README.md) explains how a place is chosen.
 - `universal-parcel-scraper/data/*` exposes the generated JSON contracts.
