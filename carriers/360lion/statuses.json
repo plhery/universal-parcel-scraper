@@ -219,6 +219,16 @@
       "note": "The same delivery incident under another code, hours after the courier took the parcel out, the reason in brackets, such as a wrong address: the round did not deliver."
     },
     {
+      "code": "WSD37",
+      "wording": "Disponible en tienda(Paquete disponible para entrega en tienda a cliente.)",
+      "stage": "ready_for_pickup",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The parcel waiting for its recipient at a shop, after a delivery incident and a last round.",
+      "template": "ready_at_shop"
+    },
+    {
       "code": "WSD40",
       "wording": "Inicio de devolución",
       "stage": "returned",

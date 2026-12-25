@@ -165,6 +165,11 @@ describe('360Lion guest adapter', () => {
     expect(undone).toMatchObject({ status: 'unknown', provider_code: 'WARNING', last_update: '2026-03-16T09:00:00-03:00' });
     expect(undone.current_stage).toBeUndefined();
     expect(undone.delivered_at).toBeUndefined();
+    // Left at a shop after its last round, which 360Lion files there too.
+    const shop = filed('WARNING', p => { p.trackItemList.unshift(
+      scan({ occurDate: '2026-03-15 12:00:00', trackCode: 'WSD37', oriDescription: 'Disponible en tienda(Paquete disponible para entrega en tienda a cliente.)' }),
+      scan({ occurDate: '2026-03-14 12:00:00', trackCode: 'WSD06' })); });
+    expect(shop).toMatchObject({ current_stage: 'ready_for_pickup', events: [{ stage: 'ready_for_pickup', stage_source: 'carrier_map' }, { stage: 'out_for_delivery' }, ...shop.events!.slice(2)] });
     for (const unread of ['ALL', 'LOST', 'in_transit', '', 5]) expect(() => filed(unread as string)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     // The page files a parcel out for delivery under no group: its scans decide, as under "Pre-alert".
     const unfiled = (edit: (parcel: ReturnType<typeof fixture>) => void = () => {}) => parseLion(changed(p => { delete p.groupCode; edit(p); }).data, NUMBER);

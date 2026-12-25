@@ -71,6 +71,8 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   ['WSD22', { en: 'Incidencia de entrega', stage: 'failed_attempt' }],
   // The same incident under another code, hours after the courier took the parcel out: "Dirección incorrecta".
   ['WSD25', { en: 'Incidencia de entrega', stage: 'failed_attempt' }],
+  // The parcel left at a shop for its recipient, once the rounds gave up; 360Lion can still file it under "Pre-alert".
+  ['WSD37', { en: 'Disponible en tienda', stage: 'ready_for_pickup' }],
   // The courier's hand-over, the last scan of a parcel filed under "Delivered".
   ['CC', { en: 'entregado', stage: 'delivered' }],
   // The return's start once the last mile gave up, from which 360Lion files the parcel under "Returned".
