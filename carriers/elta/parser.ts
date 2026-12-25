@@ -7,6 +7,7 @@ import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { trackingPlace } from '../../places/trackingLocation.js';
 import { eltaRelayClock, eltaRelayedRow } from './clock.js';
 import { eltaStage, isEltaNotice } from './status.js';
 
@@ -100,7 +101,17 @@ function relayDated(event: CarrierEvent, readAt: number, placeless: boolean): Ca
   return clock ? { ...event, ...clock } : event;
 }
 
-/** Scans newest first, staged, with the item's stage and pickup point. */
+/** The country an item for abroad reached: the destination post's first receipt can name it alone as its station. */
+function destinationCountry(events: readonly CarrierEvent[]): string | null {
+  for (const event of [...events].reverse()) {
+    if (event.description !== 'Arrival in destination country' || !event.location) continue;
+    const { country, place } = trackingPlace(event.location);
+    if (country && !place) return country;
+  }
+  return null;
+}
+
+/** Scans newest first, staged, with the item's stage, destination country and pickup point. */
 function eltaResult(events: CarrierEvent[]): CarrierResult {
   // Newest first, as the trackers list them; equal clocks keep their order.
   if (listsNewestFirst(events) === false) events.reverse();
@@ -128,6 +139,7 @@ function eltaResult(events: CarrierEvent[]): CarrierResult {
       ? events.slice(deciderIndex + 1).find(event => event.stage === 'ready_for_pickup' && !isEltaNotice(event.description!))
       : undefined;
   const point = waiting?.location ?? '';
+  const destination = destinationCountry(events);
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -137,6 +149,7 @@ function eltaResult(events: CarrierEvent[]): CarrierResult {
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

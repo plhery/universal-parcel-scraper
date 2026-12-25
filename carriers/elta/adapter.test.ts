@@ -106,6 +106,12 @@ describe('ELTA tracking adapter', () => {
       ['Shipment in transit', Date.parse('2026-01-09T18:24:00Z')],
       ['Label printed by customer', Date.parse('2026-01-08T10:12:00Z')],
     ]);
+    // The arrival can name the country as its station: the item's destination, which moves no clock.
+    expect(result).not.toHaveProperty('destination_country');
+    abroad[0].response.out_status[1]!.out_station = 'GERMANY';
+    const named = await createTracker({ fetcher, providers: [], env: {} }).track({ number: COLLECTED, carrier: 'elta' }, { budgetMs: 3000 });
+    expect(named.result.destination_country).toBe('DE');
+    expect(named.result.events.map(event => event.time)).toEqual(answer.result.events.map(event => event.time));
     // ELTA Courier's copy names the destination country, in Greek, and the airport's office.
     expect(parseEltaCourier({ status: 1, result: { [COLLECTED]: { status: 1, result: [
       { date: '15-01-2026', time: '10:20', place: 'ΓΕΡΜΑΝΙΑ', status: 'Άφιξη σε χώρα προορισμού' },

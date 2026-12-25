@@ -55,8 +55,9 @@ ELTA takes from the postal union's network are on UTC+3 all year, Athens' summer
 without a station, the sender's label aside, and the airport's arrival and dispatch abroad. In
 winter a destination post's arrival is written three hours ahead of UTC, neither on Athens' clock
 nor on the destination's, so the adapter dates those rows on UTC+3 and keeps their wall clock. A
-reading that would put a row after the reply is left as a wall time. ELTA Courier's tracker names
-the destination country as those rows' station.
+reading that would put a row after the reply is left as a wall time. The arrival in the destination
+country can name that country as its station, which gives the item's destination; ELTA Courier's
+tracker names it in Greek, which is not read.
 
 The pickup point is the station, a post office or a courier agency, named by the scan that made
 the item ready for collection, while it waits there or once it was collected there.
