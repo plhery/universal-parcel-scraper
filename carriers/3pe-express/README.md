@@ -32,6 +32,10 @@ separate English fields; those come from the tracking page's script.
   its wall clock in `local_time`. The ERP stamps "Delivery Failed" with its own +8 beside the last
   mile's rows in their town's offset, which would put it before the round, so that row keeps its
   wall clock too. Wall clocks are put in order on the offset of the nearest scan that states one.
+- An agent's remarks in Chinese come without an offset, at "CN" and then at the country ahead, "US".
+  Its staff type them in China: on an American clock, "goods collected, handed to the last mile on
+  the next working day" would follow UPS's own scans. So a remark at a country ahead is an instant
+  on China's clock.
 - Scans are free text in Chinese or English with the ERP's code. The wording decides, by
   [statuses.json](statuses.json) and then the shared wording rules, because the last mile's rounds
   can come under the code of a movement; the code stages a wording neither knows, such as an agent's

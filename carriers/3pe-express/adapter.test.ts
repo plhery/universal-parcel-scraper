@@ -87,6 +87,20 @@ describe('3PE Express', () => {
     expect(parseThreePeReply(withRow({ detail: { guoJia: 'nowhere' } }), '3PE0100000000017')).not.toHaveProperty('destination_country');
   });
 
+  it('dates an agent’s remark in Chinese at the country ahead on China’s clock', () => {
+    const remark = (row: object) => {
+      const { time, local_time } = parseThreePeReply(withRow({ trackDetailList: [{ trackTime: '2026-03-06 09:30:00', ...row }] }), '3PE0100000000017').events![0]!;
+      return time ?? local_time;
+    };
+    const wording = '已抵达目的地，等待通知提货';
+    expect(remark({ description: wording, location: 'US' })).toBe('2026-03-06T01:30:00.000Z');
+    expect(remark({ description: wording, location: 'US', timezone: -5 })).toBe('2026-03-06T14:30:00.000Z');
+    // At home its wall clock says the same, and at a town or in English the clock is the place's.
+    for (const row of [{ description: wording, location: 'CN' }, { description: wording, location: 'Example City, NJ 00000' }, { description: 'Import Scan', location: 'US' }]) {
+      expect(remark(row)).toBe('2026-03-06T09:30:00');
+    }
+  });
+
   it('writes a place’s end once, and an origin airport by its city', () => {
     const place = (location: string) => parseThreePeReply(withRow({ trackDetailList: [{ trackTime: '2026-03-06 16:05:00', description: 'Import Scan', location }] }), '3PE0100000000017').events![0]!.location;
     expect(['BUD BUD', 'Example City, NJ 00000 NJ 00000', 'EXAMPLE CITY,TX,US EXAMPLE CITY,TX,US', 'JAMAICA United States ', 'New York NY 00000'].map(place))
