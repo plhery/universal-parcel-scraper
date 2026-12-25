@@ -157,6 +157,31 @@ describe('private delivery details', () => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
 
+  it.each([
+    'Exampletown Ohio 00000, Delivery in progress',
+    'Example Falls New Mexico 00000-0000, Delivery in progress',
+    'Example Road New Brunswick A0A0A0, Delivery in progress',
+    'Exampletown Ohio 00000, Accepted at logistics carrier Regional Destination Facility',
+    'Exampletown Ohio 00000, Arrive at the last mile sorting and distribution center',
+    'Exampletown Ohio 00000, Leaving the sorting center',
+    'Example-ku Exampletown1-02-03 0000000 Arrived at the facility',
+  ])('finds the postcode of the recipient in "%s"', (text) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(true);
+  });
+
+  it.each([
+    'Delivery in progress',
+    'Exampletown Ohio, Delivery in progress',
+    'Exampletown, OH 00000',
+    'Exampletown Ohio 00000, Departed USPS Regional Facility',
+    'Arrived at facility 00000, Exampletown',
+    'Parcel 1 of 2, delivery in progress',
+    'Out for delivery, call 03-0000-0000',
+    'Arrived on 2026-03-02 0800, Example Hub',
+  ])('finds no postcode of the recipient in "%s"', (text) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(false);
+  });
+
   it('tells a code from a name or a door number', () => {
     for (const text of ['Out for delivery, PIN 4821', '快件已到达驿站，取件码：12-3-4567', 'Code de retrait 4821', 'Abholcode 123456']) {
       expect(holdsCollectionCode(text), text).toBe(true);
