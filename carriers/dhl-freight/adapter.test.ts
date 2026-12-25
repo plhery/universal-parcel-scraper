@@ -80,6 +80,12 @@ describe('DHL Freight HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/00012345678|900000001|1\.2|pallet|captcha/i);
   });
 
+  it('keeps only the country where a consignment is booked at the company itself', () => {
+    const result = parse(withRows(row('Consignment created', 'SE-DHL FREIGHT (SWEDEN)', '02.03.2026')
+      + row('Received at terminal', 'SE-PROVSTAD', '02.03.2026 17:40')), DELIVERED);
+    expect(result.events!.map((event) => event.location)).toEqual(['PROVSTAD, SE', 'SE']);
+  });
+
   it('names the shipment by its order code, with its packages when the page lists as many as it counts', () => {
     expect(parse(fixture('delivered'), '900000001')).toMatchObject({ shipment_number: 'SMPDL0000001',
       piece_numbers: ['JND00000000000000017', 'JND00000000000000024'] });

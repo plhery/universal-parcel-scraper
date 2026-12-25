@@ -32,7 +32,8 @@ Tracked through ActiveTracing's own search.
 - A row's date is the terminal's wall clock to the minute, with no zone, or only a day. Both
   stay `local_time`.
 - Terminals are written `DE-KOBLENZ`; the adapter turns them into `KOBLENZ, DE`. The
-  out-for-delivery and delivery rows name no terminal.
+  out-for-delivery and delivery rows name no terminal. A consignment booked at the company
+  itself, `SE-DHL FREIGHT (SWEDEN)`, keeps only the country.
 - The page shows no status codes, so the sentence stages a row. `Out for Collection` means a
   driver is on the way to the shipper and stays registered.
 - `Receiver notified` can announce a delivery or say a parcel waits to be collected. On a Service
