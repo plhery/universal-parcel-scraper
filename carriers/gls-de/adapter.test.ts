@@ -48,7 +48,7 @@ describe('GLS Germany', () => {
     expect(result).toMatchObject({ status: 'delivered', timezone: 'Europe/Berlin', expected_delivery: null, canonical_tracking_number: NUMBER });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'in_transit']);
     expect(result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n01067 Example Town', signed_by: 'NEIGHBOUR EXAMPLE' });
-    expect(result.events?.[0]?.location).toBe('Germany Berlin, 01067');
+    expect(result.events?.[0]?.location).toBe('01067 Berlin, Germany');
     const detail = new URL(String(fetcher.mock.calls[1]![0]));
     expect(detail.pathname).toContain(`/rstt028/${NUMBER}`);
     expect(detail.searchParams.get('postalCode')).toBe('01067');
@@ -511,6 +511,13 @@ describe('GLS Germany in the reader\'s language', () => {
     expect(policy.matches!(scan('Paczka doręczona'), scan('Le colis est livré.'))).toBe(true);
     expect(policy.matches!(scan('The parcel was released by customs.'), scan('Zxq.'))).toBe(false);
     expect(policy.matches!(stored, stored)).toBe(false);
+    // The same words at a place stored with its country before its town, with a postcode or not.
+    expect(policy.matches!(scan(stored.description, 'Sampletown, Germany'), stored)).toBe(true);
+    expect(policy.matches!(scan(stored.description, '99999 Sampletown, Germany'), stored)).toBe(true);
+    expect(policy.matches!(scan('Le colis est livré.', '99999 Sampletown, Germany'), scan(stored.description, 'Germany Sampletown, 99999'))).toBe(true);
+    expect(policy.matches!(scan(stored.description, '99999 Sampletown, Germany'), scan(stored.description, 'Germany Sampletown, 88888'))).toBe(false);
+    expect(policy.matches!(scan(stored.description, 'Otherville, Germany'), stored)).toBe(false);
+    expect(policy.matches!(scan('The parcel was handed over to GLS.', 'Sampletown, Germany'), stored)).toBe(false);
     for (const carrierId of ['gls-ch', 'gls-at', 'gls-pl']) {
       const other = sameInstantIdentityPolicy(carrierId, { supportsScanMatching: true })!;
       expect(other).toMatchObject({ sourceCarrierId: carrierId, storedSources: [carrierId], matchEachScan: true });

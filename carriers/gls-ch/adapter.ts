@@ -348,21 +348,19 @@ function parseEventTime(dateValue: unknown, timeValue: unknown): {
   return parsed.isValid && iso ? { iso, timestamp: parsed.toMillis() } : null;
 }
 
-/** Where a scan was made: the ParcelShop or locker when it names one, its country and town. */
-function scanPlace(raw: JsonObject): string {
+/**
+ * Where a scan was made: the ParcelShop or locker when it names one, its town, with its postcode before it when `postcode`
+ * asks for it, and its country. The street is left to the parcel's delivery address.
+ */
+function scanPlace(raw: JsonObject, postcode = false): string {
   if (!isRecord(raw.address)) return '';
-  const shop = text(raw.address.parcelShopName ?? raw.address.shopName ?? raw.parcelShop, 200);
-  return [shop, plainText(raw.address.countryName, 80), plainText(raw.address.city, 120)]
+  const { address } = raw;
+  const shop = text(address.parcelShopName ?? address.shopName ?? raw.parcelShop, 200);
+  const code = postcode && isRecord(address.postalArea) ? plainText(address.postalArea.postalCodeDisplay, 16) : '';
+  return [shop, [code, plainText(address.city, 120)].filter(Boolean).join(' '), plainText(address.countryName, 80)]
     .filter(Boolean)
-    .join(' ')
+    .join(', ')
     .slice(0, 200);
-}
-
-/** That place, then its postcode as a part of its own. The street is left to the parcel's delivery address. */
-function eventLocation(raw: JsonObject): string {
-  const place = scanPlace(raw);
-  const area = isRecord(raw.address) && isRecord(raw.address.postalArea) ? raw.address.postalArea : {};
-  return [place, plainText(area.postalCodeDisplay, 16)].filter(Boolean).join(', ');
 }
 
 /** An address of the reply: its street and number, then its postcode and town, each part when given. */
@@ -448,7 +446,7 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
     const description = plainText(raw.evtDscr) || plainText(raw.description);
     const time = parseEventTime(raw.date, raw.time);
     if (!description || !time) return;
-    const location = eventLocation(raw);
+    const location = scanPlace(raw, true);
     const code = text(raw.evtNo ?? raw.code, 32);
     const identity = JSON.stringify([time.iso, location, description, code]);
     if (seen.has(identity)) return;

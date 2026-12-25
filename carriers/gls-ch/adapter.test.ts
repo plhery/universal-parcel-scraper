@@ -174,13 +174,13 @@ describe('GLS Switzerland response normalization', () => {
     for (const detail of ['Jane Example', 'Example Street']) expect(viewerText(result)).not.toContain(detail);
     expect(result.events).toEqual([{
       time: '2026-06-19T10:59:00+02:00',
-      location: 'Switzerland Zurich, 8000',
+      location: '8000 Zurich, Switzerland',
       description: 'The parcel has been delivered.',
       stage: 'delivered',
       provider_code: '0.100',
     }, {
       time: '2026-06-18T08:14:00+02:00',
-      location: 'Switzerland Zurich',
+      location: 'Zurich, Switzerland',
       description: 'The parcel has reached the final parcel center.',
       stage: 'in_transit',
       provider_code: '2.0',
@@ -315,8 +315,8 @@ describe('GLS Switzerland response normalization', () => {
     expect(pickup({ ...shop, parcelShop: { address: { ...address, street1: '' } } })).toBe('Kiosk Altstetten');
     expect(pickup({ ...shop, parcelShop: { address: { ...address, postalArea: null } } })).toBe('Kiosk Altstetten');
     expect(pickup({ ...shop, parcelShop: { address: { ...address, name1: '' } } }))
-      .toBe('GLS ParcelShop Zurich Altstetten Switzerland Zurich');
-    expect(pickup({ ...shop, parcelShop: undefined })).toBe('GLS ParcelShop Zurich Altstetten Switzerland Zurich');
+      .toBe('GLS ParcelShop Zurich Altstetten, Zurich, Switzerland');
+    expect(pickup({ ...shop, parcelShop: undefined })).toBe('GLS ParcelShop Zurich Altstetten, Zurich, Switzerland');
     // The shop where the sender handed the parcel in is not the one it waits at.
     const [waits, round] = shop.history as JsonObject[];
     const handedIn = { ...round, status: undefined, date: '2026-01-02', evtDscr: 'The parcel has reached the Parcelshop.', address: { city: 'Bern', countryName: 'Switzerland', parcelShopName: 'GLS ParcelShop Musterladen' } };

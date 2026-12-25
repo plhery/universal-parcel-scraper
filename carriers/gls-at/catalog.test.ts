@@ -36,12 +36,12 @@ describe('GLS Austria', () => {
       destination_country: 'AT',
     } });
     expect(answer.result.events.map((event) => [event.stage, event.location, event.time])).toEqual([
-      ['delivered', 'Austria Hagenbrunn', '2026-09-16T11:05:12+02:00'],
-      ['out_for_delivery', 'Austria Hagenbrunn', '2026-09-16T06:48:30+02:00'],
-      ['in_transit', 'Austria Hagenbrunn', '2026-09-16T04:12:09+02:00'],
-      ['in_transit', 'Germany Neuenstein', '2026-09-15T19:40:55+02:00'],
-      ['accepted', 'Germany Neuenstein', '2026-09-15T15:22:01+02:00'],
-      ['registered', 'Germany Neuenstein', '2026-09-14T18:03:47+02:00'],
+      ['delivered', 'Hagenbrunn, Austria', '2026-09-16T11:05:12+02:00'],
+      ['out_for_delivery', 'Hagenbrunn, Austria', '2026-09-16T06:48:30+02:00'],
+      ['in_transit', 'Hagenbrunn, Austria', '2026-09-16T04:12:09+02:00'],
+      ['in_transit', 'Neuenstein, Germany', '2026-09-15T19:40:55+02:00'],
+      ['accepted', 'Neuenstein, Germany', '2026-09-15T15:22:01+02:00'],
+      ['registered', 'Neuenstein, Germany', '2026-09-14T18:03:47+02:00'],
     ]);
     expect(answer.result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n9999 Example Town', signed_by: 'Jane Example' });
     expect(JSON.stringify(answer.result)).not.toMatch(/private/);

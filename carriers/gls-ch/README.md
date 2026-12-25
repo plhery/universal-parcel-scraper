@@ -106,7 +106,8 @@ upstream error.
   with `#`, leaves empty or words as another step stays English, as the Spanish hand-over, which
   reads as the registration before it. The status map reads a sentence of another language as its
   English, and a scan worded in one language takes over the row stored in another at the same
-  instant and place (`identity.ts`, for GLS Switzerland, Germany, Austria and Poland).
+  instant and place (`identity.ts`, for GLS Switzerland, Germany, Austria and Poland). So does a scan
+  whose row was stored with the country before the town, "Germany Dortmund".
 - The express service's start centre, hubs and destination centre are transit, and its "in the
   delivery vehicle and will be delivered at the agreed time" is the round, not a forecast.
   "Failed locker booking: Redirection to Parcelshop" sends the parcel on to a ParcelShop it has
@@ -169,7 +170,7 @@ upstream error.
   overview, never logged.
 - The detail gives the recipient's name and address (`receiver_name`, `receiver_address`)
   and, once delivered, who signed (`signed_by`). A scan's location holds its ParcelShop's
-  name, country, town and postcode; its street is left out, as are the phone number,
+  name, postcode, town and country, "Dortmund, Germany"; its street is left out, as are the phone number,
   whose owner GLS does not say, and the references.
 
 ## Rejected approaches

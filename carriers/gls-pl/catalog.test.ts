@@ -32,11 +32,11 @@ describe('GLS Poland', () => {
       delivered_at: '2026-09-15T10:20:00+02:00', weight_kg: 1.4, expected_delivery: null,
     } });
     expect(answer.result.events.map((event) => [event.stage, event.location, event.provider_code])).toEqual([
-      ['delivered', 'Poland Gniezno', '0.100'],
-      ['out_for_delivery', 'Poland Gniezno', '0.0'],
-      ['in_transit', 'Poland Gniezno', '2.0'],
-      ['in_transit', 'Poland Strykow', '2.0'],
-      ['registered', 'Poland Strykow', '3.0'],
+      ['delivered', 'Gniezno, Poland', '0.100'],
+      ['out_for_delivery', 'Gniezno, Poland', '0.0'],
+      ['in_transit', 'Gniezno, Poland', '2.0'],
+      ['in_transit', 'Strykow, Poland', '2.0'],
+      ['registered', 'Strykow, Poland', '3.0'],
     ]);
     expect(answer.result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n00-000 Example Town', signed_by: 'Jane Example' });
     expect(JSON.stringify(answer.result)).not.toMatch(/private|\+48/);
