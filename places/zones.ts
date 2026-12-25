@@ -2,7 +2,8 @@
  * The clocks `countryTimeZone` (core/time) leaves out: countries whose code is
  * also a US state's or a Swiss canton's, and countries keeping several zones,
  * each zone with its principal place, from the tz database's zone.tab. Spain
- * and Portugal are here too, for the Canaries and the Azores.
+ * and Portugal are here too, for the Canaries and the Azores, and Kosovo,
+ * whose code zone.tab doesn't know.
  */
 import { canadaProvinceTimeZone, countryTimeZone, usStateTimeZone } from '../core/time/zones.js';
 
@@ -12,7 +13,7 @@ const SINGLE_CLOCKS: Readonly<Record<string, string>> = {
   MD: 'Europe/Chisinau', ME: 'Europe/Podgorica', MO: 'Asia/Macau', MP: 'Pacific/Saipan',
   MS: 'America/Montserrat', NC: 'Pacific/Noumea', NE: 'Africa/Niamey', NU: 'Pacific/Niue',
   PA: 'America/Panama', PE: 'America/Lima', PR: 'America/Puerto_Rico', SC: 'Indian/Mahe',
-  SD: 'Africa/Khartoum', TN: 'Africa/Tunis', VA: 'Europe/Vatican', VI: 'America/St_Thomas',
+  SD: 'Africa/Khartoum', TN: 'Africa/Tunis', VA: 'Europe/Vatican', VI: 'America/St_Thomas', XK: 'Europe/Belgrade',
   YT: 'Indian/Mayotte',
 };
 
@@ -45,20 +46,14 @@ const COUNTRY_CLOCKS: Readonly<Record<string, readonly Clock[]>> = {
     ['America/Creston', 49.1, -116.5], ['America/Dawson_Creek', 55.8, -120.2],
     ['America/Fort_Nelson', 58.8, -122.7], ['America/Whitehorse', 60.7, -135.1], ['America/Dawson', 64.1, -139.4]],
   CD: [['Africa/Kinshasa', -4.3, 15.3], ['Africa/Lubumbashi', -11.7, 27.5]],
-  // Los Lagos, Chiloé included, keeps Santiago's clock but lies nearer Coyhaique than Santiago, so
-  // Santiago's clock takes a second place there, at Puerto Montt.
-  CL: [['America/Santiago', -33.5, -70.7], ['America/Santiago', -41.5, -72.9], ['America/Coyhaique', -45.6, -72.1],
-    ['America/Punta_Arenas', -53.1, -70.9], ['Pacific/Easter', -27.1, -109.4]],
+  CL: [['America/Santiago', -33.5, -70.7], ['America/Coyhaique', -45.6, -72.1], ['America/Punta_Arenas', -53.1, -70.9],
+    ['Pacific/Easter', -27.1, -109.4]],
   EC: [['America/Guayaquil', -2.2, -79.8], ['Pacific/Galapagos', -0.9, -89.6]],
   ES: [['Europe/Madrid', 40.4, -3.7], ['Atlantic/Canary', 28.1, -15.4]],
   FM: [['Pacific/Chuuk', 7.4, 151.8], ['Pacific/Pohnpei', 7, 158.2], ['Pacific/Kosrae', 5.3, 163]],
   GL: [['America/Nuuk', 64.2, -51.7], ['America/Danmarkshavn', 76.8, -18.7], ['America/Scoresbysund', 70.5, -22],
     ['America/Thule', 76.6, -68.8]],
-  // The east of Java and the Moluccas lie nearer another clock's principal place than their own's, so these clocks take
-  // second places around them: Jember, and on Makassar's, Denpasar, Banjarmasin, Balikpapan and Manado.
-  ID: [['Asia/Jakarta', -6.2, 106.8], ['Asia/Jakarta', -8.2, 113.7], ['Asia/Pontianak', 0, 109.3], ['Asia/Pontianak', -2.2, 113.9],
-    ['Asia/Makassar', -5.1, 119.4], ['Asia/Makassar', -8.7, 115.2], ['Asia/Makassar', -3.3, 114.6], ['Asia/Makassar', -1.3, 116.8],
-    ['Asia/Makassar', 1.5, 124.8], ['Asia/Jayapura', -2.5, 140.7], ['Asia/Jayapura', -3.7, 128.2], ['Asia/Jayapura', 0.8, 127.4]],
+  ID: [['Asia/Jakarta', -6.2, 106.8], ['Asia/Pontianak', 0, 109.3], ['Asia/Makassar', -5.1, 119.4], ['Asia/Jayapura', -2.5, 140.7]],
   KI: [['Pacific/Tarawa', 1.4, 173], ['Pacific/Kanton', -2.8, -171.7], ['Pacific/Kiritimati', 1.9, -157.3]],
   MH: [['Pacific/Majuro', 7.2, 171.2], ['Pacific/Kwajalein', 9.1, 167.3]],
   MN: [['Asia/Ulaanbaatar', 47.9, 106.9], ['Asia/Hovd', 48, 91.7]],
@@ -71,9 +66,7 @@ const COUNTRY_CLOCKS: Readonly<Record<string, readonly Clock[]>> = {
   PG: [['Pacific/Port_Moresby', -9.5, 147.2], ['Pacific/Bougainville', -6.2, 155.6]],
   PS: [['Asia/Gaza', 31.5, 34.5], ['Asia/Hebron', 31.5, 35.1]],
   PT: [['Europe/Lisbon', 38.7, -9.1], ['Atlantic/Madeira', 32.6, -16.9], ['Atlantic/Azores', 37.7, -25.7]],
-  // The North Caucasus keeps Moscow's clock but lies nearer Astrakhan than Volgograd, so Moscow's
-  // clock takes a second place there, at Grozny.
-  RU: [['Europe/Kaliningrad', 54.7, 20.5], ['Europe/Moscow', 55.8, 37.6], ['Europe/Moscow', 43.3, 45.7], ['Europe/Kirov', 58.6, 49.6],
+  RU: [['Europe/Kaliningrad', 54.7, 20.5], ['Europe/Moscow', 55.8, 37.6], ['Europe/Kirov', 58.6, 49.6],
     ['Europe/Volgograd', 48.7, 44.4], ['Europe/Astrakhan', 46.4, 48], ['Europe/Saratov', 51.6, 46],
     ['Europe/Ulyanovsk', 54.3, 48.4], ['Europe/Samara', 53.2, 50.1], ['Asia/Yekaterinburg', 56.9, 60.6],
     ['Asia/Omsk', 55, 73.4], ['Asia/Novosibirsk', 55, 82.9], ['Asia/Barnaul', 53.4, 83.8],
@@ -124,12 +117,46 @@ const BRAZIL_STATE_ZONES: Readonly<Record<string, string>> = {
   SP: 'America/Sao_Paulo',
 };
 
-// The Mexican states off Mexico City's clock, by the code US freight carriers print. The border
-// strips that keep US daylight saving time are a minority of their states.
-const MEXICO_STATE_ZONES: Readonly<Record<string, string>> = {
-  BC: 'America/Tijuana', BS: 'America/Mazatlan', NA: 'America/Mazatlan', SI: 'America/Mazatlan',
-  SO: 'America/Hermosillo', CH: 'America/Chihuahua', QR: 'America/Cancun',
+// Mexican states by the code US freight carriers print, each on its majority zone.
+const MEXICO_STATE_ZONES = byRegion({
+  'America/Mexico_City': 'AG CL CS CX DF EM GR GT HG JA MI MO OA PU QT SL TB TL VE ZA', 'America/Merida': 'CM YU',
+  'America/Monterrey': 'CO DG NL TM', 'America/Chihuahua': 'CH', 'America/Mazatlan': 'BS NA SI', 'America/Hermosillo': 'SO',
+  'America/Tijuana': 'BC', 'America/Cancun': 'QR',
+});
+
+// Regions by GeoNames' codes, as the tz database draws their clocks, in countries where many a region lies nearer another
+// clock's principal place than its own's. Yakutia (RU 63), with three clocks, and Valparaíso (CL 01), with Easter Island, are
+// left to the nearest one.
+const CODED_REGION_ZONES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  CD: byRegion({
+    'Africa/Kinshasa': '02 06 08 19 20 24 25 26 28 31', 'Africa/Lubumbashi': '04 10 11 12 13 14 15 16 17 18 21 22 23 27 29 30',
+  }),
+  CL: byRegion({
+    'America/Santiago': '03 04 05 06 07 08 11 12 14 15 16 17 18', 'America/Coyhaique': '02', 'America/Punta_Arenas': '10',
+  }),
+  ID: byRegion({
+    'Asia/Jakarta': '01 03 04 05 07 08 10 15 24 26 30 32 33 35 37 40', 'Asia/Pontianak': '11 13',
+    'Asia/Makassar': '02 12 14 17 18 21 22 31 34 38 41 42', 'Asia/Jayapura': '28 29 36 39 PD PE PS PT',
+  }),
+  MN: byRegion({ 'Asia/Ulaanbaatar': '01 02 06 07 08 09 10 11 13 14 15 16 17 18 20 21 23 24 25', 'Asia/Hovd': '03 12 19' }),
+  PG: byRegion({ 'Pacific/Port_Moresby': '01 02 03 04 05 06 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22', 'Pacific/Bougainville': '07' }),
+  RU: byRegion({
+    'Europe/Moscow': `01 06 09 10 12 16 17 19 21 22 24 25 27 28 34 37 38 41 42 43 45 46 47 48 49 50 51 52 56 57 60 61 62 66 68 69 70
+      72 73 76 77 83 85 86 88`, 'Europe/Kaliningrad': '23', 'Europe/Kirov': '33', 'Europe/Volgograd': '84',
+    'Europe/Astrakhan': '07', 'Europe/Saratov': '67', 'Europe/Ulyanovsk': '81', 'Europe/Samara': '65 80',
+    'Asia/Yekaterinburg': '08 13 32 40 55 71 78 87 90', 'Asia/Omsk': '54', 'Asia/Novosibirsk': '53', 'Asia/Barnaul': '03 04',
+    'Asia/Tomsk': '75', 'Asia/Novokuznetsk': '29', 'Asia/Krasnoyarsk': '31 79 91', 'Asia/Irkutsk': '11 20', 'Asia/Chita': '93',
+    'Asia/Yakutsk': '05', 'Asia/Vladivostok': '30 59 89', 'Asia/Sakhalin': '64', 'Asia/Magadan': '44', 'Asia/Kamchatka': '92',
+    'Asia/Anadyr': '15',
+  }),
 };
+
+/** The countries whose towns take their region's clock; in the others of several, the nearest principal place's. */
+export const REGION_CLOCK_COUNTRIES: ReadonlySet<string> = new Set(['US', 'CA', 'AU', 'BR', 'MX', ...Object.keys(CODED_REGION_ZONES)]);
+
+function byRegion(zones: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
+  return Object.fromEntries(Object.entries(zones).flatMap(([zone, regions]) => regions.split(/\s+/).map((region) => [region, zone])));
+}
 
 /** The zone of a state or province, by country and postal code, where a country has several. */
 export function regionZone(country: string, region: string): string | null {
@@ -138,23 +165,27 @@ export function regionZone(country: string, region: string): string | null {
   if (country === 'AU') return AUSTRALIA_STATE_ZONES[region] ?? null;
   if (country === 'BR') return BRAZIL_STATE_ZONES[region] ?? null;
   if (country === 'MX') return MEXICO_STATE_ZONES[region] ?? null;
-  return null;
+  return CODED_REGION_ZONES[country]?.[region] ?? null;
 }
 
 // States and provinces part of which keeps another clock than the one most of their people do.
 const SPLIT_REGIONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
   US: {
-    AK: ['America/Adak'], AZ: ['America/Denver'], FL: ['America/Chicago'], ID: ['America/Los_Angeles'],
+    AK: ['America/Adak'], AL: ['America/New_York'], AZ: ['America/Denver'], FL: ['America/Chicago'], ID: ['America/Los_Angeles'],
     IN: ['America/Chicago'], KS: ['America/Denver'], KY: ['America/Chicago'], MI: ['America/Chicago'],
-    ND: ['America/Denver'], NE: ['America/Denver'], OR: ['America/Boise'], SD: ['America/Denver'],
+    ND: ['America/Denver'], NE: ['America/Denver'], NV: ['America/Denver'], OR: ['America/Boise'], SD: ['America/Denver'],
     TN: ['America/New_York'], TX: ['America/Denver'],
   },
   CA: {
-    BC: ['America/Edmonton', 'America/Creston'], NL: ['America/Goose_Bay'], NU: ['America/Winnipeg', 'America/Edmonton'],
+    BC: ['America/Edmonton', 'America/Creston'], NL: ['America/Goose_Bay'], NU: ['America/Rankin_Inlet', 'America/Cambridge_Bay'],
     ON: ['America/Winnipeg'], QC: ['America/Halifax', 'America/Blanc-Sablon'], SK: ['America/Edmonton'],
   },
   AU: { NSW: ['Australia/Broken_Hill'] },
-  BR: { AM: ['America/Eirunepe'] },
+  BR: { AM: ['America/Eirunepe'], PE: ['America/Noronha'] },
+  MX: {
+    CH: ['America/Ciudad_Juarez', 'America/Ojinaga'], CO: ['America/Matamoros'], NA: ['America/Bahia_Banderas'], NL: ['America/Matamoros'],
+    TM: ['America/Matamoros'],
+  },
 };
 
 // Florida's line between Eastern and Central time (49 CFR 71.5(f)): down the Apalachicola River from
@@ -227,6 +258,70 @@ const INDIANA_SOUTHWEST_CENTRAL = [
   [38.416, -88.5]
 ] as const;
 
+// The minor parts of the other split states and provinces, [latitude, longitude], each ring closed beyond their borders.
+// In the US as 49 CFR 71 lists the counties, on the same outlines: Idaho north of the Salmon River; Oregon's Malheur County
+// but its southern strip; Michigan's Gogebic, Iron, Dickinson and Menominee; Kansas's Sherman, Wallace, Greeley and Hamilton;
+// Nebraska's west, with Cherry County west of Crookston; the Dakotas' south-west but two towns on Central time, Fort Pierre
+// in South Dakota's Stanley County, by custom, and Watford City in North Dakota's McKenzie County. Alabama's towns beside
+// Columbus, Georgia, go by its clock, and West Wendover by Utah's. Elsewhere as the tz database draws them: British
+// Columbia's East Kootenay, Ontario west of 90°W, Labrador but its south-east coast, the Magdalen Islands, Nunavut west of
+// Hudson Bay, Broken Hill, Fernando de Noronha, and in Mexico the border towns that keep US daylight saving time and
+// Bahía de Banderas.
+const MINOR_PARTS: Readonly<Record<string, readonly { readonly zone: string; readonly ring: readonly (readonly [number, number])[] }[]>> = {
+  'US-ID': [{ zone: 'America/Los_Angeles', ring: [[49.5, -118], [45.46, -118], [45.46, -114.5], [46.5, -114.2], [49.5, -114.2]] }],
+  'US-OR': [{ zone: 'America/Boise', ring: [
+    [44.3, -116.5], [44.3, -117.49], [44.39, -117.49], [44.45, -117.59], [44.44, -117.97], [44.27, -118.15], [44.26, -118.23],
+    [42.45, -118.21], [42.45, -116.5],
+  ] }],
+  'US-MI': [{ zone: 'America/Chicago', ring: [
+    [47.2, -89.89], [46.59, -89.87], [46.59, -89.74], [46.51, -89.74], [46.51, -89.36], [46.33, -89.37], [46.33, -88.99],
+    [46.42, -88.99], [46.42, -88.12], [46.25, -88.12], [46.25, -87.62], [45.99, -87.62], [45.98, -87.37], [45.9, -87.33],
+    [45.55, -87.33], [45.55, -87], [44.9, -87], [44.9, -91], [47.2, -91],
+  ] }],
+  'US-KS': [{ zone: 'America/Denver', ring: [
+    [39.57, -103], [39.57, -101.39], [39.13, -101.39], [39.13, -101.48], [38.7, -101.48], [38.7, -101.57], [37.74, -101.53], [37.74, -103],
+  ] }],
+  'US-NE': [{ zone: 'America/Denver', ring: [
+    [43.5, -100.85], [42.09, -100.85], [41.74, -100.84], [41.74, -101.41], [41.4, -101.41], [41.4, -101.27], [41.05, -101.25],
+    [40.7, -101.25], [40.7, -101.34], [39.5, -101.32], [39.5, -105], [43.5, -105],
+  ] }],
+  'US-SD': [{ zone: 'America/Denver', ring: [
+    [46.5, -100.5], [45.94, -100.5], [45.87, -100.39], [45.71, -100.31], [45.67, -100.32], [45.65, -100.41], [45.53, -100.49],
+    [45.5, -100.36], [45.38, -100.27], [45.02, -100.28], [45.01, -100.41], [44.88, -100.39], [44.76, -100.54], [44.83, -100.7],
+    [44.76, -100.74], [44.78, -100.91], [44.72, -101.02], [44.75, -101.14], [44.17, -101.17], [44.17, -101.05], [43.84, -101.06],
+    [43.79, -101.23], [42.5, -101.23], [42.5, -105], [46.5, -105],
+  ] }],
+  'US-ND': [{ zone: 'America/Denver', ring: [
+    [47.33, -105], [47.33, -103.1], [47.67, -103.1], [47.67, -102.64], [47.82, -102.64], [47.75, -102.27], [47.58, -102.2],
+    [47.33, -102.21], [47.33, -102.14], [46.98, -102.1], [46.72, -102.1], [46.72, -101.72], [46.63, -101.72], [46.63, -101.3],
+    [46.37, -101.3], [46.37, -101.05], [46.28, -101.03], [46.15, -101.19], [46.05, -101.49], [46.01, -101.66], [46.07, -101.85],
+    [46.05, -102], [45.5, -102], [45.5, -105],
+  ] }],
+  'US-AL': [{ zone: 'America/New_York', ring: [[33, -85.21], [32.7, -85.21], [32.55, -85.12], [32.2, -85.08], [32.2, -84.8], [33, -84.8]] }],
+  'US-NV': [{ zone: 'America/Denver', ring: [[40.9, -114.2], [40.6, -114.2], [40.6, -113.9], [40.9, -113.9]] }],
+  'CA-BC': [{ zone: 'America/Edmonton', ring: [[48.9, -116.35], [50.5, -116.4], [51, -117.2], [52, -117.6], [52, -113], [48.9, -113]] }],
+  'CA-ON': [{ zone: 'America/Winnipeg', ring: [[57, -96], [57, -90], [49.1, -90], [49.1, -92.2], [47.9, -92.2], [47.9, -96]] }],
+  'CA-NL': [{ zone: 'America/Goose_Bay', ring: [[62, -70], [52, -70], [52, -57.5], [53.2, -57.2], [53.2, -55], [62, -55]] }],
+  'CA-QC': [{ zone: 'America/Halifax', ring: [[48, -62.4], [47.1, -62.4], [47.1, -61], [48, -61]] }],
+  'CA-NU': [
+    { zone: 'America/Cambridge_Bay', ring: [[85, -102], [70.5, -102], [70.5, -88], [67.5, -88], [67.5, -102], [59, -102], [59, -125], [85, -125]] },
+    { zone: 'America/Rankin_Inlet', ring: [[67.5, -102], [67.5, -85.5], [59, -85.5], [59, -102]] },
+    { zone: 'America/Rankin_Inlet', ring: [[78, -102], [78, -88], [72, -88], [72, -102]] },
+  ],
+  'AU-NSW': [{ zone: 'Australia/Broken_Hill', ring: [[-31.3, 140.9], [-31.3, 141.9], [-32.4, 141.9], [-32.4, 140.9]] }],
+  'BR-PE': [{ zone: 'America/Noronha', ring: [[-3, -33], [-3, -32], [-5, -32], [-5, -33]] }],
+  'MX-TM': [{ zone: 'America/Matamoros', ring: [[25.23, -97], [25.23, -98], [25.5, -98.4], [26, -98.95], [26.3, -99.5], [27.2, -100.2], [28, -100.2], [28, -97]] }],
+  'MX-NL': [{ zone: 'America/Matamoros', ring: [[28, -101], [27.15, -101], [27.15, -99], [28, -99]] }],
+  'MX-CO': [{ zone: 'America/Matamoros', ring: [
+    [30, -103.6], [27.02, -103.6], [27.02, -102.3], [28.1, -102.3], [28.1, -100.5], [27.7, -100.3], [27.7, -99], [30, -99],
+  ] }],
+  'MX-CH': [
+    { zone: 'America/Ciudad_Juarez', ring: [[32, -109.2], [30.75, -109.2], [30.75, -107.3], [31.2, -106.8], [31.2, -105.7], [32, -105.7]] },
+    { zone: 'America/Ojinaga', ring: [[30.3, -105.3], [29.2, -105.3], [28.7, -104.4], [28.7, -103], [30.3, -103]] },
+  ],
+  'MX-NA': [{ zone: 'America/Bahia_Banderas', ring: [[20.97, -106], [20.97, -105], [20.5, -105], [20.5, -106]] }],
+};
+
 /** Whether a point lies inside a ring of [latitude, longitude] points. */
 function insideRing(ring: readonly (readonly [number, number])[], latitude: number, longitude: number): boolean {
   let inside = false;
@@ -242,7 +337,7 @@ function insideRing(ring: readonly (readonly [number, number])[], latitude: numb
  * The zone of a point in a state split between zones, where its place decides: Florida's
  * Panhandle keeps Central time, Texas's El Paso and Hudspeth counties Mountain time, eastern
  * Tennessee Eastern time, western Kentucky and Indiana's north-western and south-western
- * corners Central time, and western Amazonas Acre's.
+ * corners Central time, western Amazonas Acre's, and `MINOR_PARTS` the rest.
  * Null where the state's main zone holds.
  */
 export function splitRegionZone(country: string, region: string, latitude: number, longitude: number): string | null {
@@ -253,6 +348,8 @@ export function splitRegionZone(country: string, region: string, latitude: numbe
     return [INDIANA_NORTHWEST_CENTRAL, INDIANA_SOUTHWEST_CENTRAL].some((ring) => insideRing(ring, latitude, longitude)) ? 'America/Chicago' : null;
   }
   if (country === 'BR' && region === 'AM') return longitude < along(TABATINGA_PORTO_ACRE, latitude) ? 'America/Eirunepe' : null;
+  const parts = MINOR_PARTS[`${country}-${region}`];
+  if (parts) return parts.find((part) => insideRing(part.ring, latitude, longitude))?.zone ?? null;
   if (country !== 'US' || region !== 'FL') return null;
   const central = longitude < GULF_COUNTY_WEST
     || (longitude < along(APALACHICOLA_RIVER, latitude) && latitude > along(GULF_WATERWAY, longitude));

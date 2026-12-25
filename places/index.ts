@@ -11,7 +11,7 @@ import hubList from './hubs.json' with { type: 'json' };
 import { CHINESE_CITY_CODES } from './chineseCityCodes.js';
 import { nameKey, nameKeys } from './names.mjs';
 import { COUNTRY_CODES } from './alpha3.js';
-import { mainZone, otherRegionZones, pointZone, regionZone, splitRegionZone } from './zones.js';
+import { REGION_CLOCK_COUNTRIES, mainZone, otherRegionZones, pointZone, regionZone, splitRegionZone } from './zones.js';
 
 export { carrierHomeZone, dateLocalClocks, type ZoneBasis } from './clocks.js';
 
@@ -401,8 +401,8 @@ function townRegion(place: EventPlace): string | null {
 
 /**
  * The zone a scan at this place keeps its clock on: its country's, or where a
- * country keeps several, its state's or province's (the US, Canada, Australia,
- * Brazil), the part's where a state is split by place (Florida's Panhandle, West Texas),
+ * country keeps several, its state's or region's (the US, Canada, Mexico, Brazil,
+ * Russia), the part's where a state is split by place (Florida's Panhandle, West Texas),
  * or the zone whose principal place lies nearest. A place that names
  * only a country with several zones takes the one most of its people live on.
  * Null for a country the tz database does not know.
@@ -411,7 +411,7 @@ export function placeTimeZone(place: EventPlace): string | null {
   if (place.precision === 'country') return (place.region ? regionZone(place.country, place.region) : null) ?? mainZone(place.country);
   const key = `${place.country}|${place.latitude.toFixed(2)}|${place.longitude.toFixed(2)}`;
   if (zoneCache.has(key)) return zoneCache.get(key)!;
-  const region = ZONED_REGIONS.has(place.country) ? regionNear(place.country, place.latitude, place.longitude) : null;
+  const region = REGION_CLOCK_COUNTRIES.has(place.country) ? regionNear(place.country, place.latitude, place.longitude) : null;
   const zone = (region ? splitRegionZone(place.country, region, place.latitude, place.longitude) ?? regionZone(place.country, region) : null)
     ?? pointZone(place.country, place.latitude, place.longitude);
   if (zoneCache.size >= CACHE_SIZE) zoneCache.clear();

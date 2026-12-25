@@ -312,8 +312,8 @@ persist them or serve a parcel when place resolution fails.
 ## Clocks
 
 `placeTimeZone` gives the zone a place keeps its clock on: its country's, or in a country of
-several zones, its state's or province's (the US, Canada, Australia, Brazil) or the zone whose
-principal place in the tz database's `zone.tab` lies nearest. A place that names only such a
+several zones, its state's or region's (the US, Canada, Mexico, Brazil, Russia, Australia, Indonesia
+and a few more) or the zone whose principal place in the tz database's `zone.tab` lies nearest. A place that names only such a
 country takes the zone most of its people live on, or its state's when `region` names one.
 `splitRegionTownZone(country, region, town)` gives a town's clock in a state part of which keeps
 another, for an adapter that knows the state and town but not the place (Florida's Panhandle

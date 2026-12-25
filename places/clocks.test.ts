@@ -63,6 +63,59 @@ describe('placeTimeZone', () => {
     expect(splitRegionTownZone('US', 'IN', 'Indianapolis')).toBe('America/New_York');
   });
 
+  it("keeps the other clock in the parts of Idaho, Oregon, Michigan, the Plains and the Dakotas that have one", () => {
+    for (const [zone, towns] of [
+      ['America/Los_Angeles', ['Sandpoint, ID', 'Priest River, ID', "Coeur d'Alene, ID", 'Lewiston, ID', 'Moscow, ID', 'Grangeville, ID', 'Elk City, ID', 'Portland, OR', 'Huntington, OR', 'Burns, OR']],
+      ['America/Boise', ['Boise, ID', 'Riggins, ID', 'McCall, ID', 'Salmon, ID', 'Ontario, OR', 'Vale, OR', 'Jordan Valley, OR']],
+      ['America/Chicago', ['Ironwood, MI', 'Iron Mountain, MI', 'Menominee, MI', 'Colby, KS', 'North Platte, NE', 'Valentine, NE', 'Pierre, SD',
+        'Fort Pierre, SD', 'Mobridge, SD', 'Bismarck, ND', 'Watford City, ND']],
+      ['America/Detroit', ['Marquette, MI', 'Escanaba, MI', 'Ontonagon, MI']],
+      ['America/Denver', ['Goodland, KS', 'Scottsbluff, NE', 'Ogallala, NE', 'Mullen, NE', 'Rapid City, SD', 'Lemmon, SD', 'Philip, SD', 'Dickinson, ND', 'Bowman, ND']],
+    ] as const) for (const town of towns) expect(zoneOf(town), town).toBe(zone);
+    expect(splitRegionTownZone('US', 'ID', 'SANDPOINT')).toBe('America/Los_Angeles');
+    expect(splitRegionTownZone('US', 'SD', 'Sioux Falls')).toBe('America/Chicago');
+  });
+
+  it('keeps the other clock in the border towns and far parts of states and provinces elsewhere', () => {
+    for (const [zone, towns] of [
+      ['America/New_York', ['Phenix City, AL', 'Atlanta, GA']],
+      ['America/Chicago', ['Auburn, AL', 'Eufaula, AL']],
+      ['America/Denver', ['West Wendover, NV']],
+      ['America/Los_Angeles', ['Elko, NV']],
+      ['America/Edmonton', ['Cranbrook, BC', 'Fernie, BC']],
+      ['America/Vancouver', ['Kelowna, BC', 'Nelson, BC']],
+      ['America/Winnipeg', ['Kenora, ON', 'Dryden, ON']],
+      ['America/Toronto', ['Thunder Bay, ON']],
+      ['America/Goose_Bay', ['Labrador City, NL', 'Happy Valley-Goose Bay, NL']],
+      ['America/St_Johns', ['Corner Brook, NL']],
+      ['America/Rankin_Inlet', ['Arviat, NU', 'Rankin Inlet, NU']],
+      ['Australia/Broken_Hill', ['Broken Hill, NSW']],
+      ['Australia/Sydney', ['Dubbo, NSW']],
+    ] as const) for (const town of towns) expect(zoneOf(town), town).toBe(zone);
+  });
+
+  it("reads a town's clock from its region in Mexico, Russia, Indonesia, Mongolia and DR Congo, not from the nearest city", () => {
+    for (const [country, zone, towns] of [
+      ['MX', 'America/Mexico_City', ['Guadalajara', 'Aguascalientes', 'Zacatecas', 'Tuxtla Gutiérrez']],
+      ['MX', 'America/Mazatlan', ['Tepic', 'Culiacán']],
+      ['MX', 'America/Monterrey', ['Durango', 'Torreón', 'Tampico']],
+      ['MX', 'America/Matamoros', ['Nuevo Laredo', 'Reynosa', 'Piedras Negras']],
+      ['MX', 'America/Tijuana', ['Mexicali']],
+      ['MX', 'America/Cancun', ['Chetumal']],
+      ['MX', 'America/Ciudad_Juarez', ['Ciudad Juárez']],
+      ['RU', 'Europe/Moscow', ['Kazan', 'Voronezh', 'Tambov', 'Ukhta', 'Grozny']],
+      ['RU', 'Asia/Yekaterinburg', ['Orenburg', 'Surgut', 'Nizhnevartovsk']],
+      ['RU', 'Asia/Krasnoyarsk', ['Norilsk']],
+      ['RU', 'Asia/Vladivostok', ['Khabarovsk']],
+      ['RU', 'Asia/Yakutsk', ['Yakutsk', 'Mirny', 'Neryungri']],
+      ['ID', 'Asia/Makassar', ['Atambua']],
+      ['MN', 'Asia/Ulaanbaatar', ['Uliastay']],
+      ['PG', 'Pacific/Port_Moresby', ['Rabaul']],
+      ['CD', 'Africa/Lubumbashi', ['Kisangani', 'Goma']],
+      ['XK', 'Europe/Belgrade', ['Pristina']],
+    ] as const) for (const town of towns) expect(placeTimeZone(locatePlace(town, { countries: [country] })!), town).toBe(zone);
+  });
+
   it('keeps Acre\'s offset in Amazonas west of the line from Tabatinga to Porto Acre, Manaus\'s east of it', () => {
     // The tz database's own examples on either side.
     for (const town of ['Eirunepé, AM', 'Envira, AM', 'Ipixuna, AM', 'Benjamin Constant, AM', 'Atalaia do Norte, AM']) {
