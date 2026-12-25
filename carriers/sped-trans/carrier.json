@@ -26,6 +26,9 @@
   },
   "capabilities": [
     "history",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
     "signed_by"
   ],
   "portal": {
@@ -55,16 +58,16 @@
     "scraped": [
       "status",
       "history",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "eta",
       "signature_image",
       "delivery_photo",
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
       "weight",
       "volume",
       "parcel_count",

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CARGOBUS_BASE, CargobusTracker } from './adapter.js';
 import { opterWallClock } from './opter.js';
 import { CARGOBUS, normalizeCargobusNumber, parseCargobus } from './parser.js';
@@ -50,8 +51,32 @@ describe('Cargobus tracking lookup', () => {
       ['2026-03-02T09:14:00', 'Tellimus tehtud', 'registered'],
     ]);
     expect(result).not.toHaveProperty('unread_estimates');
-    // Names, addresses, the driver, the proof of delivery's notes and images and positions are not kept.
+    // The page hides both parties once the order is delivered. The driver, the proof of delivery's notes and images and positions are not kept.
     expect(JSON.stringify(result)).not.toMatch(/Proovija|Proovi tänav|Näidis|\b117\b|\b205\b|Jäeti|märg|iVBOR|26\.7|58\.3|12,5/);
+  });
+
+  it('names the sender and the recipient while the page of the office shows them', () => {
+    const rows = order().OrderStatuses as Record<string, unknown>[];
+    const underWay = (changes: Record<string, unknown> = {}) => parseCargobus(reply({ OrderStatuses: rows.slice(0, -1), DeliveryProgress: 1, ...changes }), NUMBER);
+    const open = underWay();
+    expect(open).toMatchObject({ current_stage: 'out_for_delivery', sender_name: 'Näidis Saatja OÜ', receiver_name: 'Mari Proovija',
+      receiver_address: 'Proovi tänav 2\n50001 Proovilinn' });
+    for (const detail of ['Mari Proovija', 'Proovi tänav 2', '50001 Proovilinn']) expect(viewerText(open)).not.toContain(detail);
+    expect(JSON.stringify(open)).not.toMatch(/Näidise tänav|Näidislinn/);
+    // A delivered order hides both parties, unless the office set it otherwise.
+    const parties = ['sender_name', 'receiver_name', 'receiver_address'];
+    for (const hidden of [parseCargobus(fixture('found.json'), NUMBER), underWay({ IOS_TTShowAddresses: false }), underWay({ IOS_TTShowAddresses: undefined })]) {
+      for (const field of parties) expect(hidden).not.toHaveProperty(field);
+    }
+    expect(parseCargobus(reply({ IOS_TTShowAddressesAfterDelivered: true }), NUMBER)).toMatchObject({ current_stage: 'delivered',
+      sender_name: 'Näidis Saatja OÜ', receiver_name: 'Mari Proovija', receiver_address: 'Proovi tänav 2\n50001 Proovilinn' });
+    const unnamed = underWay({ IOS_TTHideReceiver: true });
+    expect(unnamed).toMatchObject({ sender_name: 'Näidis Saatja OÜ' });
+    expect(JSON.stringify(unnamed)).not.toMatch(/Proovija|Proovi tänav|Proovilinn/);
+    // An empty or malformed value is left out, and the log is read all the same.
+    const bare = underWay({ From_Name: null, To_Name: 7, To_Street: ' ' });
+    expect(bare).toMatchObject({ current_stage: 'out_for_delivery', receiver_address: '50001 Proovilinn' });
+    for (const field of ['sender_name', 'receiver_name']) expect(bare).not.toHaveProperty(field);
   });
 
   it('binds the order to its freight bill or a package of its log, and to nothing else', () => {
