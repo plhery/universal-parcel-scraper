@@ -3639,6 +3639,16 @@
         "params": [
           "sc"
         ]
+      },
+      {
+        "domains": [
+          "cttexpress.com",
+          "www.cttexpress.com"
+        ],
+        "pathPattern": "^/localizador-de-envios/?$",
+        "params": [
+          "sc"
+        ]
       }
     ],
     "detectionRules": [
@@ -4814,7 +4824,7 @@
       "mode": "automatic",
       "adapter": "yunexpress",
       "browserRecognitionRank": 110,
-      "browserRecognitionPattern": "^PN\\d{11}$",
+      "browserRecognitionPattern": "^(?:PN\\d{11}|SO20\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{6})$",
       "localClocks": true,
       "browser": true
     },
@@ -4854,6 +4864,10 @@
       },
       {
         "pattern": "^PN\\d{11}$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^SO20\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{6}$",
         "confidence": "low"
       }
     ]
@@ -74426,8 +74440,9 @@
         "confidence": "high"
       },
       {
-        "pattern": "^RU\\d{10}Z$",
-        "confidence": "low"
+        "pattern": "^R[A-Z]\\d{10}[A-Z]$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       },
       {
         "pattern": "^[A-Z]{2}\\d{9}IL$",

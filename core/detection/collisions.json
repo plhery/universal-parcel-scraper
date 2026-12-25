@@ -4570,6 +4570,14 @@
     "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. Russian Post takes numbers of this shape too. DPD takes numbers of this shape too."
   },
   {
+    "shape": "RN or RS, ten digits and Y",
+    "carriers": [
+      "aliexpress",
+      "israel-post"
+    ],
+    "reason": "Registered mail for Israel carries R, a letter, ten digits and a letter, and AliExpress shows the buyer such a number while the parcel is still on Cainiao's leg, before Israel Post knows it. Neither rule is preferred; the one that knows the number confirms it. Once both know it, it is filed under AliExpress, which proposes Israel Post as the delivery carrier."
+  },
+  {
     "shape": "RLAI and eight digits",
     "carriers": [
       "aliexpress",

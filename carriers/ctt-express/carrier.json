@@ -68,6 +68,16 @@
       "params": [
         "sc"
       ]
+    },
+    {
+      "domains": [
+        "cttexpress.com",
+        "www.cttexpress.com"
+      ],
+      "pathPattern": "^/localizador-de-envios/?$",
+      "params": [
+        "sc"
+      ]
     }
   ],
   "detection": [

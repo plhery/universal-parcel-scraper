@@ -17,11 +17,12 @@ Detection keeps the label on Aramex New Zealand, and the answer names Aramex New
 delivery partner under that label, so a parcel filed under Aramex New Zealand shows YunExpress's
 scans as the leg before its own rather than as another carrier's parcel.
 
-The tracker answers by some shippers' order numbers as well, `PN` and eleven digits: the reply names
-YunExpress's own waybill and gives the order number beside it. The adapter takes such a number, binds it
-only to a reply that repeats it whole beside a YT or JM waybill, and reports that waybill as
-`canonical_tracking_number`. The letters and the count of digits are not YunExpress's own, so detection
-only offers YunExpress for them and browser recognition asks the tracker before a parcel is filed.
+The tracker answers by some shippers' order numbers as well, `PN` and eleven digits, or `SO`, the
+order's day in eight digits and six more: the reply names YunExpress's own waybill and gives the order
+number beside it. The adapter takes such a number, binds it only to a reply that repeats it whole beside
+a YT or JM waybill, and reports that waybill as `canonical_tracking_number`. These shapes are not
+YunExpress's own, so detection only offers YunExpress for them and browser recognition asks the tracker
+before a parcel is filed.
 
 ETdropship, a dropshipping service, relabels YunExpress's waybills as ET and the same sixteen
 digits: its tracker asks for the YT number in their place. Detection names YunExpress for these
@@ -132,7 +133,8 @@ The downstream reference is retained for separate carrier confirmation. The
 page's notes link to the last-mile carrier's site; that carrier becomes
 `delivery_carrier` when the catalog knows the host and its own detection offers
 the reference, because one brand's host can also serve regional networks the
-catalog carrier does not cover. When the reply declares no reference, a
+catalog carrier does not cover. The link is often the carrier's home page, and can stand without its
+scheme, as Israel Post's does. When the reply declares no reference, a
 relayed row can link the partner's contact page with the partner's own
 reference. That reference is the hand-off when the notes' carrier offers it,
 else when detection gives it to one carrier alone and that carrier delivers in

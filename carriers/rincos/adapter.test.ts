@@ -132,6 +132,20 @@ describe('Rincos rendered history', () => {
     expect(gofo('100000000004')).not.toHaveProperty('delivery_carrier');
   });
 
+  it("hands a French parcel of B2C Europe's on to Colis Privé, whose sentences its history holds, by Colis Privé's own number", () => {
+    const french = (courier: string, number: string, words: string) => parseRincos(edit(page => {
+      setDetail(page, 'Local Courier', courier); setDetail(page, 'Local Tracking No.', number);
+      const cells = page('.type_list1 tbody tr').eq(3).children('td');
+      cells.eq(1).text('In Transit'); cells.eq(2).text(words);
+    }), NUMBER);
+    const sentence = 'Votre colis est arrivé sur notre agence régionale de distribution.';
+    expect(french('B2C Europe(Nation Code : FR)', 'LK0000000017', sentence))
+      .toMatchObject({ delivery_carrier: 'colis-prive', delivery_tracking_number: 'LK0000000017', destination_country: 'FR' });
+    // Another country, another carrier's number, or a history without Colis Privé's words: B2C Europe hands parcels to many.
+    for (const other of [french('B2C Europe(Nation Code : DE)', 'LK0000000017', sentence), french('B2C Europe(Nation Code : FR)', '6A00000000017', sentence),
+      french('B2C Europe(Nation Code : FR)', 'LK0000000017', 'EXAMPLE HUB')]) expect(other).not.toHaveProperty('delivery_carrier');
+  });
+
   it("dates the forwarder's rows abroad in Korean time, wherever they are, and leaves the courier's their own clock", () => {
     const place = (page: ReturnType<typeof load>, row: number, words: string, where: string) => {
       const cells = page('.type_list1 tbody tr').eq(row).children('td'); cells.eq(1).text(words); cells.eq(2).text(where);

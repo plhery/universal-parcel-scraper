@@ -88,8 +88,9 @@
     },
     {
       "id": "israel-post-2",
-      "pattern": "^RU\\d{10}Z$",
-      "confidence": "low"
+      "pattern": "^R[A-Z]\\d{10}[A-Z]$",
+      "confidence": "low",
+      "servedCountriesOnly": true
     },
     {
       "id": "israel-post-s10",

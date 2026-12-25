@@ -136,11 +136,12 @@ test('YunExpress captures an Aramex New Zealand label as it captures a waybill',
 });
 
 test('YunExpress captures a shipper order number as it captures a waybill', async () => {
-  const order = 'PN00000000017';
-  const { capture, respond } = await fixture(yunUrl.replace(yunNumber, order), yunApi);
-  await respond(yunReply(order), { method: 'POST', requestBody: yunRequest([order]) });
-  await capture.settle(100);
-  assert.equal((await capture.drain()).capturedResponses[0]?.body, yunReply(order));
+  for (const order of ['PN00000000017', 'SO20260305000017']) {
+    const { capture, respond } = await fixture(yunUrl.replace(yunNumber, order), yunApi);
+    await respond(yunReply(order), { method: 'POST', requestBody: yunRequest([order]) });
+    await capture.settle(100);
+    assert.equal((await capture.drain()).capturedResponses[0]?.body, yunReply(order));
+  }
   assert.equal(await attachTrackingCapture({}, yunUrl.replace(yunNumber, 'PN0000000001'), { captureResponses: [yunApi] }), undefined);
 });
 

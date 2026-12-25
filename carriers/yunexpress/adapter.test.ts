@@ -96,11 +96,10 @@ describe('YunExpress captured response projection', () => {
     unknown.ResultList[0].TrackInfo.WaybillNumber = label;
     expect(() => parse(unknown, label)).toThrow(expect.objectContaining({ kind: 'not_found' }));
   });
-  it('binds a shipper order number to the waybill the tracker names beside it', () => {
-    const order = 'PN00000000017';
-    expect(normalizeYunExpressNumber(' pn 0000 0000 017 ')).toBe(order);
+  it.each([['PN00000000017', 'PN00000000025'], ['SO20260305000017', 'SO20260305000025']])('binds a shipper order number, %s, to the waybill the tracker names beside it', (order, another) => {
+    expect(normalizeYunExpressNumber(` ${order.toLowerCase().replace(/(\d{4})/g, '$1 ')}`)).toBe(order);
     expect(yunExpressTrackingUrl(order)).toBe(`https://www.yuntrack.com/parcelTracking?id=${order}`);
-    for (const bad of ['PN0000000001', 'PN000000000017', 'PM00000000017']) expect(() => normalizeYunExpressNumber(bad)).toThrow(InvalidInputError);
+    for (const bad of ['PN0000000001', 'PN000000000017', 'PM00000000017', 'SO20261305000017', 'SO2026030500001', 'SO20260305000017A']) expect(() => normalizeYunExpressNumber(bad)).toThrow(InvalidInputError);
     const payload = fixture();
     const item = payload.ResultList[0];
     item.Id = order;
@@ -111,7 +110,7 @@ describe('YunExpress captured response projection', () => {
     item.Id = NUMBER;
     expect(parse(payload, NUMBER)).not.toHaveProperty('canonical_tracking_number');
     item.Id = order;
-    item.TrackInfo.CustomerOrderNumber = 'PN00000000025';
+    item.TrackInfo.CustomerOrderNumber = another;
     expect(() => parse(payload, order)).toThrow('inconsistent parcel identity');
     item.TrackInfo.CustomerOrderNumber = order;
     item.TrackInfo.WaybillNumber = order;
@@ -121,8 +120,7 @@ describe('YunExpress captured response projection', () => {
     unknown.ResultList[0].TrackInfo.WaybillNumber = order;
     expect(() => parse(unknown, order)).toThrow(expect.objectContaining({ kind: 'not_found' }));
   });
-  it('is asked in browser recognition for a shipper order number alone', async () => {
-    const order = 'PN00000000017';
+  it.each(['PN00000000017', 'SO20260305000017'])('is asked in browser recognition for a shipper order number alone, %s', async (order) => {
     expect(recognitionCandidates(order).map(({ carrier }) => carrier)).not.toContain('yunexpress');
     expect(recognitionCandidates(order, { phase: 'browser' }).map(({ carrier }) => carrier)).toContain('yunexpress');
     const reply = (known: boolean) => {
@@ -1016,6 +1014,29 @@ describe('YunExpress captured response projection', () => {
     info.TrackingNumber = 'EM000000000001CA';
     info.AdditionalNotes = '<p>Last Mile Website:</p><p><a href="https://www.emileps.com/" target="_blank">https://www.emileps.com</a></p>';
     expect(parse(payload, NUMBER)).toMatchObject({ delivery_carrier: 'emile', delivery_tracking_number: 'EM000000000001CA' });
+  });
+
+  it('names a last mile whose site the notes link without its scheme or with a space after it', () => {
+    const payload = fixture();
+    const item = payload.ResultList[0];
+    const info = item.TrackInfo;
+    info.DestinationCountryCode = 'IL';
+    info.TrackingNumber = 'RE0000000017M';
+    const notes = (site: string) => `<p>Last Mile：Israel post</p><p>Last Mile Website：</p><p><a href="${site}" rel="noopener noreferrer" target="_blank">${site}</a></p>`;
+    for (const site of ['www.israelpost.co.il&nbsp;', 'www.israelpost.co.il', 'https://www.israelpost.co.il/']) {
+      info.AdditionalNotes = notes(site);
+      expect(parse(payload, NUMBER), site).toMatchObject({ delivery_carrier: 'israel-post', delivery_tracking_number: 'RE0000000017M', destination_country: 'IL' });
+    }
+    info.TrackingNumber = 'JTDE999999999980';
+    info.AdditionalNotes = notes('www.jtexpress.de/tracking');
+    expect(parse(payload, NUMBER)).toMatchObject({ delivery_carrier: 'j-and-t-de', delivery_tracking_number: 'JTDE999999999980' });
+    info.TrackingNumber = 'RE0000000017M';
+    info.AdditionalNotes = notes('www.example.com');
+    expect(parse(payload, NUMBER)).not.toHaveProperty('delivery_carrier');
+    // A number that carrier's rules don't take names nobody.
+    info.AdditionalNotes = notes('www.israelpost.co.il&nbsp;');
+    info.TrackingNumber = 'GFFR00000000000019';
+    expect(parse(payload, NUMBER)).not.toHaveProperty('delivery_carrier');
   });
 
   it("dates Emile's relayed scans in western Canada on Toronto's clock, as Emile states them", () => {

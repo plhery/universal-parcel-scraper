@@ -139230,6 +139230,17 @@
     ]
   },
   {
+    "input": "RE9999999990M",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "israel-post"
+    ],
+    "asked": [
+      "israel-post"
+    ]
+  },
+  {
     "input": "REC000061812400",
     "carrier": "unknown",
     "confidence": "low",
@@ -140197,10 +140208,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "aliexpress"
+      "aliexpress",
+      "israel-post"
     ],
     "asked": [
-      "aliexpress"
+      "aliexpress",
+      "israel-post"
     ]
   },
   {
@@ -141429,10 +141442,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "aliexpress"
+      "aliexpress",
+      "israel-post"
     ],
     "asked": [
-      "aliexpress"
+      "aliexpress",
+      "israel-post"
     ]
   },
   {
@@ -143709,6 +143724,14 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "SO20991231999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "yunexpress"
+    ]
   },
   {
     "input": "SO502183438MT",

@@ -862,7 +862,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "aliexpress"
+          "aliexpress",
+          "israel-post"
         ]
       },
       "note": "Made-up number in the shape of a parcel Cainiao's tracker followed from its warehouse in China to Israel, while no rule took the shape. Its serial sits far beyond the range in use."
@@ -877,7 +878,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "aliexpress"
+          "aliexpress",
+          "israel-post"
         ]
       },
       "note": "Made-up number in the shape of a parcel Cainiao's tracker followed from its warehouse in China to South Africa, while no rule took the shape. Its serial sits far beyond the range in use."

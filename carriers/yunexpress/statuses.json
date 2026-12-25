@@ -1685,6 +1685,14 @@
     {"wording": "Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"wording": "集荷", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
     {"wording": "CLEARED CUSTOMS", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Canada's import release in the feed of a parcel Canada Post delivers, in capitals, after the line handed it over.", "template": "import_customs_cleared"},
-    {"wording": "Delivered,pod_upload", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The same last mile's proof of delivery, uploaded the second before \"Delivered,handed_to_customer\".", "template": "delivered"}
+    {"wording": "Delivered,pod_upload", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The same last mile's proof of delivery, uploaded the second before \"Delivered,handed_to_customer\".", "template": "delivered"},
+    {"wording": "Landed in Israel", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The landing at Ben Gurion airport, in Israel Post's words."},
+    {"wording": "Arrived Post terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Israel Post's terminal at the airport receives the parcel."},
+    {"wording": "Arrived sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Israel Post's sorting centre receives the parcel."},
+    {"wording": "Arrival at inward office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Israel Post's office of exchange receives the parcel."},
+    {"wording": "Parcel cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Israel's customs clear the parcel, so it goes on in transit."},
+    {"wording": "Sorted to delivery point (after Customs)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Sorted to its delivery unit once customs has cleared it."},
+    {"wording": "Item received at delivery unit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The Israel Post unit that delivers the parcel receives it, the day before the delivery."},
+    {"wording": "Final delivery", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Israel Post's delivery."}
   ]
 }

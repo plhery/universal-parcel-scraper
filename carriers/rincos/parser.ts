@@ -107,6 +107,7 @@ export function parseRincos(html: string, raw: string): CarrierResult {
   if (normalizeTrackingNumber(identity) !== number) throw new SchemaError(PROVIDER, 'Rincos returned another shipment');
 
   const origin: CarrierEvent[] = [], abroad: CarrierEvent[] = [];
+  let ofColisPrive = false;
   // The origin's remark, the last of four cells, follows the scan's words, and so does the sentence a courier abroad
   // puts in the Location cell; the destination's table has no remark.
   for (const [rows, width, target] of [[originRows, 4, origin], [destinationRows, 3, abroad]] as const) {
@@ -118,7 +119,9 @@ export function parseRincos(html: string, raw: string): CarrierResult {
       const read = clock(clean(cells.eq(0).text(), 80));
       const said = clean(cells.eq(2).text(), 500), sentence = isSentence(said) ? said : '';
       const location = sentence ? '' : locationText(said, description);
-      const zone = FORWARDER_PLACE.test(location) ? FORWARDER_ZONE : COLIS_PRIVE_SENTENCE.test(sentence) ? COLIS_PRIVE_ZONE : undefined;
+      const colisPrive = COLIS_PRIVE_SENTENCE.test(sentence);
+      ofColisPrive ||= colisPrive;
+      const zone = FORWARDER_PLACE.test(location) ? FORWARDER_ZONE : colisPrive ? COLIS_PRIVE_ZONE : undefined;
       const at = !read.time && read.local_time && zone
         ? { ...read, time: firstOccurrence(DateTime.fromISO(read.local_time, { zone })).toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: 'carrier' as const }
         : read;
@@ -139,11 +142,14 @@ export function parseRincos(html: string, raw: string): CarrierResult {
   const courier = fields.get('Local Courier') ?? '';
   const recipient = clean(fields.get('Consignee'), 160), sender = clean(fields.get('Shipper'), 160);
   const country = /\(Nation Code\s*:\s*([A-Z]{2})\)\s*$/.exec(courier)?.[1];
+  // B2C Europe, a forwarder, passes its French parcels on under the last mile's own number: Colis Privé's, when its sentences are
+  // in the history.
   const partner = country === 'JP' && /^Sagawa Express AIR\s*\(/i.test(courier) ? 'sagawa'
     : country === 'US' && /^Gofo\s*\(/i.test(courier) ? 'gofo'
+    : country === 'FR' && /^B2C Europe\s*\(/i.test(courier) && ofColisPrive ? 'colis-prive'
     : /^FedEx(?: MallTail)?\s*\(/i.test(courier) ? 'fedex' : null;
   const partnerNumber = normalizeTrackingNumber(fields.get('Local Tracking No.') ?? '');
-  const eligible = partner && (partner === 'gofo' ? /^GFUS\d{14}$/ : /^\d{12}$/).test(partnerNumber);
+  const eligible = partner && (partner === 'gofo' ? /^GFUS\d{14}$/ : partner === 'colis-prive' ? /^[A-Z]{2}\d{10}$/ : /^\d{12}$/).test(partnerNumber);
   if (!newest && !mappedSummary) throw new NoHistoryError(PROVIDER, 'Rincos returned no usable shipment history',
     eligible ? { deliveryCarrier: partner, deliveryTrackingNumber: partnerNumber } : undefined);
   const incomplete = !newest || !!(mappedSummary && mappedSummary.stage !== newest.stage);

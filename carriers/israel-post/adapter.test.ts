@@ -157,10 +157,14 @@ describe('Israel Post guest tracking', () => {
     expect(recognitionCandidates(NUMBER).some(c => c.carrier === 'israel-post')).toBe(true);
   });
 
-  it('names Israel Post with low confidence for RU, ten digits and Z, and only that layout', () => {
+  it('names Israel Post with low confidence for R, a letter, ten digits and a letter, and only that layout', () => {
     expect(detectCarrierMatch('RU9999999990Z')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['israel-post'], preferred: [] });
-    expect(recognitionCandidates('RU9999999990Z').some(c => c.carrier === 'israel-post')).toBe(true);
-    for (const near of ['RU999999990Z', 'RU99999999990Z', 'RU9999999990ZZ', 'RX9999999990Z', 'RU9999999990X']) {
+    expect(detectCarrierMatch('RE9999999990M').candidates).toEqual(['israel-post']);
+    expect(detectCarrierMatch('RS9999999990Y').candidates).toEqual(['aliexpress', 'israel-post']);
+    for (const number of ['RU9999999990Z', 'RE9999999990M']) {
+      for (const countryHint of [undefined, 'IL']) expect(recognitionCandidates(number, { countryHint }).find(c => c.carrier === 'israel-post')).toMatchObject({ carrier: 'israel-post' });
+    }
+    for (const near of ['RU999999990Z', 'RU99999999990Z', 'RU9999999990ZZ', 'TU9999999990Z', 'RU99999999901']) {
       expect(detectCarrierMatch(near)?.candidates ?? [], near).not.toContain('israel-post');
     }
   });

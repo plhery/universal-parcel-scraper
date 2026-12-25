@@ -2,7 +2,7 @@ import { DateTime, FixedOffsetZone } from 'luxon';
 import type { Response as BrowserResponse } from 'playwright-core';
 import { recognizeFromBrowserLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
-import { carrierIdsFromPartnerLinks } from '../../core/catalog/hints.js';
+import { carrierIdsFromPartnerLinks, carrierIdsFromPartnerSite } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -37,13 +37,14 @@ export const YUNEXPRESS_NUMBER = /^(?:YT\d{16}(?:U\d{3})?|JM\d{16})$/;
 const ARAMEX_NZ_LABEL = /^MX\d{10}$/;
 // ETdropship's labels: ET and the sixteen digits of the YT waybill it relabels, which its own tracker asks for as YT.
 const ETDROPSHIP_LABEL = /^ET(\d{16})$/;
-// A shipper's own order numbers, PN and eleven digits, by which the tracker answers beside the waybill it gave the parcel.
-const SHIPPER_ORDER = /^PN\d{11}$/;
+// Shippers' own order numbers, by which the tracker answers beside the waybill it gave the parcel: PN and eleven digits,
+// or SO, the order's day and six digits.
+const SHIPPER_ORDER = /^(?:PN\d{11}|SO20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{6})$/;
 
 export function normalizeYunExpressNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '').replace(ETDROPSHIP_LABEL, 'YT$1');
   if (!YUNEXPRESS_NUMBER.test(number) && !ARAMEX_NZ_LABEL.test(number) && !SHIPPER_ORDER.test(number)) {
-    throw new InvalidInputError('YunExpress', 'YunExpress requires a YT or JM parcel reference, a PN order number, or the Aramex New Zealand label it hands a parcel over with');
+    throw new InvalidInputError('YunExpress', 'YunExpress requires a YT or JM parcel reference, a PN or SO order number, or the Aramex New Zealand label it hands a parcel over with');
   }
   return number;
 }
@@ -337,16 +338,23 @@ function contactReference(contents: string[]): string | undefined {
   return found.size === 1 ? [...found][0] : undefined;
 }
 
+const NOTE_LINK = /<a\s[^>]{0,200}?href="([^"]{1,300})"/gi;
+
 /**
  * The last-mile carrier whose official site the notes link to. The catalog
  * knows the host, and that carrier's own detection must offer the declared
- * reference: a brand's host can serve regional networks outside its scope.
+ * reference: a brand's host can serve regional networks outside its scope. A
+ * link can also be the carrier's home page, without its scheme and with a space
+ * after it ("www.israelpost.co.il&nbsp;"): of the carriers on that host, the
+ * one that offers the reference.
  */
 function linkedPartner(notes: unknown, reference: string): string | undefined {
   if (typeof notes !== 'string' || notes.length > MAX_BYTES) return undefined;
-  const [partner, ...others] = carrierIdsFromPartnerLinks([notes], 'yunexpress');
-  if (!partner || others.length) return undefined;
-  return (detectCarrierMatch(reference).candidates as string[]).includes(partner) ? partner : undefined;
+  const offering = detectCarrierMatch(reference).candidates as string[];
+  const linked = carrierIdsFromPartnerLinks([notes], 'yunexpress');
+  const sites = linked.length ? [] : [...notes.matchAll(NOTE_LINK)].flatMap(([, site]) => carrierIdsFromPartnerSite(site!.replace(/&nbsp;/g, ' ')));
+  const [partner, ...others] = linked.length ? linked : new Set(sites.filter((id) => id !== 'yunexpress' && offering.includes(id)));
+  return partner && !others.length && offering.includes(partner) ? partner : undefined;
 }
 
 /**

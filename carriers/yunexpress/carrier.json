@@ -24,7 +24,7 @@
     ],
     "browserRecognition": {
       "rank": 110,
-      "pattern": "^PN\\d{11}$"
+      "pattern": "^(?:PN\\d{11}|SO20\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{6})$"
     },
     "localClocks": true,
     "browser": true
@@ -108,6 +108,11 @@
     {
       "id": "yunexpress-shipper-order",
       "pattern": "^PN\\d{11}$",
+      "confidence": "low"
+    },
+    {
+      "id": "yunexpress-shipper-dated-order",
+      "pattern": "^SO20\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{6}$",
       "confidence": "low"
     }
   ]

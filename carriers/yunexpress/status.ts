@@ -52,6 +52,16 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // OnTrac's first scan in the United States after that hand-over, relayed under its own wording: its origin, not the
   // parcel's acceptance.
   ['Origin Scan', { status: 'in_transit', stage: 'in_transit' }],
+  // Israel Post's steps after the flight, in the English its data gives: the landing, its terminal and sorting centre,
+  // the office of exchange, the customs release and the sorting after it, then the unit that delivers the parcel.
+  ['Landed in Israel', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived Post terminal', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived sorting center', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrival at inward office of exchange', { status: 'in_transit', stage: 'in_transit' }],
+  ['Parcel cleared', { status: 'in_transit', stage: 'in_transit' }],
+  ['Sorted to delivery point (after Customs)', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item received at delivery unit', { status: 'in_transit', stage: 'in_transit' }],
+  ['Final delivery', { status: 'delivered', stage: 'delivered' }],
   // OnTrac's later scans, as OnTrac's map reads their codes: the arrival at the facility that delivers the parcel (SFCT),
   // and the loading there (LOAD), an hour before the round.
   ['Arrived at Final Servicing Facility', { status: 'in_transit', stage: 'in_transit' }],

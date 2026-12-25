@@ -577,6 +577,14 @@ describe('CTT Express direct tracking', () => {
   });
 });
 
+it("reads the number from both of CTT Express's tracking pages", () => {
+  for (const link of ['https://www.cttexpress.com/localizador-de-envios/?sc=0082800000000000000001&button=Locate+your+shipment', 'https://shipping-tracking.production.cloud2.cttexpress.com/?sc=0082800000000000000001']) {
+    expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: '0082800000000000000001', carrier: 'ctt-express' });
+  }
+  // The same site's other pages hold no number.
+  expect(parseTrackingInput('https://www.cttexpress.com/envios/incidencias')).toMatchObject({ trackingNumber: '' });
+});
+
 it('omits recipient details from unrecognized carrier errors', () => {
   expect(() => parseCttExpress({ error: { message: 'Invalid address Example Street 12, Sample Person' } }, NUMBER))
     .toThrowError(expect.objectContaining({ reason: 'carrier_error', message: 'CTT Express returned an inconclusive tracking response (carrier error)' }));
