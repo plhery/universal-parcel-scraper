@@ -119,7 +119,8 @@ describe('CNE response projection', () => {
       'Your shipment has arrived at the transit destination', 'The shipment has been processed in the parcel center of origin.',
       'The shipment has been processed in the destination parcel center.',
       'Parcel departed from Facility.', 'A Packstation was selected as the new delivery address.',
-      'The shipment has been processed in the mail center.', 'Despatched and en route to Inpost', 'Arrived At Warehouse']) {
+      'The shipment has been processed in the mail center.', 'Despatched and en route to Inpost', 'Arrived At Warehouse',
+      'Under aircargo transportation']) {
       const payload = handoffFixture();
       payload.trackingEventList.push({ date: '2026-02-11 09:00:00', details, place: 'Example City', state: '2' });
       expect(parseCne(payload, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });

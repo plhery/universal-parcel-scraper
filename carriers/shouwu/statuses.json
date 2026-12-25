@@ -650,6 +650,14 @@
       "note": "iMile closing the delivery order without a delivery, as on its own return rows."
     },
     {
+      "wording": "【Example RC】Shipment returned.",
+      "stage": "exception",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "iMile's return centre handing the parcel back, seconds before it closes the order: on its way back, not yet with the sender."
+    },
+    {
       "wording": "Votre envoi est en transit sur nos plateformes logistiques.",
       "stage": "in_transit",
       "language": "fr",
@@ -1556,6 +1564,8 @@
     {"wording": "Votre envoi na pas pu être distribué ce jour. Il sera remis en distribution au plus tôt. Nous vous prions daccepter nos excuses.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "note": "La Poste's round put off with an apology and no reason: a delay, not an attempt at the door."},
     {"wording": "Votre envoi na pas pu être distribué ce jour. Un avis de passage a été déposé par le facteur dans votre boîte aux lettres.", "language": "fr", "stage": "failed_attempt", "confirmedBy": "live", "note": "La Poste's postman found no one and left a notice card in the letterbox."},
     {"wording": "Ladresse indiquée sur votre envoi est incomplète ou incorrecte. Nous procédons à sa correction afin de permettre la distribution.", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "La Poste's notice, relayed without the apostrophe after its local sorting site's scan, that the address on the item is incomplete or wrong and that it is correcting it: a problem to resolve, as La Poste's own map reads it, until its next scan moves the parcel on."},
+    {"wording": "Votre envoi na pas été retiré par son destinataire en point de retrait dans les délais impartis. Il va être retourné à lexpéditeur.", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "La Poste's pickup point sending back an item nobody collected in time, without the apostrophes: on its way back, not yet with the sender."},
+    {"wording": "Votre envoi est en cours dacheminement vers la plate-forme logistique.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "La Poste taking the item to its platform, without the apostrophe. After the notice above it is the way back, which the parser reads as such."},
     {"wording": "Arrived at pick-up point. Package available for collection.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "The last mile can append its own note after a comma (\"Carrier note: …\"), which does not change the stage.", "template": "ready_for_pickup"},
     {"wording": "Reparto fallido", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The Spanish last mile's failed round, between two rounds; its station keeping the parcel follows minutes later (Envío estacionado, Estacionado ubicado)."},
     {"wording": "运单电子信息已收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "The waybill's electronic data received, at the second of the order's own data row.", "template": "shipment_info_received"},

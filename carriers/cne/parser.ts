@@ -72,6 +72,8 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Arrived at Destination Hub': 'in_transit', 'Departed Destination Hub': 'in_transit',
   // Its warehouse there, half a day later.
   'Arrived At Warehouse': 'in_transit',
+  // In the airline's hands, between the export release and the departure.
+  'Under aircargo transportation': 'in_transit',
   // An airline's stopover that a part of the consignment has left.
   'Part Of Shipments Departed,The Rest Will be Arranged Soon': 'in_transit',
   // CNE's sorting centre in China weighing the parcel again, by hand or by machine.

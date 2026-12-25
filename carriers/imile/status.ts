@@ -242,10 +242,11 @@ export const imileSentenceStage = (code: string, wording: string): Stage | null 
 
 /**
  * Sentences iMile writes only under its return code (`1008`), read so when a relay drops the code: a centre receiving
- * the returning parcel, "【Maglod RDC】Shipment received.". Its receipts on the way to the recipient say "Your order
- * has been received." or "Received.".
+ * the returning parcel, "【Maglod RDC】Shipment received.", and its return centre handing it back, "【Example RC】Shipment
+ * returned.", as it closes the order: the return is under way until iMile says it reached the sender. Its receipts on the
+ * way to the recipient say "Your order has been received." or "Received.".
  */
-const RELAYED_RETURN: ReadonlyMap<string, Stage> = new Map([['shipment received', 'exception']]);
+const RELAYED_RETURN: ReadonlyMap<string, Stage> = new Map([['shipment received', 'exception'], ['shipment returned', 'exception']]);
 
 /**
  * The stage one of iMile's sentences gives its scan as another tracker relays it, without a code:

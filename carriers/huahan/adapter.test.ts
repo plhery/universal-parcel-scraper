@@ -592,6 +592,7 @@ describe('HuaHan status map', () => {
       ['InTransit_CustomsProcessing', 'Import Customs clearance started', 'customs'],
       ['InTransit_CustomsReleased', 'Import Customs clearance completed', 'in_transit'],
       ['InTransit_Other', 'Has been given to local carrier', 'in_transit'],
+      ['IA', 'In Transit, Departure from hub', 'in_transit'],
     ];
     for (const [code, wording, stage] of relayed) {
       expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description: wording }), wording).toEqual({ kind: 'mapped', stage });

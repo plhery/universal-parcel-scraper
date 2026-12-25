@@ -111,6 +111,10 @@ it.each([
   ['FR, Votre envoi a été distribué dans la boîte à lettres.,已签收', 'Votre envoi a été distribué dans la boîte à lettres.', 'delivered'],
   ['FR, Votre envoi a été distribué dans la boîte à lettres.', 'FR, Votre envoi a été distribué dans la boîte à lettres.', 'delivered'],
   ['FR, Votre envoi a été distribué.,已签收', 'Votre envoi a été distribué.', 'delivered'],
+  ['FR, Votre envoi est en cours dacheminement vers la plate-forme logistique.,运输中',
+    'Votre envoi est en cours dacheminement vers la plate-forme logistique.', 'in_transit'],
+  ['FR, Votre envoi na pas été retiré par son destinataire en point de retrait dans les délais impartis. Il va être retourné à lexpéditeur.,异常',
+    'Votre envoi na pas été retiré par son destinataire en point de retrait dans les délais impartis. Il va être retourné à lexpéditeur.', 'exception'],
 ] as const)('reads the French sentence Shouwu relays in %s', (wording, description, stage) => {
   const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording)));
   expect(parseShouwu(payload, DELIVERED).events?.[0]).toMatchObject({ description, stage, stage_source: 'carrier_map' });
@@ -1442,7 +1446,8 @@ describe('Shouwu International status vocabulary', () => {
     expect(late.events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     // iMile, the delivering partner in Italy, opens its rows with its centre: its sentences read them whatever the centre.
     for (const [wording, stage] of [['【NAP 03】Arrived.', 'in_transit'], ['【NAP 03】Shipment out for delivery.', 'out_for_delivery'],
-      ['【NAP 03】 Back To DS.', 'failed_attempt'], ['【Example Transit Center】Order Closed.', 'exception']] as const) {
+      ['【NAP 03】 Back To DS.', 'failed_attempt'], ['【Example Transit Center】Order Closed.', 'exception'],
+      ['【Example RC】Shipment returned.', 'exception']] as const) {
       expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
     // A last mile's wrong address at its station, with no round before it: a problem with the address, read by the map.
