@@ -54,8 +54,11 @@ const COUNTRY_CLOCKS: Readonly<Record<string, readonly Clock[]>> = {
   FM: [['Pacific/Chuuk', 7.4, 151.8], ['Pacific/Pohnpei', 7, 158.2], ['Pacific/Kosrae', 5.3, 163]],
   GL: [['America/Nuuk', 64.2, -51.7], ['America/Danmarkshavn', 76.8, -18.7], ['America/Scoresbysund', 70.5, -22],
     ['America/Thule', 76.6, -68.8]],
-  ID: [['Asia/Jakarta', -6.2, 106.8], ['Asia/Pontianak', 0, 109.3], ['Asia/Makassar', -5.1, 119.4],
-    ['Asia/Jayapura', -2.5, 140.7]],
+  // The east of Java and the Moluccas lie nearer another clock's principal place than their own's, so these clocks take
+  // second places around them: Jember, and on Makassar's, Denpasar, Banjarmasin, Balikpapan and Manado.
+  ID: [['Asia/Jakarta', -6.2, 106.8], ['Asia/Jakarta', -8.2, 113.7], ['Asia/Pontianak', 0, 109.3], ['Asia/Pontianak', -2.2, 113.9],
+    ['Asia/Makassar', -5.1, 119.4], ['Asia/Makassar', -8.7, 115.2], ['Asia/Makassar', -3.3, 114.6], ['Asia/Makassar', -1.3, 116.8],
+    ['Asia/Makassar', 1.5, 124.8], ['Asia/Jayapura', -2.5, 140.7], ['Asia/Jayapura', -3.7, 128.2], ['Asia/Jayapura', 0.8, 127.4]],
   KI: [['Pacific/Tarawa', 1.4, 173], ['Pacific/Kanton', -2.8, -171.7], ['Pacific/Kiritimati', 1.9, -157.3]],
   MH: [['Pacific/Majuro', 7.2, 171.2], ['Pacific/Kwajalein', 9.1, 167.3]],
   MN: [['Asia/Ulaanbaatar', 47.9, 106.9], ['Asia/Hovd', 48, 91.7]],

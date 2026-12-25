@@ -8,6 +8,14 @@ const zoneOf = (location: string) => placeTimeZone(locatePlace(location)!);
 const dated = (event: CarrierEvent | undefined) => event && [event.time, event.time_zone, event.time_zone_basis];
 
 describe('placeTimeZone', () => {
+  it("reads Indonesia's towns on their own clock where another clock's principal place is nearer", () => {
+    const zone = (town: string) => placeTimeZone(locatePlace(town, { countries: ['ID'] })!);
+    for (const town of ['JEMBER, JAWA TIMUR', 'BANYUWANGI, JAWA TIMUR', 'SURABAYA, JAWA TIMUR', 'JAKARTA']) expect(zone(town), town).toBe('Asia/Jakarta');
+    for (const town of ['DENPASAR, BALI', 'MATARAM', 'MAKASSAR', 'MANADO', 'BALIKPAPAN', 'BANJARMASIN']) expect(zone(town), town).toBe('Asia/Makassar');
+    for (const town of ['PONTIANAK', 'PALANGKARAYA']) expect(zone(town), town).toBe('Asia/Pontianak');
+    for (const town of ['AMBON', 'TERNATE', 'JAYAPURA']) expect(zone(town), town).toBe('Asia/Jayapura');
+  });
+
   it('keeps Central time in Florida west of the Apalachicola River, but Eastern in Gulf County south of the waterway', () => {
     for (const town of ['Pensacola, FL', 'Panama City, FL', 'Mexico Beach, FL', 'Marianna, FL', 'Blountstown, FL', 'Wewahitchka, FL']) {
       expect(zoneOf(town), town).toBe('America/Chicago');
