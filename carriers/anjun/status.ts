@@ -84,6 +84,12 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 const MISROUTED = /:\s*pacote n[aã]o pertence [aà] base\b/i;
 
 /**
+ * A failed delivery whose reason says the parcel was stopped on its way ("A entrega falhou: O pacote foi interceptado").
+ * Nobody tried the recipient's door: the parcel goes back to a transit centre and then to the sender.
+ */
+const INTERCEPTED = /:\s*o pacote foi interceptado\b/i;
+
+/**
  * `delivering` mostly files moves between transit centres, but Anjun Express also files the courier's round to the
  * recipient under it ("Objeto saiu para entrega ao destinatário"), after the delivery station's receipt.
  */
@@ -99,6 +105,7 @@ const XRAY = /^fiscaliza[cç][aã]o raio[ -]?x$/i;
 function wordingStage(code: string, wording: string): Stage | undefined {
   const key = anjunCodeKey(code);
   if (key === 'delivery_failed' && MISROUTED.test(wording)) return 'in_transit';
+  if (key === 'delivery_failed' && INTERCEPTED.test(wording)) return 'exception';
   if (key === 'security_anomaly' && XRAY.test(wording.trim())) return 'customs';
   if (key === 'delivering' && ROUND.test(wording)) return 'out_for_delivery';
   return undefined;
