@@ -9,6 +9,7 @@ import { resultTimezone } from '../../core/time/result.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { universalCarrierHints } from '../../providers/shared/hints.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { CorreosExpressTracker, adapter } from './adapter.js';
 import {
   correosExpressFeedResult, explained as explainedText, normalizeCorreosExpressNumber, parseCorreosExpress, parseCorreosExpressFeed,
@@ -591,6 +592,7 @@ describe('Correos Express history from the Correos localizador', () => {
     expect(JSON.stringify({ ...feed, recipient: undefined })).not.toContain('PRIVATE_SYNTHETIC');
     // The form's page takes the recipient's name from the localizador of its own shipment only.
     expect(parseCorreosExpress(html, NUMBER, feed).receiver_name).toBe('Jane Example');
+    expect(viewerText(parseCorreosExpress(html, NUMBER, feed))).not.toContain('Jane');
     expect(parseCorreosExpress(html, NUMBER, { ...feed, shipment: OTHER }).receiver_name).toBeUndefined();
     expect(parseCorreosExpress(html, NUMBER).receiver_name).toBeUndefined();
     expect(parseCorreosExpressFeed(noTrace(), NUMBER)).toBeNull();

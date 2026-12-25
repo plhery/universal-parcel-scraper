@@ -8,6 +8,7 @@ import { NoHistoryError } from '../../core/errors/index.js';
 import { readLateRegistrations } from '../../core/result/registration.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
@@ -1056,6 +1057,7 @@ describe('Shouwu International stored scans', () => {
   it('tells where USPS or GOFO left a delivered parcel, from the scan that says it', () => {
     const read = (wording: string) => parseShouwu(changed((traces) => { traces[0] = { ...traces[0]!, ...trace(1_776_009_600, wording, 'SAMPLE TOWN, MI 00000') }; }), DELIVERED);
     expect(read('Delivered, Front Door/Porch')).toMatchObject({ current_stage: 'delivered', delivery_note: 'Front Door/Porch' });
+    expect(viewerText(read('Delivered, Front Door/Porch'))).not.toContain('Porch');
     expect(read('Delivered by post man')).not.toHaveProperty('delivery_note');
   });
 

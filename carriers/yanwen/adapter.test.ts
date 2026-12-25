@@ -8,6 +8,7 @@ import { yanwenTrackingUrl } from './number.js';
 import { sameInstantIdentityPolicy } from './app.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -131,6 +132,7 @@ describe('Yanwen result projection', () => {
 
   it('tells where USPS or GOFO left a delivered parcel, from the scan that says it', () => {
     expect(parse(reworded('Delivered, Front Door/Porch', true).html(), NUMBER)).toMatchObject({ current_stage: 'delivered', delivery_note: 'Front Door/Porch' });
+    expect(viewerText(parse(reworded('Delivered, Front Door/Porch', true).html(), NUMBER))).not.toContain('Porch');
     expect(parse(reworded('Delivered by Example DO', true).html(), NUMBER)).not.toHaveProperty('delivery_note');
   });
 

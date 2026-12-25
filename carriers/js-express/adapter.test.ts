@@ -10,6 +10,7 @@ import { settleRecognition } from '../../core/recognition/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { adapter, JS_EXPRESS_PAGE, JS_EXPRESS_TRACKER, JsExpressTracker } from './adapter.js';
 import { jsExpressReceiver, jsExpressReply, jsExpressRowZones, jsExpressScan, normalizeJsExpressNumber, normalizeJsExpressRecognizable, parseJsExpress } from './parser.js';
@@ -243,6 +244,7 @@ describe('JS Express tracking adapter', () => {
       .toMatchObject({ current_stage: 'delivered', delivery_note: 'In/At Mailbox' });
     expect(read('Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）')).toMatchObject({ delivery_note: 'Mailbox' });
     expect(read('Delivered by post man')).not.toHaveProperty('delivery_note');
+    expect(viewerText(read('Delivered, In/At Mailbox'))).not.toContain('Mailbox');
   });
 
   it('moves a courier\'s place into the location, stages a delivery without who took it or a phone, and shows both', () => {

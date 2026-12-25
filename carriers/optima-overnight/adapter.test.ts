@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, optimaTrackingUrl } from './adapter.js';
 import { normalizeOptimaNumber, parseOptima } from './parser.js';
 import { statusMap } from './status.js';
@@ -60,6 +61,7 @@ describe('Optima Overnight tracking', () => {
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-05T14:12:40',
       receiver_address: 'Synthetic Town, MA 00000', signed_by: 'Synthetic Signer', service_name: 'NxtDay',
     });
+    expect(viewerText(result)).not.toMatch(/Synthetic (?:Town|Signer)/);
     expect(result.events).toEqual([
       { local_time: '2026-03-05T14:12:40', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-03-05T07:15:30', description: 'Out for Delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },

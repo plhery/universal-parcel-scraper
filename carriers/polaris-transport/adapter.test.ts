@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, POLARIS_TRACE } from './adapter.js';
 import { normalizePolarisNumber, parsePolaris } from './parser.js';
 import { polarisStage, statusMap } from './status.js';
@@ -54,6 +55,7 @@ describe('Polaris Transportation Group trace', () => {
       status: 'in_transit', current_stage: 'in_transit', last_status_text: 'IN TRANSIT', provider_code: 'IN TRNS/ON FILE',
       last_update: '2022-06-01T15:49:00.003-04:00', delivered_at: null, expected_delivery: '2022-06-03', receiver_address: 'BRAMPTON, ON',
     });
+    expect(viewerText(result)).not.toContain('BRAMPTON');
     expect(result.events).toHaveLength(1);
     expect(result.events![0]).toMatchObject({ description: 'PICKED UP', location: 'QUINCY, IL' });
     const window = parsePolaris(edited('in-transit.json', (reply) => { reply.Deliver_by = '2022-06-02T09:00:00.000-04:00'; }), MOVING);

@@ -10,6 +10,7 @@ import { adapter, normalizeYunExpressNumber, parse, parseCaptured, YunExpressTra
 import { InvalidInputError } from '../../core/errors/index.js';
 import { recognitionCandidates } from '../../core/recognition/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -195,6 +196,7 @@ describe('YunExpress captured response projection', () => {
     item.TrackInfo.LastTrackEvent.ProcessContent = 'Delivered, Door/Yard. Please contact the sender.';
     item.TrackData.ProcessGroupList[0].ProcessDetailList[0].ProcessContent = 'Delivered, Door/Yard. Please contact the sender.----Example facility';
     expect(parse(payload, NUMBER)).toMatchObject({ current_stage: 'delivered', delivery_note: 'Door/Yard' });
+    expect(viewerText(parse(payload, NUMBER))).not.toContain('Yard');
     item.TrackInfo.LastTrackEvent.ProcessContent = 'Different description';
     expect(() => parse(payload, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
