@@ -3,7 +3,7 @@ import { detectCarrierMatch, isValidS10TrackingNumber, parseTrackingInput } from
 import type { CarrierResult } from '../result/index.js';
 import { countryCode } from '../time/zones.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
-import { carrierIdFromPartner, carrierIdsFromPartnerLinks } from './hints.js';
+import { carrierIdFromPartner, carrierIdsFromPartnerLinks, nationalPostCandidate } from './hints.js';
 
 export { followsPartnerNumbers } from './origins.js';
 
@@ -56,16 +56,27 @@ export function hasPartnerShape(partner: string, reference: string, link: string
 /** The integrators that deliver everywhere. The catalog gives a network without a home market no countries, as it does a platform. */
 const WORLDWIDE: ReadonlySet<string> = new Set(['dhl-express', 'fedex', 'tnt', 'ups']);
 
-/** Whether a carrier works in the country, an ISO code: the catalog lists it there, or it delivers everywhere. */
+/**
+ * Whether a carrier works in the country, an ISO code: the catalog lists it there, it is the country's post, as La Poste
+ * is Réunion's and USPS Puerto Rico's, or it delivers everywhere.
+ */
 export const serves = (carrier: string, country: string): boolean =>
-  WORLDWIDE.has(carrier) || (CARRIER_DEFINITIONS[carrier as CarrierId]?.countries?.includes(country) ?? false);
+  WORLDWIDE.has(carrier) || (CARRIER_DEFINITIONS[carrier as CarrierId]?.countries?.includes(country) ?? false)
+  || nationalPostCandidate(country) === carrier;
+
+/** Whether a postal number was issued elsewhere than where the parcel goes. An overseas territory's numbers end in the letters of the country whose post serves it. */
+function issuedElsewhere(reference: string, country: string): boolean {
+  if (!isValidS10TrackingNumber(reference)) return false;
+  const home = CARRIER_DEFINITIONS[nationalPostCandidate(country) as CarrierId]?.countries;
+  return reference.slice(-2) !== (home && !home.includes(country) ? home[0] : country);
+}
 
 /**
  * The carrier a partner's number names by itself for a parcel to `country`: the one a catalog rule claims it for at
  * high confidence, if it works there. A postal number names its issuer, which delivers it only at home.
  */
 export function carrierOfPartnerNumber(reference: string, country: string): string | undefined {
-  if (isValidS10TrackingNumber(reference) && reference.slice(-2) !== country) return undefined;
+  if (issuedElsewhere(reference, country)) return undefined;
   const { carrier, confidence } = detectCarrierMatch(reference);
   return confidence === 'high' && carrier !== 'unknown' && serves(carrier, country) ? carrier : undefined;
 }
@@ -84,7 +95,7 @@ export function namedCarrier(origin: string, name: string, country: string): str
  * in the United States or "correos" with Chile's, leaves it to the number (`carrierOfPartnerNumber`).
  */
 export function namedPartner(origin: string, name: string, website: string, reference: string, country: string): string | undefined {
-  if (!country || (isValidS10TrackingNumber(reference) && reference.slice(-2) !== country)) return undefined;
+  if (!country || issuedElsewhere(reference, country)) return undefined;
   const carrier = carrierIdFromPartner(name, website);
   if (carrier === origin) return undefined;
   if (carrier && serves(carrier, country)) return (detectCarrierMatch(reference).candidates as string[]).includes(carrier) ? carrier : undefined;
