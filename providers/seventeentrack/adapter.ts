@@ -580,6 +580,18 @@ function neighbourExpressZone(location: string): string | null {
 }
 
 /**
+ * 17TRACK's carrier 100042, Purolator, shows Purolator's wall clocks (`time_raw` has no zone) and labels
+ * them all -06:00: so read, every scan in Ontario came an hour after Purolator's own row of it, to the second.
+ * A row is read on the clock of the town or province its place names ("TORONTO, ON, CA"); one that names none
+ * ("PUROLATOR, CA") keeps its wall clock in `local_time`, as Purolator's adapter gives every scan.
+ */
+const PUROLATOR = 100042;
+function purolatorZone(location: string): string | null {
+  const place = location ? locatePlace(location, { countries: ['CA'], carriers: ['purolator'] }) : null;
+  return place && (place.precision === 'city' || place.region) ? placeTimeZone(place) : null;
+}
+
+/**
  * 17TRACK's carrier 13141, Mexico Post, reads the digits Correos de México's tracker shows as UTC:
  * `time_utc` keeps them, and `time_raw` and `time_iso` show them six hours earlier under -06:00, so
  * that offices received items in the small hours, six hours before the tracker's own rows of them.
@@ -1287,6 +1299,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const chile = reported.key === CORREOS_CHILE;
     const anjunExpress = reported.key === ANJUN_EXPRESS;
     const neighbourExpress = reported.key === NEIGHBOUR_EXPRESS;
+    const purolator = reported.key === PUROLATOR;
     const correiosBr = reported.key === CORREIOS_BRAZIL;
     const postnl = POSTNL_KEYS.has(reported.key);
     const postnlDestination = postnl ? postnlDestinationZone(recipientCountry(shipment)) : null;
@@ -1400,13 +1413,13 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const named = ctt ? cttSiteZone(text(raw.location), countries) : null;
       const intake = ctt && !text(raw.location) ? agencyIntake(wallMillis(raw), agencyScans) : null;
       const site = named ?? intake;
-      // A facility's clock, CTT's, A1's UTC, NZ Post's, Poland Post's, FIC's partner's, Correos de El Salvador's, Correos de Chile's, Anjun Express's, Neighbour Express's, Shiprocket's, DAI Post's, Quick Rabbit's, Juxi Express's partner's abroad or an origin post's, on which 17TRACK puts one offset for the whole parcel.
+      // A facility's clock, CTT's, A1's UTC, NZ Post's, Poland Post's, FIC's partner's, Correos de El Salvador's, Correos de Chile's, Anjun Express's, Neighbour Express's, Purolator's, Shiprocket's, DAI Post's, Quick Rabbit's, Juxi Express's partner's abroad or an origin post's, on which 17TRACK puts one offset for the whole parcel.
       // Correios Brazil's copy of the sending post's scan, which 17TRACK labels with Brasília's offset, and Correos de México's at the tracker's digits.
       // PostNL's UTC records and copies of the destination post's scans, Aramex's rows and the delivering carrier's rows SDH relays,
       // which 17TRACK labels with its carrier's offset,
       // and DHL Paket's rows abroad, under Germany's.
       const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || landed !== undefined || postOffice !== undefined || own || chile
-        || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || dpdGroup || sent !== undefined || sending !== undefined || mexican !== undefined
+        || anjunExpress || neighbourExpress || purolator || shiprocket || daiPost || quickRabbit || dpdGroup || sent !== undefined || sending !== undefined || mexican !== undefined
         || copied !== undefined || japanCountry !== undefined || korean !== undefined || postnlUtc || postnlArrived || aramexZone || sdhTown || dhlAbroad !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted || miami[index] ? null : seasonZone(raw, labelled, now);
@@ -1431,6 +1444,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : chile ? at(facilityZone(text(raw.location)), 'place') ?? at('America/Santiago', 'carrier')
         : anjunExpress ? at(anjunExpressZone(text(raw.location)), 'place')
         : neighbourExpress ? at(neighbourExpressZone(text(raw.location)), 'place')
+        : purolator ? at(purolatorZone(text(raw.location)), 'place')
         : shiprocket ? at(placedInIndia(text(raw.location)) ? 'Asia/Kolkata' : null, 'place')
         : at(daiPost ? daiPostRelayZone(text(raw.description), text(raw.location)) : facilityZone(text(raw.location)), 'place');
       const zone = chosen?.zone ?? null;
@@ -1465,11 +1479,11 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         latest.see(day, false);
         continue;
       }
-      if (wall && (abroad.has(index) || arrived || shiprocket || anjunExpress || neighbourExpress || hywl || firstLineAbroad || posted || sent !== undefined || sending !== undefined || located !== undefined
+      if (wall && (abroad.has(index) || arrived || shiprocket || anjunExpress || neighbourExpress || purolator || hywl || firstLineAbroad || posted || sent !== undefined || sending !== undefined || located !== undefined
         || juxiAbroad !== undefined || mexican !== undefined || copied !== undefined || japanCountry !== undefined || korean !== undefined || dhlAbroad !== undefined) && !zone) {
         // A scan NZ Post dated abroad or India Post or China Post relays from the destination's post, a DPD China row its place does not date, or an origin post's that Correos, Correios, USPS or La Poste relays, or a
         // local carrier's that Juxi Express relays or DHL Paket's abroad, in a country on several clocks, a Shiprocket row outside India, an Anjun Express row at a place
-        // not found, a Neighbour Express row whose place names no province, a Huiyi Logistics or FIRST LINE row outside China or a Correos de México office off central time, keeps its description as a wall time.
+        // not found, a Neighbour Express or Purolator row whose place names no province, a Huiyi Logistics or FIRST LINE row outside China or a Correos de México office off central time, keeps its description as a wall time.
         const local: CarrierEvent = { ...parsed, local_time: wall };
         delete local.time;
         events.push(local);

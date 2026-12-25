@@ -915,6 +915,22 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, [row('13:20:24', 'Canada/ON/Example Town')]), number).events?.[0]?.time).toBe('2026-11-22T13:20:24.000Z');
   });
 
+  it('reads Purolator\'s rows on the clock of the place they name, not under the -06:00 17TRACK adds', () => {
+    const row = (time: string, location: string) => ({
+      time_iso: `2026-11-10T${time}-06:00`, time_utc: null, time_raw: { date: '2026-11-10', time, timezone: null },
+      description: 'Arrived at sort facility', location, stage: null, sub_status: 'InTransit_TransportArrived' });
+    const reply = (key: number, events: unknown[]) => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key, name: 'Purolator', country: 'CA' }, events }] } } }] });
+    const rows = [row('15:00:00', 'TORONTO, ON, CA'), row('14:00:00', 'HALIFAX, NS, CA'), row('10:00:00', 'EXAMPLE TOWN, ON, CA'), row('09:00:00', 'PUROLATOR, CA')];
+    const parsed = parse17TrackResponse(reply(100042, rows), number);
+    expect(parsed.events?.map((event) => [event.time ?? event.local_time, event.time_zone])).toEqual([
+      ['2026-11-10T20:00:00.000Z', 'America/Toronto'], ['2026-11-10T18:00:00.000Z', 'America/Halifax'],
+      ['2026-11-10T15:00:00.000Z', 'America/Toronto'], ['2026-11-10T09:00:00', undefined]]);
+    expect(parsed.undated_event_count).toBeUndefined();
+    // Another feed keeps 17TRACK's reading.
+    expect(parse17TrackResponse(reply(100999, rows), number).events?.[0]?.time).toBe('2026-11-10T21:00:00.000Z');
+  });
+
   it('dates DPD China\'s rows by their place, as its adapter does, not under the +08:00 17TRACK adds', () => {
     const row = (day: string, time: string, description: string, location: string) => ({
       time_iso: `2026-11-${day}T${time}+08:00`, time_utc: null, time_raw: { date: `2026-11-${day}`, time, timezone: null },

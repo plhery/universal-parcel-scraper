@@ -220,6 +220,11 @@ carrier.
   facility's, and 17TRACK labels them all with China's offset: its scans at the destination came
   hours early. Its rows are dated by their place as [DPD China's adapter](../../carriers/dpd-cn/README.md)
   dates its own scans; one its place does not date keeps its wall clock in `local_time`.
+- Purolator's leg (carrier key 100042) shows Purolator's wall clocks, and 17TRACK labels them all
+  `-06:00`: so read, a scan in Ontario came an hour after Purolator's own row of it. A row is read
+  on the clock of the town or province its place names (`TORONTO, ON, CA`); one that names none
+  (`PUROLATOR, CA`) keeps its wall clock in `local_time`, as the
+  [Purolator adapter](../../carriers/purolator/README.md) gives every scan.
 - DPD Group's leg (carrier key 101108) shows DPD Germany's wall clocks, and 17TRACK labels them
   `+00:00`: DPD's data centre booked an order an hour after DPD Germany's own row of it. A row is
   read on the clock of the country its place ends with (`09219 Miranda de Ebro ES`), and one that
