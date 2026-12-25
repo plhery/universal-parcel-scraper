@@ -160,15 +160,15 @@ describe('JD Logistics international projection', () => {
 
     it('dates a scan in the United States at the offset its site declares, and names the state', () => {
       const read = (...args: Parameters<typeof scan>) => parse(scan(...args)).events?.[0];
-      expect(read('2026-12-15 21:42:38', 'UTC-6', '2026-12-15T21:42:38-06:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'IL' }))
-        .toMatchObject({ time: '2026-12-15T21:42:38-06:00', location: 'EXAMPLE CITY, IL' });
-      expect(read('2026-12-16 04:31:26', 'UTC-5', '2026-12-16T04:31:26-05:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'MI', routeCountry: 'US' }))
-        .toMatchObject({ time: '2026-12-16T04:31:26-05:00', location: 'EXAMPLE CITY, MI, US' });
-      expect(read('2026-12-16 04:31:26', 'UTC+1', '2026-12-16T04:31:26+01:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'MI' }))
-        .toMatchObject({ local_time: '2026-12-16T04:31:26', location: 'EXAMPLE CITY' });
+      expect(read('2026-12-15 21:58:12', 'UTC-6', '2026-12-15T21:58:12-06:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'IL' }))
+        .toMatchObject({ time: '2026-12-15T21:58:12-06:00', location: 'EXAMPLE CITY, IL' });
+      expect(read('2026-12-16 04:34:59', 'UTC-5', '2026-12-16T04:34:59-05:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'MI', routeCountry: 'US' }))
+        .toMatchObject({ time: '2026-12-16T04:34:59-05:00', location: 'EXAMPLE CITY, MI, US' });
+      expect(read('2026-12-16 04:34:59', 'UTC+1', '2026-12-16T04:34:59+01:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'MI' }))
+        .toMatchObject({ local_time: '2026-12-16T04:34:59', location: 'EXAMPLE CITY' });
       // The order JD's own system files, at no city.
-      expect(read('2026-12-17 02:46:36', 'UTC-7', '2026-12-17T02:46:36-07:00', { routeCityName: 'SYSTEM', routeCountry: 'US' }))
-        .toMatchObject({ time: '2026-12-17T02:46:36-07:00', location: 'US' });
+      expect(read('2026-12-17 02:50:20', 'UTC-7', '2026-12-17T02:50:20-07:00', { routeCityName: 'SYSTEM', routeCountry: 'US' }))
+        .toMatchObject({ time: '2026-12-17T02:50:20-07:00', location: 'US' });
     });
 
     it('reads a collection on China\'s clock that JD places abroad, a day or less before a warehouse in China, without that place', () => {
@@ -176,14 +176,14 @@ describe('JD Logistics international projection', () => {
       const warehouse = (epochAt: string, extra: Node = {}) => scan(epochAt.slice(0, 19).replace('T', ' '), 'UTC+8', epochAt,
         { operationCode: 'ECWHRC', operatorDesc: 'Arrived at Warehouse', routeCityName: 'SHENZHEN', routeProvinceName: 'GUANGDONG', ...extra });
       const collected = (next: Node, extra: Node = {}) =>
-        parse(next, scan('2026-12-16 18:25:26', 'UTC+8', '2026-12-16T18:25:26+08:00', { ...france, ...extra })).events?.[1];
-      const event = collected(warehouse('2026-12-17T16:07:28+08:00'));
-      expect(event).toMatchObject({ time: '2026-12-16T18:25:26+08:00', stage: 'accepted' });
+        parse(next, scan('2026-12-16 18:16:11', 'UTC+8', '2026-12-16T18:16:11+08:00', { ...france, ...extra })).events?.[1];
+      const event = collected(warehouse('2026-12-17T16:20:52+08:00'));
+      expect(event).toMatchObject({ time: '2026-12-16T18:16:11+08:00', stage: 'accepted' });
       expect(event).not.toHaveProperty('location');
-      const abroad = { local_time: '2026-12-16T18:25:26', location: 'Example Region, France' };
-      expect(collected(warehouse('2026-12-19T16:07:28+08:00'))).toMatchObject(abroad);
-      expect(collected(warehouse('2026-12-17T16:07:28+08:00', { routeCountry: 'DE' }))).toMatchObject(abroad);
-      expect(collected(warehouse('2026-12-17T16:07:28+08:00'), { operationCode: 'DMSCR' })).toMatchObject(abroad);
+      const abroad = { local_time: '2026-12-16T18:16:11', location: 'Example Region, France' };
+      expect(collected(warehouse('2026-12-19T16:20:52+08:00'))).toMatchObject(abroad);
+      expect(collected(warehouse('2026-12-17T16:20:52+08:00', { routeCountry: 'DE' }))).toMatchObject(abroad);
+      expect(collected(warehouse('2026-12-17T16:20:52+08:00'), { operationCode: 'DMSCR' })).toMatchObject(abroad);
     });
 
     it('dates a scan whose city is a city-state or region at that place\'s offset', () => {

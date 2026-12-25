@@ -385,10 +385,10 @@ describe('Australia Post status codes and places', () => {
   });
 
   it('reads a lodging told again after the parcel left as transit', () => {
-    const lodged = scan('INT-2144', 'Item lodged', 'EXAMPLETOWN QLD', '2026-11-11T17:33:45+10:00');
+    const lodged = scan('INT-2144', 'Item lodged', 'EXAMPLETOWN QLD', '2026-11-11T17:55:42+10:00');
     expect(journey('GB', [{ ...lodged, eventCode: 'INT-2140' }], "It's on its way").events?.[0]?.stage).toBe('accepted');
-    const departing = scan('INT-0008', 'Cleared and awaiting international departure', 'EXAMPLETOWN QLD', '2026-11-11T20:31:48+10:00');
-    const again = scan('AFC-ER36', 'Lodged by Sender', 'EXAMPLE CITY QLD', '2026-11-12T14:16:18+10:00');
+    const departing = scan('INT-0008', 'Cleared and awaiting international departure', 'EXAMPLETOWN QLD', '2026-11-11T20:53:45+10:00');
+    const again = scan('AFC-ER36', 'Lodged by Sender', 'EXAMPLE CITY QLD', '2026-11-12T14:28:51+10:00');
     const result = journey('GB', [again, departing, lodged], "It's on its way");
     expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted']);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });

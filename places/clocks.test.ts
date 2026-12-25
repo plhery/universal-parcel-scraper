@@ -226,10 +226,10 @@ describe('dateLocalClocks', () => {
     // the town in British Columbia; the provider dated its scans on Los Angeles's clock.
     const hub = { location: 'Vernon', time_zone: 'America/Los_Angeles', time_zone_basis: 'place' };
     expect(dateLocalClocks('unknown', { status: 'in_transit', events: [
-      { ...hub, time: '2026-12-20T16:08:49.000Z', description: 'Departed GOFO Regional Hub' },
-      { local_time: '2026-12-20T08:08:39', description: 'Loaded on Vehicle' },
-      { ...hub, time: '2026-12-19T10:22:22.000Z', description: 'Arrived at GOFO Regional Hub' },
-    ] }).events![1]).toMatchObject({ time: '2026-12-20T08:08:39-08:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'neighbour' });
+      { ...hub, time: '2026-12-20T16:28:46.000Z', description: 'Departed GOFO Regional Hub' },
+      { local_time: '2026-12-20T08:28:36', description: 'Loaded on Vehicle' },
+      { ...hub, time: '2026-12-19T10:07:55.000Z', description: 'Arrived at GOFO Regional Hub' },
+    ] }).events![1]).toMatchObject({ time: '2026-12-20T08:28:36-08:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'neighbour' });
   });
 
   it("dates a site known by its country alone on the clock its hub list gives, and the country's scans beside it", () => {
@@ -406,27 +406,27 @@ describe('dateLocalClocks', () => {
     const scans = (destination_country?: string) => dateLocalClocks('evri', { status: 'delivered', destination_country, events: [
       { local_time: '2026-11-17T10:49:00', description: 'Delivered' },
       { local_time: '2026-11-15T11:39:00', description: 'At the local depot' },
-      { local_time: '2026-11-14T16:43:13', description: 'Customs cleared' },
+      { local_time: '2026-11-14T16:58:55', description: 'Customs cleared' },
       { local_time: '2026-11-14T16:27:00', description: 'In customs' },
-      { local_time: '2026-11-13T18:54:32', description: 'Export Customs Clearance Complete' },
-      { local_time: '2026-11-13T16:25:46', description: 'Consolidated', location: 'Utrecht, NL' },
+      { local_time: '2026-11-13T18:38:11', description: 'Export Customs Clearance Complete' },
+      { local_time: '2026-11-13T16:09:25', description: 'Consolidated', location: 'Utrecht, NL' },
     ] }).events!.map(dated);
     expect(scans('GB')).toEqual([
       ['2026-11-17T10:49:00+00:00', 'Europe/London', 'destination'],
       ['2026-11-15T11:39:00+00:00', 'Europe/London', 'destination'],
-      ['2026-11-14T16:43:13+00:00', 'Europe/London', 'destination'],
+      ['2026-11-14T16:58:55+00:00', 'Europe/London', 'destination'],
       ['2026-11-14T16:27:00+00:00', 'Europe/London', 'destination'],
-      ['2026-11-13T18:54:32+01:00', 'Europe/Amsterdam', 'neighbour'],
-      ['2026-11-13T16:25:46+01:00', 'Europe/Amsterdam', 'place'],
+      ['2026-11-13T18:38:11+01:00', 'Europe/Amsterdam', 'neighbour'],
+      ['2026-11-13T16:09:25+01:00', 'Europe/Amsterdam', 'place'],
     ]);
     // Without a destination, nothing tells where the parcel crossed to.
     expect(scans().map((event) => event![1])).toEqual(Array(6).fill('Europe/Amsterdam'));
     // Customs before the export's clearance is still the origin's.
     const origin = dateLocalClocks('evri', { status: 'in_transit', destination_country: 'GB', events: [
-      { local_time: '2026-11-13T18:54:32', description: 'In customs' },
-      { local_time: '2026-11-13T16:25:46', description: 'Consolidated', location: 'Utrecht, NL' },
+      { local_time: '2026-11-13T18:38:11', description: 'In customs' },
+      { local_time: '2026-11-13T16:09:25', description: 'Consolidated', location: 'Utrecht, NL' },
     ] }).events!.map(dated);
-    expect(origin[0]).toEqual(['2026-11-13T18:54:32+01:00', 'Europe/Amsterdam', 'neighbour']);
+    expect(origin[0]).toEqual(['2026-11-13T18:38:11+01:00', 'Europe/Amsterdam', 'neighbour']);
   });
 
   it('dates the arrival at the port of destination, and the pickup there, on the destination\'s clock', () => {

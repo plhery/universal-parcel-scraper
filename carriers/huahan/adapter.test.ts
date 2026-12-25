@@ -334,19 +334,19 @@ describe('HuaHan guest tracking', () => {
       { Occur_date: '2026-11-12 05:59:00', Status: 'ND', Comment: 'Out for delivery (On the way)', track_area: 'Sample Town' },
       { Occur_date: '2026-11-09 16:03:00', Status: 'CB', Comment: 'Outgoing scan at facility', track_area: 'Sample Depot' },
       { Occur_date: '2026-11-09 15:57:00', Status: 'CA', Comment: 'Incoming scan at facility', track_area: 'Sample Depot' },
-      { Occur_date: '2026-11-09 15:25:38', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'NL' },
-      { Occur_date: '2026-11-07 13:16:44', Status: 'LD', Comment: 'Arrived at destination airport', track_area: 'NL' },
+      { Occur_date: '2026-11-09 15:17:40', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'NL' },
+      { Occur_date: '2026-11-07 13:06:49', Status: 'LD', Comment: 'Arrived at destination airport', track_area: 'NL' },
       { Occur_date: '2026-11-01 04:39:00', Status: 'DF', Comment: 'Departed from origin facility', track_area: 'SHENZHEN' },
       { Occur_date: '2026-10-31 08:25:00', Status: '', Comment: 'Processed', track_area: 'Sample Depot' },
       { Occur_date: '2026-10-31 08:25:00', Status: '', Comment: 'Shipment Data Uploaded', track_area: 'Sample Depot' },
-      { Occur_date: '2026-10-29 16:04:16', Status: 'IR', Comment: 'Shipment information received', track_area: '' },
+      { Occur_date: '2026-10-29 16:27:25', Status: 'IR', Comment: 'Shipment information received', track_area: '' },
     ];
     const result = parseHuahan(relayed, NUMBER);
     // bpost dated the round's start at 12:59 in Brussels and Landmark's record of the data at 14:25.
     expect(result).toMatchObject({ current_stage: 'out_for_delivery', last_update: '2026-11-12T05:59:00-06:00' });
     expect(result.events!.map(event => event.time ?? event.local_time)).toEqual(['2026-11-12T05:59:00-06:00',
-      '2026-11-09T16:03:00-06:00', '2026-11-09T15:57:00-06:00', '2026-11-09T15:25:38', '2026-11-07T13:16:44+08:00',
-      '2026-11-01T04:39:00', '2026-10-31T08:25:00-05:00', '2026-10-31T08:25:00-05:00', '2026-10-29T16:04:16']);
+      '2026-11-09T16:03:00-06:00', '2026-11-09T15:57:00-06:00', '2026-11-09T15:17:40', '2026-11-07T13:06:49+08:00',
+      '2026-11-01T04:39:00', '2026-10-31T08:25:00-05:00', '2026-10-31T08:25:00-05:00', '2026-10-29T16:27:25']);
     expect(result.events![0]).toMatchObject({ local_time: '2026-11-12T05:59:00', time_zone: 'America/Chicago', time_zone_basis: 'carrier' });
     // Landmark's processing of the data, at the minute of its upload and before HuaHan's receipt, moves nothing,
     // and neither row names a place the parcel has been.
@@ -358,7 +358,7 @@ describe('HuaHan guest tracking', () => {
     // Without Landmark's own words, a destination of one zone places the relayed scans, and nothing before the hand-off.
     relayed.data[0]!.Detail = relayed.data[0]!.Detail.filter(scan => !/scan at facility|data uploaded/i.test(scan.Comment));
     expect(parseHuahan(relayed, NUMBER).events!.map(event => event.time ?? event.local_time)).toEqual(['2026-11-12T05:59:00+01:00',
-      '2026-11-09T15:25:38', '2026-11-07T13:16:44+08:00', '2026-11-01T04:39:00', '2026-10-31T08:25:00', '2026-10-29T16:04:16']);
+      '2026-11-09T15:17:40', '2026-11-07T13:06:49+08:00', '2026-11-01T04:39:00', '2026-10-31T08:25:00', '2026-10-29T16:27:25']);
   });
 
   it('reads the destination post\'s posting of the parcel after the hand-off as a hand-over on the way, not the acceptance', () => {
@@ -367,10 +367,10 @@ describe('HuaHan guest tracking', () => {
     posted.data[0]!.Detail = [
       { Occur_date: '2026-11-10 03:42:00', Status: 'CA', Comment: 'In transport', track_area: '' },
       { Occur_date: '2026-11-09 20:41:00', Status: 'IA', Comment: 'Posting/collection', track_area: 'Exampletown' },
-      { Occur_date: '2026-11-07 07:10:52', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'NL' },
-      { Occur_date: '2026-11-06 14:27:30', Status: 'YG', Comment: 'Import Customs clearance completed', track_area: 'NL' },
-      { Occur_date: '2026-11-02 10:29:34', Status: 'DF', Comment: 'Departed from origin facility', track_area: 'SHENZHEN' },
-      { Occur_date: '2026-11-02 08:29:34', Status: 'AF', Comment: 'Arrived at origin facility', track_area: 'SHENZHEN' },
+      { Occur_date: '2026-11-07 07:07:44', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'NL' },
+      { Occur_date: '2026-11-06 14:19:32', Status: 'YG', Comment: 'Import Customs clearance completed', track_area: 'NL' },
+      { Occur_date: '2026-11-02 10:16:49', Status: 'DF', Comment: 'Departed from origin facility', track_area: 'SHENZHEN' },
+      { Occur_date: '2026-11-02 08:16:49', Status: 'AF', Comment: 'Arrived at origin facility', track_area: 'SHENZHEN' },
     ];
     const events = parseHuahan(posted, NUMBER).events!;
     expect(events[1]).toMatchObject({ description: 'Posting/collection', stage: 'in_transit', stage_source: 'carrier_map' });
@@ -491,7 +491,7 @@ describe('HuaHan guest tracking', () => {
       { Occur_date: '2026-01-07 14:20:00', Status: '', Comment: 'Arrival from abroad', track_area: 'Romania' },
       { Occur_date: '2026-01-05 09:30:00', Status: 'IA', Comment: 'Departure to country of destination', track_area: 'Belgium' },
       { Occur_date: '2026-01-04 21:15:00', Status: 'CB', Comment: 'Outgoing scan at facility', track_area: 'Sample Depot' },
-      { Occur_date: '2026-01-04 18:25:38', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'NL' },
+      { Occur_date: '2026-01-04 18:17:40', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'NL' },
     ];
     const times = (country: string) => {
       relayed.data[0]!.Country_code = country;

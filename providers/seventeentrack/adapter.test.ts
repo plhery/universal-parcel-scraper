@@ -652,9 +652,9 @@ describe('17TRACK result parsing', () => {
     expect(later.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted']);
     // Shouwu's warehouse taking the parcel in and done with it, which 17TRACK files under transport arrived and generic
     // transit, are the acceptance, as Shouwu's own map reads them; another operator's same words keep 17TRACK's codes.
-    const warehouse = [scan('2026-12-02T20:07:59+08:00', 'InTransit_Other', 'Package processing completed', 'CN,SWE Sample Sort Facility'),
-      scan('2026-12-02T12:20:32+08:00', 'InTransit_TransportArrived', 'Arrival processing center', 'CN,SWE Sample Sort Facility'),
-      scan('2026-11-30T11:27:16+08:00', 'InfoReceived', 'Shipment information received', 'CN')];
+    const warehouse = [scan('2026-12-02T20:15:06+08:00', 'InTransit_Other', 'Package processing completed', 'CN,SWE Sample Sort Facility'),
+      scan('2026-12-02T12:22:16+08:00', 'InTransit_TransportArrived', 'Arrival processing center', 'CN,SWE Sample Sort Facility'),
+      scan('2026-11-30T11:26:33+08:00', 'InfoReceived', 'Shipment information received', 'CN')];
     expect(parse17TrackResponse(reply(190436, 'SWE', warehouse), number)).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map',
       events: [{ stage: 'accepted' }, { stage: 'accepted' }, { stage: 'registered' }] });
     expect(parse17TrackResponse(reply(109999, 'Example Express', warehouse), number).events?.map((event) => event.stage))
@@ -1140,11 +1140,11 @@ describe('17TRACK result parsing', () => {
       shipment: { latest_status: { status: 'InTransit' }, shipping_info: { shipper_address: { country: 'ES' }, recipient_address: { country: 'PT' } },
         tracking: { providers: [{ provider: { key, name: 'CTT', country: 'PT' }, events }] } } }] });
     const times = (key: number, events: unknown[]) => parse17TrackResponse(reply(key, events), number).events?.map((event) => event.time);
-    expect(times(16101, [row('2026-10-28', '03:17:09', 'Em trânsito, Chegou ao centro operacional', 'C.O. EXAMPLE'),
-      row('2026-10-27', '11:00:05', 'Em trânsito, Chegou ao centro operacional', '009999 - (PL) EXAMPLE AGENCY'),
-      row('2026-10-27', '11:00:04', 'Aceite, O envio foi aceite. O processo de envio foi iniciado', null),
+    expect(times(16101, [row('2026-10-28', '03:07:47', 'Em trânsito, Chegou ao centro operacional', 'C.O. EXAMPLE'),
+      row('2026-10-27', '11:12:57', 'Em trânsito, Chegou ao centro operacional', '009999 - (PL) EXAMPLE AGENCY'),
+      row('2026-10-27', '11:12:56', 'Aceite, O envio foi aceite. O processo de envio foi iniciado', null),
       row('2026-10-27', '09:13:40', 'Informação recebida, A informação sobre o envio foi recebida.', null)]))
-      .toEqual(['2026-10-28T03:17:09.000Z', '2026-10-27T10:00:05.000Z', '2026-10-27T10:00:04.000Z', '2026-10-27T09:13:40.000Z']);
+      .toEqual(['2026-10-28T03:07:47.000Z', '2026-10-27T10:12:57.000Z', '2026-10-27T10:12:56.000Z', '2026-10-27T09:13:40.000Z']);
     // In summer too, where 17TRACK labels the row with the offset Portugal keeps on the day it looks.
     expect(times(16101, [row('2026-10-22', '16:27:53', 'Em trânsito, Chegou ao centro operacional', '009999 - (PL) EXAMPLE AGENCY'),
       row('2026-10-22', '16:27:52', 'Aceite, O envio foi aceite. O processo de envio foi iniciado', null)]))
@@ -1156,7 +1156,7 @@ describe('17TRACK result parsing', () => {
       row('2026-10-22', '16:27:52', 'Aceite, O envio foi aceite. O processo de envio foi iniciado', null)]), number).events
       ?.map(({ time_zone, time_zone_basis }) => [time_zone, time_zone_basis])).toEqual([['Europe/Madrid', 'place'], ['Europe/Madrid', 'neighbour']]);
     // Another feed keeps 17TRACK's reading.
-    expect(times(100999, [row('2026-10-27', '11:00:05', 'In transit', '009999 - (PL) EXAMPLE AGENCY')])).toEqual(['2026-10-27T11:00:05.000Z']);
+    expect(times(100999, [row('2026-10-27', '11:12:57', 'In transit', '009999 - (PL) EXAMPLE AGENCY')])).toEqual(['2026-10-27T11:12:57.000Z']);
   });
 
   it('reads Huiyi Logistics\' rows in China on Beijing\'s clock, not as their "+00:00", and keeps the others\' wall clocks', () => {
@@ -1420,14 +1420,14 @@ describe('17TRACK result parsing', () => {
     const reply = (key: number): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
       shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'US' } },
         tracking: { providers: [{ provider: { key, name: 'JS', country: 'CN' }, events: [
-          row('17:33:15', 'Arrived at USPS Facility', 'Sample City US Distribution Center'),
-          row('16:32:55', 'In Transit to Next Facility', ''),
-          row('15:53:39', 'Departed USPS Facility', 'Example City US Distribution Center', 'InTransit_Other'),
+          row('17:46:07', 'Arrived at USPS Facility', 'Sample City US Distribution Center'),
+          row('16:45:47', 'In Transit to Next Facility', ''),
+          row('15:52:56', 'Departed USPS Facility', 'Example City US Distribution Center', 'InTransit_Other'),
         ] }] } } }] });
     expect(parse17TrackResponse(reply(190199), number).events?.map((event) => [event.time, event.stage])).toEqual([
-      ['2026-11-30T17:33:15.000Z', 'in_transit'], ['2026-11-30T16:32:55.000Z', 'in_transit'], ['2026-11-30T15:53:39.000Z', 'in_transit']]);
+      ['2026-11-30T17:46:07.000Z', 'in_transit'], ['2026-11-30T16:45:47.000Z', 'in_transit'], ['2026-11-30T15:52:56.000Z', 'in_transit']]);
     // Another feed keeps the offset.
-    expect(parse17TrackResponse(reply(100999), number).events?.[0]?.time).toBe('2026-11-30T22:33:15.000Z');
+    expect(parse17TrackResponse(reply(100999), number).events?.[0]?.time).toBe('2026-11-30T22:46:07.000Z');
   });
 
   it("reads USPS's step with its forecast in JS Express's copy on UTC, and leaves out the customs step its scans contradict", () => {
@@ -1505,20 +1505,20 @@ describe('17TRACK result parsing', () => {
       shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'US' } },
         tracking: { providers: [{ provider: { key: 190199, name: 'JS', country: 'CN' }, events }] } } }] });
     expect(parse17TrackResponse(reply([
-      row('2026-12-14', '14:32:11', '当地时间2026/12/13号铁路运输已到站。', ''),
-      row('2026-12-03', '10:28:27', '已于当地2026/12/02到港。', 'LAX,US'),
-      row('2026-11-25', '09:11:56', '官网最新更新预计美国时间2026/12/02到港。', ''),
-      row('2026-11-19', '10:23:57', '于2026/11/18已开船，预计到达时间2026/12/02，实际以官网更新为准。', 'CNNBO,CN'),
-      row('2026-10-31', '15:25:34', '上海仓 已收货', ''),
-      row('2026-10-31', '13:08:16', '已下单', ''),
+      row('2026-12-14', '14:45:03', '当地时间2026/12/13号铁路运输已到站。', ''),
+      row('2026-12-03', '10:27:44', '已于当地2026/12/02到港。', 'LAX,US'),
+      row('2026-11-25', '09:02:58', '官网最新更新预计美国时间2026/12/02到港。', ''),
+      row('2026-11-19', '10:23:14', '于2026/11/18已开船，预计到达时间2026/12/02，实际以官网更新为准。', 'CNNBO,CN'),
+      row('2026-10-31', '15:24:51', '上海仓 已收货', ''),
+      row('2026-10-31', '13:15:23', '已下单', ''),
     ]), number).events?.map((event) => [event.time, event.stage, event.stage_source])).toEqual([
-      ['2026-12-14T06:32:11.000Z', 'in_transit', 'carrier_map'],
-      ['2026-12-03T02:28:27.000Z', 'in_transit', 'carrier_map'],
+      ['2026-12-14T06:45:03.000Z', 'in_transit', 'carrier_map'],
+      ['2026-12-03T02:27:44.000Z', 'in_transit', 'carrier_map'],
       // The line's forecast moves nothing.
-      ['2026-11-25T01:11:56.000Z', 'pending', 'none'],
-      ['2026-11-19T02:23:57.000Z', 'in_transit', 'carrier_map'],
-      ['2026-10-31T07:25:34.000Z', 'in_transit', 'carrier_map'],
-      ['2026-10-31T05:08:16.000Z', 'registered', 'carrier_map'],
+      ['2026-11-25T01:02:58.000Z', 'pending', 'none'],
+      ['2026-11-19T02:23:14.000Z', 'in_transit', 'carrier_map'],
+      ['2026-10-31T07:24:51.000Z', 'in_transit', 'carrier_map'],
+      ['2026-10-31T05:15:23.000Z', 'registered', 'carrier_map'],
     ]);
     // The destination courier's round keeps its stage; a step JS Express's map does not know is in transit.
     const round = (description: string) => parse17TrackResponse(reply([row('2026-12-16', '09:00:00', description, 'Chicago,IL')]), number)
@@ -1750,16 +1750,16 @@ describe('17TRACK result parsing', () => {
 
     // Rongding relays USPS's scans at USPS's wall clocks, placed with the country after them, under the line's +08:00.
     expect(clocks(reply({ key: 191621, name: 'RUNDING', country: 'CN' }, [
-      row('+08:00', '2026-11-24', '17:12:23', 'Arrived at USPS Facility', 'DENVER CO DISTRIBUTION CENTER,US', 'InTransit_TransportArrived'),
-      row('+08:00', '2026-11-23', '14:59:04', 'Arrived at USPS Facility', 'CHICAGO IL LOGISTICS CENTER,US', 'InTransit_TransportArrived'),
-      row('+08:00', '2026-11-23', '13:44:04', 'Accepted at USPS Facility', 'EXAMPLE CITY,IL,00000,US'),
+      row('+08:00', '2026-11-24', '17:03:25', 'Arrived at USPS Facility', 'DENVER CO DISTRIBUTION CENTER,US', 'InTransit_TransportArrived'),
+      row('+08:00', '2026-11-23', '14:58:21', 'Arrived at USPS Facility', 'CHICAGO IL LOGISTICS CENTER,US', 'InTransit_TransportArrived'),
+      row('+08:00', '2026-11-23', '13:35:06', 'Accepted at USPS Facility', 'EXAMPLE CITY,IL,00000,US'),
       // The line's own rows at the gateway, placed by the country alone, keep 17TRACK's reading.
-      row('+08:00', '2026-11-18', '21:06:44', 'Flight arrived', 'US'),
+      row('+08:00', '2026-11-18', '21:13:51', 'Flight arrived', 'US'),
     ]))).toEqual([
-      ['2026-11-25T00:12:23.000Z', 'America/Denver', 'place'],
-      ['2026-11-23T20:59:04.000Z', 'America/Chicago', 'place'],
-      ['2026-11-23T19:44:04.000Z', 'America/Chicago', 'place'],
-      ['2026-11-18T13:06:44.000Z', undefined, undefined],
+      ['2026-11-25T00:03:25.000Z', 'America/Denver', 'place'],
+      ['2026-11-23T20:58:21.000Z', 'America/Chicago', 'place'],
+      ['2026-11-23T19:35:06.000Z', 'America/Chicago', 'place'],
+      ['2026-11-18T13:13:51.000Z', undefined, undefined],
     ]);
   });
 
@@ -2207,14 +2207,14 @@ describe('17TRACK result parsing', () => {
     // facility's arrival fell hours after the lookup that returned it.
     const usps = { ...reply, shipments: [{ ...reply.shipments[0]!, shipment: { ...reply.shipments[0]!.shipment, tracking: { providers: [{
       provider: { key: 3011, name: 'China Post', country: 'CN' }, events: [
-        row('2026-12-11', '13:03:33', 'Arrival at processing center', 'Salt Lake City, UT 84104'),
-        row('2026-12-10', '07:01:53', 'In transit', 'Montebello, CA 90640'),
-        row('2026-12-04', '05:31:44', 'Departure from processing center', 'Los Angeles USA'),
+        row('2026-12-11', '13:16:25', 'Arrival at processing center', 'Salt Lake City, UT 84104'),
+        row('2026-12-10', '07:14:45', 'In transit', 'Montebello, CA 90640'),
+        row('2026-12-04', '05:44:36', 'Departure from processing center', 'Los Angeles USA'),
       ] }] } } }] };
     expect(parse17TrackResponse(usps, number).events!.map((e) => [e.time, e.time_zone])).toEqual([
-      ['2026-12-11T05:03:33.000Z', undefined],
-      ['2026-12-09T23:01:53.000Z', undefined],
-      ['2026-12-03T21:31:44.000Z', undefined],
+      ['2026-12-11T05:16:25.000Z', undefined],
+      ['2026-12-09T23:14:45.000Z', undefined],
+      ['2026-12-03T21:44:36.000Z', undefined],
     ]);
   });
 

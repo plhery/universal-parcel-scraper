@@ -92,13 +92,13 @@ describe('Take Send HTTP adapter', () => {
   it('reads the delivering network’s rows without a place on the clock of the scan abroad before them', () => {
     const row = (index: string, sdate: string, place: string, intro: string) =>
       `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
-    const abroad = fixture('in-transit').replace('UNITED STATES', 'FRANCE').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-12-09 11:10:36', '', 'Arrived processing center')
-      + row('a', '2026-12-09 03:07:27', '', '航空公司接收') + row('b', '2026-12-08 20:20:32', '', 'Arrive attransit country or district.')
+    const abroad = fixture('in-transit').replace('UNITED STATES', 'FRANCE').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-12-09 11:01:43', '', 'Arrived processing center')
+      + row('a', '2026-12-09 03:21:20', '', '航空公司接收') + row('b', '2026-12-08 20:13:35', '', 'Arrive attransit country or district.')
       + row('c', '2026-12-08 18:43:00', 'CDG', 'The package has been transferred to the service provider') + row('d', '2026-12-07 12:55:00', 'HKG', 'Next stop, airport of destination')
       + row('e', '2026-12-05 18:35:00', '', 'Packaged'));
     const result = dateLocalClocks('takesend', parseTakesend(abroad, NUMBER));
     expect(result.events!.slice(0, 6).map((event) => [event.time, event.time_zone_basis])).toEqual([
-      ['2026-12-09T11:10:36+01:00', 'neighbour'], ['2026-12-09T03:07:27+08:00', 'carrier'], ['2026-12-08T20:20:32+01:00', 'neighbour'],
+      ['2026-12-09T11:01:43+01:00', 'neighbour'], ['2026-12-09T03:21:20+08:00', 'carrier'], ['2026-12-08T20:13:35+01:00', 'neighbour'],
       ['2026-12-08T18:43:00+01:00', 'place'], ['2026-12-07T12:55:00+08:00', 'place'], ['2026-12-05T18:35:00+08:00', 'carrier'],
     ]);
     // The partner's record of the shipment's data, placed abroad before the parcel leaves, moves no row in China.
@@ -110,19 +110,19 @@ describe('Take Send HTTP adapter', () => {
   it('reads the rows another line’s tracker words on UTC, and takes a placeholder in the place column for no place', () => {
     const row = (index: string, sdate: string, place: string, intro: string) =>
       `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
-    const relayed = fixture('in-transit').replace('UNITED STATES', 'FRANCE').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-12-22 08:19:25', 'Compans', 'Your shipment has been accepted by delivery carrier')
+    const relayed = fixture('in-transit').replace('UNITED STATES', 'FRANCE').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-12-22 08:12:28', 'Compans', 'Your shipment has been accepted by delivery carrier')
       + row('a', '2026-12-20 18:01:00', '', 'Parcel arrives at Airport, Parcel Arrival')
       + row('b', '2026-12-19 05:30:00', 'Linehaul Agent', 'Parcel departure in Transit Facility, Parcel Departure')
-      + row('c', '2026-12-16 11:14:45', 'Shenzhen', 'Parcel received at Shenzhen Sorting Centre.')
-      + row('d', '2026-12-14 09:00:00', 'null', 'Packaged') + row('e', '2026-12-13 18:21:16', '-', 'The Item is at the shippers warehouse')
+      + row('c', '2026-12-16 11:28:52', 'Shenzhen', 'Parcel received at Shenzhen Sorting Centre.')
+      + row('d', '2026-12-14 09:00:00', 'null', 'Packaged') + row('e', '2026-12-13 18:14:19', '-', 'The Item is at the shippers warehouse')
       + row('f', '2026-12-13 10:21:19', '', 'Registered parcel data, parcel not dispatched yet')
-      + row('g', '2026-12-13 10:21:16', '', 'Parcel Data Received'));
+      + row('g', '2026-12-13 10:14:19', '', 'Parcel Data Received'));
     const result = dateLocalClocks('takesend', parseTakesend(relayed, NUMBER));
     expect(result.events!.slice(0, 8).map((event) => [event.time, event.time_zone, event.location])).toEqual([
-      ['2026-12-22T08:19:25+00:00', 'UTC', 'Compans'], ['2026-12-20T18:01:00+00:00', 'UTC', undefined],
-      ['2026-12-19T05:30:00+00:00', 'UTC', undefined], ['2026-12-16T11:14:45+00:00', 'UTC', 'Shenzhen'],
-      ['2026-12-14T09:00:00+08:00', 'Asia/Shanghai', undefined], ['2026-12-13T18:21:16+08:00', 'Asia/Shanghai', undefined],
-      ['2026-12-13T10:21:19+00:00', 'UTC', undefined], ['2026-12-13T10:21:16+00:00', 'UTC', undefined],
+      ['2026-12-22T08:12:28+00:00', 'UTC', 'Compans'], ['2026-12-20T18:01:00+00:00', 'UTC', undefined],
+      ['2026-12-19T05:30:00+00:00', 'UTC', undefined], ['2026-12-16T11:28:52+00:00', 'UTC', 'Shenzhen'],
+      ['2026-12-14T09:00:00+08:00', 'Asia/Shanghai', undefined], ['2026-12-13T18:14:19+08:00', 'Asia/Shanghai', undefined],
+      ['2026-12-13T10:21:19+00:00', 'UTC', undefined], ['2026-12-13T10:14:19+00:00', 'UTC', undefined],
     ]);
   });
 
@@ -131,14 +131,14 @@ describe('Take Send HTTP adapter', () => {
       `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="" intro="${intro}" statusname="" statusnameus="" />`;
     const rows = row('0', '2026-12-09 18:20:00', '离开【西班牙】处理中心') + row('a', '2026-12-09 12:05:00', '寄达地海关允许进口')
       + row('b', '2026-12-09 12:00:00', '境外进口海关留存待验(等待提交给边境机构/安全部门)') + row('c', '2026-12-09 11:30:00', '送交境外进口海关')
-      + row('d', '2026-12-08 21:10:00', '到达寄达地') + row('e', '2026-12-07 03:07:27', '航空公司启运');
+      + row('d', '2026-12-08 21:10:00', '到达寄达地') + row('e', '2026-12-07 03:21:20', '航空公司启运');
     const read = (country: string) => parseTakesend(fixture('in-transit').replace('UNITED STATES', country)
       .replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, rows), NUMBER).events!.slice(0, 6)
       .map((event) => [event.time ?? event.local_time, event.time_zone_basis, event.stage]);
     expect(read('SPAIN')).toEqual([
       ['2026-12-09T18:20:00+01:00', 'place', 'in_transit'], ['2026-12-09T12:05:00+01:00', 'destination', 'in_transit'],
       ['2026-12-09T12:00:00+01:00', 'destination', 'customs'], ['2026-12-09T11:30:00+01:00', 'destination', 'customs'],
-      ['2026-12-08T21:10:00+01:00', 'destination', 'in_transit'], ['2026-12-07T03:07:27+08:00', 'carrier', 'in_transit'],
+      ['2026-12-08T21:10:00+01:00', 'destination', 'in_transit'], ['2026-12-07T03:21:20+08:00', 'carrier', 'in_transit'],
     ]);
     // A country of several clocks keeps the wall clock; China Post writes the United States' on Beijing's.
     expect(read('BRAZIL')[1]).toEqual(['2026-12-09T12:05:00', undefined, 'in_transit']);

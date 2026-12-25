@@ -278,7 +278,7 @@ describe('Planzer 91 parcel numbers', () => {
   it('recognizes a parcel the API lists, and the API\'s own not-found as unknown', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(found()).mockResolvedValueOnce(planzerNotFound());
     await expect(carrier(fetcher).recognize!(PARCEL)).resolves
-      .toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-09-01T14:07:10', finished: true });
+      .toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-09-01T14:29:29', finished: true });
     await expect(carrier(fetcher).recognize!(PARCEL)).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(String(fetcher.mock.calls[0]?.[0])).toBe(`https://api.tracking.app.planzer.ch/api/v1/shipments/${PARCEL}/Pak`);
@@ -545,10 +545,10 @@ describe('Planzer declared capabilities and privacy', () => {
     expect(delivered).toMatchObject({
       status: 'delivered',
       last_status_text: 'Shipment delivered',
-      last_update: '2026-09-01T14:07:10.258',
+      last_update: '2026-09-01T14:29:29.258',
       // The delivery day is history once delivered.
       expected_delivery: null,
-      delivered_at: '2026-09-01T14:07:10.258',
+      delivered_at: '2026-09-01T14:29:29.258',
     });
     // The fixture's "Shipped" is Planzer's English for "Zugestellt".
     expect(delivered.events?.map((event) => [event.description, event.stage])).toEqual([

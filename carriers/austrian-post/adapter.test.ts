@@ -432,8 +432,8 @@ describe('Austrian Post public tracking', () => {
     const waiting = (summary = 'EB') => {
       const payload = fixture();
       Object.assign(payload.data.einzelsendung, { status: summary, branchkey: KEY, sendungsEvents: [
-        { timestamp: '2026-12-09T07:22:38.000+00:00', status: 'AZT', reasontypecode: 'AT', trackingDesc: 'Sendung in Zustellung', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' },
-        { timestamp: '2026-12-09T09:23:22.000+00:00', status: 'HIA', reasontypecode: 'HO', trackingDesc: 'Sendung in Filiale/Partner/Shop abholbereit', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' },
+        { timestamp: '2026-12-09T07:08:54.000+00:00', status: 'AZT', reasontypecode: 'AT', trackingDesc: 'Sendung in Zustellung', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' },
+        { timestamp: '2026-12-09T09:09:38.000+00:00', status: 'HIA', reasontypecode: 'HO', trackingDesc: 'Sendung in Filiale/Partner/Shop abholbereit', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' },
         ...(summary === 'ZU' ? [{ timestamp: '2026-12-10T13:24:35.000+00:00', status: 'IZ', reasontypecode: 'ZP', trackingDesc: 'Sendung an Empfänger∗in übergeben', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' }] : [])] });
       return payload;
     };

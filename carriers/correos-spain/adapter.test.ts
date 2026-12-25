@@ -195,10 +195,10 @@ describe('Correos Spain response parsing', () => {
 
   it('reads a hold for an incorrect address as a problem, the sender\'s instructions as no step, and its lifting for the return as the way back', () => {
     const hold = [
-      event('H020000V', '30/11/2026', '14:16:04', 'En reparto'),
-      event('M01E020R', '30/11/2026', '15:54:33', 'Envío a estacionar'),
-      event('M01E320R', '01/12/2026', '07:27:15', 'Estacionado'),
-      event('M01E330V', '06/12/2026', '02:06:40', 'Recibidas instrucciones'),
+      event('H020000V', '30/11/2026', '14:03:38', 'En reparto'),
+      event('M01E020R', '30/11/2026', '15:53:19', 'Envío a estacionar'),
+      event('M01E320R', '01/12/2026', '07:26:01', 'Estacionado'),
+      event('M01E330V', '06/12/2026', '02:20:57', 'Recibidas instrucciones'),
     ];
     const returned = parseCorreosSpainTrackingResponse([envelope({ eventos: [...hold,
       event('M02E360V', '07/12/2026', '07:23:00', 'Desestacionado'),
@@ -239,9 +239,9 @@ describe('Correos Spain response parsing', () => {
   it('reads an admission after Correos sorted the parcel as its take-over on the way, not its acceptance', () => {
     const result = parseCorreosSpainTrackingResponse([envelope({
       eventos: [
-        event('A090000V', '09/11/2026', '13:26:15', 'Prerregistrado'),
-        event('P040000V', '12/11/2026', '20:44:39', 'Clasificado'),
-        event('A010000V', '12/11/2026', '20:46:12', 'Admitido'),
+        event('A090000V', '09/11/2026', '13:25:01', 'Prerregistrado'),
+        event('P040000V', '12/11/2026', '20:32:13', 'Clasificado'),
+        event('A010000V', '12/11/2026', '20:33:46', 'Admitido'),
       ],
     })], TRACKING_NUMBER);
     expect(result.events?.map((item) => [item.provider_code, item.stage])).toEqual([
@@ -634,8 +634,8 @@ describe('Correos Spain items sent abroad', () => {
   const NUMBER = 'RR123456785ES';
   const SEARCH = 'https://api1.correos.es/digital-services/searchengines/api/v1/envios?';
   const departed = [
-    event('A010000V', '26/11/2026', '16:40:08', 'Accepted'),
-    event('C010000V', '30/11/2026', '19:11:17', 'Leaving the Exchange Office'),
+    event('A010000V', '26/11/2026', '16:47:20', 'Accepted'),
+    event('C010000V', '30/11/2026', '19:18:29', 'Leaving the Exchange Office'),
   ];
   const arrived = event('F010000V', '05/12/2026', '04:34:00', 'Leaving the destination Exchange Office');
   const round = event('H250000V', '05/12/2026', '07:36:00', 'In delivery');
@@ -656,7 +656,7 @@ describe('Correos Spain items sent abroad', () => {
     const { result, searches } = await lookup(abroad([...departed, arrived, round]), () => response(units), 2);
     expect(result).toMatchObject({ destination_country: 'GB', current_stage: 'out_for_delivery' });
     expect(times(result)).toEqual(['2026-12-05T07:36:00+00:00', '2026-12-05T04:34:00+00:00',
-      '2026-11-30T19:11:17+01:00', '2026-11-26T16:40:08+01:00']);
+      '2026-11-30T19:18:29+01:00', '2026-11-26T16:47:20+01:00']);
     // The destination is remembered.
     expect(searches).toBe(1);
   });

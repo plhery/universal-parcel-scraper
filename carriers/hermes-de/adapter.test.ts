@@ -312,11 +312,11 @@ describe('Hermes Germany', () => {
     const order = '60000000000002';
     const barcode = '01234567890128';
     const payload = [{ barcode, parcelAttributes: { parcelCategory: 'LUGGAGE' }, parcelProgress: [
-      { parcelStatus: 'PARCELSHOP_DROP_OFF', timestamp: '2026-11-23T14:36:35.000Z',
+      { parcelStatus: 'PARCELSHOP_DROP_OFF', timestamp: '2026-11-23T14:59:06.000Z',
         historyText: 'The luggage was dropped off by the sender at the parcel shop Example Shop, Example Street 1, 12345 Example Town.' },
-      { parcelStatus: 'PARCELSHOP_COLLECTED_BY_DRIVER', timestamp: '2026-11-23T17:01:29.095Z',
+      { parcelStatus: 'PARCELSHOP_COLLECTED_BY_DRIVER', timestamp: '2026-11-23T17:25:53.095Z',
         historyText: 'The luggage was picked up by Hermes in the parcel shop.' },
-      { parcelStatus: 'SORTED', timestamp: '2026-11-23T18:21:22.000Z',
+      { parcelStatus: 'SORTED', timestamp: '2026-11-23T18:06:39.000Z',
         historyText: 'The luggage was prepared in Example Depot for further shipping.' },
     ] }];
     expect(parseHermesGermanyResponse(payload, order, { references: true })).toMatchObject({

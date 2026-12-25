@@ -314,15 +314,15 @@ describe('CTT Express direct tracking', () => {
     const [first] = payload.data.shipping_history.events;
     const scan = (code: string, description: string, event_date: string) => ({ ...first!, code, description, event_date, detail: {} });
     const read = () => parseCttExpress(payload, NUMBER).events?.map((event) => [event.provider_code, event.time, event.local_time, event.time_zone]);
-    payload.data.shipping_history.events = [scan('1000', 'Enviado', '2026-10-26T11:48:52.580+00:00'),
-      scan('1500', 'En reparto', '2026-10-27T08:35:34.004+00:00'), scan('2900', 'Recogerán en Delegación', '2026-10-27T14:00:41.005+00:00'),
-      scan('2310', 'Disponible en Punto Collectt Express', '2026-10-27T15:17:05.008+00:00')] as typeof payload.data.shipping_history.events;
+    payload.data.shipping_history.events = [scan('1000', 'Enviado', '2026-10-26T11:50:16.580+00:00'),
+      scan('1500', 'En reparto', '2026-10-27T08:48:10.004+00:00'), scan('2900', 'Recogerán en Delegación', '2026-10-27T14:07:36.005+00:00'),
+      scan('2310', 'Disponible en Punto Collectt Express', '2026-10-27T15:18:29.008+00:00')] as typeof payload.data.shipping_history.events;
     Object.assign(payload.data, { prime_shipping_code: 'RR123456785PT' });
     expect(read()).toEqual([
-      ['2310', '2026-10-27T16:17:05.008+00:00', '2026-10-27T16:17:05.008', 'Europe/Lisbon'],
-      ['2900', '2026-10-27T15:00:41.005+00:00', '2026-10-27T15:00:41.005', 'Europe/Lisbon'],
-      ['1500', '2026-10-27T09:35:34.004+00:00', '2026-10-27T09:35:34.004', 'Europe/Lisbon'],
-      ['1000', '2026-10-26T11:48:52.580Z', undefined, undefined],
+      ['2310', '2026-10-27T16:18:29.008+00:00', '2026-10-27T16:18:29.008', 'Europe/Lisbon'],
+      ['2900', '2026-10-27T15:07:36.005+00:00', '2026-10-27T15:07:36.005', 'Europe/Lisbon'],
+      ['1500', '2026-10-27T09:48:10.004+00:00', '2026-10-27T09:48:10.004', 'Europe/Lisbon'],
+      ['1000', '2026-10-26T11:50:16.580Z', undefined, undefined],
     ]);
     // A parcel CTT Express never scanned itself: its scan at the operations centre is CTT Portugal's, on a whole second.
     payload.data.shipping_history.events = [scan('0000', 'Pendiente de recepción en CTT Express', '2026-10-26T05:49:52.982+00:00'),
@@ -330,9 +330,9 @@ describe('CTT Express direct tracking', () => {
     expect(read()).toEqual([['1000', '2026-10-28T05:53:18.001+00:00', '2026-10-28T05:53:18.001', 'Europe/Lisbon'],
       ['0000', '2026-10-26T05:49:52.982Z', undefined, undefined]]);
     // One of its own that falls on a whole second, beside another, stays on its own clock.
-    payload.data.shipping_history.events = [scan('1000', 'Enviado', '2026-10-26T11:48:52.004+00:00'),
+    payload.data.shipping_history.events = [scan('1000', 'Enviado', '2026-10-26T11:50:16.004+00:00'),
       scan('1000', 'Enviado', '2026-10-26T12:20:10.580+00:00')] as typeof payload.data.shipping_history.events;
-    expect(read()?.map(([, time]) => time)).toEqual(['2026-10-26T12:20:10.580Z', '2026-10-26T11:48:52.004Z']);
+    expect(read()?.map(([, time]) => time)).toEqual(['2026-10-26T12:20:10.580Z', '2026-10-26T11:50:16.004Z']);
     // In summer too: Lisbon's 14:24 is 13:24Z, which CTT Express gives as 12:24Z.
     payload.data.shipping_history.events = [scan('1500', 'En reparto', '2026-07-21T07:18:36.004+00:00'),
       scan('2100', 'Entregado', '2026-07-21T12:24:18.008+00:00')] as typeof payload.data.shipping_history.events;

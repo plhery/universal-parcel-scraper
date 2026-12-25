@@ -68,7 +68,7 @@ describe('FIRST LINE HTTP adapter', () => {
       ['2026-03-11T03:15:15+08:00', 'HK international airport', 'Customs clearance begins', 'customs', 'wording:language'],
       ['2026-03-10T08:16:37+08:00', 'SHENZHEN', 'Depart from facility to service provider', 'in_transit', 'carrier_map'],
       ['2026-03-09T16:15:29+08:00', 'SHENZHEN', 'Packaged', 'in_transit', 'carrier_map'],
-      ['2026-03-09T13:08:38+08:00', 'SHENZHEN', 'Shipment arrived', 'accepted', 'carrier_map'],
+      ['2026-03-09T13:12:28+08:00', 'SHENZHEN', 'Shipment arrived', 'accepted', 'carrier_map'],
       ['2026-03-09T04:24:59', undefined, 'Parcel information received', 'registered', 'carrier_map'],
       ['2026-03-09T01:30:00', 'SAMPLE HUB GA, 00002', 'Shipping Label Created, USPS Awaiting Item', 'registered', 'wording:language'],
     ]);
@@ -151,21 +151,21 @@ describe('FIRST LINE HTTP adapter', () => {
   it('reads a parcel at the Shenzhen warehouse after its export declaration as in transit', () => {
     const result = parseFirstLine(text('export.txt'), EXPORT, READ_AT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Export customs declaration completed', last_update: '2026-10-20T16:41:31+08:00' });
+      last_status_text: 'Export customs declaration completed', last_update: '2026-10-20T16:49:53+08:00' });
     expect(result.last_update_local).toBeUndefined();
     // 17TRACK's copies of these rows have the same instants, the shipper's order data, which names no place, too.
     expect(result.events!.map((event) => [event.description, event.stage, event.time])).toEqual([
-      ['Export customs declaration completed', 'in_transit', '2026-10-20T16:41:31+08:00'], ['Leaving Scan', 'in_transit', '2026-10-18T06:28:11+08:00'],
-      ['Packaged', 'in_transit', '2026-10-18T02:34:12+08:00'], ['Barcode scanning', 'accepted', '2026-10-17T22:30:52+08:00'],
-      ['Forecast has been received', 'registered', '2026-10-15T16:08:38+08:00'],
+      ['Export customs declaration completed', 'in_transit', '2026-10-20T16:49:53+08:00'], ['Leaving Scan', 'in_transit', '2026-10-18T06:01:58+08:00'],
+      ['Packaged', 'in_transit', '2026-10-18T02:33:12+08:00'], ['Barcode scanning', 'accepted', '2026-10-17T22:48:17+08:00'],
+      ['Forecast has been received', 'registered', '2026-10-15T16:12:28+08:00'],
     ]);
   });
 
   it('holds back a row dated after the read on China’s clock, the latest it can be on', () => {
-    // 16:41:31 in Shenzhen is 08:41:31 UTC.
+    // 16:49:53 in Shenzhen is 08:49:53 UTC.
     const rows = parseFirstLine(text('export.txt'), EXPORT, Date.parse('2026-10-20T08:41:30Z')).events!;
     expect(rows[0]).toMatchObject({ description: 'Leaving Scan' });
-    expect(parseFirstLine(text('export.txt'), EXPORT, Date.parse('2026-10-20T08:41:31Z')).events![0]).toMatchObject({ description: 'Export customs declaration completed' });
+    expect(parseFirstLine(text('export.txt'), EXPORT, Date.parse('2026-10-20T08:49:53Z')).events![0]).toMatchObject({ description: 'Export customs declaration completed' });
     expect(() => parseFirstLine(text('export.txt'), EXPORT, Date.parse('2026-10-15T00:00:00Z'))).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
   });
 

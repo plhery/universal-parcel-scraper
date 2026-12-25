@@ -414,12 +414,12 @@ const row = (date: string, time: string, evtDscr: string, city?: string) => ({ d
 const DELIVERY = [
   row('2026-12-17', '09:23:21', 'The parcel has been delivered / dropped off.', 'Sampletown'),
   row('2026-12-17', '06:16:18', 'The parcel is expected to be delivered during the day.', 'Sampletown'),
-  row('2026-12-17', '05:59:25', 'The parcel has reached the parcel center.', 'Sampletown'),
-  row('2026-12-16', '11:27:20', 'Failed locker booking: Redirection to Parcelshop', 'Exampleburg'),
-  row('2026-12-16', '04:09:35', 'The parcel has reached the parcel center.', 'Exampleburg'),
-  row('2026-12-15', '22:45:42', 'The parcel has left the parcel center.', 'Exampleburg'),
-  row('2026-12-15', '14:22:07', 'The parcel was handed over to GLS.', 'Exampleburg'),
-  row('2026-12-15', '09:13:44', 'The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.'),
+  row('2026-12-17', '05:45:25', 'The parcel has reached the parcel center.', 'Sampletown'),
+  row('2026-12-16', '11:15:53', 'Failed locker booking: Redirection to Parcelshop', 'Exampleburg'),
+  row('2026-12-16', '04:15:33', 'The parcel has reached the parcel center.', 'Exampleburg'),
+  row('2026-12-15', '22:51:04', 'The parcel has left the parcel center.', 'Exampleburg'),
+  row('2026-12-15', '14:29:14', 'The parcel was handed over to GLS.', 'Exampleburg'),
+  row('2026-12-15', '09:19:06', 'The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.'),
 ];
 const EXPRESS = [
   row('2026-12-17', '08:20:00', 'The parcel has been delivered.', 'Sampletown'),
@@ -428,8 +428,8 @@ const EXPRESS = [
   row('2026-12-17', '02:09:00', 'The express parcel has left the hub.', 'Hubville'),
   row('2026-12-17', '00:31:00', 'The express parcel has reached the hub.', 'Hubville'),
   row('2026-12-16', '20:52:00', 'The express parcel has left the start center.', 'Exampleburg'),
-  row('2026-12-16', '15:54:38', 'The parcel was handed over to GLS.', 'Exampleburg'),
-  row('2026-12-16', '09:09:28', 'The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.'),
+  row('2026-12-16', '15:56:39', 'The parcel was handed over to GLS.', 'Exampleburg'),
+  row('2026-12-16', '09:15:26', 'The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.'),
 ];
 
 describe('GLS Germany in the reader\'s language', () => {

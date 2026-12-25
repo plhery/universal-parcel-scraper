@@ -764,15 +764,15 @@ describe('Royal Mail structured response', () => {
       events: [
         { eventCode: 'EVJDU', eventName: '**Item has left the overseas International Processing Centre**', eventDateTime: '2026-10-10T21:51:00+01:00', locationName: 'Example IPC, France' },
         { eventCode: 'EVJOE', eventName: '**Item Received**', eventDateTime: '2026-10-10T19:08:00+01:00', locationName: 'Example IPC, France' },
-        { eventCode: 'EVHOE', eventName: '**Item Leaving the UK**', eventDateTime: '2026-10-10T03:31:09+01:00', locationName: 'Example HWDC' },
-        { eventCode: 'EVDAC', eventName: '**Item Received**', eventDateTime: '2026-10-09T19:28:24+01:00', locationName: 'Example MC, United Kingdom' },
+        { eventCode: 'EVHOE', eventName: '**Item Leaving the UK**', eventDateTime: '2026-10-10T03:30:05+01:00', locationName: 'Example HWDC' },
+        { eventCode: 'EVDAC', eventName: '**Item Received**', eventDateTime: '2026-10-09T19:27:01+01:00', locationName: 'Example MC, United Kingdom' },
       ],
     } }, IN_TRANSIT_NUMBER);
     expect(result.events?.map(event => [event.time, event.stage])).toEqual([
       ['2026-10-10T21:51:00+02:00', 'in_transit'],
       ['2026-10-10T19:08:00+02:00', 'in_transit'],
-      ['2026-10-10T03:31:09+01:00', 'in_transit'],
-      ['2026-10-09T19:28:24+01:00', 'accepted'],
+      ['2026-10-10T03:30:05+01:00', 'in_transit'],
+      ['2026-10-09T19:27:01+01:00', 'accepted'],
     ]);
     expect(result).toMatchObject({ last_status_text: 'In Transit', last_update: '2026-10-10T21:51:00+02:00', destination_country: 'FR' });
   });
@@ -786,14 +786,14 @@ describe('Royal Mail structured response', () => {
         { eventCode: 'EVJDC', eventName: '**Your item is currently with Customs in the destination country**', eventDateTime: '2026-10-20T11:40:00+01:00' },
         { eventCode: 'EVJOE', eventName: '**Item Received**', eventDateTime: '2026-10-20T10:05:00+01:00', locationName: 'Portugal' },
         { eventCode: 'EVJOE', eventName: '**Item Received**', eventDateTime: '2026-10-19T21:15:00+01:00', locationName: 'Example IPC, Ireland' },
-        { eventCode: 'EVHOE', eventName: '**Item Leaving the UK**', eventDateTime: '2026-10-15T03:31:09+01:00', locationName: 'Example HWDC' },
-        { eventCode: 'EVDAC', eventName: '**Item Received**', eventDateTime: '2026-10-14T19:28:24+01:00', locationName: 'Example MC' },
+        { eventCode: 'EVHOE', eventName: '**Item Leaving the UK**', eventDateTime: '2026-10-15T03:30:05+01:00', locationName: 'Example HWDC' },
+        { eventCode: 'EVDAC', eventName: '**Item Received**', eventDateTime: '2026-10-14T19:27:01+01:00', locationName: 'Example MC' },
       ],
     } }, IN_TRANSIT_NUMBER);
     // Lisbon and Dublin keep the UK's offset; their scans still come on the Continent's clock, an hour ahead.
     expect(result.events?.map(event => event.time)).toEqual([
       '2026-10-20T11:40:00+02:00', '2026-10-20T10:05:00+02:00', '2026-10-19T21:15:00+02:00',
-      '2026-10-15T03:31:09+01:00', '2026-10-14T19:28:24+01:00',
+      '2026-10-15T03:30:05+01:00', '2026-10-14T19:27:01+01:00',
     ]);
     expect(result.last_update).toBe('2026-10-20T11:40:00+02:00');
     // Without the details reply's destination, the scans abroad name the country.
@@ -822,10 +822,10 @@ describe('Royal Mail structured response', () => {
       events: [
         { eventCode: 'EVJOE', eventName: 'Item Received', eventDateTime: '2026-11-05T17:54:00+00:00', locationName: 'Example IPC, France' },
         { eventCode: 'EVJDC', eventName: 'Your item is currently with Customs in the destination country', eventDateTime: '2026-10-26T11:40:00+00:00' },
-        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-24T03:31:09+01:00', locationName: 'Example HWDC' },
+        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-24T03:30:05+01:00', locationName: 'Example HWDC' },
       ],
     } }, IN_TRANSIT_NUMBER);
-    expect(result.events?.map(event => event.time)).toEqual(['2026-11-05T17:54:00+00:00', '2026-10-26T11:40:00+00:00', '2026-10-24T03:31:09+01:00']);
+    expect(result.events?.map(event => event.time)).toEqual(['2026-11-05T17:54:00+00:00', '2026-10-26T11:40:00+00:00', '2026-10-24T03:30:05+01:00']);
     expect(result.last_update).toBe('2026-11-05T17:54:00+00:00');
     // Swiss Post's own scans come at Royal Mail's digits, on Swiss time, placed with the country or by the office alone.
     const swiss = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER,
@@ -861,10 +861,10 @@ describe('Royal Mail structured response', () => {
       summary: { statusCategory: 'In transit', statusDescription: 'In transit', destinationCountryCode: 'IT' },
       events: [
         { eventCode: 'EVJAP', eventName: 'Your item is currently with Customs in the destination country', eventDateTime: '2026-10-20T11:40:00+01:00', locationName: 'EXAMPLE CSI' },
-        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-15T03:31:09+01:00', locationName: 'Example HWDC' },
+        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-15T03:30:05+01:00', locationName: 'Example HWDC' },
       ],
     } }, IN_TRANSIT_NUMBER);
-    expect(outbound.events?.map(event => event.time)).toEqual(['2026-10-20T11:40:00+02:00', '2026-10-15T03:31:09+01:00']);
+    expect(outbound.events?.map(event => event.time)).toEqual(['2026-10-20T11:40:00+02:00', '2026-10-15T03:30:05+01:00']);
     // Mail to Europe: a partner's facility named alone after the item leaves the UK is in the destination;
     // the arrival at its delivery office came a minute after the scans placed there, on their clock.
     const delivery = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER,
@@ -900,11 +900,11 @@ describe('Royal Mail structured response', () => {
         { eventCode: 'EVJIA', eventName: 'Released from Customs', eventDateTime: '2026-10-20T23:07:00+01:00', locationName: 'South Africa' },
         { eventCode: 'EVJBA', eventName: 'Your item is currently with Customs in the destination country', eventDateTime: '2026-10-20T22:55:00+01:00', locationName: 'EXAMPLE EMS' },
         { eventCode: 'EVJOE', eventName: 'Item Received', eventDateTime: '2026-10-20T22:54:00+01:00', locationName: 'EXAMPLE EMS, South Africa' },
-        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-10T03:31:09+01:00' },
+        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-10T03:30:05+01:00' },
       ],
     } }, IN_TRANSIT_NUMBER);
     expect(result.events?.map(event => event.time)).toEqual([
-      '2026-10-20T23:07:00+01:00', '2026-10-20T22:55:00+01:00', '2026-10-20T22:54:00+01:00', '2026-10-10T03:31:09+01:00',
+      '2026-10-20T23:07:00+01:00', '2026-10-20T22:55:00+01:00', '2026-10-20T22:54:00+01:00', '2026-10-10T03:30:05+01:00',
     ]);
     expect(result.last_update).toBe('2026-10-20T23:07:00+01:00');
   });
@@ -921,14 +921,14 @@ describe('Royal Mail structured response', () => {
         // Another office at the same clock, and the same office at another, are other scans.
         { ...scan, eventCode: 'EVJIC', locationName: 'OTHER EMS' },
         { ...scan, eventCode: 'EVJIN', eventDateTime: '2026-10-20T21:00:00+01:00', locationName: 'EXAMPLE EMS' },
-        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-10T03:31:09+01:00' },
+        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-10-10T03:30:05+01:00' },
       ],
     } }, IN_TRANSIT_NUMBER);
     expect(result.events?.map(event => [event.provider_code, event.location, event.time])).toEqual([
       ['EVJIC', 'EXAMPLE EMS, South Africa', '2026-10-20T22:55:00+01:00'],
       ['EVJIC', 'OTHER EMS', '2026-10-20T22:55:00+01:00'],
       ['EVJIN', 'EXAMPLE EMS', '2026-10-20T21:00:00+01:00'],
-      ['EVHOE', undefined, '2026-10-10T03:31:09+01:00'],
+      ['EVHOE', undefined, '2026-10-10T03:30:05+01:00'],
     ]);
     expect(result.current_stage).toBe('customs');
   });

@@ -127,7 +127,7 @@ describe('Huaya Express tracking adapter', () => {
     record.trackDetails = [
       row('2026-11-11 02:57:05', '已出库,货物离开操作中心', 'CO_C_CR'),
       row('2026-11-11 02:30:05', '已入库,到达收货点', 'CO_C_CR'),
-      row('2026-11-10 19:19:29', '到达收货点', 'ARRIVAL'),
+      row('2026-11-10 19:22:33', '到达收货点', 'ARRIVAL'),
     ];
     const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-11-10T20:00:00Z'))!;
     // The platform's custom track product (CO_C_CR) writes a timeline to a script: forecasts, not scans.
@@ -357,23 +357,23 @@ describe('Huaya Express tracking adapter', () => {
     // Newest first. Each GOFO row was written at the platform's next 4-hourly poll after its French time; on Beijing
     // time the sorting centre's departure would wait eleven hours for a poll and skip two.
     record.trackDetails = [
-      row('2026-12-19 00:17:05', '2026-12-19 10:53:37', 'EXAMPLEVILLE, Arrived at GOFO Regional Destination Facility', 'EXAMPLEVILLE'),
-      row('2026-12-18 23:58:52', '2026-12-19 10:53:37', 'Exampleville, Arrived at sorting center', 'Exampleville'),
-      row('2026-12-18 20:29:47', '2026-12-19 06:53:04', 'Sampleton, The package left sorting center', 'Sampleton'),
-      row('2026-12-07 19:19:29', '2026-12-07 19:19:29', '到达收货点', '广州'),
+      row('2026-12-19 00:20:09', '2026-12-19 10:53:37', 'EXAMPLEVILLE, Arrived at GOFO Regional Destination Facility', 'EXAMPLEVILLE'),
+      row('2026-12-18 23:54:09', '2026-12-19 10:53:37', 'Exampleville, Arrived at sorting center', 'Exampleville'),
+      row('2026-12-18 20:25:04', '2026-12-19 06:53:04', 'Sampleton, The package left sorting center', 'Sampleton'),
+      row('2026-12-07 19:22:33', '2026-12-07 19:22:33', '到达收货点', '广州'),
     ];
     const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-19T03:00:00Z'))!;
-    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-12-19T00:17:05+01:00' });
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-12-19T00:20:09+01:00' });
     expect(result.events!.map(({ time, time_zone, time_zone_basis, description, location, stage, stage_source }) =>
       [time, time_zone, time_zone_basis, description, location, stage, stage_source])).toEqual([
-      ['2026-12-19T00:17:05+01:00', 'Europe/Paris', 'place', 'Arrived at GOFO Regional Destination Facility', 'EXAMPLEVILLE', 'in_transit', 'carrier_map'],
-      ['2026-12-18T23:58:52+01:00', 'Europe/Paris', 'place', 'Arrived at sorting center', 'Exampleville', 'in_transit', 'carrier_map'],
-      ['2026-12-18T20:29:47+01:00', 'Europe/Paris', 'place', 'The package left sorting center', 'Sampleton', 'in_transit', 'carrier_map'],
-      ['2026-12-07T19:19:29+08:00', undefined, undefined, '到达收货点', '广州', 'accepted', 'carrier_map'],
+      ['2026-12-19T00:20:09+01:00', 'Europe/Paris', 'place', 'Arrived at GOFO Regional Destination Facility', 'EXAMPLEVILLE', 'in_transit', 'carrier_map'],
+      ['2026-12-18T23:54:09+01:00', 'Europe/Paris', 'place', 'Arrived at sorting center', 'Exampleville', 'in_transit', 'carrier_map'],
+      ['2026-12-18T20:25:04+01:00', 'Europe/Paris', 'place', 'The package left sorting center', 'Sampleton', 'in_transit', 'carrier_map'],
+      ['2026-12-07T19:22:33+08:00', undefined, undefined, '到达收货点', '广州', 'accepted', 'carrier_map'],
     ]);
     // The same rows on a parcel to another country keep their wall clocks, for the place to date.
     record.consigneeCountry = 'XX';
-    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-19T03:00:00Z'))!.events![0]).toMatchObject({ local_time: '2026-12-19T00:17:05' });
+    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-19T03:00:00Z'))!.events![0]).toMatchObject({ local_time: '2026-12-19T00:20:09' });
     expect(isHuayaGofoRow('到达收货点', '广州')).toBe(false);
     expect(isHuayaGofoRow('Arrived at sorting center', 'FR')).toBe(false);
   });
@@ -451,22 +451,22 @@ describe('Huaya Express tracking adapter', () => {
     // Newest first, all written in one batch the next afternoon on Beijing time: on Beijing time the collection
     // would come at one in the morning in Mexico.
     record.trackDetails = [
-      row('2026-11-20 16:57:06', '2026-11-21 13:29:03', '【Villa Uno】Tu envío ha salido de【SITE.pdv】con destino a【MEXICO.sc】', 'Villa Uno, Estado, México'),
-      row('2026-11-20 15:31:59', '2026-11-21 13:29:03', '【Villa Uno】Tu envío ha llegado a【SITE.pdv】', 'Villa Uno, Estado, México'),
-      row('2026-11-20 15:09:59', '2026-11-21 13:29:03',
+      row('2026-11-20 16:52:23', '2026-11-21 13:29:03', '【Villa Uno】Tu envío ha salido de【SITE.pdv】con destino a【MEXICO.sc】', 'Villa Uno, Estado, México'),
+      row('2026-11-20 15:36:03', '2026-11-21 13:29:03', '【Villa Uno】Tu envío ha llegado a【SITE.pdv】', 'Villa Uno, Estado, México'),
+      row('2026-11-20 15:05:09', '2026-11-21 13:29:03',
         '【Villa Dos】【CLC-Norte.pdv】?Recolección exitosa!. El mensajero de J&T asignado OTRO.pcp recolectó tu envío. Para mayor información, comunícate al: 5500000000',
         'Villa Dos, Estado, México'),
-      row('2026-11-10 17:18:18', '2026-11-10 17:18:18', '到达收货点', '广州'),
+      row('2026-11-10 17:21:22', '2026-11-10 17:21:22', '到达收货点', '广州'),
     ];
     const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-11-21T06:00:00Z'))!;
-    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-11-20T16:57:06-06:00' });
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-11-20T16:52:23-06:00' });
     expect(result.events!.map(({ time, time_zone, time_zone_basis, stage, stage_source }) => [time, time_zone, time_zone_basis, stage, stage_source]))
       .toEqual([
-        ['2026-11-20T16:57:06-06:00', 'America/Mexico_City', 'carrier', 'in_transit', 'carrier_map'],
-        ['2026-11-20T15:31:59-06:00', 'America/Mexico_City', 'carrier', 'in_transit', 'carrier_map'],
+        ['2026-11-20T16:52:23-06:00', 'America/Mexico_City', 'carrier', 'in_transit', 'carrier_map'],
+        ['2026-11-20T15:36:03-06:00', 'America/Mexico_City', 'carrier', 'in_transit', 'carrier_map'],
         // J&T's collection of the cleared parcel is no first acceptance.
-        ['2026-11-20T15:09:59-06:00', 'America/Mexico_City', 'carrier', 'in_transit', 'carrier_map'],
-        ['2026-11-10T17:18:18+08:00', undefined, undefined, 'accepted', 'carrier_map'],
+        ['2026-11-20T15:05:09-06:00', 'America/Mexico_City', 'carrier', 'in_transit', 'carrier_map'],
+        ['2026-11-10T17:21:22+08:00', undefined, undefined, 'accepted', 'carrier_map'],
       ]);
     for (const description of ['【Villa Dos】【CLC-Norte.pdv】¡Recolección exitosa!. El mensajero de J&T asignado CLC-NORTE1 recolectó tu envío.',
       '【Villa Tres】Tu envío ha llegado a【OTRO.sc】']) {
@@ -486,11 +486,11 @@ describe('Huaya Express tracking adapter', () => {
       ({ ...template, track_date: date, track_createdate: '2026-12-11 08:36:12', track_content: content, track_location: location, track_kind: kind });
     record.consigneeCountry = 'NO';
     record.trackDetails = [
-      row('2026-12-10 07:10:56', 'Arrived At The Port Of Origin'),
+      row('2026-12-10 07:06:06', 'Arrived At The Port Of Origin'),
       row('2026-12-09 20:00:00', 'Carrier Tracking Number: EXP_ZZ000000000'),
-      row('2026-12-09 09:53:20', 'Acceptance, Sent To Norway'),
-      row('2026-12-08 14:35:39', 'Pre-Shipment Info Sent To Norway'),
-      { ...row('2026-12-08 01:02:55', '到达收货点', '广州', 'ARRIVAL'), track_createdate: '2026-12-08 01:02:55' },
+      row('2026-12-09 09:45:53', 'Acceptance, Sent To Norway'),
+      row('2026-12-08 14:30:56', 'Pre-Shipment Info Sent To Norway'),
+      { ...row('2026-12-08 01:06:59', '到达收货点', '广州', 'ARRIVAL'), track_createdate: '2026-12-08 01:06:59' },
     ];
     const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!;
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
@@ -555,8 +555,8 @@ describe('Huaya Express tracking adapter', () => {
     const transit = 'En tránsito internacional. Pendiente de recepción en CTT Express';
     record.consigneeCountry = 'ES';
     record.trackDetails = [
-      { ...template, track_date: '2026-12-09 02:00:16', track_createdate: '2026-12-09 09:00:16', track_content: transit, track_location: 'ES', track_kind: '' },
-      { ...template, track_date: '2026-12-08 19:18:29', track_createdate: '2026-12-08 19:18:29', track_content: '到达收货点', track_location: '广州', track_kind: 'ARRIVAL' },
+      { ...template, track_date: '2026-12-09 02:04:20', track_createdate: '2026-12-09 09:04:20', track_content: transit, track_location: 'ES', track_kind: '' },
+      { ...template, track_date: '2026-12-08 19:21:33', track_createdate: '2026-12-08 19:21:33', track_content: '到达收货点', track_location: '广州', track_kind: 'ARRIVAL' },
     ];
     const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-10T00:00:00Z'))!;
     expect(result.events!.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([

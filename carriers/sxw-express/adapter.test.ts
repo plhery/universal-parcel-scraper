@@ -351,20 +351,20 @@ describe('SXW Express tracking adapter', () => {
     const row = (date: string, written: string, content: string, location: string) =>
       ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: written, track_content: content, track_location: location });
     Object.assign(payload[0].data[0], { consigneeCountry: 'GB', trackDetails: [
-      row('2026-11-18 04:04:37', '2026-11-18 13:32:27', 'Royal Mail Acceptance', 'EXAMPLE MC'),
-      row('2026-11-17 11:22:38', '2026-11-17 19:44:33', 'Departed from facility', 'EXAMPLETOWN, EXAMPLE, GB'),
+      row('2026-11-18 04:05:22', '2026-11-18 13:32:27', 'Royal Mail Acceptance', 'EXAMPLE MC'),
+      row('2026-11-17 11:10:10', '2026-11-17 19:44:33', 'Departed from facility', 'EXAMPLETOWN, EXAMPLE, GB'),
       row('2026-11-16 20:25:00', '2026-11-17 06:50:37', 'International flight has arrived', 'GB'),
       row('2026-11-16 13:51:00', '2026-11-16 15:17:12', 'International flight has departed', ''),
-      row('2026-11-15 16:01:59', '2026-11-15 17:48:42', 'Arrived at the origin international hub', 'EXAMPLECITY, CN'),
+      row('2026-11-15 16:02:44', '2026-11-15 17:48:42', 'Arrived at the origin international hub', 'EXAMPLECITY, CN'),
     ] });
     const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-18T12:00:00Z'))!;
     expect(result.events?.map((event) => [event.time, event.local_time])).toEqual([
-      [undefined, '2026-11-18T04:04:37'], [undefined, '2026-11-17T11:22:38'], [undefined, '2026-11-16T20:25:00'],
-      ['2026-11-16T13:51:00+08:00', undefined], ['2026-11-15T16:01:59+08:00', undefined],
+      [undefined, '2026-11-18T04:05:22'], [undefined, '2026-11-17T11:10:10'], [undefined, '2026-11-16T20:25:00'],
+      ['2026-11-16T13:51:00+08:00', undefined], ['2026-11-15T16:02:44+08:00', undefined],
     ]);
     // Places then date them on the UK's clock, the acceptance by the leg it is on.
     expect(dateLocalClocks('sxw-express', result).events?.slice(0, 3).map((event) => event.time)).toEqual([
-      '2026-11-18T04:04:37+00:00', '2026-11-17T11:22:38+00:00', '2026-11-16T20:25:00+00:00',
+      '2026-11-18T04:05:22+00:00', '2026-11-17T11:10:10+00:00', '2026-11-16T20:25:00+00:00',
     ]);
   });
 
@@ -374,21 +374,21 @@ describe('SXW Express tracking adapter', () => {
     const row = (date: string, written: string, content: string, location: string) =>
       ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: written, track_content: content, track_location: location });
     Object.assign(payload[0].data[0], { consigneeCountry: 'ES', trackDetails: [
-      row('2026-12-10 19:44:54', '2026-12-10 19:50:00', 'Your shipment has arrived at sorting center', 'Madrid'),
+      row('2026-12-10 19:49:28', '2026-12-10 19:50:00', 'Your shipment has arrived at sorting center', 'Madrid'),
       row('2026-12-05 16:08:00', '2026-12-05 16:30:00', 'Parcel arrives at Airport, Parcel Arrival', ''),
-      row('2026-11-29 05:05:53', '2026-11-29 05:10:00', 'Parcel received at Shenzhen Sorting Centre.', 'Shenzhen'),
-      row('2026-11-28 23:15:54', '2026-11-28 23:15:54', 'Shipment order created', 'ES'),
-      row('2026-11-28 23:15:52', '2026-11-28 23:15:52', 'Parcel Data Received', ''),
+      row('2026-11-29 05:06:38', '2026-11-29 05:10:00', 'Parcel received at Shenzhen Sorting Centre.', 'Shenzhen'),
+      row('2026-11-28 23:20:28', '2026-11-28 23:20:28', 'Shipment order created', 'ES'),
+      row('2026-11-28 23:20:26', '2026-11-28 23:20:26', 'Parcel Data Received', ''),
     ] });
     const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-11T00:00:00Z'))!;
     expect(result.events?.map((event) => [event.time, event.local_time])).toEqual([
-      ['2026-12-10T19:44:54+08:00', undefined], ['2026-12-05T16:08:00+08:00', undefined], ['2026-11-29T05:05:53+08:00', undefined],
-      ['2026-11-28T23:15:54+08:00', undefined], ['2026-11-28T23:15:52+08:00', undefined],
+      ['2026-12-10T19:49:28+08:00', undefined], ['2026-12-05T16:08:00+08:00', undefined], ['2026-11-29T05:06:38+08:00', undefined],
+      ['2026-11-28T23:20:28+08:00', undefined], ['2026-11-28T23:20:26+08:00', undefined],
     ]);
     // A scan placed by the code alone is the parcel abroad: the rows from it keep their wall clock.
     payload[0].data[0].trackDetails[1].track_location = 'ES';
     expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-11T00:00:00Z'))!.events?.slice(0, 2).map((event) => event.local_time))
-      .toEqual(['2026-12-10T19:44:54', '2026-12-05T16:08:00']);
+      .toEqual(['2026-12-10T19:49:28', '2026-12-05T16:08:00']);
   });
 
   it('keeps the wall clock of Australia Post\'s suburb-and-state rows and of a landing named by its airport', () => {
@@ -455,27 +455,27 @@ describe('SXW Express tracking adapter', () => {
   });
 
   it("keeps DPD Poland's rows on Beijing's clock, as SXW writes them", () => {
-    // A synthetic record shaped like a parcel to Poland: DPD Poland's scan at 13:33:01 UTC comes at 21:33:01, Beijing's clock.
+    // A synthetic record shaped like a parcel to Poland: DPD Poland's scan at 13:33:46 UTC comes at 21:33:46, Beijing's clock.
     const payload = JSON.parse(own('track.json'));
     const row = (date: string, written: string, content: string, location: string) =>
       ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: written, track_content: content, track_location: location });
     Object.assign(payload[0].data[0], { consigneeCountry: 'PL', trackDetails: [
-      row('2026-12-18 14:23:35', '2026-12-18 14:40:00', 'Parcel dispatched to be delivered', 'WAW'),
-      row('2026-12-18 11:53:12', '2026-12-18 12:10:00', 'Parcel received by DPD depot', 'WAW'),
-      row('2026-12-17 21:39:40', '2026-12-17 22:00:00', 'Parcel collected by courier', ''),
-      row('2026-12-17 21:33:01', '2026-12-17 22:00:00', 'Parcel received by DPD depot', 'KRK'),
+      row('2026-12-18 14:11:07', '2026-12-18 14:40:00', 'Parcel dispatched to be delivered', 'WAW'),
+      row('2026-12-18 11:40:44', '2026-12-18 12:10:00', 'Parcel received by DPD depot', 'WAW'),
+      row('2026-12-17 21:57:34', '2026-12-17 22:00:00', 'Parcel collected by courier', ''),
+      row('2026-12-17 21:33:46', '2026-12-17 22:00:00', 'Parcel received by DPD depot', 'KRK'),
       row('2026-12-11 03:53:00', '2026-12-11 04:10:00', 'Parcel arrives at Airport, Parcel Arrival', ''),
-      row('2026-12-02 21:37:58', '2026-12-02 21:37:58', 'Registered parcel data, parcel not dispatched yet', ''),
+      row('2026-12-02 21:55:52', '2026-12-02 21:55:52', 'Registered parcel data, parcel not dispatched yet', ''),
     ] });
     const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T00:00:00Z'))!;
     expect(result.events?.map((event) => [event.time, event.local_time, event.stage])).toEqual([
-      ['2026-12-18T14:23:35+08:00', undefined, 'out_for_delivery'], ['2026-12-18T11:53:12+08:00', undefined, 'in_transit'],
-      ['2026-12-17T21:39:40+08:00', undefined, 'in_transit'], ['2026-12-17T21:33:01+08:00', undefined, 'in_transit'],
-      ['2026-12-11T03:53:00+08:00', undefined, 'in_transit'], ['2026-12-02T21:37:58+08:00', undefined, 'registered'],
+      ['2026-12-18T14:11:07+08:00', undefined, 'out_for_delivery'], ['2026-12-18T11:40:44+08:00', undefined, 'in_transit'],
+      ['2026-12-17T21:57:34+08:00', undefined, 'in_transit'], ['2026-12-17T21:33:46+08:00', undefined, 'in_transit'],
+      ['2026-12-11T03:53:00+08:00', undefined, 'in_transit'], ['2026-12-02T21:55:52+08:00', undefined, 'registered'],
     ]);
     // Without DPD Poland's own words, a round's sentence another carrier could write keeps its wall clock.
     payload[0].data[0].trackDetails.splice(1, 5, row('2026-12-18 09:00:00', '2026-12-18 09:10:00', 'Arrived at the sorting center', 'WAW'));
-    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T00:00:00Z'))!.events?.[0]?.local_time).toBe('2026-12-18T14:23:35');
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T00:00:00Z'))!.events?.[0]?.local_time).toBe('2026-12-18T14:11:07');
   });
 
   it("keeps Hermes Germany's rows on Beijing's clock, by its sites", () => {
@@ -484,12 +484,12 @@ describe('SXW Express tracking adapter', () => {
     const row = (date: string, written: string, content: string, location: string) =>
       ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: written, track_content: content, track_location: location });
     Object.assign(payload[0].data[0], { consigneeCountry: 'DE', trackDetails: [
-      row('2026-12-10 21:44:20', '2026-12-11 01:13:48', 'Shipment delivered: with signature', 'ZSB, Sampleburg, DE'),
-      row('2026-12-10 10:30:10', '2026-12-10 17:13:16', 'Processed at hub', 'LC, Example am See, DE'),
+      row('2026-12-10 21:48:54', '2026-12-11 01:13:48', 'Shipment delivered: with signature', 'ZSB, Sampleburg, DE'),
+      row('2026-12-10 10:30:55', '2026-12-10 17:13:16', 'Processed at hub', 'LC, Example am See, DE'),
       row('2026-12-07 12:56:00', '2026-12-07 14:19:19', 'Parcel arrives at Airport, Parcel Arrival', ''),
     ] });
     expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T00:00:00Z'))!.events?.map((event) => [event.time, event.local_time])).toEqual([
-      ['2026-12-10T21:44:20+08:00', undefined], ['2026-12-10T10:30:10+08:00', undefined], ['2026-12-07T12:56:00+08:00', undefined],
+      ['2026-12-10T21:48:54+08:00', undefined], ['2026-12-10T10:30:55+08:00', undefined], ['2026-12-07T12:56:00+08:00', undefined],
     ]);
   });
 
@@ -693,14 +693,14 @@ describe('SXW Express tracking adapter', () => {
     const row = (date: string, content: string, location: string) =>
       ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-08 08:00:00', track_content: content, track_location: location });
     Object.assign(payload[0].data[0], { consigneeCountry: 'CA', trackDetails: [
-      row('2026-12-05 11:48:10', 'Item outbound in sorting center.', 'Example Warehouse-Operation Center'),
-      row('2026-12-04 07:16:11', 'Item inbound in sorting center.', 'Example Warehouse-Operation Center'),
-      row('2026-12-03 23:17:06', 'Waybill Generated for XY0000-00AB00', 'CA'),
-      row('2026-12-03 22:13:27', 'The electronic cargo information has been received', ''),
+      row('2026-12-05 11:52:44', 'Item outbound in sorting center.', 'Example Warehouse-Operation Center'),
+      row('2026-12-04 07:20:45', 'Item inbound in sorting center.', 'Example Warehouse-Operation Center'),
+      row('2026-12-03 23:21:40', 'Waybill Generated for XY0000-00AB00', 'CA'),
+      row('2026-12-03 22:18:01', 'The electronic cargo information has been received', ''),
     ] });
     expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-08T08:00:00Z'))!.events?.map((event) => [event.time, event.stage])).toEqual([
-      ['2026-12-05T11:48:10+08:00', 'in_transit'], ['2026-12-03T23:17:06Z', 'registered'], ['2026-12-04T07:16:11+08:00', 'in_transit'],
-      ['2026-12-03T22:13:27+08:00', 'registered'],
+      ['2026-12-05T11:52:44+08:00', 'in_transit'], ['2026-12-03T23:21:40Z', 'registered'], ['2026-12-04T07:20:45+08:00', 'in_transit'],
+      ['2026-12-03T22:18:01+08:00', 'registered'],
     ]);
   });
 

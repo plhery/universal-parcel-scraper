@@ -477,8 +477,8 @@ describe('UPS structured response', () => {
   it("reads the receiver's delivery instructions as a notice, so the newest other scan decides", () => {
     // Seen weeks after the label, while UPS had only the label: the progress token still read in transit.
     const instructed = parseUPSTrackingResponse(withScans([
-      scan('L0', 'Delivery instructions have been provided by the receiver.', '20260930 23:11:14'),
-      scan('MP', 'Shipper created a label, UPS has not received the package yet. ', '20260909 10:43:57', 'United States'),
+      scan('L0', 'Delivery instructions have been provided by the receiver.', '20260930 23:14:02'),
+      scan('MP', 'Shipper created a label, UPS has not received the package yet. ', '20260909 10:33:09', 'United States'),
     ], { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY);
     expect(instructed).toMatchObject({ status: 'pending', current_stage: 'registered',
       last_status_text: 'Shipper created a label, UPS has not received the package yet.', last_update: instructed.events?.[0]?.time });
@@ -611,13 +611,13 @@ describe('UPS structured response', () => {
 
   it('reads a pickup after the delivery leg, from an access point, as transit', () => {
     const collected = parseUPSTrackingResponse(withScans([
-      scan('VM', "We will deliver the package to the original receiver's address as the receiver requested.", '20261029 18:38:47'),
-      scan('PU', 'Pickup Scan', '20261029 15:20:13'),
-      scan('2Q', 'Delivered to UPS Access Point™', '20261028 13:53:07'),
-      scan('5R', "We were unable to deliver your package. It's on the way to a secure UPS Access Point™ location.", '20261028 11:51:33'),
-      scan('OT', 'Out For Delivery Today', '20261028 07:50:33'),
+      scan('VM', "We will deliver the package to the original receiver's address as the receiver requested.", '20261029 18:56:50'),
+      scan('PU', 'Pickup Scan', '20261029 15:22:13'),
+      scan('2Q', 'Delivered to UPS Access Point™', '20261028 13:55:07'),
+      scan('5R', "We were unable to deliver your package. It's on the way to a secure UPS Access Point™ location.", '20261028 11:53:33'),
+      scan('OT', 'Out For Delivery Today', '20261028 07:52:33'),
       scan('AR', 'Arrived at Facility', '20261027 10:23:00'),
-      scan('PU', 'Pickup Scan', '20261026 13:14:15'),
+      scan('PU', 'Pickup Scan', '20261026 13:03:27'),
     ]), TRACKING_NUMBER, TODAY);
     expect(collected).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(collected.events?.map((event) => [event.provider_code, event.stage]))

@@ -192,8 +192,8 @@ describe('CTT response parsing', () => {
       // An origin with several clocks keeps CTT's Z.
       expect(inboundAt('2026-10-06T17:53:00Z', 'EXAMPLE MC', 'EMA', 'US')).toBe('2026-10-06T17:53:00Z');
       // Arrival, customs and delivery in Portugal are CTT's.
-      expect(inboundAt('2026-10-12T07:13:04Z', 'PTEXAB - (OUTRO) EXAMPLE', 'EMD', 'CN')).toBe('2026-10-12T07:13:04+01:00');
-      expect(inboundAt('2026-10-12T08:37:39Z', 'PTEXAE - (CTC) EXAMPLE', 'EDB', 'CN')).toBe('2026-10-12T08:37:39+01:00');
+      expect(inboundAt('2026-10-12T07:11:15Z', 'PTEXAB - (OUTRO) EXAMPLE', 'EMD', 'CN')).toBe('2026-10-12T07:11:15+01:00');
+      expect(inboundAt('2026-10-12T08:47:09Z', 'PTEXAE - (CTC) EXAMPLE', 'EDB', 'CN')).toBe('2026-10-12T08:47:09+01:00');
       // A return's arrival back at the origin's office of exchange is on the origin's clock.
       expect(inboundAt('2026-11-07T10:27:00Z', 'SGEXAA - (OUTRO) EXAMPLE', 'EMD', 'SG')).toBe('2026-11-07T10:27:00+08:00');
       // An office of another country stays on Portugal's clock.
@@ -448,9 +448,9 @@ describe('CTT response parsing', () => {
   it("names the destination, where the parcel waits and until when, and why a delivery failed", () => {
     const scan = (DateTime: string, StateId: number, Event: string, Local: string, extra: Record<string, unknown> = {}) => ({
       DateTime, State: 'x', StateId, Event, EventCode: 'EMA', Local, Reason: '', Situation: '', WithdrawalDate: '1900-01-01', ...extra });
-    const failed = scan('2026-12-09T12:49:19Z', 13, 'A entrega do envio não foi conseguida.', '9999999 - (CO) C.O. EXAMPLE', { Reason: 'O destinatário não atendeu.' });
-    const leaving = scan('2026-12-09T17:55:52Z', 14, 'Chegou ao ponto de entrega.', '9999999 - (CO) C.O. EXAMPLE');
-    const waiting = scan('2026-12-10T14:01:03Z', 14, 'O envio está disponível para levantamento no Ponto de Entrega.', 'Loja CTT Example (Setúbal)',
+    const failed = scan('2026-12-09T12:51:43Z', 13, 'A entrega do envio não foi conseguida.', '9999999 - (CO) C.O. EXAMPLE', { Reason: 'O destinatário não atendeu.' });
+    const leaving = scan('2026-12-09T17:37:36Z', 14, 'Chegou ao ponto de entrega.', '9999999 - (CO) C.O. EXAMPLE');
+    const waiting = scan('2026-12-10T14:26:35Z', 14, 'O envio está disponível para levantamento no Ponto de Entrega.', 'Loja CTT Example (Setúbal)',
       { WithdrawalDate: '2026-12-18' });
     const parse = (List: unknown[], extra: Record<string, unknown> = {}) => parseCttTrackingResponse(
       { data: { ObjectEventsFromQuery: record({ Events: { List }, ...extra }) } }, TRACKING_NUMBER);
@@ -467,7 +467,7 @@ describe('CTT response parsing', () => {
     expect(parse([failed, { ...waiting, Local: '9999999 - (CO) C.O. EXAMPLE' }]).current_stage).toBe('ready_for_pickup');
     // The platform's empty date is no deadline, and a collected parcel has neither.
     expect(parse([{ ...waiting, WithdrawalDate: '1900-01-01' }])).not.toHaveProperty('pickup_deadline');
-    const collected = parse([waiting, scan('2026-12-11T09:31:52Z', 12, 'O envio foi entregue. O processo de envio terminou.', 'Loja CTT Example (Setúbal)')]);
+    const collected = parse([waiting, scan('2026-12-11T09:57:24Z', 12, 'O envio foi entregue. O processo de envio terminou.', 'Loja CTT Example (Setúbal)')]);
     for (const field of ['pickup_point', 'pickup_deadline']) expect(collected).not.toHaveProperty(field);
     // A post abroad's collection point is known by its office code alone, and a country code can be missing.
     const abroad = parse([scan('2026-11-03T10:59:00Z', 14, 'Chegou ao ponto de entrega.', 'MXMEX3', { EventCode: 'EDH' })], { RecipientCountryCode: 'MX' });
@@ -607,7 +607,7 @@ describe('CttTracker fetch', () => {
 
     /** The point a parcel waiting at `Local` is given when the directory answers `replies`, and what it was asked. */
     async function waitingAt(Local: string, replies: (() => Response)[]) {
-      mockCttFlow({ record: record({ Events: { List: [{ DateTime: '2026-12-10T14:01:03Z', State: 'x', StateId: 14, EventCode: 'EMW', Local,
+      mockCttFlow({ record: record({ Events: { List: [{ DateTime: '2026-12-10T14:26:35Z', State: 'x', StateId: 14, EventCode: 'EMW', Local,
         Event: 'O envio está disponível para levantamento no Ponto de Entrega.' }] } }) });
       const tracker = globalThis.fetch;
       const asked: unknown[] = [];

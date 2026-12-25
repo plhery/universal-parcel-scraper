@@ -90,11 +90,11 @@ describe('Ship24 result parsing', () => {
     const parsed = parseShip24Response({ data: { tracking_number: number,
       couriers: [{ translation: { name: 'DPD' } }, { translation: { name: 'ePost Global' } }],
       events: [
-        { timestamp: '2026-12-16T08:15:42', status: 'Parcel out for delivery', courier: dpd },
+        { timestamp: '2026-12-16T08:25:45', status: 'Parcel out for delivery', courier: dpd },
         { timestamp: '2026-12-14T18:00:00', status: 'Shipment received', location: 'Example City', courier: epost },
       ] } }, number, 'America/Los_Angeles');
     expect(parsed.events?.map((event) => [event.time, event.local_time, event.time_zone])).toEqual([
-      [undefined, '2026-12-16T08:15:42', undefined],
+      [undefined, '2026-12-16T08:25:45', undefined],
       ['2026-12-15T02:00:00.000Z', undefined, 'America/Los_Angeles'],
     ]);
   });
@@ -462,9 +462,9 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
   it('keeps a failed attempt through Cainiao\'s note of a changed address, relayed without its code', () => {
     const courier = { crawler_code: 'cainiao-tracking', translation: { name: 'Cainiao' } };
     const parsed = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'Cainiao' } }], events: [
-      { timestamp: '2026-10-27T10:48:54Z', location: 'France', status: 'Address Updated', courier },
-      { timestamp: '2026-10-27T08:22:41Z', location: 'Example Town', status: 'Delivery Failed', courier },
-      { timestamp: '2026-10-27T05:03:40Z', location: 'Example Town', status: 'Out for Delivery', courier },
+      { timestamp: '2026-10-27T10:58:57Z', location: 'France', status: 'Address Updated', courier },
+      { timestamp: '2026-10-27T08:21:37Z', location: 'Example Town', status: 'Delivery Failed', courier },
+      { timestamp: '2026-10-27T05:16:45Z', location: 'Example Town', status: 'Out for Delivery', courier },
     ] } }, number);
     expect(parsed.events?.map((event) => [event.description, event.stage])).toEqual([
       ['Address Updated', 'failed_attempt'], ['Delivery Failed', 'failed_attempt'], ['Out for Delivery', 'out_for_delivery'],
@@ -491,13 +491,13 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     expect([alone('Example Town'), alone('Holland'), alone('Example Town, FL')])
       .toEqual([['2026-10-03T23:01:13.000Z'], ['2026-10-03T23:01:13.000Z'], ['2026-10-03T20:01:13.000Z']]);
     // Pensacola's station, in Cantonment, and its round keep Central time, not the hub's Eastern before them.
-    expect(feed('gofo-express-tracking', 'GOFO Express', [['2026-11-03T07:51:11-07:00', 'PENSACOLA'],
-      ['2026-11-03T07:41:11-07:00', 'Cantonment'], ['2026-11-02T18:01:24-07:00', 'Orlando']]))
-      .toEqual(['2026-11-03T13:51:11.000Z', '2026-11-03T13:41:11.000Z', '2026-11-02T23:01:24.000Z']);
+    expect(feed('gofo-express-tracking', 'GOFO Express', [['2026-11-03T07:50:07-07:00', 'PENSACOLA'],
+      ['2026-11-03T07:37:50-07:00', 'Cantonment'], ['2026-11-02T18:14:29-07:00', 'Orlando']]))
+      .toEqual(['2026-11-03T13:50:07.000Z', '2026-11-03T13:37:50.000Z', '2026-11-02T23:14:29.000Z']);
     // Its Texas stations are on Central time, as GOFO's own API dates them, and so is the scan without a place after them.
-    expect(feed('gofo-express-tracking', 'GOFO Express', [['2026-10-29T03:33:19-07:00', undefined],
-      ['2026-10-24T04:11:36-07:00', 'Austin'], ['2026-10-23T14:37:02-07:00', 'Lewisville']]))
-      .toEqual(['2026-10-29T08:33:19.000Z', '2026-10-24T09:11:36.000Z', '2026-10-23T19:37:02.000Z']);
+    expect(feed('gofo-express-tracking', 'GOFO Express', [['2026-10-29T03:46:24-07:00', undefined],
+      ['2026-10-24T04:08:15-07:00', 'Austin'], ['2026-10-23T14:50:07-07:00', 'Lewisville']]))
+      .toEqual(['2026-10-29T08:46:24.000Z', '2026-10-24T09:08:15.000Z', '2026-10-23T19:50:07.000Z']);
   });
 
   it('reads PostNL\'s and Amazon UK\'s Z as the clock of the scan\'s country or of the marketplace', () => {
@@ -638,39 +638,39 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
 
   it('reads LM Parcel\'s UTC instants back on China\'s clock, then places the wall clock, abroad too', () => {
     const scans: [string, string | undefined, string?][] = [['2026-12-02T12:48:00', 'XMP, US', 'Custom clearance completed'],
-      ['2026-12-02T03:32:00', 'EXAMPLE TOWN, CN', 'Flight Depart'], ['2026-11-29T04:09:16', undefined, 'Last mile, tracking number XMP0000000000'],
-      ['2026-11-29T02:41:43', 'EXAMPLE TOWN, CN', 'Departed from Facility'], ['2026-11-26T02:54:45', 'CN', 'Item information received.']];
+      ['2026-12-02T03:32:00', 'EXAMPLE TOWN, CN', 'Flight Depart'], ['2026-11-29T04:05:55', undefined, 'Last mile, tracking number XMP0000000000'],
+      ['2026-11-29T02:38:22', 'EXAMPLE TOWN, CN', 'Departed from Facility'], ['2026-11-26T02:53:41', 'CN', 'Item information received.']];
     // An airport abroad names no clock, so its scan keeps the wall clock LM Parcel shows; the unplaced number takes China's.
     expect(feed('lm-parcel-tracking', 'Liumai Express', scans, { origin_country_code: 'CN', destination_country_code: 'US' })).toEqual([
-      'local 2026-12-02T20:48:00', '2026-12-02T03:32:00.000Z', '2026-11-29T04:09:16.000Z', '2026-11-29T02:41:43.000Z', '2026-11-26T02:54:45.000Z']);
+      'local 2026-12-02T20:48:00', '2026-12-02T03:32:00.000Z', '2026-11-29T04:05:55.000Z', '2026-11-29T02:38:22.000Z', '2026-11-26T02:53:41.000Z']);
   });
 
   it('reads HuaHan\'s relay after the hand-off as its adapter does: Landmark Global\'s on Chicago\'s clock, another\'s on the destination\'s', () => {
     const relayed: [string, string | undefined, string?][] = [['2026-12-02T06:38:00', undefined, 'Delivery failed'],
       ['2026-11-26T13:33:00', ', Romania', 'Arrival from abroad'], ['2026-11-23T15:45:00', undefined, 'arrived at last mile sorting center'],
-      ['2026-11-23T15:00:18', undefined, 'Has been given to local carrier'], ['2026-11-20T14:29:24', 'NL', 'Arrived at destination airport']];
+      ['2026-11-23T15:13:23', undefined, 'Has been given to local carrier'], ['2026-11-20T14:21:53', 'NL', 'Arrived at destination airport']];
     const journey = { origin_country_code: 'CN', destination_country_code: 'RO' };
     // Landmark's record of the sender's data, before HuaHan's receipt in China, is on its clock too; HuaHan's own rows are not,
     // and its arrival at the destination airport is on Beijing's.
     expect(feed('hh-exp-cn-tracking', 'HuaHan Logistics', [...relayed, ['2026-11-11T00:22:00', 'Example, Belgium', 'Shipment Data Uploaded'],
-      ['2026-11-09T09:46:59', undefined, 'Shipment information received']], journey)).toEqual(['2026-12-02T12:38:00.000Z',
-      '2026-11-26T19:33:00.000Z', '2026-11-23T21:45:00.000Z', 'local 2026-11-23T15:00:18', '2026-11-20T06:29:24.000Z',
-      '2026-11-11T06:22:00.000Z', 'local 2026-11-09T09:46:59']);
+      ['2026-11-09T09:57:02', undefined, 'Shipment information received']], journey)).toEqual(['2026-12-02T12:38:00.000Z',
+      '2026-11-26T19:33:00.000Z', '2026-11-23T21:45:00.000Z', 'local 2026-11-23T15:13:23', '2026-11-20T06:21:53.000Z',
+      '2026-11-11T06:22:00.000Z', 'local 2026-11-09T09:57:02']);
     expect(feed('hh-exp-cn-tracking', 'HuaHan Logistics', relayed, journey)).toEqual(['2026-12-02T04:38:00.000Z',
-      '2026-11-26T11:33:00.000Z', 'local 2026-11-23T15:00:18', '2026-11-23T13:45:00.000Z', '2026-11-20T06:29:24.000Z']);
+      '2026-11-26T11:33:00.000Z', 'local 2026-11-23T15:13:23', '2026-11-23T13:45:00.000Z', '2026-11-20T06:21:53.000Z']);
   });
 
   it('reads ePost Global\'s relay as its adapter does: DPD\'s European network\'s rows after the handover on Central European time', () => {
-    const scans: [string, string | undefined, string?][] = [['2026-12-17T00:13:03', undefined, 'Parcel loaded for transport between depots.'],
-      ['2026-12-16T23:15:41', undefined, 'Inbound / first scan when the parcel arrives at sending/first depot.'],
-      ['2026-12-16T10:22:56', 'AMSTERDAM', 'Cleared Customs'], ['2026-12-10T01:36:16', undefined, 'In transit to DPD EU Normal tracking#: 09990000000001'],
-      ['2026-12-10T01:35:16', 'Cypress CA', 'Parcel Shipped'], ['2026-12-10T00:15:27', 'Cypress CA', 'Parcel Received and Processing'],
-      ['2026-12-08T23:12:49', undefined, 'Shipment in Transit to the ePost Global Processing Center']];
+    const scans: [string, string | undefined, string?][] = [['2026-12-17T00:09:42', undefined, 'Parcel loaded for transport between depots.'],
+      ['2026-12-16T23:25:44', undefined, 'Inbound / first scan when the parcel arrives at sending/first depot.'],
+      ['2026-12-16T10:21:52', 'AMSTERDAM', 'Cleared Customs'], ['2026-12-10T01:49:21', undefined, 'In transit to DPD EU Normal tracking#: 09990000000001'],
+      ['2026-12-10T01:48:21', 'Cypress CA', 'Parcel Shipped'], ['2026-12-10T00:25:30', 'Cypress CA', 'Parcel Received and Processing'],
+      ['2026-12-08T23:09:28', undefined, 'Shipment in Transit to the ePost Global Processing Center']];
     // Read on ePost Global's Californian clock, DPD's depot scans came hours after the check that returned them; DPD's
     // own tracker dates them on Central European time. ePost Global's own rows keep the clocks they had.
-    expect(feed('epostglobal-tracking', 'ePost Global', scans, {}, 'EPG000000000000001')).toEqual(['2026-12-16T23:13:03.000Z',
-      '2026-12-16T22:15:41.000Z', '2026-12-16T09:22:56.000Z', '2026-12-10T09:36:16.000Z', '2026-12-10T09:35:16.000Z',
-      '2026-12-10T08:15:27.000Z', '2026-12-09T07:12:49.000Z']);
+    expect(feed('epostglobal-tracking', 'ePost Global', scans, {}, 'EPG000000000000001')).toEqual(['2026-12-16T23:09:42.000Z',
+      '2026-12-16T22:25:44.000Z', '2026-12-16T09:21:52.000Z', '2026-12-10T09:49:21.000Z', '2026-12-10T09:48:21.000Z',
+      '2026-12-10T08:25:30.000Z', '2026-12-09T07:09:28.000Z']);
   });
 
   it('reads Korea Post\'s relay on Korea\'s clock until the item leaves Korea, as its adapter does, whatever its offices\' codes name', () => {
@@ -690,8 +690,8 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     const courier = { crawler_code: 'lm-parcel-tracking', translation: { name: 'Liumai Express' } };
     const result = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'Liumai Express' } }],
       origin_country_code: 'CN', destination_country_code: 'US', events: [
-        { timestamp: '2026-11-29T04:09:16', status: 'Last mile, tracking number XMP0000000000', courier },
-        { timestamp: '2026-11-29T02:41:43', location: 'EXAMPLE TOWN, CN', status: 'Departed from Facility', courier }] } }, number);
+        { timestamp: '2026-11-29T04:05:55', status: 'Last mile, tracking number XMP0000000000', courier },
+        { timestamp: '2026-11-29T02:38:22', location: 'EXAMPLE TOWN, CN', status: 'Departed from Facility', courier }] } }, number);
     expect(result.events!.map((event) => [event.stage, event.stage_source])).toEqual([['in_transit', 'none'], ['in_transit', expect.any(String)]]);
   });
 
@@ -709,11 +709,11 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
 
   it('reads 17FEIA\'s truck rows on the clocks its adapter gives them, the queue at the EU\'s border and the entry on Beijing time', () => {
     expect(feed('feia-tracking', 'FEIA', [['2026-12-13T07:10:00', undefined, 'Entered the EU., OTHER'],
-      ['2026-12-10T10:22:41', undefined, 'Arrived at EU border, queuing for entry; estimated entry on:, OTHER'],
+      ['2026-12-10T10:21:37', undefined, 'Arrived at EU border, queuing for entry; estimated entry on:, OTHER'],
       ['2026-12-04T20:16:00', undefined, 'Arrived in Russia, OTHER'],
       ['2026-12-02T13:58:00', undefined, 'Arrived in Kazakhstan, OTHER'],
       ['2026-12-02T08:47:00', undefined, 'Truck has departed the country., OTHER']])).toEqual([
-      '2026-12-12T23:10:00.000Z', '2026-12-10T02:22:41.000Z', '2026-12-04T17:16:00.000Z', '2026-12-02T08:58:00.000Z', 'local 2026-12-02T08:47:00']);
+      '2026-12-12T23:10:00.000Z', '2026-12-10T02:21:37.000Z', '2026-12-04T17:16:00.000Z', '2026-12-02T08:58:00.000Z', 'local 2026-12-02T08:47:00']);
   });
 
   it('reads DPD UK\'s rows of a DPD network abroad, and DPD\'s placeless copies at their minute, on that country\'s clock', () => {

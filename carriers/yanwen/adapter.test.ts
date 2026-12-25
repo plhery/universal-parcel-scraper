@@ -316,11 +316,11 @@ describe('Yanwen result projection', () => {
       ['2026-12-09', '02:20:10 [GMT+01]', 'EXAMPLE CENTRE', 'Item Received'],
       ['2026-12-06', '18:30:00 [GMT+00]', '', 'Batch delivery to carrier', 'LH40'],
       ['2026-12-05', '12:00:00 [GMT+01]', 'EXAMPLE HUB', 'Arrived at transit hub'],
-      ['2026-12-01', '11:42:17 [GMT+08]', 'Example facility', 'Arrived at domestic terminal station'],
+      ['2026-12-01', '11:58:40 [GMT+08]', 'Example facility', 'Arrived at domestic terminal station'],
     ];
     const times = (country: string, scans = rows) => history(scans, undefined, country).events?.map((event) => event.time);
     // The United Kingdom is on +00:00 in December: its last mile's scans keep their wall clock; a scan before the hand-over stays.
-    expect(times('GB')).toEqual(['2026-12-09T11:15:30+00:00', '2026-12-09T02:20:10+00:00', '2026-12-06T18:30:00Z', '2026-12-05T12:00:00+01:00', '2026-12-01T11:42:17+08:00']);
+    expect(times('GB')).toEqual(['2026-12-09T11:15:30+00:00', '2026-12-09T02:20:10+00:00', '2026-12-06T18:30:00Z', '2026-12-05T12:00:00+01:00', '2026-12-01T11:58:40+08:00']);
     expect(history(rows, undefined, 'GB')).toMatchObject({ status: 'delivered', delivered_at: '2026-12-09T11:15:30+00:00' });
     // The same stamps are Germany's own offset, and a country with several zones names none for towns the places don't know.
     expect(times('DE')?.slice(0, 2)).toEqual(['2026-12-09T11:15:30+01:00', '2026-12-09T02:20:10+01:00']);
@@ -344,35 +344,35 @@ describe('Yanwen result projection', () => {
       ['2026-12-07', '16:24:00 [GMT-04]', '', 'EXPECTED DELIVERY DATE UPDATED'],
       ['2026-12-07', '11:02:00 [GMT-04]', '', 'Scanned arrived at example hub'],
       ['2026-12-06', '07:20:00 [GMT-05]', '', 'Batch delivery to carrier', 'LH40'],
-      ['2026-12-04', '05:18:09 [GMT-04]', '', 'ELECTRONIC INFORMATION SUBMITTED BY SHIPPER'],
+      ['2026-12-04', '05:26:52 [GMT-04]', '', 'ELECTRONIC INFORMATION SUBMITTED BY SHIPPER'],
     ])).toEqual(['2026-12-08T03:29:57-05:00', '2026-12-08T03:29:57-05:00', '2026-12-07T16:24:00-05:00', '2026-12-07T11:02:00-04:00',
-      '2026-12-06T07:20:00-05:00', '2026-12-04T05:18:09-05:00']);
+      '2026-12-06T07:20:00-05:00', '2026-12-04T05:26:52-05:00']);
     // OCK's line to Canada comes without the hand-over, its notices with a town. What Yanwen states on Beijing's clock or
     // in UTC stays, and without OCK's number the same rows do.
     const ock: Row[] = [
-      ['2026-12-22', '10:02:49 [GMT-04]', 'KITCHENER CA', 'EXPECTED DELIVERY DATE UPDATED'],
-      ['2026-12-22', '03:42:20 [GMT-04]', 'KITCHENER CA', 'Arrive Transithub'],
-      ['2026-12-20', '18:23:31 [GMT-04]', 'CA', 'Warehouse handover, awaiting scanning, extraction, and internet access'],
-      ['2026-12-20', '16:23:04 [GMT+00]', 'KENNEDY CA', 'Customs Clearance Completed'],
+      ['2026-12-22', '10:05:05 [GMT-04]', 'KITCHENER CA', 'EXPECTED DELIVERY DATE UPDATED'],
+      ['2026-12-22', '03:58:43 [GMT-04]', 'KITCHENER CA', 'Arrive Transithub'],
+      ['2026-12-20', '18:10:58 [GMT-04]', 'CA', 'Warehouse handover, awaiting scanning, extraction, and internet access'],
+      ['2026-12-20', '16:10:31 [GMT+00]', 'KENNEDY CA', 'Customs Clearance Completed'],
       ['2026-12-19', '05:57:00 [GMT-04]', '', 'Arrived at destination airport'],
       ['2026-12-17', '03:39:00 [GMT+08]', '', 'Next stop destination airport'],
     ];
-    expect(history(ock, undefined, 'CA', 'OCK99999999971').events?.map((event) => event.time)).toEqual(['2026-12-22T10:02:49-05:00', '2026-12-22T03:42:20-05:00',
-      '2026-12-20T18:23:31-05:00', '2026-12-20T16:23:04Z', '2026-12-19T05:57:00-05:00', '2026-12-17T03:39:00+08:00']);
+    expect(history(ock, undefined, 'CA', 'OCK99999999971').events?.map((event) => event.time)).toEqual(['2026-12-22T10:05:05-05:00', '2026-12-22T03:58:43-05:00',
+      '2026-12-20T18:10:58-05:00', '2026-12-20T16:10:31Z', '2026-12-19T05:57:00-05:00', '2026-12-17T03:39:00+08:00']);
     expect(times('CA', ock)?.at(-2)).toBe('2026-12-19T05:57:00-04:00');
     expect(times('DE', [['2026-12-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL'],
       ['2026-07-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL']])).toEqual(['2026-12-16T12:45:19+01:00', '2026-07-16T12:45:19+02:00']);
     // iMile's plain rows in Australia come at +00:00 with the digits of Brisbane's clock, on which its bracketed rows are stated.
     const imile: Row[] = [
-      ['2026-12-17', '22:31:17 [GMT+00]', 'Coffs Harbour Station', 'Out for delivery'],
-      ['2026-12-17', '15:43:31 [GMT+00]', 'Brisbane Center', 'On the way'],
-      ['2026-12-17', '09:36:17 [GMT+00]', 'Brisbane Center', 'Your package has been handed over to the courier supplier'],
+      ['2026-12-17', '22:33:33 [GMT+00]', 'Coffs Harbour Station', 'Out for delivery'],
+      ['2026-12-17', '15:59:54 [GMT+00]', 'Brisbane Center', 'On the way'],
+      ['2026-12-17', '09:38:33 [GMT+00]', 'Brisbane Center', 'Your package has been handed over to the courier supplier'],
       ['2026-12-16', '15:36:00 [GMT+00]', '', 'Airport shipment pickup', 'LH30'],
     ];
-    expect(times('AU', imile)).toEqual(['2026-12-17T22:31:17+10:00', '2026-12-17T15:43:31+10:00', '2026-12-16T15:36:00Z', '2026-12-17T09:36:17+10:00']
+    expect(times('AU', imile)).toEqual(['2026-12-17T22:33:33+10:00', '2026-12-17T15:59:54+10:00', '2026-12-16T15:36:00Z', '2026-12-17T09:38:33+10:00']
       .sort((one, other) => Date.parse(other) - Date.parse(one)));
     // Without iMile's hand-over in it, the history is another line's.
-    expect(times('AU', imile.slice(0, 2))).toEqual(['2026-12-17T22:31:17Z', '2026-12-17T15:43:31Z']);
+    expect(times('AU', imile.slice(0, 2))).toEqual(['2026-12-17T22:33:33Z', '2026-12-17T15:59:54Z']);
     // Swiss Post's scans of a letter to Switzerland too. Its notice of the letter, and the close of the posting list at the
     // same digits, are on the sender's Beijing clock, before the posting they announce.
     const letter: Row[] = [
@@ -412,34 +412,34 @@ describe('Yanwen result projection', () => {
     expect(times('CA', [['2026-12-23', '11:05:12 [GMT-04]', '', 'Delivered', 'LM40']])).toEqual(['2026-12-23T11:05:12-04:00']);
     // Norway under +02:00 in December, after a hand-over on its own offset.
     expect(times('NO', [
-      ['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'],
+      ['2026-12-09', '12:26:43 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'],
       ['2026-12-08', '14:00:00 [GMT+01]', '', 'Batch delivery to carrier', 'LH40'],
-    ])).toEqual(['2026-12-09T12:10:20+01:00', '2026-12-08T14:00:00+01:00']);
+    ])).toEqual(['2026-12-09T12:26:43+01:00', '2026-12-08T14:00:00+01:00']);
     // In July +02:00 is Norway's own offset, and without the hand-over nothing says the scan is the last mile's.
-    expect(times('NO', [['2026-07-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'], ['2026-07-08', '14:00:00 [GMT+02]', '', 'Batch delivery to carrier', 'LH40']])?.[0])
-      .toBe('2026-07-09T12:10:20+02:00');
-    expect(times('NO', [['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received']])).toEqual(['2026-12-09T12:10:20+02:00']);
+    expect(times('NO', [['2026-07-09', '12:26:43 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received'], ['2026-07-08', '14:00:00 [GMT+02]', '', 'Batch delivery to carrier', 'LH40']])?.[0])
+      .toBe('2026-07-09T12:26:43+02:00');
+    expect(times('NO', [['2026-12-09', '12:26:43 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received']])).toEqual(['2026-12-09T12:26:43+02:00']);
   });
 
   it("drops Canada Post's later copy on Beijing's clock and keeps the scan of the town", () => {
     const result = history([
-      ['2026-12-18', '12:35:57 [GMT-07]', 'EXAMPLE TOWN', 'Delivered', 'LM40'],
-      ['2026-12-18', '22:05:42 [GMT+08]', 'EXAMPLE TOWN', 'Item out for delivery'],
-      ['2026-12-18', '06:05:42 [GMT-07]', 'EXAMPLE TOWN', 'Item out for delivery'],
-      ['2026-12-18', '03:51:09 [GMT+08]', 'EXAMPLE DEPOT', 'Item processed'],
+      ['2026-12-18', '12:38:13 [GMT-07]', 'EXAMPLE TOWN', 'Delivered', 'LM40'],
+      ['2026-12-18', '22:07:58 [GMT+08]', 'EXAMPLE TOWN', 'Item out for delivery'],
+      ['2026-12-18', '06:07:58 [GMT-07]', 'EXAMPLE TOWN', 'Item out for delivery'],
+      ['2026-12-18', '03:38:36 [GMT+08]', 'EXAMPLE DEPOT', 'Item processed'],
       ['2026-12-18', '02:19:00 [GMT+08]', 'EXAMPLE CITY', 'Item was released by Customs and is now with Canada Post for processing'],
       ['2026-12-18', '02:19:00 [GMT+08]', 'EXAMPLE CITY', 'Expected delivery date updated'],
       ['2026-12-17', '10:19:00 [GMT-07]', 'EXAMPLE CITY', 'Item was released by Customs and is now with Canada Post for processing'],
       ['2026-12-17', '08:42:00 [GMT-08]', '', 'Batch delivery to carrier', 'LH40'],
-      ['2026-12-08', '09:32:18 [GMT+08]', '', 'Arrived at domestic terminal station'],
+      ['2026-12-08', '09:34:34 [GMT+08]', '', 'Arrived at domestic terminal station'],
     ], undefined, 'CA');
-    expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-12-18T12:35:57-07:00' });
+    expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-12-18T12:38:13-07:00' });
     // A sorting scan on Beijing's clock alone keeps it at a depot the places don't know, and the notice beside a copy goes with the scan kept.
     expect(result.events?.map((event) => [event.time, event.description])).toEqual([
-      ['2026-12-18T12:35:57-07:00', 'Delivered'], ['2026-12-18T06:05:42-07:00', 'Item out for delivery'],
-      ['2026-12-18T03:51:09+08:00', 'Item processed'], ['2026-12-17T10:19:00-07:00', 'Expected delivery date updated'],
+      ['2026-12-18T12:38:13-07:00', 'Delivered'], ['2026-12-18T06:07:58-07:00', 'Item out for delivery'],
+      ['2026-12-18T03:38:36+08:00', 'Item processed'], ['2026-12-17T10:19:00-07:00', 'Expected delivery date updated'],
       ['2026-12-17T10:19:00-07:00', 'Item was released by Customs and is now with Canada Post for processing'],
-      ['2026-12-17T08:42:00-08:00', 'Batch delivery to carrier'], ['2026-12-08T09:32:18+08:00', 'Arrived at domestic terminal station'],
+      ['2026-12-17T08:42:00-08:00', 'Batch delivery to carrier'], ['2026-12-08T09:34:34+08:00', 'Arrived at domestic terminal station'],
     ]);
   });
 
@@ -491,17 +491,17 @@ describe('Yanwen result projection', () => {
   it("reads La Poste's relayed scans of a parcel bound for France on UTC's wall clock", () => {
     const rows: Row[] = [
       ['2026-10-26', '18:40:00 [GMT+01]', 'EXAMPLE PLATFORM', 'Transport to delivery centre'],
-      ['2026-10-23', '13:34:37 [GMT+02]', 'EXAMPLE HUB', 'Arrived at destination'],
-      ['2026-10-22', '22:53:59 [GMT+01]', '', 'Batch delivery to carrier', 'LH40'],
+      ['2026-10-23', '13:36:53 [GMT+02]', 'EXAMPLE HUB', 'Arrived at destination'],
+      ['2026-10-22', '22:41:26 [GMT+01]', '', 'Batch delivery to carrier', 'LH40'],
       ['2026-10-22', '09:05:00 [GMT+01]', '', 'Pick up by local carrier at destination port'],
-      ['2026-10-20', '11:42:17 [GMT+08]', 'Example facility', 'Arrived at domestic terminal station'],
-      ['2026-10-20', '00:48:27 [GMT+00]', 'Example manifest', 'Manifest created'],
+      ['2026-10-20', '11:58:40 [GMT+08]', 'Example facility', 'Arrived at domestic terminal station'],
+      ['2026-10-20', '00:57:10 [GMT+00]', 'Example manifest', 'Manifest created'],
     ];
     const times = (country?: string, scans = rows) => history(scans, undefined, country).events?.map((event) => event.time);
     // Placed scans without an icon under France's offset; Yanwen's own scans and other offsets stay.
-    expect(times('FR')).toEqual(['2026-10-26T19:40:00+01:00', '2026-10-23T15:34:37+02:00', '2026-10-22T22:53:59+01:00',
-      '2026-10-22T09:05:00+01:00', '2026-10-20T11:42:17+08:00', '2026-10-20T00:48:27Z']);
-    expect(times('IT')?.slice(0, 2)).toEqual(['2026-10-26T18:40:00+01:00', '2026-10-23T13:34:37+02:00']);
+    expect(times('FR')).toEqual(['2026-10-26T19:40:00+01:00', '2026-10-23T15:36:53+02:00', '2026-10-22T22:41:26+01:00',
+      '2026-10-22T09:05:00+01:00', '2026-10-20T11:58:40+08:00', '2026-10-20T00:57:10Z']);
+    expect(times('IT')?.slice(0, 2)).toEqual(['2026-10-26T18:40:00+01:00', '2026-10-23T13:36:53+02:00']);
     // France was on +02:00 on 22 October: a +01:00 stamp then is not France's offset.
     expect(times('FR', [['2026-10-22', '14:00:00 [GMT+01]', 'EXAMPLE HUB', 'Arrived at destination']])).toEqual(['2026-10-22T14:00:00+01:00']);
     // La Poste's own French sentences come on the local clock, as its delivery under the icon does.
@@ -512,8 +512,8 @@ describe('Yanwen result projection', () => {
       ['2026-10-22', '09:33:45 [GMT+02]', 'EXAMPLE SENDER', 'Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.'],
     ])).toEqual(['2026-10-30T10:30:38+01:00', '2026-10-30T09:23:12+01:00', '2026-10-30T06:54:48+01:00', '2026-10-22T09:33:45+02:00']);
     // A history that also came on the local clock already lost its UTC copies.
-    expect(times('FR', [['2026-10-23', '15:34:37 [GMT+02]', 'EXAMPLE HUB', 'Arrived at destination'],
-      ['2026-10-23', '13:34:37 [GMT+02]', 'EXAMPLE HUB', 'Arrived at destination']])).toEqual(['2026-10-23T15:34:37+02:00']);
+    expect(times('FR', [['2026-10-23', '15:36:53 [GMT+02]', 'EXAMPLE HUB', 'Arrived at destination'],
+      ['2026-10-23', '13:36:53 [GMT+02]', 'EXAMPLE HUB', 'Arrived at destination']])).toEqual(['2026-10-23T15:36:53+02:00']);
   });
 
   it('keeps repeated scans that are not one UTC copy of another', () => {
@@ -901,9 +901,9 @@ describe('Yanwen result projection', () => {
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
     }
     const result = history([
-      ['2026-10-27', '17:00:03 [GMT+08]', 'EXAMPLE DEPOT', 'Your parcel is out for delivery. If you have any questions, please call customer service:130000, Thank you for your patience.'],
-      ['2026-10-27', '15:58:57 [GMT+08]', 'EXAMPLE HUB', 'The parcel has been successfully picked up and is being prepared for transportation. Customer service:130000'],
-      ['2026-10-26', '17:04:50 [GMT+10]', '', 'Batch delivery to carrier', 'LH40'],
+      ['2026-10-27', '17:02:19 [GMT+08]', 'EXAMPLE DEPOT', 'Your parcel is out for delivery. If you have any questions, please call customer service:130000, Thank you for your patience.'],
+      ['2026-10-27', '15:55:37 [GMT+08]', 'EXAMPLE HUB', 'The parcel has been successfully picked up and is being prepared for transportation. Customer service:130000'],
+      ['2026-10-26', '17:07:06 [GMT+10]', '', 'Batch delivery to carrier', 'LH40'],
     ], '正在派送', 'AU');
     expect(result.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit']);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
@@ -1075,7 +1075,7 @@ describe('Yanwen result projection', () => {
 
   it('reads arrival at the post office as transit', () => {
     const wording = 'Arrived at Post Office';
-    const result = history([['2026-10-27', '17:00:03 [GMT+08]', 'EXAMPLE DEPOT', wording]]);
+    const result = history([['2026-10-27', '17:02:19 [GMT+08]', 'EXAMPLE DEPOT', wording]]);
     expect(result.events![0]).toMatchObject({ description: wording, stage: 'in_transit' });
     expect(statusMap.stage(null, normalizeStatusWording(wording))).toBe('in_transit');
   });

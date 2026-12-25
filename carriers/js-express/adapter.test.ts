@@ -656,7 +656,7 @@ describe('JS Express tracking adapter', () => {
       { ...row('2026-05-05 10:31:00', 'SAMPLE TOWN CA', 'Redelivery Scheduled for Next Business Day'), code: 'OIT' } as Row,
       { ...row('2026-05-05 10:02:00', 'SAMPLE TOWN CA', 'Out for Delivery'), code: 'DIG' } as Row,
       { ...row('2026-05-04 06:26:00', 'SAMPLE CITY CA DISTRIBUTION CENTER', 'Arrived at USPS Facility'), code: 'OIT' } as Row,
-      { ...row('2026-05-03 18:06:41', 'SAMPLE TOWN CA', 'No Such Number'), code: 'DDE' } as Row,
+      { ...row('2026-05-03 18:06:45', 'SAMPLE TOWN CA', 'No Such Number'), code: 'DDE' } as Row,
       { ...row('2026-05-03 18:06:00', 'SAMPLE TOWN CA', 'Return to Sender Processed'), code: 'DRS' } as Row,
       { ...row('2026-05-03 14:26:00', 'SAMPLE TOWN CA', 'Out for Delivery'), code: 'DIG' } as Row]), DELIVERED);
     expect(back.events!.map((event) => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'],
@@ -666,11 +666,11 @@ describe('JS Express tracking adapter', () => {
 
   it("reads Canada Post's scans with the town in front as Canada Post words them, at that town", () => {
     const parsed = parseJsExpress(withList([
-      { ...row('2026-12-19 11:42:19', 'EXAMPLE FALLS,ON', 'EXAMPLE FALLS,Item arrived'), code: 'OIT' } as Row,
-      { ...row('2026-12-19 07:23:48', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item departed'), code: 'OIT' } as Row,
+      { ...row('2026-12-19 11:37:52', 'EXAMPLE FALLS,ON', 'EXAMPLE FALLS,Item arrived'), code: 'OIT' } as Row,
+      { ...row('2026-12-19 07:27:05', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item departed'), code: 'OIT' } as Row,
       { ...row('2026-12-19 07:23:00', '', '离开境外经转局'), code: 'OIT' } as Row,
-      { ...row('2026-12-18 22:12:07', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item in transit'), code: 'OIT' } as Row,
-      { ...row('2026-12-18 07:52:33', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item was released by Customs and is now with Canada Post for processing'), code: 'DCF' } as Row,
+      { ...row('2026-12-18 22:07:40', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item in transit'), code: 'OIT' } as Row,
+      { ...row('2026-12-18 07:55:50', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item was released by Customs and is now with Canada Post for processing'), code: 'DCF' } as Row,
       { ...row('2026-12-17 20:01:10', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item has arrived in Canada and will be presented for review'), code: 'OIT' } as Row,
     ]), DELIVERED);
     expect(parsed.events!.map((event) => [event.stage, event.stage_source, event.description, event.location])).toEqual([
@@ -993,14 +993,14 @@ describe('JS Express tracking adapter', () => {
   it("dates Micro Express's copied rows on UTC, whatever their place, and maps them", () => {
     const stated = (date: string, address: string, status: string, timeZone: string, code = 'OIT') => ({ ...row(date, address, status), timeZone, code });
     const result = parseJsExpress(waybill([
-      stated('2026-11-23 03:57:45', 'Sample Suburb(VIC)', 'Item processed by local courier at sorting facility', '+08:00'),
-      stated('2026-11-23 03:56:45', 'Sample Suburb(VIC)', 'Item has been received by local delivery depot', '+08:00'),
-      stated('2026-11-18 10:29:18', 'MEL', 'Delivery to local courier', '+10:00'),
+      stated('2026-11-23 03:33:55', 'Sample Suburb(VIC)', 'Item processed by local courier at sorting facility', '+08:00'),
+      stated('2026-11-23 03:32:55', 'Sample Suburb(VIC)', 'Item has been received by local delivery depot', '+08:00'),
+      stated('2026-11-18 10:05:28', 'MEL', 'Delivery to local courier', '+10:00'),
       stated('2026-11-12 13:38:20', '', 'Order Creation, order submitted, pending to receive.', '+08:00'),
     ], { country: 'Australia' }), DELIVERED);
-    // Micro Express's own tracker gives the same scans at 14:57:45 and 14:56:45 in Melbourne.
+    // Micro Express's own tracker gives the same scans at 14:33:55 and 14:32:55 in Melbourne.
     expect(result.events?.map((event) => event.time ?? event.local_time)).toEqual([
-      '2026-11-23T03:57:45Z', '2026-11-23T03:56:45Z', '2026-11-18T10:29:18', '2026-11-12T13:38:20Z',
+      '2026-11-23T03:33:55Z', '2026-11-23T03:32:55Z', '2026-11-18T10:05:28', '2026-11-12T13:38:20Z',
     ]);
     expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([
       ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['registered', 'carrier_map'],
@@ -1010,29 +1010,29 @@ describe('JS Express tracking adapter', () => {
   it("dates Emile's scans on Toronto's clock, whatever depot they name, in a history holding Emile's own steps", () => {
     // Emile's feed states Toronto's offset for each scan: on Vancouver's clock, a round in Victoria came after the lookup.
     const rows = [
-      row('2026-12-08 13:08:35', 'Victoria', 'OUT FOR DELIVERY'),
-      row('2026-12-08 13:08:10', 'Victoria', 'OUTBOUND SCANNED'),
-      row('2026-12-06 23:14:48', 'Calgary', 'ORDER SORTED'),
-      row('2026-12-06 22:56:47', '', 'TASK ASSIGNED'),
-      row('2026-12-06 17:47:53', 'Vancouver', 'ARRIVE TRANSITHUB'),
+      row('2026-12-08 13:08:39', 'Victoria', 'OUT FOR DELIVERY'),
+      row('2026-12-08 13:08:14', 'Victoria', 'OUTBOUND SCANNED'),
+      row('2026-12-06 23:23:25', 'Calgary', 'ORDER SORTED'),
+      row('2026-12-06 22:32:57', '', 'TASK ASSIGNED'),
+      row('2026-12-06 17:41:18', 'Vancouver', 'ARRIVE TRANSITHUB'),
       // JS Express's own rows keep their handling.
-      { ...row('2026-12-06 19:21:22', 'YVR', 'Delivery to local courier'), timeZone: '-08:00' },
+      { ...row('2026-12-06 19:24:39', 'YVR', 'Delivery to local courier'), timeZone: '-08:00' },
       row('2026-12-01 10:00:00', 'Shenzhen General Warehouse-Operation Center', 'Item has been collected'),
     ];
     const result = parseJsExpress(waybill(rows), DELIVERED);
     expect(result.events?.map((event) => event.time ?? event.local_time)).toEqual([
-      '2026-12-08T13:08:35-05:00', '2026-12-08T13:08:10-05:00', '2026-12-06T23:14:48-05:00', '2026-12-06T22:56:47-05:00',
-      '2026-12-06T17:47:53-05:00', '2026-12-06T19:21:22', '2026-12-01T10:00:00+08:00',
+      '2026-12-08T13:08:39-05:00', '2026-12-08T13:08:14-05:00', '2026-12-06T23:23:25-05:00', '2026-12-06T22:32:57-05:00',
+      '2026-12-06T17:41:18-05:00', '2026-12-06T19:24:39', '2026-12-01T10:00:00+08:00',
     ]);
     expect(jsExpressRowZones(rows.map(({ date, address, status }) => ({ local: String(date), address: String(address), status: String(status) }))))
       .toEqual(['America/Toronto', 'America/Toronto', 'America/Toronto', 'America/Toronto', 'America/Toronto', null, 'Asia/Shanghai']);
     // Toronto's summer offset.
-    const summer = parseJsExpress(waybill([row('2026-07-08 13:08:35', 'Victoria', 'OUT FOR DELIVERY'),
+    const summer = parseJsExpress(waybill([row('2026-07-08 13:08:39', 'Victoria', 'OUT FOR DELIVERY'),
       row('2026-07-08 09:00:00', 'Victoria', 'OUTBOUND SCANNED')]), DELIVERED);
-    expect(summer.events?.map((event) => event.time)).toEqual(['2026-07-08T13:08:35-04:00', '2026-07-08T09:00:00-04:00']);
+    expect(summer.events?.map((event) => event.time)).toEqual(['2026-07-08T13:08:39-04:00', '2026-07-08T09:00:00-04:00']);
     // Without Emile's own steps, the same capitals keep the wall clock of their town.
-    const other = parseJsExpress(waybill([row('2026-12-08 13:08:35', 'Victoria', 'OUT FOR DELIVERY')]), DELIVERED);
-    expect(other.events?.[0]).toMatchObject({ local_time: '2026-12-08T13:08:35' });
+    const other = parseJsExpress(waybill([row('2026-12-08 13:08:39', 'Victoria', 'OUT FOR DELIVERY')]), DELIVERED);
+    expect(other.events?.[0]).toMatchObject({ local_time: '2026-12-08T13:08:39' });
     expect(other.events?.[0]).not.toHaveProperty('time');
   });
 
@@ -1217,20 +1217,20 @@ describe('JS Express tracking adapter', () => {
     const scan = (date: string, address: string, status: string, code: string): Row & { code: string } =>
       ({ ...row(date, address, status), timeZone: '-08:00', code });
     const result = parseJsExpress(waybill([
-      scan('2026-12-12 20:52:40', 'SAMPLE TOWN', 'Redelivery Scheduled for Next Business Day', 'OIT'),
-      scan('2026-12-12 18:02:09', 'SAMPLE TOWN', 'Out for Delivery', 'DIG'),
-      scan('2026-12-12 06:26:06', 'SAMPLE CITY CA DISTRIBUTION CENTER', 'Arrived at USPS Facility', 'OIT'),
+      scan('2026-12-12 20:55:57', 'SAMPLE TOWN', 'Redelivery Scheduled for Next Business Day', 'OIT'),
+      scan('2026-12-12 18:06:57', 'SAMPLE TOWN', 'Out for Delivery', 'DIG'),
+      scan('2026-12-12 06:02:16', 'SAMPLE CITY CA DISTRIBUTION CENTER', 'Arrived at USPS Facility', 'OIT'),
       // USPS's own tracker gives both at 10:06 on Pacific time.
-      scan('2026-12-11 18:06:41', 'SAMPLE CITY', 'No Such Number', 'DDE'),
+      scan('2026-12-11 18:06:45', 'SAMPLE CITY', 'No Such Number', 'DDE'),
       scan('2026-12-11 18:06:00', 'SAMPLE CITY', 'Return to Sender Processed', 'DRS'),
-      scan('2026-12-11 16:28:21', 'SAMPLE CITY', 'Arrived at Post Office', 'OIT'),
-      scan('2026-12-11 14:26:41', 'SAMPLE CITY', 'Out for Delivery', 'DIG'),
+      scan('2026-12-11 16:04:31', 'SAMPLE CITY', 'Arrived at Post Office', 'OIT'),
+      scan('2026-12-11 14:02:51', 'SAMPLE CITY', 'Out for Delivery', 'DIG'),
     ], { country: 'United States' }), DELIVERED);
     expect(result.events?.map((event) => [event.time, event.stage, event.provider_leg])).toEqual([
-      ['2026-12-12T20:52:40Z', 'exception', 'return'], ['2026-12-12T18:02:09Z', 'exception', 'return'],
-      ['2026-12-12T06:26:06Z', 'exception', 'return'], ['2026-12-11T18:06:41Z', 'exception', 'return'],
-      ['2026-12-11T18:06:00Z', 'exception', undefined], ['2026-12-11T16:28:21Z', 'in_transit', undefined],
-      ['2026-12-11T14:26:41Z', 'out_for_delivery', undefined]]);
+      ['2026-12-12T20:55:57Z', 'exception', 'return'], ['2026-12-12T18:06:57Z', 'exception', 'return'],
+      ['2026-12-12T06:02:16Z', 'exception', 'return'], ['2026-12-11T18:06:45Z', 'exception', 'return'],
+      ['2026-12-11T18:06:00Z', 'exception', undefined], ['2026-12-11T16:04:31Z', 'in_transit', undefined],
+      ['2026-12-11T14:02:51Z', 'out_for_delivery', undefined]]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
     // Without a return, the same rows are a round that ended without a delivery.
     for (const [wording, code] of [['No Such Number', 'DDE'], ['Redelivery Scheduled for Next Business Day', 'OIT']] as const) {
@@ -1245,16 +1245,16 @@ describe('JS Express tracking adapter', () => {
       scan('2026-11-14 10:58:30', 'Example Town,TX', 'Delivered, In/At Mailbox', 'DSD'),
       scan('2026-11-14 07:35:26', 'Example Town,TX', 'Out for Delivery', 'DIG'),
       scan('2026-11-14 04:47:42', '', 'In Transit to Next Facility'),
-      scan('2026-11-13 11:42:40', 'EXAMPLE TX DISTRIBUTION CENTER', 'Arrived at USPS Regional Facility'),
+      scan('2026-11-13 11:38:13', 'EXAMPLE TX DISTRIBUTION CENTER', 'Arrived at USPS Regional Facility'),
       // USPS's own tracker gives the acceptance at 10:27 on Central time.
-      scan('2026-11-13 10:27:40', 'Example Town,TX', 'Accepted at USPS Origin Facility'),
+      scan('2026-11-13 10:03:50', 'Example Town,TX', 'Accepted at USPS Origin Facility'),
       // USPS's own tracker gives the label at 08:20 on Central time.
-      scan('2026-11-07 08:20:54', 'Example Town,TX', 'Shipping Label Created, USPS Awaiting Item'),
-      scan('2026-11-07 08:20:54', 'Example Town,TX', 'Shipping Label Created'),
+      scan('2026-11-07 08:24:11', 'Example Town,TX', 'Shipping Label Created, USPS Awaiting Item'),
+      scan('2026-11-07 08:24:11', 'Example Town,TX', 'Shipping Label Created'),
     ], { country: 'United States' }), DELIVERED);
     expect(result.events?.map((event) => event.time ?? event.local_time)).toEqual([
-      '2026-11-14T10:58:30-06:00', '2026-11-14T07:35:26-06:00', '2026-11-14T04:47:42', '2026-11-13T11:42:40-06:00',
-      '2026-11-13T10:27:40-06:00', '2026-11-07T08:20:54-06:00', '2026-11-07T08:20:54-06:00']);
+      '2026-11-14T10:58:30-06:00', '2026-11-14T07:35:26-06:00', '2026-11-14T04:47:42', '2026-11-13T11:38:13-06:00',
+      '2026-11-13T10:03:50-06:00', '2026-11-07T08:24:11-06:00', '2026-11-07T08:24:11-06:00']);
   });
 
   it("reads USPS's feed to the second on its places' clocks when any of its rows names the state or the country, one that does not name USPS included", () => {
@@ -1314,11 +1314,11 @@ describe('JS Express tracking adapter', () => {
       // Before the clock change the destination's offset was +03:00.
       stated('2026-10-24 01:24:00', 'Array', 'Departure to country of destination', '+03:00', 'OIT'),
       // A row at a place takes that place's clock later, whatever offset it states.
-      stated('2026-10-23 22:07:39', 'Sample Hub', 'Package scanned at carrier facility', '+03:00', 'OIT'),
+      stated('2026-10-23 22:07:43', 'Sample Hub', 'Package scanned at carrier facility', '+03:00', 'OIT'),
       // An offset that is not the destination's, or not one at all, leaves the wall clock.
       stated('2026-10-23 13:15:00', '', 'Sample courier note', '+08:00', 'OIT'),
       stated('2026-10-23 12:15:00', '', 'Sample courier note', 'GMT+2', 'oit'),
-      stated('2026-10-18 21:27:54', 'Shenzhen General Warehouse', 'Item has been collected', '+08:00', 'OPU'),
+      stated('2026-10-18 21:04:04', 'Shenzhen General Warehouse', 'Item has been collected', '+08:00', 'OPU'),
     ];
     for (const offset of ['+02:00', '+03:00']) {
       const overlap = stated('2026-10-25 03:15:00', '', 'Item arrival at collection point for pick-up', offset);
@@ -1331,10 +1331,10 @@ describe('JS Express tracking adapter', () => {
       ['2026-10-29T13:02:00+02:00', 'OIT', 'in_transit'],
       ['2026-10-29T13:02:00+02:00', 'OIT', 'in_transit'],
       ['2026-10-24T01:24:00+03:00', 'OIT', 'in_transit'],
-      ['2026-10-23T22:07:39', 'OIT', 'in_transit'],
+      ['2026-10-23T22:07:43', 'OIT', 'in_transit'],
       ['2026-10-23T13:15:00', 'OIT', undefined],
       ['2026-10-23T12:15:00', undefined, undefined],
-      ['2026-10-18T21:27:54+08:00', 'OPU', 'accepted'],
+      ['2026-10-18T21:04:04+08:00', 'OPU', 'accepted'],
     ]);
     expect(cyprus).toMatchObject({ last_update: '2026-10-30T08:18:00+02:00', current_stage: 'ready_for_pickup' });
     // A destination with several clocks, or none named, leaves every such row on its wall clock.
@@ -1388,16 +1388,16 @@ describe('JS Express tracking adapter', () => {
     const note = (date: string, address: string, status: string, added = false) => ({ ...row(date, address, status), timeZone: '+01:00',
       ...(added ? { is_add: 1 } : {}) });
     const result = parseJsExpress(waybill([
-      note('2026-12-14 14:32:11', '', '当地时间2026/12/13号铁路运输已到站。', true),
-      note('2026-12-09 10:39:20', 'CHI,US', '当地时间2026/12/08号铁路运输已发车。'),
-      note('2026-12-03 10:28:27', 'LAX,US', '已于当地2026/12/02到港。'),
-      note('2026-11-25 09:11:56', '', '官网最新更新预计美国时间2026/12/02到港。'),
+      note('2026-12-14 14:36:59', '', '当地时间2026/12/13号铁路运输已到站。', true),
+      note('2026-12-09 10:39:24', 'CHI,US', '当地时间2026/12/08号铁路运输已发车。'),
+      note('2026-12-03 10:04:37', 'LAX,US', '已于当地2026/12/02到港。'),
+      note('2026-11-25 09:07:29', '', '官网最新更新预计美国时间2026/12/02到港。'),
     ], { country: 'United States' }), DELIVERED);
     expect(result.events?.map((event) => [event.time ?? `local ${event.local_time}`, event.stage])).toEqual([
-      ['2026-12-14T14:32:11+08:00', 'in_transit'],
-      ['2026-12-09T10:39:20+08:00', 'in_transit'],
-      ['2026-12-03T10:28:27+08:00', 'in_transit'],
-      ['2026-11-25T09:11:56+08:00', undefined],
+      ['2026-12-14T14:36:59+08:00', 'in_transit'],
+      ['2026-12-09T10:39:24+08:00', 'in_transit'],
+      ['2026-12-03T10:04:37+08:00', 'in_transit'],
+      ['2026-11-25T09:07:29+08:00', undefined],
     ]);
   });
 

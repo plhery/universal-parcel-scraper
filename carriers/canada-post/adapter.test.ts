@@ -353,11 +353,11 @@ describe('Canada Post clock and estimate boundaries', () => {
       ({ cd: '0405', descEn: 'Item arrived', type: 'Induction', datetime: { date, time, zoneOffset }, locationAddr: { city, regionCd, countryCd: 'CA' } });
     const p = moving();
     p.events.unshift(
-      scan('MB SUMMER', 'MB', '2026-10-30', '01:16:17', '-06:00'),
-      scan('MB RIGHT', 'MB', '2026-10-30', '02:16:17', '-05:00'),
+      scan('MB SUMMER', 'MB', '2026-10-30', '01:17:41', '-06:00'),
+      scan('MB RIGHT', 'MB', '2026-10-30', '02:17:41', '-05:00'),
       // Manitoba stays on -05:00 after 2026-10-31.
       scan('MB AFTER', 'MB', '2026-11-02', '01:00:00', '-06:00'),
-      scan('AB RIGHT', 'AB', '2026-10-29', '02:52:39', '-06:00'),
+      scan('AB RIGHT', 'AB', '2026-10-29', '02:42:31', '-06:00'),
       // Saskatchewan keeps -06:00 all year, and Manitoba's clock at a few border towns.
       scan('SK ARRIVAL', 'SK', '2026-12-08', '01:00:00', '-07:00'),
       scan('SK BORDER', 'SK', '2026-07-30', '01:00:00', '-05:00'),
@@ -380,8 +380,8 @@ describe('Canada Post clock and estimate boundaries', () => {
     const times = Object.fromEntries(parse(p, MOVING_NUMBER).events!.filter(event => event.provider_code === '0405').map(event => [event.location, event.time]));
     expect(times).toEqual({
       // On the runtime's clock for Manitoba, which time zone data before 2026e still turns back to -06:00.
-      'MB SUMMER, MB': '2026-10-30T01:16:17-05:00', 'MB RIGHT, MB': '2026-10-30T02:16:17-05:00', 'MB AFTER, MB': isoTime('2026-11-02T01:00:00', 'America/Winnipeg')!.iso,
-      'AB RIGHT, AB': '2026-10-29T02:52:39-06:00',
+      'MB SUMMER, MB': '2026-10-30T01:17:41-05:00', 'MB RIGHT, MB': '2026-10-30T02:17:41-05:00', 'MB AFTER, MB': isoTime('2026-11-02T01:00:00', 'America/Winnipeg')!.iso,
+      'AB RIGHT, AB': '2026-10-29T02:42:31-06:00',
       'SK ARRIVAL, SK': '2026-12-08T01:00:00-06:00', 'SK BORDER, SK': '2026-07-30T01:00:00-05:00', 'NS REPEATED, NS': '2026-11-01T01:30:00-04:00', 'ON CENTRAL, ON': '2026-07-30T01:00:00-05:00',
       // On Vancouver's clock, which time zone data from 2026e keeps on -07:00 and earlier data turns back to -08:00.
       'BC EASTERN, BC': isoTime('2026-11-30T19:00:00', 'America/Vancouver')!.iso, 'BC STANDARD, BC': isoTime('2026-11-27T17:00:00', 'America/Vancouver')!.iso,

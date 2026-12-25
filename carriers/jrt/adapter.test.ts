@@ -475,7 +475,7 @@ describe('JRT tracking adapter', () => {
       row('Out for Delivery, Expected Delivery by 5:50pm', office, '2026-03-06 20:38:24', '2026-03-07 12:20:09'),
       row('Arrived at Post Office', office, '2026-03-06 19:45:00', '2026-03-07 12:20:09'),
       row(departed, hub, '2026-03-06 17:14:00', '2026-03-07 12:20:09'),
-      row('Departed USPS Facility', plant, '2026-03-05 19:57:42', '2026-03-07 12:20:09'),
+      row('Departed USPS Facility', plant, '2026-03-05 19:57:24', '2026-03-07 12:20:09'),
       row('Departed USPS Facility', plant, '2026-03-05 19:57:00', '2026-03-05 22:20:09'),
       // USPS's scan at a town and its state's code is on the platform's clock, unlike GOFO's there.
       row('Accepted at USPS Facility', 'EXAMPLE TOWN, IL', '2026-03-05 14:14:00', '2026-03-05 22:20:09'));
@@ -589,21 +589,21 @@ describe('JRT tracking adapter', () => {
       track_location, track_content: track_location ? `${track_location}, ${track_content}` : track_content });
     Object.assign(record, { trackingNumber: 'JMX000000000001', consigneeCountry: 'MX' });
     record.trackDetails = [
-      row('2026-11-08 00:05:28', 'Centro, Villa Uno, México', '【Villa Uno】Tu envío ha salido de【MEXICO.sc】con destino a【SUR-CENTRO.cedis】'),
-      row('2026-11-07 23:57:42', 'Centro, Villa Uno, México', '【Villa Uno】Tu envío ha llegado a【MEXICO.sc】'),
-      row('2026-11-07 20:55:52', 'Norte, Villa Dos, México', '【Villa Dos】【CLC-Norte.pdv】?Recolección exitosa!. El mensajero de J&T asignado CLC-NORTE1 recolectó tu envío. Si requieres mayor información, contáctanos al: 5500000000'),
+      row('2026-11-08 00:17:58', 'Centro, Villa Uno, México', '【Villa Uno】Tu envío ha salido de【MEXICO.sc】con destino a【SUR-CENTRO.cedis】'),
+      row('2026-11-07 23:57:24', 'Centro, Villa Uno, México', '【Villa Uno】Tu envío ha llegado a【MEXICO.sc】'),
+      row('2026-11-07 20:55:34', 'Norte, Villa Dos, México', '【Villa Dos】【CLC-Norte.pdv】?Recolección exitosa!. El mensajero de J&T asignado CLC-NORTE1 recolectó tu envío. Si requieres mayor información, contáctanos al: 5500000000'),
       row('2026-11-07 00:00:00', '', 'Customs clearance in destination country completed'),
       row('2026-11-05 00:00:00', '', 'and the package has been handed over to customs for clearance'),
     ];
     const result = parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-11-09T08:00:00Z'))!;
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-11-08T00:05:28-06:00' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-11-08T00:17:58-06:00' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events?.map(({ time, time_zone, time_zone_basis, location, stage }) => [time, time_zone, time_zone_basis, location, stage])).toEqual([
       // The night's sorting at J&T's centre, on its clock: read on Beijing's, it would fall fourteen hours early.
-      ['2026-11-08T00:05:28-06:00', 'America/Mexico_City', 'carrier', 'Centro, Villa Uno, México', 'in_transit'],
-      ['2026-11-07T23:57:42-06:00', 'America/Mexico_City', 'carrier', 'Centro, Villa Uno, México', 'in_transit'],
+      ['2026-11-08T00:17:58-06:00', 'America/Mexico_City', 'carrier', 'Centro, Villa Uno, México', 'in_transit'],
+      ['2026-11-07T23:57:24-06:00', 'America/Mexico_City', 'carrier', 'Centro, Villa Uno, México', 'in_transit'],
       // J&T's collection of the cleared parcel is no first acceptance.
-      ['2026-11-07T20:55:52-06:00', 'America/Mexico_City', 'carrier', 'Norte, Villa Dos, México', 'in_transit'],
+      ['2026-11-07T20:55:34-06:00', 'America/Mexico_City', 'carrier', 'Norte, Villa Dos, México', 'in_transit'],
       // JRT's own rows stay on the platform's clock, the completed clearance in transit.
       ['2026-11-07T00:00:00+08:00', undefined, undefined, undefined, 'in_transit'],
       ['2026-11-05T00:00:00+08:00', undefined, undefined, undefined, 'customs'],

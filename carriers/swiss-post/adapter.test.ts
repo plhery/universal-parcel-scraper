@@ -258,7 +258,7 @@ describe('Swiss Post event codes', () => {
 
   it("reads a London office of exchange's events on a parcel from abroad on London's clock", () => {
     const history = [
-      scan('1202', '2026-10-23T18:38:15+02:00', { location: { city: 'Example Paketzentrum', zipCode: '9999', country: 'CH' } }),
+      scan('1202', '2026-10-23T18:50:35+02:00', { location: { city: 'Example Paketzentrum', zipCode: '9999', country: 'CH' } }),
       scan('915', '2026-10-16T17:57+02:00', { location: { city: 'LON E ET BEA' } }),
       scan('913', '2026-10-16T17:27+02:00', { location: { city: 'LON E ET BEA' } }),
       scan('912', '2026-10-16T16:57+02:00', { location: { city: 'Belgian Post' } }),
@@ -266,9 +266,9 @@ describe('Swiss Post event codes', () => {
     const clocks = (shipment: JsonObject) => parseSwissPostShipment(shipment, history).events?.map((event) => event.time);
     // UPU has the departure at 17:57 +01:00. The posting names a post, not an office, and keeps Swiss Post's offset.
     expect(clocks(item({ international: 'IMPORT' }))).toEqual([
-      '2026-10-23T18:38:15+02:00', '2026-10-16T17:57:00+01:00', '2026-10-16T17:27:00+01:00', '2026-10-16T16:57:00+02:00']);
+      '2026-10-23T18:50:35+02:00', '2026-10-16T17:57:00+01:00', '2026-10-16T17:27:00+01:00', '2026-10-16T16:57:00+02:00']);
     // Only a parcel from abroad passes an office abroad on its way in.
-    expect(clocks(item())).toEqual(['2026-10-23T18:38:15+02:00', '2026-10-16T17:57:00+02:00', '2026-10-16T17:27:00+02:00',
+    expect(clocks(item())).toEqual(['2026-10-23T18:50:35+02:00', '2026-10-16T17:57:00+02:00', '2026-10-16T17:27:00+02:00',
       '2026-10-16T16:57:00+02:00']);
   });
 
@@ -280,14 +280,14 @@ describe('Swiss Post event codes', () => {
     expect(parseSwissPostShipment(letter, history.slice(1)))
       .toMatchObject({ last_update: '2026-10-26T18:12:57+08:00', current_stage: 'registered' });
     // A notice hours ahead of the hub's deposit.
-    const late = parseSwissPostShipment(letter, [scan('912', '2026-10-30T10:56:57+01:00'), scan('859', '2026-10-30T19:16:41+01:00')]);
-    expect(late.events?.map((event) => event.time)).toEqual(['2026-10-30T19:16:41+08:00', '2026-10-30T10:56:57+01:00']);
+    const late = parseSwissPostShipment(letter, [scan('912', '2026-10-30T10:59:34+01:00'), scan('859', '2026-10-30T19:02:08+01:00')]);
+    expect(late.events?.map((event) => event.time)).toEqual(['2026-10-30T19:02:08+08:00', '2026-10-30T10:59:34+01:00']);
     // Read so, it reached Swiss Post after the posting it announces: a notice on the posting's stage, which stays the parcel's.
     expect(late.events?.[0]).toMatchObject({ stage: 'accepted', stage_source: 'none' });
     expect(late).toMatchObject({ current_stage: 'accepted' });
     // Senders in Switzerland give their notice under another code, on Swiss Post's clock, as parcels do.
-    expect(parseSwissPostShipment(letter, [scan('600', '2026-10-23T17:42:40+02:00')]).events?.[0]?.time)
-      .toBe('2026-10-23T17:42:40+02:00');
+    expect(parseSwissPostShipment(letter, [scan('600', '2026-10-23T17:51:43+02:00')]).events?.[0]?.time)
+      .toBe('2026-10-23T17:51:43+02:00');
   });
 
   it('falls back to the summary when the newest scan has no stage', () => {
@@ -425,10 +425,10 @@ describe('Swiss Post event codes', () => {
 
   describe('pickup point', () => {
     const at = (city: string, zipCode: string) => ({ location: { city, zipCode, country: 'CH' } });
-    const rounds = [scan('1003', '2026-12-16T07:51:33+01:00', at('Urdorf Zustellung Pakete', '8902'))];
+    const rounds = [scan('1003', '2026-12-16T07:36:47+01:00', at('Urdorf Zustellung Pakete', '8902'))];
 
     it('names the My Post 24 terminal a parcel waits at, with the address Swiss Post lists', () => {
-      const deposit = scan('2102', '2026-12-16T09:47:31+01:00', at('Zürich City PickMup', '8001'));
+      const deposit = scan('2102', '2026-12-16T09:32:58+01:00', at('Zürich City PickMup', '8001'));
       const result = parseSwissPostShipment(item({ status: { status: 'WAITING_FOR_PICKUP' } }), [...rounds, deposit]);
       expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PickMup Zürich City\nLöwenstrasse 35\n8001 Zürich' });
       // The scan keeps its own place.
@@ -463,7 +463,7 @@ describe('Swiss Post event codes', () => {
 
     it('keeps the scan\'s place for a point Swiss Post does not list, or lists under another postcode', () => {
       const waiting = (city: string, zipCode: string) => parseSwissPostShipment(item(), [
-        ...rounds, scan('2102', '2026-12-16T09:47:31+01:00', at(city, zipCode)),
+        ...rounds, scan('2102', '2026-12-16T09:32:58+01:00', at(city, zipCode)),
       ]).pickup_point;
       expect(waiting('Zürich Nowhere PickMup', '8001')).toBe('Zürich Nowhere PickMup 8001');
       expect(waiting('Zürich City PickMup', '3000')).toBe('Zürich City PickMup 3000');
@@ -474,7 +474,7 @@ describe('Swiss Post event codes', () => {
       expect(notice.current_stage).toBe('ready_for_pickup');
       expect(notice).not.toHaveProperty('pickup_point');
       const movedOn = parseSwissPostShipment(item(), [
-        ...rounds, scan('2102', '2026-12-16T09:47:31+01:00', at('Zürich City PickMup', '8001')),
+        ...rounds, scan('2102', '2026-12-16T09:32:58+01:00', at('Zürich City PickMup', '8001')),
         scan('1202', '2026-12-27T03:00:00+01:00', at('Urdorf Paketzentrum', '8920')),
       ]);
       expect(movedOn.current_stage).toBe('in_transit');

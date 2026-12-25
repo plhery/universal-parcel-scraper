@@ -43,9 +43,9 @@ function webtrack() {
       sender: { name: 'Synthetic Webshop', postalCode: 'PRIVATE POSTCODE' },
       recipient: { name: 'Jane Example', address: '1 Example Street, Example Town' },
       events: [
-        { primaryEventDescription: 'EN ROUTE', date: '2026-09-09', time: '05:40:17', timeZone: 'LT', location: 'FR' },
-        { primaryEventDescription: 'PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', date: '2026-09-02', time: '05:04:26', timeZone: 'CT', location: 'Melrose Park, IL, US' },
-        { primaryEventDescription: 'LABEL CREATED', date: '2026-08-31', time: '03:11:58', timeZone: 'ET', location: 'Hebron, KY, US' },
+        { primaryEventDescription: 'EN ROUTE', date: '2026-09-09', time: '05:35:08', timeZone: 'LT', location: 'FR' },
+        { primaryEventDescription: 'PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', date: '2026-09-02', time: '05:11:03', timeZone: 'CT', location: 'Melrose Park, IL, US' },
+        { primaryEventDescription: 'LABEL CREATED', date: '2026-08-31', time: '03:06:49', timeZone: 'ET', location: 'Hebron, KY, US' },
       ],
     }],
   };
@@ -71,7 +71,7 @@ function json<T>(name: string): T {
   return JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8')) as T;
 }
 
-function event(description = 'EN ROUTE', statusCode = 'transit', timestamp = '2026-09-09T05:40:17', address: Record<string, string> = { addressLocality: 'FR' }): Scan {
+function event(description = 'EN ROUTE', statusCode = 'transit', timestamp = '2026-09-09T05:35:08', address: Record<string, string> = { addressLocality: 'FR' }): Scan {
   return { description, statusCode, timestamp, location: { address } };
 }
 function shipment(): Payload {
@@ -109,8 +109,8 @@ describe('DHL eCommerce normalization', () => {
 
   it('reads aliases, converts local timestamps, keeps announcement stages and discards private fields', () => {
     const result = parseDHLEcommerceResponse(shipment());
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-09-09T03:40:17.000Z', expected_delivery: '2026-09-14' });
-    expect(result.events?.[1]).toMatchObject({ time: '2026-08-31T07:11:58.000Z', stage: 'registered' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-09-09T03:35:08.000Z', expected_delivery: '2026-09-14' });
+    expect(result.events?.[1]).toMatchObject({ time: '2026-08-31T07:06:49.000Z', stage: 'registered' });
     expect(result.receiver_address).toBe('1 Example Street');
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
     expect(JSON.stringify(result)).not.toContain('customer-confirmation');
@@ -369,12 +369,12 @@ describe('DHL eCommerce Webtrack', () => {
   it('binds an alias to one identified package and reads only public tracking fields', () => {
     const result = parseDHLEcommerceWebtrackResponse(webtrack(), NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
-      last_update: '2026-09-09T03:40:17.000Z', expected_delivery: '2026-09-14', sender_name: 'Synthetic Webshop',
+      last_update: '2026-09-09T03:35:08.000Z', expected_delivery: '2026-09-14', sender_name: 'Synthetic Webshop',
       receiver_name: 'Jane Example', receiver_address: '1 Example Street, Example Town' });
     expect(result.events).toEqual([
-      expect.objectContaining({ time: '2026-09-09T03:40:17.000Z', stage: 'in_transit' }),
-      expect.objectContaining({ time: '2026-09-02T10:04:26.000Z', stage: 'accepted' }),
-      expect.objectContaining({ time: '2026-08-31T07:11:58.000Z', stage: 'registered' }),
+      expect.objectContaining({ time: '2026-09-09T03:35:08.000Z', stage: 'in_transit' }),
+      expect.objectContaining({ time: '2026-09-02T10:11:03.000Z', stage: 'accepted' }),
+      expect.objectContaining({ time: '2026-08-31T07:06:49.000Z', stage: 'registered' }),
     ]);
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
     expect(JSON.stringify(result)).not.toContain('synthetic-package-id');
@@ -681,7 +681,7 @@ describe('DHL eCommerce Webtrack', () => {
     };
     const left = delivered('DELIVERED, FRONT DOOR/PORCH');
     expect(left).toMatchObject({ status: 'delivered', last_status_text: 'DELIVERED, FRONT DOOR/PORCH',
-      delivered_at: '2026-09-09T03:40:17.000Z', expected_delivery: null, events: [{ stage: 'delivered', description: 'DELIVERED, FRONT DOOR/PORCH' }, {}, {}] });
+      delivered_at: '2026-09-09T03:35:08.000Z', expected_delivery: null, events: [{ stage: 'delivered', description: 'DELIVERED, FRONT DOOR/PORCH' }, {}, {}] });
     expect(left).not.toHaveProperty('signed_by');
     expect(delivered('DELIVERED - Signed by J EXAMPLE').signed_by).toBe('J EXAMPLE');
     expect(delivered('DELIVERED').events?.[0]?.description).toBe('Delivered');
@@ -709,7 +709,7 @@ describe('DHL eCommerce Webtrack', () => {
     delivered('IN/AT MAILBOX');
     payload.packages[0]!.events.unshift({ primaryEventDescription: 'CLEARED CUSTOMS', date: '2026-09-10', time: '09:00:00', timeZone: 'LT', location: 'FR' });
     expect(parseDHLEcommerceWebtrackResponse(payload, NUMBER)).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered, In/At Mailbox',
-      delivered_at: '2026-09-09T03:40:17.000Z', last_update: '2026-09-10T07:00:00.000Z' });
+      delivered_at: '2026-09-09T03:35:08.000Z', last_update: '2026-09-10T07:00:00.000Z' });
   });
 
   it('keeps the row of a delivery stored without where it was left', () => {
@@ -771,7 +771,7 @@ describe('DHL eCommerce Webtrack', () => {
     const browser = vi.spyOn(trackingBrowser, 'scrapeUniversalPage');
     const fetcher = vi.fn(async () => reply(webtrack()));
     const tracker = new DHLEcommerceTracker({ fetcher });
-    await expect(tracker.recognize(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: '2026-09-09T03:40:17.000Z' });
+    await expect(tracker.recognize(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: '2026-09-09T03:35:08.000Z' });
     fetcher.mockImplementation(async () => reply(EMPTY_WEBTRACK));
     await expect(tracker.recognize(NUMBER)).resolves.toEqual({ known: false });
     await expect(tracker.recognize('invalid!')).resolves.toEqual({ known: false });
