@@ -31,7 +31,10 @@ Domestic scan clocks use China time. Provider order is preserved across missing 
 invalid clocks, which remain unresolved. Exact scan status labels drive the current
 state. Movement on the way back is an exception until a sender delivery is confirmed.
 
-A scan shows its short status wording, placed at the bracketed city. Its sentence, which can
+A scan shows its short status wording, placed at the bracketed city. Yunda labels every move 运输中, in
+transit, so a move shows what its sentence tells instead: the arrival at a sorting center or a branch
+with its name, the departure with the next site, or the vehicle between the two. The wordings are the
+texts of the scan templates, so readers of other languages read them in theirs. The sentence, which can
 name the courier and their phone, who signed and where the parcel waits, is kept whole in
 `original_description`, without a pickup code, which is `pickup_code` while the parcel waits. The
 station or locker that sentence names, with its address, is `pickup_point` while the parcel waits

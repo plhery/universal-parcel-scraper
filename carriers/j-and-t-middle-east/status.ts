@@ -8,10 +8,31 @@ import statuses from './statuses.json' with { type: 'json' };
  * `statusCode` is kept as its provider code but stages nothing: the page reads it only to pick an icon,
  * and one code groups several labels.
  */
-const LABELS: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+const LABELS: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) => [normalizeStatusWording(jAndTMiddleEastLabel(entry.wording)), entry.stage as Stage]));
 
-/** A scan's label without the courier or the reason the adapter adds to it in brackets. */
-export const jAndTMiddleEastLabel = (wording: string): string => wording.replace(/\s+\(.*\)\s*$/su, '');
+/** A scan's label without the courier, the reason or the site the adapter adds to it. */
+export function jAndTMiddleEastLabel(wording: string): string {
+  return wording.replace(/\s+\(.*\)\s*$/su, '').replace(/^(Left (?:the sorting center|a carrier facility)) for\b.*$/isu, '$1');
+}
+
+// J&T heads every move `In transit` and says which one in the sentence under it: "The parcel has arrived at [Sample DC]
+// sorting center", "The parcel left [Sample DC] sorting center and was sent to [Sample Station]".
+const ARRIVED = /^The parcel has arrived at \[([^\]]{1,80})\] (sorting center|station)\b/iu;
+const LEFT = /^The parcel left \[[^\]]{1,80}\] (sorting center|station) and was sent to \[([^\]]{1,80})\]/iu;
+const HANDED_OVER = /^The parcel (?:had|has) been transported to the last-mile delivery party\b/iu;
+const CUSTOMS_WAREHOUSE = /^The parcel has arrived (?:at )?(?:the )?customs warehouse\b/iu;
+const MOVES: ReadonlySet<string> = new Set(['In transit', 'Shipped'].map(normalizeStatusWording));
+
+/** What the sentence under a move's label says happened, in the words every language of the app has, with the site it names; undefined for one that says no more than the label. */
+export function jAndTMiddleEastMove(label: string, sentence: string): string | undefined {
+  if (!MOVES.has(normalizeStatusWording(label))) return undefined;
+  const [, at, kind] = ARRIVED.exec(sentence) ?? [];
+  if (at) return `${kind!.toLowerCase() === 'station' ? 'Arrived at a carrier facility' : 'Arrived at a sorting center'} (${at.trim()})`;
+  const [, from, next] = LEFT.exec(sentence) ?? [];
+  if (next) return `${from!.toLowerCase() === 'station' ? 'Left a carrier facility' : 'Left the sorting center'} for ${next.trim()}`;
+  if (HANDED_OVER.test(sentence)) return 'Handed over to the local delivery company';
+  return CUSTOMS_WAREHOUSE.test(sentence) ? 'Arrived at the customs warehouse' : undefined;
+}
 
 /** The stage J&T Express Middle East's labels give a scan. */
 export function jAndTMiddleEastMappedStage(label: string): Stage | undefined {

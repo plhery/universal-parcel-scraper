@@ -7,7 +7,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { yundaStatus } from './status.js';
+import { yundaMove, yundaStatus } from './status.js';
 
 const PROVIDER = 'Yunda Express';
 const ZONE = 'Asia/Shanghai';
@@ -120,7 +120,7 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     const description = returning && mapped?.stage === 'delivered' ? 'Returned to the sender'
       : returning && mapped?.stage === 'out_for_delivery' ? 'Out for delivery back to the sender'
         : returning && mapped?.stage === 'ready_for_pickup' ? 'Ready for pickup on its way back'
-          : mapped?.wording ?? label;
+          : yundaMove(label, detail) ?? mapped?.wording ?? label;
     const clock = clean(raw.scanTm, 64);
     const time = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock)
       ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE)?.iso : null;

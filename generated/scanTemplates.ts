@@ -3698,12 +3698,36 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物开始退回": ["returning_to_sender","zh"],
     },
   },
+  "j-and-t-eg": {
+    wordings: {
+      "arrived at the customs warehouse": ["customs_warehouse","en"],
+      "handed over to the local delivery company": ["handed_to_local_carrier","en"],
+      "shelf scan": ["held_at_depot","en"],
+    },
+    patterns: {
+      "arrived at a carrier facility \\(.+\\)": ["arrived_facility","en"],
+      "arrived at a sorting center \\(.+\\)": ["arrived_sorting_center","en"],
+      "left a carrier facility for .+": ["departed_facility","en"],
+      "left the sorting center for .+": ["departed_sorting_center","en"],
+      "delivering \\(.+\\)": ["out_for_delivery","en"],
+    },
+  },
   "j-and-t-middle-east": {
     wordings: {
+      "arrived at the customs warehouse": ["customs_warehouse","en"],
       "delivering": ["out_for_delivery","en"],
+      "handed over to the local delivery company": ["handed_to_local_carrier","en"],
       "order creation": ["shipment_info_received","en"],
       "picked-up": ["picked_up","en"],
+      "shelf scan": ["held_at_depot","en"],
       "signed": ["delivered","en"],
+    },
+    patterns: {
+      "arrived at a carrier facility \\(.+\\)": ["arrived_facility","en"],
+      "arrived at a sorting center \\(.+\\)": ["arrived_sorting_center","en"],
+      "left a carrier facility for .+": ["departed_facility","en"],
+      "left the sorting center for .+": ["departed_sorting_center","en"],
+      "delivering \\(.+\\)": ["out_for_delivery","en"],
     },
   },
   "j-and-t-mx": {
@@ -8011,6 +8035,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "yunda": {
     wordings: {
+      "left a carrier facility": ["departed_facility","en"],
+      "left the sorting center": ["departed_sorting_center","en"],
       "picked up": ["picked_up","en"],
       "ready for pickup": ["ready_for_pickup","en"],
       "已揽件": ["received_by_carrier","zh"],
@@ -8018,6 +8044,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "待取件": ["ready_for_pickup","zh"],
       "派送中": ["out_for_delivery","zh"],
       "运输中": ["on_the_way","zh"],
+    },
+    patterns: {
+      "on the way near .+, about .+ km from .+": ["on_the_way","en"],
+      "arrived at a carrier facility \\(.+\\)": ["arrived_facility","en"],
+      "arrived at a sorting center \\(.+\\)": ["arrived_sorting_center","en"],
+      "left a carrier facility for .+": ["departed_facility","en"],
+      "left the sorting center for .+": ["departed_sorting_center","en"],
     },
   },
   "yunexpress": {
@@ -8542,6 +8575,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrived at the carrier's facility, in transit to the next facility": ["arrived_facility","en"],
   "arrived at the collection point": ["received_by_carrier","en"],
   "arrived at the customs of russia": ["in_customs","en"],
+  "arrived at the customs warehouse": ["customs_warehouse","en"],
   "arrived at the delivery company": ["handed_to_local_carrier","en"],
   "arrived at the delivery office": ["arrived_delivery_depot","en"],
   "arrived at the delivery station": ["arrived_delivery_depot","en"],
@@ -9509,6 +9543,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "handed over to the customs": ["in_customs","en"],
   "handed over to the delivery carrier": ["handed_to_local_carrier","en"],
   "handed over to the last-mile carrier, awaiting pickup": ["handed_to_local_carrier","en"],
+  "handed over to the local delivery company": ["handed_to_local_carrier","en"],
   "handed to the carrier for transport": ["handed_to_carrier","en"],
   "handed to the warehouse": ["arrived_facility","en"],
   "handover for arrival processing": ["processing_at_facility","en"],
@@ -9868,6 +9903,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "leaving transportation partner department, sent to the transit hub": ["to_next_facility","en"],
   "leaving warehouse": ["departed_facility","en"],
   "lecture d'importation": ["processing_at_facility","fr"],
+  "left a carrier facility": ["departed_facility","en"],
   "left depot": ["departed_facility","en"],
   "left fedex origin facility": ["departed_facility","en"],
   "left jfk airport": ["flight_departed","en"],
@@ -10704,6 +10740,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "seu produto foi coletado no ponto de apoio e já está com a jadlog": ["picked_up","pt"],
   "seu produto foi entregue em um ponto jadlog": ["dropped_off_shop","pt"],
   "seu produto já está com a jadlog": ["received_by_carrier","pt"],
+  "shelf scan": ["held_at_depot","en"],
   "shenzhen processing center has received it": ["received_by_carrier","en"],
   "shipentegra currently awaiting shipment and tracking will be updated when received": ["sender_preparing","en"],
   "shipment accepted": ["received_by_carrier","en"],

@@ -38,6 +38,11 @@ lookup its tracking page makes.
   has completed customs clearance", tells it from a delivery: it reads as `Customs Clearance`.
 - A pickup after a scan that moved the parcel, as an import's clearance and transit at the
   gateway branch, is J&T collecting it for the last mile, so it reads as in transit.
+- J&T heads every move `In transit` and says which one in the sentence under it, so the description is
+  what that sentence tells: the arrival at a sorting center or a station with its name, the departure with
+  the next site, the handover to the last-mile company, or the customs warehouse, which is the customs
+  stage. The wordings are the texts of the scan templates, so readers of other languages read them in
+  theirs. A sentence of another form keeps the label.
 - An order J&T has not picked up has one row, `Waiting for pick up`, without a branch or a code and
   dated at the lookup itself. It reads as registered and its event has no time: kept, the clock
   would show a new scan at every lookup.

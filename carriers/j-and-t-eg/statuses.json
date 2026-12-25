@@ -48,7 +48,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "prior-art",
-      "note": "The parcel on a station's shelf, which J&T heads Delivering as it does the round; the adapter takes the scan's own type as its label, as for J&T Express Middle East on the same platform."
+      "note": "The parcel on a station's shelf, which J&T heads Delivering as it does the round; the adapter takes the scan's own type as its label, as for J&T Express Middle East on the same platform.",
+      "template": "held_at_depot"
     },
     {
       "wording": "Signed",
@@ -133,6 +134,62 @@
       "stage": "exception",
       "confirmedBy": "prior-art",
       "note": "J&T's problem parcel, held until the problem is settled. J&T Express Mexico's English label on the same platform."
+    },
+    {
+      "wording": "Arrived at a sorting center (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "The move the sentence under `In transit` tells, as the adapter words it: \"The parcel has arrived at [site] sorting center\". J&T Express Middle East's sentence on the same platform.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "Left the sorting center for …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "The same for \"The parcel left [site] sorting center and was sent to [site]\". J&T Express Middle East's sentence on the same platform.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "wording": "Arrived at a carrier facility (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "The same for \"The parcel has arrived at [site] station\". J&T Express Middle East's sentence on the same platform.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Left a carrier facility for …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "The same for \"The parcel left [site] station and was sent to [site]\". J&T Express Middle East's sentence on the same platform.",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Handed over to the local delivery company",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "The same for \"The parcel had been transported to the last-mile delivery party\", after an import's clearance: J&T's own pickup follows. J&T Express Middle East's sentence on the same platform.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "wording": "Arrived at the customs warehouse",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "prior-art",
+      "note": "The same for \"The parcel has arrived customs warehouse\", between an import's declaration and its clearance. J&T Express Middle East's sentence on the same platform.",
+      "template": "customs_warehouse"
+    },
+    {
+      "wording": "Delivering (…)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "prior-art",
+      "note": "The round with its courier in brackets, as the adapter words it. J&T Express Middle East's sentence on the same platform.",
+      "template": "out_for_delivery"
     }
   ]
 }

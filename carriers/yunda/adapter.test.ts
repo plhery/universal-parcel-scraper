@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
+import { scanTemplate } from '../../core/status/templates.js';
 import { describe, expect, it, vi } from 'vitest';
 import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
@@ -106,12 +107,32 @@ describe('Yunda domestic history', () => {
     const moved = parseYunda(value, NUMBER);
     expect(moved.current_stage).toBe('in_transit');
     for (const field of ['courier_name', 'courier_phone']) expect(moved).not.toHaveProperty(field);
+    expect(moved.events![0]).toMatchObject({ description: 'Left a carrier facility', original_description: '【示例市】已离开示例网点' });
     // The round back is its sender's.
     rows(value).push({ ...last(), scanTm: '2026-01-05 09:00:00', status: '运输中', trackRecord: '【示例市】退回件扫描' });
     rows(value).push({ ...last(), scanTm: '2026-01-06 09:00:00', status: '派送中', trackRecord: round });
     const back = parseYunda(value, NUMBER);
     expect(back.events?.[0]).toMatchObject({ provider_leg: 'return' });
     expect(back).not.toHaveProperty('courier_name');
+  });
+
+  it('tells the move Yunda labels 运输中 by the sentence under it', () => {
+    const moved = (trackRecord: string, status = '运输中') => {
+      const value = fixture(); Object.assign(rows(value).at(-1) as object, { status, trackRecord });
+      const { description, stage, provider_code } = parseYunda(value, NUMBER).events![0]!;
+      return { description, stage, template: scanTemplate('yunda', { providerCode: provider_code!, description: description! })?.id };
+    };
+    const hotline = '（如遇物流问题无需找商家/平台，拨打专属电话：13000000003为您解决，或关注“韵达快递”官方微信公众号获取实时物流信息）';
+    for (const [sentence, description, template] of [
+      [`【示例市】已到达 示例分拨交付中心${hotline}`, 'Arrived at a sorting center (示例分拨交付中心)', 'arrived_sorting_center'],
+      [`【示例市】已到达 示例公司[90000-001]${hotline}`, 'Arrived at a carrier facility (示例公司)', 'arrived_facility'],
+      [`【示例市】已离开 示例分拨交付中心；发往 另一分拨交付中心。因运输距离较远，预计将在【1月3日】到达示例市，请您放心${hotline}`, 'Left the sorting center for 另一分拨交付中心', 'departed_sorting_center'],
+      [`【示例市】已离开 示例公司示例分部[90000-001]；发往 示例分拨交付中心${hotline}`, 'Left a carrier facility for 示例分拨交付中心', 'departed_facility'],
+      ['正在示例途运输中，车辆临近【示例市】，距离下一站 【示例分拨交付中心】 约【12】公里', 'On the way near 示例市, about 12 km from 示例分拨交付中心', 'on_the_way'],
+      ['【示例市】示例说明', 'In transit', 'on_the_way'],
+    ] as const) expect(moved(sentence), sentence).toEqual({ description, stage: 'in_transit', template });
+    // A pickup's own label says it.
+    expect(moved('【示例市】已到达 示例公司', '已揽件').description).toBe('Picked up');
   });
 
   it('names the station or locker the parcel waits at, and the one it was collected from', () => {

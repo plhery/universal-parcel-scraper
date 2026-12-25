@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { returnTripOf, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -92,6 +93,25 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(parseJAndTMiddleEast(moving, DELIVERED)).not.toHaveProperty('signed_by');
   });
 
+  it('tells the move J&T heads In transit by the sentence under it', () => {
+    const moved = (customerTracking: string, status = 'In transit') => {
+      const { events } = parseJAndTMiddleEast(changed('delivered', (answer) => { Object.assign(answer.details[1]!, { status, statusCode: '5', deliveryName: null, deliveryMobile: null, customerTracking }); }), DELIVERED);
+      const { description, stage } = events![1]!;
+      return { description, stage, template: scanTemplate('j-and-t-middle-east', { providerCode: '5', description: description! })?.id };
+    };
+    for (const [sentence, description, stage, template] of [
+      ['The parcel has arrived at [Sample DC] sorting center', 'Arrived at a sorting center (Sample DC)', 'in_transit', 'arrived_sorting_center'],
+      ['The parcel left [Sample DC] sorting center and was sent to [Sample Station]', 'Left the sorting center for Sample Station', 'in_transit', 'departed_sorting_center'],
+      ['The parcel has arrived at [Sample Station] station', 'Arrived at a carrier facility (Sample Station)', 'in_transit', 'arrived_facility'],
+      ['The parcel left [Sample International] station and was sent to [Sample DC]', 'Left a carrier facility for Sample DC', 'in_transit', 'departed_facility'],
+      ['The parcel had been transported to the last-mile delivery party', 'Handed over to the local delivery company', 'in_transit', 'handed_to_local_carrier'],
+      ['The parcel has arrived customs warehouse', 'Arrived at the customs warehouse', 'customs', 'customs_warehouse'],
+      ['A synthetic sentence', 'In transit', 'in_transit', 'on_the_way'],
+    ] as const) expect(moved(sentence), sentence).toEqual({ description, stage, template });
+    // The sentence tells a move alone: under another label, the label stands.
+    expect(moved('The parcel has arrived at [Sample DC] sorting center', 'Changed Add.').description).toBe('Changed Add.');
+  });
+
   it('reads the round’s courier and their phone, without the station J&T writes after the name', () => {
     const courier = (edit: (details: Record<string, unknown>[]) => void) => parseJAndTMiddleEast(changed('delivered', (answer) => { edit(answer.details); }), DELIVERED);
     const result = courier((details) => { details.shift(); Object.assign(details[0]!, { deliveryName: 'Sample Courier - Sample Station' }); });
@@ -150,7 +170,7 @@ describe('J&T Express Middle East HTTP adapter', () => {
       ];
     }), IN_TRANSIT);
     expect(result.events!.map((event) => [event.time, event.description, event.stage])).toEqual([
-      ['2026-07-06T19:20:00+03:00', 'In transit', 'in_transit'], ['2026-07-06T00:10:30+04:00', 'In transit', 'in_transit'],
+      ['2026-07-06T19:20:00+03:00', 'In transit', 'in_transit'], ['2026-07-06T00:10:30+04:00', 'Handed over to the local delivery company', 'in_transit'],
       ['2026-07-05T14:10:30+04:00', 'Customs Clearance', 'customs']]);
     expect(result).toMatchObject({ current_stage: 'in_transit' });
     expect(result).not.toHaveProperty('delivered_at');

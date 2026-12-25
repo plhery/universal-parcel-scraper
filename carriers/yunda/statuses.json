@@ -66,6 +66,76 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "picked_up"
+    },
+    {
+      "code": "运输中",
+      "wording": "Arrived at a sorting center (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The move the sentence under 运输中 tells, as the adapter words it: 已到达 and a center (分拨交付中心).",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "运输中",
+      "wording": "Arrived at a carrier facility (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The same for 已到达 and a branch.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "运输中",
+      "wording": "Left the sorting center for …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The same for 已离开 and a center, with the next site after 发往.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "运输中",
+      "wording": "Left a carrier facility for …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The same for 已离开 and a branch.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "运输中",
+      "wording": "Left the sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The same when no next site follows.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "运输中",
+      "wording": "Left a carrier facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The same when no next site follows.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "运输中",
+      "wording": "On the way near …, about … km from …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The vehicle between two sites: 正在…途运输中，车辆临近【…】，距离下一站 【…】 约【…】公里.",
+      "template": "on_the_way"
     }
   ]
 }

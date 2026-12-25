@@ -12,7 +12,7 @@ import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js'
 import { isRecord } from '../../core/types.js';
 import { alpha3Country } from '../../places/alpha3.js';
 import { jAndTReceiver, jAndTRecipient, jAndTShown } from '../j-and-t-au/wording.js';
-import { jAndTMiddleEastLabel, jAndTMiddleEastStage, jAndTStartsReturn } from './status.js';
+import { jAndTMiddleEastLabel, jAndTMiddleEastMove, jAndTMiddleEastStage, jAndTStartsReturn } from './status.js';
 
 export const PROVIDER = 'J&T Express Middle East';
 // A long history is a few dozen kilobytes.
@@ -174,7 +174,7 @@ function scanNote(row: Record<string, unknown>, stage: string | undefined, sente
 }
 
 /**
- * One scan: its instant, the label the page heads it with, what the scan adds to it in brackets, the
+ * One scan: its instant, the label the page heads it with or the move its sentence tells, what the scan adds to it in brackets, the
  * sentence under it (`customerTracking`) as its original wording, its status code and the scanning
  * branch's town, province and country. The label stages it. The branch's contact and the pictures are not read. The
  * row of an order that waits for its pickup is no scan: its clock is the lookup's own, so it keeps none.
@@ -189,7 +189,8 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
   if (!headed) throw new SchemaError(provider, `${provider} returned a scan without a status`);
   const sentence = clean(row.customerTracking, 1000);
   const scanType = clean(row.scanTypeName, 60);
-  const label = CLEARED.test(sentence) ? CLEARED_LABEL : normalizeStatusWording(scanType) === SHELVED ? scanType : headed;
+  const label = CLEARED.test(sentence) ? CLEARED_LABEL : normalizeStatusWording(scanType) === SHELVED ? scanType
+    : jAndTMiddleEastMove(headed, sentence) ?? headed;
   const province = clean(row.scanNetworkProvince, 100);
   const clock = EMIRATE.test(province) ? { ...operation, zone: 'Asia/Dubai' } : operation;
   const { iso, timestamp } = scanInstant(row, clock);

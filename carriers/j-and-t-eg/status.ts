@@ -7,7 +7,7 @@ import statuses from './statuses.json' with { type: 'json' };
  * The English labels of J&T's trackers for the Middle East and Mexico, which run on the same platform, as
  * `statuses.json` records them. Another label falls to the wording rules.
  */
-const LABELS: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+const LABELS: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) => [normalizeStatusWording(jAndTMiddleEastLabel(entry.wording)), entry.stage as Stage]));
 
 /** The stage the labels give a scan, whether or not the courier or a reason follows in brackets. */
 export function jAndTEgMappedStage(label: string): Stage | undefined {

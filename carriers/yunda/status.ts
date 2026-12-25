@@ -14,6 +14,27 @@ const STATUSES: Record<string, ClassifiedStatus & { wording: string }> = {
 
 export const yundaStatus = (label: string) => Object.hasOwn(STATUSES, label.trim()) ? STATUSES[label.trim()]! : null;
 
+// The sentence under a move, `运输中`, after the city in 【】: "【示例市】已到达 示例分拨交付中心（…）", "【示例市】已离开
+// 示例公司[90000-001]；发往 示例分拨交付中心。因运输距离较远，…", and between two of them "正在示例途运输中，车辆临近【示例市】，
+// 距离下一站 【示例分拨交付中心】 约【12】公里".
+const SITE = String.raw`([^；;，,。!！?？:：（()）【】[\]]{2,60})(?:\[[\d-]+\])?`;
+const ARRIVED = new RegExp(String.raw`^(?:【[^】]*】)?\s*已到达\s*${SITE}`, 'u');
+const LEFT = new RegExp(String.raw`^(?:【[^】]*】)?\s*已离开\s*${SITE}(?:\s*[；;，,]\s*发往\s*${SITE})?`, 'u');
+const UNDERWAY = /^正在[^，,。【】]{0,20}运输中\s*[，,]\s*车辆临近\s*【([^】]{1,60})】\s*[，,]\s*距离下一站\s*【([^】]{1,60})】\s*约\s*【(\d{1,5}(?:\.\d+)?)】\s*公里/u;
+// A sorting center's name; a branch is a company's or an office's.
+const SORTING_CENTER = /(?:分拨|转运|中转|集散)(?:交付)?中心$/u;
+
+/** What the sentence under a move says happened, in the words every language of the app has, with the sites it names; undefined for one of another form. */
+export function yundaMove(label: string, sentence: string): string | undefined {
+  if (label.trim() !== '运输中') return undefined;
+  const at = ARRIVED.exec(sentence)?.[1]?.trim();
+  if (at) return `${SORTING_CENTER.test(at) ? 'Arrived at a sorting center' : 'Arrived at a carrier facility'} (${at})`;
+  const [, from, next] = LEFT.exec(sentence) ?? [];
+  if (from) return `${SORTING_CENTER.test(from.trim()) ? 'Left the sorting center' : 'Left a carrier facility'}${next ? ` for ${next.trim()}` : ''}`;
+  const [, near, towards, distance] = UNDERWAY.exec(sentence) ?? [];
+  return near ? `On the way near ${near.trim()}, about ${distance} km from ${towards!.trim()}` : undefined;
+}
+
 /** The wording the parser gives a scan on the way back to the sender, which says the leg itself. */
 const RETURN_LEG = new Map<string, Stage>([
   ['returned to the sender', 'returned'],
