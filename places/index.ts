@@ -1298,7 +1298,13 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
             && scope.some((other) => other.country === region.country && other.admin1 === region.admin1));
         // A point of the compass in a region's name is no town at all: "Noord-Holland" is not Amsterdam's quarter Noord.
         if (within.length && (VAGUE_REGIONS.has(phrase.key) || (!inside(within) && !namesake(within)))) continue;
-        if (named.length && !inside(named) && !(fieldIndex === 0 && namesake(named))
+        const adminCodes = [place.admin1, place.admin2].filter(Boolean);
+        const adminMatch = admin.some((code) => adminCodes.includes(code) || ADMIN_CODES[place.country]?.[code] === place.admin1)
+          || regions.some((region) => region.country === place.country && region.admin1 === place.admin1
+            && (region.field !== fieldIndex || region.end <= phrase.start || region.start >= phrase.end));
+        // The state written after it keeps the town: "Washington, MO", "Delaware, OH".
+        const withState = fieldIndex === 0 && adminMatch;
+        if (named.length && !inside(named) && !withState && !(fieldIndex === 0 && namesake(named))
           && !(unbacked && place.thousands >= NAMESAKE_THOUSANDS)) continue;
         // Nor is a town outside the province the text states: SF Express's "CN Guangdong Province Shengli Industrial
         // Park" is not in Shengli, in Shandong.
@@ -1307,11 +1313,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         // Nor does a region's name name a small town of its country outside it: "Mid Wales MC"
         // is no village called Wales in England.
         const home = own.filter((region) => region.country === place.country);
-        if (home.length && !inside(home) && !namesake(home)) continue;
-        const adminCodes = [place.admin1, place.admin2].filter(Boolean);
-        const adminMatch = admin.some((code) => adminCodes.includes(code) || ADMIN_CODES[place.country]?.[code] === place.admin1)
-          || regions.some((region) => region.country === place.country && region.admin1 === place.admin1
-            && (region.field !== fieldIndex || region.end <= phrase.start || region.start >= phrase.end));
+        if (home.length && !inside(home) && !withState && !namesake(home)) continue;
         // "Earth City, MO" is not Earth in Texas: a state its country has, and the town is not in.
         // Nor, on a parcel that may be in the US, is "Hillah, NC" the town abroad named so.
         const stateOf = (other: string) => stated.some((code) => code !== place.country

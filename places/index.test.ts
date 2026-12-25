@@ -65,6 +65,10 @@ describe('locatePlace', () => {
     // A state the text gives holds: Earth City in Missouri, not Earth in Texas.
     expectPlace('Earth City, MO, United States', { country: 'US', name: 'Earth City', latitude: 38.77, longitude: -90.47 });
     expectPlace('Earth, TX', { country: 'US', name: 'Earth', latitude: 34.23, longitude: -102.41 });
+    // A town named after a state is the one in the state written after it.
+    expectPlace('WASHINGTON, MO 63090', { country: 'US', name: 'Washington', latitude: 38.56, longitude: -91.01 });
+    expectPlace('Wyoming, MI, United States', { country: 'US', name: 'Wyoming', latitude: 42.91, longitude: -85.71 });
+    expectPlace('Delaware, OH', { country: 'US', name: 'Delaware', latitude: 40.3, longitude: -83.07 });
     // On a parcel that may be in the US, a state names no town abroad, before a facility's words too:
     // a town the reader does not know keeps only the state.
     expect(place('HILLAH, NC', ['US'])).toMatchObject({ country: 'US', precision: 'country', region: 'NC' });
