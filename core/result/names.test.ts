@@ -21,7 +21,7 @@ describe('names and addresses in a result', () => {
   });
 
   it("drops a sender that is the parcel's kind or the field's heading", () => {
-    for (const nobody of ['C2C', 'B2C', 'SHIPPER', 'Sender']) expect(tidied('sender_name', nobody)).toBeUndefined();
+    for (const nobody of ['C2C', 'B2C', 'SHIPPER', 'Sender', 'GB', 'Logistics-1', '.']) expect(tidied('sender_name', nobody)).toBeUndefined();
     expect(tidied('sender_name', 'C2C Example Shop')).toBe('C2C Example Shop');
     expect(tidied('sender_name', '1688')).toBe('1688');
   });

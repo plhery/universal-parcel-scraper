@@ -6,8 +6,8 @@ const LETTER = /\p{L}/u;
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 // What a form holds where nobody filled a name in.
 const STAND_IN = /^[^\p{L}\p{N}]*(?:null|undefined|none|unknown|n\s*[/.]\s*a|not (?:available|provided|specified|known))[^\p{L}\p{N}]*$/iu;
-// Evri's and Packeta's mark for the kind of parcel, and the field's own heading at Colis Privé.
-const NO_SENDER = /^(?:[bc]2[bc]|sender|shipper)$/i;
+// Evri's and Packeta's mark for the kind of parcel, Evri's for a consolidator's account, and the field's own heading at Colis Privé.
+const NO_SENDER = /^(?:[bc]2[bc]|sender|shipper|gb|logistics-\d+)$/i;
 // A phone, or an identity document's number as the post in Kazakhstan and Shopee's couriers in Brazil type it, with the
 // words and signs that introduce it. Spain's documents carry a letter at an end ("00000000T", "X0000000T").
 const LONG_NUMBER = /[\s,;:/|(#-]{0,4}(?<![\p{L}\p{N}])(?:(?:cpf|cnpj|rg|id|dni|nie|nit|iin|иин|tel|telefone|fone|phone|mobile|тел)(?!\p{L})[\s.:#-]{0,4})?(?:\+|[xyz]-?)?\d(?:[\s.()/-]{0,2}\d){6,}(?:-?[a-z](?![\p{L}\p{N}]))?\)?/giu;
