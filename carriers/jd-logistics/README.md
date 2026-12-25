@@ -97,7 +97,7 @@ waybill's `receiverName` is `receiver_name`; the signature's picture (`podUrl`) 
 A scan's location is its city and its country in English. JD names the country in Chinese in
 `routeCountry` on some scans, by its full name or a usual short form, and in English in
 `routeProvinceName` on its international lanes, so either gives the same name. A country read
-neither way stays as written; a province adds nothing. JD's warehouses abroad give the country's
+neither way stays as written; a province adds nothing, but a US state's code follows its city. JD's warehouses abroad give the country's
 ISO code in `routeCountry` ("DE"): it dates the scan as a name would, and the location keeps it as
 written, as rows stored before it was read show it. A city that is the country itself, such
 as Hong Kong, Macau or Singapore, stands alone.
@@ -106,13 +106,16 @@ Each scan's wall clock is local to the scan, whatever zone the request names. A 
 carries epoch milliseconds and a declared fixed offset (`UTC+3`). It is dated, in that offset,
 only when the epoch reads as its wall clock there. Every country its place fields name must
 also have a single zone known here, and that zone must keep that offset at that wall clock,
-neither skipping nor repeating it. Beside the shared single-zone table, the parser knows Saudi
+neither skipping nor repeating it. In the United States any of the country's zones will do: the
+delivering carrier's own copies of the same scans show the offset JD declares there is the site's. Beside the shared single-zone table, the parser knows Saudi
 Arabia, Kuwait, Qatar, Bahrain, Oman, Egypt and Macau, so a Saudi scan is dated at +3 and
-stays local at +8. A country spanning several zones (United States, Australia, Indonesia,
+stays local at +8. Another country spanning several zones (Australia, Indonesia,
 Brazil), one not known here, or a country field read neither way keeps the clock local. So does
 a place naming no country read here, such as a Chinese province and city without a country or
 an abbreviation like `KSA`. Only a scan with no place at all, such as the order's creation, is
-dated on its epoch and declared offset alone. A fully dated history is ordered by instant, ties
+dated on its epoch and declared offset alone. A collection (`FMPU`) that declares China's offset, but
+names a place in another country, a day or less before the next scan on China's clock, was made in China: it
+keeps that clock and loses the place. A fully dated history is ordered by instant, ties
 in JD's order; any local clock keeps JD's order, newest first.
 
 ## Limitations

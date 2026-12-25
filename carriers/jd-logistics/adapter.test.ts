@@ -158,6 +158,34 @@ describe('JD Logistics international projection', () => {
       expect(parse(scan('2026-07-15 10:00:00', 'UTC+2', '2026-07-15T10:00:00+02:00', egypt)).events?.[0]).toMatchObject({ local_time: '2026-07-15T10:00:00' });
     });
 
+    it('dates a scan in the United States at the offset its site declares, and names the state', () => {
+      const read = (...args: Parameters<typeof scan>) => parse(scan(...args)).events?.[0];
+      expect(read('2026-12-15 21:42:38', 'UTC-6', '2026-12-15T21:42:38-06:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'IL' }))
+        .toMatchObject({ time: '2026-12-15T21:42:38-06:00', location: 'EXAMPLE CITY, IL' });
+      expect(read('2026-12-16 04:31:26', 'UTC-5', '2026-12-16T04:31:26-05:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'MI', routeCountry: 'US' }))
+        .toMatchObject({ time: '2026-12-16T04:31:26-05:00', location: 'EXAMPLE CITY, MI, US' });
+      expect(read('2026-12-16 04:31:26', 'UTC+1', '2026-12-16T04:31:26+01:00', { routeCityName: 'EXAMPLE CITY', routeProvinceName: 'MI' }))
+        .toMatchObject({ local_time: '2026-12-16T04:31:26', location: 'EXAMPLE CITY' });
+      // The order JD's own system files, at no city.
+      expect(read('2026-12-17 02:46:36', 'UTC-7', '2026-12-17T02:46:36-07:00', { routeCityName: 'SYSTEM', routeCountry: 'US' }))
+        .toMatchObject({ time: '2026-12-17T02:46:36-07:00', location: 'US' });
+    });
+
+    it('reads a collection on China\'s clock that JD places abroad, a day or less before a warehouse in China, without that place', () => {
+      const france = { operationCode: 'FMPU', operatorDesc: 'Shipment Picked up', routeCityName: 'Example Region', routeProvinceName: 'France' };
+      const warehouse = (epochAt: string, extra: Node = {}) => scan(epochAt.slice(0, 19).replace('T', ' '), 'UTC+8', epochAt,
+        { operationCode: 'ECWHRC', operatorDesc: 'Arrived at Warehouse', routeCityName: 'SHENZHEN', routeProvinceName: 'GUANGDONG', ...extra });
+      const collected = (next: Node, extra: Node = {}) =>
+        parse(next, scan('2026-12-16 18:25:26', 'UTC+8', '2026-12-16T18:25:26+08:00', { ...france, ...extra })).events?.[1];
+      const event = collected(warehouse('2026-12-17T16:07:28+08:00'));
+      expect(event).toMatchObject({ time: '2026-12-16T18:25:26+08:00', stage: 'accepted' });
+      expect(event).not.toHaveProperty('location');
+      const abroad = { local_time: '2026-12-16T18:25:26', location: 'Example Region, France' };
+      expect(collected(warehouse('2026-12-19T16:07:28+08:00'))).toMatchObject(abroad);
+      expect(collected(warehouse('2026-12-17T16:07:28+08:00', { routeCountry: 'DE' }))).toMatchObject(abroad);
+      expect(collected(warehouse('2026-12-17T16:07:28+08:00'), { operationCode: 'DMSCR' })).toMatchObject(abroad);
+    });
+
     it('dates a scan whose city is a city-state or region at that place\'s offset', () => {
       expect(parse(scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCityName: 'Macau' })).events?.[0]?.time).toBe('2026-09-03T10:00:00+08:00');
       expect(parse(scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCityName: '新加坡' })).events?.[0]?.time).toBe('2026-09-03T10:00:00+08:00');
@@ -186,11 +214,12 @@ describe('JD Logistics international projection', () => {
       ['a declared offset the country named in Chinese does not keep', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCountry: '德国' })],
       ['a declared offset Saudi Arabia does not keep', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCountry: '沙特阿拉伯' })],
       ['a country spanning several zones', scan('2026-09-03 10:00:00', 'UTC+7', '2026-09-03T10:00:00+07:00', { routeCountry: '印度尼西亚' })],
-      ['a country spanning several zones, named in English', scan('2026-09-03 10:00:00', 'UTC-4', '2026-09-03T10:00:00-04:00', { routeProvinceName: 'United States' })],
+      ['an offset no US zone keeps then', scan('2026-12-03 10:00:00', 'UTC-3', '2026-12-03T10:00:00-03:00', { routeCityName: 'Example City', routeCountry: 'US' })],
+      ['China\'s offset on a scan in the United States', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeProvinceName: 'United States' })],
       ['a country with several clocks', scan('2026-09-03 10:00:00', 'UTC+3', '2026-09-03T10:00:00+03:00', { routeProvinceName: 'Russia' })],
       ['a country field read neither way', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCountry: '示例国' })],
       ['a declared offset the country its ISO code names does not keep', scan('2026-11-03 15:06:42', 'UTC+8', '2026-11-03T15:06:42+08:00', { routeCountry: 'DE' })],
-      ['an ISO code of a country spanning several zones', scan('2026-09-03 10:00:00', 'UTC-4', '2026-09-03T10:00:00-04:00', { routeCountry: 'US' })],
+      ['an ISO code of a country spanning several zones', scan('2026-09-03 10:00:00', 'UTC+10', '2026-09-03T10:00:00+10:00', { routeCountry: 'AU' })],
       ['a code that names no country', scan('2026-09-03 10:00:00', 'UTC+1', '2026-09-03T10:00:00+01:00', { routeCountry: 'ZZ' })],
       ['a country written in a form not read here', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCityName: 'Riyadh', routeProvinceName: 'KSA' })],
       ['a country abbreviation beside a city', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCityName: 'Los Angeles', routeProvinceName: 'USA' })],
@@ -463,6 +492,15 @@ describe('JD Logistics international projection', () => {
     expect(policy?.matches?.({ ...incoming, location: '示例站' }, stored)).toBe(false);
     expect(policy?.matches?.(incoming, { ...stored, location: '示例站' })).toBe(false);
     expect(policy?.matches?.(incoming, { ...stored, description: '您的快件已到达【示例站】' })).toBe(false);
+  });
+
+  it('lets a scan in the United States stored without its state take the state', () => {
+    const policy = sameInstantIdentityPolicy('jd-logistics', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', location: 'EXAMPLE CITY', description: 'Arrived at Origin Hub', providerCode: 'DMLMLW' };
+    expect(policy?.matches?.({ ...stored, location: 'EXAMPLE CITY, IL' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'EXAMPLE CITY, IL, US' }, { ...stored, location: 'EXAMPLE CITY, US' })).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'OTHER CITY, IL' }, stored)).toBe(false);
+    expect(policy?.matches?.({ ...stored, location: 'EXAMPLE CITY, US' }, stored)).toBe(false);
   });
 
   it('sends the official anonymous request with the caller signal', async () => {

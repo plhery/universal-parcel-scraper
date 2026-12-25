@@ -7,6 +7,7 @@ import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence, type ParsedTime } from '../../core/time/index.js';
+import { countryZones, usStateTimeZone } from '../../core/time/zones.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { jdBoxWaybill } from './number.js';
@@ -33,10 +34,15 @@ const COUNTRY_BY_CHINESE_NAME: ReadonlyMap<string, string> = new Map([
 const REGION_BY_SHORT_NAME: ReadonlyMap<string, string> = new Map([['HONG KONG', 'HK'], ['MACAO', 'MO'], ['MACAU', 'MO']]);
 
 // A single-zone region JD's lanes name that core/time's table leaves out: its
-// code is also Missouri's. Countries spanning several zones (US, AU, ID,
-// BR...) stay out: a country alone cannot tell their clock.
+// code is also Missouri's. Countries spanning several zones (AU, ID, BR...)
+// have none: a country alone cannot tell their clock. In the United States the
+// offset JD declares is the site's own, as the delivering carrier's copies of
+// the same scans show, so any zone kept there will do.
 const LANE_ZONES: Readonly<Record<string, string>> = { MO: 'Asia/Macau' };
-const countryZone = (code: string) => (Object.hasOwn(LANE_ZONES, code) ? LANE_ZONES[code]! : countryTimeZone(code));
+const zonesOf = (code: string): readonly string[] => {
+  const zone = Object.hasOwn(LANE_ZONES, code) ? LANE_ZONES[code]! : countryTimeZone(code);
+  return zone ? [zone] : code === 'US' ? countryZones(code) : [];
+};
 
 /**
  * The country a place field names, in Chinese or as `countryCode` reads it;
@@ -58,18 +64,24 @@ const codedCountry = (value: string) => (/^[A-Z]{2}$/.test(value) && countryCode
 function placeCountries(node: Record<string, unknown>) {
   const [written, provinceText, cityText] = [clean(node.routeCountry, 100), clean(node.routeProvinceName, 100), clean(node.routeCityName, 200)];
   const named = namedCountry(written);
-  return { written, provinceText, cityText, named, country: named ?? codedCountry(written), province: namedCountry(provinceText), city: namedCountry(cityText) };
+  const country = named ?? codedCountry(written);
+  // A state's code ("IL"), beside the country's or on a clock kept there: "MI" is Milan too.
+  const american = country === 'US' || (!written && /^-(?:0[4-9]|10):00$/.test(declaredOffset(node.timeZone) ?? ''));
+  const state = american && usStateTimeZone(provinceText) ? provinceText : '';
+  return { written, provinceText, cityText, named, country, state, province: state ? 'US' : namedCountry(provinceText), city: namedCountry(cityText) };
 }
 
 /**
  * The scan's city and its country in English, whichever field names it, so
  * every scan of a place reads the same. A country field read neither way
  * stays as written, and so does an ISO code, as rows stored before it was read
- * show it. A city that is the country itself stands alone.
+ * show it. A city that is the country itself stands alone, and one in the
+ * United States has its state. JD's own system ("SYSTEM") is no city.
  */
 function scanLocation(node: Record<string, unknown>): string {
-  const city = clean(node.routeCityName, 200);
-  const { written, named, province } = placeCountries(node);
+  const city = clean(node.routeCityName, 200).replace(/^SYSTEM$/, '');
+  const { written, named, province, state } = placeCountries(node);
+  if (city && state) return [city, state, written].filter(Boolean).join(', ');
   const code = named ?? province;
   const name = code ? ENGLISH_REGIONS.of(code) ?? written : written;
   const same = (value: string | undefined) => value?.toLocaleLowerCase('en-US') === city.toLocaleLowerCase('en-US');
@@ -91,33 +103,55 @@ function declaredOffset(value: unknown): string | null {
   return `${zone[1]}${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
-/**
- * A scan's instant when two of JD's fields agree: its epoch milliseconds read as
- * its wall clock at the offset it declares. Every country its place fields name
- * must keep one zone known here, and that zone that offset at that wall clock,
- * neither skipped nor repeated there. A country spanning several zones, one not
- * known here, a country field read neither way, or a place naming no country
- * read here keeps the clock local. Only a scan with no place at all is dated on
- * the two fields alone.
- */
-function scanInstant(node: Record<string, unknown>, wall: string): ParsedTime | null {
+/** The instant two of JD's fields agree on: a scan's epoch milliseconds, read as its wall clock at the offset it declares. */
+function declaredInstant(node: Record<string, unknown>, wall: string): ParsedTime | null {
   const offset = declaredOffset(node.timeZone);
   const epoch = node.operationTimestamp;
   if (!offset || typeof epoch !== 'number' || !Number.isSafeInteger(epoch) || epoch <= 0) return null;
   const instant = explicitOffsetTime(`${wall}${offset}`);
-  if (!instant || Math.floor(epoch / 1000) !== Math.floor(instant.timestamp / 1000)) return null;
+  return instant && Math.floor(epoch / 1000) === Math.floor(instant.timestamp / 1000) ? instant : null;
+}
+
+/**
+ * A scan's declared instant, when its place allows it. Every country its place
+ * fields name must have a zone known here (`zonesOf`), and one of them that
+ * offset at that wall clock, neither skipped nor repeated there. Another
+ * country spanning several zones, one not known here, a country field read
+ * neither way, or a place naming no country read here keeps the clock local.
+ * Only a scan with no place at all is dated on the two fields alone.
+ */
+function scanInstant(node: Record<string, unknown>, wall: string): ParsedTime | null {
+  const instant = declaredInstant(node, wall);
+  if (!instant) return null;
   const { written, provinceText, cityText, country, province, city } = placeCountries(node);
   if (written && !country) return null;
   if (!country && !province && !city && (provinceText || cityText)) return null;
   for (const code of [country, province, city]) {
     if (!code) continue;
-    const zone = countryZone(code);
-    if (!zone) return null;
-    const local = firstOccurrence(DateTime.fromISO(wall, { zone }));
-    if (!local.isValid || local.toMillis() !== instant.timestamp || local.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== wall.slice(0, 19)
-      || local.getPossibleOffsets().length !== 1) return null;
+    if (!zonesOf(code).some(zone => {
+      const local = firstOccurrence(DateTime.fromISO(wall, { zone }));
+      return local.isValid && local.toMillis() === instant.timestamp && local.toFormat("yyyy-MM-dd'T'HH:mm:ss") === wall.slice(0, 19)
+        && local.getPossibleOffsets().length === 1;
+    })) return null;
   }
   return instant;
+}
+
+const COLLECTED = 'FMPU';
+const CHINA_OFFSET = '+08:00';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The instant of a collection in China that JD places in another country: it
+ * declares China's offset, and the next scan is on China's clock within a day.
+ */
+function chinaCollection(node: Record<string, unknown>, wall: string, next: unknown): ParsedTime | null {
+  if (clean(node.operationCode, 32) !== COLLECTED || !isRecord(next)
+    || [node, next].some(scan => declaredOffset(scan.timeZone) !== CHINA_OFFSET)) return null;
+  const instant = declaredInstant(node, wall);
+  const { province, country } = placeCountries(next);
+  const later = declaredInstant(next, clean(next.operatorTime, 64).replace(' ', 'T'));
+  return instant && later && (country ?? province ?? 'CN') === 'CN' && later.timestamp - instant.timestamp < DAY_MS ? instant : null;
 }
 
 export function normalizeJdNumber(raw: string): string {
@@ -137,7 +171,7 @@ interface PieceScan { event: CarrierEvent; wall: string; words: string }
 
 /** One piece's scans as JD lists them, newest first. */
 function pieceScans(nodes: readonly unknown[], partners: Set<string>): PieceScan[] {
-  const scans = nodes.flatMap(node => {
+  const scans = nodes.flatMap((node, index) => {
     if (!isRecord(node)) throw new SchemaError(PROVIDER);
     // The partner's number is the hand-off's, not the wording's.
     const text = clean(node.operatorDesc, 1000);
@@ -158,8 +192,10 @@ function pieceScans(nodes: readonly unknown[], partners: Set<string>): PieceScan
     const iso = clock.replace(' ', 'T');
     const wall = DateTime.fromISO(iso, { zone: 'UTC' });
     if (!wall.isValid) throw new SchemaError(PROVIDER, 'JD Logistics returned an invalid scan clock');
-    const instant = EXPLICIT_OFFSET_PATTERN.test(iso) ? explicitOffsetTime(iso) : scanInstant(node, iso);
-    const location = scanLocation(node);
+    const dated = EXPLICIT_OFFSET_PATTERN.test(iso) ? explicitOffsetTime(iso) : scanInstant(node, iso);
+    const collected = dated ? null : chinaCollection(node, iso, nodes[index - 1]);
+    const instant = dated ?? collected;
+    const location = collected ? '' : scanLocation(node);
     const code = clean(node.operationCode, 32);
     const mapped = jdLogisticsStatus(code, words);
     const classification = classifyWording(words);
