@@ -191,6 +191,9 @@ describe('iMile HTTP adapter', () => {
     for (const wording of ['Route not completed', 'DA Lack of capacity', 'Unforeseen circumstances']) {
       const putOff = upTo('Delivery attempt finished', (rows) => { rows[1]!.content = wording; });
       expect(putOff, wording).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Back at the delivery station.' });
+      // The driver of that round is no longer the parcel's.
+      expect(after).toHaveProperty('courier_phone');
+      expect(putOff, wording).not.toHaveProperty('courier_phone');
       expect(putOff.events!.slice(0, 2).map(({ stage, description, time }) => [stage, description, time])).toEqual([
         ['in_transit', 'Back at the delivery station.', after.events![0]!.time], ['in_transit', wording, reason.time]]);
       const row = (event: CarrierEvent) => ({ description: event.description!, providerCode: event.provider_code ?? '',

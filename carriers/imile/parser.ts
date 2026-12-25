@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, isoTime } from '../../core/time/index.js';
@@ -294,7 +295,7 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
     ? newestFirst.find((event) => event.stage === 'delivered' && event.stage_source !== 'none') : undefined;
   const signedBy = delivered ? receivers.get(delivered) ?? '' : '';
   const left = delivered ? places.get(delivered) ?? '' : '';
-  const driver = newestFirst.filter((event) => event.stage === 'out_for_delivery').map((event) => driverContact(event.description ?? '')?.phone).find(Boolean);
+  const driver = sinceLastMove(newestFirst).filter((event) => event.stage === 'out_for_delivery').map((event) => driverContact(event.description ?? '')?.phone).find(Boolean);
   return {
     ...summary,
     ...(signedBy ? { signed_by: signedBy } : {}),

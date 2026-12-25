@@ -10,6 +10,7 @@ import { DateTime } from 'luxon';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -246,8 +247,7 @@ export function jAndTHistory(network: JAndTNetwork, answer: Record<string, unkno
   const delivery = stage === 'delivered' ? said.get(staged!) : undefined;
   const recipient = newestFirst.map((event) => said.get(event)!.recipient).find(Boolean);
   // The courier who collects a parcel from its sender or a shop is nobody the recipient waits for.
-  const courier = newestFirst.filter((event) => ON_ROUND.has(event.stage)).map((event) => said.get(event)!.courier)
-    .find((named) => named?.name || named?.phone);
+  const couriers = sinceLastMove(newestFirst).filter((event) => ON_ROUND.has(event.stage)).map((event) => said.get(event)!.courier);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -258,8 +258,7 @@ export function jAndTHistory(network: JAndTNetwork, answer: Record<string, unkno
     ...(delivery?.receiver ? { signed_by: delivery.receiver } : {}),
     ...(delivery?.note ? { delivery_note: delivery.note } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
-    ...(courier?.name ? { courier_name: courier.name } : {}),
-    ...(courier?.phone ? { courier_phone: courier.phone } : {}),
+    ...courierFields(couriers),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
