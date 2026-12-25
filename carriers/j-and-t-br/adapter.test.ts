@@ -114,6 +114,13 @@ describe('J&T Brazil guest history', () => {
     expect(failed.events?.[0]).toMatchObject({ description: `Falha na entrega. ${contact}`, location: 'Exampleville', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '110', description: `Falha na entrega. ${contact}` }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    // An 0800 line is J&T's own, whoever the courier is.
+    for (const line of ['0800 000 0000', '08000000000']) {
+      const own = structuredClone(data);
+      own.data[0].details[0].customerTracking = `【Exampleville】Falha na entrega. ${contact.replace('(11) 4000-0000', line)}`;
+      expect(parseJAndTBr(own, NUMBER)).toMatchObject({ current_stage: 'failed_attempt' });
+      expect(parseJAndTBr(own, NUMBER)).not.toHaveProperty('courier_phone');
+    }
     // The courier of that visit is nobody to call once the parcel is back in the network, in trouble or on its way back.
     for (const next of [{ code: 90, customerTracking: '[Exampleville] Chegada da encomenda expressa [SP EXA]' }, { code: 110, customerTracking: 'Pedidos.problemáticos.na.transferência.运输问题件' },
       { code: 172, customerTracking: 'Retorno-[Exampleville] [AG EXA] O pacote devolvido foi verificado e o esscaneador é [B***o]' }, { code: 94, customerTracking: undefined }]) {

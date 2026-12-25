@@ -36,8 +36,11 @@ function clock(raw: unknown): Pick<CarrierEvent, 'time' | 'local_time' | 'time_z
 const TAKEN_BY = /\bentregue para ([^:]{2,120}?)\s*(?:\.\s+(?:se|em caso)\b.*)?\.?$/iu;
 /** Who else a delivery's line says signed, by their part: "O signatário é [porteiro]". The recipient in person and "outros" name nobody. */
 const SIGNED_BY = /\bsignatário é \[\s*(?!(?:assinar pelo )?próprio\b|outros?\b)(\p{L}[^\]\d*@<>]{1,60}?)\s*\]/iu;
-/** The courier's telephone in the note of a failed visit: "entre em contato com o entregador da J&T: (11) 4000-0000". */
-const COURIER_PHONE = /\bcontato com o entregador(?: da J&T)?:\s*(\+?\(?\d[\d ()-]{6,18}\d)(?!\d)/iu;
+/**
+ * The courier's telephone in the note of a failed visit: "entre em contato com o entregador da J&T: (11) 4000-0000". An 0800
+ * line there is J&T's own for everyone.
+ */
+const COURIER_PHONE = /\bcontato com o entregador(?: da J&T)?:\s*(?!\(?0800)(\+?\(?\d[\d ()-]{6,18}\d)(?!\d)/iu;
 /**
  * The line the tracking page shows for a scan (`customerTracking`): the scan's city in brackets, then J&T's words with
  * its centres in brackets ("[City] Saída da encomenda expressa [CD A] enviada para [CD B]"). J&T's own status says
