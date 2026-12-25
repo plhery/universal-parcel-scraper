@@ -3,8 +3,9 @@ import { CHINESE_CITY_CODES } from '../../places/chineseCityCodes.js';
 import { countryCode } from '../time/zones.js';
 
 // What a carrier's system writes where a scan has no place, in the wording four-px, Shouwu and Takesend relay, and
-// the data centers of UniUni and Neighbour Express, where a shipper's notice is booked, and an empty field's zero.
-const PLACEHOLDER = /^(?:null|undefined|unknown|n\/a|待补充|system|(?:uni|nb) data center|0+)$/i;
+// the data centers of UniUni and Neighbour Express, where a shipper's notice is booked, an empty field's zero, and a
+// post's code of three digits for a step without a place ("200" at Emirates Post).
+const PLACEHOLDER = /^(?:null|undefined|unknown|n\/a|待补充|system|(?:uni|nb) data center|0+|\d{3})$/i;
 // Labels lines put where a town belongs, alone or beside a town or a country: the delivery SwiftX's rows are filed at
 // ("US, Example Town, Delivery Location"), whoever moves a parcel between airports ("IT, Linehaul Agent"), the platform's
 // user ("US, SYSTEM"), InPost's name for one of its lockers, what a tracker shows a visitor who is not signed in, a line's

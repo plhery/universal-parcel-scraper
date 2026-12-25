@@ -200,10 +200,10 @@ describe('event places', () => {
 
 describe('places', () => {
   it('drop what a carrier writes where a scan has none', () => {
-    const places = ['null', 'UNDEFINED', 'Unknown', 'N/A', '待补充', '-', '---', '.', 'SYSTEM', 'UNI DATA CENTER ', 'NB DATA CENTER',
+    const places = ['null', 'UNDEFINED', 'Unknown', 'N/A', '待补充', '-', '---', '.', '200', 'SYSTEM', 'UNI DATA CENTER ', 'NB DATA CENTER',
       'Null Town', '4', 'B-1', 'System Street'];
     const events = normalizeCarrierResult({ status: 'in_transit', events: places.map((location) => ({ time: '2026-01-02T10:00:00Z', description: 'In transport', location })) }).events!;
-    expect(events.map((event) => event.location ?? null)).toEqual([...Array<null>(11).fill(null), 'Null Town', '4', 'B-1', 'System Street']);
+    expect(events.map((event) => event.location ?? null)).toEqual([...Array<null>(12).fill(null), 'Null Town', '4', 'B-1', 'System Street']);
   });
 
   it("drop a line's own code for its warehouse, where it takes a parcel in, and keep the country and the towns", () => {
