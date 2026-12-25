@@ -339,6 +339,15 @@ describe('PostNord direct tracking', () => {
     ]);
   });
 
+  it("reads both scans of a letter terminal on its clock, the arrival under OTHER and the departure under EN_ROUTE", () => {
+    const scan = (eventTime: string, status: string) => ({ eventDescription: 'The shipment item is under transportation.', eventTime, status,
+      location: { countryCode: 'SE', locationType: 'HUB', name: 'SYNTHETIC BREVTERMINAL' } });
+    const value = payload();
+    value.items[0].events = [scan('2026-11-05T09:20:00.000Z', 'OTHER'), scan('2026-11-05T09:21:00.000Z', 'EN_ROUTE'), scan('2026-11-06T09:21:07.250Z', 'EN_ROUTE')];
+    value.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation.' };
+    expect(parsePostnord(value, NUMBER).events?.map((event) => event.time)).toEqual(['2026-11-06T09:21:07.250Z', '2026-11-05T09:21:00+01:00', '2026-11-05T09:20:00+01:00']);
+  });
+
   it("keeps the label of a parcel terminal's scan, whose clock is Sweden's, and moves a Finnish one's by the hour between them", () => {
     const scan = (eventTime: string, status: string, name: string, countryCode: string) =>
       ({ eventDescription: 'The shipment item is under transportation.', eventTime, status, location: { countryCode, locationType: 'HUB', name } });

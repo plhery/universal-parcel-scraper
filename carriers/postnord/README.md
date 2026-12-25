@@ -38,7 +38,8 @@ A scan PostNord has by EDI comes to the minute under a Z, with a country alone (
 at a terminal (`HUB`), and the Z is not always right. Letter mail's scans (code `OTHER`, and the
 drop-off by the sender) are on their country's wall clock: Poczta Polska's posting came two hours after
 Poczta Polska's own instant, and an airport letter terminal's scans were answered before their labelled
-time. The other scans had their wall clock taken for Sweden's and turned to UTC, so the label is the
+time. Every scan of such a terminal is on that clock, whatever its code: bpost's own record of an item to
+Sweden has the same digits an hour earlier, at its arrival and at its departure. The other scans had their wall clock taken for Sweden's and turned to UTC, so the label is the
 instant wherever the clock is Sweden's, as at the parcel terminals and in Germany. From Taiwan or Finland it is
 off by the hours between the two clocks. A country of several clocks keeps the wall clock, and a twin
 labelled with the instant counts once. Every scan of the post that delivers abroad was turned to UTC
