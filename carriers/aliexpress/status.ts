@@ -245,14 +245,36 @@ export function cainiaoActionStage(code: string): Stage | undefined {
 }
 
 /**
- * The scans the review queue holds without their action code, from before
- * events kept it, by `normalizeStatusWording` wording without the town
- * bracket. Each is the standard wording Cainiao gives that code.
+ * Cainiao's standard sentences, by `normalizeStatusWording` wording without the town bracket, and the code each comes
+ * with: for a scan kept without its code, as events once were and as a universal provider relays them.
  */
 const UNCODED_SCANS: ReadonlyMap<string, string> = new Map([
+  ['shipment information received by warehouse electronically', 'GWMS_ACCEPT'],
+  ['warehouse packaging complete', 'GWMS_PICK'],
+  ['package ready for shipping from warehouse', 'GWMS_PACKAGE'],
+  ['package shipped out from warehouse', 'GWMS_OUTBOUND'],
+  ['received by logistics company', 'PU_PICKUP_SUCCESS'],
+  ['processing at sorting center', 'SC_INBOUND_SUCCESS'],
+  ['departed from sorting center', 'SC_OUTBOUND_SUCCESS'],
+  ['arrived at warehouse', 'CW_SIGN_IN_SUCCESS'],
+  ['received by warehouse', 'CW_INBOUND'],
+  ['processing at warehouse', 'CW_COMMON_PROCESSING1'],
+  ['departed from warehouse', 'CW_OUTBOUND'],
+  ['export customs clearance started', 'CC_EX_START'],
+  ['export customs clearance complete', 'CC_EX_SUCCESS'],
+  ['arrived at departure transport hub', 'LH_HO_IN_SUCCESS'],
+  ['leaving from departure country/region', 'LH_HO_AIRLINE'],
+  ['departed from departure country/region', 'LH_DEPART'],
+  ['arrived at linehaul office', 'LH_ARRIVE'],
   ['handed over from linehaul office', 'LH_HO_OUT_SUCCESS'],
+  ['arrived in transit country/region', 'TD_TRANS_ARRIVE'],
+  ['departed from transit country/region', 'TD_TRANS_DEPART'],
   ['leaving transit country/region', 'TD_TRANSWH_OUTBOUND'],
   ['awaiting for transit to final delivery office', 'TD_TRANS_ARRIVE_DCP'],
+  ['import customs clearance started', 'CC_IM_START'],
+  ['import customs clearance complete', 'CC_IM_SUCCESS'],
+  ['received by local delivery company', 'GTMS_ACCEPT'],
+  ['arrived at destination country/region sorting center', 'GTMS_SC_ARRIVE'],
   ['departed from destination country/region sorting center', 'GTMS_SC_DEPART'],
 ]);
 

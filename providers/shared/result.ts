@@ -454,10 +454,11 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // the same minute, before it processes the parcel and sends it on.
   if (/^package received for processing[.!]?$/i.test(description)) return 'accepted';
   if (/^shipment info received by (?:the )?international carrier[.!]?$/i.test(description)) return 'registered';
-  // Cainiao's pickup (PU_PICKUP_SUCCESS) and its consolidation warehouse taking the parcel in (CW_INBOUND), after the
-  // pickup and the sorting centres, as AliExpress's, iMile's and its other partners' maps read them.
+  // Cainiao's pickup (PU_PICKUP_SUCCESS) and its consolidation warehouse taking the parcel in (CW_INBOUND) and handling
+  // it (CW_COMMON_PROCESSING1), after the pickup and the sorting centres, as AliExpress's, iMile's and its other partners'
+  // maps read them.
   if (/^received by logistics company[.!]?$/i.test(description)) return 'accepted';
-  if (/^received by warehouse[.!]?$/i.test(description)) return 'in_transit';
+  if (/^(?:received by|processing at) warehouse[.!]?$/i.test(description)) return 'in_transit';
   // International Bridge's receipt at its facility, which USPS copies as "Arrived Shipping Partner Facility".
   if (/^package received by ib[.!]?$/i.test(description)) return 'in_transit';
   // Sender pre-advice such as Quickpac's "Shipment recorded by sender (data delivered)".

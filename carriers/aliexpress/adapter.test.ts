@@ -9,6 +9,7 @@ import { normalizeCarrierResult, type CarrierResult } from '../../core/result/in
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
 import { adapter, CAINIAO_READS, CAINIAO_WINDOW_MS, CainiaoTracker, fetchCainiao, parseCainiaoTrackingResponse, SLIDER_PAUSE_MS } from './adapter.js';
+import { CAINIAO_SENTENCES } from './language.js';
 import { CAINIAO_ACTION_STATUS, CAINIAO_NOTICE_ACTIONS, CAINIAO_STATUS, cainiaoActionStage, cainiaoStageByStatus, statusMap } from './status.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { locatePlace } from '../../places/index.js';
@@ -1129,6 +1130,17 @@ describe('Cainiao projection', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'aliexpress', providerCode: 'GWMS_PICK', description: 'Warehouse packaging complete' }))
       .toEqual({ kind: 'mapped', stage: 'registered' });
+    // The same sentences without their code, the town still before one of them. "Carrier update" stands for several steps.
+    for (const [description, stage] of [['Processing at sorting center', 'in_transit'], ['[Example Town] Departed from sorting center', 'in_transit'],
+      ['Received by logistics company', 'accepted'], ['Processing at warehouse', 'in_transit'], ['Import customs clearance started', 'customs'],
+      ['Package ready for shipping from warehouse', 'registered']] as const) {
+      expect(statusMapAnswer({ carrier: 'aliexpress', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    expect(statusMapAnswer({ carrier: 'aliexpress', providerCode: null, description: 'Carrier update' })).toEqual({ kind: 'unknown' });
+    for (const [code, english] of CAINIAO_SENTENCES.map((sentence) => [sentence.code, normalizeStatusWording(sentence.en)] as const)) {
+      const uncoded = statusMap.stage(null, english);
+      if (uncoded) expect(uncoded, english).toBe(statusMap.stage(code, english));
+    }
   });
 
   it('reads the destination country, and the recipient\'s town Cainiao can add after it as their address', () => {

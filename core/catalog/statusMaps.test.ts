@@ -480,7 +480,7 @@ describe('status map answers', () => {
     expect(answer('aliexpress', 'GWMS_ACCEPT', 'Shipment accepted by the warehouse')).toEqual(mapped('registered'));
     expect(answer('aliexpress', 'GTMS_DEL_FAILURE', 'Delivery attempt failed')).toEqual(mapped('failed_attempt'));
     expect(answer('aliexpress', 'GTMS_STA_SIGN_FAILURE', 'Synthetic failure')).toEqual(mapped('exception'));
-    for (const wording of ['Handed over from linehaul office', 'Leaving transit country/region',
+    for (const wording of ['Arrived at linehaul office', 'Handed over from linehaul office', 'Leaving transit country/region',
       'Awaiting for transit to final delivery office', '[Exampleville] Departed from destination country/region sorting center']) {
       expect(answer('aliexpress', null, wording), wording).toEqual(mapped('in_transit'));
     }
@@ -490,7 +490,7 @@ describe('status map answers', () => {
     expect(answer('aliexpress', 'PARTNER_OUTBOUND_FR', "Shipment has left Cainiao Express's partner facility")).toEqual(mapped('in_transit'));
     expect(answer('aliexpress', 'IN_TRANSIT_FR', 'Shipment is in transit to Cainiao Express')).toEqual(mapped('in_transit'));
     expect(answer('aliexpress', 'NEW_UNSEEN_CODE', 'Synthetic scan')).toEqual(unknown);
-    expect(answer('aliexpress', null, 'Arrived at linehaul office')).toEqual(unknown);
+    expect(answer('aliexpress', null, 'Carrier update')).toEqual(unknown);
   });
 
   it("answers the Cainiao scans in front of an iMile history by Cainiao's map, and iMile's own by iMile's", () => {
@@ -2148,8 +2148,8 @@ describe("universal providers' answers", () => {
       // Lietuvos paštas' acceptance, a bare receipt the shared rules leave unread.
       ['Parcel received', 'accepted'],
       ['Warehouse receipt.', 'accepted'], ['Package received by warehouse', 'accepted'], ['Package received and scanned at warehouse', 'accepted'],
-      // Cainiao's pickup and its consolidation warehouse's receipt after it, as its partners' maps read them.
-      ['Received by logistics company', 'accepted'], ['Received by warehouse', 'in_transit'],
+      // Cainiao's pickup and its consolidation warehouse's receipt and handling after it, as its partners' maps read them.
+      ['Received by logistics company', 'accepted'], ['Received by warehouse', 'in_transit'], ['Processing at warehouse', 'in_transit'],
       ["We've got it", 'accepted'], ['Received at Evri', 'accepted'], ['Received by our network', 'accepted'], ['Checked in at origin hub', 'accepted'], ['Parcel received and processing', 'accepted'], ['Acceptance, Sent To Spain', 'accepted'],
       ['China Post has received the mail', 'accepted'], ['Envío recogido en origen', 'accepted'],
       // China Post's receipt without its first character, as a provider relays it for a Juxi Express parcel.
