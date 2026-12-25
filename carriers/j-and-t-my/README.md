@@ -28,7 +28,11 @@ that has to be opened each time.
 - A round names its courier, which is `courier_name`. Their phone comes masked down to its last digits, so it is left
   out.
 - Gateways write the same scan several times in a minute. One is kept.
-- The clocks have no zone. Malaysia keeps one time, so they are read as Kuala Lumpur's.
+- The clocks have no zone. Malaysia keeps one time, so the parser dates every scan on Kuala Lumpur's, whatever town its
+  site seems to name: "PEN GATEWAY" is Penang's, and a town in India is called Pen. `places/hubs.json` places that
+  gateway and "SHAHALAM GATEWAY" in Malaysia.
+- A hold's sentence gives its reason, often in Malay ("Bungkusan Salah Diagih": sent to the wrong drop point). The reason
+  decides the stage, so the map takes each by itself.
 - A refused ticket answers HTTP 422, which is a challenge and says nothing about the waybill.
 - The sender and the recipient are always masked.
 

@@ -10,6 +10,7 @@
     {"wording": "Package is arrived to 【…】", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_facility", "note": "The drop point or transit center stands in the brackets."},
     {"wording": "Delivery Scan", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "The package is out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery", "note": "J&T adds the courier's name, the result's courier_name, and the last digits of their phone."},
+    {"wording": "Package is being hold,reason is Bungkusan Salah Diagih", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "rerouted", "note": "The reason, in Malay, is a parcel sent to the wrong drop point, which sends it back on its way. Other reasons can mean another stage, so each is mapped by itself."},
     {"wording": "Parcel Signed", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"wording": "Package is received by customer", "stage": "delivered", "language": "en", "confirmedBy": "live", "template": "delivered_to_recipient"},
     {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "source", "note": "The page's script lights the first step of its progress bar for it."},

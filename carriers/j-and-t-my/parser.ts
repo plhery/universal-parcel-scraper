@@ -15,8 +15,9 @@ import { jtMyStage } from './status.js';
 
 export const PROVIDER = 'J&T Express Malaysia';
 export const CARRIER = 'j-and-t-my';
-/** Malaysia keeps one clock, its two halves included. */
+/** Malaysia keeps one clock, its two halves included, and has no summer time. */
 export const JT_MY_ZONE = 'Asia/Kuala_Lumpur';
+const JT_MY_OFFSET = '+08:00';
 
 const MAX_SCANS = 300;
 const NOT_FOUND = /\binformation not found\b/i;
@@ -73,7 +74,8 @@ export function parseJtMy(html: string, number: string): CarrierResult {
     seen.add(key);
     if (seen.size > MAX_SCANS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
     const staged = jtMyStage(label, sentence);
-    events.push({ local_time, description, ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+    // Dated here, not by its site's name: "PEN GATEWAY" is Penang's, and a town in India is called Pen.
+    events.push({ time: `${local_time}${JT_MY_OFFSET}`, local_time, time_zone: JT_MY_ZONE, time_zone_basis: 'carrier', description, ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
     couriers.push(named ? { name: named[1]!, ...(PHONE.test(named[2] ?? '') ? { phone: named[2]! } : {}) } : null);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} knows the waybill and has no scan yet`, { reason: 'listed' });
@@ -81,7 +83,7 @@ export function parseJtMy(html: string, number: string): CarrierResult {
   return {
     status: newest ? languageStageStatus(newest.stage as Stage) : 'unknown',
     ...(newest ? { current_stage: newest.stage, current_stage_source: newest.stage_source } : {}),
-    last_status_text: events[0]!.description!, last_update: null, last_update_local: events[0]!.local_time!, expected_delivery: null,
+    last_status_text: events[0]!.description!, last_update: events[0]!.time!, last_update_local: events[0]!.local_time!, expected_delivery: null,
     ...courierFields(couriers), timezone: JT_MY_ZONE, events,
   };
 }
