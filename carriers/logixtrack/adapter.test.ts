@@ -19,22 +19,22 @@ describe('LogixTrack replies', () => {
   it('reads the rows newest first, the service’s own on their wall clock in China, and the destination', () => {
     const result = parseLogixtrackReply(found, NUMBER.toLowerCase());
     expect(result.events!.map(({ time, local_time, description, location }) => [time ?? local_time, description, location ?? null])).toEqual([
-      ['2026-03-07T22:06:12Z', 'Flight departure', null],
-      ['2026-03-07T11:00:08Z', 'Release by Customs', null],
-      ['2026-03-07T08:00:08Z', 'Export Scan', null],
-      ['2026-03-06T19:00:10', 'Transit Center, Item outbound in sorting center.', 'China'],
-      ['2026-03-05T14:55:34Z', 'Your parcel has left the depot and is on its way to airport', null],
-      ['2026-03-05T13:06:00Z', 'We have your parcel', null],
-      // 19:30 in China is 11:30 UTC, before the collection, though its text sorts after it.
-      ['2026-03-05T19:30:03', 'Transit Center, Item inbound in sorting center.', 'China'],
-      ['2026-03-04T02:56:30Z', 'Shipment information received', null],
-      ['2026-03-02T18:26:26', 'Shipment information received', 'China'],
+      ['2026-03-07T22:00:00Z', 'Flight departure', null],
+      ['2026-03-07T11:00:00Z', 'Release by Customs', null],
+      ['2026-03-07T08:00:00Z', 'Export Scan', null],
+      ['2026-03-06T18:00:00', 'Transit Center, Item outbound in sorting center.', 'China'],
+      ['2026-03-05T15:00:00Z', 'Your parcel has left the depot and is on its way to airport', null],
+      ['2026-03-05T13:00:00Z', 'We have your parcel', null],
+      // 19:00 in China is 11:00 UTC, before the collection, though its text sorts after it.
+      ['2026-03-05T19:00:00', 'Transit Center, Item inbound in sorting center.', 'China'],
+      ['2026-03-04T03:00:00Z', 'Shipment information received', null],
+      ['2026-03-02T18:30:00', 'Shipment information received', 'China'],
     ]);
     expect(result.events!.filter((event) => event.local_time).every((event) => !event.time)).toBe(true);
     expect(result.events!.map((event) => event.provider_code ?? null)).toEqual([null, null, null, 'transit', null, null, 'transit', 'InfoReceived', 'shipment']);
     expect(result.events![2]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Flight departure',
-      last_update: '2026-03-07T22:06:12Z', expected_delivery: null, destination_country: 'DE' });
+      last_update: '2026-03-07T22:00:00Z', expected_delivery: null, destination_country: 'DE' });
   });
 
   it('reads each row by its wording, from the data and the first scans in China to the notice of arrival', () => {
