@@ -9,9 +9,10 @@ import { dpdexStage, statusMap } from './status.js';
 
 const NUMBER = 'DPE00019908940';
 const UNKNOWN = 'DPE99999999999';
-const raw = (name: 'in-transit' | 'not-found') => readFileSync(new URL(`./fixtures/${name}.txt`, import.meta.url), 'utf8');
+type Name = 'in-transit' | 'delivered' | 'not-found';
+const raw = (name: Name) => readFileSync(new URL(`./fixtures/${name}.txt`, import.meta.url), 'utf8');
 interface Reply { data: { server_hawbcode: unknown; channel_hawbcode: unknown; details: { track_occur_date: unknown }[] }[] }
-const fixture = (name: 'in-transit' | 'not-found') => rtb56Json(raw(name), 'jsonp', 'test') as Reply;
+const fixture = (name: Name) => rtb56Json(raw(name), 'jsonp', 'test') as Reply;
 const changed = (change: (reply: ReturnType<typeof fixture>) => void) => { const reply = fixture('in-transit'); change(reply); return reply; };
 // The tenant answers in the callback the request names.
 const jsonp = (body: string) => body.replace(/^jsonp\(/, `${DPDEX_CALLBACK}(`);
@@ -43,7 +44,9 @@ describe('DpdEx tracking lookup', () => {
       last_status_text: 'Flight departure', last_update: null, last_update_local: '2026-11-20T11:45:04', expected_delivery: null,
       destination_country: 'GB', delivery_tracking_number: 'H04Z7A0055780905' });
     expect(result.events).toHaveLength(8);
-    expect(result.events!.every((event) => event.local_time && !event.time)).toBe(true);
+    expect(result.events!.slice(0, 7).every((event) => event.local_time && !event.time)).toBe(true);
+    // Evri's record of the order, two seconds before DpdEx's, on China's clock.
+    expect(result.events![7]).toMatchObject({ time: '2026-11-17T08:09:51+08:00' });
     expect(result.events!.map((event) => [event.provider_code, event.stage])).toEqual([
       ['HBQF', 'in_transit'], ['STTA', 'in_transit'], ['HCAP', 'in_transit'], ['AA', 'in_transit'],
       ['DF', 'in_transit'], ['AF', 'accepted'], ['IR', 'registered'], [undefined, 'registered'],
@@ -51,6 +54,28 @@ describe('DpdEx tracking lookup', () => {
     expect(result.events![5]).toMatchObject({ location: 'SZ', description: 'We have your parcel' });
     expect(result.events![0]).not.toHaveProperty('location');
     expect(JSON.stringify(result)).not.toMatch(/SN261117043446/);
+  });
+
+  it('dates the delivering carrier’s rows by its record of the order, made with DpdEx’s own', () => {
+    const clocks = (reply: Reply) => parseDpdex(reply, 'DPE00020472279').events!.map((event) => event.time ?? event.local_time);
+    const instants = (reply: Reply) => clocks(reply).slice(0, 9).map((time) => new Date(time!).toISOString());
+    // iMile's own tracker has this delivery at 10:36:35 in Rome and the round before it at 08:45:52.
+    const reply = fixture('delivered');
+    expect(clocks(reply)[0]).toBe('2026-12-23T17:36:35+08:00');
+    expect(instants(reply).slice(0, 3)).toEqual(['2026-12-23T09:36:35.000Z', '2026-12-23T07:45:55.000Z', '2026-12-23T07:45:52.000Z']);
+    // DpdEx's own rows abroad keep the wall clock of where they are made.
+    expect(clocks(reply)[9]).toBe('2026-12-14T11:57:43');
+    expect(clocks(reply).slice(-2)).toEqual(['2026-12-03T18:36:04', '2026-12-03T18:36:00+08:00']);
+    // The record of the order at another whole hour, up to a minute apart, tells another clock.
+    const booked = (clock: string) => { const changedReply = fixture('delivered'); changedReply.data[0]!.details.at(-1)!.track_occur_date = clock; return changedReply; };
+    expect(clocks(booked('2026-12-03 12:36:00'))[0]).toBe('2026-12-23T17:36:35+02:00');
+    expect(clocks(booked('2026-12-03 10:36:46'))[0]).toBe('2026-12-23T17:36:35Z');
+    // Made at another time, or none, it tells nothing.
+    expect(clocks(booked('2026-12-03 12:51:00'))[0]).toBe('2026-12-23T17:36:35');
+    expect(clocks(booked('2026-12-03 09:36:00'))[0]).toBe('2026-12-23T17:36:35');
+    const unbooked = fixture('delivered');
+    unbooked.data[0]!.details.pop();
+    expect(clocks(unbooked)[0]).toBe('2026-12-23T17:36:35');
   });
 
   it('keeps the onward number only when it differs from the waybill', () => {

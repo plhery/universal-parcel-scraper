@@ -17,8 +17,19 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
 
 // The airport of departure has the cargo: the row gives the flight's planned departure and arrival, new on every flight.
 const AT_DEPARTURE_AIRPORT = /^起运港已收货，预计[<>\d :-]{1,24}起飞，预计[<>\d :-]{1,24}到达(?:【[^】]{0,60}】)?$/u;
+// The end of a return, which the delivering carrier's own history doesn't have.
+const BACK_AT_WAREHOUSE = /已退回海外仓。?$/u;
 // The site a relayed scan names before its words: "【Example Transit Center】包裹已退回。".
 const SITE = /^【[^】]{0,80}】\s*/u;
+
+/**
+ * Whether a row is DpdEx's own: by its code, or as the cargo's at the airport of departure or the return to its warehouse
+ * abroad. The delivering carrier's rows have no code or one of the platform's, such as `PU` and `OK`.
+ */
+export function isDpdexRow(code: string, wording: string): boolean {
+  const worded = normalizeStatusWording(wording);
+  return CODES.has(code.toUpperCase()) || AT_DEPARTURE_AIRPORT.test(worded) || BACK_AT_WAREHOUSE.test(worded);
+}
 
 /** The stage the map holds for a scan, by its code, else by its wording, with or without the site before it. */
 function mappedStage(code: string | null, wording: string): Stage | undefined {

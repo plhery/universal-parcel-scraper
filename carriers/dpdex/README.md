@@ -24,11 +24,15 @@ tenant of the rtb56 tracking platform.
 
 ## Notes
 
-- Scans are wall clocks without an offset, so they keep `local_time` and the result keeps the
-  tracker's order. The export, airport and flight rows are filed in batches, a few hours apart
-  to the second.
+- Scans are wall clocks without an offset, and the result keeps the tracker's order. DpdEx's own,
+  on the clock of where they are made, keep `local_time`. The export, airport and flight rows are
+  filed in batches, a few hours apart to the second.
+- The delivering carrier's rows are on another clock from one parcel to the next, between UTC and
+  China's, even for one carrier in one country. Its record of the order is made with DpdEx's own
+  (`IR`), so the whole hours between the two give that clock and the instants of its rows. When it
+  has no such record, as La Poste's, its rows are on its country's clock and keep `local_time`.
 - DpdEx's own scans carry a code, mapped in [`statuses.json`](statuses.json); the delivering
-  carrier's come without one, at times after its site in 【】, and go through the shared wording
+  carrier's come without one or with one of the platform's (`PU`, `OK`), at times after its site in 【】, and go through the shared wording
   rules unless the map names them. A failed delivery that says the parcel goes back is a return
   under way, and "派送失败-已退回海外仓" is its end, at the forwarder's overseas warehouse.
 - `channel_hawbcode` is the delivering carrier's number, kept as the onward number. Who
