@@ -27,6 +27,7 @@ const embedded = fixture('embedded.html');
 const edit = (body: string, change: ($: ReturnType<typeof load>) => void) => { const $ = load(body); change($); return $.html(); };
 interface Embedded {
   awb?: unknown;
+  order: Record<string, unknown>;
   tracking_data: { shipment_track: Record<string, unknown>[]; shipment_track_activities: Record<string, unknown>[] };
 }
 /** The embedded page with its data changed. */
@@ -241,6 +242,10 @@ describe('Shiprocket tracking page', () => {
     ]);
     // The order, the origin and the page's tokens are never read.
     expect(JSON.stringify(result)).not.toMatch(/EX-1001|Merchantpur|OTP|1000000005|XXXX|0{32}/);
+    // The buyer's country is the destination, when it is one.
+    expect(result).not.toHaveProperty('destination_country');
+    expect(parseShiprocket(reshape((data) => { Object.assign(data.order, { customer_country: 'United States' }); }), number, Date.parse('2026-02-14T00:00:00Z')).result)
+      .toMatchObject({ destination_country: 'US' });
     // The buyer stands in for a consignee the page does not name, and a weight of nothing is none.
     const unnamed = reshape((data) => { Object.assign(data.tracking_data.shipment_track[0]!, { consignee_name: 'NA', destination: '' }); });
     expect(parseShiprocket(unnamed, number, Date.parse('2026-02-14T00:00:00Z')).result)

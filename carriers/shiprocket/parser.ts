@@ -5,7 +5,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
-import { calendarDay, firstOccurrence, townKey } from '../../core/time/index.js';
+import { calendarDay, countryCode, firstOccurrence, townKey } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { placedInIndia } from './clock.js';
@@ -371,7 +371,9 @@ function embeddedOf(data: Record<string, unknown>, number: string, readAt: numbe
   const estimate = shiprocketSettled(result) ? null : stampDay(shipment.edd);
   const shop = isRecord(data.company) ? field(data.company.name, 120) : '';
   const weight = Number(field(shipment.weight, 20));
+  const country = isRecord(data.order) ? countryCode(field(data.order.customer_country, 80)) : null;
   return { ...result,
+    ...(country ? { destination_country: country } : {}),
     ...(estimate ? { expected_delivery: estimate } : {}),
     ...(shop ? { sender_name: shop } : {}),
     // Kilograms, as in all of Shiprocket's API.

@@ -54,6 +54,7 @@
       "delivery_partner",
       "sender_name",
       "order_reference",
+      "destination_country",
       "recipient_address",
       "weight"
     ],
@@ -66,6 +67,7 @@
       "delivery_partner",
       "delivered_at",
       "offset_timestamps",
+      "destination_country",
       "recipient_address",
       "sender_name",
       "weight"
