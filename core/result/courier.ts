@@ -16,8 +16,8 @@ const AFTER = String.raw`(?=\s*(?:[】\]）)（(\[【，,、；;。:：/|]|\+?\d
 const AFTER_ROLE = new RegExp(String.raw`(?:${ROLE})\s*(?:是|为)?\s*[:：-]?\s*[【\[（(]?\s*${NAME_LABEL}(?:[^【】\[\]（）()，,。；;:：]{1,40}[-—])?(${NAME})${AFTER}`, 'gu');
 // "【<site>】的<name>（<phone>）正在为您派件", "【<site>】的<name>正在派件".
 const OF_SITE = new RegExp(String.raw`[】\]]\s*的\s*(${NAME})\s*(?:[（(【\[][^（）()【】\[\]]*[)）】\]])?\s*(?:正在|将)`, 'u');
-// "<site>的【<name>】（<phone>）正在派件".
-const OF_SITE_BRACKETED = new RegExp(String.raw`的\s*【\s*(${NAME})\s*】\s*(?:[（(][^（）()]*[)）]\s*)?正在`, 'u');
+// "<site>的【<name>】（<phone>）正在派件", "【<site>】的【<name>（<phone>）】正在派件".
+const OF_SITE_BRACKETED = new RegExp(String.raw`的\s*【\s*(${NAME})\s*(?:[（(][^（）()【】]*[)）]\s*)?】\s*(?:[（(][^（）()]*[)）]\s*)?正在`, 'u');
 // "快件交给<name>，正在派送途中（联系电话：<phone>）", "指定：<name>(<phone>)派送".
 const HANDED_TO = new RegExp(String.raw`交给\s*(${NAME})\s*[，,]\s*正在派送|指定\s*[:：]\s*(${NAME})\s*(?=[（(][^（）()]*[)）]\s*派送)`, 'u');
 // "<site>【<name>,<phone>】正在为您派件", "<site>（<name>，<phone>）正在派件": a name right before a mobile in one bracket.

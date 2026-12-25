@@ -26,6 +26,7 @@ describe('the courier a sentence names', () => {
     [`【示例站】的业务员 【*** ${PHONE}】正在派件`, { phone: PHONE }],
     [`【示例站】已出库,配送中,配送员为：***, 联系电话： ${PHONE}`, { phone: PHONE }],
     [`示例站 的【示例某】（${PHONE}）正在派件`, { name: '示例某', phone: PHONE }],
+    [`【样本市】【示例站】的【示例某（${PHONE}）】正在派件`, { name: '示例某', phone: PHONE }],
     ['Your package is on the way; the courier is 【EXP-Example Courier，500000000】, please be patient.', { name: 'EXP-Example Courier', phone: '500000000' }],
     [`Out for delivery, the courier is 【Example Courier，${PHONE}】, please wait`, { name: 'Example Courier', phone: PHONE }],
     ['【Villa Uno】【SITE-Sur.pdv】El mensajero de J&T Express Mensajero Ejemplo está en camino a tu domicilio. Si requieres mayor información, contáctanos al 5500000000', { name: 'Mensajero Ejemplo' }],
