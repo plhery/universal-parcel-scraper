@@ -73,6 +73,8 @@ numbers `shouwu-1` offers.
   that same return.
   iMile's return centre says the return as "【…】Shipment returned." and closes the order seconds
   later: both are the return under way. The order closed alone is a problem that names no return.
+- iMile's round ends with its driver's reason in angle brackets, hours before the parcel is "Back To
+  DS". "<Route not completed>" is no attempt: the parcel is in transit again, back at the station too.
 - Shouwu's status turns Delivered once the last mile leaves the parcel at a pickup point, as iMile
   in Germany and DPD in France do. While that scan is the newest, the parcel waits there: the
   recipient's collection has a scan of its own.
