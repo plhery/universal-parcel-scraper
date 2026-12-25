@@ -110,6 +110,27 @@ describe('Thailand Post history', () => {
     expect(viewerText(result)).not.toMatch(/Ann|Bob|Carl|000-000-0000|99999/);
   });
 
+  it('names who took the item without the address written before the name', () => {
+    const [last, ...before] = scans(DELIVERED, DOMESTIC);
+    const signed = (recipientName: string) => normalizeCarrierResult(parseThailandPostReply(reply(DOMESTIC,
+      [{ ...last, recipientName, dRelationName: null }, ...before]), DOMESTIC));
+    const result = signed('12/34 Example Road///Bob Example');
+    expect(result.signed_by).toBe('Bob Example');
+    expect(JSON.stringify(result)).not.toContain('Example Road');
+    expect(viewerText(result)).not.toMatch(/Bob|Example Road/);
+    expect(signed('12/34 Example Road///').signed_by).toBeUndefined();
+  });
+
+  it('names the officer of the last round only until the item moves on', () => {
+    const [, , round, onward] = scans(DELIVERED, DOMESTIC);
+    const out = { ...round, delivery_officer_name: 'Carl Example', delivery_officer_tel: '000-000-0000' };
+    const history = [out, ...scans(DELIVERED, DOMESTIC).slice(3)];
+    const later = Number(round!.createDate) + 3_600_000;
+    const officer = (rows: Scan[]) => { const { courier_name, courier_phone } = parseThailandPostReply(reply(DOMESTIC, rows), DOMESTIC); return [courier_name, courier_phone]; };
+    expect(officer(history)).toEqual(['Carl Example', '000-000-0000']);
+    expect(officer([{ ...onward, createDate: later }, ...history])).toEqual([undefined, undefined]);
+  });
+
   it('orders comparable instants newest first and drops repeated scans', () => {
     const shuffled = [...scans(DELIVERED, DOMESTIC)].reverse();
     shuffled.push(shuffled[0]!);

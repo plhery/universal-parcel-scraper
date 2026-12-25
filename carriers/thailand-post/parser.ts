@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
@@ -102,8 +103,8 @@ function scan(raw: unknown, number: string): Scan {
   const group = typeof raw.statusGroup === 'number' ? raw.statusGroup : null;
   // The delivery result of a final delivery: the addressee's, or the sender's after a return.
   const result = cleanScalar(raw.dStatusCode, 8);
-  // On a final delivery, who took the item, with their relation to the addressee.
-  const taker = code === FINAL_DELIVERY ? nameOf(raw.recipientName) : '';
+  // On a final delivery, who took the item, with their relation to the addressee. An address can stand before the name.
+  const taker = code === FINAL_DELIVERY ? nameOf(typeof raw.recipientName === 'string' ? raw.recipientName.replace(/^.*\/{3}/su, '') : '') : '';
   const relation = taker ? nameOf(raw.dRelationName) : '';
   return {
     event: {
@@ -201,7 +202,8 @@ export function parseThailandPostReply(text: string, requested: string): Carrier
   const receiver = unique.find((row) => row.addressee)?.addressee;
   const postcode = unique.find((row) => row.postcode)?.postcode;
   const sender = unique.find((row) => row.sender)?.sender;
-  const officer = unique.find((row) => row.officer)?.officer;
+  // An item that moved on from a round has another officer, or none yet.
+  const officer = unique.slice(0, sinceLastMove(unique.map(({ event }) => event)).length).find((row) => row.officer)?.officer;
   const inward = unique.find(({ event }) => INWARD.has(event.provider_code!) && thailandPostForeignOffice(event.location));
   const destination = (inward ? countryCode(thailandPostForeignOffice(inward.event.location)!) : null)
     ?? unique.find((row) => row.destination)?.destination;

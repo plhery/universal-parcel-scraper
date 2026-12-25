@@ -49,8 +49,9 @@ No key, session or browser is needed.
   utility row and other codes depend on the rest of the scan, so it does not answer them.
 - The addressee's name is read into `receiver_name`, their postcode into `receiver_address`, and the
   name a final delivery to the addressee records into `signed_by`, with the taker's relation in
-  brackets. The scan that takes the item out for delivery adds the delivery officer's name and phone
-  in brackets, and the newest scan that has them gives `courier_name` and `courier_phone`. The
+  brackets. An address can stand before that name, closed by `///`, and is left out. The scan that
+  takes the item out for delivery adds the delivery officer's name and phone in brackets, and the
+  newest scan that has them gives `courier_name` and `courier_phone`, until the item moves on. The
   sender's name is `sender_name`. Both parties' phones, the signature and photo, the office phone and
   staff identifiers are not read. The signature and location endpoints are not called.
 - A Thai scan keeps its office's coordinates as its point. A final delivery's are left out: they
