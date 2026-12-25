@@ -80,16 +80,16 @@ describe('PDU guest adapter', () => {
       signedPhoto: false, trackCnTime: '', trackDescription, trackRealTime, trackStatus, trackTimeZone: 'UTC-6',
     });
     const history = [
-      scan('DELIVERY_EXCEPTION', 'FAILED', '2026-03-12 14:06:44'),
-      scan('TRANSIT', 'COORDINATE', '2026-03-12 14:05:46'),
-      scan('DELIVERY', 'INROUTE', '2026-03-12 09:02:42'),
-      scan('FINAL_COLLECTING', 'INMOOVIN', '2026-03-11 11:22:37'),
-      scan('TRANSIT', 'FIRSTWAREHOUSEENTRY', '2026-03-11 11:22:37'),
-      scan('COLLECTING', 'CUSTOMSREALEASE', '2026-03-11 10:13:11'),
-      scan('COLLECTING', 'CUSTOMSCLEARED', '2026-03-10 23:57:55'),
-      scan('COLLECTING', 'CUSTOMSENTRY', '2026-03-10 21:51:39'),
-      scan('TRANSIT', 'OUTCOUNTRY', '2026-02-27 04:25:59'),
-      scan('TRANSIT', 'PREPARE', '2026-02-27 04:25:58'),
+      scan('DELIVERY_EXCEPTION', 'FAILED', '2026-03-17 15:01:00'),
+      scan('TRANSIT', 'COORDINATE', '2026-03-17 15:00:00'),
+      scan('DELIVERY', 'INROUTE', '2026-03-17 08:30:00'),
+      scan('FINAL_COLLECTING', 'INMOOVIN', '2026-03-16 12:00:00'),
+      scan('TRANSIT', 'FIRSTWAREHOUSEENTRY', '2026-03-16 12:00:00'),
+      scan('COLLECTING', 'CUSTOMSREALEASE', '2026-03-16 10:30:00'),
+      scan('COLLECTING', 'CUSTOMSCLEARED', '2026-03-16 09:00:00'),
+      scan('COLLECTING', 'CUSTOMSENTRY', '2026-03-15 20:00:00'),
+      scan('TRANSIT', 'OUTCOUNTRY', '2026-03-04 05:00:05'),
+      scan('TRANSIT', 'PREPARE', '2026-03-04 05:00:00'),
     ];
     const reply = (state: string, scans: ReturnType<typeof scan>[]) => changed(d => {
       const track = d.data.orderTracks[0];
@@ -112,10 +112,10 @@ describe('PDU guest adapter', () => {
       ['On its way to the destination country', 'OUTCOUNTRY', 'in_transit'],
       ['Shipment being prepared', 'PREPARE', 'registered'],
     ]);
-    expect(failed.events![0]).toMatchObject({ time: '2026-03-12T14:06:44-06:00', provider_code: 'DELIVERY_EXCEPTION' });
+    expect(failed.events![0]).toMatchObject({ time: '2026-03-17T15:01:00-06:00', provider_code: 'DELIVERY_EXCEPTION' });
     expect(failed.events![0]!.location).toBeUndefined();
     // The cancellation after a failed round stays under the state PDU files it in.
-    const cancelled = parsePdu(reply('TRANSIT', [scan('TRANSIT', 'CANCEL', '2026-03-12 22:49:16'), ...history]), NUMBER);
+    const cancelled = parsePdu(reply('TRANSIT', [scan('TRANSIT', 'CANCEL', '2026-03-17 21:00:00'), ...history]), NUMBER);
     expect(cancelled).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Delivery cancelled' });
     // A problem the parcel's state names, under a scan that is no failed attempt, still decides.
     expect(parsePdu(reply('DELIVERY_EXCEPTION', history.slice(1)), NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery Exception' });
