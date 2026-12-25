@@ -111,7 +111,7 @@ const sharedShortNames = new Set(['korea', 'china', 'congo']);
 // Apple's ICU (Safari, iOS) calls CN "China mainland" in every language; carriers write "China".
 const chinaNames = new Map([['en', 'China'], ['de', 'China'], ['fr', 'Chine'], ['it', 'Cina'], ['es', 'China'], ['pt', 'China'], ['pl', 'Chiny'], ['uk', 'Китай']]);
 // "Mexico City" is a city, not Mexico followed by one.
-const settlementWords = new Set(['city', 'town', 'ville', 'stadt', 'ciudad', 'cidade', 'citta']);
+const settlementWords = new Set(['city', 'town', 'ville', 'stadt', 'ciudad', 'cidade', 'citta', 'center', 'centre']);
 // A US military post office: the Army, Fleet or Diplomatic Post Office ("APO, AE 09001",
 // "FPO AP") of the Armed Forces Americas, Europe or Pacific.
 const MILITARY_POST_OFFICE = /(?:^|[\s,;|(])[ADF]PO[\s,;]+A[AEP](?:\s+\d{5}(?:-\d{4})?)?$/i;
@@ -238,8 +238,27 @@ function dashCountry(part: string): string | null {
  */
 export function trackingPlace(location: string, context: PlaceContext = {}): TrackingPlace {
   const written = writtenPlace(location, context);
-  return context.placed && written.country && written.country !== context.placed
-    ? { country: context.placed, place: location.trim() } : written;
+  const { placed } = context;
+  if (!placed) return written;
+  const { country, place } = written.country && written.country !== placed ? { country: placed, place: location.trim() } : written;
+  const rest = withoutOwnCountry(place, country, placed);
+  return { country: rest === place ? country : placed, place: capitalized(rest) };
+}
+
+/**
+ * A place without the name of the country it is in, where it says that country a second time after a state's code
+ * ("Mississauga ON Canada, Canada") or first, before a place the gazetteer found there ("China, Transit Center").
+ */
+function withoutOwnCountry(place: string, country: string | null, placed: string): string {
+  const again = country && /^(.*\b([A-Z]{2,3}))\s+(\p{L}[\p{L} ]*)$/u.exec(place);
+  if (again && (subdivisionOf(country, again[2]!) || australianState(country, again[2]!)) && namedCountry(again[3]!, true) === country) return again[1]!;
+  const first = !country || country === placed ? /^([^,;|()[\]]+),\s*(\p{L}.{3,})$/u.exec(place) : null;
+  return first && namedCountry(first[1]!.trim(), true) === placed ? first[2]! : place;
+}
+
+/** A place written without one capital ("shen zhen", "grâce-hollogne"), with one at each word. */
+function capitalized(place: string): string {
+  return /^(?=.*\p{Ll})(?!.*\.\p{L})[\p{Ll}\p{M}\s'’.-]+$/u.test(place) ? place.replace(/(?<![\p{L}\p{M}'’])\p{Ll}/gu, (letter) => letter.toUpperCase()) : place;
 }
 
 /**
