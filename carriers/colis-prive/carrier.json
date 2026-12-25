@@ -68,7 +68,8 @@
       "office_opening_hours",
       "sender_name",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -78,7 +79,8 @@
       "pickup_point_address",
       "sender_name",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "discarded": [
       "office_opening_hours"

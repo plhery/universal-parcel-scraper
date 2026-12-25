@@ -38,7 +38,8 @@
     "service_name",
     "delivery_partner",
     "weight",
-    "sender_name"
+    "sender_name",
+    "destination_country"
   ],
   "portal": {
     "url": "https://shiprocket.co/tracking/{trackingNumber}",
