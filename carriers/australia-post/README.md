@@ -188,8 +188,10 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   exist and disagree, the parse fails. Events are sorted by instant.
 - Scans relayed from the post abroad carry that office's wall clock labelled as UTC. When the reply
   crosses one border, they are read in the zone of the country the location names, its US state or
-  Canadian province, else the foreign country's single zone; otherwise the wall clock stays in
-  `local_time` and sorts on the zone the reply's other scans abroad keep. The scan identity policy
+  Canadian province, else the foreign country's single zone. The delivering office's arrival, round and
+  attempts (`INT-0032`, `INT-0074`, `INT-0036`) name the country alone: in one with several zones they
+  take the zone of the state or province the delivery or the collection scan names. Otherwise the wall
+  clock stays in `local_time` and sorts on the zone the reply's other scans abroad keep. The scan identity policy
   in `app.ts` (`relabelledFrom: 'UTC'`) lets such a scan take over the row stored under the label.
   The reply can list a scan abroad twice at one instant, by its town and country and by the country
   alone; the copy with the country alone is left out. The export clearance can come twice in one

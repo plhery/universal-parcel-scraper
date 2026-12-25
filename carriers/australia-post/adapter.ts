@@ -140,6 +140,19 @@ function gatewayClock(rawEvents: readonly unknown[], abroad: string | null): str
   return clocks.size === 1 ? [...clocks][0]! : null;
 }
 
+/** The scans of the office that delivers abroad, from the parcel's arrival there to its delivery. */
+const DELIVERY_OFFICE = new Set(['INT-0032', 'INT-0036', 'INT-0037', 'INT-0074', 'INT-0075']);
+/**
+ * The delivering office's clock in a destination with several zones: that of the state or province its scans name,
+ * when they agree. The delivery names its town, while the arrival there and the round before it name the country alone.
+ */
+function deliveryClock(rawEvents: readonly unknown[], abroad: string | null): string | null {
+  if (!abroad || zoneOfCountry(abroad)) return null;
+  const clocks = new Set(rawEvents.flatMap((raw) => isRecord(raw) && DELIVERY_OFFICE.has(clean(raw.eventCode, 64))
+    ? abroadZone(clean(raw.location, 200), abroad) ?? [] : []));
+  return clocks.size === 1 ? [...clocks][0]! : null;
+}
+
 /** Scans that leave the parcel at an Australian post office or parcel locker for collection. */
 const COLLECTION_SCANS = new Set(['DD-ER4', 'NT-ER4']);
 /** Deliveries left in a safe place, at the door. */
@@ -293,6 +306,7 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
   const zones = new Set<string>();
   const seen = new Set<string>();
   const gateway = gatewayClock(details.events, abroad);
+  const office = deliveryClock(details.events, abroad);
   const direct = !details.events.some((raw) => isRecord(raw) && CUSTOMS_ARRIVALS.has(clean(raw.eventCode, 64))
     && (placedIn(clean(raw.location, 200)) ?? abroad) !== abroad);
   for (const raw of details.events) {
@@ -307,7 +321,8 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
     const location = clean(raw.location, 200);
     if (!description) throw new SchemaError(PROVIDER, 'Australia Post returned an empty event');
     const arrival = offset ? arrivalZone(code, description, abroad, gateway, direct) : null;
-    const zone = arrival ?? (abroad && offset?.iso.endsWith('Z') ? abroadZone(location, abroad) : undefined);
+    const zone = arrival ?? (abroad && offset?.iso.endsWith('Z')
+      ? abroadZone(location, abroad) ?? (DELIVERY_OFFICE.has(code) ? office : null) : undefined);
     // The gateway's clock is customs' own: it adds no clock to those the scans abroad keep.
     if (zone && zone !== gateway) zones.add(zone);
     const at = arrival ? isoTime(String(raw.localeDateTime).replace(/(?:Z|[+-]\d{2}:?\d{2})$/, ''), arrival)

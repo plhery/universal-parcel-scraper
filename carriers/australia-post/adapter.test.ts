@@ -243,6 +243,7 @@ describe('Australia Post status codes and places', () => {
       scan('INT-0075', 'Awaiting collection at UNITED STATES OF AMERICA', 'EXAMPLE CITY CA', '2026-06-12T08:06:00Z', 'Delivered'),
       scan('INT-0036', 'Unsuccessful delivery - Addressee not available', 'UNITED STATES OF AMERICA', '2026-06-11T11:39:00Z'),
       scan('INT-0074', 'Onboard for delivery', 'UNITED STATES OF AMERICA', '2026-06-11T06:10:00Z'),
+      scan('INT-0071', 'Arrived at facility', 'UNITED STATES OF AMERICA', '2026-06-09T11:17:00Z'),
       scan('INT-0031', 'Item received into Customs for clearance', 'EXAMPLE PORT (US), UNITED STATES OF AMERICA', '2026-06-09T11:14:00-07:00'),
       scan('INT-0008', 'Cleared and awaiting international departure', 'MELBOURNE VIC', '2026-06-06T17:41:25+10:00'),
     ];
@@ -251,9 +252,11 @@ describe('Australia Post status codes and places', () => {
       // Labelled 11:22Z and 08:06Z: the wall clock of a Californian office.
       ['2026-06-12T11:22:00-07:00', 'delivered'],
       ['2026-06-12T08:06:00-07:00', 'ready_for_pickup'],
-      // Only the country, which keeps several clocks.
-      ['local 2026-06-11T11:39:00', 'failed_attempt'],
-      ['local 2026-06-11T06:10:00', 'out_for_delivery'],
+      // Only the country, which keeps several clocks: the delivering office's, as its other scans name its state.
+      ['2026-06-11T11:39:00-07:00', 'failed_attempt'],
+      ['2026-06-11T06:10:00-07:00', 'out_for_delivery'],
+      // Another office of that country, on a clock nothing tells.
+      ['local 2026-06-09T11:17:00', 'in_transit'],
       ['2026-06-09T11:14:00-07:00', 'customs'],
       ['2026-06-06T17:41:25+10:00', 'in_transit'],
     ]);
@@ -261,9 +264,18 @@ describe('Australia Post status codes and places', () => {
       last_update: '2026-06-12T11:22:00-07:00', destination_country: 'US' });
     expect(result).not.toHaveProperty('pickup_point');
 
-    const unplaced = journey('US', [{ ...events[0]!, location: 'UNITED STATES OF AMERICA' }, ...events.slice(1)]);
+    const unplaced = journey('US', [{ ...events[0]!, location: 'UNITED STATES OF AMERICA' }, ...events.slice(2)]);
     expect(unplaced).toMatchObject({ last_update: null, last_update_local: '2026-06-12T11:22:00' });
     expect(unplaced.delivered_at).toBeUndefined();
+    // The delivering office stands on its own clock, not the gateway's at the other end of the country.
+    const across = journey('US', [
+      scan('INT-0037', 'Delivered', 'EXAMPLE CITY NY', '2026-06-12T08:46:00Z', 'Delivered'),
+      scan('INT-0074', 'Onboard for delivery', 'UNITED STATES OF AMERICA', '2026-06-12T06:10:00Z'),
+      scan('INT-0032', 'Arrived at local facility for delivery', 'UNITED STATES OF AMERICA', '2026-06-12T05:32:00Z'),
+      scan('INT-0035', 'Received by postal carrier for delivery', 'EXAMPLE PORT (US), UNITED STATES OF AMERICA', '2026-06-09T01:41:00-07:00'),
+    ]);
+    expect(across.events?.map((event) => event.time)).toEqual(
+      ['2026-06-12T08:46:00-04:00', '2026-06-12T06:10:00-04:00', '2026-06-12T05:32:00-04:00', '2026-06-09T01:41:00-07:00']);
     expect(journey('NL', [scan('INT-0037', 'Delivered', 'EXAMPLE CITY', '2026-06-12T11:22:00Z', 'Delivered')]).events?.[0]?.time)
       .toBe('2026-06-12T11:22:00+02:00');
     // One arrival listed twice at one instant, by its country alone and by its town and country, is one scan.
