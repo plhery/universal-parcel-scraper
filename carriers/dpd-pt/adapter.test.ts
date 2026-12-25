@@ -325,6 +325,11 @@ describe('DPD Portugal tracking adapter', () => {
     const portuguese = page('not-found').replace('No results were found for', 'Não encontrámos resultados para')
       .replace('Nº de encomenda: ', 'Nº de encomenda');
     expect(() => parseDpdPt(portuguese, UNKNOWN)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
+    // Its later wording ends with a full stop; the same words about another number say nothing of this one.
+    const later = page('not-found').replace(`No results were found for ${UNKNOWN}`, `Não foram encontrados resultados para ${UNKNOWN}.`);
+    expect(later).toContain('Não foram encontrados');
+    expect(() => parseDpdPt(later, UNKNOWN)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseDpdPt(later.replace(`${UNKNOWN}.`, `${UNKNOWN}7.`), UNKNOWN)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     // The page answers some references with an empty table and neither scans nor a notice.
     expect(() => parseDpdPt(history(), DELIVERED)).toThrowError(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });

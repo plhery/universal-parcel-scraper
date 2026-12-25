@@ -20,8 +20,8 @@ export const PROVIDER = 'DPD Portugal';
 export const DPD_PT_MAX_BYTES = 1024 * 1024;
 
 const LABEL = 'Nº de encomenda';
-// The page words its notice in English or in Portuguese.
-const NOT_FOUND = ['No results were found for', 'Não encontrámos resultados para'];
+// The page words its notice in English or in Portuguese, the latest wording with a full stop.
+const NOT_FOUND = ['No results were found for', 'Não encontrámos resultados para', 'Não foram encontrados resultados para'];
 const HEADERS = ['Código', 'Data', 'Hora', 'Descrição', 'Comentário', 'Localização'];
 const CODE = /^[A-Z0-9]{1,8}$/;
 const DATE = /^(\d{2})-(\d{2})-(\d{4})$/;
@@ -165,7 +165,7 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
   const absent = root.find('.current-status-notfound');
   if (absent.length) {
     const notice = clean(absent.find('strong').first().text(), 120);
-    if (NOT_FOUND.some(words => notice === `${words} ${number}`)) throw new NotFoundError(PROVIDER);
+    if (NOT_FOUND.some(words => notice.replace(/\.$/, '') === `${words} ${number}`)) throw new NotFoundError(PROVIDER);
     throw new SchemaError(PROVIDER, 'DPD Portugal changed its not-found notice');
   }
   const table = root.find('table');
