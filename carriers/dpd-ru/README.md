@@ -28,8 +28,8 @@ adapter.
   `local_time`. Rows of one day keep the tracker's order.
 - The town in parentheses at the end of a wording becomes the event's location.
 - A delivered order also lists its parcels with the delivery's wall clock; when that is one
-  clock on the day of the last row, the delivery event takes it. Its masked recipient is not
-  kept.
+  clock on the day of the last row, the delivery event takes it. The recipient stands there
+  too, masked but for the initials (`receiver_name`).
 - An order that goes on under another order, a return or a new address, ends with "Доставка
   по другому заказу". When the current status names a return number, that event is a return.
 - The shipment table's delivery date is the estimate while the order is on its way. Its

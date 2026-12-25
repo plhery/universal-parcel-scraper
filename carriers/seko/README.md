@@ -47,7 +47,8 @@ OmniParcel tracker, which its server renders too.
   clock than the scans and is not read. Its scans are staged by the wordings of SEKO's
   OmniParcel code list, which the tracker shows without their codes, and the shared rules.
 - OmniParcel's summary gives the service and the weight in kilograms, both kept. Its order
-  references and the last-mile courier's link are not.
+  references are not. A last-mile scan links its courier's tracking page for the same number,
+  which names GoPeople as the delivery partner; another courier's link has not been seen.
 - SEKO's tracker also answers booking references and short partial inputs with the shipments
   that match them, so the adapter sends only whole numbers of eight to twenty letters and
   digits with a run of seven digits.
@@ -56,8 +57,7 @@ OmniParcel tracker, which its server renders too.
 
 - OmniParcel's consignment numbers and package barcodes of the API guide's layouts are asked of
   SEKO's page, which knows only the ones SEKO moves itself.
-- Neither page names a last-mile partner from the catalog or a hand-off number. OmniParcel's
-  links its courier's tracking page for the same number.
+- Neither page gives a hand-off number, and SEKO's names no last-mile partner.
 
 ## Numbers
 

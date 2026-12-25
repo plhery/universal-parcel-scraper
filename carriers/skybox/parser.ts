@@ -22,6 +22,8 @@ const CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required!|Access Denied)|g-recaptcha|h-captcha|The requested URL was rejected|Request Rejected/i;
 // The whole message the fragment shows for a number the tracker does not know.
 const NOT_FOUND = 'The tracking number does not exists';
+// The card's weight, "1.00 Lbs".
+const POUNDS = /^(\d{1,5}(?:\.\d{1,3})?) Lbs?$/i;
 const MAX_EVENTS = 200;
 
 /** A number for SkyBox's tracker: twelve digits, with or without the dash it prints after the fourth. */
@@ -79,7 +81,7 @@ function eventsOf($: CheerioAPI): CarrierEvent[] {
  * date, the suite, the origin, the destination, the consignee, the weight and
  * the items, a status bar and the tracking table. SkyBox's number must be the
  * one asked. An unknown number has the skybill id 0, one message and no card.
- * The tracking table and the consignee are kept.
+ * The tracking table, the consignee, their town and the weight are kept.
  */
 export function parseSkybox(html: string, raw: string): CarrierResult {
   const number = normalizeSkyboxNumber(raw);
@@ -111,6 +113,8 @@ export function parseSkybox(html: string, raw: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const consignee = field($, 'trackinginfosearch-lblConsignee');
+  const destination = field($, 'trackinginfosearch-lblDestination') ?? '';
+  const pounds = Number(POUNDS.exec(field($, 'trackinginfosearch-lblWeight') ?? '')?.[1] ?? 0);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -119,6 +123,8 @@ export function parseSkybox(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...(consignee ? { receiver_name: consignee } : {}),
+    ...(/\p{L}/u.test(destination) ? { receiver_address: destination } : {}),
+    ...(pounds > 0 ? { weight_kg: Number((pounds * 0.45359237).toFixed(3)) } : {}),
     events,
   };
 }

@@ -24,7 +24,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.coretrails.com/home/{trackingNumber}",
@@ -42,11 +43,10 @@
       "status",
       "history",
       "location",
-      "eta"
-    ],
-    "discarded": [
+      "eta",
       "recipient_address"
     ],
+    "discarded": [],
     "unavailable": [
       "offset_timestamps",
       "proof_of_delivery",

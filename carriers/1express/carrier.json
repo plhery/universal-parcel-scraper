@@ -29,7 +29,8 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.com1logistics.com/tracking.html?trackNo={trackingNumber}",
@@ -51,13 +52,13 @@
       "provider_code",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "driver_name"
     ],
     "discarded": [
       "order_reference",
       "weight",
       "remarks",
-      "driver_name",
       "proof_of_delivery",
       "signature"
     ],

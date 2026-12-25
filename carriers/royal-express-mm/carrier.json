@@ -27,7 +27,11 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://royalx.net/tracking",
@@ -48,14 +52,14 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "recipient_address",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
-      "origin",
-      "destination",
-      "sender_name",
-      "recipient_name",
-      "signatory"
+      "origin"
     ],
     "unavailable": [
       "eta",

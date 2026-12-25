@@ -25,6 +25,7 @@ page on vietanexpress.com.
 - The current stage is the destination courier's newest row once there is one, since the courier
   holds the parcel after the handover: Viet An can write a customs update after the delivery.
   A status the summary sets wins; until then it reads "Updating".
+- The summary's destination, `LONDON - United Kingdom`, gives the recipient's town and the country.
 - Times are wall clocks at the row's place, returned as `local_time` for the facade to date by
   that place or the destination.
 

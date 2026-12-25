@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.uxtracking.com/tracking.asp",
@@ -49,12 +50,12 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "weight"
     ],
     "discarded": [
       "flight_bookings",
-      "pieces",
-      "weight"
+      "pieces"
     ],
     "unavailable": []
   },

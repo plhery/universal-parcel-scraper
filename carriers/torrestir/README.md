@@ -33,9 +33,10 @@ renders for one tracking code.
   rules. `Devolvido` is a parcel brought back to the warehouse from a delivery round, which then
   goes out again, so it is a failed attempt rather than a return to the sender.
 - The estimate's day and its window, `14:00 / 14:30`, are kept until the delivery, the window
-  as a wall clock like the scans'. The customer that booked the shipment and its reference, the
-  guia, the origin and destination towns and the parcel and pallet counts are not kept. The
-  progress bar is not read.
+  as a wall clock like the scans'. The destination town is the recipient's address, as the page
+  gives no name and no street. The customer that booked the shipment can be another haulier, so
+  it is not kept as the sender; its reference, the guia, the origin and the parcel and pallet
+  counts are not kept either. The progress bar is not read.
 - The page names no other carrier or number, so there is no hand-off.
 
 ## Limitations

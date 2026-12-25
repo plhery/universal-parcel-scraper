@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { parseChinz } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'CR122430';
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
@@ -22,6 +23,27 @@ describe('Chinz Logistics guest tracking', () => {
     data.data[0].trackparcels = { SYNTHETICPIECE: [] };
     const result = parseChinz(data, NUMBER);
     expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: '您的快件已签收', history_truncated: true });
+  });
+
+  it("reads YTO's number, its courier and signer, and the recipient's town", () => {
+    const data = fixture('order'), order = data.data[0];
+    Object.assign(order, { transform_sn: 'YTG000000000001', province_id: '样例省', city_id: '示例市' });
+    order.logicinfo.push(
+      { order_status: -1, info_status: 'SENT_SCAN', created_at: '2025-05-03 09:00:00', message: '【样例省示例市】的张样例（13800000000）正在派件（有事先呼我，勿找平台）！如有疑问请联系网点:0580-0000000。' },
+      { order_status: -1, info_status: 'SIGNED', created_at: '2025-05-03 17:33:52', message: '您的快件已签收，签收人: 李示例。如有疑问请联系快递员: 13800000000。' });
+    const result = parseChinz(data, NUMBER);
+    expect(result).toMatchObject({ delivery_carrier: 'yto', delivery_tracking_number: 'YTG000000000001', receiver_address: '样例省 示例市',
+      courier_name: '张样例', courier_phone: '13800000000', signed_by: '李示例' });
+    expect(viewerText(result)).not.toMatch(/张样例|李示例|13800000000/);
+  });
+
+  it('gives no partner, town, courier or signer that the order does not name', () => {
+    for (const value of ['', '***', NUMBER, '123', 7, null]) {
+      const data = fixture('order');
+      Object.assign(data.data[0], { transform_sn: value, province_id: null, city_id: '-' });
+      const result = parseChinz(data, NUMBER);
+      for (const field of ['delivery_carrier', 'delivery_tracking_number', 'receiver_address', 'courier_name', 'signed_by']) expect(result).not.toHaveProperty(field);
+    }
   });
 
   it('distinguishes the upstream miss from unknown envelope errors and mismatches', () => {

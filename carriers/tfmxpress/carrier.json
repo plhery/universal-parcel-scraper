@@ -27,7 +27,8 @@
     "history",
     "location",
     "eta",
-    "delivered_at"
+    "delivered_at",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.ezyfms.com/tfm/Tracker.asp?CN={trackingNumber}",
@@ -46,11 +47,11 @@
       "history",
       "location",
       "eta",
-      "delivered_at"
+      "delivered_at",
+      "signatory"
     ],
     "discarded": [
-      "proof_of_delivery",
-      "signatory"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "offset_timestamps",

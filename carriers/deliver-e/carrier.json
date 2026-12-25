@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "eta"
   ],
   "portal": {
     "url": "https://www.deliver-e.com/ecomtracking?axb={trackingNumber}",
@@ -49,7 +50,8 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "eta"
     ],
     "discarded": [
       "flight",

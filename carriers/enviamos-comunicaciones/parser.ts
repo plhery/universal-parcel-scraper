@@ -32,6 +32,13 @@ export function parseTracking(body: string, number: string): CarrierResult {
   if (details.length !== 1) throw new SchemaError(provider, 'Enviamos omitted its shipment details');
   const field = (label: string) => clean(details.children('.row').children('.col-sm-4')
     .filter((_, element) => clean($(element).text()) === label).next('.col-sm-8').text());
+  const filled = (value: string) => /[\p{L}\d]/u.test(value) ? value : '';
+  // "Destino" gives the street, then the town and its department on a second line.
+  const [street, town] = (details.children('.row').children('.col-sm-4')
+    .filter((_, element) => clean($(element).text()) === 'Destino').next('.col-sm-8').html() ?? '')
+    .split(/<br\s*\/?>/i).map(line => filled(clean(load(line).text(), 200)));
+  const sender = filled(field('Remitente').slice(0, 120));
+  const receiver = filled(field('Destinatario').slice(0, 120));
   const titleGuide = clean(details.find('h3 > span.color-rojo').text()).toUpperCase();
   if (titleGuide !== number.toUpperCase() || field('Código').toUpperCase() !== titleGuide) {
     throw new IndeterminateError(provider, 'Enviamos returned a different guide');
@@ -52,6 +59,9 @@ export function parseTracking(body: string, number: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map', last_status_text: status }),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: [street, town].filter(Boolean).join('\n') } : {}),
     ...(events.length ? { events } : { summary_only: true }),
   };
 }

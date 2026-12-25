@@ -7,7 +7,7 @@ passes, and recognition asks its tracker: other carriers' eleven digits can look
 
 ## Retrieval
 
-The adapter submits the guest form and checks the eight-digit serial on the result. It reads the dated shipment history, using the piece count on a movement to distinguish parts of a consignment that move at the same time. Times remain as printed. A shipment history entry can confirm delivery. The schedules in their separate panel describe flights and are excluded from the parcel history.
+The adapter submits the guest form and checks the eight-digit serial on the result. It reads the dated shipment history, using the piece count on a movement to distinguish parts of a consignment that move at the same time. The weight is the one of the newest movement of every piece. Times remain as printed. A shipment history entry can confirm delivery. The schedules in their separate panel describe flights and are excluded from the parcel history.
 
 ## Testing
 

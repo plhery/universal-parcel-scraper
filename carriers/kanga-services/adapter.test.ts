@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { pegasusResultUrl, pegasusSearchUrl } from '../tas-courier/pegasus.js';
 import { adapter, TENANT } from './adapter.js';
 import catalog from './carrier.json' with { type: 'json' };
@@ -49,6 +50,18 @@ describe('Kanga Services', () => {
       [`${pegasusResultUrl(TENANT)}?add_event=1&r18p01=${NUMBER}&having=1`, SESSION],
     ]);
     expect(pegasusSearchUrl(TENANT)).toBe('https://web.kanga.gr/pegasus/courier04/search00.php');
+  });
+
+  it('names the sender and, once delivered, who delivered from its list\'s columns', async () => {
+    for (const title of ['Αποστολέας', 'Υπεύθυνος παράδοσης']) expect(missing).toContain(title);
+    const page = (statuses?: readonly [string, string]) => delivered(NUMBER, statuses).replace('title="Παραλήπτης"><span>ΠΑΡΑΛΗΠΤΗΣ **********', 'title="Αποστολέας"><span>ΑΠΟΣΤΟΛΕΑΣ ΑΕ');
+    const result = await adapter(environment(site(page()))).track({ number: NUMBER });
+    expect(result).toMatchObject({ sender_name: 'ΑΠΟΣΤΟΛΕΑΣ ΑΕ', courier_name: 'ΟΔΗΓΟΣ' });
+    expect(result).not.toHaveProperty('receiver_name');
+    expect(viewerText(result)).not.toContain('ΟΔΗΓΟΣ');
+    const waiting = await adapter(environment(site(page(['ΑΦΙΞΗ ΣΕ ΚΑΤΑΣΤΗΜΑ ACS', 'ΑΡΝΗΣΗ ΠΑΡΑΛΑΒΗΣ'])))).track({ number: NUMBER });
+    expect(waiting).toMatchObject({ current_stage: 'exception' });
+    expect(waiting).not.toHaveProperty('courier_name');
   });
 
   it('stages its wordings by its map and keeps the stage before a note', async () => {

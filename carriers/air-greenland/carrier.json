@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "signed_by"
   ],
   "portal": {
     "url": "https://airgreenland.com/cargo/tracking-awb/",
@@ -45,7 +46,8 @@
       "status",
       "history",
       "location",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [

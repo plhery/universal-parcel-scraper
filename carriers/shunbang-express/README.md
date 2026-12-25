@@ -26,8 +26,9 @@ United States and handing parcels to local carriers. Its site is shunbang.vip.
 
 ## Limitations
 
-- The rows name no place. The last-mile number, the delivery carrier the page's More info asks for, the order number
-  and the transit days are not read.
+- The rows name no place. The page holds the last-mile number, which is read, and asks another address for that
+  carrier's name, which is not asked: detection names it from the number. The order number and the transit days are
+  not read.
 - No delivery estimate or weight.
 
 ## Numbers

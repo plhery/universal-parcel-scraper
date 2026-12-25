@@ -24,7 +24,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "location"
+    "location",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://app.conexionesempresariales.com/rastreo/?txtguia={trackingNumber}",
@@ -41,12 +43,11 @@
     "scraped": [
       "status",
       "location",
-      "delivery_date"
-    ],
-    "discarded": [
+      "delivery_date",
       "recipient_name",
       "recipient_address"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

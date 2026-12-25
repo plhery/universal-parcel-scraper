@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CORETRAILS_API } from './adapter.js';
 import { coretrailsPlace, normalizeCoretrailsNumber, parseCoretrails } from './parser.js';
 import { statusMap } from './status.js';
@@ -87,8 +88,22 @@ describe('Coretrails replies', () => {
       location: 'Casper WY 82601', stage: 'accepted', stage_source: 'carrier_map' });
     // Every scan has a stage, and no time carries the server's GMT label as an instant.
     expect(result.events!.every((event) => event.stage && !event.time)).toBe(true);
-    // The recipient's post office box and the office's street address and hours stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/po box|ALLEGHENY|26884-|Mon-Fri|AM-/i);
+    // The scans name neither the recipient's post office box nor the office's street address and hours.
+    expect(JSON.stringify(result.events)).not.toMatch(/po box|ALLEGHENY|26884-|Mon-Fri|AM-/i);
+  });
+
+  it('gives the address a delivery scan names, once the shipment is delivered', () => {
+    const delivered = (location: string, scan: Partial<Scan> = {}, reply: Partial<Reply> = {}) => {
+      const [first, ...rest] = sample().shipping_events;
+      return parseCoretrails({ ...sample(), ...reply, shipping_events: [{ ...first!, location, ...scan }, ...rest] }, SAMPLE);
+    };
+    const result = delivered('12 example st, apt 3 , springfield, il, 62701-0014, US');
+    expect(result).toMatchObject({ receiver_address: '12 example st, apt 3\nspringfield, IL 62701-0014' });
+    expect(viewerText(result)).not.toMatch(/example st|62701-0014/);
+    for (const location of ['', 'SPRINGFIELD, IL 62701', 'springfield, il, 62701, US', 'DULLES VA DISTRIBUTION CENTER']) {
+      expect(delivered(location), location).not.toHaveProperty('receiver_address');
+    }
+    expect(delivered('12 example st, springfield, il, 62701, US', { content: 'Out for Delivery' }, { latest_status: 'IN_TRANSIT' })).not.toHaveProperty('receiver_address');
   });
 
   it('keeps a town, a state and a ZIP code, or a facility’s name, and leaves out other places', () => {

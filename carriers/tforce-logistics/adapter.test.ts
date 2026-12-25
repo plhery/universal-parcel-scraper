@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createTracker } from '../../facade/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TFORCE_TRACK, tforceLookupUrl, TForceTracker } from './adapter.js';
 import { parseTForce, tforceNumber } from './parser.js';
 
@@ -37,7 +38,9 @@ describe('TForce Logistics final mile tracker', () => {
   it('reads each row on the offset its zone names, with its postal code and its companion row\'s value', () => {
     const result = parseTForce(RETURNED, NUMBER, NOW);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
-      last_status_text: 'Return to Sender (Not Performed: RTS)', last_update: '2026-08-20T09:53:00-06:00', receiver_address: 'Grande Prairie, AB T8V 3R6' });
+      last_status_text: 'Return to Sender (Not Performed: RTS)', last_update: '2026-08-20T09:53:00-06:00', receiver_address: 'Grande Prairie, AB T8V 3R6', weight_kg: 0.254 });
+    expect(result).not.toHaveProperty('expected_delivery');
+    expect(parseTForce(RETURNED.replace(/0\.56\s+Lbs/, '0.56'), NUMBER, NOW)).not.toHaveProperty('weight_kg');
     expect(rows(result)).toEqual([
       ['2026-08-20T09:53:00-06:00', 'Return to Sender (Not Performed: RTS)', 'Grande Prairie, AB, T8V 3R6', 'returned'],
       ['2026-07-28T07:38:00-06:00', 'Received At Delivery Facility', 'Edmonton, AB, T6B 3E3', 'in_transit'],
@@ -67,6 +70,23 @@ describe('TForce Logistics final mile tracker', () => {
     expect(rows(parseTForce(html, NUMBER, NOW))).toEqual(rows(parseTForce(RETURNED, NUMBER, NOW)));
     expect(statusMapAnswer({ carrier: 'tforce-logistics', providerCode: null, description: 'Estimated Delivery Date' }))
       .toMatchObject({ kind: 'intentional_gap' });
+  });
+
+  it('dates the expected day from the newest scan, until a scan passes it or the package is delivered', () => {
+    const line = (wording: string, value: string) => `<div class="row listable"><div class="col-xs-5 col-sm-3"><span>${wording}</span></div>`
+      + `<div class="col-xs-7 col-sm-3"><span>${value}</span></div><div class="col-xs-12 col-sm-3"><span></span></div></div>`;
+    const moving = withTime(RETURNED.replace('Return to Sender', 'Received At Delivery Facility').replace('Not Performed: RTS', ''), 'Aug 20 - 9:53 AM MDT', 'Dec 30 - 9:05 AM PST');
+    const read = (html: string, ...above: string[]) =>
+      parseTForce(html.replace('<div class="row listable">', `${above.join('')}<div class="row listable">`), NUMBER, new Date('2026-12-31T12:00:00Z'));
+    expect(read(moving, line('Expected By', 'December 31'))).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-12-31' });
+    expect(read(moving, line('Estimated Delivery Date', 'January 4'))).toMatchObject({ expected_delivery: '2027-01-04' });
+    for (const day of ['December 29', 'February 30', 'Soon', '']) expect(read(moving, line('Expected By', day)), day).not.toHaveProperty('expected_delivery');
+
+    const delivered = read(moving, line('Expected By', 'December 31'), line('Delivered Time', 'Dec 30 - 5:10 PM PST'), line('Delivered To', 'Example porch'));
+    expect(delivered).toMatchObject({ current_stage: 'delivered', delivery_note: 'Example porch' });
+    expect(delivered).not.toHaveProperty('expected_delivery');
+    expect(viewerText(delivered)).not.toContain('Example porch');
+    expect(read(moving, line('Delivered To', 'Example porch'))).not.toHaveProperty('delivery_note');
   });
 
   it('keeps the reason an exception prints in its place column, and no system or place as a reason', () => {

@@ -39,6 +39,8 @@ the lookup its tracking page makes.
 ## Limitations
 
 - No scan times, weight, delivery estimate or delivery time.
+- The reply has fields for an international waybill's recipient and estimated day. They were
+  empty in every reply seen, so they are not read.
 - SAT reuses waybill numbers, so a number answers for the newest waybill that carries it.
 
 ## Numbers

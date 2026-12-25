@@ -27,7 +27,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "eta"
   ],
   "portal": {
     "url": "https://www.sol-track.com/{trackingNumber}",
@@ -41,11 +42,10 @@
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
       "eta"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

@@ -33,7 +33,9 @@
     "history",
     "location",
     "weight",
-    "destination_country"
+    "destination_country",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://4sides.ru/tracking?number={trackingNumber}",
@@ -59,7 +61,8 @@
       "weight",
       "destination_country",
       "signatory",
-      "destination"
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "item_category",

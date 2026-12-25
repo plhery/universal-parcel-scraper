@@ -196,19 +196,24 @@ function crewWindow($: CheerioAPI, today: string): string {
 /**
  * The page the tracker shows on the day while the crew is on its rounds: the
  * crew's first names, the stops before the customer's, today's window and a
- * map of the van. Only the window is kept; it is today's delivery under way.
+ * map of the van. The names and the window are kept; it is today's delivery
+ * under way.
  */
 function crewPage($: CheerioAPI, now: number): CarrierResult {
   const top = clean($('.hismo-top').text(), 400);
   const delivery = /^Your delivery crew\b/i.test(top);
   if (!delivery && !/^Your collection crew\b/i.test(top)) throw new SchemaError(PROVIDER, 'ArrowXL returned an unexpected crew page');
   const stage: Stage = delivery ? 'out_for_delivery' : 'registered';
+  // "Your delivery crew are <name> and <name>, they are currently on delivery number …".
+  const crew = delivery ? $('.hismo-top span.heading-weight').toArray().map((span) => clean($(span).text(), 60))
+    .filter((name) => /\p{L}/u.test(name)).slice(0, 4).join(' and ') : '';
   return {
     status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
     // The words the progress bar uses for that step.
     last_status_text: delivery ? 'Out for Delivery' : 'On the Road',
     last_update: null,
     expected_delivery: delivery ? crewWindow($, DateTime.fromMillis(now, { zone: ARROW_XL_ZONE }).toISODate()!) : null,
+    ...(crew ? { courier_name: crew } : {}),
     summary_only: true,
     events: [],
   };

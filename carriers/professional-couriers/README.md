@@ -38,7 +38,8 @@ rule claims either layout and the carrier needs explicit selection.
 
 ## Limitations
 
-The origin, destination, delivery date and acknowledgement in the details header are left out.
+Of the details header, the destination is the recipient's town; the origin, the delivery date and
+the acknowledgement, which says how the parcel was signed for and not by whom, are left out.
 Consignee and proof-of-delivery details are only given by the booking station.
 
 ## Links

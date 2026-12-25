@@ -29,10 +29,10 @@ Tracked through the lookup its tracking page makes.
 - Steps at an office name it in their additional information: taken into its depot, loaded on
   a line from it, unloaded at it, grouped or taken out of a group there. That office is the
   step's location.
-- The courier steps name the courier, and the delivery names whoever signed and may add a note.
-  None of that is kept, nor the line a parcel travels on.
+- The round names its courier, and the delivery whoever took the parcel, with a note at times. The
+  courier who collected it, the couriers' numbers and the line a parcel travels on are left out.
 - The newest step with a known state decides the current stage, and the delivery's clock is the
-  delivery time.
+  delivery time. A label printed again once the parcel has moved, after its delivery too, decides nothing.
 
 ## Limitations
 

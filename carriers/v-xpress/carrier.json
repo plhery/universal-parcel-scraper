@@ -26,7 +26,12 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "eta",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://vxpress.in/track-result-new/",
@@ -41,17 +46,19 @@
     "scraped": [
       "status",
       "history",
-      "signatory"
+      "signatory",
+      "eta",
+      "recipient_name",
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
-      "recipient_details",
       "shipper_details",
       "references",
       "proof_links",
       "mixed_locations",
       "administrative_updates",
-      "summary_clocks",
-      "eta"
+      "summary_clocks"
     ],
     "unavailable": []
   },

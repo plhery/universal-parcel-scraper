@@ -30,7 +30,9 @@
     "weight",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://app.accufrate.com/common/trackShipment.aspx?trackNo={trackingNumber}",
@@ -60,13 +62,14 @@
       "weight",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "departure_date",
       "origin",
       "destination",
-      "recipient_name",
       "customer_reference",
       "related_tracking_numbers",
       "parcel_count"

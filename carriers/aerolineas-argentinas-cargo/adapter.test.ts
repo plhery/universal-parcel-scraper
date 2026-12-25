@@ -41,3 +41,9 @@ it('keeps a milestone that names who signed and leaves out one that holds a PIN'
     .toMatchObject({ description: 'Delivered, signed by Example Person', stage: 'delivered' });
   expect(worded('Delivered, PIN 1234').events?.[0]).toMatchObject({ description: 'Arrived' });
 });
+
+it('reads the gross weight the page writes in kilograms, and none in another form', () => {
+  const weighed = (text: string) => parseTracking(html.replace('<div id="pnlMultipleAWBs">', `<span id="lblGrossWt">${text}</span><div id="pnlMultipleAWBs">`), '33256462');
+  expect(weighed('41.50 Kgs').weight_kg).toBe(41.5);
+  for (const other of ['', '0.00 Kgs', '41.50', '41.50 Lbs', 'Kgs']) expect(weighed(other), other).not.toHaveProperty('weight_kg');
+});

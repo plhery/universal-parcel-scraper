@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LIBANPOST_ENDPOINT, LibanPostTracker } from './adapter.js';
 import { normalizeLibanPostNumber, parseLibanPost } from './parser.js';
 import { libanPostWordingStage } from './status.js';
@@ -13,17 +14,31 @@ const response = (body: string, status = 200) => new Response(body, { status, he
 const factory = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null, env: {} });
 
 describe('LibanPost mobile guest tracking', () => {
-  it('reads the whole bound history, keeping international wall clocks and stripping signatures', () => {
+  it('reads the whole bound history, keeping international wall clocks and keeping the signer out of the wordings', () => {
     const result = parseLibanPost(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Item delivered', last_update: null, last_update_local: '2025-11-12T08:41:00',
-      service_name: 'LETTERS (LC/AO)', destination_country: 'LB' });
+      service_name: 'LETTERS (LC/AO)', destination_country: 'LB', signed_by: 'Sample Recipient' });
     expect(result.events).toHaveLength(8);
     expect(result.events![0]).toEqual({ local_time: '2025-11-12T08:41:00', description: 'Item delivered',
       location: 'LEBANON-SAMPLE DELIVERY OFFICE', stage: 'delivered', stage_source: 'carrier_map' });
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2025-10-16T15:30:00', stage: 'accepted', location: 'CHINA-SAMPLE POST' });
     expect(result.events!.every(event => !event.time && !event.time_zone)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Recipient|Signed|Sending date|10\/16\/2025/);
+    expect(JSON.stringify(result.events)).not.toContain('Sample Recipient');
+    expect(JSON.stringify(result)).not.toMatch(/Signed|Sending date|10\/16\/2025/);
+    expect(viewerText(result)).not.toContain('Sample Recipient');
+  });
+
+  it('reads a signer printed two letters to a character and leaves out one without a letter', () => {
+    const signed = (name: string) => parseLibanPost(fixture().replace('Sample Recipient', name), NUMBER);
+    const paired = 'SAMPLE SIGNER   '.replace(/(.)(.)/g, (_, low: string, high: string) => String.fromCharCode(low.charCodeAt(0) | high.charCodeAt(0) << 8));
+    expect(signed(paired).signed_by).toBe('SAMPLE SIGNER');
+    expect(signed('سعيد').signed_by).toBe('سعيد');
+    for (const empty of ['', ' ', '\u2020\u2020', '- 12', '\uE1C7\uD55C\u6C34']) expect(signed(empty)).not.toHaveProperty('signed_by');
+    const row = '<div class="trackingListing"><div class="trackDate">13/11/2025<span class="trackTime">09:00</span></div><div class="trackEvent">Item handed over to Customs for clearance</div><div class="trackLocation">LEBANON</div></div>';
+    const later = parseLibanPost(fixture().replace('</div></body>', row + '</div></body>'), NUMBER);
+    expect(later.events).toHaveLength(9);
+    expect(later).not.toHaveProperty('signed_by');
   });
 
   it('does not confuse a prefilled field or another returned identity with the requested item', () => {

@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.libanpost.com/TrackandTraceMobile.aspx?sn={trackingNumber}&lang=2",
@@ -48,11 +49,11 @@
       "history",
       "location",
       "service_name",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
     "discarded": [
       "origin_country",
-      "signatory",
       "sending_date"
     ],
     "unavailable": [

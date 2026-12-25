@@ -52,6 +52,10 @@ const SITE_PAGE = /<html|404 Error Page not Found/i;
 const BLOCK = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|403 Forbidden)|_cf_chl_opt|cf-turnstile|challenge-platform|captcha/i;
 const DAY = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
+// The titles of the software's columns that name people. A courier's list shows some of them, or none.
+const SENDER = 'Αποστολέας';
+const RECIPIENT = 'Παραλήπτης';
+const DELIVERED_BY = 'Υπεύθυνος παράδοσης';
 const MAX_VOUCHERS = 20;
 const MAX_EVENTS = 200;
 const REDIRECTS = [301, 302, 303, 307, 308];
@@ -101,6 +105,15 @@ function cell($: CheerioAPI, row: Cheerio<Element>, title: string): string {
   return clean(row.children('td').filter((_, element) => clean($(element).attr('title') ?? '', 120) === title).first().text(), 200);
 }
 
+/** A column's title without its accents and case: one courier writes its titles in capitals. */
+const plainTitle = (title: string): string => title.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
+
+/** The name in a voucher row's cell, or none where the courier's list has no such column or nobody is named in it. */
+function person($: CheerioAPI, row: Cheerio<Element>, title: string): string {
+  const name = clean(row.children('td').filter((_, element) => plainTitle(clean($(element).attr('title') ?? '', 120)) === plainTitle(title)).first().text(), 120);
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 /**
  * The list `result.php?add_event=1&r18p01=<voucher>&having=1` gives a Pegasus Hermes voucher search.
  * Each voucher found has a row of cells titled by their columns, which each courier chooses: the
@@ -109,9 +122,8 @@ function cell($: CheerioAPI, row: Cheerio<Element>, title: string): string {
  * The row the history opens from follows, with the voucher's statuses oldest first, each with its
  * time and day. A voucher the search does not find gets the column headings alone.
  *
- * The row must name the whole voucher asked. Only the voucher, the status and the estimate are read:
- * the partner's voucher does not say which courier issued it, and the other columns are personal or
- * repeat the delivery status.
+ * The row must name the whole voucher asked. The partner's voucher is left out, as it does not say
+ * which courier issued it, and the delivery's day and time repeat the delivery status.
  */
 export function parsePegasusList(tenant: PegasusTenant, html: string, raw: string): CarrierResult {
   const { carrier, provider, columns } = tenant;
@@ -152,7 +164,15 @@ export function parsePegasusList(tenant: PegasusTenant, html: string, raw: strin
     return { local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   }).get();
   const events = oldestFirst.reverse();
-  const facts = unreadEstimates(estimate ? { [estimate.field]: cell($, row, estimate.column) } : {});
+  const recipient = person($, row, RECIPIENT);
+  const sender = person($, row, SENDER);
+  const facts = { ...unreadEstimates(estimate ? { [estimate.field]: cell($, row, estimate.column) } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}), ...(sender ? { sender_name: sender } : {}) };
+  // The row names who delivered the parcel.
+  const handover = (stage: Stage | undefined): Pick<CarrierResult, 'courier_name'> => {
+    const courier = stage === 'delivered' ? person($, row, DELIVERED_BY) : '';
+    return courier ? { courier_name: courier } : {};
+  };
   const newest = events[0];
   if (!newest) {
     // A voucher without history stands on its status.
@@ -161,7 +181,7 @@ export function parsePegasusList(tenant: PegasusTenant, html: string, raw: strin
     return {
       status: summary ? languageStageStatus(summary.stage) : 'unknown',
       ...(summary ? { current_stage: summary.stage, current_stage_source: summary.source } : {}),
-      last_status_text: status, last_update: null, expected_delivery: null, ...facts, summary_only: true, events: [],
+      last_status_text: status, last_update: null, expected_delivery: null, ...facts, ...handover(summary?.stage), summary_only: true, events: [],
     };
   }
   const lead = leadingScan(events, tenant.statusMap);
@@ -174,6 +194,7 @@ export function parsePegasusList(tenant: PegasusTenant, html: string, raw: strin
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...facts,
+    ...handover(stage),
     events,
   };
 }

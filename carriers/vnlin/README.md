@@ -27,7 +27,9 @@ the tracking page on vnlin.com.
 - The page's results script posts to `cacuTranserFee.php`, the site's freight fee calculator,
   which answers any waybill with a weight format error. The adapter reads the results the page
   itself renders instead.
-- The summary names the receiver, an agent number and a phone number. None of it is read.
+- The summary has cells for a receiver's name, an agent number and a phone number. The first two are empty in
+  the sample's reply, and the page does not say whether the receiver is the consignee or who took the parcel,
+  so none of them is read.
 
 ## Limitations
 

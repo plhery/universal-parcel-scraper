@@ -29,7 +29,8 @@ status and the three dates. A lookup that fails to reach the tracker or hangs ge
   could be either half of the day. The adapter keeps each milestone's day only, as a wall-clock day.
 - The three dates become the milestones sent, picked up and delivered. The status's own words set the
   parcel's stage when the shared wording rules read them; otherwise the newest milestone does.
-- The name the parcel was delivered to and the order number are left out.
+- The reply's `Dostarczono do` (delivered to) field has never been seen filled, so whether it names a person,
+  a place or an address is not known, and it is not read. The order number is left out.
 - No public number is known, so the found reply is synthetic, in the layout of the fields the script
   shows, and no rule offers Riders Express.
 

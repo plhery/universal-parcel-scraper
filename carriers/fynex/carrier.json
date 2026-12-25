@@ -30,7 +30,8 @@
     "location",
     "destination_country",
     "service_name",
-    "weight"
+    "weight",
+    "signed_by"
   ],
   "portal": {
     "url": "https://fynexcourierdubai.com/tracking/?trackno={trackingNumber}",
@@ -57,13 +58,13 @@
       "scan_times",
       "destination_country",
       "service_name",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "pieces",
-      "signed_by"
+      "pieces"
     ],
     "unavailable": [
       "eta",

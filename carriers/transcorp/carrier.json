@@ -41,9 +41,10 @@
     "provider_code",
     "offset_timestamps",
     "delivered_at",
-    "weight",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://app.elite-co.com/shipments/track?references={trackingNumber}",
@@ -57,9 +58,7 @@
       "coordinates",
       "origin",
       "destination",
-      "sender_name",
       "sender_address",
-      "recipient_name",
       "recipient_address",
       "customer_reference",
       "service_name",
@@ -72,18 +71,14 @@
       "provider_code",
       "offset_timestamps",
       "delivered_at",
-      "weight",
       "service_name",
       "destination_country",
-      "recipient_name",
       "recipient_address",
       "signatory"
     ],
     "discarded": [
       "coordinates",
       "origin",
-      "destination",
-      "sender_name",
       "sender_address",
       "customer_reference"
     ],

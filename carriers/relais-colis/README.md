@@ -37,8 +37,9 @@ Scan sentences supply the status. Paris wall clocks become timestamps; date-only
 or invalid clocks remain unresolved history. Unfamiliar wording gets no stage
 from the map, so the shared wording classifier reads it, and current wording
 cannot borrow an older delivery state. Planned or ongoing returns are not
-terminal. Address and recipient containers are discarded before extracting
-scan fields.
+terminal. The page's address block is removed before the scans are read: no saved
+reply holds one, so nothing shows whether its bold line names the recipient or the
+pickup point.
 
 ## Limitations
 

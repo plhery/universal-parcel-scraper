@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FOUR_A_LOOKUP } from './adapter.js';
 import { normalizeFourANumber, parseFourA } from './parser.js';
 import { statusMap } from './status.js';
@@ -80,8 +81,17 @@ describe('4A Express replies', () => {
         { local_time: '2023-12-18T14:14:26', description: 'SHIPMENT BOOKED', location: 'ATHENS', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // The name of whoever received the shipment is never read.
-    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT|Received By/i);
+  });
+
+  it('names who received the shipment only once it is delivered, and nobody without a name', () => {
+    const read = (from: string | RegExp, to: string) => parseFourA(JSON.parse(withGrid(grid(DELIVERED).d.TrackingGrid.replace(from, to))), SAMPLE);
+    const received = read(/Received By:RECIPIENT/g, 'Received By: MARLA TESTCASE ');
+    expect(received.signed_by).toBe('MARLA TESTCASE');
+    expect(viewerText(received)).not.toMatch(/MARLA|Received By/i);
+    for (const blank of ['', 'CUSTOMER', '-']) expect(read(/Received By:RECIPIENT/g, `Received By:${blank}`), blank).not.toHaveProperty('signed_by');
+    const waiting = parseFourA(JSON.parse(withGrid(grid(DELIVERED).d.TrackingGrid.replace(/Received By:RECIPIENT/g, 'Received By:MARLA TESTCASE')
+      .replace('>SHIPMENT DELIVERED<', '>OUT FOR DELIVERY<'))), SAMPLE);
+    expect(waiting).not.toHaveProperty('signed_by');
   });
 
   it('reads a grid for another number as an open answer', () => {

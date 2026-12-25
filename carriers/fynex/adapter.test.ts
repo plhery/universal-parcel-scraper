@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { normalizeFynexNumber, parseFynex } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -84,12 +85,13 @@ describe('FyNEX replies', () => {
       { local_time: '2025-10-04T18:37:00', description: 'Shipment out for delivery', location: 'Al Ain', stage: 'out_for_delivery', stage_source: 'carrier_map' },
       { local_time: '2025-10-04T15:22:00', description: 'Shipment Collected at Despatch Center', location: 'Fynex Courier', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    // No offset is invented, and who signed is never read.
+    // No offset is invented, and "Received By Signed" names nobody.
     for (const event of result.events!) expect(event.time).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/Received By|Signed/i);
+    expect(result).not.toHaveProperty('signed_by');
   });
 
-  it('cuts the receiver from a delivery scan and keeps scans newest first', () => {
+  it('takes who received the parcel out of a delivery scan and keeps scans newest first', () => {
     const result = parseFynex(withRows([
       row('04 Oct 2025', '03:22 PM', 'Fynex Courier', 'Shipment Collected at Despatch Center'),
       row('09 Oct 2025', '12:04 AM', 'Al Ain', 'Shipment Delivered Received By JANE PLACEHOLDER'),
@@ -99,7 +101,15 @@ describe('FyNEX replies', () => {
       ['2025-10-09T00:04:00', 'Shipment Delivered'],
       ['2025-10-04T15:22:00', 'Shipment Collected at Despatch Center'],
     ]);
-    expect(JSON.stringify(result)).not.toContain('PLACEHOLDER');
+    expect(result.signed_by).toBe('JANE PLACEHOLDER');
+    expect(viewerText(result)).not.toContain('PLACEHOLDER');
+    // A parcel on its way again after that scan has no signer.
+    const moved = parseFynex(withRows([
+      row('10 Oct 2025', '09:00 AM', 'Al Ain', 'Shipment out for delivery'),
+      row('09 Oct 2025', '12:04 AM', 'Al Ain', 'Shipment Delivered Received By JANE PLACEHOLDER'),
+    ].join('')), SAMPLE);
+    expect(moved).toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(moved).not.toHaveProperty('signed_by');
   });
 
   it('keeps an unmapped wording visible without inventing a stage', () => {

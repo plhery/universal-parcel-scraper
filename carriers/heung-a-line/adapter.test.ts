@@ -31,6 +31,10 @@ it('checks the bill and returns the dated cargo history', async () => {
 it('ignores a scheduled event and distinguishes missing or mismatched bills', () => {
   const result = parseTracking(history.replace('<td>Departure</td>', '<td>Departure (Scheduled)</td>'), number);
   expect(result.events).toHaveLength(8);
+  expect(result).not.toHaveProperty('planned_events');
+  const ahead = parseTracking(history.replace('</tbody>', '<tr><td>Arrival (Scheduled)</td><td>SAMPLE VOYAGER / 0001N</td><td>SAMPLE PORT</td><td>2025-01-09 THU 08:00</td></tr>'
+    + '<tr><td>Departure (Scheduled)</td><td></td><td></td><td></td></tr></tbody>'), number);
+  expect(ahead.planned_events).toEqual([{ local_time: '2025-01-09T08:00', description: 'Arrival (Scheduled)', location: 'SAMPLE PORT' }]);
   expect(() => assertKnownBooking(fixture('missing.json'))).toThrow(expect.objectContaining({ kind: 'not_found' }));
   expect(() => parseTracking(history.replace(`<td>${number}</td>`, '<td>HASL000000000000</td>'), number))
     .toThrow(expect.objectContaining({ kind: 'indeterminate' }));

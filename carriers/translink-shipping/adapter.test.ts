@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -27,6 +28,21 @@ it('tracks an exact house bill and preserves the carrier’s date and sequence',
   expect(result.events?.[1]?.description).toBe('Carrier and Customs Released');
   expect(result.events?.[8]).toMatchObject({ local_time: '2026-10-17', location: 'Yantian, GD' });
   expect(result.events?.every(event => event.time === undefined)).toBe(true);
+});
+
+it('reads the place of delivery and the gross weight from the bill’s summary', () => {
+  const summary = (place: string, weight: string) => bill.replace('</td></tr></tbody></table>', `</td></tr>
+    <tr><th> Place Of Delivery: </th><td> ${place} </td></tr>
+    <tr><th> Quantity: </th><td> 12 CARTONS </td><th> Gross Weight: </th><td> ${weight} </td><th> Measurement: </th><td> 3.10 CBM </td></tr></tbody></table>`);
+  const result = parseTracking(summary('SAMPLE TOWN, CA', '1250.5 KGS'), unprefixed);
+  expect(result).toMatchObject({ receiver_address: 'SAMPLE TOWN, CA', weight_kg: 1250.5 });
+  // The part after the comma can be a state or a province, which reads as a country's code.
+  expect(result).not.toHaveProperty('destination_country');
+  expect(viewerText(result)).not.toContain('SAMPLE TOWN');
+  for (const html of [bill, summary('', ''), summary('-', '0 KGS'), summary('', '1250.5 LBS'), summary('', '1250.5')]) {
+    expect(parseTracking(html, unprefixed)).not.toHaveProperty('receiver_address');
+    expect(parseTracking(html, unprefixed)).not.toHaveProperty('weight_kg');
+  }
 });
 
 it('requires the whole bill and its own container panel', () => {

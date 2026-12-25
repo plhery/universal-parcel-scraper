@@ -110,8 +110,8 @@ function readRow($: CheerioAPI, row: ReturnType<CheerioAPI>): Row | null {
  * The page the tracker renders for a waybill: the number, a summary of the
  * newest scan, the basic table (goods, sender, recipient and charge, or for an
  * international waybill its master bill, goods and duties), the progress rail
- * and the scans, oldest first. The number, the scans and the recipient's town
- * are read; the basic table's headings and the summary only tell what kind of
+ * and the scans, oldest first. The number, the scans and the recipient's masked
+ * name and town are read; the basic table's headings and the summary only tell what kind of
  * page it is. An
  * unknown number gets a notice page instead, or on older pages the result
  * page with the notice and no scans.
@@ -174,8 +174,10 @@ export function parseHanjin(html: string, raw: string): CarrierResult {
   });
   events.reverse();
   couriers.reverse();
-  // The names in the basic table are masked; the town is whole.
-  const town = clean($('table.delivery-tbl').first().find('td[data-label="받는 주소"]').first().text(), 120);
+  // The basic table masks the names ("KIM G****"); the town is whole.
+  const basic = (label: string) => clean($('table.delivery-tbl').first().find(`td[data-label="${label}"]`).first().text(), 120);
+  const recipient = basic('받는 분');
+  const town = basic('받는 주소');
 
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
@@ -186,6 +188,7 @@ export function parseHanjin(html: string, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     ...(stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(/\p{L}{2}/u.test(town) ? { receiver_address: town } : {}),
     ...courierFields(couriers),
     events,

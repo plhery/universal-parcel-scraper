@@ -28,7 +28,11 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "delivery_note",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "searchUrl": "https://www.huaqiex.com/tracking",
@@ -49,7 +53,8 @@
       "provider_code",
       "signatory",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "delivery_instructions"
     ],
     "discarded": [
       "scanner_name"

@@ -31,6 +31,17 @@ it('follows the container booking and returns only actual, correctly bound event
   expect(result.events).toHaveLength(4);
   expect(result.events?.[0]).toMatchObject({ provider_code: 'VDLMOF', location: 'BUSAN ,KOREA', stage: 'in_transit' });
   expect(result.events?.[3]).not.toHaveProperty('stage');
+  expect(result.planned_events).toHaveLength(5);
+  expect(result.planned_events?.[0]).toEqual({ local_time: '2026-11-18T11:30', location: 'SHANGHAI ,CHINA', stage: 'in_transit',
+    description: "'EASLINE KWANGYANG 2644W' Arrival at Port of Discharging" });
+  expect(result).not.toHaveProperty('expected_delivery');
+});
+
+it('gives no planned step once the container has moved past it', () => {
+  const { copNo } = parseBooking(booking);
+  const done = JSON.parse(history) as { list: { actTpCd: string }[] };
+  done.list.at(-1)!.actTpCd = 'A';
+  expect(parseTracking(JSON.stringify(done), copNo)).not.toHaveProperty('planned_events');
 });
 
 it('distinguishes a guest miss, a schedule without actual events, and a different booking', () => {

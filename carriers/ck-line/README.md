@@ -24,7 +24,8 @@ not searchable there.
 
 ## Limitations
 
-- The vessel, the ports and the arrival estimate the page shows are not kept.
+- The vessel, the ports and the arrival estimate the page shows are not kept. The estimate is the
+  ship's at its port, not a delivery day.
 - A bill with more than twelve containers is marked truncated.
 
 ## Testing

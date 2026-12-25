@@ -14,7 +14,7 @@ The newest bound reply decides, including refusals. An empty echoed identifier s
 so enabled universal providers remain available. Tokens stay inside the browser lookup.
 
 The translated scan labels supply stages. Scan instants keep the offsets the API supplies;
-an offset-less clock is an unsupported reply and leaves provider fallback available. Recipient fields, references and free-text remarks are omitted. The
+an offset-less clock is an unsupported reply and leaves provider fallback available. The
 international layout stays separate from the domestic network's numeric waybills.
 
 ## Testing

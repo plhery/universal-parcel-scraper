@@ -42,13 +42,14 @@ tracing page calls.
 - The estimate is the shipment's `Estimated Delivery:` day, dropped once the freight is
   delivered.
 - The information block names the shipper and consignee with their towns and ZIP codes, and
-  holds the bill of lading, the shipper's number and the purchase order. Only the consignee and
-  its `Ship To:` town and ZIP code are read, as the recipient's name and address.
+  holds the bill of lading, the shipper's number and the purchase order. Only the shipper's
+  name, the consignee and its `Ship To:` town and ZIP code are read, as the sender's name and the
+  recipient's name and address.
   The form to email delivery receipts and bills of lading is not used.
 
 ## Limitations
 
-- No service, sender, street address, weight or delivery receipt, and scans have no offset.
+- No service, street address, weight or delivery receipt, and scans have no offset.
 - An unknown PRO ends inconclusive, so no recognition is declared.
 - A PRO reaches the adapter when it is filed under Oak Harbor or opened from an Oak Harbor link:
   eight digits are shared by many carriers, so no rule claims them and preflight does not ask it.

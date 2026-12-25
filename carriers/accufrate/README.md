@@ -12,9 +12,9 @@ shows the LTL carrier's Travel History.
 
 ## Notes
 
-- The page also names the consignee, the origin and the destination town and ZIP. The parser
-  reads none of them, and keeps only the destination's country from its state; the fixtures
-  hold a placeholder for the consignee.
+- The page names the consignee, the result's `receiver_name`, and the destination's town, state and
+  ZIP, its `receiver_address`; the state gives the country. The origin is not read. The fixtures hold
+  a placeholder for the consignee.
 - Clocks have no zone and the page does not say whose they are, so they are kept as wall
   clocks.
 - A row at 12:00 AM is a step dated by its day alone, as the delivery usually is. It is kept as

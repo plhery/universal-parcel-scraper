@@ -55,6 +55,7 @@ export function kingDeliveryPlace(place: string, info: string): string {
 export const KING_DELIVERY: GinfoTenant = {
   carrier: CARRIER, provider: PROVIDER, api: KING_DELIVERY_API, site: KING_DELIVERY_SITE, normalize: normalizeKingDeliveryNumber,
   stage: kingDeliveryStage, statusMap, row: kingDeliveryRow, place: kingDeliveryPlace, deliveredState: true, service: true,
+  destinationTown: true,
   transfers: { 京东快递: 'jd-logistics' },
 };
 

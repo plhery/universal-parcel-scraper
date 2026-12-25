@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, CITYMAIL_LOOKUP, CITYMAIL_PAGE } from './adapter.js';
 import { normalizeCityMailNumber, parseCityMail } from './parser.js';
 import { statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // The public sample in numbers.json, and an invented number the tests give its reply to.
@@ -96,14 +97,24 @@ describe('CityMail Pakistan replies', () => {
     expect(result).toEqual({
       status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', provider_code: 'Cancelled',
       last_status_text: 'Cancelled - Shipment is cancled', last_update: null, last_update_local: '2025-08-29T03:32:00',
-      expected_delivery: null,
+      expected_delivery: null, sender_name: 'MIDRA', receiver_address: 'Dubai',
       events: [
         { local_time: '2025-08-29T03:32:00', description: 'Cancelled - Shipment is cancled', provider_code: 'Cancelled', stage: 'exception', stage_source: 'carrier_map' },
         { local_time: '2025-08-28T18:28:00', description: 'Booked - Shipment is booked', provider_code: 'Booked', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // The shop that booked it, its reference and the cities stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/MIDRA|1000002|MR13287|Dubai/);
+    // The shop's account number and its reference stay behind, and the town stays out of the scans' text.
+    expect(JSON.stringify(result)).not.toMatch(/1000002|MR13287/);
+    expect(viewerText(result)).not.toContain('Dubai');
+  });
+
+  it('gives no sender or town that the head does not name', () => {
+    const head = (customer: string, towns: string) => parseCityMail({ ...CANCELLED, payload: CANCELLED.payload.replace('MIDRA (1000002)', customer).replace('Dubai To Dubai', towns) }, SAMPLE);
+    expect(head('Sample Shop', 'Karachi To Sharjah')).toMatchObject({ sender_name: 'Sample Shop', receiver_address: 'Sharjah' });
+    for (const [customer, towns] of [['', ''], ['(1000002)', ' To '], ['-', 'Sharjah'], ['***', 'Karachi To -']] as const) {
+      const result = head(customer, towns);
+      expect(result).not.toHaveProperty('sender_name'); expect(result).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('reads the twelve-hour clock, and an unknown status by its wording', () => {

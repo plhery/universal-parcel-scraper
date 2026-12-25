@@ -57,7 +57,9 @@ const CLOCK = /^(0?[1-9]|1[0-2]):([0-5]\d) ?([AP]M)$/i;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const WEIGHT = /^(\d{1,5}(?:\.\d{1,3})?) ?(?:kgs?|kilograms?)$/i;
 // A delivery scan goes on to say who took the parcel: "Shipment Delivered Received By {name}".
-const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:received|signed|collected)\s+by\b.*$/i;
+const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:received|signed|collected)\s+by\b\s*:?\s*(.*)$/i;
+// What stands there when nobody is named: "Received By Signed" on FyNEX's sample.
+const NOBODY = /^(?:signed|signature|received|delivered|self|customer|client|consignee|receiver|recipient|reception|receptionist|security|guard)$/i;
 const MAX_ROWS = 300;
 
 /** A site's number, as the adapter asks for it; anything else is not one of its numbers. */
@@ -87,14 +89,19 @@ function wallClock(day: string, minute: string, site: TssSmartSite): string {
   return `${valid}T${String(hour).padStart(2, '0')}:${clock[2]}:00`;
 }
 
-/** The scan table's rows: the day with its clock under it, the place and the activity. */
-function scans($: CheerioAPI, panel: Cheerio<AnyNode>, site: TssSmartSite): CarrierEvent[] {
+interface Scan { event: CarrierEvent; signer: string }
+
+/**
+ * The scan table's rows: the day with its clock under it, the place and the activity. Who took a delivered parcel
+ * stands apart from the activity.
+ */
+function scans($: CheerioAPI, panel: Cheerio<AnyNode>, site: TssSmartSite): Scan[] {
   const tables = panel.find('table.status-table');
   if (tables.length > 1) throw new SchemaError(site.carrier, `${site.name} returned several scan tables`);
   const rows = tables.find('tr').toArray().filter((row) => $(row).children('td').length);
   if (rows.length > MAX_ROWS) throw new SchemaError(site.carrier, `${site.name} returned an oversized history`);
   const seen = new Set<string>();
-  const events: { local: string; index: number; event: CarrierEvent }[] = [];
+  const read: (Scan & { local: string; index: number })[] = [];
   for (const [index, row] of rows.entries()) {
     const cells = $(row).children('td');
     if (cells.length < 3) throw new SchemaError(site.carrier, `${site.name} returned an incomplete scan`);
@@ -102,15 +109,16 @@ function scans($: CheerioAPI, panel: Cheerio<AnyNode>, site: TssSmartSite): Carr
     const minute = text($, when.find('.second-line'), 20);
     when.find('.second-line').remove();
     const local = wallClock(text($, when, 30), minute, site);
-    // Who took a delivered parcel is never read.
-    const description = text($, cells.eq(2), 200).replace(RECEIVER, '').trim();
+    const activity = text($, cells.eq(2), 200);
+    const description = activity.replace(RECEIVER, '').trim();
     if (!description) throw new SchemaError(site.carrier, `${site.name} returned a scan without its activity`);
     const location = text($, cells.eq(1), 120);
     const key = JSON.stringify([local, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = site.stage(description);
-    events.push({ local, index, event: {
+    const signer = clean(RECEIVER.exec(activity)?.[1], 120);
+    read.push({ local, index, signer: NOBODY.test(signer) ? '' : signer, event: {
       local_time: local,
       description,
       ...(location ? { location } : {}),
@@ -118,8 +126,8 @@ function scans($: CheerioAPI, panel: Cheerio<AnyNode>, site: TssSmartSite): Carr
     } });
   }
   // Newest first; of scans on one minute, the row higher in the table is the newer.
-  events.sort((left, right) => right.local.localeCompare(left.local) || left.index - right.index);
-  return events.map((scan) => scan.event);
+  read.sort((left, right) => right.local.localeCompare(left.local) || left.index - right.index);
+  return read;
 }
 
 /** The destination's country, from the summary's "To" cell. */
@@ -144,9 +152,9 @@ function detail($: CheerioAPI, panel: Cheerio<AnyNode>, heading: string): string
 }
 
 /**
- * The tracking page's answer for one number. The panel must name the number asked. The shipper,
- * the consignee and who signed for a delivery are never read; the page names neither of the first
- * two, and a delivery scan's receiver is cut from its wording.
+ * The tracking page's answer for one number. The panel must name the number asked. The page names
+ * no shipper or consignee; who took a delivered parcel is cut from its scan's wording and read as
+ * the signer.
  */
 export function parseTssSmart(html: string, raw: string, site: TssSmartSite): CarrierResult {
   const number = normalizeTssSmartNumber(raw, site);
@@ -172,10 +180,12 @@ export function parseTssSmart(html: string, raw: string, site: TssSmartSite): Ca
   if (normalizeTrackingNumber(echoed).toUpperCase() !== number) {
     throw new IndeterminateError(site.carrier, `${site.name} answered for another number`);
   }
-  const events = scans($, panel, site);
+  const rows = scans($, panel, site);
+  const events = rows.map((row) => row.event);
   if (!events.length) throw new NoHistoryError(site.carrier);
   const lead = leadingScan(events, site.statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? rows.find(({ event }) => event.local_time === lead!.local_time && event.description === lead!.description)!.signer : '';
   const country = destination($, panel);
   const service = detail($, panel, 'shipment type');
   const weight = WEIGHT.exec(detail($, panel, 'weight'));
@@ -189,6 +199,7 @@ export function parseTssSmart(html: string, raw: string, site: TssSmartSite): Ca
     ...(country ? { destination_country: country } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight && Number(weight[1]) > 0 ? { weight_kg: Number(weight[1]) } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

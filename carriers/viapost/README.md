@@ -20,10 +20,10 @@ HTTP 401/403 is a challenge.
 
 - Each scan reads `<status> - <account>`. The status is the event's code and wording. The account
   is the sender for a new order and otherwise the courier or depot that recorded the scan; it names
-  no place reliably and may be a private sender, so the adapter leaves it out.
-- The page also shows the recipient's name, phone and address, the cash to collect and the sender,
-  and some scans carry a comment, such as the Viber or text message sent to the recipient's phone.
-  None of them is read.
+  no place reliably, and nothing says whether it is a person, so the adapter leaves it out.
+- The page names the recipient, their address and the sender, which are read. The recipient's phone,
+  the cash to collect and the comment some scans carry, such as the Viber or text message sent to
+  that phone, are not.
 - Times are `M/D/YYYY h:mm:ss AM|PM` on Skopje's wall clock and stay `local_time`. A notice sent at
   the same second as its scan repeats the scan; the copy is dropped.
 - Viapost uses "НА ДОСТАВА" for a courier collecting from a shop and for a hand-over to another

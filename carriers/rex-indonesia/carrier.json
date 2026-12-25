@@ -30,7 +30,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://www.rex.co.id/id/tracking/?airwaybill={trackingNumber}",
@@ -52,12 +54,13 @@
       "status",
       "history",
       "location",
-      "signatory"
+      "signatory",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "sender_details",
       "recipient_details",
-      "weight",
       "parcel_count",
       "service_name"
     ],

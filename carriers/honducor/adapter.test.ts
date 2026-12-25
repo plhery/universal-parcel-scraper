@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HonducorTracker } from './adapter.js';
 import { HONDUCOR_ORIGIN, honducorForm, honducorResultUrl, honducorWording, normalizeHonducorNumber, parseHonducor } from './parser.js';
@@ -22,19 +23,30 @@ const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 
 const make = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Honducor guest tracking', () => {
-  it('reads the matching result and all displayed clocks, excluding the page query clock and signer', () => {
+  it('reads the matching result and all displayed clocks, excluding the page query clock and naming the signer apart', () => {
     const result = parseHonducor(html, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null,
       last_update_local: '2026-10-22T13:38:00', expected_delivery: null });
     expect(result.events).toHaveLength(9);
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
     expect(result.events!.slice(0, 2).map(event => event.local_time)).toEqual(['2026-10-22T13:38:00', '2026-10-22T07:38:00']);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE RECIPIENT|簽收人姓名|2026-11-20|altcha|signature|tracking_number/);
+    expect(result.signed_by).toBe('SAMPLE RECIPIENT');
+    expect(viewerText(result)).not.toContain('SAMPLE RECIPIENT');
+    expect(JSON.stringify(result)).not.toMatch(/簽收人姓名|2026-11-20|altcha|signature|tracking_number/);
     expect(honducorWording('投遞成功, 簽收人姓名:SAMPLE RECIPIENT')).toBe('投遞成功');
     expect(honducorStage('投遞成功, 簽收人姓名:SAMPLE RECIPIENT')).toMatchObject({ stage: 'delivered' });
     expect(honducorWording('SAMPLE SCAN, additional operational detail')).toBe('SAMPLE SCAN, additional operational detail');
     for (const row of statuses.entries) expect(honducorStage(row.wording)).toEqual({ stage: row.stage, source: 'carrier_map' });
     expect(honducorStage('SAMPLE UNKNOWN SCAN')).toBeNull();
+  });
+
+  it('names the signer of a delivery alone, and only when the row gives one', () => {
+    const signed = (from: string, to: string) => parseHonducor(html.replace(from, to), NUMBER).signed_by;
+    expect(signed('簽收人姓名:SAMPLE RECIPIENT', '簽收人姓名:')).toBeUndefined();
+    expect(signed('簽收人姓名:SAMPLE RECIPIENT', '簽收人姓名:SAMPLE RECIPIENT,課稅與否:')).toBe('SAMPLE RECIPIENT');
+    expect(signed('簽收人姓名:SAMPLE RECIPIENT', '簽收人姓名:,課稅與否:SAMPLE')).toBeUndefined();
+    expect(signed('簽收人姓名:SAMPLE RECIPIENT', '簽收人姓名:本人')).toBeUndefined();
+    expect(signed('<span class="pt_state">Entregado', '<span class="pt_state">離開寄達國互換局')).toBeUndefined();
   });
 
   it('requires the result identity even when the input still echoes the requested number', () => {

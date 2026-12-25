@@ -47,7 +47,7 @@ describe('Phantom Couriers HTTP adapter', () => {
   it('dates the order’s milestones newest first, from its creation to the drop-off', () => {
     const result = parsePhantom(fixture('delivered'), SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2024-12-03T17:27:39Z', provider_code: 'COMPLETED' });
+      last_status_text: 'Delivered', last_update: '2024-12-03T17:27:39Z', provider_code: 'COMPLETED', receiver_address: 'Vancouver, BC' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2024-12-03T17:27:39Z', 'DROP_OFF', 'Delivered', 'Vancouver, BC', 'delivered'],
       ['2024-12-03T17:26:04Z', 'PICK_UP', 'Picked up', 'Vancouver, BC', 'accepted'],
@@ -97,6 +97,11 @@ describe('Phantom Couriers HTTP adapter', () => {
     }), SAMPLE);
     expect(twice).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', provider_code: 'PAUSED' });
     expect(twice.events!.slice(0, 2).map((event) => event.location)).toEqual(['Richmond, BC', 'Vancouver, BC']);
+    // Drop-offs in two towns, a return's or a blank one name no destination.
+    expect(twice).not.toHaveProperty('receiver_address');
+    for (const change of [{ type: 'RETURN' }, { city: null, state: ' ' }]) {
+      expect(parsePhantom(order((shipment) => { Object.assign(shipment.stops.at(-1)!, change); }), SAMPLE)).not.toHaveProperty('receiver_address');
+    }
     expect(phantomShipmentStage('PAUSED', '', 'NONE')).toBeNull();
     expect(phantomShipmentStage('DELETED', '', 'ON_HOLD')).toEqual({ stage: 'exception', text: 'This Order is No Longer Active' });
     expect(phantomShipmentStage('COMPLETED', 'PARTIAL_COMPLETED', 'NONE')).toEqual({ stage: 'delivered', text: 'Delivered' });

@@ -30,13 +30,16 @@ page for a guide.
   origin agency and the shipper. Those movements are the paperwork's, not the parcel's, and are
   left out.
 - A movement's agency becomes its `location`; for a dispatch, the agency it left.
-- The page also shows the shipper, the recipient's name and address, the pieces with their own
-  timelines, weights and sizes, the courier and vehicle of each run, who signed with their ID
-  number, delivery photos and GPS points. None of them is kept.
+- The page's cards give the shipper, whose client number is cut, and the recipient's name and
+  address. A run names its courier (`Operador`), kept while the parcel is on that run or
+  delivered from it, and the delivery who signed.
+- The pieces with their own timelines and sizes, the vehicle, the signer's ID number, the delivery
+  photos and the GPS points are not kept, nor are the weights, which the page gives without a unit,
+  and the service, which is the shipper's contract with its own name in it.
 
 ## Limitations
 
-- No instants, estimate, service or delivery time beyond the movement's clock.
+- No instants, estimate or delivery time beyond the movement's clock.
 - Only guides: the tracker does not open a shipment by its tracking code or a piece's barcode
   through this page.
 

@@ -19,7 +19,7 @@ const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
 const rows = (result: ReturnType<typeof parseAveritt>) =>
   result.events!.map(event => [event.local_time, event.location, event.description, event.stage]);
 // Parties, references and the delivering service center the page names.
-const PRIVATE = /EXAMPLE SHIPPER|BOLSAMPLE|POSAMPLE|SERVICE CENTER/;
+const PRIVATE = /BOLSAMPLE|POSAMPLE|SERVICE CENTER/;
 
 describe('Averitt tracking adapter', () => {
   it('opens the direct tracking link once for the whole PRO number through the supplied transport and records the step', async () => {
@@ -36,11 +36,13 @@ describe('Averitt tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the shipment progression newest first, as wall clocks, with the weight in kilograms, the consignee and no shipper or reference', () => {
+  it('reads the shipment progression newest first, as wall clocks, with the weight in kilograms, both parties’ names and no reference', () => {
     const result = parseAveritt(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-05T09:40:00', expected_delivery: null, weight_kg: 566.99,
-      receiver_name: 'EXAMPLE CONSIGNEE LLC', receiver_address: 'EXAMPLEVILLE, TN', signed_by: 'A SAMPLESIGNER' });
+      sender_name: 'EXAMPLE SHIPPER CO', receiver_name: 'EXAMPLE CONSIGNEE LLC', receiver_address: 'EXAMPLEVILLE, TN', signed_by: 'A SAMPLESIGNER' });
+    const unnamed = parseAveritt(page('delivered').replace('EXAMPLE SHIPPER CO', ''), DELIVERED);
+    expect(unnamed).not.toHaveProperty('sender_name');
     expect(rows(result)).toEqual([
       ['2026-03-05T09:40:00', 'EXAMPLEVILLE, TN', 'DELIVERED', 'delivered'],
       ['2026-03-05T07:30:00', 'EXAMPLEVILLE, TN', 'OUT FOR DELIVERY', 'out_for_delivery'],

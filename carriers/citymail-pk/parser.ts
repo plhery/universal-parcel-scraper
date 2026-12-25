@@ -75,7 +75,8 @@ function rowOf(text: string): CarrierEvent & { local_time: string; description: 
 /**
  * The parcel the reply's HTML shows: a head with the consignment number, the booking date, the
  * customer who booked it, the customer's reference and the cities it goes from and to, then its
- * tracking rows, oldest first. The adapter keeps the rows, newest first, on their wall clock.
+ * tracking rows, oldest first. The adapter keeps the rows, newest first, on their wall clock, with
+ * the customer's name as the sender and the town the parcel goes to.
  */
 function parcelOf(html: string, number: string): CarrierResult {
   const $ = load(html);
@@ -91,6 +92,10 @@ function parcelOf(html: string, number: string): CarrierResult {
     .sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || b.index - a.index)
     .map(({ event }) => event);
   if (!events.length) throw new NoHistoryError(PROVIDER, 'CityMail lists the consignment without a tracking row', { reason: 'listed' });
+  // The shop that booked it, with its account number in brackets, and the towns: "Dubai To Dubai".
+  const shop = (fields.get('CUSTOMER') ?? '').replace(/\s*\(\s*\d+\s*\)$/, '');
+  const towns = (fields.get('FROM TO') ?? '').split(/\s+To\s+/);
+  const town = towns.length === 2 && /\p{L}/u.test(towns[1]!) ? towns[1]! : '';
   const latest = events[0]!;
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
@@ -102,6 +107,8 @@ function parcelOf(html: string, number: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time,
     expected_delivery: null,
+    ...(/\p{L}/u.test(shop) ? { sender_name: shop } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

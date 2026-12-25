@@ -238,6 +238,9 @@ export function parseAvantageReply(tenant: AvantageTenant, body: string, raw: st
   const totals = rows.findIndex(({ heads }) => heads[0] === 'Total Pieces');
   const totalCells = totals === -1 ? [] : rows.slice(totals + 1).filter(({ heads }) => !heads.length);
   const total = totalCells.length === 1 && /^\d{1,6}$/.test(totalCells[0]!.cells[0] ?? '') ? Number(totalCells[0]!.cells[0]) : null;
+  // "Gross Weight*", which the stylesheet writes in pounds beside the total pieces.
+  const pounds = totalCells.length === 1 && rows[totals]!.heads[1]?.startsWith('Gross Weight') ? /^(\d{1,6}(?:\.\d{1,3})?) ?lb$/.exec(totalCells[0]!.cells[1] ?? '') : null;
+  const weight = pounds ? Math.round(Number(pounds[1]) * 0.453_592_37 * 1000) / 1000 : 0;
   const deliveries = unique.filter(({ event }) => event.stage === 'delivered');
   const whole = total === null || deliveries.some(({ pieces }) => pieces === null || pieces >= total)
     || deliveries.reduce((sum, { pieces }) => sum + (pieces ?? 0), 0) >= total;
@@ -252,6 +255,7 @@ export function parseAvantageReply(tenant: AvantageTenant, body: string, raw: st
     last_update: null,
     last_update_local: current.local_time,
     expected_delivery: null,
+    ...(weight > 0 && { weight_kg: weight }),
     events: unique.map(({ event }) => event),
   };
 }

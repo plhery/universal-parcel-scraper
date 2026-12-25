@@ -33,7 +33,7 @@ describe('Evergreen Line', () => {
     });
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered',
-      last_status_text: 'Empty container returned', last_update_local: '2026-11-06',
+      last_status_text: 'Empty container returned', last_update_local: '2026-11-06', weight_kg: 3390,
     });
     expect(result.events).toHaveLength(8);
     expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
@@ -42,6 +42,13 @@ describe('Evergreen Line', () => {
     });
     expect(result.events?.[6]).toMatchObject({ local_time: '2026-09-07', stage: 'accepted' });
     expect(result.events?.every(event => event.time === undefined)).toBe(true);
+  });
+
+  it("reads the bill's gross weight only in kilograms", () => {
+    expect(parseBill(bill, unprefixed).weightKg).toBe(3390);
+    for (const other of ['3,390.000 LBS', '3,390.000', '0.000 KGS', '***']) {
+      expect(parseBill(bill.replace('3,390.000 KGS', other), unprefixed)).not.toHaveProperty('weightKg');
+    }
   });
 
   it('binds absence, the bill and its movements to their respective identifiers', () => {

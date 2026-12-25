@@ -56,6 +56,10 @@ export function overseasPayload(body: string): Record<string, unknown> {
   throw new IndeterminateError(PROVIDER, `${PROVIDER} refused the lookup: ${message || 'no reason given'}`);
 }
 
+const LETTER = /\p{L}/u;
+// The scans that leave the parcel at the shop, by code or wording: a locker or a hub is another place.
+const AT_SHOP = /^DEPS\b|parcel ?shop/i;
+
 const unreadable = (what: string) => new SchemaError(PROVIDER, `${PROVIDER} returned an unreadable ${what}`);
 const text = (value: unknown, max = 60) => (typeof value === 'string' ? clean(value, max) : '');
 
@@ -115,6 +119,12 @@ export function parseOverseas(payload: Record<string, unknown>, rawNumber: strin
   const newest = scans[0]!;
   const current = scans.find(scan => scan.classified);
   const stage = current?.classified?.stage;
+  // The recipient's name comes masked, and their address too but for its postcode and town.
+  const consignee = isRecord(details.consignee) ? details.consignee : {};
+  const address = isRecord(consignee.currentAddress) ? consignee.currentAddress : {};
+  const name = text(consignee.name, 160), town = text(address.city, 80);
+  // The address of the parcel shop chosen, which the reply keeps when the parcel goes elsewhere.
+  const shop = stage === 'ready_for_pickup' && AT_SHOP.test(`${current!.event.provider_code} ${current!.event.description}`) ? text(details.parcelShopAddress, 200) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.classified!.source } : {}),
@@ -122,6 +132,9 @@ export function parseOverseas(payload: Record<string, unknown>, rawNumber: strin
     last_update: newest.event.time,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.event.time } : {}),
+    ...(LETTER.test(name) ? { receiver_name: name } : {}),
+    ...(LETTER.test(town) ? { receiver_address: [text(address.zipCode, 12), town].filter(Boolean).join(' ') } : {}),
+    ...(LETTER.test(shop) ? { pickup_point: shop } : {}),
     events: scans.map(scan => scan.event),
   };
 }

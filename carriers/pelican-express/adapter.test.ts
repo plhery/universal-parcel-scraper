@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parsePelicanPage } from './parser.js';
 
@@ -25,7 +26,16 @@ describe('Taiwan Pelican Express', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_update: null, last_update_local: '2026-03-15T11:42:00', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toContain('王');
+  });
+
+  it('names the sender and the recipient as the page masks them, and nobody for a star alone', () => {
+    const named = found.replace('寄件人：王*', '寄件人：範例商*').replace('收件人：王*', '收件人：測*');
+    const result = parsePelicanPage(named, '100000000016');
+    expect(result).toMatchObject({ sender_name: '範例商*', receiver_name: '測*' });
+    expect(viewerText(result)).not.toContain('測*');
+    const nobody = parsePelicanPage(found.replace(/(寄件人|收件人)：王\*/g, '$1：*'), '100000000016');
+    expect(nobody).not.toHaveProperty('sender_name');
+    expect(nobody).not.toHaveProperty('receiver_name');
   });
 
   it('takes a piece number, keeps a scan repeated once and reads an exception with its reason', () => {

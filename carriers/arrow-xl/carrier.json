@@ -44,7 +44,8 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "courier_name"
   ],
   "portal": {
     "searchUrl": "https://askaxl.co.uk/tracking",
@@ -65,11 +66,11 @@
       "history",
       "location",
       "eta",
-      "eta_window"
+      "eta_window",
+      "driver_name"
     ],
     "discarded": [
       "progress_rail",
-      "driver_name",
       "coordinates"
     ],
     "unavailable": [

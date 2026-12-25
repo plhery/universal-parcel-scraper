@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.dbox.co.kr/delivery.php?laasInvcNo={trackingNumber}",
@@ -43,10 +44,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "driver_name"
     ],
     "discarded": [
-      "driver_name",
       "proof_of_delivery"
     ],
     "unavailable": [

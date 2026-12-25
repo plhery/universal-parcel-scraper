@@ -38,7 +38,10 @@ No cookie, account, CAPTCHA or browser is needed.
 - A bill's row shows its container's latest move under the bill, dated by its day. It stands in
   for a container whose table no longer holds the bill, and for the containers past the first
   three. A booking's row shows the container's latest move under any booking, so it is not read.
-- The estimated departure and arrival, vessels, weights, holds and free days are not read.
+- A bill's or booking's destination town is `receiver_address`; a bill's rows state metric tons,
+  whose sum is `weight_kg`. A container's search shows neither.
+- The estimated departure and arrival are the ship's at its ports, no delivery day. They are not
+  read, nor are vessels, holds and free days.
 
 ## Limitations
 

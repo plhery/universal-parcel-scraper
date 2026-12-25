@@ -113,6 +113,7 @@ export function parseKalittaAirTracking(html: string, number: string): CarrierRe
   }
   const current = events[0]!;
   const stage = current.stage as ReturnType<typeof kalittaAirStage>;
+  const weight = Number(/^(\d+(?:\.\d+)?) ?kg$/i.exec(detail($, waybill, 'Weight'))?.[1] ?? 0);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
@@ -120,6 +121,7 @@ export function parseKalittaAirTracking(html: string, number: string): CarrierRe
     ...(current.provider_code && { provider_code: current.provider_code }),
     last_update: current.time ?? null,
     ...(current.local_time && { last_update_local: current.local_time }),
+    ...(weight > 0 && { weight_kg: weight }),
     events,
   };
 }

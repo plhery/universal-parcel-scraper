@@ -115,6 +115,8 @@ describe('Exline tracking adapter', () => {
     }), IN_TRANSIT);
     expect(bare).toMatchObject({ status: 'unknown', last_status_text: 'Перенос', expected_delivery: '2026-05-20' });
     expect(bare.current_stage).toBeUndefined();
+    // The order keeps the planned day once a scan has passed it.
+    expect(parseExline(edited('in-transit', (order) => { order.receiver_date = '2026-05-17'; }), IN_TRANSIT).expected_delivery).toBeNull();
     // A planned day that is no calendar day, or a weight of another shape, is left out.
     const odd = parseExline(edited('in-transit', (order) => { order.receiver_date = '0000-00-00'; order.weight = '0'; }), IN_TRANSIT);
     expect(odd.expected_delivery).toBeNull();

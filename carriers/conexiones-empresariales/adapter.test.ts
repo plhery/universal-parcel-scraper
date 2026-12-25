@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { directTrackingNumber } from '../../core/adapter/track.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { parseTracking } from './parser.js';
@@ -27,4 +28,15 @@ it('requires the guide echo and recognizes a differently numbered real shipment'
   const other = fixture('second-delivered');
   expect(() => parseTracking(other, number)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   expect(parseTracking(other, numbers.records[1]!.number)).toMatchObject({ status: 'delivered' });
+});
+
+it('names the recipient with the address and town', () => {
+  const party = (name: string, street: string) => parseTracking(fixture('first-delivered').replace('<td class="tg-0lax">Ciudad destino</td>',
+    `<td class="tg-0lax">Nombre</td><td class="tg-0lax">${name}</td></tr><tr><td class="tg-0lax">Dirección</td><td class="tg-0lax">${street}</td></tr><tr>$&`), number);
+  const result = party('ANA EJEMPLO', 'KR 0 # 0 - 00');
+  expect(result).toMatchObject({ receiver_name: 'ANA EJEMPLO', receiver_address: 'KR 0 # 0 - 00\nNEIVA' });
+  expect(viewerText(result)).not.toMatch(/ANA EJEMPLO|KR 0/);
+  const empty = party('', '');
+  expect(empty).not.toHaveProperty('receiver_name');
+  expect(empty.receiver_address).toBe('NEIVA');
 });

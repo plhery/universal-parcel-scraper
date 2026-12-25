@@ -23,7 +23,10 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by",
+    "delivery_carrier",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://trackit.bizcourier.eu/app/en/{trackingNumber}",
@@ -36,7 +39,10 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [],
     "unavailable": []

@@ -40,7 +40,7 @@ function scanClock(value: unknown): { wall: string; clock: Pick<CarrierEvent, 't
 /**
  * The office a step names in its additional information. Steps with a courier
  * or the delivery name a person instead (the courier, whoever signed), so they
- * give no place and their information is not kept.
+ * give no place.
  */
 function office(state: string, information: string): string {
   const place = (pattern: RegExp) => clean(pattern.exec(information)?.[1], 80);
@@ -54,7 +54,16 @@ function office(state: string, information: string): string {
   }
 }
 
-function step(row: unknown, number: string): { wall: string; event: CarrierEvent } {
+// A round's information, "No 3003 - <courier>", its number the courier's own in the firm.
+const COURIER = /^No \d{1,6} - (.+)$/i;
+// A delivery's, "03.03.2026 13:47 <who took it>  Забележка: <note>", the note not always there.
+const TAKEN = /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}(?:\s+(?!\s|Забележка:)(.+?))?(?:\s+Забележка:\s*(.*))?$/isu;
+const worded = (value: unknown, max: number): string => {
+  const text = clean(value, max);
+  return /\p{L}/u.test(text) ? text : '';
+};
+
+function step(row: unknown, number: string): { wall: string; event: CarrierEvent; information: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Evropat returned an invalid step');
   if (typeof row.barcode !== 'string' || normalizeTrackingNumber(row.barcode) !== number) {
     throw new IndeterminateError(PROVIDER, 'Evropat answered for another waybill');
@@ -65,7 +74,7 @@ function step(row: unknown, number: string): { wall: string; event: CarrierEvent
   const location = office(name.toLocaleLowerCase('bg'), information);
   const stage = evropatStage(name);
   const { wall, clock } = scanClock(row.dateAndTime);
-  return { wall, event: {
+  return { wall, information, event: {
     ...clock,
     description: name,
     ...(location ? { location } : {}),
@@ -88,18 +97,30 @@ export function parseEvropat(payload: unknown, raw: string): CarrierResult {
   // The page reports a waybill without steps as having no information yet.
   if (!payload.statuses.length) throw new NoHistoryError(PROVIDER, 'Evropat has no steps for the waybill yet');
   // Newest first; steps at the same clock keep the order Evropat added them in.
-  const events = payload.statuses.map((row, index) => ({ ...step(row, number), index }))
-    .sort((a, b) => b.wall.localeCompare(a.wall) || b.index - a.index)
-    .map(({ event }) => event);
-  const newest = events[0]!;
-  const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
+  const steps = payload.statuses.map((row, index) => ({ ...step(row, number), index }))
+    .sort((a, b) => b.wall.localeCompare(a.wall) || b.index - a.index);
+  const events = steps.map(({ event }) => event);
+  // A label printed again, months after a delivery too, says nothing of where the parcel is.
+  const moved = events.some((event) => event.stage && event.stage !== 'registered');
+  const told = moved ? events.filter((event) => event.stage !== 'registered') : events;
+  const newest = told[0]!;
+  const stage = told.find((event) => event.stage)?.stage as Stage | undefined;
   const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  const informationOf = (wanted: Stage) => steps.find(({ event }) => event.stage === wanted)?.information ?? '';
+  // The courier of the round that is on or that delivered; an earlier round's is not told once the parcel is back.
+  const courier = stage === 'out_for_delivery' || stage === 'delivered' ? worded(COURIER.exec(informationOf('out_for_delivery'))?.[1], 80) : '';
+  const [, name, remark] = stage === 'delivered' ? TAKEN.exec(informationOf('delivered')) ?? [] : [];
+  const signer = worded(name, 120);
+  const note = worded(remark, 300);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
+    ...(courier ? { courier_name: courier } : {}),
     timezone: ZONE,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

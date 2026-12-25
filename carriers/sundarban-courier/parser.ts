@@ -116,7 +116,7 @@ function takerOf(events: CarrierEvent[]): string | undefined {
   return /\(received by:?\s+([^()]*\p{L}[^()]*)\)$/iu.exec(delivery?.description ?? '')?.[1]?.trim();
 }
 
-/** The delivery man of the newest round that names one, and the phone beside the name. */
+/** The delivery man of the newest round that names one, and the phone beside the name; a login, "branch_dlv_01", names nobody. */
 function rider(shipment: Record<string, unknown>): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
   const rows = (shipment.cnStatusList as Record<string, unknown>[]).filter((row) => {
     const status = text(row, 'status', 120);
@@ -125,7 +125,7 @@ function rider(shipment: Record<string, unknown>): Pick<CarrierResult, 'courier_
   return courierFields(rows.reverse().map((row) => {
     const name = note(row, 'deliveryMan');
     const phone = name ? String(row.deliveryMan).match(PHONE)?.[0] : undefined;
-    return { ...(name ? { name } : {}), ...(phone ? { phone } : {}) };
+    return { ...(name && !name.includes('_') ? { name } : {}), ...(phone ? { phone } : {}) };
   }));
 }
 

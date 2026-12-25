@@ -25,7 +25,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.enviamoscym.com/rastreo-envios-mensajeria.php?codigo={trackingNumber}&tipo-codigo=cod-principal",
@@ -43,13 +46,13 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "recipient_address",
-      "sender_name",
-      "recipient_name",
       "proof_of_delivery"
     ],
     "unavailable": []

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AIRROAD_LOOKUP } from './adapter.js';
 import { normalizeAirroadNumber, parseAirroad } from './parser.js';
 import { statusMap } from './status.js';
@@ -82,10 +83,14 @@ describe('AirRoad replies', () => {
     });
   });
 
-  it('never reads the name a delivered consignment’s status text gives', () => {
+  it('gives the name in a delivered consignment’s status text as who took it, and nowhere else', () => {
     const delivered = parseAirroad([row({ statusText: 'A. SYNTHETIC RECEIVER', delivered: true, statusDate: '2026-04-21T12:20:00' })], SAMPLE);
-    expect(delivered).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered' });
-    expect(JSON.stringify(delivered)).not.toMatch(/SYNTHETIC|RECEIVER/);
+    expect(delivered).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered', signed_by: 'A. SYNTHETIC RECEIVER' });
+    expect(viewerText(delivered)).not.toMatch(/SYNTHETIC|RECEIVER/);
+    for (const statusText of [null, '', 7, {}, 'Delivered', 'Customer', '-']) {
+      expect(parseAirroad([row({ statusText, delivered: true })], SAMPLE), String(statusText)).not.toHaveProperty('signed_by');
+    }
+    expect(parseAirroad([row({ statusText: 'A. SYNTHETIC RECEIVER' })], SAMPLE)).not.toHaveProperty('signed_by');
   });
 
   it('reads a consignment on its way, with its depot and the estimate the page shows', () => {

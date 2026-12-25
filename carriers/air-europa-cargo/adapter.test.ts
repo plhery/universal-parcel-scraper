@@ -42,6 +42,14 @@ describe('Air Europa Cargo guest tracking', () => {
     expect(result.events?.find(e => e.description === 'Ready for Carriage')?.stage).toBe('accepted');
   });
 
+  it('reads the whole shipment’s weight with its unit, and none from another form', () => {
+    expect(parseAirEuropaCargo(delivered, deliveryNumber).weight_kg).toBe(238);
+    expect(parseAirEuropaCargo(transit, transitNumber).weight_kg).toBe(1319);
+    for (const other of ['238', '238&nbsp;LBS', '0&nbsp;KGS', '']) {
+      expect(parseAirEuropaCargo(delivered.replace('238&nbsp;KGS', other), deliveryNumber).weight_kg, other).toBeUndefined();
+    }
+  });
+
   it('keeps shipment misses distinct from unrelated markup and mismatched responses', () => {
     expect(() => parseAirEuropaCargo(absent, unknownNumber)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseAirEuropaCargo(absent, transitNumber)).toThrow(expect.objectContaining({ kind: 'schema' }));

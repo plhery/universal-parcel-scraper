@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, XpoLtlTracker, xpoLtlHistoryUrl, xpoLtlSummaryUrl } from './adapter.js';
 import { normalizeXpoLtlNumber, parseXpoLtlHistory, parseXpoLtlSummary, xpoLtlElevenDigitPro, xpoLtlResult } from './parser.js';
 import { statusMap, xpoLtlEventStage, xpoLtlSummaryStatus } from './status.js';
@@ -17,6 +18,10 @@ const reply = (body: string, contentType = 'text/html;charset=ISO-8859-1') =>
   new Response(Buffer.from(body, 'latin1'), { headers: { 'Content-Type': contentType } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const mexico = (html: string) => html.replace('<th align=center>PRO Tracking', '<th align=center>MX: PRO Tracking');
+
+/** A summary with the signature row, which stands between the consignee and the bill-to. */
+const signed = (name: string, cell: string) => fixture(`summary-${name}.html`)
+  .replace(/(<tr><td class=stdLabelText [^>]*>)Bill-To/, `$1Consignee Signature</td><td class=stdDisplayText align='left'>${cell}</td></tr>\n$1Bill-To`);
 
 /** A transport that answers each page from its own list, in order. */
 function site(pages: { summary?: string[]; mexico?: string[]; history?: string[] }) {
@@ -48,7 +53,7 @@ describe('XPO HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'xpo-ltl', step: 'direct', outcome: 'ok' }));
   });
 
-  it('keeps the service centers’ wall clocks, drops lookups and saves, and reads the consignee but no other party or reference', () => {
+  it('keeps the service centers’ wall clocks, drops lookups and saves, and reads the consignee and the shipper’s name but no other party or reference', () => {
     const result = xpoLtlResult(parseXpoLtlSummary(fixture('summary-in-transit.html'), MOVING),
       parseXpoLtlHistory(fixture('history-in-transit.html'), MOVING));
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
@@ -73,8 +78,9 @@ describe('XPO HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
     expect(result.summary_only).toBeUndefined();
-    expect(result).toMatchObject({ receiver_name: 'Jane Placeholder', receiver_address: '42 Fictional Rd\nMockford CO 80999' });
-    expect(JSON.stringify({ ...result, receiver_name: null, receiver_address: null })).not.toMatch(/Placeholder|Fictional|Synthetic Supply|Payables|Example Way|60999|80999|43999|5550001|7770001|Prepaid/);
+    expect(result).toMatchObject({ receiver_name: 'Jane Placeholder', receiver_address: '42 Fictional Rd\nMockford CO 80999',
+      sender_name: 'Synthetic Supply Co' });
+    expect(JSON.stringify({ ...result, receiver_name: null, receiver_address: null, sender_name: null })).not.toMatch(/Placeholder|Fictional|Synthetic Supply|Payables|Example Way|60999|80999|43999|5550001|7770001|Prepaid/);
   });
 
   it('clears the estimate once delivered, cuts the delivery route and leaves out the system unload', () => {
@@ -91,6 +97,19 @@ describe('XPO HTTP adapter', () => {
       ['2026-11-19T07:25:00', 'Closed for delivery', 'in_transit'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/P&D route|ZZ 9/);
+  });
+
+  it('names who signed a delivered shipment, from the page’s signature row', () => {
+    const read = (cell: string) => xpoLtlResult(parseXpoLtlSummary(signed('delivered', cell), DELIVERED), null);
+    const result = read('Avery Invented<br>signed on Nov 19, 2026 at 12:05 PM');
+    expect(result).toMatchObject({ signed_by: 'Avery Invented', receiver_name: 'Jane Placeholder', sender_name: 'Synthetic Supply Co' });
+    expect(viewerText(result)).not.toContain('Avery');
+    expect(read('Avery -<br>signed on Nov 19, 2026 at 12:05 PM').signed_by).toBe('Avery');
+    for (const cell of ['', '<br>signed on Nov 19, 2026 at 12:05 PM', '-<br>signed on Nov 19, 2026 at 12:05 PM', 'Customer<br>signed on Nov 19, 2026 at 12:05 PM']) {
+      expect(read(cell)).not.toHaveProperty('signed_by');
+    }
+    expect(xpoLtlResult(parseXpoLtlSummary(signed('in-transit', 'Avery Invented<br>signed on Mar 4, 2026 at 9:05 AM'), MOVING), null))
+      .not.toHaveProperty('signed_by');
   });
 
   it('lets the rows decide when the summary code is a notice, a final delivery over a later arrival', () => {
@@ -238,6 +257,8 @@ describe('XPO HTTP adapter', () => {
       parseXpoLtlHistory(fixture('history-in-transit.html'), MOVING));
     const checks: Record<string, boolean> = {
       history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
+      sender_name: Boolean(result.sender_name), receiver_name: Boolean(result.receiver_name), receiver_address: Boolean(result.receiver_address),
+      signed_by: Boolean(xpoLtlResult(parseXpoLtlSummary(signed('delivered', 'Avery Invented<br>signed on Nov 19, 2026 at 12:05 PM'), DELIVERED), null).signed_by),
       eta: Boolean(result.expected_delivery), weight: typeof result.weight_kg === 'number', provider_code: Boolean(result.provider_code),
     };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')) as { capabilities: string[] };

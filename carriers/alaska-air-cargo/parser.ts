@@ -119,12 +119,16 @@ export function parseAlaskaAirCargo(html: string, messagesHeader: string | null,
     ?? (named >= 0 ? events.slice(named).find(event => event.stage) : undefined)
     ?? events.find(event => event.stage) ?? events[0]!;
   const stage = current.stage as Stage | undefined;
+  // The shipment's own panel, "DOG | 1 PCS | 33.0 L": air cargo writes kilograms as K and pounds as L.
+  const weight = /\bPCS \| (\d{1,6}(?:\.\d{1,3})?) ([KL])$/.exec(clean(tab.find('.carousel-caption > label').map((_, label) => $(label).text()).get().join(' '), 300));
+  const kilograms = weight ? Math.round(Number(weight[1]) * (weight[2] === 'L' ? 0.453_592_37 : 1) * 1000) / 1000 : 0;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     last_status_text: current.description,
     last_update: null,
     last_update_local: current.local_time,
+    ...(kilograms > 0 && { weight_kg: kilograms }),
     events,
   };
 }

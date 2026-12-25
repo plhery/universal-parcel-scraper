@@ -14,8 +14,11 @@ explicit no-records one are misses.
 The order history includes Chinz movements and can include scans from the next carrier.
 The adapter keeps the clocks as printed because the API provides no offsets and spans
 several countries. It reads the main order timeline, folds identical scans, and marks the
-history partial when the response includes separate parcel timelines. It leaves transfer
-numbers and driver contacts out of the result.
+history partial when the response includes separate parcel timelines.
+
+`transform_sn` is given as YTO's number when it has the form of one: no other carrier in China
+has been seen there. The courier and who took the parcel come from the partner's sentences, and
+the recipient's province and town from the order.
 
 ## Testing
 

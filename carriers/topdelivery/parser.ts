@@ -74,8 +74,15 @@ export function parseTopdelivery(html: string, raw: string): CarrierResult {
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'TopDelivery returned no dated history');
+  const detail = (label: string): string => {
+    const rows = root.find('.info-details > ul > li').filter((_, node) => clean($(node).children('span').text(), 80) === label);
+    return rows.length === 1 ? clean(rows.children('.info-details__item-data').first().text(), 120) : '';
+  };
+  // The online shop's name, and the way the parcel is delivered, "Доставка курьером".
+  const shop = detail('Наименование Интернет-магазина:'), service = detail('Способ получения:');
   const newest = events[0]!, stage = topdeliveryStage(newest.description!);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    ...(/[\p{L}\p{N}]/u.test(shop) ? { sender_name: shop } : {}), ...(/\p{L}/u.test(service) ? { service_name: service } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

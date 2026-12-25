@@ -144,12 +144,37 @@ function scanOf(cells: Cheerio<Element>, inTanzania: boolean): CarrierEvent {
   };
 }
 
+/** A name or address the panel prints, or null for its blank and its dash. */
+function named(value: string, maxLength: number): string | null {
+  const text = clean(value, maxLength);
+  return /\p{L}/u.test(text) ? text : null;
+}
+
+/** The sender's name, and the addressee's name and address: the panel's first table, the sender on the left. */
+function parties($: CheerioAPI): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const table = tablesWith($, ['Sender Information', 'Receiver Information']);
+  const rows = table.length === 1 ? rowsOf($, table).filter((row) => row.length === 2) : [];
+  const value = (label: RegExp, side: 0 | 1, maxLength: number) => {
+    const text = rows.map((row) => clean(row.eq(side).text(), 400)).find((cell) => label.test(cell));
+    return text === undefined ? null : named(text.replace(label, ''), maxLength);
+  };
+  const sender = value(/^Name\s*:/, 0, 120), receiver = value(/^Name\s*:/, 1, 120), address = value(/^Address\s*:/, 1, 300);
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** Who took the item, as the panel's delivery table names them. */
+function signer($: CheerioAPI): string | null {
+  const table = tablesWith($, ['Receiver name', 'Delivered Date']);
+  const rows = table.length === 1 ? rowsOf($, table) : [];
+  return rows.length === 1 ? named(rows[0]!.eq(0).text(), 120) : null;
+}
+
 /**
  * The result panel for one item: who sent it and who it is for, its barcode,
  * origin and destination, its kind, weight and status, who took delivery, and
  * its scans, oldest first. The barcode must be the whole requested code. The
- * sender, the addressee, their phone numbers and addresses, who took delivery,
- * their phone number and identity document, and the delivery day are never read.
+ * phone numbers, the sender's address, the identity document of who took
+ * delivery and the delivery day are never read.
  */
 export function parseTanzaniaPostsPanel(html: string, rawNumber: string): CarrierResult {
   const number = normalizeTanzaniaPostsNumber(rawNumber);
@@ -198,6 +223,7 @@ export function parseTanzaniaPostsPanel(html: string, rawNumber: string): Carrie
   const current: ClassifiedWording | null = settled ?? (scanned ? { stage: scanned.stage as Stage, source: scanned.stage_source! } : summary);
   const newest = events[0];
   const destination = ends.get('Destination');
+  const signed = current?.stage === 'delivered' ? signer($) : null;
   const country = isRegion(destination) ? 'TZ' : destination ? countryCode(regionOf(destination)) : null;
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
@@ -208,6 +234,8 @@ export function parseTanzaniaPostsPanel(html: string, rawNumber: string): Carrie
     expected_delivery: null,
     ...(weight > 0 ? { weight_kg: weight } : {}),
     ...(country ? { destination_country: country } : {}),
+    ...parties($),
+    ...(signed ? { signed_by: signed } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

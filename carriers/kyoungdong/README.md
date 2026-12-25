@@ -34,8 +34,8 @@ across Korea through its branches. Tracked through the lookup its tracking page 
   a number or names a terminal, hub or centre, and on a delivery-leg scan only a branch the
   details name. Anything with a role in brackets or a masked name is dropped as a site; a
   delivery's `(배송기사)` is the courier.
-- The sender's name and the recipient's address are kept. The recipient's name, which is
-  masked, the sender's address, the phone numbers, the goods, the parcel count and the
+- The sender's name, the recipient's name, which the reply masks, and the recipient's address
+  are kept. The sender's address, the phone numbers, the goods, the parcel count and the
   delivery's signature files are not.
 
 ## Limitations

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TFMXPRESS_TRACKER } from './adapter.js';
 import { parseEzyFms, type EzyFmsTenant } from './ezyfms.js';
 import { normalizeTfmxpressNumber, parseTfmxpress, TFMXPRESS } from './parser.js';
@@ -84,7 +85,7 @@ describe('TFMXpress pages', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('drops the signature and the signatory, and reads a depot no city names on the carrier’s clock', () => {
+  it('drops the signature and signatory of a pickup, and signatory, and reads a depot no city names on the carrier’s clock', () => {
     const result = parseTfmxpress(withRows(
       row('03/01/2025 12:05:00 PM', 'PICKED UP', 'BRISBANE', '<img id=\'1\' src=\'net/rest/signature/?sig=1\' /><br /><span>SIGNATORY</span>'),
       row('04/01/2025 12:30:00 AM', 'CARD LEFT', 'TOWNSVILLE AGENT'),
@@ -97,6 +98,18 @@ describe('TFMXpress pages', () => {
       time_zone_basis: 'carrier', description: 'CARD LEFT', location: 'TOWNSVILLE AGENT', stage: 'failed_attempt', stage_source: 'wording:language' });
     expect(result).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'CARD LEFT' });
     expect(result).not.toHaveProperty('delivered_at');
+  });
+
+  it('names who signed beside the delivery, and nobody without a delivery or a name', () => {
+    const signature = (name: string) => `<img id='1' src='net/rest/signature/?sig=1' /><br /><span>${name}</span>`;
+    const signed = (...rows: string[]) => parseTfmxpress(withRows(row('03/01/2025 12:05:00 PM', 'PICKED UP', 'BRISBANE', signature('SHIPPING CLERK')), ...rows), SAMPLE);
+    const delivered = signed(row('04/01/2025 09:30:00 AM', 'DELIVERED', 'BRISBANE', signature('MARLA TESTCASE')),
+      row('04/01/2025 09:30:01 AM', 'POD REGISTERED', 'BRISBANE'));
+    expect(delivered.signed_by).toBe('MARLA TESTCASE');
+    expect(viewerText(delivered)).not.toMatch(/TESTCASE|SHIPPING/);
+    for (const name of ['', 'Customer']) expect(signed(row('04/01/2025 09:30:00 AM', 'DELIVERED', 'BRISBANE', signature(name)))).not.toHaveProperty('signed_by');
+    expect(signed(row('04/01/2025 09:30:00 AM', 'DELIVERED', 'BRISBANE'))).not.toHaveProperty('signed_by');
+    expect(signed(row('04/01/2025 09:30:00 AM', 'LOAD FOR DELIVERY', 'BRISBANE', signature('MARLA TESTCASE')))).not.toHaveProperty('signed_by');
   });
 
   it('serves another tenant by its path, zone and depots', () => {

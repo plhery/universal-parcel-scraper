@@ -2,6 +2,7 @@ import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { clean } from '../../core/transport/index.js';
 import { scanStage } from './status.js';
 
 export const provider = 'translink-shipping';
@@ -16,6 +17,13 @@ export function parseTracking(html: string, number: string): CarrierResult {
   if (bill.length === 0 && missing.length === 1) throw new NotFoundError(provider);
   if (bill.length !== 1) throw new SchemaError(provider, 'Translink omitted the house bill identifier');
   if (bill.text().trim() !== number) throw new IndeterminateError(provider, 'Translink answered for a different house bill');
+
+  const field = (label: string) => {
+    const value = $('table.GridView2 th').filter((_, node) => $(node).text().trim() === label).next('td');
+    return value.length === 1 ? clean(value.text(), 160) : '';
+  };
+  const place = field('Place Of Delivery:');
+  const weight = Number(/^(\d{1,7}(?:\.\d{1,3})?) KGS$/.exec(field('Gross Weight:'))?.[1] ?? 0);
 
   const links = $('a[key=detail]');
   const container = links.length === 1 ? links.attr('cntno') : undefined;
@@ -66,6 +74,9 @@ export function parseTracking(html: string, number: string): CarrierResult {
   return {
     status: stage ?? 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description, last_update_local: latest.local_time, events,
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(/\p{L}/u.test(place) && { receiver_address: place }),
+    ...(weight > 0 && { weight_kg: weight }),
+    events,
   };
 }

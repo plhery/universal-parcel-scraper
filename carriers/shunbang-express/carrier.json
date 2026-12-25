@@ -35,7 +35,8 @@
   },
   "capabilities": [
     "history",
-    "destination_country"
+    "destination_country",
+    "delivery_tracking_number"
   ],
   "portal": {
     "searchUrl": "https://www.shunbang.vip/",
@@ -54,13 +55,13 @@
     "scraped": [
       "status",
       "history",
-      "destination_country"
+      "destination_country",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "origin_country",
       "transit_days",
       "customer_reference",
-      "delivery_tracking_number",
       "delivery_partner",
       "contact_details"
     ],

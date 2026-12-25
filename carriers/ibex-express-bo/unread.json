@@ -1,0 +1,15 @@
+{
+  "data[].codcli": "The sender's customer number.",
+  "data[].descripcio": "The goods and their count.",
+  "data[].destino": "The depot of destination's three letters, which the scans' words name.",
+  "data[].fecha": "The guide's day; the first scan has the clock.",
+  "data[].fechaent": "A day whose use no page code shows. In the one recorded reply it is the day of a scan a week before the delivery, so it is no estimate.",
+  "data[].foto": "The path of the picture that proves the delivery.",
+  "data[].modalidadc": "How the freight is billed.",
+  "data[].nomdes": "Three letters by the key of a recipient's name; no page code shows what they hold.",
+  "data[].numanif": "The number of the manifest.",
+  "data[].origen": "The depot of origin's three letters.",
+  "data[].peso": "A weight without a unit.",
+  "data[].piezas": "The count of pieces, for which a result has no field.",
+  "data[].responsable_guia": "The e-mail address of the member of staff who made the guide."
+}

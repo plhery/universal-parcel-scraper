@@ -181,8 +181,10 @@ function reader(site: InterparcelSite) {
 
     const current = events.find(event => event.stage);
     const service = label.find(text => text && !text.startsWith('Tracking Number:'));
-    const destination = countryCode(details.get('Delivery Address')?.split(',').at(-1));
-    const signer = details.get('Signed For By');
+    // A town and its country, "Pleudihen-sur-Rance, France".
+    const address = details.get('Delivery Address') ?? '';
+    const destination = countryCode(address.split(',').at(-1));
+    const signer = current?.stage === 'delivered' ? details.get('Signed For By') : '';
     return {
       status: current ? languageStageStatus(current.stage as Stage) : 'unknown',
       ...(current ? { current_stage: current.stage, current_stage_source: current.stage_source } : {}),
@@ -192,6 +194,7 @@ function reader(site: InterparcelSite) {
       expected_delivery: null,
       ...(service ? { service_name: service } : {}),
       ...(destination ? { destination_country: destination } : {}),
+      ...(/\p{L}/u.test(address) && !countryCode(address) ? { receiver_address: address } : {}),
       ...(signer ? { signed_by: signer } : {}),
       events,
     };

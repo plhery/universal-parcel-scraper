@@ -28,6 +28,15 @@ it('submits the Eimskip number and keeps the dated shipment milestones', async (
   ]);
 });
 
+it('names the country of the destination, and no day for the vessel at its port', () => {
+  const result = parseTracking(discharge, shipment);
+  expect(result.destination_country).toBe('US');
+  expect(result.expected_delivery ?? null).toBeNull();
+  for (const code of ['', 'USPW', 'QQPWM']) {
+    expect(parseTracking(discharge.replace('>USPWM<', `>${code}<`), shipment).destination_country, code).toBeUndefined();
+  }
+});
+
 it('distinguishes empty, unrelated and malformed results', () => {
   expect(() => parseTracking(fixture('missing'), 'L00000000')).toThrow(expect.objectContaining({ kind: 'not_found' }));
   expect(() => parseTracking(discharge, 'L00000000')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

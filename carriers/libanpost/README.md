@@ -9,8 +9,9 @@ returned shipment number matches it in full and the summary names a Lebanese pos
 `TrackandTraceMobile.aspx?sn={number}&lang=2` returns a shipment summary and the full scan list
 without a cookie, account or CAPTCHA. The Android package's tracking screen opens that page
 in a WebView; its separate `Api/App.svc` account operations are not needed. The adapter reads
-the service, destination and scans, leaving signature names and the summary's sending date
-out. Facility clocks have no stated zone and remain local wall times, including foreign scans.
+the service, destination, scans and who signed the delivery, leaving the summary's sending
+date out. The page prints most signers two letters to a character, as if the text were
+UTF-16; the adapter reads the letters back. Facility clocks have no stated zone and remain local wall times, including foreign scans.
 
 The ordinary English and Arabic tracker pages require a solved Google reCAPTCHA form
 postback. They are not used for retrieval. The historical Android package is available from

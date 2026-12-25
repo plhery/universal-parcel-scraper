@@ -6,7 +6,7 @@ import { PROGRESS } from '../../core/result/partial.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, canadaProvinceTimeZone, usStateTimeZone } from '../../core/time/index.js';
-import { textFromHtml } from '../../core/transport/text.js';
+import { clean, textFromHtml } from '../../core/transport/text.js';
 import { accufrateStage, statusMap } from './status.js';
 
 export const PROVIDER = 'accufrate';
@@ -164,7 +164,7 @@ function weightOf(value: string | undefined): number | undefined {
   return Math.round(kg * 1000) / 1000;
 }
 
-/** The destination's country from its state or province, "ROSEBURG, OR. 97470"; its town and ZIP are not kept. */
+/** The destination's country from its state or province, "ROSEBURG, OR. 97470". */
 function countryOf(destination: string | undefined): string | undefined {
   const state = /,\s*([A-Za-z]{2})\.?(?:\s+[A-Za-z0-9 -]{3,10})?$/.exec(destination ?? '')?.[1];
   if (!state) return undefined;
@@ -183,7 +183,7 @@ function handoff(carrier: string | undefined, pro: string | undefined): { carrie
 
 /**
  * The guest tracking page for `number`, its BOL, its PRO or its white-glove number. The page also
- * names the consignee, which is never read.
+ * names the consignee and its town, state and ZIP.
  */
 export function parseAccufratePage(html: string, number: string): CarrierResult {
   const echoed = echoedNumber(html);
@@ -215,7 +215,9 @@ export function parseAccufratePage(html: string, number: string): CarrierResult 
   const stage = lead?.stage as Stage | undefined;
   const eta = DAY.exec(span(html, 'lblLTLETA') ?? '');
   const weight = weightOf(span(html, 'lblWeight'));
-  const country = countryOf(span(html, 'lblDestination'));
+  const consignee = clean(span(html, 'lblConsignee'), 120);
+  const destination = clean(span(html, 'lblDestination'), 120);
+  const country = countryOf(destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source } : {}),
@@ -224,6 +226,8 @@ export function parseAccufratePage(html: string, number: string): CarrierResult 
     ...(eta && !(stage && NO_ESTIMATE.has(stage)) ? { expected_delivery: dayOf(eta[0], eta[1]!, eta[2]!, eta[3]!) } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     ...(country ? { destination_country: country } : {}),
+    ...(/\p{L}{2}/u.test(consignee) ? { receiver_name: consignee } : {}),
+    ...(country ? { receiver_address: destination } : {}),
     ...(partner ? { delivery_carrier: partner.carrier, delivery_tracking_number: partner.number } : {}),
     events,
   };

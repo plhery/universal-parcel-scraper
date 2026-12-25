@@ -1,4 +1,5 @@
-import { load } from '../../core/transport/html.js';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
+import { clean } from '../../core/transport/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -32,6 +33,13 @@ export function sourceClock(value: string): string {
   return value;
 }
 
+/** The person the result block names under a label of one of its sections. */
+function named($: CheerioAPI, section: string, label: string): string {
+  const cell = $(`.awb-detail ${section} .row > div`).filter((_index, node) => compact($(node).find('.text-uppercase').text()) === label);
+  const name = cell.length === 1 ? clean(cell.find('.name').text(), 120) : '';
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 export function parsePaxel(html: string, raw: string): CarrierResult {
   const number = normalizePaxelNumber(raw);
   if (html.length > MAX_BYTES || new TextEncoder().encode(html).byteLength > MAX_BYTES) return schema('body_limit');
@@ -43,6 +51,7 @@ export function parsePaxel(html: string, raw: string): CarrierResult {
     throw new ChallengeError(PROVIDER, 'Paxel returned browser verification');
   }
   const $ = load(html);
+  const signer = named($, '.proof-of-delivery', 'Diterima Oleh'), recipient = named($, '.address', 'Penerima');
   $('script,style,template,input,textarea,select,iframe,meta,link,img,a[href],.proof-of-delivery,.address,.hero-name,.staff-name,.courier-name,.driver-name').remove();
   const visible = (node: ReturnType<typeof $>): boolean => !node.closest(HIDDEN).length && !node.find(HIDDEN).length;
   const details = $('.awb-detail');
@@ -86,5 +95,6 @@ export function parsePaxel(html: string, raw: string): CarrierResult {
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, expected_delivery: null,
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}), ...(recipient ? { receiver_name: recipient } : {}),
     ...courierFields(couriers), history_truncated: true, events };
 }

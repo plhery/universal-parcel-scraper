@@ -5,10 +5,10 @@
  * and a status, and the service. An order it does not hold gets "Spedizione non trovata" naming
  * the number.
  *
- * The block names the sender's and the recipient's towns and postcodes, and its script the
- * order's key for printing its label. None of it is read.
+ * The block names the recipient's town and postcode and the parcels' weight, which are read, and
+ * the sender's town; its script has the order's key for printing its label.
  */
-import { load } from '../../core/transport/html.js';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -28,6 +28,10 @@ const NUMBER = /^\d{6,9}[A-Z]$/;
 const TOKEN = /^[A-Za-z0-9_-]{20,400}$/;
 const STAMP = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/;
 const MAX_ROWS = 200;
+// The recipient as the block shows it, a town, its province and its postcode: "Verona (VR) 37100".
+const TOWN = /^(\p{L}[\p{L}\p{M} .'’-]{0,79}) \(([A-Z]{2})\)(?: (\d{5}))?$/u;
+// "N° 1 Colli 2 Kg (36x36x36)". Several parcels would not say whose weight it is.
+const PARCEL = /^N° 1 Colli (\d{1,4}(?:[.,]\d{1,3})?) Kg\b/;
 // Bot checks and block pages a CDN or firewall could put in place of the page.
 const BLOCKED = /_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha|_Incapsula_Resource|AwsWafIntegration|awswaf\.com|<title>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden)/i;
 
@@ -59,6 +63,15 @@ function wallClock(text: string): string {
     invalid(`${PROVIDER} returned an unreadable time`);
   }
   return `${parts[3]}-${parts[2]}-${parts[1]}T${parts[4]}:${parts[5]}`;
+}
+
+/** The value under one of the block's headings, such as `Destinatario`. */
+function detail($: CheerioAPI, heading: string): string {
+  const values = $('.tracking-courier-subtitle .ship-detail-text').filter((_, node) => {
+    const before = $(node).prevAll('hr').first()[0]?.prev;
+    return clean($(before).text(), 40) === heading;
+  });
+  return values.length === 1 ? clean(values.text(), 160) : '';
 }
 
 /** The order's status and rows, read from the tracking block for the whole order number. */
@@ -104,6 +117,8 @@ export function parseSpedireComodo(body: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const staged = spedireComodoStage(newest.description ?? '');
   const service = clean(cards.find('.courier-div .tracking-courier-title i').first().text(), 80);
+  const town = TOWN.exec(detail($, 'Destinatario'));
+  const weight = Number(PARCEL.exec(detail($, 'Colli'))?.[1]!.replace(',', '.') ?? 0);
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
@@ -112,6 +127,8 @@ export function parseSpedireComodo(body: string, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
+    ...(town ? { receiver_address: `${[town[3], town[1]].filter(Boolean).join(' ')} (${town[2]})` } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
     events,
   };
 }

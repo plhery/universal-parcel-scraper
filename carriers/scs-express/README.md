@@ -25,7 +25,8 @@ The page needs no session, cookie, account or referring page. Recognition asks t
 - "Error!" is the tracker's answer to a request without the form, so it is a failed request,
   never not found.
 - Scans keep their wall clocks: the stations sit in several zones and the page states none.
-- The manifest and whoever signed on a delivery line are never read.
+- The manifest is not read. No page with a delivery has been seen, so whether its line names who signed
+  isn't known: such a name is cut from the wording and not read.
 
 ## Limitations
 

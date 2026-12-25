@@ -60,6 +60,10 @@ const TABLE_CLOCK = /^(\d{2})([/-])(\d{2})\2(\d{4}) (\d{2}):(\d{2})$/;
 const LIST_DATE = /^(\d{2})-(\d{2})-(\d{4})$/;
 const LIST_TIME = /^(\d{2}):(\d{2})$/;
 const LIST_LABEL = /^([A-Z][a-z]{2}) (\d{2}) (\d{2}):(\d{2})$/;
+// "Shipment picked up at Goodyear. Estimated delivery date 03-10-2025": month first on every firm's page, as in the list.
+const ESTIMATE = /\bEstimated delivery date (\d{2})-(\d{2})-(\d{4})\b/i;
+// The estimate stands until an attempt fails, the parcel waits at a desk or the shipment ends.
+const SPENT: ReadonlySet<Stage> = new Set<Stage>(['failed_attempt', 'exception', 'ready_for_pickup', 'delivered', 'returned']);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const NOT_FOUND = /No tracking records(?: available)?\.?\s*Please review the (?:tracking or order number|Air Waybill or Order Number) you have entered\./i;
 const NO_SEARCH = /Please Enter your (?:tracking or order number|Air Waybill or Order Number)/i;
@@ -133,8 +137,8 @@ class Page {
 
   /**
    * The Tabular view, newest first: each event's code and wording, station, flight, pieces and
-   * clock. The station names the airport, which becomes the location; the flight and pieces are
-   * not read. Kart2Door's page has no table.
+   * clock. The station names the airport, which becomes the location; the flight, the pieces and
+   * their weight, which has no unit, are not read. Kart2Door's page has no table.
    */
   table(pane: Cheerio<Element>): CarrierEvent[] | undefined {
     const { $ } = this;
@@ -166,6 +170,14 @@ function staged(event: CarrierEvent): CarrierEvent {
   if (mapped) return { ...event, stage: mapped, stage_source: 'carrier_map' };
   const worded = classifyWording(event.description!, 'in_transit');
   return worded.source === 'none' ? event : { ...event, stage: worded.stage, stage_source: worded.source };
+}
+
+/** The day the pick-up's wording estimates, while the parcel is on its way and no later scan has passed it. */
+function estimatedDay(events: readonly CarrierEvent[], stage: Stage | undefined): string | null {
+  if (stage && SPENT.has(stage)) return null;
+  const dated = events.map((event) => ESTIMATE.exec(event.description!)).find(Boolean);
+  const day = dated && wallClock(Number(dated[3]), Number(dated[1]), Number(dated[2]), 0, 0)?.slice(0, 10);
+  return day && day >= events[0]!.local_time!.slice(0, 10) ? day : null;
 }
 
 /**
@@ -236,7 +248,7 @@ export function parseEcomTracking(tenant: EcomTrackingTenant, html: string, raw:
     ...(code ? { provider_code: code } : {}),
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: null,
+    expected_delivery: estimatedDay(events, stage),
     events: events.slice(0, MAX_KEPT),
     ...(events.length > MAX_KEPT ? { history_truncated: true } : {}),
   };

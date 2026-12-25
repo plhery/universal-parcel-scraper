@@ -26,7 +26,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "receiver_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://paxel.co/id/lacak-pengiriman?awb_req={trackingNumber}",
@@ -57,15 +60,16 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "recipient_name",
+      "driver_name"
     ],
     "discarded": [
       "eta",
       "sender_name",
-      "recipient_name",
       "recipient_address",
-      "proof_of_delivery",
-      "courier_name"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "offset_timestamps"

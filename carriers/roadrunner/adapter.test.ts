@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ROADRUNNER_ENDPOINT, RoadrunnerTracker } from './adapter.js';
 import { normalizeRoadrunnerNumber, parseRoadrunner } from './parser.js';
 import { roadrunnerMappedStage, statusMap } from './status.js';
@@ -17,9 +18,9 @@ const reply = (body: string, status = 200) => new Response(body, { status, heade
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const rows = (result: ReturnType<typeof parseRoadrunner>) =>
   result.events!.map(event => [event.local_time, event.location ?? null, event.description, event.stage ?? null]);
-// The parties, their addresses and towns, the map's coordinates, the pickup and bill of lading
+// The consignee, the parties' addresses and towns, the map's coordinates, the pickup and bill of lading
 // numbers, the weight, the contact details and the forms' token. The consignee is only in the receiver fields.
-const PRIVATE = /SAMPLE SUPPLY|JANE EXAMPLE|EXAMPLE PARTS|TEST HARDWARE|EXAMPLE AVE|TEST ST|SAMPLE RD|FICTION BLVD|SAMPLETON, CA|TESTVILLE, TN|EXAMPLEBURG, CA|0000[1-4]|\d+\.00000\d|5000(?:1111|2222)|SAMPLE-BOL|250|480|example\.com|555-010|SYNTHETIC-TOKEN|Residential|Prepaid/;
+const PRIVATE = /JANE EXAMPLE|TEST HARDWARE|EXAMPLE AVE|TEST ST|SAMPLE RD|FICTION BLVD|SAMPLETON, CA|TESTVILLE, TN|EXAMPLEBURG, CA|0000[1-4]|\d+\.00000\d|5000(?:1111|2222)|SAMPLE-BOL|250|480|example\.com|555-010|SYNTHETIC-TOKEN|Residential|Prepaid/;
 const historyRow = (date: string, time: string, status: string) => `<tr>
                                     <td>${date}</td>
                                     <td>${time}</td>
@@ -46,7 +47,8 @@ describe('Roadrunner tracking adapter', () => {
     const result = parseRoadrunner(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-17T12:07:00', expected_delivery: null,
-      service_name: 'Standard Service', receiver_name: 'JANE EXAMPLE', receiver_address: '200 TEST ST\nTESTVILLE, TN 00002' });
+      service_name: 'Standard Service', sender_name: 'SAMPLE SUPPLY CO', receiver_name: 'JANE EXAMPLE', receiver_address: '200 TEST ST\nTESTVILLE, TN 00002' });
+    expect(viewerText(result)).not.toMatch(/JANE EXAMPLE|200 TEST ST/);
     expect(result).not.toHaveProperty('signed_by');
     expect(rows(result)).toEqual([
       ['2026-03-17T12:07:00', null, 'Delivered', 'delivered'],
@@ -154,8 +156,10 @@ describe('Roadrunner tracking adapter', () => {
     const signed = parseRoadrunner(page('delivered').replace('<td>Delivered </td>', '<td>Delivered - Signed by J EXAMPLE</td>'), DELIVERED);
     expect(signed.events![0]).toMatchObject({ description: 'Delivered - Signed by J EXAMPLE', stage: 'delivered' });
     expect(signed).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', signed_by: 'J EXAMPLE' });
-    // Without the parties table, no receiver is read.
+    // Without the parties table, no party is read, and a town alone names no shipper.
+    expect(parseRoadrunner(page('delivered').replace(/SAMPLE SUPPLY CO<br>100 EXAMPLE AVE STE 1<br>/, ''), DELIVERED)).not.toHaveProperty('sender_name');
     const bare = parseRoadrunner(page('delivered').replace('id="package-details-table"', 'id="other-table"'), DELIVERED);
+    expect(bare).not.toHaveProperty('sender_name');
     expect(bare).not.toHaveProperty('receiver_name');
     expect(bare).not.toHaveProperty('receiver_address');
   });

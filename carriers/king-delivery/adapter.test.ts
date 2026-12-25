@@ -66,8 +66,10 @@ describe('King Delivery tracking lookup', () => {
     expect(events.at(-1)).toEqual({ local_time: '2023-01-06T09:20', description: '揽收任务已分配给快递员', stage: 'registered',
       stage_source: 'carrier_map' });
     // The courier of the round and who signed are the owner's fields; the care notices and the order reference stay out.
-    expect(result).toMatchObject({ signed_by: '门卫', courier_name: '某某', courier_phone: '13800000000', service_name: '快达直邮U3' });
-    expect(viewerText(result)).not.toMatch(/某某|13800000000|门卫/);
+    expect(result).toMatchObject({ signed_by: '门卫', courier_name: '某某', courier_phone: '13800000000', service_name: '快达直邮U3',
+      receiver_address: '浙江温州市' });
+    expect(viewerText(result)).not.toMatch(/某某|13800000000|门卫|浙江温州市/);
+    expect(parseKingDelivery(raw('delivered').replace('<DES>浙江温州市</DES>', '<DES></DES>'), NUMBER, READ_AT)).not.toHaveProperty('receiver_address');
     expect(JSON.stringify(events)).not.toMatch(/某某|13800000000|疫苗|外呼结果|20221219628/);
   });
 

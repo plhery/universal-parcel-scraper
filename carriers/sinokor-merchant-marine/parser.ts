@@ -1,7 +1,7 @@
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierResult, PlannedEvent } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { scanStage } from './status.js';
@@ -40,6 +40,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
   if (columns.join('|') !== 'Event|Container No. or Vessel/Voyage|Location|Date&Time') {
     throw new SchemaError(provider, 'Sinokor changed its tracking table');
   }
+  const scheduled: PlannedEvent[] = [];
   const events = table.find('tbody > tr').toArray().flatMap(node => {
     const cells = $(node).children('td');
     const description = cells.eq(0).text().trim();
@@ -50,13 +51,16 @@ export function parseTracking(body: string, number: string): CarrierResult {
     if (description === 'Sea Way Bill' && related !== number) {
       throw new IndeterminateError(provider, 'Sinokor returned a movement table for a different bill');
     }
-    if (description.endsWith(' (Scheduled)') || !clock) return [];
+    if (!clock) return [];
     const parts = /^(\d{4}-\d{2}-\d{2}) [A-Z]{3} (\d{2}:\d{2})$/.exec(clock);
     const local = parts && `${parts[1]}T${parts[2]}`;
     if (!local || !DateTime.fromISO(local, { zone: 'utc' }).isValid) {
       throw new SchemaError(provider, 'Sinokor returned an invalid event clock');
     }
-    return [{ local_time: local, description, ...(location && { location }) }];
+    const row = { local_time: local, description, ...(location && { location }) };
+    if (!description.endsWith(' (Scheduled)')) return [row];
+    scheduled.push(row);
+    return [];
   }).reverse().sort((left, right) => right.local_time.localeCompare(left.local_time)).map((event, index, all) => {
     const stage = scanStage(event.description, all.slice(index + 1).map(earlier => earlier.description));
     return { ...event, ...(stage && { stage, stage_source: 'carrier_map' }) };
@@ -64,9 +68,11 @@ export function parseTracking(body: string, number: string): CarrierResult {
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'Sinokor listed the booking without actual movements', { reason: 'listed' });
   const stage = events.find(event => event.stage)?.stage;
+  const planned = scheduled.filter(row => row.local_time! > latest.local_time);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     last_status_text: latest.description, last_update_local: latest.local_time, events,
+    ...(planned.length ? { planned_events: planned } : {}),
   };
 }

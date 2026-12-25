@@ -39,6 +39,8 @@ describe('Rincos rendered history', () => {
     expect(result.events?.every(event => !event.time && !event.time_zone)).toBe(true);
     expect(result).not.toHaveProperty('summary_only');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|example.invalid|Invoice Print|printParam/);
+    expect(result.sender_name).toBe('Example Exporter');
+    expect(parseRincos(edit(page => setDetail(page, 'Shipper', '****')), NUMBER)).not.toHaveProperty('sender_name');
     // The consignee, and each remark after the words it stands beside, whose stage is read without it.
     expect(result.receiver_name).toBe('Jane Example');
     expect(result.events?.slice(-2).map(event => event.description)).toEqual(['Shipment Picked up (Left with reception)',

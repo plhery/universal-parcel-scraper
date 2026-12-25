@@ -56,7 +56,7 @@ describe('eParcel Korea HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Aircraft arrival', last_update: null, last_update_local: '2026-10-14T15:20:00',
-      expected_delivery: null, destination_country: 'PH',
+      expected_delivery: null, destination_country: 'PH', sender_name: '주식회사 샘플상사',
     });
     expect(events(result)).toEqual([
       ['2026-10-14T15:20:00', '200', 'Aircraft arrival', 'in_transit', 'Example International Airport'],
@@ -66,10 +66,11 @@ describe('eParcel Korea HTTP adapter', () => {
       ['2026-10-10T05:02:55Z', '10', 'Ready for warehousing', 'registered', null],
     ]);
     // Ninja Van's adapter takes only its own country-bearing IDs, not eParcel's number.
-    for (const field of ['delivery_carrier', 'delivery_tracking_number', 'delivered_at', 'summary_only', 'history_truncated', 'sender_name']) {
+    for (const field of ['delivery_carrier', 'delivery_tracking_number', 'delivered_at', 'summary_only', 'history_truncated']) {
       expect(result).not.toHaveProperty(field);
     }
-    expect(JSON.stringify(result)).not.toMatch(/샘플상사|SAMPLEORDER|warehouse|local time|Republic of Korea/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLEORDER|warehouse|local time|Republic of Korea/);
+    expect(parseEparcelKr(fixture('in-transit').replace('주식회사 샘플상사', ''), IN_TRANSIT)).not.toHaveProperty('sender_name');
   });
 
   it('reads a delivery with the delivery company’s own lines, and hands the parcel to Janio under its number', () => {
@@ -77,7 +78,7 @@ describe('eParcel Korea HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Completion of the delivery', last_update: null, last_update_local: '2026-03-06T04:12:33',
-      destination_country: 'SG', delivery_carrier: 'janio', delivery_tracking_number: DELIVERED,
+      destination_country: 'SG', delivery_carrier: 'janio', delivery_tracking_number: DELIVERED, sender_name: '샘플스퀘어',
     });
     expect(result).not.toHaveProperty('delivered_at');
     expect(events(result)).toEqual([
@@ -91,7 +92,7 @@ describe('eParcel Korea HTTP adapter', () => {
       ['2026-03-04T02:32:41Z', '20', 'Completion of the warehousing', 'accepted', null],
       ['2026-03-02T02:07:14Z', '10', 'Ready for warehousing', 'registered', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/샘플스퀘어|용성종합물류|SUCCESS|SAMPLE-0002/);
+    expect(JSON.stringify(result)).not.toMatch(/용성종합물류|SUCCESS|SAMPLE-0002/);
     expect(deliveryHandoff('eparcel-kr', DELIVERED, result)).toEqual({ carrier: 'janio', number: DELIVERED, basis: 'partner' });
   });
 

@@ -29,8 +29,9 @@ page's form opens for a container, a bill of lading or a booking.
   then the latest open stage leads. Milestones the containers share are kept once.
 - A reply must name the bill or booking asked for, or list the container asked for; a container
   lookup keeps only that container.
-- Milestones carry a day without a time. The ports, ETA, vessel and voyage of the booking, the
-  container type and the transhipment port are not read.
+- Milestones carry a day without a time. The port of the arrival at destination gives the
+  destination's country. The booking's ETA is the vessel's, and the ports, vessel and voyage,
+  the container type and the transhipment port are not read either.
 
 ## Limitations
 

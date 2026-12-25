@@ -56,7 +56,7 @@ describe('SpedireComodo HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'LA SPEDIZIONE E\' STATA CONSEGNATA AL DESTINATARIO', last_update: null, last_update_local: '2021-06-21T12:48',
-      expected_delivery: null, service_name: 'Servizio Espresso Nazionale',
+      expected_delivery: null, service_name: 'Servizio Espresso Nazionale', receiver_address: '00000 Destinatario (XX)', weight_kg: 1,
     });
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage])).toEqual([
       ['2021-06-21T12:48', 'LA SPEDIZIONE E\' STATA CONSEGNATA AL DESTINATARIO', 'delivered'],
@@ -68,8 +68,17 @@ describe('SpedireComodo HTTP adapter', () => {
       ['2021-06-17T23:33', 'RICEVUTO', 'registered'],
       ['2021-06-17T17:52', 'ORDINE NON MODIFICABILE', 'registered'],
     ]);
-    // Nothing of the towns, the postcodes or the parcel is read.
-    expect(JSON.stringify(result)).not.toMatch(/Mittente|Destinatario \(|00000|Colli/);
+    // The sender's town and the parcel's dimensions are not read.
+    expect(JSON.stringify(result)).not.toMatch(/Mittente|Colli|36x36/);
+  });
+
+  it('reads the recipient\'s town and one parcel\'s weight only in the forms the block writes', () => {
+    const block = fixture('delivered');
+    const read = (from: string, to: string) => parseSpedireComodo(block.replace(from, to), ORDER);
+    expect(read('Destinatario (XX) 00000', 'San Donà (VE)')).toMatchObject({ receiver_address: 'San Donà (VE)' });
+    expect(read('N° 1 Colli 1 Kg', 'N° 1 Colli 2,5 Kg')).toMatchObject({ weight_kg: 2.5 });
+    for (const other of ['N° 2 Colli 1 Kg', 'N° 1 Colli Kg', 'N° 1 Colli 0 Kg']) expect(read('N° 1 Colli 1 Kg', other)).not.toHaveProperty('weight_kg');
+    for (const other of ['', '() 00000', '(XX) 00000']) expect(read('Destinatario (XX) 00000', other)).not.toHaveProperty('receiver_address');
   });
 
   it('says an order is not found only when the site names it', async () => {

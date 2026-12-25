@@ -57,8 +57,8 @@ Tracked through the lookup its tracking page makes.
 - No weight, service, recipient's name or shipper.
 - The proof of delivery opens only after the shipper's account number and the delivery postcode
   are entered. The adapter does not ask for it.
-- A parcel redirected to a pickup point has its point in the reply, which the adapter does not
-  read.
+- The reply has a field for the pickup point of a redirected parcel, `pudoLocation`. No reply seen
+  fills it, so its form is unknown and it is not read.
 - Older orders are purged from the tracker and come back as not found.
 - An order number reaches the adapter when it is filed under Apple Express or opened from an
   Apple Express link: no rule claims eight digits, so preflight does not ask it.

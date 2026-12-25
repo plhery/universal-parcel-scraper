@@ -23,7 +23,12 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://track.courierexpressmalta.com/{trackingNumber}",
@@ -45,17 +50,19 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_name",
+      "recipient_address",
+      "sender_name",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "eta",
-      "driver_name",
       "phone_numbers",
       "driver_position",
       "map",
       "stops",
-      "recipient_name",
-      "recipient_address",
       "proof_of_delivery"
     ],
     "unavailable": [

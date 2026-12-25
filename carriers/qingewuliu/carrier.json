@@ -27,23 +27,23 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "shows": [
       "status",
       "history",
       "location",
-      "recipient_name"
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
-    "discarded": [
-      "recipient_name"
-    ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

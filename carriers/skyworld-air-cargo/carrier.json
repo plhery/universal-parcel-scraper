@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "url": "https://www.skyworldaircargo.com/",
@@ -42,11 +43,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
       "parcel_count",
-      "weight",
       "flight_schedule"
     ],
     "unavailable": [

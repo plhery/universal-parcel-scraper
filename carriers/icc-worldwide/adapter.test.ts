@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ICC_WORLDWIDE_ENDPOINT, IccWorldwideTracker } from './adapter.js';
 import { normalizeIccWorldwideNumber, parseIccWorldwide } from './parser.js';
 import { iccWorldwideMappedStage, statusMap } from './status.js';
@@ -47,7 +48,8 @@ describe('ICC Worldwide tracking adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment Delivered', last_update: '2026-10-09T15:40:00+05:30', expected_delivery: null,
       delivered_at: '2026-10-09T15:40:00+05:30', delivery_carrier: 'blue-dart', delivery_tracking_number: '69000000011',
-      receiver_name: 'SAMPLE CONSIGNEE', receiver_address: 'MUMBAI', signed_by: 'SAMPLE RECEIVER' });
+      receiver_name: 'SAMPLE CONSIGNEE', receiver_address: 'MUMBAI', signed_by: 'SAMPLE RECEIVER', sender_name: 'SAMPLE STORE INC' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE (?:CONSIGNEE|RECEIVER)/);
     expect(rows(result)).toEqual([
       // The receiver's name after the wording is kept.
       ['2026-10-09T15:40:00+05:30', 'MUMBAI', 'SHIPMENT DELIVERED - SAMPLE RECEIVER', 'delivered'],
@@ -74,6 +76,8 @@ describe('ICC Worldwide tracking adapter', () => {
       last_status_text: 'SHIPMENT ON HOLD AT CUSTOMS', last_update: '2026-10-14T10:20:00+05:30',
       delivery_carrier: 'dhl-express', delivery_tracking_number: '5000000011', receiver_name: 'SAMPLE SHOPPER',
       receiver_address: 'NEW DELHI' });
+    // The customer is the consignee, who booked the parcel.
+    expect(result).not.toHaveProperty('sender_name');
     expect(result).not.toHaveProperty('signed_by');
     expect(rows(result)).toEqual([
       ['2026-10-14T10:20:00+05:30', 'NEW DELHI', 'SHIPMENT ON HOLD AT CUSTOMS', 'customs'],

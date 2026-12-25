@@ -106,6 +106,15 @@ describe('Sendy Express replies', () => {
     expect(round('3-6PM', '2023-03-21T09:00:00.000000Z')).toBe('2023-03-21 15:00–18:00');
   });
 
+  it('names no captain once the parcel is back at a hub', () => {
+    const [, out, hub, ...before] = fixture(SAMPLE).trackings;
+    const back = { ...hub, created_at: '2023-03-21T12:00:00.000000Z' };
+    const result = parseSendy(reply({ status: String(hub!.en_name), trackings: [back, out, hub, ...before] }), OTHER);
+    expect(result.current_stage).toBe('in_transit');
+    expect(result).not.toHaveProperty('courier_name');
+    expect(result).not.toHaveProperty('courier_phone');
+  });
+
   it('leaves out a person’s detail the tracker masks', () => {
     const [, out, ...before] = fixture(SAMPLE).trackings;
     const read = (driver: Record<string, unknown>, to = fixture(SAMPLE).to_address) => parseSendy({ ...reply({ trackings: [

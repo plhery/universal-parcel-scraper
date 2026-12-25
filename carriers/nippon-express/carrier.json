@@ -30,7 +30,8 @@
     }
   },
   "capabilities": [
-    "service_name"
+    "service_name",
+    "eta"
   ],
   "portal": {
     "url": "https://lp-trace.nittsu.co.jp/web/webarpaa702.srv?LANG=JP&denpyoNo1={trackingNumber}",
@@ -41,7 +42,7 @@
       "status",
       "service_name",
       "departure_date",
-      "yearless_eta",
+      "eta",
       "order_contents",
       "parcel_count",
       "weight",
@@ -49,11 +50,11 @@
     ],
     "scraped": [
       "status",
-      "service_name"
+      "service_name",
+      "eta"
     ],
     "discarded": [
       "departure_date",
-      "yearless_eta",
       "order_contents",
       "parcel_count",
       "weight",

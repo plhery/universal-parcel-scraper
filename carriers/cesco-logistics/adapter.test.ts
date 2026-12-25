@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
 
@@ -23,6 +24,17 @@ describe('CESCO Logistics guest tracking', () => {
       ['Order pickup', '2026-04-06T14:53:00', 'accepted'],
       ['Order booking', '2026-04-02T14:30:05', 'registered'],
     ]);
+  });
+
+  it('reads who took the parcel from the status, once delivered', () => {
+    const told = (name: string, html = example) => parseTracking(html.replace('<div class="d-flex flex-column text-sm-right">',
+      `$&<p class="mb-0">STATUS <span class="text-primary font-weight-bold">DELIVERED TO ${name}</span></p>`), number);
+    const result = told('CONTOH ');
+    expect(result.signed_by).toBe('CONTOH');
+    expect(viewerText(result)).not.toContain('CONTOH');
+    for (const blank of [' ', 'CUSTOMER']) expect(told(blank)).not.toHaveProperty('signed_by');
+    const index = example.lastIndexOf('<li class="active step0');
+    expect(told('CONTOH', example.slice(0, index) + example.slice(index).replace('active ', ''))).not.toHaveProperty('signed_by');
   });
 
   it('reads the carrier-published example and honors its timestamps when the step order differs', () => {

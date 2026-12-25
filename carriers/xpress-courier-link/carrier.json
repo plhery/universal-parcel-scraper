@@ -28,7 +28,9 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://xpresscourierlink.com/tracking/?txtstatus=International&search={trackingNumber}",
@@ -51,13 +53,13 @@
       "history",
       "location",
       "scan_times",
-      "destination_country"
+      "destination_country",
+      "sender_name",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
-      "booking_date",
-      "sender_name",
-      "recipient_name"
+      "booking_date"
     ],
     "unavailable": [
       "eta",

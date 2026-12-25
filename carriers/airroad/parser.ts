@@ -23,6 +23,8 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.
 const DAY = /^(\d{4})-(\d{2})-(\d{2})(?:T[\d:.]{0,20})?$/;
 // The lookup's answer for a number it does not know names that number.
 const NOT_FOUND = /^(\S{1,64}) not found\.$/;
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 
 /** A consignment number for Quick Track, which matches it whole and in capitals, as its page sends it. */
 export function normalizeAirroadNumber(raw: string): string {
@@ -60,7 +62,7 @@ function estimateOf(value: unknown, delivered: boolean, status: string): string 
 /**
  * Quick Track's reply for one consignment: a list holding its number, the time and text of its
  * current status, whether it is delivered, an estimated delivery date and an empty scan list.
- * A delivered consignment's status text names who took the goods; it is never read. The list must
+ * A delivered consignment's status text names who took the goods, `signed_by`. The list must
  * name the number asked: the lookup also matches other references and then names another
  * consignment.
  */
@@ -83,6 +85,9 @@ export function parseAirroad(payload: unknown, rawNumber: string): CarrierResult
   }
   const text = delivered ? 'Delivered' : clean(row.statusText, 200);
   if (!text) throw new NoHistoryError(PROVIDER, 'AirRoad lists the consignment without a status', { reason: 'listed' });
+  // The page shows a delivered consignment's status text after "Delivered to:"; a status is no name.
+  const taken = clean(row.statusText, 80);
+  const taker = delivered && /\p{L}/u.test(taken) && !NOBODY.test(taken) && !airroadStage(taken) ? taken : '';
   const local = wallClock(row.statusDate) ?? invalid('AirRoad returned a status without its time');
   const staged = airroadStage(text);
   const depot = delivered ? undefined : airroadDepot(text);
@@ -99,6 +104,7 @@ export function parseAirroad(payload: unknown, rawNumber: string): CarrierResult
     last_update: null,
     last_update_local: local,
     expected_delivery: estimateOf(row.estimatedDeliveryDate, delivered, local),
+    ...(taker ? { signed_by: taker } : {}),
     summary_only: true,
     events: [event],
   };

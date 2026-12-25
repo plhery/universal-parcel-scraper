@@ -26,7 +26,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://vip.translinkshipping.com/Pages/CargoTracking.aspx",
@@ -43,10 +45,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
-      "weight",
       "vessel",
       "eta"
     ],

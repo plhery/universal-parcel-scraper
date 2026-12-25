@@ -8,6 +8,7 @@ import { LEOPARDS_LOOKUP, LEOPARDS_VIEW, normalizeLeopardsNumber, parseLeopards,
 import { leopardsStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'ZZ0000000011';
 const IN_TRANSIT = 'ZZ0000000022';
@@ -80,7 +81,7 @@ describe('Leopards HTTP adapter', () => {
     ]);
     // The booking details name no consignee.
     expect(result).not.toHaveProperty('canonical_tracking_number');
-    expect(result).not.toHaveProperty('receiver_name');
+    for (const field of ['receiver_name', 'receiver_address', 'sender_name']) expect(result).not.toHaveProperty(field);
   });
 
   it('keeps a delivery\'s wording whole and finds its city only when the receiver is the signatory the page names', () => {
@@ -99,15 +100,19 @@ describe('Leopards HTTP adapter', () => {
     expect(placeless.events![0]).not.toHaveProperty('location');
   });
 
-  it('reads a consignment on its way with its consignee and without its other booking details', () => {
+  it('reads a consignment on its way with its consignee, their town and the shipper, without its other booking details', () => {
     const result = parseLeopards(page('in-transit'), IN_TRANSIT);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Inter Transfer at NORTHVILLE', last_update: '2026-04-10T02:30:00+05:00', expected_delivery: null,
-      receiver_name: 'FICTIVE CONSIGNEE', events: [
+      receiver_name: 'FICTIVE CONSIGNEE', receiver_address: 'SOUTHPORT', sender_name: 'SAMPLE STORE', events: [
         { time: '2026-04-10T02:30:00+05:00', description: 'Inter Transfer at NORTHVILLE', location: 'NORTHVILLE', stage: 'in_transit', stage_source: 'carrier_map' },
         { time: '2026-04-09T18:45:00+05:00', description: 'Shipment Picked in NORTHVILLE', location: 'NORTHVILLE', stage: 'accepted', stage_source: 'carrier_map' },
       ] });
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE|ORDER-0001|SOUTHPORT/);
+    expect(JSON.stringify(result)).not.toMatch(/ORDER-0001/);
+    expect(viewerText(result)).not.toMatch(/FICTIVE CONSIGNEE|SOUTHPORT/);
+    // A signature line beside a consignment that is not delivered names nobody who took it.
+    const signed = parseLeopards(page('in-transit').replace('Shipment Detail', 'Shipment Detail</td></tr><tr><td>Signed for by :</td><td>FICTIVE SIGNER -</td></tr><tr><td>'), IN_TRANSIT);
+    expect(signed).not.toHaveProperty('signed_by');
   });
 
   it('reads a delivery left pending for its reason', () => {

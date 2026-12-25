@@ -37,7 +37,11 @@ describe('Aloha Air Cargo', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'DLV',
       last_status_text: '3 piece(s) [120 lb] delivered to OGG', last_update: null, last_update_local: '2026-03-03T10:12:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    // The waybill's description and totals are not kept.
+    expect(result.weight_kg).toBe(54.431);
+    for (const gross of ['', ' lb', '0 lb', '120 kg', 'x lb']) {
+      expect(parse(found.replace('<td>120 lb</td>', `<td>${gross}</td>`)), gross).not.toHaveProperty('weight_kg');
+    }
+    // The waybill's description and route are not kept.
     expect(JSON.stringify(result)).not.toMatch(/GENERAL CARGO|KAHULUI/);
     expect(statusMap.stage('MAN', 'synthetic')).toBeUndefined();
     expect(statusMap.gaps.map(({ code }) => code)).toEqual(['MAN', 'TRM']);

@@ -33,6 +33,8 @@ to reach the tracker or hangs gets one more try.
   the scan before.
 - A parcel the carrier marks delivered is delivered, unless its newest scan already ends the trip at a parcel
   shop or locker or on the way back.
+- The day the page shows after "Delivered on" (`deliverDate`) is not read: no reply seen fills it, and the
+  delivered scan has its own clock.
 - A scan's time without an offset is kept as a wall clock.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads,
   and no rule offers BlueSky Parcel.

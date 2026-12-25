@@ -9,7 +9,9 @@ import { stages } from './status.js';
 export const provider = 'esm-logistica';
 
 // Who signed, after a scan's own words: "ENTREGADO, FIRMADO POR EJEMPLO". The stage is read without it.
-const SIGNER = /[\s,;:-]*\bfirmad[oa] por\b.*$/i;
+const SIGNER = /[\s,;:-]*\bfirmad[oa] por\b[\s:]*(.*)$/i;
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:(?:el|la) )?(?:mism[oa]|titular|cliente|destinatari[oa]|recepci[oó]n)$/iu;
 const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const datePattern = /^(\d{1,2}) ([a-z]+) (\d{4})(?:\s+(\d{1,2}):(\d{2}) (am|pm))?$/i;
 
@@ -64,12 +66,25 @@ export function parseTracking(body: string, number: string): CarrierResult {
   if (!events.length && !stage) {
     throw new IndeterminateError(provider, 'ESM Logística returned the guide without a status or dated events', { reason: 'listed' });
   }
+  // A card for the sender and one for the recipient: the name, then the town. A dash stands for a blank.
+  const party = (label: string) => {
+    const card = $('.tracking-result__info-card').filter((_, element) => clean($(element).children(':header').text()) === label).first();
+    const [name, town] = ['p', 'span'].map(tag => clean(card.children(tag).first().text(), 150)).map(text => /\p{L}/u.test(text) ? text : '');
+    return { name, town };
+  };
+  const sender = party('Remitente');
+  const receiver = party('Destinatario');
+  const signer = stage === 'delivered' && !holdsCollectionCode(summary) ? clean(SIGNER.exec(summary)?.[1], 120) : '';
   const summaryEvent = events.find(event => event.description?.toLowerCase() === summary.toLowerCase());
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     ...(summary && !holdsCollectionCode(summary) && { last_status_text: summary }),
     ...(summaryEvent && { last_update_local: summaryEvent.local_time }),
+    ...(sender.name ? { sender_name: sender.name } : {}),
+    ...(receiver.name ? { receiver_name: receiver.name } : {}),
+    ...(receiver.town ? { receiver_address: receiver.town } : {}),
+    ...(signer && !NOBODY.test(signer) ? { signed_by: signer } : {}),
     ...(events.length ? { events } : { summary_only: true }),
   };
 }

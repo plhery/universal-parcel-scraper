@@ -47,6 +47,14 @@ describe('Huaqi Express guest adapter', () => {
     expect(viewerText(result)).not.toMatch(/方树辉|徐国胜|扫描员|电话|体验|\d{7,}/);
   });
 
+  it('reads where a delivered parcel was left from the row under its delivery', () => {
+    const left = (spot: string) => parseHuaqi(page('delivered.html').replace('您的快件已派送至本人', `经客户同意，快件已放在（${spot}）`), DELIVERED);
+    expect(left('样例花坛边')).toMatchObject({ current_stage: 'delivered', delivery_note: '样例花坛边' });
+    expect(viewerText(left('样例花坛边'))).not.toContain('样例花坛边');
+    expect(left(' ')).not.toHaveProperty('delivery_note');
+    expect(left('样例花坛边')).not.toHaveProperty('signed_by');
+  });
+
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(page('not-found.html')));
     await expect(new HuaqiTracker({ fetcher }).fetch('999999999990')).rejects.toMatchObject({ kind: 'not_found' });

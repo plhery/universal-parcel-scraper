@@ -12,8 +12,9 @@ expired one and a lookup error, so the adapter reports that reply as inconclusiv
 
 The scan table gives wall clocks without a zone, so the adapter keeps them as local times
 and orders the scans by them. It reads locations shown in brackets before scan notes. The
-progress graphic also shows milestones the parcel has yet to reach. The adapter uses the
-dated scan rows for status and leaves worker contacts and the delivery photo out of tracking.
+progress graphic also shows milestones the parcel has yet to reach, so the status comes from
+the dated scan rows. Their worker column names the courier on the round's and the delivery's
+scans; the depots' workers and scanners, and the delivery photo, are left out.
 
 ## Testing
 

@@ -28,8 +28,9 @@ fails to reach the tracker or hangs gets one more try.
   scans carry a date without a time of day.
 - Scans carry no codes, so the shared wording rules stage them. The summary's status sets the stage only when
   it says delivered.
-- A delivery's scan names the signer and repeats the signer as its place; the adapter keeps neither. The
-  comments beside DK Logistics' own scans are left out too.
+- The summary and a delivery's scan name the signer, told once the parcel is delivered. The scan repeats the
+  name as its place, which is left out, as are the comments beside DK Logistics' own scans.
+- A summary without its weight shows 0.0, which is no weight.
 - Older pages gave a partner's waybill as the document number and DK Logistics' as the reference, so either
   binds the reply.
 - The found page is the live reply for an archived waybill, which shows only DK Logistics' pickup now. The

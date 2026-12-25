@@ -30,7 +30,8 @@
     "eta",
     "weight",
     "service_name",
-    "receiver_address"
+    "receiver_address",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://mydpd.dpd.by/ols/trace2/standard.do2?orderNum={trackingNumber}",
@@ -55,11 +56,11 @@
       "eta",
       "weight",
       "service_name",
-      "destination"
+      "destination",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
-      "recipient_name",
       "customer_reference"
     ],
     "unavailable": [

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { directTrackingNumber } from '../../core/adapter/track.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { parseTracking } from './parser.js';
@@ -38,6 +39,16 @@ it('keeps the origin preparation and undelivered summaries distinct from registr
   expect(failure).not.toHaveProperty('last_update_local');
 });
 
+it('names the sender, the recipient and the town from their cards', () => {
+  const card = (label: string, name: string, town: string) => `<div class="tracking-result__info-card"><h4><i></i> ${label}</h4><p>${name}</p><span><i></i> ${town}</span></div>`;
+  const page = (cards: string) => parseTracking(fixture('delivered').replace('<div class="esm-timeline">', cards + '<div class="esm-timeline">'), delivered!);
+  const result = page(card('Remitente', 'ALCALDIA EJEMPLO', 'ORIGEN') + card('Destinatario', 'PERSONA EJEMPLO', 'PUEBLO'));
+  expect(result).toMatchObject({ sender_name: 'ALCALDIA EJEMPLO', receiver_name: 'PERSONA EJEMPLO', receiver_address: 'PUEBLO' });
+  expect(viewerText(result)).not.toMatch(/PERSONA EJEMPLO|PUEBLO/);
+  const blank = page(card('Remitente', '—', 'ORIGEN') + card('Destinatario', '—', '—'));
+  for (const name of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(blank).not.toHaveProperty(name);
+});
+
 it('distinguishes a carrier-confirmed absence from a mismatched guide', () => {
   const missing = fixture('missing');
   expect(() => parseTracking(missing, '22000002381174')).toThrow(expect.objectContaining({ kind: 'not_found' }));
@@ -48,8 +59,9 @@ it('distinguishes a carrier-confirmed absence from a mismatched guide', () => {
 it('keeps a state that names who signed and leaves out one that holds a PIN', () => {
   const worded = (words: string) => parseTracking(fixture('delivered').replaceAll('ENTREGADO', words), delivered!);
   expect(worded('ENTREGADO, FIRMADO POR PERSONA EJEMPLO')).toMatchObject({
-    current_stage: 'delivered', last_status_text: 'ENTREGADO, FIRMADO POR PERSONA EJEMPLO',
+    current_stage: 'delivered', last_status_text: 'ENTREGADO, FIRMADO POR PERSONA EJEMPLO', signed_by: 'PERSONA EJEMPLO',
     events: [{ description: 'ENTREGADO, FIRMADO POR PERSONA EJEMPLO', stage: 'delivered' }, { stage: 'registered' }],
   });
+  expect(worded('ENTREGADO, FIRMADO POR TITULAR')).not.toHaveProperty('signed_by');
   expect(JSON.stringify(worded('ENTREGADO, PIN 1234'))).not.toContain('1234');
 });

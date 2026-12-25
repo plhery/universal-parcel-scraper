@@ -32,6 +32,21 @@ describe('Paxel whole-bound HTML', () => {
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC (?:POD|RECIPIENT)|0987654321|pod\.invalid|2026|_token/);
   });
 
+  it('names who took a delivered parcel and the masked recipient from the result block', () => {
+    const cell = (label: string, name: string) => `<div class="row"><div class="col-6"><div class="tx-grey"><span class="text-uppercase">${label}</span></div>
+      <div class="add-padding"><div class="name"> ${name} </div></div></div></div>`;
+    const block = (signer: string, recipient: string, wording?: string) => page(pair(0, wording))
+      .replace('<div class="proof-of-delivery">', `<div class="proof-of-delivery">${cell('Diterima Oleh', signer)}${cell('Foto', '<img class="photo">')}`)
+      .replace('<div class="address">', `<div class="address">${cell('Pengirim', 'To********o')}${cell('Penerima', recipient)}`);
+    const result = parsePaxel(block('Sari Contoh', 'Bu********h'), NUMBER);
+    expect(result).toMatchObject({ signed_by: 'Sari Contoh', receiver_name: 'Bu********h' });
+    expect(viewerText(result)).not.toMatch(/Sari|Bu\*/);
+    expect(JSON.stringify(result)).not.toContain('To***');
+    const round = parsePaxel(block('Sari Contoh', '********', 'Hore! Hero sedang otw antar paket ke tujuanmu!'), NUMBER);
+    expect(round).not.toHaveProperty('signed_by');
+    expect(round).not.toHaveProperty('receiver_name');
+  });
+
   it('accepts printed/compact whole forms without partial or mixed-format equivalences', () => {
     expect(normalizePaxelNumber(NUMBER.replace('-', ''))).toBe(NUMBER);
     expect(normalizePaxelNumber('  ' + NUMBER.toLowerCase() + '  ')).toBe(NUMBER);

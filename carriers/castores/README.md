@@ -31,8 +31,8 @@ Tracked by talón through its tracking page, which renders the shipment on the s
 - Clocks carry no zone and stay local times. Rows name a branch without its state, branches
   stretch across Mexico's zones, and nothing says whether a clock is the branch's or the
   system's.
-- The progress rail over the history repeats what the rows say and is not read. Neither are the
-  origin and destination towns, the sender, the recipient or who took the delivery.
+- The header names the sender, the recipient with their town and, once delivered, who took the
+  freight. The progress rail over the history repeats what the rows say and is not read.
 - Recognition is not declared: the talón is a bare eleven-digit counter other carriers share,
   though the not-found notice is a clean answer.
 

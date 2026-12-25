@@ -12,8 +12,8 @@ The adapter keeps the offsets from the API and uses its normalized stages.
 ## Limitations
 
 Select Transdirect for bookings made through its network. Its partners publish their own
-consignment formats. Proof-of-delivery documents and item-level estimates are available
-through the carrier's portal.
+consignment formats. Proof-of-delivery documents are on the carrier's portal. An item's `eta` is
+not read: it was empty in every recorded reply, so its form is not known.
 
 ## Testing
 

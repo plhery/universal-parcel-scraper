@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.pashahawaii.com/tracking/container-tracking",
@@ -45,14 +47,14 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "origin",
-      "destination",
       "vehicle",
-      "eta",
-      "weight"
+      "eta"
     ],
     "unavailable": [
       "sender_name",

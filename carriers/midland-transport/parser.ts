@@ -118,9 +118,9 @@ function noShipment($: CheerioAPI, html: string, number: string): never {
  * dates over the origin and destination towns, a Travel History table oldest
  * first and the shipment details: the package number, carrier and service. A
  * number the tracker does not hold gets one line instead. The package number
- * must be the number asked, and the carrier Midland's. The shipper's name,
- * phone and email, its reference, the towns, the package count and the
- * shipment's other package numbers are not kept.
+ * must be the number asked, and the carrier Midland's. The shipper's box is
+ * hidden on Midland's page and stays out, like the shipper's reference, the
+ * origin town, the package count and the shipment's other package numbers.
  */
 export function parseMidland(html: string, raw: string): CarrierResult {
   const number = normalizeMidlandNumber(raw);
@@ -189,10 +189,12 @@ export function parseMidland(html: string, raw: string): CarrierResult {
     ?? summaryClock(summaryValue($, container, 'Expected Delivery'));
   const expected = estimate && !(stage && FINAL.has(stage)) ? estimate.slice(0, 10) : null;
   const service = detail($, container, 'Service');
-  // The destination town under the estimate starts with its country.
+  // The recipient's town under the estimate starts with its country: "CANADA, NOVA SCOTIA, EXAMPLE COVE".
   const destination = clean(container.find('p.text-muted').filter((_, element) => ownText($(element)) === 'Expected Delivery:')
     .closest('.panel-body').find('p.scan-description').first().attr('data-location'), 160);
-  const country = countryCode(destination.split(',')[0]);
+  const [land, province, ...town] = destination.split(',').map((part) => part.trim());
+  const country = countryCode(land);
+  const address = country && province && town.length ? `${town.join(', ')}, ${province}` : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -202,6 +204,7 @@ export function parseMidland(html: string, raw: string): CarrierResult {
     expected_delivery: expected,
     ...(service && service !== '-' ? { service_name: service } : {}),
     ...(country ? { destination_country: country } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

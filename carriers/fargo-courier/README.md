@@ -29,8 +29,10 @@ frames.
 - The event text comes in lines of sixty characters, which are joined, and is cut short on some
   events.
 - The waybill's invoicing to the sender's account is billing, not a scan, and is dropped.
-- Only the events are kept: the service code, weight, parcel count, sender's reference, sender,
-  receiver and proof of delivery are not.
+- The page names the sender and the receiver, and its proof of delivery who took a delivered
+  parcel. Their phones, the identity number of who took it, the sender's reference and the parcel
+  count are left out. The weight comes without its unit and the service as a code without its
+  meaning, and the receiver's second line is the branch the parcel goes to, not an address.
 
 ## Limitations
 

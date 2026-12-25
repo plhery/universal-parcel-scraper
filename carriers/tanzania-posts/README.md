@@ -34,10 +34,10 @@ domestic tracker, the Posta Tracking System.
   name no place: "On Transit to destination region" names where the item is going.
 - The panel's status settles a delivered item, whose history has no delivery scan. Otherwise the
   newest scan sets the stage. A panel without scans is a summary.
-- The panel names the sender and the addressee with their phone numbers and addresses, and who
-  took delivery with their phone number and identity document. None of it is read, and neither
-  are the origin, the destination's office, the item's kind and the delivery day. The weight
-  and the destination's country are kept.
+- The panel's names of the sender, the addressee and who took delivery are read, with the
+  addressee's address, the weight and the destination's country. The phone numbers, the sender's
+  address and the identity document of who took delivery are left out, and so are the origin, the
+  destination's office, the item's kind and the delivery day.
 - Recognition is not declared: the lookup tells a known item from an unknown one, but it takes
   longer than recognition's budget, so no detection rule offers Tanzania Posts Corporation for a
   number.

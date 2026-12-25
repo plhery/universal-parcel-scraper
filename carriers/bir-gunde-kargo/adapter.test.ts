@@ -3,6 +3,7 @@ import { load } from 'cheerio';
 import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { birGundeUrl, normalizeBirGundeNumber, parseBirGunde } from './parser.js';
 import { birGundeStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -22,8 +23,20 @@ describe('Bir Günde Kargo tracking page', () => {
       ['2026-11-18T09:36:00', 'in_transit'], ['2026-11-17T21:52:00', 'in_transit'], ['2026-11-17T16:11:00', 'accepted'],
       ['2026-11-16T18:37:00', 'registered'],
     ]);
-    // The recipient, courier and branch staff stay on the page.
-    expect(JSON.stringify(result)).not.toMatch(/KURYE ADI|YETKİLİ|Xx \*|500000|00 XX 000|Örnek|kurye\.jpg/);
+    expect(result).toMatchObject({ receiver_name: 'Xx * * Yy * *', courier_name: 'KURYE ADI' });
+    expect(viewerText(result)).not.toMatch(/KURYE ADI|Yy \*/);
+    // The masked address and phone, the vehicle and the branch staff stay on the page.
+    expect(JSON.stringify(result)).not.toMatch(/YETKİLİ|Xxx \*|500000|00 XX 000|Örnek|kurye\.jpg/);
+  });
+
+  it('names the courier only while the parcel is out with them, and nobody behind stars or an empty line', () => {
+    const page = fixture('out-for-delivery');
+    const $ = load(page);
+    $('#collapseOne table').first().find('tbody tr').last().children('td').last().text('Devir - Tekrar Dağıtıma Çıkacak');
+    expect(parseBirGunde($.html(), NUMBER)).toMatchObject({ current_stage: 'failed_attempt', receiver_name: 'Xx * * Yy * *' });
+    expect(parseBirGunde($.html(), NUMBER)).not.toHaveProperty('courier_name');
+    const unnamed = parseBirGunde(page.replaceAll(': KURYE ADI', ': ').replace('Xx * * Yy * *', '* * * *'), NUMBER);
+    expect([unnamed.courier_name, unnamed.receiver_name]).toEqual([undefined, undefined]);
   });
 
   it('binds an order number to the order the page shows and gives the barcode as the canonical number', () => {

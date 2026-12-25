@@ -7,6 +7,7 @@ import { UpstreamNetworkError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MIDLAND_TRACKING, MidlandTracker, midlandTrackingUrl } from './adapter.js';
 import { normalizeMidlandNumber, parseMidland } from './parser.js';
 import { midlandMappedStage, midlandStage, statusMap } from './status.js';
@@ -52,8 +53,9 @@ describe('Midland Transport HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-05T13:47:00',
-      expected_delivery: null, service_name: 'Ground', destination_country: 'CA',
+      expected_delivery: null, service_name: 'Ground', destination_country: 'CA', receiver_address: 'EXAMPLE COVE, NOVA SCOTIA',
     });
+    expect(viewerText(result)).not.toContain('NOVA SCOTIA');
     expect(result.events).toEqual([
       { local_time: '2026-03-05T13:47:00', location: 'EXAMPLE COVE, NS', description: 'Delivered', provider_code: 'Delivered',
         stage: 'delivered', stage_source: 'carrier_map' },
@@ -70,7 +72,7 @@ describe('Midland Transport HTTP adapter', () => {
       { local_time: '2026-03-02T10:20:00', description: 'Shipment Created', provider_code: 'Shipment Created',
         stage: 'registered', stage_source: 'carrier_map' },
     ]);
-    // The shipper's name, phone, email and reference, the towns and the package list are not kept.
+    // The shipper's box, which the page hides, its reference, the origin town and the package list are not kept.
     expect(JSON.stringify(result)).not.toMatch(/EXAMPLE OUTFITTERS|0000000000|example\.com|EXAMPLE-REF|CANADA|Related/);
   });
 
@@ -78,7 +80,7 @@ describe('Midland Transport HTTP adapter', () => {
     expect(parseMidland(fixture('in-transit'), IN_TRANSIT)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Processed at Sort Facility', last_update: null, last_update_local: '2026-03-10T02:31:00',
-      expected_delivery: '2026-03-12', service_name: 'Ground', destination_country: 'CA',
+      expected_delivery: '2026-03-12', service_name: 'Ground', destination_country: 'CA', receiver_address: 'EXAMPLE COVE, NOVA SCOTIA',
       events: [
         { local_time: '2026-03-10T02:31:00', location: 'TESTVILLE, NB', description: 'Processed at Sort Facility', provider_code: 'In Transit',
           stage: 'in_transit', stage_source: 'carrier_map' },
@@ -91,6 +93,12 @@ describe('Midland Transport HTTP adapter', () => {
     // The updated estimate wins over the first.
     const updated = fixture('in-transit').replace(/Updated Expected Delivery:\s*<strong style="float:right">\s*-\s*/, 'Updated Expected Delivery: <strong>Mar 13 2026 ');
     expect(parseMidland(updated, IN_TRANSIT).expected_delivery).toBe('2026-03-13');
+  });
+
+  it('gives no address for a destination without a town', () => {
+    const country = parseMidland(fixture('in-transit').replaceAll('CANADA, NOVA SCOTIA, EXAMPLE COVE', 'CANADA'), IN_TRANSIT);
+    expect(country).toMatchObject({ destination_country: 'CA' });
+    expect(country).not.toHaveProperty('receiver_address');
   });
 
   it('reads a shipment Midland has not scanned yet as its creation, in place of the page’s placeholder row', () => {

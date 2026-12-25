@@ -40,6 +40,12 @@ describe('Kalitta Air air waybills', () => {
     });
   });
 
+  it('gives the waybill’s weight when it is in kilograms', () => {
+    const weighed = (value: string) => parseKalittaAirTracking(cleared.replace(/(<div class="fn">Weight<\/div><div class="fv">)[^<]*/, `$1${value}`), '27273364034');
+    expect(weighed('985.50 kg')).toMatchObject({ weight_kg: 985.5 });
+    for (const value of ['', '985.50', '0.00 kg', '985.50 lb']) expect(weighed(value), value).not.toHaveProperty('weight_kg');
+  });
+
   it('keeps each station’s wall clock and place in the tracker’s order', () => {
     const { events = [] } = parseKalittaAirTracking(cleared, '27273364034');
     expect(events).toHaveLength(9);

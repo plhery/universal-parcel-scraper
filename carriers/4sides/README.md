@@ -24,9 +24,9 @@ delivers across Russia and abroad. Tracked through the lookup its tracking page 
 - Events are dated to the day as `dd-mm-yyyy`, with no time or zone, so each is a `local_time`
   day.
 - The tracker words an event as the event, then in brackets the shipment's state and labelled
-  clauses, as in `Приём (В СЦ, в городе: …)`. The adapter keeps the event and the state; the
-  town becomes the event's place. The clause naming who took the parcel and any other clause
-  are dropped.
+  clauses, as in `Приём (В СЦ, в городе: …)`. The adapter keeps the event, the state and who
+  took the parcel, who is `signed_by` too; the town becomes the event's place. Any other clause
+  is dropped.
 - The event stages a scan. `Приём` is the intake at a sorting centre, which histories show at
   the destination after the departure from Moscow, so it is in transit and the collection
   (`Сбор`) is the acceptance. A delivery attempt is delivered when its state is `Доставлено`,

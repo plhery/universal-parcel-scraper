@@ -143,18 +143,27 @@ function history($: CheerioAPI): { events: CarrierEvent[]; signers: Map<CarrierE
 }
 
 /**
- * The consignee in the "To:" column of the parties table: its name on the
+ * A party in the "From:" or "To:" column of the parties table: its name on the
  * first line, then its street and its town, state and ZIP code.
  */
-function consignee($: CheerioAPI): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+function party($: CheerioAPI, heading: 'From:' | 'To:'): string[] {
   const table = $('#package-details-table');
-  if (table.length !== 1) return {};
-  const column = table.find('thead th').toArray().findIndex(cell => clean($(cell).text(), 40) === 'To:');
-  if (column < 0) return {};
+  if (table.length !== 1) return [];
+  const column = table.find('thead th').toArray().findIndex(cell => clean($(cell).text(), 40) === heading);
+  if (column < 0) return [];
   const cell = table.find('tbody tr').first().children('td').eq(column);
-  const lines = (cell.html() ?? '').split(/<br\s*\/?>/i).map(part => clean(load(part).text(), 160)).filter(Boolean);
-  const [name, ...address] = lines;
-  return { ...(name ? { receiver_name: name } : {}), ...(address.length ? { receiver_address: address.join('\n') } : {}) };
+  return (cell.html() ?? '').split(/<br\s*\/?>/i).map(part => clean(load(part).text(), 160)).filter(Boolean);
+}
+
+/** The shipper's name, and the consignee's name and address. */
+function parties($: CheerioAPI): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  // A party of one line would not say whether it is the name; the shipper's is told with its address below it.
+  const [sender, ...origin] = party($, 'From:');
+  const [name, ...address] = party($, 'To:');
+  return {
+    ...(sender && origin.length ? { sender_name: sender } : {}),
+    ...(name ? { receiver_name: name } : {}), ...(address.length ? { receiver_address: address.join('\n') } : {}),
+  };
 }
 
 /** The status under the "Shipment Status" heading. */
@@ -211,7 +220,7 @@ export function parseRoadrunner(html: string, rawNumber: string): CarrierResult 
     last_update_local: newest.local_time!,
     expected_delivery: done ? null : calendarDay(labelled($, overview, 'Due Date:')),
     ...(service ? { service_name: service } : {}),
-    ...consignee($),
+    ...parties($),
     ...(signer ? { signed_by: signer } : {}),
     events,
   };

@@ -37,9 +37,9 @@ home page.
   history ends at customs, or at `ENTREGA EN AREA REMOTA` once Copa Courier hands it on, which
   stays in transit. The page names neither Correos de Cuba nor its number, so there is no
   hand-off.
-- The weight is kept. The origin and destination towns and the package count are not, nor is
-  the delivery row's detail line, which names who took the parcel and their identity card
-  number.
+- The weight is kept, and from the delivery row's detail line who took the parcel, without their
+  identity card's number. The package count and the origin and destination are not: the page's own
+  name for those two is an airport.
 
 ## Limitations
 

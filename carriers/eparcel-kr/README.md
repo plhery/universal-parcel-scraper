@@ -27,7 +27,7 @@ Tracked through the lookup its tracking page makes.
   `(local time)`. On a parcel leaving Korea those are Korea's time, which has no daylight saving,
   so they become instants. Later scans' clocks have no mark or zone and stay `local_time`.
 - The explanation column names the sender at registration, eParcel itself or a stock phrase at
-  the warehouse, and the airport on flights. Only the airport is kept, as the location. The
+  the warehouse, and the airport on flights. The sender's name and the airport, as the location, are kept. The
   delivery company's own lines before the delivery join the scan's wording, without phone
   numbers. Other explanations, the order number and the departure country are not kept.
 - The details name the delivery company, often with a link to its site, and its number. The

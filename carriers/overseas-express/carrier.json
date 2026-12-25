@@ -28,7 +28,10 @@
     "location",
     "provider_code",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_name",
+    "receiver_address",
+    "pickup_point"
   ],
   "portal": {
     "searchUrl": "https://www.overseas.hr/hr",
@@ -53,13 +56,13 @@
       "history",
       "location",
       "offset_timestamps",
-      "delivered_at"
+      "delivered_at",
+      "recipient_name",
+      "recipient_address",
+      "pickup_point"
     ],
     "discarded": [
       "sender_name",
-      "recipient_name",
-      "recipient_address",
-      "pickup_point",
       "parcel_count",
       "service_name",
       "coordinates"

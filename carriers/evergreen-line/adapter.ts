@@ -40,7 +40,7 @@ export const adapter: AdapterFactory = environment => ({
           BL: number, CNTR: '', bkno: '', TYPE: 'BL', SEL: 's_bl', NO: number,
         }));
         const movement = parseBill(bill, number);
-        return parseMovements(await read(movement.fields), movement.container);
+        return { ...parseMovements(await read(movement.fields), movement.container), ...(movement.weightKg ? { weight_kg: movement.weightKg } : {}) };
       },
     }]);
   },

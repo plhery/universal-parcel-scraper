@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { hasPrivateDeliveryDetails, languageStageStatus } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { scanStages } from './status.js';
@@ -29,6 +30,8 @@ export function parseTracking(body: string, bill: string): CarrierResult {
 
   const events = new Map<string, CarrierEvent>();
   const statuses = new Set<string>();
+  // The bill's last port, which every leg names beside its own, by its UN/LOCODE.
+  const destinations = new Set<string>();
   for (const row of rows) {
     if (!isRecord(row) || typeof row.bol_number !== 'string') {
       throw new SchemaError(provider, 'Höegh Autoliners returned an invalid cargo item');
@@ -38,6 +41,7 @@ export function parseTracking(body: string, bill: string): CarrierResult {
     if (!Array.isArray(row.routes)) continue;
     for (const [leg, route] of (row.routes as unknown[]).entries()) {
       if (!isRecord(route)) continue;
+      destinations.add(/^([A-Z]{2})[A-Z0-9]{3}$/.exec(clean(route.portDest))?.[1] ?? '');
       const location = /^[A-Z]{2}[A-Z0-9]{3}$/.test(clean(route.portLoad)) ? clean(route.portNameLoad) : '';
       const milestones = [
         { description: 'Loaded', date: route.loadDate },
@@ -61,10 +65,12 @@ export function parseTracking(body: string, bill: string): CarrierResult {
   if (!label && !history.length) {
     throw new IndeterminateError(provider, 'Höegh Autoliners listed cargo without a status or dated movements', { reason: 'listed' });
   }
+  const destination = destinations.size === 1 ? countryCode([...destinations][0]!) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     ...(label && !hasPrivateDeliveryDetails(label) && { last_status_text: label }),
+    ...(destination && { destination_country: destination }),
     ...(history.length ? { events: history } : { summary_only: true }),
   };
 }

@@ -56,6 +56,13 @@ function place(stop: Record<string, unknown>): Pick<CarrierEvent, 'location'> {
   return location ? { location } : {};
 }
 
+/** The town the order goes to: its drop-offs' city and province, when they agree on one. */
+function dropOff(route: readonly Record<string, unknown>[]): string | null {
+  const towns = new Set(route.filter(stop => code(stop, 'type') === 'DROP_OFF').map(stop => place(stop).location ?? ''));
+  const [town] = towns;
+  return towns.size === 1 && town ? town : null;
+}
+
 /** The order of a stop on its route: its first task's sequence number, as the portal sorts stops. */
 function sequence(stop: Record<string, unknown>): number {
   const tasks = stop.tasks ?? [];
@@ -136,6 +143,7 @@ export function parsePhantom(payload: unknown, raw: string): CarrierResult {
     .sort((left, right) => left.order - right.order || left.index - right.index).map(({ stop }) => stop);
   const events = milestones(shipment, route).map(({ event }) => event);
   const status = code(shipment, 'status');
+  const destination = dropOff(route);
   if (!status) throw new SchemaError(PROVIDER, 'Phantom returned an order without a status');
   const listed = phantomShipmentStage(status, code(shipment, 'completionReason'), code(shipment, 'holdStatus'));
   const newest = events[0];
@@ -149,6 +157,7 @@ export function parsePhantom(payload: unknown, raw: string): CarrierResult {
     last_status_text: current?.text ?? status,
     last_update: newest?.time ?? null,
     provider_code: status,
+    ...(destination ? { receiver_address: destination } : {}),
     events,
   };
 }

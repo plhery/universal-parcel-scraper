@@ -63,6 +63,8 @@ const CLOCK = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):([0-5]\d):([0-5]\d) ([AP
 const ETA = /\bETA Date:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\b/i;
 // The notice the page gives in place of a consignment it does not know.
 const NOT_FOUND = 'the tracking information is not available.';
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const MAX_ROWS = 200;
 
 /** The tenant's tracker, where its form posts. */
@@ -115,7 +117,7 @@ function columns($: CheerioAPI, tenant: EzyFmsTenant): { count: number; clock: n
  * only as the value of the form's `CN` field, which must be the whole number asked. A known
  * consignment gets its card, with the ETA date when there is one, and a table of its rows, oldest
  * first: a clock, a status, the depot and, on a pickup or delivery, the signature and the
- * signatory's name, which are not read. A number the tracker does not know gets "The tracking
+ * signatory's name, read as `signed_by` on the delivery. A number the tracker does not know gets "The tracking
  * information is not available." in place of the card.
  */
 export function parseEzyFms(tenant: EzyFmsTenant, html: string, raw: string): CarrierResult {
@@ -156,6 +158,9 @@ export function parseEzyFms(tenant: EzyFmsTenant, html: string, raw: string): Ca
   // The page lists the rows oldest first.
   }).reverse();
 
+  // The cell beside a delivery holds the signature's picture with the signatory's name under it.
+  const signers = rows.map((row) => clean($(row).children('td').last().find('img[src*="signature"] ~ span').first().text(), 80)).reverse();
+
   const lead = leadingScan(events, tenant.statusMap);
   const stage = lead?.stage as Stage | undefined;
   const newest = events[0]!;
@@ -164,6 +169,7 @@ export function parseEzyFms(tenant: EzyFmsTenant, html: string, raw: string): Ca
   let index = lead ? events.indexOf(lead) : -1;
   while (stage === 'delivered' && events[index + 1]?.stage === 'delivered') index += 1;
   const delivered = stage === 'delivered' ? events[index] : undefined;
+  const signer = delivered && !NOBODY.test(signers[index]!) ? signers[index] : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -172,6 +178,7 @@ export function parseEzyFms(tenant: EzyFmsTenant, html: string, raw: string): Ca
     last_update_local: newest.local_time ?? null,
     expected_delivery: expected,
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

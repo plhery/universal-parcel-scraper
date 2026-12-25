@@ -3,6 +3,7 @@ import type { Element } from 'domhandler';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -154,7 +155,7 @@ export function parseEmoTransShipment(html: string, row: EmoTransRow): CarrierRe
     last_status_text: lastStatus || events[0]?.description || null,
     last_update: null,
     ...(events[0] ? { last_update_local: events[0].local_time } : {}),
-    expected_delivery: stage !== 'delivered' ? doorEta : null,
+    expected_delivery: stage !== 'delivered' && doorEta && isDayAhead(doorEta, events, (event) => event.local_time) ? doorEta : null,
     ...(countryCode(destination) ? { destination_country: countryCode(destination)! } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,

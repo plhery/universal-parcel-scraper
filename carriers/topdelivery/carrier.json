@@ -28,7 +28,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.topdelivery.ru/tracking/?order={trackingNumber}",
@@ -41,7 +43,9 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "sender_name",
+      "service_name"
     ],
     "discarded": [],
     "unavailable": [

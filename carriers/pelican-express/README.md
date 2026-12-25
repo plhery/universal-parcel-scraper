@@ -25,8 +25,9 @@ waybill is inconclusive. A page whose table has its header alone is not found.
   explanation, such as who signed or why a scan was late, follows the status in the description.
 - The page states no zone; Taiwan keeps one offset all year, but a scan keeps its wall clock in
   `local_time`.
-- The page also names the shipper's order number and the sender and recipient, names masked.
-  The adapter reads none of them.
+- The page also names the sender and the recipient, masked, which are kept as it masks them, and
+  the shipper's order number, which is not read. The only signer an archived page shows is `本人`,
+  the recipient in person, which is no name.
 - The multi-number form and the former `id_link_c.asp` route are other ways in; the adapter does
   not use them.
 

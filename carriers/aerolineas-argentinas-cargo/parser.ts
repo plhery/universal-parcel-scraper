@@ -56,6 +56,8 @@ export function parseTracking(html: string, serial: string): CarrierResult {
   if (!wording && !latest) {
     throw new IndeterminateError(provider, 'Aerolíneas Argentinas Cargo listed the air waybill without a status', { reason: 'listed' });
   }
+  // "41.00 Kgs", the shipment's gross weight.
+  const weight = /^(\d{1,6}(?:\.\d{1,3})?) Kgs?$/i.exec(clean(page('#lblGrossWt').text(), 40));
   const lastMove = wording
     ? (summaryStage ? history.find(event => event.stage === summaryStage) : undefined) : latest;
   return {
@@ -63,6 +65,7 @@ export function parseTracking(html: string, serial: string): CarrierResult {
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     last_status_text: wording || latest?.description,
     ...(lastMove && { last_update_local: lastMove.local_time }),
+    ...(weight && Number(weight[1]) > 0 ? { weight_kg: Number(weight[1]) } : {}),
     ...(history.length ? { events: history } : { summary_only: true }),
   };
 }

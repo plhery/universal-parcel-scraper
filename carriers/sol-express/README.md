@@ -16,7 +16,8 @@ statuses listed under its tracking information. It checks that the page names th
 - The tracker gives every parcel a first status when it creates it, so its "No statuses" answer
   for a number is read as not found.
 - The page's password form, which shows the recipient more, is not used.
-- The estimated delivery is a range of days without a year, so it is left out.
+- The estimated delivery is a range of days without a year. It takes the year nearest the newest status
+  and is given until the parcel is delivered, waits for pickup, turns back or moves past it.
 
 ## Limitations
 

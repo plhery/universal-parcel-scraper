@@ -28,6 +28,10 @@ const MONTHS: ReadonlyMap<string, number> = new Map([
 const NOT_FOUND = /^(?:las guias|el talon) (\S+) ingresad[oa]s? no existen? en la base de datos\.?$/;
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|403 Forbidden)|_cf_chl_opt|cf-turnstile|requested URL was rejected|Incapsula incident|_Incapsula_Resource|AwsWafIntegration/i;
+// Who took the freight, under the recipient: "Recibio: …".
+const RECEIVED_BY = /^recibi[oó]\s*:\s*(.*)$/i;
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:(?:el|la) )?(?:mism[oa]|titular|cliente|destinatari[oa]|recepci[oó]n)$/iu;
 const MAX_ROWS = 500;
 
 /** A Castores talón: eleven digits. Anything else, the guía included, is not what the tracker takes. */
@@ -76,6 +80,16 @@ function titled($: CheerioAPI, shipment: ReturnType<CheerioAPI>, label: string):
   return matches.length ? clean(matches.clone().children().remove().end().text(), 80) : '';
 }
 
+/** The town, the party and, under the destination, who took the freight ("Recibio: …"), of one end of the shipment. */
+function endOf($: CheerioAPI, shipment: ReturnType<CheerioAPI>, label: string): { town: string; party: string; signer: string } {
+  const cell = shipment.find('.c-track__detail-theadCell')
+    .filter((_, node) => folded(clean($(node).find('h3 small').text(), 40)) === label).first();
+  const lines = cell.children('p').toArray().map((node) => clean($(node).text(), 160)).filter(Boolean);
+  const signer = lines.map((line) => RECEIVED_BY.exec(line)?.[1]).find(Boolean);
+  return { town: clean(cell.find('h3').clone().children().remove().end().text(), 120),
+    party: lines.find((line) => !RECEIVED_BY.test(line)) ?? '', signer: signer ?? '' };
+}
+
 interface Row { key: string; event: CarrierEvent }
 
 /** One history row: its clock and date, the heading, the branch's status and the branch. */
@@ -116,7 +130,7 @@ function absent(html: string, body: ReturnType<CheerioAPI>, number: string): nev
  * and service over a progress rail, the origin and destination with the
  * parties and who took the delivery, then the history, a row per branch scan
  * with a wall clock, newest first. A talón it does not know gets a notice
- * naming it. Only the talón, the service and the history are read.
+ * naming it.
  */
 export function parseCastores(html: string, rawNumber: string): CarrierResult {
   const number = normalizeCastoresNumber(rawNumber);
@@ -154,6 +168,8 @@ export function parseCastores(html: string, rawNumber: string): CarrierResult {
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
   const service = titled($, shipment, 'servicio');
+  const sender = endOf($, shipment, 'origen').party;
+  const recipient = endOf($, shipment, 'destino');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
@@ -162,6 +178,10 @@ export function parseCastores(html: string, rawNumber: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient.party ? { receiver_name: recipient.party } : {}),
+    ...(recipient.town ? { receiver_address: recipient.town } : {}),
+    ...(stage === 'delivered' && recipient.signer && !NOBODY.test(recipient.signer) ? { signed_by: recipient.signer } : {}),
     events,
   };
 }

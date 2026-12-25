@@ -22,8 +22,10 @@ number. That page needs no code, so the adapter opens it directly.
 
 The page shows the status, the sender, the delivery estimate, the recipient and courier, and a
 table of movements, oldest first, with wall clocks and no places. The adapter reads the movements
-newest first, the sender and the estimate while it is still ahead; it leaves the recipient,
-courier, vehicle and branch staff on the page. The barcode in the page's links must be the one
+newest first, the sender, the recipient as the page masks them, the courier while the parcel is out
+with them, and the estimate while it is still ahead. It leaves out the address, which the page masks
+down to its first letters, the recipient's phone, the vehicle, and the delivering branch with its
+staff. The barcode in the page's links must be the one
 asked for; asked by order number, the page's order number must match and its barcode becomes the
 canonical number.
 

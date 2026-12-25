@@ -24,7 +24,8 @@ site is airroad.com.au.
 - The answer is the current status alone, marked `summary_only`, so enabled universal providers are
   asked for a history. The reply's scan list is always empty.
 - Once a consignment is delivered, the status text names who took the goods, which the page shows
-  as "Delivered to:" and the name. The adapter words the status Delivered and never reads the name.
+  as "Delivered to:" and the name. The adapter words the status Delivered and gives the name as
+  `signed_by`.
 - The status text sets the stage. A depot's scan names the depot, which becomes the scan's place.
 - Times carry no zone, and AirRoad's depots span Australia's zones. They are kept in `local_time`.
 - The estimate is kept while the consignment is on its way, unless its day is behind the status.

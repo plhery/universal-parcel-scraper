@@ -31,7 +31,7 @@ shipment number, the shipment's S-number or its house bill.
   several countries. The station is the event's location.
 - "Delivery Cartage Advised" tells the delivering trucker the shipment is coming and says nothing
   of where the freight is, so it keeps the stage of the event before.
-- The door estimate is the delivery estimate until the shipment is delivered.
+- The door estimate is the delivery estimate until the shipment is delivered or an event has passed it.
 - The link `quicktrack?shipment=<number>` fills the search, which opens the shipment's page when
   it finds one shipment.
 

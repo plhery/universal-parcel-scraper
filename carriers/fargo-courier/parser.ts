@@ -30,6 +30,8 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|Sucuri WebSi
 // between them, as phone numbers are written. Manifest, run and invoice
 // numbers are shorter, or follow letters or a hyphen.
 const PHONE = /(?<![A-Z\d-])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
+// What a clerk writes where no name is known.
+const NOBODY = /^(?:n\/?a|nil|none|null|self|signed|customer|client|receiver|recipient|reception)$/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -65,6 +67,18 @@ function field($: CheerioAPI, label: string): string | null {
   return value.length ? clean(value.text(), 120).replace(/^:\s*/, '') : null;
 }
 
+/** The first line under FROM or TO in the sender's details: the party's name, before its town or branch and its phone. */
+function party($: CheerioAPI, label: 'FROM' | 'TO'): string {
+  const headings = $('.invoice-client-info > b').filter((_, node) => clean($(node).text(), 20) === label);
+  return headings.length === 1 ? named(headings.first().nextAll('p').first().text()) : '';
+}
+
+/** A line that holds a name: without letters, or with a word for nobody, it is none. */
+function named(line: string | null): string {
+  const name = clean(line ?? '', 120);
+  return /\p{L}/u.test(name) && !NOBODY.test(name) ? name : '';
+}
+
 interface Row { code: string; description: string; day: string; clock: string; location: string }
 
 /** A wall clock checked digit by digit; Luxon would roll 24:00 over to the next day. */
@@ -97,8 +111,8 @@ function rows($: CheerioAPI): Row[] {
 
 /**
  * The tracker's page for one waybill: a summary, the proof of delivery, the
- * sender and receiver, and the waybill's events, newest first. Only the
- * events are kept. The page must name the waybill asked.
+ * sender and receiver, and the waybill's events, newest first. The names and
+ * the events are kept. The page must name the waybill asked.
  */
 export function parseFargoCourier(html: string, raw: string): CarrierResult {
   const number = normalizeFargoCourierNumber(raw);
@@ -144,6 +158,10 @@ export function parseFargoCourier(html: string, raw: string): CarrierResult {
   const newest = newestFirst[0]!;
   const decider = newestFirst.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
+  const receiver = party($, 'TO');
+  const sender = party($, 'FROM');
+  // The proof of delivery names who took the parcel.
+  const signer = stage === 'delivered' ? named(field($, 'Receiver name')) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.stage_source ?? 'carrier_map' } : {}),
@@ -151,6 +169,9 @@ export function parseFargoCourier(html: string, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

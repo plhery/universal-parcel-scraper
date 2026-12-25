@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GUIDE } from './adapter.js';
 import { parseGleGuide } from './parser.js';
 import { statusMap } from './status.js';
@@ -36,7 +37,7 @@ describe('G.L.E.', () => {
       last_update: null, last_update_local: '2022-09-30T20:50:00', expected_delivery: '2022-10-03', weight_kg: 5, service_name: 'AME-600 Paqueteria' });
     expect(result.events!.every((event) => !event.time)).toBe(true);
     const text = JSON.stringify(result);
-    for (const kept of ['0000000000000-01', '222601467741', '20130501572', 'digitalizado', 'MEDELLIN']) expect(text, kept).not.toContain(kept);
+    for (const kept of ['0000000000000-01', '20130501572', 'digitalizado', 'MEDELLIN']) expect(text, kept).not.toContain(kept);
   });
 
   it('stages every code and wording its statuses.json records, and a platform arrival under the creation code by its detail', () => {
@@ -46,6 +47,19 @@ describe('G.L.E.', () => {
     const delivered = parseGleGuide(withRows(row('E300', 'ENTREGADO', 'ENTREGA EFECTIVA', '2022/10/01 03:05:00 PM')
       + row('E200', 'EN TRANSITO', 'MANIFIESTO 1', '2022/09/30 07:54:00 PM')), GUIDE_NUMBER);
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2022-10-01T15:05:00' });
+  });
+
+  it('gives the partner\'s guide and the town, and the committed day until the parcel is there or scanned past it', () => {
+    const result = parseGleGuide(found, GUIDE_NUMBER);
+    expect(result).toMatchObject({ delivery_tracking_number: '222601467741', receiver_address: 'SAN GIL (SNR)' });
+    expect(result).not.toHaveProperty('delivery_carrier');
+    expect(viewerText(result)).not.toContain('SAN GIL');
+    const bare = parseGleGuide(found.replace(/ALDIA LOGISTICA <b>222601467741<\/b>/, '').replace('SAN GIL (SNR)', ''), GUIDE_NUMBER);
+    expect(bare).not.toHaveProperty('delivery_tracking_number');
+    expect(bare).not.toHaveProperty('receiver_address');
+    for (const rows of [row('E300', 'ENTREGADO', 'ENTREGA EFECTIVA', '2022/10/01 03:05:00 PM'), row('E200', 'EN TRANSITO', 'MANIFIESTO 1', '2022/10/04 07:54:00 PM')]) {
+      expect(parseGleGuide(withRows(rows), GUIDE_NUMBER).expected_delivery).toBeNull();
+    }
   });
 
   it('leaves out a stray row dated before the guide was created', () => {

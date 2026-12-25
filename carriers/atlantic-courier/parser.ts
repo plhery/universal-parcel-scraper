@@ -28,6 +28,8 @@ const COUNTRY_NAMES: ReadonlyMap<string, string> = new Map([
   ['GREAT BRITAIN', 'GB'], ['UK', 'GB'], ['USA', 'US'], ['UAE', 'AE'],
 ]);
 const SIGNING = /^Signing for\s*:?\s*(.*)$/i;
+// "Fwd No: 31234567890123", under it: the partner's number, letters and digits without its name.
+const FORWARDED = /^Fwd No:\s*((?=[A-Z]*\d)(?!0+$)[A-Z0-9]{8,30})$/i;
 // What the "Signing for" line holds when it names no one: "SIGN", "delivered" or a partner's sentence.
 const NOT_A_NAME = /deliver|\bsign\b|\d/i;
 // A scan's clock, day first: "14/10/2026 1:07 PM".
@@ -204,8 +206,7 @@ function labelled($: CheerioAPI, table: Cheerio<AnyNode>, label: string): Cheeri
  * destination, the delivery's day and time, who signed for it and the
  * partner's forwarding number, and the scans newest first. A number without a
  * shipment gets a notice that names no number. The consignee is the
- * recipient's name; the forwarding number, which comes without its partner, is
- * not kept.
+ * recipient's name; the forwarding number comes without its partner.
  */
 export function parseAtlanticCourier(html: string, rawNumber: string): CarrierResult {
   const number = normalizeAtlanticCourierNumber(rawNumber);
@@ -232,6 +233,7 @@ export function parseAtlanticCourier(html: string, rawNumber: string): CarrierRe
   if (delivery.length !== 3) invalid('Atlantic changed its delivery details');
   const recipient = clean(consignee.eq(1).text(), 120);
   const line = lines(delivery.eq(2)).map((text) => SIGNING.exec(text)?.[1] ?? '').find(Boolean) ?? '';
+  const forwarded = lines(delivery.eq(2)).map((text) => FORWARDED.exec(text)?.[1]?.toUpperCase() ?? '').find(Boolean);
   const signer = NOT_A_NAME.test(line) ? '' : clean(line, 120);
   // A scan is staged without the consignee's and the signer's names.
   const names = namePatterns([recipient, signer]);
@@ -264,6 +266,7 @@ export function parseAtlanticCourier(html: string, rawNumber: string): CarrierRe
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(decided?.stage === 'delivered' && taker ? { signed_by: taker } : {}),
     ...destinationOf(clean(consignee.eq(2).text(), 120)),
+    ...(forwarded && forwarded !== number ? { delivery_tracking_number: forwarded } : {}),
     ...(scanned.length ? {} : { summary_only: true }),
     events: all,
   };

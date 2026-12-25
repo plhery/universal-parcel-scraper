@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.tpcindia.com/",
@@ -46,11 +47,11 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "destination",
       "delivered_at",
       "progress_rail"
     ],

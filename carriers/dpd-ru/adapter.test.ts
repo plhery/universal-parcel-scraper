@@ -5,8 +5,10 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NoHistoryError, UpstreamNetworkError } from '../../core/errors/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DPD_RU_SEARCH, DPD_RU_SEARCH_AGAIN, DpdRuTracker } from './adapter.js';
 import { dpdRuRequestNumber } from './number.js';
 import { parseDpdRu } from './parser.js';
@@ -74,7 +76,7 @@ describe('DPD Russia HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toContain('210-1320245');
   });
 
-  it('reads a delivery with the clock of the delivered parcels’ table, and keeps no recipient', () => {
+  it('reads a delivery with the clock and the masked recipient of the delivered parcels’ table', () => {
     const result = parseDpdRu(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Доставлен',
       last_update: null, last_update_local: '2026-11-02T15:13:00', expected_delivery: null });
@@ -82,10 +84,16 @@ describe('DPD Russia HTTP adapter', () => {
     expect(result.events![0]).toMatchObject({ local_time: '2026-11-02T15:13:00', description: 'Доставлен', location: 'Казань' });
     expect(result.events!.find((event) => event.description === 'Возврат с маршрута в связи с отказом получателя'))
       .toMatchObject({ stage: 'failed_attempt' });
-    expect(JSON.stringify(result)).not.toContain('А*******');
+    expect(result.receiver_name).toBe('А*******');
+    expect(viewerText(result)).not.toContain('А*******');
     // A delivered parcels' table of another day leaves the history's day.
     const later = parseDpdRu(fixture('delivered').replace('02.11.2026 15:13', '03.11.2026 09:00'), DELIVERED);
     expect(later.events![0]!.local_time).toBe('2026-11-02');
+    // Neither stars alone nor the table's name on a parcel that isn't delivered say who gets it.
+    expect(normalizeCarrierResult(parseDpdRu(fixture('delivered').replace('<td>А*******</td>', '<td>*******</td>'), DELIVERED)))
+      .not.toHaveProperty('receiver_name');
+    expect(parseDpdRu(fixture('delivered').replace('Доставлен (Казань)</td>', 'Возврат с маршрута в связи с отказом получателя (Казань)</td>'), DELIVERED))
+      .not.toHaveProperty('receiver_name');
   });
 
   it('keeps a wording no rule reads without a stage, and an empty history as no history', () => {

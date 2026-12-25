@@ -7,6 +7,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { ACI_EXPRESS_KR_COURIER, ACI_EXPRESS_KR_TRACKER, aciExpressKrCourierUrl, aciExpressKrTrackerUrl, AciExpressKrTracker, adapter } from './adapter.js';
 import { normalizeAciExpressKrNumber, parseAciExpressKr } from './parser.js';
@@ -62,7 +63,7 @@ describe('ACI Express HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED TO CNEE', last_update: null, last_update_local: '2026-03-05T11:34:00',
       expected_delivery: null, delivery_carrier: 'korea-post', delivery_tracking_number: DELIVERED,
-      receiver_name: '홍*동', signed_by: '홍*동 님 - 본인',
+      receiver_name: '홍*동', signed_by: '홍*동 님 - 본인', courier_name: '김예시',
     });
     // The repeated arrival at the sorting centre is kept once, and a pickup without a time keeps its day.
     expect(events(result)).toEqual([
@@ -80,9 +81,19 @@ describe('ACI Express HTTP adapter', () => {
     for (const field of ['delivered_at', 'history_truncated', 'summary_only', 'origin_country', 'destination_country']) {
       expect(result).not.toHaveProperty(field);
     }
-    // The postman and the delivery's outcome are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/김예시|수령인|집배원|배달|EPOST/);
+    // The delivery's outcome is not kept, and the postman stands in no scan.
+    expect(JSON.stringify(result)).not.toMatch(/수령인|집배원|배달|EPOST/);
+    expect(viewerText(result)).not.toContain('김예시');
     expect(deliveryHandoff('aci-express-kr', DELIVERED, result)).toEqual({ carrier: 'korea-post', number: DELIVERED, basis: 'partner' });
+  });
+
+  it('names no postman without a name, or of a round the parcel has moved on from', () => {
+    const nameless = parseAciExpressKr(fixture('delivered').replace('집배원 : 김예시', '집배원 : '), DELIVERED);
+    expect(nameless).not.toHaveProperty('courier_name');
+    const moved = parseAciExpressKr(beforeReceiver(fixture('delivered'),
+      postRow('2026.03.06', '09:00', '샘플우체국', '발송<br><font>MOVE TO DEPOT</font>', '&nbsp;')), DELIVERED);
+    expect(moved).toMatchObject({ current_stage: 'in_transit' });
+    expect(moved).not.toHaveProperty('courier_name');
   });
 
   it('reads CJ Logistics’ Korean scans without the driver its branch names, and names no carrier it cannot follow', () => {

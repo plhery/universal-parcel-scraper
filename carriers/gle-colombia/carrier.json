@@ -30,7 +30,9 @@
     "provider_code",
     "eta",
     "weight",
-    "service_name"
+    "service_name",
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://agile.glecolombia.com/GLEWeb/Home/DetailsGuia?guia={trackingNumber}",
@@ -61,15 +63,15 @@
       "provider_code",
       "eta",
       "weight",
-      "service_name"
+      "service_name",
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "destination",
       "parcel_count",
       "customer_reference",
       "delivery_partner",
-      "delivery_tracking_number",
       "proof_of_delivery",
       "related_tracking_numbers"
     ],

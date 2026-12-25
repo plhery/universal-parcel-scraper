@@ -24,6 +24,8 @@ const ROW_TIME = new RegExp(`^${DAY} ${CLOCK}$`);
 const LAST_UPDATE = new RegExp(`Last update as of ${CLOCK} on ${DAY}(?!\\d)`);
 const ESTIMATE = new RegExp(`(?:^|\\s)Est Dlvr: ${DAY}(?!\\d)`);
 const WEIGHT = /(?:^|\s)Wgt ([\d,]{1,9}) lbs(?:\s|$)/;
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const NO_ESTIMATE: ReadonlySet<Stage> = new Set(['delivered', 'returned']);
 // Bookkeeping rows around the moves: someone looked the PRO up, the record
 // was saved, or the system took the delivered shipment off its trailer.
@@ -68,14 +70,17 @@ export interface XpoLtlSummary {
   weightKg: number | null;
   receiverName?: string;
   receiverAddress?: string;
+  senderName?: string;
+  signedBy?: string;
 }
 
 /**
  * The PRO tracking page (`TrackingRS.jsp`): one status block whose label cell
  * names the PRO asked for, or the notice that names the PRO.
- * Read are the status, the pickup and delivery days, the shipment details and
- * the consignee, whose first line names it and whose other lines are its
- * address; shipper, bill-to, references and documents are not.
+ * Read are the status, the pickup and delivery days, the shipment details, the
+ * consignee, whose first line names it and whose other lines are its address,
+ * the shipper's name and who signed; the shipper's address, bill-to, references
+ * and documents are not.
  */
 export function parseXpoLtlSummary(html: string, raw: string): XpoLtlSummary {
   const number = normalizeXpoLtlNumber(raw);
@@ -111,7 +116,7 @@ export function parseXpoLtlSummary(html: string, raw: string): XpoLtlSummary {
   const lastUpdateLocal = update ? wallClock(update[4]!, update[5]!, update[6]!, update[1]!, update[2]!, update[3]!) : null;
 
   const fields = new Map<string, string>();
-  let consignee: string[] = [];
+  const parties = new Map<string, string[]>();
   // The status table's own rows; the shipment details hold a table of their own.
   const table = links.closest('table');
   for (const row of table.find('tr').filter((_, tr) => $(tr).closest('table').is(table)).toArray()) {
@@ -120,11 +125,14 @@ export function parseXpoLtlSummary(html: string, raw: string): XpoLtlSummary {
     if (name === 'Pickup/Delivery' || name === 'Shipment Details') {
       if (fields.has(name)) throw new SchemaError(PROVIDER, 'XPO tracking page repeats a shipment field');
       fields.set(name, clean(cells.eq(1).text(), 300));
-    } else if (name === 'Consignee' && !consignee.length) {
-      consignee = cells.eq(1).text().split('\n').map((line) => clean(line, 120)).filter(Boolean).slice(0, 5);
+    } else if (/^(?:Shipper|Consignee(?: Signature)?)$/.test(name) && !parties.get(name)?.length) {
+      parties.set(name, cells.eq(1).text().split('\n').map((line) => clean(line, 120)).filter(Boolean).slice(0, 5));
     }
   }
-  const [receiverName, ...address] = consignee;
+  const [receiverName, ...address] = parties.get('Consignee') ?? [];
+  const senderName = parties.get('Shipper')?.[0];
+  // The name stands over "signed on" and the clock.
+  const signedBy = parties.get('Consignee Signature')?.[0]?.replace(/\bsigned on\b.*$/i, '').replace(/[\s-]+$/, '');
   const estimate = ESTIMATE.exec(fields.get('Pickup/Delivery') ?? '');
   const expectedDelivery = estimate ? calendarDay(2000 + Number(estimate[3]), Number(estimate[1]), Number(estimate[2])) : null;
   const pounds = WEIGHT.exec(fields.get('Shipment Details') ?? '')?.[1];
@@ -132,7 +140,9 @@ export function parseXpoLtlSummary(html: string, raw: string): XpoLtlSummary {
   return { code, label, lastUpdateLocal, expectedDelivery,
     weightKg: weight !== null && weight > 0 ? Math.round(weight * POUNDS_TO_KG * 1000) / 1000 : null,
     ...(receiverName ? { receiverName } : {}),
-    ...(address.length ? { receiverAddress: address.join('\n') } : {}) };
+    ...(address.length ? { receiverAddress: address.join('\n') } : {}),
+    ...(senderName ? { senderName } : {}),
+    ...(signedBy && /\p{L}/u.test(signedBy) && !NOBODY.test(signedBy) ? { signedBy } : {}) };
 }
 
 interface Scan { localTime: string; location: string; description: string }
@@ -212,6 +222,8 @@ export function xpoLtlResult(summary: XpoLtlSummary, scans: Scan[] | null): Carr
     ...(summary.weightKg !== null ? { weight_kg: summary.weightKg } : {}),
     ...(summary.receiverName ? { receiver_name: summary.receiverName } : {}),
     ...(summary.receiverAddress ? { receiver_address: summary.receiverAddress } : {}),
+    ...(summary.senderName ? { sender_name: summary.senderName } : {}),
+    ...(summary.signedBy && stage === 'delivered' ? { signed_by: summary.signedBy } : {}),
     ...(scans === null ? { summary_only: true } : {}),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
     events: events.slice(0, MAX_EVENTS),

@@ -4,6 +4,7 @@ import { recognitionAskedCarriers, recognitionCandidates } from '../../core/cata
 import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, EVROPAT_API, EvropatTracker } from './adapter.js';
@@ -68,9 +69,40 @@ describe('Evropat HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps no courier, signatory, note or line', () => {
+  it('names the courier of the round, who took the parcel and the note, for its owner alone', () => {
+    const result = parseEvropat(waybill('delivered'), DELIVERED);
+    expect(result).toMatchObject({ courier_name: 'Петър Примеров', signed_by: 'мария примерова', delivery_note: 'Синтетична бележка.' });
+    for (const name of ['Петър', 'мария', 'Синтетична']) expect(viewerText(result)).not.toContain(name);
+
+    const last = (information: unknown, keep = 8) => parseEvropat(changed('delivered', (body) => {
+      body.statuses = body.statuses.slice(0, keep);
+      body.statuses.at(-1)!.additionalInformation = information;
+    }), DELIVERED);
+    const plain = last('03.03.2026 13:47 мария примерова');
+    expect(plain.signed_by).toBe('мария примерова');
+    expect(plain).not.toHaveProperty('delivery_note');
+    const noted = last('03.03.2026 13:47  Забележка: Синтетична бележка.');
+    expect(noted.delivery_note).toBe('Синтетична бележка.');
+    expect(noted).not.toHaveProperty('signed_by');
+    for (const odd of [null, 7, {}, '', '03.03.2026 13:47', '03.03.2026 13:47 - ', 'друго']) expect(last(odd), String(odd)).not.toHaveProperty('signed_by');
+    // On its round the parcel has a courier; before it, none.
+    expect(last('No 3003 - Петър Примеров', 7)).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Петър Примеров' });
+    for (const odd of [null, 7, 'No 3003 - ', 'No 3003', '3003']) expect(last(odd, 7), String(odd)).not.toHaveProperty('courier_name');
+    expect(last('ПРИМЕРНО -> НЛ 2002 /X/', 6)).not.toHaveProperty('courier_name');
+  });
+
+  it('keeps a parcel where it is when its label is printed again', () => {
+    const again = parseEvropat(changed('delivered', ({ statuses }) => {
+      statuses.push({ ...statuses[0], stateName: 'Разпечатана', dateAndTime: '2026-08-02 10:00:00' });
+    }), DELIVERED);
+    const once = parseEvropat(waybill('delivered'), DELIVERED);
+    expect(again).toMatchObject({ current_stage: 'delivered', delivered_at: once.delivered_at, last_status_text: once.last_status_text, last_update: once.last_update });
+    expect(again.events).toHaveLength(once.events!.length + 1);
+  });
+
+  it('keeps no collecting courier, number or line', () => {
     const text = JSON.stringify(parseEvropat(waybill('delivered'), DELIVERED));
-    for (const kept of ['Иван', 'Петър', 'мария', 'Забележка', 'Синтетична', 'Куриер номер', '1001', '3003', 'НЛ', '2002', '->']) {
+    for (const kept of ['Иван', 'Забележка', 'Куриер номер', '1001', '3003', 'НЛ', '2002', '->']) {
       expect(text, kept).not.toContain(kept);
     }
   });

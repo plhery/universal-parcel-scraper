@@ -81,6 +81,9 @@ describe('Sundarban Courier HTTP adapter', () => {
       round.deliveryMan = 'Sample Rider (01700-000000)';
     }), DELIVERED);
     expect(result).toMatchObject({ courier_name: 'Sample Rider', courier_phone: '01700-000000' });
+    expect(parseSundarban(changed('delivered', (shipment) => {
+      shipment.cnStatusList.find((row) => row.status === 'Out for Delivery')!.deliveryMan = 'sample_dlv_01';
+    }), DELIVERED)).not.toHaveProperty('courier_name');
     expect(result.events![1]!.description).toBe('Out for Delivery (Sample Rider)');
     expect(viewerText(result)).not.toMatch(/Sample Rider|Sample Receiver|Example Lane|01700/);
   });

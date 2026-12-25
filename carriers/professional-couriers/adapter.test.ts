@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ProfessionalCouriersTracker } from './adapter.js';
 import {
   normalizeProfessionalCouriersNumber, parseProfessionalCouriers, professionalCouriersDetailsFields, professionalCouriersVerifyFields,
@@ -92,6 +93,12 @@ describe('The Professional Couriers guest adapter', () => {
       ['2026-07-04T05:36:00', 'Booking Completed', 'Booking Completed', 'KANPUR', 'accepted'],
     ]);
     expect(result.events!.every(event => !event.time)).toBe(true);
+    // The header's destination is the town, with the part of it the station serves.
+    expect(result.receiver_address).toBe('Bengaluru - South');
+    expect(viewerText(result)).not.toContain('Bengaluru - South');
+    for (const blank of ['', '-']) {
+      expect(parseProfessionalCouriers(page('delivered.html').replace('>Bengaluru - South</span>', `>${blank}</span>`), DELIVERED)).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('asks for another picture after a refused or unreadable answer, and stops after three', async () => {

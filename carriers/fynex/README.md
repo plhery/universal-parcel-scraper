@@ -32,8 +32,9 @@ rule offers FyNEX. The adapter takes 5 to 30 letters and digits.
 ## Notes
 
 - Scans are staged by their whole wording. Clocks are wall clocks without an offset, kept local.
-- A delivery scan goes on with "Received By" and who took the shipment; that part is cut off and
-  never read. The page shows no sender or recipient.
+- A delivery scan goes on with "Received By" and who took the shipment; that part is cut from its
+  wording and read as `signed_by`, unless it says only "Signed" or another word that names nobody.
+  The page shows no sender or recipient.
 - The destination's country, the shipment type and the weight are read; the origin, the pieces and
   the progress rail are not.
 

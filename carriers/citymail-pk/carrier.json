@@ -30,7 +30,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://citymail.com.pk/",
@@ -47,13 +49,13 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "sender_name",
+      "recipient_address"
     ],
     "discarded": [
-      "sender_name",
       "customer_reference",
       "origin",
-      "destination",
       "awb_date"
     ],
     "unavailable": [

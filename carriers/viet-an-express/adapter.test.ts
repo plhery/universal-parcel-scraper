@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, VietAnTracker, vietAnTrackingUrl } from './adapter.js';
 import { normalizeVietAnNumber, parseVietAn } from './parser.js';
 import { statusMap, vietAnStage } from './status.js';
@@ -42,9 +43,16 @@ describe('Viet An Express HTTP adapter', () => {
     const result = parseVietAn(fixture('delivered-au'), AUSTRALIA);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Freight delivered',
-      last_update: null, last_update_local: '2026-10-29T12:52', expected_delivery: null, destination_country: 'AU',
+      last_update: null, last_update_local: '2026-10-29T12:52', expected_delivery: null, destination_country: 'AU', receiver_address: 'WANTIRNA',
     });
     expect(result).not.toHaveProperty('summary_only');
+    expect(viewerText(result)).not.toContain('WANTIRNA');
+    // A country alone, or a mark where the town stands, names no town.
+    for (const to of ['Australia', '- - Australia']) {
+      const bare = parseVietAn(fixture('delivered-au').replace('WANTIRNA - Australia', to), AUSTRALIA);
+      expect(bare.destination_country).toBe('AU');
+      expect(bare).not.toHaveProperty('receiver_address');
+    }
     expect(result.events!.map((event) => [event.local_time, event.description, event.location ?? null, event.stage])).toEqual([
       ['2026-10-29T12:52', 'Freight delivered', 'Dandenong', 'delivered'],
       ['2026-10-29T12:52', 'Delivered', 'Wantirna, VIC', 'delivered'],
@@ -73,7 +81,7 @@ describe('Viet An Express HTTP adapter', () => {
   it('keeps the courier\'s delivery current when Viet An writes customs paperwork after it', () => {
     const result = parseVietAn(fixture('delivered-uk'), LONDON);
     expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-10-01T17:10',
-      destination_country: 'GB' });
+      destination_country: 'GB', receiver_address: 'LONDON' });
     expect(result.events!.slice(0, 2)).toEqual([
       { local_time: '2026-10-01T17:10', description: 'Customs status updated', location: 'London, UK', stage: 'customs', stage_source: 'carrier_map' },
       { local_time: '2026-10-01T14:53', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },

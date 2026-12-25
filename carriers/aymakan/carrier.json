@@ -29,7 +29,9 @@
     "dateOnlyScans": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://aymakan.com/en/tracking/{trackingNumber}",
@@ -48,7 +50,8 @@
       "status",
       "history",
       "destination",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
 
@@ -27,9 +28,17 @@ it('keeps distinct movements and treats the handling agent as an intermediate st
   const result = parseTracking(outbound, '63128346986');
   expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'delivered']);
   expect(result.events?.at(-1)).toMatchObject({ description: '3 pieces delivered', provider_time_text: '19JUL 11:24' });
-  expect(JSON.stringify(result)).not.toContain('BLUE WATER');
+  expect(result.signed_by).toBe('BLUE WATER 12');
+  expect(viewerText(result)).not.toContain('BLUE WATER');
   expect(parseTracking({ ...outbound, statusList: outbound.statusList.slice(0, 2) }, '63128346986').current_stage)
     .toBe('in_transit');
+});
+
+it('names nobody for part of the cargo, or where the scan says only customer or agent', () => {
+  const first = outbound.statusList.map((line: string) => line.replace(/^3 pieces/, '1 pieces'));
+  expect(parseTracking({ ...outbound, statusList: first }, '63128346986')).not.toHaveProperty('signed_by');
+  expect(parseTracking(split, '63128353732')).not.toHaveProperty('signed_by');
+  expect(parseTracking(JSON.parse(example), '63127774563')).not.toHaveProperty('signed_by');
 });
 
 it('reports whole delivery only when all distinct groups of pieces were delivered', () => {

@@ -73,7 +73,7 @@ export function kyoungdongSite(value: string, branches: ReadonlySet<string>, sta
  * and its scans oldest first, or `fail` without data, which the page words as a
  * wrong waybill or a failed lookup: an unknown number, a parcel older than four
  * months or a lookup that failed, so it proves no absence. The parcel must name
- * the number asked. The recipient's masked name, the sender's address, phone
+ * the number asked. The recipient's name comes masked. The sender's address, phone
  * numbers, goods and the delivery's signature files are never read.
  */
 export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
@@ -131,6 +131,7 @@ export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
   const whole = (key: string) => { const value = text(data, key, 200); return /[*＊]/.test(value) ? '' : value; };
   const address = [whole('rvCustAddr'), whole('rvCustDaddr')].filter(Boolean).join(' ');
   const sender = whole('snCustNm');
+  const recipient = clean(data.rvCustNm, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
@@ -140,6 +141,7 @@ export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
     ...(stage === 'delivered' ? { delivered_at: scanned!.time! } : {}),
     ...courierFields(newestFirst.map((event) => couriers.get(event))),
     ...(sender ? { sender_name: sender } : {}),
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

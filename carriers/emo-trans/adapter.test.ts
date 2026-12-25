@@ -137,6 +137,8 @@ describe('EMO Trans replies', () => {
     const moving = withLastStatus('In Transit').replace(/(<td>Door ETA<\/td>\s*<td>)02-FEB-2026/, '$105-FEB-2026');
     expect(parseEmoTransShipment(moving, SAMPLE_ROW)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
       last_status_text: 'In Transit', expected_delivery: '2026-02-05' });
+    // The page keeps the estimate once an event has passed it.
+    expect(parseEmoTransShipment(moving.replace('05-FEB-2026', '01-FEB-2026'), SAMPLE_ROW).expected_delivery).toBeNull();
     const booked = withEvents(event('Delivery Cartage Advised', '30-JAN-2026', '05:10:00 PM'), event('Booking Confirmed', '30-JAN-2026', '01:50:00 PM', 'Zurich'));
     expect(parseEmoTransShipment(booked.replace(/(<td>Last Status<\/td>\s*<td>)\s*Delivered/, '$1'), SAMPLE_ROW))
       .toMatchObject({ current_stage: 'registered', last_status_text: 'Delivery Cartage Advised', last_update_local: '2026-01-30T17:10:00' });

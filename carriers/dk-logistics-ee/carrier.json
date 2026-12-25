@@ -26,7 +26,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "weight",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.dkl.ee/en/menu/4-TRACK_TRACE.html",
@@ -49,16 +52,17 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "signatory",
+      "weight",
+      "destination_country"
     ],
     "discarded": [
       "origin",
       "destination",
-      "weight",
       "parcel_count",
       "remarks",
-      "delivered_at",
-      "signatory"
+      "delivered_at"
     ],
     "unavailable": []
   },

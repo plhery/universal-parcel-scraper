@@ -9,6 +9,8 @@ import { scanStatusMap } from './status.js';
 
 export const PROVIDER = 'Delibox';
 const TITLE = '배송진행 상황을 안내드립니다.';
+// The worker column's word for a scanner fixed to a belt, where a person's name stands on the other scans.
+const MACHINE = /스캐너|^시스템$/;
 const LOOKUP_ERROR = '잘못된 운송장 번호이거나, 조회 오류가 발생했습니다.';
 
 export function deliboxNumber(raw: string): string {
@@ -42,6 +44,7 @@ export function parseDelibox(html: string, number: string): CarrierResult {
   if (table.length !== 1 || rows.length > 1000) throw new SchemaError(PROVIDER, 'Delibox returned an unreadable history');
   if (rows.length === 0) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
+  const workers = new Map<CarrierEvent, string>();
   const scans = rows.map(row => {
     const cells = $(row).children('td');
     const wall = wallClock(cells.eq(0).text());
@@ -56,12 +59,15 @@ export function parseDelibox(html: string, number: string): CarrierResult {
       ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     };
+    workers.set(event, clean(cells.eq(2).text(), 80));
     return event;
   });
   // The table lists its scans oldest first, so scans of one minute keep the carrier's order once reversed.
   const events = scans.reverse().sort((left, right) => right.local_time!.localeCompare(left.local_time!));
 
   const stage = leadingScan(events, scanStatusMap)?.stage as Stage | undefined;
+  // The worker of the round or the delivery itself; those of the depots before it are no couriers.
+  const worker = stage === 'out_for_delivery' || stage === 'delivered' ? workers.get(events.find(event => event.stage === stage)!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -69,6 +75,7 @@ export function parseDelibox(html: string, number: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time,
     expected_delivery: null,
+    ...(worker && !MACHINE.test(worker) ? { courier_name: worker } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
   };

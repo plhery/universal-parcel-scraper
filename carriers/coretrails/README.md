@@ -26,9 +26,9 @@ tracker calls "carrier", delivers it. Its tracker keeps shipments of the last ye
 - The scans are the last-mile network's, worded as on its own tracker with its name replaced by
   "carrier". [`status.ts`](status.ts) stages the recorded wordings, and the shared wording rules
   stage the others.
-- A delivery scan names the recipient's address and a pickup notice names the post office's street
-  address and hours. The adapter keeps a town, state and ZIP code, or a facility's name, and drops
-  any other place.
+- A delivery scan names the recipient's address, which is the result's `receiver_address`, and a
+  pickup notice names the post office's street address and hours. A scan's place is a town, state
+  and ZIP code, or a facility's name; any other place is dropped.
 - The tracker gives no code for a scan; `latest_status` is the shipment's.
 
 ## Limitations

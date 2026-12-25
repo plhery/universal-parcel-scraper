@@ -11,8 +11,10 @@ universal providers can supply a fuller scan log. Only dated milestones are reta
 blank template dates do not establish movement. Local clocks keep the printed minute
 or day precision, with no asserted offset. Origin and destination labels alone do not
 establish acceptance or arrival. A delivery label keeps who received the parcel, which is
-read as the signatory. The separate sender, recipient and package details are discarded. HTTP failure diagnostics omit
-the unprojected response body and private transport state.
+read as the signatory. The destination label gives the recipient's town, dated or not, and the
+view behind the page's Detail button the weight in kilograms; its count of pieces and its copy of
+the delivery are left out. HTTP failure diagnostics omit the unprojected response body and private
+transport state.
 
 An unknown waybill counts as not found only when the carrier's specific notice names
 the same complete number. Changed pages, browser checks and empty histories retain

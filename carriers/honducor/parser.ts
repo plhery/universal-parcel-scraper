@@ -57,6 +57,9 @@ export function honducorResultUrl(location: string | null, number: string): stri
   return url.href;
 }
 
+/** Who signed, which a Chinese-language delivery row names after its wording: 投遞成功, 簽收人姓名:… */
+const signerOf = (description: string): string => clean(/[簽签]收人姓名\s*[:：]\s*(?!(?:本人|客[戶户]|收件人)\s*(?:[,，]|$))([^,，:：]{1,80})\s*(?:[,，]|$)/u.exec(clean(description, 400))?.[1], 80);
+
 function clock(value: string): string {
   if (!/^20\d{2}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)) throw new SchemaError(PROVIDER, 'Honducor returned an invalid event clock');
   // UTC checks the calendar fields; it is not applied to the carrier's clock.
@@ -86,6 +89,7 @@ export function parseHonducor(html: string, raw: string): CarrierResult {
   const rows = container.find('article.pt_event');
   if (rows.length > 500) throw new SchemaError(PROVIDER, 'Honducor returned an oversized history');
   const events: CarrierEvent[] = [];
+  let signer = '';
   rows.each((_index, row) => {
     const item = $(row);
     if (item.find('.pt_date').length !== 1 || item.find('.pt_desc').length !== 1 || item.find('.pt_meta').length !== 1) {
@@ -98,6 +102,7 @@ export function parseHonducor(html: string, raw: string): CarrierResult {
     if (meta && !/^Ubicación:/.test(meta)) throw new SchemaError(PROVIDER, 'Honducor changed its event location');
     const location = clean(meta.replace(/^Ubicación:\s*/, '').split('·', 1)[0] ?? '', 160);
     const staged = honducorStage(description);
+    if (staged?.stage === 'delivered') signer ||= signerOf(item.find('.pt_desc').text());
     events.push({ local_time: local, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   });
@@ -112,5 +117,6 @@ export function parseHonducor(html: string, raw: string): CarrierResult {
   return { status: staged ? languageStageStatus(staged.stage) : 'unknown', current_stage: staged?.stage ?? 'unknown',
     current_stage_source: staged?.source ?? 'none', last_status_text: ordered[0]!.description!,
     last_update: null, last_update_local: ordered[0]!.local_time, expected_delivery: null,
+    ...(signer && staged?.stage === 'delivered' ? { signed_by: signer } : {}),
     events: ordered.slice(0, 100), ...(ordered.length > 100 ? { history_truncated: true } : {}) };
 }

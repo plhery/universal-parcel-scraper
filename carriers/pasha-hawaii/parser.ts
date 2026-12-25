@@ -182,13 +182,16 @@ export function pashaContainer(html: string, container: string): PashaMove[] | n
 /** A container of a bill or booking, and the move its row shows for a bill. */
 export type PashaContainerRow = { number: string; latest: PashaMove | null };
 
-/** A bill or booking: the booking a bill names, and its containers. */
-export type PashaShipment = { query: PashaQuery; booking: string | null; containers: PashaContainerRow[] };
+/** A bill or booking: the booking a bill names, its destination, the weight a bill's rows state, and its containers. */
+export type PashaShipment = { query: PashaQuery; booking: string | null; destination: string | null; weightKg: number | null; containers: PashaContainerRow[] };
 
 const ROW_COLUMNS = {
   bill: ['Item', 'Container', 'Size/Type', 'Qty', 'Metric Tons', 'Cubic Meters', 'Date', 'Status', 'Location', 'Yard Location', 'Hold Status', 'Last Free Date'],
   booking: ['Item No.', 'Container No.', 'Size/Type', 'Date', 'Status', 'Location', 'Yard Location', 'Hold Status', 'Last Free Date'],
 } as const;
+// A bill's destination is a town and its state, "KAPOLEI, HI"; its ports are named by their piers.
+const TOWN = /^([A-Z][A-Z .'-]{1,60}?),\s*([A-Z]{2})$/;
+const METRIC_TONS = /^\d{1,3}(?:\.\d{1,3})?$/;
 const NO_CONTAINERS = /^There are no containers associated with this [A-Za-z/ ]{1,20}$/;
 
 /**
@@ -203,28 +206,34 @@ export function pashaShipment(html: string, query: PashaQuery): PashaShipment | 
   const { $, fields } = reply;
   const booking = query.kind === 'booking' ? query.number : fields.get('Booking Number') ?? '';
   if (booking && !BOOKING.test(booking)) throw new SchemaError(PROVIDER, 'Pasha Hawaii returned a bill with an invalid booking');
+  const town = TOWN.exec(fields.get('Destination') ?? '');
+  const destination = town ? `${town[1]}, ${town[2]}` : null;
   const table = $('table#ItemContainerDetails');
   if (!table.length) {
     if (!$('p').toArray().some(paragraph => NO_CONTAINERS.test(text($, paragraph, 100)))) throw new SchemaError(PROVIDER, 'Pasha Hawaii returned an inquiry without its containers');
-    return { query, booking: booking || null, containers: [] };
+    return { query, booking: booking || null, destination, weightKg: null, containers: [] };
   }
   const expected = ROW_COLUMNS[query.kind];
   if (table.length !== 1 || columns($, table).join('|') !== expected.join('|')) throw new SchemaError(PROVIDER, 'Pasha Hawaii returned a table of containers of another layout');
   const containers = new Map<string, PashaContainerRow>();
   const rows = table.find('tbody#ItemContainerDetailsBody').children().toArray();
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Pasha Hawaii returned too many containers');
+  const weights: string[] = [];
   for (const row of rows) {
     const cells = $(row).children('td').toArray().map(cell => text($, cell));
     if (!$(row).is('tr.ItemContainerDetailsRow') || cells.length !== expected.length) throw new SchemaError(PROVIDER, 'Pasha Hawaii returned a container of another layout');
     const [number, date, description, location] = query.kind === 'bill' ? [cells[1]!, cells[6]!, cells[7]!, cells[8]!] : [cells[1]!, '', '', ''];
     if (!/^[A-Z]{4}\d{7}$/.test(number)) throw new SchemaError(PROVIDER, 'Pasha Hawaii returned an invalid container number');
+    if (query.kind === 'bill') weights.push(cells[4]!);
     if (containers.has(number)) continue;
     const latest = description && date ? {
       ...stamp(wallClock(date, false), location || undefined, null), description, booking: null, bill: query.number,
     } : null;
     containers.set(number, { number, latest });
   }
-  return { query, booking: booking || null, containers: [...containers.values()] };
+  // The bill's weight is its rows' together, told only when every row states one.
+  const tons = weights.every(weight => METRIC_TONS.test(weight) && Number(weight) > 0) ? weights.reduce((sum, weight) => sum + Number(weight), 0) : 0;
+  return { query, booking: booking || null, destination, weightKg: tons ? Math.round(tons * 1000) : null, containers: [...containers.values()] };
 }
 
 /**
@@ -347,5 +356,9 @@ export function pashaShipmentResult(shipment: PashaShipment, details: ReadonlyMa
   });
   const events = histories.length > 1 ? histories.flat().sort(newestFirst) : histories.flat();
   if (!events.length) throw new NoHistoryError(PROVIDER, 'Pasha Hawaii lists the shipment without moves', { reason: 'listed' });
-  return result(events.slice(0, MAX_ROWS), shipmentStage(histories), truncated || events.length > MAX_ROWS);
+  return {
+    ...result(events.slice(0, MAX_ROWS), shipmentStage(histories), truncated || events.length > MAX_ROWS),
+    ...(shipment.destination ? { receiver_address: shipment.destination } : {}),
+    ...(shipment.weightKg ? { weight_kg: shipment.weightKg } : {}),
+  };
 }

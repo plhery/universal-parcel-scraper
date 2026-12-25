@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, MRL_TRACKING, MrlTracker, mrlTrackingUrl } from './adapter.js';
 import { normalizeMrlNumber, parseMrl } from './parser.js';
@@ -53,12 +54,18 @@ describe('MRL Global HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'mrl-global', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a delivered history newest first by its clocks, without who signed or the sender’s reference', () => {
+  it('reads a delivered history newest first by its clocks, with who signed and without the sender’s reference', () => {
     const result = parseMrl(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Confirmation of Delivery', last_update: null, last_update_local: '2026-03-06T11:42:00', expected_delivery: null,
+      signed_by: 'SAMPLE SIGNER',
     });
+    expect(viewerText(result)).not.toContain('SAMPLE SIGNER');
+    // A dash is nobody, and a consignment that is not delivered has no signer.
+    const signed = (name: string) => fixture('delivered').replaceAll('</strong> SAMPLE SIGNER', `</strong> ${name}`);
+    for (const name of ['-', 'Self']) expect(parseMrl(signed(name), DELIVERED)).not.toHaveProperty('signed_by');
+    expect(parseMrl(fixture('delivered').replaceAll('Confirmation of Delivery', 'Other Scan'), DELIVERED)).not.toHaveProperty('signed_by');
     for (const field of ['summary_only', 'history_truncated', 'delivered_at', 'receiver_name', 'pickup_point', 'weight_kg']) {
       expect(result).not.toHaveProperty(field);
     }
@@ -79,7 +86,7 @@ describe('MRL Global HTTP adapter', () => {
       ['2026-03-02T14:10:00', 'Pickup Scan', 'accepted', null],
     ]);
     expect(result.events!.every((event) => event.time === undefined && !('provider_code' in event))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SIGNER|SAMPLE-REF|Signed|status-step/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE-REF|Signed|status-step/);
   });
 
   it('reads the depot a depot scan names as its place, and a row repeated for another item once', () => {

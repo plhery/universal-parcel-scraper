@@ -34,8 +34,8 @@ the shopper's order, not a guide, and the adapter does not ask for it.
 - A comment is placed where the status before it was, as the page shows it. A comment made while
   the guide waits for pickup is cut to its first 34 characters, as the page cuts it.
 - A row's time without an offset is kept as a wall clock, as the page shows it.
-- The delivering company, the delivery window the page counts from the transit date, and the sale's
-  reference are not read.
+- The delivering company comes as a key without its name, and the delivery window is the page's own
+  count from the transit date. Neither is read, nor is the sale's reference.
 - No public guide is known, so the found reply is synthetic, in the layout the guide page's script
   reads, and no rule offers Ocolchonespack.
 

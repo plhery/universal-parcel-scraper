@@ -1,4 +1,4 @@
-import { load } from '../../core/transport/html.js';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -80,6 +80,15 @@ function projectRow(row: { leg: string; step: string; line: string }): { key: st
   return { key: JSON.stringify([local, code, description, location]), event };
 }
 
+/** What the page writes beside a label of its Sender, Receiver or Recipient table; the page's own comma follows a receiver's name. */
+function partyOf($: CheerioAPI, party: string, label: string): string {
+  const named = (element: Parameters<CheerioAPI>[0], selector: string) => clean($(element).find(selector).first().text(), 40).replace(/\s*:$/, '');
+  const table = $('table').filter((_, element) => named(element, 'thead h6') === party).first();
+  const row = table.find('tbody > tr').filter((_, element) => named(element, 'td.sub-headers') === label).first();
+  const value = clean(row.find('td.waybill-info').first().text(), 160).split(/\s,/)[0]!;
+  return /\p{L}/u.test(value) ? value : '';
+}
+
 /**
  * The tracking page's answer to its form. A waybill it knows is headed
  * "Tracking No." with the waybill, beside the sender, receiver and recipient
@@ -122,6 +131,9 @@ export function parseRoyalExpress(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const receiver = partyOf($, 'Receiver', 'Name'), town = partyOf($, 'Receiver', 'To'), sender = partyOf($, 'Sender', 'Name');
+  // The page shows who took the parcel in a table of its own once it is delivered.
+  const signer = stage === 'delivered' ? partyOf($, 'Recipient', 'Name') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
@@ -129,6 +141,10 @@ export function parseRoyalExpress(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

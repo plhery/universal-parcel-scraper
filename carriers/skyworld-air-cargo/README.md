@@ -19,7 +19,9 @@ Air Cargo, with its site, www.skyworldaircargo.com.
 - The table does not name the waybill. A table without rows is read as no history, not as the waybill.
 - Rows keep the table's order rather than being sorted, since each station's date is its own wall clock and the
   stations of one waybill sit in different zones. Times carry no zone, so they are kept as wall clocks.
-- Checkpoints are staged by their name; flights, pieces, weights and the free-text comment are not kept.
+- Checkpoints are staged by their name. A departure's comment ends with the pieces and their weight in kilos, `1 74.0 K`,
+  which gives `weight_kg`; the Weight column has no unit and is not read. Flights, pieces and the rest of the comment
+  are not kept.
 
 ## Limitations
 

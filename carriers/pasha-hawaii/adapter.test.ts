@@ -6,6 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import {
   containerCheckDigit, MAX_DETAILS, PASHA_TRACKER, pashaContainer, pashaContainerResult, pashaQuery, pashaSearchForm, pashaShipment, pashaShipmentResult,
@@ -129,23 +130,35 @@ describe('Pasha Hawaii replies', () => {
 
   it('reads a bill\'s or booking\'s cycle on its container, even once the container moved on', () => {
     const replies = { [LONG_BEACH]: container(LONG_BEACH), [OAKLAND]: container(OAKLAND) };
-    expect(shipment(bill(BILL), { kind: 'bill', number: BILL }, replies)).toEqual(latest(container(LONG_BEACH)));
-    expect(shipment(booking(BOOKING), { kind: 'booking', number: BOOKING }, replies)).toEqual(latest(container(LONG_BEACH)));
-    expect(shipment(booking(OAKLAND_BOOKING), { kind: 'booking', number: OAKLAND_BOOKING }, replies)).toEqual(latest(container(OAKLAND), OAKLAND));
-    expect(shipment(bill(OAKLAND_BILL), { kind: 'bill', number: OAKLAND_BILL }, replies)).toEqual(latest(container(OAKLAND), OAKLAND));
+    expect(shipment(bill(BILL), { kind: 'bill', number: BILL }, replies)).toEqual({ ...latest(container(LONG_BEACH)), receiver_address: 'PERRIS, CA', weight_kg: 18670 });
+    expect(shipment(booking(BOOKING), { kind: 'booking', number: BOOKING }, replies)).toEqual({ ...latest(container(LONG_BEACH)), receiver_address: 'PERRIS, CA' });
+    expect(shipment(booking(OAKLAND_BOOKING), { kind: 'booking', number: OAKLAND_BOOKING }, replies)).toEqual({ ...latest(container(OAKLAND), OAKLAND), receiver_address: 'KAPOLEI, HI' });
+    expect(shipment(bill(OAKLAND_BILL), { kind: 'bill', number: OAKLAND_BILL }, replies)).toEqual({ ...latest(container(OAKLAND), OAKLAND), receiver_address: 'KAPOLEI, HI', weight_kg: 10850 });
     const earlier = shipment(bill(EARLIER_BILL), { kind: 'bill', number: EARLIER_BILL }, replies);
-    expect(earlier).toEqual(latest(keepMoves(container(LONG_BEACH), (_, index) => index >= 5)));
-    expect(pashaShipment(bill(EARLIER_BILL), { kind: 'bill', number: EARLIER_BILL })).toEqual({ query: { kind: 'bill', number: EARLIER_BILL }, booking: '3810910799',
+    expect(earlier).toEqual({ ...latest(keepMoves(container(LONG_BEACH), (_, index) => index >= 5)), receiver_address: 'IWILEI, HI', weight_kg: 5750 });
+    expect(pashaShipment(bill(EARLIER_BILL), { kind: 'bill', number: EARLIER_BILL })).toEqual({ query: { kind: 'bill', number: EARLIER_BILL }, booking: '3810910799', destination: 'IWILEI, HI', weightKg: 5750,
       containers: [{ number: LONG_BEACH, latest: { local_time: '2026-11-06', location: 'HNL PIER 51A', description: 'Empty Ingate', booking: null, bill: EARLIER_BILL } }] });
     // The booking's row shows the container's repositioning after the return: it is not read.
     expect(pashaShipment(booking(OAKLAND_BOOKING), { kind: 'booking', number: OAKLAND_BOOKING })!.containers).toEqual([{ number: OAKLAND, latest: null }]);
+  });
+
+  it('tells a bill\'s town and weight only as the inquiry states them', () => {
+    const asked = { kind: 'bill', number: BILL } as const;
+    // Two rows of one container add up; a row without its weight leaves the whole untold.
+    expect(pashaShipment(withContainer(bill(BILL), LONG_BEACH, LONG_BEACH), asked)).toMatchObject({ weightKg: 37340 });
+    const bare = pashaShipment(bill(BILL).replaceAll('18.67', '').replace('PERRIS, CA', 'SSA PIER A'), asked);
+    expect(bare).toMatchObject({ destination: null, weightKg: null });
+    const replies = { [LONG_BEACH]: container(LONG_BEACH) };
+    const unnamed = shipment(bill(BILL).replace('PERRIS, CA', ''), asked, replies);
+    expect(unnamed).not.toHaveProperty('receiver_address');
+    expect(viewerText(shipment(bill(BILL), asked, replies))).not.toContain('PERRIS');
   });
 
   it('keeps a bill\'s row, dated by its day, where its container\'s moves no longer hold the bill', () => {
     const recent = { [LONG_BEACH]: keepMoves(container(LONG_BEACH), (_, index) => index < 5) };
     const result = shipment(bill(EARLIER_BILL), { kind: 'bill', number: EARLIER_BILL }, recent);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Empty Ingate',
-      last_update: null, last_update_local: '2026-11-06', expected_delivery: null,
+      last_update: null, last_update_local: '2026-11-06', expected_delivery: null, receiver_address: 'IWILEI, HI', weight_kg: 5750,
       events: [{ local_time: '2026-11-06', location: 'HNL PIER 51A', description: 'Empty Ingate', stage: 'delivered', stage_source: 'carrier_map' }] });
     // A container the tracker no longer holds keeps the row too; a booking has none to keep.
     expect(shipment(bill(EARLIER_BILL), { kind: 'bill', number: EARLIER_BILL }, {})).toEqual(result);
@@ -279,7 +292,7 @@ describe('Pasha Hawaii adapter', () => {
     await expect(carrier(bills.fetcher).track({ number: EARLIER_BILL })).resolves.toMatchObject({ current_stage: 'delivered', last_update: '2026-11-06T06:02:00-10:00' });
     expect(searched(bills.calls)).toEqual([{ SearchType: '1', SearchTerm: EARLIER_BILL }, { SearchType: '2', SearchTerm: LONG_BEACH }]);
     const bookings = tracker([{ body: booking(OAKLAND_BOOKING) }, { body: container(OAKLAND) }]);
-    await expect(carrier(bookings.fetcher).track({ number: OAKLAND_BOOKING })).resolves.toEqual(latest(container(OAKLAND), OAKLAND));
+    await expect(carrier(bookings.fetcher).track({ number: OAKLAND_BOOKING })).resolves.toEqual({ ...latest(container(OAKLAND), OAKLAND), receiver_address: 'KAPOLEI, HI' });
     expect(searched(bookings.calls)[0]).toEqual({ SearchType: '0', SearchTerm: OAKLAND_BOOKING });
     let many = bill(BILL);
     for (const number of ['PGHU1234563', 'PGHU6543210', OAKLAND]) many = withContainer(many, LONG_BEACH, number);

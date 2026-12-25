@@ -32,7 +32,8 @@
     "location",
     "weight",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.kuaidaexp.com/cgi-bin/GInfo.dll?MfcISAPICommand=emmistrack&w=kuaidaexp&ntype=10001&cno={trackingNumber}",
@@ -61,14 +62,13 @@
       "delivery_tracking_number",
       "signatory",
       "courier_name",
-      "driver_phone"
+      "driver_phone",
+      "recipient_address"
     ],
     "discarded": [
-      "destination",
       "parcel_count",
       "delivered_at",
       "recipient_name",
-      "recipient_address",
       "recipient_contact"
     ],
     "unavailable": [

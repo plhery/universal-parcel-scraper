@@ -62,11 +62,14 @@ describe('Kyungdong Express HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !event.local_time)).toBe(true);
   });
 
-  it('names the driver, the shop and the recipient’s address, and keeps no masked name, phone number or goods', () => {
+  it('names the driver, the shop and the recipient, masked as the reply has it, with the address, and keeps no phone number or goods', () => {
     const result = parseKyoungdong(fixture('delivered'), DELIVERED);
-    expect(result).toMatchObject({ courier_name: '홍길동', sender_name: '샘플상사', receiver_address: '샘플시 예시구 가상로 1 샘플아파트 101동 101호' });
-    expect(viewerText(result)).not.toMatch(/홍길동|샘플시|샘플아파트/);
-    expect(JSON.stringify(result)).not.toMatch(/홍\*|최\*|010-|02-000|031-|박스|샘플상품|샘플도/);
+    expect(result).toMatchObject({ courier_name: '홍길동', sender_name: '샘플상사', receiver_name: '홍*동', receiver_address: '샘플시 예시구 가상로 1 샘플아파트 101동 101호' });
+    expect(viewerText(result)).not.toMatch(/홍길동|홍\*동|샘플시|샘플아파트/);
+    expect(JSON.stringify(result)).not.toMatch(/최\*|010-|02-000|031-|박스|샘플상품|샘플도/);
+    for (const name of ['***', 7, null]) {
+      expect(parseKyoungdong(changed('delivered', (data) => { Object.assign(data, { rvCustNm: name }); }), DELIVERED)).not.toHaveProperty('receiver_name');
+    }
     // A driver without the role in brackets, or masked, is not read.
     for (const site of ['최**(배송기사)', '홍길동']) {
       const unnamed = parseKyoungdong(changed('delivered', (data) => { data.scanList.at(-1)!.strtPointNm = site; }), DELIVERED);

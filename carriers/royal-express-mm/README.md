@@ -34,8 +34,8 @@ the form on its tracking page.
 - `Delivery - accepted` is the delivering office preparing the delivery. A delivery under way or
   a failed one follows it, so it comes before the round. `Delivery - rejected` is a failed
   delivery, and `reattempted` sets another.
-- The page shows the sender's and receiver's towns and names, and after a delivery the name of
-  who took the parcel. None is kept.
+- The page names the sender, the receiver with their town and, after a delivery, who took the
+  parcel, each in a table of its own. The sender's town is not kept.
 
 ## Limitations
 

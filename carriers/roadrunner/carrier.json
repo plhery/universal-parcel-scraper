@@ -33,7 +33,11 @@
     "history",
     "location",
     "eta",
-    "service_name"
+    "service_name",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://tools.rrts.com/LTLTrack/?searchValues={trackingNumber}",
@@ -75,7 +79,8 @@
       "recipient_name",
       "recipient_address",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
@@ -83,7 +88,6 @@
       "departure_date",
       "weight",
       "parcel_count",
-      "sender_name",
       "sender_address",
       "origin",
       "destination",

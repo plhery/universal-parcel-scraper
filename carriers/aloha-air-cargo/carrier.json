@@ -26,7 +26,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.alohaaircargo.com/shipment-tracking/",
@@ -47,11 +48,11 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "weight"
     ],
     "discarded": [
       "parcel_count",
-      "weight",
       "origin",
       "destination",
       "order_contents",

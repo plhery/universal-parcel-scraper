@@ -42,6 +42,12 @@ describe('ShunBang Express pages', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', destination_country: 'DE',
       last_status_text: 'The shipment has been successfully delivered', last_update: null, last_update_local: '2026-05-30T19:53:27', expected_delivery: null });
     expect(result.events!.some((event) => 'time' in event || 'location' in event)).toBe(false);
+    // The number More info shows as TrackingNo, never the order number beside it.
+    const lastMile = /more_info_trackNo" type="hidden" value="(\d+)"/.exec(found)![1]!;
+    expect(result.delivery_tracking_number).toBe(lastMile);
+    for (const none of ['', '0', 'null', NUMBER]) {
+      expect(parseShunBangPage(found.replaceAll(`value="${lastMile}"`, `value="${none}"`), NUMBER)).not.toHaveProperty('delivery_tracking_number');
+    }
   });
 
   it('stages an item without a known code by its rows, on the minute when the copy text lists other rows', () => {

@@ -29,8 +29,8 @@ page.
   scans. Fallback providers can fill in the history.
 - The status clock has a month and a day without a year. The year is the latest one that puts
   the clock no later than the day after the lookup in Japan, read on Tokyo time.
-- The acceptance day and the designated delivery day also come without a year, and nothing bounds
-  them, so they are not kept.
+- The delivery day the sender designated also comes without a year: it is read in the year nearest the
+  lookup, only while it is ahead and the parcel is in transit. The acceptance day is not kept.
 - The detail page needs the list's session and a token from it, and adds the contents, the parcel
   count, the weight and the size. The adapter does not read it.
 - The domestic small-parcel form on the group site posts the number to a separate service on

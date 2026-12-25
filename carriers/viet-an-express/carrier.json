@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://vietanexpress.com/tracking-2?tracking_num={trackingNumber}",
@@ -50,11 +51,11 @@
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "destination",
       "ship_date",
       "eta"
     ],

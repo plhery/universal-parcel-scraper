@@ -38,6 +38,16 @@ function clock(date: string, time: string): string {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
+/** The page prints most signers two Latin letters to a character, the pair read as one UTF-16 code unit. */
+function signature(printed: string): string | null {
+  const units = [...printed.trim()].map(letter => letter.codePointAt(0)!);
+  const letters = String.fromCharCode(...units.flatMap(unit => [unit & 0xff, unit >> 8]));
+  const paired = units.length > 0 && units.every(unit => unit > 0xff && unit <= 0xffff) && /^[ -~]+$/.test(letters);
+  const name = clean(paired ? letters : printed, 120);
+  // Bytes of another encoding leave characters no Lebanese name is written in.
+  return /\p{L}/u.test(name) && /^[\p{Script=Latin}\p{Script=Arabic}\p{M}\p{N}\p{P}\p{Zs}]+$/u.test(name) ? name : null;
+}
+
 /** The mobile page prints one exact identity, a shipment summary and all scans oldest first. */
 export function parseLibanPost(html: string, raw: string): CarrierResult {
   const number = normalizeLibanPostNumber(raw);
@@ -66,6 +76,7 @@ export function parseLibanPost(html: string, raw: string): CarrierResult {
   if (rows.length > 500) throw new SchemaError(PROVIDER, 'LibanPost returned an oversized history');
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
+  let signer: string | null = null;
   rows.each((_, node) => {
     const row = $(node);
     const date = row.find('.trackDate');
@@ -74,11 +85,13 @@ export function parseLibanPost(html: string, raw: string): CarrierResult {
     const place = row.find('.trackLocation');
     if (date.length !== 1 || time.length !== 1 || wording.length !== 1 || place.length !== 1) throw new SchemaError(PROVIDER, 'LibanPost changed its scan layout');
     // Delivery wordings can append a recipient's signature name; it is not scan wording.
-    const description = clean(wording.text().split(/\s+Signed\s*:/i)[0], 300);
+    const [told, signed = ''] = wording.text().split(/\s+Signed\s*:/i);
+    const description = clean(told, 300);
     if (!description) throw new SchemaError(PROVIDER, 'LibanPost returned a scan without wording');
     const location = clean(place.text(), 160);
     const local = clock(clean(date.clone().children().remove().end().text()), clean(time.text()));
     const staged = libanPostStage(description);
+    signer = staged?.stage === 'delivered' ? signature(signed) : null;
     const event: CarrierEvent = { local_time: local, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     const key = JSON.stringify(event);
@@ -96,5 +109,6 @@ export function parseLibanPost(html: string, raw: string): CarrierResult {
     ...(staged?.stage ? { current_stage: staged.stage, current_stage_source: staged.stage_source } : {}),
     last_status_text: latest.description!, last_update: null, last_update_local: latest.local_time,
     expected_delivery: null, ...(service ? { service_name: service } : {}),
-    ...(destination === 'LEBANON' ? { destination_country: 'LB' } : destination ? { destination_country_name: destination } : {}), events };
+    ...(destination === 'LEBANON' ? { destination_country: 'LB' } : destination ? { destination_country_name: destination } : {}),
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}), events };
 }

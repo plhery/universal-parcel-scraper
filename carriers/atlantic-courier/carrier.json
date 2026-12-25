@@ -26,7 +26,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://atlanticcourier.net/track/{trackingNumber}/",
@@ -51,10 +52,10 @@
       "delivered_at",
       "destination_country",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivery_tracking_number"
     ],
     "discarded": [
-      "delivery_tracking_number",
       "progress_rail"
     ],
     "unavailable": [

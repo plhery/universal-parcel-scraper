@@ -7,6 +7,9 @@ import { clean } from '../../core/transport/index.js';
 import { cescoStage } from './status.js';
 
 const carrier = 'cesco-logistics';
+const RECEIVED_BY = /^STATUS DELIVERED TO (.+)$/i;
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const milestones = [
   ['booking', 'Order booking'],
   ['pickup', 'Order pickup'],
@@ -63,10 +66,12 @@ export function parseTracking(html: string, number: string): CarrierResult {
   const latest = events[0];
   if (!latest) throw new IndeterminateError(carrier, 'CESCO returned no completed milestones');
   const stage = latest.stage;
+  // The status over the milestones names who took the parcel: "STATUS DELIVERED TO …".
+  const signer = result.find('p').toArray().map(node => RECEIVED_BY.exec(clean($(node).text(), 160))?.[1]).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'explicit_mapping' }),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time,
-    expected_delivery: null, events,
+    expected_delivery: null, ...(stage === 'delivered' && signer && !NOBODY.test(signer) && { signed_by: signer }), events,
   };
 }

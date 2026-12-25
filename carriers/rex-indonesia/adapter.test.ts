@@ -3,6 +3,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { carrierErrorKind } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, REX_PAGE, RexIndonesiaTracker } from './adapter.js';
 import { parseRex, REX_MAX_BYTES, rexNumber } from './parser.js';
 import { rexStage, statusMap } from './status.js';
@@ -25,10 +26,25 @@ describe('REX Indonesia milestones', () => {
       { local_time: '2026-06-03T15:42', description: 'Diterima Oleh : Synthetic Signatory', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-06-01T10:15', description: 'Asal', location: 'Synthetic depot' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Recipient|Address|destination/);
+    expect(JSON.stringify(result)).not.toMatch(/Recipient|Address/);
+    expect(result.receiver_address).toBe('Synthetic destination');
+    expect(viewerText(result)).not.toContain('Synthetic destination');
+    expect(result).not.toHaveProperty('weight_kg');
     expect(rexStage('Asal')).toBeNull();
     expect(statusMap.stage(null, 'Diterima')).toBe('delivered');
     expect(statusMap.gaps).toHaveLength(3);
+  });
+
+  it('reads the weight of the detail view under the same number', () => {
+    const detail = (weight: string, number = NUMBER) => history().replace(/<\/div>$/, `<div id="detail${number}"><table class="table table-hover table-bordered"><thead><tr><td colspan="2">Detail</td></tr>`
+      + `<tr><td>Weight</td><td>${weight}</td></tr><tr><td>Qty</td><td>2</td></tr></thead></table></div></div>`);
+    expect(parseRex(detail('3 Kg'), NUMBER)).toMatchObject({ weight_kg: 3, current_stage: 'delivered' });
+    expect(parseRex(detail('1,5 Kg'), NUMBER).weight_kg).toBe(1.5);
+    for (const html of [detail('0 Kg'), detail('3'), detail(''), detail('3 Kg', UNKNOWN)]) expect(parseRex(html, NUMBER)).not.toHaveProperty('weight_kg');
+  });
+
+  it('names no town for a destination label without one', () => {
+    expect(parseRex(history(rows.replace('Tujuan Synthetic destination', 'Tujuan -')), NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('keeps day precision and does not infer movement from origin or destination labels', () => {

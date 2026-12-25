@@ -6,7 +6,7 @@ import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { nipponExpressStage } from './status.js';
 
@@ -71,6 +71,17 @@ function statusTime(text: string, now: number): string {
   throw new SchemaError(PROVIDER, 'Nippon Express returned an invalid status clock');
 }
 
+/** The delivery day the sender designated, "10/15", in the year nearest the lookup in Japan, while it isn't past. */
+function designatedDay(text: string, now: number): string | null {
+  const match = /^(\d{1,2})\/(\d{1,2})$/.exec(text);
+  if (!match) return null;
+  const lookup = DateTime.fromMillis(now, { zone: NIPPON_EXPRESS_ZONE }), today = lookup.toISODate()!;
+  const apart = (day: string) => Math.abs(Date.parse(day) - Date.parse(today));
+  const day = [-1, 0, 1].map(years => calendarDay(lookup.year + years, Number(match[1]), Number(match[2])))
+    .filter(date => date !== null).sort((left, right) => apart(left) - apart(right))[0];
+  return day && day >= today ? day : null;
+}
+
 /**
  * The tracker's list for the slip numbers asked: one row each, with the
  * number, the latest status and its clock, the acceptance day, the delivery
@@ -130,14 +141,14 @@ export function parseNipponExpress(html: string, raw: string, now = Date.now()):
   const lastUpdate = status[1] ? statusTime(status[1], now) : null;
   const service = clean(cells.eq(5).text().normalize('NFKC'), 80);
   const stage = nipponExpressStage(wording);
-  // The acceptance day and the designated delivery day come without a year
-  // and bound nothing, so they are not kept.
+  // A status the map does not know can be the delivery itself, which leaves the designated day on the list.
+  const planned = stage === 'in_transit' ? designatedDay(clean(cells.eq(4).text(), 20), now) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: wording,
     last_update: lastUpdate,
-    expected_delivery: null,
+    expected_delivery: planned,
     ...(service ? { service_name: service } : {}),
     timezone: NIPPON_EXPRESS_ZONE,
     summary_only: true,

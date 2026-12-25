@@ -39,13 +39,12 @@ export function parseBooking(body: string): { bkgNo: string; copNo: string } {
 }
 
 export function parseTracking(body: string, copNo: string): CarrierResult {
-  const events = searchRows(body).flatMap(row => {
+  const rows = searchRows(body).map(row => {
     if (!isRecord(row)) throw new SchemaError(provider, 'Dongjin returned an invalid cargo movement');
     if (row.copNo !== copNo) throw new IndeterminateError(provider, 'Dongjin answered for a different cargo detail reference');
     if (typeof row.actTpCd !== 'string' || !row.actTpCd) {
       throw new SchemaError(provider, 'Dongjin omitted the cargo movement type');
     }
-    if (row.actTpCd !== 'A') return [];
     const { eventDt, statusNm, statusCd } = row;
     if (typeof statusNm !== 'string' || !statusNm.trim() || typeof statusCd !== 'string' || !statusCd.trim()
         || typeof eventDt !== 'string' || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(eventDt)
@@ -54,17 +53,22 @@ export function parseTracking(body: string, copNo: string): CarrierResult {
     }
     const location = typeof row.placeNm === 'string' ? row.placeNm.trim() : '';
     const stage = scanStage(statusCd);
-    return [{
+    return { actual: row.actTpCd === 'A', event: {
       local_time: eventDt.replace(' ', 'T'), description: statusNm.trim(), provider_code: statusCd,
       ...(location && { location }), ...(stage && { stage, stage_source: 'carrier_map' }),
-    }];
-  }).reverse().sort((left, right) => right.local_time.localeCompare(left.local_time));
+    } };
+  });
+  const events = rows.filter(row => row.actual).map(row => row.event).reverse().sort((left, right) => right.local_time.localeCompare(left.local_time));
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'Dongjin listed the container without actual movements', { reason: 'listed' });
   const stage = events.find(event => event.stage)?.stage;
+  // The port's estimates of the steps to come, with the vessel's arrival among them: no promise of a delivery.
+  const planned = rows.filter(({ actual, event }) => !actual && event.local_time > latest.local_time)
+    .map(({ event }) => ({ local_time: event.local_time, description: event.description, ...(event.location ? { location: event.location } : {}), ...(event.stage ? { stage: event.stage } : {}) }));
   return {
     status: stage ?? 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     last_status_text: latest.description, last_update_local: latest.local_time, events,
+    ...(planned.length ? { planned_events: planned } : {}),
   };
 }

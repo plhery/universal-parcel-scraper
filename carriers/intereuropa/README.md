@@ -27,7 +27,8 @@ numbers are separate.
 - The page can hold an order without the statuses the main tracker shows for it, as it does the public Slovenian orders in
   `numbers.json`.
 - The main tracker, `www.intereuropa.si/si/tracking`, is not read: its form opens reCAPTCHA before it answers.
-- The pieces, cash on delivery, service, delivery term and sender's code are not read. No proof of delivery or names.
+- The pieces, cash on delivery and sender's code are not read, nor the service and the delivery term, which have only
+  come back as dashes. No proof of delivery or names.
 
 ## Numbers
 

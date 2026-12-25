@@ -90,6 +90,8 @@ export function parseGleGuide(html: string, raw: string): CarrierResult {
   if (!/^aGiLE\b/i.test(clean(header.text(), 200))) throw new SchemaError(PROVIDER, `${PROVIDER} changed its guide header`);
   if (own !== number) throw new IndeterminateError(PROVIDER, `${PROVIDER} answered for another guide`);
 
+  // The partner that delivers names no catalog carrier; its guide stands alone.
+  const partner = clean(header.find('b').eq(1).text(), 40).toUpperCase();
   const fields = details($);
   const reference = fields.get('documento') ?? '';
   const created = readClock(fields.get('fecha creación guía') ?? '');
@@ -126,13 +128,19 @@ export function parseGleGuide(html: string, raw: string): CarrierResult {
   const weight = /^(\d+(?:[.,]\d+)?) ?kg$/i.exec(fields.get('peso') ?? '');
   const kilos = weight ? Number(weight[1]!.replace(',', '.')) : NaN;
   const service = fields.get('servicio') ?? '';
+  const town = fields.get('destino') ?? '';
+  // The committed day stands until the parcel is delivered, returned or waiting, or scanned past it.
+  const due = readDay(fields.get('fecha compromiso') ?? '');
+  const awaited = due && due >= latest.local_time!.slice(0, 10) && !['delivered', 'returned', 'ready_for_pickup'].includes(stage ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,
-    expected_delivery: readDay(fields.get('fecha compromiso') ?? ''),
+    expected_delivery: awaited ? due : null,
+    ...(partner !== number && NUMBER.test(partner) ? { delivery_tracking_number: partner } : {}),
+    ...(/\p{L}/u.test(town) ? { receiver_address: town } : {}),
     ...(Number.isFinite(kilos) && kilos > 0 ? { weight_kg: kilos } : {}),
     ...(service ? { service_name: service } : {}),
     events,

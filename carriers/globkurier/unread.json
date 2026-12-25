@@ -1,0 +1,6 @@
+{
+  "receiverAddress*": "The recipient's address of the booking; no reply has filled it, so its shape is unknown.",
+  "senderAddress*": "The sender's address of the booking; no reply has filled it, so its shape is unknown.",
+  "*.description": "A note beside the status; no reply has filled it, so what it says is unknown.",
+  "*.number": "A number beside the status, without a word on whose it is."
+}

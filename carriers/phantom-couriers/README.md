@@ -31,7 +31,8 @@ tracking page. Tracked through the query that page makes.
   closed. A status the portal does not name, such as a paused order, leaves the newest milestone's.
 - Stops follow their route, the order of their first task. A task's arrival time is left out: the
   record can date the arrival at a drop-off before the pick-up it follows.
-- A stop's city and province become its `location`. The portal's full query also returns the
+- A stop's city and province become its `location`, and a drop-off's are the `receiver_address`,
+  unless the order has several in different towns. The portal's full query also returns the
   addresses, contacts, the driver, signatures, photos and the price; the adapter does not ask for
   them.
 

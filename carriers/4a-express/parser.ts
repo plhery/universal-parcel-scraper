@@ -28,6 +28,10 @@ const CELL = /<td[^>]*>([\s\S]*?)<\/td>/g;
 // "05-JAN-2024 12:25:59": the station's wall clock, without a zone.
 const WALL_CLOCK = /^(\d{2})-([A-Z]{3})-(\d{4}) ([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+// The delivery summary under the history: "Received By:" and the signer's name.
+const RECEIVED_BY = /\bReceived By\s*:([^<]{1,120})</i;
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const MAX_ROWS = 200;
 
 /** A number for 4A Express's tracker: letters and digits with at least one digit, in capitals. */
@@ -81,7 +85,7 @@ export function fourAJson(body: string): unknown {
  * booking date, origin and destination, and its history, newest first, each row with the station,
  * the activity and the station's wall clock. A number it holds nothing under gets an empty grid.
  *
- * The delivery summary's "Received By" name and the booking date are never read.
+ * The delivery summary names who received a delivered shipment; the booking date is not read.
  */
 export function parseFourA(payload: unknown, raw: string): CarrierResult {
   const number = normalizeFourANumber(raw);
@@ -108,6 +112,7 @@ export function parseFourA(payload: unknown, raw: string): CarrierResult {
   if (!newest) return invalid('4A Express returned a shipment without history');
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? textFromHtml(RECEIVED_BY.exec(grid)?.[1] ?? '', 80) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -115,6 +120,7 @@ export function parseFourA(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(/\p{L}/u.test(signer) && !NOBODY.test(signer) ? { signed_by: signer } : {}),
     events,
   };
 }

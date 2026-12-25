@@ -30,7 +30,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://www.skybox.net/TrackingInformation/IndexPublic?tracking={trackingNumber}",
@@ -53,15 +55,15 @@
     "scraped": [
       "history",
       "location",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
       "awb_date",
       "recipient_id",
-      "weight",
       "order_contents",
       "tracking_alias"
     ],

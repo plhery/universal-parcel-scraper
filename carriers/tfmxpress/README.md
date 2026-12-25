@@ -32,8 +32,8 @@ EzyFMS freight platform. It is not [TFM Express](../tfm-express/README.md), the 
 - The status wording stages each row. `POD REGISTERED` records the proof of delivery just after
   the delivery row and is delivered too; `delivered_at` is the delivery row's time.
 - The card's ETA date is kept as `expected_delivery`.
-- Pickup and delivery rows carry a signature image and the signatory's name, which are not read.
-  The proof of delivery the page opens through `jsdata/DownloadPOD.asp` is not fetched.
+- Pickup and delivery rows carry a signature image and the signatory's name. The delivery's is
+  `signed_by`; the page does not say whose name a pickup's is, so it is not read. The proof of delivery the page opens through `jsdata/DownloadPOD.asp` is not fetched.
 
 ## Limitations
 

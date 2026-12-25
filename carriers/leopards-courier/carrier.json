@@ -30,7 +30,11 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_address",
+    "sender_name",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://pk.leopardscourier.com/",
@@ -59,13 +63,13 @@
       "offset_timestamps",
       "canonical_tracking_number",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
-      "sender_name",
       "customer_reference",
       "booking_details",
       "piece_count"

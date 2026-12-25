@@ -32,8 +32,9 @@ kind.
   Courier, which delivers outside its own network, are mapped in [statuses.json](statuses.json) as the
   site's embedded form shows them; then TAS Courier's wordings of the software's statuses, then the
   shared wording rules.
-- The row also shows the order number, the sender, who delivered and the delivery's day and time.
-  None is read: they are personal or repeat the delivery status.
+- The row names the sender and, once the parcel is delivered, who delivered it. It also shows the
+  order number and the delivery's day and time, which are not read: the first is the sender's, and
+  the delivery's scan has its clock.
 
 ## Limitations
 

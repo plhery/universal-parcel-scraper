@@ -39,8 +39,9 @@ Definite answers, rate limits and malformed replies do not launch a browser.
 - Clocks are wall clocks to the minute with no zone. MRL Global's depots span several zones,
   Queensland's without daylight saving time, and the page does not say whose clock it shows,
   so they stay `local_time`.
-- The page shows the sender's reference, who signed, a quantity per row, a progress picture and
-  two columns headed From and To. None is kept; no reply seen filled the last two.
+- The box's `Signed By:` is the signer of a delivered consignment. The page also shows the
+  sender's reference, a quantity per row, a progress picture and two columns headed From and To.
+  None is kept; no reply seen filled the last two.
 - The API the documentation describes needs a customer account, so the adapter does not use it.
 
 ## Limitations

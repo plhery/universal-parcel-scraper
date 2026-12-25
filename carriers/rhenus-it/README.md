@@ -11,7 +11,10 @@ them. The adapter and the tracking link restore it if the input has been
 compacted.
 
 The adapter reads the Italian scan text and local clock times from the
-timeline. An appointment booking keeps the stage of the preceding movement.
+timeline. An appointment booking keeps the stage of the preceding movement, and
+the appointment's day and hours are the estimate until the parcel is delivered or
+refused. The page names the town the parcel goes to, without a name or a street;
+its sender line is a town too, so no sender is given.
 The service-unavailable page also appears for an unknown number, so it is
 reported as inconclusive.
 

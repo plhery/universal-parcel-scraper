@@ -35,8 +35,9 @@ Pakistan. Tracked through the lookup the tracking box on its site makes.
   taking the parcel out, whom the page names as Leopards. It reads as out for delivery.
 - The tracker pads a nine-digit number with a leading zero and shows the consignment under the
   padded number, which the result gives as the canonical number.
-- The booking details' consignee is kept as the recipient's name. Their origin and destination,
-  shipper, reference, booking date and piece count are not kept. The progress bar is not read.
+- The booking details' consignee is kept as the recipient's name, their destination as the
+  recipient's town and their shipper as the sender. Their origin, reference, booking date and piece
+  count are not kept. The progress bar is not read.
 
 ## Limitations
 

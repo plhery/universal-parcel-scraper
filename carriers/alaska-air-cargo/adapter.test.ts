@@ -84,6 +84,13 @@ describe('Alaska Air Cargo air waybills', () => {
     expect(events.some(event => event.time)).toBe(false);
   });
 
+  it('reads the shipment’s weight with its unit letter, and none it cannot read', () => {
+    const weighed = (text: string) => parseAlaskaAirCargo(edited(page => { page('.carousel-caption > label').last().text(text); }), null, '02737241971').weight_kg;
+    expect(parseAlaskaAirCargo(notified, null, '02737241971').weight_kg).toBe(14.969);
+    expect(weighed('1 PCS | 33.0 K')).toBe(33);
+    for (const other of ['1 PCS | 33.0', '1 PCS | 0.0 L', '1 PCS |  L', '']) expect(weighed(other), other).toBeUndefined();
+  });
+
   it('reads a delivery after other rows as the status', () => {
     const delivered = edited(page => {
       const last = page('.flightList').last();

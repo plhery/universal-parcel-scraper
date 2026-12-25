@@ -29,7 +29,10 @@
     "history",
     "location",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_name",
+    "sender_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.fargocourier.co.ke/waybill-viewer/?wayBill={trackingNumber}",
@@ -61,7 +64,10 @@
       "history",
       "provider_code",
       "location",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_name",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "origin",
@@ -70,9 +76,6 @@
       "parcel_count",
       "weight",
       "customer_reference",
-      "sender_name",
-      "recipient_name",
-      "signatory",
       "recipient_contact",
       "recipient_id",
       "delivered_at",

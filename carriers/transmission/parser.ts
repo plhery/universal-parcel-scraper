@@ -171,15 +171,18 @@ interface Scan { event: CarrierEvent; at: number; order: number }
 
 /**
  * The recipient's box: the name, then the address, whose first line can
- * repeat the name, and the person the progress rail says took the parcel.
+ * repeat the name; the name alone from the sender's box beside it, whose
+ * address and telephone stay out; and the person the progress rail says took
+ * a delivered parcel.
  */
-function recipientOf($: CheerioAPI): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'signed_by'> {
+function peopleOf($: CheerioAPI, stage: Stage | undefined): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'signed_by'> {
+  const shop = clean(labelled($, 'h6', /^(?:Afzender|Sender)$/i).parent().children('h4').first().text(), 120);
   const box = labelled($, 'h6', /^Geadresseerde$/i).parent();
   const name = clean(box.children('h4').first().text(), 120);
   const lines = box.children('address').first().text().split('\n').map((line) => clean(line, 200)).filter(Boolean);
   const address = lines.filter((line, index) => index > 0 || line.toLowerCase() !== name.toLowerCase()).join('\n');
-  const taker = clean(labelled($, 'p', /^(?:Ontvangen door|Received by)$/i).next('p').text(), 120);
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}), ...(taker ? { signed_by: taker } : {}) };
+  const taker = stage === 'delivered' ? clean(labelled($, 'p', /^(?:Ontvangen door|Received by)$/i).next('p').text(), 120) : '';
+  return { ...(/\p{L}/u.test(shop) ? { sender_name: shop } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}), ...(taker ? { signed_by: taker } : {}) };
 }
 
 /**
@@ -187,9 +190,9 @@ function recipientOf($: CheerioAPI): Pick<CarrierResult, 'receiver_name' | 'rece
  * the status above the progress rail, the delivery box, and each shipping
  * unit's scans, each with its depot, search code and status. The rail names
  * the depots' towns. A unit's barcode reads that unit's scans; a shipment
- * number reads every unit's, once each. The recipient's name and address and
- * whoever took the parcel are read. The sender, references, order numbers and
- * unit descriptions are never read.
+ * number reads every unit's, once each. The recipient's name and address, the
+ * sender's name and whoever took the parcel are read. The sender's address and
+ * telephone, references, order numbers and unit descriptions are never read.
  */
 export function parseTransmissionPage(html: string, raw: string): CarrierResult {
   const { asked, shipment } = normalizeTransmissionNumber(raw);
@@ -250,7 +253,7 @@ export function parseTransmissionPage(html: string, raw: string): CarrierResult 
     ...(stage !== 'delivered' && box.expected_delivery ? { expected_delivery: box.expected_delivery } : {}),
     ...(stage !== 'delivered' && box.expected_delivery_from ? { expected_delivery_from: box.expected_delivery_from } : {}),
     ...(weight ? { weight_kg: weight } : {}),
-    ...recipientOf($),
+    ...peopleOf($, stage),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

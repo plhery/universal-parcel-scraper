@@ -21,8 +21,8 @@ by number.
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - A row's location is the station in brackets that starts it, as in 【海霸王】网点已接件 and
   已到【龙泉驿】分拨中心. 已运往【…】的途中 brackets the town the freight goes to, so it gives none.
-- The signature row names the signer after 签收人 and ends with a courtesy line; the parser keeps
-  neither.
+- The signature row names the signer after 签收人, who becomes `signed_by` on a delivery, and ends
+  with a courtesy line. The row's wording is kept without either.
 - The firm's wordings are in [`statuses.json`](statuses.json).
 
 ## Limitations

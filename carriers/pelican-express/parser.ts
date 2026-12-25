@@ -20,6 +20,9 @@ const MAX_EVENTS = 300;
 const RESULT = /查詢結果/;
 const HEADER = /宅配單號[\s\S]{0,400}?貨物狀態[\s\S]{0,400}?日期\s*\/\s*時間[\s\S]{0,400}?作業站/;
 const CHALLENGE = /captcha|cloudflare|access denied|request rejected|驗證碼/i;
+// The heading's sender and recipient, masked as "王*"; a waybill it holds nothing for shows the star alone.
+const SENDER = /寄件人\s*[：:]([^<]{0,80})</;
+const RECIPIENT = /收件人\s*[：:]([^<]{0,80})</;
 const ROW = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
 const CELL = /<td\b[^>]*>([\s\S]*?)<\/td>/gi;
 const PIECE = /^(\d{12})-?(\d{3})$/;
@@ -41,6 +44,12 @@ function wallClock(value: string): string | null {
   if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day || check.getUTCHours() !== hour || check.getUTCMinutes() !== minute) return null;
   const pad = (part: number) => String(part).padStart(2, '0');
   return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:${match[6] ?? '00'}`;
+}
+
+/** A name the page's heading gives, null for a blank or the star alone. */
+function headed(html: string, row: RegExp): string | null {
+  const name = textFromHtml(row.exec(html)?.[1] ?? '', 80);
+  return /\p{L}/u.test(name) ? name : null;
 }
 
 /** The waybill's scans, newest first, staged by Pelican's status wording. */
@@ -84,6 +93,9 @@ export function parsePelicanPage(html: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const heading = html.slice(0, header.index);
+  const sender = headed(heading, SENDER);
+  const recipient = headed(heading, RECIPIENT);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -91,6 +103,8 @@ export function parsePelicanPage(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
     events,
   };
 }

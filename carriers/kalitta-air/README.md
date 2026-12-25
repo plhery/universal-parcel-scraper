@@ -29,7 +29,8 @@ passes, and recognition asks its tracker: other carriers' eleven digits can look
 
 ## Limitations
 
-- The waybill's origin, destination, pieces, weight and flight plan are not kept.
+- The waybill's origin, destination, pieces and flight plan are not kept. The one its documents are
+  delivered to is the consignee or an agent, so no signer is given.
 - The tracker opens on an empty form, so no link names a waybill.
 
 ## Testing

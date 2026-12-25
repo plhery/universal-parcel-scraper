@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CastoresTracker } from './adapter.js';
 import { CASTORES_PAGE, castoresWording, parseCastores } from './parser.js';
 import { castoresMappedStage, castoresStage, statusMap } from './status.js';
@@ -17,8 +18,8 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
 const rows = (result: ReturnType<typeof parseCastores>) =>
   result.events!.map(event => [event.local_time, event.location, event.description, event.stage]);
-// The parties, who took the delivery, the origin and destination, and the page's commented-out delivery line.
-const PRIVATE = /REMITENTE|DESTINATARIO|PERSONA INVENTADA|EMPRESA DE PRUEBA|CLIENTE FICTICIO|Recibio|GTO\.|S\.L\.P\.|B\.C\.|Entregado en/;
+// The recipient, who took the delivery and the towns of the header.
+const PRIVATE = /DESTINATARIO|PERSONA INVENTADA|CLIENTE FICTICIO|Recibio|GTO\.|SIN\.|S\.L\.P\.|B\.C\./;
 
 describe('Castores tracking adapter', () => {
   it('opens the tracking page once for the whole talón through the supplied transport and records the step', async () => {
@@ -35,11 +36,12 @@ describe('Castores tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the history newest first, as wall clocks, with the service and without parties or places of the header', () => {
+  it('reads the history newest first, as wall clocks, with the service, the parties and who took the freight', () => {
     const result = parseCastores(page('delivered'), DELIVERED);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update: null, last_update_local: '2026-03-12T09:05:10', expected_delivery: null,
-      service_name: 'Domicilio', events: expect.any(Array) });
+      service_name: 'Domicilio', sender_name: 'REMITENTE DE MUESTRA SA DE CV', receiver_name: 'DESTINATARIO INVENTADO',
+      receiver_address: 'PUERTO FICTICIO, SIN.', signed_by: 'PERSONA INVENTADA', events: expect.any(Array) });
     expect(rows(result)).toEqual([
       ['2026-03-12T09:05:10', undefined, 'Entregado', 'delivered'],
       ['2026-03-12T07:40:22', 'PUERTO FICTICIO', 'En Ruta de Entrega: EN TRAYECTO', 'out_for_delivery'],
@@ -52,8 +54,13 @@ describe('Castores tracking adapter', () => {
     ]);
     expect(result.events!.every(event => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
-      expect(JSON.stringify(parseCastores(page(name), number)), name).not.toMatch(PRIVATE);
+      expect(viewerText(parseCastores(page(name), number)), name).not.toMatch(PRIVATE);
     }
+    // Empty lines name nobody.
+    const bare = parseCastores(page('delivered').replace('<p>DESTINATARIO INVENTADO</p>', '<p></p>').replace('Recibio: PERSONA INVENTADA', 'Recibio: ')
+      .replace('<p>REMITENTE DE MUESTRA SA DE CV</p>', '').replace('</small>PUERTO FICTICIO, SIN.', '</small>'), DELIVERED);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(bare).not.toHaveProperty(field);
+    expect(parseCastores(page('delivered').replace('Recibio: PERSONA INVENTADA', 'Recibio: EL MISMO'), DELIVERED)).not.toHaveProperty('signed_by');
     // A list oldest first is turned round, and a row the page repeats appears once.
     const body = page('delivered');
     const list = /<ul>\s*(<li[\s\S]*?<\/li>)\s*<\/ul>/.exec(body)![1]!;
@@ -62,8 +69,10 @@ describe('Castores tracking adapter', () => {
     expect(reversed.events).toEqual(result.events);
   });
 
-  it('follows the newest row of a shipment on its way', () => {
-    const result = parseCastores(page('in-transit'), IN_TRANSIT);
+  it('follows the newest row of a shipment on its way, which nobody took yet', () => {
+    const result = parseCastores(page('in-transit').replace('<p></p>', '<p>Recibio: PERSONA INVENTADA</p>'), IN_TRANSIT);
+    expect(result).toMatchObject({ receiver_name: 'CLIENTE FICTICIO', receiver_address: 'FRONTERA EJEMPLO, B.C.' });
+    expect(result).not.toHaveProperty('signed_by');
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'En Centro de Distribución Destino: EN BODEGA DESTINO O DE PASO', last_update_local: '2026-04-22T08:10:00' });
     expect(rows(result)).toEqual([

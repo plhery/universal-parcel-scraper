@@ -27,7 +27,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://cms.4aexpress.com/Query/TrackAwbNoQuery.aspx",
@@ -48,14 +49,14 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "signatory"
     ],
     "discarded": [
       "ship_date",
       "origin",
       "destination",
-      "delivered_at",
-      "signatory"
+      "delivered_at"
     ],
     "unavailable": [
       "eta",

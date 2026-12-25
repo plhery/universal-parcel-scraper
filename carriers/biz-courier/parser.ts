@@ -4,9 +4,16 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
+import { clean } from '../../core/transport/index.js';
 import { stageForScan } from './status.js';
 
 export const provider = 'biz-courier';
+
+// The delivery station's name, for the partners that deliver for BIZ: "<codes> from ACS …", "OMEST SRL".
+const PARTNERS: ReadonlyArray<readonly [RegExp, string]> = [[/\bfrom ACS\b/, 'acs-courier'], [/^OMEST\b/, 'omest']];
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
+const PARTNER_NUMBER = /^(?=.*\d)[A-Z0-9-]{6,30}$/;
 
 export function parseTracking(html: string, number: string): CarrierResult {
   const $ = load(html);
@@ -44,6 +51,12 @@ export function parseTracking(html: string, number: string): CarrierResult {
   const summaryClock = explicitOffsetTime(summary.find('td[title="Time"]').attr('data-timestamp'));
   if (!scans.length && (!summaryText || !summaryClock)) throw new NoHistoryError(provider);
   const useSummary = summaryText && summaryClock && (!scans.length || summaryClock.timestamp > scans[0]!.timestamp);
+  const cell = (title: string) => clean(summary.find(`td[title="${title}"]`).text(), 120);
+  const onward = cell('Last Mile Track. No.').toUpperCase();
+  // The station stands in the HTML of the popover beside the number.
+  const station = clean(load(summary.find('[data-content]').first().attr('data-content') ?? '')('.store .value').first().text(), 120);
+  const partner = PARTNERS.find(([name]) => name.test(station))?.[1];
+  const signer = cell('Delivered To');
   const newest = useSummary ? { description: summaryText, time: summaryClock.iso } : scans[0]!.event;
   const stage = (useSummary ? stageForScan(null, normalizeStatusWording(summaryText)) : undefined) ??
     scans.find(row => row.stage)?.stage;
@@ -51,6 +64,8 @@ export function parseTracking(html: string, number: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: newest.time,
+    ...(PARTNER_NUMBER.test(onward) && onward !== number ? { ...(partner ? { delivery_carrier: partner } : {}), delivery_tracking_number: onward } : {}),
+    ...(stage === 'delivered' && signer && !NOBODY.test(signer) ? { signed_by: signer } : {}),
     events: [...(useSummary ? [newest] : []), ...scans.map(row => row.event)],
   };
 }

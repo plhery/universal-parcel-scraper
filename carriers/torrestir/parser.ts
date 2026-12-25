@@ -27,6 +27,7 @@ const ROW_FIELD = /^listaTracking\[(\d{1,4})\]\.(IdMoment|BeginDate|Description|
 // The card's labels in the tracker's three languages.
 const REFERENCE_LABELS = new Set(['nossa referência', 'our reference', 'nuestra referencia']);
 const ESTIMATE_LABELS = new Set(['estimado', 'estimated']);
+const DESTINATION_LABELS = new Set(['destino', 'destination']);
 // A firewall's, CDN's or bot check's page in place of the tracker's, which can come back with HTTP 200.
 const BLOCKED = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|requested URL was rejected|g-recaptcha|h-captcha|_Incapsula_Resource/i;
 const MAX_ROWS = 200;
@@ -163,6 +164,8 @@ export function parseTorrestir(html: string, rawNumber: string): CarrierResult {
   scans.sort((a, b) => b.local.localeCompare(a.local) || b.index - a.index);
   const events = scans.map((scan) => scan.event);
   const newest = scans[0]!.local;
+  // The town the shipment is addressed to: the page gives no name and no street.
+  const town = [...fields].find(([label]) => DESTINATION_LABELS.has(label))?.[1] ?? '';
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const final = stage === 'delivered' || stage === 'returned';
@@ -174,6 +177,7 @@ export function parseTorrestir(html: string, rawNumber: string): CarrierResult {
     last_update_local: newest,
     // The estimate stays on the page after the delivery.
     expected_delivery: final ? null : estimateOf(estimate, newest),
+    ...(/\p{L}/u.test(town) ? { receiver_address: town } : {}),
     events,
   };
 }

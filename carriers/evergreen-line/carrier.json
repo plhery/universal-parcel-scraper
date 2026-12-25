@@ -33,7 +33,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "url": "https://ct.shipmentlink.com/servlet/TDB1_CargoTracking.do",
@@ -50,10 +51,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
-      "weight",
       "vessel"
     ],
     "unavailable": [],

@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.oakh.com/quicktrace&PRO={trackingNumber}",
@@ -59,11 +60,11 @@
       "recipient_name",
       "destination",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "sender_name"
     ],
     "discarded": [
       "customer_reference",
-      "sender_name",
       "origin",
       "office_contact_details",
       "office_addresses",

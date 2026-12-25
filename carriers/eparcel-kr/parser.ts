@@ -113,7 +113,7 @@ function handoff(lines: Map<string, Detail>, number: string): Pick<CarrierResult
   return reference === number ? {} : { delivery_tracking_number: reference };
 }
 
-interface Scan { wall: string; key: string; event: CarrierEvent }
+interface Scan { wall: string; key: string; event: CarrierEvent; sender: string }
 
 function projectRow($: CheerioAPI, row: Element, korean: boolean): Scan {
   const cells = $(row).children('td');
@@ -131,7 +131,9 @@ function projectRow($: CheerioAPI, row: Element, korean: boolean): Scan {
   const time = korean && marked && KOREAN_LEG.has(code)
     ? firstOccurrence(DateTime.fromISO(wall, { zone: ZONE })).toUTC().toISO({ suppressMilliseconds: true })! : undefined;
   const staged = eparcelKrStage(code, wording);
-  return { wall, key: JSON.stringify([wall, code, description, location]), event: {
+  // The registration's explanation is the sender's name.
+  const sender = code === '10' && /\p{L}/u.test(explanation) ? explanation : '';
+  return { wall, key: JSON.stringify([wall, code, description, location]), sender, event: {
     ...(time ? { time } : { local_time: wall }),
     ...(location ? { location } : {}),
     description,
@@ -147,8 +149,8 @@ function projectRow($: CheerioAPI, row: Element, korean: boolean): Scan {
  * wording, and an explanation, and a box of details: the departure and
  * destination countries, the registration number, the sender's order number
  * and the delivery company with its number. A number without a parcel gets the
- * page's `No data.`. The sender's name, the order number and the explanations
- * the adapter does not read are not kept.
+ * page's `No data.`. The registration names the sender. The order number and the
+ * explanations the adapter does not read are not kept.
  */
 export function parseEparcelKr(html: string, raw: string): CarrierResult {
   const number = normalizeEparcelKrNumber(raw);
@@ -197,6 +199,7 @@ export function parseEparcelKr(html: string, raw: string): CarrierResult {
   if (scans[0]!.wall < scans.at(-1)!.wall) scans.reverse();
   const events = scans.map((scan) => scan.event);
 
+  const sender = scans.find((scan) => scan.sender)?.sender;
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
@@ -212,6 +215,7 @@ export function parseEparcelKr(html: string, raw: string): CarrierResult {
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     ...handoff(lines, number),
+    ...(sender ? { sender_name: sender } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

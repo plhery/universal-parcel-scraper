@@ -55,13 +55,15 @@ export function parseRex(html: string, raw: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   if (rows.length > 100) throw new SchemaError(PROVIDER, 'REX Indonesia returned excessive milestones');
   const events: CarrierEvent[] = [], labels = new Map<CarrierEvent, string>(), seen = new Set<string>();
-  let signer = '';
+  let signer = '', destination = '';
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
     if (cells.length !== 3 || cells.toArray().some(cell => $(cell).text().length > 1000)) throw new SchemaError(PROVIDER, 'REX Indonesia returned an invalid milestone');
     const local = clock(cells.eq(1).text().trim(), cells.eq(2).text().trim());
-    if (!local) continue;
     const rawDescription = clean(cells.eq(0).text());
+    // The rail names the town the parcel goes to before it gets there.
+    destination ||= clean(/^Tujuan\s+(.+)$/i.exec(rawDescription)?.[1], 160);
+    if (!local) continue;
     let label: string, description: string, location = '';
     // The delivery label appends who received the parcel; the label stages it and the wording keeps the name.
     const received = /^Diterima Oleh\s*:\s*(.*)$/i.exec(rawDescription);
@@ -92,8 +94,12 @@ export function parseRex(html: string, raw: string): CarrierResult {
     return railOrder[labels.get(b)!]! - railOrder[labels.get(a)!]!;
   });
   const newest = events[0]!, staged = rexStage(labels.get(newest)!);
+  // The view behind the page's Detail button, under the same number: "Weight" beside "3 Kg".
+  const weight = area.find(`#detail${number} tr`).toArray().map(row => $(row).children('td')).find(cells => clean(cells.eq(0).text()) === 'Weight');
+  const kilograms = Number(/^(\d{1,5}(?:[.,]\d{1,2})?)\s*Kg$/i.exec(clean(weight?.eq(1).text()))?.[1]?.replace(',', '.') ?? 0);
   return { status: staged ? languageStageStatus(staged.stage) : 'unknown', ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
     last_status_text: newest.description!, last_update: null, last_update_local: newest.local_time!, expected_delivery: null,
+    ...(/\p{L}/u.test(destination) ? { receiver_address: destination } : {}), ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
     ...(signer && staged?.stage === 'delivered' ? { signed_by: signer } : {}),
     // The page exposes a milestone rail rather than the detailed operational scan log.
     history_truncated: true, events };

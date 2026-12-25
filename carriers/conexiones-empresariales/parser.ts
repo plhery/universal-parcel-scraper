@@ -21,7 +21,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
   tables.find('tr').each((_, row) => {
     const cells = $(row).children('td,th');
     const name = clean(cells.first().text()).toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-    if (['guia', 'fecha de entrega o devolucion', 'ciudad destino'].includes(name)) fields.set(name, clean(cells.eq(1).text()));
+    if (['guia', 'fecha de entrega o devolucion', 'nombre', 'direccion', 'ciudad destino'].includes(name)) fields.set(name, clean(cells.eq(1).text()));
   });
   const [matched, description] = fields.get('guia')?.match(/^(\d+) ([\p{L}\p{M} -]+)$/u)?.slice(1) ?? [];
   if (matched !== number || !description) {
@@ -35,10 +35,13 @@ export function parseTracking(body: string, number: string): CarrierResult {
   const date = time?.toISODate();
   const city = fields.get('ciudad destino');
   const location = stage === 'delivered' && city && /^[\p{L}\p{M} .'-]{1,80}$/u.test(city) ? city : undefined;
+  const recipient = fields.get('nombre');
+  const address = [fields.get('direccion'), city].filter(Boolean).join('\n');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     last_status_text: description,
+    ...(recipient && { receiver_name: recipient }), ...(address && { receiver_address: address }),
     ...(date && {
       last_update_local: date,
       events: [{

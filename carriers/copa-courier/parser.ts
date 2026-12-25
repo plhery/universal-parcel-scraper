@@ -30,6 +30,10 @@ const STATIONS: Readonly<Record<string, string>> = {
   SCL: 'Santiago, Chile',
   SJO: 'San José, Costa Rica',
 };
+// A delivery's detail line, "Entregado a: <name> con CI <digits> No. Serie <digits>", the card's number sometimes without "con CI".
+const DELIVERED_TO = /^Entregado a:\s*(?!con\s+C\.?\s?I\b)(?=\p{L})([^\d:]+?)(?:\s+con\s+C\.?\s?I\b.*|\s*\d.*)?$/iu;
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:(?:el|la) )?(?:mism[oa]|titular|cliente|destinatari[oa]|recepci[oó]n)$/iu;
 const NOT_FOUND = /no hemos encontrado el c[oó]digo/i;
 const MALFORMED = /formato incorrecto/i;
 // Bot checks a CDN or firewall could put in place of the page.
@@ -84,7 +88,7 @@ function weightOf(label: string, text: string): number | undefined {
   return value > 0 ? value : undefined;
 }
 
-interface Row { event: CarrierEvent; rank: number; index: number }
+interface Row { event: CarrierEvent; rank: number; index: number; signer: string }
 
 /**
  * The page `POST /Hawb/Hawb` answers for one HAWB. The server renders a box
@@ -131,14 +135,14 @@ export function parseCopaCourier(html: string, raw: string): CarrierResult {
     const code = station?.[1];
     const location = code ? STATIONS[code] ?? code : undefined;
     const staged = copaCourierStage(description);
-    // The detail line names who took the parcel and their identity card; it is not read.
     const event: CarrierEvent = {
       local_time: wallClock(clean(clock.text(), 40)),
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
-    rows.push({ event, rank: (staged && TIE_ORDER[staged.stage]) ?? 1, index });
+    rows.push({ event, rank: (staged && TIE_ORDER[staged.stage]) ?? 1, index,
+      signer: DELIVERED_TO.exec(clean(item.find('label.hitodetalle').text(), 300))?.[1] ?? '' });
   });
   if (!rows.length) throw new NoHistoryError(PROVIDER);
 
@@ -156,6 +160,7 @@ export function parseCopaCourier(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? rows.find((row) => row.event.stage === 'delivered' && row.signer)?.signer : undefined;
   const weight = weightOf(clean(boxes.find('label[for="lblPesoNeto"]').text(), 40), clean(boxes.find('#lblPesoNeto1').text(), 20));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -165,6 +170,7 @@ export function parseCopaCourier(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...(weight ? { weight_kg: weight } : {}),
+    ...(signer && !NOBODY.test(signer) ? { signed_by: signer } : {}),
     events,
   };
 }

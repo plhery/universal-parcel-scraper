@@ -95,6 +95,8 @@ export interface GinfoTenant {
   readonly deliveredState?: true;
   /** The record's `EMSKIND` names the service the parcel was booked on, and not the forwarder or a label of its shipper's. */
   readonly service?: true;
+  /** The record's `DES` names the town a parcel within China is addressed to, not a country. */
+  readonly destinationTown?: true;
   /** The encoding the tenant's server answers in, for one whose replies are not UTF-8. */
   readonly encoding?: string;
   /** The tenant's server offers HTTP/2 but refuses its requests, so it is asked over HTTP/1.1. */
@@ -275,7 +277,8 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
   const summary: Stage | undefined = tenant.deliveredState && field(provider, info, 'STATE', 8) === DELIVERED_STATE ? 'delivered' : undefined;
   const stage = summary ?? scanned;
   const source = summary && summary !== scanned ? 'carrier_map' : staged?.stage_source;
-  const country = itdidaCountry(field(provider, info, 'DES', 60));
+  const destination = field(provider, info, 'DES', 60);
+  const country = itdidaCountry(destination);
   const weight = field(provider, info, 'WEIGHT', 16);
   const kilograms = WEIGHT.test(weight) && Number(weight) > 0 ? Number(weight) : null;
   const service = tenant.service ? field(provider, info, 'EMSKIND', 60) : '';
@@ -291,6 +294,7 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...(!country && tenant.destinationTown && /\p{Script=Han}{2}/u.test(destination) ? { receiver_address: destination } : {}),
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
     ...(service ? { service_name: service } : {}),
     ...relayed,

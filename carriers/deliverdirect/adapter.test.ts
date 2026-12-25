@@ -82,6 +82,20 @@ describe('DeliverDirect tracking page', () => {
     expect(listed.events!.map((event) => event.local_time)).toEqual(parseDeliverDirect(page('delivered'), NUMBER).events!.map((event) => event.local_time));
   });
 
+  it('tells the day the pick-up estimates until a scan passes it or the parcel arrives', () => {
+    const rows = (html: string, drop: number) => html.replace(/<table[\s\S]*<\/table>/, '')
+      .replace(/(<ul class="timeline[^>]*>)([\s\S]*?)(<\/ul>)/, (_, open: string, items: string, close: string) =>
+        `${open}${items.split(/(?=<li)/).filter((item) => item.startsWith('<li')).slice(drop).join('')}${close}`);
+    const list = page('delivered');
+    // Without the delivery and the round of the last days, the parcel is still before its day.
+    const travelling = parseDeliverDirect(rows(list, 3), NUMBER);
+    expect(travelling.current_stage).toBe('in_transit');
+    expect(travelling.expected_delivery).toBe('2025-03-10');
+    expect(parseDeliverDirect(rows(list, 3).replaceAll('delivery date 03-10-2025', 'delivery date 03-06-2025'), NUMBER).expected_delivery).toBeNull();
+    expect(parseDeliverDirect(rows(list, 3).replaceAll('delivery date 03-10-2025', 'delivery date 13-40-2025'), NUMBER).expected_delivery).toBeNull();
+    expect(parseDeliverDirect(list, NUMBER).expected_delivery).toBeNull();
+  });
+
   it('checks the table day order against the list, whose label names the month', () => {
     const swapped = page('delivered').replace('07/03/2025 18:01', '03/07/2025 18:01');
     expect(() => parseDeliverDirect(swapped, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));

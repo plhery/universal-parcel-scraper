@@ -4,8 +4,9 @@
  * of `p.text-uppercase-nono` beside the notice "We can't find any information about your single number" when the
  * tracker holds nothing for it. A found item lists its rows newest first in English (`.yqcr-details-english dd`: a
  * `time` to the minute and a `p`), and its copy text (`textarea.contents`) repeats them to the second after its status
- * code (`parcel_status：`) and destination country (`dest：`). The origin country, the transit days, the order and
- * last-mile numbers and the Chinese rows are not read.
+ * code (`parcel_status：`) and destination country (`dest：`). A hidden field holds the number its More info shows as
+ * `TrackingNo` beside the last-mile carrier. The origin country, the transit days, the order number and the Chinese
+ * rows are not read.
  */
 import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -27,6 +28,8 @@ const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{5,40}$/;
 // "2026-05-30 19:53" on the rows, "2026-05-30 19:53:27" in the copy text.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/;
 const COPY_ROW = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) (.*)$/;
+// The number of the carrier that delivers: a postal or a DHL one on the samples.
+const LAST_MILE = /^(?=[A-Z]*\d)[A-Z0-9]{8,40}$/;
 // The notice for a number the tracker holds nothing for.
 const NOT_FOUND = "We can't find any information about your single number";
 // A firewall's, CDN's or bot check's page in place of the tracker's, which can come back with HTTP 200.
@@ -120,6 +123,7 @@ export function parseShunBangPage(html: string, raw: string): CarrierResult {
   const lead = coded ? undefined : leadingScan(events, STATUS_MAP);
   const stage = coded ?? lead?.stage as Stage | undefined;
   const destination = /^[A-Z]{2}$/.test(copy.destination) ? copy.destination : undefined;
+  const lastMile = squeeze(item.find('input.more_info_trackNo').first().attr('value') ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: coded ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
@@ -128,6 +132,7 @@ export function parseShunBangPage(html: string, raw: string): CarrierResult {
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(LAST_MILE.test(lastMile) && lastMile !== number ? { delivery_tracking_number: lastMile } : {}),
     events,
   };
 }

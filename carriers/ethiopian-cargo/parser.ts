@@ -9,6 +9,12 @@ export const provider = 'ethiopian-cargo';
 
 const readableText = (value: string) => value.trim().replace(/\s+/g, ' ');
 
+/** A movement's weight when it moved every piece, "112/112 Pcs | 4.93 m 3 | 948.0 Kg | from KUL to ADD": a part's is not the consignment's. */
+function wholeWeight(line: string): number | null {
+  const [, moved, total, weight] = /^([\d,]+)\/([\d,]+) Pcs\b.*\| ([\d,]{1,9}(?:\.\d{1,3})?) Kg\b/.exec(line) ?? [];
+  return moved && moved === total && Number(weight!.replaceAll(',', '')) || null;
+}
+
 export function parseTracking(body: string, serial: string): CarrierResult {
   if (/cf-chl|_Incapsula_Resource|<title>\s*(?:Just a moment|Access Denied|Security Check)/i.test(body)) {
     throw new ChallengeError(provider, 'Ethiopian Cargo requires verification');
@@ -35,13 +41,18 @@ export function parseTracking(body: string, serial: string): CarrierResult {
     throw new IndeterminateError(provider, 'Ethiopian Cargo returned a different air waybill');
   }
 
+  // The page lists its newest movement first.
+  const weights: number[] = [];
   const events = history.find('.status-container').toArray().map(node => {
     const label = $(node).find('strong.status-font');
     const name = readableText(label.text());
     const clock = readableText($(node).find('.row > div:last-child > strong').text());
     const date = DateTime.fromFormat(clock, 'dd-MMM-yy HH:mm:ss', { zone: 'utc', locale: 'en' });
     if (label.length !== 1 || !name || !date.isValid) throw new SchemaError(provider, 'Ethiopian Cargo returned an invalid movement');
-    const pieces = /^[\d,]+\/[\d,]+ Pcs\b/.exec(readableText(label.next('div').text()))?.[0];
+    const line = readableText(label.next('div').text());
+    const pieces = /^[\d,]+\/[\d,]+ Pcs\b/.exec(line)?.[0];
+    const weight = wholeWeight(line);
+    if (weight) weights.push(weight);
     const stage = scanStage(name);
     return {
       local_time: date.toFormat("yyyy-MM-dd'T'HH:mm:ss"),
@@ -57,6 +68,7 @@ export function parseTracking(body: string, serial: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.original_description ?? latest.description, last_update_local: latest.local_time, events,
+    last_status_text: latest.original_description ?? latest.description, last_update_local: latest.local_time,
+    ...(weights.length > 0 && { weight_kg: weights[0]! }), events,
   };
 }

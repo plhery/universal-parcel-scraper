@@ -2,13 +2,14 @@ import { DateTime } from 'luxon';
 import { ChallengeError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
+import { clean } from '../../core/transport/text.js';
 import { stageForCode } from './status.js';
 
 export const provider = 'herona-express';
 export const isChallenge = (body: string): boolean => /cf-chl-|<title>\s*(?:Just a moment|Access Denied)/i.test(body);
 
 interface Reply {
-  data?: { asal?: unknown; tujuan?: unknown } | null;
+  data?: { asal?: unknown; tujuan?: unknown; penerima?: unknown; pengirim?: unknown } | null;
   history?: unknown;
 }
 
@@ -41,9 +42,14 @@ export function parseTracking(body: string): CarrierResult {
   const latest = scans[0]?.event;
   if (!latest) throw new NoHistoryError(provider);
   const stage = scans.find(scan => scan.stage)?.stage;
+  // The recipient, their town and the sender, as `data` names them: "penerima", "tujuan" and "pengirim".
+  const named = (value: unknown): string => { const text = clean(value, 160); return /\p{L}/u.test(text) ? text : ''; };
+  const recipient = named(reply.data.penerima), town = named(reply.data.tujuan), sender = named(reply.data.pengirim);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: latest.description, last_update_local: latest.local_time, events: scans.map(scan => scan.event),
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(recipient ? { receiver_name: recipient } : {}), ...(town ? { receiver_address: town } : {}), ...(sender ? { sender_name: sender } : {}),
+    events: scans.map(scan => scan.event),
   };
 }

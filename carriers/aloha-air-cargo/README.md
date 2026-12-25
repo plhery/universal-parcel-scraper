@@ -43,7 +43,7 @@ system's reply to the browser console.
   row is kept once.
 - A delivery at a station other than the waybill's destination is a step on the way. While part of the pieces
   is delivered, the latest other status leads.
-- The route, description, pieces and weight are not read.
+- The gross weight, which the stylesheet writes in pounds, is read; the route, description and pieces are not.
 - The found fixture is synthetic, rendered by the theme's stylesheet.
 
 ## Links

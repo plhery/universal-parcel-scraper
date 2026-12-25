@@ -38,7 +38,7 @@ describe('SkyWorld Air Cargo', () => {
     expect(init).toMatchObject({ method: 'POST', body: '{"awb":"906-12148802"}', redirect: 'manual', signal: expect.any(AbortSignal) });
     expect(new Headers(init?.headers).get('content-type')).toBe('application/json; charset=utf-8');
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Cargo departed', last_update: null, last_update_local: '2013-08-30T17:31:00', expected_delivery: null });
+      last_status_text: 'Cargo departed', last_update: null, last_update_local: '2013-08-30T17:31:00', expected_delivery: null, weight_kg: 74 });
     expect(result.events).toEqual([
       { local_time: '2013-08-30T17:31:00', description: 'Cargo departed', location: 'MIA', stage: 'in_transit', stage_source: 'carrier_map' },
       { local_time: '2013-08-28T16:52:00', description: 'Booked', location: 'MIA', stage: 'registered', stage_source: 'carrier_map' },
@@ -58,6 +58,8 @@ describe('SkyWorld Air Cargo', () => {
       + row('Cargo departed', 'MIA', '9/2/2013 11:40:00 AM', '411', '', '1.00', '80.00', 'atd 02 sep 11:40'));
     const result = parseSkyworldReply(body, SAMPLE);
     expect(result.events?.map(event => event.location)).toEqual(['UIO', 'MIA']);
+    // The Weight column has no unit.
+    expect(result).not.toHaveProperty('weight_kg');
     expect(result).toMatchObject({ last_status_text: 'Cargo arrived', last_update_local: '2013-09-02T10:40:00' });
   });
 

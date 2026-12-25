@@ -33,7 +33,8 @@ passes, and recognition asks its tracker: other carriers' eleven digits can look
 ## Limitations
 
 - The portal drops older waybills, so most public waybills come back not found.
-- The flights, pieces, weight, commodity and route are not kept. The delivery receipt needs an account.
+- The shipment's weight is written with air cargo's unit letters, K for kilograms and L for pounds.
+- The flights, pieces, commodity and route are not kept. The delivery receipt needs an account.
 - The portal takes the waybill only from its form, so no address opens one shipment.
 
 ## Testing

@@ -5,9 +5,11 @@
  * `get_public_status_history` gives its status changes, each `new_status` and `changed_at`. A number the project holds
  * no parcel under comes back from the first as an empty list, which the page shows as not found.
  */
+import { DateTime } from 'luxon';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { languageStageStatus } from '../../core/status/index.js';
@@ -29,6 +31,7 @@ const MAX_BYTES = 256 * 1024;
 const MAX_ROWS = 200;
 // The statuses the page lists are words; a stored one is read as written, within this length.
 const STATUS = /^[\p{L}][\p{L} '’-]{1,60}$/u;
+const CANCELLED = 'Annulé';
 const CREATED = 'Créé';
 const DESTINATION: Readonly<Record<string, string>> = { canada_to_guinea: 'GN', guinea_to_canada: 'CA' };
 
@@ -98,13 +101,17 @@ export function parseDjouldeReplies(info: unknown, history: unknown, raw: string
   const stage = djouldeStage(current);
   const expected = day(parcel.estimated_delivery_date);
   const destination = typeof parcel.direction === 'string' ? DESTINATION[parcel.direction] : undefined;
+  // The project keeps the estimate once it has passed: compared with the changes' days on the clock of the parcel's end.
+  const localDay = ({ time }: CarrierEvent) => DateTime.fromMillis(Date.parse(time!), { zone: destination === 'CA' ? 'America/Toronto' : 'UTC' }).toISODate();
+  const settled = stage === 'delivered' || stage === 'ready_for_pickup' || current === CANCELLED;
+  const ahead = expected && !settled && isDayAhead(expected, events, localDay);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: current,
     last_status_text: current,
     last_update: events[0]!.time!,
-    expected_delivery: stage === 'delivered' ? null : expected,
+    expected_delivery: ahead ? expected : null,
     ...(destination ? { destination_country: destination } : {}),
     events,
   };

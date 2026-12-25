@@ -23,7 +23,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://tracking.heronaexpress.co.id/lacak.php",
@@ -35,12 +38,12 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_name",
+      "recipient_address",
+      "sender_name"
     ],
-    "discarded": [
-      "sender",
-      "recipient"
-    ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [],

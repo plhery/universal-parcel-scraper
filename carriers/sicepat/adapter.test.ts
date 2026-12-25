@@ -8,6 +8,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { SicepatTracker } from './adapter.js';
 import { API, normalizeSicepatNumber, PAGE, parseSicepat, sicepatJson, VERIFICATION } from './parser.js';
 import { sicepatStage } from './status.js';
@@ -39,6 +40,19 @@ describe('SiCepat app history', () => {
     expect(result.events!.find(e => e.provider_code === 'ANT')!.location).toBeUndefined();
     expect(result.events!.find(event => event.description?.includes('pick up oleh'))).not.toHaveProperty('location');
     expect(result.events!.at(-1)!.location).toBeUndefined();
+  });
+
+  it('names the courier of the round until the parcel moves on or turns back', () => {
+    const upTo = (rows: number, name = 'Synthetic Courier') => parseSicepat(changed(p => {
+      const { result } = p.data.sicepat; result.track_history = result.track_history.slice(0, rows);
+      result.track_history.at(-1).city = result.track_history.at(-1).city.replace('Synthetic Courier', name);
+    }), NUMBER);
+    const round = upTo(10);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Synthetic Courier' });
+    expect(viewerText({ ...round, events: [] })).not.toContain('Synthetic Courier');
+    // The failed round's courier stays until the parcel is back at a site; one without a name is nobody.
+    expect(upTo(11)).toMatchObject({ current_stage: 'failed_attempt', courier_name: 'Synthetic Courier' });
+    for (const result of [upTo(9), upTo(12), upTo(16), upTo(23), upTo(24), upTo(10, ''), upTo(10, '***')]) expect(result).not.toHaveProperty('courier_name');
   });
 
   it('keeps the return open until the shipper receives it', () => {

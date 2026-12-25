@@ -33,11 +33,12 @@ kuaidaexp.com, which HGD, SRJ and Yi Long Express also run.
 - `statuses.json` writes the facility in a sentence as `…`. The courier's call to the recipient moves
   nothing. `STATE` 3 is what the tracking page shows as delivered, with `ADATE` as the delivery time, and
   the parcel reads as delivered from it.
-- `EMSKIND` names the service, which is kept with the weight. The destination is a Chinese town, not read as a country.
+- `EMSKIND` names the service, which is kept with the weight. The destination is a Chinese town,
+  which is `receiver_address` and not read as a country.
 
 ## Limitations
 
-- No delivery estimate, sender or recipient.
+- No delivery estimate, sender or recipient's name.
 - Only JD's hand-off is read; other services in `TRANSKIND` name no delivery carrier.
 
 ## Numbers

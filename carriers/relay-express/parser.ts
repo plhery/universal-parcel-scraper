@@ -1,13 +1,34 @@
-import { load } from '../../core/transport/html.js';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { stageForWording } from './status.js';
 
 export const provider = 'relay-express';
 const tidy = (value: string) => value.replace(/\s+/g, ' ').trim();
+
+// Once the docket is at one of these, its planned day is over.
+const CLOSED = new Set<Stage | undefined>(['delivered', 'returned', 'ready_for_pickup']);
+
+/** A value with a letter, as a name or a town has, and no word for whoever took it. */
+const named = (value: string | undefined) => {
+  const text = tidy(value ?? '').slice(0, 160);
+  return /\p{L}/u.test(text) && !/^(?:N\/?A|null|(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception))$/i.test(text) ? text : null;
+};
+
+/** The consignee, the destination town and the estimated day from the cards beside the journey. */
+function shipmentDetails($: CheerioAPI) {
+  const cards = new Map<string, string>();
+  $('.shipment-details .info-card-label').each((_, label) => {
+    cards.set(tidy($(label).text()), $(label).next('.info-card-value').text());
+  });
+  const card = $('.estimated-delivery-card');
+  const [day, month, year] = ['.delivery-day', '.delivery-month', '.delivery-year'].map(part => tidy(card.find(part).first().text()));
+  const due = DateTime.fromFormat(`${day} ${month} ${year}`, 'd MMMM yyyy', { zone: 'utc', locale: 'en-US' });
+  return { consignee: named(cards.get('Consignee')), destination: named(cards.get('Destination')), due: due.isValid ? due.toFormat('yyyy-MM-dd') : null };
+}
 
 function parseError(body: string): never {
   let reply: { success?: unknown; message?: unknown; captchaImage?: unknown };
@@ -52,19 +73,30 @@ export function parseTracking(body: string, number: string): CarrierResult {
     const location = row.find('.timeline-location').toArray().map(node => tidy($(node).text()))
       .find(text => text.startsWith('Location at '))?.slice('Location at '.length);
     const stage = stageForWording(normalizeStatusWording(description));
+    const signer = row.find('.timeline-location').toArray()
+      .map(node => /^Recipient Name\s*:-?\s*(.+)$/i.exec(tidy($(node).text()))?.[1]).find(Boolean);
     const event: CarrierEvent = {
       description, local_time: clock.toFormat("yyyy-MM-dd'T'HH:mm:ss"),
       ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     };
-    return [{ event, stage, timestamp: clock.toMillis() }];
+    return [{ event, stage, signer: stage === 'delivered' ? named(signer) : null, timestamp: clock.toMillis() }];
   }).sort((a, b) => b.timestamp - a.timestamp);
   const latest = scans[0]?.event;
   if (!latest) throw new NoHistoryError(provider);
-  const stage = scans.find(scan => scan.stage)?.stage;
+  const lead = scans.find(scan => scan.stage);
+  const stage = lead?.stage;
+  const { consignee, destination, due } = shipmentDetails($);
+  // An estimate its last scan has passed is told no longer.
+  const expected = due && !CLOSED.has(stage) && due >= latest.local_time!.slice(0, 10) ? due : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: latest.description, last_update_local: latest.local_time, events: scans.map(scan => scan.event),
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(expected ? { expected_delivery: expected } : {}),
+    ...(consignee ? { receiver_name: consignee } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(lead?.signer ? { signed_by: lead.signer } : {}),
+    events: scans.map(scan => scan.event),
   };
 }

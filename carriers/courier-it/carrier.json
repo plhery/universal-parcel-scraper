@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://intellitrack.courierit.co.za/?SearchString={trackingNumber}",
@@ -44,11 +45,11 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "signatory"
     ],
     "discarded": [
-      "sender_name",
-      "signatory"
+      "sender_name"
     ],
     "unavailable": [
       "eta",

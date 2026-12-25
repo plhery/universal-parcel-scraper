@@ -7,6 +7,7 @@ import { UpstreamNetworkError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ROYAL_EXPRESS_TRACKING, RoyalExpressTracker } from './adapter.js';
 import { normalizeRoyalExpressNumber, parseRoyalExpress, royalExpressFormToken } from './parser.js';
 import { royalExpressMappedStage, royalExpressStage, statusMap } from './status.js';
@@ -50,6 +51,7 @@ describe('Royal Express HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ။', last_update: null, last_update_local: '2026-02-12T15:06:38', expected_delivery: null,
+      receiver_name: 'Ma Example', receiver_address: 'Mandalay', sender_name: 'Synthetic Shop', signed_by: 'MA EXAMPLE',
     });
     expect(result.events!.map(({ local_time: local, provider_code: code, stage }) => [local, code, stage])).toEqual([
       ['2026-02-12T15:06:38', 'delivery-completed', 'delivered'],
@@ -70,10 +72,20 @@ describe('Royal Express HTTP adapter', () => {
       'MDY-C9', 'MDY-C9', 'MDY-C9', 'MDY-C9', 'MDY-C9', 'MDY-C9', 'MDY-C9', 'MDY-ST9', 'YGN-HB9 (ရန်ကုန်)',
       'YGN-C9 (ရန်ကုန် (အရှေ့ပိုင်း))', 'YGN-C9',
     ]);
-    // No offset is known, the sender, receiver and recipient are not kept, and a scan the page repeats counts once.
+    // No offset is known, the sender's town is not kept, and a scan the page repeats counts once.
     expect(result.events!.every((event) => !('time' in event))).toBe(true);
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic Shop|Example|EXAMPLE|Yangon|Mandalay/);
+    expect(JSON.stringify(result)).not.toContain('Yangon');
+    expect(viewerText(result)).not.toMatch(/Example|Mandalay/i);
+  });
+
+  it('names nobody where the page leaves a name empty, and no signer before the delivery', () => {
+    const blank = parseRoyalExpress(fixture('delivered').replace('<p> Ma Example ,</p>', '<p> ,</p>').replace('<p>Mandalay</p>', '<p>-</p>')
+      .replace('<p>Synthetic Shop</p>', '<p></p>').replace('<p> MA EXAMPLE</p>', '<p>***</p>'), DELIVERED);
+    for (const field of ['receiver_name', 'receiver_address', 'sender_name', 'signed_by']) expect(blank).not.toHaveProperty(field);
+    const underway = parseRoyalExpress(fixture('delivered').replace('<span class="fw-semibold">completed</span>', '<span class="fw-semibold">ongoing</span>'), DELIVERED);
+    expect(underway).toMatchObject({ current_stage: 'out_for_delivery', receiver_name: 'Ma Example' });
+    expect(underway).not.toHaveProperty('signed_by');
   });
 
   it('reads a history still on its way, under a member waybill shown without its sender or receiver', () => {

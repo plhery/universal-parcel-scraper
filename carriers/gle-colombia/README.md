@@ -31,9 +31,10 @@ that fails to reach the tracker or hangs gets one more try.
   before the code does. Novelty rows (N codes) are staged by the shared wording rules.
 - Scan times are a 12-hour wall clock and are kept as such. A scan dated before the guide's
   creation day is a stray row and is left out.
-- The committed date becomes the expected delivery, with the weight and the service. The partner
-  that carries a guide, its number, the scanned proof and a linked solution guide are not kept:
-  the partner is not in the catalog.
+- The committed date is the expected delivery until the parcel is delivered or scanned past that
+  day. The destination is the recipient's town. The partner's number after its name in the header
+  is the delivery number; the partner is not in the catalog, so it is not named. The scanned
+  proof and a linked solution guide are not kept.
 - The found page is the public guide's, with the customer's document reference and the proof
   link replaced.
 

@@ -59,6 +59,16 @@ describe('Djoulde Group', () => {
     expect(result).toMatchObject({ status: 'delivered', expected_delivery: null, destination_country: 'CA', last_update: '2026-11-27T11:30:00-05:00' });
   });
 
+  it('gives the estimate neither for a parcel that waits at the office or was cancelled nor once a change has passed it', () => {
+    const expected = (status: string, changed_at: string, direction = 'canada_to_guinea') =>
+      parseDjouldeReplies([{ ...INFO[0], status, direction }], [...HISTORY, { new_status: status, changed_at }], UNKNOWN).expected_delivery;
+    expect(expected('En livraison', '2026-11-28T09:00:00+00:00')).toBe('2026-11-28');
+    expect(expected('En livraison', '2026-11-29T01:00:00+00:00')).toBeNull();
+    // In Canada it is still the evening before.
+    expect(expected('En livraison', '2026-11-29T01:00:00+00:00', 'guinea_to_canada')).toBe('2026-11-28');
+    for (const settled of ['Disponible pour retrait', 'Annulé']) expect(expected(settled, '2026-11-26T09:00:00+00:00'), settled).toBeNull();
+  });
+
   it('never reads a failure, another parcel or a malformed reply as not found', async () => {
     const read = (info: unknown, history: unknown = HISTORY) => () => parseDjouldeReplies(info, history, UNKNOWN);
     expect(read([{ ...INFO[0], tracking_number: 'DJG-2020-00000002' }])).toThrow(expect.objectContaining({ kind: 'schema' }));

@@ -32,7 +32,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "url": "https://www.alaskacargo.com/",
@@ -53,14 +54,14 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "flight",
       "parcel_count",
-      "weight",
       "order_contents"
     ],
     "unavailable": [

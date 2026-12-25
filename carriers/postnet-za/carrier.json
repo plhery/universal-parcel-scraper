@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.postnet.co.za/tracker?pnpp={trackingNumber}",
@@ -39,13 +40,15 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [
@@ -55,8 +58,7 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "proof_of_delivery",
-      "signatory"
+      "proof_of_delivery"
     ]
   },
   "links": [

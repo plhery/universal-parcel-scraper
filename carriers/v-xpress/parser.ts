@@ -1,8 +1,9 @@
-import { load } from '../../core/transport/html.js';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { isVXpressReference } from '../../core/detection/vXpress.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -16,6 +17,18 @@ export function normalizeVXpressNumber(raw: string): string {
   if (!isVXpressReference(number)) throw new NoHistoryError(PROVIDER, 'The guest route supports seven- or ten-digit dockets', { reason: 'unsupported_reference' });
   return number;
 }
+/** The name and the address a party's table gives under its title, "Consignee Details" or "Consignor Details". */
+function party($: CheerioAPI, title: string): { name: string; address: string } {
+  const cells = $('table.dele-tab table').filter((_, table) => clean($(table).find('thead').text()) === `${title} Details`).first().find('tbody td');
+  const read = (label: string): string => {
+    const cell = cells.filter((_, node) => clean($(node).children('span').first().text()) === label).first().clone();
+    cell.children('span').remove();
+    const value = clean(cell.text(), 300);
+    return /\p{L}/u.test(value) || (label === 'Pin' && /^\d{6}$/.test(value)) ? value : '';
+  };
+  const town = [read('City'), [read('State'), read('Pin')].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return { name: read(`${title} Name`), address: [read('Address'), town].filter(Boolean).join('\n') };
+}
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 function clock(value: string): string {
   const match = /^(0?[1-9]|[12]\d|3[01])-([A-Za-z]{3})-(\d{4}) (0?[1-9]|1[0-2]):([0-5]\d) (AM|PM)$/i.exec(value);
@@ -23,6 +36,13 @@ function clock(value: string): string {
   if (!match || !day) throw new SchemaError(PROVIDER, 'V-Xpress returned an invalid scan clock');
   const hour = Number(match[4]) % 12 + (match[6]!.toUpperCase() === 'PM' ? 12 : 0);
   return `${day}T${String(hour).padStart(2, '0')}:${match[5]}`;
+}
+/** The day of the summary's "Estimated Delivery Date": its cell shares a key with the one that names the proof of delivery. */
+function estimatedDay($: CheerioAPI): string {
+  const cell = $('table.information-about-docket-tab [data-key="display_eta"]').filter((_, node) => clean($(node).children('span').first().text()) === 'Estimated Delivery Date').first().clone();
+  cell.children('span').remove();
+  const match = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})(?!\d)/.exec(clean(cell.text(), 80));
+  return match ? calendarDay(Number(match[3]), MONTHS.indexOf(match[2]!.toLowerCase()) + 1, Number(match[1])) ?? '' : '';
 }
 function description(raw: string): string | null {
   // Account edits, references and proof administration do not record movement.
@@ -82,8 +102,12 @@ export function parseVXpress(html: string, raw: string): CarrierResult {
   if ((stage === 'delivered') !== (latestStage === 'delivered')) throw new SchemaError(PROVIDER, 'V-Xpress summary and delivery scans disagree');
   const seen = new Set<string>(), distinct = events.filter(event => { const key = JSON.stringify(event); if (seen.has(key)) return false; seen.add(key); return true; });
   const taker = distinct.find(event => event.stage === 'delivered')?.description!.replace(/^Delivered(?: to )?/, '');
-  // Summary and timeline have different unlabelled clocks; do not graft its delivery/ETA clock onto a scan.
+  // Summary and timeline have different unlabelled clocks: the estimate keeps its day alone, and no scan takes a clock of the summary.
+  const planned = estimatedDay($);
+  const ahead = planned && !['delivered', 'returned', 'ready_for_pickup'].includes(stage ?? latestStage ?? '') && isDayAhead(planned, distinct, event => event.local_time);
+  const consignee = party($, 'Consignee'), shipper = party($, 'Consignor').name;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: current, last_update: null, last_update_local: distinct[0]!.local_time, expected_delivery: null, ...(taker ? { signed_by: taker } : {}),
+    last_status_text: current, last_update: null, last_update_local: distinct[0]!.local_time, expected_delivery: ahead ? planned : null, ...(taker ? { signed_by: taker } : {}),
+    ...(consignee.name ? { receiver_name: consignee.name } : {}), ...(consignee.address ? { receiver_address: consignee.address } : {}), ...(shipper ? { sender_name: shipper } : {}),
     ...(distinct.length > 100 ? { history_truncated: true } : {}), events: distinct.slice(0, 100) };
 }

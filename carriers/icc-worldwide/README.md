@@ -37,7 +37,8 @@ through the page its tracking form opens.
   catalog's Malaysian one, are not kept.
 - The rows keep the names they carry, but are staged without them. The consignee's name and the
   town under it are read as the recipient and the delivery address, and the summary's receiver as
-  who took the delivery. The customer, the origin and the destination are not kept.
+  who took the delivery. The customer is the sender, unless they are the consignee too. The origin
+  and the destination are not kept.
 
 ## Limitations
 

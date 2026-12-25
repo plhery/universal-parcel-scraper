@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
 
@@ -25,6 +26,20 @@ describe('IBEX Express guest guide tracking', () => {
     expect(answer.events?.[4]?.local_time).toBe('2026-06-23T11:34:33');
     expect(answer.events?.[5]?.local_time).toBe('2026-06-23T11:34:00');
     expect(answer.events?.[7]?.stage).toBe('accepted');
+  });
+
+  it('names the courier the guide was handed to, until it moves on', () => {
+    const handed = (bracket: string, change = (reply: string) => reply) => parseTracking(change(example.replace('[courier]', bracket)), number);
+    const result = handed('[7-NOMBRE  EJEMPLO]');
+    expect(result).toMatchObject({ courier_name: 'NOMBRE EJEMPLO' });
+    expect(viewerText(result)).not.toContain('NOMBRE');
+    expect(result.events?.[1]?.description).toBe('Envío en poder del Cartero');
+    for (const bracket of ['', '[]', '[7]', '[7-]', '[courier]']) expect(handed(bracket), bracket).not.toHaveProperty('courier_name');
+    // A later arrival at a depot takes the guide off the round.
+    const moved = handed('[7-NOMBRE EJEMPLO]', reply => reply.replaceAll('"ENTREGADO"', '"EN TRANSITO"').replaceAll('2026-06-30 00:01:04', '')
+      .replace('2026-06-24 13:14:00', '2026-06-25 09:00:00'));
+    expect(moved.events?.[0]).toMatchObject({ description: 'Envío arribado a destino' });
+    expect(moved).not.toHaveProperty('courier_name');
   });
 
   it('binds every row to the expected guide', () => {

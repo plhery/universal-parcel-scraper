@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name"
   ],
   "portal": {
     "searchUrl": "https://www.sicepat.com/",
@@ -44,7 +45,8 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "driver_name"
     ],
     "discarded": [
       "recipient",

@@ -1,5 +1,6 @@
 import { isSicepatReference } from '../../core/detection/sicepat.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -66,9 +67,13 @@ export function parseSicepat(payload: unknown, raw: string): CarrierResult {
   }
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events[0]!, stage = sicepatStage(newest.provider_code!, newest.description!);
+  // The courier of the round: "Paket dibawa [SIGESIT - <name>]". A parcel on its way back is brought to its shipper.
+  const returning = events.some(event => /^(?:RETUR PUSAT|ANT_RETUR|RETURN TO SHIPPER)$/.test(event.provider_code!));
+  const courier = returning ? {} : courierFields(sinceLastMove(events).map(event => event.provider_code !== 'ANT' ? null
+    : { name: clean(/\bdibawa\s*\[\s*SIGESIT\s*-\s*([^\]]*\p{L}[^\]]*)\]/iu.exec(event.description!)?.[1], 120) }));
   const taker = stage === 'delivered' ? clean(/\bditerima\s+oleh\s*\[([^\]]+)\]/i.exec(newest.description!)?.[1], 160) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
-    ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
+    ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}), ...courier,
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

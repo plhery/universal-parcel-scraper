@@ -30,7 +30,8 @@
   },
   "capabilities": [
     "location",
-    "eta"
+    "eta",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.airroad.com.au/quick-track/",
@@ -47,11 +48,10 @@
       "status",
       "scan_times",
       "location",
-      "eta"
-    ],
-    "discarded": [
+      "eta",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "history",
       "offset_timestamps",

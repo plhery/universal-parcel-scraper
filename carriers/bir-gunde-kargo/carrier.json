@@ -29,7 +29,9 @@
     "history",
     "eta",
     "sender_name",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "receiver_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://takip.birgundekargo.com/intranet/Tracking_kargo.asp?bgk_barkod={trackingNumber}",
@@ -55,15 +57,15 @@
       "history",
       "eta",
       "sender_name",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "recipient_name",
+      "driver_name"
     ],
     "discarded": [
-      "receiver_name",
       "receiver_address",
       "receiver_phone",
       "merchant_reference",
       "sending_date",
-      "courier",
       "delivery_branch"
     ],
     "unavailable": [

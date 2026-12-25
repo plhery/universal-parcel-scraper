@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, UsendTracker, usendTrackingUrl } from './adapter.js';
 import { normalizeUsendNumber, parseUsend } from './parser.js';
 import { statusMap, usendMappedStage, usendStage } from './status.js';
@@ -58,8 +59,37 @@ describe('USEND Chile HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.time === undefined && event.provider_code === undefined))
       .toBe(true);
-    // Neither the signatory, the vehicle, the staff nor the bulk upload's request reach the result.
-    expect(JSON.stringify(result)).not.toMatch(/X\. X\.|KVYP|usr_portal|236295|Firma|DNI|PK220570819CCP|Carga Masiva/);
+    // Neither the vehicle, the signer's ID number, the staff nor the bulk upload's request reach the result.
+    expect(JSON.stringify(result)).not.toMatch(/KVYP|usr_portal|236295|Firma|DNI|PK220570819CCP|Carga Masiva/);
+  });
+
+  it('names the parties from the page\'s cards, who signed and the courier of the run', () => {
+    // The cards of the page, which the fixture leaves out, with invented values.
+    const box = (label: string, control: string) => `<div class="form-group"><label><strong>${label}</strong></label>\n${control}</div>`;
+    const input = (label: string, value: string) => box(label, `<input type="text" class="form-control" value="${value}" readonly>`);
+    const cards = (sender: string, recipient: string, address: string) => input('Remitente', sender) + input('Centro de Costo', '10000-1 - EJEMPLO')
+      + input('Servicio', 'TIENDA-TERRESTRE-(PAQ)') + input('Destinatario', recipient) + input('Correo', 'nadie@example.com')
+      + box('Dirección de Entrega', `<textarea rows="2" class="form-control" readonly>${address}</textarea>`);
+    const read = (html: string, ...values: [string, string, string]) =>
+      parseUsend(html.replace('<h6 class="card-title">Detalle de Piezas</h6>', `$&${cards(...values)}`), SAMPLE);
+    const people = page('delivered').replaceAll('Firma Recibio : </strong>X. X.', 'Firma Recibio : </strong>Eva Muestra')
+      .replaceAll('Operador: </strong>X. X.', 'Operador: </strong>Leo Ejemplo');
+    const result = read(people, '1000 - Tienda Ejemplo SPA', 'Ana Ejemplo', 'CALLE FICTICIA 1 - DEPTO 2 - COMUNA EJEMPLO - CIUDAD EJEMPLO / Zona: RURAL');
+    expect(result).toMatchObject({ sender_name: 'Tienda Ejemplo SPA', receiver_name: 'Ana Ejemplo',
+      receiver_address: 'CALLE FICTICIA 1 - DEPTO 2\nCOMUNA EJEMPLO, CIUDAD EJEMPLO', signed_by: 'Eva Muestra', courier_name: 'Leo Ejemplo' });
+    expect(JSON.stringify(result)).not.toContain('nadie@');
+    // The service is the shipper's contract, with its own name in it.
+    expect(result).not.toHaveProperty('service_name');
+    for (const name of ['Ana Ejemplo', 'CALLE FICTICIA', 'Eva Muestra', 'Leo Ejemplo']) expect(viewerText(result)).not.toContain(name);
+
+    const blank = read(people.replaceAll('Eva Muestra', ''), '1000 - ', '-', '');
+    for (const key of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(blank).not.toHaveProperty(key);
+    expect(parseUsend(people.replaceAll('Eva Muestra', 'TITULAR'), SAMPLE)).not.toHaveProperty('signed_by');
+    // Before the run nobody carries the parcel, and on it nobody has signed.
+    expect(parseUsend(cutTo('ARRIBO EN CIUDAD DESTINO'), SAMPLE)).not.toHaveProperty('courier_name');
+    const run = parseUsend(cutTo('SALIO A ENTREGARSE (Primera Visita)'), SAMPLE);
+    expect(run).toMatchObject({ courier_name: 'X. X.' });
+    expect(run).not.toHaveProperty('signed_by');
   });
 
   it('reads a parcel on its way and its courier run from the history so far', () => {

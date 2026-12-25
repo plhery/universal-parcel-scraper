@@ -3,6 +3,7 @@ import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter, INTERPARCEL_UK, InterparcelUkTracker, interparcelUkUrl } from './adapter.js';
 import { normalizeInterparcelNumber, parseInterparcel } from './interparcel.js';
@@ -66,7 +67,16 @@ describe('Interparcel UK adapter', () => {
     } });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2025-11-13T11:47:00', expected_delivery: null,
-      service_name: 'FedEx International Connect Plus® Drop Off', destination_country: 'FR', signed_by: 'A. Sample' });
+      service_name: 'FedEx International Connect Plus® Drop Off', destination_country: 'FR', signed_by: 'A. Sample',
+      receiver_address: 'Pleudihen-sur-Rance, France' });
+    expect(viewerText(result)).not.toMatch(/Pleudihen-sur-Rance, France|A\. Sample/);
+    const bare = parse(tracking(TO_FRANCE).replace('Pleudihen-sur-Rance, France', ''), TO_FRANCE);
+    expect(bare).not.toHaveProperty('receiver_address');
+    expect(bare).not.toHaveProperty('destination_country');
+    // A country alone is no address.
+    const abroad = parse(tracking(TO_FRANCE).replace('Pleudihen-sur-Rance, France', 'France'), TO_FRANCE);
+    expect(abroad).toMatchObject({ destination_country: 'FR' });
+    expect(abroad).not.toHaveProperty('receiver_address');
     expect(result.events!.map(event => [event.local_time, event.provider_code ?? null, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       ['2025-11-13T11:47:00', 'D', 'Delivered', 'Pleudihen-sur-rance, FR', 'delivered'],
       ['2025-11-13T07:09:00', 'O', 'On FedEx vehicle for delivery', 'St Jacques De La Lande, FR', 'out_for_delivery'],

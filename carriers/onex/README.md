@@ -29,8 +29,9 @@ send there. Its site is onex.am.
 
 - The intermediate hubs of an import or export come from a second lookup the page makes by Onex's box id,
   which is not read.
-- No weight, transport mode, origin country, cost or tax. The export's postal number is not read.
-- Only the shop order reply has been seen live; the import and export dates follow the page's script.
+- No weight, transport mode, origin country, cost or tax, and the export's postal number is not read:
+  only the shop order reply, which has none of them, has been seen live. The import and export dates
+  follow the page's script.
 
 ## Numbers
 

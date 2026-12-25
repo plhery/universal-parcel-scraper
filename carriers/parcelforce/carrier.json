@@ -28,7 +28,10 @@
     "location",
     "eta",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "signed_by",
+    "pickup_point",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.royalmail.com/track-your-item#/tracking-results/{trackingNumber}",
@@ -49,10 +52,12 @@
       "location",
       "destination",
       "delivered_at",
-      "provider_code"
+      "provider_code",
+      "signatory",
+      "pickup_point",
+      "service_name"
     ],
     "discarded": [
-      "signatory",
       "recipient details",
       "postcodes"
     ],

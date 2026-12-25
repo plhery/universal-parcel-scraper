@@ -8,6 +8,7 @@ import { InputRequiredError, InvalidInputError, NoHistoryError } from '../../cor
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ARROW_XL_TRACKING, ArrowXlTracker, arrowXlTrackingUrl } from './adapter.js';
 import { normalizeArrowXlNumber, normalizeArrowXlPostcode, parseArrowXl } from './parser.js';
 import { arrowXlStage, statusMap } from './status.js';
@@ -108,13 +109,17 @@ describe('ArrowXL HTTP adapter', () => {
     ]);
   });
 
-  it('reads the crew’s page on the day as out for delivery with the crew’s window, without the crew, the stops or the van', () => {
+  it('reads the crew’s page on the day as out for delivery with the crew’s names and window, without the stops or the van', () => {
     const result = normalizeCarrierResult(parseArrowXl(fixture('crew'), NUMBER, MARCH));
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for Delivery',
       expected_delivery: '2026-03-20 11:00–11:30', summary_only: true, events: [] });
     expect(result).not.toHaveProperty('expected_delivery_from');
+    expect(result.courier_name).toBe('Alex and Sam');
+    expect(viewerText(result)).not.toContain('Alex');
+    expect(parseArrowXl(fixture('crew').replace('are <span class="heading-weight">Alex</span> and <span class="heading-weight">Sam</span>, they', 'is <span class="heading-weight"> </span>, they'), NUMBER, MARCH))
+      .not.toHaveProperty('courier_name');
     const kept = JSON.stringify(result);
-    for (const value of ['Alex', 'Sam', '10:15', '52.0', 'SYNTHETIC-MAPS-KEY']) expect(kept, value).not.toContain(value);
+    for (const value of ['10:15', '52.0', 'SYNTHETIC-MAPS-KEY']) expect(kept, value).not.toContain(value);
     // The day is the UK's: just after midnight in summer it is already the next day.
     expect(parseArrowXl(fixture('crew'), NUMBER, Date.parse('2026-06-30T23:30:00Z')))
       .toMatchObject({ expected_delivery: '2026-07-01 11:00–11:30' });

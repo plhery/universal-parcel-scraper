@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDklPage } from './parser.js';
@@ -23,7 +24,7 @@ describe('DK Logistics', () => {
       last_update_local: '2017-12-27', expected_delivery: null });
   });
 
-  it("reads a partner's timed scans newest first at their wall clocks, and leaves out the signer", () => {
+  it("reads a partner's timed scans newest first at their wall clocks, without the signer as a place", () => {
     const result = parseDklPage(scans, SYNTHETIC);
     expect(result.events!.map(({ local_time, location, description, stage }) => [local_time, location, description, stage])).toEqual([
       ['2026-03-04T11:20:00', undefined, 'Delivered', 'delivered'],
@@ -33,8 +34,25 @@ describe('DK Logistics', () => {
       ['2026-03-02', 'Tallinn, Estonia', 'Pick-up', 'accepted'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-03-04T11:20:00' });
-    expect(JSON.stringify(result)).not.toContain('RECIPIENT');
+    expect(JSON.stringify(result.events)).not.toContain('RECIPIENT');
     expect(result.events!.every((event) => !event.time)).toBe(true);
+  });
+
+  it('names who took a delivered parcel, its weight and its destination', () => {
+    const result = parseDklPage(scans, SYNTHETIC);
+    expect(result).toMatchObject({ signed_by: 'A. RECIPIENT', weight_kg: 0.5, destination_country: 'DE' });
+    expect(viewerText(result)).not.toContain('RECIPIENT');
+    // The delivery's own scan names the signer too.
+    expect(parseDklPage(scans.replace(/Delivered to = A\. RECIPIENT/, 'Delivered to = '), SYNTHETIC).signed_by).toBe('A. RECIPIENT');
+    const unnamed = scans.replaceAll('A. RECIPIENT', '');
+    expect(parseDklPage(unnamed, SYNTHETIC)).not.toHaveProperty('signed_by');
+    const returned = scans.replace('Current status = Delivered', 'Current status = Returned to sender').replace('>Delivered</span>', '>Returned to sender</span>');
+    expect(parseDklPage(returned, SYNTHETIC)).not.toHaveProperty('signed_by');
+    // The live page of an old waybill shows 0.0 kg and no signer.
+    const old = parseDklPage(found, SAMPLE);
+    expect(old).toMatchObject({ destination_country: 'CZ' });
+    expect(old).not.toHaveProperty('weight_kg');
+    expect(old).not.toHaveProperty('signed_by');
   });
 
   it("takes a delivery from the summary's status when the scans stop before it, and keeps one copy of a repeated scan", () => {

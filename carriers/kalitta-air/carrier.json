@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "url": "https://www.kalittaair.com/utilities/track-cargo",
@@ -51,13 +52,13 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "flight_schedule"
     ],
     "unavailable": []

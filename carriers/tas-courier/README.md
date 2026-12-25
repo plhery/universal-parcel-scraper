@@ -24,13 +24,13 @@ The statuses carry Athens wall clocks without an offset, so they stay wall clock
 search does not find gets the column headings alone, the same answer as a voucher written without its
 V, so the adapter reads it as inconclusive (`portal_not_found`), not as not found.
 
-The row also shows the partner's voucher when another courier delivers, the recipient's first name,
-the person who delivered and the delivery's day and time. None is read: the partner's voucher does
-not say which courier issued it, so it cannot hand the parcel over, and the others are personal or
-repeat the delivery status. An estimated delivery slot is named in `unread_estimates` when a reply
+The row names the recipient, masked after the first name, and who delivered the parcel. It also shows
+the partner's voucher when another courier delivers, and the delivery's day and time. Neither is read:
+the partner's voucher does not say which courier issued it, so it cannot hand the parcel over, and the
+others repeat the delivery status. An estimated delivery slot is named in `unread_estimates` when a reply
 fills it.
 
-The reader, in [pegasus.ts](pegasus.ts), also serves the other couriers whose voucher searches run
+The reader, in [pegasus.ts](pegasus.ts), names the sender where a courier's list has that column. It also serves the other couriers whose voucher searches run
 on Pegasus Hermes, each with its own site and column titles:
 [Aetos Courier](../aetos-courier/README.md), [BCS Courier](../bcs-courier/README.md),
 [CityXpress](../cityxpress/README.md), [Happy Courier](../happy-courier-gr/README.md),

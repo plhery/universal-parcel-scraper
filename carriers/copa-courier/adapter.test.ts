@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, COPA_COURIER_HOME, COPA_COURIER_LOOKUP, CopaCourierTracker } from './adapter.js';
 import { normalizeCopaCourierNumber, parseCopaCourier, parseCopaCourierForm } from './parser.js';
@@ -80,10 +81,24 @@ describe('Copa Courier HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
-  it('keeps no recipient, identity card, towns or package count', () => {
+  it('names who took a delivered parcel, without their identity card', () => {
+    const detail = 'SAMPLE RECIPIENT NAME con CI 00000000000 No. Serie 000000';
+    for (const written of [`${detail} `, 'SAMPLE RECIPIENT NAME     00000000000', 'SAMPLE RECIPIENT NAME', ' SAMPLE RECIPIENT NAME con C.I. 0']) {
+      const result = parseCopaCourier(changed('delivered', detail, written), DELIVERED);
+      expect(result.signed_by, written).toBe('SAMPLE RECIPIENT NAME');
+      expect(viewerText(result)).not.toContain('SAMPLE RECIPIENT');
+    }
+    for (const written of ['', '00000000000', 'con CI 00000000000', 'EL TITULAR con CI 00000000000']) {
+      expect(parseCopaCourier(changed('delivered', detail, written), DELIVERED), written).not.toHaveProperty('signed_by');
+    }
+    const later = changed('delivered', '17-feb.-2026 11:35</label>\n                                               <label class=\'etiq hitodescripcion\'>EN VEH', '18-feb.-2026 11:35</label><label class=\'etiq hitodescripcion\'>EN VEH');
+    expect(parseCopaCourier(later, DELIVERED)).not.toHaveProperty('signed_by');
+  });
+
+  it('keeps no identity card, towns or package count', () => {
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
       const text = JSON.stringify(parseCopaCourier(fixture(name), number));
-      expect(text, name).not.toMatch(/SAMPLE RECIPIENT|Entregado a|00000000000|No\. Serie|SAMPLE (?:CITY|TOWN)|Sample (?:Free Zone|Province)|bultos/i);
+      expect(text, name).not.toMatch(/Entregado a|con CI|00000000000|No\. Serie|SAMPLE (?:CITY|TOWN)|Sample (?:Free Zone|Province)|bultos/i);
     }
   });
 

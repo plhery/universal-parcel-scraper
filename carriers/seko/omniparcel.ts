@@ -29,6 +29,8 @@ const HISTORY = /<tbody id="detail1">([\s\S]*?)<\/tbody>/;
 const ROW = /<tr\b([^>]*)>([\s\S]*?)<\/tr>/g;
 const CELL = /<td\b[^>]*>([\s\S]*?)<\/td>/g;
 const SUMMARY_FIELD = /<div class="col-md-3"><strong>([^<]*)<\/strong><\/div>\s*<div class="col-md-3">([^<]*)<\/div>/g;
+// A last-mile scan's Carrier column links the courier's page for the same number: "GOEXPRESS" opens GoPeople's.
+const GOPEOPLE = /<a\b[^>]*\shref="https:\/\/www\.gopeople\.com\.au\/tracking\/\?code=([A-Z0-9]+)"/i;
 const TWELVE_HOUR = /^(?:0?[1-9]|1[0-2]):[0-5]\d [AP]M$/;
 
 /** Whether a SEKO number is one of OmniParcel's, which only its own tracker answers. */
@@ -85,6 +87,7 @@ export function parseOmniParcelPage(page: string, number: string): CarrierResult
   if (rows.length > MAX_ROWS) throw new SchemaError(OMNIPARCEL_PROVIDER, 'OmniParcel returned an oversized history');
   const events: CarrierEvent[] = [];
   let day: string | null = null;
+  let partner = false;
   for (const [, attributes, row] of rows) {
     const cells = [...row!.matchAll(CELL)].map((cell) => cell[1]!);
     // Each scan is followed by a hidden line naming the parcel it is for; a day heading spans the table.
@@ -94,6 +97,7 @@ export function parseOmniParcelPage(page: string, number: string): CarrierResult
       continue;
     }
     events.push(project(day, cells));
+    partner ||= GOPEOPLE.exec(cells[4]!)?.[1]?.toUpperCase() === number;
   }
   // The page lists the newest first; equal instants keep its order.
   const newestFirst = events.map((event, index) => ({ event, index }))
@@ -119,6 +123,7 @@ export function parseOmniParcelPage(page: string, number: string): CarrierResult
     ...(service ? { service_name: service } : {}),
     ...(weight && Number(weight) > 0 ? { weight_kg: Number(weight) } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(partner ? { delivery_carrier: 'gopeople' } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

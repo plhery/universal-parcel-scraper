@@ -48,6 +48,9 @@ export function parseTracking(html: string, number: string): CarrierResult {
     throw new IndeterminateError(provider, 'Volaris Cargo listed the air waybill without a status', { reason: 'listed' });
   }
 
+  // "14.00 Kgs" beside the waybill, the shipment's gross weight.
+  const weight = /^(\d{1,6}(?:\.\d{1,3})?) Kgs?$/i.exec(clean(page('#contentarea_tracking [id$="_lblGrossWt"]').first().text(), 40));
+
   const stage = summaryStage ?? latest?.stage;
   const currentMovement = summaryStage ? events.find(event => event.stage === summaryStage) : latest;
   return {
@@ -55,6 +58,7 @@ export function parseTracking(html: string, number: string): CarrierResult {
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     last_status_text: summaryStage ? summary : latest?.description,
     ...(currentMovement && { last_update_local: currentMovement.local_time }),
+    ...(weight && Number(weight[1]) > 0 ? { weight_kg: Number(weight[1]) } : {}),
     ...(events.length ? { events } : { summary_only: true }),
   };
 }

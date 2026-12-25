@@ -11,6 +11,7 @@ import { normalizeSekoNumber, parseSekoPage } from './parser.js';
 import { sekoStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'SMPLE0000001';
 const IN_TRANSIT = 'SMP0000002';
@@ -82,6 +83,7 @@ describe('SEKO HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Status Changed to [Shipment Delivered]', last_update_local: '2026-03-16T13:42:00', expected_delivery: null,
       service_name: 'SEKO 3-5 Day', destination_country: 'US', receiver_address: 'Sample Town, ZZ 00001 US', signed_by: 'Sample Signer' });
+    expect(viewerText(result)).not.toContain('Sample Signer');
     expect(result).not.toHaveProperty('expected_delivery_from');
     expect(result.events!.map((event) => [event.stage, event.description])).toEqual([
       ['delivered', 'Status Changed to [Shipment Delivered]'],
@@ -300,7 +302,9 @@ describe('SEKO OmniParcel route', () => {
     const result = parseOmniParcelPage(delivered, DELIVERED_GX);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED', last_update: '2026-09-02T03:10:00Z', expected_delivery: null,
-      service_name: 'eCommerce Standard Tracked', weight_kg: 0.2, destination_country: 'AU' });
+      service_name: 'eCommerce Standard Tracked', weight_kg: 0.2, destination_country: 'AU', delivery_carrier: 'gopeople' });
+    // GoPeople follows the parcel under the same number.
+    expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(result.events!.map((event) => [event.time, event.stage, event.description, event.location ?? null])).toEqual([
       ['2026-09-02T03:10:00Z', 'delivered', 'DELIVERED', null],
       ['2026-09-02T00:02:00Z', 'out_for_delivery', 'THE ORDER IS ON THE WAY TO THE RECIPIENT.', null],
@@ -312,7 +316,7 @@ describe('SEKO OmniParcel route', () => {
       ['2026-08-11T02:04:00Z', 'registered', 'TRACKING NUMBER ALLOCATED & ORDER READY', 'RICHMOND, BC, CA'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    // The delivery heading's clock runs ten hours ahead of the scans; the summary's references and the courier's link are not read.
+    // The delivery heading's clock runs ten hours ahead of the scans; the summary's references and the courier's link are not kept.
     expect(JSON.stringify(result)).not.toMatch(/13:10|1507546|gopeople\.com|Parcel#|0\.001/i);
   });
 
@@ -321,6 +325,13 @@ describe('SEKO OmniParcel route', () => {
       last_status_text: 'THE ORDER HAS ARRIVED AT THE GOPEOPLE SORTING HUB.', last_update: '2026-08-03T22:13:00Z', expected_delivery: null,
       destination_country: 'AU', events: expect.arrayContaining([expect.objectContaining({ description: 'CUSTOMS CLEARED', stage: 'in_transit' })]) });
     expect(parseOmniParcelPage(hub, HUB_GX).events).toHaveLength(6);
+  });
+
+  it('names no last-mile courier from a link to another number or site', () => {
+    for (const html of [delivered.replaceAll('/tracking/?code=GX', '/tracking/?code=GY'), delivered.replaceAll('www.gopeople.com.au', 'courier.example')]) {
+      expect(html).not.toBe(delivered);
+      expect(parseOmniParcelPage(html, DELIVERED_GX)).not.toHaveProperty('delivery_carrier');
+    }
   });
 
   it('reads scans under each day heading, the same instants in the order the page gives, and wording without a stage', () => {

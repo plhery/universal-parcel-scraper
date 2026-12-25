@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TANZANIA_POSTS_LOOKUP, TanzaniaPostsTracker } from './adapter.js';
 import { normalizeTanzaniaPostsNumber, parseTanzaniaPostsPanel, parseTanzaniaPostsReply } from './parser.js';
 import { statusMap, tanzaniaPostsStage, tanzaniaPostsWordingStage } from './status.js';
@@ -51,11 +52,12 @@ describe('Tanzania Posts Corporation tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered item newest first on Dar es Salaam’s clock, without anyone’s details', async () => {
+  it('reads a delivered item newest first on Dar es Salaam’s clock, without phone numbers or papers', async () => {
     const result = await carrier(site()).track({ number: DELIVERED });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-05T07:30:00+03:00', expected_delivery: null, weight_kg: 0.25,
-      destination_country: 'TZ' });
+      destination_country: 'TZ', sender_name: 'SAMPLE SENDER', receiver_name: 'SAMPLE ADDRESSEE', receiver_address: 'SAMPLE ADDRESSEE ADDRESS',
+      signed_by: 'SAMPLE SIGNER' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result).not.toHaveProperty('summary_only');
     // The scan listed twice is kept once, and the counter scan's office is its place.
@@ -67,8 +69,21 @@ describe('Tanzania Posts Corporation tracking adapter', () => {
       ['2026-03-02T09:05:10+03:00', 'Sample Hpo', 'Acceptance', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
-    // The sender, the addressee, who took delivery, their phone numbers, addresses and identity document, and the delivery day are not read.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|SAMPLE ADDRESSEE|SAMPLE SIGNER|SAMPLE ID|0000000000|Friday|Document|Sample GPO/);
+    // The phone numbers, the sender's address, the identity document of who took delivery and the delivery day are not read.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER ADDRESS|SAMPLE ID|0000000000|Friday|Document|Sample GPO/);
+    expect(viewerText(result)).not.toMatch(/SAMPLE ADDRESSEE|SAMPLE SIGNER/);
+  });
+
+  it('names nobody a blank or a dash stands for, and who took delivery only of a delivered item', () => {
+    const blank = parseTanzaniaPostsPanel(edited('delivered.html', (text) => text.replaceAll(/SAMPLE (?:SENDER|ADDRESSEE|SIGNER)(?: ADDRESS)?/g, '-')), DELIVERED);
+    const none = parseTanzaniaPostsPanel(edited('delivered.html', (text) => text.replaceAll(/SAMPLE (?:SENDER|ADDRESSEE|SIGNER)(?: ADDRESS)?/g, '')
+      .replaceAll('Address:', 'Place:')), DELIVERED);
+    for (const result of [blank, none]) {
+      for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(result).not.toHaveProperty(field);
+    }
+    const open = parseTanzaniaPostsPanel(edited('delivered.html', (text) => text.replace('>Delivered</p>', '>On Transit</p>')), DELIVERED);
+    expect(open).toMatchObject({ current_stage: 'in_transit', receiver_name: 'SAMPLE ADDRESSEE' });
+    expect(open).not.toHaveProperty('signed_by');
   });
 
   it('reads an item on its way by its newest scan', async () => {

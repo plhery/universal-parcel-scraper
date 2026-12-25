@@ -31,7 +31,10 @@
   "capabilities": [
     "history",
     "location",
-    "delivered_at"
+    "delivered_at",
+    "signed_by",
+    "courier_name",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://evropat.bg/track/?barcode={trackingNumber}",
@@ -50,13 +53,12 @@
       "status",
       "history",
       "location",
-      "delivered_at"
-    ],
-    "discarded": [
-      "driver_name",
+      "delivered_at",
       "signatory",
-      "remarks"
+      "driver_name",
+      "delivery_instructions"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

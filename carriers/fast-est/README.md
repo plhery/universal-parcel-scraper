@@ -37,7 +37,7 @@ sentence about it and the date and time. A lookup that fails to reach the tracke
   not repeat the status follows it.
 - The page states no zone, so a step keeps its wall clock.
 - The page also shows the goods, the quantity, who acted on each step, a map and the zone hub's contacts. The
-  adapter reads none of them.
+  adapter reads none of them: who acted is the customer or the hub's firm, never a named courier.
 - Transitpoint answers any account number with Fast.Est's page; the adapter asks only the two known to hold
   Fast.Est orders.
 

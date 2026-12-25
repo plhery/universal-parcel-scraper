@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { OverseasTracker } from './adapter.js';
 import { normalizeOverseasNumber, overseasFields, overseasPayload, overseasRequest, parseOverseas } from './parser.js';
 import { overseasStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '18497957';
 const text = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -57,6 +58,27 @@ describe('Overseas Express tracker', () => {
     for (const number of ['18497958', '1910051849795714', '26315638889446', '91005184']) {
       expect(() => parseOverseas(payload(), number), number).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
+  });
+
+  it("names the recipient as masked, their town, and the parcel shop that holds the parcel", () => {
+    const reply = (code: string, wording: string, consignee: unknown, shop: unknown) => {
+      const copy = payload();
+      Object.assign(copy.eventDetailList[0]!, { legacySystemShortEventCode: code, eventType: 'Synthetic', description: wording });
+      Object.assign(copy.shipmentDetails as object, { consignee, parcelShopAddress: shop });
+      return parseOverseas(copy, NUMBER);
+    };
+    const consignee = { name: 'EXA*******', currentAddress: { city: 'SAMPLETOWN', zipCode: '10999', street: 'EXA*******' } };
+    const held = reply('DEPS', 'Delivered to parcel shop', consignee, 'SAMPLE STREET, 9, 10888, SHOPTOWN, HR');
+    expect(held).toMatchObject({ current_stage: 'ready_for_pickup', receiver_name: 'EXA*******', receiver_address: '10999 SAMPLETOWN',
+      pickup_point: 'SAMPLE STREET, 9, 10888, SHOPTOWN, HR' });
+    expect(viewerText(held)).not.toMatch(/EXA\*|SAMPLETOWN/);
+    expect(reply('DELY', 'The shipment has been delivered.', consignee, 'SAMPLE STREET, 9, 10888, SHOPTOWN, HR')).not.toHaveProperty('pickup_point');
+    expect(reply('DEPT', 'Delivery on parcel terminal', consignee, 'SAMPLE STREET, 9, 10888, SHOPTOWN, HR')).not.toHaveProperty('pickup_point');
+    for (const empty of [null, 7, '***']) {
+      const result = reply('DEPS', 'Delivered to parcel shop', { name: empty, currentAddress: { city: empty, zipCode: '10999' } }, empty);
+      for (const field of ['receiver_name', 'receiver_address', 'pickup_point']) expect(result).not.toHaveProperty(field);
+    }
+    expect(reply('DEPS', 'Delivered to parcel shop', null, null)).not.toHaveProperty('receiver_name');
   });
 
   it('asks a fourteen-digit code as a shipment number, then as a parcel number', async () => {

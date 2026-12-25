@@ -1,6 +1,8 @@
-import { load, type CheerioAPI } from '../../core/transport/html.js';
+import { load, type Cheerio, type CheerioAPI } from '../../core/transport/html.js';
+import type { AnyNode } from 'domhandler';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -83,30 +85,90 @@ function textOf($: CheerioAPI, selector: Parameters<CheerioAPI>[0]): string {
   return clean($(selector).first().text(), 200);
 }
 
+/** The value a card of the page shows under a label, such as `Destinatario`. The forms below the cards repeat some labels, blank. */
+function field($: CheerioAPI, label: string): string {
+  const labels = $('.form-group > label').filter((_, node) => clean($(node).text(), 60) === label).first();
+  const control = labels.siblings('.form-control').first();
+  const value = clean(control.is('input') ? control.attr('value') : control.text(), 300);
+  return /\p{L}/u.test(value) ? value : '';
+}
+
+/**
+ * The guide's shipper, without the client number before the name, and its recipient.
+ * The address reads "street - commune - city / Zona: …": the zone is USEND's own.
+ */
+function details($: CheerioAPI): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const sender = field($, 'Remitente').replace(/^\d+\s*-\s*/, '');
+  const recipient = field($, 'Destinatario');
+  const parts = field($, 'Dirección de Entrega').replace(/\s*\/\s*Zona\s*:.*$/i, '').split(/\s+-\s+/).filter(Boolean);
+  const address = parts.length > 2 ? `${parts.slice(0, -2).join(' - ')}\n${parts.slice(-2).join(', ')}` : parts.join(', ');
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
+  };
+}
+
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:(?:el|la) )?(?:mism[oa]|titular|cliente|destinatari[oa]|recepci[oó]n)$/iu;
+
+/** What a movement's detail line says after a label: "Firma Recibio : <name>", "Operador: <name>". */
+function personOf($: CheerioAPI, movement: Cheerio<AnyNode>, label: RegExp): string {
+  const next = movement.find('.timeline-content > p strong').filter((_, node) => label.test(clean($(node).text(), 40))).get(0)?.nextSibling;
+  const name = next?.nodeType === 3 ? clean($(next).text(), 120) : '';
+  return /\p{L}/u.test(name) && !NOBODY.test(name) ? name : '';
+}
+
+/** A run by the day over it and its wording, which numbers the visit. A piece's clock can differ from the guide's. */
+const runKey = (day: string, wording: string): string => JSON.stringify([day, wording]);
+const wordingOf = (movement: Cheerio<AnyNode>): string => clean(movement.find('h3.timeline-title').first().text(), 200);
+
+/** The courier each run names. Only the pieces' own timelines, which repeat the guide's movements, give one. */
+function couriersOf($: CheerioAPI): ReadonlyMap<string, string> {
+  const couriers = new Map<string, string>();
+  for (const list of $('.fold-content ul.timeline').toArray()) {
+    let day = '';
+    for (const item of $(list).children('li.timeline-item').toArray()) {
+      const node = $(item);
+      if (node.hasClass('period')) day = clean(node.find('.timeline-title').first().text(), 80);
+      const key = runKey(day, wordingOf(node));
+      const courier = personOf($, node, /^Operador\s*:$/i);
+      if (courier && !couriers.has(key)) couriers.set(key, courier);
+    }
+  }
+  return couriers;
+}
+
+/** A movement of the guide, with who signed and the courier of its run. */
+interface Movement { event: CarrierEvent; signer: string; courier: string }
+
 /**
  * The movements of the guide's "Historial", newest first as the page lists them.
  * Each day is a `period` item over its movements; a movement gives its clock,
- * its wording and a detail line. Only the agency is kept from the detail: it
- * also names the vehicle, the person who signed with their ID number and the
- * staff who created the guide. The pieces' own timelines repeat the guide's.
+ * its wording and a detail line. The agency and the person who signed are kept
+ * from the detail: it also names the vehicle, the signer's ID number and the
+ * staff who created the guide. The pieces' own timelines repeat the
+ * guide's and give only the courier of a run.
  */
-function history($: CheerioAPI): CarrierEvent[] {
+function history($: CheerioAPI): Movement[] {
   const card = $('h6.card-title').filter((_, heading) => clean($(heading).text(), 40).toLowerCase() === 'historial').first().closest('.card');
   const lists = card.find('ul.timeline');
   if (!card.length || lists.length !== 1) throw new SchemaError(PROVIDER, 'USEND returned a page without its history');
   const items = lists.first().children('li.timeline-item');
   if (items.length > MAX_ITEMS) throw new SchemaError(PROVIDER, 'USEND returned an oversized history');
-  const events: CarrierEvent[] = [];
+  const movements: Movement[] = [];
   const seen = new Set<string>();
+  const couriers = couriersOf($);
   let day: string | null = null;
+  let heading = '';
   for (const item of items.toArray()) {
     const node = $(item);
     if (node.hasClass('period')) {
-      day = dayOf(clean(node.find('.timeline-title').first().text(), 80));
+      heading = clean(node.find('.timeline-title').first().text(), 80);
+      day = dayOf(heading);
       if (!day) throw new SchemaError(PROVIDER, 'USEND returned an invalid history day');
       continue;
     }
-    const wording = clean(node.find('h3.timeline-title').first().text(), 200);
+    const wording = wordingOf(node);
     if (!wording || RECEIPT.has(wordingKey(wording))) continue;
     if (!day) throw new SchemaError(PROVIDER, 'USEND returned a movement without its day');
     const local = wallClock(day, clean(node.find('.timeline-info span').first().text(), 20));
@@ -115,14 +177,15 @@ function history($: CheerioAPI): CarrierEvent[] {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = usendStage(wording);
-    events.push({
+    const event: CarrierEvent = {
       local_time: local,
       ...(location ? { location } : {}),
       description: wording,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    movements.push({ event, signer: personOf($, node, /^Firma Recibi[oó]\s*:$/i), courier: couriers.get(runKey(heading, wording)) ?? '' });
   }
-  return events;
+  return movements;
 }
 
 /**
@@ -148,11 +211,14 @@ export function parseUsend(html: string, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'USEND returned a page without a guide');
   }
   if (shown !== number) throw new IndeterminateError(PROVIDER, 'USEND answered for another shipment');
-  const events = history($);
+  const movements = history($);
+  const events = movements.map(({ event }) => event);
   if (!events.length) throw new NoHistoryError(PROVIDER, 'USEND lists the guide without movements', { reason: 'listed' });
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? movements.find(({ event }) => event === staged)?.signer : '';
+  const couriers = new Map(movements.map(({ event, courier }) => [event, courier]));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -160,6 +226,9 @@ export function parseUsend(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...details($),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(stage === 'returned' ? {} : courierFields(sinceLastMove(events).map((event) => ({ name: couriers.get(event) })))),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

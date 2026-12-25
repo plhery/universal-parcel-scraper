@@ -57,6 +57,12 @@ function detail($: CheerioAPI, label: string): string | undefined {
   return values.length ? clean(values.text(), 200) : undefined;
 }
 
+/** The courier the page shows beside the vehicle and the branch, "Kurye : <name>". It prints them twice, for wide and narrow screens. */
+function courierName($: CheerioAPI): string {
+  const label = $('.kurye-group span').filter((_, span) => clean($(span).text(), 40) === 'Kurye').first();
+  return clean(label.next('span').text(), 120).replace(/^:\s*/, '');
+}
+
 /** The text after a summary label ("Gönderi Durumu:"). */
 function summary($: CheerioAPI, label: string): string | undefined {
   const lines = $('.k-form-box > p').filter((_, line) => clean($(line).contents().first().text(), 80) === label);
@@ -66,8 +72,8 @@ function summary($: CheerioAPI, label: string): string | undefined {
 
 /**
  * The tracker's page for one reference: its alert for an unknown or finished shipment, or the
- * shipment's details and movements, oldest first. Only the status, the sender's name, the delivery
- * estimate and the movements are read; the recipient, courier and branch staff are left out.
+ * shipment's details and movements, oldest first. The status, the sender's and the recipient's names,
+ * the courier of the round, the delivery estimate and the movements are read.
  */
 export function parseBirGunde(html: string, raw: string): CarrierResult {
   const number = normalizeBirGundeNumber(raw);
@@ -121,6 +127,9 @@ export function parseBirGunde(html: string, raw: string): CarrierResult {
   const stage = newest.stage as Stage | undefined;
   const sender = detail($, 'Gönderen');
   const estimate = day(summary($, 'Tahmini Teslimat Tarihi:') ?? '');
+  // Masked by the page: "Xx * * Yy * *".
+  const recipient = detail($, 'Ad Soyad') ?? '';
+  const courier = stage === 'out_for_delivery' ? courierName($) : '';
   const settled = stage === 'delivered' || stage === 'returned';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -128,6 +137,8 @@ export function parseBirGunde(html: string, raw: string): CarrierResult {
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
     expected_delivery: !settled && estimate && estimate >= newest.local_time!.slice(0, 10) ? estimate : null,
     ...(sender ? { sender_name: sender } : {}),
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
+    ...(/\p{L}/u.test(courier) ? { courier_name: courier } : {}),
     ...(barcode && barcode !== number ? { canonical_tracking_number: barcode } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100),
   };

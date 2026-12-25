@@ -15,6 +15,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -77,8 +78,10 @@ function summaryOf(section: string): Map<string, string> {
   const text = section.replace(/<h2 class="title">[\s\S]*?<\/h2>/, '').split(/<h2 class='label'>|<div id="qrcodemessage">/)[0]!;
   for (const line of text.split(/<br\s*\/?>/i)) {
     const match = /^([^=]{1,60}?)\s*=\s*(.*)$/s.exec(textFromHtml(line, 300));
-    // The first of a repeated label (the origin's country before the destination's) is the one kept.
-    if (match && !lines.has(match[1]!)) lines.set(match[1]!, match[2]!);
+    if (!match) continue;
+    // `Country` stands twice, under the origin's city and under the destination's.
+    const label = match[1] === 'Country' && lines.has('Destination city') ? 'Destination country' : match[1]!;
+    if (!lines.has(label)) lines.set(label, match[2]!);
   }
   return lines;
 }
@@ -117,6 +120,7 @@ export function parseDklPage(body: string, raw: string): CarrierResult {
   const blocks = history.split('<div class="hawb_history">').slice(1);
   if (blocks.length > MAX_EVENTS) throw new SchemaError(PROVIDER, `${PROVIDER} returned too many scans`);
   const seen = new Set<string>();
+  let taker = summary.get('Delivered to') ?? '';
   const events: CarrierEvent[] = [];
   // The page lists the oldest first; reversed, the sort below keeps the later of two scans at one time first.
   for (const block of blocks.reverse()) {
@@ -125,8 +129,9 @@ export function parseDklPage(body: string, raw: string): CarrierResult {
     if (!description) continue;
     const clock = readClock(fields.get('Action date') ?? '');
     if (!clock) continue;
-    // A delivery names its signer, and the page repeats the signer as the scan's place: neither is kept.
+    // A delivery names its signer, and the page repeats the signer as the scan's place, which is none.
     const signed = fields.has('Delivered');
+    taker ||= fields.get('Delivered') ?? '';
     const location = signed ? '' : fields.get('Location') ?? '';
     const key = JSON.stringify([clock, description, location]);
     if (seen.has(key)) continue;
@@ -148,6 +153,9 @@ export function parseDklPage(body: string, raw: string): CarrierResult {
   const worded = status ? classifyWording(status, 'in_transit') : null;
   const parcel = worded && worded.source !== 'none' && worded.stage === 'delivered' ? worded : null;
   const stage = (parcel?.stage ?? lead?.stage) as Stage | undefined;
+  const destination = countryCode(summary.get('Destination country') ?? '');
+  // A waybill without its weight shows 0.0.
+  const weight = /^\d{1,5}(?:\.\d{1,3})?$/.exec(summary.get('Weight (kg)') ?? '')?.[0];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: parcel?.source ?? lead!.stage_source ?? 'carrier_map' } : {}),
@@ -155,6 +163,9 @@ export function parseDklPage(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(stage === 'delivered' && /\p{L}/u.test(taker) ? { signed_by: taker.slice(0, 120) } : {}),
+    ...(destination ? { destination_country: destination } : {}),
+    ...(Number(weight) > 0 ? { weight_kg: Number(weight) } : {}),
     events,
   };
 }

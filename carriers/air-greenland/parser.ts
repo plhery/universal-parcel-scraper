@@ -11,6 +11,8 @@ const clockPattern = '(\\d{2}(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)
 const arrivalPattern = new RegExp(`^arrived at (.+?) on ([A-Z0-9]+) ${clockPattern}$`, 'i');
 const manifestPattern = new RegExp(`^manifested on ([A-Z0-9]+) ${clockPattern} from (.+?) to .+$`, 'i');
 const deliveryPattern = new RegExp(`^delivered ${clockPattern} at (.+?)(?: to (.+))?$`, 'i');
+// Whoever the cargo was handed to where the reply names nobody.
+const unnamedTaker = /^(?:handling agent|customer(?: or (?:his|her|their) agent)?|consignee|agent)$/i;
 const airportPattern = /^[\p{L}][\p{L} .'-]{0,79}$/u;
 
 interface Scan {
@@ -20,6 +22,7 @@ interface Scan {
   location: string;
   clock: string;
   description: string;
+  taker?: string;
 }
 
 function readScan(line: string): Scan | undefined {
@@ -46,6 +49,7 @@ function readScan(line: string): Scan | undefined {
       ...base, activity: handler ? 'delivered_to_handler' : 'delivered',
       location: delivery[2]!, clock: delivery[1]!,
       description: handler ? `${quantity} delivered to handling agent` : `${quantity} delivered`,
+      ...(delivery[3] && !unnamedTaker.test(delivery[3]) ? { taker: clean(delivery[3], 120) } : {}),
     };
   }
   return undefined;
@@ -77,6 +81,7 @@ export function parseTracking(body: unknown, reference: string): CarrierResult {
   const complete = pieces > 0 && (delivered.some(scan => scan.pieces === pieces)
     || [...distinct.values()].reduce((total, count) => total + count, 0) === pieces);
   const stage = complete ? 'delivered' : 'in_transit';
+  const taker = complete ? delivered.filter(scan => scan.taker).at(-1)?.taker : undefined;
   const events: CarrierEvent[] = scans.map(scan => ({
     description: scan.description,
     location: scan.location,
@@ -91,6 +96,7 @@ export function parseTracking(body: unknown, reference: string): CarrierResult {
     current_stage_source: 'carrier_map',
     last_update: null,
     ...(weight ? { weight_kg: Number(weight[1]!.replace(',', '.')) } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     ...(scans.length < lines.length ? { history_truncated: true } : {}),
     events,
   };

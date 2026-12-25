@@ -137,7 +137,7 @@ export function parseRincos(html: string, raw: string): CarrierResult {
   });
   const newest = events[0], summaryText = clean(summary, 500), mappedSummary = summaryText ? rincosStage(summaryText) : null;
   const courier = fields.get('Local Courier') ?? '';
-  const recipient = clean(fields.get('Consignee'), 160);
+  const recipient = clean(fields.get('Consignee'), 160), sender = clean(fields.get('Shipper'), 160);
   const country = /\(Nation Code\s*:\s*([A-Z]{2})\)\s*$/.exec(courier)?.[1];
   const partner = country === 'JP' && /^Sagawa Express AIR\s*\(/i.test(courier) ? 'sagawa'
     : country === 'US' && /^Gofo\s*\(/i.test(courier) ? 'gofo'
@@ -154,6 +154,7 @@ export function parseRincos(html: string, raw: string): CarrierResult {
     last_status_text: incomplete && mappedSummary ? summaryText : newest?.description ?? summaryText,
     last_update: newest?.time ?? null, last_update_local: newest?.local_time ?? null, expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(eligible ? { delivery_carrier: partner, delivery_tracking_number: partnerNumber } : {}),
     ...(!newest ? { summary_only: true } : {}),

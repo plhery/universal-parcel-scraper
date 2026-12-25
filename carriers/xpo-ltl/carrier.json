@@ -40,7 +40,11 @@
     "location",
     "eta",
     "weight",
-    "provider_code"
+    "provider_code",
+    "sender_name",
+    "signed_by",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://ext-web.ltl-xpo.com/public-app/shipments?referenceNumber={trackingNumber}",
@@ -74,7 +78,9 @@
       "provider_code",
       "offset_timestamps",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "delivered_at",

@@ -4,6 +4,7 @@ import { NotFoundError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const found = readFileSync(new URL('./fixtures/in-transit.json', import.meta.url), 'utf8');
 const missing = readFileSync(new URL('./fixtures/missing.json', import.meta.url), 'utf8');
@@ -24,6 +25,17 @@ describe('Herona Express guest tracking', () => {
     expect(request?.body).toEqual(new URLSearchParams({ ref_no: 'TSMA23000750', track_token: token }));
     expect(result).toMatchObject({ current_stage: 'in_transit', last_update_local: '2023-06-20T11:11:31' });
     expect(result.events).toHaveLength(4);
+  });
+
+  it('names the recipient, their town and the sender only where the reply does', () => {
+    const reply = (names: object) => { const page = JSON.parse(found) as { data: object }; Object.assign(page.data, names); return parseTracking(JSON.stringify(page)); };
+    const named = reply({ penerima: 'SAMPEL PENERIMA', pengirim: 'TOKO CONTOH' });
+    expect(named).toMatchObject({ receiver_name: 'SAMPEL PENERIMA', receiver_address: 'JAKARTA', sender_name: 'TOKO CONTOH' });
+    expect(viewerText(named)).not.toMatch(/SAMPEL PENERIMA|JAKARTA/);
+    for (const empty of ['', '-', '***', 7, null]) {
+      const result = reply({ penerima: empty, pengirim: empty, tujuan: '-' });
+      for (const field of ['receiver_name', 'receiver_address', 'sender_name']) expect(result).not.toHaveProperty(field);
+    }
   });
 
   it('requires the explicit empty reply for absence', () => {

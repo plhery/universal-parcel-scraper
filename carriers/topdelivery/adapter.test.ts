@@ -17,6 +17,20 @@ describe('TopDelivery history', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|accessToken|orderId/);
   });
 
+  it('names the online shop and the way of delivery from the details, and neither from an empty or missing row', () => {
+    const details = (shop: string, service: string) => fixture().replace('PRIVATE ADDRESS AND RECIPIENT', `<h9>Подробности</h9><ul>
+      <li><span>Способ получения:</span> <div class="info-details__item-data">${service}</div></li>
+      <li><span>Наименование Интернет-магазина:</span> <div class="info-details__item-data"> ${shop} </div></li>
+      <li><span>Срок хранения:</span> <div class="info-details__item-data">12.07.2026</div></li>
+      <li><span>К оплате:</span> <div class="info-details__item-data">1234</div></li></ul>`);
+    const result = parseTopdelivery(details('Пример Shop', 'Доставка курьером'), NUMBER);
+    expect(result).toMatchObject({ sender_name: 'Пример Shop', service_name: 'Доставка курьером', expected_delivery: null });
+    expect(JSON.stringify(result)).not.toMatch(/2026-07-12|1234/);
+    for (const other of [parseTopdelivery(details('', '-'), NUMBER), parseTopdelivery(fixture(), NUMBER)]) {
+      expect([other.sender_name, other.service_name]).toEqual([undefined, undefined]);
+    }
+  });
+
   it('accepts only the unique bound absence view and keeps challenges distinct', () => {
     expect(() => parseTopdelivery(fixture('not-found'), NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     const mixed = fixture().replace('</title>', '</title><section class="container error"><div class="tracking__text">Ваш заказ не найден.</div></section>');

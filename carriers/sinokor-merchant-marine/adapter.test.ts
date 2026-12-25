@@ -30,10 +30,16 @@ it('checks the bill through the site and reads its dated tracking table', async 
   expect(result.events?.[2]).toMatchObject({ location: 'CAT LAI', description: 'Arrival', stage: 'in_transit' });
 });
 
-it('skips scheduled milestones and refuses missing or mismatched waybills', () => {
+it('keeps scheduled milestones out of the scans and refuses missing or mismatched waybills', () => {
   const result = parseTracking(history.replace('<td>Departure</td>', '<td>Departure (Scheduled)</td>'), number);
   expect(result.events).toHaveLength(6);
   expect(result.events?.some(event => event.description?.includes('Departure'))).toBe(false);
+  // A schedule the newest movement has passed is no plan any more, and a row without its clock is none.
+  expect(result).not.toHaveProperty('planned_events');
+  const ahead = parseTracking(history.replace('</tbody>', '<tr><td>Arrival (Scheduled)</td><td>SAMPLE VOYAGER / 0001N</td><td>SAMPLE PORT</td><td>2019-04-20 SAT 08:00</td></tr>'
+    + '<tr><td>Departure (Scheduled)</td><td></td><td></td><td></td></tr></tbody>'), number);
+  expect(ahead.planned_events).toEqual([{ local_time: '2019-04-20T08:00', description: 'Arrival (Scheduled)', location: 'SAMPLE PORT' }]);
+  expect(ahead).toMatchObject({ status: 'delivered', last_status_text: 'Return (1/1)' });
   expect(() => assertKnownBooking(fixture('missing.json'))).toThrow(expect.objectContaining({ kind: 'not_found' }));
   expect(() => parseTracking(history.replace(`<td>${number}</td>`, '<td>SNKO000000000000</td>'), number))
     .toThrow(expect.objectContaining({ kind: 'indeterminate' }));

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, parseQinge, qingeFormFields, qingeWording, QINGE_QUERY } from './adapter.js';
 import { qingeStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -33,10 +34,10 @@ describe('Qinge Logistics query page', () => {
     });
   });
 
-  it('reads the example newest first, without the signer', () => {
+  it('reads the example newest first, its signer beside the rows', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '已签收', last_update: '2025-12-31T16:57:01+08:00', last_update_local: '2025-12-31T16:57:01', expected_delivery: null }));
+      last_status_text: '已签收', last_update: '2025-12-31T16:57:01+08:00', last_update_local: '2025-12-31T16:57:01', expected_delivery: null, signed_by: '本人' }));
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2025-12-31T16:57:01', undefined, '已签收', 'delivered'],
       ['2025-12-31T10:06:20', '龙泉驿', '已到【龙泉驿】分拨中心', 'in_transit'],
@@ -46,12 +47,23 @@ describe('Qinge Logistics query page', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/签收人|本人|感谢/);
+    expect(JSON.stringify(result.events)).not.toMatch(/签收人|本人|感谢/);
+    expect(viewerText(result)).not.toContain('本人');
   });
 
   it('leaves out a signer, the courtesy line and anything after a phone number', () => {
     expect(qingeWording('已签收 签收人：张三，感谢您对本物流的信任，期待再次为您服务')).toBe('已签收');
     expect(qingeWording('已到【龙泉驿】分拨中心 电话13800000000')).toBe('已到【龙泉驿】分拨中心');
+  });
+
+  it('names who signed only on a delivery, and only a name', () => {
+    const signed = (name: string) => parse(page('delivered').replace('签收人：本人', `签收人：${name}`));
+    expect(signed('张三').signed_by).toBe('张三');
+    for (const nobody of ['', '***', '13800000000']) expect(signed(nobody)).not.toHaveProperty('signed_by');
+    // A row after it that moves the freight on is no delivery.
+    const moved = parse(page('delivered').replace('已签收 签收人：本人，感谢您对本物流的信任，期待再次为您服务', '已运往【甘孜县】的途中 签收人：本人'));
+    expect(moved.current_stage).toBe('in_transit');
+    expect(moved).not.toHaveProperty('signed_by');
   });
 
   it('answers for the number its box keeps, and reads the no-information picture as not found', () => {

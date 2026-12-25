@@ -15,7 +15,7 @@ function readPage(html: string) {
   return load(html, { xml: { xmlMode: false } });
 }
 
-export function parseBill(html: string, number: string): { container: string; fields: URLSearchParams } {
+export function parseBill(html: string, number: string): { container: string; fields: URLSearchParams; weightKg?: number } {
   const $ = readPage(html);
   const missing = $('td').toArray().some(cell =>
     $(cell).text().trim() === 'No information on B/L No., please enter a valid B/L No. or contact our offices for assistance.');
@@ -53,8 +53,11 @@ export function parseBill(html: string, number: string): { container: string; fi
       || !/^[A-Z]{2}$/.test(podCountry)) {
     throw new SchemaError(provider, 'ShipmentLink returned invalid container movement fields');
   }
+  // The bill's "Gross Weight", such as "3,390.000 KGS", is its one container's cargo.
+  const weight = /^(\d{1,3}(?:,?\d{3})*(?:\.\d+)?) KGS$/.exec($('th').filter((_, cell) => $(cell).text().trim() === 'Gross Weight').next('td').text().trim());
+  const weightKg = weight ? Number(weight[1]!.replaceAll(',', '')) : 0;
   return {
-    container,
+    container, ...(weightKg > 0 ? { weightKg } : {}),
     fields: new URLSearchParams({
       TYPE: 'CntrMove', bl_no: number, cntr_no: container,
       onboard_date: onboardDate, pol, pod, podctry: podCountry,

@@ -1,5 +1,6 @@
 import { calendarDay } from '../../core/time/index.js';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -16,6 +17,9 @@ function localClock(value: string): string {
   }
   return `${day}T${match[4]}:${match[5]}:${match[6]}`;
 }
+
+// "Envío en poder del Cartero [7-NOMBRE APELLIDO]": the courier's staff number, then the name.
+const COURIER = /^Envío en poder del Cartero\s*\[\s*\d+\s*-\s*(\p{L}[\p{L} .'-]{1,60}?)\s*\]/iu;
 
 function publicStatusText(description: string): string {
   return /^Envío en poder del Cartero\s*\[/i.test(description)
@@ -48,6 +52,7 @@ export function parseTracking(text: string, number: string): CarrierResult {
   const actualDelivery = clean(summary.fecha_entrega_real, 24);
   const stage = ibexStage(statusText);
   const events: CarrierEvent[] = [];
+  const couriers = new Map<CarrierEvent, string>();
 
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(carrier, 'IBEX Express changed its history');
@@ -58,10 +63,13 @@ export function parseTracking(text: string, number: string): CarrierResult {
     if (!time || !description) throw new SchemaError(carrier, 'IBEX Express changed its scan fields');
     const location = clean(row.ubicacion, 100);
     const scanStage = ibexStage(description);
-    events.push({
+    const event: CarrierEvent = {
       local_time: localClock(time), description, ...(location && { location }),
       ...(scanStage && { stage: scanStage, stage_source: 'explicit_mapping' }),
-    });
+    };
+    const courier = COURIER.exec(clean(row.descripcion, 160))?.[1];
+    if (courier) couriers.set(event, courier);
+    events.push(event);
   }
   if (actualDelivery && stage === 'delivered') {
     const time = localClock(actualDelivery);
@@ -75,7 +83,9 @@ export function parseTracking(text: string, number: string): CarrierResult {
     ...(stage && { current_stage: stage, current_stage_source: 'explicit_mapping' }),
     last_status_text: statusText, last_update: null,
     ...(events[0]?.local_time && { last_update_local: events[0].local_time }),
-    expected_delivery: null, events: events.slice(0, 100),
+    expected_delivery: null,
+    ...(stage === 'returned' ? {} : courierFields(sinceLastMove(events).map(event => ({ name: couriers.get(event) })))),
+    events: events.slice(0, 100),
     ...(!events.length && { summary_only: true }),
     ...(events.length > 100 && { history_truncated: true }),
   };

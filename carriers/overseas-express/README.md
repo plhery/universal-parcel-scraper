@@ -31,8 +31,9 @@ number. Eight digits are shared with other carriers, so no rule claims them.
 - Both hosts sit behind an Azure application gateway that refuses some addresses with HTTP 403, a
   real browser on them included, and answers others over plain HTTP. A refusal is a transport
   failure, never a missing parcel.
-- The reply's sender and recipient come masked; the adapter keeps neither, nor the parcel shop's
-  address or the delivery coordinates.
+- The sender comes masked and is left out. The recipient's name is given as masked, with their
+  postcode and town, which are not. The parcel shop's address is given while the parcel waits there:
+  the reply keeps it for a parcel that went elsewhere. The services billed name no delivery service.
 
 ## Links
 

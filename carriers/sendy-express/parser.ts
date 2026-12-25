@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -165,7 +166,8 @@ export function parseSendy(payload: unknown, number: string): CarrierResult {
   if (events.length === 0) throw new NoHistoryError(PROVIDER, 'Sendy lists the parcel without scans', { reason: 'listed' });
   const weight = typeof payload.total_weight === 'number' && payload.total_weight > 0 && payload.total_weight < 10_000
     ? payload.total_weight : undefined;
-  const round = scans.find((scan) => scan.round);
+  // The captain of a round the parcel has moved on from, or came back from, isn't its own any more.
+  const round = stage === 'returned' ? undefined : scans.slice(0, sinceLastMove(events).length).find((scan) => scan.round);
   const courier = personal(round?.round?.driver_name, 120);
   const phone = personal(round?.round?.driver_phone, 40);
   const size = dimensions(payload.parcel_json);

@@ -17,7 +17,8 @@ describe('Sol Express guest tracking', () => {
   it("reads the sample's statuses newest first at the page's wall clock", () => {
     const result = parseSolExpress(found, SAMPLE);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_update: null,
-      last_update_local: '2025-10-27T04:30:00', last_status_text: 'Shipment has arrived at the destination hub' });
+      last_update_local: '2025-10-27T04:30:00', last_status_text: 'Shipment has arrived at the destination hub',
+      expected_delivery_from: '2025-11-03', expected_delivery: '2025-11-12' });
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
       ['2025-10-27T04:30:00', 'Shipment has arrived at the destination hub', 'in_transit'],
       ['2025-10-26T21:00:00', 'Shipment is on its way to the destination', 'in_transit'],
@@ -28,6 +29,18 @@ describe('Sol Express guest tracking', () => {
       ['2025-10-20T08:29:27', 'Package created (not sent yet)', 'registered'],
     ]);
     expect(result.events!.every(event => !event.time)).toBe(true);
+  });
+
+  it('gives the estimate the year nearest the newest status, and none once it is past', () => {
+    const written = (range: string, day = '27/10/2025', wording = 'Shipment has arrived at the destination hub') => parseSolExpress(found
+      .replace('>November 03 to November 12<', `>${range}<`).replace('27/10/2025', day).replace('Shipment has arrived at the destination hub', wording), SAMPLE);
+    expect(written('December 28 to January 06', '27/12/2025')).toMatchObject({ expected_delivery_from: '2025-12-28', expected_delivery: '2026-01-06' });
+    expect(written('January 02 to January 06', '27/12/2025')).toMatchObject({ expected_delivery_from: '2026-01-02', expected_delivery: '2026-01-06' });
+    for (const result of [written('November 03 to November 12', '13/11/2025'), written('-'), written('November 12'), written('Brumaire 03 to Brumaire 12'),
+      written('February 28 to February 31'), written('November 03 to November 12', undefined, 'Delivered')]) {
+      expect(result.expected_delivery ?? null).toBeNull();
+      expect(result).not.toHaveProperty('expected_delivery_from');
+    }
   });
 
   it('reads "No statuses" as not found, and keeps the whole number', () => {

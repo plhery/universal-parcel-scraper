@@ -134,7 +134,10 @@ export function parseVietAn(body: string, raw: string): CarrierResult {
   const lead = courierRows[0] ?? ownRows[0];
   const staged: ClassifiedWording | null = (named ? vietAnStage(named) : null)
     ?? (lead?.stage ? { stage: lead.stage, source: lead.stage_source ?? 'carrier_map' } as ClassifiedWording : null);
-  const destination = countryCode(summary($, header, /^To:?$/i).split(' - ').at(-1) ?? '');
+  // "LONDON - United Kingdom": the recipient's town, then the country.
+  const to = summary($, header, /^To:?$/i);
+  const destination = countryCode(to.split(' - ').at(-1) ?? '');
+  const town = to.split(' - ').slice(0, -1).join(' - ').trim();
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
@@ -143,6 +146,7 @@ export function parseVietAn(body: string, raw: string): CarrierResult {
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(/\p{L}/u.test(town) ? { receiver_address: town } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

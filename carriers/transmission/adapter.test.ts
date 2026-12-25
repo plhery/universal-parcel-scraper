@@ -7,6 +7,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TRANSMISSION_SEARCH, TransmissionTracker } from './adapter.js';
 import { normalizeTransmissionNumber, normalizeTransmissionPostcode, parseSearchReply, parseTransmissionPage } from './parser.js';
 import { statusMap, transmissionMappedStage } from './status.js';
@@ -64,9 +65,18 @@ describe('TransMission tracking adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('expected_delivery');
     expect(result).not.toHaveProperty('summary_only');
-    expect(result).toMatchObject({ receiver_name: 'Erika Voorbeeld', receiver_address: 'proefpad 7\n1234AB monsterdorp', signed_by: 'Voorbeeldnaam' });
-    // The sender, references and contact details stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic Shop|SYNTH|\+316|TESTWEG|PROEFSTRAAT|TRANSPORT B\.V\./i);
+    expect(result).toMatchObject({ receiver_name: 'Erika Voorbeeld', receiver_address: 'proefpad 7\n1234AB monsterdorp', signed_by: 'Voorbeeldnaam', sender_name: 'Synthetic Shop' });
+    expect(viewerText(result)).not.toMatch(/Voorbeeldnaam|Erika|proefpad/i);
+    // The sender's address and telephone, the references and the contact details stay out.
+    expect(JSON.stringify(result)).not.toMatch(/VOORBEELDLAAN|0000-0000000|SYNTHETIC TRANSPORT|\+316|TESTWEG|PROEFSTRAAT|TRANSPORT B\.V\./i);
+  });
+
+  it('names no sender without one, and who took the parcel only once it is delivered', () => {
+    const page = fixture('delivered').replace(">Synthetic Shop</h4>", '> - </h4>');
+    expect(parseTransmissionPage(page, DELIVERED)).not.toHaveProperty('sender_name');
+    const moving = fixture('in-transit').replace('</body>', '<p class="body-b2 gray-500">Ontvangen door</p><p>Voorbeeldnaam</p></body>');
+    expect(moving).toContain('Ontvangen door');
+    expect(parseTransmissionPage(moving, MOVING)).not.toHaveProperty('signed_by');
   });
 
   it('reads a parcel on its way from its search codes, with the repeated hour as its first occurrence and the expected day', () => {
@@ -79,7 +89,7 @@ describe('TransMission tracking adapter', () => {
       ['2026-10-24T18:41:11+02:00', 'PROEFSTAD', '20', 'in_transit', 'Bezorgtijd nog onbekend'],
     ]);
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result).toMatchObject({ receiver_name: 'Jan Proef', receiver_address: 'proefpad 8\n1234AB monsterdorp' });
+    expect(result).toMatchObject({ receiver_name: 'Jan Proef', receiver_address: 'proefpad 8\n1234AB monsterdorp', sender_name: 'Example Webshop' });
     expect(result).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/0600000000|MONSTERWEG|SAMPLE LOGISTICS/i);
   });

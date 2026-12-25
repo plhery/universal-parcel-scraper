@@ -40,10 +40,11 @@ Courier carries its parcels and Midland LTL its freight. Tracked through its tra
 - `Delivery Exception` covers the delays Midland reports with their reason, the shipper's or
   the consignee's, and is filed as an exception.
 - The estimate is `Updated Expected Delivery`, else `Expected Delivery`, as a day, dropped after
-  the delivery. The service is the page's `Service`, such as `Ground`. The destination's
-  country is kept, not its town.
-- The page shows the shipper's name, phone and email, its reference, the origin and
-  destination towns, the package count and the shipment's other package numbers. None is kept.
+  the delivery. The service is the page's `Service`, such as `Ground`. The destination gives
+  the recipient's town and country.
+- The page's box with the shipper's name, phone and email is in its HTML, but its script
+  keeps the box hidden on Midland's site, so it stays out. So do the shipper's reference, the
+  origin town, the package count and the shipment's other package numbers.
 - Midland's Courier Site, `cssportal.midlandcourier.com`, has its own track page behind an
   anonymous session, with probill and bill of lading searches. Its search also matches
   shippers' references, so an answer is not bound to one parcel, and the adapter does not use

@@ -135,7 +135,7 @@ export function parseFmx(html: string, raw: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const town = cardValue($, DESTINATION_LABEL);
-  const signatory = cardValue($, SIGNATORY_LABEL);
+  const signatory = stage === 'delivered' ? cardValue($, SIGNATORY_LABEL) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),

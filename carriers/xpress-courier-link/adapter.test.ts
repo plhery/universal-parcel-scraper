@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, eclTrackingUrl } from './adapter.js';
 import { normalizeEclNumber, parseEcl } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -101,7 +102,7 @@ describe('ECL tracking adapter', () => {
 
 
 describe('ECL replies', () => {
-  it('reads the sample’s scans with their wall clocks and places, never the shipper or consignee', () => {
+  it('reads the sample’s scans with their wall clocks and places, and names the shipper and the consignee', () => {
     const result = parseEcl(INTERNATIONAL, SAMPLE, 'International');
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map',
@@ -113,7 +114,14 @@ describe('ECL replies', () => {
     expect(result.events!.at(-1)).toEqual({ local_time: '2025-08-17T09:40:00', description: 'SHIPMENT INFORMATION RECEIVED', location: 'SIALKOT-PAKISTAN', stage: 'registered', stage_source: 'carrier_map' });
     expect(result.events![2]).toMatchObject({ description: 'SHIPMENT ARRIVED AT COLOMBO', location: 'COLOMBO SRI-LANKA' });
     for (const event of result.events!) expect(event.time).toBeUndefined();
-    expect(JSON.stringify(result)).not.toContain('PLACEHOLDER');
+    expect(result).toMatchObject({ sender_name: 'SHIPPER PLACEHOLDER', receiver_name: 'CONSIGNEE PLACEHOLDER' });
+    expect(viewerText(result)).not.toContain('CONSIGNEE PLACEHOLDER');
+  });
+
+  it('names nobody from a box left empty or filled with a dash', () => {
+    const result = parseEcl(INTERNATIONAL.replace('SHIPPER PLACEHOLDER', '-').replace('CONSIGNEE PLACEHOLDER', ''), SAMPLE, 'International');
+    expect(result).not.toHaveProperty('sender_name');
+    expect(result).not.toHaveProperty('receiver_name');
   });
 
   it('accepts only the page for the number and service asked', () => {

@@ -104,9 +104,13 @@ export function parseTracking(body: string, number: string): CarrierResult {
   const latest = scans[0];
   if (!latest) throw new IndeterminateError(provider, 'Cadena Courier listed the guide without dated movements', { reason: 'listed' });
   const stage = latest.stage;
+  const field = (id: string) => clean($(`[id$="_ASPxFormLayout1_${id}"]`).first().text(), 160);
+  const recipient = field('Txnombre');
+  const address = [field('Txdireccion'), field('Txciudad')].filter(Boolean).join('\n');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description, last_update_local: latest.local_time, events: scans,
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(recipient && { receiver_name: recipient }), ...(address && { receiver_address: address }), events: scans,
   };
 }

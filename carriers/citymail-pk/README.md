@@ -27,8 +27,8 @@ UAE, Saudi Arabia, the United States and the United Kingdom. Its site is citymai
   the description, unless it names who took the parcel or holds a phone number.
 - Rows keep their wall clock: the tracker gives no zone, and CityMail books parcels in Pakistan and
   the Gulf.
-- The head names the customer who booked the parcel, the customer's reference, the booking date and
-  the cities it goes from and to. They are left out: the cities come without their country.
+- The head names the customer who booked the parcel, given as the sender without its account number,
+  and the towns it goes from and to, of which the second is the recipient's.
 - The tracker's page ignores a number in its address, so no link names one.
 
 ## Limitations

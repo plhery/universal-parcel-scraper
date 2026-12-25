@@ -45,6 +45,8 @@ export function parseAirEuropaCargo(html: string, number: string): CarrierResult
   }
 
   const shipmentOrigin = summaryValue('ORG:');
+  // The whole shipment's pieces and weight: "34 PC - 238 KGS".
+  const weight = Number(/-\s*(\d{1,7}(?:\.\d{1,3})?)\s*KGS?$/i.exec(summaryValue('PCS/KGS:'))?.[1] ?? 0);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const row of operations.find('tr').slice(2).toArray()) {
@@ -90,6 +92,7 @@ export function parseAirEuropaCargo(html: string, number: string): CarrierResult
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(weight > 0 ? { weight_kg: weight } : {}),
     events: events.slice(0, LIMIT),
     ...(events.length > LIMIT ? { history_truncated: true } : {}),
   };

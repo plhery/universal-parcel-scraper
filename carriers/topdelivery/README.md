@@ -12,8 +12,10 @@ kinds. Enabled universal providers remain available for fallback.
 Completed timeline steps are listed oldest first. The adapter reverses their order and retains
 unoffset clocks as local times. A day-only scan stays a day; it gets no invented midnight.
 Preparing dispatch is registration, while receipt by the delivery service establishes acceptance.
-The projection omits order-management controls, tokens, addresses and recipient details. The
-page's unrelated forms do not participate in tracking.
+The details below the timeline name the online shop, read as the sender, and the way the parcel is
+delivered, read as the service. The page names no recipient or address. Its storage day is left out,
+as no known step says a parcel waits for its recipient, and so are the payment, the
+order-management controls and the tokens. The page's unrelated forms do not participate in tracking.
 
 ## Testing
 

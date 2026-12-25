@@ -31,7 +31,7 @@ describe('Sarjak Container Lines HTTP adapter', () => {
     expect(String(url)).toBe(`${SARJAK_TRACKING}TlNBU09INzMzNTIxNTg2ODU=`);
     expect(init).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Return Empty', last_update: null, last_update_local: '2026-10-31', expected_delivery: null });
+      last_status_text: 'Return Empty', last_update: null, last_update_local: '2026-10-31', expected_delivery: null, destination_country: 'OM' });
     expect(steps(result.events)).toEqual([
       ['2026-10-31', 'Return Empty', 'Sohar,OM', 'delivered'],
       ['2026-10-01', 'Reached Destination', 'Sohar,OM', 'in_transit'],
@@ -55,6 +55,15 @@ describe('Sarjak Container Lines HTTP adapter', () => {
       ['2026-12-23', 'Reached Destination', 'Alexandria,EG', 'in_transit'],
       ['2027-01-13', 'Return Empty', 'Alexandria,EG', 'delivered'],
     ]);
+  });
+
+  it('names the destination’s country, ahead or reached, and none when the milestones name no country or two', () => {
+    const read = (html: string) => sarjakResult(parseSarjakTracking(html, sarjakQuery(SAILING)));
+    expect(read(fixture(SAILING)).destination_country).toBe('EG');
+    expect(read(fixture(SAILING).replaceAll('Alexandria,EG', 'Alexandria'))).not.toHaveProperty('destination_country');
+    const [container] = parseSarjakTracking(fixture(SAILING), sarjakQuery(SAILING));
+    const elsewhere = { ...container!, planned: container!.planned.map(step => ({ ...step, location: 'Sohar,OM' })) };
+    expect(sarjakResult([container!, elsewhere])).not.toHaveProperty('destination_country');
   });
 
   it('reads a booking’s containers, keeping their shared milestones once', () => {

@@ -8,8 +8,10 @@ The adapter uses the `guia` parameter submitted by the guest search form. It
 checks the guide printed on the result card and reads the current state and
 dated timeline headings. It keeps the portal's local clock precision. Origin
 preparation and undelivered summaries can appear without a corresponding dated
-movement. The adapter leaves those summary dates unset. It skips delivery
-proofs, maps, addresses, names and timeline remarks.
+movement. The adapter leaves those summary dates unset. The result names the
+sender, the recipient and the recipient's town from the page's cards, and the
+signer from the words of a delivered state. It skips delivery proofs, maps and
+timeline remarks.
 
 Guides come in several numeric series, so select the carrier explicitly.
 

@@ -141,6 +141,34 @@ describe('DPD Romania HTTP adapter', () => {
     expect(parseDpdRo(payload, ABROAD)).toMatchObject({ status: 'exception', current_stage: 'returned' });
   });
 
+  it('names the office a parcel waits at, or was collected from, by the note that links the map of offices', () => {
+    const payload = fixture('delivered') as { events: Record<string, unknown>[] };
+    const handover = payload.events.at(-1)!;
+    const prepared = { operationCode: 134, description: '', dateTime: '2026-03-04T08:20:00+0200', place: 'or. Example City', comments: [
+      { text: '999 - SAMPLE OFFICE', url: 'https://services.example.test/officesmap_v2/?lang=en&id=999' }, { text: 'str. Example Nr 1' }] };
+    payload.events = [...payload.events.slice(0, -2), prepared];
+    const point = '999 - SAMPLE OFFICE\nstr. Example Nr 1';
+    expect(parseDpdRo(payload, DELIVERED)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point });
+    // The contents check at the counter moves nothing.
+    payload.events.push({ ...prepared, operationCode: 195, dateTime: '2026-03-04T11:00:00+0200', comments: [] }, handover);
+    expect(parseDpdRo(payload, DELIVERED)).toMatchObject({ current_stage: 'delivered', pickup_point: point, signed_by: 'ABC**********' });
+    // Taken back on a round, it was handed over at the door.
+    payload.events.splice(-1, 0, { ...prepared, operationCode: 12, dateTime: '2026-03-04T11:10:00+0200', comments: [] });
+    expect(parseDpdRo(payload, DELIVERED).pickup_point).toBeUndefined();
+    // A note without the link names no office.
+    payload.events = [...payload.events.slice(0, -4), { ...prepared, comments: [{ text: 'str. Example Nr 1' }] }];
+    expect(parseDpdRo(payload, DELIVERED).pickup_point).toBeUndefined();
+  });
+
+  it('names who took the parcel only while it stands delivered, and nobody behind stars alone', () => {
+    const payload = fixture('delivered') as { events: Record<string, unknown>[] };
+    const back = { operationCode: 124, description: 'Delivered Back to Sender', dateTime: '2026-03-08T09:00:00+0200', place: '', comments: [] };
+    expect(parseDpdRo({ ...payload, events: [...payload.events, back] }, DELIVERED)).toMatchObject({ current_stage: 'returned' });
+    expect(parseDpdRo({ ...payload, events: [...payload.events, back] }, DELIVERED).signed_by).toBeUndefined();
+    payload.events.at(-1)!.comments = [{ text: 'received from: *****' }];
+    expect(parseDpdRo(payload, DELIVERED).signed_by).toBeUndefined();
+  });
+
   it('keeps unknown codes visible without a stage and answers a reply without scans from its phase', () => {
     const payload = fixture('abroad') as { events: Record<string, unknown>[]; info: unknown };
     payload.events.push({ operationCode: 9001, description: 'Example new operation', dateTime: '2026-03-12T09:00:00+0200', place: '', comments: [] });

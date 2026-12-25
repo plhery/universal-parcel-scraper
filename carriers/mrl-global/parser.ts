@@ -61,6 +61,16 @@ function labelOf(text: string): { description: string; location: string } {
   return depot ? { description: depot[1]!, location: clean(depot[2], 80) } : { description: label, location: '' };
 }
 
+// Words for whoever took it, which name nobody.
+const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
+
+/** Who signed, as the consignment's box names them; the page writes a dash for nobody. */
+function signerOf($: CheerioAPI): string {
+  const label = $('.consignment_box strong').toArray().find((element) => /^Signed By:?$/i.test(clean($(element).text(), 40)));
+  const name = label?.nextSibling?.nodeType === 3 ? clean($(label.nextSibling).text(), 120) : '';
+  return /\p{L}/u.test(name) && !NOBODY.test(name) ? name : '';
+}
+
 /** The consignment number the page heads its answer with. */
 function consignmentOf($: CheerioAPI): string {
   const values = $('.consignment_box strong').toArray()
@@ -165,6 +175,7 @@ export function parseMrl(html: string, raw: string): CarrierResult {
   const text = latest?.description ?? newest!.description!;
   const staged: ClassifiedWording | null = latest ? mrlStage(latest.description)
     : newest!.stage ? { stage: newest!.stage as ClassifiedWording['stage'], source: newest!.stage_source! } : null;
+  const signer = staged?.stage === 'delivered' ? signerOf($) : '';
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
@@ -172,6 +183,7 @@ export function parseMrl(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest?.clock ?? clockText(newest!),
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

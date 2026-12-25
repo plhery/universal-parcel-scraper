@@ -37,6 +37,13 @@ it('tracks the published Volaris waybill and keeps airport activity in reverse o
   expect(result.events?.some(event => event.time)).toBe(false);
 });
 
+it('reads the gross weight beside the waybill, stated in kilograms', () => {
+  const weighing = (text: string) => parseTracking(html.replace('036-18709025</span>',
+    `036-18709025</span><span id="ctl00_ContentPlaceHolder1_lblPcs">2 P</span>/<span id="ctl00_ContentPlaceHolder1_lblGrossWt">${text}</span>`), '03618709025');
+  expect(weighing('24.50 Kgs').weight_kg).toBe(24.5);
+  for (const text of ['', '0.00 Kgs', '24.50', '24.50 Lbs']) expect(weighing(text)).not.toHaveProperty('weight_kg');
+});
+
 it('requires the result heading to match the requested waybill', () => {
   expect(() => parseTracking(html.replace('036-18709025', ''), '03618709025')).toThrow(
     expect.objectContaining({ kind: 'indeterminate' }),

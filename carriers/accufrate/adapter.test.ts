@@ -8,6 +8,7 @@ import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseAccufratePage } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -51,7 +52,18 @@ describe('accuFRATE guest tracking page', () => {
       { local_time: '2016-06-28T09:23:00', description: 'LTL - Out for delivery', stage: 'out_for_delivery' },
     ]);
     expect(result.events?.at(-1)).toEqual({ local_time: '2016-06-22T17:07:00', description: 'LTL - At origin', stage: 'accepted', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/Placeholder|ROSEBURG|JASPER|97470|30143/);
+    expect(result).toMatchObject({ receiver_name: 'Consignee Placeholder', receiver_address: 'ROSEBURG, OR. 97470' });
+    expect(JSON.stringify(result)).not.toMatch(/JASPER|30143/);
+    expect(viewerText(result)).not.toMatch(/Placeholder|ROSEBURG|97470/);
+  });
+
+  it('names no consignee and no town the page leaves empty', () => {
+    const written = (id: string, text: string) => parseAccufratePage(page('xpo-pro.html')
+      .replace(new RegExp(`(id="${id}"[^>]*>)[^<]*`), `$1${text}`), XPO_PRO);
+    for (const empty of ['', ' ', '-', '0']) {
+      expect(written('lblConsignee', empty)).not.toHaveProperty('receiver_name');
+      expect(written('lblDestination', empty)).not.toHaveProperty('receiver_address');
+    }
   });
 
   it('answers the BOL number with the same shipment and the PRO it hands off', () => {

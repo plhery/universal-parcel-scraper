@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -184,8 +185,11 @@ export function parseExline(payload: unknown, raw: string): CarrierResult {
   const latest = events[0]!;
   const kilograms = weight(payload);
   const planned = plannedDay(payload);
-  // The planned day is the recipient's: a parcel to go back to its sender has none.
-  const expected = stage === 'delivered' || stage === 'returned' || (summary && current?.code.toUpperCase() === 'RETURNING') ? null : planned;
+  // The planned day is the recipient's: a parcel to go back to its sender has none, nor one that waits for them.
+  // The order keeps it once it has passed.
+  const settled = stage === 'delivered' || stage === 'returned' || stage === 'ready_for_pickup' || (summary && current?.code.toUpperCase() === 'RETURNING');
+  const ahead = planned && isDayAhead(planned, [{ ...latest, ...(stage ? { stage } : {}) }, ...events], (event) => event.local_time);
+  const expected = !settled && ahead ? planned : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),

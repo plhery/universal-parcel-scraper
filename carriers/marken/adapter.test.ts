@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTracking } from './parser.js';
 
@@ -41,6 +42,38 @@ it('keeps a scan that names who signed and leaves out one that holds a PIN', () 
   expect(worded('Pickup Package, signed by Example Person').events?.find(event => event.provider_code === 'Pickup Package'))
     .toMatchObject({ description: 'Pickup Package, signed by Example Person', stage: 'registered' });
   expect(JSON.stringify(worded('Pickup Package, PIN 1234'))).not.toContain('1234');
+});
+
+const cell = (label: string, value: string) => `<dt>${label}</dt><dt>${value}</dd>`;
+const withCells = (cells: string, html = recent) => html.replace('</dl>', `${cells}</dl>`);
+
+it('names who signed from the box under the banner, once the job is delivered', () => {
+  const signed = (html: string) => parseTracking(html.replace('<ul', '<div><p>Signed by: Example Recipient</p></div><ul'), '620X43658402');
+  expect(signed(recent)).toMatchObject({ signed_by: 'Example Recipient', provider_code: 'Delivered', last_status_text: 'Delivered' });
+  expect(viewerText(signed(recent))).not.toContain('Example Recipient');
+  expect(signed(recent.replace('<p class="mb-0">Delivered</p>', '<p class="mb-0">Transport arrived on</p>'))).not.toHaveProperty('signed_by');
+  expect(parseTracking(recent, '620X43658402')).not.toHaveProperty('signed_by');
+  const customer = parseTracking(recent.replace('<ul', '<div><p>Signed by: Customer</p></div><ul'), '620X43658402');
+  expect(customer).not.toHaveProperty('signed_by');
+});
+
+it("gives the destination's town and country", () => {
+  const to = (value: string) => parseTracking(withCells(cell('Destination', value)), '620X43658402');
+  expect(to('Sampletown, Roma<br>IT')).toMatchObject({ destination_country: 'IT', receiver_address: 'Sampletown, Roma' });
+  expect(to('SAMPLETOWN, MA<br>02114, US')).toMatchObject({ destination_country: 'US', receiver_address: 'SAMPLETOWN, MA 02114' });
+  expect(viewerText(to('Sampletown, Roma<br>IT'))).not.toContain('Sampletown');
+  for (const value of ['', 'Sampletown, Roma', 'Sampletown<br>Unknown']) {
+    expect(to(value)).not.toHaveProperty('destination_country');
+    expect(to(value)).not.toHaveProperty('receiver_address');
+  }
+});
+
+it('expects the scheduled delivery day until the job is delivered', () => {
+  const moving = recent.replace('<p class="mb-0">Delivered</p>', '<p class="mb-0">Transport arrived on</p>');
+  const due = (value: string, html = moving) => parseTracking(withCells(cell('Scheduled Delivery Date', value), html), '620X43658402');
+  expect(due('2026 NOV 20 AT 12:00')).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-11-20' });
+  expect(due('2026 NOV 20 AT 12:00', recent)).not.toHaveProperty('expected_delivery');
+  for (const value of ['', 'TBC', '2026 NOV 18 AT 12:00']) expect(due(value)).not.toHaveProperty('expected_delivery');
 });
 
 it('does not attribute a response to a different shipment and recognizes explicit absence', () => {

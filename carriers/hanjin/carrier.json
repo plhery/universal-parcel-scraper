@@ -34,7 +34,11 @@
   "capabilities": [
     "history",
     "location",
-    "delivered_at"
+    "delivered_at",
+    "receiver_name",
+    "receiver_address",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://www.hanjin.com/kor/CMS/DeliveryMgr/WaybillResult.do?mCode=MN038&wblnum={trackingNumber}&schLang=KR",
@@ -60,16 +64,17 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "recipient_name",
+      "recipient_address",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "progress_rail",
       "order_contents",
       "sender_name",
-      "recipient_name",
-      "recipient_address",
       "payment_details",
-      "driver_name",
       "contact_details",
       "related_awb_numbers"
     ],

@@ -31,7 +31,8 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://tracking.torrestir.com/?id={trackingNumber}",
@@ -59,7 +60,9 @@
       "location",
       "coordinates",
       "eta",
-      "eta_window"
+      "eta_window",
+      "destination",
+      "recipient_address"
     ],
     "discarded": [
       "delivered_at",
@@ -68,7 +71,6 @@
       "customer_reference",
       "tracking_alias",
       "origin",
-      "destination",
       "parcel_count"
     ],
     "unavailable": [

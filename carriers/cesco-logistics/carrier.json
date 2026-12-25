@@ -7,14 +7,14 @@
   "selectable": true,
   "timezone": "Asia/Jakarta",
   "tracking": { "mode": "automatic", "adapter": "cesco-logistics", "steps": ["direct"], "localClocks": true },
-  "capabilities": ["history"],
+  "capabilities": ["history", "signed_by"],
   "portal": {
     "url": "https://cesco-logistics.com/tracking.php",
     "searchUrl": "https://cesco-logistics.com/tracking.php",
     "helpUrl": "https://cesco-logistics.com/contactus.php",
     "canaryUrl": "https://cesco-logistics.com/tracking.php",
     "shows": ["status", "history", "proof_of_delivery"],
-    "scraped": ["status", "history"],
+    "scraped": ["status", "history", "signatory"],
     "discarded": ["proof_of_delivery"],
     "unavailable": ["event_locations", "clock_offsets"]
   },

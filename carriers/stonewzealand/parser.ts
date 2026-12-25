@@ -88,7 +88,7 @@ export function stonewzealandZone(place: string): GinfoRowZone | null {
 export const STONEWZEALAND: GinfoTenant = {
   carrier: CARRIER, provider: PROVIDER, api: STONEWZEALAND_API, site: STONEWZEALAND_SITE, normalize: normalizeStonewzealandNumber,
   stage: stonewzealandStage, statusMap, row: stonewzealandRow, place: stonewzealandPlace, zone: stonewzealandZone,
-  encoding: 'gb18030', transfers: { 韵达: 'yunda', 圆通: 'yto', 申通: 'sto', 中通: 'zto' },
+  destinationTown: true, encoding: 'gb18030', transfers: { 韵达: 'yunda', 圆通: 'yto', 申通: 'sto', 中通: 'zto' },
 };
 
 /** The record Stone New Zealand's tracker returns for one number, decoded. */

@@ -20,7 +20,8 @@ origin and destination, and the history, newest first: each row's station, activ
 - The grid must name the number asked.
 - A row's time is the station's wall clock without an offset, in Greece or Cyprus, and is kept as
   `local_time`.
-- The delivery summary's "Received By" name, its delivery date and the booking date are not read.
+- The delivery summary's "Received By" name is `signed_by` once the shipment is delivered. Its
+  delivery date, which the delivery's row has too, and the booking date are not read.
 - A number the tracker holds nothing under gets an empty grid, which does not say no shipment
   exists, so it stays open rather than not found. A block page is a challenge, and any other reply
   is a changed one.

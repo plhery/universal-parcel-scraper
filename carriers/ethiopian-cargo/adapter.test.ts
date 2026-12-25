@@ -24,6 +24,15 @@ it('posts the air waybill and retains actual scans for its separate groups of pi
     .toEqual(['Manifested on Flight (5/112 Pcs)', 'Manifested on Flight (1/112 Pcs)']);
 });
 
+it('reads the weight of the newest movement of every piece', () => {
+  const serial = number.split('-')[1]!;
+  expect(parseTracking(fixture('history'), serial).weight_kg).toBe(948);
+  expect(parseTracking(fixture('delivered'), numbers.records[1]!.number.split('-')[1]!).weight_kg).toBe(8);
+  expect(parseTracking(fixture('history').replaceAll('112/112 Pcs', '6/112 Pcs'), serial)).not.toHaveProperty('weight_kg');
+  expect(parseTracking(fixture('history').replaceAll('948.0 Kg', '0.0 Kg'), serial)).not.toHaveProperty('weight_kg');
+  expect(parseTracking(fixture('history').replaceAll(' Kg', ''), serial)).not.toHaveProperty('weight_kg');
+});
+
 it('reads a dated carrier delivery and distinguishes a missing or different air waybill', () => {
   const serial = numbers.records[1]!.number.split('-')[1]!;
   expect(parseTracking(fixture('delivered'), serial)).toMatchObject({

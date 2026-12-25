@@ -47,7 +47,8 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.copacourier.com/",
@@ -68,13 +69,13 @@
       "status",
       "history",
       "location",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "signatory",
       "recipient_id"
     ],
     "unavailable": [

@@ -34,7 +34,8 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.eparcel.kr/Track/Result?mode=0&ids={trackingNumber}&lang=en-US",
@@ -60,10 +61,10 @@
       "provider_code",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "event_details",
       "origin_country",
       "customer_reference"

@@ -46,7 +46,9 @@ describe('Stone New Zealand tracking lookup', () => {
     const result = parseStonewzealand(raw('delivered'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '【南平市】您的快件已投递', last_update: '2026-01-23T16:16:00+08:00', last_update_local: '2026-01-23T16:16',
-      expected_delivery: null, delivery_carrier: 'yunda', delivery_tracking_number: '312945133203985' });
+      expected_delivery: null, delivery_carrier: 'yunda', delivery_tracking_number: '312945133203985', receiver_address: '福建南平' });
+    expect(viewerText({ ...result, events: [] })).not.toContain('福建南平');
+    expect(parseStonewzealand(changed('<DES>福建南平</DES>', '<DES></DES>'), NUMBER, READ_AT)).not.toHaveProperty('receiver_address');
     expect(result).not.toHaveProperty('destination_country');
     expect(result).not.toHaveProperty('weight_kg');
     const events = result.events!;

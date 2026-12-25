@@ -31,7 +31,8 @@ time, place and wording. A lookup that fails to reach the tracker or hangs gets 
 - Events carry no codes. The wordings of the example shipment in the page's script are mapped, in
   Finnish and English, and the shared wording rules stage the rest.
 - The page shows an event's date and time without a zone, so they are kept as a wall clock.
-- The order number, the references and the delivering company's name are not kept.
+- The order number and the references are not kept, nor the company of the chain that delivers, which
+  the reply names without a carrier the catalog knows.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script
   reads, and no rule offers FennoRoad.
 

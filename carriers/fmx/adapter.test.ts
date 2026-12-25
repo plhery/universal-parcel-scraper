@@ -98,6 +98,10 @@ describe('FMX tracking', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'Synthetic note', last_update_local: '2026-03-10T09:00:00' });
     expect(result.signed_by).toBe('SYNTHETIC SIGNER');
+    // A parcel that moved on after a signature has no signer.
+    const returned = page.replace('Synthetic note', 'Parcel returned to shipper');
+    expect(parseFmx(returned, NUMBER)).toMatchObject({ current_stage: 'returned' });
+    expect(parseFmx(returned, NUMBER)).not.toHaveProperty('signed_by');
     expect(result).not.toHaveProperty('delivered_at');
   });
 

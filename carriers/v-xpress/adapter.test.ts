@@ -6,6 +6,7 @@ import { hasDirectHandoffAdapter } from '../../core/catalog/handoff.js';
 import { isVXpressReference } from '../../core/detection/vXpress.js';
 import { parseVXpress } from './parser.js';
 import { statusMap, vXpressStage } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '9746825136';
 const fixture = () => readFileSync(new URL('./fixtures/tracking.html', import.meta.url), 'utf8');
@@ -22,6 +23,25 @@ describe('V-Xpress guest docket tracker', () => {
     expect(JSON.stringify(result).replaceAll('PRIVATE recipient', '')).not.toMatch(/PRIVATE|example\.invalid|X123|9746825136|919999999999/);
     const unnamed = parseVXpress(fixture().replace('Delivered to PRIVATE recipient ( 919999999999)', 'Delivered'), NUMBER);
     expect(unnamed.events![0]).toMatchObject({ description: 'Delivered', stage: 'delivered' }); expect(unnamed).not.toHaveProperty('signed_by');
+  });
+  it('reads the consignee, the consignor by name alone, and the estimated day while it is ahead', () => {
+    const table = (title: string, name: string, address: string, city: string, pin: string) => `<td><table><thead><tr><td colspan="3">${title} <span>Details</span></td></tr></thead><tbody>
+      <tr><td colspan="2"><span>${title}
+        Name</span> ${name} </td><td><span>Address</span> ${address} </td></tr>
+      <tr><td><span>City</span> ${city}</td><td><span>State</span>Haryana</td><td><span>Pin</span>${pin}</td></tr></tbody></table></td>`;
+    const page = (name: string, address: string, city: string, pin: string) => fixture().replace('<tr><td>PRIVATE address and contact</td></tr>',
+      `<tr>${table('Consignee', name, address, city, pin)}${table('Consignor', 'SAMPLE WORKS', '9 INVENTED YARD', 'Sampletown', '999999')}</tr>`);
+    const result = parseVXpress(page('EXAMPLE STORES', '1 SAMPLE ROAD', 'Exampleganj', '100001'), NUMBER);
+    expect(result).toMatchObject({ receiver_name: 'EXAMPLE STORES', receiver_address: '1 SAMPLE ROAD\nExampleganj, Haryana 100001', sender_name: 'SAMPLE WORKS', expected_delivery: null });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE STORES|SAMPLE ROAD|Exampleganj/);
+    expect(JSON.stringify(result)).not.toMatch(/INVENTED YARD|Sampletown/);
+    const empty = parseVXpress(page('-', '-', '-', '-').replaceAll('Haryana', ''), NUMBER);
+    expect(empty).not.toHaveProperty('receiver_name'); expect(empty).not.toHaveProperty('receiver_address');
+    const round = (day: string) => parseVXpress(fixture().replace('</span>Delivered</td><td>', '</span>In transit</td><td>').replace(/Delivered to PRIVATE recipient \( \d+\)/, 'Package Labels Printed')
+      .replace('04-Jul-2026 06:00 PM', day), NUMBER).expected_delivery;
+    expect(round('06-Jul-2026 06:00 PM')).toBe('2026-07-06');
+    expect(round('06-Jul-2026 06:00 PM</td><td data-key="display_eta"><span>E-POD</span>Pending')).toBe('2026-07-06');
+    for (const other of ['01-Jul-2026 06:00 PM', '31-Foo-2026', '***', '']) expect(round(other)).toBeNull();
   });
   it('requires exact absence and rejects mixed, mismatched and ambiguous shipments', () => {
     expect(() => parseVXpress('<div><table><tr><td>Docket Not Found......</td></tr></table></div>', NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));

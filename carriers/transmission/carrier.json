@@ -45,7 +45,11 @@
     "eta",
     "eta_window",
     "weight",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "receiver_address",
+    "signed_by",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://api.trans-mission.nl/Search-shipment",
@@ -83,13 +87,13 @@
       "weight",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
       "dimensions",
       "parcel_count",
-      "sender_name",
       "sender_address",
       "customer_reference",
       "order_reference",

@@ -141,8 +141,9 @@ function notice(text: string): never {
  * number it looked up in hidden fields, then either a notice or the
  * shipment's information (its PRO, references, parties, destination
  * terminal, delivery status and estimate) and its trace history, newest
- * first, with a form to request documents by email. The consignee, the town
- * and ZIP code it is shipped to and a delivery's signer are read.
+ * first, with a form to request documents by email. The shipper, the
+ * consignee, the town and ZIP code it is shipped to and a delivery's signer
+ * are read.
  */
 export function parseOakHarbor(html: string, rawNumber: string): CarrierResult {
   const number = normalizeOakHarborNumber(rawNumber);
@@ -178,6 +179,7 @@ export function parseOakHarbor(html: string, rawNumber: string): CarrierResult {
   const settled = headline !== null && (SETTLED.has(headline.stage) || !scanned);
   const decided = settled ? headline : scanned ? { stage: scanned.stage as Stage, source: scanned.stage_source! } : null;
   const done = decided !== null && SETTLED.has(decided.stage);
+  const shipper = labelled($, block, 'Shipper:');
   const consignee = labelled($, block, 'Consignee:');
   const shipTo = labelled($, block, 'Ship To:');
   const signer = decided?.stage === 'delivered'
@@ -189,6 +191,7 @@ export function parseOakHarbor(html: string, rawNumber: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: done ? null : calendarDay(labelled($, block, 'Estimated Delivery:')),
+    ...(shipper ? { sender_name: shipper } : {}),
     ...(consignee ? { receiver_name: consignee } : {}),
     ...(shipTo ? { receiver_address: shipTo } : {}),
     ...(signer ? { signed_by: signer } : {}),

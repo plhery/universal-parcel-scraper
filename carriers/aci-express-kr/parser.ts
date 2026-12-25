@@ -3,6 +3,7 @@ import type { Element } from 'domhandler';
 import { DateTime } from 'luxon';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -28,6 +29,8 @@ const DOMESTIC_DATE = /^(\d{4})[.-](\d{2})[.-](\d{2})$/;
 const CLOCK = /^(\d{2}):(\d{2})(?::(\d{2}))?$/;
 // The line under the delivering carrier's table naming who took the parcel: "수령인 : 홍*동 님 - 본인".
 const TAKER = /^수령인\s*:\s*(.*?)[\s-]*$/;
+// The postman of a round, in the last column of Korea Post's table: "집배원 : 홍길동".
+const POSTMAN = /^집배원\s*:\s*(\p{L}[\p{L}*]{1,20})/u;
 // A name the page masks whole, as it shows one before anyone took the parcel.
 const MASKED_WHOLE = /^[*\s]*(?:님)?$/;
 // Bot checks a CDN or firewall could put in place of the page, and the
@@ -79,11 +82,11 @@ function columnsOf($: CheerioAPI, row: Element | undefined): string {
   return row ? cellsOf($, row).map((_, cell) => clean($(cell).text(), 40)).get().join('|') : '';
 }
 
-interface Scan { key: string; event: CarrierEvent }
+interface Scan { key: string; event: CarrierEvent; courier: string }
 
-function scan(wall: string, description: string, location: string): Scan {
+function scan(wall: string, description: string, location: string, courier = ''): Scan {
   const staged = aciExpressKrStage(description);
-  return { key: JSON.stringify([wall, description, location]), event: {
+  return { key: JSON.stringify([wall, description, location]), courier, event: {
     local_time: wall,
     ...(location ? { location } : {}),
     description,
@@ -108,8 +111,8 @@ function shownName(value: string): string {
 
 /**
  * One of the delivering carrier's rows, or null for a row that names only a
- * place. Its last column, which can name the postman, is not kept, nor the
- * driver CJ's direct routes name in their branch.
+ * place. Its last column names the postman of a round; the driver CJ's direct
+ * routes name in the branch that collects the parcel is not kept.
  */
 function domesticRow($: CheerioAPI, row: Element, partner: string | undefined): Scan | null {
   const cells = cellsOf($, row);
@@ -118,7 +121,7 @@ function domesticRow($: CheerioAPI, row: Element, partner: string | undefined): 
   const description = wording(cells.eq(3));
   if (!description) return null;
   const place = clean(cells.eq(2).text(), 120);
-  return scan(wall, description, partner === 'cj-logistics' ? cjBranch(place) : place);
+  return scan(wall, description, partner === 'cj-logistics' ? cjBranch(place) : place, POSTMAN.exec(clean(cells.eq(4).text(), 120))?.[1]);
 }
 
 /**
@@ -173,6 +176,7 @@ export function parseAciExpressKr(html: string, raw: string): CarrierResult {
   // The page lists the journey in order, and its clocks are each site's own,
   // so the newest scan is the last row rather than the latest clock.
   const events = scans.map((row) => row.event).reverse();
+  const couriers = new Map(scans.map((row) => [row.event, row.courier]));
 
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
@@ -190,6 +194,7 @@ export function parseAciExpressKr(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(stage === 'delivered' && takers.length ? { signed_by: takers.at(-1)! } : {}),
+    ...(stage === 'returned' ? {} : courierFields(sinceLastMove(events).map((event) => ({ name: couriers.get(event) })))),
     ...handoff,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

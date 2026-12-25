@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TasCourierTracker } from './adapter.js';
 import { normalizeTasNumber, parseTas, TAS_RESULT, TAS_SEARCH, tasQueryNumber } from './parser.js';
 import { statusMap, tasStage } from './status.js';
@@ -53,16 +54,35 @@ describe('TAS Courier tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'tas-courier', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a delivery newest first on Athens wall clocks, without the recipient or the person who delivered', () => {
+  it('reads a delivery newest first on Athens wall clocks, with the masked recipient and who delivered', () => {
     const result = parseTas(text('delivered.html'), DELIVERED);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Έγινε Παράδοση Στον Παραλήπτη', last_update: null, last_update_local: '2022-07-18T14:30:00', expected_delivery: null,
+      receiver_name: 'ΠΑΡΑΛΗΠΤΗΣ **********', courier_name: 'ΟΔΗΓΟΣ',
       events: [
         { local_time: '2022-07-18T14:30:00', description: 'Έγινε Παράδοση Στον Παραλήπτη', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2022-07-16T15:59:00', description: 'Έγινε Ανάθεση σε Οδηγό Αττικής', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2022-07-15T07:39:00', description: 'Εκκρεμεί Προς Παραλαβή', stage: 'registered', stage_source: 'carrier_map' },
       ] });
-    expect(JSON.stringify(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΟΔΗΓΟΣ|\*{3}/);
+    expect(viewerText(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΟΔΗΓΟΣ/);
+  });
+
+  it('names nobody from an empty cell or stars alone, and who delivered only once the parcel is delivered', () => {
+    const named = (name: string, value: string) => text(name).replace(/(title="\s*Παραλήπτης"[^>]*>)[\s\S]*?<\/td>/, `$1<span>${value}</span></td>`)
+      .replace(/(title="\s*Υπεύθυνος παράδοσης"[^>]*>)[\s\S]*?<\/td>/, `$1<span>${value}</span></td>`);
+    for (const nobody of ['', '-', '**********']) {
+      const result = parseTas(named('delivered.html', nobody), DELIVERED);
+      expect([result.receiver_name, result.courier_name], nobody).toEqual([undefined, undefined]);
+    }
+    const assigned = parseTas(named('assigned.html', 'ΟΝΟΜΑ'), ASSIGNED);
+    expect([assigned.receiver_name, assigned.courier_name]).toEqual(['ΟΝΟΜΑ', undefined]);
+  });
+
+  it('names the sender where a courier’s list has the column, whatever the case of its title', () => {
+    for (const title of ['Αποστολέας', 'ΑΠΟΣΤΟΛΕΑΣ']) {
+      const result = parseTas(text('delivered.html').replace(/title="\s*Παραλήπτης"/, `title="${title}"`), DELIVERED);
+      expect([result.sender_name, result.receiver_name]).toEqual(['ΠΑΡΑΛΗΠΤΗΣ **********', undefined]);
+    }
   });
 
   it('reads a voucher assigned to a driver as in transit', () => {

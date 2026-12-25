@@ -36,7 +36,8 @@ challenges.
 
 The adapter reads shipment status, dated tracing rows and who signed for a delivery. Scans
 retain local wall clocks; the terminals span several time zones. Estimated delivery, freight
-documents and account features are outside its scope.
+documents and account features are outside its scope. The page writes the weight without its unit,
+so it is not read, and the service centers are terminals, not the recipient's address.
 
 ## Live test
 

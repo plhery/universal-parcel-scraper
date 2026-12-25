@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tools.averitt.com/servlet/rsoLTLtrack?Type=PN&Number={trackingNumber}",
@@ -62,11 +63,11 @@
       "destination",
       "weight",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "service_type",
-      "sender_name",
       "delivery_office",
       "parcel_count",
       "references",

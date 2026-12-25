@@ -123,8 +123,7 @@ function scans($: CheerioAPI, timeline: Cheerio<AnyNode>): CarrierEvent[] {
  * ECL's tracking page for `?txtstatus=<service>&search=<number>`. Its form repeats the service and
  * the number; under it, a shipment's card gives the number, the route, the booking date and the
  * current status, then a timeline of scans newest first under day headings. A number the service
- * does not know gets "No shipment found". The card also names the shipper and the consignee, which
- * are never read.
+ * does not know gets "No shipment found". The card also names the shipper and the consignee.
  */
 export function parseEcl(page: string, raw: string, service: EclService): CarrierResult {
   const number = normalizeEclNumber(raw);
@@ -158,6 +157,11 @@ export function parseEcl(page: string, raw: string, service: EclService): Carrie
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const country = destinationCountry(summary($, card, 'route'));
+  const named = (heading: string) => {
+    const name = summary($, card, heading);
+    return name && /\p{L}/u.test(name) ? name : null;
+  };
+  const [shipper, consignee] = [named('shipper'), named('consignee')];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -166,6 +170,8 @@ export function parseEcl(page: string, raw: string, service: EclService): Carrie
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...(shipper ? { sender_name: shipper } : {}),
+    ...(consignee ? { receiver_name: consignee } : {}),
     events,
   };
 }

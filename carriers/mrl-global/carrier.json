@@ -27,7 +27,8 @@
     "browser": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.mrlglobal.com/tracking/?connoteno={trackingNumber}",
@@ -45,12 +46,12 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "delivered_at",
-      "signatory",
       "customer_reference",
       "parcel_count"
     ],

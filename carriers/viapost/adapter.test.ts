@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ViapostTracker } from './adapter.js';
 import { normalizeViapostNumber, parseViapost, viapostTrackingUrl } from './parser.js';
 import { statusMap } from './status.js';
@@ -43,10 +44,20 @@ describe('Viapost guest adapter', () => {
     expect(tetovo.events!.at(-1)!.local_time).toBe('2024-10-25T16:13:39');
   });
 
-  it('never reads the recipient, the sender, the accounts or the comments', () => {
+  it('names the recipient, their address and the sender, and nobody where the page leaves them blank', () => {
+    expect(parseViapost(page('delivered.html'), ALIEXPRESS)).toMatchObject({ sender_name: 'Magyar Post ALIEXPRESS' });
+    const html = page('tetovo.html').replace('[recipient]', 'Ana Primer').replace('[address]', 'Ulica Primer 1 TETOVO');
+    const result = parseViapost(html.replace('>YENIMARMARIS<', '>PRIMER SHOP (000000000)<'), ORDER);
+    expect(result).toMatchObject({ sender_name: 'PRIMER SHOP', receiver_name: 'Ana Primer', receiver_address: 'Ulica Primer 1 TETOVO' });
+    for (const text of ['Ana Primer', 'Ulica Primer']) expect(viewerText(result)).not.toContain(text);
+    const blank = parseViapost(page('tetovo.html').replace('[recipient]', '').replace('[address]', '-').replace('>YENIMARMARIS<', '><'), ORDER);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address']) expect(blank).not.toHaveProperty(field);
+  });
+
+  it('never reads the recipient\'s phone, the accounts or the comments', () => {
     for (const [name, number] of [['delivered.html', ALIEXPRESS], ['tetovo.html', ORDER]]) {
       const text = JSON.stringify(parseViapost(page(name!), number!));
-      expect(text).not.toMatch(/\d{6,}|recipient|address|Viber|Magyar|MAGACIN|SKOPJE|TETOVO|YENIMARMARIS|javuva|MKD/i);
+      expect(text).not.toMatch(/\d{6,}|Viber|MAGACIN|SKOPJE|TETOVO|javuva|MKD/i);
     }
   });
 

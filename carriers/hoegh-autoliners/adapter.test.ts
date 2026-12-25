@@ -21,6 +21,19 @@ it('uses the complete bill and deduplicates actual port movements across cargo i
   expect(result).not.toHaveProperty('expected_delivery');
 });
 
+it('names the country of the port every leg gives as the destination', () => {
+  const to = (...ports: unknown[]) => {
+    const rows = JSON.parse(fixture('found')) as { routes: Record<string, unknown>[] }[];
+    rows.flatMap(row => row.routes).forEach((route, index) => { route.portDest = ports[index % ports.length]; });
+    return parseTracking(JSON.stringify(rows), bill);
+  };
+  expect(to('PRSJU').destination_country).toBe('PR');
+  for (const ports of [['PRSJU', 'JMKIN'], [''], [null], [7], ['PUERTO RICO']]) {
+    expect(to(...ports), String(ports)).not.toHaveProperty('destination_country');
+  }
+  expect(parseTracking(fixture('found'), bill)).not.toHaveProperty('destination_country');
+});
+
 it('rejects mismatched cargo and handles the carrier’s empty reply', () => {
   expect(() => parseTracking(fixture('found'), 'HOEGZZ0000000000')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   expect(() => parseTracking(fixture('missing'), 'HOEGZZ0000000000')).toThrow(expect.objectContaining({ kind: 'not_found' }));

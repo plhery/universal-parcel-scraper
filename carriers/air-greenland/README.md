@@ -13,7 +13,8 @@ shown in the scan descriptions, and the cargo weight.
 The reply can repeat scans and report one movement for each group of pieces.
 The parser removes duplicate rows, treats an airport handling-agent handover
 as a transit event, and only reports delivery when the destination scans
-account for the whole shipment. It omits named recipients. Scan dates do not
+account for the whole shipment. The firm the last of these scans names took the
+cargo (`signed_by`); the scans' descriptions leave it out. Scan dates do not
 include a year or offset, so the adapter preserves them as displayed in the
 carrier's order.
 

@@ -18,14 +18,15 @@ scan list are available in the returned HTML. The adapter uses the English page.
 - “Dispatch Courier to Pickup” and “Pickup Package” in a numeric job can describe a
   planned pickup. “Collected on” confirms possession.
 - The weight is reported only when the carrier explicitly displays kilograms. The
-  delivery banner's signer is given as `signed_by`. The adapter omits addresses,
-  collection and delivery appointments, and scans that hold a code.
+  signer the page names once the shipment is delivered is `signed_by`. The scheduled
+  delivery date is the expected day until the shipment is delivered; its clock names no
+  zone and is left out. Scans that hold a code are left out.
 
 ## Limitations
 
 Both numeric and alphanumeric Marken job references are supported. A bare reference
-requires carrier selection. The carrier displays route origin and destination separately
-from its timeline. Those values are omitted from the scan locations.
+requires carrier selection. The carrier displays origin and destination apart from its timeline: the destination gives the
+recipient's town and country, and neither is a scan's place.
 
 ## Testing
 

@@ -33,7 +33,8 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "signed_by"
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://au.interparcel.com/tracking/{trackingNumber}",
@@ -57,7 +58,8 @@
       "provider_code",
       "service_name",
       "destination",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "status",

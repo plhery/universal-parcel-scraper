@@ -24,7 +24,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "eta"
   ],
   "portal": {
     "url": "https://tracking.rhenusitalia.it/rhenus/tracking.jsf?s={trackingNumber}",
@@ -41,21 +43,22 @@
       "status",
       "history",
       "customer_reference",
-      "sender_name",
+      "origin",
       "recipient_address",
       "remarks",
       "eta_window"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_address",
+      "eta",
+      "eta_window"
     ],
     "discarded": [
       "customer_reference",
-      "sender_name",
-      "recipient_address",
-      "remarks",
-      "eta_window"
+      "origin",
+      "remarks"
     ],
     "unavailable": []
   },

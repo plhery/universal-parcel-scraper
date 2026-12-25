@@ -39,7 +39,10 @@
     "destination_country",
     "location",
     "offset_timestamps",
-    "weight"
+    "weight",
+    "receiver_address",
+    "signed_by",
+    "delivery_partner"
   ],
   "portal": {
     "url": "https://www.sekologistics.com/en/track/?trackingNumbers={trackingNumber}",
@@ -70,7 +73,9 @@
       "destination_country",
       "postcodes",
       "signatory",
-      "destination"
+      "destination",
+      "recipient_address",
+      "delivery_partner"
     ],
     "discarded": [
       "progress_rail",
@@ -84,7 +89,6 @@
       "location",
       "provider_code",
       "offset_timestamps",
-      "delivery_partner",
       "delivery_tracking_number"
     ]
   },

@@ -35,7 +35,7 @@ form makes for a booking or a container.
 - The moves of up to twelve containers are read; the others keep the latest move the booking
   lists, and the history is marked truncated. A container whose panel lists no move keeps that
   latest move too.
-- The ports of loading and discharge, the ETA, the container type and the service, vessel and
+- The ports of loading and discharge, the ETA, which is the vessel's, the container type and the service, vessel and
   voyage of each move are not read.
 
 ## Limitations

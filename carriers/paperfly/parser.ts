@@ -1,6 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import { courierFields, type NamedCourier } from '../../core/result/courier.js';
+import { courierFields, sinceLastMove, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
@@ -147,7 +147,7 @@ export function parsePaperfly(payload: unknown, raw: string): CarrierResult {
     last_update: newest?.time ?? null,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered.time! } : {}),
-    ...courierFields(scans.map((scan) => scan.courier)),
+    ...(stage === 'returned' ? {} : courierFields(scans.slice(0, sinceLastMove(events).length).map((scan) => scan.courier))),
     ...parties(payload),
     ...(own !== number && PAPERFLY_LAYOUT.test(own) ? { canonical_tracking_number: paperflyRequestNumber(own) } : {}),
     ...(events.length ? {} : { summary_only: true }),

@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "url": "https://volarisy4.smartkargo.com/FrmAWBTracking.aspx",
@@ -48,12 +49,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
-      "weight",
       "flight",
       "proof_of_delivery"
     ],

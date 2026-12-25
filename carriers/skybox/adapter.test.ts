@@ -5,6 +5,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, skyboxTrackingUrl } from './adapter.js';
 import { normalizeSkyboxNumber, parseSkybox } from './parser.js';
 import { skyboxStage, statusMap } from './status.js';
@@ -67,6 +68,7 @@ describe('SkyBox tracking', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'PROOF OF DELIVERY',
       last_update: null, last_update_local: '2030-02-20T18:00:00', expected_delivery: null, receiver_name: 'SAMPLE RECIPIENT',
+      receiver_address: 'Sample Town', weight_kg: 0.454,
       events: [
         { local_time: '2030-02-20T18:00:00', location: 'SAMPLE TOWN', description: 'PROOF OF DELIVERY', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2030-02-19T17:17:00', location: 'SAMPLE TOWN', description: 'IN TRANSIT', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -77,8 +79,17 @@ describe('SkyBox tracking', () => {
         { local_time: '2030-01-10T18:00:00', location: 'TEST GATEWAY', description: 'SKYBILL CREATED', stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
-    // The suite, the origin and destination, the weight and the items stay out.
-    expect(JSON.stringify(result)).not.toMatch(/SBX000017|Test Gateway|Sample Town|Lbs|SAMPLE ITEM/);
+    // The suite, the origin and the items stay out.
+    expect(JSON.stringify(result)).not.toMatch(/SBX000017|Test Gateway|Lbs|SAMPLE ITEM/);
+    expect(viewerText(result)).not.toMatch(/Sample Town|SAMPLE RECIPIENT/);
+  });
+
+  it('gives no town and no weight for an empty cell, a mark or a weight without its unit', () => {
+    for (const [town, weight] of [['', ''], ['-', '1.00'], ['*', '0.00 Lbs']]) {
+      const result = parseSkybox(delivered().replace('value="Sample Town"', `value="${town}"`).replace('value="1.00 Lbs"', `value="${weight}"`), NUMBER);
+      expect(result).not.toHaveProperty('receiver_address');
+      expect(result).not.toHaveProperty('weight_kg');
+    }
   });
 
   it('keeps scans of one minute in the table’s order, a row without a place without one, and stages another wording by the shared rules or not at all', () => {

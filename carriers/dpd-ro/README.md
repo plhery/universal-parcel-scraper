@@ -75,16 +75,16 @@ on its way. Once a Predict scan, DPD's message to the recipient, notes the deliv
 as `09:00 - 12:00`, the estimate is that window on the scan's day and wall clock, as
 `2026-03-04 09:00–12:00`, until a scan comes after the window ends. The delivery scan's note
 naming who took the parcel ("received from:"), masked as the reply gives it, is read as the
-signatory. Other scan comments, which can hold a proof-of-delivery link or the return waybill,
-are dropped. When
-DPD Romania hands the receiving leg to ACS, as for parcels to Cyprus, the adapter names ACS and
+signatory while the parcel stands delivered. The office or locker a parcel waits at, or was
+collected from, is read as Speedy's reply gives it: the note that links the map of offices, and
+the address in the note after it. Other scan comments, which can hold a proof-of-delivery link or
+the return waybill, are dropped. When DPD Romania hands the receiving leg to ACS, as for parcels to Cyprus, the adapter names ACS and
 its number, as Speedy's does, so the partner can be asked when the number is a ten-digit ACS
 voucher.
 
 ## Limitations
 
-Partner networks other than ACS and their numbers are not kept, and pickup points are not
-named. A delivery postponed to a later day and the contents-check scans have no stage. A route
+Partner networks other than ACS and their numbers are not kept. A delivery postponed to a later day and the contents-check scans have no stage. A route
 MyDPD removed would answer the same 404 page as an unknown waybill.
 
 ## Live test

@@ -26,7 +26,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.tascourier.gr/track?v={trackingNumber}",
@@ -52,12 +54,12 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "recipient_name",
+      "driver_name"
     ],
     "discarded": [
       "delivery_tracking_number",
-      "recipient_name",
-      "driver_name",
       "delivered_at"
     ],
     "unavailable": [

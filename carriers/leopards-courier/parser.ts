@@ -92,11 +92,11 @@ function clock(date: string, minute: string): { time: string; at: number } {
   return { time: zoned.toISO({ suppressMilliseconds: true })!, at: zoned.toMillis() };
 }
 
-/** Who the consignment is addressed to, as the booking details' "Consignee" cell names them. */
-function consigneeOf($: CheerioAPI): string {
-  const label = $('td').filter((_, cell) => clean($(cell).text(), 40) === 'Consignee :').first();
-  const name = clean(label.next('td').text(), 200);
-  return /^(?:N\/A|-)?$/i.test(name) ? '' : name;
+/** What a cell of the booking details names: the shipper, the consignee or the town of the destination. */
+function booked($: CheerioAPI, label: 'Shipper' | 'Consignee' | 'Destination'): string {
+  const cell = $('td').filter((_, node) => clean($(node).text(), 40) === `${label} :`).first();
+  const name = clean(cell.next('td').text(), 200);
+  return /^N\/A$/i.test(name) || !/\p{L}/u.test(name) ? '' : name;
 }
 
 /** Who signed for the parcel, as the page's "Signed for by" line names them before a dash. */
@@ -129,7 +129,8 @@ interface Scan { event: CarrierEvent; at: number; order: number }
  * The tracking page for the consignment the lookup kept in the session: its
  * number, a delivery box naming who signed, the booking details and its scans
  * newest first, each with a date, a minute and Leopards' wording. The
- * consignee and the signatory are read; the other booking details are not.
+ * shipper, the consignee, their town and the signatory are read; the other
+ * booking details are not.
  */
 export function parseLeopards(html: string, raw: string): CarrierResult {
   const number = normalizeLeopardsNumber(raw);
@@ -180,7 +181,7 @@ export function parseLeopards(html: string, raw: string): CarrierResult {
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? current : undefined;
-  const consignee = consigneeOf($);
+  const consignee = booked($, 'Consignee'), town = booked($, 'Destination'), shipper = booked($, 'Shipper');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -189,7 +190,9 @@ export function parseLeopards(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered.time } : {}),
     ...(consignee ? { receiver_name: consignee } : {}),
-    ...(signatory ? { signed_by: signatory } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(shipper ? { sender_name: shipper } : {}),
+    ...(delivered && signatory ? { signed_by: signatory } : {}),
     ...(normalizeTrackingNumber(raw) !== number ? { canonical_tracking_number: number } : {}),
     events,
   };

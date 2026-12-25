@@ -163,6 +163,9 @@ export function parseProfessionalCouriers(html: string, raw: string): CarrierRes
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as Stage | undefined;
+  // The header's Destination names the town, and the part of it the station serves.
+  const destination = clean($(`#${ID}Lbl_Destination`).first().text(), 120);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events: events.slice(0, 200) };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(/\p{L}/u.test(destination) ? { receiver_address: destination } : {}), events: events.slice(0, 200) };
 }

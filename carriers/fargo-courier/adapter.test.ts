@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../app.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FargoCourierTracker } from './adapter.js';
 import { normalizeFargoCourierNumber, parseFargoCourier } from './parser.js';
 import { fargoCourierMappedStage, fargoCourierStage } from './status.js';
@@ -27,7 +28,7 @@ const reply = (body = delivered, status = 200, headers: Record<string, string> =
 const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: { step() {}, lookup() {} } });
 
 describe('Fargo Courier direct tracking', () => {
-  it('reads a delivered waybill on Nairobi clocks, without the invoicing and the people', () => {
+  it('reads a delivered waybill on Nairobi clocks, with the names and without the invoicing and the phones', () => {
     const result = normalizeCarrierResult(parseFargoCourier(delivered, NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Waybill has been PODed', last_update: '2026-03-03T11:20:00+03:00', expected_delivery: null });
@@ -45,7 +46,9 @@ describe('Fargo Courier direct tracking', () => {
       ['2026-03-02T14:25:00+03:00', 'WBLCRE', 'Waybill created', 'SPL', 'registered'],
     ]);
     expect(result.events?.every(event => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/invoice|Sample Receiver|Sample Shop|Sample Receiving|Sampletown|Sample Fargo Hub|SAMPLE-REF|0700|OVS|0\.50|fwo\.|1015/i);
+    expect(result).toMatchObject({ receiver_name: 'Sample Receiving Ltd', sender_name: 'Sample Shop Ltd', signed_by: 'Sample Receiver' });
+    expect(viewerText(result)).not.toMatch(/Sample (?:Receiver|Receiving)/);
+    expect(JSON.stringify(result)).not.toMatch(/invoice|Sampletown|Sample Fargo Hub|SAMPLE-REF|0700|OVS|0\.50|fwo\.|1015/i);
   });
 
   it('reads an older seven-digit waybill on its way', () => {
@@ -56,6 +59,20 @@ describe('Fargo Courier direct tracking', () => {
     // A waybill only just created is registered.
     const created = parseFargoCourier(history(row('WBLCRE', 'Waybill created', '02-03-2026', '14:25', 'SPL')), NUMBER);
     expect(created).toMatchObject({ status: 'pending', current_stage: 'registered' });
+  });
+
+  it('names who took the parcel only once it is delivered, and nobody from an empty line or a word for anyone', () => {
+    expect(parseFargoCourier(transit, OLDER)).toMatchObject({ receiver_name: 'Sample Receiving Ltd', sender_name: 'Sample Shop Ltd' });
+    expect(parseFargoCourier(transit, OLDER).signed_by).toBeUndefined();
+    const waiting = parseFargoCourier(history(row('WBLDAL', 'Waybill received', '03-03-2026', '05:30', 'HUB')), NUMBER);
+    expect(waiting.signed_by).toBeUndefined();
+    for (const nobody of ['', '-', '0', 'N/A', 'Self']) {
+      const result = parseFargoCourier(edit($ => {
+        $('th:contains("Receiver name")').next('td').text(` : ${nobody}`);
+        $('.invoice-client-info > b').each((_, node) => { $(node).nextAll('p').first().text(nobody); });
+      }), NUMBER);
+      expect([result.signed_by, result.receiver_name, result.sender_name], nobody).toEqual([undefined, undefined, undefined]);
+    }
   });
 
   it('keeps wall clocks when a scan is not at a branch code', () => {

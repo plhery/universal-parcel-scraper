@@ -44,8 +44,9 @@ the delivery town, the signer and the courier's scans. Tracked through that page
 
 ## Limitations
 
-- No delivery estimate, weight or recipient. The sender's order reference and the courier's own
-  tracking number are not kept, so the courier's tracking is not linked.
+- No delivery estimate, weight or recipient's name; the delivery address is a town and its country.
+- The sender's order reference and the courier's own tracking number are not kept, so the courier's
+  tracking is not linked.
 - A parcel's page in another layout fails as a schema error.
 
 ## Testing

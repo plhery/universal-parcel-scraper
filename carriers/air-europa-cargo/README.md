@@ -11,7 +11,7 @@ passes, and recognition asks its tracker: other carriers' eleven digits can look
 
 The response echoes the air waybill, lists the booked flights and gives a
 separate table of dated cargo operations. The adapter requires the echoed
-waybill and reads the operations table for history. It preserves airport
+waybill, reads the shipment's weight beside it and the operations table for history. It preserves airport
 codes where a scan names the station and keeps the clocks as the carrier
 prints them, without a timezone. A flight booking, manifest or air-waybill
 document notice is distinct from delivery of the cargo.

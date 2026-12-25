@@ -50,6 +50,18 @@ function dayOf(value: unknown): string | null {
   return parts ? calendarDay(Number(parts[1]), Number(parts[2]), Number(parts[3])) : null;
 }
 
+// "po box 14 , seneca rocks, wv, 26884-0014, US": the recipient's address, by its parts.
+function addressParts(text: string): { street: string; town: string; state: string; zip: string } | undefined {
+  const parts = text.split(',').map((part) => part.trim());
+  for (let index = 1; index + 1 < parts.length; index += 1) {
+    const zip = /^\d{5}(?:-\d{4})?$/.exec(parts[index + 1]!)?.[0];
+    if (zip && /^[A-Za-z]{2}$/.test(parts[index]!) && /^[A-Za-z][A-Za-z .'-]{0,60}$/.test(parts[index - 1]!)) {
+      return { street: parts.slice(0, index - 1).filter(Boolean).join(', '), town: parts[index - 1]!, state: parts[index]!.toUpperCase(), zip };
+    }
+  }
+  return undefined;
+}
+
 /**
  * Where a scan happened, as a town, state and ZIP code or a facility's name. The recipient's
  * street or post office box, and a post office's street address and hours, stay behind; a place
@@ -58,14 +70,8 @@ function dayOf(value: unknown): string | null {
 export function coretrailsPlace(raw: string): string | undefined {
   const text = raw.replace(/\s+/g, ' ').trim();
   if (!text) return undefined;
-  // "po box 14 , seneca rocks, wv, 26884-0014, US": the recipient's address, by its parts.
-  const parts = text.split(',').map((part) => part.trim());
-  for (let index = 1; index + 1 < parts.length; index += 1) {
-    const zip = /^(\d{5})(?:-\d{4})?$/.exec(parts[index + 1]!);
-    if (/^[A-Za-z]{2}$/.test(parts[index]!) && zip && /^[A-Za-z][A-Za-z .'-]{0,60}$/.test(parts[index - 1]!)) {
-      return `${parts[index - 1]}, ${parts[index]!.toUpperCase()} ${zip[1]}`;
-    }
-  }
+  const address = addressParts(text);
+  if (address) return `${address.town}, ${address.state} ${address.zip.slice(0, 5)}`;
   if (TOWN.test(text) || FACILITY.test(text)) return text;
   const office = OFFICE.exec(text);
   return office ? `${office[1]}, ${office[2]} ${office[3]}` : undefined;
@@ -91,6 +97,15 @@ function scansOf(value: unknown): (CarrierEvent & { local_time: string; descript
   return events;
 }
 
+/** The recipient's address, which only the newest scan of a delivered shipment names. */
+function deliveryAddress(scans: unknown): string | undefined {
+  const scan: unknown = Array.isArray(scans) ? scans[0] : undefined;
+  if (!isRecord(scan) || typeof scan.location !== 'string' || typeof scan.content !== 'string') return undefined;
+  if (coretrailsStage(scan.content.replace(/\s+/g, ' ').trim())?.stage !== 'delivered') return undefined;
+  const address = addressParts(scan.location.slice(0, 300).replace(/\s+/g, ' ').trim());
+  return address?.street ? `${address.street}\n${address.town}, ${address.state} ${address.zip}` : undefined;
+}
+
 /**
  * Reads the tracking reply for one number: its status code, an estimate when it has one, and the
  * scans newest first on the wall clock of each place. The reply must name the whole number asked.
@@ -112,6 +127,7 @@ export function parseCoretrails(payload: unknown, raw: string): CarrierResult {
   const stage = (coded ?? newest?.stage) as Stage | undefined;
   const source = coded ? 'carrier_map' : newest?.stage_source;
   const expected = dayOf(payload.est_delivery_date);
+  const doorstep = stage === 'delivered' ? deliveryAddress(payload.shipping_events) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -120,6 +136,7 @@ export function parseCoretrails(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
     expected_delivery: expected,
+    ...(doorstep ? { receiver_address: doorstep } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

@@ -26,6 +26,7 @@ describe('Northern Air Cargo', () => {
       ['2026-03-09T11:25:00', 'RCS', 'ANC', 'accepted'],
       ['2026-03-09T09:10:00', 'BKD', 'ANC', 'registered'],
     ]);
+    expect(result.weight_kg).toBe(290.299);
     expect(result.events![0]!.description).toBe('2 piece(s) [260 lb] delivered to BET');
     // Two of the waybill's five pieces delivered: the notice leads until the rest are.
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', provider_code: 'NFD',

@@ -20,7 +20,7 @@ in Russia and Europe, including Wildberries parcels. Its site is dpx-express.com
   keeps its wall clock in `local_time`, its city and its Chinese wording. The page shows a warehouse code as China;
   the adapter leaves such a route without a place. For a Wildberries parcel the page words the hand-over to the agent's
   warehouse itself, and so does the adapter.
-- The agent's number is not kept.
+- The agent's number is not kept: no found reply has shown what it holds, or whose number it is.
 
 ## Limitations
 

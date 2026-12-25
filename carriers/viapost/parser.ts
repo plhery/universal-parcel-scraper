@@ -1,4 +1,4 @@
-import { load } from '../../core/transport/html.js';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
@@ -41,11 +41,31 @@ function wallClock(value: string): string {
 }
 
 /**
+ * The recipient's name and address and the sender's name, from the block above the history: a row headed
+ * ПРИМАТЕЛ with the name, one with the phone, one with the address, then ИСПРАЌАЧ over the sender's row.
+ */
+function parties($: CheerioAPI): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const rowOf = (label: string) => $('td').filter((_, cell) => clean($(cell).text(), 40) === label).first().closest('tr');
+  const value = (cell: ReturnType<CheerioAPI>, max: number) => {
+    const text = clean(cell.first().text(), max);
+    return /\p{L}/u.test(text) ? text : '';
+  };
+  const recipient = rowOf('ПРИМАТЕЛ');
+  const name = value(recipient.children('td').eq(1), 120);
+  // The address stands in the second row below, whose first cell is empty; another heading there is not it.
+  const below = recipient.nextAll('tr').eq(1).children('td');
+  const address = below.length === 2 && !clean(below.first().text(), 40) ? value(below.eq(1), 300) : '';
+  // An account that sends can have its phone in brackets after its name.
+  const sender = value(rowOf('ИСПРАЌАЧ').next('tr').children('td'), 120).replace(/\s*\(\+?[\d\s/-]{6,}\)$/, '');
+  return { ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/**
  * The tracking page of one order: its number, the recipient's name, phone and address, the cash to
  * collect, the sender, then the history oldest first. Each scan reads "<status> - <account>", the
  * account being the sender for a new order and otherwise the courier or depot that recorded it, with
- * an optional comment. Only the status and its time are read: the recipient, the sender, the accounts
- * and the comments, which carry phone numbers, stay out. The order number must be the whole number asked.
+ * an optional comment. Of a scan only the status and its time are read: the accounts and the comments,
+ * which carry phone numbers, stay out. The order number must be the whole number asked.
  */
 export function parseViapost(html: string, raw: string): CarrierResult {
   const number = normalizeViapostNumber(raw);
@@ -78,5 +98,6 @@ export function parseViapost(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const stage = newest.stage as ReturnType<typeof viapostStage>;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null, events };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    ...parties($), events };
 }

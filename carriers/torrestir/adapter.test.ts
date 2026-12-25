@@ -12,6 +12,7 @@ import { normalizeTorrestirNumber, parseTorrestir } from './parser.js';
 import { statusMap, torrestirStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'M0010003A00123456781';
 const IN_TRANSIT = 'M0010004500999999802';
@@ -100,7 +101,16 @@ describe('Torrestir HTTP adapter', () => {
     expect(parseTorrestir(changed('in-transit', '2026-10-27 14:00 / 14:30', ''), IN_TRANSIT)).toMatchObject({ expected_delivery: null });
   });
 
-  it('keeps no customer, reference, origin, destination or counts', () => {
+  it('reads the town the shipment is addressed to, and nothing from an empty line', () => {
+    const result = parseTorrestir(changed('delivered', 'Destino: </strong>CIDADE PROVA', 'Destino: </strong>ALDEIA DE CIMA'), DELIVERED);
+    expect(result.receiver_address).toBe('ALDEIA DE CIMA');
+    expect(viewerText(result)).not.toContain('ALDEIA DE CIMA');
+    for (const town of ['', '-']) {
+      expect(parseTorrestir(changed('delivered', 'Destino: </strong>CIDADE PROVA', `Destino: </strong>${town}`), DELIVERED)).not.toHaveProperty('receiver_address');
+    }
+  });
+
+  it('keeps no customer, reference, origin or counts', () => {
     const text = JSON.stringify(parseTorrestir(fixture('delivered'), DELIVERED));
     expect(text).not.toMatch(/EMPRESA|REF-0001|0\.10\.3|12345678|ALDEIA EXEMPLO|ARM\.|Registo|Em Viagem|Destinat/);
   });

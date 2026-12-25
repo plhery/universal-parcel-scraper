@@ -59,22 +59,24 @@ function history($: CheerioAPI): CarrierEvent[] {
   return events.reverse().sort((left, right) => right.local_time!.localeCompare(left.local_time!));
 }
 
-/** The clock of the delivery, `DD.MM.YYYY HH:MM`, from the table of delivered parcels the tracker adds. */
-function deliveryClock($: CheerioAPI): string | null {
+/** The delivery's clock, `DD.MM.YYYY HH:MM`, and its recipient's masked name, from the table of delivered parcels the tracker adds. */
+function delivery($: CheerioAPI): { clock: string | null; recipient: string } {
   const table = $('table.module_table').filter((_, node) => $(node).find('td').toArray()
     .some((cell) => clean($(cell).text(), 40) === 'Дата/время получения'));
-  if (table.length !== 1) return null;
+  if (table.length !== 1) return { clock: null, recipient: '' };
   const clocks = new Set<string>();
+  const recipients = new Set<string>();
   for (const row of table.find('tr').toArray().slice(1)) {
     const cells = $(row).children('td');
     if (cells.length < 3 || clean(cells.eq(1).text(), 40) !== 'Доставлено') continue;
+    recipients.add(clean(cells.eq(3).text(), 120));
     const written = DAY_AND_CLOCK.exec(clean(cells.eq(2).text(), 40));
     const day = written ? calendarDay(written[1]!) : null;
     const clock = written ? DateTime.fromFormat(written[2]!, 'HH:mm', { zone: 'UTC' }) : null;
     if (day && clock?.isValid && clock.toFormat('HH:mm') === written![2]) clocks.add(`${day}T${written![2]}:00`);
   }
-  // Pieces delivered at different clocks give no one clock for the parcel.
-  return clocks.size === 1 ? [...clocks][0]! : null;
+  // Pieces delivered at different clocks, or to different people, give no one clock or recipient for the parcel.
+  return { clock: clocks.size === 1 ? [...clocks][0]! : null, recipient: recipients.size === 1 ? [...recipients][0]! : '' };
 }
 
 function weight(text: string | undefined): number | undefined {
@@ -112,9 +114,11 @@ export function parseDpdRu(html: string, raw: string): CarrierResult {
   }
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  let recipient = '';
   if (stage === 'delivered' && current === newest) {
-    const clock = deliveryClock($);
-    if (clock?.startsWith(newest.local_time!)) newest.local_time = clock;
+    const handed = delivery($);
+    recipient = handed.recipient;
+    if (handed.clock?.startsWith(newest.local_time!)) newest.local_time = handed.clock;
   }
   const due = calendarDay(shipment.get('Дата доставки') ?? '');
   const expected = due && stage && !['delivered', 'returned', 'exception'].includes(stage) && due >= newest.local_time!.slice(0, 10) ? due : null;
@@ -129,6 +133,7 @@ export function parseDpdRu(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: expected,
     ...(service ? { service_name: service } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
     ...(destination ? { receiver_address: destination } : {}),
     ...(kilograms ? { weight_kg: kilograms } : {}),
     events: events.slice(0, MAX_EVENTS),

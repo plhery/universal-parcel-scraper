@@ -1,7 +1,7 @@
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, PlannedEvent } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/index.js';
 import { sarjakStage } from './status.js';
 
@@ -157,6 +157,14 @@ function currentMilestone(containers: readonly SarjakContainer[]): CarrierEvent 
   return candidates.map((event, order) => ({ event, order })).sort(newestFirst)[0]?.event;
 }
 
+/** The country of the port the milestones call the destination, "Alexandria,EG", when the containers share one. */
+function destinationCountry(containers: readonly SarjakContainer[]): string | null {
+  const countries = new Set(containers.flatMap(({ events, planned }) => [...events, ...planned])
+    .filter(({ description }) => description === 'Reached Destination')
+    .map(({ location }) => countryCode(/,\s*([A-Z]{2})$/.exec(location ?? '')?.[1])));
+  return countries.size === 1 ? [...countries][0]! : null;
+}
+
 /** The shipment from its containers' milestones, the newest first, with the ones still ahead. */
 export function sarjakResult(containers: readonly SarjakContainer[]): CarrierResult {
   // A booking's containers share their vessel's milestones: each is kept once.
@@ -174,10 +182,12 @@ export function sarjakResult(containers: readonly SarjakContainer[]): CarrierRes
   const newest = events[0]!;
   const current = currentMilestone(containers);
   const stage = current?.stage as Stage | undefined;
+  const country = destinationCountry(containers);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    ...(country ? { destination_country: country } : {}),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
     ...(planned.length ? { planned_events: planned } : {}),
   };

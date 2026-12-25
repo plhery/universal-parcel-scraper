@@ -49,8 +49,8 @@ function wallClock(text: string): string | null {
 
 /**
  * The value next to one label in a list of the page, or '' without one or
- * with the page's blank. The lists also name the shipper, the references and
- * the delivering service center; only the labels asked for are read.
+ * with the page's blank. The lists also give the references and the
+ * delivering service center; only the labels asked for are read.
  */
 function labelled($: CheerioAPI, scope: string, label: string): string {
   const items = $(`${scope} li.ae-result-list--item`)
@@ -169,6 +169,7 @@ export function parseAveritt(html: string, rawNumber: string): CarrierResult {
   const settled = headline !== null && (SETTLED.has(headline.stage) || !scanned);
   const decided = settled ? headline : scanned ? { stage: scanned.stage as Stage, source: scanned.stage_source! } : null;
   const weight = weightOf($);
+  const shipper = labelled($, '#pickup-information', 'Shipper Name:');
   const recipient = labelled($, '#delivery-information', 'Consignee Name:');
   const town = labelled($, '#delivery-information', 'Delivery Point:');
   const taker = decided?.stage === 'delivered' ? labelled($, '#delivery-information', 'Delivery Name:') : '';
@@ -179,6 +180,7 @@ export function parseAveritt(html: string, rawNumber: string): CarrierResult {
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
+    ...(shipper ? { sender_name: shipper } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(taker ? { signed_by: taker } : {}),

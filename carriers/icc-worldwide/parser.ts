@@ -160,9 +160,9 @@ function deliveryOf(status: Cheerio<AnyNode>, names: string[]): Delivery | null 
   return delivery && { ...delivery, receiver: clean(receivers.join(' '), 120) };
 }
 
-/** The consignee the detailed report names, and the town under the name. */
-function consigneeOf($: CheerioAPI, report: Cheerio<AnyNode>): { name: string; town: string } {
-  const box = report.find('.cust-info-row .info-box').filter((_, item) => clean($(item).find('p').first().text(), 40) === 'Consignee').first();
+/** The customer or the consignee the detailed report names, and the town under the name. */
+function partyOf($: CheerioAPI, report: Cheerio<AnyNode>, label: 'Customer' | 'Consignee'): { name: string; town: string } {
+  const box = report.find('.cust-info-row .info-box').filter((_, item) => clean($(item).find('p').first().text(), 40) === label).first();
   const span = box.find('span').first().clone();
   const name = clean(span.find('strong').first().text(), 120);
   span.find('p, strong').remove();
@@ -241,9 +241,9 @@ function shownNumber(block: Cheerio<AnyNode>): string {
  * destination and, once delivered, the receiver's name and the delivery's day
  * and time, then a detailed report with the customer, the consignee and a row
  * per checkpoint, newest first. A number without a shipment gets the
- * summary's "Record not found" with no number. The consignee's name and town
- * and the receiver's name are read; the customer, origin and destination are
- * not.
+ * summary's "Record not found" with no number. The consignee's name and town,
+ * the customer's name and the receiver's are read; the origin and destination
+ * are not.
  */
 export function parseIccWorldwide(html: string, rawNumber: string): CarrierResult {
   const number = normalizeIccWorldwideNumber(rawNumber);
@@ -277,7 +277,9 @@ export function parseIccWorldwide(html: string, rawNumber: string): CarrierResul
 
   // The customer's and the consignee's names, and the receiver's on a delivery, are left out of the wording that stages a row.
   const names = reports.find('.cust-info-row strong').toArray().map((name) => clean($(name).text(), 120));
-  const consignee = consigneeOf($, reports);
+  const consignee = partyOf($, reports, 'Consignee');
+  // The customer the parcel leaves from; a shopper who books their own parcel is no sender.
+  const customer = partyOf($, reports, 'Customer').name;
   const delivery = deliveryOf(statuses, names);
   const scanned = history($, reports, namePatterns(names));
   const deliveredRow = scanned.some(({ event }) => event.stage === 'delivered');
@@ -304,6 +306,7 @@ export function parseIccWorldwide(html: string, rawNumber: string): CarrierResul
     ...partnerOf($, statuses, number),
     ...(consignee.name ? { receiver_name: consignee.name } : {}),
     ...(consignee.town ? { receiver_address: consignee.town } : {}),
+    ...(/\p{L}/u.test(customer) && customer !== consignee.name ? { sender_name: customer } : {}),
     ...(decided?.stage === 'delivered' && delivery?.receiver ? { signed_by: delivery.receiver } : {}),
     ...(scanned.length ? {} : { summary_only: true }),
     events,

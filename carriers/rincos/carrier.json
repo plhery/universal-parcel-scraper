@@ -31,7 +31,8 @@
     "location",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.rincos.asia/out/TraceInfo_kr.do?SCGBN=20&P_VAL={trackingNumber}",
@@ -55,11 +56,10 @@
       "delivery_partner",
       "delivery_tracking_number",
       "destination_country",
-      "recipient_name"
-    ],
-    "discarded": [
+      "recipient_name",
       "sender_name"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

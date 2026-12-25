@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -10,7 +11,7 @@ import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { speedyDeliveryPartner, speedyReplyShape } from '../speedy/parser.js';
 import { speedyPlace } from '../speedy/place.js';
-import { SPEEDY_RETURN } from '../speedy/status.js';
+import { CONTENTS_CHECK_CODES, SPEEDY_RETURN } from '../speedy/status.js';
 import { dpdRoOperation, dpdRoPhase } from './status.js';
 
 export const PROVIDER = 'DPD Romania';
@@ -59,9 +60,12 @@ export function parseDpdRoReply(status: number, body: string, rawNumber: string)
   return parseDpdRo(payload, rawNumber);
 }
 
-/** The "Expected Delivery Date: DD.MM.YYYY" note on a scan, as an ISO day. Other notes are dropped. */
+const comments = (row: Record<string, unknown> | undefined) =>
+  (Array.isArray(row?.comments) ? row.comments.slice(0, 20) : []).filter(isRecord);
+
+/** The "Expected Delivery Date: DD.MM.YYYY" note on a scan, as an ISO day. */
 function estimateOf(row: Record<string, unknown>): string | null {
-  for (const comment of (Array.isArray(row.comments) ? row.comments.slice(0, 20) : []).filter(isRecord)) {
+  for (const comment of comments(row)) {
     const match = /^Expected Delivery Date:\s*(\d{2})\.(\d{2})\.(\d{4})$/i.exec(paddedDate(clean(comment.text, 64)));
     if (match) return `${match[3]}-${match[2]}-${match[1]}`;
   }
@@ -78,7 +82,7 @@ function predictWindowOf(scan: Scan, newest: number): string | null {
   if (scan.event.provider_code !== PREDICT || !scan.event.time) return null;
   const sent = DateTime.fromISO(scan.event.time, { setZone: true });
   if (!sent.isValid) return null;
-  for (const comment of (Array.isArray(scan.row.comments) ? scan.row.comments.slice(0, 20) : []).filter(isRecord)) {
+  for (const comment of comments(scan.row)) {
     const match = PREDICT_WINDOW.exec(clean(comment.text, 32));
     if (!match) continue;
     const ends = sent.set({ hour: Number(match[3]), minute: Number(match[4]), second: 0, millisecond: 0 });
@@ -92,14 +96,28 @@ function predictWindowOf(scan: Scan, newest: number): string | null {
 // Who took the parcel, as the delivery scan's note names them, masked: "received from: ABC****".
 const RECEIVED_FROM = /^received from:\s*(.+)$/i;
 
-/** The name the newest delivery's note gives for who took the parcel. */
-function signatoryOf(ordered: readonly Scan[]): string {
-  const delivery = ordered.find(scan => scan.event.stage === 'delivered');
-  for (const comment of (Array.isArray(delivery?.row.comments) ? delivery.row.comments.slice(0, 20) : []).filter(isRecord)) {
+/** The name a delivery scan's note gives for who took the parcel. */
+function signatoryOf(delivery: Scan | undefined): string {
+  for (const comment of comments(delivery?.row)) {
     const name = clean(RECEIVED_FROM.exec(clean(comment.text, 200))?.[1], 120);
-    if (name) return name;
+    if (/\p{L}/u.test(name)) return name;
   }
   return '';
+}
+
+// The scan of a parcel prepared for collection. As Speedy's, its notes name the office or locker with a link to
+// the map of offices, and give its address in the note after it.
+const PREPARED = '134';
+const OFFICE_MAP = /^https:\/\/[^/?#]+\/(?:[^?#]*\/)?officesmap/i;
+
+/** The office or locker a scan names: its name, then its address. */
+function officeOf(row: Record<string, unknown> | undefined): string {
+  const notes = comments(row);
+  const at = notes.findIndex(comment => OFFICE_MAP.test(clean(comment.url, 300)));
+  const name = at >= 0 ? clean(notes[at]!.text, 160) : '';
+  const next = notes[at + 1];
+  const address = name && next && !clean(next.url, 300) ? clean(next.text, 200) : '';
+  return [name, address].filter(Boolean).join('\n');
 }
 
 export function parseDpdRo(payload: unknown, rawNumber: string): CarrierResult {
@@ -147,7 +165,13 @@ export function parseMyDpdShipment(payload: unknown, number: string, provider: s
   const estimate = stage && ON_THE_WAY.has(stage)
     ? ordered.map((scan) => predictWindowOf(scan, ordered[0]!.at) ?? estimateOf(scan.row)).find(Boolean) ?? null
     : null;
-  const signatory = signatoryOf(ordered);
+  const delivery = delivered && ordered.find(({ event }) => event === delivered);
+  const signatory = signatoryOf(delivery);
+  // Where the parcel waits, or was collected from when nothing moved it after it was prepared there.
+  const collected = delivery !== undefined && lastMovement(events.slice(ordered.indexOf(delivery) + 1)
+    .filter(event => !CONTENTS_CHECK_CODES.has(event.provider_code ?? ''))) === 'ready_for_pickup';
+  const pickupPoint = stage === 'ready_for_pickup' || collected
+    ? officeOf(ordered.find(({ event }) => event.provider_code === PREPARED)?.row) : '';
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -157,6 +181,7 @@ export function parseMyDpdShipment(payload: unknown, number: string, provider: s
     last_update: events[0]?.time ?? null,
     expected_delivery: estimate,
     ...(delivered ? { delivered_at: delivered.time } : {}),
+    ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(signatory ? { signed_by: signatory } : {}),
     // Parcels for Cyprus, Shein's and Temu's among them, go on to ACS under its own number.
     ...speedyDeliveryPartner(payload.externalCarriermappings, number),

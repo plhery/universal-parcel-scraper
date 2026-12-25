@@ -29,7 +29,8 @@
     "location",
     "provider_code",
     "eta",
-    "service_name"
+    "service_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://ship.midlandtransport.com/Tracking/TrackClientTrackings?TrackingNumber={trackingNumber}&Lang=0",
@@ -60,12 +61,12 @@
       "provider_code",
       "eta",
       "service_name",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
       "sender_name",
       "contact_details",
       "customer_reference",

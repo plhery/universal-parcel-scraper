@@ -1,6 +1,7 @@
 import { ChallengeError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { relayedFields } from '../../core/result/relayed.js';
+import { sinceLastMove } from '../../core/result/courier.js';
+import { leftAt, relayedFields } from '../../core/result/relayed.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
@@ -90,7 +91,10 @@ export function parseHuaqi(html: string, raw: string): CarrierResult {
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as ReturnType<typeof huaqiStage>;
+  // Where the courier left the parcel stands in a row of its own under the delivery, which has no stage.
+  const spot = stage === 'delivered' ? sinceLastMove(events).map((event) => leftAt(sentences.get(event) ?? '')).find(Boolean) : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
-    ...relayedFields(events, stage, (event) => sentences.get(event)), events: events.slice(0, 300) };
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
+    ...(spot ? { delivery_note: spot } : {}), events: events.slice(0, 300) };
 }

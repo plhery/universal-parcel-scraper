@@ -9,7 +9,8 @@ The search returns a job list. The adapter follows only a matching row on the
 carrier's own host and checks the reference again in the shipment details
 before reading the dated messages. The messages include GMT offsets, which
 the adapter keeps in the timestamps. The route's ETA concerns the vessel
-or flight, so it is excluded from the delivery estimate.
+or flight, so it is excluded from the delivery estimate. The weight comes
+without its unit and is left out.
 
 Select **a. hartrodt** explicitly. Run the live checks with the published numbers.
 

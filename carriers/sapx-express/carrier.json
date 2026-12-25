@@ -33,7 +33,10 @@
     "history",
     "provider_code",
     "location",
-    "service_name"
+    "service_name",
+    "signed_by",
+    "courier_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.sapx.id/id/cek-awb/{trackingNumber}",
@@ -65,13 +68,13 @@
       "provider_code",
       "location",
       "service_name",
-      "failed_delivery_reason"
+      "failed_delivery_reason",
+      "signatory",
+      "driver_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "signatory",
-      "driver_name",
       "remarks"
     ],
     "unavailable": [

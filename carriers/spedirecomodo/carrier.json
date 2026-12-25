@@ -26,7 +26,9 @@
   },
   "capabilities": [
     "history",
-    "service_name"
+    "service_name",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://www.spedirecomodo.it/Tracking/GetTracking#TrackingNumber={trackingNumber}",
@@ -51,16 +53,16 @@
       "status",
       "history",
       "scan_times",
-      "service_name"
+      "service_name",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "milestones",
       "courier",
       "origin_town",
-      "destination_town",
       "postcode",
       "piece_count",
-      "weight",
       "dimensions",
       "shipping_label"
     ],

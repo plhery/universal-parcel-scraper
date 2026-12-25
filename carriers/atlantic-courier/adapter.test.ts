@@ -17,7 +17,6 @@ const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_REC
 const rows = (result: ReturnType<typeof parseAtlanticCourier>) =>
   result.events!.map(event => [event.time ?? event.local_time, event.location ?? null, event.description, event.stage ?? null]);
 // The partner's forwarding number.
-const FORWARDING = /00000000000000/;
 const ROW = (clock: string, activity: string, place: string) => `<tr><td>${clock}</td><td>${activity}</td><td>${place}</td></tr>`;
 const HEADINGS = /(<td style="color:#dc291e;font-weight:600;">Location<\/td>\s*<\/tr>)[\s\S]*?(<\/table>)/;
 const withRows = (html: string, ...lines: string[]) => html.replace(HEADINGS, (_, heading: string, end: string) => `${heading}${lines.join('')}${end}`);
@@ -44,7 +43,7 @@ describe('Atlantic International Express tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery abroad: scans in India on India’s clock, the partner’s as wall clocks, the names and no forwarding number', () => {
+  it('reads a delivery abroad: scans in India on India’s clock, the partner’s as wall clocks, and the names', () => {
     const result = parseAtlanticCourier(page('delivered'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Proof of Delivery', last_update: null, last_update_local: '2026-10-09T10:25:00',
@@ -74,9 +73,6 @@ describe('Atlantic International Express tracking adapter', () => {
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(result).not.toHaveProperty('summary_only');
-    for (const name of ['delivered', 'in-transit']) {
-      expect(JSON.stringify(parseAtlanticCourier(page(name), NUMBER)), name).not.toMatch(FORWARDING);
-    }
     // Before the delivery, the consignee is read and no one has signed.
     expect(parseAtlanticCourier(page('in-transit'), NUMBER)).toMatchObject({ receiver_name: 'SAMPLE CONSIGNEE' });
     expect(parseAtlanticCourier(page('in-transit'), NUMBER)).not.toHaveProperty('signed_by');
@@ -172,6 +168,15 @@ describe('Atlantic International Express tracking adapter', () => {
       expect(named(signer, 'Delivered'), signer).toEqual(['Delivered', 'delivered', null]);
     }
     expect(parseAtlanticCourier(signedBy(page('delivered'), 'SAMPLE SIGNER'), NUMBER).signed_by).toBe('SAMPLE SIGNER');
+  });
+
+  it('reads the partner’s number without its name, and none from an empty, zeroed or repeated one', () => {
+    const forwarded = (value: string) => parseAtlanticCourier(page('in-transit').replace('00000000000000', value), NUMBER);
+    expect(forwarded('31234567890123')).toMatchObject({ delivery_tracking_number: '31234567890123' });
+    expect(forwarded('31234567890123')).not.toHaveProperty('delivery_carrier');
+    for (const value of ['', '00000000000000', 'NA', 'PENDING', NUMBER, 'DPD 31234567890123']) {
+      expect(forwarded(value), value).not.toHaveProperty('delivery_tracking_number');
+    }
   });
 
   it('reads the destination country, by its code when the page gives one or its name reads as one', () => {

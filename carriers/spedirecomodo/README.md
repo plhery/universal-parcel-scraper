@@ -21,8 +21,9 @@ with partner couriers. Tracked through its public tracking page.
 - Rows carry a wall clock and a status, SpedireComodo's own steps and those it copies from the courier, with no code
   or place. Times are returned as `local_time` for the facade to date in Italy.
 - The courier shows only as a logo, so the result names no delivery partner.
-- The block names the sender's and the recipient's towns and postcodes, and its script holds the order's key for
-  printing its label. None of it is read.
+- The block names the recipient's town and postcode, `receiver_address`, and the weight of an order of one parcel,
+  `weight_kg`; under several parcels nothing says whose weight it is. The sender's town, and the order's key for
+  printing its label in the block's script, are not read.
 
 ## Limitations
 

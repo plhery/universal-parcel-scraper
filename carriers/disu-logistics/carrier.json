@@ -30,7 +30,11 @@
     "history",
     "location",
     "provider_code",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by",
+    "courier_name",
+    "courier_phone",
+    "pickup_point"
   ],
   "portal": {
     "searchUrl": "http://www.d-exp.cn/",

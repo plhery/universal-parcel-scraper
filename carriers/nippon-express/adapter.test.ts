@@ -58,7 +58,7 @@ describe('Nippon Express tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the list’s row as a summary dated in Tokyo, without the session, the token or the days without a year', () => {
+  it('reads the list’s row as a summary dated in Tokyo, without the session, the token, the acceptance day or a designated day that has passed', () => {
     const result = parse(page('transit'));
     expect(result).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
@@ -66,6 +66,15 @@ describe('Nippon Express tracking adapter', () => {
       service_name: '国内航空貨物', timezone: 'Asia/Tokyo', summary_only: true, events: [],
     });
     for (const kept of ['SYNTHETIC', 'A01', '10/13', '10/15', '2026-10-13', '2026-10-15']) expect(JSON.stringify(result), kept).not.toContain(kept);
+  });
+
+  it('gives the designated delivery day in the year nearest the lookup, while it is ahead of a parcel in transit', () => {
+    const planned = (day: string, now: number, html = page('transit')) => parse(html.replace('10/15', day), TRANSIT, now).expected_delivery;
+    expect(planned('10/15', Date.UTC(2026, 9, 14, 12))).toBe('2026-10-15');
+    expect(planned('10/15', Date.UTC(2026, 9, 14, 15, 1))).toBe('2026-10-15');
+    expect(planned('1/2', Date.UTC(2026, 11, 30))).toBe('2027-01-02');
+    for (const day of ['12/30', '2/30', '&nbsp;', '***', '10/15 AM']) expect(planned(day, Date.UTC(2027, 0, 2)), day).toBeNull();
+    expect(planned('10/15', Date.UTC(2026, 9, 14, 12), page('transit').replace('配達店へ輸送中です。', '新しい状況です。'))).toBeNull();
   });
 
   it('keeps a status the map does not know, unstaged, and a status without its clock undated', () => {

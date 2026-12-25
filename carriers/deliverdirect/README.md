@@ -36,13 +36,14 @@ and takes a prefix no firm is known to own, since nothing then names another car
 - The table writes the date day first and the graphic list writes it month first, under a label that names the month.
   Each table clock must be one of the list's, which catches a page whose day order has changed.
 - The flight column is left out. It repeats the booked leg on rows before the parcel flies, and no event field holds it.
+- The pick-up's wording holds the estimated delivery day, month first. It is told while the parcel is on its way and no
+  later scan has passed it.
 - When a page has no table, as Kart2Door's has not, the list is read. Only its newest item names a code, so the other
   items are staged by their wording.
 
 ## Limitations
 
-- No delivery estimate, weight or proof of delivery: the estimate is part of the pick-up wording, and the proof sits
-  behind a postcode check.
+- No proof of delivery, which sits behind a postcode check, and no weight, which the table writes without a unit.
 
 ## Numbers
 

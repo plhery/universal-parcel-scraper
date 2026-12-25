@@ -17,8 +17,8 @@ const reply = (body: string, status = 200) => new Response(body, { status, heade
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const rows = (result: ReturnType<typeof parseOakHarbor>) =>
   result.events!.map(event => [event.local_time, event.location ?? null, event.description, event.stage ?? null]);
-// The references, parties, terminals' addresses and phone numbers, the signer and the documents form.
-const PRIVATE = /4455667|SAMPLE-778|PO-0001|SAMPLE SUPPLY|00001|Sample Way|Example Road|555|Enter Email/i;
+// The references, the shipper's town, terminals' addresses and phone numbers, the signer and the documents form.
+const PRIVATE = /4455667|SAMPLE-778|PO-0001|00001|Sample Way|Example Road|555|Enter Email/i;
 
 describe('Oak Harbor tracking adapter', () => {
   it('posts the whole PRO once to the tracing page’s action through the supplied transport and records the step', async () => {
@@ -39,11 +39,11 @@ describe('Oak Harbor tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the trace history newest first, as wall clocks, with the consignee and signer, without phone numbers or the shipper', () => {
+  it('reads the trace history newest first, as wall clocks, with the shipper, consignee and signer, without phone numbers', () => {
     const result = parseOakHarbor(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-12T14:41:00', expected_delivery: null,
-      receiver_name: 'EXAMPLE FARM STORE', receiver_address: 'FICTIONVILLE, OR 00002', signed_by: 'SAMPLE SIGNER' });
+      sender_name: 'SAMPLE SUPPLY CO', receiver_name: 'EXAMPLE FARM STORE', receiver_address: 'FICTIONVILLE, OR 00002', signed_by: 'SAMPLE SIGNER' });
     expect(rows(result)).toEqual([
       ['2026-03-12T14:41:00', 'Fictionville, OR', 'Delivered Signature-SAMPLE SIGNER', 'delivered'],
       ['2026-03-12T08:05:00', 'Testburg, OR', 'Dispatched for delivery', 'out_for_delivery'],
@@ -58,7 +58,8 @@ describe('Oak Harbor tracking adapter', () => {
       ['2026-03-09T15:55:00', 'Exampleton, WA', 'Picked Up', 'accepted'],
     ]);
     expect(result.events!.every(event => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    for (const field of ['summary_only', 'delivered_at', 'sender_name']) expect(result).not.toHaveProperty(field);
+    for (const field of ['summary_only', 'delivered_at']) expect(result).not.toHaveProperty(field);
+    expect(parseOakHarbor(page('delivered').replace('SAMPLE SUPPLY CO', ''), DELIVERED)).not.toHaveProperty('sender_name');
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
       expect(JSON.stringify(parseOakHarbor(page(name), number)), name).not.toMatch(PRIVATE);
     }

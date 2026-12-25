@@ -22,7 +22,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_name",
+    "receiver_address",
+    "signed_by",
+    "eta"
   ],
   "portal": {
     "searchUrl": "https://scm.relayexpress.in/DocketTrack",
@@ -36,10 +40,13 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "eta"
     ],
     "discarded": [
-      "recipient",
       "proof_of_delivery"
     ],
     "unavailable": []

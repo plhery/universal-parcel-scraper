@@ -41,8 +41,10 @@ their town, province or state and postal code. Rows labelled "Status" or "Delive
 value for the row above them, such as a return's reason or where the package was left: it goes
 in brackets after that row's wording, and so does the reason an "Exception" row prints in its place
 column. The town, province or state and postal code under "To" are
-the recipient's. The "Expected By" and "Estimated Delivery Date" estimates are not read, nor are
-the origin, pieces and weight.
+the recipient's, the weight is in pounds, and a delivery's "Delivered To" is also the
+`delivery_note`. The "Expected By" or "Estimated Delivery Date" day has no year: it is the first
+such day from the newest scan's on, and is not told once the package is delivered or returned or
+a scan has passed it. The origin and pieces are not read.
 
 The tracker's Sucuri firewall refuses whole countries with HTTP 403: Germany, Switzerland, the
 Netherlands, Italy, Japan, Australia and Brazil among others, while the United States, Canada

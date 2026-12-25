@@ -36,6 +36,8 @@ const FAILED = /^Server was unable to process request\./;
 const UNKNOWN = /^Server was unable to process request\. ---> Index was out of range\./;
 // "8/30/2013 5:31:00 PM": month, day and year, then a twelve-hour clock.
 const DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))? ([AP]M)$/;
+// How a departure's comment ends, "1 74.0 K": the pieces and their weight in kilos. The Weight column has no unit.
+const LOADED = /\s\d{1,4}\s(\d{1,5}(?:\.\d{1,2})?)\sK$/;
 const CHALLENGE = /cf-chl|cf-turnstile|_Incapsula_Resource|<title>\s*(?:Access Denied|Just a moment|Attention Required)/i;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -80,7 +82,8 @@ function answerOf(body: string): string {
 /**
  * The page method's reply for one air waybill: its checkpoints in the table's order, newest first, at their stations'
  * wall clocks, each at its station, staged by its checkpoint's name. The order is kept rather than sorted, since the
- * stations' clocks run in different zones. Flights, pieces, weights and comments are not kept.
+ * stations' clocks run in different zones. The weight is the one the newest comment ends with. Flights,
+ * pieces and the rest of the comments are not kept.
  */
 export function parseSkyworldReply(body: string, raw: string): CarrierResult {
   normalizeSkyworldNumber(raw);
@@ -98,11 +101,13 @@ export function parseSkyworldReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  let weight = 0;
   for (const row of rows) {
-    const cells = $(row).children('td').toArray().map((cell) => clean($(cell).text(), 200));
+    const cells = $(row).children('td').toArray().map((cell) => clean($(cell).text(), 500));
     if (cells.length !== COLUMNS.length) throw new SchemaError(CARRIER, `${PROVIDER} returned a checkpoint it cannot read`);
     const [checkpoint, station, stationDate] = cells as [string, string, string];
     if (!checkpoint || !stationDate) throw new SchemaError(CARRIER, `${PROVIDER} returned a checkpoint without its name or date`);
+    weight ||= Number(LOADED.exec(cells.at(-1)!)?.[1] ?? 0);
     const localTime = wallClock(stationDate);
     const location = clean(station, 60);
     const key = JSON.stringify([localTime, checkpoint, location]);
@@ -124,6 +129,7 @@ export function parseSkyworldReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(weight && { weight_kg: weight }),
     events,
   };
 }

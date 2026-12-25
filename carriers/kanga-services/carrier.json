@@ -26,7 +26,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://web.kanga.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
@@ -45,12 +47,12 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "sender_name",
+      "driver_name"
     ],
     "discarded": [
       "customer_reference",
-      "sender_name",
-      "driver_name",
       "delivered_at"
     ],
     "unavailable": [

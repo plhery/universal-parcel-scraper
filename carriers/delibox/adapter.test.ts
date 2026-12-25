@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { parseDelibox } from './parser.js';
@@ -15,6 +16,18 @@ describe('Delibox public tracking', () => {
     expect(result.events?.map(event => event.description)).toEqual(['배송완료', '배송출발', 'TC 입고', 'HUB 입고', '집하', '주문']);
     expect(result.events?.[0]).toMatchObject({ description: '배송완료', location: '강서화곡' });
     expect(result.events?.at(-1)?.location).toBeUndefined();
+  });
+
+  it('names the courier of the round or the delivery, and no depot worker or scanner', () => {
+    const row = (status: string, worker: string) => `<tr><td>2026-06-15 1${status.length}:00</td><td>${status}</td><td>${worker}</td><td>[예시] 안내</td></tr>`;
+    const table = (...rows: string[]) => fixture('delivered').replace(/<tbody>[\s\S]*?<\/tbody>/, `<tbody>${rows.join('')}</tbody>`);
+    const courier = (...rows: string[]) => parseDelibox(table(...rows), NUMBER);
+    const away = courier(row('집하', '고정스캐너'), row('배송출발', '예시기사 '));
+    expect(away).toMatchObject({ current_stage: 'out_for_delivery', courier_name: '예시기사' });
+    expect(viewerText(away)).not.toContain('예시기사');
+    expect(courier(row('집하', '고정스캐너'), row('배송완료', '예시기사'))).toMatchObject({ current_stage: 'delivered', courier_name: '예시기사' });
+    for (const worker of ['', ' ', '고정스캐너']) expect(courier(row('배송출발', worker))).not.toHaveProperty('courier_name');
+    expect(courier(row('HUB 입고', '예시작업자'))).not.toHaveProperty('courier_name');
   });
 
   it('keeps the zoneless wall clocks as local times without an instant', () => {

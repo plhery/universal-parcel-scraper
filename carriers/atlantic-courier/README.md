@@ -35,9 +35,9 @@ scans its tracker relays. Tracked through the lookup its tracking page makes.
 - The consignee's name is read as `receiver_name`. Once delivered, the `Signing for` name, else
   the name after a partner's `signed by` or `received by`, is read as `signed_by`. Scans keep
   these names in their wording and are staged without them.
-- The summary shows the partner's forwarding number as `Fwd No`, without naming the partner. The
-  relayed scans name it at most in passing, and the one seen, DPD, runs several national networks,
-  so the forwarding number is not kept and there is no hand-off.
+- The summary's `Fwd No` is the partner's number, read as `delivery_tracking_number`. It comes
+  without the partner's name: the relayed scans name it at most in passing, and the one seen, DPD,
+  runs several national networks, so `delivery_carrier` is not set.
 
 ## Limitations
 

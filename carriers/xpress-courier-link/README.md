@@ -32,7 +32,7 @@ rule offers ECL. The adapter takes 5 to 30 letters and digits.
 
 - Scans are staged by their whole wording. Clocks are wall clocks without an offset, kept local;
   scans abroad may be in Pakistan's time or the place's.
-- The card names the shipper and the consignee; neither is read. The destination's country is read
+- The card's names of the shipper and the consignee are read. The destination's country is read
   from the route. The booking date is not read: on the sample it is later than every scan.
 
 ## Links

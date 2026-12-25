@@ -31,8 +31,8 @@ own search form.
 - Clocks are wall clocks without a zone, read in Dutch time.
 - The recipient's box gives `receiver_name` and `receiver_address`, and the progress rail names
   whoever took the parcel, which becomes `signed_by`. A scan keeps that name when its status
-  gives it; the words before it stage the scan. The sender, references, unit descriptions and
-  contact details are never read.
+  gives it; the words before it stage the scan. The sender's box beside it gives `sender_name`
+  alone. The sender's address, references, unit descriptions and contact details are never read.
 - No recognition: every lookup needs the postcode.
 
 ## Numbers

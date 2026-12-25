@@ -26,7 +26,9 @@
     "history",
     "location",
     "eta",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.laposte.fr/outils/suivre-vos-envois?code={trackingNumber}",
@@ -45,12 +47,11 @@
       "status",
       "history",
       "location",
-      "eta"
-    ],
-    "discarded": [
+      "eta",
       "recipient_name",
       "recipient_address"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [],

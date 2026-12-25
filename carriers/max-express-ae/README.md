@@ -24,7 +24,7 @@ cash-on-delivery and cheque collection work, and sends shipments abroad. Its sit
   FyNEX's tracker returns it. The live check covers the request and the not-found answer.
 - Scans are staged by their whole wording; the recorded wordings are FyNEX's on the same build.
   Clocks are wall clocks without an offset, kept local.
-- A delivery scan's "Received By" and who took the shipment are cut off and never read. The
+- The name after a delivery scan's "Received By" is cut from its wording and read as `signed_by`. The
   destination's country, the shipment type and the weight are read; the origin, the pieces and the
   progress rail are not.
 
