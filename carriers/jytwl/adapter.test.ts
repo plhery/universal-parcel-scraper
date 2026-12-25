@@ -93,6 +93,27 @@ describe('JYTWL tracking adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/signperson|customer_code/);
   });
 
+  it('reads the rows copied from CTT Express, in Spanish and placed nowhere, on Spain’s clock', () => {
+    const payload = JSON.parse(own('delivered.json'));
+    const [record] = payload[0].data;
+    const row = (track_content: string, track_date: string) => ({ ...record.trackDetails[0], track_kind: '', track_location: '',
+      track_content, track_date, track_signdate: '', track_createdate: '2026-07-24 14:00:00' });
+    record.consigneeCountry = 'ES';
+    record.trackDetails = [
+      row('Entregado,Ya hemos entregado tu envío.', '2026-07-22 15:30:00'),
+      row('En reparto,Tu envío está en reparto, se entregará en el día de hoy.', '2026-07-22 09:20:00'),
+      row('已交服务商(Handed over to local agent)', '2026-07-20 21:10:00'),
+      row('Electronic shipment information received', '2026-07-14 18:20:00'),
+    ];
+    const events = parseHualeiTrack(payload, NUMBER, JYTWL, READ_AT)!.events!;
+    expect(events.map((event) => [event.time, event.time_zone, event.time_zone_basis, event.stage])).toEqual([
+      ['2026-07-22T15:30:00+02:00', 'Europe/Madrid', 'carrier', 'delivered'],
+      ['2026-07-22T09:20:00+02:00', 'Europe/Madrid', 'carrier', 'out_for_delivery'],
+      ['2026-07-20T21:10:00+08:00', undefined, undefined, 'in_transit'],
+      ['2026-07-14T18:20:00+08:00', undefined, undefined, 'registered'],
+    ]);
+  });
+
   it('names the pick-up point Posti’s rows are placed at, while the parcel waits there and once it was collected', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(own('delivered.json')));
     const result = await adapter(environment(fetcher)).track({ number: NUMBER });

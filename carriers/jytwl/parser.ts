@@ -1,19 +1,24 @@
-import type { HualeiRow, HualeiTenant } from '../gzyl/hualei.js';
+import type { HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
 import { isJytwlFlightForecast, jytwlEnglish, jytwlStage } from './status.js';
 
 export const PROVIDER = 'JYTWL';
 export const JYTWL_ORIGIN = 'http://118.195.157.162:8082';
 
 const CHINESE = /\p{Script=Han}/u;
+// CTT Express's words as the Spanish line copies them: "En reparto,Tu envío está en reparto, …".
+const SPANISH = /[áéíóú]|\b(?:entrega|reparto|enviado|recogid[ao])/i;
+const SPAIN: HualeiZoneClock = { zone: 'Europe/Madrid', basis: 'carrier' };
 
 /**
  * A row's clock. The line's own rows, with a kind code, placed in Chinese or nowhere, or worded in
  * Chinese, are on the platform's Beijing clock. The rows it copies from abroad, worded in English
  * or Finnish at a place written in Latin letters, keep that place's wall clock: the exchange
- * office's and the Dutch customs rows, the arrival notice at Amsterdam and Posti's scans.
+ * office's and the Dutch customs rows, the arrival notice at Amsterdam and Posti's scans. CTT
+ * Express's, worded in Spanish and placed nowhere, are on Spain's: a round starts in its morning.
  */
-export function jytwlClock({ code, content, location }: HualeiRow): 'platform' | 'wall' {
+export function jytwlClock({ code, content, location }: HualeiRow): 'platform' | 'wall' | HualeiZoneClock {
   const place = location.trim();
+  if (!code && !place && !CHINESE.test(content) && SPANISH.test(content)) return SPAIN;
   return code || !place || CHINESE.test(place) || CHINESE.test(content) ? 'platform' : 'wall';
 }
 
