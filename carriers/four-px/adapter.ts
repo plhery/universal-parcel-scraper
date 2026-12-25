@@ -6,7 +6,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { partnerNumberOwner } from '../../core/catalog/partners.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
-import { roundCourierFields } from '../../core/result/courier.js';
+import { roundCourierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { countryCode, countryTimeZone, firstOccurrence, isoTime } from '../../core/time/index.js';
@@ -293,6 +293,19 @@ function collectedByPartner(events: CarrierEvent[]): CarrierEvent[] {
     ? { ...event, stage: 'in_transit', stage_source: 'carrier_map' } : event));
 }
 
+// The steps after which an earlier delivery's signer is no longer the parcel's.
+const WENT_ON: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'failed_attempt']);
+
+/**
+ * Whether the point named just before the scan at `named`, of scans newest first, is where the parcel waits or was
+ * collected: it has not moved since, or its only wait came after. DPD names the shop at the missed delivery already.
+ */
+function waitsAt(scans: readonly CarrierEvent[], named: number): boolean {
+  const moved = sinceLastMove(scans).length;
+  const waits = (part: readonly CarrierEvent[]) => part.some((scan) => scan.stage === 'ready_for_pickup');
+  return named <= moved || (waits(scans.slice(0, moved)) && !waits(scans.slice(moved)));
+}
+
 // 4PX can write a US partner's postcode twice at the end of the place: "Example Town,CA,90058 90058".
 const DOUBLED_POSTCODE = /(^|[\s,])(\d{4,10}) \2$/;
 
@@ -308,8 +321,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   if (item.tracks.length > 500) throw new SchemaError('4PX', '4PX returned excessive tracking history');
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
-  let pickupPoint: string | undefined;
-  let signedBy: string | undefined;
+  let pickupPoint: { name: string; at: number } | undefined;
+  let signer: { name: string; at: number } | undefined;
   const facility = facilityZone(item.tracks);
   const stamped = stampedZone(item.tracks, facility);
   const copies = utcCopies(item.tracks);
@@ -329,12 +342,13 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     if (copies.has(twin(clean(raw.tkDateStr, 64), raw))) continue;
     const shop = shopRecord(wording);
     if (shop) {
-      pickupPoint ??= shop.point;
+      if (shop.point) pickupPoint ??= { name: shop.point, at: events.length };
       continue;
     }
     const point = clean(SIGNED_BY_POINT.exec(wording)?.[1], 120);
-    if (point) pickupPoint ??= point;
-    else signedBy ||= clean(SIGNER.exec(wording)?.[1], 160);
+    const signedBy = clean(SIGNER.exec(wording)?.[1], 160);
+    if (point) pickupPoint ??= { name: point, at: events.length };
+    else if (signedBy) signer ??= { name: signedBy, at: events.length };
     const description = clean(wording.replace(SIGNER, '').replace(QUALIFIER, ''), 500);
     if (!description) throw new SchemaError('4PX', '4PX returned an empty scan');
     if (INTERNAL_ONLY.test(description)) continue;
@@ -369,6 +383,10 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     ? { status: 'in_transit' as const, stage: 'in_transit' as const, source: 'carrier_map' }
     : DELIVERED.has(latest.provider_code ?? '') && latest.stage === AT_POINT.stage ? AT_POINT
     : fourPxStatus(latest.provider_code ?? '', latest.description);
+  // A note, or a partner's record of the data written late, leaves the parcel where the scan before it put it.
+  const stands = scans.find((scan) => scan.stage && scan.stage !== 'registered' && scan.stage !== 'pending')?.stage;
+  const signedBy = stands === 'delivered' && signer && !scans.slice(0, signer.at).some((scan) => WENT_ON.has(scan.stage ?? '')) ? signer.name : '';
+  const point = pickupPoint && (stands === 'ready_for_pickup' || stands === 'delivered') && waitsAt(scans, pickupPoint.at) ? pickupPoint.name : '';
   return {
     status: classified?.status ?? 'unknown',
     ...(classified ? { current_stage: classified.stage, current_stage_source: classified.source } : {}),
@@ -377,8 +395,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     ...(classified?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(partner ? { delivery_carrier: partner } : {}),
-    ...(classified?.stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
-    ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(point ? { pickup_point: point } : {}),
     // The courier a partner in China names on the round; the round of a parcel that went back is its sender's.
     ...(scans.some(({ stage }) => stage === 'returned') ? {} : roundCourierFields(scans)),
     ...(own !== number && /^4PX\d{13}CN$/.test(own) ? { canonical_tracking_number: own } : {}),

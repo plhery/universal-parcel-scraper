@@ -586,6 +586,34 @@ describe('4PX result projection', () => {
     expect(result.events?.some((event) => event.description?.includes(';'))).toBe(false);
   });
 
+  it('tells neither the point a parcel has not reached or has left nor who signed for an earlier delivery', () => {
+    const payload = atShop();
+    const [taken, handed, record, missed, ...before] = payload.data[0].tracks;
+    const row = (tkCode: string, tkDesc: string) => ({ ...missed, tkCode, tkDesc, tkDateStr: '2026-03-28 16:00:00' });
+    const read = (...tracks: unknown[]) => {
+      payload.data[0].tracks = [...tracks, ...before];
+      return normalizeCarrierResult(parse(payload, NUMBER));
+    };
+    const depot = row('', 'Your parcel arrived at our delivery depot'), round = row('FPX_D_FAD', 'Your parcel is out for delivery');
+    const signed = row('FPX_S_OK', 'ENTREGADO DNI:PRIVATE1 NOMBRE:EXAMPLE PERSON'), delivered = row('FPX_S_OK', 'ENTREGADO');
+    const point = 'example shop, exampletown';
+    // Named at the missed delivery, before the parcel is there; then waiting, by way of the depot too, and collected.
+    expect(read(record, missed)).toMatchObject({ current_stage: 'failed_attempt' });
+    expect(read(record, missed)).not.toHaveProperty('pickup_point');
+    expect(read(taken, handed, depot, record, missed).pickup_point).toBe(point);
+    expect(read(delivered, taken, record, missed).pickup_point).toBe(point);
+    expect(read(row('', 'Facilitada solución por el cliente'), taken, record, missed).pickup_point).toBe(point);
+    // Sent on from there, on another round, and delivered or waiting elsewhere after that.
+    for (const left of [[depot], [round], [delivered, depot], [{ ...taken, tkDateStr: '2026-03-29 10:00:00' }, depot]]) {
+      expect(read(...left, taken, record, missed), left[0]!.tkDesc).not.toHaveProperty('pickup_point');
+    }
+    expect(read(signed).signed_by).toBe('EXAMPLE PERSON');
+    for (const next of [depot, round, missed]) {
+      expect(read(delivered, next, signed), next.tkDesc).toMatchObject({ current_stage: 'delivered' });
+      expect(read(delivered, next, signed), next.tkDesc).not.toHaveProperty('signed_by');
+    }
+  });
+
   it('never shows a pickup-shop record as a scan, even as the newest uncoded one', () => {
     const newest = (tkDesc: string) => {
       const payload = fixture();

@@ -99,7 +99,7 @@ before keeps its stage. Other unknown codes stay unstaged. A partner's qualifier
 underscore at the end of a wording, as DPD's (`…_nabn`), is dropped. A
 partner's pickup-shop record relayed in place of a wording (the shop's fields,
 then `_store_type;pudo_id;pudo_name;…`) is no scan: its shop name and town are
-the pickup point. NZ Post's internal record, relayed with its event code first
+the pickup point once the parcel is there, until it moves on. DPD names the shop at the missed delivery already. NZ Post's internal record, relayed with its event code first
 ("Cbin internal code only"), is no scan either and is left out, so it never
 stands as the last status. Its parcel held at the depot until the recipient
 contacts the branch ("Hldfr8 …"), which 4PX files under its in-transit code
