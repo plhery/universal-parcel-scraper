@@ -229,8 +229,9 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "Shouwu's partner collecting the parcel from the seller, the first scan after the order data.",
-      "template": "picked_up"
+      "note": "Shouwu's partner collecting the parcel from the seller. Written on schedule, 12 hours and 18 minutes after the order data and hours or days before the first scan, it is part of the registration: the parser reads that one as registered.",
+      "template": "picked_up",
+      "templateAt": { "registered": "shipment_data_received" }
     },
     {
       "wording": "Arrived at Sort Facility SHENZHEN",

@@ -356,6 +356,14 @@ describe('Shouwu International HTTP adapter', () => {
     // So it is in capitals, as some parcels carry both.
     expect(staged('TRACE_STATUS_ON_THE_WAY', [trace(1776353952 + 2 * 86_400, 'CARRIER RECEIVED THE SHIPMENT'), trace(1776353952, 'SHIPMENT INFORMATION RECEIVED')]))
       .toMatchObject({ status: 'in_transit', current_stage: 'accepted', events: [{ stage: 'accepted' }, { stage: 'registered' }] });
+    // Nor has anyone the parcel with the pickup its timer writes 12 hours and 18 minutes after the order data; at another time the partner has it.
+    const pickup = (after: number) => [trace(1776353952 + after, 'Picked up by Shipping Partner'), trace(1776361152, 'Carrier received the shipment'),
+      trace(1776353952, 'Shipment information received')];
+    for (const after of [44_279, 44_280]) {
+      expect(staged('TRACE_STATUS_ON_THE_WAY', pickup(after))).toMatchObject({ status: 'pending', current_stage: 'registered',
+        events: [{ stage: 'registered', stage_source: 'carrier_map' }, { stage: 'registered' }, { stage: 'registered' }] });
+    }
+    expect(staged('TRACE_STATUS_ON_THE_WAY', pickup(50_000))).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
     // Without a receipt that moved it, the first arrival at a carrier facility is the acceptance; the next is on the way.
     const facility = (at: number) => trace(at, 'Shipment arrived at a carrier facility');
     const received = [trace(1776361152, 'Carrier received the shipment'), trace(1776353952, 'Shipment information received')];

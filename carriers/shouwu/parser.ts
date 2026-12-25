@@ -94,6 +94,9 @@ const FAILURE_EVIDENCE: ReadonlySet<string> = new Set(['out_for_delivery', 'fail
 const ORDER_DATA = 'shipment information received';
 const RECEIPT = 'carrier received the shipment';
 const LATE_RECEIPT_S = 86_400;
+// Its partner's collection comes from the same timer, 12 hours and 18 minutes after the order data, a second either way.
+const PARTNER_PICKUP = 'picked up by shipping partner';
+const TIMED_PICKUP_S = 44_280;
 const FIRST_FACILITY = 'Shipment arrived at a carrier facility';
 // FedEx's collection at Shouwu's depot abroad, or the line's own from the sender when nothing moved the parcel before.
 const PICKED_UP = 'Picked up';
@@ -459,6 +462,9 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   for (const { event, timestamp } of scans) {
     if (ordered !== undefined && event.description?.toLowerCase() === RECEIPT && event.stage === 'registered' && timestamp - ordered >= LATE_RECEIPT_S) {
       Object.assign(event, { stage: 'accepted', stage_source: 'carrier_map' });
+    }
+    if (ordered !== undefined && event.description?.toLowerCase() === PARTNER_PICKUP && Math.abs(timestamp - ordered - TIMED_PICKUP_S) <= 1) {
+      Object.assign(event, { stage: 'registered', stage_source: 'carrier_map' });
     }
   }
   // Without a receipt that moved it, the first arrival at a carrier facility right after the order data is the

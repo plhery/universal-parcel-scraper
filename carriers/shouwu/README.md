@@ -82,7 +82,9 @@ numbers `shouwu-1` offers.
   the page's status turns In Transit with it, days before the first facility scan. The row is
   part of the registration, and In Transit on registration rows alone stays registered. Written a
   day or more after the order data, the same row is the handover itself, an acceptance, which the
-  first movement follows within a day.
+  first movement follows within a day. "Picked up by Shipping Partner" 12 hours and 18 minutes after
+  the order data comes from the same timer, hours or days before the first scan, and is part of the
+  registration too.
 - Once the last mile has delivered, Shouwu adds its own "Shipment is out for delivery" two hours
   before the delivery, to the second, also for a parcel collected at a pickup point or loaded on
   the van later than that. It is no scan and is left out.
