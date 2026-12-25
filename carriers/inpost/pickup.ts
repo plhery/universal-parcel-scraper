@@ -83,7 +83,15 @@ export function parseInpostPickup(payload: unknown, number: string, history: Car
   const name = clean(point.name, 80);
   if (!name || (attributes.target_machine_id != null && attributes.target_machine_id !== point.name)) return undefined;
   const address = isRecord(point.address) ? point.address : {};
-  return [name, clean(address.line1, 200), clean(address.line2, 200)].filter(Boolean).join('\n');
+  const town = clean(address.line2, 200);
+  return [name, streetOf(clean(address.line1, 200), town), town].filter(Boolean).join('\n');
+}
+
+/** A street without the whole address some Italian points hold in it, "Via Esempio, 1, 00100 Rome, Italy 1" above "00100 Roma". */
+function streetOf(line: string, town: string): string {
+  const postcode = /^\d{5}(?= )/.exec(town)?.[0];
+  const again = postcode ? line.indexOf(`, ${postcode} `) : -1;
+  return again > 0 ? line.slice(0, again) : line;
 }
 
 /**

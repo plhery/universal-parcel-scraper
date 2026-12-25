@@ -22,6 +22,10 @@ describe('InPost ShipX pickup enrichment', () => {
     expect(parseInpostPickup(publicPoint, NUMBER, history)).toBe(POINT);
     expect(JSON.stringify({ pickup_point: parseInpostPickup(shipx(), NUMBER, history) })).not.toContain('PRIVATE');
     expect(history.expected_delivery).toBeNull();
+    // An Italian point whose street holds the whole address, and the house number once more.
+    const twice = shipx();
+    twice.custom_attributes.target_machine_detail.address = { line1: 'Via Esempio, 1, 00999 Example, Metropolitan City of Example, Italy 1', line2: '00999 Esempio' };
+    expect(parseInpostPickup(twice, NUMBER, history)).toBe('EXA001\nVia Esempio, 1\n00999 Esempio');
   });
 
   it('keeps the point once a reminder of the waiting parcel is sent, and after the collection that follows it', () => {
