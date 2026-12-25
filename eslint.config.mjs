@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
-import browserImports from './scripts/eslint-browser-imports.mjs';
+import browserImports, { BROWSER } from './scripts/eslint-browser-imports.mjs';
 import importTimeEffects from './scripts/eslint-import-time-effects.mjs';
 import { typeInformation } from './scripts/eslint-named-files.mjs';
 
@@ -38,7 +38,7 @@ export default defineConfig(
   } },
   // The transport index brings Playwright and sharp; the modules a browser entry point loads take its text helpers from text.js.
   { files: ['**/*.ts'], ignores: ['**/*.test.ts'], plugins: { local }, rules: {
-    'local/browser-imports': ['error', { root: import.meta.dirname, entries: ['index.ts', 'app.ts'], module: 'core/transport/index.ts', instead: 'core/transport/text.js' }],
+    'local/browser-imports': ['error', { root: import.meta.dirname, ...BROWSER }],
   } },
   // The package declares "sideEffects": false: code a module runs at load changes only its own values. Commands may set their exit code.
   { files: ['**/*.ts'], ignores: ['**/*.test.ts', 'cli/**', 'scripts/**'], plugins: { local }, rules: {
