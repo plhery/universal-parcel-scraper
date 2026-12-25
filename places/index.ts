@@ -1510,6 +1510,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         if (fieldIndex === 0 && !phrase.whole && leadingCountry !== null) continue;
         if (fieldIndex === 0 && fields.length > 1 && phrase.whole && !inCountry && !adminMatch && !postcodeMatch
           && place.thousands < NAMESAKE_THOUSANDS && leadingCountry !== null) continue;
+        // Nor is a region of that country a town abroad: "United States, Montana" is not Montana in Bulgaria.
+        if (fieldIndex > 0 && phrase.whole && leadingCountry !== null && place.country !== leadingCountry
+          && data.regions.get(phrase.key)?.some((region) => region.country === leadingCountry)) continue;
         const pairMatch = paired.has(townId(place));
         // A county's or city's whole name in Chinese is nobody else's: "新郑市", "肃宁县".
         const inChinese = place.country === 'CN' && !place.hub && /^\p{Script=Han}{2,}(?<=[市县旗盟])$/u.test(phrase.key) && phrase.text.startsWith(phrase.key);

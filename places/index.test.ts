@@ -833,7 +833,9 @@ describe('locatePlace', () => {
     // The state written after it is another one's.
     expect(place('Benito Juárez, Zacatecas')?.latitude ?? 22.8).toBeGreaterThan(21);
     // A word of the country's name is no town: not in United, Pennsylvania.
-    expect(place('United States, Montana, 59000')?.name).not.toBe('United');
+    // Neither United in Pennsylvania nor Montana in Bulgaria.
+    expect(place('United States, Montana, 59000')).toMatchObject({ precision: 'country', country: 'US' });
+    expect(place('Germany, Berlin')).toMatchObject({ precision: 'city', name: 'Berlin' });
   });
 
   it("places a carrier's hub before a city of its name, on that carrier's parcels", () => {
