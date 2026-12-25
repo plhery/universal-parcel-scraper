@@ -139540,12 +139540,23 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tiptop",
+      "recognitionRank": 181
     },
-    "canaryUrl": "https://www.tiptop56.com/",
-    "trackingSearchUrl": "https://www.tiptop56.com/",
+    "trackingUrlTemplate": "http://yhwl.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://yhwl.rtb56.com/track_query.aspx",
     "helpUrl": "https://www.tiptop56.com/aboutus/contact/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "yhwl.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^YHC\\d{12}CN$",

@@ -2740,6 +2740,7 @@ import { adapter as timeMatters } from '../carriers/time-matters/adapter.js';
 import { adapter as tinikaa } from '../carriers/tinikaa/adapter.js';
 import { adapter as tinypack } from '../carriers/tinypack/adapter.js';
 import { adapter as tipsa } from '../carriers/tipsa/adapter.js';
+import { adapter as tiptop } from '../carriers/tiptop/adapter.js';
 import { adapter as tirupatiCourier } from '../carriers/tirupati-courier/adapter.js';
 import { adapter as titanFreightSystems } from '../carriers/titan-freight-systems/adapter.js';
 import { adapter as tiui } from '../carriers/tiui/adapter.js';
@@ -6083,6 +6084,7 @@ export const REGISTRY: RegistryDefinition = {
     "tinikaa": tinikaa,
     "tinypack": tinypack,
     "tipsa": tipsa,
+    "tiptop": tiptop,
     "tirupati-courier": tirupatiCourier,
     "titan-freight-systems": titanFreightSystems,
     "tiui": tiui,
@@ -11237,7 +11239,7 @@ export const REGISTRY: RegistryDefinition = {
     "tinzung": "universal",
     "tipax": "universal",
     "tipsa": "tipsa",
-    "tiptop": "universal",
+    "tiptop": "tiptop",
     "tirupati-courier": "tirupati-courier",
     "titan-freight-systems": "titan-freight-systems",
     "titan-haul": "universal",

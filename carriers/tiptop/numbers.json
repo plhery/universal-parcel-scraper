@@ -10,13 +10,30 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "tiptop",
         "confidence": "high"
       },
-      "note": "The example under the tracking box of a tracker's TipTop page, which links tiptop56.com: YHC, twelve digits and CN. Not looked up: TipTop has no tracker of its own."
+      "note": "The example under the tracking box of a tracker's TipTop page, which changes between visits: YHC, twelve digits and CN. TipTop's tracker shows its delivery in the United States."
+    },
+    {
+      "number": "YHC251680104328CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/tiptop/",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "tiptop",
+        "confidence": "high"
+      },
+      "note": "Another example the same page shows. TipTop's tracker shows its delivery in the United States."
     },
     {
       "number": "YHC990000000017CN",
@@ -27,7 +44,7 @@
         "carrier": "tiptop",
         "confidence": "high"
       },
-      "note": "Made-up number in the shape of a parcel the app tracked on a line to Europe, for which 17TRACK's TipTop service returned the parcel's history: YHC, twelve digits and CN. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of a parcel the app tracked on a line to Europe, which TipTop's tracker answered: YHC, twelve digits and CN. Its serial sits far beyond the range in use."
     },
     {
       "number": "YH990000000017CN",
@@ -41,7 +58,7 @@
           "tiptop"
         ]
       },
-      "note": "Made-up number in the shape of a parcel the app tracked from Yiwu to Europe, for which 17TRACK's TipTop service returned the parcel's history: YH, twelve digits and CN. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the shape of a parcel the app tracked from Yiwu to Europe, which TipTop's tracker answered: YH, twelve digits and CN. Its serial sits far beyond the range in use."
     }
   ]
 }

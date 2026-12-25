@@ -3832,7 +3832,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"tinikaa":{"trackingSearchUrl":"https://tinikaa.com/track"}',
   '"tinypack":{"trackingSearchUrl":"https://tinypack.mx/rastreo/","helpUrl":"https://tinypack.mx/contacto/"}',
   '"tipax":{"trackingSearchUrl":"https://tipaxco.com/tracking","helpUrl":"https://tipaxco.com/customersupport"}',
-  '"tiptop":{"trackingSearchUrl":"https://www.tiptop56.com/","helpUrl":"https://www.tiptop56.com/aboutus/contact/"}',
+  '"tiptop":{"trackingSearchUrl":"http://yhwl.rtb56.com/track_query.aspx","helpUrl":"https://www.tiptop56.com/aboutus/contact/"}',
   '"tirupati-courier":{"trackingSearchUrl":"https://www.shreetirupaticourier.net/","helpUrl":"https://www.shreetirupaticourier.net/contactUs.aspx"}',
   '"titan-freight-systems":{"trackingSearchUrl":"https://tracking.carrierlogistics.com/scripts/tfs.pol/facts.htm"}',
   '"titan-haul":{"trackingSearchUrl":"https://titan-haul.com/"}',

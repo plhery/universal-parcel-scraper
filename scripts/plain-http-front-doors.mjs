@@ -518,6 +518,7 @@ export const plainHttpFrontDoors = {
   'tiansheng-cross-border': 'its tracking page and lookup are on track.tiansheng.vip, served over plain HTTP only',
   'tongda-supply-chain': 'its tracker is a Hualei tenant on erp.sztdgyl.com:8082, served over plain HTTP only',
   'tongda-yuntong': 'its tracker is a Hualei tenant on www.tdyt888.com:8082, served over plain HTTP only',
+  tiptop: 'its tracker is an rtb56 tenant on yhwl.rtb56.com, read over plain HTTP; its HTTPS answers with an expired certificate',
   tongxi: 'its tracker is a Hualei tenant on 1.14.133.93:8082, served over plain HTTP only',
   tongyhang: 'its tracker is a Hualei tenant on 101.33.226.222:8082, served over plain HTTP only',
   'topex-logistics': 'its tracker is an rtb56 tenant on tms.topex.group, served over plain HTTP only',

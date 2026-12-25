@@ -1,5 +1,6 @@
 import { ONE_BATCH_SCRIPTS } from '../../carriers/gzyl/script.js';
 import { shouwuTimerRow } from '../../carriers/shouwu/status.js';
+import { templateRow as tipTopTemplateRow } from '../../carriers/tiptop/status.js';
 import { templateRow as xylShipsTemplateRow } from '../../carriers/xyl-ships/status.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NoHistoryError } from '../../core/errors/index.js';
@@ -18,11 +19,11 @@ export const PLANNED_DELIVERIES: ReadonlySet<string> = new Set(['jetspeed', 'hor
 /**
  * The carriers whose tracker writes an order's rows from a route template, each from the template row's day offset and
  * time window, with the test that tells those rows from the ones entered for the parcel alone: XYL-Ships. Its adapter
- * holds every template row back as written ahead. So does Shouwu's with the rows of an agent's timer, which a copy
- * without write times shows only by the words no other line uses.
+ * holds every template row back as written ahead. So do Shouwu's with the rows of an agent's timer, which a copy
+ * without write times shows only by the words no other line uses, and TipTop's with the plan of its lines to Europe.
  */
 const TEMPLATE_ROWS: ReadonlyMap<string, (wording: string) => boolean> = new Map([
-  ['shouwu', shouwuTimerRow], ['xyl-ships', xylShipsTemplateRow]]);
+  ['shouwu', shouwuTimerRow], ['tiptop', tipTopTemplateRow], ['xyl-ships', xylShipsTemplateRow]]);
 
 /**
  * A provider's answer without its copies of a script (`ONE_BATCH_SCRIPTS`): every row it relays from

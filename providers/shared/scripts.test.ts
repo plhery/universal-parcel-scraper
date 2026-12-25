@@ -86,6 +86,17 @@ describe('provider copies of a one-batch script', () => {
     expect(withoutScriptCopies(copy, '17TRACK').events!.map((event) => event.time!.slice(8, 10))).toEqual(['12', '11']);
   });
 
+  it('sets aside the plan TipTop’s tracker writes for a parcel to Europe, and keeps its scans', () => {
+    const row = (day: string, description: string, stage: string) => ({ time: `2026-03-${day}T10:00:00+08:00`, description, stage, stage_source: 'carrier_map' });
+    const copy = relayed({ reported_carriers: ['TipTop'], discovered_carrier: 'tiptop', events: [row('29', 'Delivery', 'delivered'), row('27', 'Item out for delivery', 'out_for_delivery'),
+      row('14', 'Arrive at the destination country', 'in_transit'), row('04', 'Shipment departed from facility', 'in_transit'), row('02', 'Shipment information received', 'registered')] as CarrierResult['events'] });
+    expect(withoutScriptCopies(copy, '17TRACK')).toMatchObject({ last_status_text: 'Shipment departed from facility', events: [{ stage: 'in_transit' }, { stage: 'registered' }] });
+    // The carrier of a parcel to the United States words its steps otherwise.
+    const line = relayed({ reported_carriers: ['TipTop'], discovered_carrier: 'tiptop', events: [row('29', 'Delivered, In/At Mailbox', 'delivered'),
+      row('24', 'Custom clearance completed', 'in_transit')] as CarrierResult['events'] });
+    expect(withoutScriptCopies(line, '17TRACK').events).toHaveLength(2);
+  });
+
   it('reads a copy of the script alone as no history', async () => {
     const script = relayed({ events: relayed().events!.slice(0, 2) });
     expect(() => withoutScriptCopies(script, '17TRACK')).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead' }));

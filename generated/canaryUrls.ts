@@ -3419,7 +3419,6 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"tinikaa":"https://tinikaa.com/track"',
   '"tinypack":"https://tinypack.mx/rastreo/"',
   '"tipax":"https://tipaxco.com/tracking"',
-  '"tiptop":"https://www.tiptop56.com/"',
   '"tirupati-courier":"https://www.shreetirupaticourier.net/"',
   '"titan-freight-systems":"https://tracking.carrierlogistics.com/scripts/tfs.pol/facts.htm"',
   '"titan-haul":"https://titan-haul.com/"',

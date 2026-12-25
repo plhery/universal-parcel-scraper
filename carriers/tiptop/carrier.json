@@ -16,20 +16,72 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tiptop",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 181
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "offset_timestamps",
+    "signed_by"
+  ],
   "portal": {
-    "searchUrl": "https://www.tiptop56.com/",
+    "url": "http://yhwl.rtb56.com/track_query.aspx",
+    "searchUrl": "http://yhwl.rtb56.com/track_query.aspx",
     "helpUrl": "https://www.tiptop56.com/aboutus/contact/",
-    "canaryUrl": "https://www.tiptop56.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "offset_timestamps",
+      "customer_reference",
+      "delivery_tracking_number",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "offset_timestamps",
+      "signatory"
+    ],
+    "discarded": [
+      "provider_code",
+      "customer_reference",
+      "delivery_tracking_number"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "pickup_point",
+      "proof_of_delivery"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "yhwl.rtb56.com"
+      ],
+      "pathPattern": "^/track_query\\.aspx$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "tiptop-1",
