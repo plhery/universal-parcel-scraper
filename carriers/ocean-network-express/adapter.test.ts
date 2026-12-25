@@ -65,6 +65,14 @@ describe('Ocean Network Express HTTP adapter', () => {
     expect(result.events?.every(event => !('local_time' in event))).toBe(true);
   });
 
+  it('names Taiwan by its name alone, as a place ends with its country', () => {
+    const reply = JSON.parse(fixture('events-szpgt8264411-oneu5068798')) as Reply;
+    for (const row of reply.data) row.location = { ...(row.location as object), locationName: 'KAOHSIUNG', countryName: 'TAIWAN, CHINA' };
+    const { events } = containerEvents(JSON.stringify(reply));
+    expect(events.length).toBeGreaterThan(0);
+    for (const { location } of events) expect(location).toMatch(/, KAOHSIUNG, TAIWAN$/);
+  });
+
   it('leaves out the moves ONE has not dated and reads a gate in at the port after a move inland as transit', () => {
     const { events: rail } = containerEvents(fixture('events-livg23578500-fdcu0533777'));
     expect(rail.map(event => event.provider_code)).toEqual(['E133', 'E138', 'E129', 'E118', 'E117', 'E110', 'E109', 'E090', 'E089', 'E061', 'E058', 'E034', 'E030', 'E027', 'E012']);

@@ -174,8 +174,12 @@ function instant(local: unknown, utc: unknown): string | undefined {
   return at.setZone(zone).toISO({ suppressMilliseconds: true })!;
 }
 
-/** A place as ONE names it: the yard, then the town and its country unless the town is the country. */
-function place(town: string, country: string, yard = ''): string | undefined {
+/**
+ * A place as ONE names it: the yard, then the town and its country unless the town is the country.
+ * Its "TAIWAN, CHINA" is kept as Taiwan: a place's last part is read as its country.
+ */
+function place(town: string, named: string, yard = ''): string | undefined {
+  const country = named.replace(/^(TAIWAN), CHINA$/i, '$1');
   const parts = [yard, town, country && country !== town ? country : ''].filter(Boolean);
   return parts.length ? parts.join(', ') : undefined;
 }
