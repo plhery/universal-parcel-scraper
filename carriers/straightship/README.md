@@ -47,6 +47,8 @@ Ontario. Tracked through its tracking page's own lookup.
 ## Limitations
 
 - No estimate before the delivery round. No weight, service, sender or recipient.
+- The page names no country. Straightship delivers in Canada, which is the destination except on a
+  return ([homeDestination.ts](../../places/homeDestination.ts)).
 
 ## Numbers
 

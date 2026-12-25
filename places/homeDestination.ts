@@ -15,6 +15,7 @@ const DELIVERS_IN = new Map([
   ['j-and-t', 'ID'],
   ['spx-th', 'TH'],
   ['sto', 'CN'],
+  ['straightship', 'CA'],
   ['total-express', 'BR'],
   ['yunda', 'CN'],
 ]);

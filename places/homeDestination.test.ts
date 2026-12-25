@@ -14,6 +14,8 @@ describe('the destination of a network of one country', () => {
   it('is its country where the answer names none, with or without a placed scan', () => {
     expect(goingTo('sto', [scan('in_transit', '浙江省杭州市'), scan('accepted', '广东省深圳市')])).toBe('CN');
     expect(goingTo('total-express', [scan('in_transit')])).toBe('BR');
+    expect(goingTo('straightship', [scan('out_for_delivery', 'Surrey, BC'), scan('accepted', 'Mississauga, ON')])).toBe('CA');
+    expect(goingTo('straightship', [scan('returned', 'Surrey, BC')])).toBeUndefined();
     expect(goingTo('yunda', [scan('in_transit')], { receiver_address: '示例路1号\n杭州市' })).toBe('CN');
   });
 
