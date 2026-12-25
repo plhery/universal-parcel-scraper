@@ -204,16 +204,27 @@ function wallClock(wall: string): number {
 const BEIJING_LABEL = /^(?:GMT|UTC)\s*\+0?8(?::?00)?$/i;
 /** How far apart two actions of one step are stamped. */
 const ONE_STEP_MS = 5_000;
+// The labels of central Europe's summer and winter offsets.
+const SUMMER_LABEL = /^(?:GMT|UTC)\s*\+0?2(?::?00)?$/i;
+const WINTER_LABEL = /^(?:GMT|UTC)\s*\+0?1(?::?00)?$/i;
 
 /**
  * Cainiao can file one step of the delivering carrier under two actions, the same second or seconds
  * apart, and label the clock of one of them Beijing's: into Spain, an arrival at the sorting centre
  * "GMT+8" and the acceptance "GMT+1", both at one second. Such a scan takes the other's label, seven
- * hours later than its own.
+ * hours later than its own. Into Switzerland, customs' scans keep summer's "GMT+2" in winter beside the
+ * delivering carrier's "GMT+1" of the same second, and take that.
  */
 function onSharedClock(scan: JsonObject, scans: readonly JsonObject[]): JsonObject {
-  if (!cainiaoActionCode(scan.actionCode).startsWith('GTMS_') || !BEIJING_LABEL.test(text(scan.timeZone).trim())) return scan;
+  const code = cainiaoActionCode(scan.actionCode);
+  const label = text(scan.timeZone).trim();
   const clock = wallClock(text(scan.timeStr).trim());
+  if (code.startsWith('CC_') && SUMMER_LABEL.test(label)) {
+    const twin = scans.find((other) => cainiaoActionCode(other.actionCode).startsWith('GTMS_')
+      && WINTER_LABEL.test(text(other.timeZone).trim()) && wallClock(text(other.timeStr).trim()) === clock);
+    return twin ? { ...scan, timeZone: twin.timeZone } : scan;
+  }
+  if (!code.startsWith('GTMS_') || !BEIJING_LABEL.test(label)) return scan;
   const labels = new Set(scans.filter((other) => Math.abs(wallClock(text(other.timeStr).trim()) - clock) <= ONE_STEP_MS)
     .map((other) => text(other.timeZone).trim()).filter((label) => label && !BEIJING_LABEL.test(label)));
   return labels.size === 1 ? { ...scan, timeZone: [...labels][0]! } : scan;

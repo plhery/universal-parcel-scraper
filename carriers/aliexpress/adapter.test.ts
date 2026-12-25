@@ -657,6 +657,16 @@ describe('Cainiao projection', () => {
     expect(time(scan('2026-06-10 07:40:16', 1781048416947, 'CET'))).toBe('2026-06-10 07:40:16');
   });
 
+  it("reads customs' scans into Switzerland on the clock of the delivering carrier's scan of the same second", () => {
+    const scan = (actionCode: string, timeStr: string, timeZone: string) => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc: 'Example step' });
+    const detailList = [scan('CC_IM_SUCCESS', '2026-12-10 15:12:00', 'GMT+2'), scan('GTMS_SC_ARRIVE', '2026-12-10 15:12:00', 'GMT+1'),
+      scan('CC_IM_START', '2026-12-10 14:26:00', 'GMT+2'), scan('GTMS_ACCEPT', '2026-12-10 14:26:00', 'GMT+1'), scan('CC_HO_IN_SUCCESS', '2026-12-10 08:17:00', 'GMT+2')];
+    const read = parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', latestTrace: detailList[0], detailList }] }, 'LP00000000000001');
+    expect(read.events?.map((event) => event.time)).toEqual(['2026-12-10T15:12:00+01:00', '2026-12-10T15:12:00+01:00',
+      '2026-12-10T14:26:00+01:00', '2026-12-10T14:26:00+01:00', '2026-12-10T08:17:00+02:00']);
+    expect(read.last_update).toBe('2026-12-10T15:12:00+01:00');
+  });
+
   it("reads the import clearance start Cainiao copies from Correios' receipt, at the same second as the acceptance, as no step", () => {
     const scan = (actionCode: string, timeStr: string, standerdDesc: string) => ({ actionCode, timeStr, timeZone: 'GMT+8', desc: '', standerdDesc });
     const started = scan('CC_IM_START', '2026-06-12 11:25:17', 'Import customs clearance started');
