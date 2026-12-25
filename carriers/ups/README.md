@@ -7,16 +7,18 @@ still reported from the UPS record.
 
 ## How it works
 
-The adapter accepts `1Z` numbers, the 18-digit sequence numbers UPS Mail Innovations and
-WorldShip assign, and the 26-digit USPS package barcodes of the `9261` and `92419` families whose USPS check
-digit passes, which Mail Innovations (Ground Saver) prints. On `92419`, UPS's
-[own code](https://www.barcodefaq.com/usps-postal/ups-mail-innovations/) behind the mailer's nine digits has to
-start with 5. UPS's tracker answers both kinds as Mail Innovations shipments. Anything else is rejected before any request. Detection selects UPS
-only when the last digit matches the check digit over the 15 characters after `1Z` (a letter
-counts as its ASCII code minus 63, mod 10; weights 1, 2 from the left); a mismatch stays a
-suggestion. A letter O typed for a zero, which fails that check and holds once read as the zero, is
-read as the zero, the number UPS's tracker knows. Such a barcode suggests UPS beside USPS, since other shippers' USPS parcels carry
-`9261` too. Eighteen digits from `80`, the sequence numbers Mail Innovations prints, suggest UPS
+The adapter accepts `1Z` numbers, the twelve digits of a delivery notice (InfoNotice), the 18-digit
+sequence numbers UPS Mail Innovations and WorldShip assign, and the 26-digit USPS package barcodes of
+the `9261` and `92419` families whose USPS check digit passes, which Mail Innovations (Ground Saver)
+prints. On `92419`, UPS's [own code](https://www.barcodefaq.com/usps-postal/ups-mail-innovations/)
+behind the mailer's nine digits has to start with 5. UPS's tracker answers both kinds as Mail
+Innovations shipments. Anything else is rejected before any request.
+Detection selects UPS only when the last digit matches the check digit over the 15 characters after
+`1Z` (a letter counts as its ASCII code minus 63, mod 10; weights 1, 2 from the left); a mismatch
+stays a suggestion. A letter O typed for a zero, which fails that check and holds once read as the
+zero, is read as the zero, the number UPS's tracker knows.
+Such a barcode suggests UPS beside USPS, since other shippers' USPS parcels carry `9261` too.
+Eighteen digits from `80`, the sequence numbers Mail Innovations prints, suggest UPS
 first ([a public report](https://github.com/sailrish/shipit/issues/38)); other carriers write
 eighteen digits too, so the number stays a suggestion. Other sequence numbers reach UPS when a
 provider names UPS for them. UPS's
@@ -72,6 +74,10 @@ that USPS's page does not find.
   written like the page's ("Koeln, Germany", "Des Moines, IA, United States"), so a scan
   read once from each source stays one scan. The page writes a delivery's place, and its
   delivered banner's, the API's way ("KOELN, DE"), and it is rewritten the same way.
+- A delivery notice is a number of its own: the reply names it as `requestedTrackingNumber` and the
+  parcel's `1Z` as `trackingNumber`, which becomes `canonical_tracking_number`. Both have to fit, or
+  the reply is refused. The page's status call answers it; the API step is skipped, since nothing
+  shows that the API knows such a number.
 - Credentials UPS refuses (HTTP 400, 401 or 403 for a token, or a second 401 on a fresh
   token) fail the step at once for ten minutes, as a transport failure, instead of asking
   again on every lookup. Errors carry neither the credentials nor the token.
@@ -262,12 +268,14 @@ it can replace browser retrieval. Application configuration and tokens stay outs
 - Without API credentials or a browser service there is no history.
 - Mail Innovations barcodes of other USPS families, and their routing barcodes after `420`, are not
   accepted: no saved or public example shows UPS answering one.
-- UPS's list of formats also names twelve digits, `T` and ten digits, nine digits, a delivery
-  notice's twelve-digit reference, freight and ocean bill numbers and Mail Innovations package IDs
-  (`MI`, a six-digit customer number and the shipper's own ID). No saved or public example of
-  one exists, so nothing shows whether UPS's reply names the number asked or the parcel's `1Z`,
-  which the identity checks need to know; the adapter refuses them before any request and
-  providers serve them.
+- UPS's list of formats also names `T` and ten digits, nine digits, freight and ocean bill
+  numbers and Mail Innovations package IDs (`MI`, a six-digit customer number and the shipper's
+  own ID). No saved or public example of one exists, so nothing shows whether UPS's reply names
+  the number asked or the parcel's `1Z`, which the identity checks need to know; the adapter
+  refuses them before any request and providers serve them.
+- A delivery notice's number has no check digit or fixed start, and many carriers write twelve
+  digits, so detection never suggests UPS for one: it is read when UPS is chosen or a ups.com link
+  names it.
 - The proof-of-delivery link and the access point's attention name, hours and coordinates are
   in the reply but never kept; a test asserts it.
 

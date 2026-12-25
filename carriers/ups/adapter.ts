@@ -249,20 +249,23 @@ class UPSHttpSession {
   }
 }
 
-/** An answer no other tier or rendered page may replace. */
+/** The twelve digits of the notice (InfoNotice) a driver leaves after a missed delivery: a number of its own beside the parcel's `1Z`. */
+const DELIVERY_NOTICE = /^\d{12}$/;
+
 /**
  * The number in capitals, refused before any request in a shape UPS's tracker does not answer.
  * Besides `1Z` numbers, it answers the 18-digit sequence numbers UPS Mail Innovations and WorldShip
- * assign, and the USPS barcodes Mail Innovations prints.
+ * assign, the USPS barcodes Mail Innovations prints and the number of a delivery notice.
  */
 function upsNumber(trackingNumber: string): string {
   const number = trackingNumber.toUpperCase();
-  if (!/^(?:1Z[A-Z0-9]{16}|\d{18})$/.test(number) && !isUpsMailInnovationsBarcode(number)) {
-    throw new InvalidInputError('UPS', 'UPS tracking numbers start with 1Z and contain 18 characters, or are 18-digit sequence numbers or Mail Innovations barcodes');
+  if (!/^(?:1Z[A-Z0-9]{16}|\d{18})$/.test(number) && !DELIVERY_NOTICE.test(number) && !isUpsMailInnovationsBarcode(number)) {
+    throw new InvalidInputError('UPS', 'UPS tracking numbers start with 1Z and contain 18 characters, or are 18-digit sequence numbers, Mail Innovations barcodes or the 12 digits of a delivery notice');
   }
   return number;
 }
 
+/** An answer no other tier or rendered page may replace. */
 function isFinalAnswer(error: unknown): boolean {
   return error instanceof InvalidInputError || error instanceof NotFoundError || error instanceof UPSUnavailableError
     || carrierErrorKind(error) === 'rate_limited';
@@ -620,15 +623,17 @@ export function parseUPSTrackingResponse(
     const code = cleanScalar(payload.statusCode).toUpperCase();
     if (OUTAGE_CODES.has(code)) throw new UPSUnavailableError(code);
     // UPS answers 402 "Invalid Request" for a number whose check digit fails.
-    if (cleanScalar(payload.statusCode) === '402' && !isValidUpsTrackingNumber(trackingNumber.toUpperCase())) {
+    if (cleanScalar(payload.statusCode) === '402' && !DELIVERY_NOTICE.test(trackingNumber) && !isValidUpsTrackingNumber(trackingNumber.toUpperCase())) {
       throw new InvalidInputError('UPS', 'UPS rejected the number: its check digit does not match', { reason: 'wrong_number' });
     }
     throw new IndeterminateError('UPS', clean(payload.statusText) || 'UPS tracking is unavailable');
   }
   if (!Array.isArray(payload.trackDetails) || payload.trackDetails.length === 0) return notLocated();
   const expected = trackingNumber.toUpperCase();
-  const named = payload.trackDetails.filter((item) => isRecord(item)
-    && cleanScalar(item.trackingNumber ?? item.requestedTrackingNumber).toUpperCase() === expected);
+  // A delivery notice's answer names the parcel by its `1Z`, and the notice as the number it was asked for.
+  const notice = DELIVERY_NOTICE.test(expected);
+  const answered = (item: JsonObject) => cleanScalar(notice ? item.requestedTrackingNumber : item.trackingNumber ?? item.requestedTrackingNumber);
+  const named = payload.trackDetails.filter((item) => isRecord(item) && answered(item).toUpperCase() === expected);
   // One number was asked for: of several details, only the one that names it answers.
   if (payload.trackDetails.length > 1 && named.length !== 1) throw new SchemaError('UPS', 'UPS did not return the requested parcel');
   const detail: unknown = named[0] ?? payload.trackDetails[0];
@@ -636,8 +641,8 @@ export function parseUPSTrackingResponse(
   // An outage is not about any parcel, whichever number the reply names.
   const errorCode = cleanScalar(detail.errorCode).toUpperCase();
   if (OUTAGE_CODES.has(errorCode)) throw new UPSUnavailableError(errorCode);
-  const returned = cleanScalar(detail.trackingNumber ?? detail.requestedTrackingNumber);
-  if (returned && returned.toUpperCase() !== expected) {
+  const returned = answered(detail);
+  if ((returned || notice) && returned.toUpperCase() !== expected) {
     throw new SchemaError('UPS', 'UPS did not return the requested parcel');
   }
   const errorText = text(detail.errorText);
@@ -647,6 +652,8 @@ export function parseUPSTrackingResponse(
   if (detail.errorCode || errorText) {
     return { ...notLocated(), last_status_text: errorText || 'UPS could not locate the shipment' };
   }
+  const parcel = notice ? cleanScalar(detail.trackingNumber).toUpperCase() : '';
+  if (notice && !isValidUpsTrackingNumber(parcel)) throw new SchemaError('UPS', 'UPS did not name the parcel of the delivery notice');
   const events: CarrierEvent[] = [];
   if (Array.isArray(detail.shipmentProgressActivities)) {
     for (const raw of detail.shipmentProgressActivities) {
@@ -728,6 +735,7 @@ export function parseUPSTrackingResponse(
     ...(leftAt && leftAt !== 'Other' ? { delivery_note: leftAt } : {}),
     ...(service ? { service_name: service } : {}),
     ...(postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
+    ...(parcel ? { canonical_tracking_number: parcel } : {}),
     events,
   };
 }
@@ -1103,7 +1111,8 @@ export class UPSTracker {
     }, [
       {
         id: 'api',
-        enabled: api !== null,
+        // Nothing shows that the official API knows a delivery notice, and its not-found would end the lookup.
+        enabled: api !== null && !DELIVERY_NOTICE.test(number),
         run: ({ remainingMs, signal }) => this.#officialResult(api!, number, Math.min(API_TIMEOUT_MS, Math.floor(remainingMs / 2)), signal),
       },
       {

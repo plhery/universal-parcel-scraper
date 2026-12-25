@@ -19,6 +19,8 @@ import { isUpsReturnStart, UPS_PROGRESS_STATUS, upsActivityStage, upsRecipientAc
 const TRACKING_NUMBER = '1Z999AA10123456784';
 // The same number with a check digit that does not match.
 const BAD_CHECK_DIGIT = '1Z999AA10123456785';
+// A made-up number of a delivery notice, which has no check digit.
+const NOTICE = '990000000017';
 // A made-up 26-digit USPS package number with a valid check digit.
 const POSTAL_PIC = '92612900000000000000123454';
 const STATUS_API = 'https://webapis.ups.com/track/api/Track/GetStatus?loc=en_US';
@@ -947,6 +949,45 @@ describe('UPS structured response', () => {
       { actCode: 'MP', activityScan: 'Shipper created a label, UPS has not received the package yet. ' },
     ], { progressBarType: 'ManifestUpload' }), TRACKING_NUMBER, TODAY);
     expect(labelOnly).toMatchObject({ status: 'pending', current_stage: 'registered', last_update: null });
+  });
+
+  it('reads a delivery notice’s twelve digits as the parcel UPS names for them, and no other reply', () => {
+    const answer = (change: Record<string, unknown> = {}) => {
+      const payload = fixture();
+      payload.trackDetails = [{ ...(payload.trackDetails as Record<string, unknown>[])[0], requestedTrackingNumber: NOTICE, bcdnNumber: NOTICE, ...change }];
+      return parseUPSTrackingResponse(payload, NOTICE, TODAY);
+    };
+    expect(answer()).toMatchObject({ current_stage: 'out_for_delivery', canonical_tracking_number: TRACKING_NUMBER });
+    expect(parseUPSTrackingResponse(fixture(), TRACKING_NUMBER, TODAY)).not.toHaveProperty('canonical_tracking_number');
+    // Another notice's answer, one that names no notice, and one without the parcel's own number.
+    for (const change of [{ requestedTrackingNumber: '990000000025' }, { requestedTrackingNumber: undefined }, { trackingNumber: NOTICE }, { trackingNumber: BAD_CHECK_DIGIT }]) {
+      expect(() => answer(change)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+    // UPS names an unknown notice twice, as it does an unknown parcel.
+    const unknown = JSON.parse(UNKNOWN_NUMBER.replaceAll(TRACKING_NUMBER, NOTICE)) as unknown;
+    expect(() => parseUPSTrackingResponse(unknown, NOTICE)).toThrow(NotFoundError);
+    // A refusal says nothing about a check digit, which a notice has none of.
+    expect(() => parseUPSTrackingResponse({ statusCode: '402', statusText: 'Invalid Request' }, NOTICE)).toThrow(IndeterminateError);
+  });
+
+  it('asks only the page about a delivery notice, never the official API', async () => {
+    const asked: string[] = [];
+    const payload = JSON.stringify(fixture()).replace(`"requestedTrackingNumber":"${TRACKING_NUMBER}"`, `"requestedTrackingNumber":"${NOTICE}"`);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => {
+      asked.push(new URL(String(url)).host);
+      return Response.json({
+        tier: 2,
+        statusCode: 200,
+        url: upsTrackingUrl(NOTICE),
+        html: '<html></html>',
+        cookies: [],
+        userAgent: 'Mozilla/5.0 (test browser)',
+        capturedResponses: [{ url: STATUS_API, status: 200, headers: {}, body: payload, truncated: false, base64Encoded: false, error: null }],
+      });
+    });
+    const tracker = new UPSTracker({ trawl: new TrawlClient(TRAWL_URL, fetcher), fetcher, api: { id: 'client', secret: 'secret', url: 'https://onlinetools.ups.com' } });
+    await expect(tracker.fetch(NOTICE)).resolves.toMatchObject({ canonical_tracking_number: TRACKING_NUMBER, tracking_url: upsTrackingUrl(NOTICE) });
+    expect(asked).toEqual(['trawl.internal:8191']);
   });
 
   it('reports a number UPS refuses for its check digit as invalid input', () => {
