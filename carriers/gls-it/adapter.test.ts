@@ -7,6 +7,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { relayedWordingStage } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GLSItalyTracker, glsItalyLookupUrl } from './adapter.js';
 import { normalizeGLSItalyNumber, parseGLSItaly, parseGLSItalyReply } from './parser.js';
@@ -535,6 +536,7 @@ describe('GLS Italy direct tracking', () => {
   });
 
   it('asks a shipment the tracker does not find once more when tracking, and keeps the not-found otherwise', async () => {
+    const clock = fakeBudgetClock();
     const notFound = () => reply(fixture('not-found'), 404);
     const cases = [
       [[notFound(), reply()], 'delivered'],
@@ -545,7 +547,7 @@ describe('GLS Italy direct tracking', () => {
       const fetcher = vi.fn<typeof fetch>();
       for (const answer of replies) fetcher.mockResolvedValueOnce(answer);
       const step = vi.fn();
-      const tracked = adapter({ ...environment(fetcher), recorder: { step, lookup() {} } }).track({ number: NUMBER });
+      const tracked = clock.settle(adapter({ ...environment(fetcher), recorder: { step, lookup() {} } }).track({ number: NUMBER }));
       if (outcome === 'delivered') await expect(tracked).resolves.toMatchObject({ status: 'delivered' });
       else await expect(tracked).rejects.toMatchObject({ kind: outcome, provider: 'GLS Italy' });
       expect(fetcher).toHaveBeenCalledTimes(2);

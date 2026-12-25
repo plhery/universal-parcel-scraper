@@ -21,6 +21,7 @@ import { detectCarrierMatch } from '../core/detection/detect.js';
 import { NOOP_RECORDER } from '../core/telemetry/index.js';
 import { REGISTRY } from '../generated/registry.js';
 import { createTracker } from '../facade/index.js';
+import { fakeBudgetClock } from './budgetClock.js';
 
 const cases: { carrier: string; factory: AdapterFactory; number: string; fixture: string; count: number;
   request: (url: URL, init?: RequestInit) => void }[] = [
@@ -124,9 +125,11 @@ describe.each(cases)('$carrier bounded guest transport', entry => {
     const waiting = vi.fn((_url, init) => new Promise<Response>((_resolve, reject) => {
       init?.signal?.addEventListener('abort', () => reject(init.signal!.reason), { once: true });
     })) as unknown as typeof fetch;
+    const clock = fakeBudgetClock();
     const started = performance.now();
-    const failure = await entry.factory(environment(waiting)).track({ number: entry.number }, { budgetMs: 30 }).catch(error => error);
+    const failure = await clock.settle(entry.factory(environment(waiting)).track({ number: entry.number }, { budgetMs: 30 }).catch(error => error));
     expect(['transport', 'budget']).toContain(failure.kind);
+    // Read on the test's clock, which moves only to the lookup's own timers.
     expect(performance.now() - started).toBeLessThan(500);
     expect(vi.mocked(waiting).mock.calls.length).toBeGreaterThan(0);
     expect(vi.mocked(waiting).mock.calls.length).toBeLessThanOrEqual(2);

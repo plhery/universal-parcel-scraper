@@ -8,6 +8,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { Stage } from '../../core/status/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, fetchPostNL, mergePostNLTrackers, parsePostNLDomesticResponse, parsePostNLTrackingResponse, PostNLTracker } from './adapter.js';
 import { postNLStatus, statusMap } from './status.js';
@@ -154,14 +155,14 @@ describe('PostNL transient failures', () => {
   });
 
   it('leaves the refusal standing when a replay does not answer before the deadline', async () => {
+    const clock = fakeBudgetClock();
     const fetcher = vi.fn<typeof fetch>(async (url, init) => {
       if (!String(url).endsWith('/tracking-items')) return jsonResponse({ access_token: 'visitor-token' });
       if (trackingCalls(fetcher) === 1) return refusal('46');
       return new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason), { once: true }));
     });
-    const result = new PostNLTracker({ fetcher }).fetch(POSTNL_WRONG_NUMBER, { budgetMs: 5_000 }).catch((caught: unknown) => caught);
-    await vi.advanceTimersByTimeAsync(5_000);
-    expect(await result).toMatchObject({ kind: 'rate_limited', retryAfterMs: 46_000,
+    const result = await clock.settle(new PostNLTracker({ fetcher }).fetch(POSTNL_WRONG_NUMBER, { budgetMs: 5_000 }).catch((caught: unknown) => caught));
+    expect(result).toMatchObject({ kind: 'rate_limited', retryAfterMs: 46_000,
       message: 'PostNL tracking refused the request with HTTP 429 on each of 2 tries over 5 s, asking to wait 46 s' });
   });
 

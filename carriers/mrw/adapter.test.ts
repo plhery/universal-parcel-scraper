@@ -8,6 +8,7 @@ import { MrwTracker, adapter } from './adapter.js';
 import { sameInstantIdentityPolicy } from './identity.js';
 import { normalizeMrwNumber, parseMrwBootstrap, parseMrwHistory, parseMrwSummary } from './parser.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { classifyMrwStatus, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { InvalidInputError } from '../../core/errors/index.js';
@@ -344,6 +345,7 @@ describe('MRW anonymous tracking', () => {
   });
 
   it('calls the exact anonymous five-step sequence with one cookie jar through the full factory', async () => {
+    const clock = fakeBudgetClock();
     const fetcher = vi.fn<typeof fetch>(async (url, init) => {
       const step = fetcher.mock.calls.length;
       expect(init?.cache).toBe('no-store'); expect(init?.redirect).toBe('manual');
@@ -369,11 +371,11 @@ describe('MRW anonymous tracking', () => {
       expect(String(url)).toBe('https://www.mrw.es/seguimiento/envio-historico.asp');
       return new Response(fixture('history'));
     });
-    const result = await adapter(environment(fetcher)).track({ number: NUMBER, postcode: 'PRIVATE_SYNTHETIC' });
+    const result = await clock.settle(adapter(environment(fetcher)).track({ number: NUMBER, postcode: 'PRIVATE_SYNTHETIC' }));
     expect(result).toMatchObject({ status: 'delivered' });
     expect(result.events).toHaveLength(5);
     expect(fetcher).toHaveBeenCalledTimes(5);
-  }, 10_000);
+  });
 
   it('keeps HTTP failures and official rate limits distinct from shipment absence', async () => {
     for (const [status, kind] of [[302, 'indeterminate'], [404, 'indeterminate'], [410, 'indeterminate'],

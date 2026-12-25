@@ -7,6 +7,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { failureKind } from '../../core/errors/hint.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, STO_SALT, STO_SOURCE, StoTracker } from './adapter.js';
 import { normalizeStoNumber, parseSto } from './parser.js';
@@ -330,11 +331,12 @@ describe('STO signed retrieval', () => {
   });
 
   it('gives the first read most of a three-second recognition, which a reply from China can take', async () => {
+    const clock = fakeBudgetClock();
     const slow = vi.fn<typeof fetch>((_input, init) => new Promise((resolve, reject) => {
       const timer = setTimeout(() => resolve(reply()), 1_700);
       init?.signal?.addEventListener('abort', () => { clearTimeout(timer); reject(init.signal!.reason); }, { once: true });
     }));
-    await expect(instance(slow).track({ number: NUMBER }, { budgetMs: 3_000 })).resolves.toMatchObject({ events: expect.any(Array) });
+    await expect(clock.settle(instance(slow).track({ number: NUMBER }, { budgetMs: 3_000 }))).resolves.toMatchObject({ events: expect.any(Array) });
     expect(slow).toHaveBeenCalledTimes(1);
   });
 

@@ -8,6 +8,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { STAGES } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import delivered from './fixtures/delivered.json' with { type: 'json' };
 import fixture from './fixtures/service-point.en.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
@@ -399,6 +400,7 @@ describe('DHL eCommerce Iberia adapter', () => {
   });
 
   it('asks again after an empty 204, which the gateway also gives a shipment it holds, and reads absence only from one every time', async () => {
+    const clock = fakeBudgetClock();
     const gateway = (replies: (() => Response)[], asked: string[]): typeof fetch => async (url) => {
       asked.push(new URL(String(url)).pathname);
       return (replies.shift() ?? (() => new Response(null, { status: 204 })))();
@@ -406,24 +408,25 @@ describe('DHL eCommerce Iberia adapter', () => {
     const empty = () => new Response(null, { status: 204 });
     const found: string[] = [];
     const flaky = adapter(environment(gateway([empty, empty, () => Response.json(clone())], found)));
-    await expect(flaky.track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'delivered' });
+    await expect(clock.settle(flaky.track({ number: NUMBER }))).resolves.toMatchObject({ current_stage: 'delivered' });
     expect(found).toHaveLength(3);
     const missing: string[] = [];
     const unknown = adapter(environment(gateway([], missing)));
-    await expect(unknown.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(clock.settle(unknown.track({ number: NUMBER }))).rejects.toMatchObject({ kind: 'not_found' });
     expect(missing.filter((path) => path.endsWith('/shipment-detail'))).toHaveLength(4);
     // The bare 500 it gives now and then, for any number, is asked again too: it neither hides a shipment nor
     // makes an absence a failure, and 500s alone stay a failure.
     const failed = () => new Response('{"Messages":[]}', { status: 500 });
     const recovered = adapter(environment(gateway([failed, () => Response.json(clone())], [])));
-    await expect(recovered.track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'delivered' });
+    await expect(clock.settle(recovered.track({ number: NUMBER }))).resolves.toMatchObject({ current_stage: 'delivered' });
     const absent = adapter(environment(gateway([empty, failed, failed], [])));
-    await expect(absent.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(clock.settle(absent.track({ number: NUMBER }))).rejects.toMatchObject({ kind: 'not_found' });
     const failing = adapter(environment(gateway([failed, failed, failed, failed], [])));
-    await expect(failing.track({ number: NUMBER })).rejects.toMatchObject({ status: 500 });
+    await expect(clock.settle(failing.track({ number: NUMBER }))).rejects.toMatchObject({ status: 500 });
   });
 
   it('reads the empty 204 or a 503 as maintenance only while the banner fails as the gateway does', async () => {
+    const clock = fakeBudgetClock();
     const OUTAGE = '{"Messages":["An error occur.Try it again."]}';
     const gateway = (banner: () => Promise<Response>, asked: string[] = []): typeof fetch => async (url) => {
       const request = new URL(String(url));
@@ -432,8 +435,8 @@ describe('DHL eCommerce Iberia adapter', () => {
     };
     const asked: string[] = [];
     const down = adapter(environment(gateway(async () => new Response(OUTAGE, { status: 500, headers: { 'content-type': 'application/json' } }), asked)));
-    await expect(down.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'maintenance' });
-    await expect(down.recognize?.(NUMBER)).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(clock.settle(down.track({ number: NUMBER }))).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(clock.settle(down.recognize!(NUMBER))).rejects.toMatchObject({ kind: 'maintenance' });
     expect(asked.slice(0, 5)).toEqual([...Array(4).fill(`/LiveTracking.GTW/api/shipment-detail?number=${NUMBER}`), '/LiveTracking.GTW/api/banner']);
     for (const banner of [
       async () => Response.json('Aviso'),
@@ -442,21 +445,21 @@ describe('DHL eCommerce Iberia adapter', () => {
       async () => { throw new TypeError('fetch failed'); },
     ]) {
       const unknown = adapter(environment(gateway(banner)));
-      await expect(unknown.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'not_found' });
+      await expect(clock.settle(unknown.track({ number: NUMBER }))).rejects.toMatchObject({ kind: 'not_found' });
     }
     // An outage answers the shipment with a 503 problem, and the banner with a 503 too.
     const UNAVAILABLE = '{"title":"Service Unavailable","status":503}';
     const unavailable = () => new Response(UNAVAILABLE, { status: 503, headers: { 'content-type': 'application/problem+json' } });
     const outage: string[] = [];
     const out = adapter(environment(async (url) => { outage.push(new URL(String(url)).pathname); return unavailable(); }));
-    await expect(out.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'maintenance' });
-    await expect(out.recognize?.(NUMBER)).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(clock.settle(out.track({ number: NUMBER }))).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(clock.settle(out.recognize!(NUMBER))).rejects.toMatchObject({ kind: 'maintenance' });
     expect(outage.slice(0, 2)).toEqual(['/LiveTracking.GTW/api/shipment-detail', '/LiveTracking.GTW/api/banner']);
     const late: string[] = [];
     const hurried = adapter(environment(gateway(async () => new Response(OUTAGE, { status: 500 }), late)));
-    await expect(hurried.track({ number: NUMBER }, { budgetMs: 500 })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(clock.settle(hurried.track({ number: NUMBER }, { budgetMs: 500 }))).rejects.toMatchObject({ kind: 'not_found' });
     expect(late).toHaveLength(1);
-  }, 10_000);
+  });
 
   it('recognizes a known parcel without an instant and leaves other answers inconclusive', async () => {
     const known = adapter(environment(async () => Response.json(clone())));
