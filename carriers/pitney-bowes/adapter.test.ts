@@ -118,7 +118,7 @@ describe('Pitney Bowes HTTP adapter', () => {
       body.trackingEventsModule.trackingEvents.unshift(scan('Container Closed', 'May 12, 2026', '09:00\u00a0AM', 'Other Hub, GB'));
     }))).toEqual(['Container Closed']);
     expect(words(changed('delivered', (body) => {
-      body.trackingEventsModule.trackingEvents = body.trackingEventsModule.trackingEvents.filter((row: { description: string }) => internal.test(row.description));
+      body.trackingEventsModule.trackingEvents = body.trackingEventsModule.trackingEvents.filter((row) => internal.test(String(row.description)));
     }))).toHaveLength(4);
   });
 
