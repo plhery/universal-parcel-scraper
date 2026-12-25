@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { CARRIERS } from '../core/catalog/index.js';
 import { carrierErrorKind } from '../core/errors/index.js';
 import type { CarrierResult } from '../core/result/index.js';
 import { parcelOwners } from '../core/result/partial.js';
@@ -95,6 +96,12 @@ describe('universal discovery chain', () => {
     // Providers are the only route for a carrier without an adapter.
     expect(universalPlan({ carriers: ['azul-cargo'], trackingNumber: number }).sources).toEqual(['Ship24', '17TRACK']);
     expect(universalPlan({ carriers: ['usps', 'j-and-t-de'], trackingNumber: number }).sources).toEqual(['17TRACK', 'Ordertracker', 'Ship24']);
+  });
+
+  it('asks no provider about CityMail Pakistan, which refuses automated lookups and has no adapter', () => {
+    expect(CARRIERS['citymail-pk'].capabilities.tracking).toMatchObject({ mode: 'link-only', adapter: null });
+    expect(CARRIERS['citymail-pk'].trackingSearchUrl).toBe('https://my.citymail.com.pk/track');
+    expect(universalPlan({ carriers: ['citymail-pk'], trackingNumber: number, enablePostalNinja: true, enableTrack123: true }).sources).toEqual([]);
   });
 
   it('leaves out only the provider that has not answered for a carrier', () => {

@@ -7666,7 +7666,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'interparcel-au': 'au.interparcel.com answers automated Chrome with a Cloudflare managed challenge before the tracking page, so number forwarding cannot be verified',
   aquantuo: 'aquantuo.com answers automated requests with a Cloudflare check before the tracking page, so number forwarding cannot be verified',
   'dragonfly-au': 'dragonflyshipping.com.au answers browsers outside the networks it allows with a Cloudflare block page, so number forwarding cannot be verified',
-  'citymail-pk': 'the tracker takes the number only in its field, whose script posts it with the session\'s token, and ignores one in its address, so the link opens the tracker alone',
+  'citymail-pk': 'the tracker ignores a number in its address, so the link opens the home page alone; it warns clients it takes for scripts of legal action, so no check asks it',
   fynex: 'the tracking page shows the same empty panel for a number it does not know as for no number, so a synthetic number cannot show that the link forwards it',
   hubologistics: 'the enquiry page\'s script fails on the empty answer for an order the service does not hold and renders nothing, so a synthetic number cannot show that the link forwards it',
   bovo: 'Bovo\'s ten-digit shipment numbers run densely, so a synthetic one can open a stranger\'s parcel; only a known shipment verifies the link',

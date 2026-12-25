@@ -180,6 +180,7 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'cargo-expreso': 'cargoexpreso.com does not answer connections from European and American networks; to a Guatemalan network it shows its waybill number field',
   chuanbaoda: 'www.ship-deliver.com serves phone browsers a mobile home page without its tracking box; the desktop home page has its tracking number field',
   'chunghwa-post': 'the tracker draws its form only when its menu template loads before its site map, a race a fresh browser often loses; its Track & Trace menu then opens the form',
+  'citymail-pk': 'my.citymail.com.pk warns clients it takes for scripts of legal action, so no automated browser opens it; a regular browser shows its consignment number field',
   'cope-sensitive-freight': 'www.cope.com.au keeps its consignment number field in a hidden pop-up that its "Consignment Tracking" link opens, so the check finds no field on load',
   'cordelia-shipping': 'the BL or container number field on cordelialine.com stays hidden until its "TRACK SHIPMENT" button opens it',
   'correos-cuba': 'www.correos.cu answers only Cuban networks; an archived copy shows its tracking code field',

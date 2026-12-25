@@ -21,23 +21,14 @@
   "selectable": true,
   "timezone": "Asia/Karachi",
   "tracking": {
-    "mode": "automatic",
-    "adapter": "citymail-pk",
-    "steps": [
-      "direct",
-      "retry"
-    ],
-    "localClocks": true
+    "mode": "link-only",
+    "adapter": null,
+    "steps": []
   },
-  "capabilities": [
-    "history",
-    "sender_name",
-    "receiver_address"
-  ],
+  "capabilities": [],
   "portal": {
     "url": "https://citymail.com.pk/",
     "searchUrl": "https://my.citymail.com.pk/track",
-    "canaryUrl": "https://citymail.com.pk/",
     "shows": [
       "status",
       "history",
@@ -48,17 +39,8 @@
       "awb_date",
       "recipient_address"
     ],
-    "scraped": [
-      "status",
-      "history",
-      "sender_name",
-      "recipient_address"
-    ],
-    "discarded": [
-      "customer_reference",
-      "origin",
-      "awb_date"
-    ],
+    "scraped": [],
+    "discarded": [],
     "unavailable": [
       "location",
       "offset_timestamps",

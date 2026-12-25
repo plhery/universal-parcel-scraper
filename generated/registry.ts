@@ -503,7 +503,6 @@ import { adapter as cityExpressRs } from '../carriers/city-express-rs/adapter.js
 import { adapter as cityRunners } from '../carriers/city-runners/adapter.js';
 import { adapter as citylinkExpress } from '../carriers/citylink-express/adapter.js';
 import { adapter as citymail } from '../carriers/citymail/adapter.js';
-import { adapter as citymailPk } from '../carriers/citymail-pk/adapter.js';
 import { adapter as citytrans } from '../carriers/citytrans/adapter.js';
 import { adapter as cityxpress } from '../carriers/cityxpress/adapter.js';
 import { adapter as cjLogistics } from '../carriers/cj-logistics/adapter.js';
@@ -3845,7 +3844,6 @@ export const REGISTRY: RegistryDefinition = {
     "city-runners": cityRunners,
     "citylink-express": citylinkExpress,
     "citymail": citymail,
-    "citymail-pk": citymailPk,
     "citytrans": citytrans,
     "cityxpress": cityxpress,
     "cj-logistics": cjLogistics,
@@ -7544,7 +7542,7 @@ export const REGISTRY: RegistryDefinition = {
     "city-runners": "city-runners",
     "citylink-express": "citylink-express",
     "citymail": "citymail",
-    "citymail-pk": "citymail-pk",
+    "citymail-pk": null,
     "citypak": "universal",
     "citysprint": "universal",
     "citytrans": "citytrans",
