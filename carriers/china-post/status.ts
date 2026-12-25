@@ -89,9 +89,13 @@ const STATES: Readonly<Record<string, ClassifiedStatus>> = {
   '出口清关': CUSTOMS,
   '进口清关': CUSTOMS,
   '预报关中': CUSTOMS,
-  // The end of a clearance, which the web preview gives in the scan's text alone (`chinaPostClearance`).
+  // What the web preview gives in the scan's text alone (`chinaPostPreviewLabel`): the end of a clearance, a processing
+  // centre's scans and a transfer in the destination country.
   '出口清关完成': IN_TRANSIT,
   '目的国清关完成': IN_TRANSIT,
+  '邮件到达处理中心': IN_TRANSIT,
+  '邮件离开处理中心': IN_TRANSIT,
+  '目的地转运': IN_TRANSIT,
   '派送中': OUT_FOR_DELIVERY,
   '正在安排派送': OUT_FOR_DELIVERY,
   '等待客户网点取件': { status: 'in_transit', stage: 'ready_for_pickup' },
@@ -116,15 +120,27 @@ export function chinaPostStateStatus(label: string): ClassifiedStatus | undefine
   return Object.hasOwn(STATES, key) ? STATES[key] : undefined;
 }
 
-// The clause of a web preview's text that says a clearance is over: "SHENZHEN，出口清关完成【SHENZHEN】".
-const CLEARED = /(?:^|，)(出口清关完成|目的国清关完成)(?=【|$)/u;
+// The clause of a web preview's text that says more than its state label: "SHENZHEN，出口清关完成【SHENZHEN】".
+const PREVIEW_CLAUSE = /(?:^|，)(出口清关完成|目的国清关完成|邮件到达处理中心|邮件离开处理中心|目的地转运)(?=【|$)/u;
+// The same by the web preview's own codes, where it gives a scan without its text. The import clearance's code covers its
+// start too, so it stays out.
+const PREVIEW_CODES: Readonly<Record<string, string>> = {
+  O_046: '出口清关完成',
+  // At a processing centre abroad, then at one in China.
+  O_008: '邮件到达处理中心',
+  O_009: '邮件离开处理中心',
+  O_033: '邮件到达处理中心',
+  O_034: '邮件离开处理中心',
+  O_051: '目的地转运',
+};
 
 /**
- * The label of a clearance the web preview says is over, under a state label that still reads 清关中: by the scan's
- * text, or by the export clearance's own code where the preview gives no text. Undefined for any other scan.
+ * The label of a scan whose state label in the web preview says less than its text or code, or something else: a finished
+ * clearance still reads 清关中, and every processing centre passed abroad reads 到达境外目的地, the arrival in the
+ * country (O_037). Undefined for any other scan.
  */
-export function chinaPostClearance(code: string, text: string): string | undefined {
-  return CLEARED.exec(text.trim())?.[1] ?? (code === 'O_046' ? '出口清关完成' : undefined);
+export function chinaPostPreviewLabel(code: string, text: string): string | undefined {
+  return PREVIEW_CLAUSE.exec(text.trim())?.[1] ?? (Object.hasOwn(PREVIEW_CODES, code) ? PREVIEW_CODES[code] : undefined);
 }
 
 /** Whether a scan's state label, read where the map does not have its code, says the item is on its way back to its sender. */

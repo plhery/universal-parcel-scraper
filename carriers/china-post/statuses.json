@@ -459,6 +459,36 @@
       "template": "import_customs_cleared"
     },
     {
+      "wording": "邮件到达处理中心",
+      "language": "zh",
+      "english": "Arrival at processing center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "An arrival at a processing centre in a web preview's text (O_008 abroad, O_033 in China); the state label abroad reads 到达境外目的地.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "邮件离开处理中心",
+      "language": "zh",
+      "english": "Departure from processing center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "A departure from a processing centre in a web preview's text (O_009 abroad, O_034 in China); the state label abroad reads 到达境外目的地.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "wording": "目的地转运",
+      "language": "zh",
+      "english": "In transit",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "A transfer in the destination country in a web preview's text (O_051), whose state label reads 到达境外目的地.",
+      "template": "on_the_way"
+    },
+    {
       "wording": "等待客户网点取件",
       "language": "zh",
       "english": "Awaiting collection at the post office",

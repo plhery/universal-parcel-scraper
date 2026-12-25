@@ -227,7 +227,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-06",
       "note": "The destination post's processing centre, in the minute that post scans the parcel's arrival in the country.",
-      "template": "arrived_facility"
+      "template": "arrived_sorting_center"
     },
     {
       "code": "FPX_C_SPQS",

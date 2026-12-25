@@ -32,7 +32,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28",
-      "template": "arrived_facility"
+      "template": "arrived_sorting_center"
     },
     {
       "code": "AD",

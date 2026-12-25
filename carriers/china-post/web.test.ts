@@ -82,6 +82,25 @@ describe('China Post public web preview', () => {
     expect(read('O_043')).toEqual(clearing);
   });
 
+  it('tells a processing centre abroad and a transfer from the arrival in the country, under the one state label they share', () => {
+    const read = (code: string, state: string, text?: string) => {
+      const { events, current_stage: stage } = parseChinaPostWebPreview(page(entry({ success: true, match: true, scans: [{ ...scan, code, state, text }] })), number);
+      return [events![0]!.description, events![0]!.stage, stage];
+    };
+    const says = (words: string) => [words, 'in_transit', 'in_transit'];
+    const [arrived, left, landed, moving] = [says('Arrival at processing center'), says('Departure from processing center'), says('Arrived in the destination country'), says('In transit')];
+    const abroad = '到达境外目的地';
+    expect(read('O_037', abroad, 'AIR，到达目的地【AIR】')).toEqual(landed);
+    expect(read('O_037', abroad)).toEqual(landed);
+    expect(read('O_008', abroad, 'SHEFFIELD MC，邮件到达处理中心【GB England SHEFFIELD MC】')).toEqual(arrived);
+    expect(read('O_009', abroad, 'SHEFFIELD MC，邮件离开处理中心【GB England SHEFFIELD MC】')).toEqual(left);
+    expect(read('O_051', abroad, 'In Transit，目的地转运【GB In Transit】')).toEqual(moving);
+    // A scan given without its text is told by its code.
+    expect([read('O_008', abroad), read('O_009', abroad), read('O_051', abroad)]).toEqual([arrived, left, moving]);
+    // The same pair within China, whose state label reads 运送中.
+    expect([read('O_033', '运送中', '深圳市，邮件到达处理中心【深圳市】'), read('O_034', '运送中')]).toEqual([arrived, left]);
+  });
+
   it('names who took the parcel and where it waits', () => {
     const domestic = (code: string, state: string, text: string) => parseChinaPostWebPreview(page(entry({ success: true, match: true,
       scans: [{ ...scan, code, state, city: '武汉市', text, receiver: '武汉市' }] })), number);
