@@ -68,6 +68,8 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
       { local_time: '2026-03-04T17:20:00', description: 'The transport document was issued.', location: 'Denemekent - Çarşı',
         stage: 'accepted', stage_source: 'carrier_map' },
     ]);
+    // The movement list gave the shipment's first scan to the minute: the summary tells it at the same time, not beside it.
+    expect(parseYurtici({ ...fixture('delivered'), Title: '20260304172037' }, undefined, DELIVERED, search(DELIVERED)).events).toEqual(result.events);
     expect(result.pickup_point).toBeUndefined();
     expect(result.canonical_tracking_number).toBeUndefined();
     const kept = JSON.stringify(result);
