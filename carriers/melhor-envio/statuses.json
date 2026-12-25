@@ -89,6 +89,9 @@
     {"code": "ADDED", "wording": "Adicionado no sistema", "stage": "registered", "language": "pt", "confirmedBy": "live"},
     {"code": "POSTING", "wording": "Seu pacote foi recebido no Ponto", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "The sender left the parcel at a drop-off point."},
     {"code": "POSTED", "wording": "Seu pacote chegou na transportadora", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The parcel reached one of the courier's units; the tracker files it under POSTED or MOVEMENT."},
-    {"code": "POSTED", "wording": "Seu pacote está em movimentação", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Between the courier's units; the tracker files it under POSTED or MOVEMENT."}
+    {"code": "POSTED", "wording": "Seu pacote está em movimentação", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Between the courier's units; the tracker files it under POSTED or MOVEMENT."},
+    {"code": "POSTING", "wording": "Seu pacote está indo para o Centro de distribuição", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "On the way from the drop-off point to the platform's distribution centre, where the courier collects it."},
+    {"code": "POSTING", "wording": "Seu pacote entrou no Centro de Distribuição", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "At the platform's distribution centre."},
+    {"code": "POSTING", "wording": "Pacote aguardando retirada pela transportadora", "stage": null, "language": "pt", "confirmedBy": "live", "note": "The parcel waits for the courier to collect it, not for its recipient; it keeps the stage it had."}
   ]
 }
