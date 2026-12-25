@@ -102,6 +102,16 @@ export function isDhlExpressNotice(description: string): boolean {
 
 type Checkpoint = { description?: string; stage?: string; stage_source?: string; time?: string; local_time?: string };
 
+/**
+ * Events newest first by their instants, as DHL can list them by each facility's wall clock: a scan abroad then stands
+ * among those of hours before or after it, and a note that keeps the stage before it would take the wrong one. Scans of
+ * one instant keep DHL's order, and so does the whole history when one has no instant.
+ */
+export function inTimeOrder<T extends Checkpoint>(events: T[]): T[] {
+  if (!events.every((event) => event.time)) return events;
+  return [...events].sort((left, right) => Date.parse(right.time!) - Date.parse(left.time!));
+}
+
 const minute = (event: Checkpoint) => (event.time ?? event.local_time)?.slice(0, 16);
 
 /**

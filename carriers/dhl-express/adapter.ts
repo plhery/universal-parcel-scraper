@@ -16,7 +16,7 @@ import { DhlTrackingApi, isMissingShipment } from './api.js';
 import { facilityZone } from './clock.js';
 import { DHL_EXPRESS_LANGUAGES, dhlExpressWorded } from './language.js';
 import { DhlMobileApi, MobilePacedError } from './mobile.js';
-import { dhlExpressStage, isDhlExpressNotice, isDhlExpressPieceDelivery, isPiecesHeadline, withCustomsHolds, withPayments, withPieceDeliveries, withReturnDeliveries } from './status.js';
+import { dhlExpressStage, inTimeOrder, isDhlExpressNotice, isDhlExpressPieceDelivery, isPiecesHeadline, withCustomsHolds, withPayments, withPieceDeliveries, withReturnDeliveries } from './status.js';
 
 const PROVIDER = 'DHL Express';
 const BROWSER_API = 'https://www.dhl.com/utapi';
@@ -141,7 +141,7 @@ function unifiedResult(shipment: Record<string, unknown>): CarrierResult {
       ...(typeof row.status === 'string' ? { provider_code: row.status.slice(0, 100) } : {}) };
   };
   const destination = isRecord(shipment.destination) && isRecord(shipment.destination.address) ? shipment.destination.address : {};
-  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withCustomsHolds(shipment.events.map(event)), destination.countryCode)));
+  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withCustomsHolds(inTimeOrder(shipment.events.map(event))), destination.countryCode)));
   const headline = withPayments(withReturnDeliveries(withCustomsHolds([event(shipment.status), ...events]), destination.countryCode))[0]!;
   const status = isPiecesHeadline(headline, events) ? events[0]! : headline;
   const current = isDhlExpressNotice(status.description ?? '')
@@ -173,13 +173,13 @@ function blankCheckpoint(row: unknown): boolean {
 }
 
 /**
- * The scan DHL's own headline names ("Delivered : Monday, October 05, 2026 at 15:06"), 0 when it names none. Counters
+ * The scan DHL's own headline names ("Delivered : Monday, October 05, 2026 at 15:06"), -1 when it names none. Counters
  * follow the wall clocks, so a scan of a facility hours ahead can come before a later one: the headline is the later.
  */
 function headlineScan(shipment: Record<string, unknown>, rows: readonly unknown[]): number {
   const [, wording, date, time] = /^(.+) : (.+) at (\d{1,2}:\d{2})$/.exec(clean(shipment.description)) ?? [];
-  if (!wording) return 0;
-  return Math.max(0, rows.findIndex((row) => isRecord(row) && clean(row.description) === wording && clean(row.date) === date && clean(row.time) === time));
+  if (!wording) return -1;
+  return rows.findIndex((row) => isRecord(row) && clean(row.description) === wording && clean(row.date) === date && clean(row.time) === time);
 }
 
 // The minutes of the UTC clock at which a day ends in the world's zones.
@@ -223,15 +223,18 @@ export function parse(payload: unknown, raw: string): CarrierResult {
   if (shipment.checkpoints.length === 1 && blankCheckpoint(shipment.checkpoints[0])) {
     throw new IndeterminateError(PROVIDER, 'DHL Express shows nothing for the waybill', { reason: 'portal_not_found' });
   }
-  const events: CarrierEvent[] = withPieceDeliveries(withPayments(withReturnDeliveries(withCustomsHolds(shipment.checkpoints.map((row): CarrierEvent => {
+  const scans = shipment.checkpoints.map((row): CarrierEvent => {
     if (!isRecord(row) || typeof row.description !== 'string' || !row.description.trim()) throw new SchemaError(PROVIDER, 'DHL Express returned an invalid checkpoint');
     const description = clean(row.description).slice(0, 1000);
     const mapped = dhlExpressStage(description);
     const location = typeof row.location === 'string' ? clean(row.location).slice(0, 300) : '';
     return { description, ...clock(row.date, row.time, location), ...(typeof row.location === 'string' ? { location } : {}),
       stage: mapped.stage, stage_source: mapped.source };
-  })), shipment.consigneeCountryCode)));
-  const headline = events[headlineScan(shipment, shipment.checkpoints)]!;
+  });
+  const named = scans[headlineScan(shipment, shipment.checkpoints)];
+  const ordered = inTimeOrder(scans);
+  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withCustomsHolds(ordered), shipment.consigneeCountryCode)));
+  const headline = events[named ? ordered.indexOf(named) : 0]!;
   const current = isPiecesHeadline({ ...headline, stage: 'delivered' }, events) ? events[0]! : headline;
   const status: CarrierStatus = current.stage === 'delivered' ? 'delivered' : current.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['exception', 'failed_attempt', 'returned'].includes(current.stage!) ? 'exception'

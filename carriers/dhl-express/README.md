@@ -133,7 +133,8 @@ localized `date`/`date_en` and `time` fields. Summary status can be empty despit
 usable scans, so the adapter derives status from checkpoints ordered by their
 counter and uses `date_en` for English facility-local clocks. Counters follow those clocks, so
 the scan of a facility hours ahead can stand before a later one: the scan the shipment's
-`description` names, DHL's headline, is the latest. An encryption
+`description` names, DHL's headline, is the latest, and once every scan's place settles its clock the scans are read in
+the order of their instants. An encryption
 requirement or CAPTCHA stays a challenge and can recover through the browser.
 The mobile API can report its CAPTCHA code inside HTTP 503; that explicit code
 is verification evidence rather than a maintenance or missing-shipment answer.

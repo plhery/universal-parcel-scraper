@@ -162,7 +162,7 @@ describe('DHL Express projection', () => {
     }
     expect(parse(payload(), number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     const unified = unifiedPayload();
-    unified.shipments[0]!.events.splice(1, 0, { description: 'Returned to shipper', statusCode: 'failure', status: 'RT', timestamp: '2026-10-04T03:04:00+02:00' });
+    unified.shipments[0]!.events.splice(1, 0, { description: 'Returned to shipper', statusCode: 'failure', status: 'RT', timestamp: '2026-10-05T19:04:00+02:00' });
     const read = parseUnified(Object.assign(unified, { shipments: [{ ...unified.shipments[0]!, estimatedTimeOfDelivery: '2026-10-06' }] }), number);
     expect(read).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivered', expected_delivery: null });
     expect(read.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'out_for_delivery', 'accepted']);
@@ -484,6 +484,27 @@ describe('DHL mobile API', () => {
     for (const other of [`${departed} : Tuesday, December 22, 2026 at 03:40`, '']) {
       expect(headline(other).last_status_text).toBe('Arrived at DHL Sort Facility EXAMPLE CITY - AUSTRALIA');
     }
+  });
+  it('keeps a note on the scan before it in time, not on the one its facility clock puts it after', () => {
+    const row = (counter: number, description: string, location: string, time: string) => ({ counter, description, location,
+      date: 'Tuesday, December 22, 2026', date_en: 'Tuesday, December 22, 2026', time, pIds: [] });
+    const ahead = 'Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.';
+    // 16:12 in Ohio comes after 21:40 in Belgium, and DHL counts it before.
+    const checkpoints = [
+      row(4, 'Processed at EXAMPLE CITY - BELGIUM', 'EXAMPLE CITY - BELGIUM', '21:40'),
+      row(3, 'Shipment picked up', 'EXAMPLE TOWN - BELGIUM', '19:20'),
+      row(2, ahead, 'EXAMPLE HUB - Ohio - USA', '16:12'),
+      row(1, 'Shipment information received', 'EXAMPLE TOWN - BELGIUM', '09:05'),
+    ];
+    for (const description of ['', `${ahead} : Tuesday, December 22, 2026 at 16:12`]) {
+      const read = parseMobile([{ id: number, status: '', description, checkpoints }], number);
+      expect(read, description).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-12-22T16:12:00-05:00' });
+      expect(read.events!.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted', 'registered']);
+    }
+    // A clock DHL's place does not settle leaves the counters' order.
+    const unplaced = checkpoints.map((scan) => (scan.counter === 1 ? { ...scan, location: 'EXAMPLE TOWN - AUSTRALIA' } : scan));
+    expect(parseMobile([{ id: number, status: '', description: '', checkpoints: unplaced }], number).events!.map((event) => event.stage))
+      .toEqual(['in_transit', 'accepted', 'registered', 'registered']);
   });
   it('rejects foreign identities, duplicate shipments, invalid counters and empty histories', () => {
     expect(() => parseMobile(mobilePayload(), '1234567880')).toThrow(SchemaError);
