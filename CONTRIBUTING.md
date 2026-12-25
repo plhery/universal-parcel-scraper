@@ -13,11 +13,24 @@ npm ci
 npm test
 ```
 
+While you work, this runs the checks your change touches, the nearest first:
+
+```sh
+npm run check              # generated files, types, tests, lint
+npm run check -- --near    # without the tests that only load what you changed among much else
+npm run check -- --list    # says what is left to run
+```
+
+It leaves out what passed on your machine with the same files, imports, packages and settings, in this
+worktree or another ([inputs.mjs](scripts/checks/inputs.mjs) says how it tells). The first run finds nothing
+of the kind and checks everything. `npm run lint` leaves files out the same way; `npm test` never does. What
+they know stands in `.git/checks/`, which can be deleted at any time.
+
 Before pushing, run what CI runs:
 
 ```sh
 npm run generate         # catalog, registry, coverage tables, README counts and pictures
-npm run lint
+npm run lint -- --all    # every file, also those that were clean before
 npm run typecheck
 npm test
 npm run test:scripts

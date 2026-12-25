@@ -86,6 +86,12 @@ function graph(root, entries, module) {
   return built;
 }
 
+/** What eslint.config.js asks of this rule. */
+export const BROWSER = { entries: ['index.ts', 'app.ts'], module: 'core/transport/index.ts', instead: 'core/transport/text.js' };
+
+/** The files a browser entry point loads, from the root. */
+export const loadedByBrowser = (root) => new Set([...graph(root, BROWSER.entries, BROWSER.module).imports.keys()].map((file) => path.relative(root, file)));
+
 export default {
   meta: {
     type: 'problem',

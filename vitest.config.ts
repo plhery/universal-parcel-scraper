@@ -11,7 +11,7 @@ const native = { execArgv: ['--import', new URL('./testing/worker/native.mjs', i
 const { alone, changing } = ownProcess(import.meta.dirname);
 const watched = './testing/unread/setup.ts';
 export default defineConfig({ resolve, test: {
-  globalSetup: ['./testing/unread/check.ts'], environment: 'node', maxWorkers: 4, testTimeout: 30_000,
+  globalSetup: ['./testing/worker/passed.ts', './testing/unread/check.ts'], environment: 'node', maxWorkers: 4, testTimeout: 30_000,
   projects: [
     { test: { name: 'changing', include: changing, exclude, setupFiles: [watched, './testing/unread/mock.ts'] } },
     { test: { ...native, name: 'alone', include: alone, exclude, setupFiles: [watched] } },
