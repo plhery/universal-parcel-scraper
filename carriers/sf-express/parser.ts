@@ -2,7 +2,7 @@
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
-import { sinceLastRound } from '../../core/result/courier.js';
+import { sinceLastMove, sinceLastRound } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
@@ -309,8 +309,9 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
     } else if (scan.status?.stage === 'returned' || sfExpressReturnStarts(scan.event.provider_code!, scan.event.description!)) back = true;
   }
   const latest = scans[0]!;
-  // The courier of the newest round; one on the way back is the sender's.
-  const [, courier, phone] = (back ? undefined : scans.find((scan) => scan.courier)?.courier) ?? [];
+  const stages = scans.map(({ event }) => event);
+  // The courier of the newest round, until the parcel moves on; one on the way back is the sender's.
+  const [, courier, phone] = (back ? undefined : scans.slice(0, sinceLastMove(stages).length).find((scan) => scan.courier)?.courier) ?? [];
   const state = clean(shipment.expressState, 64);
   const summary = sfExpressSummaryStatus(state, shipment.signed === true);
   const summaryStatus = back && summary ? onTheWayBack(summary) : summary;
@@ -322,7 +323,7 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   const delivery = status?.status === 'delivered' ? scans.find((scan) => scan.status?.status === 'delivered') : undefined;
   // The locker or store where the parcel waits or was collected, until it moves on or goes out again.
   const point = status?.stage === 'ready_for_pickup' || delivery
-    ? scans.slice(0, sinceLastRound(scans.map(({ event }) => event)).length).find((scan) => scan.point)?.point : undefined;
+    ? scans.slice(0, sinceLastRound(stages).length).find((scan) => scan.point)?.point : undefined;
   return { status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
     last_status_text: status?.status === 'delivered' ? delivery?.event.description ?? 'Delivered' : summaryText ?? latest.event.description,
     last_update: latest.time, ...(delivery ? { delivered_at: delivery.time } : {}), ...(delivery?.signer ? { signed_by: delivery.signer } : {}),

@@ -83,8 +83,14 @@ describe('SF Express public route parsing', () => {
       const unnamed = parse(value, NUMBER);
       for (const field of ['courier_name', 'courier_phone', 'signed_by']) expect(unnamed, remark).not.toHaveProperty(field);
     }
-    // The courier who takes the parcel back to the sender is not the recipient's.
     round.remark = named('Example Courier', '00000000000');
+    // A parcel back at a site after the round has no courier yet.
+    const later = structuredClone(value); later.result[0]!.signed = false;
+    later.result[0]!.routes.splice(later.result[0]!.routes.findIndex((route) => route.opCode === '80'), 1,
+      { ...round, scanDateTime: '2026-01-09 10:00:00', opCode: '208', remark: 'Status updated' });
+    expect(parse(later, NUMBER).current_stage).toBe('in_transit');
+    expect(parse(later, NUMBER)).not.toHaveProperty('courier_name');
+    // The courier who takes the parcel back to the sender is not the recipient's.
     routes.splice(routes.indexOf(round), 0, { ...round, scanDateTime: '2026-01-08 07:00:00', opCode: '517',
       remark: "At the customer's request, the shipment return application has been submitted" });
     expect(parse(value, NUMBER)).not.toHaveProperty('courier_name');
