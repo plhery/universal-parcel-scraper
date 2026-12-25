@@ -99,13 +99,17 @@ export function parseGLSOnlinePage(provider: string, html: string, number: strin
     ...(window && window.from < window.to && window.to > round.local_time! ? { window } : {}) };
 }
 
+/** The address is wrong or lacks a detail: a failed delivery after a round, else a hold at the depot, where nobody rang. */
+const ADDRESS: ReadonlySet<string> = new Set(['18', '20']);
+
 /** The scans staged by their codes, newest first. A notice keeps the stage of the scan before it. */
 function stageScans(scans: CarrierEvent[]): CarrierEvent[] {
   let before: Stage | undefined;
   let moved = false;
   const staged = [...scans].reverse().map((scan): CarrierEvent => {
     const code = String(scan.provider_code);
-    const stage = STAGES.get(code) ?? (code === LOCKER ? (moved ? 'ready_for_pickup' : 'accepted') : undefined);
+    const listed = STAGES.get(code) ?? (code === LOCKER ? (moved ? 'ready_for_pickup' : 'accepted') : undefined);
+    const stage = ADDRESS.has(code) && before !== 'out_for_delivery' && before !== 'failed_attempt' ? 'exception' : listed;
     moved ||= STAGES.has(code) && STAGES.get(code) !== 'registered';
     if (stage) {
       before = stage;

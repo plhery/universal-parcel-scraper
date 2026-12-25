@@ -36,6 +36,8 @@ Hungary, through the group's tracking service under Hungary's own path.
   delivery to a parcel locker (`54`) after the round began. A collection label
   (`84`, `85`), a collection's driver finding nothing to take (`87`) and the driver choosing
   another delivery (`58`) keep the stage before them.
+- A wrong or incomplete address (`18`, `20`) is a failed delivery after a round. Without one the parcel is held
+  at the depot, a problem rather than an attempt.
 - The codes no scan has shown read by GLS's own list, the "GLS Status Codes" of the
   [MyGLS API](https://api.mygls.hu/docs/MyGLS_API.pdf). A code the scans use otherwise follows the scans, as `58`.
 - When GLS Online fails, shows its search form for a number it does not know, as for a parcel

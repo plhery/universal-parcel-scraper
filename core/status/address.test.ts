@@ -22,7 +22,7 @@ describe('wrong addresses', () => {
       'Das Paket konnte nicht zugestellt werden, da weitere Adressinformationen benötigt werden.',
       "Le colis est en instance dans l'agence GLS. Il ne peut pas être livré car un complément d'adresse est nécessaire.",
       'Spedizione ferma per indirizzo sconosciuto', 'Envío almacenado en GLS. Se necesita información adicional para realizar la entrega.',
-      'A encomenda não pode ser entregue pois é necessário mais informação sobre a morada.', 'Paczka niedoreczona - zly adres',
+      'A encomenda não pode ser entregue pois é necessário mais informação sobre a morada.', 'Paczka niedoreczona - zly adres', 'Cod postal gresit',
       // A town before the words, a colon after the round.
       '[Example Town] Delivery attempt unsuccessful. Delivery address is incorrect', 'Incidencia en el reparto: Dirección incorrecta',
     ]) expect(isAddressProblem(wording), wording).toBe(true);
