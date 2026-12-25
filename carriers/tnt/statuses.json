@@ -42,6 +42,14 @@
       "note": "National tracking history row: the delivery round has left the agency."
     },
     {
+      "wording": "Colis livré",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "National tracking history row: the delivery, which the progress rail words \"Livré\"."
+    },
+    {
       "code": "PU",
       "wording": "Shipment collected from collection address",
       "language": "en",

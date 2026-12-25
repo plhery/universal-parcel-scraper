@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { askedLast } from '../../core/testing/recognition.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeTntExpressNumber, normalizeTntFranceNumber, parseTntExpressResponse, parseTntFranceResponse, TntExpressTracker, TntFranceTracker } from './adapter.js';
 import { tntExpressStatus, tntFranceStatus } from './status.js';
 
@@ -55,11 +56,38 @@ describe('TNT France public tracking', () => {
     expect(parseTntFranceResponse(html, NUMBER)).toMatchObject({ status: 'delivered', delivered_at: '2026-03-29T14:00:00+02:00', events: [{ stage: 'delivered', time: '2026-03-29T14:00:00+02:00' }, { stage: 'registered' }] });
   });
 
+  const delivered = (taker: string) => fixture().replaceAll('class="suivi-title-selected"', 'class=""')
+    .replace('<p>Livré</p>', '<p class="suivi-title-selected">Livré</p>')
+    .replace('<div class="result__item result__item--open">', `<div id="infosLivraisonColis"><label>Colis livré le 29/03/2026 à 14:00</label>
+      <label><span>Réceptionné par : ${taker}</span></label></div>$&`)
+    .replace('<div class="roster tnt-even">', '<div class="roster tnt-even"><div class="roster__item">Colis livré</div><div class="roster__item">29/03/2026 14:00</div><div class="roster__item"></div></div>$&');
+
+  it('dates the delivery from the row that words it "Colis livré"', () => {
+    const result = parseTntFranceResponse(delivered(''), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-03-29T14:00:00+02:00' });
+    expect(result.events![0]).toEqual({ time: '2026-03-29T14:00:00+02:00', description: 'Colis livré', stage: 'delivered' });
+  });
+
+  it('tells the parcel’s owner alone who took it', () => {
+    const result = parseTntFranceResponse(delivered('dupont  - Jeanne Dupont'), NUMBER);
+    expect(result.signed_by).toBe('dupont - Jeanne Dupont');
+    expect(viewerText(result)).not.toMatch(/dupont/i);
+    expect(parseTntFranceResponse(delivered(' - Jeanne Dupont'), NUMBER).signed_by).toBe('Jeanne Dupont');
+    expect(parseTntFranceResponse(delivered(' - '), NUMBER)).not.toHaveProperty('signed_by');
+  });
+
+  it('keeps the day alone of a label announced at midnight', () => {
+    const result = parseTntFranceResponse(fixture().replace('27/03/2026 &nbsp;&nbsp; 11:25', '27/03/2026 &nbsp;&nbsp; 00:00'), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'registered', last_update: null, last_update_local: '2026-03-27' });
+    expect(result.events).toEqual([{ local_time: '2026-03-27', description: "Colis chez l'expéditeur", stage: 'registered' }]);
+  });
+
   it.each([
     ["Colis pris en compte par l'agence TNT", 'accepted'],
     ["Colis en cours d'acheminement", 'in_transit'],
     ["Arrivée à l'agence de destination", 'in_transit'],
     ['Départ en livraison', 'out_for_delivery'],
+    ['Colis livré', 'delivered'],
   ])('reads the history row %s as %s', (wording, stage) => {
     expect(tntFranceStatus(wording)?.stage).toBe(stage);
     expect(statusMapAnswer({ carrier: 'tnt', providerCode: null, description: wording })).toEqual({ kind: 'mapped', stage });
@@ -144,6 +172,16 @@ describe('TNT international public tracking', () => {
     expect(result).not.toHaveProperty('delivered_at');
     // References and the other consignments' signatories and addresses stay with TNT.
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-REFERENCE|SYNTHETIC SIGNATORY|Earlier|Other/);
+  });
+
+  it('leaves out the "Fedex" depot in Turkmenistan that tnt.com names for FedEx’s scans', () => {
+    const payload = express();
+    const [current] = payload['tracker.output'].consignment;
+    current.events.unshift({ date: '2026-04-02T17:28:00+02:00', legacyCode: 'OK', statusDescription: 'Shipment delivered in good condition',
+      location: { city: 'Fedex', country: 'Turkmenistan', countryCode: 'TM' } });
+    const [delivery, before] = parseTntExpressResponse(payload, EXPRESS_NUMBER).events!;
+    expect(delivery).toEqual({ time: '2026-04-02T17:28:00+02:00', description: 'Shipment delivered in good condition', provider_code: 'OK', stage: 'delivered' });
+    expect(before!.location).toBe('Synthetic Hub, China');
   });
 
   it('reads the signatory of the consignment it picks', () => {

@@ -87,7 +87,9 @@ export function parseTntFranceResponse(html: string, rawNumber: string): Carrier
     const key = JSON.stringify([time.iso, description, location]);
     if (seen.has(key)) return;
     seen.add(key);
-    parsed.push({ event: { time: time.iso, description, ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}) }, timestamp: time.timestamp, index });
+    // A label's announcement can have its day alone, which the page writes at midnight.
+    const at = mapped?.stage === 'registered' && date.endsWith(' 00:00') ? { local_time: time.iso.slice(0, 10) } : { time: time.iso };
+    parsed.push({ event: { ...at, description, ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}) }, timestamp: time.timestamp, index });
   });
   parsed.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
   const events = parsed.slice(0, 100).map(({ event }) => event);
@@ -100,10 +102,13 @@ export function parseTntFranceResponse(html: string, rawNumber: string): Carrier
   const town = $('.roster__item').toArray().map((element) => $(element).children('span'))
     .find((spans) => spans.length === 2 && /^Destination\s*:$/.test(clean(spans.eq(0).text(), 40)))?.eq(1);
   const destination = clean(town?.text(), 80);
+  // Under the delivery's date, the page names who took the parcel.
+  const taker = mapped?.stage === 'delivered' ? /^Réceptionné par\s*:[\s-]*(\p{L}.*?)[\s-]*$/u.exec(clean($('#infosLivraisonColis label').last().text(), 200))?.[1] : undefined;
+  const newest = events[0]!;
   return {
     status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}), ...deliveredAt(mapped?.stage, events),
-    last_status_text: selected[0]!, last_update: events[0]!.time!, expected_delivery: null,
-    ...(destination ? { receiver_address: destination } : {}), events,
+    last_status_text: selected[0]!, last_update: newest.time ?? null, ...(newest.local_time ? { last_update_local: newest.local_time } : {}), expected_delivery: null,
+    ...(destination ? { receiver_address: destination } : {}), ...(taker ? { signed_by: taker } : {}), events,
   };
 }
 
@@ -112,6 +117,9 @@ function deliveredAt(stage: string | undefined, events: CarrierEvent[]): Pick<Ca
   const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
   return delivery ? { delivered_at: delivery.time } : {};
 }
+
+/** The depot tnt.com names for a scan FedEx made, "Fedex" in Turkmenistan: the parcel can be in any country. */
+const isFedexStandIn = (place: Record<string, unknown>): boolean => /^fedex$/i.test(clean(place.city, 100)) && clean(place.countryCode, 8) === 'TM';
 
 function tntExpressHistory(consignment: Record<string, unknown>): Array<{ event: CarrierEvent; timestamp: number; index: number }> {
   if (!Array.isArray(consignment.events) || consignment.events.length > 500) throw new SchemaError(EXPRESS_PROVIDER, 'TNT returned invalid tracking history');
@@ -122,7 +130,7 @@ function tntExpressHistory(consignment: Record<string, unknown>): Array<{ event:
     const time = explicitOffsetTime(raw.date);
     const description = clean(raw.statusDescription, 500);
     if (!time || !description) throw new SchemaError(EXPRESS_PROVIDER, 'TNT returned an incomplete scan');
-    const place = isRecord(raw.location) ? raw.location : {};
+    const place = isRecord(raw.location) && !isFedexStandIn(raw.location) ? raw.location : {};
     const location = [clean(place.city, 100), clean(place.country, 100)].filter(Boolean).join(', ');
     const code = clean(raw.legacyCode, 16);
     const mapped = tntExpressStatus(code);

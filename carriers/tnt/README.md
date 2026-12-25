@@ -58,6 +58,8 @@ postcode or account is required.
   the stage, until a scan at another place or another kind of scan.
 - tnt.com enters some transit scans at their planned time, before they happen. A scan dated
   more than five minutes after the lookup is held back until it is due (`plannedScans`).
+- tnt.com files scans FedEx makes under a depot named "Fedex" in Turkmenistan, wherever the
+  parcel is. They keep no place.
 - A shipment either site lists without scans is a `NoHistoryError`: TNT knows the label
   but has not scanned it yet, which is an answer about the parcel, not an outage.
 - A TNT France national consignment opens with its destination's département, as the
@@ -68,8 +70,9 @@ postcode or account is required.
 - On tnt.fr, the returned detail header and item identity must match. History comes only
   from the shipment's event rows; the progress rail includes future delivery labels.
   The selected milestone determines current status, and the summary's destination town becomes
-  `receiver_address`. National scan times are read in the French civil timezone, and the page's
-  Latin-1 encoding is respected.
+  `receiver_address`. The name under the delivery's date ("Réceptionné par") becomes `signed_by`.
+  National scan times are read in the French civil timezone, and the page's Latin-1 encoding is
+  respected. A label announced at midnight has its day alone, so it keeps no clock.
 
 ## Limitations
 

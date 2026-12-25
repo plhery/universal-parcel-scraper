@@ -13,7 +13,9 @@ const STATUS: Record<string, ClassifiedStatus> = {
   "arrivée à l'agence de destination": { status: 'in_transit', stage: 'in_transit' },
   'livraison en cours': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   'départ en livraison': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  // The progress rail's step, then the history row.
   'livré': { status: 'delivered', stage: 'delivered' },
+  'colis livré': { status: 'delivered', stage: 'delivered' },
   'incident de livraison': { status: 'exception', stage: 'exception' },
   "en attente d'instructions": { status: 'exception', stage: 'exception' },
 };
