@@ -87,6 +87,12 @@ describe('Ekart parser', () => {
       expect(parseEkart(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', expected_delivery: '2026-01-03T16:00:00Z' });
     }
   });
+  it('gives a scan that sends the parcel on to a hub no place, as its town is the hub\'s', () => {
+    const value = fixture();
+    value[NUMBER].shipmentTrackingDetails.splice(1, 2, ...['Received at Example Hub', 'Dispatched to ExampleHub_AAA', 'Expected - ExampleHub_AAA', 'RtoExpected - ExampleHub_AAA', 'Received at ExampleHub_AAA']
+      .map((statusDetails, index) => ({ date: 1767400000000 + index * 3600_000, city: index ? 'Next town' : 'Example hub', statusDetails })));
+    expect(parseEkart(value, NUMBER).events!.map(event => event.location)).toEqual(['Next town', undefined, undefined, undefined, 'Example hub', 'Example origin']);
+  });
   it('reads an undelivered attempt and the update written with it as a failed attempt, not a delivery', () => {
     // In place of the delivery, after the run out for delivery.
     const value = fixture();

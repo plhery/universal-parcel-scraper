@@ -36,6 +36,10 @@ function rescheduledDay(events: readonly CarrierEvent[]): string | undefined {
   return undefined;
 }
 
+// "Dispatched to ExampleHub" and "Expected - ExampleHub" come with the town of the hub the parcel is travelling to, not
+// where it is.
+const TRAVELLING_TO = /^(?:dispatched to|(?:rto)?expected -) \S/i;
+
 // One round's outcome is told twice, "Undelivered. (Rescheduled to: …)" then its reason, an hour or two apart.
 const SAME_ROUND_MS = 12 * 3600_000;
 
@@ -78,7 +82,7 @@ export function parseEkart(payload: unknown, raw: string): CarrierResult {
     const mapped = scan.stage ? { stage: scan.stage, source: 'carrier_map' } : classifyWording(description, 'pending');
     // A delivery on the return leg reaches the seller, not the recipient; a movement there is the return under way.
     const classified = returning && mapped.source !== 'none' ? { stage: returnLegStage(mapped.stage), source: mapped.source } : mapped;
-    const location = clean(row.city, 200);
+    const location = TRAVELLING_TO.test(description) ? '' : clean(row.city, 200);
     return { description, ...(time ? { time } : cleanScalar(row.date, 64) ? { provider_time_text: cleanScalar(row.date, 64) } : {}),
       ...(location ? { location } : {}), ...(classified.source !== 'none' ? { stage: classified.stage, stage_source: classified.source } : {}),
       ...(scan.code ? { provider_code: scan.code } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
