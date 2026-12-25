@@ -363,6 +363,35 @@ describe('FedEx structured response', () => {
     expect(read([incorrect, round, picked])).toEqual(['failed_attempt', 'exception', ['failed_attempt', 'out_for_delivery', 'accepted']]);
   });
 
+  it('reads an import held at customs, on each country\'s clock, until its release and its delivery', () => {
+    const scan = (date: string, time: string, gmtOffset: string, scanLocation: string, statusCD: string, status: string, scanDetails = '') =>
+      ({ date, time, gmtOffset, scanLocation, status, statusCD, scanDetails });
+    const scans = [
+      scan('2026-09-05', '10:26:00', '+02:00', 'ZUERICH CH', 'DL', 'Delivered', 'Left at front door. Signature Service not requested.'),
+      scan('2026-09-05', '08:02:00', '+02:00', 'ZUERICH CH', 'OD', 'On FedEx vehicle for delivery'),
+      scan('2026-09-04', '15:40:00', '+02:00', 'BASEL CH', 'CC', 'International shipment release - Import'),
+      scan('2026-09-03', '11:17:00', '+02:00', 'BASEL CH', 'CD', 'Clearance delay - Import', 'In clearance process.'),
+      scan('2026-09-02', '05:33:00', '+02:00', 'BASEL CH', 'CP', 'Clearance in progress'),
+      scan('2026-09-01', '20:48:00', '-05:00', 'MEMPHIS, TN', 'DP', 'Departed FedEx location'),
+      scan('2026-08-31', '16:05:00', '-05:00', 'EXAMPLE CITY, TN', 'PU', 'Picked up'),
+    ];
+    const read = (from: number) => {
+      const payload = deliveredFixture(), newest = scans[from]!;
+      Object.assign((payload.output as { packages: Record<string, unknown>[] }).packages[0]!, { keyStatusCD: newest.statusCD, keyStatus: newest.status,
+        statusWithDetails: [newest.status, newest.scanDetails].filter(Boolean).join('; '), scanEventList: scans.slice(from) });
+      return parseFedExTrackingResponse(payload, DELIVERED_NUMBER);
+    };
+    const held = read(3);
+    expect(held).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_update: '2026-09-03T11:17:00+02:00' });
+    expect(held.events?.map((event) => [event.time, event.stage])).toEqual([
+      ['2026-09-03T11:17:00+02:00', 'customs'], ['2026-09-02T05:33:00+02:00', 'customs'],
+      ['2026-09-01T20:48:00-05:00', 'in_transit'], ['2026-08-31T16:05:00-05:00', 'accepted'],
+    ]);
+    expect(read(2)).toMatchObject({ current_stage: 'in_transit' });
+    expect(read(0).events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'customs', 'customs', 'in_transit', 'accepted']);
+    expect(read(0)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
   it('reads a delivery date FedEx moved as the newest scan says, unless the details name a problem', () => {
     /** A parcel whose newest scan is `newest`, flagged delayed under the page's "Delivery updated". */
     const moved = (newest: readonly [string, string, string, string], details = '', code = 'DY') => {
