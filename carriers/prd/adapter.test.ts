@@ -92,6 +92,22 @@ describe('Prime Express HTTP adapter', () => {
     }), PARCEL).events![0]).toMatchObject({ local_time: '2030-03-14T14:34:38', description: 'Shipment delivered' });
   });
 
+  it('dates the order’s two records on their two clocks when they are one moment, with DHL’s record of the data between them', () => {
+    const row = (date: string, place: string, description: string) => ({ trk_id: '1001', tbs_id: '2000', childpiece_id: null, track_occur_date: date,
+      track_location: place, track_description: description, track_description_en: description, track_code: '', track_status: '', gmt_offset: '' });
+    const order = (received: string) => parsePrd(changed((item) => { item.details = [
+      row('2030-03-07 10:20:30', 'SZS', 'Arrived at origin facility'),
+      row(received, '', 'Order Received'),
+      row('2030-03-05 06:10:20', 'DE', 'The instruction data for this shipment have been provided by the sender to DHL electronically'),
+      row('2030-03-05 03:04:05', '', 'Shipment information received')]; }), PARCEL).events!.map((event) => event.time ?? event.local_time);
+    const [arrived, received, dhl, data] = order('2030-03-05 11:04:02');
+    expect([arrived, dhl]).toEqual(['2030-03-07T10:20:30', '2030-03-05T06:10:20']);
+    expect(received).toBe('2030-03-05T11:04:02+08:00');
+    expect(Date.parse(data!)).toBe(Date.parse('2030-03-05T03:04:05Z'));
+    // Any other distance says nothing of the clocks.
+    expect(order('2030-03-05 10:04:02')).toEqual(['2030-03-07T10:20:30', '2030-03-05T10:04:02', '2030-03-05T06:10:20', '2030-03-05T03:04:05']);
+  });
+
   it('names who took a delivered parcel, or the neighbour J&T Express Germany names', () => {
     const delivered = (signatory: string, words: string) => parsePrd(changed((item) => {
       item.signatory_name = signatory;

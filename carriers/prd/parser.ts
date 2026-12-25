@@ -1,8 +1,8 @@
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { isJAndTGermanyCopy, jAndTGermanyCopyClock, onJAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { prdStage } from './status.js';
@@ -24,6 +24,27 @@ export function normalizePrdNumber(raw: string): string {
   return number;
 }
 
+// The line's record of an order, twice at one moment: its data on UTC's clock, the order received on China's, eight
+// hours ahead. Neither names a place, and DHL's record of the data, in Germany, can stand between them.
+const ORDER_DATA = 'Shipment information received';
+const ORDER_RECEIVED = 'Order Received';
+const CHINA_AHEAD_MS = 8 * 60 * 60_000;
+
+/** The scans, with the two records of the order at their instant when they are one moment on the two clocks. */
+function onOrderClocks(events: CarrierEvent[]): CarrierEvent[] {
+  const wall = (event: CarrierEvent) => Date.parse(`${event.local_time}Z`);
+  const [data, received] = [ORDER_DATA, ORDER_RECEIVED].map((words) => events.find((event) => event.description === words && event.local_time && !event.location));
+  if (!data || !received || Math.abs(wall(received) - wall(data) - CHINA_AHEAD_MS) > 60_000) return events;
+  return events.map((event) => {
+    const offset = event === data ? '+00:00' : event === received ? '+08:00' : '';
+    const time = offset && explicitOffsetTime(`${event.local_time}${offset}`)?.iso;
+    if (!time) return event;
+    const dated: CarrierEvent = { time, ...event };
+    delete dated.local_time;
+    return dated;
+  });
+}
+
 /**
  * The reply of the tracker's `Service.ashx` lookup for one number: `data`
  * holds an entry per number, with the scans newest first, each a wall clock
@@ -40,7 +61,7 @@ export function parsePrd(payload: unknown, raw: string): CarrierResult {
   // be in English ("Shipment delivered"), on the same offset.
   const scans = rtb56Scans(rows, PROVIDER, prdStage, { offsets: false });
   const copied = scans.some((event) => isJAndTGermanyCopy(event.description ?? ''));
-  const events = scans.map((event) => (copied && event.description === 'Shipment delivered' ? onJAndTGermanyCopyClock(event) : jAndTGermanyCopyClock(event)));
+  const events = onOrderClocks(scans.map((event) => (copied && event.description === 'Shipment delivered' ? onJAndTGermanyCopyClock(event) : jAndTGermanyCopyClock(event))));
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;

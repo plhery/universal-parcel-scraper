@@ -28,6 +28,8 @@ the rtb56 tracking platform.
   gives the instant J&T Express Germany's own tracker gives the same scan, to the second, where the
   German place they name would put them two hours early. That instant is shown on Berlin's clock. Their sites in `【】` are left out of the
   wording the map reads, and so is the hotline phone its round ends with.
+- The order's data and the order received, which name no place, are one moment on two clocks, UTC's
+  and China's eight hours ahead. When their digits say so, each is dated on its own.
 - Scans carry no code. [`statuses.json`](statuses.json) maps the wordings seen live; others go
   through the shared wording rules. The delivering network's notice comes in its own language.
 - `channel_hawbcode` is the delivering network's number, kept as the onward number. Its carrier is
