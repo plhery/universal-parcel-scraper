@@ -1018,12 +1018,19 @@ describe('Royal Mail structured response', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'provider_code', 'service_name']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'provider_code', 'service_name', 'signed_by', 'pickup_point']);
     const result = parseRoyalMailTrackingResponse(structuredClone(DELIVERED), DELIVERED_NUMBER);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.delivered_at).toBeTruthy();
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
+    expect(result.signed_by).toBeTruthy();
+    const waiting = structuredClone(IN_TRANSIT);
+    Object.assign(waiting.mailPieces, {
+      events: [{ eventCode: 'EVPLA', eventName: 'Available for collection', eventDateTime: '2026-01-14T11:00:00Z', locationName: 'Example Post Office' }],
+      summary: { statusCategory: 'Ready for collection', lastEventCode: 'EVPLA', lastEventDateTime: '2026-01-14T11:00:00Z' },
+    });
+    expect(parseRoyalMailTrackingResponse(waiting, IN_TRANSIT_NUMBER).pickup_point).toBeTruthy();
     expect(parseRoyalMailTrackingResponse(structuredClone(IN_TRANSIT), IN_TRANSIT_NUMBER).expected_delivery).toBeTruthy();
     expect(parseRoyalMailTrackingResponse(INTERNATIONAL.events, 'SG999999997GB').service_name).toBeTruthy();
   });
