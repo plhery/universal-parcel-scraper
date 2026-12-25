@@ -13,6 +13,11 @@ const DETAIL_PATH = '/dinapaqweb/detalle_envio.php';
 const SERVICE = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
 /** TIPSA's five digits for the recipient's postcode, by country: Portugal's four stand behind a 6, above Spain's last province. */
 const POSTCODES: readonly (readonly [string, RegExp])[] = [['ES', /^(?:0[1-9]|[1-4]\d|5[0-2])\d{3}$/], ['PT', /^6[1-9]\d{3}$/]];
+/** The country of a postcode as TIPSA writes it, and the postcode as that country does. */
+function postcodeOf(written: string): { country?: string; postcode: string } {
+  const country = POSTCODES.find(([, shape]) => shape.test(written))?.[0];
+  return { ...(country ? { country } : {}), postcode: country === 'PT' ? written.slice(1) : written };
+}
 const MAX_ROWS = 500;
 export const TIPSA_ZONE = 'Europe/Madrid';
 // A hub read names its hub: "LECTURA EN HUB BAILEN".
@@ -142,13 +147,13 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
   };
   const general = (label: string) => field('DATOS GENERALES', label);
   const agency = (label: string) => field('AGENCIA DESTINO', label);
-  const lines = (street: string, postcode: string, town: string) => [street, [postcode, town].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  const lines = (street: string, written: string, town: string) => [street, [postcodeOf(written).postcode, town].filter(Boolean).join(' ')].filter(Boolean).join('\n');
   const sender = general('Remitente');
   const kilos = general('Kilos');
   const receiver = general('Destinatario');
   const postcode = general('Código postal');
   const address = lines(general('Dirección Destino'), postcode, general('Población Destino'));
-  const destination = POSTCODES.find(([, shape]) => shape.test(postcode))?.[0];
+  const destination = postcodeOf(postcode).country;
   const weight = /^\d{1,6}(?:[.,]\d{1,3})?$/.test(kilos) ? Number(kilos.replace(',', '.')) : 0;
   // Newest first, as the page lists them; rows of one minute keep the page's order.
   events.sort((left, right) => Date.parse(right.time) - Date.parse(left.time));

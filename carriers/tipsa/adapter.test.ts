@@ -106,7 +106,7 @@ describe('TIPSA shipment page', () => {
     expect(bound('28999')).toMatchObject({ receiver_address: 'CALLE EJ*****\n28999 VILLA EJEMPLO', destination_country: 'ES' });
     expect(bound('09999').destination_country).toBe('ES');
     // Portugal's four digits behind a 6.
-    expect(bound('64999').destination_country).toBe('PT');
+    expect(bound('64999')).toMatchObject({ receiver_address: 'CALLE EJ*****\n4999 VILLA EJEMPLO', destination_country: 'PT' });
     for (const postcode of ['', '99999', '00999', '53999', '60999', '4999']) expect(bound(postcode)).not.toHaveProperty('destination_country');
   });
 
@@ -192,6 +192,8 @@ describe('TIPSA shipment page', () => {
     expect(collected.pickup_point).toBe(agency);
     expect(parseTipsaDetail(page(waiting), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: agency,
       receiver_address: 'CALLE EJ*****\n99999 VILLA EJEMPLO' });
+    // A Portuguese agency's postcode, without TIPSA's 6 before it.
+    expect(parseTipsaDetail(page(waiting).replace('>99998', '>64998'), NUMBER).pickup_point).toBe('TIPSA EJEMPLO 01\nCALLE AGENCIA 1\n4998 VILLA AGENCIA');
     // A round that delivers hours later is a round.
     const round = parseTipsaDetail(page(row('18:56', 'ENTREGADO'), row('15:55', 'REPARTO'), waiting), NUMBER);
     expect(round.events?.[1]).toMatchObject({ description: 'REPARTO', stage: 'out_for_delivery' });

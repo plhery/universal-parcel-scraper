@@ -22,7 +22,8 @@ not ask.
 - The history table, the sender (`Remitente`), the weight (`Kilos`) and the recipient's name,
   street, postcode and town are read. The page masks names and streets with asterisks, and the
   recipient's stay as it shows them; a masked sender is skipped. The recipient's postcode tells the
-  destination country: TIPSA writes a Portuguese one as a 6 and its four digits, where Spain's stop at 52.
+  destination country: TIPSA writes a Portuguese one as a 6 and its four digits, where Spain's stop at 52. The
+  addresses show the four digits alone.
 - Once the parcel is delivered, the page's delivery data names who took it (`Receptor`,
   `signed_by`), and its note (`Observaciones`) follows `ENTREGADO` in brackets and is the
   `delivery_note`. Until then the note is the remark the parcel was sent with, under the same
