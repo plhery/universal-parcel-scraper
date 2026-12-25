@@ -99,6 +99,14 @@ describe('DPD Ireland direct tracking', () => {
       expect(result, headline).toMatchObject({ status: 'out_for_delivery', expected_delivery: null });
       expect(result.expected_delivery_from).toBeUndefined();
     }
+    // A depot of two counties, and one the page writes without "Dpd".
+    for (const depot of ['Dpd Example/Sample', 'Sample Central']) {
+      const depots = edit($ => $('ul.history-list li:not(.header-list)').last().find('.col-2 p').text(depot), van);
+      expect(parseDpdIe(depots, VAN_NUMBER), depot).toMatchObject({ last_update: '2026-07-09T07:47:00+01:00',
+        expected_delivery_from: '2026-07-09T09:47:00+01:00', expected_delivery: '2026-07-09T10:47:00+01:00' });
+      expect(parseDpdIe(edit($ => $('ul.history-list').append(row(['Delivered Consignee', depot, '09/7/2026 at 11:02'])), depots), VAN_NUMBER))
+        .toMatchObject({ status: 'delivered', delivered_at: '2026-07-09T11:02:00+01:00' });
+    }
     // A van scan at another network's place has no Irish day to put the window on.
     const foreign = edit($ => $('ul.history-list li:not(.header-list)').last().find('.col-2 p').text('Sampleville - Netherlands'), van);
     expect(parseDpdIe(foreign, VAN_NUMBER).expected_delivery).toBeNull();
@@ -112,6 +120,11 @@ describe('DPD Ireland direct tracking', () => {
     }
     expect(parseDpdIe(history([DPD_IE_DRIVER_COLLECTION, 'Dpd Sample & Town', '01/3/2026 at 15:00']), NUMBER).events?.[0])
       .toMatchObject({ time: '2026-03-01T15:00:00+00:00', location: 'Dpd Sample & Town' });
+  });
+
+  it('gives no place to a scan of the sorting robots, whose clock is Irish', () => {
+    expect(parseDpdIe(history([NETWORK, 'Libiao', '01/3/2026 at 22:52']), NUMBER).events).toEqual([
+      { time: '2026-03-01T22:52:00+00:00', description: NETWORK, stage: 'in_transit', stage_source: 'carrier_map' }]);
   });
 
   it('binds the reply to the whole consignment number', () => {

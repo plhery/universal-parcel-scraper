@@ -37,9 +37,12 @@ parcel is in the guest service.
 - Scans are listed oldest first. A consignment of several parcels repeats each scan once per
   parcel; identical rows are kept once.
 - Times have no offset. The tracker's server keeps Irish time, so a scan at a DPD Ireland
-  depot ("Dpd" and the depot's name), at Head Office or on the website is read in Irish time.
-  Another network's scan names its town and country and keeps its wall clock.
-- Head Office and Web are DPD Ireland's systems rather than places, so they give no location.
+  depot or by one of its systems is read in Irish time. A depot is "Dpd" and its name, or
+  wherever the van leaves from, which can come without "Dpd". Another network's scan names its
+  town and country and keeps its wall clock.
+- Head Office, Web and Libiao are DPD Ireland's systems rather than places, so they give no
+  location. Libiao makes the
+  [robots that sort parcels in its Dublin hub](https://www.warehousetotaal.nl/en/and-commerce/sorting-center/100-000-packages-per-night.-270-robots:-this-is-how-DPD-sorts-in-its-new-logistics-hub./146740/).
 - The history cuts the van scan's delivery window short, and the wording is kept without it.
   While the van scan is the newest, the headline's whole window gives `expected_delivery_from`
   and `expected_delivery` on the van scan's day.

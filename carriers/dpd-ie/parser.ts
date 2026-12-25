@@ -22,11 +22,14 @@ const HEADERS = ['Status', 'Location', 'Date & Time'];
 // "07/9/2026 at 1:41": day, month without its zero, year, then the hour without its zero.
 const CLOCK = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) at (\d{1,2}):(\d{2})$/;
 // DPD Ireland's own depots, in the Republic and in Northern Ireland, and its
-// head office and website. Their clocks are Irish wall time. Another
-// network's scan names its town and country, as "<town> - <country>".
-const IRISH_PLACE = /^(?:Dpd [A-Za-z][A-Za-z .&'-]{0,60}|Head Office|Web)$/i;
-// Labels of DPD Ireland's systems rather than places.
-const NOT_PLACES = new Set(['head office', 'web']);
+// systems. A depot can serve two counties, as "Dpd <county>/<county>". Their
+// clocks are Irish wall time. Another network's scan names its town and
+// country, as "<town> - <country>".
+const IRISH_PLACE = /^(?:Dpd [A-Za-z][A-Za-z .&'/-]{0,60}|Head Office|Web|Libiao)$/i;
+const NAMES_COUNTRY = / - \S/;
+// Labels of DPD Ireland's systems rather than places. Libiao makes the
+// robots that sort parcels in its Dublin hub.
+const NOT_PLACES = new Set(['head office', 'web', 'libiao']);
 const VAN = 'Your parcel is on a van and due for delivery';
 // The scan's text ends with the delivery window, cut to the field's length.
 const VAN_WINDOW = new RegExp(`^(${VAN}), between\\b.*$`);
@@ -132,21 +135,23 @@ export function parseDpdIe(html: string, raw: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DPD Ireland returned too many scans');
 
+  const listed = rows.toArray().map((row) => {
+    const cells = $(row).children('div');
+    if (cells.length !== 3) throw new SchemaError(PROVIDER, 'DPD Ireland history columns changed');
+    return { wording: clean(cells.eq(0).find('strong').first().text(), 200).replace(VAN_WINDOW, '$1'),
+      place: clean(cells.eq(1).text(), 120), clock: clockOf(clean(cells.eq(2).text(), 40)) };
+  });
+  // The van leaves one of DPD Ireland's depots, also where the page writes the depot without "Dpd".
+  const vanDepots = new Set(listed.filter(({ wording, place }) => same(wording, VAN) && !NAMES_COUNTRY.test(place)).map(({ place }) => place));
+
   const scans: { wording: string; event: CarrierEvent }[] = [];
   const seen = new Set<string>();
-  for (const row of rows.toArray()) {
-    const node = $(row);
-    const cells = node.children('div');
-    if (cells.length !== 3) throw new SchemaError(PROVIDER, 'DPD Ireland history columns changed');
-    const shown = clean(cells.eq(0).find('strong').first().text(), 200);
-    const wording = shown.replace(VAN_WINDOW, '$1');
-    const place = clean(cells.eq(1).text(), 120);
-    const clock = clockOf(clean(cells.eq(2).text(), 40));
+  for (const { wording, place, clock } of listed) {
     if (!wording) throw new SchemaError(PROVIDER, 'DPD Ireland returned a scan without wording');
     if (!clock) throw new SchemaError(PROVIDER, 'DPD Ireland returned an invalid scan time');
     // Irish depots and systems keep Irish time. Another network's scan names
     // its own country, and no offset is established for it.
-    const time = IRISH_PLACE.test(place) ? irishTime(clock.day, clock.time) : null;
+    const time = IRISH_PLACE.test(place) || (place && vanDepots.has(place)) ? irishTime(clock.day, clock.time) : null;
     const event: CarrierEvent = {
       ...(time ? { time } : { local_time: `${clock.day}T${clock.time}`, provider_time_text: clock.text }),
       description: wording,
