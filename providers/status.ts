@@ -185,6 +185,8 @@ const abroadStage = (wording: string) => {
 
 /** Why a leg of a return is a gap (`returnLegsInTransit`). */
 const RETURN_LEG = "A leg of a return 17TRACK files under the return's code, such as DHL's arrival at a parcel centre on the way back: in transit once a scan of the answer told the return, else the return itself, so its stage depends on the rest of the answer.";
+/** Why a carrier's message to the recipient, or a change to the order, is a gap (`isMessageRow`). */
+const MESSAGE = 'A message or a change to the order, not a scan, so it keeps the stage the parcel already had.';
 /** Why a JS Express forecast 17TRACK files under the round's code is a gap (`seaForecastOnRoundCode`). */
 const SEA_FORECAST = "JS Express's forecast of a sailing or an arrival at the port, filed by 17TRACK under the round's code: it moves nothing, so the parcel keeps the stage it already had.";
 
@@ -193,6 +195,8 @@ export const statusMap: CarrierStatusMap = {
     // The providers read a label that carries a copy of itself in brackets once.
     const wording = withoutEcho(relayed);
     if (!code && RECEIVED_BY_CARRIER.test(wording)) return undefined;
+    // A message has no stage of its own, whatever code 17TRACK files it under, as its reading of the history has it.
+    if (code && isMessageRow(wording)) return undefined;
     // A leg between offices 17TRACK files under the delivery round's code, as its own reading of the history does.
     if (code && (roundCodeOnLineHaul(code, wording) || endCodeOnJourney(code, wording))) return 'in_transit';
     if (code && roundCodeOnFailedAttempt(code, wording)) return 'failed_attempt';
@@ -305,7 +309,7 @@ export const statusMap: CarrierStatusMap = {
   // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.
   gapNote: (code, wording) => {
     if (code !== null && seaForecastOnRoundCode(code, wording)) return SEA_FORECAST;
-    if (code !== null) return returnLeg(code, eventStage(wording)) ? RETURN_LEG : undefined;
+    if (code !== null) return returnLeg(code, eventStage(wording)) ? RETURN_LEG : isMessageRow(wording) ? MESSAGE : undefined;
     if (/^package research case closed(?:, [^,]{1,60}){0,2}$/.test(wording)) {
       return "USPS's closing of a customer's missing-mail search, as ParcelsApp relays it with a place: not a scan, so it keeps the stage the parcel already had.";
     }
@@ -316,7 +320,7 @@ export const statusMap: CarrierStatusMap = {
       return "A tracking feed's system note that it resumed the parcel's events after an overload: not a scan, so it keeps the stage the parcel already had.";
     }
     // A carrier's message to the recipient, or a change to the order.
-    if (isMessageRow(wording)) return 'A message or a change to the order, not a scan, so it keeps the stage the parcel already had.';
+    if (isMessageRow(wording)) return MESSAGE;
     if (LAST_MILE_NUMBER.test(wording)) {
       return "A line's record of the last-mile carrier's number for the parcel: not a scan, so it keeps the stage the parcel already had.";
     }

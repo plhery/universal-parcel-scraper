@@ -1070,7 +1070,7 @@ function providerWordingStage(description: string): Stage | undefined {
   // China Post's domestic steps as aggregators relay them, with the cities in Latin script or in brackets: the mail flown
   // from one city to another, the mail or parcel passing through one, landed in one and bound for an office, and its
   // forecast to reach one.
-  if (/^邮件已乘机由.{1,60}飞往|^您的(?:邮件|快件)正途经|^邮件到达[^，,]{1,60}[，,]\s*准备发往|^预计【[^】]{1,20}】到达.{1,60}两地距离/u.test(value)) return 'in_transit';
+  if (/^(?:邮件|快件)已(?:乘机|搭乘邮航专机)由.{1,60}飞往|^您的(?:邮件|快件)正途经|^邮件到达[^，,]{1,60}[，,]\s*准备发往|^预计【[^】]{1,20}】到达.{1,60}两地距离/u.test(value)) return 'in_transit';
   // China Post's flight and passage, the closing of an export dispatch and the departure from the border port, and the
   // hold at the import office of exchange abroad, in the English China Post's own map gives them, as 17TRACK relays them
   // for a parcel it files under no carrier.
@@ -1369,7 +1369,8 @@ const ADDRESSEE_ALERT = /^(?:sms|e-?mail) alert for the addressee\b/i;
 const ATTEMPT_POSITION = /^geographical data from the delivery attempt[.!]?$/i;
 // China Post's notice that weather or another cause may stretch the item's delivery time ("受台风天气影响，邮件时限可能有所
 // 延长…", "受异常天气影响，快件时限…"): a message dated when it was sent, not a scan, which 17TRACK files under generic transit.
-const DELAY_MESSAGE = /^受[^，,。]{1,30}影响[，,]\s*(?:邮件(?:投递)?|快件)时限可能(?:有所)?延长/;
+// The histories show it in the English of China Post's map.
+const DELAY_MESSAGE = /^受[^，,。]{1,30}影响[，,]\s*(?:邮件(?:投递)?|快件)时限可能(?:有所)?延长|^delivery may take longer (?:than usual|because of bad weather)$/i;
 
 // DPD Poland's notices to the recipient, in English and Polish, which 17TRACK files under the codes of the scans
 // beside them: messages, not movements, as DPD Poland's own map reads them.
