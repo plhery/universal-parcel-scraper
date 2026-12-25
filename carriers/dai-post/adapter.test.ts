@@ -104,6 +104,14 @@ describe('DAI Post HTTP adapter', () => {
     expect(clocks.at(-1)).toEqual(['CI02', 'local 2026-03-02T12:06:47']);
   });
 
+  it('tells the day alone for label data the page dates at exactly midnight', () => {
+    const result = parseDaiPost(rewrite('delivered', ([entry]) => {
+      Object.assign((entry!.trackingevent as Record<string, string>[]).at(-1)!, { eventdate: '2026-02-20T00:00:00' });
+    }), RSC, DELIVERED);
+    expect(result.events!.at(-1)).toMatchObject({ provider_code: 'CI02', local_time: '2026-02-20', stage: 'registered' });
+    expect(result.events!.at(-1)).not.toHaveProperty('time');
+  });
+
   it('reads the transfer in Dallas, which the page puts in AF, as the United States on a local clock', () => {
     const result = parseDaiPost(rewrite('in-transit', ([entry]) => {
       const events = entry!.trackingevent as Record<string, string>[];

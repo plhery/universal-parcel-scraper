@@ -17,6 +17,8 @@ const MAX_NODES = 250_000;
 const ABSENT = "Sorry, we couldn't find your parcel.";
 /** Next's notFound() and redirect() travel as error rows, and mean the route changed. */
 const NEXT_CONTROL = /^(?:NEXT_NOT_FOUND$|NEXT_HTTP_ERROR_FALLBACK;|NEXT_REDIRECT;)/;
+// The label data can come with its day alone, at midnight: a day without its hour.
+const MIDNIGHT = /T00:00:00(?:\.0+)?$/;
 const WALL_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?$/;
 const ESTIMATE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -166,14 +168,15 @@ function projectScan(row: unknown): Scan {
   const city = dallas ? 'Dallas' : town;
   const location = [city && city.toUpperCase() !== country ? city : '', country].filter(Boolean).join(', ');
   // The tracker shows every clock as the scan's local time.
-  const zone = daiPostScanZone(code, country, city);
+  const day = MIDNIGHT.test(wall);
+  const zone = day ? null : daiPostScanZone(code, country, city);
   const instant = zone ? isoTime(wall, zone) : null;
   const mapped = daiPostStage(code || null);
   const worded = mapped ? null : classifyWording(description, 'in_transit');
   return {
     wall,
     event: {
-      ...(instant ? { time: instant.iso } : { local_time: local.toFormat("yyyy-MM-dd'T'HH:mm:ss") }),
+      ...(instant ? { time: instant.iso } : { local_time: local.toFormat(day ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm:ss") }),
       description,
       ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}),

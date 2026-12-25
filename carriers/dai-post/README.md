@@ -38,7 +38,8 @@ Recognition uses the same lookup.
   Japan, Singapore, the United Kingdom) is read in its zone. Australia and the United States
   span several zones and a scan names only its town, so their scans keep a local time, as
   do scans without a country. The label-data scan (`CI02`) keeps a local time everywhere:
-  its clock matched a shipper's UTC dispatch for one parcel and the origin hub's for others.
+  its clock matched a shipper's UTC dispatch for one parcel and the origin hub's for others. At
+  exactly midnight a scan carries its day alone.
 - Codes decide the stage. The tracker reworded every code, and older parcels keep the old
   wording. A code the map does not know falls to the shared wording rules.
 - Scans stay in the page's order, newest first. Instants and local times cannot be sorted
