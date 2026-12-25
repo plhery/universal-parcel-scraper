@@ -117,6 +117,7 @@ const dayOfScan = (day: string): DateTime => DateTime.fromISO(day, { zone: 'UTC'
 function statedEstimate(events: readonly CarrierEvent[]): string | null | undefined {
   let moved = false;
   for (const event of events) {
+    if (event.stage_source === 'none') continue;
     const sentence = event.description!.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
     // The scan's day on its own clock.
     const scanned = /^\d{4}-\d{2}-\d{2}/.exec(event.local_time ?? event.time ?? '')?.[0];
@@ -193,9 +194,11 @@ function clockFields(clock: string, recorder: string, sender: string, order: boo
       const time = zonedTime(local, 'Europe/London');
       return time ? { time } : { local_time: local };
     }
-    const zone = order || UK_NETWORK.test(recorder) ? 'Europe/London' : dpdNetworkZone(recorder);
+    const home = order || UK_NETWORK.test(recorder);
+    const zone = home ? 'Europe/London' : dpdNetworkZone(recorder);
     const time = zone ? zonedTime(local, zone) : undefined;
-    return time ? { time, local_time: local, time_zone: zone!, time_zone_basis: 'carrier' } : { local_time: local };
+    // A network abroad lends its country's clock to the scans of a partner company beside it, which name no place.
+    return time ? { time, local_time: local, time_zone: zone!, time_zone_basis: home ? 'carrier' : 'place' } : { local_time: local };
   }
   const offset = /[+-](\d{2}):?(\d{2})$/.exec(iso);
   if (offset && (Number(offset[1]) > 14 || Number(offset[2]) > 59 || (Number(offset[1]) === 14 && Number(offset[2]) !== 0))) {
@@ -262,6 +265,12 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     if (ready && dpdUkWording(event.description!) === COLLECTED) Object.assign(event, { stage: 'delivered', stage_source: 'carrier_map' });
     ready ||= event.stage === 'ready_for_pickup';
   }
+  // An order record filed once DPD has the parcel moves nothing: it keeps the stage the parcel had.
+  let held: string | undefined;
+  for (const event of [...events].reverse()) {
+    if (held && event.stage === 'registered') Object.assign(event, { stage: held, stage_source: 'none' });
+    else if (event.stage !== 'registered' && (held || event.stage !== 'exception')) held = event.stage ?? held;
+  }
   const seen = new Set<string>();
   const retained = events.filter(event => {
     const key = JSON.stringify(event);
@@ -275,18 +284,19 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   const summaryWording = dpdUkWording(withoutNames(summary));
   // The summary restates the newest scan with its time: it takes that scan's stage, which the history
   // around it settles, as the driver's collection that the summary's words alone read as on the way.
-  const summaryClassification = latest.stage && summaryWording === dpdUkWording(withoutNames(latest.description!))
+  const restated = latest.stage && summaryWording === dpdUkWording(withoutNames(latest.description!));
+  const summaryClassification = restated
     ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' }
     : outbound && summaryWording === BACK_TO_SENDER ? { stage: 'in_transit' as Stage, source: 'carrier_map' } : classifyDpdUkWording(summary);
   // The summary turns to a bare "In transit" on the shipping day while the newest scan is still the order record, which
   // says DPD has not received the parcel; the collection comes hours later. The scan's stage and words stand until then.
   // A summary that names a scan, such as the collection with its time, keeps its own reading.
   const ahead = latest.stage === 'registered' && /^in transit$/i.test(summary.trim());
-  // A notice, as the day the recipient chose, moves nothing: the parcel keeps the stage of the newest scan that has one.
-  const staged = retained.find(event => event.stage);
+  // A notice, as the day the recipient chose, moves nothing: the parcel keeps the stage of the newest scan that has one of its own.
+  const staged = retained.find(event => event.stage && event.stage_source !== 'none');
   const kept = staged ? { stage: staged.stage as Stage, source: staged.stage_source ?? 'carrier_map' } : null;
-  const current = summary && !ahead && !(kept && summaryClassification.source === 'none' && isDpdUkNotice(summary)) ? summaryClassification
-    : latest.stage ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' } : kept ?? classifyDpdUkWording(latest.description!);
+  const current = summary && !ahead && !(kept && summaryClassification.source === 'none' && (restated || isDpdUkNotice(summary))) ? summaryClassification
+    : kept ?? classifyDpdUkWording(latest.description!);
   const past = current.source !== 'none' && PAST_ESTIMATE.has(current.stage);
   const stated = past ? undefined : statedEstimate(retained);
   const named = stated === undefined ? null : namedDay(detail.estimatedDeliveryDate, latest);

@@ -136,10 +136,20 @@ describe('DPD UK public history projection', () => {
     payload.history.data[2].eventLocation = 'Dpd (schweiz) Ag';
     const result = project(payload);
     expect(result.events![0]).toMatchObject({ time: '2026-08-04T11:20:00+02:00', local_time: '2026-08-04T11:20:00',
-      time_zone: 'Europe/Warsaw', time_zone_basis: 'carrier' });
+      time_zone: 'Europe/Warsaw', time_zone_basis: 'place' });
     expect(result.events![1]).toMatchObject({ time: '2026-08-04T07:40:00+01:00', local_time: '2026-08-04T07:40:00' });
-    expect(result.events![2]).toMatchObject({ time: '2026-07-31T03:10:00+02:00', time_zone: 'Europe/Zurich', time_zone_basis: 'carrier' });
+    expect(result.events![2]).toMatchObject({ time: '2026-07-31T03:10:00+02:00', time_zone: 'Europe/Zurich', time_zone_basis: 'place' });
     expect(result).toMatchObject({ last_update: '2026-08-04T11:20:00+02:00', delivered_at: '2026-08-04T11:20:00+02:00' });
+  });
+
+  it('dates a partner company\'s scan beside a DPD network abroad on that network\'s clock, and the UK\'s on London\'s', () => {
+    const payload = fixture('partner');
+    for (const row of payload.history.data.slice(0, 2)) row.eventLocation = 'Dpd (schweiz) Ag';
+    payload.history.data[2].eventLocation = 'Example Broker Services Sarl';
+    expect(dateLocalClocks('dpd-uk', project(payload)).events!.map(event => event.time)).toEqual([
+      '2026-08-04T11:20:00+02:00', '2026-08-04T07:40:00+02:00', '2026-07-31T03:10:00+02:00',
+      '2026-07-30T04:05:00+01:00', '2026-07-29T18:30:00+01:00', '2026-07-29T12:15:00+01:00',
+    ]);
   });
 
   it.each([
@@ -222,6 +232,24 @@ describe('DPD UK public history projection', () => {
     // A summary with no scan of its words keeps their own reading.
     payload.history.data.splice(0, 2);
     expect(project(payload)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
+  it('keeps the round and its hour through an order record filed after it, and reads the record as the order before DPD has the parcel', () => {
+    const payload = fixture();
+    const eventText = "We've received your order details, and we're expecting your parcel shortly";
+    const round = { eventDate: '2026-01-06 09:10:00', eventLocation: 'DPD', eventText: 'Your parcel will be with you today between 10:14 and 11:14' };
+    const order = { eventDate: '2026-01-06 09:40:00', eventLocation: 'DPD', eventText };
+    payload.history.data = [order, round, { eventDate: '2026-01-06 04:05:00', eventLocation: 'DPD', eventText: 'Your parcel has arrived at our depot' }];
+    for (const summary of [eventText, '']) {
+      payload.detail.data.trackingStatusCurrent = summary;
+      const result = project(payload);
+      expect(result, summary).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
+        expected_delivery: '2026-01-06 10:14–11:14' });
+      expect(result.events?.map(event => [event.stage, event.stage_source]), summary)
+        .toEqual([['out_for_delivery', 'none'], ['out_for_delivery', 'carrier_map'], ['in_transit', 'carrier_map']]);
+    }
+    payload.history.data = [order];
+    expect(project(payload)).toMatchObject({ status: 'pending', current_stage: 'registered' });
   });
 
   it("reads a parcel on its way back to the account it came from, by its name, as a return under way", () => {

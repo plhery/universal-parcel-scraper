@@ -57,6 +57,8 @@ on HTTP.
   from the shipping day while the newest scan is still the order record saying
   DPD has not received the parcel, leaves that record's stage and words until
   the collection, which comes hours later.
+- An order record filed after DPD has the parcel, as during its round, moves nothing: the parcel
+  keeps the stage it had.
 - A cancellation by the sender is an exception, and a missed round, which names
   the day of the next, a failed attempt.
 - Delivery notices, such as the day the recipient asked for, move nothing: the
@@ -104,7 +106,8 @@ on HTTP.
 - A DPD network abroad that the row names with its country ("Dpd (schweiz) Ag")
   records on that country's wall clock: DPD's group service gives the same
   scans with that country's offset. Such a row is read on the country's clock
-  when it keeps one, beside its wall clock.
+  when it keeps one, beside its wall clock. The scans of a partner company beside
+  it, as the customs broker's before the network has the parcel, are on that clock too.
 - A parcel that goes on with another DPD network can name it and the parcel's number
   there. They are read only when the reply's link to that network's tracker carries the
   number, as DPD Ireland's does: the parcel is then handed to
