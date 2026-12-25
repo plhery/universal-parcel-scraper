@@ -69,6 +69,32 @@
         "confidence": "high"
       },
       "note": "Invented placeholder for m-one-rs: RS and thirteen digits, the shape of M-ONE's own numbers. Its serial is all zeros, far from the numbers in use."
+    },
+    {
+      "number": "6050000001",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "shapeConfirmed": "2026-12-25",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "bosta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "m-one"
+        ]
+      },
+      "note": "Invented placeholder for m-one-605: ten digits starting with 605, which M-ONE's tracker answers under the same number. No public page shows one."
     }
   ]
 }

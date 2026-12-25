@@ -52,12 +52,15 @@ code, the layout Pošta Srbije uses, in its PL series. Detection names Pošta Sr
 and R series and its PE, PM and PX parcels, its own, and keeps the others postal, where a valid S10 number with that code also
 suggests M-ONE (`m-one-s10`) after Pošta Srbije, and recognition asks both. The adapter also takes
 RS and twelve digits, the shape of the number in the page's fixed reply, which the API does not
-know. The samples and their sources are in [`numbers.json`](numbers.json).
+know. Some parcels in Serbia carry ten digits starting with `605`, which the API answers under
+the same number. `m-one-605` suggests M-ONE for them. A lookup from a country M-ONE delivers in
+asks it early, one from elsewhere once the other candidates have missed. The samples and their
+sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
 The home page reads a number from its bare query string, `m-one.rs/en?{number}`, and opens that
-parcel's status. Such a link names M-ONE only for a number of one of its two shapes.
+parcel's status. Such a link names M-ONE only for a number of one of its three shapes.
 
 ## Testing
 

@@ -20,7 +20,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "A waybill kuaidi.com's Hongtai page lists. Hongtai's endpoint answers it with freight taken in at Dingluan, through the Zhengzhou hub and signed for in Changzhi."

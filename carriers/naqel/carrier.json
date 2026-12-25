@@ -94,5 +94,13 @@
       "path": "^/(?:(?:en|ar)/)?Track/TrackShipment/(\\d+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "naqel-1",
+      "pattern": "^[34]\\d{8}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true,
+      "standalone": true
+    }
+  ]
 }

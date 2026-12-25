@@ -222,6 +222,19 @@ describe('M-ONE numbers', () => {
     }
   });
 
+  it('asks M-ONE about ten digits starting with 605, which its tracker answers under the same number', async () => {
+    const number = '6050000001';
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['m-one']) });
+    expect(recognitionAskedCarriers(number, { countryHint: 'RS' })).toContain('m-one');
+    for (const other of ['6040000001', '605000000', '60500000001']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('m-one');
+      expect(() => normalizeMOneNumber(other), other).toThrow(InvalidInputError);
+    }
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(changed('delivered', (rows) => { for (const row of rows) row.brojPosiljke = number; })));
+    await expect(carrier(fetcher).recognize!('605 000 0001')).resolves.toMatchObject({ known: true });
+    expect(String(fetcher.mock.calls[0]![0])).toBe(`${M_ONE_API}${number}`);
+  });
+
   it('leaves Serbian S10 numbers with postal detection and asks M-ONE with Pošta Srbije first', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
     const asked = recognitionCandidates(DELIVERED).map(({ carrier, preferred }) => ({ carrier, preferred }));
@@ -252,10 +265,10 @@ describe('M-ONE status vocabulary', () => {
 });
 
 describe('M-ONE links', () => {
-  it('name M-ONE for its two shapes only', () => {
-    for (const number of ['PL000000028RS', 'RS000000000001', 'RS2200000000001']) {
+  it('name M-ONE for its three shapes only', () => {
+    for (const number of ['PL000000028RS', 'RS000000000001', 'RS2200000000001', '6050000001']) {
       expect(parseTrackingInput(`https://m-one.rs/en?${number}`), number).toMatchObject({ trackingNumber: number, carrier: 'm-one', source: 'link' });
     }
-    for (const number of ['SAMPLE1', 'PL00000002RS']) expect(parseTrackingInput(`https://m-one.rs/en?${number}`).carrier, number).not.toBe('m-one');
+    for (const number of ['SAMPLE1', 'PL00000002RS', '6000000001']) expect(parseTrackingInput(`https://m-one.rs/en?${number}`).carrier, number).not.toBe('m-one');
   });
 });

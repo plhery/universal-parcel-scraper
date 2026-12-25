@@ -278,6 +278,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "gfs-express": 241,
   "global99": 593,
   "gls-at": 604,
+  "gls-ca": 555,
   "gls-ch": 920,
   "gls-cz": 596,
   "gls-de": 940,

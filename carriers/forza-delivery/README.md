@@ -65,8 +65,8 @@ Tracked through the lookup its tracking page makes.
 - Forza's load balancer refuses requests from some networks, such as a data centre in Germany,
   with a bare 403 page, which is a challenge. Browser recovery is opt-in; enabled universal
   providers remain available when it is absent or fails, and can complete the local-clock history.
-- Only `FD` guías. The tracker reads bare digits as a reference, which can name several guías,
-  so the adapter does not send them.
+- Only guías. The tracker reads bare digits as a reference, which can name several guías, so the
+  adapter puts `FD` before eight bare digits and refuses other bare digits.
 
 ## Numbers
 
@@ -80,6 +80,10 @@ Some parcels carry their guía with a `1` after its eight digits, as `FD` and ni
 tracker doesn't know that number, so the lookup and the link leave the `1` out
 ([number.ts](number.ts)). Nine digits that end otherwise are asked as they are, and no rule
 claims them.
+
+Readers also give a guía's eight digits without `FD`, as the tracker's own address takes them.
+`forza-delivery-2` suggests Forza for eight digits in the range its guías have reached, starting
+with `4` or `5`, and recognition asks it only about a lookup from a country Forza serves.
 
 ## Links
 

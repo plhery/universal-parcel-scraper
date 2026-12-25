@@ -640,7 +640,8 @@
             "australia-post",
             "poczta-polska-px",
             "chronopost",
-            "air-waybill"
+            "air-waybill",
+            "rl-carriers"
           ]
         },
         "preferred": {

@@ -259,7 +259,7 @@ describe('Forza Delivery tracking adapter', () => {
     }
   });
 
-  it('takes FD guías of six to nine digits and nothing else, without a request', async () => {
+  it('takes FD guías of six to nine digits, or eight bare digits, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     for (const number of ['FD00001', 'FD0000000001', '0000001', 'FX0000001', 'FDA000001', 'SAMPLETRACKING', `FD${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
@@ -268,6 +268,7 @@ describe('Forza Delivery tracking adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeForzaNumber('fd 000.0002')).toBe(IN_TRANSIT);
     expect(normalizeForzaNumber('FD000000002')).toBe('FD000000002');
+    expect(normalizeForzaNumber('4500 0002')).toBe('FD45000002');
     expect(() => parseForzaReply(text('delivered'), 'FD-1')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
   });
 
@@ -350,6 +351,15 @@ describe('Forza Delivery numbers', () => {
       expect(recognitionAskedCarriers(number), number).toContain('forza-delivery');
     }
     expect(detectCarrierMatch('FD000000002').candidates ?? []).not.toContain('forza-delivery');
+  });
+
+  it('is asked about a current guía typed without its FD, only for a lookup from Central America', () => {
+    for (const number of ['45000002', '50000002']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['forza-delivery']) });
+      for (const countryHint of ['GT', 'SV', 'HN']) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).toContain('forza-delivery');
+      for (const countryHint of [undefined, 'US']) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).not.toContain('forza-delivery');
+    }
+    expect(detectCarrierMatch('35000002').candidates ?? []).not.toContain('forza-delivery');
   });
 });
 

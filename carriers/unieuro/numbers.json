@@ -23,6 +23,7 @@
           "dpd-ie",
           "jadlog",
           "nationex",
+          "rl-carriers",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -49,7 +50,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "The tracker answers it with one line delivered on 24 January 2023 at 15:45, the time the complaint says Unieuro's delivery email gave."

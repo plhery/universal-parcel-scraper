@@ -22,6 +22,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -46,7 +47,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived PRO details page on Hercules' own site shows this PRO number dispatched from Chicago for Seattle on its way from Ohio to Washington with its origin, destination, pieces and weight."
@@ -70,7 +72,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived PRO details page on Hercules' own site shows this PRO number dispatched from Oakland for Portland on its way from Lodi, California to Washington with its origin, destination, pieces and weight."
@@ -94,7 +97,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived PRO details page on Hercules' own site shows this PRO number delivered from Guelph, Ontario to Tacoma, Washington with its origin, destination, pieces and weight."
@@ -120,6 +124,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -146,6 +151,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -170,7 +176,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived PRO details page on Hercules' own site shows this PRO number delivered from La Mirada, California to Tacoma, Washington with its origin, destination, pieces and weight."
@@ -196,6 +203,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -220,7 +228,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived PRO details page on Hercules' own site shows this PRO number delivered from Industry, California to Tacoma, Washington with its origin, destination, pieces and weight."

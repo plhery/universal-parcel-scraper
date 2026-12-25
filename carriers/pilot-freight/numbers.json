@@ -96,7 +96,8 @@
           "tnt",
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "An archived lookup on Pilot's own quick-track page; the capture redirects to an empty shipment detail, and Pilot's tracking service answers that it has no tracking information for it."
@@ -120,6 +121,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },

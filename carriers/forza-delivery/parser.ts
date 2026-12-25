@@ -14,6 +14,8 @@ export const PROVIDER = 'Forza Delivery';
 export const FORZA_MAX_BYTES = 512 * 1024;
 // The tracking page's own check for a guía: the FD series and six to nine digits.
 const NUMBER = /^FD(\d{6,9})$/;
+// A guía's digits on their own, as readers copy them: the page's address takes them without FD too.
+const BARE = /^\d{8}$/;
 // A scan's clock, to the second. The reply ends it with a Z that names no zone.
 const CLOCK = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?Z?$/;
 // The incidents, whose classification the page puts before their description.
@@ -31,10 +33,11 @@ const HANDED_IN = /\s*[,;:.\-–]?\s*\brecibid[oa] de(?:\s[\s\S]*)?$/iu;
 // The name in that clause, up to the punctuation or the phone number after it.
 const SIGNER = /\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\s|recibe\s*:)\s*([^,;:.\d]+)/iu;
 
-/** A guía for Forza's tracker, in upper case and without a piece's `1`; anything else is not one Forza issues. */
+/** A guía for Forza's tracker, in upper case, with its `FD` and without a piece's `1`; anything else is not one Forza issues. */
 export function normalizeForzaNumber(raw: string): string {
-  const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Forza guías are FD and six to nine digits');
+  const typed = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
+  const number = BARE.test(typed) ? `FD${typed}` : typed;
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Forza guías are FD and six to nine digits, or eight digits');
   return forzaPieceGuide(number) ?? number;
 }
 

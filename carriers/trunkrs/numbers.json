@@ -20,6 +20,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -43,6 +44,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex",
           "tforce-freight",
           "xpo-ltl"
@@ -67,6 +69,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },

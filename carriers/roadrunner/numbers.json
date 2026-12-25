@@ -20,6 +20,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -44,7 +45,9 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "naqel",
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."
@@ -68,6 +71,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -92,6 +96,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -141,6 +146,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -191,7 +197,8 @@
           "tnt",
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Roadrunner's own tracker answers it with 14 scans to its delivery."

@@ -44,7 +44,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "Looked up on Overseas Express's former tracker page; the archived capture shows its history through delivery, under the full parcel number 191-001-52883034."
@@ -116,7 +117,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "Looked up on Overseas Express's own tracker, as an archived address shows; the capture was not opened."
@@ -190,7 +192,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "Looked up on Overseas Express's own tracker, as an archived address shows; the opened capture holds only the search form, which the page fills by script."
@@ -214,7 +217,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "Looked up on Overseas Express's own tracker, as an archived address shows; the opened capture holds only the search form, which the page fills by script."

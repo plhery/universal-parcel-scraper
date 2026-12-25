@@ -46,7 +46,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "The example in the search field of Olva's own tracker. Olva Courier's tracker answers it with a delivered history."

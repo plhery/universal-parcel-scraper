@@ -20,6 +20,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -45,7 +46,8 @@
           "tnt",
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "A complaint on Maruti Air's page gives this shipment number, which returned no tracking data."
@@ -69,7 +71,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "A complaint gives this docket number for a parcel shown as forwarded to Mumbai for two weeks."

@@ -70,6 +70,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -1503,6 +1504,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "metropolitan-warehouse",
@@ -2135,6 +2137,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "metropolitan-warehouse",
@@ -4798,6 +4801,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "metropolitan-warehouse",
@@ -6122,6 +6126,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "metropolitan-warehouse",
@@ -6150,6 +6155,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "metropolitan-warehouse",
@@ -6973,6 +6979,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -8205,6 +8212,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -9074,6 +9082,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -11098,7 +11107,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -11186,6 +11196,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -11385,6 +11396,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -11412,6 +11424,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -11509,7 +11522,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -11674,7 +11688,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -12920,7 +12935,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ],
     "preferred": [
       "tnt"
@@ -13927,6 +13943,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -13952,6 +13969,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -13977,6 +13995,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -14485,7 +14504,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -14532,7 +14552,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -16217,6 +16238,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "next-level-delivery",
       "ozon-logistics",
       "paquetexpress"
@@ -16233,6 +16255,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "next-level-delivery",
       "ozon-logistics",
       "paquetexpress"
@@ -16248,6 +16271,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "next-level-delivery",
       "ozon-logistics",
       "paquetexpress"
@@ -16288,6 +16312,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "next-level-delivery",
       "ozon-logistics",
       "paquetexpress"
@@ -16950,6 +16975,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "next-level-delivery",
       "ozon-logistics",
       "paquetexpress"
@@ -17061,7 +17087,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -18034,6 +18061,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -18962,7 +18990,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -19185,6 +19214,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -19211,6 +19241,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -19704,6 +19735,7 @@
       "korea-post",
       "apple-express",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ],
@@ -20076,6 +20108,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20091,6 +20124,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20106,6 +20140,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20305,6 +20340,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -20405,6 +20441,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20419,6 +20456,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20434,6 +20472,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20472,6 +20511,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20486,6 +20526,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20501,6 +20542,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -20516,6 +20558,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -21060,6 +21103,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -21495,6 +21539,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ],
@@ -22113,7 +22158,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -22146,7 +22192,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ],
     "preferred": [
       "tnt"
@@ -22336,6 +22383,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -22885,6 +22933,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -22986,6 +23035,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -23175,6 +23225,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -23467,6 +23518,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -23481,6 +23533,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -23506,6 +23559,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -23545,6 +23599,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -23560,6 +23615,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -23575,6 +23631,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -23714,6 +23771,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -24465,7 +24523,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -24994,7 +25053,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -25380,6 +25440,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -25738,6 +25799,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ],
@@ -25756,6 +25818,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -25770,6 +25833,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -25808,6 +25872,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -25851,6 +25916,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -26812,6 +26878,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -27672,6 +27739,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -27776,6 +27844,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -27875,6 +27944,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -27889,6 +27959,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -27904,6 +27975,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -27919,6 +27991,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ],
@@ -27936,6 +28009,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -29613,6 +29687,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -29933,6 +30008,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -30304,6 +30380,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ],
@@ -30556,6 +30633,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -30835,6 +30913,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -30873,6 +30952,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ],
@@ -30891,6 +30971,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -30914,6 +30995,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -30979,6 +31061,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -30993,6 +31076,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -31007,6 +31091,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -31022,6 +31107,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -31074,6 +31160,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -31407,6 +31494,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -31876,6 +31964,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -32095,6 +32184,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -32110,6 +32200,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -33034,6 +33125,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -33048,6 +33140,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -34027,6 +34120,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -34128,6 +34222,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -34148,6 +34243,7 @@
       "yunda",
       "korea-post",
       "econt",
+      "fan-courier",
       "ozon-logistics",
       "paquetexpress"
     ]
@@ -36795,6 +36891,7 @@
       "j-and-t",
       "chilexpress",
       "dpex",
+      "go-express",
       "interrapidisimo",
       "j-and-t-cargo",
       "lbc-express",
@@ -36825,6 +36922,7 @@
       "j-and-t",
       "chilexpress",
       "dpex",
+      "go-express",
       "interrapidisimo",
       "j-and-t-cargo",
       "lbc-express",
@@ -39398,6 +39496,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -39573,7 +39672,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ],
     "preferred": [
       "tnt"
@@ -40095,7 +40195,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -40340,6 +40441,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -40374,6 +40476,7 @@
       "j-and-t",
       "chilexpress",
       "dpex",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -42000,6 +42103,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -42292,6 +42396,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -42350,7 +42455,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -43832,6 +43938,7 @@
       "j-and-t",
       "chilexpress",
       "dpex",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -43866,6 +43973,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -43905,6 +44013,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -44933,6 +45042,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -45043,7 +45153,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -45164,7 +45275,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -46138,7 +46250,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -46288,6 +46401,7 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "rl-carriers",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -46339,7 +46453,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -46755,6 +46870,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -48436,7 +48552,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ],
     "preferred": [
       "tnt"
@@ -49024,6 +49141,7 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "rl-carriers",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -49134,6 +49252,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -50106,6 +50225,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -50352,6 +50472,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -50490,7 +50611,9 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "naqel",
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -50524,6 +50647,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ],
     "preferred": [
@@ -50730,6 +50854,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -50812,6 +50937,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -50876,6 +51002,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -51560,6 +51687,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -51610,7 +51738,9 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
+      "rl-carriers",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -51717,6 +51847,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -51952,6 +52083,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -51996,6 +52128,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -52760,6 +52893,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -52921,6 +53055,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -52944,6 +53079,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -53693,6 +53829,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -53721,6 +53858,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -53847,6 +53985,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -53900,6 +54039,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -53927,6 +54067,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -54141,6 +54282,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -54162,6 +54304,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -54249,6 +54392,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -54541,6 +54685,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -55307,6 +55452,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -55412,6 +55558,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -55432,6 +55579,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -55683,6 +55831,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -55694,6 +55843,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -55988,6 +56138,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -55998,7 +56149,9 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "naqel",
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -56680,6 +56833,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -56740,6 +56894,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -57794,6 +57949,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -57964,7 +58120,9 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "naqel",
+      "nationex",
+      "rl-carriers"
     ],
     "preferred": [
       "tnt"
@@ -58185,6 +58343,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -58286,6 +58445,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -58350,6 +58510,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -58437,6 +58598,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -58447,6 +58609,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -58458,6 +58621,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -58479,6 +58643,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -58500,6 +58665,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -58690,6 +58856,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -58729,6 +58896,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -58951,6 +59119,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -59529,6 +59698,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -59653,7 +59823,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -59815,6 +59986,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -59825,6 +59997,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -59835,7 +60008,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -59845,7 +60019,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -59855,7 +60030,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -59874,7 +60050,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -59940,6 +60117,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -59985,6 +60163,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ],
     "preferred": [
@@ -60002,6 +60181,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -60022,6 +60202,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -60141,6 +60322,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -60151,6 +60333,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -60513,7 +60696,9 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "naqel",
+      "nationex",
+      "rl-carriers"
     ],
     "preferred": [
       "tnt"
@@ -60529,7 +60714,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -60562,6 +60748,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -60669,6 +60856,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ],
     "preferred": [
@@ -60685,7 +60873,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -60697,6 +60886,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -60765,6 +60955,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -60912,7 +61103,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -60991,6 +61183,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61001,7 +61194,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -61045,6 +61239,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -61096,6 +61291,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61424,6 +61620,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61566,6 +61763,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -61601,7 +61799,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -61662,6 +61861,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -61715,6 +61915,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61741,6 +61942,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61751,6 +61953,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61761,6 +61964,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61809,6 +62013,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61819,6 +62024,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61829,6 +62035,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -61926,6 +62133,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -61947,6 +62155,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -61968,6 +62177,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -61988,7 +62198,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -61998,7 +62209,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -62008,7 +62220,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -62018,7 +62231,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -62029,6 +62243,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -62050,6 +62265,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ],
     "preferred": [
@@ -62083,6 +62299,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -62104,6 +62321,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -62124,6 +62342,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -62264,6 +62483,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -62290,6 +62510,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -62382,6 +62603,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -62515,7 +62737,9 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
+      "rl-carriers",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -62590,6 +62814,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -62625,6 +62850,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -62691,7 +62917,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -62701,6 +62928,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -62711,7 +62939,9 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "naqel",
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -62720,6 +62950,17 @@
     "confidence": "high",
     "candidates": [
       "quickpac"
+    ]
+  },
+  {
+    "input": "45000002",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colisweb",
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -62769,6 +63010,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -62796,6 +63038,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -62814,6 +63057,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -62824,6 +63068,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -62857,7 +63102,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -63166,6 +63412,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -63182,7 +63429,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -63311,7 +63559,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -63337,7 +63586,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -63399,6 +63649,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -63424,6 +63675,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -63440,7 +63692,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -63450,6 +63703,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -63561,6 +63815,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -63637,6 +63892,7 @@
       "tnt",
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "tforce-freight",
       "xpo-ltl"
@@ -63665,7 +63921,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -63675,7 +63932,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -63984,7 +64242,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -64278,6 +64537,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -64321,7 +64581,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -64389,7 +64650,9 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "naqel",
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -64601,7 +64864,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -64611,7 +64875,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -64644,7 +64909,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -64654,6 +64920,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -64852,7 +65119,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -64924,6 +65192,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -64968,7 +65237,9 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "naqel",
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -65018,6 +65289,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -65036,6 +65308,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -65118,6 +65391,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -65162,6 +65436,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -65187,6 +65462,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex"
     ]
   },
@@ -65517,7 +65793,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -65527,6 +65804,7 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
+      "naqel",
       "nationex",
       "rl-carriers"
     ],
@@ -65543,6 +65821,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -65553,7 +65832,9 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "naqel",
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -65920,7 +66201,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -66520,6 +66802,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -66841,7 +67124,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -67360,6 +67644,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -67370,7 +67655,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -67629,7 +67915,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -67666,7 +67953,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -68024,7 +68312,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68034,7 +68323,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68052,7 +68342,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68135,7 +68426,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68160,7 +68452,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68197,7 +68490,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68226,7 +68520,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68236,7 +68531,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68278,7 +68574,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68288,7 +68585,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68298,7 +68596,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68455,7 +68754,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68492,7 +68792,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68502,7 +68803,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68613,7 +68915,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68846,7 +69149,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68866,7 +69170,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -68885,6 +69190,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -69047,7 +69353,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -69322,7 +69629,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -69423,6 +69731,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -69449,6 +69758,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -69475,6 +69785,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -69588,7 +69899,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ],
     "preferred": [
       "tnt"
@@ -69827,7 +70139,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -69871,7 +70184,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -69913,6 +70227,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -69939,6 +70254,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -69967,6 +70283,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -69996,6 +70313,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -70027,6 +70345,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -70284,7 +70603,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -70324,7 +70644,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -70593,7 +70914,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -70605,6 +70927,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -70678,7 +71001,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -70688,7 +71012,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -70719,7 +71044,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -70900,6 +71226,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -71108,7 +71435,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -71437,7 +71765,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ],
     "preferred": [
       "tnt"
@@ -71466,7 +71795,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -71951,7 +72281,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -72178,6 +72509,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -72261,6 +72593,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -72303,7 +72636,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -72315,6 +72649,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -72509,7 +72844,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -72717,7 +73053,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -72727,7 +73064,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -72737,7 +73075,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -73195,7 +73534,8 @@
     "candidates": [
       "mondial-relay",
       "colisweb",
-      "heppner"
+      "heppner",
+      "forza-delivery"
     ]
   },
   {
@@ -73213,6 +73553,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -73232,6 +73573,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -73244,6 +73586,7 @@
       "colisweb",
       "heppner",
       "azul-cargo",
+      "forza-delivery",
       "tforce-freight"
     ]
   },
@@ -74854,7 +75197,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -74871,6 +75215,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -74918,6 +75263,29 @@
     "asked": [
       "imile",
       "aras-kargo"
+    ]
+  },
+  {
+    "input": "6050000001",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "mondial-relay",
+      "relais-colis",
+      "estafeta",
+      "packeta",
+      "bosta",
+      "box-now",
+      "dhl-ecommerce-es",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "m-one"
+    ],
+    "asked": [
+      "m-one",
+      "packeta"
     ]
   },
   {
@@ -77264,6 +77632,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -77612,6 +77981,7 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "rl-carriers",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -79417,6 +79787,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -82272,6 +82643,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -84318,6 +84690,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -84986,7 +85359,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -84996,7 +85370,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -88451,6 +88826,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -88767,6 +89143,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -88906,6 +89283,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -90103,6 +90481,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -91295,7 +91674,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -91872,7 +92252,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -91915,7 +92296,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -93955,6 +94337,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -94127,7 +94510,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -94364,7 +94748,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -94721,6 +95106,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -95947,7 +96333,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -97424,6 +97811,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -98052,7 +98440,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -99210,6 +99599,7 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "rl-carriers",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -99643,6 +100033,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -99677,6 +100068,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -99762,7 +100154,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -100605,6 +100998,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -100839,7 +101233,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "rl-carriers"
     ]
   },
   {
@@ -101161,6 +101556,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102591,6 +102987,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102614,6 +103011,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102637,6 +103035,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102660,6 +103059,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102683,6 +103083,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102706,6 +103107,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102747,6 +103149,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102773,6 +103176,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102798,6 +103202,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102822,6 +103227,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102851,6 +103257,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102881,6 +103288,7 @@
       "yamato",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102960,6 +103368,7 @@
       "gls-at",
       "gls-nl",
       "gls-pl",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -102991,6 +103400,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -103031,6 +103441,7 @@
       "zto",
       "j-and-t",
       "chilexpress",
+      "go-express",
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
@@ -134251,7 +134662,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "dtdc"
+      "dtdc",
+      "gls-ca"
+    ],
+    "asked": [
+      "gls-ca"
     ]
   },
   {
@@ -134601,7 +135016,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "dtdc"
+      "dtdc",
+      "gls-ca"
+    ],
+    "asked": [
+      "gls-ca"
     ]
   },
   {
@@ -149371,14 +149790,24 @@
   {
     "input": "W01019874",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "gls-ca"
+    ],
+    "asked": [
+      "gls-ca"
+    ]
   },
   {
     "input": "W01020132",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "gls-ca"
+    ],
+    "asked": [
+      "gls-ca"
+    ]
   },
   {
     "input": "W030361",
@@ -149429,14 +149858,24 @@
   {
     "input": "W15757019",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "gls-ca"
+    ],
+    "asked": [
+      "gls-ca"
+    ]
   },
   {
     "input": "W17514447",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "gls-ca"
+    ],
+    "asked": [
+      "gls-ca"
+    ]
   },
   {
     "input": "W2729A6K6G",
@@ -155381,7 +155820,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "dtdc"
+      "dtdc",
+      "gls-ca"
+    ],
+    "asked": [
+      "gls-ca"
     ]
   },
   {

@@ -21,7 +21,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "A link to epaka's tracking page names the order; the page shows a FedEx parcel from Siedlce, delivered in Sofia."
@@ -46,7 +47,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "A link to epaka's tracking page names the order; the page shows a DHL parcel, delivered."
@@ -71,7 +73,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "A link to epaka's tracking page names the order; the page shows a DHL parcel from Siedlce, delivered."

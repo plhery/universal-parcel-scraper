@@ -20,7 +20,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An opened capture of Apple Express's own tracker shows this parcel in transit to the local sort facility, processed and out for delivery in Calgary."
@@ -94,6 +95,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -201,6 +203,7 @@
           "korea-post",
           "apple-express",
           "econt",
+          "fan-courier",
           "ozon-logistics",
           "paquetexpress"
         ]

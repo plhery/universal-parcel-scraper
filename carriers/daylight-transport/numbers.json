@@ -22,6 +22,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -46,7 +47,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived lookup on Daylight's former tracing page lists the probill with its shipper and consignee; the page linked its history in a pop-up that was not archived."
@@ -70,7 +72,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived lookup on Daylight's former tracing form; the capture was not opened."
@@ -94,7 +97,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived lookup on Daylight's former tracing form; the capture was opened but the page is a frameset whose result frame was not archived."

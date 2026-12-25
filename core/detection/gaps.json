@@ -1978,18 +1978,6 @@
     "reason": "The eight-character Track ID is the GLS group's, which other GLS networks issue and their low rules suggest."
   },
   {
-    "carrier": "gls-ca",
-    "pattern": "^W\\d{8}$",
-    "kind": "open",
-    "reason": "Detection does not offer GLS Canada for the W-prefixed tracking numbers shown on created shipments in its Shopify manual."
-  },
-  {
-    "carrier": "gls-ca",
-    "pattern": "^P66776054$",
-    "kind": "open",
-    "reason": "Detection offers DTDC for this published shipment, which GLS Canada confirms in its own tracker."
-  },
-  {
     "carrier": "gls-cz",
     "pattern": "^\\d{11}$",
     "kind": "by_design",
@@ -2054,12 +2042,6 @@
     "pattern": "^\\d{9}$",
     "kind": "by_design",
     "reason": "Nine digits are a bare counter that TNT and other carriers also print, and nothing in the number points to GMS."
-  },
-  {
-    "carrier": "go-express",
-    "pattern": "^\\d{12}$",
-    "kind": "by_design",
-    "reason": "Twelve digits are shared by several carriers, FedEx and GLS among them, and nothing in the number points to GO! Express."
   },
   {
     "carrier": "go4",
@@ -3124,12 +3106,6 @@
     "pattern": "^\\d{8}$",
     "kind": "by_design",
     "reason": "Eight-digit waybills are a bare counter many carriers share."
-  },
-  {
-    "carrier": "naqel",
-    "pattern": "^\\d{9}$",
-    "kind": "by_design",
-    "reason": "Nine-digit waybills are a bare counter many carriers share."
   },
   {
     "carrier": "navlungo",

@@ -120,6 +120,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -144,7 +145,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "Looked up on Border Express's tracker; the opened capture holds only the app's loading shell, not the consignment."

@@ -42,7 +42,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived lookup on AM Home Delivery's own tracking page shows this track number delivered in Minneapolis with its full scan history."
@@ -68,6 +69,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -92,7 +94,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived lookup on the page AM Home Delivery's tracking address opens shows this track number, with a different bill of lading number, received and waiting for its pickup, without a history yet."

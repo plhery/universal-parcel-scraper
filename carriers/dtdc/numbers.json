@@ -492,7 +492,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dtdc"
+          "dtdc",
+          "gls-ca"
         ]
       },
       "note": "DTDC's former tracking page, archived by the Wayback Machine, shows this waybill delivered. Preserve the published lowercase input; normalization uppercases the consignment number."
@@ -622,7 +623,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "gls-ca"
+        ]
       },
       "note": "A public printout of DTDC's tracking page shows this waybill booked in Jaipur for Vijayawada and set for return; DTDC's tracker still returns its history."
     },
@@ -641,7 +645,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "gls-ca"
+        ]
       },
       "note": "An archived DTDC tracking link with a W waybill of eight digits; DTDC's tracker shows it delivered in April 2026."
     },

@@ -439,7 +439,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "The nine-digit consignment number shown on DHL Freight's ActiveTracing beside the domestic ID of that capture."

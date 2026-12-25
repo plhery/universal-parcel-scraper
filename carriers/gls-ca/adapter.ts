@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext, type TrackingInput } from '../../core/adapter/index.js';
 import { TransportError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -7,11 +7,8 @@ import { glsCanadaNumber, parseGlsCanada, PROVIDER } from './parser.js';
 const ENDPOINT = 'https://web.gls-canada.com/api/tracking/';
 const UNAVAILABLE = [301, 302, 303, 307, 308, 404, 410];
 
-export const adapter: AdapterFactory = environment => ({
-  id: 'gls-ca',
-  recordsSteps: true,
-  steps: ['direct'],
-  async track(input, context = {}) {
+export const adapter: AdapterFactory = environment => {
+  const track = async (input: Pick<TrackingInput, 'number'>, context: TrackingContext = {}) => {
     context.signal?.throwIfAborted();
     const number = glsCanadaNumber(input.number);
     return runSteps({ carrier: 'gls-ca', budgetMs: context.budgetMs ?? 15_000,
@@ -30,5 +27,9 @@ export const adapter: AdapterFactory = environment => ({
         return parseGlsCanada(decodeText(bytes), number);
       },
     }]);
-  },
-});
+  };
+  return {
+    id: 'gls-ca', recordsSteps: true, steps: ['direct'], track,
+    recognize: (number, context) => recognizeFromLookup(() => track({ number }, context), () => accepted(() => glsCanadaNumber(number))),
+  };
+};

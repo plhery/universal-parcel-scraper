@@ -46,10 +46,10 @@ describe('Quick Rabbit numbers', () => {
     }
   });
 
-  it('files PKG, a dated code, ES, thirteen digits and a letter under Quick Rabbit, its tracker’s own tracking code', () => {
-    expect(detectCarrierMatch(LONG)).toMatchObject({ carrier: 'quick-rabbit', confidence: 'high' });
+  it('files PKG, a dated code, ES, thirteen digits and a letter or digit under Quick Rabbit, its tracker’s own tracking code', () => {
+    for (const code of [LONG, `${LONG.slice(0, -1)}7`]) expect(detectCarrierMatch(code), code).toMatchObject({ carrier: 'quick-rabbit', confidence: 'high' });
     for (const other of ['PKG006261301ES9900000000001A', 'PKG006261001FR9900000000001A', 'PKG006261001ES990000000001A',
-      'PKG006261001ES9900000000001', 'PKG006261001ES99000000000011']) {
+      'PKG006261001ES9900000000001', 'PKG006261001ES990000000000111']) {
       expect(offers(other), other).not.toContain('quick-rabbit');
     }
   });

@@ -109,6 +109,14 @@
       "pattern": "^[A-Z]{2}\\d{7}$",
       "confidence": "low",
       "standalone": true
+    },
+    {
+      "id": "rl-carriers-4",
+      "pattern": "^\\d{9}$",
+      "confidence": "low",
+      "checksum": "rl-carriers",
+      "servedCountryLookupsOnly": true,
+      "standalone": true
     }
   ]
 }

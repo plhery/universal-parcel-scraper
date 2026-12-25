@@ -92,6 +92,14 @@ export function isValidFedExTrackingNumber(value: string): boolean {
 }
 
 /**
+ * An R+L Carriers PRO without letters: eight digits and a check digit, nine less the remainder of
+ * the eight divided by nine. A remainder of 0 checks as 9, so no PRO ends in 0.
+ */
+export function isValidRlCarriersPro(value: string): boolean {
+  return /^\d{8}[1-9]$/.test(value) && Number(value) % 9 === 0;
+}
+
+/**
  * Poste Italiane registered mail: eleven digits and a check digit, as its barcode specification
  * defines it. Eleven times the sum of the digits in even places, plus the sum of those in odd
  * places, gives a number whose digit sum mod 10 is the check.

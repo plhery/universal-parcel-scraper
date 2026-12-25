@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -247,8 +248,14 @@ describe('Naqel HTTP adapter', () => {
     expect(fetcher.mock.calls.some(([url]) => String(url) === `${NAQEL_TRACK}${DELIVERED}`)).toBe(true);
   });
 
-  it('leaves Naqel’s numbers to the caller: no rule claims its digit runs', () => {
-    for (const number of [DELIVERED, IN_TRANSIT, PIECE, '20000000']) expect(detectCarrierMatch(number).carrier, number).not.toBe('naqel');
+  it('is asked about nine digits starting with 3 or 4 for a lookup from the Gulf, and claims no digit run', () => {
+    for (const number of [DELIVERED, IN_TRANSIT, PIECE, '20000000', UNKNOWN]) expect(detectCarrierMatch(number).carrier, number).not.toBe('naqel');
+    for (const number of [UNKNOWN, '400000004']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['naqel']) });
+      for (const countryHint of ['SA', 'AE']) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).toContain('naqel');
+      for (const countryHint of [undefined, 'US']) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).not.toContain('naqel');
+    }
+    for (const number of [DELIVERED, IN_TRANSIT, PIECE, '30000000']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('naqel');
   });
 });
 

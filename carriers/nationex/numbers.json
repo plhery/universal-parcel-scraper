@@ -117,7 +117,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "ParcelPanel's Nationex page offered it as a sample to try on 11 Oct 2026. Nationex's tracking service knows it."
@@ -221,7 +222,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "Looked up on Nationex's own tracker, as an archived address shows; the capture was not opened. Nationex's tracking service still knows it."
@@ -245,7 +247,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "Looked up on Nationex's own tracker, as an archived address shows; the capture was not opened."

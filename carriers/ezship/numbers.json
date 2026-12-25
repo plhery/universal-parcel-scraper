@@ -38,7 +38,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "The store-to-store number on the text-message receipt in the same sample receipt image; its tracker needs an image CAPTCHA, so it has not been looked up."

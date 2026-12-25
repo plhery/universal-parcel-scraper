@@ -30,6 +30,24 @@
       "dpd-ie",
       "dpd-uk",
       "bosta",
+      "m-one"
+    ],
+    "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Bosta numbers its shipments with ten digits, and recognition asks it about them only for a lookup from Egypt or Saudi Arabia, once the others have missed the number. M-ONE takes ten digits starting with 605, and recognition asks it about them first for a lookup from a country it delivers in, elsewhere once the others have missed."
+  },
+  {
+    "shape": "Ten digits that fail the DHL Express waybill check",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "dhl-ecommerce-es",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "bosta",
       "gls-ro"
     ],
     "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Bosta numbers its shipments with ten digits, and recognition asks it about them only for a lookup from Egypt or Saudi Arabia, once the others have missed the number. GLS Romania joins them for ten digits from 62, asked beside them only for lookups from Romania."
@@ -1720,6 +1738,14 @@
     "reason": "DTDC's letter and ten digits is also a GLS Italy number whose depot code has a digit. The number stays a low-confidence suggestion, and recognition asks GLS Italy."
   },
   {
+    "shape": "P and eight digits",
+    "carriers": [
+      "dtdc",
+      "gls-ca"
+    ],
+    "reason": "DTDC's consignments are a letter and eight digits, and GLS Canada's parcels carry P or W and eight digits. Both rules are low-confidence, and recognition asks each carrier first for a lookup from its own country."
+  },
+  {
     "shape": "Z and ten digits",
     "carriers": [
       "gls-it",
@@ -1737,6 +1763,16 @@
     "reason": "8-digit numbers are shared by Colisweb, Heppner and Mondial Relay; the number stays a low-confidence suggestion."
   },
   {
+    "shape": "Eight digits starting with 4 or 5",
+    "carriers": [
+      "colisweb",
+      "heppner",
+      "mondial-relay",
+      "forza-delivery"
+    ],
+    "reason": "8-digit numbers are shared by Colisweb, Heppner and Mondial Relay; the number stays a low-confidence suggestion. Forza Delivery takes eight digits starting with 4 or 5, its guía without FD, and recognition asks it about them only for a lookup from Guatemala, El Salvador or Honduras."
+  },
+  {
     "shape": "9{8}",
     "carriers": [
       "colisweb",
@@ -1746,6 +1782,18 @@
       "azul-cargo"
     ],
     "reason": "8-digit numbers are shared by Colisweb, Heppner and Mondial Relay, and by TForce Freight's PROs written without their leading zero and Azul Cargo Express's domestic AWBs when the check digit passes; the number stays a low-confidence suggestion, and Azul is asked only about lookups from Brazil."
+  },
+  {
+    "shape": "Eight digits starting with 4 or 5",
+    "carriers": [
+      "colisweb",
+      "heppner",
+      "mondial-relay",
+      "tforce-freight",
+      "azul-cargo",
+      "forza-delivery"
+    ],
+    "reason": "8-digit numbers are shared by Colisweb, Heppner and Mondial Relay, and by TForce Freight's PROs written without their leading zero and Azul Cargo Express's domestic AWBs when the check digit passes; the number stays a low-confidence suggestion, and Azul is asked only about lookups from Brazil. Forza Delivery takes eight digits starting with 4 or 5, its guía without FD, and recognition asks it about them only for a lookup from Guatemala, El Salvador or Honduras."
   },
   {
     "shape": "AA9{11}",
@@ -2466,9 +2514,10 @@
       "yunda",
       "econt",
       "paquetexpress",
-      "ozon-logistics"
+      "ozon-logistics",
+      "fan-courier"
     ],
-    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the five carriers already sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the five carriers already sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "9{13} starting with 1 or 250, ending 7, 8 or 9",
@@ -2480,9 +2529,10 @@
       "yunda",
       "econt",
       "paquetexpress",
-      "ozon-logistics"
+      "ozon-logistics",
+      "fan-courier"
     ],
-    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the four carriers already sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the four carriers already sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "9{13} starting with 6",
@@ -4958,6 +5008,31 @@
     "reason": "Passing check digits add FedEx, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits that pass the FedEx, mod 7 and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "fedex",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "Passing check digits add FedEx, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "30-digit numeric identifier",
     "carriers": [
       "dhl-ecommerce",
@@ -5055,6 +5130,26 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "go-express"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
+    "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "amazon-in"
     ],
     "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Amazon India's numbers are the twelve digits from 37 with a passing GS1 check digit, listed first."
@@ -5078,6 +5173,27 @@
       "chilexpress"
     ],
     "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "smsa-express",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits from 292 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5121,6 +5237,27 @@
     "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "Twelve digits that pass the mod 7 check",
     "carriers": [
       "brt",
@@ -5160,10 +5297,57 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
       "dpex",
       "chilexpress"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "dpex",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the mod 7 check",
@@ -5255,9 +5439,10 @@
       "paquetexpress",
       "four-px",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "go-express"
     ],
-    "reason": "4PX's twelve-digit waybills of 311 join the carriers that accept any twelve digits, and the mod 7 check digit adds Japan Post, Sagawa and Yamato; neither the range nor a check digit establishes ownership, so 4PX is asked first and the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "4PX's twelve-digit waybills of 311 join the carriers that accept any twelve digits, and the mod 7 check digit adds Japan Post, Sagawa and Yamato; neither the range nor a check digit establishes ownership, so 4PX is asked first and the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the mod 7 and Poste Italiane checks",
@@ -5281,6 +5466,30 @@
       "chilexpress"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the mod 7 and Poste Italiane checks",
@@ -5352,6 +5561,30 @@
       "chilexpress"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 0, 1 or 250 that pass the mod 7 and Poste Italiane checks",
@@ -5504,11 +5737,72 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
+      "chilexpress",
+      "vinted-go",
+      "go-express"
+    ],
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
+    "shape": "Twelve digits that pass the GLS and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "interrapidisimo",
       "dpex",
       "chilexpress",
       "vinted-go"
     ],
     "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
+  },
+  {
+    "shape": "Twelve digits that pass the GLS and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "interrapidisimo",
+      "dpex",
+      "chilexpress",
+      "vinted-go",
+      "go-express"
+    ],
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the GLS and mod 7 checks",
@@ -5567,9 +5861,10 @@
       "interrapidisimo",
       "dpex",
       "chilexpress",
-      "vinted-go"
+      "vinted-go",
+      "go-express"
     ],
-    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the GLS, mod 7 and Poste Italiane checks",
@@ -6774,9 +7069,10 @@
       "yunda",
       "econt",
       "paquetexpress",
-      "ozon-logistics"
+      "ozon-logistics",
+      "fan-courier"
     ],
-    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the four carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the four carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "9{13} starting with 1000 that fails the Ukrposhta check",
@@ -6789,9 +7085,10 @@
       "econt",
       "paquetexpress",
       "ozon-logistics",
-      "next-level-delivery"
+      "next-level-delivery",
+      "fan-courier"
     ],
-    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the four carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Next Level's waybills open with 1000, so it joins for those."
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the four carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Next Level's waybills open with 1000, so it joins for those. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "9{13} starting with 1 or 250 that fails the Ukrposhta check, ending 7, 8 or 9",
@@ -6802,9 +7099,10 @@
       "yunda",
       "econt",
       "paquetexpress",
-      "ozon-logistics"
+      "ozon-logistics",
+      "fan-courier"
     ],
-    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the three carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the three carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "9{13} starting with 1000 that fails the Ukrposhta check, ending 7, 8 or 9",
@@ -6816,9 +7114,10 @@
       "econt",
       "paquetexpress",
       "ozon-logistics",
-      "next-level-delivery"
+      "next-level-delivery",
+      "fan-courier"
     ],
-    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the three carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Next Level's waybills open with 1000, so it joins for those."
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the three carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Next Level's waybills open with 1000, so it joins for those. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "9{13} starting with 1 or 250 that fails the Ukrposhta check, ending 7, 8 or 9",
@@ -6830,9 +7129,10 @@
       "econt",
       "paquetexpress",
       "ozon-logistics",
-      "apple-express"
+      "apple-express",
+      "fan-courier"
     ],
-    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the three carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Apple Express's shipper references from 102, on Temu's parcels to Canada, add it as a suggestion its own tracker confirms."
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the three carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Apple Express's shipper references from 102, on Temu's parcels to Canada, add it as a suggestion its own tracker confirms. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "Twelve digits that pass the FedEx check",
@@ -6853,6 +7153,27 @@
       "chilexpress"
     ],
     "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the FedEx check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "fedex",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the FedEx check",
@@ -6943,6 +7264,34 @@
       "vinted-go"
     ],
     "reason": "A passing check digit adds FedEx and GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
+  },
+  {
+    "shape": "Twelve digits that pass the FedEx and GLS checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "fedex",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "interrapidisimo",
+      "chilexpress",
+      "vinted-go",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds FedEx and GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the FedEx, GLS and DHL identcode checks",
@@ -7174,6 +7523,33 @@
       "gls-pl",
       "paquetexpress",
       "gls-nl",
+      "interrapidisimo",
+      "chilexpress",
+      "vinted-go",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
+    "shape": "Twelve digits that pass the GLS check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
       "smsa-express",
       "interrapidisimo",
       "chilexpress",
@@ -7263,6 +7639,34 @@
     "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
+    "shape": "Twelve digits that pass the GLS and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "interrapidisimo",
+      "chilexpress",
+      "vinted-go",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "Twelve digits starting with 00 that pass the GLS check",
     "carriers": [
       "brt",
@@ -7316,6 +7720,34 @@
       "vinted-go"
     ],
     "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the GLS check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "interrapidisimo",
+      "chilexpress",
+      "vinted-go",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the GLS and Poste Italiane checks",
@@ -7556,6 +7988,31 @@
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting with 20 that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "j-and-t-cargo",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "dpex",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "Twelve digits that pass the GLS and Purolator checks",
     "carriers": [
       "brt",
@@ -7672,6 +8129,27 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
       "gls-de",
       "chilexpress"
     ],
@@ -7719,6 +8197,28 @@
       "chilexpress"
     ],
     "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8155,6 +8655,28 @@
     "reason": "A passing check digit adds FedEx and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits that pass the FedEx and Purolator checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "fedex",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "purolator",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds FedEx and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "Twelve digits that pass the FedEx, Purolator and Poste Italiane checks",
     "carriers": [
       "brt",
@@ -8196,6 +8718,27 @@
       "chilexpress"
     ],
     "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the Purolator check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "purolator",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the Purolator check",
@@ -8281,6 +8824,28 @@
       "chilexpress"
     ],
     "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the FedEx check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "fedex",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 0, 1 or 250 that pass the FedEx and Poste Italiane checks",
@@ -8522,6 +9087,27 @@
     "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits that pass the Identcode check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "Twelve digits that pass the Identcode and Poste Italiane checks",
     "carriers": [
       "brt",
@@ -8543,6 +9129,28 @@
     "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits that pass the Identcode and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "Twelve digits starting with 00 that pass the Identcode check",
     "carriers": [
       "brt",
@@ -8560,9 +9168,10 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "go-express"
     ],
-    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Identcode check",
@@ -8626,9 +9235,10 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "go-express"
     ],
-    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Identcode and Poste Italiane checks",
@@ -8648,9 +9258,10 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "go-express"
     ],
-    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 20 that pass the Identcode check",
@@ -8695,6 +9306,28 @@
     "reason": "Passing check digits add DHL and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits that pass the Identcode and Purolator checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "purolator",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "Passing check digits add DHL and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "Twelve digits that pass the Identcode and mod 7 checks",
     "carriers": [
       "brt",
@@ -8737,9 +9370,10 @@
       "paquetexpress",
       "smsa-express",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "go-express"
     ],
-    "reason": "A passing Identcode check digit adds DHL, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing Identcode check digit adds DHL, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the Identcode and mod 7 checks",
@@ -8765,6 +9399,32 @@
       "chilexpress"
     ],
     "reason": "A passing Identcode check digit adds DHL, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the Identcode and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "smsa-express",
+      "interrapidisimo",
+      "dpex",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing Identcode check digit adds DHL, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the Identcode, mod 7 and Poste Italiane checks",
@@ -9036,9 +9696,10 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "go-express"
     ],
-    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the Purolator check",
@@ -9085,6 +9746,28 @@
     "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Purolator check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "purolator",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+  },
+  {
     "shape": "Twelve digits starting with 0, 1 or 250 that pass the Purolator and Poste Italiane checks",
     "carriers": [
       "brt",
@@ -9125,6 +9808,27 @@
       "chilexpress"
     ],
     "reason": "A passing Saia check digit adds Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits with a 0 before the last that pass the Saia check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "saia",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express"
+    ],
+    "reason": "A passing Saia check digit adds Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 00, with a 0 before the last, that pass the Saia check",
@@ -9210,9 +9914,10 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "go-express"
     ],
-    "reason": "Passing check digits add FedEx and DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add FedEx and DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 00, with a 0 before the last, that pass the FedEx, Identcode and Saia checks",
@@ -9584,6 +10289,46 @@
     "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All five rules are low-confidence, so the number stays a suggestion, TNT first. Jadlog's collection codes are nine digits too, and recognition asks Jadlog only for a lookup in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada."
   },
   {
+    "shape": "Nine digits that pass the mod 7 check",
+    "carriers": [
+      "tforce-freight",
+      "tnt",
+      "xpo-ltl",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "rl-carriers"
+    ],
+    "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All five rules are low-confidence, so the number stays a suggestion, TNT first. Jadlog's collection codes are nine digits too, and recognition asks Jadlog only for a lookup in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States."
+  },
+  {
+    "shape": "Nine digits that pass the mod 7 check",
+    "carriers": [
+      "tforce-freight",
+      "tnt",
+      "xpo-ltl",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "naqel",
+      "rl-carriers"
+    ],
+    "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All five rules are low-confidence, so the number stays a suggestion, TNT first. Jadlog's collection codes are nine digits too, and recognition asks Jadlog only for a lookup in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. NAQEL takes nine digits starting with 3 or 4, and recognition asks it about them only for a lookup from a Gulf country. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States."
+  },
+  {
+    "shape": "Nine digits that pass the mod 7 check",
+    "carriers": [
+      "tforce-freight",
+      "tnt",
+      "xpo-ltl",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "naqel"
+    ],
+    "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All five rules are low-confidence, so the number stays a suggestion, TNT first. Jadlog's collection codes are nine digits too, and recognition asks Jadlog only for a lookup in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. NAQEL takes nine digits starting with 3 or 4, and recognition asks it about them only for a lookup from a Gulf country."
+  },
+  {
     "shape": "Two letters, or a digit and a letter, followed by ten digits",
     "carriers": [
       "colis-prive",
@@ -9854,9 +10599,10 @@
       "gls-nl",
       "interrapidisimo",
       "chilexpress",
-      "vinted-go"
+      "vinted-go",
+      "go-express"
     ],
-    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
+    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "^\\d{12}$",
@@ -9887,6 +10633,37 @@
       "vinted-go"
     ],
     "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
+  },
+  {
+    "shape": "^\\d{12}$",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "interrapidisimo",
+      "chilexpress",
+      "vinted-go",
+      "go-express"
+    ],
+    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "^\\d{12}$",
@@ -10421,9 +11198,10 @@
       "smsa-express",
       "interrapidisimo",
       "chilexpress",
-      "vinted-go"
+      "vinted-go",
+      "go-express"
     ],
-    "reason": "gs-postbox numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
+    "reason": "gs-postbox numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "^\\d{12}$",
@@ -11405,6 +12183,27 @@
     "reason": "DPD Ireland's consignments and Jadlog's collection codes are both nine digits without a check. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada."
   },
   {
+    "shape": "Nine digits that fail TNT's and the mod 7 checks",
+    "carriers": [
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "naqel"
+    ],
+    "reason": "DPD Ireland's consignments and Jadlog's collection codes are both nine digits without a check. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. NAQEL takes nine digits starting with 3 or 4, and recognition asks it about them only for a lookup from a Gulf country."
+  },
+  {
+    "shape": "Nine digits that fail TNT's and the mod 7 checks",
+    "carriers": [
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "naqel",
+      "rl-carriers"
+    ],
+    "reason": "DPD Ireland's consignments and Jadlog's collection codes are both nine digits without a check. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. NAQEL takes nine digits starting with 3 or 4, and recognition asks it about them only for a lookup from a Gulf country. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States."
+  },
+  {
     "shape": "Nine digits from 58 or 59 that fail TNT's and the mod 7 checks",
     "carriers": [
       "dpd-ie",
@@ -11423,6 +12222,40 @@
       "nationex"
     ],
     "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada."
+  },
+  {
+    "shape": "Nine digits that pass TNT's check",
+    "carriers": [
+      "tnt",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "naqel"
+    ],
+    "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. NAQEL takes nine digits starting with 3 or 4, and recognition asks it about them only for a lookup from a Gulf country."
+  },
+  {
+    "shape": "Nine digits that pass TNT's check",
+    "carriers": [
+      "tnt",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "rl-carriers"
+    ],
+    "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States."
+  },
+  {
+    "shape": "Nine digits that pass TNT's check",
+    "carriers": [
+      "tnt",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "naqel",
+      "rl-carriers"
+    ],
+    "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. NAQEL takes nine digits starting with 3 or 4, and recognition asks it about them only for a lookup from a Gulf country. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States."
   },
   {
     "shape": "Nine digits that pass TNT's check",
@@ -12125,9 +12958,10 @@
       "interrapidisimo",
       "dpex",
       "chilexpress",
-      "vinted-go"
+      "vinted-go",
+      "go-express"
     ],
-    "reason": "dpex numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
+    "reason": "dpex numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "^\\d{10}$",
@@ -12207,7 +13041,7 @@
       "ozon-logistics",
       "direct-freight-express"
     ],
-    "reason": "TForce Freight's PARS numbers for the Canadian border are its carrier code 2205 and a PRO, inside the thirteen-digit space these carriers match broadly; its preferred low rule puts it first when the PRO's check passes, and recognition asks it first from Canada. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia."
+    "reason": "TForce Freight's PARS numbers for the Canadian border are its carrier code 2205 and a PRO, inside the thirteen-digit space these carriers match broadly; its preferred low rule puts it first when the PRO's check passes, and recognition asks it first from Canada. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Direct Freight Express's consignments, thirteen digits opening 2 to 4, join them as a low suggestion asked only for lookups from Australia. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "13 digits starting with 2 to 5, ending 7, 8 or 9",
@@ -13345,7 +14179,7 @@
       "ukrposhta",
       "yunda"
     ],
-    "reason": "Delhivery's thirteen-digit waybills join the carriers that share the numbers starting with 7; all stay low-confidence suggestions and recognition asks each."
+    "reason": "Delhivery's thirteen-digit waybills join the carriers that share the numbers starting with 7; all stay low-confidence suggestions and recognition asks each. FAN Courier takes thirteen digits starting with 1 too, and recognition asks it about them only for a lookup from Romania."
   },
   {
     "shape": "OV followed by eight digits",

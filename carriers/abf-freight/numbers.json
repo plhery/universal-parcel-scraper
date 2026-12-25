@@ -67,7 +67,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "ParcelPanel's ABF Freight page offered it as a sample to try on 11 Oct 2026. ArcBest's tracking service answers it as a delivered ABF Freight shipment."
@@ -112,7 +113,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "ParcelPanel's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."
@@ -178,7 +180,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "Ship24's ABF Freight page gives it as an example PRO number; it is not described as a live shipment."

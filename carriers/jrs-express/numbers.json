@@ -63,7 +63,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "The example the current tracking page's field prints, airbill first and the branch code after the hyphen. The tracker holds a shipment under it, so it is also a real reference. The carrier's own tracker answers it with 2 scans, the last its acceptance."

@@ -235,11 +235,12 @@ describe('FAN Courier retrieval', () => {
   });
 
   it('is asked about thirteen digits only for a lookup from Romania, and about the 7000 series from anywhere', () => {
-    const shared = '2000000000001';
-    expect(recognitionAskedCarriers(shared, { countryHint: 'RO' })).toContain('fan-courier');
-    expect(recognitionAskedCarriers(shared, { countryHint: 'DE', hint: 'fan-courier' })).toContain('fan-courier');
-    for (const countryHint of [undefined, 'DE', 'US']) {
-      expect(recognitionCandidates(shared, { countryHint }).map(({ carrier }) => carrier), `${countryHint}`).not.toContain('fan-courier');
+    for (const shared of ['1000000000001', '2000000000001']) {
+      expect(recognitionAskedCarriers(shared, { countryHint: 'RO' })).toContain('fan-courier');
+      expect(recognitionAskedCarriers(shared, { countryHint: 'DE', hint: 'fan-courier' })).toContain('fan-courier');
+      for (const countryHint of [undefined, 'DE', 'US']) {
+        expect(recognitionCandidates(shared, { countryHint }).map(({ carrier }) => carrier), `${countryHint}`).not.toContain('fan-courier');
+      }
     }
     for (const countryHint of [undefined, 'RO', 'DE']) {
       expect(recognitionAskedCarriers('7000000000001', { countryHint }), `${countryHint}`).toContain('fan-courier');

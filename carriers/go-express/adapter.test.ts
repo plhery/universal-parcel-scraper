@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { relayedWordingStage, statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, GO_EXPRESS_ENDPOINT, goExpressRequestBody, GoExpressTracker } from './adapter.js';
@@ -202,8 +203,12 @@ describe('GO! Express tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url) === GO_EXPRESS_ENDPOINT)).toBe(true);
   });
 
-  it('is not asked about twelve-digit numbers, which no rule gives GO! Express', () => {
-    expect(recognitionAskedCarriers(DELIVERED)).not.toContain('go-express');
+  it('is asked about twelve digits with a 9 after the station’s three, only for a lookup from a country it serves', () => {
+    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['go-express']) });
+    for (const countryHint of ['DE', 'AT', 'CH']) expect(recognitionAskedCarriers(DELIVERED, { countryHint }), countryHint).toContain('go-express');
+    for (const countryHint of [undefined, 'US', 'FR']) expect(recognitionAskedCarriers(DELIVERED, { countryHint }), `${countryHint}`).not.toContain('go-express');
+    // Another fourth digit, and other lengths, are not GO!'s.
+    for (const number of ['900840000011', '90094000001', '9009400000111']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('go-express');
   });
 });
 

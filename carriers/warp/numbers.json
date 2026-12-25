@@ -20,7 +20,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dtdc"
+          "dtdc",
+          "gls-ca"
         ]
       },
       "note": "WARP's freight tracking API page uses it in its example replies. WARP's tracker answers it as a delivered order of one pallet shipment from New Hampshire to Massachusetts."

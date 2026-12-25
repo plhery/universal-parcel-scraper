@@ -18,6 +18,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -114,7 +115,9 @@
           "tnt",
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "naqel",
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker pre-fills this consignment number; the history loads from a separate API that the capture lacks, so it was not visible."
@@ -138,7 +141,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker pre-fills this consignment number; the history loads from a separate API that the capture lacks, so it was not visible."
@@ -189,6 +193,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -213,6 +218,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -237,7 +243,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker carries this consignment number; the capture was not opened."
@@ -263,6 +270,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -287,7 +295,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker carries this consignment number; the capture was not opened."

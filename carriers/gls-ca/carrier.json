@@ -21,6 +21,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 555
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -70,5 +73,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "gls-ca-1",
+      "pattern": "^[PW]\\d{8}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    }
+  ]
 }

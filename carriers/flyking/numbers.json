@@ -21,6 +21,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex",
           "tforce-freight",
           "xpo-ltl"
@@ -96,6 +97,7 @@
           "tnt",
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex",
           "tforce-freight",
           "xpo-ltl"
@@ -122,7 +124,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "A ConsumerComplaints complaint on the Flyking Courier Services page gives it as the consignment note number of a letter."
@@ -146,6 +149,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -218,7 +222,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "A ConsumerComplaints complaint on the Flyking Courier Services page gives it as the CNOTE of an undelivered courier."

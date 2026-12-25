@@ -18,7 +18,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "gls-ca"
+        ]
       },
       "note": "The carrier's Shopify manual shows this number in the Tracking column of a created shipment and repeats it in the pickup screenshot."
     },
@@ -39,7 +42,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "gls-ca"
+        ]
       },
       "note": "The carrier's Shopify manual shows this number in the Tracking column of a second created shipment."
     },
@@ -60,7 +66,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dtdc"
+          "dtdc",
+          "gls-ca"
         ]
       },
       "note": "Published as a GLS Canada example. The carrier’s Canadian guest endpoint confirms the whole number and returns dated scans."

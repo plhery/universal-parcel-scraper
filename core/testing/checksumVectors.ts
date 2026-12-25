@@ -528,6 +528,15 @@ const RECIPES: Record<ChecksumId, (recipe: Recipe) => void> = {
     r.add(r.complete('00000000000'), r.complete('99999999990'), r.complete('00000000070'));
   },
 
+  'rl-carriers'(r) {
+    // Eight digits, then nine less the remainder of the eight divided by nine.
+    const valid = Array.from({ length: 8 }, () => r.complete(r.string(8)));
+    standard(r, valid);
+    // A remainder of 0 checks as 9, never as 0.
+    const whole = r.find(() => r.string(8), (digits) => Number(digits) % 9 === 0);
+    r.add(`${whole}9`, `${whole}0`, '000000009', '000000000', '999999999', '999999990');
+  },
+
   'sf-express'(r) {
     const valid = [
       ...Array.from({ length: 6 }, () => r.complete(r.string(11))),

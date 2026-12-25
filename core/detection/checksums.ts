@@ -28,6 +28,7 @@ import {
   isValidFedExTrackingNumber,
   isValidPocztaPolskaBarcode,
   isValidPosteItalianeRegisteredNumber,
+  isValidRlCarriersPro,
   isValidSaiaPro,
   isValidSscc,
   isValidTntConsignmentNumber,
@@ -93,4 +94,5 @@ export const CHECKSUMS: Readonly<Record<ChecksumId, (trackingNumber: string) => 
   'poczta-polska-px': isValidPocztaPolskaPxNumber,
   chronopost: isValidChronopostParcelNumber,
   'air-waybill': isValidAirWaybill,
+  'rl-carriers': isValidRlCarriersPro,
 };

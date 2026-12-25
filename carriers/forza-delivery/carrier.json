@@ -97,7 +97,7 @@
       "domains": [
         "rastreo.forzadelivery.com"
       ],
-      "path": "^/(FD\\d+)/?$"
+      "path": "^/(FD\\d+|\\d{8})/?$"
     }
   ],
   "detection": [
@@ -105,6 +105,13 @@
       "id": "forza-delivery-1",
       "pattern": "^FD(?:\\d{6,8}|\\d{8}1)$",
       "confidence": "low"
+    },
+    {
+      "id": "forza-delivery-2",
+      "pattern": "^[45]\\d{7}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true,
+      "standalone": true
     }
   ]
 }

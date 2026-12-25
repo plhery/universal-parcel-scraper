@@ -39,7 +39,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for 1688国际物流. The platform answers it with no rows, as it answers a number it holds nothing under or a parcel whose rows have gone. DPD Ireland's rules also take its shape."

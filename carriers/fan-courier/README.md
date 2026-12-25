@@ -15,7 +15,7 @@ Courier's own AWB tracker.
 
 Every AWB found has thirteen digits: in FAN Courier's API 2.0 documentation, in an
 open-source client, in lookups archived from its tracker and in the tracker's own replies.
-They start with `2`, `3`, `4`, `5` or `7`, but FAN publishes no length, prefix or
+They start with `1`, `2`, `3`, `4`, `5` or `7`, but FAN publishes no length, prefix or
 check-digit rule. Thirteen digits are shared with several posts and couriers, so a
 low-confidence rule offers FAN Courier for those starts alongside them, and recognition
 asks it first for a lookup from Romania; elsewhere only a provider naming it gets it asked

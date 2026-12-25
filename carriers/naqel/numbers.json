@@ -20,7 +20,9 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "naqel",
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "The archived lookup on Naqel's tracker shows the waybill created and the shipment picked up by Naqel in Dubai for Jubail."
@@ -68,6 +70,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -92,6 +95,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -116,6 +120,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -140,6 +145,7 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
+          "naqel",
           "nationex"
         ]
       },
@@ -212,7 +218,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "Looked up on Naqel's own tracker, as an archived address shows; the capture was not opened."

@@ -51585,7 +51585,7 @@
         "preferred": true
       },
       {
-        "pattern": "^[2-57]\\d{12}$",
+        "pattern": "^[1-57]\\d{12}$",
         "confidence": "low",
         "servedCountryLookupsOnly": true
       }
@@ -55793,13 +55793,19 @@
         "domains": [
           "rastreo.forzadelivery.com"
         ],
-        "path": "^/(FD\\d+)/?$"
+        "path": "^/(FD\\d+|\\d{8})/?$"
       }
     ],
     "detectionRules": [
       {
         "pattern": "^FD(?:\\d{6,8}|\\d{8}1)$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^[45]\\d{7}$",
+        "confidence": "low",
+        "standalone": true,
+        "servedCountryLookupsOnly": true
       }
     ]
   },
@@ -60079,6 +60085,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "gls-ca",
+      "recognitionRank": 555,
       "localClocks": true
     },
     "canaryUrl": "https://gls-group.com/CA/en/send-and-receive/track-a-shipment/",
@@ -60097,7 +60104,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[PW]\\d{8}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "gls-cz": {
     "displayName": "GLS Czech Republic",
@@ -60777,7 +60790,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{3}9\\d{8}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "go-for": {
     "displayName": "go-for",
@@ -92869,7 +92888,7 @@
           "www.m-one.rs"
         ],
         "pathPattern": "^/(?:en)?/?$",
-        "query": "^([A-Z]{2}\\d{9}RS|RS\\d{12,13})$"
+        "query": "^([A-Z]{2}\\d{9}RS|RS\\d{12,13}|605\\d{7})$"
       }
     ],
     "detectionRules": [
@@ -92881,6 +92900,11 @@
         "pattern": "^[A-Z]{2}\\d{9}RS$",
         "confidence": "low",
         "checksum": "s10"
+      },
+      {
+        "pattern": "^605\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       }
     ]
   },
@@ -100737,7 +100761,14 @@
         "path": "^/(?:(?:en|ar)/)?Track/TrackShipment/(\\d+)/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[34]\\d{8}$",
+        "confidence": "low",
+        "standalone": true,
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "nas-express": {
     "displayName": "NAS Express",
@@ -116034,7 +116065,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^PKG\\d{5}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])ES\\d{13}[A-Z]$",
+        "pattern": "^PKG\\d{5}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])ES\\d{13}[0-9A-Z]$",
         "confidence": "high"
       },
       {
@@ -118568,6 +118599,13 @@
         "pattern": "^[A-Z]{2}\\d{7}$",
         "confidence": "low",
         "standalone": true
+      },
+      {
+        "pattern": "^\\d{9}$",
+        "confidence": "low",
+        "checksum": "rl-carriers",
+        "standalone": true,
+        "servedCountryLookupsOnly": true
       }
     ]
   },

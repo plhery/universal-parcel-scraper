@@ -24,6 +24,7 @@
           "yunda",
           "korea-post",
           "econt",
+          "fan-courier",
           "next-level-delivery",
           "ozon-logistics",
           "paquetexpress"
@@ -50,7 +51,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "Next Level's own API reference creates this return shipment and gives its tracking link on nextlevel.delivery/track. Next Level's tracker answers it as a return shipment still with its sender."

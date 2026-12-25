@@ -96,7 +96,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "A Trustpilot review on Celeritas' page gives it as an Amazon return pickup the reviewer followed on Celeritas' online tracking."
@@ -121,7 +122,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "A Trustpilot review on Celeritas' page gives it for a Celeritas pickup marked as missed. Celeritas' tracker no longer knows it, which can reflect an expired record."

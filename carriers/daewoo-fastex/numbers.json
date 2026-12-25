@@ -44,7 +44,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "rl-carriers"
         ]
       },
       "note": "Archived lookup on Daewoo FastEx's own tracker; the opened capture shows only the page shell, so no history was visible."

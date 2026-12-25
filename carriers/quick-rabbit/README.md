@@ -44,14 +44,14 @@ points. Tracked through the lookup its tracking page makes.
 
 ## Numbers
 
-Customers quote Quick Rabbit tracking codes in public complaints: PKG, three digits, the date the
-parcel was documented and nine digits. No other carrier issues the layout, so the rule has high
-confidence. A longer code has the same PKG, three digits and date, then ES, thirteen digits and a
-letter. A universal provider files one under Quick Rabbit, and the tracker gives another as the
-parcel's own tracking code, with the shipper's reference beside it, so that rule has high
-confidence too; the corpus holds a made-up number in that shape. The shipper's
-reference, WT and sixteen digits, also finds the parcel. Its issuer is not known, so a low rule
-suggests Quick Rabbit and recognition asks the tracker.
+Customers quote Quick Rabbit tracking codes in public complaints: PKG, three digits, the date
+the parcel was documented and nine digits. No other carrier issues the layout, so the rule has
+high confidence. A longer code has the same PKG, three digits and date, then ES, thirteen digits
+and a letter or one more digit. A universal provider files one under Quick Rabbit, and the
+tracker gives another as the parcel's own tracking code, with the shipper's reference beside it,
+so that rule has high confidence too; the corpus holds a made-up number in that shape. The
+shipper's reference, WT and sixteen digits, also finds the parcel. Its issuer is not known, so a
+low rule suggests Quick Rabbit and recognition asks the tracker.
 
 ## Links
 

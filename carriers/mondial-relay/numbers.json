@@ -141,6 +141,7 @@
           "colisweb",
           "heppner",
           "azul-cargo",
+          "forza-delivery",
           "tforce-freight"
         ]
       },
@@ -167,6 +168,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
@@ -435,7 +437,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "Reported outbound shipment. The customer gives 92986041 for its return leg; these are separate tracking identities. Numeric detection remains ambiguous."
@@ -569,7 +572,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "The customer explicitly identifies Mondial Relay and this parcel. The short reference remains one candidate among carriers sharing its numeric length."
@@ -1034,7 +1038,8 @@
         "candidates": [
           "mondial-relay",
           "colisweb",
-          "heppner"
+          "heppner",
+          "forza-delivery"
         ]
       },
       "note": "An archived tracking link with brand code NL. Mondial Relay's tracker finds no parcel under it with that brand any more."

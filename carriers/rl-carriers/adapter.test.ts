@@ -334,6 +334,20 @@ describe('R+L Carriers tracking adapter', () => {
     expect(parseTrackingInput(rlTracingUrl(DELIVERED))).toMatchObject({ trackingNumber: DELIVERED, carrier: 'rl-carriers', source: 'link' });
   });
 
+  it('is asked about nine bare digits only when the check digit holds and the lookup comes from the United States', () => {
+    for (const number of ['900000009', '900000018', '123456789']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['rl-carriers']) });
+      expect(recognitionAskedCarriers(number, { countryHint: 'US' }), number).toContain('rl-carriers');
+      for (const countryHint of [undefined, 'DE']) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).not.toContain('rl-carriers');
+      expect(detectCarrierMatch(number, { inText: true }).candidates ?? [], number).not.toContain('rl-carriers');
+    }
+    // A failed check digit: 0 never closes a PRO, and a remainder of 0 checks as 9.
+    for (const number of ['900000008', '900000000', '123456780', DELAYED]) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('rl-carriers');
+      expect(recognitionAskedCarriers(number, { countryHint: 'US' }), number).not.toContain('rl-carriers');
+    }
+  });
+
   it('offers a lettered PRO without its dash for a number given on its own, never one read out of a text', () => {
     for (const typed of [DELIVERED, 'zz 1234567']) {
       expect(parseTrackingInput(typed), typed).toMatchObject({ source: 'number', candidates: expect.arrayContaining(['rl-carriers']) });

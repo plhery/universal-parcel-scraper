@@ -51,8 +51,10 @@ delivers there. Tracked through its tracking page.
 NAQEL waybills are digit runs. Archived lookups on its tracker show eight digits in earlier
 years and nine digits more recently. A piece's label adds a five-digit piece counter, thirteen
 or fourteen digits in all. Saudi Post, which owns NAQEL, accepts NAQEL numbers of these four
-lengths in its own tracker. No rule claims them, because many carriers print digit runs of
-these lengths. The samples and their sources are in [`numbers.json`](numbers.json).
+lengths in its own tracker. Many carriers print digit runs of these lengths, so only the recent
+nine digits, which start with `3` or `4`, have a rule: `naqel-1` suggests NAQEL at low
+confidence, and recognition asks it only about a lookup from a Gulf country it serves. The
+samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
@@ -56,5 +58,21 @@ describe('GLS Canada guest tracking', () => {
     expect(fetcher).toHaveBeenCalledExactlyOnceWith(`https://web.gls-canada.com/api/tracking/${number}`,
       expect.objectContaining({ redirect: 'manual', signal: expect.any(AbortSignal),
         headers: expect.objectContaining({ 'Accept-Language': 'en-CA', 'User-Agent': 'Test/1.0' }) }));
+  });
+
+  it('recognizes a number its tracker holds and not one it has no record of', async () => {
+    const recognizer = (name: string) => adapter({ fetcher: async () => new Response(text(name)), recorder: NOOP_RECORDER, env: {}, trawl: null,
+      browserExecutablePath: null });
+    await expect(recognizer('delivered').recognize!(number)).resolves.toMatchObject({ known: true, finished: true });
+    await expect(recognizer('no-record').recognize!('W99000007')).resolves.toEqual({ known: false });
+    await expect(recognizer('delivered').recognize!('P-1')).resolves.toEqual({ known: false });
+  });
+
+  it('is suggested for P or W and eight digits, and asked first for a lookup from Canada', () => {
+    for (const parcel of [number, 'W99000007']) {
+      expect(detectCarrierMatch(parcel), parcel).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['gls-ca']) });
+      expect(recognitionAskedCarriers(parcel, { countryHint: 'CA' })[0], parcel).toBe('gls-ca');
+    }
+    for (const other of ['X99000007', 'P6677605', 'P667760540']) expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('gls-ca');
   });
 });

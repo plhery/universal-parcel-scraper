@@ -26,8 +26,10 @@ does not need it, and the adapter never sends one.
 ## Numbers
 
 GO! waybills have twelve digits, and the adapter takes only that shape. GO! publishes no layout
-or check digit, and twelve digits are shared with FedEx, GLS and many other carriers, so no rule
-claims them and the user picks GO! Express. Preflight therefore never asks GO! about a number.
+or check digit. Every waybill seen has a `9` after its first three digits, which stand for the
+station that issued it. Twelve digits are shared with FedEx, GLS and many other carriers, so
+`go-express-1` suggests GO! Express for that layout at low confidence and with
+`servedCountryLookupsOnly`: recognition asks GO! only about a lookup from a country it serves.
 
 ## Notes
 
