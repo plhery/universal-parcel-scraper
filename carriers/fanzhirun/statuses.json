@@ -34,6 +34,14 @@
       "note": "The delivering partner's hub loading the parcel for its line haul, minutes before it leaves the hub."
     },
     {
+      "wording": "Out for Delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The delivering partner's round, named after the recipient's town."
+    },
+    {
       "wording": "In Transit to Next Facility",
       "language": "en",
       "stage": "in_transit",

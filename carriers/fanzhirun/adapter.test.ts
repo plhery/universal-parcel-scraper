@@ -15,7 +15,7 @@ const UNKNOWN = 'FZR9900000025';
 type Name = 'delivered' | 'not-found';
 const raw = (name: Name) => readFileSync(new URL(`./fixtures/${name}.txt`, import.meta.url), 'utf8');
 interface Reply { data: { server_hawbcode: unknown; channel_hawbcode: unknown; destination_country: unknown;
-  details: { track_occur_date: unknown; track_description_en: unknown; gmt_offset: unknown }[] }[] }
+  details: { track_occur_date: unknown; track_location?: unknown; track_description_en: unknown; gmt_offset: unknown }[] }[] }
 const fixture = (name: Name) => rtb56Json(raw(name), FANZHIRUN_CALLBACK, 'test') as Reply;
 const changed = (change: (reply: Reply) => void) => { const reply = fixture('delivered'); change(reply); return reply; };
 const response = (body: string, init: ResponseInit = {}) => new Response(body,
@@ -89,6 +89,17 @@ describe('Fanzhirun International tracking lookup', () => {
     expect(facility).toMatchObject({ local_time: '2026-04-09T12:30:00' });
     expect(facility).not.toHaveProperty('time');
     expect(warehouse).toMatchObject({ time: '2026-04-07T15:20:00+08:00', time_zone: 'Asia/Shanghai', stage: 'in_transit' });
+  });
+
+  it("dates a scan at a hub GOFO names by its code on the hub's clock, not on the clock of the scan before it", () => {
+    const result = parseFanzhirun(changed((reply) => {
+      const [first, second] = reply.data[0]!.details;
+      reply.data[0]!.details = [{ ...first!, track_occur_date: '2026-04-10 15:20:00', track_location: 'BWI.H', track_description_en: 'In Transit to Next Facility' },
+        { ...second!, track_occur_date: '2026-04-09 09:40:00', track_location: 'Lewisville', track_description_en: 'In Transit to Next Facility' }];
+    }), NUMBER);
+    expect(result.last_update).toBe('2026-04-10T15:20:00-04:00');
+    expect(result.events![0]).toMatchObject({ time: '2026-04-10T15:20:00-04:00', local_time: '2026-04-10T15:20:00', time_zone: 'America/New_York', time_zone_basis: 'place' });
+    expect(result.events![1]).not.toHaveProperty('time');
   });
 
   it('names who took a delivered parcel', () => {

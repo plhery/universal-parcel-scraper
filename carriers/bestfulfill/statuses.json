@@ -32,6 +32,15 @@
     },
     {
       "code": "InTransit_Other",
+      "wording": "Shipping Label Created",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The delivery company's label, filed under the transit code, before the parcel reaches its sorting centre."
+    },
+    {
+      "code": "InTransit_Other",
       "wording": "Depart from facility",
       "stage": "in_transit",
       "language": "en",
