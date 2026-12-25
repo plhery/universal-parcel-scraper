@@ -72,6 +72,9 @@ describe('Aquiline tracking adapter', () => {
     const estimated = JSON.parse(JSON.stringify(fixture('shipment')));
     estimated.result.data.estimatedDelivery = '2026-03-10';
     expect(parseAquiline(estimated, NUMBER)).toMatchObject({ expected_delivery: null, unread_estimates: ['estimatedDelivery'] });
+    // The tracker writes the United Kingdom as "UK".
+    estimated.result.data.destination = 'UK';
+    expect(parseAquiline(estimated, NUMBER)).toMatchObject({ destination_country: 'GB' });
   });
 
   it('reads the tracker’s Unknown answer as not found, and other answers without scans as no answer', async () => {

@@ -108,7 +108,8 @@ export function parseAquiline(payload: unknown, raw: string): CarrierResult {
   }
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const destination = field(data, 'destination', 8).toUpperCase();
+  const written = field(data, 'destination', 8).toUpperCase();
+  const destination = written === 'UK' ? 'GB' : written;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
