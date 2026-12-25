@@ -122,7 +122,7 @@ describe('SPX Express Brazil HTTP adapter', () => {
     expect(policy.matches?.({ ...stored, description: cancelled.description!, providerCode: 'F979' }, { ...stored, providerCode: 'F979' })).toBe(false);
   });
 
-  it('gives the agency a parcel waits at, and no longer once a round takes it on', () => {
+  it('gives the agency a parcel waits at, and no longer once it leaves it', () => {
     const place = { location_name: 'Agência Exemplo', full_address: 'Rua Exemplo, 1, Cidade Exemplo - SP', lat: '-23.5', lng: '-46.6' };
     const at = (...newer: Record<string, unknown>[]) => parseSpxBr(changed('delivered', (tracking) => {
       const base = tracking.records.find((record) => record.tracking_code === 'F600')!;
@@ -134,6 +134,9 @@ describe('SPX Express Brazil HTTP adapter', () => {
     expect(at({ tracking_code: 'F980', description: 'Pedido entregue' })).toMatchObject({ current_stage: 'delivered', pickup_point: expect.stringContaining('Agência') });
     expect(at({ tracking_code: 'F600' })).not.toHaveProperty('pickup_point');
     expect(at({ tracking_code: 'F680', description: 'Pedido em devolução' })).not.toHaveProperty('pickup_point');
+    const left = at({ tracking_code: 'F980', description: 'Pedido entregue' }, { tracking_code: 'F599', description: 'Seu pedido chegou ao último centro logístico: Porto Modelo - RJ' });
+    expect(left.current_stage).toBe('delivered');
+    expect(left).not.toHaveProperty('pickup_point');
   });
 
   it('files a parcel from abroad under customs, newest scan first by its clock', () => {

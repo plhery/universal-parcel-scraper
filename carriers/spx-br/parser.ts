@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { epochSecondsTime } from '../../core/time/index.js';
@@ -234,10 +235,10 @@ export function parseSpxBr(payload: unknown, raw: string): CarrierResult {
   return { ...result, ...agency(rows, result), ...recipient(tracking, 'receiver_name') };
 }
 
-/** The agency that holds the parcel for its recipient, or handed it over: its name and address, while no round has followed. */
+/** The agency that holds the parcel for its recipient, or handed it over: its name and address, while it has not left it since. */
 function agency(rows: readonly unknown[], { events = [], current_stage: stage }: CarrierResult): Pick<CarrierResult, 'pickup_point'> {
   if (stage !== 'ready_for_pickup' && stage !== 'delivered') return {};
-  const last = events.find((event) => event.provider_code === AT_AGENCY || event.stage === 'out_for_delivery');
+  const last = sinceLastMove(events).find((event) => event.provider_code === AT_AGENCY || event.stage === 'out_for_delivery');
   if (last?.provider_code !== AT_AGENCY) return {};
   const row = rows.filter(isRecord).filter((scan) => scan.tracking_code === AT_AGENCY)
     .sort((a, b) => Number(b.actual_time) - Number(a.actual_time))[0];

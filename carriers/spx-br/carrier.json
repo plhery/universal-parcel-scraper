@@ -53,7 +53,9 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "recipient_name"
+      "recipient_name",
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
       "progress_rail",
@@ -63,7 +65,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "pickup_point",
       "delivery_partner"
     ]
   },

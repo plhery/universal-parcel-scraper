@@ -84,8 +84,8 @@ label's first fifteen characters.
   centre often names it only there. Rows stored with the name in their wording keep their row.
   A parcel waiting at an agency for its recipient (F601, "Pedido deve ser retirado na agência")
   names the agency's town the same way; that town is its place, and the reply's coordinates are
-  not read for it. The agency's name and address are the `pickup_point`, until a delivery round
-  takes the parcel on.
+  not read for it. The agency's name and address are the `pickup_point`, until the
+  parcel moves on.
 - A customs check's finding is in the scan's reason, which SPX's own line gives after a colon at
   times ("…: RFB - Descrição insuficiente/incompleta"). The adapter always adds it that way, since
   "Em Devolução/Declaração Cancelada" tells a reader what the bare line hides. "Liberada" is the
