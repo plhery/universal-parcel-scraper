@@ -239,6 +239,19 @@ describe('NZ Post exact-reference projection', () => {
     expect(parse('ZZ123456785CN', events.filter(event => event.edifact_code !== '5007')).events?.[2]?.time).toBe('2026-10-12T00:07:13Z');
   });
 
+  it("takes back the Auckland clock NZ Post reads a courier parcel's scans at an airport abroad on", () => {
+    const scan = (date_time: string, edifact_code: string, status: string, depot_name = '') => ({ date_time, edifact_code, status, depot_name });
+    const result = parseNzPost({ success: true, status_code: 1, results: [{ tracking_reference: NUMBER, tracking_events: [
+      scan('2026-01-01T05:00:00Z', '997', 'Tracking number allocated to parcel'),
+      scan('2026-01-03T03:00:00Z', '6068', 'Handover to airline', 'Guangzhou Baiyun International Apt, China'),
+      scan('2026-01-03T11:30:00Z', '6069', 'In transit with airline', 'Guangzhou Baiyun International Apt, China'),
+      scan('2026-01-04T03:30:00Z', '6063', 'Flight arrival', 'Auckland, New Zealand'),
+    ] }] }, NUMBER);
+    // Handed over at 16:00 and gone at 00:30 in Guangzhou, which NZ Post reads as Auckland's hours. Its own scans are as sent.
+    expect(result.events?.map(event => event.time)).toEqual(
+      ['2026-01-04T03:30:00Z', '2026-01-04T00:30:00+08:00', '2026-01-03T16:00:00+08:00', '2026-01-01T05:00:00Z']);
+  });
+
   it('distinguishes pre-advice, pickup availability, failed attempts and unknown codes', () => {
     for (const code of ['205', '206', '997']) expect(classifyNzPostStatus(code)).toMatchObject({ status: 'pending', stage: 'registered' });
     expect(classifyNzPostStatus('141')).toMatchObject({ status: 'in_transit', stage: 'ready_for_pickup' });

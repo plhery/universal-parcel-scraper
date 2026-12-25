@@ -62,6 +62,8 @@ interface Abroad { index: number; country: string | null; depot: string; wall: s
  * dates it 12:47 at the Guangzhou office of exchange (checked 2026-10-10). So
  * does the posting it relays on an item from abroad: China Post's acceptance
  * at 14:51 in Guiyang came as 01:51Z, 14:51 in Auckland (checked 2026-10-31).
+ * So do a courier parcel's hand-over to the airline and its flight from abroad,
+ * whose wall clock is the airport's.
  * Its own scans are right: an Auckland departure at 13:55 local came as 01:55Z.
  * So a scan abroad gets its wall clock back on Auckland's.
  */
@@ -132,9 +134,12 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
   // departure happen abroad, but for an airline's, whose clock was not checked,
   // and one whose depot names New Zealand. On an item from abroad, so do the
   // origin post's scans until its international departure, unless the item is
-  // already in New Zealand. The source lists the oldest first.
+  // already in New Zealand. A courier number names no post, so on a parcel
+  // under one only a depot that names another country tells a scan abroad.
+  // The source lists the oldest first.
   const outbound = /^[A-Z]{2}\d{9}NZ$/.test(requested);
   const issuer = !outbound && /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(requested) ? requested.slice(-2) : null;
+  const courier = !outbound && !issuer;
   let departed = false;
   let leaving = issuer !== null;
   const afterDeparture: Abroad[] = [];
@@ -168,7 +173,9 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
     }
     if (outbound && code === INTERNATIONAL_DEPARTURE) departed = true;
     if (leaving && (country === 'NZ' || ARRIVED.has(code))) leaving = false;
-    if (leaving) beforeDeparture.push({ index, country, depot: location, wall: AIRLINE.test(code) ? null : abroadWall(clocked) });
+    if (leaving || (courier && country && country !== 'NZ')) {
+      beforeDeparture.push({ index, country, depot: location, wall: AIRLINE.test(code) ? null : abroadWall(clocked) });
+    }
     if (code === INTERNATIONAL_DEPARTURE) leaving = false;
     return { ...clocked, description, provider_code: code,
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}), ...(pending ? { stage_source: 'none' as const } : {}) };

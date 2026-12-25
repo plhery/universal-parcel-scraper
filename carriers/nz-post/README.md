@@ -57,8 +57,8 @@ the guess beats Auckland's clock, 4 to 17 hours off abroad. In a country of
 several clocks the town the depot names gives the clock, else the zone most of
 the country lives on. When no country is named, the scan keeps NZ Post's
 Auckland reading, the last guess: hours off, but the reply keeps its instant,
-and the history keeps NZ Post's order. Airline scans ("In transit with airline") are
-taken as sent: their clocks were not checked.
+and the history keeps NZ Post's order. The airline scans of a postal item (`5064` and
+`528x`) are taken as sent: their clocks were not checked.
 
 On an item from abroad (an S10 number another post issued), NZ Post relays the
 origin post's scans on the same Auckland reading: China Post's acceptance at
@@ -67,7 +67,12 @@ departure gets its wall clock back, unless the item is already in New Zealand
 (a depot there, its arrival or its border clearance). It is read on the clock
 of the country its depot names, else of the nearest scan before the departure
 that names one, else of the post that issued the number, chosen the same way in
-a country of several clocks. The app identity policy in
+a country of several clocks. A courier parcel, under twenty digits or a courier label,
+names no post in its number, so only a scan whose depot names another country, as at
+"Guangzhou Baiyun International Apt, China", gets its wall clock back, on that country's
+clock.
+
+The app identity policy in
 [identity.ts](identity.ts) (`relabelledFrom: 'Pacific/Auckland'`) lets a scan
 on its own clock take over the row stored under Auckland's reading, by wall
 clock, provider code and location, and a scan placed in another country than an
