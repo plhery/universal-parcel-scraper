@@ -230,6 +230,33 @@ describe('Techlink HTTP adapter', () => {
     expect(parseTechlink(bound('PHC999000107', 'CA'), IN_TRANSIT)).not.toHaveProperty('delivery_carrier');
   });
 
+  it('reads a parcel through its import: the clearance agent, the customs hold and release, a missed round and the delivery', () => {
+    const steps: [string, string, string, string, string][] = [
+      ['Delivered', 'Delivered_Other', '2026-01-17 13:20:05', 'US', 'Delivered'],
+      ['DeliveryFailure', 'DlvFail_Other', '2026-01-17 08:31:40', 'US', 'Parcel is out for delivery.'],
+      ['DeliveryFailure', 'DlvFail_Other', '2026-01-16 15:02:11', 'US', 'Parcel delivery failed [Wrong Address]. Parcel will be returned to the warehouse.'],
+      ['Customs', 'Customs_Cleared', '2026-01-14 18:20:00', 'US', 'Import customs cleared'],
+      ['Customs', 'Customs_Inspection', '2026-01-12 10:05:00', 'US', 'Parcel hold by customs, awaiting release'],
+      ['Customs', 'Customs_Processing', '2026-01-11 09:00:00', 'US', 'Customs clearance process underway'],
+      ['Customs', 'CustomsAgent_Pickup', '2026-01-11 07:45:00', 'US', 'The customs clearance agent has collected the parcel.'],
+    ];
+    const read = (from: number) => normalizeCarrierResult(parseTechlink(changed((scans) => {
+      scans.unshift(...steps.slice(from).map(([track_code, track_sub_code, clock, location, description]) => ({ ...scans[0], system_code: '', track_name: '',
+        track_code, track_sub_code, create_date: clock, actual_time: clock, location, description })));
+      for (const scan of scans) scan.receive_country = 'US';
+    }), IN_TRANSIT));
+    const held = read(4);
+    expect(held).toMatchObject({ status: 'in_transit', current_stage: 'customs', destination_country: 'US', last_status_text: 'Parcel hold by customs, awaiting release' });
+    expect(held.events!.map((event) => [event.time ?? event.local_time, event.location, event.stage])).toEqual([
+      ['2026-01-12T10:05:00', 'United States', 'customs'], ['2026-01-11T09:00:00', 'United States', 'customs'], ['2026-01-11T07:45:00', 'United States', 'customs'],
+      ['2026-01-03T13:14:20+08:00', 'China', 'in_transit'], ['2026-01-02T17:04:08+08:00', 'China', 'accepted'], ['2026-01-01T22:14:00+08:00', undefined, 'registered'],
+    ]);
+    expect(read(3)).toMatchObject({ current_stage: 'in_transit' });
+    expect(read(2)).toMatchObject({ current_stage: 'failed_attempt' });
+    expect(read(1)).toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(read(0).events!.slice(0, 4).map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'failed_attempt', 'in_transit']);
+  });
+
   it('falls back to the Chinese wording and leaves out a last-mile number that is missing or not one', () => {
     const result = parseTechlink(changed((scans) => {
       for (const scan of scans) Object.assign(scan, { description: '', lm_track_num: '' });
