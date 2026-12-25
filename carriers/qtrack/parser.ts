@@ -22,8 +22,9 @@ export const QTRACK_MAX_BYTES = 512 * 1024;
 const NUMBER = /^[A-Z0-9]{4,40}$/;
 const NOT_FOUND = 'TrackingNotFound';
 const CODE = /^[A-Za-z][A-Za-z ]{0,40}$/;
-// A place is a state's code and a postcode. "BE" before five digits is Berlin, not Belgium, whose postcodes have four.
-const BERLIN = /^BE(?=, \d{5}$)/;
+// A place is a state's code and a postcode, which only the parcel's owner reads (core/status/private.ts). "BE" before five
+// digits is Berlin, not Belgium, whose postcodes have four: a town of its own, which stands without the postcode.
+const BERLIN = /^BE, \d{5}$/;
 const MAX_EVENTS = 300;
 const CHALLENGE = /<html|cf-turnstile|captcha|Just a moment|Access Denied|Attention Required/i;
 

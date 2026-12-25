@@ -203,6 +203,16 @@ describe('private delivery details', () => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
 
+  it.each(['NY, 00000', 'NY, 00000-0000', 'BE, 0000', 'NSW, 0000', 'US, 00000, Shipment information sent to FedEx'])(
+    'finds a postcode nobody can tell from the recipient\'s in "%s"', (text) => {
+      expect(hasPrivateDeliveryDetails(text)).toBe(true);
+    });
+
+  it.each(['Berlin', 'NY', 'EXAMPLETOWN, NY 00000', 'Exampletown, 00000', 'CN 000000', 'FR0000', 'US, 00000, Arrived at Example Hub'])(
+    'leaves the place or words "%s"', (text) => {
+      expect(hasPrivateDeliveryDetails(text)).toBe(false);
+    });
+
   it('tells a code from a name or a door number', () => {
     for (const text of ['Out for delivery, PIN 4821', '快件已到达驿站，取件码：12-3-4567', 'Code de retrait 4821', 'Abholcode 123456']) {
       expect(holdsCollectionCode(text), text).toBe(true);
