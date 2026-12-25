@@ -35,8 +35,8 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
   numbers back. The adapter skips it.
 - An unknown number is `{"code":500,"msg":"未找到单号"}` ("tracking number not found"). A number
   the tracker knows before its first scan gets `无此单号轨迹信息!` ("no tracking information for
-  this number") instead, which is no history. Any other non-200 `code`, such as `轨迹接口异常`
-  ("trace service error"), is inconclusive.
+  this number") instead: no history of a parcel it lists, a label Anjun has not scanned yet. Any
+  other non-200 `code`, such as `轨迹接口异常` ("trace service error"), is inconclusive.
 - A SafeLine firewall sits in front of both services. Its block page is reported as a challenge.
   In front of Anjun Express it answers every request without its cookies with HTTP 468 and a
   script check, also reported as a challenge. A plain client does not pass the script; a browser
