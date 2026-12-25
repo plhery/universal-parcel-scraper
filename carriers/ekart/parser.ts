@@ -6,7 +6,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, epochMillisTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { ekartScan } from './status.js';
+import { ekartScan, ekartWords } from './status.js';
 
 const PROVIDER = 'Ekart';
 export function normalizeEkartNumber(raw: string): string {
@@ -83,7 +83,7 @@ export function parseEkart(payload: unknown, raw: string): CarrierResult {
     // A delivery on the return leg reaches the seller, not the recipient; a movement there is the return under way.
     const classified = returning && mapped.source !== 'none' ? { stage: returnLegStage(mapped.stage), source: mapped.source } : mapped;
     const location = TRAVELLING_TO.test(description) ? '' : clean(row.city, 200);
-    return { description, ...(time ? { time } : cleanScalar(row.date, 64) ? { provider_time_text: cleanScalar(row.date, 64) } : {}),
+    return { description: ekartWords(description), ...(time ? { time } : cleanScalar(row.date, 64) ? { provider_time_text: cleanScalar(row.date, 64) } : {}),
       ...(location ? { location } : {}), ...(classified.source !== 'none' ? { stage: classified.stage, stage_source: classified.source } : {}),
       ...(scan.code ? { provider_code: scan.code } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
   }).reverse();
