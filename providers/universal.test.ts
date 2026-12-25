@@ -88,9 +88,11 @@ describe('universal discovery chain', () => {
   });
 
   it('asks no provider about a carrier none has answered for, unless another carrier is named first', () => {
-    for (const carrier of ['flash-courier', 'j-and-t-br', 'j-and-t-de', 'onlog-express', 'xyl-ships']) {
-      expect(universalPlan({ carriers: [carrier], trackingNumber: number, enablePostalNinja: true }).sources, carrier).toEqual([]);
-      expect(universalPlan({ carriers: [null, carrier], trackingNumber: number }).sources, carrier).toEqual([]);
+    const issued = { 'flash-courier': 'FC000000000BR', 'j-and-t-br': '888000000000000', 'j-and-t-de': 'JTDE000000000000', 'onlog-express': 'AA0000000000', 'xyl-ships': 'NUDE0000000000EX' };
+    for (const [carrier, trackingNumber] of Object.entries(issued)) {
+      expect(universalPlan({ carriers: [carrier], trackingNumber, enablePostalNinja: true }).sources, carrier).toEqual([]);
+      expect(universalPlan({ carriers: [null, carrier], trackingNumber }).sources, carrier).toEqual([]);
+      expect(universalPlan({ carriers: [carrier] }).sources, carrier).toEqual([]);
     }
     // Providers are the only route for a carrier without an adapter.
     expect(universalPlan({ carriers: ['azul-cargo'], trackingNumber: number }).sources).toEqual(['Ship24', '17TRACK']);
@@ -98,9 +100,19 @@ describe('universal discovery chain', () => {
   });
 
   it('leaves out only the provider that has not answered for a carrier', () => {
-    expect(universalPlan({ carriers: ['gzyl'], trackingNumber: number }).sources).toEqual(['17TRACK']);
-    expect(universalPlan({ carriers: ['gzyl'], trackingNumber: number, enablePostalNinja: true }).sources).not.toContain('Ship24');
-    expect(universalPlan({ carriers: ['usps', 'gzyl'], trackingNumber: number }).sources).toContain('Ship24');
+    const issued = 'YL7380000000YQ';
+    expect(universalPlan({ carriers: ['gzyl'], trackingNumber: issued }).sources).toEqual(['17TRACK']);
+    expect(universalPlan({ carriers: ['gzyl'], trackingNumber: issued, enablePostalNinja: true }).sources).not.toContain('Ship24');
+    expect(universalPlan({ carriers: ['usps', 'gzyl'], trackingNumber: issued }).sources).toContain('Ship24');
+  });
+
+  it('asks the providers about a number filed under a carrier none has answered for that this carrier does not issue', () => {
+    for (const carrier of ['j-and-t-br', 'j-and-t-de', 'xyl-ships', 'gzyl']) {
+      expect(universalPlan({ carriers: [carrier], trackingNumber: '1234567890' }).sources, carrier).toEqual(['Ship24', '17TRACK']);
+    }
+    // A check digit that fails is a slip in one of the carrier's own numbers; a carrier without rules has none to miss.
+    expect(universalPlan({ carriers: ['j-and-t-de'], trackingNumber: 'jtde 9000 0000 0001' }).sources).toEqual([]);
+    expect(universalPlan({ carriers: ['flash-courier'], trackingNumber: '1234567890' }).sources).toEqual([]);
   });
 
   it('starts with Ship24 and stops after success', async () => {

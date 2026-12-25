@@ -1,6 +1,8 @@
 import { isValidS10TrackingNumber } from '../core/detection/s10.js';
 import { normalizeTrackingNumber } from '../core/detection/normalize.js';
-import { CARRIER_IDS } from '#catalog';
+import { ruleFits } from '../core/detection/rules.js';
+import { CARRIER_DEFINITIONS } from '../core/catalog/definitions.js';
+import { CARRIER_IDS, type CarrierId } from '#catalog';
 import { coverageTiers, type CoverageTier, type ObservedCoverage } from './coverage.js';
 import { linkTokenKept, numberIsLinkToken } from './linkToken.js';
 import { ordertrackerFeeds } from './ordertracker/feeds.js';
@@ -176,6 +178,17 @@ const UNANSWERED: Readonly<Record<string, 'all' | readonly Source[]>> = {
   gzyl: ['Ship24'],
 };
 
+/**
+ * Whether a number has none of the shapes its carrier issues, its check digit aside: a parcel
+ * filed under the wrong carrier, about which `UNANSWERED` says nothing.
+ */
+function foreignTo(carrier: string, trackingNumber: string | undefined): boolean {
+  const rules = CARRIER_DEFINITIONS[carrier as CarrierId].detectionRules;
+  if (!trackingNumber || rules.length === 0) return false;
+  const normalized = normalizeTrackingNumber(trackingNumber);
+  return !rules.some((rule) => ruleFits(rule, normalized, trackingNumber.trim().toUpperCase()));
+}
+
 export { numberIsLinkToken } from './linkToken.js';
 
 /**
@@ -211,7 +224,7 @@ export function universalPlan(options: UniversalOrder & {
     sources, carrier, tier: (source) => tiers?.[source] ?? 'unknown', rank: (source) => tierRank(tiers, source),
   });
   const first = carriers.find((candidate) => candidate && CARRIERS.has(candidate));
-  const unanswered = first && Object.hasOwn(UNANSWERED, first) ? UNANSWERED[first]! : [];
+  const unanswered = first && Object.hasOwn(UNANSWERED, first) && !foreignTo(first, trackingNumber) ? UNANSWERED[first]! : [];
   if (carriers.some(numberIsLinkToken) || (!first && linkTokenKept(null, trackingNumber)) || unanswered === 'all') return plan([]);
   const asked = (source: Source): boolean => {
     if (unanswered.includes(source)) return false;
