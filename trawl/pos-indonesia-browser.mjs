@@ -51,9 +51,9 @@ export function posIndonesiaActionValue(text) {
 
 /**
  * The action's answer: nothing for a number it holds nothing for, a code such as `CAPTCHA_INVALID` for a
- * refused token, or the item's number, product, posting time and scans. The sender's and receiver's
- * names and addresses, which the reply masks, and the scans' links stay behind; the key names of the
- * item, its details and its first scan leave, so a field the projection leaves out shows.
+ * refused token, or the item's number, product, posting time, scans, and the recipient's name and
+ * address as the reply masks them. The sender's name and address and the scans' links stay behind; the
+ * key names of the item, its details and its first scan leave, so a field the projection leaves out shows.
  */
 export function projectPosIndonesiaReply(value) {
   const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -63,8 +63,11 @@ export function projectPosIndonesiaReply(value) {
   if (typeof value === 'string') return JSON.stringify(/^[A-Z][A-Z0-9_]{0,39}$/.test(value) ? { result: 'code', code: value } : { result: 'unreadable' });
   if (!record(value)) return JSON.stringify({ result: 'unreadable' });
   const journey = value.journey;
+  // Words are the only thing a reader may take for a name, so anything else is left out rather than marked.
+  const recipient = (key, max) => record(value.details) && typeof value.details[key] === 'string' ? value.details[key].slice(0, max) : null;
   return JSON.stringify({ result: 'shipment', receiptId: string(value.receiptId, 64), product: string(value.product, 120),
     shipmentDate: record(value.details) ? string(value.details.shipmentDate, 40) : null,
+    receiverName: recipient('receiverName', 160), receiverAddress: recipient('receiverAddress', 300),
     journey: Array.isArray(journey) ? journey.slice(0, 501).map(e => record(e)
       ? { date: string(e.date, 40), description: string(e.description, 600) } : null) : journey === null || journey === undefined ? null : 'unreadable',
     keys: names(value), detailKeys: names(value.details), eventKeys: Array.isArray(journey) ? names(journey[0]) : null });

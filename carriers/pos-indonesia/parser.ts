@@ -101,6 +101,12 @@ function scanClock(row: Record<string, unknown>): string {
   return local;
 }
 
+/** The recipient's name or address, which the page masks in part; a value masked whole says nothing. */
+function recipient(reply: Record<string, unknown>, key: string, maxLength: number): string {
+  const value = text(reply, key, maxLength);
+  return /[\p{L}\d]/u.test(value) ? value : '';
+}
+
 interface Scan { readonly key: string; readonly event: CarrierEvent }
 
 function scanOf(row: unknown): Scan {
@@ -126,8 +132,8 @@ function scanOf(row: unknown): Scan {
 
 /**
  * The tracking page's answer for one number, as the browser service passes it on: nothing for a number
- * the page holds nothing for, a code for a refused check, or the item's number, product and scans. The
- * item must be the whole requested number.
+ * the page holds nothing for, a code for a refused check, or the item's number, product, scans and
+ * recipient. The item must be the whole requested number.
  */
 export function parsePosIndonesia(reply: unknown, raw: string): CarrierResult {
   const number = normalizePosIndonesiaNumber(raw);
@@ -162,6 +168,7 @@ export function parsePosIndonesia(reply: unknown, raw: string): CarrierResult {
   const signer = stage === 'delivered' ? RECEIVER.exec(newest.description!) : null;
   const signedBy = clean(signer?.[1] ?? signer?.[2] ?? '', 120);
   const service = text(reply, 'product', 120);
+  const receiver = recipient(reply, 'receiverName', 160), address = recipient(reply, 'receiverAddress', 300);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
@@ -171,6 +178,8 @@ export function parsePosIndonesia(reply: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...courierFields(events.map(({ description }) => ({ name: postmanOf(description!) }))),
     events: events.slice(0, MAX_EVENTS),
   };

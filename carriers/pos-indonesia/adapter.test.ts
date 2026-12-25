@@ -55,6 +55,18 @@ describe('Pos Indonesia tracker', () => {
     expect(rows(result).at(2)).toEqual(['2025-10-28T00:19:08', 'On Shipping', 'in_transit', 'Hub JAKARTASOEKARNOHATTA, 19400']);
   });
 
+  it('gives the recipient as the page masks them, and only to the parcel’s owner', () => {
+    const masked = { receiverName: 'J*** E******', receiverAddress: 'JL. CONTOH ***, JAKARTA' };
+    const result = parsePosIndonesia({ ...outbound, ...masked }, outbound.receiptId);
+    expect(result).toMatchObject({ receiver_name: masked.receiverName, receiver_address: masked.receiverAddress });
+    for (const value of Object.values(masked)) expect(viewerText(result)).not.toContain(value);
+    // The helper before this one passes neither on, and a value masked whole says nothing.
+    for (const reply of [outbound, { ...outbound, receiverName: null, receiverAddress: null }, { ...outbound, receiverName: '*** ***', receiverAddress: ' ' }]) {
+      const none = parsePosIndonesia(reply, outbound.receiptId);
+      expect(none).not.toHaveProperty('receiver_name'); expect(none).not.toHaveProperty('receiver_address');
+    }
+  });
+
   it('reads an older waybill’s sentences by the step each names, and who took it', () => {
     const result = parsePosIndonesia(older, older.receiptId);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
