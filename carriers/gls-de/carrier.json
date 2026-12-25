@@ -23,6 +23,7 @@
       {
         "field": "postcode",
         "whenTrackingNumber": "^(?!(?:(?=[A-Z0-9]{8}$)(?=.*[A-Z])[A-Z0-9]{8}|[A-Z]{6})$).*$",
+        "showsMore": true,
         "validator": "internationalPostcode",
         "label": "Delivery postcode",
         "type": "text",

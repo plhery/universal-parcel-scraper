@@ -48,9 +48,11 @@ export interface CarrierInputRequirement {
   /** The form may be submitted without it; a supplied value is still checked. */
   optional?: boolean;
   /**
-   * An optional input the carrier shows more of the parcel with, whatever else answers: a
-   * parcel saved without it is worth asking for it. Unset where the carrier needs it for only
-   * some parcels of the shape and asks for those.
+   * The carrier answers without this input and shows more of the parcel with it, whatever else answers: a
+   * parcel saved without it is worth asking for it. Beside an input that is not optional, the form asks for
+   * it all the same, and only a lookup made without the form runs without it (GLS Germany's postcode, whose
+   * parcels show their status alone). Unset where the carrier needs it for only some parcels of the shape
+   * and asks for those.
    */
   showsMore?: boolean;
   /**
@@ -79,7 +81,7 @@ export interface CarrierRequirementRule {
   validator: CarrierInputValidator;
   whenTrackingNumber?: string;
   optional?: boolean;
-  /** An optional input the carrier shows more of the parcel with (`CarrierInputRequirement.showsMore`). */
+  /** The carrier answers without the input and shows more with it (`CarrierInputRequirement.showsMore`). */
   showsMore?: boolean;
   /** The carrier's own link that finds the parcel without the input (`CarrierInputRequirement.replacedByUrl`). */
   replacedByUrl?: CarrierUrlStandIn;

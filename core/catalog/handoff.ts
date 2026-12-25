@@ -1,7 +1,7 @@
 import type { CarrierResult } from '../result/index.js';
 import { NoHistoryError } from '../errors/index.js';
 import type { CarrierId } from '../../generated/catalog.js';
-import { activeRequirements, AUTOMATIC_CARRIER_IDS, carrierAdapter, requiredRequirements } from './index.js';
+import { activeRequirements, AUTOMATIC_CARRIER_IDS, carrierAdapter } from './index.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import { isColisPriveCredential } from './postcode.js';
 import { carrierIdFromName, carrierIdsFromPartnerLinks, nationalPostCandidate } from './hints.js';
@@ -187,8 +187,9 @@ const FOUND_BY_NUMBER_ALONE: ReadonlySet<string> = new Set(['dhl-ecommerce-nl'])
 export function hasDirectHandoffAdapter(carrier: string, number: string): boolean {
   if (!AUTOMATIC_CARRIER_IDS.has(carrier) || carrierAdapter(carrier) === 'universal') return false;
   if (REFERENCES_LOOKED_UP[carrier]?.(number) === false) return false;
-  // Another carrier's inputs are never borrowed, so a required one rules the carrier out.
-  if (requiredRequirements(carrier, number).length > 0) return false;
+  // Another carrier's inputs are never borrowed, so a required one rules the carrier out, also where the
+  // carrier shows its status alone without it: that adds nothing to the history the partner relays.
+  if (activeRequirements(carrier, number).some((requirement) => requirement.optional !== true)) return false;
   // A carrier with only an optional input (DPD's postcode) looks parcels up by
   // its own number: hand it a reference of its own shape, never a postal one.
   // A country's post is asked about any post's: it delivers them under the

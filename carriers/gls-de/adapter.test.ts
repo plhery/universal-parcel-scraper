@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import type { JsonObject } from '../../core/types.js';
+import { hasDirectHandoffAdapter } from '../../core/catalog/handoff.js';
+import { MissingCarrierInputError, normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -189,14 +191,16 @@ describe('GLS Germany', () => {
     expect(new URL(String(fetcher.mock.calls[0]![0])).pathname).toMatch(/\/rstt029$/);
   });
 
-  it('is filed by recognition without a postcode for a Track ID, wherever the caller is, and asks it for a parcel number', () => {
+  it('is filed by recognition without a postcode for a Track ID, wherever the caller is, and for a parcel number, whose form still asks it', () => {
     const glsGermany = (number: string, countryHint?: string) =>
       recognitionCandidates(number, { countryHint }).find((candidate) => candidate.carrier === 'gls-de');
     for (const countryHint of ['BE', 'CH', 'DE', undefined]) {
       expect(glsGermany('AB12CD34', countryHint)).toMatchObject({ needsInput: null });
       expect(glsGermany('ABCDEF', countryHint)).toMatchObject({ needsInput: null });
-      expect(glsGermany('12345678901', countryHint)).toMatchObject({ needsInput: 'postcode' });
+      expect(glsGermany('12345678901', countryHint)).toMatchObject({ needsInput: null });
     }
+    expect(() => normalizeCarrierInputs('gls-de', '12345678901', '', '')).toThrow(MissingCarrierInputError);
+    expect(hasDirectHandoffAdapter('gls-de', '12345678901')).toBe(false);
   });
 
   it('resolves a printed 12-digit number to its matching 11-digit parcel and preserves the Swiss postcode', async () => {

@@ -17,9 +17,9 @@ postcode is sent, so a wrong or expired number never transmits it. A request tha
 GLS, or hangs, is sent once more, as in gls-ch. Without a postcode, the overview's status is the
 whole answer, marked `summary_only`, which a fuller history from an enabled universal provider
 replaces; an overview without a status asks for the postcode. GLS's page shows the overview to
-anyone, so a Track ID needs no postcode: a parcel recognition files here by one is tracked from
-the overview until the postcode is given. A parcel number still requires it, so that its scans
-come with the first lookup. GLS Poland and Austria, which read the same service, leave it
+anyone, so no lookup needs the postcode: a parcel recognition files here is tracked from
+the overview until its owner gives it. The form still asks for it with a parcel number, so that
+the scans come with the first lookup, and leaves it optional for a Track ID. GLS Poland and Austria, which read the same service, leave it
 optional for theirs.
 
 ## Notes
@@ -61,8 +61,8 @@ optional for theirs.
 - `recognizes(number)`, the adapter's `recognize()`, queries the overview on
   the `/DE/en/` variant. It returns false only for a clean not-found and
   rethrows everything else, so an outage never reads as "not GLS". It never
-  sends a postcode. Carrier recognition uses it, and the user is then asked for
-  the postcode of a parcel number (see [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md)).
+  sends a postcode. Carrier recognition uses it, the parcel is then tracked from the
+  overview, and its owner is asked for the postcode (see [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md)).
 - `GLSGermanyTrackingError` keeps its name because
   `testing/expandedCarriers.live.test.ts` asserts it. The constructor also
   accepts a positional timeout.

@@ -183,8 +183,8 @@ upstream error.
 
 ## Limitations
 
-- No history without the postcode, which is why the carrier declares it as a
-  required input.
+- No history without the postcode, which is why the form asks for it. A lookup without one shows
+  the overview's status.
 - GLS Germany recognizes the same numbers through the same overview.
   Recognition chooses this network for a parcel number when the caller's country is Switzerland or
   Liechtenstein, and otherwise GLS Germany, whose tracker also takes postcodes

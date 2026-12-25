@@ -55,12 +55,15 @@ export function activeRequirements(
   );
 }
 
-/** The inputs a lookup cannot run without; an optional one only adds detail. */
+/**
+ * The inputs a lookup cannot run without. An optional one only adds detail, and so does one the form
+ * asks for though the carrier answers without it (`showsMore`).
+ */
 export function requiredRequirements(
   carrierId: string,
   trackingNumber: string,
 ): CarrierRequirementRule[] {
-  return activeRequirements(carrierId, trackingNumber).filter((requirement) => requirement.optional !== true);
+  return activeRequirements(carrierId, trackingNumber).filter((requirement) => requirement.optional !== true && requirement.showsMore !== true);
 }
 
 export const AUTOMATIC_CARRIER_IDS = new Set(

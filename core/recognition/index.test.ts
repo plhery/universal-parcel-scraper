@@ -273,9 +273,9 @@ describe('recognition candidates', () => {
       .toEqual(['ciblex', 'seur', 'jadlog', 'dpd-pl']);
     const inside = (number: string, options = {}) => recognitionCandidates(number, options).filter(({ lastResort }) => !lastResort);
     expect(inside('12345678901', { hint: 'gls-de' })).toEqual([
-      { carrier: 'gls-de', needsInput: 'postcode', preferred: false },
+      { carrier: 'gls-de', needsInput: null, preferred: false },
       { carrier: 'gls-fr', needsInput: null, preferred: false },
-      { carrier: 'gls-ch', needsInput: 'postcode', preferred: false },
+      { carrier: 'gls-ch', needsInput: null, preferred: false },
       { carrier: 'postlogistics', needsInput: null, preferred: false },
     ]);
     expect(inside('06080000000002', { skip: (carrier: string) => carrier === 'dpd' }).map((candidate) => candidate.carrier))

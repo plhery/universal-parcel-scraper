@@ -1338,6 +1338,7 @@
         {
           "field": "postcode",
           "whenTrackingNumber": "^(?!(?:(?=[A-Z0-9]{8}$)(?=.*[A-Z])[A-Z0-9]{8}|[A-Z]{6})$).*$",
+          "showsMore": true,
           "validator": "internationalPostcode",
           "label": "Delivery postcode",
           "type": "text",
@@ -1464,6 +1465,7 @@
       "requirements": [
         {
           "field": "postcode",
+          "showsMore": true,
           "validator": "swissPostcode",
           "label": "Delivery postcode",
           "type": "text",
