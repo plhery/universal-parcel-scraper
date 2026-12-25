@@ -217,6 +217,37 @@ describe('DHL Express projection', () => {
     unified.shipments[0]!.events = [payment, ...unified.shipments[0]!.events.slice(1)] as typeof unified.shipments[0]['events'];
     expect(parseUnified(unified, number)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
   });
+  it('reads a shipment nobody took: the missed round, the wait for its collection, and the delivery there', () => {
+    const steps = [
+      ['Delivered', 'OK', 'delivered', '2026-10-08T10:12:00-04:00'],
+      ['Awaiting collection by the consignee', 'CC', 'transit', '2026-10-06T09:20:00-04:00'],
+      ['Delivery attempted but no response at Consignee address', 'NH', 'failure', '2026-10-05T14:48:00-04:00'],
+      ['Shipment is out with courier for delivery', 'WC', 'transit', '2026-10-05T12:35:00-04:00'],
+      ['Shipment picked up', 'PU', 'transit', '2026-10-02T17:18:00-07:00'],
+    ] as const;
+    const DAYS = { '08': 'Thursday, October 08, 2026', '06': 'Tuesday, October 06, 2026', '05': 'Monday, October 05, 2026', '02': 'Friday, October 02, 2026' };
+    const unified = (from: number) => {
+      const body = unifiedPayload(), events = steps.slice(from).map(([description, status, statusCode, timestamp]) => ({ description, status, statusCode, timestamp }));
+      Object.assign(body.shipments[0]!, { status: events[0], events });
+      return parseUnified(body, number);
+    };
+    const web = (from: number) => {
+      const body = payload();
+      body.results[0]!.checkpoints = steps.slice(from).map(([description, , , at]) => ({ description, date: DAYS[at.slice(8, 10) as keyof typeof DAYS], time: at.slice(11, 16), location: 'EXAMPLE CITY - CANADA' }));
+      return parse(body, number);
+    };
+    const stages = ['delivered', 'ready_for_pickup', 'failed_attempt', 'out_for_delivery', 'accepted'];
+    for (const read of [unified, web]) {
+      expect(read(2)).toMatchObject({ current_stage: 'failed_attempt' });
+      expect(read(1)).toMatchObject({ current_stage: 'ready_for_pickup' });
+      expect(read(1).delivered_at).toBeUndefined();
+      expect(read(0)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+      expect(read(0).events?.map((event) => event.stage)).toEqual(stages);
+    }
+    // The public API states each facility's offset; the waybill page gives its clock alone.
+    expect(unified(1).last_update).toBe('2026-10-06T09:20:00-04:00');
+    expect(web(1)).toMatchObject({ last_update: null, last_update_local: '2026-10-06T09:20:00' });
+  });
   it('keeps a clearance note after a customs hold in customs, whichever of the minute’s two scans DHL lists first', () => {
     const ahead = 'Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.';
     const pair = [
