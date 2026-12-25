@@ -471,7 +471,9 @@ function instant(time: string | null | undefined): number | null {
  *   only comes to its country later. For a scan that registers the parcel, those that
  *   name only a country tell it too: a label made in New Jersey between two in China;
  * - it registers the parcel in a country it names alone, after the parcel
- *   was handled elsewhere and before it was handled there.
+ *   was handled elsewhere and before it was handled there;
+ * - it registers a parcel of a carrier based in China (`chinese`) in the country it
+ *   ends in, before the scans of the way there, which name no place.
  * A scan that handles the parcel can be a notice filed elsewhere too
  * ("Customs clearance status updated" in Mexico City between two scans in
  * Leipzig): see `detours`.
@@ -481,6 +483,7 @@ function awayScans(
   stages: readonly (string | null | undefined)[],
   times: readonly (string | null | undefined)[],
   destination: string | null | undefined,
+  chinese: boolean,
 ): Set<number> {
   const away = new Set<number>();
   const paperwork = (index: number) => PAPERWORK_STAGES.has(stages[index] ?? '');
@@ -516,7 +519,14 @@ function awayScans(
     const registers = REGISTRATION_STAGES.has(stages[index] ?? '');
     const unreached = () => place.precision === 'country' && registers && before !== undefined
       && !handled.some((at) => at < index && places[at]!.country === place.country);
-    if (offWay() || flown(before) || flown(after) || ahead(handled) || (registers && ahead(met)) || unreached()) away.add(index);
+    // Yanwen's parcels to the US, which YWE's hub in Texas records before Yanwen has them, and whose way there names no place.
+    // Scans read without their times (`dateLocalClocks`) keep the office: its clock dates that record.
+    const beforeSetting = () => {
+      const next = stages.findIndex((stage, at) => at > index && Boolean(stage) && !paperwork(at));
+      return registers && at !== null && chinese && place.country === end && !CHINA.has(place.country) && met.every((at) => at > index)
+        && next >= 0 && !places[next];
+    };
+    if (offWay() || flown(before) || flown(after) || ahead(handled) || (registers && ahead(met)) || unreached() || beforeSetting()) away.add(index);
   });
   return away;
 }
@@ -1959,18 +1969,22 @@ function countryCodePlace(data: Gazetteer, text: string, countries: readonly str
   return area ? { text: true, place: { latitude: area.latitude, longitude: area.longitude, precision: 'country', country: country!, name: area.name } } : null;
 }
 
-/** The town an airport serves, by the name OurAirports gives it ("Sydney (Mascot)"), when it lies within 60 km. */
-function airportTown(airport: Airport, carriers: readonly string[]): Located | null {
-  const town = locate(airport.town, { countries: [airport.country], carriers }, false);
+/** The town an airport serves, by `named` or the name OurAirports gives it ("Sydney (Mascot)"), when it lies within 60 km. */
+function airportTown(airport: Airport, carriers: readonly string[], named = airport.town): Located | null {
+  const town = locate(named, { countries: [airport.country], carriers }, false);
   // Of towns that share the name, the airport's.
   const place = town && [town.place, ...town.twins ?? []].find((place) => place.precision === 'city' && place.country === airport.country
     && distanceKm(place.latitude, place.longitude, airport.latitude, airport.longitude) <= AIRPORT_MAX_KM);
   return town && place ? { ...town, place, twins: undefined } : null;
 }
 
-/** A scan at an airport: the airport's point, under the name of the town it serves. */
+/**
+ * A scan at an airport: the airport's point, under the name of the city it serves, which can lie apart from its town: PVG is
+ * Shanghai, not Pudong.
+ */
 function atAirport(airport: Airport, carriers: readonly string[]): Located | null {
-  const town = airportTown(airport, carriers);
+  const code = `${airport.country}${airport.code}`;
+  const town = airportTown(airport, carriers, OFFICE_LOCATIONS.get(code) ?? AIRPORT_CITIES.get(code));
   return town && {
     ...town, text: true,
     place: { ...town.place, latitude: round(airport.latitude), longitude: round(airport.longitude), site: airport.name },
@@ -1994,6 +2008,11 @@ const OFFICE_LOCATIONS = new Map([
   // The city of an airport that lies in another town.
   ['AREZE', 'Buenos Aires'], ['BELGG', 'Liège'], ['CNPVG', 'Shanghai'], ['CNSHA', 'Shanghai'], ['GRATH', 'Athens'], ['ITLIN', 'Milan'],
   ['ITMXP', 'Milan'], ['MYKUL', 'Kuala Lumpur'], ['PKISB', 'Islamabad'], ['ROOTP', 'Bucharest'], ['TWTPE', 'Taipei'], ['VNHAN', 'Hanoi'],
+]);
+
+// More of those cities, for a scan at the airport alone: a result names an office of exchange by the airport's own town.
+const AIRPORT_CITIES: ReadonlyMap<string, string> = new Map([
+  ['BEBRU', 'Brussels'], ['DELEJ', 'Leipzig'], ['FRLYS', 'Lyon'], ['FRMRS', 'Marseille'], ['ITBGY', 'Bergamo'], ['JPNGO', 'Nagoya'],
 ]);
 
 /**
@@ -2462,6 +2481,6 @@ export function placesForEvents(
     return town ?? place;
   });
   if (!stages.length) return places;
-  const away = awayScans(places, stages, times, destinationCountry);
+  const away = awayScans(places, stages, times, destinationCountry, carriers.some(chinaBased));
   return places.map((place, index) => away.has(index) ? null : place);
 }

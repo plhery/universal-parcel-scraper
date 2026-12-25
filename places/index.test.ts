@@ -1619,6 +1619,21 @@ describe('placesForEvents', () => {
       ['DE', 'registered', '2026-01-06T06:05:00Z']])).toEqual(['Shenzhen, CN', 'Guangzhou, CN', null]);
     expect(scans([['Frankfurt', 'in_transit', '2026-01-05T10:00:00Z'], ['DE', 'registered', '2026-01-05T12:00:00Z']]))
       .toEqual(['Frankfurt, DE', 'Germany, DE']);
+    // The US hub that will take the parcel in records it while the line has it in China, whose own scans name no place.
+    const hub = 'Grapevine, TX, US';
+    const flownIn = (list: [string | null, string][], carriers: string[]) => route(list.map(([location]) => location), {
+      stages: list.map(([, stage]) => stage), times: list.map((_, index) => `2026-01-${10 + index}T12:00:00Z`), destinationCountry: 'US', carriers });
+    const line: [string | null, string][] = [[null, 'registered'], [hub, 'registered'], [null, 'accepted'], [null, 'in_transit'], [hub, 'in_transit']];
+    expect(flownIn(line, ['ywe', 'yanwen'])).toEqual([null, null, null, null, 'Grapevine, US']);
+    expect(flownIn(line, ['ywe'])).toEqual([null, 'Grapevine, US', null, null, 'Grapevine, US']);
+    expect(flownIn([[hub, 'registered'], [hub, 'accepted'], [null, 'in_transit']], ['ywe', 'yanwen'])).toEqual(['Grapevine, US', 'Grapevine, US', null]);
+  });
+
+  it('names a code by the city its airport serves, not the town it lies in', () => {
+    expect(route(['PVG', 'SHA'], { destinationCountry: 'CN' })).toEqual(['Shanghai, CN', 'Shanghai, CN']);
+    expect(route(['LGG', 'BRU'], { destinationCountry: 'BE' })).toEqual(['Liège, BE', 'Brussels, BE']);
+    expect(route(['LEJ', 'FRA'], { destinationCountry: 'DE' })).toEqual(['Leipzig, DE', 'Frankfurt am Main, DE']);
+    expect(route(['Pudong'], { destinationCountry: 'CN' })).toEqual(['Pudong, CN']);
   });
 
   it('gives a handling scan the parcel could not have been at no place', () => {
@@ -1641,7 +1656,7 @@ describe('placesForEvents', () => {
     // A landing stays before a scan that names its country alone, however far the country's nearest town is.
     for (const country of ['Buenos Aires, Argentina', 'Argentina']) {
       expect(scans([['MAD', 'in_transit', '2026-01-05T09:00:00Z'], ['EZE', 'in_transit', '2026-01-05T10:00:00Z'], [country, 'in_transit', '2026-01-07T10:00:00Z']], 'AR')[1],
-        country).toBe('Ezeiza, AR');
+        country).toBe('Buenos Aires, AR');
     }
     // Two countries named alone aren't one town, so a hub between them stays though its country comes again.
     expect(scans([['Hong Kong', 'in_transit', '2026-01-05T09:00:00Z'], ['HK', 'in_transit', '2026-01-05T10:00:00Z'], ['Frankfurt', 'in_transit', '2026-01-06T10:00:00Z'],
