@@ -123,6 +123,7 @@
     {
       "code": "delivery_exception",
       "wording": "Delivery exception",
+      "template": "delivery_problem",
       "stage": "exception",
       "language": "en",
       "confirmedBy": "bundle"

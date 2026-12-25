@@ -19,7 +19,7 @@
     {"code": "delivered", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "portal"},
     {"code": "selfPickup", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "portal", "note": "The page labels a self pickup as delivered."},
     {"code": "forwarded", "wording": "Forwarded to courier", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "The last step the page shows: a Korean courier takes the parcel and delivers it. The reply does not name that courier."},
-    {"code": "exception", "wording": "Delivery exception", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "exception", "wording": "Delivery exception", "template": "delivery_problem", "language": "en", "stage": "exception", "confirmedBy": "portal"},
     {"code": "warehouseReturn", "wording": "Returned to warehouse", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "Back at the delivery warehouse after an attempt, not returned to the sender."}
   ]
 }

@@ -115,6 +115,16 @@ describe('scan templates', () => {
     ] as const) expect(scanTemplate(carrier, { description }), description).toEqual({ id, language });
   });
 
+  it('tells a problem with the delivery from one on the way, unless the scan gives its reason', () => {
+    const told = (carrier: string, description: string, providerCode?: string) => scanTemplate(carrier, { description, ...(providerCode ? { providerCode } : {}) })?.id;
+    expect(told('ctt-express', 'Incidencia en el reparto', '1600')).toBe('delivery_problem');
+    expect(told('js-express', 'Incidencia en el reparto', 'DDE')).toBe('delivery_problem');
+    expect(told('evri', 'Delivery Exception')).toBe('delivery_problem');
+    expect(told('ctt-express', 'Incidencia en el reparto: Dirección incorrecta', '1600')).toBeUndefined();
+    // China Post's web preview says so of a delivery that failed.
+    expect(told('china-post', '派送异常')).toBe('delivery_failed');
+  });
+
   it('reads a sentence that names its site in 【】 at any site and with any line that copies it, and says how it was received where it can', () => {
     for (const [carrier, description, id, language] of [
       ['four-px', '【Example Hub】Arrived.', 'arrived_facility', 'en'],

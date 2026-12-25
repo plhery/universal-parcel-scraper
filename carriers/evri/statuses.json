@@ -178,6 +178,7 @@
     },
     {
       "wording": "Delivery Exception",
+      "template": "delivery_problem",
       "language": "en",
       "stage": "exception",
       "confirmedBy": "live",

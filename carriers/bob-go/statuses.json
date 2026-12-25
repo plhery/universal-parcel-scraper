@@ -26,7 +26,7 @@
     { "code": "failed-delivery", "wording": "Failed delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle" },
     { "code": "failed-will-retry", "wording": "Failed will retry", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle" },
     { "code": "failed-indefinitely", "wording": "Failed indefinitely", "stage": "exception", "language": "en", "confirmedBy": "bundle" },
-    { "code": "delivery-exception", "wording": "Delivery exception", "stage": "exception", "language": "en", "confirmedBy": "bundle" },
+    { "code": "delivery-exception", "wording": "Delivery exception", "template": "delivery_problem", "stage": "exception", "language": "en", "confirmedBy": "bundle" },
     { "code": "delivery-rejected", "wording": "Delivery rejected", "stage": "exception", "language": "en", "confirmedBy": "bundle" },
     { "code": "returned-to-sender", "wording": "Returned to sender", "stage": "returned", "language": "en", "confirmedBy": "bundle" },
     { "code": "cancelled", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle" },

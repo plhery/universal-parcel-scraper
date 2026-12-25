@@ -1658,7 +1658,7 @@
     {"wording": "<DA Lack of capacity>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The courier short of capacity: the parcel waits for the next round."},
     {"wording": "Your parcel is in our care, Your parcel has arrived at our Aramex depot.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Aramex's depot."},
     {"wording": "In transit, Your parcel has left our facility and is on its way to the next destination.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its departure."},
-    {"wording": "DELIVERY EXCEPTION", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A delivery that hit a problem, its reason not given."},
+    {"wording": "DELIVERY EXCEPTION", "template": "delivery_problem", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A delivery that hit a problem, its reason not given."},
     {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The day of the round."},
     {"wording": "Out for delivery with our courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The round."},
     {"wording": "Onboard for delivery, Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Aramex's round."},

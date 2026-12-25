@@ -42,7 +42,7 @@
     {"code": "MR", "wording": "Problemas en la ruta", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The round did not reach the parcel's address."},
     {"code": "MST", "wording": "Problemas en la ruta", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Logged in the night after a round out for delivery that did not deliver, before the next day's round: as MR."},
     {"code": "XO", "wording": "Punto Blue Express sin capacidad", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The point it was sent to had no room for it."},
-    {"code": "TS", "wording": "Problema de entrega", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Logged after the reason a delivery failed."},
+    {"code": "TS", "wording": "Problema de entrega", "template": "delivery_problem", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Logged after the reason a delivery failed."},
     {"code": "SQ", "wording": "En proceso devolución al remitente", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "The return to the sender started; the rounds after it carry the parcel back, so the parcel stays here until a delivery or the return ends it."},
     {"code": "DLV", "wording": "Pedido entregado al remitente", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "Back with the sender."},
     {"code": "SQ", "wording": "Nueva dirección de entrega", "language": "es", "confirmedBy": "live", "note": "A new delivery address given for the order: the parcel keeps the stage of the scan before it."},

@@ -22,7 +22,7 @@
     {"code": "EOJ", "wording": "代理退件", "stage": "exception", "language": "zh", "confirmedBy": "portal"},
     {"code": "EOG", "wording": "清关延误", "stage": "customs", "language": "zh", "confirmedBy": "portal"},
     {"code": "EOT", "wording": "国外退件", "stage": "exception", "language": "zh", "confirmedBy": "portal"},
-    {"code": "EFS", "wording": "派送异常", "stage": "exception", "language": "zh", "confirmedBy": "portal"},
+    {"code": "EFS", "wording": "派送异常", "template": "delivery_problem", "stage": "exception", "language": "zh", "confirmedBy": "portal"},
     {"code": "ELS", "wording": "包裹丢失", "stage": "exception", "language": "zh", "confirmedBy": "portal"},
     {"code": "EXH", "wording": "销毁", "stage": "exception", "language": "zh", "confirmedBy": "portal"},
     {"code": "ERW", "wording": "退海外仓", "stage": "returned", "language": "zh", "confirmedBy": "portal"},

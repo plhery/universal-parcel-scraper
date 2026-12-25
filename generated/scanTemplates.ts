@@ -140,6 +140,7 @@ export const SCAN_TEMPLATE_STAGES: Readonly<Record<string, string | null>> = {
   redelivery_booked: null,
   on_hold: "exception",
   problem_on_the_way: "exception",
+  delivery_problem: null,
   damaged: "exception",
   lost: "exception",
   disposed: "exception",
@@ -236,6 +237,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "entregado(se ha entregado por el mensajero.)": ["delivered","es"],
       "handover to lastmile": ["handed_to_local_carrier","en"],
       "in customs clearance": ["in_customs","en"],
+      "incidencia de entrega": ["delivery_problem","es"],
       "incidencia de entrega(se marca una incidencia[dirección incorrecta].)": ["wrong_address","es"],
       "international transit": ["on_the_way","en"],
       "out for delivery": ["out_for_delivery","en"],
@@ -322,6 +324,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "aics": {
     wordings: {
+      "delivery exception": ["delivery_problem","en"],
       "delivery refused by consignee": ["delivery_refused","en"],
     },
   },
@@ -863,6 +866,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "check-in at asendia facility": ["arrived_facility","en"],
       "customs data sent": ["customs_data_sent","en"],
       "customs released": ["customs_cleared","en"],
+      "delivery exception": ["delivery_problem","en"],
       "departed asendia facility": ["departed_facility","en"],
       "departed from asendia": ["departed_facility","en"],
       "departed post office": ["departed_facility","en"],
@@ -978,6 +982,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "booked": null,
     },
   },
+  "bee-fast": {
+    wordings: {
+      "delivery exception": ["delivery_problem","en"],
+    },
+  },
   "benben": {
     wordings: {
       "arrive at the delivery point": ["received_by_carrier","en"],
@@ -1046,12 +1055,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "bincheng-international": {
     wordings: {
       "customs delay": ["customs_delayed","en"],
+      "delivery problem": ["delivery_problem","en"],
       "flight departed": ["flight_departed","en"],
       "flight landed": ["flight_landed","en"],
       "in customs clearance": ["in_customs","en"],
       "in transit": ["on_the_way","en"],
       "out for delivery": ["out_for_delivery","en"],
       "派件中": ["out_for_delivery","zh"],
+      "派送异常": ["delivery_problem","zh"],
       "清关中": ["in_customs","zh"],
       "清关延误": ["customs_delayed","zh"],
       "航班已落地": ["flight_landed","zh"],
@@ -1091,6 +1102,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "entrega rechaza por destinatario": ["delivery_refused","es"],
       "liberado por aduanas": ["customs_cleared","es"],
+      "problema de entrega": ["delivery_problem","es"],
     },
   },
   "blue-leopard": {
@@ -1127,6 +1139,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "collection assigned": ["awaiting_carrier_pickup","en"],
       "delivered: pin entered successfully": ["delivered","en"],
       "delivered: recipient details entered and pod file(s) captured": ["delivered","en"],
+      "delivery exception": ["delivery_problem","en"],
     },
     patterns: {
       "out for delivery: departed on delivery in .+": ["out_for_delivery","en"],
@@ -1425,10 +1438,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "chiao-international": {
     wordings: {
+      "delivery problem": ["delivery_problem","en"],
       "in customs clearance": ["in_customs","en"],
       "in transit": ["on_the_way","en"],
       "out for delivery": ["out_for_delivery","en"],
       "派件中": ["out_for_delivery","zh"],
+      "派送异常": ["delivery_problem","zh"],
       "清关中": ["in_customs","zh"],
       "运输中": ["on_the_way","zh"],
     },
@@ -1920,6 +1935,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived": null,
     },
   },
+  "courier-it": {
+    wordings: {
+      "delivery exception (manual)": ["delivery_problem","en"],
+    },
+  },
   "couriersplease": {
     wordings: {
       "delivered with authority to leave (atl)": ["delivered_safe_place","en"],
@@ -1965,7 +1985,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "en reparto": ["out_for_delivery","es"],
       "en tránsito internacional. pendiente de recepción en ctt express": ["international_not_received","es"],
       "enviado": ["on_the_way","es"],
-      "incidencia en el reparto": ["problem_on_the_way","es"],
+      "incidencia en el reparto": ["delivery_problem","es"],
       "nuevo reparto": ["delivery_scheduled","es"],
       "pendiente de recepción en ctt express": ["awaiting_delivery_company","es"],
       "pending entry into network": ["awaiting_delivery_company","en"],
@@ -2428,10 +2448,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "dingfeng-shiji": {
     wordings: {
+      "delivery problem": ["delivery_problem","en"],
       "in customs clearance": ["in_customs","en"],
       "in transit": ["on_the_way","en"],
       "out for delivery": ["out_for_delivery","en"],
       "派件中": ["out_for_delivery","zh"],
+      "派送异常": ["delivery_problem","zh"],
       "清关中": ["in_customs","zh"],
       "运输中": ["on_the_way","zh"],
     },
@@ -2829,6 +2851,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "已签收": ["delivered","zh"],
       "派件中": ["out_for_delivery","zh"],
       "派送中": ["out_for_delivery","zh"],
+      "派送异常": ["delivery_problem","zh"],
       "海关查验中": ["customs_inspection","zh"],
       "清关中": ["in_customs","zh"],
       "清关完成": ["import_customs_cleared","zh"],
@@ -2938,6 +2961,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "received - .+": ["arrived_facility","en"],
     },
   },
+  "eking-express": {
+    wordings: {
+      "delivery exception": ["delivery_problem","en"],
+    },
+  },
   "elta": {
     wordings: {
       "shipment delivered": ["delivered","en"],
@@ -2954,6 +2982,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs clearance completed": ["customs_cleared","en"],
       "customs released": ["customs_cleared","en"],
       "delivered": ["delivered","en"],
+      "delivery exception": ["delivery_problem","en"],
       "delivery may be delayed": ["delivery_may_be_delayed","en"],
       "delivery may be delayed due": ["delivery_may_be_delayed","en"],
       "delivery may be delayed due (parcel delayed)": ["delivery_may_be_delayed","en"],
@@ -2979,6 +3008,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "emirates-courier-express": {
     wordings: {
+      "delivery exception status": ["delivery_problem","en"],
       "incomplete documentation": ["customs_documents_missing","en"],
     },
   },
@@ -3063,6 +3093,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "eurodis": {
     wordings: {
       "delivery depot": ["arrived_delivery_depot","en"],
+      "delivery problem": ["delivery_problem","en"],
     },
   },
   "evri": {
@@ -3073,6 +3104,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "created": ["shipment_info_received","en"],
       "cross docked": ["reloaded","en"],
       "customs cleared": ["customs_cleared","en"],
+      "delivery exception": ["delivery_problem","en"],
       "received at evri": ["received_by_carrier","en"],
     },
   },
@@ -3182,6 +3214,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "clearance in progress": ["in_customs","en"],
       "delivered": ["delivered","en"],
       "delivered — left at front door. signature service not requested.": ["delivered_door","en"],
+      "delivery exception": ["delivery_problem","en"],
       "delivery exception — a request was made to change this delivery date.": ["delivery_day_change_requested","en"],
       "delivery exception — customer not available or business closed": ["recipient_absent","en"],
       "delivery exception — delivery was refused by the recipient": ["delivery_refused","en"],
@@ -4499,7 +4532,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "international-bridge": {
     wordings: {
+      "delivery exception": ["delivery_problem","en"],
       "rescheduled to next delivery day": ["delivery_postponed_next_day","en"],
+    },
+  },
+  "internet-express": {
+    wordings: {
+      "delivery exception": ["delivery_problem","en"],
     },
   },
   "interrapidisimo": {
@@ -5150,10 +5189,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "jidi-11000miles": {
     wordings: {
+      "delivery problem": ["delivery_problem","en"],
       "in customs clearance": ["in_customs","en"],
       "in transit": ["on_the_way","en"],
       "out for delivery": ["out_for_delivery","en"],
       "派件中": ["out_for_delivery","zh"],
+      "派送异常": ["delivery_problem","zh"],
       "清关中": ["in_customs","zh"],
       "运输中": ["on_the_way","zh"],
     },
@@ -5190,6 +5231,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "customs released": ["customs_cleared","en"],
       "派送中": ["out_for_delivery","zh"],
+      "派送异常": ["delivery_problem","zh"],
       "清关中": ["in_customs","zh"],
       "运输中": ["on_the_way","zh"],
     },
@@ -5380,6 +5422,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs released from origin port": ["export_customs_cleared","en"],
       "data received from customer": ["shipment_data_received","en"],
       "delivered": ["delivered","en"],
+      "delivery exception": ["delivery_problem","en"],
       "delivery failed": ["delivery_failed","en"],
       "delivery may be delayed due": ["delivery_may_be_delayed","en"],
       "delivery on the next day, as the promised date has passed": ["delivery_postponed_next_day","en"],
@@ -5413,6 +5456,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "in transit to destination facility": ["to_next_facility","en"],
       "in transit. it has arrived at the operational center.": ["arrived_facility","en"],
       "inbound to customs temporary warehouse": ["customs_warehouse","en"],
+      "incidencia en el reparto": ["delivery_problem","es"],
       "incorrect address.": ["wrong_address","en"],
       "initial landing": ["flight_landed","en"],
       "insufficient address": ["wrong_address","en"],
@@ -5534,6 +5578,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "truck dispatch and delivery to service provider.": ["to_delivery_company","en"],
       "到达收货点": ["received_by_carrier","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
+  "just-ship-sg": {
+    wordings: {
+      "delivery exception": ["delivery_problem","en"],
     },
   },
   "juxi-express": {
@@ -6371,10 +6420,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "mygo-international": {
     wordings: {
+      "delivery problem": ["delivery_problem","en"],
       "in customs clearance": ["in_customs","en"],
       "in transit": ["on_the_way","en"],
       "out for delivery": ["out_for_delivery","en"],
       "派件中": ["out_for_delivery","zh"],
+      "派送异常": ["delivery_problem","zh"],
       "清关中": ["in_customs","zh"],
       "运输中": ["on_the_way","zh"],
     },
@@ -6632,6 +6683,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "overseas-express": {
     wordings: {
+      "exception to delivery": ["delivery_problem","en"],
       "pickup": ["picked_up","en"],
     },
   },
@@ -6783,6 +6835,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "we've got your package.": ["received_by_carrier","en"],
       "your package has been returned to the local facility.": ["returned_to_depot","en"],
       "your package is out for delivery.": ["out_for_delivery","en"],
+    },
+  },
+  "pdu": {
+    wordings: {
+      "delivery exception": ["delivery_problem","en"],
     },
   },
   "pengyou": {
@@ -7288,6 +7345,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "departed by road to .+": ["to_next_facility","en"],
     },
   },
+  "relais-colis": {
+    wordings: {
+      "incident de livraison": ["delivery_problem","fr"],
+    },
+  },
   "relaytech": {
     wordings: {
       "parcel received by relay": ["arrived_facility","en"],
@@ -7424,9 +7486,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "rsd-express": {
     wordings: {
+      "delivery problem": ["delivery_problem","en"],
       "flight delayed": ["flight_delayed","en"],
       "flight departed": ["flight_departed","en"],
       "in customs clearance": ["in_customs","en"],
+      "派送异常": ["delivery_problem","zh"],
       "清关中": ["in_customs","zh"],
       "航班延误": ["flight_delayed","zh"],
       "航班起飞": ["flight_departed","zh"],
@@ -8243,6 +8307,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at local facility": ["arrived_facility","en"],
       "arrived at regional distribution center": ["arrived_facility","en"],
       "delivered to last mile supplier": ["handed_to_local_carrier","en"],
+      "delivery_exception": ["delivery_problem","en"],
       "departed from local facility": ["departed_facility","en"],
       "departed from origin country": ["departed_origin_country","en"],
       "departed from regional distribution center": ["departed_facility","en"],
@@ -8508,6 +8573,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "starlinks": {
     wordings: {
+      "delivery exception": ["delivery_problem","en"],
       "shipment is out for delivery": ["out_for_delivery","en"],
     },
   },
@@ -10062,6 +10128,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered,handed_to_customer": ["delivered","en"],
       "delivered,pod_upload": ["delivered","en"],
       "delivery depot inbound": ["arrived_delivery_depot","en"],
+      "delivery exception": ["delivery_problem","en"],
       "delivery tour scan": ["out_for_delivery","en"],
       "departed": ["departed_facility","en"],
       "departed carrier's regional hub": ["departed_facility","en"],
@@ -11248,10 +11315,13 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivery depot": ["arrived_delivery_depot","en"],
   "delivery depot inbound": ["arrived_delivery_depot","en"],
   "delivery details updated": ["shipment_data_updated","en"],
+  "delivery exception": ["delivery_problem","en"],
   "delivery exception — a request was made to change this delivery date": ["delivery_day_change_requested","en"],
   "delivery exception — customer not available or business closed": ["recipient_absent","en"],
   "delivery exception — delivery was refused by the recipient": ["delivery_refused","en"],
   "delivery exception — incorrect address": ["wrong_address","en"],
+  "delivery exception (manual)": ["delivery_problem","en"],
+  "delivery exception status": ["delivery_problem","en"],
   "delivery failed - address could not be located": ["wrong_address","en"],
   "delivery failed because the address could not be found": ["wrong_address","en"],
   "delivery failed due to the absence of the recipient": ["recipient_absent","en"],
@@ -11293,6 +11363,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivery option requested — hold request received - check back later for shipment status": ["delivery_preference_set","en"],
   "delivery planned at the cityhub": ["delivery_scheduled","en"],
   "delivery planned in the route of the courier": ["delivery_scheduled","en"],
+  "delivery problem": ["delivery_problem","en"],
   "delivery re-scheduled": ["delivery_scheduled","en"],
   "delivery refused by addressee": ["delivery_refused","en"],
   "delivery refused by consignee": ["delivery_refused","en"],
@@ -11324,6 +11395,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivery was redirected to the parcelstation": ["redirected_to_locker","en"],
   "delivery will be arranged next business day": ["delivery_next_working_day","en"],
   "delivery will be delayed by one business day": ["delayed","en"],
+  "delivery_exception": ["delivery_problem","en"],
   "delivery, delivery attempt finished,return to local logistics company warehouse": ["delivery_failed","en"],
   "delivery, our delivery associate is out for delivery": ["out_for_delivery","en"],
   "delivery, your order has arrived at【】": ["arrived_facility","en"],
@@ -11759,6 +11831,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "etiqueta emitida": ["label_created","pt"],
   "event of delivery: arrival at post office": ["arrived_delivery_depot","en"],
   "exception - no answer": ["recipient_absent","en"],
+  "exception to delivery": ["delivery_problem","en"],
   "exit customs clearance complete": ["export_customs_cleared","en"],
   "expected delivery date updated": ["delivery_date_updated","en"],
   "expediat din romania": ["departed_origin_country","ro"],
@@ -12061,8 +12134,10 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "inbound to customs temporary warehouse": ["customs_warehouse","en"],
   "inbound warehouse": ["arrived_facility","en"],
   "incidencia - ausente": ["recipient_absent","es"],
+  "incidencia de entrega": ["delivery_problem","es"],
   "incidencia de entrega(se marca una incidencia[dirección incorrecta].)": ["wrong_address","es"],
-  "incidencia en el reparto": ["problem_on_the_way","es"],
+  "incidencia en el reparto": ["delivery_problem","es"],
+  "incident de livraison": ["delivery_problem","fr"],
   "incoming scan at facility": ["arrived_facility","en"],
   "incomplete or missing documentation must be obtained for clearance": ["customs_documents_missing","en"],
   "incorrect / incomplete address": ["address_incomplete","en"],
@@ -13018,6 +13093,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "preuzeta od pošiljaoca": ["picked_up","sr"],
   "primer escaneo en estación (ds)(el paquete ha llegado a la estación de última milla porla primera vez.)": ["arrived_delivery_depot","es"],
   "primit de la expeditor": ["received_by_carrier","ro"],
+  "problema de entrega": ["delivery_problem","es"],
   "procesando en el centro de distribución": ["at_sorting_center","es"],
   "proceso finalizado: entregado": ["delivered","es"],
   "process completed, ready to despatch": ["ready_for_transport","en"],

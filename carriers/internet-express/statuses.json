@@ -22,7 +22,7 @@
     {"code": "outsourced", "wording": "Outsourced", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "In the status list of the portal's script. Handed to another courier's system for the delivery."},
     {"code": "inbound-customs-and-vat", "wording": "Inbound customs and VAT", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "In the status list of the portal's script. Held at customs until it is cleared and VAT or duties are paid."},
     {"code": "delivery-failed-attempt", "wording": "Delivery failed attempt", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "In the status list of the portal's script."},
-    {"code": "delivery-exception", "wording": "Delivery exception", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "In the status list of the portal's script."},
+    {"code": "delivery-exception", "wording": "Delivery exception", "template": "delivery_problem", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "In the status list of the portal's script."},
     {"code": "in-locker", "wording": "In locker", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "In the status list of the portal's script."},
     {"code": "ready-for-pickup", "wording": "Ready for pickup", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "In the status list of the portal's script."},
     {"code": "collected-from-locker", "wording": "Collected from locker", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "In the status list of the portal's script."},

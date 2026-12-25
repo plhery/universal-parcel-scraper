@@ -64,6 +64,6 @@
     {"code": "ConsigneePickedUpFromLocker", "wording": "Consignee picked up from locker", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
     {"code": "TemporaryLost", "wording": "Temporary lost", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"code": "DamageReportCompiled", "wording": "Damage report compiled", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
-    {"code": "ExceptionToDelivery", "wording": "Exception to delivery", "stage": "exception", "language": "en", "confirmedBy": "bundle"}
+    {"code": "ExceptionToDelivery", "wording": "Exception to delivery", "template": "delivery_problem", "stage": "exception", "language": "en", "confirmedBy": "bundle"}
   ]
 }

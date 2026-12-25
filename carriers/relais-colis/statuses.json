@@ -59,6 +59,7 @@
     },
     {
       "wording": "incident de livraison",
+      "template": "delivery_problem",
       "language": "fr",
       "stage": "failed_attempt",
       "confirmedBy": "prior-art",

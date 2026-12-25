@@ -51,6 +51,7 @@
     },
     {
       "wording": "delivery exception",
+      "template": "delivery_problem",
       "language": "en",
       "stage": "exception",
       "confirmedBy": "prior-art",

@@ -219,6 +219,7 @@
     },
     {
       "wording": "DELIVERY EXCEPTION",
+      "template": "delivery_problem",
       "language": "en",
       "stage": "exception",
       "confirmedBy": "bundle"

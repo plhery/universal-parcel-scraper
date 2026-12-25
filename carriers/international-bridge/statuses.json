@@ -107,7 +107,7 @@
     {"wording": "DESTROYED AT SELLERS REQUEST", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"wording": "FINAL DISPOSITION BY AGENT", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"wording": "ALERT", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
-    {"wording": "DELIVERY EXCEPTION", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"wording": "DELIVERY EXCEPTION", "template": "delivery_problem", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"wording": "DELIVERY EXCEPTION ANIMAL INTERFERENCE", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Staged as USPS's map stages its own wording."},
     {"wording": "DELIVERY EXCEPTION LOCAL WEATHER DELAY", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A delay for the weather: the page keeps its delivery estimate."},
     {"wording": "AWB TRACK COMMENT (PROBLEM)", "stage": "exception", "language": "en", "confirmedBy": "bundle"},

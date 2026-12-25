@@ -70,7 +70,7 @@
     { "wording": "Package delivered by U.S. Postal Service to addressee", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-10", "note": "Code DL; scan details of a Ground Economy parcel USPS delivered." },
     { "wording": "Ready for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "firstSeen": "2026-10-08", "note": "Checked before the delivered and exception wordings. Adapter result status: out_for_delivery.", "template": "ready_for_pickup" },
     { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "A delivered scan's description is replaced by this word because the original names the signatory.", "template": "delivered" },
-    { "wording": "Delivery exception", "language": "en", "stage": "failed_attempt", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: exception." },
+    { "wording": "Delivery exception", "template": "delivery_problem", "language": "en", "stage": "failed_attempt", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: exception." },
     { "wording": "Customer not available or business closed", "language": "en", "stage": "failed_attempt", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: exception." },
     { "wording": "Local delivery restriction - Delivery not attempted", "language": "en", "stage": "failed_attempt", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: exception." },
     { "wording": "Shipment exception", "language": "en", "stage": "exception", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "" },

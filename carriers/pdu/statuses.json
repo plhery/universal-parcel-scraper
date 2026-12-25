@@ -5,7 +5,7 @@
     {"code": "COLLECTING", "wording": "Being Collected", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A state in the tracking page's script; seen on the last-mile carrier collecting the parcel from customs."},
     {"code": "FINAL_COLLECTING", "wording": "Last-Mile Collection", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A state in the tracking page's script; seen on the parcel reaching the last-mile carrier's depot."},
     {"code": "DELIVERY", "wording": "Out for Delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A state in the tracking page's script. Seen on national transit as well as on the delivery round, so only the round's wording makes it out for delivery."},
-    {"code": "DELIVERY_EXCEPTION", "wording": "Delivery Exception", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "A state in the tracking page's script."},
+    {"code": "DELIVERY_EXCEPTION", "wording": "Delivery Exception", "template": "delivery_problem", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "A state in the tracking page's script."},
     {"code": "SIGNED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A state in the tracking page's script."},
     {"code": "TO_BE_RETURN", "wording": "Awaiting Return", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "A state in the tracking page's script: to be sent back, not yet on its way."},
     {"code": "RETURNED", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "A state in the tracking page's script, and the words of Moovin's bare code RETURN under it."},

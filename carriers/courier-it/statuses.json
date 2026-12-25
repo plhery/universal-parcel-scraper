@@ -15,6 +15,6 @@
     {"wording": "Courier Pick-Up Number", "stage": null, "language": "en", "confirmedBy": "live", "note": "The collection's reference, given at the handover; it does not move the parcel."},
     {"wording": "Accepted At Branch", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Back in the branch after a delivery exception."},
     {"wording": "Parcel Handover (Cage)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed over to the branch's operations after a round, before it goes out again."},
-    {"wording": "Delivery Exception (Manual)", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "A round that did not deliver; the detail gives the reason, such as an unknown contact."}
+    {"wording": "Delivery Exception (Manual)", "template": "delivery_problem", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "A round that did not deliver; the detail gives the reason, such as an unknown contact."}
   ]
 }

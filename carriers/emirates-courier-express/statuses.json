@@ -159,7 +159,7 @@
     {"code": "DLXNDNT", "wording": "Not Delivered No Time", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle"},
     {"code": "DLXNDVB", "wording": "Not Delivered Vehicle Brakedown", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle"},
     {"code": "DLXNDNP", "wording": "Payment pending", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle"},
-    {"code": "DLX", "wording": "Delivery Exception Status", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "A delivery exception whose reason the map does not know."},
+    {"code": "DLX", "wording": "Delivery Exception Status", "template": "delivery_problem", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "A delivery exception whose reason the map does not know."},
     {"code": "DLXREFD", "wording": "Refused Damaged", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"code": "DLXREFI", "wording": "Refused Incomplete", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"code": "DLXREFL", "wording": "Refused Late", "stage": "exception", "language": "en", "confirmedBy": "bundle"},

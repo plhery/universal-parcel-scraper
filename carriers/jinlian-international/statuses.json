@@ -9,7 +9,7 @@
     {"code": "DELIVERING", "wording": "派送中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "bundle", "template": "out_for_delivery"},
     {"code": "DELIVERY_ACCEPTED", "wording": "派送妥投", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "Short form CC."},
     {"code": "CUSTOMS_EXCEPTION", "wording": "清关异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Short form AC."},
-    {"code": "DELIVERY_EXCEPTION", "wording": "派送异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Short form AD."},
+    {"code": "DELIVERY_EXCEPTION", "wording": "派送异常", "template": "delivery_problem", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Short form AD."},
     {"code": "TRANSIT_EXCEPTION", "wording": "转运异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle"},
     {"code": "PACKAGE_EXCEPTION", "wording": "包裹异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle"},
     {"code": "TRANSPORT_EXCEPTION", "wording": "运输异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle"},

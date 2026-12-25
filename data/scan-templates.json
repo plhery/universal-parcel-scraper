@@ -2173,6 +2173,22 @@
         "uk": "Проблема під час перевезення"
       }
     },
+    "delivery_problem": {
+      "stage": null,
+      "text": {
+        "en": "Problem with the delivery",
+        "de": "Problem bei der Zustellung",
+        "fr": "Problème lors de la livraison",
+        "it": "Problema nella consegna",
+        "es": "Incidencia en el reparto",
+        "pt": "Problema na entrega",
+        "pt-br": "Problema na entrega",
+        "pl": "Problem z doręczeniem",
+        "ru": "Проблема при доставке",
+        "zh": "派送出现问题",
+        "uk": "Проблема під час доставки"
+      }
+    },
     "damaged": {
       "stage": "exception",
       "text": {
