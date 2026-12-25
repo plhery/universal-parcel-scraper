@@ -203,9 +203,10 @@ export function parseAppleExpress(payload: unknown, raw: string, listedOrder?: s
   const change = text(order, 'statusChangeText', 80);
   const state = stateOf(order);
   const stated = current && !isAppleExpressNotice(current) ? appleExpressStage(current)?.stage : undefined;
-  // The state of an order sent back does not say whether its shipper has it: the wording does.
-  const arrived = state === RETURN_TO_ORIGIN && (stated === 'returned' || scanned?.stage === 'returned');
-  const summary = arrived ? 'returned' : (state === null ? undefined : appleExpressStateStage(state)) ?? stated;
+  // The state of an order sent back does not say whether its shipper has it: the wording does, the newest scan's too.
+  const byState = state === null ? undefined : appleExpressStateStage(state);
+  const arrived = (state === RETURN_TO_ORIGIN || !byState) && (stated === 'returned' || scanned?.stage === 'returned');
+  const summary = arrived ? 'returned' : byState ?? stated;
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary ? 'carrier_map' : scanned?.stage_source;
   const expected = stage === 'delivered' || stage === 'returned' || isAppleExpressReturn(state, current) ? null : estimate(change);

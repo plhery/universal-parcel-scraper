@@ -35,6 +35,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Exception - No Answer', 'failed_attempt'],
   // The way back starts.
   ['Return to Shipper', 'exception'],
+  ['Parcel Processed for Return', 'exception'],
   // The shipper has the parcel back, after the sentence in brackets about the delivery that failed.
   ['Returned', 'returned'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
@@ -85,9 +86,11 @@ export function appleExpressStateStage(state: number): Stage | undefined {
   return SUMMARY_STATES.get(state);
 }
 
+const RETURNS: ReadonlySet<string> = new Set(['Return to Shipper', 'Parcel Processed for Return'].map(normalizeStatusWording));
+
 /** Whether the order's state number or its current status sends the parcel back to its shipper. */
 export function isAppleExpressReturn(state: number | null, current: string): boolean {
-  return state === RETURN_TO_ORIGIN || keyOf(current) === 'return to shipper';
+  return state === RETURN_TO_ORIGIN || RETURNS.has(keyOf(current));
 }
 
 /** A status wording's stage: the map's, else the shared wording rules', else nothing. Notices have none. */

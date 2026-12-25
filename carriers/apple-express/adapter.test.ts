@@ -141,6 +141,11 @@ describe('Apple Express HTTP adapter', () => {
       .toMatchObject({ current_stage: 'returned', expected_delivery: null });
     expect(order((body) => { body.orderDetails.statusId = null; body.orderDetails.currentStatus = 'Return to Shipper'; }))
       .toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    // The status can still say the parcel goes back beside a newest scan that says the shipper has it.
+    const processed = (body: Reply) => { body.orderDetails.statusId = null; body.orderDetails.currentStatus = 'Parcel Processed for Return'; };
+    expect(order(processed)).toMatchObject({ current_stage: 'exception', return_state: 'under_way', expected_delivery: null });
+    expect(order((body) => { processed(body); body.statusDetails.unshift({ ...body.statusDetails[0], status: 'Returned (Sorry, we were unable to deliver your parcel and we have returned it to the Shipper.)' }); }))
+      .toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
     expect(order((body) => { body.orderDetails.statusId = 29; })).toMatchObject({ current_stage: 'exception' });
     expect(order((body) => { body.orderDetails.statusId = null; body.orderDetails.currentStatus = 'Out for Delivery'; }))
       .toMatchObject({ current_stage: 'out_for_delivery' });
