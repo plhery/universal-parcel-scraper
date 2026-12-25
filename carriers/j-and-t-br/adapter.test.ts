@@ -68,6 +68,21 @@ describe('J&T Brazil guest history', () => {
       expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: null, description: lines[index]! })).toEqual({ kind: 'mapped', stage });
     }
   });
+  it("places a round and a movement on the way back in the city their line names, and the head office's booking nowhere", () => {
+    const data = fixture();
+    const lines = [
+      ['O entregador [Exampleville] [EXA -SP], B****o está enviando a encomenda. Se você tiver algum problema, ligue para: 1140000001', 'Exampleville'],
+      ['O entregador [B****o] [EXA -SP] está enviando a encomenda', undefined],
+      ['Retorno-[Exampleville] Chegada da encomenda expressa [SP EXA]', 'Exampleville'],
+      ['Retorno-[Exampleville] Saída da encomenda expressa [SP EXA] enviada para [SP OUT]', 'Exampleville'],
+      ['Retorno-[Outra Cidade] [EXA -SP] O pacote devolvido foi verificado e o esscaneador é [B***o]', undefined],
+      ['[São Paulo] Saída da encomenda expressa [HQ] enviada para [SP EXA]', undefined],
+    ];
+    data.data[0].details = lines.map(([customerTracking]) => ({ ...data.data[0].details[0], code: 90, customerTracking }));
+    const events = parseJAndTBr(data, NUMBER).events!;
+    expect(events.map((event) => event.location)).toEqual(lines.map(([, city]) => city));
+    expect(events.at(-1)!.description).toBe('Saída da encomenda expressa [HQ] enviada para [SP EXA]');
+  });
   it('names who took the parcel, from the line of its delivery', () => {
     const data = fixture();
     data.data[0].details[0].customerTracking = '[EXEMPLOPOLIS] Pedido entregue para Fulano Exemplo. Em caso de dúvidas, ligue para a agência: (11) 9000-0000';

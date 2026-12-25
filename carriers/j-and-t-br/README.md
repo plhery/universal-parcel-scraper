@@ -34,7 +34,9 @@ the parcel still coming, and a delivery among them, or directly after one, as re
 the scans after it that come without a line are the way back too.
 Each scan is worded with the line the tracking page shows for it, its bracketed city becoming
 the place: J&T's status reads "Em transferencia" for every arrival and departure alike, while the
-line names the centres. The rest of the line is kept as J&T writes it: the courier's masked name,
+line names the centres. A round names its city after "O entregador" and a movement on the way back
+after "Retorno-"; the head office ("[HQ]") is no stop but books the parcel on to a centre that has
+just taken it in, so its scan has no place. The rest of the line is kept as J&T writes it: the courier's masked name,
 the agency's or courier's phone number in the note that can follow, and who took the parcel
 ("Pedido entregue para …", "O signatário é [porteiro]"), which is also the result's signer. The
 phone of the courier of the last visit ("entre em contato com o entregador da J&T: …") is

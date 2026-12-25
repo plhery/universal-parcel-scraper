@@ -45,7 +45,8 @@ const COURIER_PHONE = /\bcontato com o entregador(?: da J&T)?:\s*(\+?\(?\d[\d ()
  * with the agency's phone number; a problem scan's line puts its city in full-width brackets and ends with the courier's
  * ("【City】Falha na entrega. Em caso de dúvidas, …"), or spells J&T's label with dots for spaces and its Chinese name
  * after ("Pedidos.problemáticos.na.transferência.运输问题件"), read in words without the name. The rest is kept as J&T
- * writes it. Null without a line, or for one with a link or markup, and the status stands in.
+ * writes it, a round's city ("O entregador [City] [AG A], …") and the one after "Retorno-" included: they are the
+ * scan's place too. Null without a line, or for one with a link or markup, and the status stands in.
  */
 function scanLine(raw: unknown): (Pick<CarrierEvent, 'description' | 'location'> & { takenBy?: string }) | null {
   if (typeof raw !== 'string' || raw.length > 300) return null;
@@ -57,8 +58,14 @@ function scanLine(raw: unknown): (Pick<CarrierEvent, 'description' | 'location'>
   const text = (label ? label[1]!.replaceAll('.', ' ') : place ? raw.slice(lead![0].length) : raw).replace(/\s+/g, ' ').trim();
   if (!/\p{L}/u.test(text) || /https?:|[<>@]/.test(text)) return null;
   const takenBy = (TAKEN_BY.exec(text) ?? SIGNED_BY.exec(text))?.[1];
-  return { description: text, ...(place ? { location: place } : {}), ...(takenBy ? { takenBy } : {}) };
+  const inner = INNER_CITY.exec(text);
+  const location = HEAD_OFFICE.test(text) ? '' : place || (inner?.[1] ?? inner?.[2])?.trim();
+  return { description: text, ...(location ? { location } : {}), ...(takenBy ? { takenBy } : {}) };
 }
+/** The city a line names further in: before the agency whose courier leaves with the parcel, or on the way back to the sender. */
+const INNER_CITY = /^(?:O entregador \[([^\]\d*@<>]{1,60})\] \[|Retorno-\[([^\]\d*@<>]{1,60})\] (?:Chegada|Saída) da encomenda)/u;
+/** J&T's head office, no stop: it books a parcel on to a centre in the second that centre takes it in. */
+const HEAD_OFFICE = /^Saída da encomenda expressa \[HQ\]/u;
 /** A reply's code or flag as the message shows it: a short number, word or boolean, else its type. */
 function replyScalar(value: unknown): string {
   if (typeof value === 'boolean' || (typeof value === 'number' && Number.isSafeInteger(value))) return String(value);
