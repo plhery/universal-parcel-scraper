@@ -89,11 +89,18 @@ const UNLABELLED_COURIER = new RegExp([
 const RECIPIENT_POSTCODE = /^(?=[^,]*(?:\d{4}|\d{3} \d{2}|[a-z]\d[a-z] ?\d[a-z]\d|\d[a-z]? \d[a-z]{2}))\p{L}[^,]{5,120}, ?(?:delivery in progress|accepted at logistics carrier|arrived? at the last mile|leaving the sorting cent)|(?<!\d)\d{1,2}-\d{1,3}-\d{1,3} \d{3}-?\d{4}(?!\d)/iu;
 
 /**
+ * A place that is a state's or a country's code and a postcode alone, "NY, 00000": no facility's name, but what a line has of an
+ * address. QTrack and FedEx's "Shipment information sent to FedEx" write it before anybody has scanned the parcel, and nothing
+ * tells whether it is the recipient's. Some lines repeat it before FedEx's words.
+ */
+const ADDRESS_POSTCODE = /^[A-Z]{2,3}, ?\d{4,5}(?:-\d{3,4})?(?:$|, ?Shipment information sent\b)/;
+
+/**
  * Whether a scan's wording or place names what lets someone other than the recipient collect
  * the parcel or find its door: a PIN, a one-time password or passcode, an access, pickup,
  * delivery or verification code, a door or house number, a signature or the person who signed, the recipient, the
- * courier, a neighbour, a branch's manager, the delivery address or a delivery note behind a label that says so, or
- * the recipient's postcode before a step of the last mile. A host
+ * courier, a neighbour, a branch's manager, the delivery address or a delivery note behind a label that says so, the
+ * recipient's postcode before a step of the last mile, or a state and a postcode alone, which can be the recipient's. A host
  * can hide such a scan where people other than the parcel's owner read the history, as a shared link's viewers do. A name in
  * another sentence of a carrier's own has no label: the adapter reads it into the result's field, which holds the newest
  * courier only. The sentences of couriers in China, whose earlier rounds stay in the history, are read for the courier here too.
@@ -104,7 +111,7 @@ const RECIPIENT_POSTCODE = /^(?=[^,]*(?:\d{4}|\d{3} \d{2}|[a-z]\d[a-z] ?\d[a-z]\
  */
 export function hasPrivateDeliveryDetails(description: string): boolean {
   return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description)
-    || UNLABELLED_COURIER.test(description) || RECIPIENT_POSTCODE.test(description)
+    || UNLABELLED_COURIER.test(description) || RECIPIENT_POSTCODE.test(description) || ADDRESS_POSTCODE.test(description)
     || (/\p{Script=Han}/u.test(description) && !!namedCourier(description).name);
 }
 

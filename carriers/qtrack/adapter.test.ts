@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { hasPrivateDeliveryDetails } from '../../core/status/private.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { placesForEvents } from '../../places/index.js';
@@ -54,21 +55,30 @@ describe('QTrack tracking', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: '2026-03-09T14:41:19.334Z', expected_delivery: null, timezone: 'UTC',
       events: [
-        { time: '2026-03-09T14:41:19.334Z', description: 'Delivered', location: 'Berlin, 10000', provider_code: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
-        { time: '2026-03-05T06:02:51.120Z', description: 'The shipment has arrived at the sorting centre', location: 'Berlin, 10000', provider_code: 'InTransit', stage: 'in_transit', stage_source: 'carrier_map' },
-        { time: '2026-03-02T08:15:04.112Z', description: 'The carrier has received the shipping information.', location: 'Berlin, 10000', provider_code: 'InfoReceived', stage: 'registered', stage_source: 'carrier_map' },
+        { time: '2026-03-09T14:41:19.334Z', description: 'Delivered', location: 'Berlin', provider_code: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
+        { time: '2026-03-05T06:02:51.120Z', description: 'The shipment has arrived at the sorting centre', location: 'Berlin', provider_code: 'InTransit', stage: 'in_transit', stage_source: 'carrier_map' },
+        { time: '2026-03-02T08:15:04.112Z', description: 'The carrier has received the shipping information.', location: 'Berlin', provider_code: 'InfoReceived', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
     await expect(carrier(replying(() => json(delivered()))).track({ number: NUMBER })).resolves.toEqual(result);
   });
 
-  it('names Berlin for its state’s code before a five-digit postcode, which is not Belgium’s', () => {
+  it('names Berlin, without the postcode, for its state’s code before five digits, which are not Belgium’s', () => {
     const at = (location: string) => {
       const event = parseQtrack(shipment((value) => { value.shipping_table[0]!.location = location; }), NUMBER).events![0]!;
       return [event.location, placesForEvents([event.location ?? null], { carriers: ['qtrack'] })[0]?.name];
     };
-    expect(at('BE, 10000')).toEqual(['Berlin, 10000', 'Berlin']);
+    expect(at('BE, 10000')).toEqual(['Berlin', 'Berlin']);
     expect(at('BE, 1000')).toEqual(['BE, 1000', 'Belgium']);
+  });
+
+  it('gives no place with a postcode to people the parcel is shared with, and Berlin alone', () => {
+    const place = (location: string) => parseQtrack(shipment((value) => { value.shipping_table[0]!.location = location; }), NUMBER).events![0]!.location!;
+    for (const location of ['NY, 00000', 'BE, 0000']) {
+      expect(place(location)).toBe(location);
+      expect(hasPrivateDeliveryDetails(place(location)), location).toBe(true);
+    }
+    expect(hasPrivateDeliveryDetails(place('BE, 10000'))).toBe(false);
   });
 
   it('orders events by their instant and keeps the offset the API states', () => {
@@ -88,7 +98,7 @@ describe('QTrack tracking', () => {
     }), NUMBER);
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Delivered' });
     expect(unknown).not.toHaveProperty('current_stage');
-    expect(unknown.events?.[0]).toEqual({ time: '2026-03-09T14:41:19.334Z', description: 'Delivered', location: 'Berlin, 10000', provider_code: 'Rerouted' });
+    expect(unknown.events?.[0]).toEqual({ time: '2026-03-09T14:41:19.334Z', description: 'Delivered', location: 'Berlin', provider_code: 'Rerouted' });
   });
 
   it('reads a shipment without events as known, with its status alone', () => {
