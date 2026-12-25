@@ -79,6 +79,18 @@ describe('tracking places', () => {
     expect(trackingPlace('JAMAICA')).toEqual({ country: 'JM', place: '' });
   });
 
+  it('says the country a place is in once, and a town written without a capital with one, where the gazetteer placed it', () => {
+    for (const [location, placed, country, place] of [['Mississauga ON Canada, CA', 'CA', 'CA', 'Mississauga ON'], ['China, Transit Center', 'CN', 'CN', 'Transit Center'],
+      ['shen zhen', 'CN', null, 'Shen Zhen'], ['grâce-hollogne, BE', 'BE', 'BE', 'Grâce-Hollogne'], ["villeneuve-d'ascq", 'FR', null, "Villeneuve-D'ascq"],
+      // Part of the town's name, a namesake placed elsewhere, a postcode alone, or a hub named after its country.
+      ['TREMBLAY EN FRANCE FR', 'FR', 'FR', 'TREMBLAY EN FRANCE'], ['Ciudad de México, MX', 'MX', 'MX', 'Ciudad de México'], ['Georgia, Atlanta', 'US', null, 'Georgia, Atlanta'],
+      ['Bulgaria, 1000', 'BG', null, 'Bulgaria, 1000'], ['Mexico Center', 'MX', null, 'Mexico Center']] as const) {
+      expect(trackingPlace(location, { placed }), location).toEqual({ country, place });
+    }
+    // Words alone are read as they are written.
+    expect(trackingPlace('shen zhen')).toEqual({ country: null, place: 'shen zhen' });
+  });
+
   it('reads a country in square brackets as one in round brackets', () => {
     // Synthetic places, in the forms an aggregator and JETSPEED's shorter rows write.
     expect(trackingPlace('EXAMPLE TOWN [France]')).toEqual({ country: 'FR', place: 'EXAMPLE TOWN' });
