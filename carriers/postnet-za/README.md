@@ -32,8 +32,9 @@ where it waits for collection. That detail is kept. A business sender's waybill 
 only registered until the courier's "Picked Up From Shipper"; the courier's events that repeat their name in brackets
 are read once, and a row stored with the repeat keeps its row. Courier IT's events name a detail after a dash. Who took the
 parcel and why a delivery failed are kept with the event; the route and driver of a van, the counted pieces, the
-sender and staff comments are not. Whoever a delivery names is the signatory. Courier IT's status map reads the
-event's name, and its places are branch codes. Courier IT's adapter makes the same lookup for Courier IT's network alone.
+sender and staff comments are not. Whoever a delivery names is the signatory, but not the
+PostNet the courier brings the parcel to. The PostNet a waybill waits at or was collected from is the pickup point, with
+the event's place. Courier IT's status map reads the event's name, and its places are branch codes. Courier IT's adapter makes the same lookup for Courier IT's network alone.
 
 ## Clocks
 

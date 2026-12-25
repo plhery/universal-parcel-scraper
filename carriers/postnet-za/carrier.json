@@ -41,14 +41,16 @@
       "history",
       "location",
       "scan_times",
-      "signatory"
+      "signatory",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "scan_times",
-      "signatory"
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [],
     "unavailable": [

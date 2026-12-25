@@ -23,7 +23,7 @@ const NAMES: ReadonlyMap<string, Stage> = new Map([
 const CREATED_AT_POSTNET = /^shipment created\s*\(\s*shipment created at postnet\b/i;
 
 /** The courier's delivery to a PostNet, not to a person. */
-const AT_POSTNET = /^shipment delivered to\s+postnet\b/i;
+export const AT_POSTNET = /^shipment delivered to\s+postnet\b/i;
 
 /** The event name of a description: what comes before its bracketed detail. */
 export function postNetEventName(description: string): string {
