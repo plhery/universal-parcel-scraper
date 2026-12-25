@@ -498,9 +498,9 @@ describe('CTT response parsing', () => {
   it('produces every capability carrier.json declares', () => {
     const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record() } }, TRACKING_NUMBER);
     expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'receiver_name', 'receiver_address', 'signed_by',
-      'destination_country', 'pickup_point', 'pickup_deadline']);
+      'destination_country', 'pickup_point', 'pickup_deadline', 'sender_name']);
     expect(result.events?.length).toBeGreaterThan(0);
-    expect(result.receiver_name && result.receiver_address && result.signed_by).toBeTruthy();
+    expect(result.receiver_name && result.receiver_address && result.signed_by && result.sender_name).toBeTruthy();
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
   });

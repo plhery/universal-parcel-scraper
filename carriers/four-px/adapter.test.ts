@@ -770,9 +770,13 @@ describe('4PX result projection', () => {
 
   it('proves the declared capabilities using the synthetic response', () => {
     const result = parse(fixture(), NUMBER);
+    const partnerNumber = 'CJ999999987DE';
+    const payload = fixture(); Object.assign(payload.data[0], { queryCode: partnerNumber, serverCode: partnerNumber });
+    const byPartner = parse(payload, partnerNumber);
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)), delivered_at: Boolean(result.delivered_at),
       provider_code: Boolean(result.events?.every((event) => event.provider_code)), delivery_partner: Boolean(result.delivery_carrier),
-      delivery_tracking_number: Boolean(result.delivery_tracking_number), pickup_point: Boolean(parse(atShop(), NUMBER).pickup_point) };
+      delivery_tracking_number: Boolean(result.delivery_tracking_number), pickup_point: Boolean(parse(atShop(), NUMBER).pickup_point),
+      canonical_tracking_number: Boolean(byPartner.canonical_tracking_number) };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
   });

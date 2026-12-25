@@ -168,8 +168,12 @@ describe('C Chez Vous response normalization', () => {
 
   it('returns every capability declared in carrier.json', () => {
     const result = parseCChezVousTrackingHtml(trackingPage(), OFFICIAL_EXAMPLE_NUMBER);
+    const atPoint = parseCChezVousTrackingHtml(trackingPage({ delivery_type: 'EMP',
+      parcels: [{ parcelStep: 5, date: '2024-01-02T07:00:00Z', pickupName: 'SYNTHETIC POINT', address: '1 SYNTHETIC SQUARE' }] }), OFFICIAL_EXAMPLE_NUMBER);
     const checks: Record<string, () => boolean> = {
       eta: () => result.expected_delivery != null,
+      pickup_point: () => atPoint.pickup_point != null,
+      sender_name: () => result.sender_name != null,
     };
     expect(CAPABILITIES.length).toBeGreaterThan(0);
     for (const capability of CAPABILITIES) {

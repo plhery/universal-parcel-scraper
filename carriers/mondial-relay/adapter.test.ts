@@ -577,8 +577,8 @@ describe('Mondial Relay response normalization', () => {
     ((partnered.Expedition as Record<string, unknown>).Evenements as Record<string, unknown>[])[0]!.InformationsPartenaire = {
       UrlSuiviColisPartenaire: `https://mydeliveries.paack.app/tracking?tracking_number=MR${OFFICIAL_PDF_SHIPMENT}` };
     const result = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'pickup_deadline', 'delivered_at', 'delivery_tracking_number']);
-    expect(parseMondialRelayTrackingResponse(partnered, PUBLIC_CREDENTIAL).delivery_tracking_number).toBe(`MR${OFFICIAL_PDF_SHIPMENT}`);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'pickup_deadline', 'delivered_at', 'delivery_tracking_number', 'delivery_partner']);
+    expect(parseMondialRelayTrackingResponse(partnered, PUBLIC_CREDENTIAL)).toMatchObject({ delivery_tracking_number: `MR${OFFICIAL_PDF_SHIPMENT}`, delivery_carrier: 'paack' });
     expect(result.pickup_point).toBeTruthy();
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.at(-1)?.location).toBe('EXAMPLE TOWN');
