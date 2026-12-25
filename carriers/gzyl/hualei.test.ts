@@ -350,6 +350,14 @@ describe('Hualei track interface', () => {
     // A word or a number names nobody, and nobody signs before the delivery.
     for (const mark of ['OK', 'OK.', '.OK', '已签收', '1234', '']) expect(signed('Delivered', mark), mark).not.toHaveProperty('signed_by');
     expect(signed('Out for delivery', 'Jane Example')).not.toHaveProperty('signed_by');
+    // Who signed an earlier delivery, as at the line's warehouse, is not who took the parcel after it moved on.
+    const again = parseHualeiTrack(edited((record) => {
+      const row = (track_content: string, hour: string, track_signperson = '') => ({ ...record.trackDetails[0], track_content, track_signperson,
+        track_date: `2026-03-07 ${hour}:00:00`, track_createdate: `2026-03-07 ${hour}:20:00` });
+      record.trackDetails.unshift(row('Delivered', '12'), row('Departed', '11'), row('Delivered', '10', 'Jane Example'));
+    }), NUMBER, XS, after)!;
+    expect(again.events!.slice(0, 3).map((event) => event.stage)).toEqual(['delivered', 'in_transit', 'delivered']);
+    expect(again).not.toHaveProperty('signed_by');
     // English shown for the row's wording leaves the whole wording beside it.
     const chinese = parseHualeiTrack(edited((record) => {
       record.trackDetails.unshift({ ...record.trackDetails[0], track_content: 'Delivered，签收人：测试', track_date: '2026-03-07 10:00:00', track_createdate: '2026-03-07 22:20:00' });
