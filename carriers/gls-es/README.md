@@ -55,10 +55,11 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
   waits at are kept. The point is named only when the scan that left the parcel there names it
   too; otherwise the reply's point is the destination depot.
 - A scan's reason (`reaseon`, as GLS spells it) follows its sentence in brackets.
-- The sender's name, the destination's name, address and country, as far as the reply gives
-  them, the notes for its delivery, who received a delivered parcel and, while the parcel waits at
-  the point, its PIN and last day to collect are read. Anyone's phone or e-mail, the receiver's identity document, the
-  point's QR code, the sender's reference and what is to be paid at the door are not.
+- The sender's name, the destination's address and country, as far as the reply gives them, the
+  notes for its delivery, who received a delivered parcel and, while the parcel waits at the point,
+  its PIN and last day to collect are read. The destination's name, which the page draws only for
+  its signed-in users, anyone's phone or e-mail, the receiver's identity document, the point's QR
+  code, the sender's reference and what is to be paid at the door are not.
 
 ## Numbers
 

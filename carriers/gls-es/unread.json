@@ -5,6 +5,7 @@
   "found.attributes.packageCount": "How many parcels the shipment has, for which a result has no field.",
   "found.clientReference": "The sender's reference of the order.",
   "found.destination.emails[]": "The recipient's e-mail address, which stays out.",
+  "found.destination.name": "The recipient's name, which the page draws only for its signed-in users.",
   "found.destination.nif": "The recipient's identity number, which stays out.",
   "found.destination.phones[].number": "The recipient's telephone number, which stays out.",
   "found.expeditionCode.value": "A changed reply made up by a test.",
