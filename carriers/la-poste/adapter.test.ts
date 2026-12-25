@@ -104,6 +104,8 @@ describe('La Poste tracking input', () => {
     const locker = parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER);
     expect(locker).toMatchObject({ pickup_point: 'CONSIGNE PICKUP EXEMPLE' });
     expect(locker.sender_name).toBeUndefined();
+    Object.assign(waiting[0]!.shipment, { contextData: { merchantName: 'LA POSTE' } });
+    expect(parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER).sender_name).toBeUndefined();
   });
   it('counts the last day to collect from the notice at a shop or a locker, not at a post office or an unnamed point', () => {
     const lastDay = (removalPoint: unknown, shopDays = 14) => {

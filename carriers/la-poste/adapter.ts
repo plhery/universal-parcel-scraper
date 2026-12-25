@@ -515,16 +515,16 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const latestCode = clean(latestRaw.code, 40);
   const shipped = clean(shipment.idShip, 64).toLocaleUpperCase('en-US');
   const destination = destinationCountry(context, events, latest, shipped);
-  // The merchant La Poste shows on the tracking page: under that key the feed can repeat the locker or shop the parcel goes to.
+  // The merchant La Poste shows on the tracking page: under that key the feed can repeat the locker or shop the parcel goes to, or name La Poste itself.
   const merchant = clean(context.merchantName, 200);
-  const sender = merchant === clean(isRecord(context.removalPoint) ? context.removalPoint.name : '', 200) ? '' : merchant;
+  const removal = isRecord(context.removalPoint) ? context.removalPoint : {};
+  const sender = merchant === clean(removal.name, 200) || /^la poste$/i.test(merchant) ? '' : merchant;
   // The delivery address, on the shipment or on the scan that states it.
   const recipient = isRecord(shipment.recipient) ? shipment.recipient : {};
   const receiverAddress = clean(recipient.address, 300)
     || rawEvents.map((event) => clean(event.recipientAddress, 300)).find(Boolean) || '';
   // The post office, locker or shop holding the parcel: its name, and its id
   // on La Poste's locator, which gives its address.
-  const removal = isRecord(context.removalPoint) ? context.removalPoint : {};
   const pickupPoint = latest?.stage === 'ready_for_pickup' && clean(removal.type, 20) ? clean(removal.name, 200) : '';
   const point = clean(removal.idPoint, 40);
   // A post office's last day to collect: a midnight without a clock, which stays after the parcel left. A shop's or a
