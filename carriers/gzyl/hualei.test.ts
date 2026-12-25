@@ -517,7 +517,8 @@ describe('Hualei track interface', () => {
     expect(hualeiShownWording('US, 00000, Arrived at EXAMPLETOWN 0000 hub, signed by Jane Example', 'US, 00000')).toBe('Arrived at EXAMPLETOWN 0000 hub, signed by Jane Example');
     for (const [written, shown] of [['EXAMPLETOWN, 75001', 'EXAMPLETOWN, 75001'], ['00000 Example Town, ZZ', 'Example Town, 00000, ZZ'],
       ['EXAMPLE TOWN, ZZ 00000 US', 'EXAMPLE TOWN, ZZ, 00000, US'], ['EXAMPLETOWN（99999）', 'EXAMPLETOWN, 99999'], ['ZZ-9999 EXAMPLETOWN', 'EXAMPLETOWN, ZZ-9999'],
-      ['EXAMPLETOWN ZZ9 9ZZ', 'EXAMPLETOWN, ZZ9 9ZZ'], ['99999', '99999'], ['EXAMPLETOWN', 'EXAMPLETOWN'], ['US, SYSTEM, SYSTEM', '']] as const) {
+      ['EXAMPLETOWN ZZ9 9ZZ', 'EXAMPLETOWN, ZZ9 9ZZ'], ['99999', '99999'], ['EXAMPLETOWN', 'EXAMPLETOWN'], ['US, SYSTEM, SYSTEM', ''],
+      ['fr', 'FR'], ['kj', '']] as const) {
       expect(hualeiShownPlace(written), written).toBe(shown);
     }
     expect(hualeiSignatory('已签收，签收人：测试')).toBe('测试');
