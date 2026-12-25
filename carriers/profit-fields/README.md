@@ -18,6 +18,8 @@ Sending a parcel to a local carrier or processing it at a destination facility i
 Only explicit out-for-delivery wording refines the broad last-mile code.
 iMile's scans on the last mile keep iMile's stage, whatever state the portal gives them: it codes a
 hub's "Received." as signed, a day or more before the delivery.
+A consolidated line writes the destination's country code ahead of every place, or alone where it names none:
+the code is left out of a scan before the landing and of the line's sorting centre.
 
 The field called `carrier` contains a commodity label and does not identify a delivery company.
 The recorded transfer reference stays whole; its issuer can propose a separate confirmation.
