@@ -186,6 +186,19 @@ describe('locatePlace', () => {
     expect(at('DUIVEN NL', 'WELSHPOOL AU')).toEqual([['NL', 'Duiven'], ['AU', 'Australia']]);
   });
 
+  it('keeps a town in the country a code after it names, on a parcel far from there', () => {
+    const at = (destinationCountry: string, ...locations: string[]) => placesForEvents(locations, { destinationCountry })
+      .map((found) => found && [found.country, found.name]);
+    // The United States have no state NL, and Canada's has no Rotterdam.
+    for (const country of ['US', 'CA']) {
+      expect(at(country, 'NEW YORK, NY', 'ROTTERDAM, NL', 'Shenzhen, CN')[1]).toEqual(['NL', 'Rotterdam']);
+    }
+    // In three letters too: neither Amsterdam in New York State nor Cologne in Minnesota.
+    expect(at('US', 'Amsterdam, NLD', 'Cologne, DEU', 'Fredericia, DNK')).toEqual([['NL', 'Amsterdam'], ['DE', 'Cologne'], ['DK', 'Fredericia']]);
+    // An airport's code that is also a country's, where the country has no such town.
+    expect(at('US', 'INDIANAPOLIS, IND', 'GUANGZHOU, CAN')).toEqual([['US', 'Indianapolis'], ['CN', 'Guangzhou']]);
+  });
+
   it('places a bare town where another scan writes its state or postcode', () => {
     const at = (...locations: string[]) => placesForEvents(locations, { destinationCountry: 'US' }).map((found) => found && [found.name, Math.round(found.longitude)]);
     expect(at('HOLCOMB', 'HOLCOMB, MS 38940')[0]).toEqual(at('HOLCOMB, MS 38940')[0]);
@@ -450,6 +463,8 @@ describe('locatePlace', () => {
     expect(place('LAX HUB', ['US'])).toMatchObject({ country: 'US', name: 'Los Angeles', site: 'Los Angeles International Airport' });
     expect(place('EWR-HUB', ['CN', 'US'])).toMatchObject({ country: 'US', name: 'Newark', site: 'Newark Liberty International Airport' });
     expect(place('LAX HUB, US')).toMatchObject({ country: 'US', site: 'Los Angeles International Airport' });
+    expect(place('CVG Warehouse', ['US'])).toMatchObject({ country: 'US', site: 'Cincinnati Northern Kentucky International Airport' });
+    expect(place('ATL HUB 30300', ['US'])).toMatchObject({ country: 'US', name: 'Atlanta' });
     // O'Hare, not Ord in Nebraska.
     expect(place('ORD HUB', ['US'])).toMatchObject({ country: 'US', name: 'Chicago', site: "Chicago O'Hare International Airport" });
     // Not an airport abroad: Skroutz's Greek "SLM HUB" is not at Salamanca.

@@ -1124,7 +1124,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const atNamedAirport = airportNamed && (airportNamed.worded || townThousands(data, airportNamed.airport) < NAMESAKE_THOUSANDS)
     ? atAirport(airportNamed.airport, carriers) : null;
   if (atNamedAirport) return atNamedAirport;
-  // "LAX HUB": a line's hub at the airport its code names, as lines from China name their US gateways,
+  // "LAX HUB", "CVG Warehouse": a line's hub at the airport its code names, as lines from China name their US gateways,
   // on a parcel known to be in that airport's country: Skroutz's Greek "SLM HUB" is not at Salamanca.
   const gateway = split ? airportCode(data, AIRPORT_HUB.exec(rest)?.[1] ?? '') : undefined;
   const atHub = gateway && (country ? gateway.country === country : context.includes(gateway.country))
@@ -1165,6 +1165,12 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
       looseCountry = true;
     }
   }
+  // The country a code after the town names, though some country has a state or an airport of these letters: "ROTTERDAM, NL"
+  // on a parcel to the United States, which has no such state, and "Amsterdam, NLD". It confirms a town of that name there.
+  const threeLetters = !country && !trailing ? COUNTRY_CODES.get(/,\s*([A-Z]{3})$/.exec(rest)?.[1] ?? '') : undefined;
+  if (threeLetters) hinted.unshift(threeLetters);
+  const codeNames = threeLetters
+    ?? (!country && end?.[1] && context.length && hinted[0] === trailing && !writtenStateCountry(data, trailing, context) ? trailing : undefined);
   for (const match of rest.matchAll(/\b([A-Z]{2,3})\b/g)) admin.push(match[1]!);
   // An Australian state's three letters in title case as a field of their own, as a provider relays Australia
   // Post's places: "Ipswich, Qld" is in Queensland as "Ipswich, QLD" is.
@@ -1406,7 +1412,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           - phrase.rank * .3 - fieldIndex * .5;
         scored.push({ place, score, key: phrase.key, text: phrase.text, field: fieldIndex, start: phrase.start, end: phrase.end });
         if (!best || score > best.score) {
-          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || adminMatch || postcodeMatch || pairMatch || Boolean(place.own), region: adminMatch || postcodeMatch, shared: towns.length > 1 && !pairMatch,
+          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || place.country === codeNames || (end?.[1] !== undefined && place.country === trailing && place.thousands >= NAMESAKE_THOUSANDS) || adminMatch || postcodeMatch || pairMatch || Boolean(place.own), region: adminMatch || postcodeMatch, shared: towns.length > 1 && !pairMatch,
             partOf: !confirmed && !place.hub && fieldTokens[fieldIndex]!.some((token) => token.key.length > 3 && namesMore(token)
               && (token.end <= phrase.start || token.start >= phrase.end) && trackingPlace(fields[fieldIndex]!.slice(token.start, token.end)).country !== place.country) };
         }
@@ -1857,9 +1863,9 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 const GERMAN_DEPOT = /^C\.[A-Z]{3}\d{3}$/;
 // A station a carrier names by its town's airport code and a number: "BLQ 01", "NAP02".
 const STATION = /^([A-Z]{3})[\s_-]?\d{1,2}$/;
-// An airport's code and the word hub, "LAX HUB", "EWR-HUB", or its country's code before it and the word
-// gateway after it, "US ORD gateway", "US LAX gateway west".
-const AIRPORT_HUB = /^([A-Z]{3})[\s_-]+(?:HUB|Hub)$/;
+// An airport's code and the word hub or warehouse, with the site's ZIP Code or not, "LAX HUB", "EWR-HUB", "ATL Warehouse 30300",
+// or its country's code before it and the word gateway after it, "US ORD gateway", "US LAX gateway west".
+const AIRPORT_HUB = /^([A-Z]{3})[\s_-]+(?:HUB|Hub|WAREHOUSE|Warehouse)(?:\s+\d{5})?$/;
 const AIRPORT_GATEWAY = /^([A-Z]{2}) ([A-Z]{3}) [Gg]ateway(?: \p{L}+)?$/u;
 // "ORD USPS ISC": USPS's international service centre at the airport its code names.
 const USPS_SERVICE_CENTRE = /^([A-Z]{3}) USPS ISC$/;

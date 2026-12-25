@@ -140,6 +140,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   "VANCOUVER,CA" is in British Columbia, unless one of them is in the United States. Another written
   with "CA" is there only by a city of 100,000 people that Canada has no town of: OCK's "RICHMOND CA" beside
   "KENNEDY CA" and "TORONTO CA" is in British Columbia, beside "LOS ANGELES CA" in California.
+- A country's code after a town, in two letters or three, holds a town of that name there: "ROTTERDAM, NL" on a parcel to
+  the United States, which has no such state, or to Canada, whose NL has no city of the name, and "Amsterdam, NLD" is not
+  in New York State. Letters that are an airport's as well ("INDIANAPOLIS, IND") say nothing where that country has no such town.
 - A state's code before its town is read on a parcel to the United States: "MO, Saint Louis" is not
   in Macao, and a town the reader does not know leaves the state ("CA, EXAMPLE TOWN" in California), unless the
   parcel may be in the other country. A ZIP code in 006, 007 or 009 after "PR" is Puerto Rico's and one in 008 after "VI" the
@@ -398,8 +401,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   is that airport, whatever town elsewhere has its letters, unless a town of 100,000 people
   in that country has them ("POA, BR" is Poá). An operator in brackets does not change that
   ("MUC(DE-POST), DE").
-- A code and the word hub ("LAX HUB", "EWR-HUB"), as lines from China name their US gateways,
-  is that airport when the parcel is known to be in the airport's country, before any town with
+- A code and the word hub or warehouse ("LAX HUB", "EWR-HUB", "ATL Warehouse 30300", with the site's ZIP Code), as lines from
+  China name their US gateways, is that airport when the parcel is known to be in the airport's country, before any town with
   its letters ("ORD HUB" is O'Hare, not Ord in Nebraska). Elsewhere it places nothing:
   Skroutz's Greek "SLM HUB" is not at Salamanca.
 - An airport's code between its country's and the word gateway ("US ORD gateway"), as GLS's line
