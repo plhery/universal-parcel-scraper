@@ -3,11 +3,14 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { isoTime } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { couriersPleaseStage, isCouriersPleaseNotice } from './status.js';
 
 export const PROVIDER = 'CouriersPlease';
+// The rows of every state are on CouriersPlease's own clock: the details' `Delivered at` is their delivery's minute there.
+const ZONE = 'Australia/Sydney';
 // A consignment of several items is a few kilobytes per item.
 export const COURIERSPLEASE_MAX_BYTES = 512 * 1024;
 // Consignments, item labels, prepaid coupons and the SSCCs some senders print:
@@ -67,7 +70,7 @@ export function couriersPleaseWording(raw: string): string {
 const DATE = /^\d{1,2} [A-Z][a-z]{2} \d{4}$/;
 const CLOCK = /^(?:1[0-2]|0?[1-9]):[0-5]\d [ap]m$/i;
 
-/** A scan's `date` ("23 Mar 2026") and `time` ("5:00 pm"), a wall clock to the minute. */
+/** A scan's `date` ("23 Mar 2026") and `time` ("5:00 pm"), Sydney's clock to the minute. */
 function wallClock(date: string, time: string): string {
   const parsed = DATE.test(date) && CLOCK.test(time)
     // Parsing in UTC checks the calendar only; the wall clock keeps no offset.
@@ -144,7 +147,7 @@ function itemScans(rows: Record<string, unknown>[], order: { next: number }): Sc
     const providerCode = /^[a-z][a-z-]{0,39}$/.test(code) ? code : '';
     const staged = couriersPleaseStage(providerCode, description);
     const event: CarrierEvent = {
-      local_time: wall,
+      time: isoTime(wall, ZONE)!.iso,
       ...(location ? { location } : {}),
       description,
       ...(providerCode ? { provider_code: providerCode } : {}),
@@ -164,11 +167,11 @@ function estimate(value: string | undefined): string | null {
 
 /**
  * The delivery's instant: the details' `Delivered at`, "25 Mar 2026 01:05:28 by driver 198", in UTC. It is kept when
- * Sydney's clock then showed the minute the delivery's row gives, as on the replies seen from every state.
+ * it falls in the minute of the delivery's row, as on the replies seen from every state.
  */
-function deliveredAt(value: string | undefined, wall: string | undefined): string | null {
+function deliveredAt(value: string | undefined, row: string): string | null {
   const parsed = DateTime.fromFormat(DELIVERED_AT.exec(value ?? '')?.[1] ?? '', 'd MMM yyyy HH:mm:ss', { zone: 'UTC', locale: 'en-US' });
-  return parsed.isValid && parsed.setZone('Australia/Sydney').toFormat("yyyy-MM-dd'T'HH:mm:00") === wall ? parsed.toISO({ suppressMilliseconds: true }) : null;
+  return parsed.isValid && parsed.startOf('minute').toMillis() === Date.parse(row) ? parsed.toISO({ suppressMilliseconds: true }) : null;
 }
 
 /**
@@ -241,7 +244,7 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
   // details are all there is.
   const announced = events.every((event) => event.provider_code === 'manifest');
   const expected = stage === 'delivered' || stage === 'returned' || announced ? null : estimate(details.get('Delivery ETA'));
-  const delivered = stage === 'delivered' ? deliveredAt(details.get('Delivered at'), current!.local_time) : null;
+  const delivered = stage === 'delivered' ? deliveredAt(details.get('Delivered at'), current!.time!) : null;
   const weight = Number(WEIGHT.exec(details.get('Dead Weight') ?? '')?.[1] ?? 0);
   // "delivered1 of 3": the list of items is whole when it has as many as the status counts.
   const whole = pieces.length > 0 && Number(/\d+ of (\d+)$/.exec(details.get('Status') ?? '')?.[1]) === pieces.length;
@@ -249,8 +252,7 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: shown.description!,
-    last_update: null,
-    last_update_local: shown.local_time,
+    last_update: shown.time!,
     expected_delivery: expected,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),

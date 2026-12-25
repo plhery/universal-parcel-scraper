@@ -34,10 +34,9 @@ collection points such as newsagencies. Tracked through the lookup its tracking 
 
 ## Notes
 
-- Each row has a date and a time to the minute, with no zone, and the scan's state. The
-  details' `Delivered at`, which reads as UTC, matches delivery rows outside New South Wales on
-  Sydney's clock rather than the state's. Without an offset in the reply, the rows stay
-  `local_time`.
+- Each row has a date and a time to the minute, with no zone, and the scan's state. The clock is
+  Sydney's in every state: the details' `Delivered at`, which is in UTC, is the delivery row's
+  minute there and not on the state's clock.
 - A row's place is its state, as the page shows it, after the city of the depot that scanned it when
   the depot's number names one ("9419(melbourne)"). The city stays out of a pickup and a delivery,
   which happen at an address of the driver's round.
@@ -57,17 +56,16 @@ collection points such as newsagencies. Tracked through the lookup its tracking 
   is none.
 - The details' `POD` holds the receiver's name, which becomes `signed_by`, or the authority to
   leave, with the place it can name, which becomes `delivery_note` and follows the delivery's wording
-  in brackets when that does not say so itself. Its
-  `Delivered at` is the delivery's instant while it agrees with the delivery's row on Sydney's
-  clock, and its items are the consignment's pieces when the status counts as many. The weight is
-  the one the sender declared. The volume, the sender's references and the driver's number are not
-  kept.
+  in brackets when that does not say so itself. Its `Delivered at` is the delivery's instant, to the
+  second, while it falls in the minute of the delivery's row, and its items are the consignment's
+  pieces when the status counts as many. The weight is the one the sender declared. The volume, the
+  sender's references and the driver's number are not kept.
 
 ## Limitations
 
 - A consignment of several items merges their rows into one history, and the newest staged row
   gives its stage. One item's delivery can stand for a consignment whose other item is late.
-- No service name, and no scan time as an instant but the delivery's.
+- No service name.
 
 ## Numbers
 

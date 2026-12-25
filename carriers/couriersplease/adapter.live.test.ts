@@ -11,10 +11,9 @@ describe('CouriersPlease live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'couriersplease', source: 'couriersplease' });
     expect(answer.attempts[0]).toMatchObject({ source: 'couriersplease', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // The tracker gives wall clocks only; they stay local.
-    expect(answer.result.events.every((event) => event.description && event.time === undefined
-      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
-    expect(answer.result.events.some((event) => /^(?:ACT|NSW|NT|QLD|SA|TAS|VIC|WA)$/.test(String(event.location)))).toBe(true);
+    // Every row is on Sydney's clock.
+    expect(answer.result.events.every((event) => event.description && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+1[01]:00$/.test(String(event.time)))).toBe(true);
+    expect(answer.result.events.some((event) => /\b(?:ACT|NSW|NT|QLD|SA|TAS|VIC|WA)$/.test(String(event.location)))).toBe(true);
   }, 75_000);
 
   it.skipIf(!process.env.COURIERSPLEASE_TRACKING_NUMBER)('recognizes the requested consignment', async () => {

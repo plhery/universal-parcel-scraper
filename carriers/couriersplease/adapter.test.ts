@@ -61,28 +61,29 @@ describe('CouriersPlease HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered consignment on local clocks and its receiver, without the driver, the references or the help links', () => {
+  it('reads a delivered consignment on Sydney’s clock in every state and its receiver, without the driver, the references or the help links', () => {
     const result = parseCouriersPlease(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered with Authority to Leave (ATL)', last_update: null, last_update_local: '2026-03-06T12:05:00',
+      last_status_text: 'Delivered with Authority to Leave (ATL)', last_update: '2026-03-06T12:05:00+11:00',
       expected_delivery: null, delivered_at: '2026-03-06T01:05:00Z', signed_by: 'Sample Receiver', weight_kg: 3,
       shipment_number: DELIVERED, piece_numbers: [DELIVERED] });
     expect(viewerText(result)).not.toContain('Sample Receiver');
-    expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage ?? null, event.location ?? null, event.description]))
+    expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null, event.description]))
       .toEqual([
-        ['2026-03-06T12:05:00', 'deliver', 'delivered', 'SA', 'Delivered with Authority to Leave (ATL)'],
-        ['2026-03-06T06:56:00', 'accept', 'out_for_delivery', 'Adelaide, SA', 'Onboard for delivery'],
-        ['2026-03-05T18:45:00', 'offboard-depot', 'failed_attempt', 'SA', 'Delivery rescheduled for next business day'],
-        ['2026-03-05T16:33:00', 'faildeliver', 'exception', 'SA', 'Unable to deliver'],
-        ['2026-03-05T07:05:00', 'accept', 'out_for_delivery', 'Adelaide, SA', 'Onboard for delivery'],
-        ['2026-03-05T04:01:00', 'deconsolidate', 'in_transit', 'Adelaide, SA', 'Arrived at delivery centre'],
-        ['2026-03-03T17:23:00', 'transit', 'in_transit', 'Melbourne, VIC', 'In transit to delivery centre (Melbourne - Adelaide)'],
-        ['2026-03-03T16:53:00', 'reweigh', 'in_transit', 'Melbourne, VIC', 'Arrived at facility for processing'],
-        ['2026-03-03T15:30:00', 'pickup', 'accepted', 'VIC', 'Your parcel has been picked up'],
-        ['2026-03-02T22:01:00', 'futile', 'exception', 'VIC', 'Pickup attempt was unsuccessful. Awaiting rebook confirmation by sender'],
-        ['2026-03-02T09:15:00', 'manifest', 'registered', 'VIC', 'Shipment information received'],
+        ['2026-03-06T12:05:00+11:00', 'deliver', 'delivered', 'SA', 'Delivered with Authority to Leave (ATL)'],
+        ['2026-03-06T06:56:00+11:00', 'accept', 'out_for_delivery', 'Adelaide, SA', 'Onboard for delivery'],
+        ['2026-03-05T18:45:00+11:00', 'offboard-depot', 'failed_attempt', 'SA', 'Delivery rescheduled for next business day'],
+        ['2026-03-05T16:33:00+11:00', 'faildeliver', 'exception', 'SA', 'Unable to deliver'],
+        ['2026-03-05T07:05:00+11:00', 'accept', 'out_for_delivery', 'Adelaide, SA', 'Onboard for delivery'],
+        ['2026-03-05T04:01:00+11:00', 'deconsolidate', 'in_transit', 'Adelaide, SA', 'Arrived at delivery centre'],
+        ['2026-03-03T17:23:00+11:00', 'transit', 'in_transit', 'Melbourne, VIC', 'In transit to delivery centre (Melbourne - Adelaide)'],
+        ['2026-03-03T16:53:00+11:00', 'reweigh', 'in_transit', 'Melbourne, VIC', 'Arrived at facility for processing'],
+        ['2026-03-03T15:30:00+11:00', 'pickup', 'accepted', 'VIC', 'Your parcel has been picked up'],
+        ['2026-03-02T22:01:00+11:00', 'futile', 'exception', 'VIC', 'Pickup attempt was unsuccessful. Awaiting rebook confirmation by sender'],
+        ['2026-03-02T09:15:00+11:00', 'manifest', 'registered', 'VIC', 'Shipment information received'],
       ]);
-    expect(result.events!.every((event) => !('time' in event))).toBe(true);
+    expect(Date.parse(result.events![0]!.time!)).toBe(Date.parse(result.delivered_at!));
+    expect(result.events!.every((event) => !('local_time' in event))).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/driver|SAMPLE-REF|Declared|support\.couriersplease|0901|adelaide\)|Despatched/);
   });
 
@@ -118,18 +119,18 @@ describe('CouriersPlease HTTP adapter', () => {
   it('merges the items of a consignment on its way, with the estimate and without the sender’s details after the pickup', () => {
     const result = parseCouriersPlease(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'In transit to regional delivery centre', last_update_local: '2026-03-05T08:09:00', expected_delivery: '2026-03-09', weight_kg: 8,
+      last_status_text: 'In transit to regional delivery centre', last_update: '2026-03-05T08:09:00+11:00', expected_delivery: '2026-03-09', weight_kg: 8,
       shipment_number: IN_TRANSIT, piece_numbers: ['CPBZZZZ0000028001', 'CPBZZZZ0000028002'] });
     expect(result).not.toHaveProperty('delivered_at');
     // The pickup both items share is kept once; the details the sender sent after it are left out, as on the page.
-    expect(result.events!.map((event) => [event.local_time, event.description])).toEqual([
-      ['2026-03-05T08:09:00', 'In transit to regional delivery centre'],
-      ['2026-03-04T20:00:00', 'In Transit with Couriers Please'],
-      ['2026-03-04T17:12:00', 'Arrived at facility for processing'],
-      ['2026-03-04T17:10:00', 'Arrived at facility for processing'],
-      ['2026-03-04T13:36:00', 'Your parcel has been picked up'],
+    expect(result.events!.map((event) => [event.time, event.description])).toEqual([
+      ['2026-03-05T08:09:00+11:00', 'In transit to regional delivery centre'],
+      ['2026-03-04T20:00:00+11:00', 'In Transit with Couriers Please'],
+      ['2026-03-04T17:12:00+11:00', 'Arrived at facility for processing'],
+      ['2026-03-04T17:10:00+11:00', 'Arrived at facility for processing'],
+      ['2026-03-04T13:36:00+11:00', 'Your parcel has been picked up'],
     ]);
-    expect(result.events![1]).toEqual({ local_time: '2026-03-04T20:00:00', description: 'In Transit with Couriers Please',
+    expect(result.events![1]).toEqual({ time: '2026-03-04T20:00:00+11:00', description: 'In Transit with Couriers Please',
       provider_code: 'status', stage: 'in_transit', stage_source: 'carrier_map' });
   });
 
@@ -142,7 +143,7 @@ describe('CouriersPlease HTTP adapter', () => {
     expect(parseCouriersPlease(label, ITEM)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
     const coupon = parseCouriersPlease(fixture('coupon'), COUPON);
     expect(coupon).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Parcel has been collected from Sample Newsagency', last_update_local: '2026-06-24T17:00:00' });
+      last_status_text: 'Parcel has been collected from Sample Newsagency', last_update: '2026-06-24T17:00:00+10:00' });
     expect(coupon.events!.map((event) => event.location)).toEqual(['NSW', 'NSW', 'VIC']);
   });
 
@@ -269,7 +270,7 @@ describe('CouriersPlease HTTP adapter', () => {
   it('recognizes a known number and the unknown-number answer, and asks nothing for a number CouriersPlease does not issue', async () => {
     const answers = [fixture('delivered'), fixture('not-found')];
     const fetcher = site(() => reply(answers.shift()));
-    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-06T12:05:00', finished: true });
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-06T01:05:00.000Z', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('CP-1')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(4);
@@ -378,10 +379,10 @@ describe('CouriersPlease status vocabulary', () => {
         nodeType: 'status', contractor: null, stateName: null, datetime: null });
     });
     const result = parseCouriersPlease(body, DELIVERED);
-    expect(result.events!.slice(0, 2).map((event) => [event.local_time, event.stage, event.stage_source, event.description])).toEqual([
-      ['2026-03-06T12:29:00', 'delivered', 'none', 'Delivery instructions - Authority to Leave (ATL)'],
-      ['2026-03-06T12:05:00', 'delivered', 'carrier_map', 'Delivered with Authority to Leave (ATL)']]);
+    expect(result.events!.slice(0, 2).map((event) => [event.time, event.stage, event.stage_source, event.description])).toEqual([
+      ['2026-03-06T12:29:00+11:00', 'delivered', 'none', 'Delivery instructions - Authority to Leave (ATL)'],
+      ['2026-03-06T12:05:00+11:00', 'delivered', 'carrier_map', 'Delivered with Authority to Leave (ATL)']]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered with Authority to Leave (ATL)', last_update_local: '2026-03-06T12:05:00' });
+      last_status_text: 'Delivered with Authority to Leave (ATL)', last_update: '2026-03-06T12:05:00+11:00' });
   });
 });
