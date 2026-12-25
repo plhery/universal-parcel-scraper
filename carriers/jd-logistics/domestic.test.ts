@@ -94,6 +94,20 @@ describe('JD domestic history', () => {
     ] as const) expect(jdDomesticShown(raw), raw).toBe(shown);
   });
 
+  it('names no signer of an earlier delivery once the parcel has moved on', () => {
+    const scans = (...rows: [operateMessage: string, state: string][]) => {
+      const data = history();
+      data.obj[0]!.traceAllVoList[0]!.traceVoList = rows.map(([operateMessage, state], index) => (
+        { operateMessage, trackDay: `2026-04-0${index + 1}`, trackTime: '10:00', state })) as never;
+      return parseJdDomestic(data, NUMBER);
+    };
+    const signed: [string, string] = ['已签收，签收人：示例', '9'];
+    expect(scans(signed, ['已签收', '9'])).toMatchObject({ current_stage: 'delivered', signed_by: '示例' });
+    const later = scans(signed, ['您的快件正在派送中', '11000'], ['已签收', '9']);
+    expect(later).toMatchObject({ current_stage: 'delivered' });
+    expect(later).not.toHaveProperty('signed_by');
+  });
+
   it('reads who signed, the recipient and the delivery address from a sentence, and never the sender\'s address', () => {
     expect(jdDomesticNames('已签收，签收人：示例，感谢您的信任')).toEqual({ signer: '示例', receiver: '', address: '' });
     expect(jdDomesticNames('您的快件已送达，签收人：已签收').signer).toBe('');

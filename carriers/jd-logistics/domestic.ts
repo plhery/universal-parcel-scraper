@@ -5,7 +5,7 @@ import {
   UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/errors/index.js';
 import type { TrackingInput } from '../../core/adapter/index.js';
-import { roundCourierFields } from '../../core/result/courier.js';
+import { roundCourierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
@@ -130,8 +130,11 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
   const words = jdDomesticWording(latest.description);
   const coded = latest.provider_code ? jdLogisticsStatus(latest.provider_code, words) : undefined;
   const classification = classifyWording(words);
-  const named = (key: 'signer' | 'receiver' | 'address') => kept.map(event => key !== 'signer' || event.stage === 'delivered' ? names.get(event)?.[key] : '').find(Boolean);
-  const signer = latest.stage === 'delivered' ? named('signer') : undefined;
+  const named = (key: 'signer' | 'receiver' | 'address', from: readonly CarrierEvent[] = kept) => from.map(event => names.get(event)?.[key]).find(Boolean);
+  // Who signed before the parcel moved on or went out again signed for an earlier leg.
+  const moved = sinceLastMove(kept), round = moved.findIndex(event => event.stage === 'out_for_delivery');
+  const signer = latest.stage === 'delivered'
+    ? named('signer', moved.slice(0, round < 0 ? undefined : round).filter(event => event.stage === 'delivered')) : undefined;
   const receiver = clean(item.receiverName, 120) || named('receiver'), address = named('address');
   return { status: coded?.status ?? (classification.source !== 'none' ? languageStageStatus(classification.stage) : 'unknown'),
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
