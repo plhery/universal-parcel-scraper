@@ -53,6 +53,9 @@ function instant(value: unknown): string | undefined {
 
 type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> & { end?: number };
 
+/** "Sorted incorrectly, delayed because of resorting and forwarding": the day planned before it no longer holds. */
+const MISSORTED: readonly string[] = ['MISSORT', 'MIS_ROUTED'];
+
 /**
  * The delivery estimate a scan carries, read as the tracking page reads it: a
  * planned window ("start/end") before a single expected moment. Both come with
@@ -146,7 +149,7 @@ export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): Carrie
       throw new SchemaError(PROVIDER, 'DHL eCommerce Netherlands returned an invalid parcel scan');
     }
     const time = instant(row.timestamp) ?? instant(row.localTimestamp);
-    estimate = estimateOf(row) ?? estimate;
+    estimate = estimateOf(row) ?? (MISSORTED.includes(row.status) ? undefined : estimate);
     const key = `${row.status}|${time ?? ''}`;
     if (seen.has(key)) continue;
     seen.add(key);

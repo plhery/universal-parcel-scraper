@@ -54,7 +54,8 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 - A scan can carry a planned window or a single expected moment, both with
   offsets. The newest one is the estimate; a scan with both counts as its
   window, as on the tracking page. A delivery, a parcel waiting at a
-  ServicePoint or a later scan clears it.
+  ServicePoint, a wrong sorting, which DHL calls a delay, or a scan after its
+  end clears it.
 - The feed repeats a scan it received from two systems; one is kept. A gateway records one
   departure several times within minutes, on two networks; the shared reading keeps the first.
 - The gateway also follows parcels of DHL's European road network that enter

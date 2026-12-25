@@ -87,6 +87,20 @@ describe('DHL eCommerce Netherlands parser', () => {
     }
   });
 
+  it.each(['MISSORT', 'MIS_ROUTED'])('drops the day planned before a wrong sorting (%s) until a new one is planned', (status) => {
+    const window = (day: string) => ({ plannedDeliveryTimeframe: `${day}T10:00:00+02:00/${day}T18:00:00+02:00` });
+    const scan = (code: string, timestamp: string, more = {}) => ({ category: 'UNDERWAY', status: code, timestamp, type: 'PIECE_EVENT', ...more });
+    const missorted = [...clone()[0]!.events.slice(0, 4), scan('DELIVERY_PLANNED_IN_ROUTE', '2026-04-02T01:10:00Z', window('2026-04-02')),
+      scan(status, '2026-04-02T04:40:00Z')];
+    const parse = (...events: unknown[]) => parseDhlEcommerceNl([{ ...clone()[0], deliveredAt: undefined, events }], NUMBER);
+    for (const events of [missorted, [...missorted, scan('PARCEL_SORTED_AT_HUB', '2026-04-02T12:00:00Z')]]) {
+      expect(parse(...events)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
+      expect(parse(...events)).not.toHaveProperty('expected_delivery_from');
+    }
+    expect(parse(...missorted, scan('INFORMATION_ON_DELIVERY_TRANSMITTED', '2026-04-02T20:09:00Z', window('2026-04-03'))))
+      .toMatchObject({ expected_delivery_from: '2026-04-03T10:00:00+02:00', expected_delivery: '2026-04-03T18:00:00+02:00' });
+  });
+
   it('does not let a later notice undo a delivery', () => {
     const payload = clone();
     payload[0]!.events.push({ category: 'UNDERWAY', localTimestamp: '2026-04-03T13:00:00+02:00', leg: { network: 'ECOMMERCE' },
