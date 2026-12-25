@@ -209,8 +209,9 @@ export function watchReplies(): void {
       if (this[TEXT] === undefined) {
         texts.push(this);
         if (clonedFrom) this[FROM] = clonedFrom;
-        clonedFrom = undefined;
       }
+      // An XML text with an entity comes in pieces, each added to the one before: that read is no clone's either.
+      clonedFrom = undefined;
       this[TEXT] = value;
     },
   });

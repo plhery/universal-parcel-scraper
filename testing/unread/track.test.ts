@@ -39,6 +39,17 @@ describe('the values of a reply that a parser looks at', () => {
     });
   });
 
+  it('knows the text after one that an entity cuts in pieces', () => {
+    watchReplies();
+    takeSeen();
+    load('<reply><shop>Fish &amp; Chips</shop><dock>Dock 9</dock><door>Door 2</door></reply>', { xml: true });
+    expect(takeSeen().markup).toEqual({
+      'reply > shop': { filled: 1, look: null, sample: 'Fish & Chips', label: '' },
+      'reply > dock': { filled: 1, look: null, sample: 'Dock 9', label: 'Fish & Chips' },
+      'reply > door': { filled: 1, look: null, sample: 'Door 2', label: 'Dock 9' },
+    });
+  });
+
   it('watches a page of very many words without delay', () => {
     watchReplies();
     takeSeen();
