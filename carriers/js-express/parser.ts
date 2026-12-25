@@ -53,6 +53,8 @@ const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8
 const NEIGHBOUR_NAME = /\bDer Name des Nachbarn ist\s*【([^】]*)/u;
 // The label a phone number followed, left at the end without it: "，当地电话：" (local phone), or "Local phone number:/".
 const PHONE_LABEL = /[\s,，;；]*(?:(?:当地|联系)?电话|(?:local\s+)?(?:tel(?:ephone)?|phone(?:\s+number)?))\s*[:：]\s*\/?\s*$/i;
+// The phone of the local courier that holds a parcel, as its notice gives it: "当地电话：0000000/000000，邮箱：…".
+const LOCAL_PHONE = /当地电话\s*[:：]\s*(\+?\d[\d\s()./-]*\d)/u;
 // The name after a courier's delivery clause: "signed by A SAMPLE PERSON", "Signature: SAMPLE", but not FedEx's
 // "Signature Service not requested." after a parcel left at the door.
 const RECEIVER_NAME = /\b(?:(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory)\b\s*[:：]?|signature\s*[:：])\s*(\S.*)$/i;
@@ -576,7 +578,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
         ?? ownInstant(scan, placeless, usCouriers || (privateUs && !location && US_LABEL.test(description))));
     const staged = jsExpressStage(description, code);
     const english = jsExpressShownEnglish(description);
-    const phones = whole.match(PHONE) ?? [];
+    const courier = LOCAL_PHONE.exec(whole)?.[1];
+    const phones = courier ? [courier] : whole.match(PHONE) ?? [];
     // The place a reader sees: the town the reply gives beside an empty address, and that of J&T Express Germany's
     // depot rather than its code. The destination's code alone is none: the destination courier's waybill, made in
     // China, gives it as its address. SwiftX's "Delivery Location" names none either.

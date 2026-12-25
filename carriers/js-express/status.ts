@@ -205,8 +205,14 @@ export const isJsExpressDepotReceipt = (wording: string): boolean => normalizeSt
 /** A wording the map records as moving nothing, a partner's record of the parcel's data or a notice: no stage of its own. */
 export const isJsExpressGap = (wording: string): boolean => isGap(normalizeStatusWording(wording));
 
-/** The English shown for a row's wording in Chinese, or undefined. */
-export const jsExpressEnglish = (wording: string): string | undefined => WORDINGS.english(normalizeStatusWording(wording));
+// The local courier's phone and email, which end JS Express's notice of a parcel held for its recipient (`HELD_FOR_RECIPIENT`).
+const LOCAL_CONTACTS = /[，,]\s*当地电话.*$/su;
+
+/** The English shown for a row's wording in Chinese, or undefined. A notice reads the same whatever contacts end it. */
+export const jsExpressEnglish = (wording: string): string | undefined => {
+  const normalized = normalizeStatusWording(wording);
+  return WORDINGS.english(normalized) ?? WORDINGS.english(normalized.replace(LOCAL_CONTACTS, ''));
+};
 
 // The feed that words China Post's arrival for the customer calls the parcel a 快件 and adds the centre's slogan,
 // where the other has 邮件 and the centre alone.

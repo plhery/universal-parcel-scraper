@@ -275,6 +275,16 @@ describe('JS Express tracking adapter', () => {
     const held = '收件人地址不详或有误，派送失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系下当地，当地电话：555 0000 0000';
     const waiting = parseJsExpress(withList([{ ...row('2026-05-03 10:20:00', 'US', held), code: 'DZW' } as Row, row('2026-05-02 09:00:00', 'Sample Town, NY', 'Departed USPS Facility')]), DELIVERED);
     expect(waiting).toMatchObject({ current_stage: 'exception', events: [{ description: expect.stringMatching(/^The recipient's address is unclear .+ local office \(555 0000 0000\)$/), original_description: held, stage: 'exception' }, {}] });
+    // The same notice after a refusal or a failed round, whatever contacts end it.
+    const notices = ['收件人拒收，投递失败', '交货异常，投递失败'].flatMap((opening) =>
+      ['，当地电话：0000000/000000，邮箱：courier@example.com', '，当地电话：555 0000 0000', '，当地电话：/', '，当地电话：邮箱：courier@example.com', '']
+        .map((contacts) => `${opening}，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系当地${contacts}`));
+    const read = notices.map((notice) => parseJsExpress(withList([row('2026-05-03 10:20:00', 'US', notice)]), DELIVERED).events![0]!);
+    for (const event of read) expect(event).toMatchObject({ stage: 'exception', stage_source: 'carrier_map' });
+    const [refused, failed] = ['Refused by the recipient', 'Delivery exception'].map((opening) =>
+      `${opening}, delivery failed: please have the recipient contact the local courier`);
+    expect(read.map((event) => event.description)).toEqual([refused, failed].flatMap((english) =>
+      [`${english} (0000000/000000)`, `${english} (555 0000 0000)`, english, english, english]));
     // Staged without it, the notice loses the label of the local office's number too.
     expect(jsExpressScan('收件人地址不详或有误，派送失败，麻烦让收件人联系下当地，当地电话：555 0000 0000', 'US').description)
       .toBe('收件人地址不详或有误，派送失败，麻烦让收件人联系下当地');
