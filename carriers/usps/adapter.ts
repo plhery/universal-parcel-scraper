@@ -643,6 +643,11 @@ export class USPSTracker {
       Math.max(1, Math.floor(Math.min(this.timeoutMs, remainingMs))), signal, read);
     // Only a read the browser service made is read there again.
     const again = (error: unknown) => read.reads > 0 && this.#readsAgain(error, read, trawl!);
+    let rereads = 0;
+    const reread = (context: StepContext) => {
+      rereads += 1;
+      return run(context);
+    };
     const browser: StepSpec<CarrierResult> = { id: 'browser', enabled: !!endpoint, run: ({ remainingMs, signal }) =>
       this.#browserResult(endpoint!, number,
         Math.max(1, Math.floor(Math.min(trawl ? BROWSER_SHARE_MS : this.timeoutMs, remainingMs, 60_000))), signal) };
@@ -663,6 +668,9 @@ export class USPSTracker {
         recovers: error => noSessionReady(error) && read.route === 'default' && this.#proxyRoute(trawl!) !== null, run },
       { id: 'trawl', enabled: !!trawl && this.#proxies.length > 1,
         recovers: error => noSessionReady(error) && read.route === 'datacenter' && this.#proxyRoute(trawl!) !== null, run },
+      // A read straight after a redirect nearly always loads, within three seconds, while a resting
+      // Chrome mostly spends its fifteen on the wrapper: the first read again comes before it.
+      { id: 'trawl', enabled: resting !== null, recovers: again, run: reread },
       // While the Chrome rests it reads a lookup the service could not, paused ones included, every
       // five minutes at most, or every minute while the service has no session ready. The read is
       // claimed as it starts, so lookups running together take one.
@@ -681,10 +689,10 @@ export class USPSTracker {
       // until three redirects in a row pause the route; never through the fallback proxy.
       { id: 'trawl', enabled: !!trawl, recovers: error => read.reads > 0
         && ((error instanceof ChallengeError && RECOVERABLE_PAGES.has(error.reason ?? '')) || again(error)),
-        run },
+        run: reread },
       // A second read stays on the interstitial about as often as a first one, so
       // a third read passes as often as the second.
-      { id: 'trawl', enabled: !!trawl, recovers: error => read.reads > 1
+      { id: 'trawl', enabled: !!trawl, recovers: error => read.reads > 1 && rereads < 2
         && ((error instanceof ChallengeError && error.reason === 'interstitial_page') || again(error)),
         run },
     ]);
