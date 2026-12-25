@@ -96,6 +96,12 @@ const FORMS: readonly ((wording: string) => JetspeedRow | undefined)[] = [
     return parts.some((part) => POSTCODE.test(part))
       ? row(match![1]! + (wording.endsWith('.') ? '.' : ''), named(parts).join(', ')) : undefined;
   },
+  // The round's town, then its postcode with the area or "ALL" in one part, then the country:
+  // "Out for delivery in Example Town,AA1 1AA ALL,UNITED KINGDOM".
+  (wording) => {
+    const match = /^(Out for delivery) in ([^,]{1,60}),(?:[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|\d{4,6})(?: ([^,]{1,60}))?,([^,]{1,60}?)\.?$/i.exec(wording);
+    return match && countryCode(match[4]) ? row(match[1]!, named([match[2]!, match[3] ?? '', match[4]!].filter(Boolean)).join(', ')) : undefined;
+  },
   (wording) => {
     const match = /^(Shipment arrived at the local warehouse) ([^;\d]{1,60}) [A-Z]{0,2}\d[A-Z\d -]{1,8}(; inbound processing is in progress\.)$/i.exec(wording);
     return match ? row(match[1]! + match[3]!, match[2], true) : undefined;

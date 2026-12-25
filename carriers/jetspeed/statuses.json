@@ -651,6 +651,14 @@
       "template": "arrived_delivery_depot"
     },
     {
+      "wording": "Out for delivery",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The UK last mile's round, shown without its town, postcode, county and country."
+    },
+    {
       "wording": "Processing at Facility",
       "stage": "in_transit",
       "language": "en",

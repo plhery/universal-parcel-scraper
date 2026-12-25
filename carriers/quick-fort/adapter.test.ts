@@ -99,6 +99,8 @@ describe('Quick Fort parser', () => {
       .toEqual({ description: 'Arrived at the delivery station', location: 'Sampleburg, XX1 0XX' });
     expect(quickFortRow('Parcel arrived at the local delivery station, serving Sampleburg,XX1 0XX,ALL.'))
       .toEqual({ description: 'Parcel arrived at the local delivery station.', location: 'Sampleburg, XX1 0XX' });
+    expect(quickFortRow('Out for delivery in Sampleburg,XX1 0XX ALL,UNITED KINGDOM'))
+      .toEqual({ description: 'Out for delivery', location: 'Sampleburg, UNITED KINGDOM' });
   });
 
   it('takes out a town whose name has several words, and gives it with the recipient\'s street', () => {

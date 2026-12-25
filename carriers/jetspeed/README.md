@@ -27,7 +27,7 @@ Recognition asks the same lookup.
   answer with only those has no history. Providers' copies of them are set aside too.
 - Most rows carry their place in the wording itself, as a list of its street, town, state, country
   and postcode in one order or another: the origin's rows, the destination's facility and warehouse,
-  the delivery station. The adapter shows the words without the list and reads the town, state and
+  the delivery station, the round. The adapter shows the words without the list and reads the town, state and
   country as the row's place ([`row.ts`](row.ts)). "ALL" stands for an area not given and is left
   out. A row that names the town alone takes the state and country another row of the parcel gives
   it.
