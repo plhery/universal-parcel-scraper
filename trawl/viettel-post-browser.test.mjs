@@ -9,11 +9,11 @@ const ENTRY = 'https://viettelpost.vn/viettelpost-iframe/tra-cuu-hanh-trinh-don-
 const URL = ENTRY + '?orders=' + NUMBER;
 const capture = { captureResponses: [API] };
 const payload = () => ({ status: 200, error: false, messageKey: 'common.no_header', data: [{ MAVANDON: NUMBER,
-  SHOW_ORDER: true, DICH_VU: 'Synthetic express', RECEIVER_FULLNAME: 'PRIVATE recipient',
+  SHOW_ORDER: true, DICH_VU: 'Synthetic express', SENDER_FULLNAME: 'Synthetic shop', EXPECTED_TIME: null,
   TRACKING_ORDERS: [{ STATUS_NAME: 'Delivered', TRACKINGS: [{ MAVANDON: NUMBER, TRANG_THAI: 501,
     THOI_GIAN: '08/04/2026 12:59:58', STATUS_NAME: 'Giao thành công', GHI_CHU: 'Phát thành công',
     TINH: 'Synthetic province', TEN_BUUCUC_DI: 'Synthetic depot', NOI_DUNG: 'PRIVATE recipient prose',
-    ADDRESS: 'PRIVATE street', NHAN_VIEN_PHAT_DETAIL: { PHONE: 'PRIVATE phone' }, secret: 'PRIVATE token' }] }] }] });
+    ADDRESS: 'PRIVATE street', RECEIVER_FULLNAME: 'Synthetic recipient', NHAN_VIEN_PHAT_DETAIL: { NAME: 'Synthetic courier', PHONE: 'PRIVATE phone' }, secret: 'PRIVATE token' }] }] }] });
 
 function harness(options = {}) {
   const state = { closed: 0, made: 0, notes: 0, replacements: 0, submissions: 0, aborted: 0, fallback: 0,
@@ -86,10 +86,13 @@ test('request binding rejects another query, missing proof, extra body fields an
   ]) assert.equal(boundViettelPostRequest({ ...req, ...changed }, NUMBER, h.page), false);
 });
 
-test('projection excludes recipient prose, contacts, issued credentials and unexpected fields', () => {
+test('projection keeps the names the adapter reads and excludes prose, contacts, issued credentials and unexpected fields', () => {
   const text = projectViettelPostHistory(payload()); assert.ok(!text.includes('PRIVATE'));
   const data = JSON.parse(text); assert.equal(data.data[0].MAVANDON, NUMBER);
-  assert.equal(data.data[0].TRACKING_ORDERS[0].TRACKINGS[0].THOI_GIAN, '08/04/2026 12:59:58');
+  const scan = data.data[0].TRACKING_ORDERS[0].TRACKINGS[0];
+  assert.equal(scan.THOI_GIAN, '08/04/2026 12:59:58');
+  assert.deepEqual([data.data[0].SENDER_FULLNAME, data.data[0].EXPECTED_TIME, scan.RECEIVER_FULLNAME, scan.NHAN_VIEN_PHAT_DETAIL],
+    ['Synthetic shop', null, 'Synthetic recipient', { NAME: 'Synthetic courier' }]);
   assert.deepEqual(JSON.parse(projectViettelPostHistory({ status: 201, error: true, message: 'captcha PRIVATE secret' })),
     { status: 201, error: true, message: 'captcha verification rejected' });
 });

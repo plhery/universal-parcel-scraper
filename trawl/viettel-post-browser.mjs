@@ -27,17 +27,21 @@ export function boundViettelPostRequest(request, number, page) {
     && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(headers['x-token']);
 }
 
-/** Keep identity, native scan clocks and wording, without contacts, addresses, keys or free-form recipient prose. */
+/**
+ * Keep identity, native scan clocks and wording, the expected day and the names of the sender, the recipient and the
+ * courier, without phones, addresses, keys or free-form recipient prose.
+ */
 export function projectViettelPostHistory(payload) {
   if (!record(payload)) return 'null';
   const scalar = value => value === null || ['string', 'number', 'boolean'].includes(typeof value) ? value : null;
   const pick = (row, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(row, key)).map(key => [key, scalar(row[key])]));
   const list = (value, limit, project) => value === null ? null : Array.isArray(value)
     ? value.length <= limit ? value.map(row => record(row) ? project(row) : null) : null : undefined;
-  const data = list(payload.data, 10, row => ({ ...pick(row, ['MAVANDON', 'SHOW_ORDER', 'DICH_VU']),
+  const data = list(payload.data, 10, row => ({ ...pick(row, ['MAVANDON', 'SHOW_ORDER', 'DICH_VU', 'SENDER_FULLNAME', 'EXPECTED_TIME']),
     TRACKING_ORDERS: list(row.TRACKING_ORDERS, 30, group => ({
-      TRACKINGS: list(group.TRACKINGS, 500, scan => pick(scan,
-        ['MAVANDON', 'THOI_GIAN', 'STATUS_NAME', 'GHI_CHU', 'TRANG_THAI', 'TINH', 'TEN_BUUCUC_DI'])),
+      TRACKINGS: list(group.TRACKINGS, 500, scan => ({ ...pick(scan,
+        ['MAVANDON', 'THOI_GIAN', 'STATUS_NAME', 'GHI_CHU', 'TRANG_THAI', 'TINH', 'TEN_BUUCUC_DI', 'RECEIVER_FULLNAME']),
+      ...(record(scan.NHAN_VIEN_PHAT_DETAIL) ? { NHAN_VIEN_PHAT_DETAIL: pick(scan.NHAN_VIEN_PHAT_DETAIL, ['NAME']) } : {}) })),
     })),
   }));
   return JSON.stringify({ ...pick(payload, ['status', 'error']),

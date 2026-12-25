@@ -47,9 +47,9 @@ export function isSaiaLookup(request, pro, page) {
 }
 
 /**
- * What the adapter reads: the PRO the reply names, its status and weight, the estimate and signature,
- * the consignee and the history rows; the shipper, references, line items, driver, trailer and terminals
- * stay behind. A refusal keeps only its error.
+ * What the adapter reads: the PRO the reply names, its status and weight, the estimate, the delivery's day and hours, the signature,
+ * the shipper's name, the consignee and the history rows; the shipper's address, references, line items,
+ * driver, trailer and terminals stay behind. A refusal keeps only its error.
  */
 export function projectSaiaReply(payload) {
   const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -58,12 +58,13 @@ export function projectSaiaReply(payload) {
   if (!record(payload)) return 'null';
   if (Object.hasOwn(payload, 'error')) return JSON.stringify({ error: scalar(payload.error) });
   const out = pick(payload, ['proNumber']);
+  if (record(payload.shipper)) out.shipper = pick(payload.shipper, ['name']);
   if (Object.hasOwn(payload, 'consignee')) out.consignee = pick(payload.consignee, ['name', 'addressLine1', 'addressLine2', 'city', 'state', 'zip']);
   if (Object.hasOwn(payload, 'shipmentInformation')) out.shipmentInformation = pick(payload.shipmentInformation, ['status', 'totalWeight']);
   if (Object.hasOwn(payload, 'deliveryInformation')) {
     const d = payload.deliveryInformation;
-    out.deliveryInformation = record(d) ? { ...pick(d, ['expectedDeliveryDate', 'signature']),
-      ...(Object.hasOwn(d, 'expectedDeliveryTime') ? { expectedDeliveryTime: pick(d.expectedDeliveryTime, ['from', 'to']) } : {}) } : null;
+    out.deliveryInformation = record(d) ? { ...pick(d, ['expectedDeliveryDate', 'deliveryDate', 'signature']),
+      ...Object.fromEntries(['expectedDeliveryTime', 'deliveryTime'].filter(k => Object.hasOwn(d, k)).map(k => [k, pick(d[k], ['from', 'to'])])) } : null;
   }
   if (Object.hasOwn(payload, 'history')) {
     out.history = Array.isArray(payload.history)

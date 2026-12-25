@@ -14,10 +14,11 @@ function sealed(value, iv = Buffer.alloc(16, 7)) {
   return Buffer.from(`${encodeURIComponent(text.toString('base64'))}:${encodeURIComponent(iv.toString('base64'))}`, 'latin1').toString('base64');
 }
 const lookup = (value = pro) => `${SAIA_DETAILS_API}?proNumber=${sealed(value)}`;
-const REPLY = JSON.stringify({ proNumber: pro, shipper: { name: 'PRIVATE', city: 'PRIVATE' },
+const REPLY = JSON.stringify({ proNumber: pro, shipper: { name: 'EXAMPLE SHIPPER', city: 'PRIVATE' },
   consignee: { name: 'ACME', addressLine1: '', addressLine2: '', city: 'MIAMISBURG', state: 'OH', zip: '45342' },
   referenceNumbers: { customerBOLNumber: 'PRIVATE' }, lineItems: [{ description: 'PRIVATE' }],
-  deliveryInformation: { expectedDeliveryDate: '2026-07-09', expectedDeliveryTime: { from: '08:00', to: '12:00' }, signature: 'J DOE', deliveryAppointmentDate: 'PRIVATE' },
+  deliveryInformation: { expectedDeliveryDate: '2026-07-09', expectedDeliveryTime: { from: '08:00', to: '12:00' },
+    deliveryDate: '2026-07-09', deliveryTime: { from: '11:00', to: '11:30', driver: 'PRIVATE' }, signature: 'J DOE', deliveryAppointmentDate: 'PRIVATE' },
   shipmentInformation: { status: 'Delivered', totalWeight: '1961', driverNumber: 'PRIVATE', trailerNumber: 'PRIVATE' },
   history: [{ activity: 'Delivered', city: 'DAYTON', date: '2026-07-09', state: 'OH', time: '11:09 am', display: true }],
   terminalInformation: { destinationTerminal: { manager: 'PRIVATE', telephone: 'PRIVATE' } } });
@@ -86,9 +87,10 @@ test('keeps what the adapter reads and nothing else', () => {
   const reply = JSON.parse(projected);
   assert.equal(reply.proNumber, pro);
   assert.deepEqual(reply.history, [{ activity: 'Delivered', date: '2026-07-09', time: '11:09 am', city: 'DAYTON', state: 'OH' }]);
-  assert.deepEqual(reply.deliveryInformation, { expectedDeliveryDate: '2026-07-09', signature: 'J DOE', expectedDeliveryTime: { from: '08:00', to: '12:00' } });
+  assert.deepEqual(reply.deliveryInformation, { expectedDeliveryDate: '2026-07-09', deliveryDate: '2026-07-09', signature: 'J DOE',
+    expectedDeliveryTime: { from: '08:00', to: '12:00' }, deliveryTime: { from: '11:00', to: '11:30' } });
   assert.deepEqual(reply.shipmentInformation, { status: 'Delivered', totalWeight: '1961' });
-  assert.equal(reply.shipper, undefined);
+  assert.deepEqual(reply.shipper, { name: 'EXAMPLE SHIPPER' });
   assert.deepEqual(JSON.parse(projectSaiaReply({ ...JSON.parse(REPLY), deliveryInformation: { expectedDeliveryTime: '' } })).deliveryInformation,
     { expectedDeliveryTime: '' });
   assert.deepEqual(JSON.parse(projectSaiaReply(JSON.parse(UNKNOWN))), JSON.parse(UNKNOWN));

@@ -39,9 +39,9 @@ Saia opens its tracker's details page for one eleven-digit PRO. The page earns i
 trades it for a temporary token and asks for the PRO's details with the PRO sealed under the key its
 script gives every visitor. The helper clicks the widget's checkbox when it waits, at most three times,
 opens each details request's sealed PRO and lets through only the page's requests for the whole PRO,
-at most two. It passes on the PRO the reply names, its status, weight, estimate, signature, consignee
-and history rows, or the service's error for an unknown PRO, without the shipper, references, driver
-or terminals. A refusal keeps its status and no page.
+at most two. It passes on the PRO the reply names, its status, weight, estimate, the delivery's day and
+hours, signature, shipper's name, consignee and history rows, or the service's error for an unknown PRO,
+without the shipper's address, references, driver or terminals. A refusal keeps its status and no page.
 
 InPost UK opens its result page for one number in Yodel's layouts. The page runs its own Turnstile
 and posts the number with the token to `/tracking/api`; the helper clicks the widget's checkbox only
@@ -168,8 +168,9 @@ HTML remain in the context. It does not solve the separate AJ image challenge.
 Viettel Post opens its public guest form, completes its native reCAPTCHA and lets the page
 sign the request with its fresh browser key. The capture binds the whole waybill and retains
 verification refusals before an automatic retry. A configured proxy carries the entire fresh
-context. Only selected identity and scan fields leave it; keys, tokens, contacts and rendered
-pages stay out of the result. Audio cooldowns remain shared, with a checkbox-only attempt
+context. Only selected identity and scan fields, the expected day and the names of the sender,
+recipient and courier leave it; keys, tokens, phones, addresses and rendered pages stay out of
+the result. Audio cooldowns remain shared, with a checkbox-only attempt
 while audio is unavailable.
 
 Pro Carrier, Delnext, MRL Global, AIT Worldwide, Hitch, PBT, Celeritas, Hi-Trans Express
@@ -201,8 +202,8 @@ Track123 runs Tencent's invisible check on a blank document served at the addres
 
 LBC Express binds the public page's main-frame tracking POST to the whole label and
 decodes its compressed response. Its bounded capture retains automatic verification
-retries and returns selected identity and scan fields without recipient details,
-nonces, cookies or a page archive.
+retries and returns selected identity and scan fields with the consignee's name and the
+scans' own words, without addresses, remarks, nonces, cookies or a page archive.
 
 Evri UK binds the whole-barcode customer search, its parcel identifier and the
 lookup-day history URN in a fresh guest context. It reads decoded tracking

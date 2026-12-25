@@ -6,6 +6,9 @@ import { projectLbcTracking } from './tracking-capture.mjs';
 const number = '199999999977', api = 'https://www.lbcexpress.com/wp-admin/admin-ajax.php';
 const url = `https://www.lbcexpress.com/track/?tracking-number=${number}`, capture = { captureResponses: [api] };
 const payload = () => JSON.parse(readFileSync(new URL('../carriers/lbc-express/fixtures/website.json', import.meta.url), 'utf8'));
+const recipient = 'PRIVATE SYNTHETIC RECIPIENT';
+// The consignee and who took the parcel are the two names that may leave the page.
+const leaks = result => JSON.stringify(result).replaceAll(recipient, '').includes('PRIVATE');
 const status = root => root.data.Body.LBCTrackAndTraceResponse.LBCTrackAndTraceResult.TrackingStatus;
 function fixture() {
   const handlers = {}, state = { closed: 0, navigated: 0 }, frame = { url: () => url };
@@ -28,9 +31,11 @@ test('LBC accepts only its exact guest link and one tracking endpoint', () => {
 });
 test('LBC decodes compressed history and keeps only selected fields, never the rendered page', async () => {
   const f = fixture(), result = await runLbcBrowser(f.options);
-  assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
+  assert.equal(leaks(result), false);
   assert.equal(result.capturedResponses[0].trackingNumberSubmitted, number);
   assert.equal(status(JSON.parse(result.capturedResponses[0].body)).TrackingHistory.TrackingHistory.length, 3);
+  assert.equal(status(JSON.parse(result.capturedResponses[0].body)).TrackingDetails.TrackingDetails.ConsigneeName, recipient);
+  assert.equal(status(JSON.parse(result.capturedResponses[0].body)).TrackingHistory.TrackingHistory[2].StatusandLocation, `Delivered to ${recipient} on 10/02/2026.`);
   assert.equal(result.html, ''); assert.equal(result.body.length, 0); assert.deepEqual(result.cookies, []);
   assert.equal(f.state.closed, 1); assert.deepEqual(f.handlers, {});
 });
@@ -68,7 +73,7 @@ test('LBC preserves wrong identities and schema errors without returning unproje
     const last = f.request(); f.handlers.request(last); f.handlers.response(f.response(last, 200, { body: async () => Buffer.from('PRIVATE_BAD_JSON') }));
   };
   const result = await runLbcBrowser(f.options); assert.equal(result.capturedResponses[1].body, null);
-  assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
+  assert.equal(leaks(result), false);
   assert.equal(status(JSON.parse(result.capturedResponses[0].body)).TrackingDetails.TrackingDetails.TrackingNo, number + '9');
 });
 test('LBC bounds declared and decoded bytes and response count', async () => {
