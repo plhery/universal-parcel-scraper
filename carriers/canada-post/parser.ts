@@ -9,7 +9,7 @@ import { comparablePlace } from '../../core/result/repeats.js';
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime, usZipState } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { airportTimeZone, locatePlace, splitRegionTownZone } from '../../places/index.js';
+import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
 import { keepsZone, otherRegionZones, regionZone } from '../../places/zones.js';
 import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, PHOTO_CODE, RETURNED_TO_SENDER, SIGNATURE_CODES, statusForStage } from './status.js';
 
@@ -108,6 +108,7 @@ const DATE_NOTICE = '1200';
  * digits on Pacific time in Los Angeles ("USLAXA") and on Eastern time in New
  * York ("USJFKA"). In the United States and Australia a postcode gives the
  * state, and the reply's destination the town, where the parcel is delivered.
+ * A town named alone is on the clock of the place the gazetteer knows by it.
  * Elsewhere it keeps Canada Post's offset, the last guess: hours off, but the
  * reply keeps its instant. Null for a scan whose offset stands.
  *
@@ -120,7 +121,7 @@ function relayedClock(code: string, country: string, region: string, city: strin
   if (atDoor && !country && !city && destination) return { zone: townZone(destination) };
   const abroad = country !== '' && country !== 'CA';
   if (!abroad && (!EXCHANGE_SCANS.has(code) || (country === 'CA' && region))) return null;
-  return { zone: abroad ? countryTimeZone(country) ?? officeZone(country, city) ?? stateZone(country, city, destination, atDoor) : null };
+  return { zone: abroad ? countryTimeZone(country) ?? officeZone(country, city) ?? stateZone(country, city, destination, atDoor) ?? namedTownZone(country, city) : null };
 }
 
 /** The zone of a UPU office of exchange in a country of several clocks, by the airport its code names after the country's: "USLAXA". */
@@ -128,6 +129,12 @@ function officeZone(country: string, office: string): string | null {
   const [, home, airport] = /^([A-Z]{2})([A-Z]{3})[A-Z0-9]$/.exec(office) ?? [];
   const zone = home === country && airport ? airportTimeZone(airport) : null;
   return zone && keepsZone(country, zone) ? zone : null;
+}
+
+/** The zone of a town named with its country alone. */
+function namedTownZone(country: string, city: string): string | null {
+  const place = /^\p{L}{3}/u.test(city) && !OFFICE_CODE.test(city) ? locatePlace(city, { countries: [country] }) : null;
+  return place?.precision === 'city' && place.country === country ? placeTimeZone(place) : null;
 }
 
 /** A town of the United States or Australia, with its state. */
@@ -191,11 +198,11 @@ function scanTown(code: string, country: string, region: string, city: string): 
 }
 
 // The clocks a province or territory keeps, its main one first: Alberta, Manitoba, the Maritimes and
-// Yukon are each on one. British Columbia's East Kootenays keep Alberta's clock, and Creston, Dawson
+// Yukon are each on one. Saskatchewan's towns on its borders keep Alberta's and Manitoba's. British Columbia's East Kootenays keep Alberta's clock, and Creston, Dawson
 // Creek and Fort Nelson Mountain Standard Time. Elsewhere scans keep their labels.
 const PROVINCE_CLOCKS: Readonly<Record<string, readonly string[]>> = {
   AB: ['America/Edmonton'], MB: ['America/Winnipeg'], NB: ['America/Moncton'], NS: ['America/Halifax'],
-  PE: ['America/Halifax'], YT: ['America/Whitehorse'],
+  PE: ['America/Halifax'], SK: ['America/Regina', 'America/Edmonton', 'America/Winnipeg'], YT: ['America/Whitehorse'],
   BC: ['America/Vancouver', 'America/Edmonton', 'America/Creston', 'America/Dawson_Creek', 'America/Fort_Nelson'],
 };
 
@@ -203,7 +210,8 @@ const PROVINCE_CLOCKS: Readonly<Record<string, readonly string[]>> = {
  * The instant of a scan in a province whose offset label holds on none of its clocks. Canada Post
  * labelled Winnipeg's scans -06:00 on 2026-10-30, while Manitoba was on -05:00, before it stayed on
  * -05:00 for good: the label put them after the moment they were first read, while Alberta's,
- * Ontario's and Québec's scans carried their own offsets. It labels some of British Columbia's
+ * Ontario's and Québec's scans carried their own offsets. Saskatchewan's arrivals and departures come
+ * labelled -07:00 in the same way, beside sorting scans on the -06:00 it keeps all year. It labels some of British Columbia's
  * sorting scans -05:00, which it shows hours after the instant that label gives, and others with
  * the -08:00 the province no longer keeps. The wall clock is read on the province's main clock. A
  * label that holds on one of its clocks, as in an hour a clock change repeats, stands. So does a UTC
@@ -381,13 +389,16 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     }
   }
   const latest = rows[0]!;
+  const staged = rows.flatMap(row => row.event.stage ?? []);
   const explicitReturn = latest.event.provider_leg === 'return';
   const currentReturn = explicitReturn || payload.returnedToSender === true;
   const summaryStage = canadaPostPackageStage(summary);
   const delivery = rows.find(row => row.event.stage === (currentReturn ? 'returned' : 'delivered'));
   const matchingDelivery = delivery?.event.time && latest.event.time === delivery.event.time
     && (latest === delivery || latest.proof) ? delivery : undefined;
-  let current: Stage | null = (latest.event.stage as Stage | undefined) ?? summaryStage;
+  // The summary calls a parcel in transit as soon as its recipient has chosen a delivery preference, before Canada Post has it.
+  const announced = summaryStage === 'in_transit' && staged.length > 0 && staged.every(stage => stage === 'registered');
+  let current: Stage | null = (latest.event.stage as Stage | undefined) ?? (announced ? 'registered' : summaryStage);
   let snapshot: 'delivery' | 'return' | null = null;
   if (currentReturn && !explicitReturn) {
     // A summary flag can announce a return before a return scan exists. Its
@@ -428,7 +439,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   // The tracking page labels this "Sender": the business account that shipped the parcel.
   // On a return label it names nobody as the sender: the parcel goes back to that account.
   const returnLabel = rows.some(row => RETURN_LABEL.has(row.event.provider_code!));
-  const sender = typeof payload.custNm === 'string' && !payload.custNm.includes('*') && !NO_ACCOUNT.test(payload.custNm.trim()) ? clean(payload.custNm, 160) : '';
+  const sender = typeof payload.custNm === 'string' && !payload.custNm.includes('*') && /[\p{L}\d]/u.test(payload.custNm) && !NO_ACCOUNT.test(payload.custNm.trim()) ? clean(payload.custNm, 160) : '';
   // The page's "Service type", in English.
   const service = clean(payload.productNmEn, 80);
   // The signature row beside the delivery scan names who signed.

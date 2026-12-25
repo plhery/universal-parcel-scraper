@@ -337,8 +337,10 @@ describe('Canada Post clock and estimate boundaries', () => {
     expect(times('BALWYN, AU', delivery, round(['2026-07-08', '07:40:00', '-05:00'], 'AU'),
       abroad('4600', 'Item has arrived at the delivery office in the destination country', ['2026-07-08', '06:10:00', '-04:00'], '3103', 'AU')))
       .toEqual(['2026-07-08T11:05:00+10:00', '2026-07-08T07:40:00+10:00', '2026-07-08T06:10:00+10:00']);
-    // A town named alone, or no destination: the label stays.
+    // A town named alone is on its own clock; an office no town is known by, or no destination, keeps the label.
     expect(times('HELENA, MT, US', abroad('0100', 'Item processed', ['2026-07-05', '15:24:00', '-05:00'], 'CHICAGO', 'US'))).toEqual(['2026-07-05T15:24:00-05:00']);
+    expect(times('HELENA, MT, US', abroad('0100', 'Item processed', ['2026-07-05', '15:24:00', '-05:00'], 'LOS ANGELES', 'US'))).toEqual(['2026-07-05T15:24:00-07:00']);
+    expect(times('HELENA, MT, US', abroad('0100', 'Item processed', ['2026-07-05', '15:24:00', '-05:00'], 'ISC FACILITY', 'US'))).toEqual(['2026-07-05T15:24:00-05:00']);
     expect(times('', round(['2026-07-07', '08:20:00', '-05:00']))).toEqual(['2026-07-07T08:20:00-05:00']);
     // Rows stored under any of Canada Post's labels are found by the wall clock they share.
     expect(sameInstantIdentityPolicy('canada-post')).toMatchObject({ storedSources: ['canada-post'], requireProviderCode: true, matchWallClock: true });
@@ -356,6 +358,9 @@ describe('Canada Post clock and estimate boundaries', () => {
       // Manitoba stays on -05:00 after 2026-10-31.
       scan('MB AFTER', 'MB', '2026-11-02', '01:00:00', '-06:00'),
       scan('AB RIGHT', 'AB', '2026-10-29', '02:52:39', '-06:00'),
+      // Saskatchewan keeps -06:00 all year, and Manitoba's clock at a few border towns.
+      scan('SK ARRIVAL', 'SK', '2026-12-08', '01:00:00', '-07:00'),
+      scan('SK BORDER', 'SK', '2026-07-30', '01:00:00', '-05:00'),
       // The hour Nova Scotia's clock repeats when it falls back, on its second pass.
       scan('NS REPEATED', 'NS', '2026-11-01', '01:30:00', '-04:00'),
       // A province where some places keep another clock keeps the label.
@@ -376,7 +381,8 @@ describe('Canada Post clock and estimate boundaries', () => {
     expect(times).toEqual({
       // On the runtime's clock for Manitoba, which time zone data before 2026e still turns back to -06:00.
       'MB SUMMER, MB': '2026-10-30T01:16:17-05:00', 'MB RIGHT, MB': '2026-10-30T02:16:17-05:00', 'MB AFTER, MB': isoTime('2026-11-02T01:00:00', 'America/Winnipeg')!.iso,
-      'AB RIGHT, AB': '2026-10-29T02:52:39-06:00', 'NS REPEATED, NS': '2026-11-01T01:30:00-04:00', 'ON CENTRAL, ON': '2026-07-30T01:00:00-05:00',
+      'AB RIGHT, AB': '2026-10-29T02:52:39-06:00',
+      'SK ARRIVAL, SK': '2026-12-08T01:00:00-06:00', 'SK BORDER, SK': '2026-07-30T01:00:00-05:00', 'NS REPEATED, NS': '2026-11-01T01:30:00-04:00', 'ON CENTRAL, ON': '2026-07-30T01:00:00-05:00',
       // On Vancouver's clock, which time zone data from 2026e keeps on -07:00 and earlier data turns back to -08:00.
       'BC EASTERN, BC': isoTime('2026-11-30T19:00:00', 'America/Vancouver')!.iso, 'BC STANDARD, BC': isoTime('2026-11-27T17:00:00', 'America/Vancouver')!.iso,
       'BC MOUNTAIN, BC': '2026-12-01T07:00:00-07:00', 'BC KOOTENAY, BC': '2026-07-30T10:00:00-06:00',
@@ -727,6 +733,15 @@ describe('Canada Post scan vocabulary', () => {
     expect(result.events?.[0]).not.toHaveProperty('stage');
   });
 
+  it('leaves a parcel announced when its recipient has only chosen a delivery preference', () => {
+    // Live shape: the summary says InTransit over nothing but the announcement and the preference.
+    const p = moving();
+    p.events = [scan('1225', 'Delivery preference - Deliver to post office', '2026-03-16'), scan('3000', 'Electronic information submitted by shipper', '2026-03-15')];
+    expect(parse(p, MOVING_NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Delivery preference - Deliver to post office' });
+    p.events.splice(1, 0, scan('0100', 'Item processed', '2026-03-15'));
+    expect(parse(p, MOVING_NUMBER)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it("reads the notice of a new delivery date on Ottawa's clock, whatever its place's label", () => {
     // Live shape: two notices written a minute or two after midnight in Ottawa came labelled -07:00 and -06:00.
     const p = moving();
@@ -789,6 +804,7 @@ describe('Canada Post scan vocabulary', () => {
     expect(parse(p).sender_name).toBe('Example Shop Ltd');
     p.custNm = 'EXA*** SHOP'; expect(parse(p)).not.toHaveProperty('sender_name');
     p.custNm = 42; expect(parse(p)).not.toHaveProperty('sender_name');
+    p.custNm = '.'; expect(parse(p)).not.toHaveProperty('sender_name');
     p.custNm = 'Adresse de Retour'; expect(parse(p)).not.toHaveProperty('sender_name');
   });
 
