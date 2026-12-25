@@ -136,8 +136,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   towns' states ("DENVER, CO", "OTTAWA, ON") and none places a town in Canada by the country's code.
   So is a smaller Canadian town's name there ("VERNON, CA" beside "DENVER, CO"), at its namesake
   in California where the reader knows one, unless another scan places the parcel in Canada.
-  "ONTARIO, CA" is the city in California on a parcel in the US and not in Canada, or beside another
-  town of California. The other way round, "RICHMOND,CA" on a parcel to Canada whose other scans write
+  "ONTARIO, CA" is the province on a parcel in Canada, or beside a scan in Canada, and the city in California
+  otherwise, also on a parcel to Canada where the scans beside it are in the US. The other way round, "RICHMOND,CA" on a parcel to Canada whose other scans write
   "VANCOUVER,CA" is in British Columbia, unless one of them is in the United States. Another written
   with "CA" is there only by a city of 100,000 people that Canada has no town of: OCK's "RICHMOND CA" beside
   "KENNEDY CA" and "TORONTO CA" is in British Columbia, beside "LOS ANGELES CA" in California.

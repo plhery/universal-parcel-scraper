@@ -72,6 +72,10 @@ describe('locatePlace', () => {
     expectPlace('WASHINGTON, MO 63090', { country: 'US', name: 'Washington', latitude: 38.56, longitude: -91.01 });
     expectPlace('Wyoming, MI, United States', { country: 'US', name: 'Wyoming', latitude: 42.91, longitude: -85.71 });
     expectPlace('Delaware, OH', { country: 'US', name: 'Delaware', latitude: 40.3, longitude: -83.07 });
+    expectPlace('WASHINGTON MO DISTRIBUTION CENTER', { country: 'US', name: 'Washington', latitude: 38.56, longitude: -91.01 });
+    // Not one whose name goes on.
+    expectPlace('Washington Park, IL', { country: 'US', name: 'Washington Park', latitude: 38.63, longitude: -90.09 });
+    expect(place('Washington Township, NJ', ['US'])).toMatchObject({ country: 'US', precision: 'country', region: 'NJ' });
     // On a parcel that may be in the US, a state names no town abroad, before a facility's words too:
     // a town the reader does not know keeps only the state.
     expect(place('HILLAH, NC', ['US'])).toMatchObject({ country: 'US', precision: 'country', region: 'NC' });
@@ -174,6 +178,14 @@ describe('locatePlace', () => {
     const at = (...locations: string[]) => placesForEvents(locations).map((found) => found && [found.country, found.region ?? found.name]);
     expect(at('OAKLAND, CA', 'ONTARIO, CA')).toEqual([['US', 'Oakland'], ['US', 'Ontario']]);
     expect(at('TORONTO, CA', 'ONTARIO, CA')[1]).toEqual(['CA', 'Canada']);
+    // The province on a parcel to Canada, unless the scans beside it are in the United States and none in Canada.
+    const toCanada = (...locations: string[]) => placesForEvents(locations, { destinationCountry: 'CA' }).map((found) => found && [found.country, found.name]);
+    expect(place('ONTARIO, CA', ['CA'])).toMatchObject({ country: 'CA', precision: 'country' });
+    expect(toCanada('MISSISSAUGA, ON', 'ONTARIO, CA', 'TORONTO, ON')[1]).toEqual(['CA', 'Canada']);
+    expect(at('MISSISSAUGA, ON', 'ONTARIO, CA', 'TORONTO, ON')[1]).toEqual(['CA', 'Canada']);
+    expect(toCanada('BUFFALO, NY', 'ONTARIO, CA', 'TORONTO, ON')[1]).toEqual(['CA', 'Canada']);
+    expect(toCanada('Shenzhen, CN', 'ONTARIO, CA', 'LOUISVILLE, KY', 'MISSISSAUGA, ON')[1]).toEqual(['US', 'Ontario']);
+    expect(place('ONTARIO, CA 91761', ['CA'])).toMatchObject({ country: 'US', name: 'Ontario' });
     // Georgia is the state on a parcel to the United States, and the country on one that may be there.
     expectPlace('Norcross, Georgia', { country: 'US', name: 'Norcross', latitude: 33.94, longitude: -84.21 }, ['US']);
     expect(place('Tbilisi, Georgia', ['US', 'GE'])).toMatchObject({ country: 'GE', name: 'Tbilisi' });

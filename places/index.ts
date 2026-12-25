@@ -1364,8 +1364,12 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         const adminMatch = admin.some((code) => adminCodes.includes(code) || ADMIN_CODES[place.country]?.[code] === place.admin1)
           || regions.some((region) => region.country === place.country && region.admin1 === place.admin1
             && (region.field !== fieldIndex || region.end <= phrase.start || region.start >= phrase.end));
-        // The state written after it keeps the town: "Washington, MO", "Delaware, OH".
-        const withState = fieldIndex === 0 && adminMatch;
+        // The state written after it keeps the town: "Washington, MO", "Delaware, OH". Not part of a longer name, "Washington
+        // Township, NJ", nor where the code is the region's own country and the parcel may be there: "ONTARIO, CA" on one to Canada.
+        const withState = fieldIndex === 0 && adminMatch
+          && !own.some((region) => region.country === trailing && region.country !== place.country && context.includes(region.country))
+          && fieldTokens[0]!.every((token) => (token.start >= phrase.start && token.end <= phrase.end) || FACILITY_WORDS.has(token.key)
+            || /^\d+$/.test(token.key) || admin.includes(token.key.toUpperCase()));
         if (named.length && !inside(named) && !withState && !(fieldIndex === 0 && namesake(named))
           && !(unbacked && place.thousands >= NAMESAKE_THOUSANDS)) continue;
         // Nor is a town outside the province the text states: SF Express's "CN Guangdong Province Shengli Industrial
@@ -1730,6 +1734,29 @@ function countryNamesake(index: number, locations: readonly (string | null | und
       && ((other.thousands ?? 0) < NAMESAKE_THOUSANDS || either(location))))) return null;
   const town = inCountry(text);
   return town?.place.country === code ? { ...town, text: true } : countryPlace(gazetteer(), code, true);
+}
+
+/**
+ * A region's name before a code that is its country's and also the state's of a town of that name: "ONTARIO, CA" is
+ * the province or the city in California. The nearest scans before and after it tell: the region's country where one
+ * is in it, else the town where one is in the state's country.
+ */
+function regionOrTown(index: number, locations: readonly (string | null | undefined)[], found: readonly (Located | null)[], carriers: readonly string[]): Located | null {
+  const text = locations[index]?.trim() ?? '';
+  const code = commaCode(text);
+  const data = gazetteer();
+  const own = found[index]?.place;
+  // A town of the region's own country is settled: "Hamburg, DE".
+  if (!code || !own || (own.country === code ? own.precision === 'city' : !ADMIN_CODES[own.country]?.[code])
+    || !data.regions.get(nameKey(text.slice(0, -2)))?.some((region) => region.country === code)) return null;
+  const around = [-1, 1].flatMap((step) => {
+    for (let at = index + step; at >= 0 && at < found.length; at += step) if (found[at] && locations[at]?.trim() !== text) return [found[at]!.place.country];
+    return [];
+  });
+  if (around.includes(code)) return own.country === code ? null : countryPlace(data, code, true);
+  const owner = around.find((country) => ADMIN_CODES[country]?.[code]);
+  const town = owner ? cachedPlace(text, [owner], carriers) : null;
+  return town?.place.country === owner && town?.place.precision === 'city' ? town : null;
 }
 
 /**
@@ -2286,7 +2313,7 @@ export function placesForEvents(
     ? codedPlaces.map((found, index) => writtenState(index, locations, codedPlaces, base, carriers)
       ?? stateNamesake(index, locations, codedPlaces, base, carriers) ?? found) : codedPlaces;
   const looked = written.map((found, index) => stateAlone(index, locations, written, base, destinationCountry)
-    ?? countryNamesake(index, locations, written, base, carriers) ?? sameTown(index, locations, written) ?? found);
+    ?? regionOrTown(index, locations, written, carriers) ?? countryNamesake(index, locations, written, base, carriers) ?? sameTown(index, locations, written) ?? found);
   // One that writes its towns' countries after them ("DUIVEN NL") writes them all so: an unknown town
   // "EXAMPLE TOWN LV" beside it is in Latvia, whatever countries the parcel is known to be in.
   if (!statesWritten && looked.some((found, index) => found?.place.precision === 'city' && writtenCountry(locations[index]) === found.place.country)) {
