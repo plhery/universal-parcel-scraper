@@ -5,8 +5,9 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, TOTAL_EXPRESS_API, TotalExpressTracker } from './adapter.js';
-import { normalizeTotalExpressNumber, parseTotalExpress, parseTotalExpressSearch, totalExpressWording } from './parser.js';
-import { statusMap, totalExpressStage } from './status.js';
+import { sameInstantIdentityPolicy } from './identity.js';
+import { normalizeTotalExpressNumber, parseTotalExpress, parseTotalExpressSearch } from './parser.js';
+import { statusMap, totalExpressStage, totalExpressWording } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 
@@ -172,6 +173,17 @@ describe('Total Express HTTP adapter', () => {
     expect(totalExpressWording('COLETA RECEBIDA COM NC NO CD DE: - ')).toBe('COLETA RECEBIDA COM NC NO CD');
     expect(totalExpressWording('COLETA RECEBIDA COM NC NO CD DE')).toBe('COLETA RECEBIDA COM NC NO CD');
     expect(totalExpressWording('Embarque em ponto de passagem - VDQ')).toBe('Embarque em ponto de passagem - VDQ');
+    expect(totalExpressWording('RECEBIDA E PROCESSADA NO CD - : HUB/MATRIZ')).toBe('RECEBIDA E PROCESSADA NO CD: HUB/MATRIZ');
+    expect(totalExpressWording('LOCALIDADE FORA DO PERIMETRO URBANO - - XXX')).toBe('LOCALIDADE FORA DO PERIMETRO URBANO - XXX');
+  });
+
+  it('keeps the row of a scan stored before its wording was tidied', () => {
+    const scan = (description: string) => ({ stage: 'in_transit', description, location: '', providerCode: '101' });
+    const matches = sameInstantIdentityPolicy.matches!;
+    for (const stored of ['RECEBIDA E PROCESSADA NO CD - : HUB/MATRIZ', 'COLETA RECEBIDA COM NC NO CD DE']) {
+      expect(matches(scan(totalExpressWording(stored)), scan(stored)), stored).toBe(true);
+    }
+    expect(matches(scan('RECEBIDA E PROCESSADA NO CD: SGE'), scan('RECEBIDA E PROCESSADA NO CD - : HUB/MATRIZ'))).toBe(false);
   });
 
   it('counts a shipment only when it names the AWB asked', () => {

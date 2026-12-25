@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { clean } from '../../core/transport/text.js';
 
 /**
  * Total Express's status ids (`statid`), which its tracking page labels from
@@ -139,6 +140,19 @@ const GAPS: ReadonlyMap<string, string> = new Map([
   ['154', 'The record closed, after a delivery, a return or a loss the history already shows.'],
   ['155', 'The record closed, after a delivery, a return or a loss the history already shows.'],
 ]);
+
+/**
+ * A scan's wording without the empty separators the tracker leaves around a
+ * base's code: `RECEBIDO CD DE: - - SGE` reads `RECEBIDO CD DE: SGE`,
+ * `NO CD - : HUB/MATRIZ` reads `NO CD: HUB/MATRIZ`, and `TRANSFERENCIA PARA:`
+ * with no base reads `TRANSFERENCIA PARA`. A wording that ends where the base
+ * goes, `COLETA RECEBIDA COM NC NO CD DE`, reads without its `DE` when no base
+ * follows.
+ */
+export function totalExpressWording(value: string): string {
+  return clean(value).replace(/\s*[-:](?:\s*[-:])+\s*/g, (run) => run.includes(':') ? ': ' : ' - ')
+    .replace(/[\s:-]+$/, '').replace(/\s+DE$/i, '');
+}
 
 /** The stage Total Express's status ids give a scan. */
 export function totalExpressMappedStage(code: string): Stage | undefined {

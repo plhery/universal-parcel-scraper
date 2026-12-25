@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { TOTAL_EXPRESS_WAY_BACK, totalExpressStage } from './status.js';
+import { TOTAL_EXPRESS_WAY_BACK, totalExpressStage, totalExpressWording } from './status.js';
 
 export const PROVIDER = 'Total Express';
 // A long history is under twenty kilobytes.
@@ -36,17 +36,6 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   if (value === null || value === undefined) return '';
   if (typeof value !== 'string') throw new SchemaError(PROVIDER, `Total Express returned an invalid ${key}`);
   return clean(value, maxLength);
-}
-
-/**
- * A scan's wording without the empty separators the tracker leaves around a
- * base's code: `RECEBIDO CD DE: - - SGE` reads `RECEBIDO CD DE: SGE`, and
- * `TRANSFERENCIA PARA:` with no base reads `TRANSFERENCIA PARA`. A wording
- * that ends where the base goes, `COLETA RECEBIDA COM NC NO CD DE`, reads
- * without its `DE` when no base follows.
- */
-export function totalExpressWording(value: string): string {
-  return clean(value).replace(/\s*:(?:\s*[-:])+\s*/g, ': ').replace(/[\s:-]+$/, '').replace(/\s+DE$/i, '');
 }
 
 /**

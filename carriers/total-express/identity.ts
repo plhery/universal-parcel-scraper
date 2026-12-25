@@ -1,4 +1,5 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
+import { totalExpressWording } from './status.js';
 
 const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -10,11 +11,11 @@ function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
 }
 
 // Total Express's wall clocks state no zone, so a scan a better deduced zone
-// re-dates takes over its row by wall clock. A scan stored with a "DE" where
-// its base goes keeps its row once worded without it.
+// re-dates takes over its row by wall clock. A scan stored with a "DE" or an
+// empty separator where its base goes keeps its row once worded without it.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'total-express', storedSources: ['total-express'], requireProviderCode: false,
   matchEachScan: true, matchWallClock: true,
   matches: (incoming, stored) => sameScan(incoming, stored)
-    || sameScan(incoming, { ...stored, description: stored.description.trim().replace(/\s+DE$/i, '') }),
+    || sameScan(incoming, { ...stored, description: totalExpressWording(stored.description) }),
 };

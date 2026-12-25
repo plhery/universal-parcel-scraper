@@ -31,7 +31,8 @@ itself, or hands some to Correios. Tracked through the API its tracking page rea
 - A scan's description is its own Portuguese wording, `statusDescricao`, such as
   `TRANSFERENCIA PARA: SGE`, without the empty separators the tracker leaves around a base's
   code. A wording that ends where a base's code goes, `… NO CD DE` with no code, drops that
-  `DE`, and its [identity policy](identity.ts) lets it take over the row stored with it. Those three-letter codes name Total Express's bases rather than places, so scans have no
+  `DE`. The [identity policy](identity.ts) lets a scan so tidied take over the row stored before.
+  Those three-letter codes name Total Express's bases rather than places, so scans have no
   location. The page shows a friendlier message per milestone instead; the adapter keeps neither
   those messages nor the milestone names.
 - The status id, `statid`, stages a scan. The ids and their labels come from the list the page
