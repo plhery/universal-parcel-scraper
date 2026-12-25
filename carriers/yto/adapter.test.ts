@@ -135,6 +135,22 @@ describe('YTO domestic parser', () => {
     expect(policy.matches!(row('Picked up', '', '310'), row('Picked up', '示例市', '310'))).toBe(false);
   });
 
+  it('tells neither the point a parcel has left nor who signed before it moved on', () => {
+    const value = fixture();
+    const rows = value[0].waybillProcessInfo;
+    const [signed, stored] = rows;
+    const at = (row: object, opTime: string, fields: object = {}) => ({ ...row, opTime, ...fields });
+    // Taken out of the locker by the courier, then signed for elsewhere without a name.
+    rows.splice(0, 1, at(signed, '2026-01-04 18:00:00', { description: '您的快件已签收。' }), at(stored, '2026-01-04 11:00:00', { opCode: '756', opName: '小件员取出', description: '快递员正在处理中' }));
+    const moved = parseYto(value, NUMBER);
+    expect(moved).toMatchObject({ current_stage: 'delivered' });
+    expect(moved).not.toHaveProperty('pickup_point');
+    rows.splice(2, 0, signed);
+    const again = parseYto(value, NUMBER);
+    expect(again.events?.slice(0, 4).map(event => event.stage)).toEqual(['delivered', 'in_transit', 'delivered', 'ready_for_pickup']);
+    for (const field of ['signed_by', 'pickup_point']) expect(again).not.toHaveProperty(field);
+  });
+
   it('names the point of a waiting or collected parcel in each form its sentence takes', () => {
     const value = fixture();
     const [signed, stored] = value[0].waybillProcessInfo;

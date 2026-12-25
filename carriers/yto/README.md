@@ -29,7 +29,7 @@ A scan shows its short operation label and depot. The website's expanded descrip
 whole beside it, without YTO's hotline, as `original_description`; it names the courier who
 collected or delivers the parcel with their phone, who signed (`signed_by`) and the station or
 locker where the parcel waits (`pickup_point`), with its address when the waiting scan gives one:
-the delivery's own scan names the point again without it. A round's label is followed by its courier:
+the delivery's own scan names the point again without it. Both end once the parcel moves on. A round's label is followed by its courier:
 "Out for delivery (<name>, <phone>)", who is also `courier_name` and `courier_phone`. A round can open with its site and courier
 ("【<site>】的<name>（<phone>）正在为您派件") and then say what YTO's couriers' own numbers
 ("专属号码") look like: that is no name.

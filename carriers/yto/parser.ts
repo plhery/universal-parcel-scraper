@@ -68,6 +68,8 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     // And a signature can be a forwarder's warehouse done with that check-in, which sends the parcel on.
     const sentOn = mapped?.stage === 'delivered' && !returning && ytoSentOn(details);
     const stage = checkedIn || sentOn ? 'in_transit' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
+    // A parcel that moves on leaves its point, and a signature before that is an earlier leg's.
+    if (stage === 'accepted' || stage === 'in_transit' || stage === 'out_for_delivery') signer = pickup = '';
     if (stage === 'delivered') {
       signer = ytoSigner(details) || signer;
       // The wait's own scan can give the address, which this one never does.
