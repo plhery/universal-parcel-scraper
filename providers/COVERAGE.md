@@ -315,4 +315,6 @@ about an XYL-Ships parcel: they relay only the rows its route template writes, w
 holds back as written ahead, so no parcel kept a row of theirs. Nor about an Onlog Express
 parcel: Ship24 and 17TRACK do not list the carrier, and neither had history for a parcel Onlog
 tracks. Ship24 is not asked about a GZYL parcel: it returned none of their histories, while
-17TRACK answered for most of the same parcels.
+17TRACK answered for most of the same parcels. This evidence is about the numbers
+these carriers issue. A number that has none of their shapes was filed under the wrong carrier,
+and the providers are asked about it as usual.
