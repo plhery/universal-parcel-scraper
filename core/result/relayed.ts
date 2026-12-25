@@ -29,7 +29,7 @@ const SIGNERS = [
   /】\s*[，,]\s*(\p{Script=Han}{2,4})\s+已签收/u, /已被\s+(\p{Script=Han}{2,4})\s+签收/u,
 ];
 // A signature by the parcel's sender is its return; a word for anyone or no one, a count of pieces, a mark or a picture names nobody.
-const NOBODY = /^(?:您的|快件|包裹|货物|邮件|寄件人|发件人|发件方|发货人|商家|卖家|退回|他人|客户|用户|收件人|已|正常|由|凭|无$|未知|待确认|自提$|全部|详见|共?\s*\d+\s*[件箱票板托包袋]|null$|n\/a$)|派送|派件|图片|照片|\d{7}/iu;
+const NOBODY = /^(?:您的|快件|包裹|货物|邮件|寄件人|发件人|发件方|发货人|商家|卖家|退回|他人|客户|用户|收件人|已|正常|由|凭|入[仓库]|无$|未知|待确认|自提$|全部|详见|共?\s*\d+\s*[件箱票板托包袋]|null$|n\/a$)|派送|派件|图片|照片|\d{7}/iu;
 
 /** Who took a delivered parcel, as a sentence of a courier in China names them: a person, 本人 for the recipient, a desk or a shop. */
 export function namedSigner(sentence: string): string {
