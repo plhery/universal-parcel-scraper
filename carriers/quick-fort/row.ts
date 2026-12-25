@@ -12,7 +12,8 @@ const POSTCODE_TOWN = /^(\d{3,6}) (\p{L}[\p{L}\p{M}'’-]*(?: [\p{L}\p{M}'’-]+
 
 /** A comma-separated place, its names first and its postcode before the country's or the only code; undefined when it holds no code or postcode, or a part of no place. */
 function placeOf(text: string): string | undefined {
-  const parts = text.split(',').map(part => part.trim()).filter(Boolean)
+  // "ALL" stands for an area not given, as on JETSPEED's rows.
+  const parts = text.split(',').map(part => part.trim()).filter(part => part && part !== 'ALL')
     .flatMap(part => POSTCODE_TOWN.exec(part)?.slice(1) ?? [part]);
   if (!parts.some(part => POSTCODE.test(part) || CODE.test(part))) return undefined;
   if (!parts.every(part => POSTCODE.test(part) || CODE.test(part) || NAME.test(part))) return undefined;
