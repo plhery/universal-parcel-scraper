@@ -33,6 +33,8 @@ Macedonia, through the lookup its tracking page on posta.com.mk makes.
 - The service writes its notes in Latin letters with some replaced by symbols, `~` or `!` for č,
   `{` for š and `}` for ḱ. Results show the letters, from this adapter and from an aggregator that
   relays the notes. Office names stay as written. The page shows a delivered item's note in Cyrillic.
+- The sending post can take an item in, bring it to its outward office and bag it within a minute.
+  Such rows are put in that order, since the reply has none.
 - An arrival at an inward office of exchange gives the destination country.
 - For some items the service gives a delivery record instead of scans, which reads as known
   without history. Beside scans, the record gives the recipient's name and address. Newer delivery

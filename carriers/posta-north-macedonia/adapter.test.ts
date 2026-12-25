@@ -63,9 +63,9 @@ describe('Pošta na Severna Makedonija tracking adapter', () => {
       ['2026-06-03T09:05:00', 'Primerovo IO', 'Vo Posta', 'in_transit'],
       // A row the reply lists twice is kept once.
       ['2026-06-02T08:25:00', 'North Macedonia', 'Pristignata vo Naizmeni!na po{ta (Vlez)', 'in_transit'],
-      // Rows at one clock keep the reply's order.
-      ['2026-05-27T10:49:00', 'Germany', 'Pristignata vo Naizmeni!na po{ta (Izlez)', 'in_transit'],
+      // The reply has no set order: of one minute, the bag is the newest and the sender's hand-over the oldest.
       ['2026-05-27T10:49:00', 'Germany', 'Pratkata e stavena vo vre}a (Izlez)', 'in_transit'],
+      ['2026-05-27T10:49:00', 'Germany', 'Pristignata vo Naizmeni!na po{ta (Izlez)', 'in_transit'],
       ['2026-05-27T10:49:00', 'Germany', 'Pratkata se prima od Ispra}a~', 'accepted'],
     ]);
     // No clock carries an offset the service never gave.
@@ -93,7 +93,7 @@ describe('Pošta na Severna Makedonija tracking adapter', () => {
     const { result } = await tracker.track({ number: DELIVERED, carrier: 'posta-north-macedonia' }, { budgetMs: 3000 });
     expect(result.last_status_text).toBe('Isporačana');
     expect(result.events.map(({ description }) => description)).toEqual(['Isporačana', 'Za Dost./ Ispor.', 'Vo Posta', 'Vo Posta',
-      'Pristignata vo Naizmenična pošta (Vlez)', 'Pristignata vo Naizmenična pošta (Izlez)', 'Pratkata e stavena vo vreḱa (Izlez)', 'Pratkata se prima od Ispraḱač']);
+      'Pristignata vo Naizmenična pošta (Vlez)', 'Pratkata e stavena vo vreḱa (Izlez)', 'Pristignata vo Naizmenična pošta (Izlez)', 'Pratkata se prima od Ispraḱač']);
     for (const { description, stage } of result.events) expect(statusMap.stage(null, normalizeStatusWording(description!)), description).toBe(stage);
     const row = (description: string) => ({ providerCode: '', stage: 'in_transit', description, location: 'DE330' });
     for (const source of ['posta-north-macedonia', 'unknown']) {
