@@ -171,8 +171,8 @@ describe('JCEX HTTP adapter', () => {
       // JCEX lists its handover first and files it as delivered.
       ['2026-10-17T14:47:28', 'Delivered_Other', 'in_transit', 'Exampleville, FR, 00000'],
       ['2026-10-17T07:47:40', 'InTransit_Other', 'in_transit', null],
-      ['2026-10-16T22:22:29+08:00', 'InTransit_Departure', 'in_transit', 'SH, CN'],
-      ['2026-10-09T09:14:17+08:00', 'InTransit_Departure', 'in_transit', 'SH, CN'],
+      ['2026-10-16T22:22:29+08:00', 'InTransit_Departure', 'in_transit', 'CN'],
+      ['2026-10-09T09:14:17+08:00', 'InTransit_Departure', 'in_transit', 'CN'],
       ['2026-10-07T19:55:12+08:00', 'InTransit_PickedUp', 'accepted', 'GUANG ZHOU'],
       ['2026-10-06T10:21:14+08:00', 'InfoReceived', 'registered', null],
       // Colissimo's announcement, at the time JCEX received the order on France's clock.
@@ -385,7 +385,7 @@ describe('JCEX HTTP adapter', () => {
       ['2026-09-20T15:40:31+01:00', 'Batch delivery to carrier', null],
       ['2026-09-18T12:05:00+01:00', 'Port of destination - Arrival', null],
       // A scan JCEX words again on Beijing's clock under the bare country code keeps the source's words.
-      ['2026-09-17T23:30:00+08:00', 'Port of departure - Departure', 'SH, CN'],
+      ['2026-09-17T23:30:00+08:00', 'Port of departure - Departure', 'CN'],
       // The partner prints its label seconds after JCEX takes the order in.
       ['2026-09-16T14:10:02Z', label, null],
       ['2026-09-16T22:09:56+08:00', 'Processing information input', null],
@@ -410,14 +410,14 @@ describe('JCEX HTTP adapter', () => {
     expect(descriptions).not.toContain('Synthetic reworded scan');
   });
 
-  it('shows a row at the town its words begin with, not at JCEX\'s own office, and none for a place that names none', () => {
+  it('shows a row at the town its words begin with, else at China, not at JCEX\'s own office, and none for a place that names none', () => {
     const shown = (words: string, location: string) => parseJcex(changed('relayed', (content) => {
       const departure = content.trackDetails.find((row) => row.eventDetailEn === 'Port of departure - Departure')!;
       content.trackDetails.push({ ...departure, eventDetailEn: words, eventDetailCn: words, location });
     }), RELAYED, Date.parse('2026-10-01T00:00:00Z')).events!.find((event) => event.description === words)?.location;
     expect(shown('深圳市 , 邮件离开【示例营业部】,正在发往【示例中心】', 'SH, CN')).toBe('深圳市');
     expect(shown('深圳市, 邮件离开处理中心【深圳市】', 'SHEN ZHEN')).toBe('SHEN ZHEN');
-    expect(shown('Example step', 'SH, CN')).toBe('SH, CN');
+    expect(shown('Example step', 'SH, CN')).toBe('CN');
     for (const none of ['Departure station', 'Port of destination']) expect(shown('Example step', none)).toBeUndefined();
   });
 
@@ -822,6 +822,9 @@ describe('JCEX HTTP adapter', () => {
     expect(policy?.matches?.(partner, { ...partner, location: ';IL;;-06:00' })).toBe(true);
     expect(policy?.matches?.({ ...partner, location: 'Example Town, IL, US' }, { ...partner, location: 'Example Town;IL;;-05:00' })).toBe(true);
     expect(policy?.matches?.(partner, { ...partner, location: 'IL' })).toBe(true);
+    // So is one stored at JCEX's own office, shown at China.
+    const office = { stage: 'in_transit', description: 'Export Released', location: 'CN', providerCode: 'InTransit_Other' };
+    expect(policy?.matches?.(office, { ...office, location: 'SH, CN' })).toBe(true);
     // So is one stored with the partner's mark after its words.
     expect(policy?.matches?.(partner, { ...partner, description: 'Out for Delivery;WC;', location: ';IL;;-06:00' })).toBe(true);
     // A row stored in both languages is the scan shown in English.

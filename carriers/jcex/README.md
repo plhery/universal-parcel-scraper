@@ -97,9 +97,9 @@ Tracked through the lookup its tracking page makes.
   - the landing and the release as two lines word them ("Flight arrival", "Shipment arrived at
     airport", "Customs clearance has been completed", "Custom clearance completed"), with the
     customs steps at the same place.
-- A partner's row can carry JCEX's own Shanghai office (`SH, CN`) while its words begin with another
-  town ("深圳市 , 邮件离开…"): it is shown at that town. "Departure station" and "Port of destination"
-  name no place and are left out.
+- JCEX writes its own Shanghai office (`SH, CN`) on rows of parcels that never pass there: such a row
+  is shown at the town its words begin with ("深圳市 , 邮件离开…"), else at China. "Departure station"
+  and "Port of destination" name no place and are left out.
 - A US delivering partner can write all its rows on one clock, which JCEX gives every one of
   them, from Nevada to New Jersey. When some of those places keep that offset, the reply lists
   the rows newest first on it, and their places' own clocks would put a row after one listed

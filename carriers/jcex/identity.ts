@@ -1,5 +1,5 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
-import { jcexPlace, shownPlace } from './place.js';
+import { jcexPlace, readerPlace, shownPlace } from './place.js';
 import { jcexEnglish } from './status.js';
 import { subStatusWords, withoutPartnerMark } from './wording.js';
 
@@ -10,9 +10,9 @@ const wording = (scan: SameInstantScan) => shownWords(subStatusWords(withoutPart
 /**
  * A scan's place for comparison: without its postcode, which a row stored earlier leaves out, or the
  * country after a state, and a delivering partner's place stored as JCEX writes it with its offset,
- * "TOWN;ST;;-05:00", read as "TOWN, ST, US".
+ * "TOWN;ST;;-05:00", read as "TOWN, ST, US". JCEX's own office, stored as written, is the country shown for it.
  */
-const place = (scan: SameInstantScan): string => jcexPlace(shownPlace(scan.location.trim())).replace(/^([A-Z]{2}), US$/, '$1');
+const place = (scan: SameInstantScan): string => readerPlace(jcexPlace(shownPlace(scan.location.trim()))).replace(/^([A-Z]{2}), US$/, '$1');
 
 /** One scan read twice: the same wording and place, and codes that agree when both carry one. */
 function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
