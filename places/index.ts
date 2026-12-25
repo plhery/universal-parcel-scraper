@@ -1170,7 +1170,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const threeLetters = !country && !trailing ? COUNTRY_CODES.get(/,\s*([A-Z]{3})$/.exec(rest)?.[1] ?? '') : undefined;
   if (threeLetters) hinted.unshift(threeLetters);
   const codeNames = threeLetters
-    ?? (!country && end?.[1] && context.length && hinted[0] === trailing && !writtenStateCountry(data, trailing, context) ? trailing : undefined);
+    ?? (!country && trailing && end?.[1] && context.length && hinted[0] === trailing && !writtenStateCountry(data, trailing, context) ? trailing : undefined);
   for (const match of rest.matchAll(/\b([A-Z]{2,3})\b/g)) admin.push(match[1]!);
   // An Australian state's three letters in title case as a field of their own, as a provider relays Australia
   // Post's places: "Ipswich, Qld" is in Queensland as "Ipswich, QLD" is.
