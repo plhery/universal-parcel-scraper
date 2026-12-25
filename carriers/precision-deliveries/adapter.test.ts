@@ -107,6 +107,16 @@ describe('Precision Deliveries HTTP adapter', () => {
     expect(manifested).not.toHaveProperty('last_update_local');
   });
 
+  it('leaves out the sorting machine’s rows, as the page does', () => {
+    const plain = parsePrecision(fixture('in-transit'), IN_TRANSIT);
+    const sorted = parsePrecision(changed('in-transit', (parcel) => {
+      const newest = parcel.scanevents.at(-1)!;
+      parcel.scanevents.push({ ...newest, status: 'SCANSORT_NA', publicstatus: 'ScanSort - NA' },
+        { ...newest, status: 'SCANSORT_EXCEPTION', publicstatus: '', statusdesc: 'SCANSORT_EXCEPTION' });
+    }), IN_TRANSIT);
+    expect(sorted).toEqual(plain);
+  });
+
   it('keeps a clock without a Canadian offset as the page shows it, reads UTC without the page’s clock, and rejects one it cannot read', () => {
     const clocks = (change: (row: Row) => void) => parsePrecision(changed('in-transit', (parcel) => change(parcel.scanevents.at(-1)!)), IN_TRANSIT).events![0]!;
     expect(clocks((row) => { row.scandatetimelocal = '2026-07-03 14:15:40'; })).toMatchObject({ local_time: '2026-07-03T14:15:40' });

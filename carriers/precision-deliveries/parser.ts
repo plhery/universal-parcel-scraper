@@ -22,6 +22,8 @@ const MAX_OFFSET = -150;
 // The codes the page's table files under returns: a parcel under one has no expected day on the page.
 const RETURNS: ReadonlySet<string> = new Set(['RETURN_TO_TERMINAL', 'RETURNS_OUTBOUND', 'RETURNS_RECEIVED', 'RETURNS_DELIVERED']);
 const ROUND: ReadonlySet<string | undefined> = new Set(['accepted', 'in_transit', 'out_for_delivery']);
+// A sorting machine's own row, "ScanSort - NA" or "SCANSORT_EXCEPTION", which the page leaves out of its table.
+const SORTER = /^scansort/i;
 const KILOGRAMS: Readonly<Record<string, number>> = { L: 0.45359237, K: 1 };
 const MAX_ITEMS = 20;
 const MAX_ROWS = 500;
@@ -176,7 +178,7 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Precision Deliveries returned an invalid scan');
     const scan = projectRow(row);
-    if (seen.has(scan.key)) continue;
+    if (seen.has(scan.key) || SORTER.test(scan.event.description!)) continue;
     seen.add(scan.key);
     scans.push(scan);
   }
