@@ -46,6 +46,8 @@ export type TrackingByNosCarrier = {
   notFound: readonly string[];
   /** Rows keep their wall clocks, for a tracker whose rows' clock no reply has established; else Beijing time. */
   wallClocks?: true;
+  /** A row's wording and place, for a tracker that writes them otherwise than the system's others; else `linhanScan`. */
+  scan?: (content: string) => { description: string; location: string };
 };
 
 /** An optional text field; anything but a string is a changed reply. */
@@ -87,7 +89,7 @@ function projectRow(carrier: TrackingByNosCarrier, row: Record<string, unknown>)
   const { provider } = carrier;
   if (typeof row.content !== 'string') throw new SchemaError(provider, `${provider} returned a scan without wording`);
   // The page writes a row's content as HTML; a row abroad can open with its town, state and ZIP code.
-  const { description, location } = linhanScan(row.content);
+  const { description, location } = (carrier.scan ?? linhanScan)(row.content);
   if (!description) throw new SchemaError(provider, `${provider} returned a scan without wording`);
   const clock = text(provider, row, 'create_time', 32);
   const staged = carrier.stage(linhanWords(description));

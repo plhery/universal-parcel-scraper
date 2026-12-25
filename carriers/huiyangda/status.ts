@@ -1,9 +1,11 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { textFromHtml } from '../../core/transport/text.js';
 import { CTTYEX_NOT_FOUND, cttyexMappedStage } from '../cttyex/status.js';
+import { linhanScan, linhanWords } from '../linhan/scan.js';
 
-// The tracker can write the destination's town in lower case, which the parser does not take for a place, so the town
-// stays in the wording: "Arrive <town>, at the sorting and distribution center", "<town>, package is on the way", and
+// The tracker can write the destination's town in lower case, which the system's reader does not take for a place:
+// "Arrive <town>, at the sorting and distribution center", "<town>, package is on the way", and
 // "<town>, <postcode>, Delivered". The map reads such a row by the system's wording after the
 // town; the town recorded as "…" reads the same.
 const ARRIVE_TOWN = /^(arrive) [^,]{1,80}, (at .+)$/u;
@@ -21,6 +23,32 @@ function withoutTown(wording: string): string {
 export function huiyangdaMappedStage(wording: string): Stage | undefined {
   const key = normalizeStatusWording(wording);
   return cttyexMappedStage(key) ?? cttyexMappedStage(withoutTown(key));
+}
+
+// The town at the start of a row or after "Arrive", with the postcode written before it.
+const LOWER_TOWN = /^((?:arrive )?(?:\d{4,6} )?)(\p{Ll}[\p{L}\p{M} .'’()-]{1,79})(?=,)/iu;
+// Words of a scan, which no town's name holds.
+const SCAN_WORDS = /\b(?:package|parcel|shipment|item|order|goods|flight|customs|carrier|delivery)\b/i;
+// The words a town's name keeps small: "Palma de Mallorca".
+const SMALL = new Set(['a', 'al', 'am', 'an', 'da', 'de', 'dei', 'del', 'della', 'der', 'des', 'di', 'do', 'dos', 'du', 'e', 'el', 'en', 'i', 'im',
+  'la', 'las', 'le', 'les', 'lo', 'los', 'sur', 'und', 'upon', 'van', 'von', 'y']);
+
+/** A town in capitals and small letters, which the tracker wrote in small ones alone. */
+const capitalized = (town: string): string => town.replace(/(?<![\p{L}\p{M}])[\p{L}\p{M}]+/gu, (word, index: number) =>
+  (index && SMALL.has(word) ? word : `${word[0]!.toUpperCase()}${word.slice(1)}`));
+
+/**
+ * A row's wording and place. A town in lower case is the place too, when what follows it is one of the system's own
+ * wordings; any other text before a comma stays in the words.
+ */
+export function huiyangdaScan(content: string): { description: string; location: string } {
+  const scan = linhanScan(content);
+  if (scan.location) return scan;
+  const written = textFromHtml(content, 300);
+  const town = LOWER_TOWN.exec(written)?.[2];
+  if (!town || town !== town.toLowerCase() || SCAN_WORDS.test(town)) return scan;
+  const placed = linhanScan(written.replace(LOWER_TOWN, (_all, before: string, name: string) => `${before}${capitalized(name)}`));
+  return placed.location && cttyexMappedStage(normalizeStatusWording(linhanWords(placed.description))) ? placed : scan;
 }
 
 /** A scan's stage: the map, else the shared wording rules, else nothing. */

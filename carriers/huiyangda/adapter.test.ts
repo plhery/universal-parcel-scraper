@@ -5,7 +5,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
-import { statusMap } from './status.js';
+import { huiyangdaScan, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // A made-up number, and the tracker's answer for it.
@@ -35,14 +35,15 @@ describe('Huiyangda International Logistics', () => {
   });
 
   it('stages the last mile by the system’s wording when the tracker leaves the town in lower case at its start', async () => {
-    const rows = [['2026-03-12 17:52:08', 'sample town, 00000, Delivered'], ['2026-03-09 01:01:21', 'sample town, package is on the way'],
-      ['2026-03-05 02:41:33', 'sample town, Leaving the sorting center'], ['2026-03-04 14:45:38', 'Arrive sample town, at the sorting and distribution center'],
-      ['2026-03-02 11:48:54', 'Leave the processing center and transport to sample town processing center']];
+    const rows = [['2026-03-13 16:25:10', 'sample town, 00000, Delivered'], ['2026-03-10 02:14:37', 'sample town, package is on the way'],
+      ['2026-03-06 03:08:15', 'sample town, Leaving the sorting center'], ['2026-03-05 13:20:44', 'Arrive sample town, at the sorting and distribution center'],
+      ['2026-03-03 10:31:02', 'Leave the processing center and transport to sample town processing center']];
     const found = JSON.stringify([{ no: UNKNOWN, status: '运输途中', fromCountry: '中国', toCountry: '西班牙', lastDetail: '', updateTime: '',
       details: rows.map(([time, content]) => ({ create_time: time, content })) }]);
     const result = await adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(reply(found)))).track({ number: UNKNOWN });
     expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([['delivered', 'carrier_map'],
       ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map']]);
+    expect(result.events?.map((event) => event.location)).toEqual(['Sample Town, 00000', 'Sample Town', 'Sample Town', 'Sample Town', undefined]);
     expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map' });
     for (const [description, stage] of [['Arrive sample town, at the sorting and distribution center', 'in_transit'],
       ['sample town, package is on the way', 'in_transit'], ['sample town, , Delivered', 'delivered'], ['sample town, 00000, Delivered', 'delivered']] as const) {
@@ -51,6 +52,21 @@ describe('Huiyangda International Logistics', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     // A wording the system does not know stays unread after a town too.
     expect(statusMap.stage(null, 'sample town, sample note')).toBeUndefined();
+  });
+
+  it('takes the town a last-mile row opens with in lower case for its place, with the postcode beside it', () => {
+    for (const [content, description, location] of [
+      ['sample del town, 00000, Delivered', 'Delivered', 'Sample del Town, 00000'],
+      ['00000 sample town, , Delivered', 'Delivered', 'Sample Town, 00000'],
+      ['00000 sample town, package is on the way', 'package is on the way', 'Sample Town, 00000'],
+      ['sample town, Leaving the sorting center', 'Leaving the sorting center', 'Sample Town'],
+      ['Arrive sample town, at the sorting and distribution center', 'Arrive at the sorting and distribution center', 'Sample Town'],
+      ['Sample Town, package is on the way', 'package is on the way', 'Sample Town'],
+      // No town: the words stay whole.
+      ['sample town, sample note', 'sample town, sample note', ''],
+      ['package received, package is on the way', 'package received, package is on the way', ''],
+      ['Leave the processing center and transport to sample town processing center', 'Leave the processing center and transport to sample town processing center', ''],
+    ] as const) expect(huiyangdaScan(content), content).toEqual({ description, location });
   });
 
   it('reads a moved route as a transport failure, never as not found', async () => {
