@@ -112,7 +112,7 @@ export function parseEmileTrackingXml(xml: string, rawNumber: string): CarrierRe
       .filter((note) => /[\p{L}\p{N}]/u.test(note) && note.toLowerCase() !== description.toLowerCase());
     // The waybill label embeds the upstream reference. Keep the milestone alone.
     // Phone numbers and proof images are omitted.
-    const label = /^waybill generated for [a-z0-9]+$/i.test(description) ? 'Waybill Generated' : description;
+    const label = /^waybill generated for [a-z0-9]+(?:-[a-z0-9]+)*$/i.test(description) ? 'Waybill Generated' : description;
     const event: CarrierEvent = { description: notes.length ? `${label} (${notes.join('; ')})` : label,
       ...clock(scalar(scan, 'date'), scalar(scan, 'time_zone')), ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };

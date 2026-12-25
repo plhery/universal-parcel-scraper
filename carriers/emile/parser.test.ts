@@ -21,6 +21,8 @@ describe('Emile tracking XML', () => {
     expect(result.events?.[5]).toMatchObject({ location: 'Synthetic City, ON', stage: 'in_transit' });
     const serialized = JSON.stringify(result);
     for (const value of ['PRIVATE', 'proof.invalid', 'PX000000000001CN']) expect(serialized).not.toContain(value);
+    // A reference in two parts goes with the label too.
+    expect(parse(fixture().replace('for PX000000000001CN', 'for ZZ-0000001')).events?.at(-1)?.description).toBe('Waybill Generated');
     // The courier and where the parcel was left follow the milestone, whose stage is read without them.
     expect(result.events?.map(event => event.description)).toEqual(['DELIVERED (FRONT PORCH)', 'OUT FOR DELIVERY (SAMPLE DRIVER)',
       'OUTBOUND SCANNED (SAMPLE DRIVER)', 'ORDER SORTED', 'Delivery task assigned (SAMPLE DRIVER)', 'Arrived at the transit hub', 'Waybill Generated']);
