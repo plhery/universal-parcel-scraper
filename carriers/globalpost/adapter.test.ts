@@ -261,7 +261,9 @@ describe('GlobalPost adapter', () => {
     expect(times(fixture('delivered').replaceAll('Sampleton CA', 'Sampleton').replace(/(Label Created\t+<\/div>)/, '$1<div class="city">SAMPLETON,OH</div>'), DELIVERED))
       .toBe(0);
     // Midnight sharp is where the page puts a day without its time.
-    expect(parseGlobalpost(changed('delivered', '12:05 am', '12:00 am'), DELIVERED).events![4]).toMatchObject({ local_time: '2026-02-27T00:00:00' });
+    const day = parseGlobalpost(changed('delivered', '12:05 am', '12:00 am'), DELIVERED).events![4]!;
+    expect(day).toMatchObject({ local_time: '2026-02-27', description: 'Departed GlobalPost Facility' });
+    expect(day.time).toBeUndefined();
     // A clock the zone skips when summer time starts.
     const skipped = parseGlobalpost(fixture('delivered').replace(/<strong>Friday<\/strong>, Feb 27, 2026([\s\S]*?)12:05 am/,
       (_page, between: string) => `<strong>Sunday</strong>, Mar 8, 2026${between}2:05 am`), DELIVERED);

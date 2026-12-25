@@ -196,7 +196,9 @@ function scans($: CheerioAPI, container: Cheerio<Element>): CarrierEvent[] {
     const clock = clean(only(row, '.trackingEvents-content.timestamp').text(), 20);
     if (day === null && !clock && NO_FURTHER_UPDATES.test(description)) continue;
     if (!day) throw new SchemaError(PROVIDER, 'GlobalPost returned a scan without its day');
-    const local = `${day}T${clockOf(clock)}`;
+    const wall = `${day}T${clockOf(clock)}`;
+    // Midnight sharp is where the page puts a day without its time.
+    const local = wall.endsWith('T00:00:00') ? day : wall;
     if (!description) throw new SchemaError(PROVIDER, 'GlobalPost returned a scan without wording');
     if (INTERNAL_ROW.test(description)) {
       flagged = true;
@@ -295,9 +297,8 @@ function uspsZone(place: { town: string; state: string } | undefined): string | 
   return usStateTimeZone(place.state);
 }
 
-/** A wall clock's instant in the zone; a clock the zone skips, or midnight sharp, where the page puts a day without its time, has none. */
+/** A wall clock's instant in the zone; a clock the zone skips, or a day without its time, has none. */
 function instant(local: string, zone: string): string | null {
-  if (local.endsWith('T00:00:00')) return null;
   const placed = firstOccurrence(DateTime.fromISO(local, { zone }));
   return placed.isValid && placed.toFormat("yyyy-MM-dd'T'HH:mm:ss") === local ? placed.toISO({ suppressMilliseconds: true }) : null;
 }

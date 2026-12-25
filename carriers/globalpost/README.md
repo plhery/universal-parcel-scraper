@@ -43,9 +43,10 @@ Tracked through the page its tracker renders for one number, in the browser serv
   GlobalPost has the parcel, since posts abroad write their towns the same way.
 - A state with two clocks gives no zone, nor does a code that also names a single-clock
   country, such as IL, unless the town is the state's. Midnight sharp is a day without its
-  time. The registration, scans without a state, the delivery abroad and a return keep
-  `local_time`: Canada Post's scans name no province, and partners' scans relayed through
-  Asendia come on the partner's clock or in UTC. The newest scan's instant is the last update.
+  time and is told as that day alone. The registration, scans without a state, the delivery
+  abroad and a return keep `local_time`: Canada Post's scans name no province, and partners'
+  scans relayed through Asendia come on the partner's clock or in UTC. The newest scan's
+  instant is the last update.
 - When GLS's European network delivers, GLS's rows from its gateway abroad ("US ORD gateway") on
   keep GLS's clock, Central European time wherever the depot is, as GLS's own tracker and
   ePost Global show the same rows; the gateway's town would date them hours off.
