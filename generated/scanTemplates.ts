@@ -7409,6 +7409,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "ram-hand-to-hand": {
     wordings: {
       "collection not collected: postponed - sender not available": ["collection_failed","en"],
+      "collection not collected: too late to attempt": ["collection_failed","en"],
       "items scanned into hub from collection": ["arrived_facility","en"],
       "rammobile delivered": ["delivered","en"],
     },
@@ -7717,6 +7718,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "en revisión por aduanas. (es posible que haya un retraso. lo estamos gestionando para que llegue a destino lo antes posible.)": ["in_customs","es"],
       "la recogida ha sido realizada.": ["picked_up","es"],
       "los datos del envío han sido modificados y se entregará en un punto seur pickup.": ["redirected_to_pickup_point","es"],
+      "los datos del envío han sido modificados: cambio de dirección.": ["delivery_address_changed","es"],
       "los datos del envío han sido modificados: cambio de domicilio.": ["delivery_address_changed","es"],
       "se ha programado la devolución del envío a origen.": ["returning_to_sender","es"],
     },
@@ -11170,6 +11172,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "collected from retail": ["collected_from_shop","en"],
   "collection assigned": ["awaiting_carrier_pickup","en"],
   "collection not collected: postponed - sender not available": ["collection_failed","en"],
+  "collection not collected: too late to attempt": ["collection_failed","en"],
   "collection request created": ["awaiting_carrier_pickup","en"],
   "collection request dispatched to courier": ["awaiting_carrier_pickup","en"],
   "collection request for item amended": ["awaiting_carrier_pickup","en"],
@@ -12664,6 +12667,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "logistics provider has picked up the shipment": ["picked_up","en"],
   "los datos de las parcelas se introducen en el sistema gls; el paquete aún no fue entregado a gls": ["awaiting_delivery_company","es"],
   "los datos del envío han sido modificados y se entregará en un punto seur pickup": ["redirected_to_pickup_point","es"],
+  "los datos del envío han sido modificados: cambio de dirección": ["delivery_address_changed","es"],
   "los datos del envío han sido modificados: cambio de domicilio": ["delivery_address_changed","es"],
   "maersk shipping label created": ["label_created","en"],
   "mail notification": ["recipient_notified","en"],

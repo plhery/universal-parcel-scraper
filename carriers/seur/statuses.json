@@ -562,7 +562,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The same change under another code."
+      "note": "The same change under another code.",
+      "template": "delivery_address_changed"
     },
     {
       "code": "LI549",
