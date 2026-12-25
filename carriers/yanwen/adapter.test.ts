@@ -1054,6 +1054,7 @@ describe('Yanwen result projection', () => {
     const delivered: Parameters<typeof history>[0][number] = ['2026-07-05', '10:00:00 [GMT+03]', '', 'Delivered'];
     expect(at('Sample Street 44', undefined, delivered)).toMatchObject({ current_stage: 'delivered', pickup_point: 'Sample Street 44' });
     expect(at('Sample Street 44', undefined, delivered, ['2026-07-04', '10:00:00 [GMT+03]', '', 'Out for delivery'])).not.toHaveProperty('pickup_point');
+    expect(at('Sample Street 44', undefined, delivered, ['2026-07-04', '10:00:00 [GMT+03]', '', 'Arrived at Post Office'])).not.toHaveProperty('pickup_point');
     // GAASH names the point in the scan's own words.
     expect(at('TLV', 'Arrived at pickup location->Name:Sample Shop,CityName:Sample Town,StreetName:Sample Street 1,HouseNumber:,ZipCode:0000000,OpeningHours:Mon,Tue: 09:00-13:00').pickup_point)
       .toBe('Sample Shop\nSample Street 1\n0000000 Sample Town');

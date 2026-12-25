@@ -8,6 +8,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
@@ -376,10 +377,11 @@ const HOUSE_NUMBER = /(?<![\p{L}\d-])\d{1,3}\p{L}?(?![\p{L}\d-])/u;
 
 /**
  * The shop, locker or post office a parcel waits at, or was collected from: the last-mile carrier's scan that kept
- * it there has the point's own name or address for a place, where another scan has a town.
+ * it there has the point's own name or address for a place, where another scan has a town. A point the parcel moved
+ * on from is not it.
  */
 function pickupPoint(events: CarrierEvent[]): string {
-  const waiting = events.find((event) => reading(event) === 'ready_for_pickup' && !yanwenNotice(event.description ?? ''));
+  const waiting = sinceLastMove(events).find((event) => reading(event) === 'ready_for_pickup' && !yanwenNotice(event.description ?? ''));
   const gaash = GAASH_POINT.exec(waiting?.description ?? '')?.slice(1).map((part) => part.trim());
   if (gaash) {
     const [name, city, street, house, postcode] = gaash;
