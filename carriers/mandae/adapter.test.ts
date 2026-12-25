@@ -38,6 +38,30 @@ describe('Mandaê parser', () => {
       stage_source: 'carrier_map' });
   });
 
+  it('gives the day alone where a partner\'s clocks lost their hour, after the day\'s hand-over', () => {
+    const row = (descricao: string, dataHora: string) => ({ ...scans[2]!, descricao, dataHora });
+    const historico = [
+      row('Encomenda em análise fiscal', '2026-03-12T00:20:00-03:00'),
+      row('Encomenda em rota', '2026-03-12T00:18:00-03:00'),
+      row('Encomenda recebida na unidade da transportadora', '2026-03-12T00:09:00-03:00'),
+      row('Encomenda encaminhada', '2026-03-10T14:02:31.120-03:00'),
+      row('Encomenda em rota', '2026-03-10T00:17:00-03:00'),
+    ];
+    const reply = { ...jtHub, situacaoEncomenda: 'Enviada', historico };
+    const result = parseMandae(reply, NUMBER);
+    expect(result).toMatchObject({ last_update: null, last_update_local: '2026-03-12' });
+    expect(result.events!.map(event => [event.description, event.time ?? event.local_time])).toEqual([
+      ['Encomenda em análise fiscal', '2026-03-12'],
+      ['Encomenda em rota', '2026-03-12'],
+      ['Encomenda recebida na unidade da transportadora', '2026-03-12'],
+      ['Encomenda em rota', '2026-03-10'],
+      ['Encomenda encaminhada', '2026-03-10T14:02:31-03:00'],
+    ]);
+    // A partner whose other scans have an hour made one just after midnight.
+    const timed = parseMandae({ ...reply, historico: [row('Encomenda em rota', '2026-03-13T09:40:00-03:00'), ...historico] }, NUMBER);
+    expect(timed.events!.every(event => event.time)).toBe(true);
+  });
+
   it('reads an older parcel processed at the partner\'s unit', () => {
     const result = parseMandae(totalExpress, totalExpress.codigoRastreamento);
     expect(result.events).toHaveLength(6);
