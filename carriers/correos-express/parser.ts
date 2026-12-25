@@ -598,9 +598,10 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   const wall = latest.local_time ?? latest.time;
   const latestDay = typeof wall === 'string' ? wall.slice(0, 10) : null;
   const active = mapped && ['pending', 'in_transit', 'out_for_delivery'].includes(mapped.status);
-  // The proof of delivery names who took the parcel; the delivery PIN releases it to the recipient.
+  // The proof of delivery names who took the parcel. The delivery PIN releases it to the recipient; the page keeps it on a
+  // parcel that went back.
   const signatory = mapped?.status === 'delivered' ? clean($('#podNombre').val(), 120) : '';
-  const pin = clean($('#pinModal .modal-body span').first().text(), 40);
+  const pin = mapped?.stage === 'returned' ? '' : clean($('#pinModal .modal-body span').first().text(), 40);
   // The point named by the parcel's drop there, while the newest scan is that drop or the wait after it.
   const dropped = scans.findIndex((scan) => namedPoint(scan));
   const point = dropped >= 0 && scans.slice(0, dropped).every((scan) => scan.mapped?.stage === 'ready_for_pickup') ? namedPoint(scans[dropped]!) : undefined;

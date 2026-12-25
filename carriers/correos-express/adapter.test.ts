@@ -78,6 +78,9 @@ describe('Correos Express direct tracking', () => {
       'ADMITIDO', 'INFORMADO. Ya hemos recibido la información de su envío.']);
     expect(result.events?.every(event => event.original_description === undefined)).toBe(true);
     expect(result.pickup_code).toBe('PRIVATE_SYNTHETIC_PIN');
+    const back = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last().text('DEVUELTO')), NUMBER);
+    expect(back).toMatchObject({ current_stage: 'returned' });
+    expect(back).not.toHaveProperty('pickup_code');
     expect(result.signed_by).toBeUndefined();
     // The host and aggregators relaying these wall clocks read them in Spanish time.
     expect(resultTimezone('correos-express', result)).toBe('Europe/Madrid');

@@ -121,8 +121,8 @@ pickup point stays out for delivery, as the page words it, until the parcel is
 available there. Other scans with missing or
 unrecognized labels are described as neutral tracking updates, so an older
 delivery does not become current; their wording is their original one. The
-delivery PIN is read as the pickup code,
-and a delivered parcel's proof-of-delivery name as its signatory. The
+delivery PIN is read as the pickup code, except on a returned parcel, whose page
+keeps it, and a delivered parcel's proof-of-delivery name as its signatory. The
 localizador's `nombre_cliente` is the recipient's name. It also gives the
 weight of a shipment of one parcel, in kilograms with decimals, where Correos's
 own parcels have whole grams in the same field. The labels of the shipment's
