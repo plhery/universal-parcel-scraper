@@ -226,6 +226,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   the courier's note alone: the scan is worded with both.
 - The return leaving the consolidation warehouse comes worded as an unfilled template key and
   the return's number. It is shown in Cainiao's wording for the same return leaving the warehouse.
+- Rows under a `_CALLBACK` action worded "Operate success" or "preMainCode:…" are answers between Cainiao's
+  systems and are left out: the leg's real scans stand beside them. The site's record in JSON and the phone number
+  some delivering carriers leave after their words are cut.
 - Standard steps are worded in the reader's language for a reader of French, German, Spanish,
   Italian or Portuguese. The feed words them for its `lang` (`fr-FR`, `de-DE`, `es-ES`, `it-IT`,
   `pt-BR`); the adapter asks in English, which the map reads, and words each step from Cainiao's

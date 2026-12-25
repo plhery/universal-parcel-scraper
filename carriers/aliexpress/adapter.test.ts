@@ -1068,6 +1068,22 @@ describe('Cainiao projection', () => {
     expect(JSON.stringify(result)).not.toContain('trackingDescription');
   });
 
+  it("leaves out answers between Cainiao's systems, and the site's record a delivering carrier leaves after its words", () => {
+    const real = [{ actionCode: 'GTMS_DO_DEPART', timeStr: '2026-05-06 09:00:00', timeZone: 'GMT+3',
+      standerdDesc: 'Out for delivery. [{"city":"Sampletown","province":"Sample{Example}","siteCode":"Example Hub"}] +000 00 000 0000' },
+    { actionCode: 'LH_HO_IN_SUCCESS', timeStr: '2026-05-01 09:00:00', timeZone: 'GMT+8', standerdDesc: 'Arrived at departure transport hub' }];
+    const answers = [{ actionCode: 'TRANSFER_STA_ARRIVE_CALLBACK', timeStr: '2026-05-07 10:00:00', timeZone: 'GMT+8', standerdDesc: 'Operate success' },
+      { actionCode: 'TRANSIT_PORT_REROUTE_CALLBACK', timeStr: '2026-05-07 08:00:00', timeZone: 'GMT+8', standerdDesc: 'preMainCode:EXAMPLE0000001' }];
+    const read = (detailList: object[], latestTrace: object) => parseCainiaoTrackingResponse(
+      { module: [{ mailNo: 'LP00000000000005', latestTrace, detailList }] }, 'LP00000000000005');
+    const result = read([...answers, ...real], answers[0]!);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for delivery.' });
+    expect(result.events?.map((event) => event.description)).toEqual(['Out for delivery.', 'Arrived at departure transport hub']);
+    // An answer of nothing else keeps its rows, and a callback with words of its own is a scan.
+    expect(read(answers, answers[0]!).events).toHaveLength(2);
+    expect(read([{ ...answers[0], standerdDesc: 'Example step' }, ...real], real[0]!).events).toHaveLength(3);
+  });
+
   it("reads a pickup order the seller closed, or the sorting centre's cancelled order, as a cancellation", () => {
     expect(journey(['PICKUP_ORDER_CLOSED_NOTIFY'])).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(journey(['SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK'])).toMatchObject({ status: 'exception', current_stage: 'exception' });
