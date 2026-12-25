@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adapter } from './adapter.js';
 import { dachserSscc, parseShipmentpointer, shipmentpointerUrl } from './shipmentpointer.js';
 import { pointerStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const SSCC = '00359999999999999997';
 const page = (name: string): string => readFileSync(new URL(`./fixtures/shipmentpointer-${name}.html`, import.meta.url), 'utf8');
@@ -49,6 +50,7 @@ describe('Dachser shipmentpointer', () => {
     });
     expect(result.events).toEqual([{ time: '2026-12-04T10:52:00+01:00', location: 'Angers, France', description: 'Delivered', stage: 'delivered', provider_code: 'delivered' }]);
     expect(JSON.stringify(result)).not.toContain('49***');
+    expect(viewerText(result)).not.toContain('EXAMPLE SIGNER');
   });
 
   it('knows an unknown SSCC from a changed page', async () => {
