@@ -1277,6 +1277,30 @@ describe('placesForEvents', () => {
     expect([tremblay('tnt')?.latitude, tremblay('chronopost')?.latitude]).toEqual([48.98, 48.422]);
   });
 
+  it('places depots a carrier names by a village, a province, an initial or a misspelt town', () => {
+    for (const [location, carrier, expected] of [['SoC_SP_Santana', 'spx-br', 'Santana de Parnaíba, BR'], ['Dobra Strykow, Poland', 'ups', 'Dobra, PL'],
+      ['dhl hub reinberg', 'jrt', 'Rheinberg, DE'], ['DUCHNÓW (PL)', 'inpost', 'Duchnów, PL'], ['Robakowo', 'dhl', 'Robakowo, PL'],
+      ['Wydział Regionalny Logistyki - Sortownia w Ciemnym', 'poczta-polska', 'Ciemne, PL'], ['C.O. SANT BOI', 'ctt-express', 'Sant Boi de Llobregat, ES'],
+      ['Centro operacional Pinheiro de Fora', 'ctt', 'Sacavém, PT'], ['Bizkaia', 'dhl', 'Bilbao, ES'], ['Maglod RDC', 'imile', 'Maglód, HU'],
+      ['Koege - DK (depot 0051)', 'chronopost', 'Køge, DK'], ['BWI.H', 'js-express', 'Elkridge, US'], ['SAMUTPRAKARN TH', 'fedex', 'Samut Prakan, TH']] as const) {
+      expect(route([location], { carriers: [carrier] }), location).toEqual([expected]);
+    }
+    // InPost's Kowale is by Gdańsk, not the one by Wrocław.
+    expect(placesForEvents(['KOWALE (PL)'], { carriers: ['inpost'], destinationCountry: 'PL' })[0]).toMatchObject({ latitude: 54.311 });
+    // At the airport the carrier flies to: Clark for the province of Pampanga.
+    expect(placesForEvents(['Pampanga, Philippines', 'Changi, Singapore', 'Taoyuan, Taiwan'], { carriers: ['ups'] }))
+      .toMatchObject([{ country: 'PH', site: expect.stringContaining('Clark') }, { country: 'SG', site: 'Singapore Changi Airport' }, { country: 'TW', site: expect.stringContaining('Taoyuan') }]);
+    // USPS's plant for two counties of Massachusetts, not the town of Essex; Miami's suburb; three misspelt cities.
+    expect(route(['MIDDLESEX-ESSEX MA DISTRIBUTION CENTER', 'US, MEDLEY, MIA HUB', 'Mount Hope, ON, Canada', 'FOZHOU Y EMS, CHINA', 'NEUM NSTER DE']))
+      .toEqual(['North Reading, US', 'Medley, US', 'Mount Hope, CA', 'Fuzhou, CN', 'Neumünster, DE']);
+    expect(placesForEvents(['Cincinati, OH', 'NJacksonville, FL 32218'])).toMatchObject([{ country: 'US', latitude: 39.101 }, { country: 'US', latitude: 30.326 }]);
+    // A country alone, where the name tells no more: neither a town in Turkey nor nothing.
+    for (const [location, carrier, country] of [['ANT-ANTIOQUIA.HUB', 'imile', 'CO'], ['HERMES DE', 'mondial-relay', 'DE'], ['SORTOWNIA', 'mondial-relay', 'PL'],
+      ['DPD DE VINTED (336)', 'brt', 'DE'], ['MACEDONIA, THE FORMER YUGOSLAV REP OF', 'spring-gds', 'MK']] as const) {
+      expect(placesForEvents([location], { carriers: [carrier] })[0], location).toMatchObject({ precision: 'country', country });
+    }
+  });
+
   it('reads an Indian quarter named with Nagar as no town of Nagar', () => {
     const india = { destinationCountry: 'IN', carriers: ['blue-dart'] };
     expect(route(['Laxman Nagar Hub', 'Krishna Nagar HO', 'A B Nagar', 'A.B. Nagar Hub'], india)).toEqual([null, null, null, null]);
