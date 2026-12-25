@@ -24,6 +24,9 @@ import { isYanwenPlaceholder } from './app.js';
 import { yanwenTrackingUrl } from './number.js';
 import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenSentBack, yanwenStatus, yanwenWording } from './status.js';
 
+// The number Yanwen gives a parcel, on its label from the pickup on.
+const OWN_NUMBER = /^[A-Z]{2}\d{9}YP$/;
+
 export function normalizeYanwenNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
   if (!/^[A-Z0-9]{8,40}$/.test(number)) throw new InvalidInputError('Yanwen', 'Yanwen requires an alphanumeric parcel reference');
@@ -433,8 +436,12 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   // The tracker answers a last-mile number with its parcel's page, which
   // names that number beside the parcel's own and in the parcel summary.
   const own = pages.length === 1 ? pages.attr('value') ?? '' : '';
-  const parcel = own !== number && /^[A-Z0-9]{8,40}$/.test(own) && $('.ny_cxjg > input').filter((_, element) =>
-    $(element).attr('name') === `wcdhB${own}` && $(element).attr('value') === number).length === 1 ? own : number;
+  const named = own !== number && /^[A-Z0-9]{8,40}$/.test(own) && $('.ny_cxjg > input').filter((_, element) =>
+    $(element).attr('name') === `wcdhB${own}` && $(element).attr('value') === number).length === 1;
+  // Asked for a parcel Yanwen has renumbered, it answers with the one parcel under its new number, and nowhere with the old one.
+  const renumbered = !named && own !== number && OWN_NUMBER.test(own) && OWN_NUMBER.test(number) && own.slice(0, 2) === number.slice(0, 2)
+    && !html.includes(number);
+  const parcel = named || renumbered ? own : number;
   const identities = pages.filter((_, element) => $(element).attr('value') === parcel);
   // Which check failed tells a page without any shipment from one naming another.
   if (identities.length !== 1) {
@@ -500,7 +507,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const status = scan?.status ?? category?.status ?? 'unknown';
     const stage = scan?.stage ?? category?.stage;
     const delivery = status === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
-    if (parcel !== number && lastMile !== number) throw new SchemaError('Yanwen', 'Yanwen returned a different or ambiguous shipment (another last-mile number)');
+    if (named && lastMile !== number) throw new SchemaError('Yanwen', 'Yanwen returned a different or ambiguous shipment (another last-mile number)');
     const handoff = lastMile !== number && /^[A-Z0-9]{4,40}$/.test(lastMile) ? lastMile : '';
     const notes = block.find('.addNotes p').toArray().map((line) => clean($(line).text(), 300));
     const point = ['ready_for_pickup', 'delivered'].includes(stage ?? reading(heading)) ? pickupPoint(events) : '';

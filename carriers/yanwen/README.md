@@ -17,9 +17,12 @@ parcel's page. The adapter accepts that page only when its identity field and
 every summary copy give the number as the parcel's last-mile number, and returns
 the parcel's own number as `canonical_tracking_number`.
 
-Yanwen can answer one of its own numbers with a single parcel filed under
-another, the asked number named nowhere on the page. Nothing there ties the two,
-so the adapter refuses that reply as another shipment's.
+Yanwen gives some parcels a new number of the same series on the way. Asked for
+the first one alone, the tracker answers with that one parcel under its new
+number and names the first nowhere; the scans are those providers give for the
+first. The adapter reads such a page and returns the new number as
+`canonical_tracking_number`. A page that lists several parcels, a number of
+another series or the asked number elsewhere is refused as another shipment's.
 
 The newest scan decides the status when the map knows its wording, in capitals
 or not, as partners write the same scan both ways; the LM40

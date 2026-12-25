@@ -63,7 +63,7 @@ describe('Yanwen result projection', () => {
 
   it('requires actual result identity and rejects disagreeing responsive copies', () => {
     expect(() => parse(`<input value="${NUMBER}">${fixture().replaceAll(NUMBER, 'UK000000014YP')}`, NUMBER)).toThrow('different or ambiguous');
-    expect(() => parse(fixture().replaceAll(NUMBER, 'UK000000014YP'), NUMBER)).toThrow('different or ambiguous shipment (1 listed, 0 matching)');
+    expect(() => parse(fixture().replaceAll(NUMBER, 'UK000000014GB'), NUMBER)).toThrow('different or ambiguous shipment (1 listed, 0 matching)');
     expect(() => parse('<html><body></body></html>', NUMBER)).toThrow('different or ambiguous shipment (0 listed, 0 matching)');
     const $ = load(fixture());
     $('.cx_lb').last().find('.cz_r h6').last().text('Different history');
@@ -71,6 +71,21 @@ describe('Yanwen result projection', () => {
     const duplicates = load(fixture());
     duplicates('.ny_cxjg').append(duplicates('input[name=wcdhA]').clone());
     expect(() => parse(duplicates.html(), NUMBER)).toThrow('ambiguous');
+  });
+
+  it('reads a parcel Yanwen has renumbered from the page that lists it alone, under its new number', () => {
+    const NEW = 'UK000000014YP';
+    const page = fixture().replaceAll(NUMBER, NEW);
+    const result = normalizeCarrierResult(parse(page, NUMBER));
+    expect(result).toMatchObject({ status: 'delivered', canonical_tracking_number: NEW, destination_country: 'IT', delivery_tracking_number: '6000000000001' });
+    expect(result.events).toHaveLength(4);
+    // Another series, another service's number and a page that names the asked number beside it stay another shipment's.
+    for (const [listed, asked] of [['UL000000014YP', NUMBER], [NEW, 'YWABC000000000001']] as const) {
+      expect(() => parse(fixture().replaceAll(NUMBER, listed), asked)).toThrow('different or ambiguous');
+    }
+    expect(() => parse(`${page}<p>${NUMBER}</p>`, NUMBER)).toThrow('different or ambiguous');
+    // A page without scans for it never says the asked number is unknown.
+    expect(() => parse(fixture('not-found').replaceAll(NUMBER, NEW), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
   it('recognizes only the explicit identity-bound missing-item result', () => {
