@@ -52,8 +52,9 @@ const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8
 const NEIGHBOUR_NAME = /\bDer Name des Nachbarn ist\s*【([^】]*)/u;
 // The label a phone number followed, left at the end without it: "，当地电话：" (local phone), or "Local phone number:/".
 const PHONE_LABEL = /[\s,，;；]*(?:(?:当地|联系)?电话|(?:local\s+)?(?:tel(?:ephone)?|phone(?:\s+number)?))\s*[:：]\s*\/?\s*$/i;
-// The name after a courier's delivery clause: "signed by A SAMPLE PERSON", "Signature: SAMPLE".
-const RECEIVER_NAME = /\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b\s*[:：]?\s*(\S.*)$/i;
+// The name after a courier's delivery clause: "signed by A SAMPLE PERSON", "Signature: SAMPLE", but not FedEx's
+// "Signature Service not requested." after a parcel left at the door.
+const RECEIVER_NAME = /\b(?:(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory)\b\s*[:：]?|signature\s*[:：])\s*(\S.*)$/i;
 // The place a destination courier's wording ends with, as "Delivered (Sample Town, ON)".
 const PLACE = /\s*\(([^()]{1,120})\)$/;
 // Straightship, the Canadian courier, names itself in its station rows and its delivery attempts.

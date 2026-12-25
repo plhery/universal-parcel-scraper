@@ -261,6 +261,7 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressReceiver(kept.description)).toBe('A SAMPLE PERSON');
     expect(jsExpressReceiver('Delivered Signature: SAMPLE')).toBe('SAMPLE');
     expect(jsExpressReceiver('Delivered, signed')).toBe('');
+    expect(jsExpressReceiver('Delivered. Left at front door. Signature Service not requested.')).toBe('');
     expect(jsExpressReceiver('【Sample DS】Delivered, Receiver Type:【Mailbox】.')).toBe('');
     expect(jsExpressReceiver('Package received by Sample Station')).toBe('');
     const signed = parseJsExpress(withList([row('2026-05-10 17:30:00', 'Sample Town', 'Delivered, signed by A SAMPLE PERSON'),

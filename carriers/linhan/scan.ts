@@ -18,7 +18,9 @@ const POSTCODE_RUN = /(^|[^\p{L}\p{N}])\d{4,6}(?![\p{L}\p{N}])/gu;
 // A run of nine or more digits, with the separators phone numbers are written with; a date stays.
 const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // Who took a delivered parcel, as a courier's delivery line can name them.
-const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b\s*[:\-–]?\s*(.*)$/i;
+const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b.*$/i;
+// The name in it. FedEx's "Signature Service not requested." after a parcel left at the door names nobody.
+const SIGNER = /\b(?:(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory)\b\s*[:\-–]?|signature\s*[:\-–])\s*(.*)$/i;
 
 /** A town, without a postcode written beside it, or '' when the text is not one. */
 function town(value: string): string {
@@ -48,7 +50,7 @@ export function linhanActivity(description: string): string {
 
 /** Who took a delivered parcel, as its delivery's wording names them, or ''. */
 export function linhanSignatory(description: string): string {
-  const named = /^delivered\b/i.test(description) ? RECEIVER.exec(description)?.[1] ?? '' : '';
+  const named = /^delivered\b/i.test(description) ? SIGNER.exec(description)?.[1] ?? '' : '';
   return clean(named, 120).replace(/^[\s,;:.\-–]+|[\s,;:.\-–]+$/g, '');
 }
 

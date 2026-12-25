@@ -113,6 +113,10 @@ describe('LinHan International HTTP adapter', () => {
     expect(parseLinhan(fixture('delivered'), DELIVERED)).not.toHaveProperty('signed_by');
     expect(linhanActivity('Delivered, received by A SAMPLE PERSON')).toBe('Delivered');
     expect(linhanSignatory('Delivered, signatory: A SAMPLE PERSON')).toBe('A SAMPLE PERSON');
+    expect(linhanSignatory('Delivered, signature: A SAMPLE PERSON')).toBe('A SAMPLE PERSON');
+    const unsigned = 'Delivered. Left at front door. Signature Service not requested.';
+    expect(linhanSignatory(unsigned)).toBe('');
+    expect(linhanActivity(unsigned)).toBe('Delivered. Left at front door');
     // Only a delivery names who took the parcel.
     expect(linhanActivity('Accepted by the local carrier')).toBe('Accepted by the local carrier');
     expect(linhanSignatory('Accepted by the local carrier')).toBe('');
