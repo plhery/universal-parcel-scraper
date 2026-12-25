@@ -24,7 +24,8 @@ sengiexpress.com. Tracked through the tracker on its portal.
   in hours that the tracker shows beside it (`GMT+1`). The scans keep that offset; a row without
   one keeps its wall clock. A clock given to the millisecond is read to the second, as the page
   shows it.
-- The place is the arrival airport's code, or `-` for none.
+- The place is the arrival airport's code on Sengi's leg, the town on the scans relayed from Poste
+  Italiane, or `-` for none.
 - The rows hold Sengi's own leg: the order data, the arrival airport, import clearance and the
   handover to the last mile. Rows on Sengi's line to Poste Italiane (channel `PI`) name Poste
   Italiane as the delivery partner, under the same number or the one Sengi relabels the parcel
