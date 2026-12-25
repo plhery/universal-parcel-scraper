@@ -55,7 +55,8 @@
       "pickup_point",
       "depot_code",
       "signatory",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -65,7 +66,8 @@
       "eta_window",
       "pickup_point",
       "signatory",
-      "coordinates"
+      "coordinates",
+      "delivery_note"
     ],
     "discarded": [
       "progress_rail",

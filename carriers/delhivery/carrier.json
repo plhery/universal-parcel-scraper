@@ -50,7 +50,8 @@
       "eta",
       "recipient_name",
       "recipient_address",
-      "courier_name"
+      "courier_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -61,7 +62,8 @@
       "destination_country",
       "recipient_name",
       "recipient_address",
-      "courier_name"
+      "courier_name",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [
