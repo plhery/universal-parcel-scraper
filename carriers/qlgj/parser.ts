@@ -17,6 +17,8 @@ const CHINESE = /[一-鿿]/;
 const ECHO = /\s*[(（]中文[:：].*$/s;
 // The line's own steps abroad in English, at the airport or without a place.
 const LINE_ABROAD = /^(?:arrived at destinated airport|arrived at customs clearance warehouse|customs clearance completed)\.?$/i;
+// Another line, through Amsterdam, writes the end of the clearance in the same words as this one, on the airport's clock.
+const CLEARED = /^customs clearance completed\.?$/i;
 // The landing as the line spells it since, with these capitals: in others it is the airport's own row, on its clock.
 const LINE_LANDING = /^Arrived at Destination Airport\.?$/;
 // The deliverer's scans without a place: Royal Mail's or another courier's, and Sameday's in Bulgaria.
@@ -66,6 +68,15 @@ function writtenBeforeItsPlace(row: HualeiRow): boolean {
   return zones.length > 0 && zones.every((zone) => (instant(row.clock, zone) ?? -Infinity) > written + CLOCK_SKEW_MS);
 }
 
+/** Whether the airport of this row has an English row of its own, on its clock: a landing or a clearance the line's steps don't word so. */
+function airportWritesItself(row: HualeiRow, rows: readonly HualeiRow[]): boolean {
+  const place = row.location.trim();
+  return /^[A-Z]{3}$/.test(place) && rows.some((other) => {
+    const content = other.content.replace(ECHO, '').trim();
+    return other.location.trim() === place && !CHINESE.test(content) && !LINE_ABROAD.test(content) && !LINE_LANDING.test(content) && !writtenBeforeItsPlace(other);
+  });
+}
+
 /** Whether a row abroad, read on its place's clock, is within a minute of this row read on UTC's. */
 function meetsPartnerInUtc(row: HualeiRow, rows: readonly HualeiRow[]): boolean {
   const own = instant(row.clock, 'UTC');
@@ -81,6 +92,8 @@ function meetsPartnerInUtc(row: HualeiRow, rows: readonly HualeiRow[]): boolean 
  * its arrival at Athens came six hours after the airport's own row in English. A partner's row placed
  * abroad in English keeps its wall clock: its zone is not stated. So does the deliverer's without a
  * place, and a row copied from DHL, placed or not: it is on DHL's clock where DHL scanned the parcel.
+ * The end of the clearance is on the airport's clock where the airport's other rows are: on Beijing's it would come before
+ * the clearance it ends.
  * A row abroad written before its place's clock would date it is on Beijing's. The label is on UTC's clock where that
  * puts it beside a deliverer's row, as InPost's in Poland.
  */
@@ -88,6 +101,7 @@ function qlgjClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wa
   const place = row.location.trim();
   const content = row.content.replace(ECHO, '').trim();
   if (isQlgjDhlRow(row.content)) return 'wall';
+  if (CLEARED.test(content) && airportWritesItself(row, rows) && !writtenBeforeItsPlace(row)) return 'wall';
   if (CHINESE.test(content) || LINE_ABROAD.test(content) || LINE_LANDING.test(content)) return 'platform';
   if (!place && (LABEL_IN_UTC.test(content) || (LABEL.test(content) && meetsPartnerInUtc(row, rows)))) return { offset: '+00:00' };
   const deliverer = hualeiBritishClock(row) ?? hualeiColissimoClock(row);

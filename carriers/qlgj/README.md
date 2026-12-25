@@ -22,6 +22,9 @@ Recognition asks the same lookup: a row says Qilin holds the number.
   ("shen zhen", "shanghai") or nowhere, its steps at the airport abroad and through customs there,
   and every row worded in Chinese. China Post's copies of a partner's scans are among them: its
   arrival at Athens came six hours after the airport's own row in English.
+  "Customs clearance completed" is on the airport's clock when the airport's landing or clearance is
+  worded otherwise than the line's own, as at Amsterdam: on Beijing's it would come before the
+  clearance it ends.
 - A partner's row placed abroad in English, or a deliverer's without a place, keeps its wall clock:
   the tracker states no zone for it. Royal Mail's scans under `GB` are on its clock, La Poste's
   sentences on French time, and the label in lower case, "shipment information received", on UTC's.

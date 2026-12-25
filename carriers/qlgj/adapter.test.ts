@@ -157,6 +157,21 @@ describe('Qilin International tracking adapter', () => {
     }
   });
 
+  it('reads the end of the clearance on the airport’s clock beside the airport’s own rows, and on Beijing’s beside the line’s', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    const read = (rows: Array<[string, string, string]>, content = 'Customs clearance completed') => {
+      record.trackDetails = rows.map(([date, words, location], index) => ({ ...record.trackDetails[0], track_id: String(index + 1),
+        track_date: date, track_createdate: '2026-05-30 12:00:00', track_content: words, track_location: location }));
+      return parseHualeiTrack(payload, NUMBER, QLGJ, Date.parse('2026-05-31T00:00:00Z'))!.events!.find((event) => event.description === content);
+    };
+    // Amsterdam: the clearance starts at 10:20 and ends at 15:30, both on its clock.
+    expect(read([['2026-05-26 15:30:00', 'Customs clearance completed', 'AMS'], ['2026-05-26 10:20:00', 'The package is currently undergoing customs clearance', 'AMS'],
+      ['2026-05-26 07:20:00', 'The flight has landed and its cargo waits to be unloaded', 'AMS']])).toMatchObject({ local_time: '2026-05-26T15:30:00' });
+    expect(read([['2026-05-26 15:30:00', 'Customs clearance completed', 'AMS'], ['2026-05-25 10:20:00', 'Arrived at Destinated Airport', 'AMS']]))
+      .toMatchObject({ time: '2026-05-26T15:30:00+08:00' });
+  });
+
   it('reads the label on UTC\'s clock where that puts it beside the deliverer\'s row, and on Beijing\'s elsewhere', () => {
     const label = (location: string, date: string) => {
       const payload = JSON.parse(own('track.json'));
@@ -241,6 +256,8 @@ describe('Qilin International tracking adapter', () => {
       ['目的国进口清关中（ Currently undergoing customs clearance in the destination country ）', 'customs'],
       ['目的国清关完成 (Customs clearance in the destination country has been completed ）', 'in_transit'],
       ['已配载航班预计5号起飞', 'in_transit'],
+      // An operations centre in China, between the line's site and the flight.
+      ['快件到达作业中心', 'in_transit'], ['快件离开作业中心', 'in_transit'],
       // USPS's rows on the American last mile, echoed, one with USPS's sentence naming the facility, day and time.
       ['Accepted at USPS Facility(中文:Accepted at USPS Facility)', 'in_transit'],
       ['Arrived at USPS Facility(中文:Arrived at USPS Facility)', 'in_transit'],
