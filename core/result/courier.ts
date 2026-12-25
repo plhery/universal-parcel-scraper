@@ -124,7 +124,7 @@ export function roundCourierFields(
 export function courierGone(result: CarrierResult): boolean {
   const events = newestFirst(result.events ?? []);
   const stage = result.current_stage ?? (result.status === 'delivered' ? 'delivered' : undefined);
-  if (stage === 'returned' || events.find((event) => event.stage)?.return_state === 'under_way') return true;
+  if (stage === 'returned' || (events.find((event) => event.stage)?.return_state ?? result.return_state) === 'under_way') return true;
   if (stage === 'delivered') return false;
   const leg = sinceLastMove(events);
   const round = (event: CarrierEvent) => ON_ROUND.has(event.stage ?? '');

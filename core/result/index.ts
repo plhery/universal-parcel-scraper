@@ -23,7 +23,7 @@ import { shownPlace, warehouseCode } from './noPlace.js';
 import { isAddressProblem } from '../status/address.js';
 import { isAppointmentNeeded } from '../status/appointment.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
-import { hasPrivateDeliveryDetails } from '../status/private.js';
+import { hiddenByFieldAlone } from '../status/private.js';
 import { isReturnState, type ReturnState } from '../status/returnState.js';
 import { withTieOrder } from './order.js';
 import { isEmptyDate, windowOpens, writtenWindow } from './window.js';
@@ -172,7 +172,7 @@ export interface CarrierResult extends JsonObject {
   /**
    * The person on the round with the parcel, as the carrier names them: on the newest scan that names one,
    * never a company. Left out once the parcel goes back or its scans show it has moved on since the round,
-   * unless a scan's words name them in a way `hasPrivateDeliveryDetails` doesn't find.
+   * unless its words name them in a way `hasPrivateDeliveryDetails` doesn't find. So is their telephone.
    */
   courier_name?: string | null;
   /** The telephone the carrier gives to reach that person, as it writes it. */
@@ -497,13 +497,14 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
   // the door: the one it waited at before going back out, or the one it would
   // have gone to.
   if (normalized.pickup_point != null && deliveredToDoor(normalized)) delete normalized.pickup_point;
-  // Many keep naming the courier of a round that is over. A host hides the scans that name them by this field, so the
-  // name stays while a scan holds it in words that don't tell it is one.
-  const { courier_name: courier, courier_phone: phone, events } = normalized;
-  if ((courier || phone) && courierGone(normalized)
-    && !(courier && events.some(({ description }) => description?.includes(courier) && !hasPrivateDeliveryDetails(description)))) {
-    delete normalized.courier_name;
-    delete normalized.courier_phone;
+  // Many keep naming the courier of a round that is over. A host hides by these fields what names them, so each stays
+  // while the scans or the status line hold it in words that don't tell what it is. A delivery's words it never shows.
+  if ((normalized.courier_name || normalized.courier_phone) && courierGone(normalized)) {
+    const texts = [normalized.last_status_text, ...normalized.events.flatMap(({ stage, description, location }) => [stage === 'delivered' ? null : description, location])];
+    for (const field of ['courier_name', 'courier_phone'] as const) {
+      const value = normalized[field];
+      if (!value || !texts.some((text) => hiddenByFieldAlone(text, value))) delete normalized[field];
+    }
   }
   return normalized;
 }

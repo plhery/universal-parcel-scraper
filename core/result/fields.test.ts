@@ -401,7 +401,7 @@ describe('a summary without a stage', () => {
 
 describe('the courier of a parcel that has left them', () => {
   const COURIER = { courier_name: 'Example Courier', courier_phone: '+31 6 00000000' };
-  const scan = (stage: string | undefined, time: string, more = {}) => ({ time, description: `Synthetic ${stage ?? 'scan'}`, ...(stage ? { stage } : {}), ...more });
+  const scan = (stage: string | undefined, time: string, more: { return_state?: string; location?: string } = {}) => ({ time, description: `Synthetic ${stage ?? 'scan'}`, ...(stage ? { stage } : {}), ...more });
   const named = (stage: string, ...events: ReturnType<typeof scan>[]) => {
     const { courier_name, courier_phone } = normalizeCarrierResult({ status: 'unknown', current_stage: stage, ...COURIER, events });
     return { courier_name, courier_phone };
@@ -428,10 +428,46 @@ describe('the courier of a parcel that has left them', () => {
     expect(named('delivered', scan('in_transit', '2026-03-03T19:00:00+01:00'), scan('delivered', '2026-03-03T12:00:00+01:00'), round)).toEqual(COURIER);
   });
 
-  it('stays while a scan names them in words that don’t tell it is the courier, which a host hides by this field', () => {
+  it('is no longer told by a summary without scans that the carrier takes back', () => {
+    const summary = (more = {}) => normalizeCarrierResult({ status: 'exception', current_stage: 'exception', ...COURIER, ...more });
+    expect(summary({ return_state: 'under_way' })).not.toHaveProperty('courier_name');
+    expect(summary({ return_state: 'under_way' })).not.toHaveProperty('courier_phone');
+    expect(summary()).toMatchObject(COURIER);
+    // The scans without a state of their own leave it to the carrier's; one that calls the return off ends it.
+    expect(normalizeCarrierResult({ status: 'exception', current_stage: 'exception', return_state: 'under_way', ...COURIER, events: [scan('exception', '2026-03-03T10:00:00+01:00'), round] }))
+      .not.toHaveProperty('courier_name');
+    expect(normalizeCarrierResult({ status: 'exception', current_stage: 'exception', return_state: 'under_way', ...COURIER, events: [scan('exception', '2026-03-03T10:00:00+01:00', { return_state: 'called_off' }), round] }))
+      .toMatchObject(COURIER);
+  });
+
+  it('stays while the answer names them in words that don’t tell it is the courier, which a host hides by this field', () => {
     const back = scan('in_transit', '2026-03-02T19:00:00+01:00');
-    expect(named('in_transit', back, { ...round, description: 'Example Courier took it along' })).toEqual(COURIER);
-    expect(named('in_transit', back, { ...round, description: 'Courier: Example Courier' })).toEqual(GONE);
+    const [name, phone] = [{ ...GONE, courier_name: 'Example Courier' }, { ...GONE, courier_phone: '500 000 000' }];
+    const spoken = (description: string, courier = COURIER.courier_name) => {
+      const answer = normalizeCarrierResult({ status: 'unknown', current_stage: 'in_transit', ...COURIER, courier_name: courier, events: [back, { ...round, description }] });
+      return { courier_name: answer.courier_name, courier_phone: answer.courier_phone };
+    };
+    expect(spoken('Example Courier took it along')).toEqual(name);
+    expect(spoken('EXAMPLE COURIER took it along')).toEqual(name);
+    expect(spoken('示例某今天带走了', '示例某')).toEqual({ ...GONE, courier_name: '示例某' });
+    // Words the shared check finds, and a name that is only part of another word.
+    expect(spoken('Courier: Example Courier')).toEqual(GONE);
+    expect(spoken('Out for Delivery', 'Li')).toEqual(GONE);
+    // A delivery's words, which a host replaces for everybody but the owner.
+    expect(named('returned', scan('returned', '2026-03-05T10:00:00+01:00'), { ...scan('delivered', '2026-03-02T12:00:00+01:00'), description: 'Example Courier left it' }, round)).toEqual(GONE);
+    // The place of a scan, and the status line.
+    expect(named('in_transit', back, scan('out_for_delivery', '2026-03-02T08:00:00+01:00', { location: 'Example Courier' }))).toEqual(name);
+    expect(normalizeCarrierResult({ status: 'unknown', current_stage: 'in_transit', last_status_text: 'With Example Courier', ...COURIER, events: [back, round] }).courier_name).toBe('Example Courier');
+
+    // Their telephone, unless its own shape tells a host that it is one.
+    const called = (description: string, courier_phone: string) => {
+      const answer = normalizeCarrierResult({ status: 'unknown', current_stage: 'in_transit', courier_phone, events: [back, { ...round, description }] });
+      return { courier_name: answer.courier_name, courier_phone: answer.courier_phone };
+    };
+    expect(called('Rider 500 000 000', '500 000 000')).toEqual(phone);
+    expect(called('Call 0500 000 000', '0500 000 000')).toEqual(GONE);
+    expect(called('Call +31 6 00000000', '+31 6 00000000')).toEqual(GONE);
+    expect(called('请致电13000000000', '13000000000')).toEqual({ ...GONE, courier_phone: '13000000000' });
   });
 
   it('stays when no scan shows a round, as a driver named ahead of it', () => {

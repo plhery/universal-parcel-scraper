@@ -1,4 +1,5 @@
 import { namedCourier } from '../result/courier.js';
+import { escapeRegExp } from '../transport/text.js';
 
 /** A PIN, a one-time password or passcode, or an access, pickup, delivery or verification code. */
 const CODES = /\bpin\s*:|\b(?:pin|otp)\s*(?:is\s*)?[=#-]?\s*\d|\botp\b|one[- ]time (?:password|passcode|code|pin)|pass ?code|(?:access|security|pickup|collection|delivery|verification|secret|locker|unlock|retrieval) code|取件[码碼]|取[货貨][码碼]|提[货貨][码碼]|提件[码碼]|取件密[码碼]|[验驗][证證][码碼]|[开開]箱[码碼]|code (?:secret|de livraison|de v[ée]rification|confidentiel)|(?:teslimat|do[gğ]rulama|teslim) kodu|kode (?:verifikasi|pengambilan|ambil)|codice (?:di )?(?:sblocco|verifica|segreto)|c[oó]digo de (?:verificaci[oó]n|verifica[cç][aã]o|confirmaci[oó]n)|code (?:de retrait|d['’]acc[eè]s)|abholcode|zugangscode|codice (?:di ritiro|di accesso)|c[oó]digo (?:pin|secreto|de (?:recogida|retirada|retiro|acceso|acesso|entrega|seguridad|seguran[cç]a|levantamento|recolha|desbloqueo|desbloqueio|apertura|abertura))/i;
@@ -57,7 +58,7 @@ const UNLABELLED_COURIER = new RegExp([
   String.raw`快件交[给給](?!\p{Script=Han}*(?:站|柜|櫃|店|巢|超市|代收|物[业業]|中心))\p{Script=Han}{2,4}[（(]`,
   String.raw`\bto your address by\s+(?!(?:the|our|your|an?|end|close|to(?:day|morrow|night)|noon|midnight|(?:early |late )?(?:morning|afternoon|evening)|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|[a-z]{3,9}\.? \d{1,2}(?!\d)|couriers?|drivers?)(?!\p{L}))\p{L}`,
   String.raw`\b(?:delivering|out for delivery|delivery scheduled|courier)\b[^()]*\([^()]{2,80}, ?\+?\d[\d -]{6,}\)`,
-  String.raw`\bcourier is\s*(?:【${NO_DETAIL}|(?!on|at|in)\p{L}[^,，()【】]{1,60}[,，]\s*\+?\d[\d -]{6,})`,
+  String.raw`\bcourier is\s*(?:【${NO_DETAIL}|(?!(?:on|at|in)(?!\p{L}))\p{L}[^,，()【】]{1,60}[,，]\s*\+?\d[\d -]{6,})`,
   String.raw`\bbeing delivered by [^()]{2,40}\(${NO_DETAIL}`,
   String.raw`\bexecutive (?!is\b)\p{L}[^()]{0,60} is on (?:the|their|his|her) way\b`,
   String.raw`\bassigned to \p{L}[^()]{0,80}\(\+?\d[\d -]{6,}\) for delivery\b|\bdeliver(?:y)? man \(${NO_DETAIL}`,
@@ -83,6 +84,21 @@ const UNLABELLED_COURIER = new RegExp([
 export function hasPrivateDeliveryDetails(description: string): boolean {
   return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description)
     || UNLABELLED_COURIER.test(description) || (/\p{Script=Han}/u.test(description) && !!namedCourier(description).name);
+}
+
+// A telephone that tells it is one: with a country's prefix or an area's zero, or a Chinese mobile. A host cuts these from the words it shows.
+const PLAIN_PHONE = /(?<![\p{L}\d.-])(?:\+\d(?:[\s.-]?\d){7,14}|0[1-9](?:[\s.-]?\d){7,10}|1[3-9]\d{9})(?![\p{L}\d])/gu;
+// A letter or digit of a script with spaces between its words: a Chinese name stands against the words beside it.
+const IN_WORD = String.raw`(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}])[\p{L}\p{M}\p{N}]`;
+
+/**
+ * Whether a host that hides texts by the result's private fields needs the field to hide this one: it holds the value,
+ * in whole words and whatever their case, and neither `hasPrivateDeliveryDetails` nor the look of a telephone tells.
+ */
+export function hiddenByFieldAlone(text: string | null | undefined, value: string): boolean {
+  if (!text || hasPrivateDeliveryDetails(text)) return false;
+  const words = text.replace(PLAIN_PHONE, ' ').toLocaleLowerCase();
+  return new RegExp(`(?<!${IN_WORD})${escapeRegExp(value.trim().toLocaleLowerCase())}(?!${IN_WORD})`, 'u').test(words);
 }
 
 /**
