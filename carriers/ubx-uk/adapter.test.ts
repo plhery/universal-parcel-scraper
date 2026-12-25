@@ -4,6 +4,7 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { navigatorEndpoint } from './courier-navigator.js';
 import { normalizeUbxUkNumber, parseUbxUk, UBX_UK } from './parser.js';
@@ -78,6 +79,20 @@ describe('Courier Navigator tracking search', () => {
     // The job's own number is no second reference, and the job's carrier is never its own partner.
     expect(linked((job) => { job.agentref = NUMBER; })).not.toHaveProperty('delivery_tracking_number');
     for (const agentref of ['', 'AB', null, 'A'.repeat(41), 'AB/CD']) expect(linked((job) => { job.agentref = agentref; })).not.toHaveProperty('delivery_tracking_number');
+  });
+
+  it('gives the town, postcode and country of the delivery, and nothing of the collection', () => {
+    const result = parse(fixture());
+    expect(result).toMatchObject({ receiver_address: 'Sampletown ZZ1 1ZZ', destination_country: 'GB' });
+    expect(viewerText(result)).not.toMatch(/Sampletown|ZZ1/i);
+    const delivery = (edit: (addresses: Payload[]) => void) => parse(changed((d) => edit(d.jobs[0].addresses.address)));
+    expect(delivery((addresses) => { delete addresses[1].town; addresses[1].country = 'Ireland'; })).toMatchObject({ receiver_address: 'ZZ1 1ZZ', destination_country: 'IE' });
+    // A list that ends elsewhere, a job without addresses and empty values name no recipient.
+    for (const bare of [delivery((addresses) => { addresses.reverse(); }), delivery((addresses) => { addresses.length = 0; }),
+      delivery((addresses) => { Object.assign(addresses[1], { town: ' ', postcode: null, country: 'Nowhere' }); }), parse(changed((d) => { delete d.jobs[0].addresses; }))]) {
+      for (const field of ['receiver_address', 'destination_country']) expect(bare).not.toHaveProperty(field);
+      expect(bare.events).toHaveLength(6);
+    }
   });
 
   it('keeps the hand-off of a job listed without events', () => {

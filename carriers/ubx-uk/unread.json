@@ -1,6 +1,7 @@
 {
   "error[].*": "Why the search was refused: any refusal leaves the lookup inconclusive.",
-  "jobs[].addresses.address[].*": "The collection and delivery addresses, which the page shows. No found job has been seen, so what they hold isn't known.",
+  "jobs[].addresses.address[].company": "The company at the collection or at the delivery. Only a made-up reply fills it, so whether it is the recipient's name isn't known.",
+  "jobs[].addresses.address[].addressline1": "The street of the collection, which is the sender's, or of the delivery. The page's map reads the delivery by its town, postcode and country only.",
   "jobs[].cur_status": "The newest event's status again.",
   "jobs[].events[].details": "A note on the event; only a made-up reply fills it, so what it says isn't known.",
   "jobs[].events[].sign_id": "The key of the signature's picture."

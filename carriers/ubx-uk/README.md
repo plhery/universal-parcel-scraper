@@ -32,8 +32,10 @@ and [status.ts](status.ts) holds the platform's status ids.
   the forwarding reference, and a `link` such as `courier::dpd`, for which the page opens that network's
   tracker. The adapter hands on the reference and names the network when the reference has that network's
   shape. GLS Ireland, which the page links, is not in the catalog.
-- Event details, signatures, the map and the collection and delivery addresses are not read. The delivery
-  address's slot fields are listed as unread estimates when the reply fills them.
+- The delivery's town and postcode are the recipient's address, and its country the destination: the page's map
+  ends at the last address of the job. Its company and street, the collection addresses, event details and
+  signatures are not read. The delivery address's slot fields are listed as unread estimates when the reply
+  fills them.
 
 ## Limitations
 

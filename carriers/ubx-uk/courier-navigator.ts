@@ -11,6 +11,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
@@ -143,10 +144,24 @@ function handoff(tenant: NavigatorTenant, job: Record<string, unknown>, own: rea
   };
 }
 
+const addressesOf = (job: Record<string, unknown>): unknown[] => (
+  isRecord(job.addresses) && Array.isArray(job.addresses.address) ? job.addresses.address as unknown[] : []);
+
+/**
+ * Where the job goes: the page's map ends at the last address of the list, by its town, postcode and country. The
+ * addresses before it are the collections and the stops on the way, which are never read.
+ */
+function destination(job: Record<string, unknown>): Pick<CarrierResult, 'destination_country' | 'receiver_address'> {
+  const last = addressesOf(job).at(-1);
+  if (!isRecord(last) || last.type !== 'delivery') return {};
+  const country = countryCode(cleanScalar(last.country, 60));
+  const address = [cleanScalar(last.town, 80), cleanScalar(last.postcode, 20).toUpperCase()].filter(Boolean).join(' ');
+  return { ...(country ? { destination_country: country } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 /** The delivery address's slot fields this reply fills, which the adapter does not read. */
 function slots(job: Record<string, unknown>): Pick<CarrierResult, 'unread_estimates'> {
-  const addresses = isRecord(job.addresses) && Array.isArray(job.addresses.address) ? job.addresses.address as unknown[] : [];
-  const delivery = addresses.filter((address): address is Record<string, unknown> => isRecord(address) && address.type === 'delivery');
+  const delivery = addressesOf(job).filter((address): address is Record<string, unknown> => isRecord(address) && address.type === 'delivery');
   return unreadEstimates(Object.fromEntries(SLOT_FIELDS.map((field) => [`addresses.address.${field}`, delivery.find((address) => address[field] != null)?.[field]])));
 }
 
@@ -156,8 +171,8 @@ function slots(job: Record<string, unknown>): Pick<CarrierResult, 'unread_estima
  * found and the search asked. A job's `consign_note` is the page's heading, its `events` the timeline,
  * oldest first, and its `agentref` and `link` the forwarding reference and its network. An empty job
  * list is the page's "It has not been possible to find a matching consignment". The job must be the
- * number asked, by its consignment note or its job id. Event details, signatures and addresses are
- * not read.
+ * number asked, by its consignment note or its job id. Of the addresses, only the delivery's town,
+ * postcode and country are read; event details and signatures are not.
  */
 export function parseNavigator(tenant: NavigatorTenant, body: string, raw: string): CarrierResult {
   const number = navigatorNumber(tenant, raw);
@@ -203,6 +218,7 @@ export function parseNavigator(tenant: NavigatorTenant, body: string, raw: strin
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...partner,
+    ...destination(job),
     ...(stage === 'delivered' ? {} : slots(job)),
     events: events.slice(0, MAX_KEPT),
     ...(events.length > MAX_KEPT ? { history_truncated: true } : {}),

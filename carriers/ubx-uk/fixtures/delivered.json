@@ -16,7 +16,7 @@
       "addresses": {
         "address": [
           { "company": "PRIVATE-COMPANY", "addressline1": "PRIVATE-ADDRESS", "town": "PRIVATE-TOWN", "postcode": "PRIVATE" },
-          { "type": "delivery", "company": "PRIVATE-COMPANY", "addressline1": "PRIVATE-ADDRESS", "town": "PRIVATE-TOWN", "postcode": "PRIVATE", "eta": "2026-03-03 12:00:00" }
+          { "type": "delivery", "company": "PRIVATE-COMPANY", "addressline1": "PRIVATE-ADDRESS", "town": "Sampletown", "postcode": "zz1 1zz", "country": "GB", "eta": "2026-03-03 12:00:00" }
         ]
       }
     }

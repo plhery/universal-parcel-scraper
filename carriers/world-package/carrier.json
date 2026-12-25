@@ -27,7 +27,9 @@
     "history",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://wpl-uk.couriernavigator-secure.com/tracking?consign_note={trackingNumber}",
@@ -41,19 +43,21 @@
       "signature",
       "recipient_address",
       "eta_window",
-      "flight_schedule"
+      "flight_schedule",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "provider_code",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "event_details",
       "signature",
-      "recipient_address",
       "eta_window",
       "flight_schedule"
     ],
