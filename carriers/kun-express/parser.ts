@@ -1,6 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { escapeRegExp } from '../../core/transport/index.js';
-import { dateHualeiGofoRows, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
+import { dateHualeiGofoRows, isHualeiSwiftxRow, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
 import { repeatsUspsFacilityStep } from './copies.js';
 import { kunExpressStage } from './status.js';
@@ -52,6 +52,16 @@ export function kunExpressClock({ clock, content, location, written }: HualeiRow
 }
 
 /**
+ * The clock of a row among the record's others: SwiftX's scans, which the tracker copies under "US", the town and the hub
+ * ("US, EXAMPLE TOWN, EWR HUB"), are to the second on the hub's clock. On Beijing's, its first hub would send the truck
+ * off in the afternoon, where every other tracker has it leave before dawn.
+ */
+function kunExpressRowClock(row: HualeiRow, rows: readonly HualeiRow[]): ReturnType<typeof kunExpressClock> {
+  const clock = kunExpressClock(row);
+  return clock === 'platform' && isHualeiSwiftxRow(row, rows) ? 'wall' : clock;
+}
+
+/**
  * The tracker can copy one USPS scan three times: alone, after its place, and
  * with USPS's explanation, which can add the scan's category before it
  * ("On the Way, Arrived at USPS Facility"). At one clock and place, a wording
@@ -67,7 +77,7 @@ const repeatsForecastStep = (wording: string, other: string): boolean => FORECAS
 
 // The departure from its origin warehouse, which a record can carry again weeks after USPS's delivery.
 export const KUN_EXPRESS: HualeiTenant = { carrier: 'kun-express', provider: PROVIDER, origin: KUN_EXPRESS_ORIGIN, stage: kunExpressStage,
-  split: splitKunExpressRow, clock: kunExpressClock, departure: 'SHIPMENT',
+  split: splitKunExpressRow, clock: kunExpressRowClock, departure: 'SHIPMENT',
   repeats: (wording, other) => repeatsKunExpressRow(wording, other) || repeatsUspsFacilityStep(wording, other) || repeatsForecastStep(wording, other) };
 
 /** The track interface's reply, or null when it holds no row for the number. */

@@ -2,8 +2,8 @@
 
 Tracks shipments of Kun Express (鲲辰, 杭州鲲辰跨境供应链管理有限公司), a Hangzhou forwarder whose
 site is kun-express.com, on its own tenant of the Hualei (华磊) forwarder platform. Its lines
-fly parcels from China to the United States, Canada and Europe; on the US line USPS delivers
-and the tracker copies USPS's scans into its own record. The client is shared with
+fly parcels from China to the United States, Canada and Europe; on the US line USPS, GOFO or
+SwiftX delivers and the tracker copies their scans into its own record. The client is shared with
 [GZYL](../gzyl/README.md), whose README describes the platform; this carrier keeps its host,
 status map and the reading of the rows it copies.
 
@@ -37,6 +37,9 @@ CAPTCHA or browser is needed.
   GOFO's rows, under a US town and state, come to the second on their station's clock
   ([gofo-rows.ts](../gzyl/gofo-rows.ts)): on Beijing's, a parcel would leave for delivery in the
   evening and arrive before dawn. So does its move between two sites, which names neither.
+  SwiftX's scans, under the country, the town and the hub ("US, EXAMPLE TOWN, EWR HUB"), are to
+  the second on the hub's clock too: on Beijing's, its first hub would send the truck off in the
+  afternoon, where the other trackers that copy it have it leave before dawn.
   A row dated after the lookup on Beijing time is held back.
 - The tracker can copy one USPS scan three times: alone, after its place, and with USPS's
   explanation after an arrow, which can add the scan's category before the wording. The place

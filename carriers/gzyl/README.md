@@ -133,6 +133,9 @@ which takes HTTPS only, lists the carrier instead of probing it.
   reads the partner's clock an hour off: Meso Global's DHL rows written in summer time came again,
   written after the change, an hour later. Of two rows alike but for clocks an hour apart, the one
   written later is dropped only when the writes are at least a day apart.
+- A line's staff type some rows by hand and can mistype the year: a parcel of November 2026 leaves the warehouse in 2011.
+  A row the platform wrote ten months or more after its clock, on a record whose other rows were written in time, takes the
+  year that puts it in the fortnight before its writing, and is left out when none does.
 - GZYL leaves a row's place empty and writes the town after some wordings, as in "Leaving the
   sorting center" followed by the town, a postcode sometimes before it. The adapter reads that
   town and the postcode as the place, so a wording reads the same for every town. A row can also name its city after the wording, in brackets,

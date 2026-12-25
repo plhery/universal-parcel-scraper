@@ -1004,6 +1004,16 @@ describe('JRT tracking adapter', () => {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
       expect(jrtEnglish(null, normalizeStatusWording(description)), description).toBeUndefined();
     }
+    // Before that, the queue at the Latvian border, whatever the truck's number in it and the days it expects to wait, in English.
+    for (const [description, english] of [
+      ['拉脱维亚边境，排队待进入欧盟，目前排12号，因国外圣诞节假期，预计需排队2--3天',
+        ', number 12 in the queue, a wait of 2 to 3 days expected with the Christmas holidays abroad'],
+      ['拉脱维亚边境，排队待进入欧盟，目前排3号，预计需排队1天', ', number 3 in the queue, a wait of 1 day expected'],
+      ['拉脱维亚边境,排队待进入欧盟', ''],
+    ] as const) {
+      expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(jrtEnglish(null, normalizeStatusWording(description)), description).toBe(`At the Latvian border, queuing to enter the European Union${english}`);
+    }
     // Before that, a row naming only the town in Kazakhstan the parcel reached, whatever town; shown as written.
     for (const description of ['哈萨克斯坦示例', '哈萨克斯坦样例市']) {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });

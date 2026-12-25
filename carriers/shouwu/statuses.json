@@ -1938,6 +1938,7 @@
     {"wording": "Shipment received by Sort Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The sort in China, the first scan after the order data. The words name no facility, so a later one reads the same.", "template": "arrived_sorting_center"},
     {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "JS Express's warehouse taking the parcel from the line, minutes before its inbound scan, as in JS Express's own map.", "template": "picked_up"},
     {"wording": "Item departed from origin.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "JS Express's copy of the line's departure from the place that took the parcel in, in China."},
-    {"wording": "Shipment has been dispatched from Sort Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The sort in China sending the parcel on, after \"Shipment received by Sort Facility\".", "template": "departed_sorting_center"}
+    {"wording": "Shipment has been dispatched from Sort Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The sort in China sending the parcel on, after \"Shipment received by Sort Facility\".", "template": "departed_sorting_center"},
+    {"wording": "Arrived at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The last mile's facility in the United States taking the parcel in after the import clearance."}
   ]
 }

@@ -1915,6 +1915,15 @@
       "note": "The truck waiting to cross into the European Union on the road line to Europe: a delay on the way."
     },
     {
+      "wording": "拉脱维亚边境，排队待进入欧盟，…",
+      "language": "zh",
+      "english": "At the Latvian border, queuing to enter the European Union",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The same queue, naming the truck's number in it, the holidays abroad and the days it expects to wait: a delay on the way. The adapter's English names them."
+    },
+    {
       "wording": "Parcel in domestic transit",
       "language": "en",
       "stage": "in_transit",
