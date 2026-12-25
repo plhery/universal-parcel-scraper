@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
+import { HANDOVER_WORDS } from '../../core/status/handover.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import type { CarrierEvent } from '../../core/result/index.js';
 import { classifyCttExpressStatus } from '../ctt-express/status.js';
@@ -55,7 +56,6 @@ export const lastmileNumber = (wording: string): string | undefined => LASTMILE.
 
 // TopYou's words for its hand-over to the delivery carrier, whose round can come days later.
 const HANDED_OVER = /^shipment is out for delivery\.?$/i;
-export const HANDOVER_WORDS = 'Handed over to the delivery carrier';
 // TopYou's words for a round of the delivery carrier that ended before it reached the parcel, at the second of iMile's
 // "Route not completed": iMile brings the parcel on a later round, and nothing is destroyed.
 const ROUND_UNFINISHED = /^shipment is undeliverable and will be destroyed\.?$/i;

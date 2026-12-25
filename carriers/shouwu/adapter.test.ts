@@ -811,8 +811,15 @@ describe('Shouwu International HTTP adapter', () => {
       traces.splice(0, traces.length, trace(1775950200, 'Shipment is out for delivery', place),
         trace(1775944800, 'Shipment completed the customs clearance process at destination', null));
     }), DELIVERED);
-    expect(parcel(null)).toMatchObject({ current_stage: 'in_transit', events: [{ stage: 'in_transit', stage_source: 'carrier_map' }, {}] });
-    expect(parcel('DE')).toMatchObject({ current_stage: 'out_for_delivery', events: [{ stage: 'out_for_delivery' }, {}] });
+    expect(parcel(null)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Handed over to the delivery carrier',
+      events: [{ stage: 'in_transit', stage_source: 'carrier_map', description: 'Handed over to the delivery carrier', original_description: 'Shipment is out for delivery' }, {}] });
+    expect(parcel('DE')).toMatchObject({ current_stage: 'out_for_delivery', events: [{ stage: 'out_for_delivery', description: 'Shipment is out for delivery' }, {}] });
+    // It takes over the row stored in the round's words without a place, and no round that names one.
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true })!;
+    const stored = { stage: 'in_transit', description: 'Shipment is out for delivery', location: '', providerCode: '' };
+    const shown = { ...stored, description: 'Handed over to the delivery carrier' };
+    expect([stored, { ...stored, stage: 'out_for_delivery' }, { ...stored, location: 'DE' }, { ...stored, description: 'Arrived at sorting center' }]
+      .map((row) => policy.matches!(shown, row))).toEqual([true, true, false, false]);
     // It bears out no failed delivery either.
     expect(parcel(null, 'TRACE_STATUS_FAILED').current_stage).toBe('in_transit');
   });

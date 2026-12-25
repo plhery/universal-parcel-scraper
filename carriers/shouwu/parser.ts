@@ -5,6 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { shownPlace as namedPlace } from '../../core/result/noPlace.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/result/planned.js';
+import { HANDOVER_WORDS } from '../../core/status/handover.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
@@ -55,7 +56,8 @@ const COLIS_PRIVE_ZONE = 'Europe/Paris';
 // An agent's own milestones abroad in its template's words, written without a place.
 const AGENT_MILESTONE = /^Shipment (?:arrived in the destination country|(?:started|completed) the customs clearance process at destination|is out for delivery)$/;
 // The last of them stands for the hand-over to the last mile, an hour or two after the clearance and a day or more
-// before any delivery: not the round. The round's own row names its place, or a sentence after a pipe.
+// before any delivery: not the round, so it is shown as that hand-over. The round's own row names its place, or a sentence
+// after a pipe.
 const HANDED_TO_LAST_MILE = 'Shipment is out for delivery';
 // An agent's flight out of China and its landing abroad, and the shortest such a flight takes.
 const FLIGHT_OUT = /\bflight (?:departure|departed|has departed)\b|\bdeparted from (?:export )?airport\b/i;
@@ -438,14 +440,15 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     }
     const notice = destination === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(clock.wall)
       : onColisPrive(row, clock, description, location, destination);
-    const staged = handedToLastMile(row, description) ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
+    const handed = handedToLastMile(row, description);
+    const staged = handed ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
     scans.push({ timestamp: notice ? Date.parse(notice.time!) / 1000 : clock.seconds, clockPlace, event: {
       local_time: clock.wall,
       ...(notice ?? onOffset(place, clock.wall) ?? onDhlPaket(row, clock, description, location, destination) ?? (onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
         : (onEpoch(row, description, clockPlace) && !(clock.seconds >= landed && isAgents(description) && !writtenBeforeWallClock(row, clock, '', destination)))
           || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {})),
       ...(location ? { location } : {}),
-      description,
+      ...(handed ? { description: HANDOVER_WORDS, original_description: description } : { description }),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     } });
   }

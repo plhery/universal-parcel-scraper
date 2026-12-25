@@ -1,5 +1,6 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesRereadLocation } from '../../core/catalog/locationIdentity.js';
+import { HANDOVER_WORDS } from '../../core/status/handover.js';
 import { placeBefore, readPlace, uspsPlaceBefore, wholeWording, withoutOwnPlace, withoutPostcode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, zipCodeApart } from './place.js';
 
 const wording = (description: string) => description.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -32,6 +33,12 @@ function sameUspsScan(incoming: SameInstantScan, stored: SameInstantScan): boole
     && incoming.location.trim() === zipCodeApart(place) && stored.location.trim() === (/\d/.test(place) ? '' : place);
 }
 
+/** A row stored without a place in the line's words for its hand-over to the last mile, those of the round, as the scan now reads. */
+function handedOver(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  return incoming.description === HANDOVER_WORDS && wording(stored.description) === 'shipment is out for delivery'
+    && !incoming.location.trim() && !stored.location.trim();
+}
+
 /** A row stored with a place, a label or a cut sentence in its wording, as the scan now reads: its whole wording, under the town the wording named. */
 function sameReadRow(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const place = stored.location.trim();
@@ -49,10 +56,11 @@ function sameReadRow(incoming: SameInstantScan, stored: SameInstantScan): boolea
 // the wording said once, a relayed sentence stored between its country's code
 // and Shouwu's label by the sentence alone, and a row stored with its own place, or
 // a place under a code, before its wording by the wording alone. A row stored without the postcode of
-// its place, or without the place a digit dropped, is taken over by the scan with it.
+// its place, or without the place a digit dropped, is taken over by the scan with it, and one stored in the line's words for
+// its hand-over by the scan in the words it is shown in.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'shouwu', storedSources: ['shouwu'], requireProviderCode: false, matchEachScan: true,
-  matches: (incoming, stored) => sameScan(incoming, stored) || sameUspsScan(incoming, stored) || sameReadRow(incoming, stored)
+  matches: (incoming, stored) => sameScan(incoming, stored) || sameUspsScan(incoming, stored) || sameReadRow(incoming, stored) || handedOver(incoming, stored)
     || matchesRereadLocation({ ...incoming, location: withoutPostcode(incoming.location.trim()) }, stored,
       (location) => (location === 'York' ? 'New York, NY' : readPlace(location))),
   relabelledFrom: 'Asia/Shanghai',
