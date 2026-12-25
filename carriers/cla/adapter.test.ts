@@ -12,7 +12,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const NUMBER = 'YLE999999999970';
 // The shipper's order number, which the tracker shows as the shipment's tracking number.
 const ORDER = '7000000000000001';
-const READ_AT = Date.parse('2026-12-22T03:00:00Z');
+const READ_AT = Date.parse('2026-03-10T03:00:00Z');
 const row = (track_date: string, track_content: string, track_kind = '', track_location = '') => ({
   track_date, track_createdate: track_date, track_content, track_kind, track_location,
 });
@@ -22,10 +22,10 @@ const record = (rows: readonly ReturnType<typeof row>[], waybill = NUMBER) => [{
   productKindName: '空派专线', businessStatusCode: 'TS', trackDetails: rows,
 }] }];
 const LINE = [
-  row('2026-12-18 18:35:51', 'This shipment is waiting flight-已出货,等待航班起飞'),
-  row('2026-12-16 17:03:40', '货物离开操作中心', 'SHIPMENT', 'can'),
-  row('2026-12-16 17:03:31', '到达收货点', 'ARRIVAL', 'can'),
-  row('2026-12-16 17:01:00', '货物电子信息已经收到'),
+  row('2026-03-06 14:20:00', 'This shipment is waiting flight-已出货,等待航班起飞'),
+  row('2026-03-04 10:05:30', '货物离开操作中心', 'SHIPMENT', 'can'),
+  row('2026-03-04 10:05:00', '到达收货点', 'ARRIVAL', 'can'),
+  row('2026-03-04 09:30:00', '货物电子信息已经收到'),
 ];
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
 
@@ -54,20 +54,20 @@ describe('CLA tracking adapter', () => {
     const result = parseHualeiTrack(record(LINE), NUMBER, CLA, READ_AT)!;
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', destination_country: 'AE',
-      service_name: 'Air Freight Line', last_status_text: 'Shipped, waiting for the flight to depart', last_update: '2026-12-18T18:35:51+08:00',
+      service_name: 'Air Freight Line', last_status_text: 'Shipped, waiting for the flight to depart', last_update: '2026-03-06T14:20:00+08:00',
     });
     expect(result.events!.map(({ time, description, location, stage }) => [time, description, location, stage])).toEqual([
-      ['2026-12-18T18:35:51+08:00', 'Shipped, waiting for the flight to depart', undefined, 'in_transit'],
-      ['2026-12-16T17:03:40+08:00', 'Goods leave the operation center', 'Guangzhou, China', 'in_transit'],
-      ['2026-12-16T17:03:31+08:00', 'Arrived at the receiving point', 'Guangzhou, China', 'accepted'],
-      ['2026-12-16T17:01:00+08:00', 'The electronic cargo information has been received', undefined, 'registered'],
+      ['2026-03-06T14:20:00+08:00', 'Shipped, waiting for the flight to depart', undefined, 'in_transit'],
+      ['2026-03-04T10:05:30+08:00', 'Goods leave the operation center', 'Guangzhou, China', 'in_transit'],
+      ['2026-03-04T10:05:00+08:00', 'Arrived at the receiving point', 'Guangzhou, China', 'accepted'],
+      ['2026-03-04T09:30:00+08:00', 'The electronic cargo information has been received', undefined, 'registered'],
     ]);
   });
 
   it('keeps the wall clock of a row a partner abroad writes', () => {
-    const result = parseHualeiTrack(record([row('2026-12-20 09:10:00', 'Delivered', '', 'Dubai'), ...LINE]), NUMBER, CLA, READ_AT)!;
-    expect(result).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-12-20T09:10:00' });
-    expect(result.events![0]).toMatchObject({ local_time: '2026-12-20T09:10:00', location: 'Dubai' });
+    const result = parseHualeiTrack(record([row('2026-03-08 09:10:00', 'Delivered', '', 'Dubai'), ...LINE]), NUMBER, CLA, READ_AT)!;
+    expect(result).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-03-08T09:10:00' });
+    expect(result.events![0]).toMatchObject({ local_time: '2026-03-08T09:10:00', location: 'Dubai' });
     expect(result.events![0]).not.toHaveProperty('time');
   });
 
