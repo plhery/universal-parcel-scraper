@@ -499,7 +499,9 @@ carrier.
   country's code there before its English cut short ("【ZZ Arriyal at Processin】"), and that
   code is its place. Pengyou's leg writes its place in
   brackets after its English wording ("Airline received【Example】"); with no location, that place
-  becomes the location, and a copy stored with the brackets takes the new form in place. XDP's
+  becomes the location, and a copy stored with the brackets takes the new form in place. JD
+  Logistics' and YTO's scans come without a location, their site in the Chinese sentence
+  ("您的快件已到达【示例分拣中心】"): it is read as those adapters read it, and the sentence stays whole. XDP's
   scans come as their type and description ("CREATE, --"); they keep the description, or the type
   where XDP gives "--". Chronopost's scans come with the office and the label as the location
   ("EXAMPLE CEDEX, Shipment in transit") and both, then the scan's extra fields, as the

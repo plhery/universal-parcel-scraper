@@ -771,6 +771,26 @@ describe('17TRACK result parsing', () => {
       .toEqual([['Airline received【Example Port】', undefined]]);
   });
 
+  it("takes the site JD Logistics's and YTO's sentences name for the location, never the next stop", () => {
+    const leg = (key: number, ...events: object[]) => parse17TrackResponse({ ...postalHistory([]), shipments: [{ number, code: 200, shipment: {
+      latest_status: { status: 'InTransit' },
+      tracking: { providers: [{ provider: { key, name: 'Example' }, events }] },
+    } }] }, number).events?.map((event) => [event.description, event.location]);
+    const left = '您的快件已离开【样本站】，正在发往下一站【示例分拣中心】的路上';
+    expect(leg(191121,
+      postalScan('InTransit_Other', '您的快件已到达【示例分拣中心】'),
+      postalScan('InTransit_Other', left),
+      postalScan('InTransit_Other', '开始长途运输，距离下一站【示例分拣中心】12KM。'),
+      { ...postalScan('InTransit_Other', '您的快件已到达【样本站】'), location: 'Example City' },
+    )).toEqual([['您的快件已到达【示例分拣中心】', '示例分拣中心'], [left, '样本站'],
+      ['开始长途运输，距离下一站【示例分拣中心】12KM。', undefined], ['您的快件已到达【样本站】', 'Example City']]);
+    const sent = '您的快件离开【样本转运中心】，已发往【示例转运中心】';
+    expect(leg(190157, postalScan('InTransit_Other', sent), postalScan('InTransit_Other', '您的快件已经到达【示例转运中心】')))
+      .toEqual([[sent, '样本转运中心'], ['您的快件已经到达【示例转运中心】', '示例转运中心']]);
+    // Another leg's sentence is not read for a place.
+    expect(leg(190000, postalScan('InTransit_Other', '您的快件已到达【示例分拣中心】'))).toEqual([['您的快件已到达【示例分拣中心】', undefined]]);
+  });
+
   it("reads JCEX's places 17TRACK gives with their row's offset, without the offset or a postcode", () => {
     const located = (location: string) => parse17TrackResponse({ ...postalHistory([]), shipments: [{ number, code: 200, shipment: {
       latest_status: { status: 'InTransit' },

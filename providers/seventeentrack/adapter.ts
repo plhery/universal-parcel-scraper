@@ -54,7 +54,8 @@ import { koreanLeg, officeCountry } from '../../carriers/korea-post/clock.js';
 import { POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlCustomsZone, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
 import { uspsPartnerZone, uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
-import { ytoRelayedWording } from '../../carriers/yto/wording.js';
+import { jdDomesticSite } from '../../carriers/jd-logistics/wording.js';
+import { ytoDescribedPlace, ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { brandCarrierForNumber, universalCarrierHints } from '../shared/hints.js';
 import { capturedBodies, captureFailure, loadCapture, type CaptureSpec } from '../shared/capture.js';
 import { datedScans } from '../shared/dated.js';
@@ -868,6 +869,8 @@ const CHINA_POST_LABELS: ReadonlySet<unknown> = new Set([CHINA_POST, 192049, 191
 const BRACKETED_PLACES: ReadonlySet<unknown> = new Set([191878]);
 /** 17TRACK's carrier 190157, YTO Express, whose scans it relays in the website's expanded wording. */
 const YTO = 190157;
+/** Legs whose Chinese sentence names the site it was written at, as their own trackers read it: JD Logistics (191121) and YTO. */
+const SENTENCE_SITES: ReadonlyMap<unknown, (sentence: string) => string | undefined> = new Map([[191121, jdDomesticSite], [YTO, ytoDescribedPlace]]);
 /** 17TRACK's carrier 100167, XDP, whose scans it writes as their type and description: "CREATE, --". */
 const XDP = 100167;
 const XDP_SCAN = /^[A-Z][A-Z0-9 /&-]{0,39}, (.+)$/;
@@ -1521,6 +1524,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // The place such a leg writes after its wording is the location where 17TRACK gives none.
       const trailing = !english && !parsed.location && BRACKETED_PLACES.has(reported.key) ? trailingPlace(parsed.description ?? '') : undefined;
       if (trailing) Object.assign(parsed, { description: trailing.wording, location: trailing.place });
+      const worded = parsed.location ? '' : place(SENTENCE_SITES.get(reported.key)?.(parsed.description ?? '') ?? '');
+      if (worded) parsed.location = worded;
       const day = undatedClock(raw) ?? (usps ? dayAlone(raw) ?? (USPS_UNPLACED.test(text(raw.location)) ? facilityWall(raw) : null)
         : (brt && BRT_ROUND.test(text(raw.description).trim())) || (fedex && FEDEX_PICKUP.test(text(raw.description).trim())) ? dayAlone(raw) : null);
       if (day) {

@@ -66,13 +66,14 @@ mainland China keeps one clock, so local clocks sort as they are. A scan shows J
 the courier of the round (`courier_name`, `courier_phone`), the station's phone, who took the parcel
 (`signed_by`, until the parcel moves on or goes out again) and the place or person it was handed to; the sender's address on the courier's collection (`取件地址`), JD's notice about hidden
 numbers and its thanks are left out. Its place is the site the sentence says the parcel
-reached, left or is passing, never the next stop. The waybill's `receiverName`, or the recipient a sentence names,
+reached, left or is passing, or the station that collected it, never the next stop. The waybill's `receiverName`, or the recipient a sentence names,
 is `receiver_name`, and the address of a round agreed with them (`派送地址`) is `receiver_address`.
 Each scan keeps its `state` as its provider
 code, and the states recorded in `status.ts` give its stage. Another scan's stage is read from the step
 its sentence words, without the people it names (`wording.ts`). The newest scan decides the
-status, but a scan that only names a contact tells no step and never does. Providers relay these scans without the state or the site's name, and the shared
-wording rules read JD Express's collection, arrivals and departures as those states do. Wordless rows with
+status, but a scan that only names a contact tells no step and never does. Providers relay these scans without the state,
+some of them without the site's name, and the shared wording rules read JD Express's collection,
+arrivals and departures as those states do. Wordless rows with
 valid clocks are omitted; the remaining history is marked incomplete so enabled providers can
 fill it. A reply with no scan that tells a step stays inconclusive. Invalid clocks and malformed rows
 still fail, and a capped history is also marked incomplete.

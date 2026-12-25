@@ -63,6 +63,8 @@ describe('JD domestic history', () => {
     expect(at('您的快件已到达【样本南站】，电话：10000000000').location).toBe('样本南站');
     expect(at('您的快件已离开【样本分拣中心】，正在发往下一站【示例站】的路上', '10054').location).toBe('样本分拣中心');
     expect(at('您的快件已到达【样本分拣中心】', '200072')).toMatchObject({ location: '样本分拣中心', stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(at('您的快件已由【样本集配站】揽收完成').location).toBe('样本集配站');
+    expect(at('您的快件已由【示例】揽收完成')).not.toHaveProperty('location');
     expect(at('正在长途运输中，当前位于【示例省样本市】，距离下一站【示例转运场】95KM').location).toBe('示例省样本市');
     expect(at('您的快件到达【样本机场】，准备发往【示例转运场】', '200074').location).toBe('样本机场');
     expect(at('[样本市]包裹清关中')).toMatchObject({ location: '样本市', stage: 'customs' });
