@@ -33,8 +33,10 @@ bucket establishes no information. An empty history without it is inconclusive.
   destination scans included; `createTracker()` dates them on a deduced zone,
   as it does for every carrier with local clocks. The rows it copies from DHL eCommerce in the
   United States and from J&T Express Germany have their digits in UTC, as those partners' own
-  trackers show: they are instants, on the town's clock or Berlin's. Beside a
-  row that names its town, the line's own rows before the landing are dated on China's clock.
+  trackers show: they are instants, on the town's clock or Berlin's. The line writes the row about
+  J&T's order data itself, as it receives the parcel in China, so that one stays a local time. Beside a
+  row that names its town, the line's own rows before the landing are dated on China's clock:
+  DHL eCommerce's label and its wait for the parcel are no landing, though they name its town.
 - The scan's wording establishes its milestone. Numeric status 1 also appears
   on electronic pre-advice. Some scans name a place before their wording
   (`PLACE, Arrived at origin facility`, or DHL eCommerce's `TOWN, ST, US PROCESSED`);
@@ -44,7 +46,8 @@ bucket establishes no information. An empty history without it is inconclusive.
   corresponding scan, the answer is partial.
 - `true_track_number` is the page's last-mile number. The carrier is a handoff
   hint only when the feed names a catalog carrier; the number or destination
-  alone never chooses one. Countries and shipping service are retained.
+  alone never chooses one. Countries and shipping service are retained, except the site's own
+  name, which stands there for want of a service.
 - The observed `S` plus eighteen-digit layout is a low-confidence recognition
   candidate, not a carrier assignment. Other identifiers can be looked up when
   Stone3PL is chosen or its official tracking link is pasted. Recognition is

@@ -24,12 +24,15 @@ describe('Stone3PL', () => {
     const result = parseStone3pl(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'facility - Outbound',
       last_update: null, last_update_local: '2030-01-20T07:36:46', expected_delivery: null,
-      destination_country: 'AU', origin_country: 'CN', service_name: 'STONE3PL.COM', delivery_tracking_number: 'EJR900000001AU' });
+      destination_country: 'AU', origin_country: 'CN', delivery_tracking_number: 'EJR900000001AU' });
     expect(result.events).toHaveLength(5);
     expect(result.events!.map(event => event.stage)).toEqual(['in_transit', 'registered', 'accepted', 'registered', 'registered']);
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivered_at');
+    // The site's own name is no service.
+    expect(result).not.toHaveProperty('service_name');
+    expect(parseStone3pl(changed(row => { row.shipping_method = 'Synthetic Express Line'; }), NUMBER)).toMatchObject({ service_name: 'Synthetic Express Line' });
   });
 
   it('keeps destination and origin scans, including the explicit partner, and the signer', () => {
@@ -206,14 +209,21 @@ describe('Stone3PL', () => {
       ['2030-01-21 10:00:00', 'Port of departure - Departure']]);
     expect(landed.events!.slice(1, 3).map(event => [event.local_time, event.time])).toEqual([
       ['2030-01-22T10:00:00', undefined], ['2030-01-21T10:00:00', '2030-01-21T10:00:00+08:00']]);
+    // DHL eCommerce names its town for the label and the wait too, while the parcel is still in China.
+    const awaited = read([['2030-01-24 07:00:00', 'Parcel arrives at Airport, Parcel Arrival'],
+      ['2030-01-23 06:00:00', 'Atlanta, GA, US EN ROUTE TO DHL ECOMMERCE OR AWAITING PROCESSING'],
+      ['2030-01-22 21:00:00', 'Parcel is leaving Airport, Parcel Leaving Port'], ['2030-01-21 14:00:00', 'Atlanta, GA, US LABEL CREATED']]);
+    expect(awaited.events!.slice(0, 4).map(event => [event.local_time, event.time])).toEqual([['2030-01-24T07:00:00', undefined],
+      [undefined, '2030-01-23T01:00:00-05:00'], ['2030-01-22T21:00:00', '2030-01-22T21:00:00+08:00'], [undefined, '2030-01-21T09:00:00-05:00']]);
     const germany = read([['2030-01-22 13:20:00', 'Delivered,C.HUB001 Ihr Paket wurde erfolgreich zugestellt.'],
       ['2030-01-22 08:10:00', 'C.HUB001 Die Sendung von 【C.HUB001】 in 【Beispielstadt】 ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an'],
       ['2030-01-22 04:01:19', 'C.HUB001 【Beispielstadt】Die Sendung ist bei【C.HUB001】 angekommen.'],
-      ['2030-01-21 15:18:07', 'Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt'],
-      ['2030-01-21 12:00:00', 'Arrival Scan']]);
+      ['2030-01-21 11:22:33', 'Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt'],
+      ['2030-01-21 11:22:33', 'Synthetic Town Parcel received at Synthetic Town Sorting Centre.']]);
     expect(germany.events!.slice(0, 5).map(event => [event.time ?? event.local_time, event.stage])).toEqual([
       ['2030-01-22T14:20:00+01:00', 'delivered'], ['2030-01-22T09:10:00+01:00', 'out_for_delivery'], ['2030-01-22T05:01:19+01:00', 'in_transit'],
-      ['2030-01-21T16:18:07+01:00', 'registered'], ['2030-01-21T12:00:00', 'in_transit']]);
+      // The order's data goes to J&T as the line receives the parcel, on the line's clock.
+      ['2030-01-21T11:22:33', 'registered'], ['2030-01-21T11:22:33', 'accepted']]);
   });
 
   it('works through the public tracker with universal providers disabled', async () => {

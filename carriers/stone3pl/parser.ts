@@ -101,6 +101,8 @@ const HISTORY_GONE = /^please contact customer service to view the details of th
 const DHL_ECOMMERCE_US = /^([^,\d]{2,40}, [A-Z]{2}), US (?=[A-Z])[^a-z]+$/;
 // The hub Stone3PL writes before a row of J&T Express Germany's, or "Delivered" and the hub.
 const HUB_HEAD = /^[^【】]{1,60}?[ ,](?=【|Die Sendung\b|Ihr Paket\b)/u;
+// J&T's words for its order data: the line writes this row itself, at the second it receives the parcel in China.
+const ORDER_DATA = /^Die Auftragsdaten\b/i;
 
 /**
  * When a scan happened, for the two partners whose rows the feed copies with their digits in UTC: DHL eCommerce's in
@@ -114,7 +116,7 @@ function copiedAt(local: string, description: string): Pick<CarrierEvent, 'time'
     const zone = (place?.country === 'US' && placeTimeZone(place)) || 'UTC';
     return { time: DateTime.fromISO(`${local}Z`).setZone(zone).toISO({ suppressMilliseconds: true })!, location: `${town}, US` };
   }
-  const time = isJAndTGermanyCopy(description.replace(HUB_HEAD, '')) ? jAndTGermanyCopyTime(local, '+00:00') : undefined;
+  const time = !ORDER_DATA.test(description) && isJAndTGermanyCopy(description.replace(HUB_HEAD, '')) ? jAndTGermanyCopyTime(local, '+00:00') : undefined;
   return time ? { time } : null;
 }
 
@@ -144,17 +146,20 @@ function scans(value: unknown, destination: boolean): CarrierEvent[] {
 
 const HOME_ZONE = 'Asia/Shanghai';
 // The line's scans from the landing on, on the destination's clock.
-const LANDED = /\bdestination\b|\bimport\b/i;
+const LANDED = /\bdesti?nation\b|\bimport\b|\bparcel arrival$/i;
+// DHL eCommerce's label and its wait for the parcel name its town days before the parcel leaves China.
+const AWAITED = / (?:LABEL CREATED|EN ROUTE TO DHL ECOMMERCE OR AWAITING PROCESSING)$/;
 
 /**
  * The scans, newest first, with those before the landing dated on the line's own clock in China when a later one names
  * its town: a scan without a place would otherwise be read on that town's clock.
  */
 function beforeLanding(events: readonly CarrierEvent[]): CarrierEvent[] {
-  const placed = events.map(event => Boolean(event.location)).lastIndexOf(true);
+  const located = events.map(event => Boolean(event.location));
+  const placed = events.map((event, index) => located[index]! && !AWAITED.test(event.description ?? '')).lastIndexOf(true);
   const landing = events.map(event => LANDED.test(event.description ?? '')).lastIndexOf(true);
   return events.map((event, index) => {
-    const home = placed >= 0 && index > Math.max(placed, landing) && event.local_time ? isoTime(event.local_time, HOME_ZONE) : null;
+    const home = located.includes(true) && index > Math.max(placed, landing) && event.local_time ? isoTime(event.local_time, HOME_ZONE) : null;
     return home ? { ...event, time: home.iso, time_zone: HOME_ZONE, time_zone_basis: 'carrier' } : event;
   });
 }
@@ -205,7 +210,9 @@ export function parseStone3pl(payload: unknown, raw: string): CarrierResult {
   const partner = partnerName ? carrierIdFromName(partnerName) : undefined;
   const country = countryCode(text(shipment, 'destination_country', 100));
   const from = countryCode(text(shipment, 'departure_country_code', 100));
-  const service = text(shipment, 'shipping_method', 80);
+  const method = text(shipment, 'shipping_method', 80);
+  // The site's own name stands there for want of a service.
+  const service = /^stone ?3pl(?:\.com)?$/i.test(method) ? '' : method;
   const canonical = identity(shipment, 'number');
   const summary = stone3plWording(text(shipment, 'track_desc', 2000));
   const signer = stage === 'delivered'
