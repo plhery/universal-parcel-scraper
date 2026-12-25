@@ -1118,12 +1118,15 @@ function estimateDay(value: unknown): string | null {
   return day && DateTime.fromISO(day).isValid ? day : null;
 }
 
-/** A scan of the arrival in the country the parcel goes to, as forwarders word it. */
-const ARRIVED_THERE = /\barriv(?:e|ed|ing) (?:in|at) (?:the )?destination country\b/i;
+/** A scan of the arrival in the country the parcel goes to, as forwarders word it, "Arrived at regional destination facility" among them. */
+const ARRIVED_THERE = /\barriv(?:e|ed|ing) (?:in|at) (?:the )?(?:destination country|designated destination|regional destination facility)\b/i;
+// The arrival at its airport tells it in the United States alone: a flight to the Netherlands can carry parcels for all of Europe.
+const ARRIVED_AT_AIRPORT = /\barriv(?:e|ed) at (?:the )?destination international airport\b/i;
 
 /** The country a forwarder's arrival scans place the destination in ("Arrive in the destination country", NL), where they agree. */
 function arrivedIn(events: readonly CarrierEvent[]): string | null {
-  const countries = new Set(events.filter(({ description, location }) => ARRIVED_THERE.test(description ?? '') && /^[A-Z]{2}$/.test(location ?? ''))
+  const countries = new Set(events.filter(({ description, location }) => /^[A-Z]{2}$/.test(location ?? '')
+    && (ARRIVED_THERE.test(description ?? '') || (location === 'US' && ARRIVED_AT_AIRPORT.test(description ?? ''))))
     .map(({ location }) => location!));
   return countries.size === 1 ? [...countries][0]! : null;
 }

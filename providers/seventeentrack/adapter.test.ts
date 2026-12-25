@@ -102,10 +102,14 @@ describe('17TRACK result parsing', () => {
       shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: recipient } },
         tracking: { providers: [{ provider: { key: 100003, name: 'Example Express' }, events: scans.map(([description, location], index) => (
           { time_iso: `2026-10-2${9 - index}T08:15:00+08:00`, description, location, stage: null, sub_status: 'InTransit_Other' })) }] } } }] }, number).destination_country;
-    for (const wording of ['Arrive in the destination country', 'Arrive at the destination country', 'Arriving at the destination country', 'The goods have arrived at the destination country']) {
+    for (const wording of ['Arrive in the destination country', 'Arrive at the destination country', 'Arriving at the destination country', 'The goods have arrived at the destination country',
+      'Arrived at the designated destination,', 'Arrived at regional destination facility']) {
       expect(to([['Customs inspection', 'NL'], [wording, 'NL'], ['Shipment departed from airport', 'Shenzhen']]), wording).toBe('NL');
     }
     expect(to([['Arrive in the destination country', 'NL']], 'BE')).toBe('BE');
+    // An airport is a gateway to the rest of Europe, not so in the United States.
+    expect(to([['Arrive at the destination international airport', 'US']])).toBe('US');
+    expect(to([['Arrive at the destination international airport', 'NL']])).toBeUndefined();
     // A town, another step's country, or two countries say nothing certain.
     for (const scans of [[['Arrive in the destination country', 'Schiphol']], [['Send it to the next stop', 'NL']],
       [['Arrive in the destination country', 'CN'], ['Arrive in the destination country', 'NL']]] as [string, string][][]) expect(to(scans)).toBeUndefined();

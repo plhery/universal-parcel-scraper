@@ -530,8 +530,9 @@ carrier.
   it, as a Poste Italiane 5P code does, unless the recipient's country 17TRACK states is not among
   that carrier's. The number asked, or one no carrier claims so, is left out.
 - The recipient's country (`shipping_info.recipient_address.country`) is `destination_country`. Where
-  17TRACK names none, the country a forwarder's scan of the arrival in the destination country is
-  placed in stands for it.
+  17TRACK names none, the country a forwarder's scan of the arrival in the destination country, or at
+  its regional facility there, is placed in stands for it. The arrival at an airport does only in the
+  United States: one in the Netherlands is the gateway of parcels for all of Europe.
 - The parcel's weight (`misc_info.weight_kg`) and its service (`service_type`) are told where the
   carrier's page gave them. `weight_raw` alone has no unit.
 - At most 20 carrier legs and 1000 events. Per-event `address` is never read, and of
