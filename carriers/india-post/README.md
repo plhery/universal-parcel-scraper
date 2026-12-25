@@ -61,8 +61,11 @@ Outcomes:
   The parcel app's review (`statusMap`) reads a stored scan's code and wording the same way. It
   leaves an unrecognized row open, so the review shows wording no rule knows.
 - A remark that says more than the event, such as who took the item or why it was not delivered,
-  follows the wording in brackets: "Item Delivered (Received by Example)", whose name is also
-  `signed_by`. A remark that repeats the event, or gives a flight, does not.
+  follows the wording in brackets: "Item Delivered (Received by Example)". Whoever that names, or an
+  "Article Delivered to Example", is also `signed_by`; a letter typed to fill the field is nobody. A remark
+  that repeats the event, or gives a flight, does not follow it.
+- The office that booked an item can file its bagging after another office delivered it, for several items in
+  one second. The item stays delivered.
 - `ItemReturned` "Item Returned to Sender" is the destination office sending the item back. Its
   later rows, the round to the sender included, are the return under way (an exception) until
   "Item Delivered (Returned to Sender)", which is returned. An office that takes the item out again gives it
@@ -101,7 +104,9 @@ Outcomes:
   and those after the last flight's take-off, found as without a Destination card, keep their wall
   time in `local_time`; that take-off also ends an earlier arrival's country. Its replies alternate between
   codes and prose; a prose take-off reads "Aircraft Departure" and is typed as a take-off, and a
-  prose "Bag unloaded at destination Airport" counts as an arrival, as its code does. The
+  prose "Bag unloaded at destination Airport" counts as an arrival, as its code does. A prose landing
+  ("Aircraft arrival in Transit country") and hand-over ("Handed over to Airport facility by Airlines") are read
+  on their airport's clock like MySpeedPost's, and keep the wording as their code, by which a stored row is found. The
   destination post's delivery reads "Delivered" alone, matched as the whole wording so a failure
   worded around it still reads first.
 - A take-off row (`event_type` `AircraftTakeOff`, whose office starts with the airport's code as in

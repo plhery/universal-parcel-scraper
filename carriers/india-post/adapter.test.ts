@@ -360,6 +360,36 @@ describe('India Post response normalization', () => {
     expect(viewerText(twice)).not.toContain('Jane Example');
   });
 
+  it('names who the delivery\'s remark says the article was delivered to, and keeps no remark that repeats the delivery', () => {
+    const read = (remarks: string) => parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      { tracked_at: '2026-09-03T09:27:00.000000Z', event_type: 'ItemDelivered', event: 'Item Delivered(Addressee)', office: 'Maker SO', pincode: '', remarks },
+    ]), SAMPLE_NUMBER);
+    const named = read('Article Delivered to Jane Example');
+    expect(named).toMatchObject({ signed_by: 'Jane Example', last_status_text: 'Item Delivered(Addressee) (Article Delivered to Jane Example)' });
+    expect(viewerText(named)).not.toContain('Jane Example');
+    expect(read('Article Delivered to Addressee')).toMatchObject({ signed_by: 'Recipient' });
+    for (const filler of ['Article Delivered to x', 'Article Delivered to xxx']) expect(read(filler)).not.toHaveProperty('signed_by');
+    expect(read('Article Delivered to Security Gate')).toMatchObject({ delivery_note: 'Security Gate' });
+    expect(read('Delivered')).toMatchObject({ last_status_text: 'Item Delivered(Addressee)' });
+    expect(read('Delivered')).not.toHaveProperty('signed_by');
+  });
+
+  it('keeps an item delivered when the office that booked it files its bagging afterwards', () => {
+    const row = (tracked_at: string, event_type: string, event: string, office: string, pincode: string) =>
+      ({ tracked_at, event_type, event, office, pincode, remarks: '' });
+    const delivered = row('2026-09-04T06:19:30.000000Z', 'ItemDelivered', 'Item Delivered(Addressee)', 'Maker BO', '680001');
+    const read = (...rows: ReturnType<typeof row>[]) => parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      row('2026-09-02T09:38:29.000000Z', 'ItemBooked', 'Item Booked', 'Example HO', '686001'),
+      row('2026-09-02T13:38:41.000000Z', 'ItemBagged', 'Item bagged', 'Example PH', '686002'), ...rows,
+    ]), SAMPLE_NUMBER);
+    const late = read(delivered, row('2026-09-04T12:06:28.000000Z', 'ItemBagged', 'Item bagged', 'Example HO', '686001'));
+    expect(late).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Item Delivered(Addressee)', last_update: '2026-09-04T06:19:30Z' });
+    expect(late.events?.[0]).toMatchObject({ description: 'Item bagged', stage: 'delivered', stage_source: 'none' });
+    // Any other office's bagging, or one before the delivery, moves the item.
+    expect(read(delivered, row('2026-09-04T12:06:28.000000Z', 'ItemBagged', 'Item bagged', 'Maker PH', '680002')).current_stage).toBe('in_transit');
+    expect(read(row('2026-09-02T12:06:28.000000Z', 'ItemBagged', 'Item bagged', 'Example HO', '686001')).current_stage).toBe('in_transit');
+  });
+
   it('ends an unclaimed item with its sender after rounds that found the door locked', () => {
     const row = (tracked_at: string, event_type: string, event: string, remarks = '') =>
       ({ tracked_at, event_type, event, office: 'Maker SO', pincode: '', remarks });
@@ -1257,6 +1287,31 @@ describe('India Post Livewire session', () => {
     expect(parseIndiaPostTrack91Result(prose, SAMPLE_NUMBER).events?.[2]).toMatchObject({
       time: '2026-07-16T12:07:00+05:30', description: 'Aircraft Departure', location: 'Mumbai Airport (BOM), India', provider_code: 'AircraftTakeOff',
     });
+  });
+
+  it("reads a landing and the mail's hand-over track91 words in prose on their airport's clock", () => {
+    const prose = track91Result();
+    const flight = (trackedAt: string, event: string, office: string, route: string) =>
+      ({ event_code: 'in_transit', event, tracked_at: trackedAt, location: { address: office }, remarks: `Flight No: ${route}` });
+    prose.events = [
+      // Zurich's 11:20 and 08:45, labelled UTC as every row is.
+      flight('2026-07-18T12:20:00+01:00', 'Handed over to Airport facility by Airlines', 'Office - INDEL', 'ZZ0101 (From INDEL To CHZRH)'),
+      flight('2026-07-18T09:45:00+01:00', 'Aircraft arrival in Transit country', 'Office - DEL', 'ZZ0101 (From DEL To ZRH)'),
+      flight('2026-07-18T03:15:00+01:00', 'Aircraft Departure', 'Office - DEL', 'ZZ0101 (From DEL To ZRH)'),
+      // Two hours and a quarter after it left Mumbai, not seven and three quarters.
+      flight('2026-07-17T14:30:00+01:00', 'Aircraft arrival in Transit country', 'Office - BOM', 'ZZ0100 (From BOM To DEL)'),
+      flight('2026-07-17T12:15:00+01:00', 'Aircraft Departure', 'Office - BOM', 'ZZ0100 (From BOM To DEL)'),
+      flight('2026-07-17T09:05:00+01:00', 'Handed over to Airport facility by Airlines', 'Office - INBOM', 'ZZ0100 (From INBOM To INDEL)'),
+    ];
+    // The code stays track91's, by which a row stored under UTC is taken over.
+    expect(parseIndiaPostTrack91Result(prose, SAMPLE_NUMBER).events?.map((event) => [event.time, event.provider_code])).toEqual([
+      ['2026-07-18T11:20:00+02:00', 'Handed over to Airport facility by Airlines'],
+      ['2026-07-18T08:45:00+02:00', 'Aircraft arrival in Transit country'],
+      ['2026-07-18T02:15:00+05:30', 'AircraftTakeOff'],
+      ['2026-07-17T13:30:00+05:30', 'Aircraft arrival in Transit country'],
+      ['2026-07-17T11:15:00+05:30', 'AircraftTakeOff'],
+      ['2026-07-17T08:05:00+05:30', 'Handed over to Airport facility by Airlines'],
+    ]);
   });
 
   it('reads the scans after a bag track91 words as unloaded abroad on that country\'s wall clock', () => {

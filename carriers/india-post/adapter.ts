@@ -6,6 +6,7 @@ import { CookieJar } from 'tough-cookie';
 import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { sinceLastRound } from '../../core/result/courier.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { announcedReturn, returnLegStage } from '../../core/status/returnLeg.js';
@@ -47,9 +48,11 @@ const USER_AGENT =
 
 export { classifyIndiaPostEvent };
 
+type Taker = Pick<CarrierResult, 'signed_by' | 'delivery_note'>;
+
 interface ParsedEvent {
   event: CarrierEvent;
-  signer: string;
+  taker: Taker;
   classified: ClassifiedStatus;
   timestamp: number;
   index: number;
@@ -121,11 +124,11 @@ function parseTrackingRequest(html: string): JsonObject {
 // India Post's code for a flight leaving, in `event_type`. The wording beside
 // it changes: one row read "Aircraft Departure", then "UPLIFT".
 const TAKE_OFF_CODE = 'AircraftTakeOff';
-// Its code for the mail handed to the airport for that flight.
-const HAND_OVER_CODE = 'HandedOverToAirportFacility';
-// Its codes for that flight's landing ("Aircraft arrival in Transit country", or "TRANSPORT_LEG_COMPLETED"
-// in the replies that give India Post's own codes), at the take-off's office.
-const LANDING_CODES = new Set(['AircraftArrived', 'TransportLegCompleted']);
+// Its code for the mail handed to the airport for that flight, and the wording track91 gives as its code.
+const HAND_OVER_CODES = new Set(['HandedOverToAirportFacility', 'Handed over to Airport facility by Airlines']);
+// Its codes for that flight's landing ("Aircraft arrival in Transit country", which track91 gives as its
+// code, or "TRANSPORT_LEG_COMPLETED" in the replies that give India Post's own codes), at the take-off's office.
+const LANDING_CODES = new Set(['AircraftArrived', 'Aircraft arrival in Transit country', 'TransportLegCompleted']);
 // In those replies the hand-over is a receipt ("RECEIVED") whose flight remark leaves from the office.
 const RECEIPT_CODE = 'ItemReceived';
 // Its code for the mail loaded for a flight, at the take-off's office with that flight's remark.
@@ -175,12 +178,18 @@ function remarkNote(row: JsonObject): string {
   const key = (value: unknown) => clean(value, 300).toLocaleLowerCase('en-US').replace(/[^a-z0-9]+/g, '');
   if (/^Flight No:/i.test(remark) || /^[^\s_]+(?:_[^\s_]+)+$/.test(remark) || /^(?:n\/?a|nil|none|null|ok)$/i.test(remark)
     || !/[A-Za-z]/.test(remark)) return '';
-  return [row.event, row.event_type, indiaPostEventText(clean(row.event))].some((value) => key(value) === key(remark)) ? '' : remark;
+  return [row.event, row.event_type, indiaPostEventText(clean(row.event))].some((value) => key(value) === key(remark)
+    // "Item Delivered(Addressee)" with the remark "Delivered".
+    || (key(remark) === 'delivered' && key(value).includes('delivered'))) ? '' : remark;
 }
 
-/** Who a delivery's remark says took the item: "Received by Example". */
-function remarkSigner(remark: string): string {
-  return /^(?:received|signed(?: for)?|taken) by[\s:-]+(.{1,80})$/i.exec(remark)?.[1]?.trim() ?? '';
+/**
+ * Who a delivery's remark says took the item, or where it was left: "Received by Example", "Article Delivered to
+ * Example". One letter alone or repeated ("ccc") is typed to fill the field.
+ */
+function remarkTaker(remark: string): Taker {
+  const taker = /^(?:(?:received|signed(?: for)?|taken) by|(?:article )?delivered to)[\s:-]+(.{1,80})$/i.exec(remark)?.[1]?.trim() ?? '';
+  return /^(.)\1*$/iu.test(taker) ? {} : signerOrSpot(taker);
 }
 
 /**
@@ -205,7 +214,7 @@ function airportClockZone(providerCode: string, office: string, trackedAt: strin
     const landing = flightRoute(remarks, office)?.[3];
     return landing ? airportTimeZone(landing) : null;
   }
-  const handOver = providerCode === HAND_OVER_CODE || exchangeReceipt(providerCode, office, remarks);
+  const handOver = HAND_OVER_CODES.has(providerCode) || exchangeReceipt(providerCode, office, remarks);
   const loaded = providerCode === LOADED_CODE && flightRoute(remarks, office) !== null;
   if (providerCode !== TAKE_OFF_CODE && !handOver && !loaded) return null;
   const airport = officeAirport(office);
@@ -264,8 +273,9 @@ function destinationHandOverZones(rows: readonly JsonObject[]): (string | null)[
   return rows.map((row) => {
     const office = clean(row.office, 120);
     const trackedAt = clean(row.tracked_at, 100);
-    if (!landings.length || clean(row.event_type, 100) !== HAND_OVER_CODE || !UTC_LABEL.test(trackedAt)) return null;
-    const own = airportClockZone(HAND_OVER_CODE, office, trackedAt);
+    const code = clean(row.event_type, 100);
+    if (!landings.length || !HAND_OVER_CODES.has(code) || !UTC_LABEL.test(trackedAt)) return null;
+    const own = airportClockZone(code, office, trackedAt);
     if (own && own !== INDIA_ZONE) return null;
     const flight = /^Flight No:\s*([A-Z0-9]{2}\d{1,4}[A-Z]?)\b/.exec(clean(row.remarks, 500))?.[1];
     const left = takeOffs.filter((takeOff) => takeOff.flight === flight);
@@ -294,7 +304,7 @@ function handOverReportZones(rows: readonly JsonObject[], destinations: readonly
   const fields = rows.map((row) => ({ code: clean(row.event_type, 100), office: clean(row.office, 120),
     trackedAt: clean(row.tracked_at, 100), at: isoTime(row.tracked_at, INDIA_ZONE, 100)?.timestamp ?? Number.NaN }));
   const handOvers = fields.flatMap(({ code, office, trackedAt, at }, index) => {
-    const zone = code === HAND_OVER_CODE ? destinations[index] ?? airportClockZone(code, office, trackedAt) : null;
+    const zone = HAND_OVER_CODES.has(code) ? destinations[index] ?? airportClockZone(code, office, trackedAt) : null;
     return zone && Number.isFinite(at) ? [{ zone, office, at }] : [];
   });
   return fields.map(({ code, office, trackedAt, at }) => {
@@ -765,6 +775,7 @@ const SCAN_CODES: ReadonlyMap<string, string> = new Map([
   ['Item received at office of exchange (Inb)', 'ItemReceived'], ['ITEM_RECEIVE', 'ItemReceived'],
   ['Item held at office of exchange (Inb)', 'ItemOnHold'], ['ITEM_HOLD', 'ItemOnHold'],
 ]);
+const BAGGED = /^Item bagged$/i;
 // The words for an event India Post does not name.
 const UNNAMED_EVENT = 'Unknown Event';
 
@@ -834,7 +845,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, place, serv
         ...(providerCode ? { provider_code: SCAN_CODES.get(providerCode) ?? providerCode } : {}),
         ...(point ? { point } : {}),
       },
-      signer: classified.stage === 'delivered' ? remarkSigner(note) : '',
+      taker: classified.stage === 'delivered' ? remarkTaker(note) : {},
       classified,
       timestamp: time?.timestamp ?? local!.timestamp,
       index,
@@ -852,13 +863,19 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, place, serv
     item.classified = { status: 'exception', stage: back };
     item.event.stage = back;
   });
-  const latest = parsed[0];
-  if (!latest) throw new SchemaError('India Post', 'India Post returned no usable tracking events');
+  // The booking office can file its own bagging of the item after another office delivered it, with other items of the
+  // same day in one second: the item stays delivered.
+  const [newest, before] = parsed;
+  const latest = newest?.event.location && BAGGED.test(newest.event.description ?? '') && newest.event.location === parsed.at(-1)!.event.location
+    && before?.classified.stage === 'delivered' && before.event.location !== newest.event.location ? before : newest;
+  if (!newest || !latest) throw new SchemaError('India Post', 'India Post returned no usable tracking events');
+  if (latest !== newest) Object.assign(newest.event, { stage: 'delivered', stage_source: 'none' });
   const classified = latest.classified.status === 'unknown'
     ? { status: 'in_transit' as const, stage: 'in_transit' }
     : latest.classified;
   // Who took the item at a delivery before a new round or dispatch is not who has it now.
-  const signer = parsed.slice(0, sinceLastRound(parsed.map(({ event }) => event)).length).find((item) => item.signer)?.signer;
+  const taker = parsed.slice(0, sinceLastRound(parsed.map(({ event }) => event)).length)
+    .find((item) => item.taker.signed_by || item.taker.delivery_note)?.taker;
   return {
     status: classified.status,
     current_stage: classified.stage,
@@ -868,7 +885,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, place, serv
     expected_delivery: null,
     timezone: INDIA_ZONE,
     ...(service ? { service_name: service } : {}),
-    ...(signer && classified.stage === 'delivered' ? { signed_by: signer } : {}),
+    ...(classified.stage === 'delivered' ? taker : {}),
     // When MySpeedPost last asked India Post; an old value means stale history.
     ...(syncedAt ? { source_synced_at: syncedAt.iso } : {}),
     ...(place ? { receiver_address: place } : {}),
