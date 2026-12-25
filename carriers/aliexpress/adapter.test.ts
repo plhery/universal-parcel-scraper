@@ -991,6 +991,16 @@ describe('Cainiao projection', () => {
     }
   });
 
+  it('ends the estimate on the way back to the seller and with a cancelled order', () => {
+    const eta = { deliveryMinTime: '1773100800000', deliveryMaxTime: '1773273600000' };
+    for (const code of ['RT_CW_OUTBOUND', 'RT_EX_PICKUP', 'LAST_MILE_EXCEPTION_RETURN_CALLBACK', 'PICKUP_ORDER_CLOSED_NOTIFY']) {
+      const parcel = journey([code, 'GTMS_ACCEPT'], eta);
+      expect(parcel, code).toMatchObject({ current_stage: 'exception', expected_delivery: null });
+      expect(parcel, code).not.toHaveProperty('expected_delivery_from');
+    }
+    expect(journey(['GTMS_DEL_FAILURE', 'GTMS_ACCEPT'], eta).expected_delivery).toBe('2026-03-12');
+  });
+
   it('reads the delivery and return codes of local partners and pickup points', () => {
     // A partner accepting the parcel after the hand-off moves it along, and a sorting delay is no fault.
     expect(journey(['LM_SIGN_SUCCESS', 'LM_DELIVERY_DEPART', 'TRANSFER_ARRIVE', 'SC_OUTBOUND', 'TRANSFER_DEPART',

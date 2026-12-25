@@ -177,7 +177,7 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   (`planned_events`), not a scan.
 - `globalEtaInfo` holds the estimate as epoch milliseconds, a number or digits: `deliveryMaxTime`
   is the expected delivery and `deliveryMinTime` the start of the window, each read as its UTC day,
-  until the parcel is delivered. A window with one bound is that day. Cainiao Express's tracker
+  until the parcel is delivered, goes back or is cancelled. A window with one bound is that day. Cainiao Express's tracker
   gives no estimate.
 - Each event keeps its action code as `provider_code`. Unknown action codes leave the event without
   a stage; the sync classifies the wording and records it, with the code, for review. `statusMap`

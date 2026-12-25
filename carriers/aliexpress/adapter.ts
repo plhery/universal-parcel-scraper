@@ -352,6 +352,8 @@ export function cainiaoCarrierNames(value: unknown, trackingNumber: string): Rea
 // Scans at the departure hub, and those that show the parcel left it.
 const EXPORT_ACTIONS = new Set(['LH_HO_IN_SUCCESS', 'CC_EX_START', 'CC_EX_SUCCESS', 'LH_HO_AIRLINE']);
 const LEFT_ACTIONS = new Set(['LH_DEPART', 'LH_ARRIVE', 'CC_HO_IN_SUCCESS']);
+// The way back to the seller and a cancelled order: the recipient expects the parcel no more.
+const ENDED_ACTIONS = /^RT_|^(?:LAST_MILE_EXCEPTION_RETURN_CALLBACK|PICKUP_ORDER_CLOSED_NOTIFY|SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK)$/;
 
 /** Projects one `detail.json` payload. Pure: the offline tests target this. */
 export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: string): CarrierResult {
@@ -445,7 +447,7 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   // with one bound is that day.
   const eta = record(trackingModule.globalEtaInfo);
   const service = text(trackingModule.mailType).trim().slice(0, 80);
-  const completed = status === 'delivered' || currentStage === 'returned';
+  const completed = status === 'delivered' || currentStage === 'returned' || ENDED_ACTIONS.test(standingAction);
   const expectedFrom = etaDay(eta.deliveryMinTime);
   const expected = etaDay(eta.deliveryMaxTime) ?? expectedFrom;
   const handoff = cainiaoHandoffNumber(trackingModule);
