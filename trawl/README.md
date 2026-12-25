@@ -98,10 +98,10 @@ Pos Indonesia opens its English tracking page for the number and declines the co
 page runs its own Turnstile and, once the token is set, posts the number with it to the page's
 server action at the same address; the helper clicks the widget's checkbox only when Turnstile asks,
 at most three times, and leaves TRAWL's solver out, since a token it injects gets a null answer. It
-captures that one post for the whole number and passes on the receipt number, product, shipment date
-and scans with their time and words, and the key names of the reply, without sender or recipient
-names, addresses or detail links. A null answer is a number the site does not find; `CAPTCHA_INVALID`
-remains a challenge.
+captures that one post for the whole number and passes on the receipt number, product, shipment
+date, the recipient's name and address as the site masks them, and scans with their time and words,
+and the key names of the reply, without the sender's name and address or detail links. A null answer
+is a number the site does not find; `CAPTCHA_INVALID` remains a challenge.
 
 Gintracom opens its Ecuador tracker for the guide once Cloudflare lets the page load. The page
 reads the guide from its address, gets an invisible reCAPTCHA token and posts both. The helper
@@ -745,9 +745,10 @@ Flash Courier uses a scoped anonymous HTTP helper with the local CPU OCR environ
 
 Correos de Costa Rica uses its current guest form in a fresh context. The form owns the
 CSRF session and reCAPTCHA answer. The helper binds the whole main-frame POST and its
-redirected result document, then returns only the shipment identity and movement rows.
-Signer details, cookies, verification fields and page HTML stay in the context. An audio
-pause leaves one checkbox-only attempt; an unfinished verification keeps provider fallback.
+redirected result document, then returns only the shipment identity, the movement rows and
+the names of the rows in the page's list, without their values. Signer details, cookies,
+verification fields and page HTML stay in the context. An audio pause leaves one checkbox-only
+attempt; an unfinished verification keeps provider fallback.
 
 PasarEX ticks its tracking form's reCAPTCHA checkbox in a fresh context and sends the form's
 own GET. Pictures the checkbox asks for go to the picture solver below, with up to 55 seconds:
