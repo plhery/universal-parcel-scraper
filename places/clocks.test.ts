@@ -422,6 +422,19 @@ describe('dateLocalClocks', () => {
     }
   });
 
+  it('dates an arrival in the destination country, in Spanish, on the destination\'s clock', () => {
+    // MailAmericas' line to Argentina in its words, a synthetic history.
+    const scan = (description: string) => dated(dateLocalClocks('mailamericas', { status: 'in_transit', destination_country: 'AR', events: [
+      { local_time: '2026-11-25T17:39:17', description: 'Despachado', location: 'Hong Kong' },
+      { local_time: '2026-11-28T16:06:00', description },
+    ] }).events![1]);
+    for (const description of ['Arribado a país destino: Entregado por Aerolínea', 'Arribado al pais de destino']) {
+      expect(scan(description), description).toEqual(['2026-11-28T16:06:00-03:00', 'America/Argentina/Buenos_Aires', 'destination']);
+    }
+    // On its way there, it has not landed.
+    expect(scan('Tránsito a país destino')).toEqual(['2026-11-28T16:06:00+08:00', 'Asia/Hong_Kong', 'neighbour']);
+  });
+
   it("dates An Post's scans after an item arrived abroad on the destination's clock", () => {
     // DHL dates the same scans an hour before Dublin's clock would.
     const scans = (destination_country?: string) => dateLocalClocks('an-post', { status: 'in_transit', destination_country, events: [
