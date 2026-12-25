@@ -151,7 +151,7 @@ describe('Swiss Post event codes', () => {
 
   it('leaves unknown codes, enquiry and delay notes and recipient orders to the wording', () => {
     expect(swissPostEventStage('PARCEL.*.1.1003')).toBe(EVENT_STAGE_BY_CODE['1003']);
-    for (const code of ['9999', '9112', '1800', '9224', '811', '911', 'LETTER.*.93.9112', 'LETTER.*.83.811']) expect(swissPostEventStage(code)).toBeUndefined();
+    for (const code of ['9999', '9112', '1800', '9224', 'LETTER.*.93.9112']) expect(swissPostEventStage(code)).toBeUndefined();
   });
 
   it("reads the events of Swiss Post's list that no parcel has shown", () => {
@@ -303,11 +303,14 @@ describe('Swiss Post event codes', () => {
     // An export whose import abroad was cancelled reads DELIVERED with no title: that claims no delivery.
     const cancelled = [scan('902', '2026-11-11T09:41+01:00'), scan('911', '2026-11-20T15:30+01:00')];
     const untitled = parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'DELIVERED', title: '' } }), cancelled);
-    expect(untitled).toMatchObject({ status: 'in_transit', current_stage: 'customs', global_status: 'DELIVERED' });
+    expect(untitled).toMatchObject({ status: 'exception', current_stage: 'exception', global_status: 'DELIVERED' });
     expect(untitled).not.toHaveProperty('delivered_at');
     expect(parseSwissPostShipment(item({ status: { status: 'DELIVERED' } }), [])).toMatchObject({ status: 'in_transit', summary_only: true });
     expect(parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'DELIVERED', title: 'Delivered' } }), cancelled))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // One that only says the item is under way leaves the problem.
+    expect(parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'ON_GOING_DELIVERY' } }), cancelled))
+      .toMatchObject({ current_stage: 'exception' });
     // A status-only answer's text is one the app can tell from a scan, as it can the former tracker's.
     for (const code of ['NOT_YET_SENT', 'ON_GOING_DELIVERY', 'WAITING_FOR_PICKUP', 'DELIVERED', 'RETURNED', 'UNKNOWN', 'TO_BE_DELIVERED']) {
       expect(SWISS_POST_GLOBAL_STATUSES).toContain(code);
