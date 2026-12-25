@@ -141,6 +141,17 @@ describe('DSV tracking adapter', () => {
     expect(result.events!.every(event => event.time === undefined && event.description)).toBe(true);
     // Earlier values of a row are its history, not rows of their own.
     expect(result.events!.some(event => event.local_time === '2026-03-05T22:05:00')).toBe(false);
+    // A freight station's row named by its port's code is in that port's town; a code no port has stays.
+    const coded = (place: string) => {
+      const payload = editedHistory('statuses-air', reply => {
+        const [handover] = reply.legData!.firstEvents as Group[];
+        handover!.children.push({ ...handover!.children[0]!, eventCode: 'CCI', description: 'Cargo Check-in (CFS/Warehouse)',
+          eventDate: '2026-03-06T21:20:00', location: { code: '', place, countryCode: 'XC' } });
+      });
+      return rows(parseDsvStatuses(payload, AIR))[1];
+    };
+    expect(coded('XCCCC')).toEqual(['2026-03-06T21:20:00', 'CCI', 'in_transit', 'Receivertown Apt, XC']);
+    expect(coded('XCDDD')).toEqual(['2026-03-06T21:20:00', 'CCI', 'in_transit', 'XCDDD, XC']);
   });
 
   it('reads the history groups without port data, gives a postcode its own part of the place and keeps the delivery estimate until delivery', () => {
@@ -599,6 +610,13 @@ describe('DSV former DB Schenker tracker', () => {
         last_status_text: 'To Consignee\'s Disposal: Changed Delivery Date by Consignee' });
     await expect(carrier(former('schenker-search', held([]))).track({ number: STT }))
       .resolves.toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'To Consignee\'s Disposal' });
+    // The tracker gives a day without a time as its midnight, as it does the agreed day.
+    const collecting = land(payload => {
+      payload.events.splice(1);
+      payload.events.push({ ...payload.events[0]!, code: 'COT', date: '2026-05-12T00:00:00+02:00', comment: 'Out for Collection' });
+    });
+    await expect(carrier(former('schenker-search', collecting)).track({ number: STT }))
+      .resolves.toMatchObject({ current_stage: 'registered', last_update_local: '2026-05-12', events: [{ local_time: '2026-05-12' }, { local_time: '2026-05-11T09:28:19' }] });
     const undated = land(payload => { for (const row of payload.events) row.date = null; });
     await expect(carrier(former('schenker-search', undated)).track({ number: STT }))
       .rejects.toMatchObject({ kind: 'indeterminate', reason: 'no_history' });

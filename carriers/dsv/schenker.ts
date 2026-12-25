@@ -110,7 +110,7 @@ function shipmentOf(payload: Record<string, unknown>, goods: Record<string, unkn
   return { shipment_number: returnedTrackingNumber(payload.sttNumber) || undefined, ...(complete ? { piece_numbers: pieces } : {}) };
 }
 
-/** The row's clock as the page prints it: the wall clock as written, whatever offset follows it. */
+/** The row's clock as the page prints it: the wall clock as written, whatever offset follows it, or its day when the tracker gives midnight. */
 function clockOf(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   const match = typeof value === 'string' ? CLOCK.exec(value.trim()) : null;
@@ -118,7 +118,7 @@ function clockOf(value: unknown): string | null {
   // UTC only checks the calendar fields. No offset is assigned: some rows label a local clock Z.
   const parsed = DateTime.fromFormat(`${match[1]} ${match[2]}`, 'yyyy-MM-dd HH:mm:ss', { zone: 'UTC' });
   if (!parsed.isValid) throw new SchemaError(PROVIDER, 'DSV\'s former DB Schenker tracker returned an invalid date');
-  return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+  return parsed.toFormat(match[2] === '00:00:00' ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm:ss");
 }
 
 /** The reasons the page prints beside a row, such as why a delivery failed. */

@@ -216,6 +216,13 @@ function rowsOf(payload: Record<string, unknown>, mode: string): Row[] {
   return rows;
 }
 
+/** The towns of the main carriage's ports by the codes DSV gives them, "XBBBB" for "Transit Hub". */
+function portTowns(legData: unknown): Map<string, unknown> {
+  const legs = isRecord(legData) && Array.isArray(legData.legs) ? legData.legs as unknown[] : [];
+  return new Map(legs.flatMap(leg => isRecord(leg) && isRecord(leg.location) && cleanScalar(leg.location.code, 40)
+    ? [[cleanScalar(leg.location.code, 40), leg.location.place] as const] : []));
+}
+
 interface Scan {
   readonly event: CarrierEvent;
   readonly index: number;
@@ -235,6 +242,7 @@ export function parseDsvStatuses(payload: unknown, shipment: DsvShipment): Carri
   }
   const scans: Scan[] = [];
   const seen = new Set<string>();
+  const towns = portTowns(payload.legData);
   let estimate: { from: string; to: string } | null = null;
   rowsOf(payload, shipment.mode).forEach((row, index) => {
     const time = clockOf(row.date);
@@ -249,7 +257,8 @@ export function parseDsvStatuses(payload: unknown, shipment: DsvShipment): Carri
       }
       return;
     }
-    const location = isRecord(row.location) ? dsvPlace(row.location.place, row.location.countryCode) : '';
+    // A freight station's row can have its port's code where the place's name goes.
+    const location = isRecord(row.location) ? dsvPlace(towns.get(cleanScalar(row.location.place, 40)) ?? row.location.place, row.location.countryCode) : '';
     const event: CarrierEvent = { local_time: time, description, provider_code: row.code, ...(location ? { location } : {}) };
     const classified = dsvStage(row.code, description);
     if (classified) Object.assign(event, { stage: classified.stage, stage_source: classified.source });

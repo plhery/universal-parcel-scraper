@@ -61,9 +61,10 @@ place, with a postcode as its own part ("Sendertown, 11111, DE"). A hold at the 
 reason is a delivery date the consignee changed: the delivery is then still to come. A parcel shop
 product's delivery to the terminal is the truck reaching the shop, before the shop has the parcel
 ready to collect. The reply gives most clocks an offset and labels some local clocks Z;
-the page prints each clock as written, and the adapter keeps them as wall clocks. The agreed
-delivery day, else the estimated one, is the delivery estimate until the shipment is delivered or
-the day has passed: the newest scan is on a later day, or a round failed that day.
+the page prints each clock as written, and the adapter keeps them as wall clocks, a midnight as the
+day alone. The agreed delivery day, else the estimated one, is the delivery estimate until the
+shipment is delivered or the day has passed: the newest scan is on a later day, or a round failed
+that day.
 The recipient's name and address come from the delivery address, or from the consignee's postcode
 and town when there is none, the country of either is the destination, and the name a delivery row
 gives is kept as who signed. The product is the service, and the STT the `shipment_number`; the
@@ -90,14 +91,14 @@ An empty search sends an STT or a package's SSCC to the former DB Schenker track
 The history comes in milestone groups: the booking, the pickup or receipt, the departures and
 arrivals of the main carriage, and the handover. When the reply has port data, the adapter reads
 the groups before and after the main carriage and each port's own departures and arrivals, as the
-page lists them. Earlier values of a row are kept out of the history, except for XPRESS
-shipments, whose page lists them as rows. Each row keeps DSV's date type as its code, its
-English wording and its place, with a postcode as its own part. A road shipment's row can have the
-terminal's own code, such as `IOD-D-Z`, which says how the goods were found; the master code beside it
-names the step and is kept instead. Estimated and requested dates are not scans
-and are left out; the estimated delivery is the delivery estimate until the shipment is
-delivered. "Handover responsibility of cargo" (`Z70`) ends DSV's service and completes the
-shipment.
+page lists them. A freight station's row that has its port's code for a place is told by that port's
+town. Earlier values of a row are kept out of the history, except for XPRESS shipments, whose page
+lists them as rows. Each row keeps DSV's date type as its code, its English wording and its place,
+with a postcode as its own part. A road shipment's row can have the terminal's own code, such as
+`IOD-D-Z`, which says how the goods were found; the master code beside it names the step and is kept
+instead. Estimated and requested dates are not scans and are left out; the estimated delivery is the
+delivery estimate until the shipment is delivered. "Handover responsibility of cargo" (`Z70`) ends
+DSV's service and completes the shipment.
 
 Clocks are the wall clocks of each place, without an offset, so they stay local. A booking comes
 with its day alone.
