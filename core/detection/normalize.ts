@@ -7,6 +7,7 @@ import { zmcReference } from '../../carriers/zmc-express/number.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { australiaPostBarcodeArticleId } from './australiaPost.js';
 import { CHECKSUMS } from './checksums.js';
+import { colissimoBarcodeParcelNumber } from './colissimo.js';
 import { dpdShipmentParcel } from './dpd.js';
 import { withCodeOnce, withLettersRight } from './letterSlips.js';
 import { restsOnCheckDigit, ruleFits } from './rules.js';
@@ -81,7 +82,9 @@ function slipRead(number: string): string | undefined {
  * shows its registered letters, "000000000000(0)": the number reads without them.
  * Other bracketed identifiers stay as typed: (420), for one, carries a ZIP.
  * An Australia Post label's linear barcode, (01), a GTIN, (91) and the article
- * ID, reads as the article ID, which Australia Post's tracker knows.
+ * ID, reads as the article ID, which Australia Post's tracker knows. A Colissimo
+ * label's barcode, the postcode, 11, the parcel number without its key, a service, a country and a
+ * check character, reads as the parcel number, which is all La Poste's tracker knows.
  * An S10 serial holds only digits, so a letter O in it ("CIO…NL") is a zero
  * typed as a letter when the check digit then holds, except in Egypt Post's own
  * ENO, eight digits and EG. The other way round, a zero
@@ -192,6 +195,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (/^\(00\)\d{18}$/.test(value)) return `00${value.slice(4)}`;
   const article = australiaPostBarcodeArticleId(value);
   if (article) return article;
+  const colissimo = colissimoBarcodeParcelNumber(value);
+  if (colissimo) return colissimo;
   const lastDigit = /^(\d{12,})\((\d)\)$/.exec(value);
   if (lastDigit) return `${lastDigit[1]}${lastDigit[2]}`;
   const shipment = value.includes('/') ? noLimitShipmentNumber(value) : undefined;

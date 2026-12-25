@@ -417,6 +417,23 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a Colissimo label barcode as the parcel number it carries', () => {
+    // The barcode and the parcel number of Colissimo's label note:
+    // https://www.colissimo.entreprise.laposte.fr/sites/default/files/2021-03/note-format-GeoLabel-national_2.1_ELA.pdf
+    expect(normalizeTrackingNumber('%0010000119V0000148195226250')).toBe('9V00001481952');
+    // The label prints the barcode's characters without the %, with a check character after them.
+    const printed = '0010000119V0000148195226250W';
+    expect(normalizeTrackingNumber(printed)).toBe('9V00001481952');
+    expect(normalizeTrackingNumber('0010 000 119V 0000 1481 95 226 250 w')).toBe('9V00001481952');
+    expect(detectCarrierMatch(printed)).toEqual(detectCarrierMatch('9V00001481952'));
+    expect(detectCarrierMatch(printed)).toMatchObject({ carrier: 'la-poste', confidence: 'high' });
+    expect(parseTrackingInput(printed)).toMatchObject({ source: 'number', carrier: 'la-poste' });
+    // Another check character, no check character without the %, or no 11 before the parcel number leave it as typed.
+    for (const raw of ['0010000119V0000148195226250A', '0010000119V0000148195226250', '0010000129V0000148195226250F']) {
+      expect(normalizeTrackingNumber(raw)).toBe(raw);
+    }
+  });
+
   it('reads a number whose label prints its last digit in brackets, as PIN AG’s does', () => {
     expect(normalizeTrackingNumber('100000000000(1)')).toBe('1000000000001');
     expect(normalizeTrackingNumber('0100 1234 5678 901(2)')).toBe('0100123456789012');

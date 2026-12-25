@@ -18,6 +18,10 @@ detection does not suggest La Poste for one. China Post's `ZS`,
 `ZC` and `ZA` numbers share the length but carry no key, and no La Poste number is known
 with those prefixes, so its rules leave them to China Post.
 
+The long barcode on a Colissimo label holds the postcode, the parcel number without its key, a service and
+a country, as [Colissimo's label note](https://www.colissimo.entreprise.laposte.fr/sites/default/files/2021-03/note-format-GeoLabel-national_2.1_ELA.pdf)
+sets out. The feed knows only the parcel number, so its characters read as that number with its key.
+
 Printed control suffixes are preserved in requests and checked against the
 returned shipment identity. A Smart Data number typed without its optional
 check character comes back under the full fifteen characters; that identity is

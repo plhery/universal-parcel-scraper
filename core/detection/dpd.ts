@@ -13,8 +13,8 @@ import { calendarDay } from '../time/day.js';
 
 const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-/** ISO/IEC 7064 MOD 37,36 over the fourteen characters. */
-function checkCharacter(characters: string): string {
+/** ISO/IEC 7064 MOD 37,36 over a number's fourteen characters, or a label barcode's twenty-seven. */
+export function checkCharacter(characters: string): string {
   let remainder = 36;
   for (const character of characters) {
     remainder += ALPHABET.indexOf(character);
