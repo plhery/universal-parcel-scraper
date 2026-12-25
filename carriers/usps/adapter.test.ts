@@ -1011,6 +1011,36 @@ describe('USPS lookup steps', () => {
         }
       });
 
+      it('reads a redirected lookup again through the service before the resting Chrome, with three reads there at most', async () => {
+        const trawl = ownTrawl();
+        const endpoint = ownEndpoint();
+        const readBrowserPage = vi.fn(async () => ({ html: INTERSTITIAL_PAGE, redirected: false }));
+        const tracker = (recorder?: StepRecorder) => new USPSTracker({ trawl, browserEndpoint: endpoint, readBrowserPage, recorder });
+        await refuse(tracker, 2);
+        const redirected = () => trawlReply(INTERSTITIAL_PAGE, DELIVERED_NUMBER, [outageReply]);
+        const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(redirected()).mockResolvedValueOnce(trawlReply(DELIVERED_PAGE));
+        let { recorder, records } = routes();
+        await expect(tracker(recorder).fetch(DELIVERED_NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+        expect(records).toEqual(['trawl:indeterminate:default', 'trawl:ok:default', 'lookup:trawl:ok']);
+        expect(readBrowserPage).toHaveBeenCalledTimes(2);
+
+        // Redirected again, the lookup reads through the Chrome, then once more through the service.
+        fetcher.mockResolvedValueOnce(redirected()).mockResolvedValueOnce(redirected()).mockResolvedValueOnce(trawlReply(DELIVERED_PAGE));
+        ({ recorder, records } = routes());
+        await expect(tracker(recorder).fetch(DELIVERED_NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+        expect(records).toEqual(['trawl:indeterminate:default', 'trawl:indeterminate:default', 'browser:challenge:-',
+          'trawl:ok:default', 'lookup:trawl:ok']);
+        expect(readBrowserPage).toHaveBeenCalledTimes(3);
+
+        // The Chrome has read within five minutes: the service's three reads are the whole lookup.
+        fetcher.mockReset().mockImplementation(async () => redirected());
+        ({ recorder, records } = routes());
+        await expect(tracker(recorder).fetch(DELIVERED_NUMBER)).rejects.toMatchObject({ reason: 'maintenance_page' });
+        expect(records.filter(record => record.startsWith('trawl:'))).toHaveLength(3);
+        expect(fetcher).toHaveBeenCalledTimes(3);
+        expect(readBrowserPage).toHaveBeenCalledTimes(3);
+      });
+
       it('rests the Chrome when it refuses one read in three, and not for wrappers further apart', async () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         try {
