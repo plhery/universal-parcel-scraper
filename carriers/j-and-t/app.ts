@@ -58,6 +58,8 @@ const SYSTEM_NETWORK_NAME = /_AUTO$/i;
 const DELIVERED_TO = /^Package has been delivered to (\S.*)$/;
 /** A round's sentence, which names its courier, with their phone as `describe` adds it. */
 const BROUGHT_BY = /^Package will be delivered to your address by (\S.*?)(?: \((\+?\d[\d\s-]{5,30})\))?$/;
+/** The staff code some rounds write after the courier's name: letters and digits in one. */
+const STAFF_CODE = /\s+[A-Z]{1,4}\d{4,}$/;
 /** A facility the router names in a sentence, after its town. */
 const FACILITY = /\b(?:Drop Point|Drop Center|Transit Center)\b/;
 /** The codes of a round out for delivery and of a hold, whose fields add the courier's phone and a note. */
@@ -199,7 +201,7 @@ export function parseJnt(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current.description, last_update: null, last_update_local: current.local_time,
     ...(signedBy ? { signed_by: signedBy } : {}),
-    ...(courier ? { courier_name: clean(courier, 120) } : {}),
+    ...(courier ? { courier_name: clean(courier, 120).replace(STAFF_CODE, '') } : {}),
     ...(phone ? { courier_phone: phone } : {}),
     events: events.slice(0, 100),
   };

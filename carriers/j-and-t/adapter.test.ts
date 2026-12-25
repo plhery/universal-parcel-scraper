@@ -63,6 +63,14 @@ describe('J&T Indonesia router reply', () => {
     expect(JSON.stringify(result)).not.toMatch(INTERNAL);
   });
 
+  it("names the courier without the staff code written after the name", () => {
+    const coded = edited((payload) => {
+      const round = rows(payload).find((row) => /by PRIVATE COURIER/.test(String(row.customerTracking)) && String(row.code) === '94')!;
+      round.customerTracking = 'Package will be delivered to your address by PRIVATE COURIER EX00001';
+    });
+    expect(parseJnt(coded, NUMBER)).toMatchObject({ courier_name: 'PRIVATE COURIER', courier_phone: '+620000000001' });
+  });
+
   it('reads data sent as an object as well as inside a string', () => {
     expect(parseJnt(fixture(), NUMBER)).toEqual(parseJnt(JSON.parse(wire()), NUMBER));
   });
