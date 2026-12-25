@@ -57,6 +57,13 @@ describe('Evri UK anonymous history', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|FUTURE_STAGE|proof/);
   });
 
+  it('names no recipient on a customer return, which goes back to the retailer', () => {
+    const payload = history();
+    payload.results[0].returnParcel = true;
+    const result = parseEvriUk(payload, NUMBER, URN);
+    for (const field of ['receiver_name', 'receiver_address']) expect(result).not.toHaveProperty(field);
+  });
+
   it('reads the last day to collect while the parcel waits at a ParcelShop', () => {
     const read = (stageCode: string, collectionExpiryDate: unknown) => {
       const payload = history();

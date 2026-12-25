@@ -202,7 +202,8 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
   const stage = current.stage as Stage | undefined;
   const sender = senderName(parcel);
   const taker = stage === 'delivered' ? clean(TAKER.exec(current.description ?? '')?.[1], 120) : '';
-  const recipient = isRecord(parcel.recipient) ? parcel.recipient : {};
+  // A customer's return names the retailer it goes back to as its recipient too.
+  const recipient = isRecord(parcel.recipient) && parcel.returnParcel !== true ? parcel.recipient : {};
   const receiver = cleanScalar(recipient.name, 160);
   const address = cleanScalar(recipient.deliveryAddress, 300);
   const service = isRecord(parcel.service) ? clean(parcel.service.serviceType, 80) : '';
