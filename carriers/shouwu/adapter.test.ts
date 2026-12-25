@@ -494,6 +494,19 @@ describe('Shouwu International HTTP adapter', () => {
       ['Your parcel has been', '2026-12-11T11:30:00+08:00', 'Asia/Shanghai', 'registered']);
   });
 
+  it("dates Colis Privé's notice of the sender's data on Paris's clock in either language", () => {
+    for (const words of ["Votre colis est en cours de préparation par l'expéditeur. Il nous sera confié prochainement",
+      'Your package is being prepared by the sender and will be handed over to us soon']) {
+      const events = parseShouwu(changed((traces, order) => {
+        order.countryCodeTwo = 'FR';
+        traces.splice(0, traces.length, trace(Date.parse('2026-12-10T06:41:12+08:00') / 1000, words),
+          trace(Date.parse('2026-12-10T13:41:11+08:00') / 1000, 'Shipment information received', 'CN'));
+      }), DELIVERED).events!;
+      expect(events.map((event) => [event.description, event.time ?? event.local_time, event.stage]), words).toEqual([
+        [words, '2026-12-10T06:41:12+01:00', 'registered'], ['Shipment information received', '2026-12-10T13:41:11', 'registered']]);
+    }
+  });
+
   it('reads only the tracker’s empty answer as not found, and only the entries naming the whole number asked', () => {
     expect(() => parseShouwu(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     // The reply names another number only.

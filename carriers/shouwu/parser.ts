@@ -49,8 +49,8 @@ const REASON = /^<[^<>]+>$/;
 const SPANISH_LAST_MILE = /^[A-Z][A-Z ]*$/;
 // Colis Privé's notices, which Shouwu relays on its line into France, name the carrier that delivers the parcel, though not its number.
 const COLIS_PRIVE = /\bColis Priv[ée]/i;
-// Its rows without a place, that notice of the sender's data in French among them.
-const COLIS_PRIVE_ROW = /\bColis Priv[ée]|^Votre colis est en cours de préparation par l.expéditeur\b/i;
+// Its rows without a place, that notice of the sender's data in French or English among them.
+const COLIS_PRIVE_ROW = /\bColis Priv[ée]|^Votre colis est en cours de préparation par l.expéditeur\b|^Your package is being prepared by the sender and will be handed over to us soon\b/i;
 const COLIS_PRIVE_ZONE = 'Europe/Paris';
 // An agent's own milestones abroad in its template's words, written without a place.
 const AGENT_MILESTONE = /^Shipment (?:arrived in the destination country|(?:started|completed) the customs clearance process at destination|is out for delivery)$/;
