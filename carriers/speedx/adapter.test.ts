@@ -127,6 +127,17 @@ describe('SpeedX tracking page', () => {
     expect(result.events?.[0]).toEqual({ time: '2026-03-19T13:14:05-07:00', description: 'Held for review', location: 'Example City, EX', provider_code: '59999' });
   });
 
+  it('leaves the label without a place once the pickup is booked or made in another town', () => {
+    const start = (code: string, city: string) => parse(withData((_data, events) => {
+      const label = events[events.length - 1]!;
+      events.splice(events.length - 1, 0, { ...label, eventId: 'd0000000000000000000000000000001', eventCode: code, category: 'PICKUP',
+        eventDescription: code === '51001' ? 'Pickup Requested' : 'Parcel Picked Up', ts: '2026-03-16T06:41:45.000Z', location: city, city });
+    })).events!.slice(-2).map(({ provider_code, location }) => [provider_code, location]);
+    expect(start('51001', 'Shipper Town, EX')).toEqual([['51001', 'Shipper Town, EX'], ['50001', undefined]]);
+    expect(start('51005', 'Shipper Town, EX')).toEqual([['51005', 'Shipper Town, EX'], ['50001', undefined]]);
+    expect(start('51001', 'Origin Town, EX')).toEqual([['51001', 'Origin Town, EX'], ['50001', 'Origin Town, EX']]);
+  });
+
   it('reads the drop at a parcelshop before the shop\'s waiting scan as a notice on the round', () => {
     const shop = (drop: boolean, waiting: boolean) => parse(withData((_data, events) => {
       const last = Object.assign(events[0]!, { eventCode: '57701', category: 'LAST_MILE_DELIVERED', eventDescription: 'Waiting for collection from Parcelshop', eventSupplementalInfo: null });

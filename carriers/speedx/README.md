@@ -48,7 +48,8 @@ the same shop. The request holds the position and never the number, and the hist
   and is not read; an event without a known zone stays in UTC.
 - Event codes map through `status.ts`, then the event's category. Shipping Label Created
   is the shipper's label, and Pickup Requested the pickup the shipper booked, so both are
-  `registered`, not `accepted` or in transit. At a parcelshop, Delivered to PUDO and Waiting for
+  `registered`, not `accepted` or in transit. The label names a SpeedX facility: once a pickup is booked or
+  made in another town, the label has no place, as the parcel never was there. At a parcelshop, Delivered to PUDO and Waiting for
   collection are the parcel ready for the recipient, Self picked up its collection, and Parcel expired in
   Parcelshop a hold that ran out uncollected, an exception before the return to the shipper. The drop comes
   minutes before the shop's scan, so with that scan after it, the drop is a notice on the round. Ship24 relays the

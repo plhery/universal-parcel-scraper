@@ -266,6 +266,10 @@ export function readSpeedx(body: string, contentType: string | null, raw: string
   // The page lists scans newest first. Instants order them; equal ones keep the page's order.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
   scans.sort((left, right) => right.timestamp - left.timestamp);
+  // The label (50001) names a SpeedX facility, most often the one in New Jersey. With the pickup booked or made in another
+  // town, the parcel starts there and never was where its label says.
+  const pickup = scans.find(({ event }) => event.location && (event.provider_code === '51001' || event.provider_code === '51005'));
+  if (pickup) for (const { event } of scans) if (event.provider_code === '50001' && event.location !== pickup.event.location) delete event.location;
   // The round's drop at a parcelshop (Delivered to PUDO) comes minutes before the shop's "Waiting for collection",
   // which says the parcel can be collected: with the shop's scan after it, the drop is a notice on the round, a
   // night's delay note (57409) between the round and the drop or not.
