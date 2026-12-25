@@ -66,6 +66,13 @@ export function interpostClearance(wording: string): { wording: string; code: st
   return status === undefined ? null : { wording: CLEARANCES[Number(status)] ?? 'Customs clearance update', code };
 }
 
+// The hub measuring the parcel and putting it in a container: they name no step of the parcel's way.
+const HUB_INTERNAL: ReadonlySet<string> = new Set(
+  ['First Dimension Event', 'Second Dimension Event', 'Container Assignment', 'Container Closed'].map(normalizeStatusWording));
+
+/** Whether a scan only tells how the hub handles the parcel inside, which says nothing to its recipient. */
+export const isHubInternalScan = (wording: string): boolean => HUB_INTERNAL.has(normalizeStatusWording(wording));
+
 const SCAN_KEYS = new Map(Object.entries(SCANS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 const GAP_KEYS = new Set(GAPS.map((gap) => normalizeStatusWording(gap.wording)));
 

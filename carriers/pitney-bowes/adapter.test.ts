@@ -99,7 +99,7 @@ describe('Pitney Bowes HTTP adapter', () => {
     const result = parsePitneyBowes(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Item has been delivered', last_update_local: '2026-05-21T14:48:00', weight_kg: 0.624 });
-    expect(result.events).toHaveLength(19);
+    expect(result.events).toHaveLength(15);
     // The partner's scan relayed with and without its place is kept once, with it.
     expect(result.events!.filter((event) => /processed at location/i.test(event.description!))).toEqual([
       { local_time: '2026-05-14T20:41:00', location: 'Sample City, ZZ', description: 'Processed at Location', stage: 'in_transit', stage_source: 'wording:language' },
@@ -108,6 +108,18 @@ describe('Pitney Bowes HTTP adapter', () => {
     // The onward carrier opening its record moves nothing.
     expect(result.events!.find((event) => event.description === 'Package is created in the system')).not.toHaveProperty('stage');
     expect(JSON.stringify(result)).not.toMatch(/partner\.example|SMPLREF|SampleKey|PBI|XX/);
+  });
+
+  it('leaves out the hub’s measuring and container rows, unless one alone puts the parcel at its place', () => {
+    const internal = /Dimension Event|^Container /;
+    const words = (payload: unknown) => parsePitneyBowes(payload, DELIVERED).events!.map((event) => event.description!).filter((word) => internal.test(word));
+    expect(words(fixture('delivered'))).toEqual([]);
+    expect(words(changed('delivered', (body) => {
+      body.trackingEventsModule.trackingEvents.unshift(scan('Container Closed', 'May 12, 2026', '09:00\u00a0AM', 'Other Hub, GB'));
+    }))).toEqual(['Container Closed']);
+    expect(words(changed('delivered', (body) => {
+      body.trackingEventsModule.trackingEvents = body.trackingEventsModule.trackingEvents.filter((row: { description: string }) => internal.test(row.description));
+    }))).toHaveLength(4);
   });
 
   it('drops a partner’s scan relayed again in capitals on a clock whole hours away, and keeps a scan with no placed twin', () => {
