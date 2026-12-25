@@ -39,7 +39,8 @@ deliver them under their own numbers. Its booking reference is tracked through i
 - A parcel waiting at a relay point, letter G, has its shop and town as the `pickup_point` when the
   place names both, as Chronopost's does ("TOWN - FR - SHOP"). Mondial Relay's names the town alone. Not
   for a booking of several parcels, nor on the way back to the sender.
-- Scan clocks stay `local_time`, on French time for the French carriers Boxtal books.
+- Scan clocks stay `local_time`, on French time for the French carriers Boxtal books. A row at
+  exactly midnight, as the label's can be, carries its day alone.
 - For a booking of one parcel, the carrier its tracking link points to becomes the delivery
   carrier, with the number beside the link when the link names it. The link carries the shipper's
   account, so it is not kept, nor is the shipper's order reference.

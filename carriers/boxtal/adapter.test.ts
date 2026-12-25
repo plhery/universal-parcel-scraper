@@ -125,6 +125,12 @@ describe('Boxtal HTTP adapter', () => {
     expect(preparation).not.toHaveProperty('location');
   });
 
+  it('gives a row at exactly midnight its day alone', () => {
+    const result = parseBoxtal(line((row) => { row.trackingDate = '2026-03-10T00:00:00'; }), REFERENCE);
+    expect(result.events!.map((event) => event.local_time)).toContain('2026-03-10');
+    expect(result.events!.some((event) => event.local_time!.endsWith('T00:00:00'))).toBe(false);
+  });
+
   it('names the relay point a parcel waits at when the carrier names the shop', () => {
     const waiting = (localization: unknown, change: (parcel: Parcel, reply: Reply) => void = () => {}) => parseBoxtal(edited((parcel, reply) => {
       parcel.lines.shift();

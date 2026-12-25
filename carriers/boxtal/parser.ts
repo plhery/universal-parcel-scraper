@@ -76,7 +76,8 @@ function scan(line: Record<string, unknown>, index: number): Scan {
   const location = isChronopostService(site) || isChronopostSender(description, site) || PLACE_KIND.test(site) ? '' : site;
   const staged = boxtalStage(state || null, description, line.boxtalSubStatus);
   const event: CarrierEvent = {
-    local_time: clock,
+    // A label's row at exactly midnight carries the day it was made for, without an hour.
+    local_time: clock.endsWith('T00:00:00') ? clock.slice(0, 10) : clock,
     description,
     ...(location ? { location } : {}),
     ...(state ? { provider_code: state } : {}),
