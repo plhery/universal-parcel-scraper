@@ -627,10 +627,13 @@ describe('Royal Mail structured response', () => {
     expect(result.events?.map(event => event.stage)).toEqual([
       'delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'accepted', 'registered',
     ]);
-    // A delivery placed in the United States keeps its wall clock under Royal Mail's Eastern standard label.
+    // A delivery placed in the United States keeps its wall clock under Royal Mail's Eastern standard label, as do
+    // the scans there before it, placed by a ZIP code or not at all; the scan that leaves the UK is an instant.
     expect(result).toMatchObject({ status: 'delivered', destination_country: 'US' });
-    expect(result.events?.[0]).toMatchObject({ local_time: '2026-01-09T09:24:00' });
-    expect(result.events?.[1]).toMatchObject({ time: '2026-01-09T13:10:00+01:00' });
+    expect(result.events?.slice(0, 4).map(event => event.local_time)).toEqual([
+      '2026-01-09T09:24:00', '2026-01-09T07:10:00', '2026-01-09T06:59:00', '2026-01-08T10:28:00',
+    ]);
+    expect(result.events?.[5]).toMatchObject({ time: '2026-01-05T23:38:26+01:00' });
     expect(result.events?.map(event => event.location)).toEqual([
       'Exampleville, United States of America', '99999, US', '99999-1234, US', undefined, undefined, undefined, undefined, undefined,
       'Example Post Office, ZZ9 9ZZ', 'Example DO [Main]', undefined,
@@ -955,6 +958,23 @@ describe('Royal Mail structured response', () => {
     expect(dateLocalClocks('royal-mail', result).events?.map(event => [event.time, event.time_zone_basis])).toEqual([
       ['2026-11-19T19:04:00-08:00', 'neighbour'], ['2026-11-19T17:01:00-08:00', 'place'], ['2026-11-18T07:39:00-08:00', 'place'],
       ['2026-11-17T03:34:00Z', undefined],
+    ]);
+    // The delivery office's scans name no place: USPS dates that arrival at 06:08 and that round at 06:19, Central time.
+    const round = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER,
+      summary: { statusCategory: 'Ready for Delivery', statusDescription: 'Due to be delivered today', lastEventCode: 'EVKPD',
+        lastEventDateTime: '2026-12-04T11:19:00+00:00', destinationCountryCode: 'US' },
+      events: [
+        { eventCode: 'EVKPD', eventName: 'Due to be delivered today', eventDateTime: '2026-12-04T11:19:00+00:00' },
+        { eventCode: 'EVGID', eventName: 'Arrived at Delivery Office', eventDateTime: '2026-12-04T11:08:00+00:00' },
+        { eventCode: 'EVIIS', eventName: 'Item received at Sorting Office', eventDateTime: '2026-12-03T19:27:00+00:00',
+          locationName: 'Chicago, United States of America' },
+        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-11-26T03:12:00+00:00' },
+        { eventCode: 'EVAIP', eventName: 'Sender preparing item', eventDateTime: '2026-11-25T17:31:00+00:00' },
+      ],
+    } }, IN_TRANSIT_NUMBER);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', last_update_local: '2026-12-04T06:19:00' });
+    expect(dateLocalClocks('royal-mail', round).events?.map(event => event.time)).toEqual([
+      '2026-12-04T06:19:00-06:00', '2026-12-04T06:08:00-06:00', '2026-12-03T14:27:00-06:00', '2026-11-26T03:12:00Z', '2026-11-25T17:31:00Z',
     ]);
     // In the US's summer the label is the same: USPS dates an acceptance in Kentucky at 14:41, Eastern daylight time.
     const summer = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER,

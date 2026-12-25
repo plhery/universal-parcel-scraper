@@ -133,7 +133,8 @@ errors and confirmed answers. An unavailable browser fails fast.
   office's wall clock with one offset per country wherever the office is, central
   Australia's standard +09:30 and Eastern standard -05:00 all year, as Australia Post's
   and USPS's own scans of the same items show. Such a scan, placed in the country or at
-  a USPS facility ("ISC EXAMPLE CITY CA (USPS)"), keeps that wall clock in `local_time`
+  a USPS facility ("ISC EXAMPLE CITY CA (USPS)"), or after "Item Leaving the UK" by a ZIP
+  code alone or no place, as a delivery office's are, keeps that wall clock in `local_time`
   for its place to date: read as the label's instant, a receipt at USPS's service centre
   in Los Angeles came three hours early.
   Offset-free or invalid clocks remain in `provider_time_text`; sorting requires

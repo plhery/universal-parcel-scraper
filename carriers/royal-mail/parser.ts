@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
-import { destinationRelay, europeanAbroad, partnerPlace, ROYAL_MAIL_HOME, royalMailPartnerCountry, royalMailPartnerWall, royalMailRelayClock } from './clock.js';
+import { destinationRelay, europeanAbroad, partnerPlace, ROYAL_MAIL_HOME, royalMailLabelsPartners, royalMailPartnerCountry, royalMailPartnerWall, royalMailRelayClock } from './clock.js';
 import { isRecord } from '../../core/types.js';
 import { isRoyalMailDomesticReference } from '../../core/detection/royalMail.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
@@ -83,9 +83,9 @@ const placeCountry = (location: string) => countryCode(/(?:^|,)\s*([^,]+)$/.exec
  * the country of origin when it comes before the scan that leaves that country
  * (`departure`). A Dutch delivery office's arrival came a minute after the three
  * partner scans placed in the Netherlands before it, on their clock, three times.
- * A scan placed in Australia or the United States, or at a USPS facility, keeps
- * the wall clock under the offset Royal Mail labels that country's offices with
- * (`royalMailPartnerWall`), for its place to date. Null for any other scan:
+ * A scan placed in Australia or the United States, or at a USPS facility, or without a place after
+ * the scan that leaves the UK for one of the two, keeps the wall clock under the offset Royal Mail
+ * labels that country's offices with (`royalMailPartnerWall`), for its place to date. Null for any other scan:
  * beyond Europe, Royal Mail's label is otherwise the scan's instant, as at home. The South African post's own tracker dates a South
  * African office's scans at those instants.
  */
@@ -93,7 +93,9 @@ function abroadClock(raw: string, location: string, description: string, destina
   departure: number | null, leftUk: number | null): { time: string } | { local_time: string } | null {
   const label = eventTime(raw);
   if (!label) return null;
-  const partner = royalMailPartnerWall(royalMailPartnerCountry(location), DateTime.fromISO(label, { setZone: true }));
+  const labelled = royalMailPartnerCountry(location)
+    ?? (!location && leftUk !== null && Date.parse(label) > leftUk && royalMailLabelsPartners(destination) ? destination : null);
+  const partner = royalMailPartnerWall(labelled, DateTime.fromISO(label, { setZone: true }));
   if (partner) return { local_time: partner };
   const country = placeCountry(location);
   const bare = partnerPlace(location) && Boolean(location);
@@ -367,6 +369,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const lastText = cleanScalar(summary.lastEventDateTime, 64);
   const lastClock = abroad.get(lastText);
   const lastTime = lastClock ? ('time' in lastClock ? lastClock.time : null) : eventTime(lastText);
+  const lastLocal = lastClock && 'local_time' in lastClock ? lastClock.local_time : undefined;
   // A summary category groups several scans: "Ready for Delivery" covers the delivery office's
   // receipt and the day's round, "We've got it" the acceptance and the mail centre's receipt after
   // a drop-off. When it repeats the newest scan, a round, customs or receipt scan's code places the
@@ -381,7 +384,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const unworded = given.length > listed.length && lastCode !== newest?.provider_code ? royalMailEventStage(lastCode) : undefined;
   const summaryStage = (wordless ? unworded ?? newest?.stage as Stage | undefined ?? royalMailEventStage(lastCode) : null) ?? worded;
   const repeated = newest?.stage_source === 'carrier_map' && !(receiptAccepted && newest.stage === 'in_transit')
-    && (Boolean(lastTime) && lastTime === newest.time
+    && (Boolean(lastTime) && lastTime === newest.time || Boolean(lastLocal) && lastLocal === newest.local_time
       || events.every(event => event.time) && cleanScalar(summary.lastEventCode, 64) === newest.provider_code);
   // "Delivery attempted" also covers the item then kept for collection or redelivery, which the scan says.
   const kept = summaryStage === 'failed_attempt' && newest?.stage === 'ready_for_pickup';
@@ -392,7 +395,6 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   // over the round that could not deliver, is that missed delivery: such an item went out on a round again.
   const missed = summaryStage === 'returned' && newest?.stage === 'failed_attempt' && royalMailStage(statusText) !== 'returned';
   // Nor has the sender the item while the summary's words, or the scan of the same clock, only send it back.
-  const lastLocal = lastClock && 'local_time' in lastClock ? lastClock.local_time : undefined;
   const sentBack = newest?.stage === 'exception' && (lastTime ? lastTime === newest.time : lastLocal ? lastLocal === newest.local_time
     : cleanScalar(summary.lastEventCode, 64) === newest.provider_code);
   const goingBack = summaryStage === 'returned' && (royalMailReturning(statusText) || sentBack);
@@ -430,7 +432,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
     ...(stage ? { current_stage: stage } : {}),
     last_status_text: delivered ? sentence(statusText, '') : statusText,
     last_update: lastClock ? lastTime : lastTime || trimmed[0]?.time || null,
-    ...(lastClock && 'local_time' in lastClock ? { last_update_local: lastClock.local_time } : {}),
+    ...(lastLocal ? { last_update_local: lastLocal } : {}),
     expected_delivery: estimate?.expected_delivery ?? null,
     ...(estimate?.expected_delivery_from ? { expected_delivery_from: estimate.expected_delivery_from } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
