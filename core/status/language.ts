@@ -1185,6 +1185,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A clearance under way in Chinese ("清关中", or "快件正在清关" as Komon writes it after the landing), or begun at the
   // destination ("目的地清关开始"), or an express item from abroad at China's customs, in China Post's words.
   if (/(?:国内|出口|进口|目的国)?清关中|(?<!出口)正在(?:进行)?清关|^(?:目的[地国])?清关开始$|^(?:邮件|快件)到达中国海关$/.test(text)) return 'customs';
+  // Waiting at customs for the clearance, with or without the place: "邮件到达【…】海关【…】，等待清关", as providers relay
+  // China Post's scan at the destination's customs. At the origin's customs the item is on its way out, as above.
+  if (/(?:到达|抵达)(?![^，,]*(?:始发地|出口))[^，,]*海关[^，,]*[，,] ?等待清关$/.test(text)) return 'customs';
   // A clearance completed in Chinese, as a provider relays "目的国清关完成" with the place in 【】, or customs releasing the
   // parcel ("进口海关放行", "出口海关/放行", "海关已经放行"), unless customs then holds it.
   if (/清关(?:已经?)?(?:完成|完毕|成功)|(?:清关|海关)\/?(?:已经?)?放行/.test(text) && !EXPORT_HOLD.test(text)) return 'in_transit';

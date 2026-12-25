@@ -1468,6 +1468,9 @@ describe('classifyWording', () => {
       ['The package is shipped from the transfer warehouse to the airport Export customs clearance in progress', 'in_transit'],
       ['出口报关中', 'in_transit'], ['出口清关中', 'in_transit'], ['快件从转运仓发出至机场，出口报关中', 'in_transit'],
       ['邮件到达始发地海关，等待清关', 'in_transit'], ['邮件到达始发地海关，海关查验', 'customs'],
+      // At any other customs the parcel waits for its clearance.
+      ['邮件到达【法国】海关【示例】，等待清关', 'customs'], ['货物到达海关，等待清关', 'customs'], ['到达目的地海关，等待清关', 'customs'],
+      ['快件到达出口海关，等待清关', 'in_transit'],
       ['Export customs clearance in progress, held for inspection', 'customs'], ['Held for export customs inspection', 'customs'],
       ['出口清关中，海关查验', 'customs'], ['Import customs clearance in progress', 'customs'],
       // A government agency releasing the parcel, "a" or "the", and UPS's hold for the shipment's documents.

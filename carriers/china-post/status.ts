@@ -188,6 +188,9 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['邮件已搭乘邮航专机由…飞往…', 'Left on a China Post Airlines flight'],
   // An item from abroad, before China Post has it.
   ['邮件到达中国海关', "Arrived at China's customs"],
+  // The destination's customs, by its country and airport, as Track123 and 17TRACK relay the scan.
+  ['邮件到达…海关…，等待清关', 'Arrived at customs, awaiting clearance'],
+  ['邮件到达…海关，等待清关', 'Arrived at customs, awaiting clearance'],
   ['您的邮件正途经…', 'Passing through'],
   ['…已出口直封', 'Closed into an export dispatch'],
   ['已交承运商运输', 'Handed to the carrier for transport'],
@@ -298,6 +301,9 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^中国邮政已收取(?:邮件|快件)$/u, 'accepted'],
   [/^【[^【】]+】退回(?:[，,]备注[:：].+)?$/u, 'exception'],
   [/^出口海关\/留存待验$/u, 'customs'],
+  // At the destination's customs, before the clearance, as Track123 and 17TRACK relay it with the country and the airport:
+  // no arrival at an office.
+  [/^(?:邮件|快件)到达【[^【】]+】海关(?:【[^【】]*】)?[，,]\s*等待清关$/u, 'customs'],
   [/^(?:邮件|快件)(?:到达|离开)(?:$|[【，])/u, 'in_transit'],
   // Track123 words a domestic parcel's sorting at the collecting office with 快件 ("快件已在【…】完成分拣，准备发出").
   [/^(?:邮件|快件)已在【[^【】]+】完成分拣，准备发出$/u, 'in_transit'],

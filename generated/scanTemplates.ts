@@ -1325,6 +1325,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "邮件在该国内转运中": ["on_the_way","zh"],
     },
     patterns: {
+      "邮件到达【.+】海关【.+】，等待清关": ["in_customs","zh"],
       "邮件已乘机由【.+】飞往【.+】": ["flight_departed","zh"],
       "您的快件正途经【.+】": ["on_the_way","zh"],
       "您的邮件正途经【.+】": ["on_the_way","zh"],
@@ -10320,6 +10321,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrived at customs": ["in_customs","en"],
   "arrived at customs clearance warehouse": ["customs_warehouse","en"],
   "arrived at customs terminal": ["customs_warehouse","en"],
+  "arrived at customs, awaiting clearance": ["in_customs","en"],
   "arrived at dc warehouse": ["arrived_facility","en"],
   "arrived at delivery center": ["arrived_delivery_depot","en"],
   "arrived at delivery depot": ["arrived_delivery_depot","en"],
@@ -14644,6 +14646,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "運輸途中": ["on_the_way","zh-Hant"],
   "邮件到达": ["arrived_facility","zh"],
   "邮件到达处理中心": ["arrived_sorting_center","zh"],
+  "邮件到达海关，等待清关": ["in_customs","zh"],
   "邮件在该国内转运中": ["on_the_way","zh"],
   "邮件已乘机由飞往": ["flight_departed","zh"],
   "邮件已在完成分拣，准备发出": ["processed_sorting_center","zh"],

@@ -624,6 +624,16 @@
       "template": "received_by_carrier"
     },
     {
+      "wording": "邮件到达【…】海关【…】，等待清关",
+      "language": "zh",
+      "english": "Arrived at customs, awaiting clearance",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The destination's customs by its country and airport, as Track123 and 17TRACK relay the scan. The English is a plain rendering.",
+      "template": "in_customs"
+    },
+    {
       "wording": "寄达地海关允许进口",
       "language": "zh",
       "english": "Import allowed by destination customs",

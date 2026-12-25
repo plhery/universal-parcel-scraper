@@ -4,6 +4,7 @@ import { AdapterRegistry } from '../../core/adapter/index.js';
 import { carrierDefinition } from '../../core/catalog/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { classifyWording } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -321,6 +322,15 @@ describe('China Post adapter', () => {
       // A code listed without a stage is a notice the code map leaves alone.
       expect(mapped ?? null, entry.code ?? entry.wording).toBe(entry.stage);
     }
+  });
+
+  it("reads an arrival at the destination's customs as waiting there, not as an arrival at an office", () => {
+    for (const wording of ['邮件到达【法国】海关【示例】，等待清关', '快件到达【巴西】海关，等待清关']) {
+      expect([chinaPostEnglish(wording), chinaPostRelayedStage(wording)], wording).toEqual(['Arrived at customs, awaiting clearance', 'customs']);
+      expect(classifyWording(wording, 'pending'), wording).toMatchObject({ stage: 'customs' });
+    }
+    expect(statusMapAnswer({ carrier: 'china-post', providerCode: null, description: 'Arrived at customs, awaiting clearance' })).toMatchObject({ stage: 'customs' });
+    expect(chinaPostRelayedStage('邮件到达【法国】，准备发往【示例】')).toBe('in_transit');
   });
 
   it('leaves the notice of the delivery day without a stage, by its code and dated wording only', () => {
