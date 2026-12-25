@@ -79,6 +79,36 @@ describe('YWE HTTP adapter', () => {
     for (const excluded of ['Returned"', 'Alert', 'Awaiting"']) expect(json).not.toContain(excluded);
   });
 
+  it('reads a delivery left at the front door, a day after the round that missed it, with its place, its address and its note', () => {
+    const door = { address1: '1 EXAMPLE STREET', address2: 'UNIT 2', city: 'EXAMPLE TOWN', state: 'CA', country: 'US' };
+    const reply = changed((entry) => {
+      entry.events = [
+        scan('Parcel has been delivered.(Front door)', { timestamp: Date.UTC(2026, 4, 12, 0, 41, 9), location: door, category: 'Delivered', operationTip: '07' }),
+        scan('Parcel is out for delivery.', { timestamp: Date.UTC(2026, 4, 11, 17, 3, 20), location: { ...door, address1: '', address2: '' }, operationTip: '03' }),
+        scan('Parcel delivery abnormal [Business Closed]. Parcel will be returned to the warehouse and then Redelivery will be arranged.',
+          { timestamp: Date.UTC(2026, 4, 11, 4, 28, 15), location: door, category: 'Alert', operationTip: '08' }),
+        ...entry.events.slice(3),
+      ];
+    });
+    const result = parseYwe(reply, PARCEL);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: 'Parcel has been delivered.(Front door)', delivered_at: '2026-05-11T17:41:09-07:00', last_update: '2026-05-11T17:41:09-07:00',
+      delivery_note: 'Front door', receiver_address: '1 EXAMPLE STREET\nUNIT 2\nEXAMPLE TOWN, CA' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(result.events!.slice(0, 5).map((event) => [event.time, event.location, event.provider_code, event.stage])).toEqual([
+      ['2026-05-11T17:41:09-07:00', 'EXAMPLE TOWN, CA, US', '07', 'delivered'],
+      ['2026-05-11T10:03:20-07:00', 'EXAMPLE TOWN, CA, US', '03', 'out_for_delivery'],
+      ['2026-05-10T21:28:15-07:00', 'EXAMPLE TOWN, CA, US', '08', 'failed_attempt'],
+      ['2026-05-10T21:15:22-07:00', 'EXAMPLE TOWN, CA, US', '03', 'out_for_delivery'],
+      ['2026-05-10T07:09:18-07:00', 'EXAMPLE STATION CITY, CA, US', '67', 'in_transit'],
+    ]);
+    // Left in a safe place, or taken in person.
+    const at = (wording: string) => parseYwe(changed((entry) => { entry.events = [{ ...reply[0]!.events[0]!, message: wording }, ...reply[0]!.events.slice(1)]; }), PARCEL);
+    expect(at('Parcel has been delivered.(Other secured locations)')).toMatchObject({ current_stage: 'delivered', delivery_note: 'Other secured locations' });
+    expect(at('Parcel has been delivered.(Personally accepted)')).toMatchObject({ current_stage: 'delivered' });
+    expect(at('Parcel has been delivered.(Personally accepted)')).not.toHaveProperty('delivery_note');
+  });
+
   it('maps the recorded wording whatever hub, reason or place it names, and stages new wording through the shared rules', () => {
     // Its hubs' receipts are handovers of parcels flown in from China, already on their way.
     expect(yweStage('Container picked up by YWE,JFK02 Awaiting Item.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
