@@ -3,6 +3,7 @@ import { InvalidInputError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, isoTime } from '../../core/time/index.js';
+import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { jAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
 import { repeatsUspsFacilityStep } from '../kun-express/copies.js';
 import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
@@ -16,8 +17,8 @@ export const YDH_MAX_BYTES = RTB56_MAX_BYTES;
 // YDH, ten digits and two letters.
 const NUMBER = /^YDH\d{10}[A-Z]{2}$/;
 const REFERENCE = /^[A-Z0-9]{4,40}$/;
-// DHL Paket's notice of the sender's data, copied with its own digits, which are Germany's.
-const DHL_NOTICE = /^The instruction data for this shipment have been provided by the sender to DHL electronically\.?$/i;
+// Hermes's announcement of a parcel for Germany, copied with its own digits, which are Germany's, as DHL Paket's rows are.
+const HERMES_NOTICE = /^Shipment created\.?$/i;
 const MAX_EVENTS = 100;
 
 /** A YDH parcel number; anything else is not one it issues. */
@@ -43,15 +44,17 @@ export function parseYdh(payload: unknown, raw: string): CarrierResult {
   // after the parcel has moved: a hand-over on the way, in transit. Only a first acceptance takes the parcel in.
   // J&T Express Germany's rows, copied in German once it has the parcel, keep their wall clock on the offset those
   // copies keep, an hour behind UTC: on Berlin's clock they would come two hours before J&T Express Germany's own.
-  // Poste Italiane's notice of the order's data keeps Poste's clock, and DHL's keeps DHL's.
+  // Poste Italiane's notice of the order's data keeps Poste's clock, DHL Paket's rows keep DHL's and Hermes's notice Hermes's.
   const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
   const channel = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
   const toPoste = country === 'IT' || (!country && detectCarrierMatch(channel).carrier === 'poste-italiane');
   const relayed = rtb56Scans(rows, PROVIDER, ydhStage, { offsets: false, codes: true }).map(jAndTGermanyCopyClock)
     .map((event) => (toPoste && event.local_time && isPosteOrderNotice(event.description ?? '') ? { ...event, ...posteOrderNoticeTime(event.local_time) } : event));
   for (const event of relayed) {
-    const time = event.local_time && DHL_NOTICE.test(event.description ?? '') ? isoTime(event.local_time, 'Europe/Berlin') : null;
-    if (time) Object.assign(event, { time: time.iso, time_zone: 'Europe/Berlin', time_zone_basis: 'carrier' });
+    const text = event.description ?? '';
+    const german = DHL_PAKET_ROW.test(text) || (country === 'DE' && !event.location && HERMES_NOTICE.test(text));
+    const time = german && event.local_time ? isoTime(event.local_time, DHL_PAKET_ZONE) : null;
+    if (time) Object.assign(event, { time: time.iso, time_zone: DHL_PAKET_ZONE, time_zone_basis: 'carrier' });
   }
   // A USPS step at a facility comes twice at one clock and place, once naming the facility's kind: that row stays.
   const scans = relayed.filter((event) => !relayed.some((other) => repeatsUspsFacilityStep(event.description ?? '', other.description ?? '')

@@ -270,6 +270,22 @@ describe('YDH status vocabulary', () => {
     expect(events!.find((event) => event.description!.startsWith('Shipment'))).not.toHaveProperty('time');
   });
 
+  it("dates DHL's row on its way to it and Hermes's announcement on Germany's clock, before the parcel leaves China", () => {
+    const { events } = parseYdh(changed((item) => {
+      Object.assign(item, { destination_country: 'DE', details: [scan('2026-01-17 05:40:10', 'Shipment departed from facility', 'DF', 'SHENZHEN'),
+        scan('2026-01-17 04:20:30', 'The shipment is in transit to DHL.', 'SWS'), scan('2026-01-16 20:20:30', 'Shipment created', 'IR'),
+        scan('2026-01-15 18:20:30', 'Shipment information received', 'IR')] });
+    }), DELIVERED);
+    const germany = { time_zone: 'Europe/Berlin', time_zone_basis: 'carrier' };
+    expect(events![1]).toMatchObject({ time: '2026-01-17T04:20:30+01:00', local_time: '2026-01-17T04:20:30', ...germany });
+    expect(events![2]).toMatchObject({ time: '2026-01-16T20:20:30+01:00', ...germany });
+    for (const own of [events![0], events![3]]) expect(own).not.toHaveProperty('time');
+    const abroad = parseYdh(changed((item) => {
+      Object.assign(item, { destination_country: 'FR', details: [scan('2026-01-16 20:20:30', 'Shipment created', 'IR')] });
+    }), DELIVERED).events![0];
+    expect(abroad).not.toHaveProperty('time');
+  });
+
   it("reads a German partner's round and the missed delivery after it, its places in brackets", () => {
     for (const [wording, code, stage] of [
       ['Die Sendung von 【Sample Town】 in 【Example Town】 ist unterwegs zur Zustellung.Bei Fragen oder Problemen wenden Sie sich bitte an <0>', '', 'out_for_delivery'],

@@ -33,8 +33,9 @@ parcel abroad gives it its own number, which the tracker shows beside YDH's.
   gives the instant J&T Express Germany's own tracker gives the same scan, to the second, where
   Berlin's clock would put them two hours early. The neighbour
   their delivery names is `signed_by`. Poste Italiane's notice of the sender's data is on Italy's
-  clock: read so, it falls on the minute of YDH's receipt of the same data. DHL Paket's notice is on
-  Germany's, which gives the instant of the same notice in DHL's own answer.
+  clock: read so, it falls on the minute of YDH's receipt of the same data. DHL Paket's rows and
+  Hermes's announcement of a parcel for Germany ("Shipment created") are on Germany's, which gives
+  the instant of the same steps in DHL's and Hermes's own answers.
 - YDH files its milestones and its partner's with a code, whatever the wording: YDH's own in
   Chinese or English, the partner's relayed in its language. A scan is staged by its code,
   else by the wording recorded in [statuses.json](statuses.json), then the shared rules. DD
