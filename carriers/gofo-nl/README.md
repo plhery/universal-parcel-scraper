@@ -33,14 +33,15 @@ and GOFO has not received it yet. "Bezorging mislukt" is a failed attempt,
 whatever reason follows it; the client's generic alert category stays an
 exception. The client's return category establishes a return to the sender.
 The estimate, its window and the weight are read as [GOFO France](../gofo-fr/README.md) describes.
+A scan's place is the town, GOFO's own name for its regional facility, or, for a delivery, the
+street, the town and the province.
 
 ## Limitations
 
 An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
-inconclusive rather than not-found. Dutch scans carry no location. Proof images,
-whether a delivery code was asked, the support text under a scan and unrelated
-references are excluded.
+inconclusive rather than not-found. Proof images, whether a delivery code was
+asked, the support text under a scan and unrelated references are excluded.
 
 ## Live test
 
