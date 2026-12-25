@@ -104,22 +104,26 @@ function pauseRun(run: OutageRun, until: number): void {
  * refuses one read in three and loads the others. Once the Chrome ends on it twice within fifteen
  * minutes, lookups read through the browser service first and through the Chrome only when the
  * service fails, so no lookup loses the Chrome. The service answers within seconds through a
- * session USPS let through, and fails within a second when it holds none. The rest lasts fifteen
- * minutes. The next lookup then asks the Chrome first again; a wrapper within fifteen minutes of
- * the rest's end starts one twice as long, up to an hour. A page the Chrome loads during a rest,
- * which it reads only when the service failed, ends it. In a spell the service fails nearly every
- * lookup and the Chrome loads few of them, each after about fifteen seconds on the wrapper, so
- * during a rest it reads one lookup the service failed every five minutes at most, and the
- * others end with the service's failure within seconds. When USPS lets none of the service's
- * sessions through, for days at a time, the service answers that it has none ready and reads
- * nothing, while the Chrome's refusals pass within minutes: it then reads one of those lookups a
- * minute. A host that keeps adapters' holds keeps the rest across restarts, which come every few
- * minutes while a host deploys.
+ * session USPS let through, and fails within a second when it holds none. The Chrome comes first
+ * again once it loads a page the service failed to, so no lookup sits on the wrapper only to learn
+ * whether USPS still refuses it.
+ *
+ * In a spell the service fails nearly every lookup and the Chrome loads few of them, each after
+ * about fifteen seconds on the wrapper. So the Chrome rests for fifteen minutes, in which it reads
+ * one lookup the service failed every five minutes at most, and the others end with the service's
+ * failure within seconds. After the rest it reads each one the service fails; a wrapper within
+ * fifteen minutes of the rest's end starts one twice as long, up to an hour. When USPS lets none of
+ * the service's sessions through, for days at a time, the service answers that it has none ready
+ * and reads nothing, while the Chrome's refusals pass within minutes: a resting Chrome then reads
+ * one of those lookups a minute. A host that keeps adapters' holds keeps the rest and the order
+ * across restarts, which come every few minutes while a host deploys.
  */
 const CHROME_REFUSALS = 2;
 const CHROME_WINDOW_MS = 15 * 60_000;
 const CHROME_REST_MS = 15 * 60_000;
 const CHROME_LONGEST_REST_MS = 60 * 60_000;
+/** How long after a rest a host's saved hold still puts the browser service first. */
+const CHROME_BEHIND_MS = 24 * 60 * 60_000;
 const CHROME_RESTING_READ_MS = 5 * 60_000;
 const CHROME_UNSERVED_READ_MS = 60_000;
 interface ChromeRun { key: string; refusals: number[]; restingUntil: number; restMs: number; restingReadAt: number }
@@ -147,9 +151,9 @@ function chromeRunOf(endpoint: string): ChromeRun {
   return chromeRunByKey(serviceTag(endpoint));
 }
 
-/** Saves the Chrome's run for as long as it can still start or lengthen a rest. */
+/** Saves the Chrome's run for as long as it can still start a rest, or keep the browser service first. */
 function saveChromeRun(run: ChromeRun): void {
-  chromeHolds.save(run.key, Math.max(run.restingUntil, ...run.refusals) + CHROME_WINDOW_MS,
+  chromeHolds.save(run.key, run.restingUntil > 0 ? run.restingUntil + CHROME_BEHIND_MS : Math.max(0, ...run.refusals) + CHROME_WINDOW_MS,
     { refusals: run.refusals, restingUntil: run.restingUntil, restMs: run.restMs });
 }
 
@@ -166,9 +170,9 @@ function chromeRefused(run: ChromeRun): void {
   saveChromeRun(run);
 }
 
-/** The Chrome loaded a page: during a rest, the service had failed and the rest ends. */
+/** The Chrome loaded a page: since a rest, one the service had failed to, and the Chrome is asked first again. */
 function chromeLoaded(run: ChromeRun): void {
-  if (Date.now() >= run.restingUntil) return;
+  if (run.restingUntil === 0) return;
   Object.assign(run, { refusals: [], restingUntil: 0, restMs: CHROME_REST_MS });
   saveChromeRun(run);
 }
@@ -651,14 +655,16 @@ export class USPSTracker {
     const browser: StepSpec<CarrierResult> = { id: 'browser', enabled: !!endpoint, run: ({ remainingMs, signal }) =>
       this.#browserResult(endpoint!, number,
         Math.max(1, Math.floor(Math.min(trawl ? BROWSER_SHARE_MS : this.timeoutMs, remainingMs, 60_000))), signal) };
-    const resting = endpoint && trawl && chromeRunOf(endpoint).restingUntil > Date.now() ? chromeRunOf(endpoint) : null;
+    // From a rest's start until the Chrome loads a page, the browser service is asked first.
+    const behind = endpoint && trawl && chromeRunOf(endpoint).restingUntil > 0 ? chromeRunOf(endpoint) : null;
+    const readsWhile = (waitMs: number) => Date.now() >= behind!.restingUntil || Date.now() - behind!.restingReadAt >= waitMs;
     const result = await runSteps<CarrierResult>({
       // Without a caller's budget the lookup leaves the service its own time and
       // the request the allowance to bring the answer back.
       carrier: 'usps', budgetMs: context.budgetMs ?? this.timeoutMs + TRAWL_TRANSPORT_ALLOWANCE_MS, signal: context.signal,
       recorder,
     }, [
-      ...(resting ? [] : [browser]),
+      ...(behind ? [] : [browser]),
       // The private Chrome's share running out leaves the browser service the rest of the lookup.
       { id: 'trawl', enabled: !!trawl, recovers: error => recoverableByDefault(error) || error instanceof BudgetExceededError, run },
       // USPS refuses one address's sessions for hours while it lets others through: when the service holds
@@ -668,19 +674,17 @@ export class USPSTracker {
         recovers: error => noSessionReady(error) && read.route === 'default' && this.#proxyRoute(trawl!) !== null, run },
       { id: 'trawl', enabled: !!trawl && this.#proxies.length > 1,
         recovers: error => noSessionReady(error) && read.route === 'datacenter' && this.#proxyRoute(trawl!) !== null, run },
-      // A read straight after a redirect nearly always loads, within three seconds, while a resting
-      // Chrome mostly spends its fifteen on the wrapper: the first read again comes before it.
-      { id: 'trawl', enabled: resting !== null, recovers: again, run: reread },
-      // While the Chrome rests it reads a lookup the service could not, paused ones included, every
-      // five minutes at most, or every minute while the service has no session ready. The read is
-      // claimed as it starts, so lookups running together take one.
-      ...(resting ? [{ ...browser,
-        recovers: (error: unknown) => noSessionReady(error)
-          ? Date.now() - resting.restingReadAt >= CHROME_UNSERVED_READ_MS
-          : (recoverableByDefault(error) || error instanceof RateLimitedError)
-            && Date.now() - resting.restingReadAt >= CHROME_RESTING_READ_MS,
+      // A read straight after a redirect nearly always loads, within three seconds, while a Chrome
+      // USPS refused mostly spends its fifteen on the wrapper: the first read again comes before it.
+      { id: 'trawl', enabled: behind !== null, recovers: again, run: reread },
+      // The Chrome then reads a lookup the service could not, paused ones included: during its rest
+      // every five minutes at most, or every minute while the service has no session ready. The read
+      // is claimed as it starts, so lookups running together take one.
+      ...(behind ? [{ ...browser,
+        recovers: (error: unknown) => noSessionReady(error) ? readsWhile(CHROME_UNSERVED_READ_MS)
+          : (recoverableByDefault(error) || error instanceof RateLimitedError) && readsWhile(CHROME_RESTING_READ_MS),
         run: (context: StepContext) => {
-          resting.restingReadAt = Date.now();
+          behind.restingReadAt = Date.now();
           return browser.run(context);
         } }] : []),
       // A read straight after a redirect loads tracking more often than not, within seconds, and

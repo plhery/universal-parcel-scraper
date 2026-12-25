@@ -1065,34 +1065,68 @@ describe('USPS lookup steps', () => {
         }
       });
 
-      it('asks the Chrome first again after the rest, and doubles the rest up to an hour while it keeps refusing', async () => {
+      it('doubles the rest up to an hour while the Chrome keeps refusing the lookups the service failed', async () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         try {
           const trawl = ownTrawl();
           const readBrowserPage = vi.fn(async () => ({ html: INTERSTITIAL_PAGE, redirected: false }));
           const endpoint = ownEndpoint();
           const tracker = () => new USPSTracker({ trawl, browserEndpoint: endpoint, readBrowserPage });
+          const failed = async () => {
+            vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('no session', { status: 500 }));
+            await expect(tracker().fetch(DELIVERED_NUMBER)).rejects.toBeDefined();
+            vi.restoreAllMocks();
+          };
           await refuse(tracker, 2);
           let reads = 2;
           for (const restMinutes of [15, 30, 60, 60]) {
+            // The rest's own read, then none until five minutes later or the rest's end.
             vi.setSystemTime(Date.now() + restMinutes * 60_000 - 1_000);
-            await refuse(tracker, 1);
+            await failed();
+            expect(readBrowserPage).toHaveBeenCalledTimes(reads += 1);
+            await failed();
             expect(readBrowserPage).toHaveBeenCalledTimes(reads);
             vi.setSystemTime(Date.now() + 1_001);
-            await refuse(tracker, 2);
+            await failed();
             expect(readBrowserPage).toHaveBeenCalledTimes(reads += 1);
           }
           // Once a rest has been over for fifteen minutes, a single wrapper starts none, and the next
           // one starts a rest of fifteen minutes again.
           vi.setSystemTime(Date.now() + 75 * 60_000 + 1);
-          await refuse(tracker, 3);
+          await failed();
+          await failed();
           expect(readBrowserPage).toHaveBeenCalledTimes(reads += 2);
-          vi.setSystemTime(Date.now() + 15 * 60_000 - 1_000);
-          await refuse(tracker, 1);
+          await failed();
           expect(readBrowserPage).toHaveBeenCalledTimes(reads);
-          vi.setSystemTime(Date.now() + 1_001);
-          await refuse(tracker, 1);
+          vi.setSystemTime(Date.now() + 15 * 60_000 + 1);
+          await failed();
+          await failed();
           expect(readBrowserPage).toHaveBeenCalledTimes(reads + 1);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
+      it('keeps the service first after the rest, until the Chrome loads a page the service failed to', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        try {
+          const trawl = ownTrawl();
+          const endpoint = ownEndpoint();
+          const readBrowserPage = vi.fn(async () => ({ html: INTERSTITIAL_PAGE, redirected: false }));
+          const tracker = (recorder?: StepRecorder) => new USPSTracker({ trawl, browserEndpoint: endpoint, readBrowserPage, recorder });
+          await refuse(tracker, 2);
+          for (const minutes of [16, 24 * 60]) {
+            vi.setSystemTime(Date.now() + minutes * 60_000);
+            await refuse(tracker, 2);
+          }
+          expect(readBrowserPage).toHaveBeenCalledTimes(2);
+          readBrowserPage.mockResolvedValue({ html: DELIVERED_PAGE, redirected: false });
+          vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('no session', { status: 500 }));
+          for (const expected of [['trawl:indeterminate:default', 'browser:ok:-', 'lookup:browser:ok'], ['browser:ok:-', 'lookup:browser:ok']]) {
+            const { recorder, records } = routes();
+            await expect(tracker(recorder).fetch(DELIVERED_NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+            expect(records).toEqual(expected);
+          }
         } finally {
           vi.useRealTimers();
         }
@@ -1127,21 +1161,25 @@ describe('USPS lookup steps', () => {
           expect(saved[1]).toEqual({ key, until: expect.any(Number),
             value: { refusals: [expect.any(Number), expect.any(Number)], restingUntil: expect.any(Number), restMs: 15 * 60_000 } });
           const rest = saved[1]!.value as { restingUntil: number };
-          expect(saved[1]!.until).toBe(rest.restingUntil + 15 * 60_000);
+          expect(saved[1]!.until).toBe(rest.restingUntil + 24 * 60 * 60_000);
           expect(JSON.stringify(saved)).not.toContain('internal');
 
-          // A process that starts during a rest reads through the service first; one that kept a
+          // A process that starts during a rest or after it reads through the service first; one that kept a
           // single recent wrapper rests the Chrome after the next one. Other Chromes stand in for the restarted one.
           const resting = ownEndpoint();
+          const rested = ownEndpoint();
           const refused = ownEndpoint();
           await keepAdapterHolds({ load: async () => [
             { key: `usps-chrome/${serviceTag(resting)}`, until: Date.now() + 20 * 60_000,
               value: { refusals: [Date.now() - 60_000], restingUntil: Date.now() + 5 * 60_000, restMs: 30 * 60_000 } },
+            { key: `usps-chrome/${serviceTag(rested)}`, until: Date.now() + 60 * 60_000,
+              value: { refusals: [], restingUntil: Date.now() - 23 * 60 * 60_000, restMs: 15 * 60_000 } },
             { key: `usps-chrome/${serviceTag(refused)}`, until: Date.now() + 10 * 60_000,
               value: { refusals: [Date.now() - 5 * 60_000], restingUntil: 0, restMs: 15 * 60_000 } },
           ], save: async () => undefined });
           const restingPage = vi.fn(async () => ({ html: INTERSTITIAL_PAGE, redirected: false }));
           await refuse(() => new USPSTracker({ trawl, browserEndpoint: resting, readBrowserPage: restingPage }), 1);
+          await refuse(() => new USPSTracker({ trawl, browserEndpoint: rested, readBrowserPage: restingPage }), 1);
           expect(restingPage).not.toHaveBeenCalled();
           const refusedPage = vi.fn(async () => ({ html: INTERSTITIAL_PAGE, redirected: false }));
           await refuse(() => new USPSTracker({ trawl, browserEndpoint: refused, readBrowserPage: refusedPage }), 2);
