@@ -54,7 +54,7 @@ function scriptTests() {
   const values = () => { const inputs = testInputs(root, { cache }); return new Map(inputs.scripts.map((file) => [file, inputs.scriptValue(file)])); };
   const before = values(), open = [...before].filter(([, value]) => !passed.has(value));
   return { name: "scripts' tests", open: open.length, all: before.size, run: () => {
-    const status = run(process.execPath, '--test', '--test-concurrency=4', ...open.map(([file]) => file));
+    const status = run(process.execPath, '--test', '--test-concurrency=8', ...open.map(([file]) => file));
     if (status) return status;
     const after = values();
     passed.add(open.filter(([file, value]) => after.get(file) === value).map(([, value]) => value));

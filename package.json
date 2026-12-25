@@ -88,7 +88,7 @@
     "lint": "node scripts/lint.mjs",
     "check": "node scripts/check.mjs",
     "test": "vitest run",
-    "test:scripts": "node --test --test-concurrency=4 trawl/*.test.mjs scripts/*.test.mjs",
+    "test:scripts": "node --test --test-concurrency=8 trawl/*.test.mjs scripts/*.test.mjs",
     "generate": "node scripts/generate-catalog.mjs && node scripts/generate-registry.mjs --strict && node scripts/generate-region-towns.mjs && node scripts/generate-scan-templates.mjs && node scripts/benchmark.mjs routing && node scripts/coverage-tables.mjs && node scripts/generate-readme.mjs",
     "unread": "node scripts/unread.mjs",
     "generate:golden": "node scripts/detection-golden.mjs",
