@@ -26,9 +26,10 @@ is left out.
 ## Recognition
 
 Shipment numbers are sixteen digits, from 101 or 733 in the public samples. Other carriers print
-sixteen digits too, so the rule is `servedCountryLookupsOnly`: only a lookup from Turkey asks
-Trendyol Express. No HTTP recognition is offered; browser recognition
-makes the same lookup.
+sixteen digits too, so the rules are `servedCountryLookupsOnly`: only a lookup from Turkey asks
+Trendyol Express. No other carrier's number seen starts with 733, so that rule is `preferred` and
+lists Trendyol Express first. No HTTP recognition is offered; browser recognition makes the same
+lookup.
 
 ## Limitations
 

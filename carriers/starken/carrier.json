@@ -21,6 +21,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 372
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -103,5 +106,13 @@
       "path": "^/seguimiento/(\\d+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "starken-1",
+      "pattern": "^2[6-9]\\d{7}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true,
+      "standalone": true
+    }
+  ]
 }

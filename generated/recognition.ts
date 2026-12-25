@@ -603,6 +603,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "srilankan-cargo": 176,
   "st-courier": 753,
   "starex-az": 785,
+  "starken": 372,
   "starlinks-global": 153,
   "sto": 540,
   "stone3pl": 806,

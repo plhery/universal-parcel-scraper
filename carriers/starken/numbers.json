@@ -18,7 +18,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "starken"
         ]
       },
       "note": "A complaint on Reclamos.cl's Starken page gives it as the order of freight number. Starken's tracker returns its history."
@@ -40,7 +41,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "starken"
         ]
       },
       "note": "A complaint on Reclamos.cl's Starken page gives it as an order of freight number. Starken's tracker returns its history."
@@ -62,7 +64,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "starken"
         ]
       },
       "note": "A complaint on Reclamos.cl's Starken page gives it as an order of freight number. Starken's tracker returns its history, closed with a claim."
@@ -133,7 +136,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "starken"
         ]
       },
       "note": "Looked up on Starken's own tracking page, as an archived address shows; the capture was not opened. Starken's tracker returns its history."

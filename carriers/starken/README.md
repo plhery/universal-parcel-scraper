@@ -51,9 +51,9 @@ lookup its tracking page makes.
   kept.
 - The pickup point is the branch named by the scan `LISTO PARA RETIRO EN AGENCIA …`, while the
   parcel waits there and once it was collected there.
-- There is no recognition. Starken numbers its orders in sequence, so nearly any nine digits in
-  its current range are some order of its, and a known answer would not tell a Starken parcel
-  from another carrier's number.
+- Recognition makes the same two requests. Starken numbers its orders in sequence, so another
+  carrier's nine digits can be an order of its too: only a lookup from Chile asks it, and a
+  consumer weighs the date of the newest scan the answer gives.
 
 ## Limitations
 
@@ -64,9 +64,11 @@ lookup its tracking page makes.
 ## Numbers
 
 Starken tracks a shipment by its order of freight number (orden de flete, OF), nine digits in
-the tracking field's example and in public lookups; the page takes up to nine digits. Nine bare
-digits are printed by many carriers and nothing in the number points to Starken, so no rule
-claims them. The samples and their sources are in [`numbers.json`](numbers.json).
+the tracking field's example and in public lookups; the page takes up to nine digits. The
+numbers come from a counter that rises. The rule suggests Starken for nine digits from 26 to 29,
+where the counter stands, and is `servedCountryLookupsOnly`; it needs widening once the counter
+nears 30. Orders that start with 9 have the shape of a Chilean mobile number, so no rule claims
+them. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

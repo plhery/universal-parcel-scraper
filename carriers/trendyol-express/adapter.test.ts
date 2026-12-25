@@ -188,6 +188,7 @@ describe('Trendyol Express shipments in recognition', () => {
         expect(recognitionAskedCarriers(number, { countryHint: hint, phase: 'browser' }), `${number} ${hint}`).not.toContain('trendyol-express');
       }
     }
+    expect(detectCarrierMatch(NUMBER).candidates?.[0]).toBe('trendyol-express');
     for (const near of ['7340123456789012', '1020123456789012', '733012345678901', '73301234567890123']) {
       expect(detectCarrierMatch(near).candidates ?? [], near).not.toContain('trendyol-express');
     }

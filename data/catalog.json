@@ -132730,6 +132730,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "starken",
+      "recognitionRank": 372,
       "localClocks": true
     },
     "canaryUrl": "https://www.starken.cl/seguimiento",
@@ -132753,7 +132754,14 @@
         "path": "^/seguimiento/(\\d+)/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^2[6-9]\\d{7}$",
+        "confidence": "low",
+        "standalone": true,
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "starlink-latin": {
     "displayName": "Starlink Latin",
@@ -143335,8 +143343,14 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^(?:101|733)\\d{13}$",
+        "pattern": "^101\\d{13}$",
         "confidence": "low",
+        "servedCountryLookupsOnly": true
+      },
+      {
+        "pattern": "^733\\d{13}$",
+        "confidence": "low",
+        "preferred": true,
         "servedCountryLookupsOnly": true
       }
     ]

@@ -140,7 +140,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "starken"
         ]
       },
       "note": "Customer review on the Yandex Maps page of Vozovoz's Ryazan terminal giving it as the order (заказ) number. Vozovoz's tracker knows the order."
@@ -266,7 +267,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "starken"
         ]
       },
       "note": "Customer review on the Yandex Maps page of Vozovoz's Novosibirsk terminal giving it as the order (заказ) number. Vozovoz's tracker knows the order."

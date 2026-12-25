@@ -68,12 +68,12 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "trendyol-express",
           "dhl-ecommerce",
           "correos-express",
           "canada-post",
           "tnt",
           "evri-uk",
-          "trendyol-express",
           "xcargo"
         ]
       },
@@ -96,9 +96,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "trendyol-express",
           "dhl-ecommerce",
           "tnt",
-          "trendyol-express",
           "xcargo"
         ]
       },

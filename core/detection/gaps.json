@@ -4478,9 +4478,9 @@
   },
   {
     "carrier": "starken",
-    "pattern": "^\\d{9}$",
+    "pattern": "^(?:2[0-5]|9\\d)\\d{7}$",
     "kind": "by_design",
-    "reason": "Nine digits are printed by many carriers and nothing in the number points to Starken."
+    "reason": "Nine digits are printed by many carriers. The rule keeps to the range Starken's counter is in: lower numbers are old orders, and nine digits starting with 9 are also a Chilean mobile number."
   },
   {
     "carrier": "starlinks",

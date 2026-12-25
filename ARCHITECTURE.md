@@ -122,11 +122,11 @@ private as the number.
 
 A phone number typed as a tracking number is read with the reader's country:
 `isPhoneNumber(number, country)` holds a mobile number written as it is dialled there, such as
-Paraguay's 0 and nine digits from an operator's range. Only formats no carrier serving that
-country issues are listed, and a number that a rule of such a carrier, or of one without a
-country, accepts with its check digit is never a phone number. Recognition asks no carrier about
-one for that country hint, and a consumer can hold one back at its own form. Without a country,
-or for a country with no listed format, nothing is a phone number.
+Paraguay's 0 and nine digits from an operator's range, or Kazakhstan's 8 and ten. Only formats
+no carrier serving that country issues are listed, and a number that a rule of such a carrier, or
+of one without a country, accepts with its check digit is never a phone number. Recognition asks
+no carrier about one for that country hint, and a consumer can hold one back at its own form.
+Without a country, or for a country with no listed format, nothing is a phone number.
 
 A Brazilian CPF typed as a tracking number is read the same way: `isCpfNumber(number, country)`
 holds, for Brazil only, a CPF with valid check digits that no check-digit rule of a carrier

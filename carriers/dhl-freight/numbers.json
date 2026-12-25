@@ -152,7 +152,8 @@
         "candidates": [
           "dpd-ie",
           "jadlog",
-          "nationex"
+          "nationex",
+          "starken"
         ]
       },
       "note": "The consignment number (Sendungsnummer) shown on DHL Freight's ActiveTracing for the package of that capture."

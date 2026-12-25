@@ -45276,7 +45276,8 @@
       "dpd-ie",
       "jadlog",
       "nationex",
-      "rl-carriers"
+      "rl-carriers",
+      "starken"
     ]
   },
   {
@@ -45500,7 +45501,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -45597,7 +45599,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ],
     "preferred": [
       "tnt"
@@ -45717,7 +45720,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -45850,7 +45854,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -45943,7 +45948,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -46046,7 +46052,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -46108,6 +46115,7 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "starken",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -46154,7 +46162,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -46240,7 +46249,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -46251,7 +46261,8 @@
       "dpd-ie",
       "jadlog",
       "nationex",
-      "rl-carriers"
+      "rl-carriers",
+      "starken"
     ]
   },
   {
@@ -46402,6 +46413,7 @@
       "jadlog",
       "nationex",
       "rl-carriers",
+      "starken",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -46454,7 +46466,8 @@
       "dpd-ie",
       "jadlog",
       "nationex",
-      "rl-carriers"
+      "rl-carriers",
+      "starken"
     ]
   },
   {
@@ -46649,7 +46662,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -46660,7 +46674,8 @@
       "dpd-ie",
       "jadlog",
       "nationex",
-      "rl-carriers"
+      "rl-carriers",
+      "starken"
     ],
     "asked": [
       "rl-carriers"
@@ -46728,7 +46743,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -46738,7 +46754,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -46818,7 +46835,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ],
     "preferred": [
       "tnt"
@@ -46962,7 +46980,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -47065,7 +47084,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -48181,7 +48201,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -48411,6 +48432,7 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "starken",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -48553,7 +48575,8 @@
       "dpd-ie",
       "jadlog",
       "nationex",
-      "rl-carriers"
+      "rl-carriers",
+      "starken"
     ],
     "preferred": [
       "tnt"
@@ -48657,7 +48680,8 @@
       "tnt",
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ],
     "preferred": [
       "tnt"
@@ -49142,6 +49166,7 @@
       "jadlog",
       "nationex",
       "rl-carriers",
+      "starken",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -49318,7 +49343,8 @@
     "candidates": [
       "dpd-ie",
       "jadlog",
-      "nationex"
+      "nationex",
+      "starken"
     ]
   },
   {
@@ -49457,6 +49483,7 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "starken",
       "tforce-freight",
       "xpo-ltl"
     ],
@@ -85819,13 +85846,16 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "trendyol-express",
       "dhl-ecommerce",
       "correos-express",
       "canada-post",
       "tnt",
       "evri-uk",
-      "trendyol-express",
       "xcargo"
+    ],
+    "preferred": [
+      "trendyol-express"
     ],
     "asked": [
       "correos-express",
@@ -85839,10 +85869,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "trendyol-express",
       "dhl-ecommerce",
       "tnt",
-      "trendyol-express",
       "xcargo"
+    ],
+    "preferred": [
+      "trendyol-express"
     ],
     "asked": [
       "tnt",

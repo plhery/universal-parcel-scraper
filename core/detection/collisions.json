@@ -10297,9 +10297,36 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "starken"
+    ],
+    "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All five rules are low-confidence, so the number stays a suggestion, TNT first. Jadlog's collection codes are nine digits too, and recognition asks Jadlog only for a lookup in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. Starken takes nine digits from 26 to 29, where its counter stands, and recognition asks it about them only for a lookup from Chile."
+  },
+  {
+    "shape": "Nine digits that pass the mod 7 check",
+    "carriers": [
+      "tforce-freight",
+      "tnt",
+      "xpo-ltl",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
       "rl-carriers"
     ],
     "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All five rules are low-confidence, so the number stays a suggestion, TNT first. Jadlog's collection codes are nine digits too, and recognition asks Jadlog only for a lookup in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States."
+  },
+  {
+    "shape": "Nine digits that pass the mod 7 check",
+    "carriers": [
+      "tforce-freight",
+      "tnt",
+      "xpo-ltl",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "rl-carriers",
+      "starken"
+    ],
+    "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All five rules are low-confidence, so the number stays a suggestion, TNT first. Jadlog's collection codes are nine digits too, and recognition asks Jadlog only for a lookup in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States. Starken takes nine digits from 26 to 29, where its counter stands, and recognition asks it about them only for a lookup from Chile."
   },
   {
     "shape": "Nine digits that pass the mod 7 check",
@@ -12188,6 +12215,16 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "starken"
+    ],
+    "reason": "DPD Ireland's consignments and Jadlog's collection codes are both nine digits without a check. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. Starken takes nine digits from 26 to 29, where its counter stands, and recognition asks it about them only for a lookup from Chile."
+  },
+  {
+    "shape": "Nine digits that fail TNT's and the mod 7 checks",
+    "carriers": [
+      "dpd-ie",
+      "jadlog",
+      "nationex",
       "naqel"
     ],
     "reason": "DPD Ireland's consignments and Jadlog's collection codes are both nine digits without a check. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. NAQEL takes nine digits starting with 3 or 4, and recognition asks it about them only for a lookup from a Gulf country."
@@ -12230,6 +12267,17 @@
       "dpd-ie",
       "jadlog",
       "nationex",
+      "starken"
+    ],
+    "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. Starken takes nine digits from 26 to 29, where its counter stands, and recognition asks it about them only for a lookup from Chile."
+  },
+  {
+    "shape": "Nine digits that pass TNT's check",
+    "carriers": [
+      "tnt",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
       "naqel"
     ],
     "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. NAQEL takes nine digits starting with 3 or 4, and recognition asks it about them only for a lookup from a Gulf country."
@@ -12244,6 +12292,18 @@
       "rl-carriers"
     ],
     "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States."
+  },
+  {
+    "shape": "Nine digits that pass TNT's check",
+    "carriers": [
+      "tnt",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "rl-carriers",
+      "starken"
+    ],
+    "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. R+L Carriers takes nine digits whose last one checks the others, and recognition asks it about them only for a lookup from the United States. Starken takes nine digits from 26 to 29, where its counter stands, and recognition asks it about them only for a lookup from Chile."
   },
   {
     "shape": "Nine digits that pass TNT's check",
@@ -12288,6 +12348,17 @@
       "nationex"
     ],
     "reason": "R+L writes its nine-digit PRO with a hyphen before the last digit; without it the number is nine digits, the length of DPD Ireland's consignments. So are Jadlog's collection codes. All three rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada."
+  },
+  {
+    "shape": "Eight digits, a hyphen and one digit",
+    "carriers": [
+      "dpd-ie",
+      "rl-carriers",
+      "jadlog",
+      "nationex",
+      "starken"
+    ],
+    "reason": "R+L writes its nine-digit PRO with a hyphen before the last digit; without it the number is nine digits, the length of DPD Ireland's consignments. So are Jadlog's collection codes. All three rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. Nationex joins them as a suggestion for its nine-digit shipment numbers, asked only for lookups from Canada. Starken takes nine digits from 26 to 29, where its counter stands, and recognition asks it about them only for a lookup from Chile."
   },
   {
     "shape": "Seventeen digits in the Hermes Einrichtungs-Service delivery-note layout",

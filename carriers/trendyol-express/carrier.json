@@ -76,8 +76,15 @@
   "detection": [
     {
       "id": "trendyol-express-1",
-      "pattern": "^(?:101|733)\\d{13}$",
+      "pattern": "^101\\d{13}$",
       "confidence": "low",
+      "servedCountryLookupsOnly": true
+    },
+    {
+      "id": "trendyol-express-2",
+      "pattern": "^733\\d{13}$",
+      "confidence": "low",
+      "preferred": true,
       "servedCountryLookupsOnly": true
     }
   ]

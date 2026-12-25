@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, STARKEN_API, STARKEN_REPLY_PASSPHRASE, STARKEN_TOKEN_PASSPHRASE, StarkenTracker, starkenOpen, starkenSeal, starkenToken } from './adapter.js';
@@ -280,7 +282,24 @@ describe('Starken HTTP adapter', () => {
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: DELIVERED, carrier: 'starken' }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'starken', source: 'starken', result: { current_stage: 'delivered' } });
-    expect(carrier(fetcher).recognize).toBeUndefined();
+  });
+
+  it('is asked about nine digits of its range from Chile alone, and recognizes the ones it knows', async () => {
+    const number = '280000005';
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['starken']) });
+    expect(recognitionAskedCarriers(number, { countryHint: 'CL' })).toContain('starken');
+    for (const countryHint of ['AR', 'ES', undefined]) expect(recognitionAskedCarriers(number, { countryHint })).not.toContain('starken');
+    // An order from before the counter's range, and nine digits starting with 9, a Chilean mobile number's shape.
+    for (const other of ['250000005', '910000005']) expect(recognitionAskedCarriers(other, { countryHint: 'CL' })).not.toContain('starken');
+
+    await expect(carrier(service(() => sealed(fixture('delivered')))).recognize!(DELIVERED))
+      .resolves.toMatchObject({ known: true, lastActivityAt: null, lastActivityLocal: expect.stringMatching(/^\d{4}-/), finished: true });
+    await expect(carrier(service(() => reply({ message: 'No se encuentan datos para la of consultada.', statusCode: 404 }, 404))).recognize!(UNKNOWN))
+      .resolves.toEqual({ known: false });
+    const idle = vi.fn<typeof fetch>();
+    await expect(carrier(idle).recognize!('1234567890')).resolves.toEqual({ known: false });
+    expect(idle).not.toHaveBeenCalled();
+    await expect(carrier(service(refused)).recognize!(UNKNOWN)).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 });
 

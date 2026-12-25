@@ -18,11 +18,13 @@ import { ruleFits } from './rules.js';
 const MOBILE_NUMBERS: Readonly<Record<string, RegExp>> = {
   // Paraguay: the trunk 0, then 9, an operator's range and six digits.
   PY: /^09(?:6[13]|7[1-6]|8[1-6]|9[1-5])\d{6}$/,
+  // Kazakhstan: the trunk 8, then a mobile operator's three digits and seven more.
+  KZ: /^87(?:0[0-25-8]|47|7[15-8])\d{7}$/,
 };
 
 /**
  * Whether the number is a mobile number of `country` (ISO 3166-1 alpha-2), the
- * reader's, in its domestic format, such as a Paraguayan 0 and nine digits.
+ * reader's, as it is dialled there, such as a Paraguayan 0 and nine digits.
  * False without a country, and for a number a carrier serving the country, or
  * one without a country, could have issued.
  */
