@@ -99,8 +99,24 @@ export function dateJrtDhlRows(result: CarrierResult): CarrierResult {
   }) };
 }
 
-/** The result with the rows the tracker copies from J&T Express Mexico dated on J&T's clock. */
-export const dateJrtJtMexicoRows = dateJtMexicoRows;
+// J&T Express Mexico's site before the colony, the town and the colony again, run together: "SITE.cedisNorteVilla DosNorte".
+// The map read the colony as a town of another state.
+const JT_MEXICO_RUN_TOGETHER = /^\S+?\.(?:pdv|cedis|sc)(?=\p{L})/iu;
+const JT_MEXICO_TOWN = /^【([^【】\d]{2,80})】/u;
+
+/**
+ * The result with the rows the tracker copies from J&T Express Mexico dated on J&T's clock, a place run together
+ * replaced by the town the row's words open with.
+ */
+export function dateJrtJtMexicoRows(result: CarrierResult): CarrierResult {
+  const dated = dateJtMexicoRows(result);
+  const town = (event: CarrierEvent) => (JT_MEXICO_RUN_TOGETHER.test(event.location ?? '') && isJrtJtMexicoRow(event.description ?? '')
+    ? JT_MEXICO_TOWN.exec(event.description!)?.[1] : undefined);
+  return dated.events?.some(town) ? { ...dated, events: dated.events.map((event) => {
+    const location = town(event);
+    return location ? { ...event, location } : event;
+  }) } : dated;
+}
 
 /** The result with the rows at a Canadian town dated on its province's clock. */
 export const dateJrtCanadaRows = (result: CarrierResult): CarrierResult => dateWallClocks(result, (event) => {

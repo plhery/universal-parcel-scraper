@@ -611,6 +611,24 @@ describe('JRT tracking adapter', () => {
     expect(result.events?.[2]?.description).toBe('【Villa Dos】【CLC-Norte.pdv】?Recolección exitosa!. El mensajero de J&T asignado CLC-NORTE1 recolectó tu envío. Si requieres mayor información, contáctanos al: 5500000000');
   });
 
+  it('places a J&T Express Mexico row in the town its words open with when the site and the colony run into the town', () => {
+    const payload = fixture('track-dhl') as { data: Record<string, unknown>[] }[];
+    const record = payload[0]!.data[0]! as { trackDetails: Record<string, string>[] } & Record<string, unknown>;
+    const template = record.trackDetails.at(-1)!;
+    const row = (track_date: string, track_location: string, track_content: string) => ({ ...template, track_date, track_createdate: '2026-11-09 14:33:07',
+      track_location, track_content: `${track_location}, ${track_content}` });
+    Object.assign(record, { trackingNumber: 'JMX000000000001', consigneeCountry: 'MX' });
+    record.trackDetails = [
+      row('2026-11-08 00:18:46', 'SITE-Sur.cedisNorteVilla DosNorte', '【Villa Dos】Tu envío ha llegado a【SITE-Sur.cedis】'),
+      row('2026-11-07 23:41:09', 'Centro, Villa Uno, México', '【Villa Uno】Tu envío ha llegado a【MEXICO.sc】'),
+    ];
+    const result = parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-11-09T08:00:00Z'))!;
+    expect(result.events?.map(({ time, location, description }) => [time, location, description])).toEqual([
+      ['2026-11-08T00:18:46-06:00', 'Villa Dos', '【Villa Dos】Tu envío ha llegado a【SITE-Sur.cedis】'],
+      ['2026-11-07T23:41:09-06:00', 'Centro, Villa Uno, México', '【Villa Uno】Tu envío ha llegado a【MEXICO.sc】'],
+    ]);
+  });
+
   it('reads J&T Express Mexico’s departures whatever space the raw row carries, and its delivery, on J&T’s clock', () => {
     const payload = fixture('track-dhl') as { data: Record<string, unknown>[] }[];
     const record = payload[0]!.data[0]! as { trackDetails: Record<string, string>[] } & Record<string, unknown>;

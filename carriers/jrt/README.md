@@ -110,7 +110,8 @@ is needed.
 - The line into Mexico ends with J&T Express Mexico. The tracker copies J&T's rows in Spanish, the
   town and the site in brackets, on J&T's clock in Mexico City, the one its own tracker answers on:
   read on Beijing time, the night's sorting at J&T's centre would fall in the morning. Its delivery
-  is one of them. A row is recognised by its cleaned scan text, not the raw row, whose spaces can
+  is one of them. A place that runs the site, the colony and the town together is replaced by the town
+  the row opens with. A row is recognised by its cleaned scan text, not the raw row, whose spaces can
   differ. The map reads their towns and sites, and the courier and phone of the collection and of
   the round to the recipient's home, as ellipses; J&T's collection of the cleared parcel is in
   transit.
