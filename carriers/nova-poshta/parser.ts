@@ -109,6 +109,17 @@ export function parseNovaPoshta(payload: unknown, raw: string): CarrierResult {
     ...(expected ? { expected_delivery: expected } : {}), ...(weight ? { weight_kg: weight } : {}), ...(town ? { receiver_address: town } : {}),
     ...(branch ? { pickup_point: branch } : {}), timezone: 'Europe/Kyiv', summary_only: true, events: [] };
 }
+/**
+ * The street of the branch or locker `point` names, "branch 10" and its town: the status API writes the same one as
+ * "м. Київ, Відділення №10 (до 30 кг): вул. Прикладна, 9". Another branch's number, after a change of branch, gives none.
+ */
+export function novaPoshtaBranchStreet(payload: unknown, number: string, point: string): string {
+  const item = isRecord(payload) && Array.isArray(payload.data) && payload.data.length === 1 ? payload.data[0] as unknown : undefined;
+  if (!isRecord(item) || typeof item.Number !== 'string' || normalizeTrackingNumber(item.Number) !== number) return '';
+  const branch = / (\d{1,6})$/.exec(point.split('\n')[0]!)?.[1];
+  const [, named, street] = /№\s*(\d{1,6})(?!\d)[^:]*:\s*(.+)$/.exec(clean(item.WarehouseRecipientAddress, 300)) ?? [];
+  return branch && named === branch ? street! : '';
+}
 
 /** The current public site's movement feed, including carrier-bound rerouting. */
 export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierResult {

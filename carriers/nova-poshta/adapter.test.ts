@@ -4,7 +4,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NovaPoshtaTracker } from './adapter.js';
-import { parseNovaPoshta, parseNovaPoshtaHistory } from './parser.js';
+import { novaPoshtaBranchStreet, parseNovaPoshta, parseNovaPoshtaHistory } from './parser.js';
 import { statusMap } from './status.js';
 const NUMBER = '59099999999980';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -304,6 +304,36 @@ describe('Nova Poshta retrieval', () => {
     expect(JSON.parse(init!.body as string)).toEqual({ modelName: 'TrackingDocument', calledMethod: 'getStatusDocuments',
       methodProperties: { Documents: [{ DocumentNumber: NUMBER, Phone: '' }], Language: 'EN' }, system: 'Tracking' });
     expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+  it('adds the street of the branch or locker the parcel waits at, from the status API', async () => {
+    const value = history(); value.tracking = value.tracking.slice(0, 2);
+    Object.assign(value.tracking[1], { event_status: 'now', division_name: 'parcel locker 28841' });
+    const status = fixture(); status.data[0].StatusCode = '7';
+    status.data[0].WarehouseRecipientAddress = 'с. Зразкове, Поштомат "Нова Пошта" №28841: вул. Прикладна, 2 (маг. "Зразок")';
+    const answers = (second: Response | Error) => vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(JSON.stringify(value)))
+      .mockImplementationOnce(async () => { if (second instanceof Error) throw second; return second; });
+    const fetcher = answers(new Response(JSON.stringify(status)));
+    const result = await new NovaPoshtaTracker({ fetcher }).fetch(NUMBER);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'parcel locker 28841\nвул. Прикладна, 2 (маг. "Зразок")\nSample City' });
+    expect(result.summary_only).toBeUndefined(); expect(JSON.stringify(result)).not.toContain('PRIVATE-SYNTHETIC');
+    expect(JSON.parse(fetcher.mock.calls[1]![1]!.body as string).methodProperties.Documents).toEqual([{ DocumentNumber: NUMBER, Phone: '' }]);
+    // The history stands without it.
+    for (const second of [new Error('offline'), new Response('busy', { status: 503 }), new Response('{"success":false,"data":[],"errors":["Service error"]}')]) {
+      await expect(new NovaPoshtaTracker({ fetcher: answers(second) }).fetch(NUMBER)).resolves.toMatchObject({ pickup_point: 'parcel locker 28841\nSample City' });
+    }
+    const recognized = answers(new Error('not asked'));
+    await expect(adapter({ fetcher: recognized, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }).recognize!(NUMBER))
+      .resolves.toMatchObject({ known: true });
+    expect(recognized).toHaveBeenCalledTimes(1);
+  });
+  it('takes the street of the same branch and the same waybill only', () => {
+    const value = fixture(); const street = (point: string, number = NUMBER) => novaPoshtaBranchStreet(value, number, point);
+    value.data[0].WarehouseRecipientAddress = 'м. Зразок, Відділення №9 (до 30 кг на одне місце): вул. Прикладна, 9а';
+    expect(street('branch 9\nSample City')).toBe('вул. Прикладна, 9а');
+    expect(street('branch 99\nSample City')).toBe(''); expect(street('customs terminal\nSample City')).toBe('');
+    expect(street('branch 9\nSample City', '59000000000002')).toBe('');
+    value.data[0].WarehouseRecipientAddress = '';
+    expect(street('branch 9\nSample City')).toBe('');
   });
   it('accepts only the official JSON absence response and never hides a wrong identity', async () => {
     const absent = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ errors: { errorMessage: 'not_found' } }), { status: 404 }));
