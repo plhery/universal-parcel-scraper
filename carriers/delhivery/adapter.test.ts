@@ -5,6 +5,7 @@ import { parseDelhivery } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { classifyDelhiveryStatus, statusMap } from './status.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
@@ -493,6 +494,28 @@ describe('Delhivery direct tracking', () => {
     expect(result.events).toEqual([expect.objectContaining({ time: '2026-01-04T14:00:00+05:30', location: 'Example City', stage: 'in_transit', provider_leg: 'return' })]);
     expect(statusMap.stage(null, 'prod replaced (vehicle departed)')).toBe('in_transit');
     expect(statusMap.stage(null, 'prod replaced (pickup completed)')).toBe('accepted');
+  });
+  it('holds back a step dated after the lookup until it is due', () => {
+    const instance = adapter({ fetcher: vi.fn<typeof fetch>(), trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    const answered = parseDelhivery(payload(), NUMBER);
+    const moving = { ...answered, events: [
+      { description: 'In Transit (Package arrived at our Example facility)', time: '2026-03-05T21:40:00+05:30', stage: 'in_transit' },
+      { description: 'PICKUP', time: '2026-03-04T17:10:00+05:30', stage: 'accepted' },
+    ], last_update: '2026-03-05T21:40:00+05:30', last_status_text: 'In Transit (Package arrived at our Example facility)', current_stage: 'in_transit', status: 'in_transit' };
+    delete (moving as { delivered_at?: unknown }).delivered_at;
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-03-05T06:00:00Z'));
+      const early = finishAdapterAnswer('delhivery', structuredClone(moving), instance.plannedScans);
+      expect(early.events?.map((event) => event.description)).toEqual(['PICKUP']);
+      expect(early).toMatchObject({ last_status_text: 'PICKUP', last_update: '2026-03-04T17:10:00+05:30' });
+      const planned = { ...moving, events: moving.events.slice(0, 1) };
+      expect(() => finishAdapterAnswer('delhivery', structuredClone(planned), instance.plannedScans)).toThrow(expect.objectContaining({ reason: 'listed' }));
+      vi.setSystemTime(new Date('2026-03-05T16:30:00Z'));
+      expect(finishAdapterAnswer('delhivery', structuredClone(moving), instance.plannedScans).events).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('passes the website headers and bounded cancellation into the public read', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(payload())));

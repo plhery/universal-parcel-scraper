@@ -28,6 +28,9 @@ status as a bare token ("IN_TRANSIT"). When a reply holds that one scan and noth
 the status's stage and leg, the scan is the status: the snapshot takes its words and place.
 Otherwise a token reads as its words, "Waiting pickup" for `WAITING_PICKUP`, which the status
 map still classifies.
+Delhivery dates some steps at the time they are planned for, hours or a day ahead: a truck's
+next arrival, a pickup, the round. Such a scan or status waits until it is due (`plannedScans`),
+and a parcel with nothing else is listed without a scan until then.
 The parcel app's identity policy then lets the placed snapshot take over the placeless row of
 its stage stored at that instant.
 Freight (B2B) replies date each reached milestone instead of its scans, and a pickup

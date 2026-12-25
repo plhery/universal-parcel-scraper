@@ -31,6 +31,7 @@ export class DelhiveryTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new DelhiveryTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
-  return { id: 'delhivery', recordsSteps: true, steps: ['direct'], track: (input, context) => tracker.fetch(input.number, context),
+  // A status and a scan can carry the time a step is planned for, hours or days off: one dated after the lookup waits until it is due.
+  return { id: 'delhivery', recordsSteps: true, plannedScans: true, steps: ['direct'], track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeDelhiveryNumber(number))) };
 };
