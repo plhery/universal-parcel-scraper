@@ -50,6 +50,9 @@ it.
 - Scans are wall clocks on the clock of their place: the China scans read as Beijing time, and a
   flight from China lands in Amsterdam about twelve hours after it leaves only if the `AMS` scans
   are Amsterdam time. Each scan keeps its `local_time` and place.
+- J&T Express Germany's notice of the order's data, copied in German, is an hour behind UTC, as in
+  [YDH's](../ydh/README.md) and PRD's copies: read so, it falls a minute after Suhu's own sorting
+  scan. It gets that instant.
 - The reply does not name the line. Its number names it when one carrier's high-confidence
   rule claims it, such as J&T Express Germany's `JTDE` numbers.
 - Proof-of-delivery links (`podUrls`) are not kept.

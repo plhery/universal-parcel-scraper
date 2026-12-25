@@ -107,6 +107,17 @@ describe('Suhu Express HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
+  it('dates J&T Express Germany’s notice, copied in German, an hour behind UTC', () => {
+    const notice = 'Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt.';
+    const copied = (at: number, date: string) => parseSuhu(changed((order) => order.trackResponses.splice(at, 0,
+      { Date: date, Position: '', Content: notice, TrackCode: '' })), IN_TRANSIT);
+    expect(copied(12, '2026/3/9 20:10:07').events![12]).toMatchObject({ time: '2026-03-09T22:10:07+01:00', description: notice });
+    expect(copied(12, '2026/3/9 20:10:07').events![12]).not.toHaveProperty('local_time');
+    const newest = copied(0, '2026/3/17 10:00:00');
+    expect(newest).toMatchObject({ last_update: '2026-03-17T12:00:00+01:00' });
+    expect(newest).not.toHaveProperty('last_update_local');
+  });
+
   it('keeps a scan listed twice once, and sorts scans listed oldest first', () => {
     const doubled = parseSuhu(changed((order) => order.trackResponses.push(order.trackResponses[0]!)), IN_TRANSIT);
     expect(doubled.events).toHaveLength(15);

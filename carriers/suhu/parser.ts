@@ -6,6 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { jAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
 import { suhuStage } from './status.js';
 
 export const PROVIDER = 'Suhu Express';
@@ -147,7 +148,8 @@ export function parseSuhu(payload: unknown, raw: string): CarrierResult {
   // The carrier lists scans newest first, including across local clock changes.
   // Reverse an oldest-first reply only if even the full UTC offset range cannot reverse its endpoints.
   if (Date.parse(scans.at(-1)!.local + 'Z') - Date.parse(scans[0]!.local + 'Z') > 26 * 3_600_000) scans.reverse();
-  const events = scans.map(({ event }) => event);
+  // J&T Express Germany's rows, copied in German, are on the offset those copies keep, not on the clock of the scans beside them.
+  const events = scans.map(({ event }) => jAndTGermanyCopyClock(event));
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
   const country = countryCode(cleanScalar(order.destinationCountry));
@@ -155,8 +157,8 @@ export function parseSuhu(payload: unknown, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
     last_status_text: newest.description!,
-    last_update: null,
-    last_update_local: scans[0]!.local,
+    last_update: newest.time ?? null,
+    ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(country ? { destination_country: country } : {}),
     ...partner,
     events: events.slice(0, MAX_EVENTS),
