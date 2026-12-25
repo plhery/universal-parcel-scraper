@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, DPDEX_API, DPDEX_CALLBACK, DPDEX_PAGE, DpdexTracker, dpdexLookupUrl } from './adapter.js';
@@ -159,5 +160,14 @@ describe('DpdEx tracking lookup', () => {
       // A failed round alone stays an attempt.
       expect(dpdexStage(`${site}包裹派送失败`)).toMatchObject({ stage: 'failed_attempt' });
     }
+  });
+
+  it('reads iMile’s centre taking the parcel in and sending it on as on the way, whatever sites they name', () => {
+    for (const [wording, code, id] of [['【Example center】已收到货物。', 'PU', 'arrived_facility'], ['【Example center】包裹已发往【EXA 01】。', undefined, 'to_next_facility']] as const) {
+      expect(dpdexStage(wording, code)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(scanTemplate('dpdex', { providerCode: code, description: wording })).toEqual({ id, language: 'zh' });
+    }
+    // Without a site it may be the first receipt: the shared rules read it.
+    expect(statusMap.stage(null, '已收到货物。')).toBeUndefined();
   });
 });

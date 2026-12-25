@@ -168,7 +168,8 @@
       "wording": "Departed GOFO Delivery Station",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "411",

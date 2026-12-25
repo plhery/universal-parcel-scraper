@@ -141,6 +141,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['In Transit to Next Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Loaded on Vehicle', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at GOFO Delivery Station', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed GOFO Delivery Station', { status: 'in_transit', stage: 'in_transit' }],
   ['Out for Delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Departure from the international sorting center', { status: 'in_transit', stage: 'in_transit' }],
   // A European last-mile carrier's steps it relays after the flight, and its return of an item nobody collected.
