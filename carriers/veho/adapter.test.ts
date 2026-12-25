@@ -9,6 +9,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecord } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, VehoTracker } from './adapter.js';
 import { attestInBrowser } from './browser.js';
 import { API, ATTESTATION, normalizeVehoNumber, PAGE, parseVeho, QUERY } from './parser.js';
@@ -62,7 +63,7 @@ describe('Veho parser', () => {
     const result = parseVeho(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-05T18:18:55.073Z', delivered_at: '2026-03-05T18:18:55.073Z',
-      expected_delivery: null, sender_name: 'Synthetic Outfitters', timezone: 'America/New_York' });
+      expected_delivery: null, sender_name: 'Synthetic Outfitters', receiver_address: 'Synthton, NY 00000', timezone: 'America/New_York' });
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(result.events!.map(event => [event.provider_code, event.stage])).toEqual([['delivered', 'delivered'],
       ['pickedUpFromVeho', 'out_for_delivery'], ['PackageHadDeliveryIssue', 'failed_attempt'], ['pickedUpFromVeho', 'out_for_delivery'],
@@ -74,6 +75,14 @@ describe('Veho parser', () => {
     expect(result.events![7]!.description).toBe('Departed Synthetic Outfitters facility');
     expect(parseVeho(changed(order => { order.clientDisplayName = ''; }), NUMBER).events![7]!.description).toBe("Departed the sender's facility");
     expect(parseVeho(changed(order => { order.clientDisplayName = ''; }), NUMBER).sender_name).toBeUndefined();
+  });
+
+  it('reads the town the package goes to, for the parcel\'s owner alone', () => {
+    const bound = (address: unknown) => parseVeho(changed(order => { order.address = address; }), NUMBER);
+    const result = bound({ city: 'Exampleton', state: 'NY', zipCode: null });
+    expect(result.receiver_address).toBe('Exampleton, NY');
+    expect(viewerText(result)).not.toContain('Exampleton');
+    for (const address of [null, { city: null, state: null, zipCode: null }]) expect(bound(address)).not.toHaveProperty('receiver_address');
   });
 
   it('tells an unknown number from a refused and a failed query', () => {
@@ -209,7 +218,7 @@ describe('Veho parser', () => {
     for (const number of ['', 'VH1', 'VH 0SYNTHETIC01', 'VH0/SYNTHETIC', 'A'.repeat(41), '../graphql']) expect(() => normalizeVehoNumber(number)).toThrow();
     expect(normalizeVehoNumber(` ${NUMBER.toLowerCase()} `)).toBe(NUMBER);
     expect(normalizeVehoNumber(BARCODE)).toBe(BARCODE);
-    expect(QUERY).not.toMatch(/street|zipCode|apartment|name\b|pin|location|instructions/);
+    expect(QUERY).not.toMatch(/street|apartment|\bname\b|\bpin|securityCode|location|instructions/);
   });
 });
 
