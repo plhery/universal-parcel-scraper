@@ -323,7 +323,7 @@ describe('scan templates', () => {
   it('tells a carrier that writes one sentence at several steps by the code', () => {
     const told = (carrier: string, description: string, providerCode?: string) => scanTemplate(carrier, { description, ...(providerCode ? { providerCode } : {}) })?.id;
     expect(['50', '110', '172', '608', '210'].map((code) => told('j-and-t-br', 'Em transferencia', code)))
-      .toEqual(['on_the_way', 'problem_on_the_way', 'returning_to_sender', 'customs_preparing', undefined]);
+      .toEqual(['on_the_way', 'problem_on_the_way', 'returning_to_sender', 'customs_preparing', 'received_by_carrier']);
     expect(['EVDAC', 'EVJOE', 'EVIAV', undefined].map((code) => told('royal-mail', 'Item Received', code)))
       .toEqual(['arrived_facility', 'arrived_facility', 'arrived_sorting_center', 'received_by_carrier']);
     // UPS scans the parcel at the first center and at every later one under OR.
