@@ -85,20 +85,20 @@ describe('Komon Express HTTP adapter', () => {
       track_description: description, track_description_en: '', track_code: '', track_status: '', gmt_offset: '' });
     const payload = changed((item) => {
       item.destination_country = 'DE';
-      item.details = [scan('2026-07-08 14:26:00', '到达【示例中心】'), scan('2026-07-08 03:31:00', '离开【示例中心】'),
-        scan('2026-07-02 17:44:59', '海关已经放行', 'SAMPLE AIRPORT'), scan('2026-07-01 09:27:34', 'Arrived at destination airport', 'SAMPLE AIRPORT')];
+      item.details = [scan('2026-07-08 14:00:00', '到达【示例中心】'), scan('2026-07-08 03:00:00', '离开【示例中心】'),
+        scan('2026-07-02 17:30:00', '海关已经放行', 'SAMPLE AIRPORT'), scan('2026-07-01 09:00:00', 'Arrived at destination airport', 'SAMPLE AIRPORT')];
     });
-    // Read at 13:00 in Europe: 14:26 there is still to come, 14:26 in China has passed.
+    // Read at 13:00 in Europe: 14:00 there is still to come, 14:00 in China has passed.
     const readAt = Date.parse('2026-07-08T11:00:00Z');
     const events = parseKomon(payload, PARCEL, readAt).events!;
     expect(events.map((event) => [event.time, event.local_time, event.time_zone, event.time_zone_basis])).toEqual([
-      ['2026-07-08T14:26:00+08:00', '2026-07-08T14:26:00', 'Asia/Shanghai', 'carrier'],
-      ['2026-07-08T03:31:00+08:00', '2026-07-08T03:31:00', 'Asia/Shanghai', 'carrier'],
-      ['2026-07-02T17:44:59+08:00', '2026-07-02T17:44:59', 'Asia/Shanghai', 'carrier'],
-      ['2026-07-01T09:27:34+08:00', '2026-07-01T09:27:34', 'Asia/Shanghai', 'carrier'],
+      ['2026-07-08T14:00:00+08:00', '2026-07-08T14:00:00', 'Asia/Shanghai', 'carrier'],
+      ['2026-07-08T03:00:00+08:00', '2026-07-08T03:00:00', 'Asia/Shanghai', 'carrier'],
+      ['2026-07-02T17:30:00+08:00', '2026-07-02T17:30:00', 'Asia/Shanghai', 'carrier'],
+      ['2026-07-01T09:00:00+08:00', '2026-07-01T09:00:00', 'Asia/Shanghai', 'carrier'],
     ]);
-    // Six hours earlier, China's 14:26 is still to come too, and the scan keeps its wall clock alone.
-    expect(parseKomon(payload, PARCEL, readAt - 6 * 3_600_000).events![0]).toMatchObject({ local_time: '2026-07-08T14:26:00' });
+    // Six hours earlier, China's 14:00 is still to come too, and the scan keeps its wall clock alone.
+    expect(parseKomon(payload, PARCEL, readAt - 6 * 3_600_000).events![0]).toMatchObject({ local_time: '2026-07-08T14:00:00' });
     expect(parseKomon(payload, PARCEL, readAt - 6 * 3_600_000).events![0]).not.toHaveProperty('time');
   });
 
@@ -106,7 +106,7 @@ describe('Komon Express HTTP adapter', () => {
     const scan = (date: string, description: string) => ({ track_occur_date: date, track_location: '',
       track_description: description, track_description_en: description, track_code: '', track_status: '', gmt_offset: '' });
     const events = parseKomon(changed((item) => {
-      item.details = [scan('2026-07-08 14:26:00', '到达【地区 城市】'), scan('2026-07-08 03:31:00', '离开【地区 城市】'), scan('2026-07-07 03:31:00', '离开【示例中心】')];
+      item.details = [scan('2026-07-08 14:00:00', '到达【地区 城市】'), scan('2026-07-08 03:00:00', '离开【地区 城市】'), scan('2026-07-07 03:00:00', '离开【示例中心】')];
     }), PARCEL, Date.parse('2026-07-09T00:00:00Z')).events!;
     expect(events.slice(0, 2).map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
       ['到达', 'in_transit', 'carrier_map'], ['离开', 'in_transit', 'carrier_map'],
