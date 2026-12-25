@@ -55,9 +55,13 @@ recipient's postcode.
   any twelve letters and digits from a link or a chosen carrier.
 - `.divDesti` lists the recipient's name, street, and postcode and town, one per line. Some
   pages leave the name out and open at the street, which ends with its number in Belgium: a first
-  line with a digit, or that opens with a kind of street, is no name. It is
+  line with a house number, or that opens with a kind of street, is no name. Five digits or more are
+  no house number but one that a sender writes behind the name. The block is
   read on its own and then removed, not filtered afterwards: a later selector can forget a
   filter, not a removal.
+- The page never names the country, so the destination comes from the postcode that opened it: five
+  digits are France, or Monaco for its one postcode, and the letter tells Belgium from Luxembourg.
+  Without a letter the address's town does. A French overseas postcode gives no destination.
 - A page for another shipment is a schema error, never a result.
 - The timeline prints `DD/MM/YYYY` with no clock, so each scan keeps its day alone in
   `local_time` and the catalog marks its scans as dated by day by design. `dateKey()`

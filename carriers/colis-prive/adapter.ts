@@ -23,6 +23,7 @@ import type { Stage } from '../../core/status/index.js';
 import { UpstreamHttpError, clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
+import { locatePlace } from '../../places/index.js';
 import { classifyStatus, comparableText } from './status.js';
 
 export { classifyStatus } from './status.js';
@@ -138,8 +139,8 @@ export function colisPriveTrackingUrl(rawCredential: string, rawPostcode = ''): 
 // A line that opens with a French, Belgian or Luxembourg postcode, as an address's town line does.
 const TOWN_LINE = /^(?:\d{5}|[BL]?-?\d{4})\s/i;
 // A street line has its house number, first in France ("12 BIS RUE"), last in Belgium ("RUE EXEMPLE 12"), or opens with
-// its kind.
-const STREET_LINE = /\d|^(?:rue|avenue|av|boulevard|bd|chemin|route|allée|allee|impasse|place|quai|résidence|residence|hameau|lieu[ -]dit)\s/i;
+// its kind. A longer number is no house's: a sender can write its own behind the recipient's name.
+const STREET_LINE = /(?<!\d)\d{1,4}(?!\d)|^(?:rue|avenue|av|boulevard|bd|chemin|route|allée|allee|impasse|place|quai|résidence|residence|hameau|lieu[ -]dit)\s/i;
 
 /**
  * The recipient block's lines: the name, then the street and the postcode and town. The page
@@ -149,11 +150,24 @@ const STREET_LINE = /\d|^(?:rue|avenue|av|boulevard|bd|chemin|route|allée|allee
 function recipientOf(block: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   const lines = block.split('\n').map((line) => clean(line, 200)).filter(Boolean).slice(0, 6);
   if (!lines.length) return {};
-  const named = !STREET_LINE.test(lines[0]!);
+  const named = !STREET_LINE.test(lines[0]!) && !TOWN_LINE.test(lines[0]!);
   const address = named ? lines.slice(1) : lines;
   const town = address.length > 1 && TOWN_LINE.test(address.at(-1)!) ? address.pop()! : '';
   const written = [address.join(', '), town].filter(Boolean).join('\n');
   return { ...(named ? { receiver_name: lines[0]! } : {}), ...(written ? { receiver_address: written } : {}) };
+}
+
+/**
+ * The recipient's country, which the page never names, from the postcode it was opened with. Belgium and Luxembourg both
+ * have four digits, so without a letter the town of the address tells which. A French overseas postcode gives none.
+ */
+function destinationOf(postcode: string, address: string | null | undefined): string | undefined {
+  if (postcode === '98000') return 'MC';
+  if (postcode.length === 5 && /^\d/.test(postcode)) return /^9[78]/.test(postcode) ? undefined : 'FR';
+  if (postcode.startsWith('B')) return 'BE';
+  if (postcode.startsWith('L')) return 'LU';
+  const country = locatePlace(address?.split('\n').at(-1), { countries: ['BE', 'LU'] })?.country;
+  return country === 'BE' || country === 'LU' ? country : undefined;
 }
 
 /** The sender the page's heading names: "Suivi de votre colis expédié par AMAZON". A lone dot and "B2C" name nobody. */
@@ -180,6 +194,7 @@ export function parseColisPriveTrackingHtml(
   block.find('br').replaceWith('\n');
   const recipient = recipientOf(block.text());
   $('.divDesti').remove();
+  const destination = destinationOf(credential.slice(12), recipient.receiver_address);
 
   const banner = $('.BandeauInfoColis').first();
   if (banner.length === 0) {
@@ -297,6 +312,7 @@ export function parseColisPriveTrackingHtml(
     ...(point ? { pickup_point: point } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...recipient,
+    ...(destination ? { destination_country: destination } : {}),
     timezone: TIMEZONE,
     // "Incident - veuillez contacter votre expéditeur" is all the row says of some parcels sent back.
     ...(sentBack ? { return_state: 'under_way' } : {}),

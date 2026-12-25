@@ -50,7 +50,8 @@
     "pickup_point",
     "sender_name",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx?numColis={trackingNumber}&lang=fr",

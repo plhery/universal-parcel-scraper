@@ -269,12 +269,29 @@ describe('Colis Privé HTML normalization', () => {
       expect(unnamed).toMatchObject({ receiver_address: `${street}\n75012 PRIVATE CITY` });
       expect(unnamed).not.toHaveProperty('receiver_name');
     }
+    // A number longer than a house's is the sender's, behind the name.
+    expect(block(['PRIVATE RECIPIENT 12345', 'PRIVATE STREET 10', '75012 PRIVATE CITY']))
+      .toMatchObject({ receiver_name: 'PRIVATE RECIPIENT 12345', receiver_address: 'PRIVATE STREET 10\n75012 PRIVATE CITY' });
     const town = block(['75012 PRIVATE CITY']);
     expect(town).toMatchObject({ receiver_address: '75012 PRIVATE CITY' });
     expect(town).not.toHaveProperty('receiver_name');
     const none = block([]);
     expect(none).not.toHaveProperty('receiver_name');
     expect(none).not.toHaveProperty('receiver_address');
+  });
+
+  it("takes the destination from the postcode the page was opened with, and never writes the postcode itself", () => {
+    const read = (postcode: string, town?: string) => parseColisPriveTrackingHtml(town === undefined ? trackingPage()
+      : trackingPage().replace(FIXTURE.recipientBlock.join('<br>'), ['PRIVATE STREET 10', town].join('<br/>')), `991122334455${postcode}`);
+    for (const [postcode, country] of [['75012', 'FR'], ['20000', 'FR'], ['98000', 'MC'], ['B1000', 'BE'], ['L1234', 'LU']] as const) {
+      expect(read(postcode).destination_country, postcode).toBe(country);
+    }
+    expect(read('97400')).not.toHaveProperty('destination_country');
+    // Four digits without a letter: the town of the address tells the country.
+    expect(read('1000', '1000 BRUXELLES').destination_country).toBe('BE');
+    expect(read('1234', '1234 LUXEMBOURG').destination_country).toBe('LU');
+    expect(read('1000')).not.toHaveProperty('destination_country');
+    expect(JSON.stringify(read('75001'))).not.toContain('75001');
   });
 
   it('reads the newest announced appointment or relay drop-off day until the parcel settles or passes it', () => {
@@ -362,6 +379,7 @@ describe('Colis Privé HTML normalization', () => {
       sender_name: () => Boolean(result.sender_name),
       receiver_name: () => Boolean(result.receiver_name),
       receiver_address: () => Boolean(result.receiver_address),
+      destination_country: () => Boolean(result.destination_country),
     };
     expect(CAPABILITIES.length).toBeGreaterThan(0);
     for (const capability of CAPABILITIES) {
