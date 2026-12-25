@@ -71,7 +71,8 @@ this confirmation before they can identify the French network.
   `canonical_tracking_number` when the lookup used the French code.
 - The estimate is the day part of `dateTheoriqueLivraison`. It is dropped once the
   parcel is delivered, waiting for collection, or in exception: the portal then
-  shows the scan's own day. When `deliveryDateReliability` is `0` the portal presents
+  shows the scan's own day. While a shop or locker takes the parcel in (`DEP`, `DEK`),
+  the portal shows no day and the estimate is dropped too. When `deliveryDateReliability` is `0` the portal presents
   the same day as a latest date.
 - The sender is `libelleExpediteur`, the label the portal shows as the sender.
 - A delivered parcel's delivery time is its newest delivered scan's.

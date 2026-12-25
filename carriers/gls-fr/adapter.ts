@@ -56,6 +56,8 @@ const NEIGHBOUR_NETWORK = '2501';
 const WAITING_AT_POINT = new Set(['LIP', 'LTP', 'LIK', 'LTK']);
 /** Waiting at the depot, where the recipient collects it. */
 const WAITING_AT_DEPOT = 'PAQ';
+/** Being taken in at the shop or locker: the tracking page shows no planned day any more. */
+const AT_POINT_COUNTER = new Set(['DEP', 'DEK']);
 
 /**
  * GLS France puts three shapes on the same timestamp fields: an ISO value with
@@ -332,7 +334,8 @@ function parseTracking(payload: unknown, trackingNumber: string): ParsedTracking
   const stageCode = current ? currentCode : lastScan?.event.provider_code ?? '';
   // Delivered, waiting at a shop or in trouble, the portal shows the scan's
   // own day instead of the theoretical one, which is then stale. An instruction can set a new one.
-  const settled = status === 'delivered' || (status === 'exception' && !instructed) || stage === 'ready_for_pickup';
+  const settled = status === 'delivered' || (status === 'exception' && !instructed) || stage === 'ready_for_pickup'
+    || AT_POINT_COUNTER.has(parcelCode);
   // The portal shows this label as the sender.
   const sender = clean(parcel.libelleExpediteur, 200);
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none')?.time : undefined;

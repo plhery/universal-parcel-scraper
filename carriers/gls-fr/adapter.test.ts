@@ -347,6 +347,13 @@ describe('GLS France response normalization', () => {
     const failed = outForDeliveryFixture();
     failed.colis.statutColis = 'NLI';
     expect(parseGLSFranceTrackingResponse(failed, TRACKING_NUMBER).expected_delivery).toBeNull();
+
+    // The shop or locker is taking it in: the round's day is over, and the portal shows none.
+    for (const code of ['DEP', 'DEK']) {
+      const atPoint = outForDeliveryFixture();
+      atPoint.colis.statutColis = code;
+      expect(parseGLSFranceTrackingResponse(atPoint, TRACKING_NUMBER)).toMatchObject({ status: 'in_transit', expected_delivery: null });
+    }
     const unnamed = outForDeliveryFixture();
     unnamed.colis.libelleExpediteur = '   ';
     expect(parseGLSFranceTrackingResponse(unnamed, TRACKING_NUMBER)).not.toHaveProperty('sender_name');
