@@ -21,6 +21,8 @@ the airline's own air waybills.
 - Booking and acceptance rows have their own event clock. The flight milestones only give the flight
   clock, which for a departure or an arrival is the time of that movement, so it is the event's
   time. No clock has an offset, so all stay station wall clocks.
+- A booking over two flights has a row for each, at the same minute. It is told once, at the station
+  the goods leave.
 - The shipment panel and the waybill list each show a latest activity, and either can lag: the
   panel can show an arrival at Panama while the list already says delivered at the destination. A
   delivery in either one stands; otherwise the panel wins.
