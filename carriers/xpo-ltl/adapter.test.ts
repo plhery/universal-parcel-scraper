@@ -194,6 +194,12 @@ describe('XPO HTTP adapter', () => {
       expect(fetcher).toHaveBeenCalledTimes(2);
     });
 
+  it('dates a delivered PRO by the delivery day its summary gives, so an old one is told from the reader’s', async () => {
+    const fetcher = site({ summary: [fixture('summary-delivered.html')] });
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-11-19T00:00:00', finished: true });
+    expect(xpoLtlResult(parseXpoLtlSummary(fixture('summary-in-transit.html').replace(/Last update as of[^<]*/, ''), MOVING), null)).toMatchObject({ last_update_local: null });
+  });
+
   it('recognizes a known PRO from its summary alone, and an unknown one from both systems', async () => {
     const fetcher = site({ summary: [fixture('summary-in-transit.html'), fixture('summary-not-found.html')],
       mexico: [mexico(fixture('summary-not-found.html'))] });

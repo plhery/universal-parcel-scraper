@@ -6,7 +6,7 @@ route is blocked or unavailable.
 
 The HTTP route reads the summary and its history link. A missing US PRO is checked
 against the linked Mexico system before returning not-found. HTTP recognition reads
-only the summary. Browser recognition is a separate opt-in phase.
+only the summary, which dates a delivered shipment by its delivery day alone. Browser recognition is a separate opt-in phase.
 
 The browser observes the current tracking endpoint before opening the page. It scopes
 the checkbox solver to the visible reCAPTCHA widget; XPO's own client obtains its guest

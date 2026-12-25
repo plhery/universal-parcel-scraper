@@ -23,6 +23,7 @@ const CLOCK = '(\\d{1,2}):([0-5]\\d) ([AP]M)';
 const ROW_TIME = new RegExp(`^${DAY} ${CLOCK}$`);
 const LAST_UPDATE = new RegExp(`Last update as of ${CLOCK} on ${DAY}(?!\\d)`);
 const ESTIMATE = new RegExp(`(?:^|\\s)Est Dlvr: ${DAY}(?!\\d)`);
+const DELIVERED = new RegExp(`(?<!Est )Dlvr: ${DAY}(?!\\d)`);
 const WEIGHT = /(?:^|\s)Wgt ([\d,]{1,9}) lbs(?:\s|$)/;
 const NO_ESTIMATE: ReadonlySet<Stage> = new Set(['delivered', 'returned']);
 // Bookkeeping rows around the moves: someone looked the PRO up, the record
@@ -65,6 +66,8 @@ export interface XpoLtlSummary {
   label: string;
   lastUpdateLocal: string | null;
   expectedDelivery: string | null;
+  /** The day it was delivered, the one date a delivered shipment's summary gives beside its pickup. */
+  deliveredOn: string | null;
   weightKg: number | null;
   receiverName?: string;
   receiverAddress?: string;
@@ -131,11 +134,15 @@ export function parseXpoLtlSummary(html: string, raw: string): XpoLtlSummary {
   const senderName = parties.get('Shipper')?.[0];
   // The name stands over "signed on" and the clock.
   const signedBy = parties.get('Consignee Signature')?.[0]?.replace(/\bsigned on\b.*$/i, '').replace(/[\s-]+$/, '');
-  const estimate = ESTIMATE.exec(fields.get('Pickup/Delivery') ?? '');
-  const expectedDelivery = estimate ? calendarDay(2000 + Number(estimate[3]), Number(estimate[1]), Number(estimate[2])) : null;
+  const dayAfter = (label: RegExp) => {
+    const found = label.exec(fields.get('Pickup/Delivery') ?? '');
+    return found ? calendarDay(2000 + Number(found[3]), Number(found[1]), Number(found[2])) : null;
+  };
+  const expectedDelivery = dayAfter(ESTIMATE);
+  const deliveredOn = dayAfter(DELIVERED);
   const pounds = WEIGHT.exec(fields.get('Shipment Details') ?? '')?.[1];
   const weight = pounds && /^\d{1,3}(?:,\d{3})*$|^\d+$/.test(pounds) ? Number(pounds.replaceAll(',', '')) : null;
-  return { code, label, lastUpdateLocal, expectedDelivery,
+  return { code, label, lastUpdateLocal, expectedDelivery, deliveredOn,
     weightKg: weight !== null && weight > 0 ? Math.round(weight * POUNDS_TO_KG * 1000) / 1000 : null,
     ...(receiverName ? { receiverName } : {}),
     ...(address.length ? { receiverAddress: address.join('\n') } : {}),
@@ -215,7 +222,7 @@ export function xpoLtlResult(summary: XpoLtlSummary, scans: Scan[] | null): Carr
     last_status_text: summary.label,
     provider_code: summary.code,
     last_update: null,
-    last_update_local: summary.lastUpdateLocal ?? events[0]?.local_time ?? null,
+    last_update_local: summary.lastUpdateLocal ?? events[0]?.local_time ?? (stage === 'delivered' ? summary.deliveredOn : null),
     expected_delivery: stage && NO_ESTIMATE.has(stage) ? null : summary.expectedDelivery,
     ...(summary.weightKg !== null ? { weight_kg: summary.weightKg } : {}),
     ...(summary.receiverName ? { receiver_name: summary.receiverName } : {}),
