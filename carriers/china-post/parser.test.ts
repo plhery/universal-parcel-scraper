@@ -85,8 +85,10 @@ describe('China Post trace projection', () => {
       mail.mailInfos = steps.map(([operationCode, stateDesc, operation], index) => ({ ...base, operationCode, stateDesc, operation, time: `2026-09-0${1 + index} 09:00:00` }));
     }), NUMBER);
     const waits = ['747', '待取件', '您的邮件已投递至【示例超市】，请凭取件码领取'] as const;
-    const taken = ['704', '已签收', '您的邮件已签收，签收人：示例'] as const;
-    expect(history(waits, taken)).toMatchObject({ current_stage: 'delivered', signed_by: '示例', pickup_point: '示例超市' });
+    const taken = ['704', '已签收', '您的邮件已签收，签收人：王示例'] as const;
+    const collected = history(waits, taken);
+    expect(collected).toMatchObject({ current_stage: 'delivered', signed_by: '王示例', pickup_point: '示例超市' });
+    expect(viewerText(collected)).not.toContain('王示例');
     for (const next of [['711', '已退回', '邮件已退回'], ['305', '运送中', '邮件离开【示例营业部】，正在发往【示例中心】']] as const) {
       const left = history(waits, taken, next);
       expect(left.events?.[1]).toMatchObject({ stage: 'delivered' });
