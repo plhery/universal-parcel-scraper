@@ -238,12 +238,17 @@ describe('Anjun HTTP adapter', () => {
     expect(result).not.toHaveProperty('signed_by');
   });
 
-  it('reads an unknown number as not found, another failure as inconclusive and a history without scans as no history', () => {
-    expect(() => parseAnjun(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  it('tells a number it does not know from one it lists without a scan yet', () => {
+    const unknown = fixture('not-found') as Record<string, unknown>;
+    expect(unknown).toMatchObject({ code: 500, msg: '未找到单号' });
+    expect(() => parseAnjun(unknown, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found', name: 'NotFoundError' }));
+    expect(() => parseAnjun({ ...unknown, msg: '无此单号轨迹信息!' }, UNKNOWN))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'listed' }));
+  });
+
+  it('reads another failure as inconclusive and a history without scans as no history', () => {
     expect(() => parseAnjun(fixture('service-error'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseAnjun({ ...fixture('not-found'), code: 401 }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseAnjun({ ...fixture('not-found'), msg: '无此单号轨迹信息!' }, UNKNOWN))
-      .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
     expect(() => parseAnjun(changed('delivered', (rows) => { rows.length = 0; }), DELIVERED))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
@@ -370,7 +375,9 @@ describe('Anjun HTTP adapter', () => {
     await expect(track('not-found', () => reply(changed('express-unknown', (rows) => { rows[0]!.nodeDataList = []; }))))
       .rejects.toMatchObject({ kind: 'not_found' });
     const noScans = { code: 500, msg: '无此单号轨迹信息!', data: '', extra: '' };
-    await expect(carrier(routed(() => reply(noScans))).track({ number: UNKNOWN })).rejects.toMatchObject({ name: 'NoHistoryError' });
+    // The tracker lists that number, which Anjun Express's silence takes nothing from.
+    await expect(carrier(routed(() => reply(noScans), () => reply(fixture('express-unknown')))).track({ number: UNKNOWN }))
+      .rejects.toMatchObject({ name: 'NoHistoryError', reason: 'listed' });
     // A record for another number, a failed lookup, a refused token and a block are its own.
     await expect(carrier(routed(() => reply(fixture('not-found')), () => reply(fixture('express-in-transit')))).track({ number: UNKNOWN }))
       .rejects.toMatchObject({ kind: 'indeterminate', message: 'Anjun Express answered for another shipment' });

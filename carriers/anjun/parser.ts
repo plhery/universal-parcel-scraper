@@ -258,7 +258,9 @@ export function parseAnjun(payload: unknown, raw: string): CarrierResult {
   if (!isRecord(payload) || typeof payload.code !== 'number') throw new SchemaError(PROVIDER, 'Anjun returned an invalid envelope');
   if (payload.code !== 200) {
     if (payload.code === 500 && clean(payload.msg, 80) === NOT_FOUND) throw new NotFoundError(PROVIDER);
-    if (payload.code === 500 && NO_SCANS.test(clean(payload.msg, 80))) throw new NoHistoryError(PROVIDER);
+    if (payload.code === 500 && NO_SCANS.test(clean(payload.msg, 80))) {
+      throw new NoHistoryError(PROVIDER, `${PROVIDER} knows the number without a scan yet`, { reason: 'listed' });
+    }
     throw new IndeterminateError(PROVIDER, 'Anjun did not complete the lookup');
   }
   const extra = payload.extra;
