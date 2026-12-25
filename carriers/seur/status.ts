@@ -109,7 +109,7 @@ const DELAY_WORDINGS = new Set([
   'el envío ha sufrido un retraso y es posible que se demore la entrega. disculpa las molestias',
   'el envío ha sufrido un retraso provocando una posible demora en la entrega. disculpa las molestias',
 ]);
-const DELAY_NOTE = 'A delay notice, not a movement: the parcel keeps the stage it had.';
+const DELAY_NOTE = 'A delay notice, not a movement: the parcel keeps the stage it had, or is in transit again after a round.';
 const delayWording = (wording: string) => DELAY_WORDINGS.has(normalizeStatusWording(wording).replace(/\.$/, ''));
 
 function entry(code: string, group: string, wording: string) {
