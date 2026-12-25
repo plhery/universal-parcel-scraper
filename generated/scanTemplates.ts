@@ -237,6 +237,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "handover to lastmile": ["handed_to_local_carrier","en"],
       "in customs clearance": ["in_customs","en"],
       "incidencia de entrega(se marca una incidencia[dirección incorrecta].)": ["wrong_address","es"],
+      "international transit": ["on_the_way","en"],
       "out for delivery": ["out_for_delivery","en"],
       "package arrived at delivery office": ["arrived_delivery_depot","en"],
       "package handover to air transport": ["handed_to_airline","en"],
@@ -6528,6 +6529,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment is ready for pickup at the post office": ["ready_for_pickup","en"],
     },
   },
+  "onex": {
+    wordings: {
+      "international transit": ["on_the_way","en"],
+    },
+  },
   "onlog-express": {
     wordings: {
       "bipe de expedição": ["departed_facility","pt"],
@@ -7880,7 +7886,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "in transit, arriving on time": ["on_the_way","en"],
       "information that the parcel is delivered successfully - letter box": ["delivered_mailbox","en"],
       "international flight has departed": ["flight_departed","en"],
-      "international transit": ["on_the_way","en"],
+      "international transit": ["international_not_received","en"],
       "item has been collected": ["picked_up","en"],
       "loaded to movement / tour vehicle": ["loaded_on_vehicle","en"],
       "manifested or recorded": ["shipment_info_received","en"],
@@ -12028,7 +12034,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "international shipment release - export": ["export_customs_cleared","en"],
   "international shipment release - import": ["import_customs_cleared","en"],
   "international shipping": ["to_destination_country","en"],
-  "international transit": ["on_the_way","en"],
   "international transport. departure": ["on_the_way","en"],
   "inventory in a warehouse": ["arrived_facility","en"],
   "irányítás és súly rögzítése, beérkezés": ["arrived_facility","hu"],

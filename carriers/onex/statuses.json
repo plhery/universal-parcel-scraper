@@ -1,7 +1,7 @@
 {
   "carrier": "onex",
   "entries": [
-    { "wording": "International transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An order shipped by the shop to Armenia, before Onex takes it." },
+    { "wording": "International transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An order shipped by the shop to Armenia, before Onex takes it.", "template": "on_the_way" },
     { "wording": "In Custom clearance", "stage": "customs", "language": "en", "confirmedBy": "live" },
     { "wording": "Customs Cleared", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Armenian customs released the order, which moves on." },
     { "wording": "The package arrived at the local distribution center", "stage": "in_transit", "language": "en", "confirmedBy": "live" },

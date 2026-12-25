@@ -39,7 +39,7 @@ const reply = (body: string, init: ResponseInit = {}) => new Response(body,
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 it.each([
-  ['International transit', 'in_transit'],
+  ['International transit', 'registered'],
   ['Failed delivery', 'failed_attempt'],
   ['In delivery', 'out_for_delivery'],
   ['Arrived at the origin international airport', 'in_transit'],
@@ -1279,6 +1279,8 @@ describe('Shouwu International numbers', () => {
 describe('Shouwu International status vocabulary', () => {
   it('reads the last mile\'s manifest record and its hubs, as its wording spells them, and leaves its stationed rows unmapped', () => {
     expect(shouwuStage('MANIFESTED OR RECORDED')).toEqual({ stage: 'registered', source: 'carrier_map' });
+    // CTT Express awaits the parcel from abroad, which Shouwu may not have yet.
+    expect(shouwuStage('INTERNATIONAL TRANSIT')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(shouwuStage('TRNSIT HUB')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(shouwuStage('DESTIN HUB')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // The last mile's pickup after the destination's clearance, its hub and its local facility.

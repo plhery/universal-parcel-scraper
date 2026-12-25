@@ -48,6 +48,16 @@
       "template": "departed_facility"
     },
     {
+      "code": "WSI01",
+      "wording": "International Transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The parcel in the transit country, after its customs release there and before the onward flight.",
+      "template": "on_the_way"
+    },
+    {
       "code": "WSO04",
       "wording": "departed from airport",
       "stage": "in_transit",

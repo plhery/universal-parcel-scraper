@@ -1534,7 +1534,7 @@
       "firstSeen": "2026-11-19",
       "note": "A round that did not deliver; the delivering carrier's note can repeat it, and the wording is then read once."
     },
-    {"wording": "International transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way"},
+    {"wording": "International transit", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "CTT Express's notice that it awaits the parcel from abroad, its code 3900, days before Shouwu's warehouse has it. After the warehouse's scan it reads in transit (`readLateRegistrations`).", "template": "international_not_received"},
     {"wording": "Failed delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},
     {"wording": "In delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_origin_airport"},

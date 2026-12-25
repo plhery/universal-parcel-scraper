@@ -46,9 +46,10 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   // The hand-over to the flight, and the last mile's line haul between its hubs.
   ['WSO05', { en: 'package handover to air transport', stage: 'in_transit' }],
   ['WSD17', { en: 'Inicio de fase de transporte troncal-local.', stage: 'in_transit' }],
-  // The transit country's customs letting the parcel out, the day after the flight from China, and the
-  // gateway's release to the destination country, an hour before the landing there.
+  // The transit country's customs letting the parcel out, the day after the flight from China, the way through
+  // that country, and the gateway's release to the destination country, an hour before the landing there.
   ['CD001', { en: 'Salida de Aduana', stage: 'in_transit' }],
+  ['WSI01', { en: 'International Transit', stage: 'in_transit' }],
   ['WSO111', { en: 'International Gateway released', stage: 'in_transit' }],
   // The destination's customs, then its release of the parcel or the last mile's pickup of it there.
   ['CD01', { en: 'in customs clearance', stage: 'customs' }],
