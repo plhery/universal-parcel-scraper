@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -110,7 +111,7 @@ export function parseVeho(payload: unknown, rawNumber: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: events[0]!.description,
     last_update: events[0]!.time ?? null,
-    ...(stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : estimate(order, pkg.row)),
+    ...(stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : estimate(order, pkg.row, zone, stage, events[0]!.provider_code!)),
     ...(delivered ? { delivered_at: delivered.time } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(pkg.id !== number ? { canonical_tracking_number: pkg.id } : {}),
@@ -120,18 +121,28 @@ export function parseVeho(payload: unknown, rawNumber: string): CarrierResult {
   };
 }
 
+// Operations beside which the tracker names no day, but says an updated date and window will follow.
+const DAY_TO_FOLLOW = new Set(['PackageDelayed', 'PackageHadDeliveryIssue']);
+
 /**
  * The package's delivery window once it has one, else the order's date: an estimated or
- * expected day, or a delay for which Veho names no new day.
+ * expected day, or a delay for which Veho names no new day. The tracker tells the window only of a
+ * package out for delivery, and the order's date before: a window of a day before that date, or beside
+ * a delay, is an earlier round's.
  */
-function estimate(order: Record<string, unknown>, pkg: Record<string, unknown>): Pick<CarrierResult,
-  'expected_delivery' | 'expected_delivery_from' | 'expected_delivery_withdrawn'> {
+function estimate(order: Record<string, unknown>, pkg: Record<string, unknown>, zone: string, stage: Stage | undefined, newest: string):
+Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from' | 'expected_delivery_withdrawn'> {
+  if (stage === 'in_transit' && DAY_TO_FOLLOW.has(newest)) return { expected_delivery: null, expected_delivery_withdrawn: true };
   const window = isRecord(pkg.deliveryTimeWindow) ? pkg.deliveryTimeWindow : {};
   const [from, to] = [instant(window.startsAt), instant(window.endsAt)];
-  if (from && to && Date.parse(from) < Date.parse(to)) return { expected_delivery_from: from, expected_delivery: to };
+  const round = from && to && Date.parse(from) < Date.parse(to) ? { expected_delivery_from: from, expected_delivery: to } : null;
+  if (round && stage === 'out_for_delivery') return round;
   const info = isRecord(order.deliveryDateInfo) ? order.deliveryDateInfo : {};
   if (info.dateType === 'Delayed') return { expected_delivery: null, expected_delivery_withdrawn: true };
   const parts = typeof info.date === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(info.date);
-  const day = parts ? calendarDay(Number(parts[1]), Number(parts[2]), Number(parts[3])) : null;
-  return { expected_delivery: day && (info.dateType === 'Estimated' || info.dateType === 'Expected') ? day : null };
+  const date = parts ? calendarDay(Number(parts[1]), Number(parts[2]), Number(parts[3])) : null;
+  const day = info.dateType === 'Estimated' || info.dateType === 'Expected' ? date : null;
+  // The tracker reads a package without a time zone on New York's clock.
+  const roundDay = round && DateTime.fromMillis(Date.parse(round.expected_delivery), { zone: zone || 'America/New_York' }).toISODate();
+  return round && !(day && roundDay && roundDay < day) ? round : { expected_delivery: day };
 }

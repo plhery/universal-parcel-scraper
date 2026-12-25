@@ -134,6 +134,28 @@ describe('Veho parser', () => {
     expect(done.expected_delivery_withdrawn).toBeUndefined();
   });
 
+  it('tells no earlier round\'s window once the package is back at a facility, and no day after a delay until its next step', () => {
+    const at = (operation: string, edit: (order: ReturnType<typeof fixture>['data']['order']) => void = () => {}, message: string | null = null) =>
+      parseVeho(changed(order => {
+        order.packages[0].eventLog.splice(0, 2);
+        order.packages[0].eventLog.unshift({ operation, timestamp: '2026-03-05T02:00:00.000Z', message, facility: null });
+        order.packages[0].deliveryTimeWindow = { startsAt: '2026-03-04T17:00:00.000Z', endsAt: '2026-03-05T01:00:00.000Z' };
+        edit(order);
+      }), NUMBER);
+    const window = { expected_delivery_from: '2026-03-04T17:00:00Z', expected_delivery: '2026-03-05T01:00:00Z' };
+    const back = at('PackageArrivedAtFacility');
+    expect(back).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-03-06' });
+    expect(back.expected_delivery_from).toBeUndefined();
+    // The window of the order's own day stands, on the package's clock, and so does one without a date beside it.
+    expect(at('PackageArrivedAtFacility', order => { order.deliveryDateInfo.date = '2026-03-04'; })).toMatchObject(window);
+    expect(at('PackageArrivedAtFacility', order => { order.deliveryDateInfo = null; })).toMatchObject(window);
+    expect(at('pickedUpFromVeho')).toMatchObject({ current_stage: 'out_for_delivery', ...window });
+    const withdrawn = { current_stage: 'in_transit', expected_delivery: null, expected_delivery_withdrawn: true };
+    expect(at('PackageArrivedAtFacility', order => { order.deliveryDateInfo.dateType = 'Delayed'; })).toMatchObject(withdrawn);
+    expect(at('PackageDelayed')).toMatchObject(withdrawn);
+    expect(at('PackageHadDeliveryIssue', () => {}, 'Weather')).toMatchObject(withdrawn);
+  });
+
   it('keeps an operation the tracker does not name without a stage, drops repeats and caps the history', () => {
     const row = (operation: string, timestamp: string) => ({ operation, timestamp, message: null, facility: null });
     const unnamed = parseVeho(changed(order => { order.packages[0].eventLog = [row('syntheticOperation', '2026-03-02T09:15:00.000Z')]; }), NUMBER);

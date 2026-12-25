@@ -52,7 +52,10 @@ A delay, for the weather included, is in transit. An operation the tracker does 
 "Update received" without a stage.
 
 The delivery window is given once the package has one, else the order's estimated or expected
-day. A delay for which Veho names no new day withdraws the estimate.
+day. A delay for which Veho names no new day withdraws the estimate, and so does a package delayed
+or an issue on its round that leaves it on its way: the tracker then says an updated date and
+window will follow. Before the package is out for delivery, a window of a day before the order's
+date is an earlier round's, and the date is given.
 
 ## Numbers
 
