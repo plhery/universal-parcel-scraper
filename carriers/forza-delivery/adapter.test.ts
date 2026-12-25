@@ -134,6 +134,8 @@ describe('Forza Delivery tracking adapter', () => {
       ['21', 'Recibido En Express Center', 'accepted'], ['1', 'Solicitado', 'registered']]);
     expect(counter).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'COD pagado' });
     expect(JSON.stringify(counter)).not.toContain('SAMPLE SENDER');
+    // The name can be missing after "Recibido de", which then says nothing.
+    expect(history([21, 'Recibido En Express Center', 'Recibido En Express Center, Recibido de ']).last_status_text).toBe('Recibido En Express Center');
     // Left in the drop box, and moved to a counter after the round. A drop box after a move is no delivery.
     const box = history([51, 'Depositado en buzón'], [21, 'Recibido En Express Center'], [20, 'Traslado a Express Center'], [4, 'En ruta'],
       [51, 'Depositado en buzón', 'Depositado en buzón, Depositado en buzón'], [21, 'Recibido En Express Center'], [15, 'Generado']);

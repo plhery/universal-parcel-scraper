@@ -26,8 +26,8 @@ const MAX_ROWS = 500;
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden|Request Rejected)|_cf_chl_opt|cf-turnstile|AwsWafIntegration|awswaf\.com|g-recaptcha|hcaptcha/i;
 // Who took or signed for the parcel, and anything after it.
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\b|recibe\s*:)[\s\S]*$/iu;
-// Who handed a parcel in at an Express Center: the sender, whose name is not kept.
-const HANDED_IN = /\s*[,;:.\-–]?\s*\brecibid[oa] de\s[\s\S]*$/iu;
+// Who handed a parcel in at an Express Center: the sender, whose name is not kept. The reply can leave the name out.
+const HANDED_IN = /\s*[,;:.\-–]?\s*\brecibid[oa] de(?:\s[\s\S]*)?$/iu;
 // The name in that clause, up to the punctuation or the phone number after it.
 const SIGNER = /\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\s|recibe\s*:)\s*([^,;:.\d]+)/iu;
 
