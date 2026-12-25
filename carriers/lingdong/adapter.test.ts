@@ -295,6 +295,23 @@ describe('Lingdong International tracking adapter', () => {
     expect(result.events).toHaveLength(6);
   });
 
+  it('reads UPS’s delivery in English on Beijing time, under a town, state and US as its Chinese copies are', () => {
+    const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+    const details = payload[0]!.data[0]!.trackDetails;
+    const row = (content: string, location: string, date: string) => ({ ...details[0]!, track_content: content, track_kind: '',
+      track_location: location, track_date: date, track_createdate: '2026-03-07 08:05:00' });
+    // Read on the town's clock, the delivery came 13 hours late, the morning after the round.
+    details.unshift(
+      row('Delivered, DELIVERED', 'HARRISBURG, PA, US', '2026-03-07 04:51:08'),
+      row('Out for Delivery, Out For Delivery Today', 'Harrisburg, PA, United States', '2026-03-06 22:20:10'));
+    const result = dateLocalClocks('lingdong', parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-08T00:00:00Z'))!);
+    expect(result.events!.slice(0, 3).map(({ time, time_zone, description, stage }) => [time, time_zone, description, stage])).toEqual([
+      ['2026-03-07T04:51:08+08:00', undefined, 'Delivered, DELIVERED', 'delivered'],
+      ['2026-03-06T22:20:10+08:00', undefined, 'Out for Delivery, Out For Delivery Today', 'out_for_delivery'],
+      ['2026-03-04T21:58:03+08:00', undefined, 'Shipment departed from facility', 'in_transit'],
+    ]);
+  });
+
   it('reads USPS’s rows, with its sentence or not, and the way back to the sender after a return as the return', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;

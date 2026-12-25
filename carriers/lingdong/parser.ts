@@ -10,8 +10,11 @@ import { isLingdongArrivalForecast, isLingdongFlightBooked, lingdongShown, lingd
 export const PROVIDER = 'Lingdong International';
 export const LINGDONG_ORIGIN = 'http://tms.lingdong56.com:8082';
 
-// UPS's scan at its town and state, as the tracker copies it in Chinese ("EXAMPLE TOWN,PA,US").
+// UPS's scan at its town and state, as the tracker copies it in Chinese ("EXAMPLE TOWN,PA,US"). UPS's delivery comes in
+// English under a place of that shape too, on Beijing time as its other English rows.
 const UPS_TOWN = /^[^,]+,\s*[A-Z]{2},\s*US$/;
+const isUpsChineseCopy = ({ content, location }: HualeiRow): boolean =>
+  isHualeiUpsRow(content) || (/\p{Script=Han}/u.test(content) && UPS_TOWN.test(location.trim()));
 // A place in the United States, as UPS's rows name the country in Chinese ("US") and in English ("United States").
 const US_COUNTRY = /(?:^|,)\s*(?:US|United States)$/i;
 const US_ZONES = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu'];
@@ -58,7 +61,7 @@ export const LINGDONG: HualeiTenant = { carrier: 'lingdong', provider: PROVIDER,
   english: (_code, _wording, shown) => lingdongShown(shown), repeats: repeatsLingdongRow, ownNumber: /^SZLD\d{10}$/,
   rowBrand: hualeiDpdRow,
   clock: (row, rows) => uspsClock(row, rows) ?? hualeiGofoFranceClock(row) ?? hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDpdScan(row, rows) || (!USPS_TOWN.test(row.location.trim())
-    && (isHualeiUsPartnerRow(row.content, row.location) || isHualeiUpsRow(row.content) || UPS_TOWN.test(row.location.trim()))) ? 'wall' : hualeiGofoStationClock(row, rows) ?? 'platform'),
+    && (isHualeiUsPartnerRow(row.content, row.location) || isUpsChineseCopy(row))) ? 'wall' : hualeiGofoStationClock(row, rows) ?? 'platform'),
   notice: (_code, wording) => isLingdongFlightBooked(wording) || isLingdongArrivalForecast(wording) };
 
 /** The track interface's reply, or null when it holds no row for the number. */

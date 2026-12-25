@@ -69,10 +69,10 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
 - On a line UPS delivers, the tracker copies each UPS scan twice: in Chinese, as
   [JRT's](../jrt/README.md) does, on UPS's wall clock under the town, its state's code and `US`
   ("EXAMPLE TOWN,PA,US"), and in UPS's English, after UPS's category or not, on Beijing time under
-  the town, state and `United States`. Read on Beijing time, the Chinese copies came 13 hours
-  early. The English row at that town whose instant shows the Chinese row's wall clock on a US clock
-  is that scan, kept once in English. A Chinese row without one shows UPS's English and keeps its
-  wall clock, which its town dates.
+  the town, state and `United States`, or `US` alone for the delivery. Read on Beijing time, the
+  Chinese copies came 13 hours early. The English row at that town whose instant shows the Chinese
+  row's wall clock on a US clock is that scan, kept once in English. A Chinese row without one shows
+  UPS's English and keeps its wall clock, which its town dates.
 
 ## Limitations
 
