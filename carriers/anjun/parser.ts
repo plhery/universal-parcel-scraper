@@ -341,7 +341,7 @@ export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierRe
 }
 
 /** The result of either lookup's scans, without repeats, newest first. */
-function history(scans: readonly { key: string; event: CarrierEvent }[], country: string, details: Details = {}): CarrierResult {
+function history(scans: readonly { key: string; event: CarrierEvent }[], country: string, { signed_by: signer, ...details }: Details = {}): CarrierResult {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const scan of scans) {
@@ -365,6 +365,7 @@ function history(scans: readonly { key: string; event: CarrierEvent }[], country
     expected_delivery: null,
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...details,
+    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

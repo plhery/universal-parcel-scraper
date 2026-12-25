@@ -152,6 +152,18 @@ describe('Anjun HTTP adapter', () => {
     expect(viewerText(result)).not.toMatch(/Sample (?:Courier|Person)/);
   });
 
+  it('names who took the parcel only while it stands delivered', () => {
+    const after = (stateCode: string, status: string) => parseAnjun(changed('delivered', (rows) => {
+      rows.unshift({ ...rows[0]!, stateCode, status, remark: null, date: '2026-03-15 10:00:00', operateUserName: null });
+    }), DELIVERED);
+    for (const [code, status, stage] of [['to_be_delivered', 'Objeto saiu para entrega ao destinatário', 'out_for_delivery'],
+      ['delivery_failed', 'A entrega falhou', 'failed_attempt']] as const) {
+      const moved = after(code, status);
+      expect(moved.current_stage).toBe(stage);
+      expect(moved).not.toHaveProperty('signed_by');
+    }
+  });
+
   it('names the courier of the newest round, not the one who collected the parcel from its sender', () => {
     const named = (names: Record<number, unknown>) => parseAnjun(changed('delivered', (rows) => {
       rows.forEach((row, index) => { row.operateUserName = names[index] ?? null; });
