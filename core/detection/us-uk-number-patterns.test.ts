@@ -329,8 +329,18 @@ describe('FedEx Ground Economy numbers', () => {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['usps', 'nz-post'] });
       expect(checksumRejections(number)).toEqual([{ carrier: 'fedex', rule: 'fedex-ground-economy', checksum: 'fedex-ground-economy' }]);
     }
-    for (const number of ['61399999999900000010', '61209999999900000010', '9261299999999900000010']) {
+    for (const number of ['61399999999900000010', '61209999999900000010']) {
       expect(detectCarrierMatch(number).candidates).not.toContain('fedex');
+    }
+  });
+
+  it('suggests FedEx last for the number behind its 92, which USPS and DHL eCommerce print too', () => {
+    const label = '9261299999999900000010';
+    expect(detectCarrierMatch(label)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['usps'] });
+    expect(detectCarrierMatch(label).candidates).toContain('fedex');
+    expect(recognitionCandidates(label, { phase: 'browser' }).map(({ carrier }) => carrier)).toContain('fedex');
+    for (const other of ['9261299999999900000011', '9261309999999900000019', '9205599999999900000010']) {
+      expect(detectCarrierMatch(other).candidates, other).not.toContain('fedex');
     }
   });
 });

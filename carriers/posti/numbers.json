@@ -37,9 +37,11 @@
         "candidates": [
           "posti",
           "swiss-post-cargo",
+          "dachser",
           "postnord",
           "usps",
           "nz-post",
+          "dhl-ecommerce-nl",
           "dsv",
           "matkahuolto"
         ]
@@ -108,9 +110,11 @@
         "candidates": [
           "posti",
           "swiss-post-cargo",
+          "dachser",
           "postnord",
           "usps",
           "nz-post",
+          "dhl-ecommerce-nl",
           "dsv",
           "matkahuolto"
         ]

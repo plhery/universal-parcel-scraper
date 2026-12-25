@@ -153,6 +153,12 @@
       "id": "dhl-ecommerce-nl-3sabcm",
       "pattern": "^3SABCM\\d{9}$",
       "confidence": "high"
+    },
+    {
+      "id": "dhl-ecommerce-nl-sscc",
+      "pattern": "^00\\d{18}$",
+      "confidence": "low",
+      "checksum": "sscc"
     }
   ]
 }

@@ -58,6 +58,7 @@ const LINKS: Array<[carrier: CarrierId, kept: string, link: string]> = [
   ['e24metro-ca', '0A0B0C0D0E0F01', 'https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en&param1=0A0B0C-0D0E0F01'],
   ['ecoscooting', 'ESP00000123400000000001', 'https://ecoscooting.com/tracking/CNESP00000123400000000001'],
   ['ecoscooting', 'PRT00000001234000000001', 'https://ecoscooting.com/tracking/CNPRT00000001234000000001'],
+  ['fedex', '9261299999999900000010', 'https://www.fedex.com/fedextrack/?trknbr=61299999999900000010'],
   ['energia-tk', '0000000001', 'https://nrg-tk.pro/client/tracking/#000-0000001'],
   ['energia-tk', '00000000001R', 'https://nrg-tk.pro/client/tracking/#0000-0000001R'],
   ['eurodis', '0000000000001', 'https://eurodis.com/track-trace'],

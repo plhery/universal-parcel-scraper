@@ -1,13 +1,14 @@
 import { validateDachserTrackingUrl } from '../../core/catalog/urls.js';
 export { validateDachserTrackingUrl } from '../../core/catalog/urls.js';
 import { DateTime } from 'luxon';
-import { lookupBudget, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { InputRequiredError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { dachserSscc, fetchShipmentpointer } from './shipmentpointer.js';
 import { eventLabel, plainText, shipmentStatus } from './status.js';
 
 const DACHSER_HOST = 'customeriberia.dachser.com';
@@ -149,6 +150,12 @@ export class DachserTracker {
     this.#userAgent = userAgentOf(userAgent);
   }
 
+  /** A consignment anywhere in Dachser's network, by the SSCC on its label. */
+  fetchSscc(sscc: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const { signal, remainingMs } = lookupBudget(context, this.timeoutMs);
+    return fetchShipmentpointer(sscc, { signal, remainingMs, fetcher: this.#fetcher, userAgent: this.#userAgent });
+  }
+
   async fetch(trackingNumber: string, trackingUrl: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const url = dachserApiUrl(trackingUrl, trackingNumber);
     const budget = lookupBudget(context, this.timeoutMs);
@@ -201,11 +208,14 @@ export const adapter: AdapterFactory = (environment) => {
     id: 'dachser',
     steps: ['direct'],
     track: async (input, context) => {
+      const sscc = input.trackingUrl ? null : dachserSscc(input.number);
+      if (sscc) return tracker.fetchSscc(sscc, context);
       if (!input.trackingUrl) {
         throw new InputRequiredError(PROVIDER, 'its complete tracking URL',
           'Dachser tracking requires its complete tracking URL');
       }
       return tracker.fetch(input.number, input.trackingUrl, context);
     },
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetchSscc(dachserSscc(number)!, context), () => dachserSscc(number) !== null),
   };
 };

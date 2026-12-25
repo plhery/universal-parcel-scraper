@@ -23,6 +23,7 @@
         "candidates": [
           "usps",
           "dhl-ecommerce",
+          "fedex",
           "austrian-post",
           "estafeta"
         ]

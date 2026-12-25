@@ -15,7 +15,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"hermes":{"trackingSearchUrl":"https://myhes.de/","helpUrl":"https://www.myhes.de/de/faq"}',
   '"spring-gds":{"trackingSearchUrl":"https://postnl.post/track","helpUrl":"https://www.postnl.nl/en/customer-service/"}',
   '"postlogistics":{"trackingSearchUrl":"https://tt.swisspost-cargo.com/public/trackandtrace/","helpUrl":"https://www.swisspost-cargo.com/ch-de/hilfe-und-kontakt"}',
-  '"dachser":{"helpUrl":"https://www.dachser.es/es/contacto-275"}',
+  '"dachser":{"trackingSearchUrl":"https://elogistics.dachser.com/shp2s/","helpUrl":"https://www.dachser.es/es/contacto-275"}',
   '"dhl":{"trackingSearchUrl":"https://www.dhl.de/en/privatkunden/dhl-sendungsverfolgung.html","helpUrl":"https://www.dhl.de/de/privatkunden/hilfe-kundenservice/sendungsverfolgung/probleme-loesungen.html"}',
   '"dhl-ecommerce":{"trackingSearchUrl":"https://www.dhl.com/ch-en/home/tracking.html","helpUrl":"https://webtrack.dhlecs.com/support/customer-service"}',
   '"ups":{"trackingSearchUrl":"https://www.ups.com/track","helpUrl":"https://www.ups.com/gb/en/support/contact-us"}',

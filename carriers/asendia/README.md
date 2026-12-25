@@ -109,6 +109,8 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   leaves them out over HTTP and asks the portal in the browser phase, where a parcel shown
   without scans counts as known. The rules are low: GLS Italy's two letters and nine digits
   share the AW layout, and GLS Italy is asked first, over HTTP.
+- Fourteen digits starting `925` are a low suggestion too, asked at the portal alone: Asendia prints them
+  on parcels it sends within Europe, and they share their length with DPD's and SEUR's numbers.
 - eBay International Shipping's `EEUS`, nine digits, the destination's country code and a
   digit are a low suggestion with DHL eCommerce: A1 answers some and DHL eCommerce's tracker
   others. eBay's `ESUS` numbers are [Easyship](../easyship/README.md) shipment ids, whose

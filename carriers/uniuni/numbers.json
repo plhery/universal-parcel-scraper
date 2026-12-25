@@ -362,8 +362,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "uniuni",
-          "neighbour-express"
+          "neighbour-express",
+          "uniuni"
         ]
       },
       "note": "Made-up number in the layout of a Canadian shipper's reference, N, two digits, T, a digit, D and ten digits, which UniUni's own tracker lists with a cross-border shipper's notice and Neighbour Express's shipment route lists with its first row. No public page shows one. Its serial sits far beyond the range in use."
@@ -378,8 +378,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "uniuni",
-          "neighbour-express"
+          "neighbour-express",
+          "uniuni"
         ]
       },
       "note": "Made-up number in a Canadian shipper's reference layout with E where others carry T: N, two digits, E, a digit, D and ten digits. UniUni's tracker and Neighbour Express's shipment route both list such references through delivery. No public page shows one. Its serial sits far beyond the range in use."

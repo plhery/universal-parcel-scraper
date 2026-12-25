@@ -1,16 +1,30 @@
 # Dachser
 
-Covers Dachser's **Customer Iberia** portal only: the public shipment detail page that Spanish
-and Portuguese consignees receive a link to. The user must paste that complete link — its
-query parameters are the access key, and the number alone can't be looked up. No detection
-rule.
+Two public services, by what the user holds:
+
+- the SSCC on the label (`00` and eighteen digits, or the eighteen alone): the **shipmentpointer**
+  of Dachser's European network, with the current status and no history;
+- the complete link Spanish and Portuguese consignees receive: the detail page of the **Customer
+  Iberia** portal, with the history. The link's query parameters are the access key.
+
+An SSCC names its shipper, not its carrier, so detection only suggests Dachser for one and
+recognition asks the shipmentpointer. No rule claims Dachser's consignment numbers.
 
 ## How it works
 
-1. `direct`: `GET https://customeriberia.dachser.com/api/utilidades/seguimiento-publico/detalle`
+1. `direct`, for an SSCC without a link: `GET https://elogistics.dachser.com/shpdl/?l=de_DE&c=18&n=<SSCC>`,
+   the direct link its [help page](https://elogistics.dachser.com/help/en/shp.html) documents
+   (`c` is the kind of reference: 18 the SSCC, 10 any, which the link a reader opens uses). The page is an Apache Wicket one:
+   the first reply is a form its script fills in with the browser's details, on a new session.
+   The adapter posts that form (`wicket/page?1-1.-postback-postback`) and reads the link again
+   with the session's cookies.
+   - "No consignments have been found for your entry" is not-found. A page with neither that
+     sentence nor a consignment is a schema error.
+   - The reference is an exact one, and the page writes the consignment's own SSCCs.
+2. `direct`, with a link: `GET https://customeriberia.dachser.com/api/utilidades/seguimiento-publico/detalle`
    with the pasted URL's query string reused verbatim — only the path is rewritten, so no
    access parameter is dropped or reordered. The HTML page calls this same JSON endpoint.
-   - Without a URL the factory raises `InputRequiredError`.
+   - Any other number without a link raises `InputRequiredError`.
    - 404 is not-found.
    - HTTP 500 is not-found only on the exact null-result signature: `code: ERR_APP_500`, the
      detail API's `path`, and a message naming `resultadoDetExp` and `null`. Every other 500
@@ -47,6 +61,18 @@ rule.
   the signature and internal per-event notes are not. The script shows a weight (`peso`) without
   its unit, so it is not read either.
 
+### Shipmentpointer
+
+- The status is read from its icon's name, the same in every language, as the help page lists
+  them: delivered, in distribution (out for delivery), inbound (handled at a depot), outbound
+  (main carriage), not delivered (waiting for an appointment, refused, wrong address) and cancelled.
+  "No status" is a consignment announced only. The English words are the fallback.
+- The German page is asked for, as its `dd.MM.yyyy HH:mm` can't be misread; `Accept-Language: en`
+  still gives English labels. The clock is the depot's, by the country "Via" names, else Germany's.
+- "Info" names who signed for a delivered consignment. On any other status it is not read.
+- The consignee's postcode is masked on the page and is not read, nor are the order and
+  delivery-note numbers.
+
 ## Limitations
 
 - An unknown shipment or wrong link reads as not-found only some of the time. Dachser's server
@@ -58,22 +84,11 @@ rule.
 - Needles are masculine singular ("registrado", "aceptado"): "expedición registrada" falls to
   the neutral update, and "expedición recogida" hits `ready_for_pickup` before `accepted`.
   Fixing it needs a real capture showing which forms Dachser sends.
-- A number alone has no direct answer, though universal providers follow Dachser's SSCCs.
-
-## Leads
-
-Dachser's European [shipmentpointer](https://elogistics.dachser.com/help/en/shp.html) finds a
-consignment by its SSCC (NVE), consignment, order or delivery-note number, without login or
-CAPTCHA. It is an Apache Wicket page on `https://elogistics.dachser.com/shp2s/`: load it, post its
-browser-info form (`wicket/page?1-1.-postback-postback`), then post the search form's Ajax action
-(`IndexPage?<page>-<render>.0-mainPanel-searchPanel-searchBox-form-search`, field
-`searchReference:unit:textfield`, headers `Wicket-Ajax: true` and `Wicket-Ajax-BaseURL`). The XML
-reply holds the current status, the transport, the consignment number, the order date, the
-consignee's masked postcode, the weight and the references; an unknown number answers "No
-consignments have been found for your entry". The shape of its history is unseen: only a
-consignment with "No status available" was looked up.
+- The shipmentpointer keeps a consignment for some months and shows its current status alone:
+  the answer is `summary_only`, one scan at the depot it names.
 
 ## Testing
 
 `npm run test:carriers:live -- carriers/dachser` (no env vars). It sends a
-made-up number and hash and accepts either the null-result not-found or the generic 500.
+made-up number and hash and accepts either the null-result not-found or the generic 500, and a
+made-up SSCC, which the shipmentpointer doesn't find.

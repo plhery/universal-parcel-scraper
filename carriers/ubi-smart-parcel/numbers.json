@@ -234,8 +234,10 @@
           "team-global-express",
           "ubi-smart-parcel",
           "swiss-post-cargo",
+          "dachser",
           "usps",
           "nz-post",
+          "dhl-ecommerce-nl",
           "dsv"
         ]
       },

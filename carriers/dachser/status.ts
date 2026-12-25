@@ -82,6 +82,28 @@ export function shipmentStatus(rawStatus: unknown, hasEvents: boolean): {
   return { status: 'unknown', text: 'Tracking update unavailable' };
 }
 
+/**
+ * The shipmentpointer's status icons, named by its help page: they are the same in every language.
+ * `inbound` is a consignment being handled at a depot, `outbound` one in main carriage, and
+ * `not_delivered` one not yet out for delivery or refused, such as when the consignee must be called first.
+ */
+const POINTER_ICONS: readonly (readonly [RegExp, Stage])[] = [
+  [/^not_delivered/, 'exception'], [/^cancel/, 'exception'], [/^delivered/, 'delivered'], [/^in_distr/, 'out_for_delivery'],
+  [/^(?:inbound|outbound)/, 'in_transit'],
+];
+
+/** The stage of the shipmentpointer's current status, by its icon, else by its English words. */
+export function pointerStage(icon: string, wording: string): Stage {
+  if (/\bno status\b/i.test(wording)) return 'registered';
+  return POINTER_ICONS.find(([pattern]) => pattern.test(icon))?.[1] ?? eventRule(wording)?.stage ?? 'in_transit';
+}
+
+export function pointerStatus(stage: Stage): CarrierResult['status'] {
+  if (stage === 'delivered' || stage === 'out_for_delivery' || stage === 'exception') return stage;
+  if (stage === 'failed_attempt' || stage === 'returned') return 'exception';
+  return stage === 'registered' ? 'pending' : 'in_transit';
+}
+
 /** The stage of each English wording a rule gives a stored event. */
 const STAGE_BY_LABEL = new Map(EVENT_RULES.map((rule) => [normalizeStatusWording(rule.description), rule.stage]));
 
@@ -91,6 +113,6 @@ const STAGE_BY_LABEL = new Map(EVENT_RULES.map((rule) => [normalizeStatusWording
  * not keep the wording its neutral update replaced.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => STAGE_BY_LABEL.get(wording) ?? eventRule(wording)?.stage,
+  stage: (code, wording) => POINTER_ICONS.find(([pattern]) => code !== null && pattern.test(code.toLowerCase()))?.[1] ?? STAGE_BY_LABEL.get(wording) ?? eventRule(wording)?.stage,
   gaps: [],
 };

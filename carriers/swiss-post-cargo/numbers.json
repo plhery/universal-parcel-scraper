@@ -31,8 +31,10 @@
         "confidence": "low",
         "candidates": [
           "swiss-post-cargo",
+          "dachser",
           "usps",
           "nz-post",
+          "dhl-ecommerce-nl",
           "dsv"
         ]
       },
@@ -73,8 +75,10 @@
         "confidence": "low",
         "candidates": [
           "swiss-post-cargo",
+          "dachser",
           "usps",
           "nz-post",
+          "dhl-ecommerce-nl",
           "dsv"
         ]
       },
@@ -98,8 +102,10 @@
         "confidence": "low",
         "candidates": [
           "swiss-post-cargo",
+          "dachser",
           "usps",
           "nz-post",
+          "dhl-ecommerce-nl",
           "dsv"
         ]
       },

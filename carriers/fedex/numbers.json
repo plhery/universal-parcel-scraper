@@ -1422,6 +1422,25 @@
         "confidence": "none"
       },
       "note": "Open-source project example, not a real shipment. Full label barcode rather than the number a user types. The source attributes it to FedEx; no rule matches this shape."
+    },
+    {
+      "number": "9261299999999900000010",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-25",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "usps",
+          "dhl-ecommerce",
+          "fedex",
+          "austrian-post",
+          "estafeta"
+        ]
+      },
+      "note": "Made-up Ground Economy barcode: the USPS channel 92 in front of the twenty-digit FedEx number."
     }
   ]
 }

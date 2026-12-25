@@ -154,6 +154,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "cttyex": 953,
   "cyprus-post": 60,
   "d-express": 819,
+  "dachser": 553,
   "dai-post": 62,
   "danniao": 542,
   "danske-fragtmaend": 873,

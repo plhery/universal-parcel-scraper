@@ -1995,6 +1995,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'dsv', number: 'ZZ99999999',
     route: /^https:\/\/www\.dsv\.com\/mydsv\/tracking-public\/?\?refNumber=ZZ99999999(?:&|$)/,
     marker: /Welcome to DSV Tracking|Shipment not found/, renderTimeoutMs: 20_000 },
+  // Its first page posts the browser's details, then the same address answers; an unknown reference gets a notice that leaves it out.
+  { carrier: 'dachser', number: '00359999999999999997',
+    route: /^https:\/\/elogistics\.dachser\.com\/shpdl\/\S*$/,
+    marker: /No consignments have been found|shipmentpointer/i, renderTimeoutMs: 20_000 },
   // The server renders the shipment into the page; an unknown waybill gets a notice that leaves the number out.
   { carrier: 'go-express', number: '999999999999',
     route: /^https:\/\/www\.general-overnight\.com\/deu_de\/versenden\/sendungsverfolgung\.html\?reference=999999999999$/,

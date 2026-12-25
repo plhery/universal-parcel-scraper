@@ -52,11 +52,11 @@
     ],
     "recognition": {
       "rank": 675,
-      "pattern": "^(?!(?:AW|BOOM)\\d{9}$)[A-Z0-9]+$"
+      "pattern": "^(?!(?:(?:AW|BOOM)\\d{9}|925\\d{11})$)[A-Z0-9]+$"
     },
     "browserRecognition": {
       "rank": 675,
-      "pattern": "^(?:AW|BOOM)\\d{9}$"
+      "pattern": "^(?:(?:AW|BOOM)\\d{9}|925\\d{11})$"
     },
     "localClocks": true,
     "browser": true
@@ -146,6 +146,11 @@
     {
       "id": "asendia-8",
       "pattern": "^BOOM\\d{9}$",
+      "confidence": "low"
+    },
+    {
+      "id": "asendia-9",
+      "pattern": "^925\\d{11}$",
       "confidence": "low"
     }
   ]

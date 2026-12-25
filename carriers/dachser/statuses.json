@@ -13,6 +13,12 @@
     { "wording": "llegada / arrived / inbound", "language": "mul", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-09-10", "note": "Reported as 'Shipment arrived at a Dachser facility'." },
     { "wording": "recogido / aceptado / picked up / accepted", "language": "mul", "stage": "accepted", "confirmedBy": "fixture", "firstSeen": "2026-09-10", "note": "" },
     { "wording": "registrado / creado / announced / registered / information received", "language": "mul", "stage": "registered", "confirmedBy": "fixture", "firstSeen": "2026-09-10", "note": "" },
+    { "code": "delivered", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The shipmentpointer's icon, the same in every language." },
+    { "code": "in_distribution", "wording": "In distribution", "language": "en", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-12-25", "note": "Out with the driver, by the shipmentpointer's help page." },
+    { "code": "inbound", "wording": "Inbound", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-25", "note": "Handled at a depot." },
+    { "code": "outbound", "wording": "Outbound", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-25", "note": "In main carriage between depots." },
+    { "code": "not_delivered", "wording": "Not delivered", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-25", "note": "Not brought yet: the consignee must be called first, refused it, or the address is wrong." },
+    { "code": "cancelled", "wording": "Cancelled", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-25", "note": "" },
     { "wording": "any other event wording", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "Reported as 'Dachser tracking update'; the raw Spanish wording is not retained." }
   ]
 }

@@ -45,6 +45,12 @@
   ],
   "portal": {
     "url": "https://www.fedex.com/fedextrack/?trknbr={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^92((?:612|748)9\\d{16})$",
+        "number": "$1"
+      }
+    ],
     "searchUrl": "https://www.fedex.com/en-ch/tracking.html",
     "helpUrl": "https://www.fedex.com/customer-support/en-ch",
     "canaryUrl": "https://www.fedex.com/fedextrack/",
@@ -152,6 +158,12 @@
       "pattern": "^(?:612|748)9\\d{16}$",
       "confidence": "high",
       "checksum": "fedex-ground-economy"
+    },
+    {
+      "id": "fedex-ground-economy-label",
+      "pattern": "^92(?:612|748)9\\d{16}$",
+      "confidence": "low",
+      "checksum": "usps"
     }
   ]
 }

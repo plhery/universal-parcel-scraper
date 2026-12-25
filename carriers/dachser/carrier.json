@@ -8,7 +8,25 @@
   "region": {
     "countries": [
       "ES",
-      "PT"
+      "PT",
+      "DE",
+      "FR",
+      "AT",
+      "BE",
+      "CH",
+      "CZ",
+      "DK",
+      "GB",
+      "HU",
+      "IE",
+      "IT",
+      "LU",
+      "NL",
+      "NO",
+      "PL",
+      "RO",
+      "SE",
+      "SK"
     ]
   },
   "brand": {
@@ -22,6 +40,7 @@
     "requirements": [
       {
         "field": "trackingUrl",
+        "whenTrackingNumber": "^(?!(?:00)?\\d{18}$).*$",
         "validator": "dachserCapabilityUrl",
         "label": "Dachser tracking URL",
         "type": "url",
@@ -31,43 +50,57 @@
     ],
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 553
+    }
   },
   "capabilities": [
     "history",
+    "location",
+    "provider_code",
     "eta",
     "receiver_name",
     "receiver_address",
-    "sender_name"
+    "signed_by",
+    "sender_name",
+    "weight"
   ],
   "portal": {
+    "url": "https://elogistics.dachser.com/shpdl/?l=en_GB&c=10&n={trackingNumber}",
+    "searchUrl": "https://elogistics.dachser.com/shp2s/",
     "helpUrl": "https://www.dachser.es/es/contacto-275",
     "canaryUrl": "https://customeriberia.dachser.com/customerarea/",
     "shows": [
       "status",
       "history",
+      "location",
       "eta",
+      "weight",
       "sender_name",
       "recipient_name",
       "recipient_address",
       "recipient_contact",
-      "signature"
+      "signature",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
+      "location",
       "eta",
+      "provider_code",
+      "weight",
       "recipient_name",
       "recipient_address",
-      "sender_name"
+      "sender_name",
+      "signatory"
     ],
     "discarded": [
       "recipient_contact",
       "signature"
     ],
-    "unavailable": [
-      "location"
-    ]
+    "unavailable": []
   },
   "links": [
     {
@@ -78,7 +111,22 @@
         "numeroUnico"
       ],
       "keepsCapabilityUrl": true
+    },
+    {
+      "domains": [
+        "elogistics.dachser.com"
+      ],
+      "params": [
+        "n"
+      ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "dachser-sscc",
+      "pattern": "^00\\d{18}$",
+      "confidence": "low",
+      "checksum": "sscc"
+    }
+  ]
 }

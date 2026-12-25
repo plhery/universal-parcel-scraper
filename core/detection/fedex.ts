@@ -41,8 +41,17 @@ export function fedexGroundEconomyUspsNumber(value: string): string | null {
   return isValidFedExGroundEconomyNumber(value) ? `92${value}` : null;
 }
 
+/**
+ * Whether a USPS package identifier is a Ground Economy number's label: the ranges FedEx's own
+ * twenty digits start with, behind the `92`. FedEx's tracker knows the number without the `92`.
+ */
+export function isFedExGroundEconomyLabel(value: string): boolean {
+  return /^92(?:612|748)9\d{16}$/.test(value) && hasGs1CheckDigit(value);
+}
+
 /** The tracking number a whole FedEx label barcode carries, or null. */
 export function fedexBarcodeTrackingNumber(value: string): string | null {
+  if (isFedExGroundEconomyLabel(value)) return value.slice(2);
   if (isValidFedExGround96Barcode(value)) return value.slice(7);
   if (isValidFedEx1DBarcode(value)) return value.slice(22);
   return null;

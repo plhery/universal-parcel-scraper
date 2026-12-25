@@ -1216,12 +1216,6 @@
     "reason": "JJD licence plates issued by DHL's other networks are detected as theirs, most as DHL Paket's. The Iberian portal reads them when the carrier is named."
   },
   {
-    "carrier": "dhl-ecommerce-nl",
-    "pattern": "^00\\d{18}$",
-    "kind": "by_design",
-    "reason": "DHL eCommerce Netherlands tracks shippers' SSCCs, but a valid SSCC names no carrier, so only an explicit choice can reach its tracker."
-  },
-  {
     "carrier": "dhl-ecommerce-pl",
     "pattern": "^JJD",
     "kind": "by_design",

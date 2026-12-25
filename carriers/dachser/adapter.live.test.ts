@@ -21,4 +21,8 @@ describe('Dachser live public tracking', () => {
       expect([404, 500]).toContain((error as { status: number }).status);
     }
   });
+
+  it('does not find a made-up SSCC on the shipmentpointer', async () => {
+    await expect(new DachserTracker().fetchSscc('00359999999999999997')).rejects.toMatchObject({ name: 'NotFoundError' });
+  });
 });

@@ -21,6 +21,8 @@ whose `420` barcodes can carry zeros where the layout expects them, so behind `4
 only suggested, and USPS is selected when its package identifier would be. It also selects
 FedEx for a 20-digit Ground Economy number (formerly SmartPost) starting `6129` or `7489`: a
 USPS package number without its `92` channel, whose check digit passes with the `92` in front.
+Such a number written with its `92` is suggested and asked without it: DHL eCommerce and USPS
+workshare mailers print the same `926129` and `927489` ranges, so it selects no one.
 The adapter does not enforce that check, so a number someone insists on still reaches FedEx.
 The other shapes stay shared: any 22 digits fit Austrian Post, Estafeta and USPS. Without API
 keys, a browser service or a private Chrome it fails at once with

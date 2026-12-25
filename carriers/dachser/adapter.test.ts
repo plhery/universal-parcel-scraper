@@ -125,8 +125,9 @@ describe('Dachser response normalization', () => {
     expect(viewerText(result)).not.toMatch(/ANA EJEMPLO|CALLE INVENTADA/);
   });
 
+  // The location, the icon's code, the weight and who signed come from the shipmentpointer (shipmentpointer.test.ts).
   it('covers every capability declared in carrier.json', () => {
-    expect(capabilities).toEqual(['history', 'eta', 'receiver_name', 'receiver_address', 'sender_name']);
+    expect(capabilities).toEqual(['history', 'location', 'provider_code', 'eta', 'receiver_name', 'receiver_address', 'signed_by', 'sender_name', 'weight']);
     const result = parseDachserTrackingResponse(inTransit(), SHIPMENT_NUMBER);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.expected_delivery).toBe('2026-09-15');
