@@ -93,7 +93,7 @@ describe('whole sentences providers relay', () => {
     'Пратката беше пренасочена. Тя ще бъде обработена според заявката, веднага щом бъде предадена на куриера.',
     'Delivery notice(Last mile courier=Sample. Tracking No.: AB123456789 Tel: 000)', 'Hora estimada de salida 12/18 18:55',
     'Delivery Delay, Local Weather Issue, Sample City, UT 00000', 'Hold at location', 'Collection',
-    'Recipient’s decision: shipment to be picked up in person in DHL ServicePoint',
+    'Recipient’s decision: shipment to be picked up in person in DHL ServicePoint', 'Notification has been sent to recipient',
     "We'll apply your My Account preferences to this parcel delivery",
     'Courier information is expected to be provided at 16:03 on 2026-01-04', 'First Mile Pickup: Carrier starts delivery', 'CARRIER_PICKUP',
     "First Mile Pickup: A courier has been assigned to pick up the goods. The courier's name is Sam Example, and contact information is 00000",
