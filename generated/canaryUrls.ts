@@ -764,6 +764,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"city-runners":"https://cityrunners.net/tracking.html"',
   '"citylink-express":"https://www.citylinkexpress.com/track-your-shipment/"',
   '"citymail":"https://www.citymail.se/spara-paket/"',
+  '"citymail-pk":"https://citymail.com.pk/"',
   '"citypak":"https://track.citypak.lk/"',
   '"citysprint":"https://tracking.citysprint.co.uk/"',
   '"citytrans":"https://www.citytrans.ch/"',

@@ -31483,9 +31483,10 @@
     "selectable": true,
     "timezone": "Asia/Karachi",
     "tracking": {
-      "mode": "link-only",
-      "adapter": null
+      "mode": "automatic",
+      "adapter": "universal"
     },
+    "canaryUrl": "https://citymail.com.pk/",
     "trackingUrlTemplate": "https://citymail.com.pk/",
     "trackingSearchUrl": "https://my.citymail.com.pk/track",
     "linkRules": [],

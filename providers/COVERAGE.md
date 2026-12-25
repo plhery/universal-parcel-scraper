@@ -295,9 +295,6 @@ capability URL, browser service or interactive verification. Dedicated adapters 
 unbound replies, wrong parcel identities and ambiguous multi-piece shipments. Unresolved
 scan clocks remain local. See each [carrier README](../carriers/) for its scope and constraints.
 
-No provider is asked about a CityMail Pakistan parcel, because the carrier refuses automated
-lookups. Its [README](../carriers/citymail-pk/README.md) says what its tracker answers.
-
 ## Method
 
 [scripts/coverage-probe.mjs](../scripts/coverage-probe.mjs) runs adapters and providers independently

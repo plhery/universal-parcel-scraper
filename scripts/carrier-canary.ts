@@ -11,8 +11,8 @@ import type { CarrierId } from '../generated/catalog.js';
 /**
  * Automatic carriers whose front door the probe skips, and why: each was seen
  * answering networks other than the runner's, its carrier no longer runs a
- * site, or it sends a certificate only its adapter trusts. The probe lists them
- * in its summary instead of probing them.
+ * site or refuses automated clients, or it sends a certificate only its adapter
+ * trusts. The probe lists them in its summary instead of probing them.
  */
 export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'aaa-cooper': 'www.aaacooper.com drops connections from outside the Americas and from the runner\'s network; other networks in the United States get its home page',
@@ -20,6 +20,7 @@ export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'asyad-express': 'www.asyadexpress.om answers only Omani networks',
   azerpost: 'www.azerpost.az does not answer connections from data centres in the United States or Europe; a home network gets its tracking page',
   'cargo-expreso': 'cargoexpreso.com does not answer connections from European and American networks; the Internet Archive reaches it',
+  'citymail-pk': 'CityMail\'s tracker warns clients it takes for scripts of legal action, so nothing automated opens its site',
   'correos-cuba': 'www.correos.cu answers only Cuban networks',
   cupost: 'www.cupost.co.kr does not answer connections from European and American networks; the Internet Archive reaches it',
   'dekun-logistics': 'www.dekuncn.com answers networks outside mainland China with its CDN\'s block page (HTTP 403); Chinese networks get its home page',

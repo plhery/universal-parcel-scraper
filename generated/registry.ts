@@ -7542,7 +7542,7 @@ export const REGISTRY: RegistryDefinition = {
     "city-runners": "city-runners",
     "citylink-express": "citylink-express",
     "citymail": "citymail",
-    "citymail-pk": null,
+    "citymail-pk": "universal",
     "citypak": "universal",
     "citysprint": "universal",
     "citytrans": "citytrans",
