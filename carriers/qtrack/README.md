@@ -23,6 +23,8 @@ tracking page asks.
   event's code stages that event. A code QTrack has not shown is kept without a stage.
 - Times keep the offset the API states. Aggregators that list QTrack show these scans an hour
   apart from the API's instants.
+- An event's place is a state's code and a postcode. "BE" before five digits is Berlin and is named so, since Belgium's
+  postcodes have four.
 - A shipment without events is known, with its status alone.
 
 ## Limitations
