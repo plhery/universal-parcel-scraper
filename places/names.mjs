@@ -3,7 +3,8 @@
 // generator runs in Node without a TypeScript build.
 
 const letters = { ß: 'ss', æ: 'ae', Æ: 'ae', ø: 'o', Ø: 'o', œ: 'oe', Œ: 'oe', ł: 'l', Ł: 'l', đ: 'd', Đ: 'd', ı: 'i', þ: 'th', ð: 'd' };
-const german = { ä: 'ae', ö: 'oe', ü: 'ue', Ä: 'ae', Ö: 'oe', Ü: 'ue' };
+// German, Swedish, Danish and Norwegian letters as carriers without them write them: "KOELN", "Koege", "Aalesund".
+const spelledOut = { ä: 'ae', ö: 'oe', ü: 'ue', ø: 'oe', å: 'aa', Ä: 'ae', Ö: 'oe', Ü: 'ue', Ø: 'oe', Å: 'aa' };
 // Halves that only point within a town ("Neustadt/Süd"), not a name of their own.
 const directions = new Set(['nord', 'sud', 'ost', 'west', 'north', 'south', 'east', 'mitte', 'zentrum', 'centre', 'center']);
 
@@ -28,15 +29,15 @@ export function nameKey(name) {
 }
 
 /**
- * Every key a name answers to, including the German transliteration carriers
- * print in capitals ("ZUERICH", "KOELN") and each half of a bilingual name
+ * Every key a name answers to, including the transliteration carriers
+ * print without its letters ("ZUERICH", "KOELN", "Koege") and each half of a bilingual name
  * ("Biel/Bienne"). A half of three Latin letters or fewer, or a direction, is
  * no name.
  * @param {string} name
  * @returns {string[]}
  */
 export function nameKeys(name) {
-  const keys = new Set([nameKey(name), nameKey(name.replace(/[äöüÄÖÜ]/g, (letter) => german[/** @type {keyof typeof german} */ (letter)]))]);
+  const keys = new Set([nameKey(name), nameKey(name.replace(/[äöüøåÄÖÜØÅ]/g, (letter) => spelledOut[/** @type {keyof typeof spelledOut} */ (letter)]))]);
   if (name.includes('/')) {
     for (const part of name.split('/').map(nameKey)) {
       if ((part.length > 3 || /[^a-z0-9 ]/.test(part)) && !directions.has(part)) keys.add(part);

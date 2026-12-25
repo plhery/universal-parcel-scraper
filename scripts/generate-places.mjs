@@ -66,7 +66,7 @@ const CJK_DIVISION = /[省市区县縣區镇鎮乡鄉]$/u;
 // the Distrito Federal until 2016, and Brasília's is the Distrito Federal of Brazil. SF Express
 // writes Zhejiang the old way, Chekiang.
 // Indonesian carriers name the province in Indonesian ("GROBOGAN, JAWA TENGAH"), Dutch ones theirs in Dutch
-// ("Example Village, Noord-Brabant").
+// ("Example Village, Noord-Brabant"), and German ones in German.
 const REGION_ALIASES = {
   'MX.09': ['distrito federal'], 'BR.07': ['distrito federal'], 'CN.02': ['chekiang'],
   'ID.01': ['nanggroe aceh darussalam'], 'ID.04': ['dki jakarta'], 'ID.07': ['jawa tengah'], 'ID.08': ['jawa timur'],
@@ -77,6 +77,7 @@ const REGION_ALIASES = {
   'ID.35': ['kepulauan bangka belitung', 'bangka belitung'], 'ID.38': ['sulawesi selatan'], 'ID.39': ['papua barat'],
   'ID.40': ['kepulauan riau'], 'ID.41': ['sulawesi barat'], 'ID.42': ['kalimantan utara'], 'ID.PD': ['papua barat daya'],
   'ID.PE': ['papua pegunungan'], 'ID.PS': ['papua selatan'], 'ID.PT': ['papua tengah'],
+  'DE.02': ['bayern'], 'DE.06': ['niedersachsen'], 'DE.13': ['sachsen'], 'DE.14': ['sachsen anhalt'], 'DE.15': ['thuringen', 'thueringen'],
   'NL.02': ['fryslan'], 'NL.06': ['noord brabant'], 'NL.07': ['noord holland'], 'NL.11': ['zuid holland'],
 };
 // What a region's name adds to the place it names: "Inner Mongolia Autonomous Region", "Gyeonggi-do".
@@ -397,6 +398,60 @@ for (const country of SEAT_COUNTRIES) {
       addNames(place);
     }
   }
+}
+
+// China's counties, county-level cities, districts and prefectures by their Chinese names, which domestic carriers print
+// ("肃宁转运中心", "云南大理白族自治州"). GeoNames keeps those names on the division; its town is the seat, known without them.
+// A district's name without its word is no name of its own: "和平" and "新城" begin shops' names everywhere.
+const CHINESE_DIVISION = /(?:自治[县旗州]|[市县区旗州盟]|地区)$/u;
+const CHINESE_PEOPLES = '布依族|苗族|侗族|土家族|藏族|彝族|羌族|蒙古族|蒙古|回族|哈尼族|壮族|傣族|白族|景颇族|傈僳族|朝鲜族|哈萨克族|哈萨克|柯尔克孜|瑶族|满族|黎族|水族|仡佬族|拉祜族|佤族|纳西族|畲族|土族|撒拉族|东乡族|保安族|裕固族|毛南族|仫佬族|布朗族|独龙族|怒族|普米族|达斡尔族|锡伯|塔吉克|各族';
+const PEOPLES_END = new RegExp(`(?:${CHINESE_PEOPLES})+$`, 'u');
+const SEAT_MAX_KM = 80;
+// Prefectures whose seat GeoNames does not mark.
+const PREFECTURE_SEATS = { 黔南: '都匀市', 德宏: '芒市', 西双版纳: '景洪市', 兴安: '乌兰浩特市', 阿拉善: '阿拉善左旗' };
+const chineseRows = lines(unzip(await download('dump-CN.zip', 'https://download.geonames.org/export/dump/CN.zip'), 'CN.txt'));
+const chineseSeats = chineseRows.filter(([, , , , , , , feature]) => /^PPLA[23]?$|^PPLC$/.test(feature)).map(([, name, ascii, alternates, lat, lon, , feature, , , admin1, admin2]) => ({
+  name, ascii, admin1, admin2, main: feature !== 'PPLA3', point: [round(lat), round(lon)], names: cjkNames(alternates), key: nameKey(ascii).replaceAll(' ', ''),
+}));
+// "Suning Xian" is Suning, but a name of one character keeps the word: "Dao Xian" is no "Dao".
+const withoutDivision = (name, bare) => (bare.length ? name.replace(/\s+(?:Shi|Xian|Qu|Diqu|Zhou|Meng|Qi|District|County|City|Prefecture)$/u, '') : name);
+const chineseDivisions = chineseRows.filter(([, , , , , , , feature]) => feature === 'ADM2' || feature === 'ADM3').flatMap(([, rawName, ascii, alternates, lat, lon, , feature, , , admin1, admin2]) => {
+  const names = alternates.split(',').filter((other) => cjk(other) && CHINESE_DIVISION.test(other));
+  if (!names.length) return [];
+  const short = names.map((full) => full.replace(CHINESE_DIVISION, '').replace(PEOPLES_END, '')).filter((other) => other.length >= 2);
+  return [{
+    names, bare: names.every((full) => full.endsWith('区')) ? [] : short, name: withoutDivision(rawName, short), ascii: withoutDivision(ascii, short),
+    admin1, admin2, point: [round(lat), round(lon)], prefecture: feature === 'ADM2',
+  }];
+// The counties first: a prefecture can take the name of one.
+}).sort((left, right) => Number(left.prefecture) - Number(right.prefecture));
+const chineseBare = new Map();
+for (const { bare, admin1, point } of chineseDivisions) for (const other of new Set(bare)) {
+  const elsewhere = (chineseBare.get(other) ?? []).filter((known) => known.admin1 !== admin1 || distanceKm(known.point, point) > SEAT_MAX_KM);
+  chineseBare.set(other, [...elsewhere, { admin1, point }]);
+}
+for (const { names, bare, name, ascii, admin1, admin2, point, prefecture } of chineseDivisions) {
+  const key = nameKey(ascii).replaceAll(' ', '');
+  const named = (other) => other.key === key || bare.some((own) => other.names.has(own));
+  const seat = chineseSeats.filter((other) => other.admin1 === admin1 && (prefecture ? other.main && other.admin2 === admin2 : distanceKm(point, other.point) < SEAT_MAX_KM && named(other)))
+    .sort((left, right) => Number(named(right)) - Number(named(left)) || distanceKm(point, left.point) - distanceKm(point, right.point))[0];
+  // A county's seat can have a name of its own (Yongkang's is Dongcheng): the county keeps its own, at the seat.
+  const known = seat ? knownPlace('CN', seat.name, seat.point, 5)
+    : prefecture ? bare.flatMap((own) => byName.get(`CN:${PREFECTURE_SEATS[own]}`) ?? [])[0] : undefined;
+  const town = prefecture || known?.primary.some((other) => other.replaceAll(' ', '') === key) ? known : undefined;
+  const free = bare.filter((other) => chineseBare.get(other).length === 1 && (byName.get(`CN:${other}`) ?? []).every((place) => place === town));
+  const own = [...new Set([...names, ...free])];
+  if (town) {
+    for (const other of own) if (!town.primary.includes(other) && !town.alternate.includes(other)) {
+      town.alternate.push(other);
+      byName.set(`CN:${other}`, [...byName.get(`CN:${other}`) ?? [], town]);
+    }
+    continue;
+  }
+  if (prefecture || !latin(name)) continue;
+  const place = { name, ascii, country: 'CN', admin1, admin2: '', lat: (seat?.point ?? point)[0], lon: (seat?.point ?? point)[1], population: 0, primary: [...new Set([...nameKeys(name), ...nameKeys(ascii)])], alternate: own };
+  remember(place);
+  addNames(place);
 }
 
 // Chinese cities by their pinyin name with the word for city (市, "shi") joined to it, as SpeedPAK

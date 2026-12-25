@@ -44,6 +44,9 @@ describe('locatePlace', () => {
     expectPlace('shenzhenshi', { country: 'CN', name: 'Shenzhen', latitude: 22.55, longitude: 114.07 });
     expectPlace('huangshi', { country: 'CN', name: 'Huangshi', latitude: 30.25, longitude: 115.05 });
     expectPlace('KOELN, DE', { country: 'DE', name: 'Köln', latitude: 50.93, longitude: 6.95 });
+    // So are Nordic letters written out.
+    expectPlace('Koege, DK', { country: 'DK', name: 'Koege', latitude: 55.46, longitude: 12.18 });
+    expectPlace('TROMSOE, NO', { country: 'NO', name: 'Tromsø', latitude: 69.65, longitude: 18.96 });
     expectPlace('SEOUL, KR', { country: 'KR', name: 'Seoul', latitude: 37.57, longitude: 126.98 });
     expectPlace('Paris, Île-de-France, FR', { country: 'FR', name: 'Paris', latitude: 48.85, longitude: 2.35 });
     expectPlace('LONDON', { country: 'GB', name: 'London', latitude: 51.51, longitude: -0.13 });
@@ -383,7 +386,9 @@ describe('locatePlace', () => {
     // Sites in small towns, on parcels of any country, and those a carrier names by its own code for a town.
     for (const [location, carrier, country, name] of [['Compans', 'aliexpress', 'FR', 'Compans'], ['GRÂCE-HOLLOGNE', 'js-express', 'BE', 'Grâce-Hollogne'],
       ['Longwan District', 'aliexpress', 'CN', 'Longwan District'], ['HUB BUH', 'fan-courier', 'RO', 'București'], ['Shopee YW', 'spx-br', 'CN', 'Yiwu'],
-      ['DGM', 'mailamericas', 'CN', 'Dongguan'], ['BRØNDBY TERMINAL', 'postnord', 'DK', 'Brøndby']] as const) {
+      ['DGM', 'mailamericas', 'CN', 'Dongguan'], ['BRØNDBY TERMINAL', 'postnord', 'DK', 'Brøndby'], ['Logistikzentrum Vorarlberg', 'austrian-post', 'AT', 'Wolfurt'],
+      ['Centro operacional Devesas', 'ctt', 'PT', 'Vila Nova de Gaia'], ['CN Guangdong Province Yanbu Distribution Center', 'sf-express', 'CN', 'Foshan'],
+      ['Altens DO', 'huaya-express', 'GB', 'Aberdeen'], ['东城立新', 'zto', 'CN', 'Dongguan'], ['里昂', 'aliexpress', 'FR', 'Lyon']] as const) {
       expect(locatePlace(location, { carriers: [carrier] }), location).toMatchObject({ precision: 'city', country, name });
     }
     for (const code of ['HUB BUH', 'DGM']) expect(place(code), code).toBeNull();
@@ -706,6 +711,44 @@ describe('locatePlace', () => {
     expect(place('Houjie Town')).toBeNull();
     // A district of that name is not the town.
     expect(place('Houjie District', ['CN'])).toBeNull();
+    // The province or the city can go without its word, and a facility can follow.
+    expectPlace('浙江义乌市示例公司', yiwu);
+    expectPlace('福建泉州晋江市示例网点', { country: 'CN', name: 'Jinjiang', latitude: 24.82, longitude: 118.57 });
+    // A city named after its province stays the city.
+    expectPlace('吉林吉林市', { country: 'CN', name: 'Jilin', latitude: 43.85, longitude: 126.56 });
+    // A province alone says the country.
+    for (const location of ['福建', '福建省']) expect(place(location), location).toMatchObject({ country: 'CN', precision: 'country' });
+  });
+
+  it('knows the counties, county-level cities and prefectures of China by their Chinese names', () => {
+    const suning = { country: 'CN', name: 'Suning', latitude: 38.43, longitude: 115.84 };
+    expectPlace('肃宁县', suning);
+    expectPlace('肃宁转运中心', suning, ['CN']);
+    // Its own name where the seat has another, and the mainland's rather than a namesake in Taiwan.
+    expectPlace('永康市', { country: 'CN', name: 'Yongkang', latitude: 28.89, longitude: 120.04 });
+    // A name of one character keeps its word, and its pinyin is no word of a sentence.
+    expectPlace('永州市道县示例网点', { country: 'CN', name: 'Dao Xian', latitude: 25.47, longitude: 111.61 });
+    expect(place('DAO DA MU DE DI', ['CN'])).toBeNull();
+    // A word for a prefecture's peoples is part of its name, and a word for a city can begin one.
+    expectPlace('贵州省黔南布依族苗族自治州', { country: 'CN', name: 'Duyun', latitude: 26.27, longitude: 107.52 });
+    expectPlace('都江堰市', { country: 'CN', name: 'Dujiangyan', latitude: 31.03, longitude: 103.63 });
+    // Districts many cities have say none, and a subdistrict is no county of its name.
+    expect(place('鼓楼区', ['CN'])).toBeNull();
+    expect(place('Jinghe Subdistrict', ['CN'])).toBeNull();
+  });
+
+  it('places a Japanese post office named after a part of its town in that town', () => {
+    expectPlace('KAWASAKIHIGASHI, KANAGAWA', { country: 'JP', name: 'Kawasaki', latitude: 35.52, longitude: 139.72 });
+    expectPlace('YOKOHAMAMINAMI, KANAGAWA, 232-0000', { country: 'JP', name: 'Yokohama', latitude: 35.43, longitude: 139.65 });
+    expect(locatePlace('CHUBU INT, AICHI', { carriers: ['japan-post'] })).toMatchObject({ country: 'JP', site: 'Chubu Centrair International Airport' });
+  });
+
+  it('reads no town from a word of the state a field names', () => {
+    for (const location of ['Baden-Württemberg, Germany', 'SACHSEN, Germany']) expect(place(location), location).toMatchObject({ country: 'DE', precision: 'country' });
+    expectPlace('Dresden, Sachsen', { country: 'DE', name: 'Dresden', latitude: 51.05, longitude: 13.74 });
+    // Towns of one name with nothing to tell them apart are in the country the text says.
+    expect(place('Franklin Park, US')).toBeNull();
+    expect(placesForEvents(['Franklin Park, US'])).toMatchObject([{ country: 'US', precision: 'country' }]);
   });
 
   it('knows municipalities and districts that no town of the gazetteer is named after', () => {

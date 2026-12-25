@@ -62,7 +62,10 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
 - Chinese, Japanese and Korean names match in their own script. "广东省深圳市" is read as
   a province followed by a city, and a county-level city after its prefecture's city, in
   the same province, is where the scan is: "浙江省金华市义乌市" is Yiwu, and so is a town
-  (镇, 乡) after its city. A town's name can
+  (镇, 乡) after its city. The province and the city can go without their words
+  ("福建泉州晋江市" is Jinjiang). China's counties, county-level cities, districts and prefectures go by
+  the Chinese names GeoNames gives the division, at its seat ("肃宁县", "黔南布依族苗族自治州"), and all but
+  the districts without the word too: "和平" begins shops' names everywhere. A town's name can
   start a facility's ("义乌转运中心"), also when GeoNames names the city with its word for
   city alone ("安阳市"), and can follow "中国" before Hong Kong, Macau or Taiwan, a store
   owner's possessive ("菜鸟的杭州…店") or a carrier's name ("顺丰无锡…"); a word for a facility
@@ -72,6 +75,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   named in Japanese ("営業所", or a word in kana) is in no other country, unless it names a
   world city. A site whose Chinese name places nothing is placed by the English after it in brackets, a country's
   code opening it naming the town's country ("…航空站点（BE Liege …）").
+- Japan Post joins the part of a town an office serves to the town's name: "KAWASAKIHIGASHI,
+  KANAGAWA" is in Kawasaki.
 - A town of a country written in Cyrillic, Greek or Thai also matches by its names in
   that script, however small ("Тюмень", "ΑΘΗΝΑ", "เชียงใหม่"). Thai's vowel and tone marks are part of its words.
 - A country also goes by its Chinese or Japanese name ("日本"), Taiwan as Chinese posts write

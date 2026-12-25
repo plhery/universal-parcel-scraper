@@ -96,8 +96,12 @@ const CJK_FACILITY_WORDS = new Set(['中心', '新城']);
 // ("中国香港国际机场"), a store's owner and its possessive ("菜鸟的广州…店") and a carrier's name
 // ("顺丰鄂州…操作中心").
 const CJK_LEAD = /^(?:中国(?=香港|澳门|澳門|台湾|臺灣)|\p{Script=Han}{1,6}?的|顺丰|菜鸟|中通|圆通|申通|韵达|京东|极兔)/u;
+// A province of China written without its word for province before a city or county with its own: "山东德州市".
+const CJK_PROVINCE = /^(?:黑龙江|内蒙古|安徽|浙江|江西|江苏|吉林|青海|福建|河南|河北|湖南|湖北|新疆|西藏|甘肃|广西|贵州|辽宁|宁夏|山西|山东|陕西|云南|广东|海南|四川)(?=\p{Script=Han}{2,}[市县]$)/u;
+// The part of a Japanese town a post office serves, written on to the town's name: east, west, south, north, centre.
+const JAPANESE_PART = /^([a-z]{4,}?)(?:higashi|nishi|minami|kita|chuo|honcho)$/;
 // Administrative words a town can be written with or without ("Jinhua City", "Guangdong Sheng").
-const DIVISION_WORDS = new Set('city province prefecture district county shi sheng qu xian si gu do ku ken'.split(' '));
+const DIVISION_WORDS = new Set('city province prefecture district subdistrict county shi sheng qu xian si gu do ku ken'.split(' '));
 // Words that say a scan happened at an airport ("Frankfurt Airport (FRA)", "HELSINKI-VANTAAN LENTOASEMA").
 const AIRPORT_WORDS = new Set('airport aeroport aeroporto aeropuerto flughafen luchthaven lufthavn flygplats lentoasema lotnisko'.split(' '));
 // Words of airport names that do not tell one airport from another.
@@ -739,6 +743,20 @@ function phrases(field: string): Phrase[] {
   return [...found, ...cjkPhrases(field)];
 }
 
+/** The county or county-level city written on to its city's or prefecture's bare name: "晋江市" in "泉州晋江市". */
+function countyAfterCity(segment: string): string | null {
+  if (!/^\p{Script=Han}{5,}(?<=[市县])$/u.test(segment)) return null;
+  const data = gazetteer();
+  const chinese = (key: string) => candidates(data, key, []).filter((place) => place.country === 'CN' && !place.hub);
+  for (let cut = 2; cut <= Math.min(segment.length - 3, 4); cut += 1) {
+    const counties = chinese(segment.slice(cut));
+    const outer = counties.length ? [...chinese(segment.slice(0, cut)), ...chinese(`${segment.slice(0, cut)}市`)] : [];
+    if (counties.some((county) => outer.some((place) => place.admin1 === county.admin1
+      && distanceKm(place.latitude, place.longitude, county.latitude, county.longitude) <= COUNTY_MAX_KM))) return segment.slice(cut);
+  }
+  return null;
+}
+
 /**
  * Chinese and Japanese addresses run their divisions together, each closed by its
  * suffix: "广东省深圳市宝安区" is Guangdong province, Shenzhen city, Bao'an district.
@@ -755,8 +773,12 @@ function cjkPhrases(field: string): Phrase[] {
     });
   for (const run of runs) {
     let start = run.index;
-    run.text.split(/(?<=[省市区县都府県])/u).forEach((segment, index) => {
-      const end = start + segment.length;
+    const segments = run.text.split(/(?<=[省市区县府県]|.都)/u);
+    const outer = CJK_PROVINCE.exec(segments[0]!)?.[0];
+    if (outer) segments.splice(0, 1, outer, segments[0]!.slice(outer.length));
+    segments.forEach((whole, index) => {
+      const end = start + whole.length;
+      const segment = countyAfterCity(whole) ?? whole;
       const add = (key: string, rank: number) => {
         if (key.length >= 2 && !CJK_FACILITY_WORDS.has(key) && !found.some((phrase) => phrase.key === key)) {
           found.push({ key, text: segment, rank, start, end, whole: false });
@@ -1206,6 +1228,15 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
       fieldPhrases[0]!.push({ key, text: key, rank: 0, start: parted.start, end: partedRest.end, whole: true });
     }
   }
+  // Japan Post names an office after its town and the part of it, in one word: "KAWASAKIHIGASHI, KANAGAWA".
+  const [, townOfOffice] = JAPANESE_PART.exec(parted?.key ?? '') ?? [];
+  if (townOfOffice && fieldTokens[0]!.length === 1 && !data.keys.has(parted!.key)) {
+    const prefecture = data.regions.get(fieldTokens[1]?.map((token) => token.key).join(' ') ?? '')?.find((region) => region.country === 'JP');
+    if (prefecture && candidates(data, townOfOffice, []).some((place) => place.country === 'JP' && place.admin1 === prefecture.admin1)) {
+      fieldPhrases[0]!.push({ key: townOfOffice, text: fields[0]!.slice(parted!.start, parted!.start + townOfOffice.length), rank: 0,
+        start: parted!.start, end: parted!.end, whole: true });
+    }
+  }
   // Regions named elsewhere in the text ("STERLING - Virginia - USA", "广东省深圳市") tell towns of one name apart.
   const regions = fieldPhrases.flatMap((list, field) => list.flatMap((phrase) =>
     (data.regions.get(phrase.key) ?? []).map((region) => ({ ...region, field, start: phrase.start, end: phrase.end }))));
@@ -1298,6 +1329,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
             && scope.some((other) => other.country === region.country && other.admin1 === region.admin1));
         // A point of the compass in a region's name is no town at all: "Noord-Holland" is not Amsterdam's quarter Noord.
         if (within.length && (VAGUE_REGIONS.has(phrase.key) || (!inside(within) && !namesake(within)))) continue;
+        // Nor is a word of a region's name that is all the field says, unless a city: "Baden-Württemberg, Germany" is not in Baden.
+        if (!place.hub && place.thousands < NAMESAKE_THOUSANDS && within.some((region) => region.country === place.country
+          && region.start === 0 && region.end === fields[fieldIndex]!.length)) continue;
         const adminCodes = [place.admin1, place.admin2].filter(Boolean);
         const adminMatch = admin.some((code) => adminCodes.includes(code) || ADMIN_CODES[place.country]?.[code] === place.admin1)
           || regions.some((region) => region.country === place.country && region.admin1 === place.admin1
@@ -1337,7 +1371,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         if (fieldIndex === 0 && fields.length > 1 && phrase.whole && !inCountry && !adminMatch && !postcodeMatch
           && place.thousands < NAMESAKE_THOUSANDS && leadingCountry !== null) continue;
         const pairMatch = paired.has(townId(place));
-        const confirmed = inCountry || hint >= 0 || adminMatch || postcodeMatch || pairMatch;
+        // A county's or city's whole name in Chinese is nobody else's: "新郑市", "肃宁县".
+        const inChinese = place.country === 'CN' && !place.hub && /^\p{Script=Han}{2,}(?<=[市县旗盟])$/u.test(phrase.key) && phrase.text.startsWith(phrase.key);
+        const confirmed = inCountry || hint >= 0 || adminMatch || postcodeMatch || pairMatch || inChinese;
         if (!confirmed && (place.thousands < UNCONFIRMED_MIN_THOUSANDS || (countryCoded && !place.hub))) continue;
         // A town's other names include old ones (Trenton was Mill Hill): nothing confirming it, only a city's are known enough.
         if (!confirmed && place.alternate && place.thousands < NAMESAKE_THOUSANDS) continue;
@@ -1509,8 +1545,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     .filter((words) => !/^[A-Z]{2}$/.test(words)).map((words) => /^\p{L}+ian$/iu.test(words) ? words.slice(0, -1) : words).map((field) => trackingPlace(field))
     .find((named) => named.country && !named.place && hinted.includes(named.country))?.country ?? null;
   if (!country) {
-    const named = fieldPhrases.flatMap((list) => list.filter((phrase) => phrase.whole && phrase.key.length >= 4
-      && !VAGUE_REGIONS.has(phrase.key)).map((phrase) => {
+    const named = fieldPhrases.flatMap((list, field) => list.filter((phrase) => (phrase.whole ? phrase.key.length >= 4 && !VAGUE_REGIONS.has(phrase.key)
+      // "福建省": a province of China by its Chinese name.
+      : /^\p{Script=Han}+$/u.test(phrase.key) && phrase.text === fields[field])).map((phrase) => {
       const all = new Set((data.regions.get(phrase.key) ?? []).map((region) => region.country));
       const local = new Set([...all].filter((code) => hinted.includes(code)));
       // A region named by points of the compass alone is one where the parcel is: Royal Mail's
@@ -2369,7 +2406,8 @@ export function placesForEvents(
     const holds = (entry: Located | null, at: number) => telling(entry, at) && !entry!.twins && entry!.place.precision === 'city';
     const around = [nearest(settled, index, -1, holds)?.place, nearest(settled, index, 1, holds)?.place]
       .filter((other): other is EventPlace => Boolean(other));
-    if (!around.length) return null;
+    // Its country at least, where the text says it: "Example Park, US".
+    if (!around.length) return trackingPlace(locations[index]!).country === found.place.country ? countryPlace(data, found.place.country, true) : null;
     const way = (place: EventPlace) => around.reduce((sum, other) => sum + distanceKm(place.latitude, place.longitude, other.latitude, other.longitude), 0);
     const [place] = [found.place, ...found.twins].sort((left, right) => way(left) - way(right));
     return { ...found, place: place!, twins: undefined };
