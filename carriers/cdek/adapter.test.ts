@@ -9,6 +9,7 @@ import { TrawlClient } from '../../core/transport/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/userAgent.js';
 import { createTracker } from '../../facade/index.js';
 import { carrierScan } from '../../providers/shared/scans.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CDEK_ENDPOINT, CdekTracker } from './adapter.js';
 import { parseCdek } from './parser.js';
 import { CDEK_SITE_API, cdekSiteOrder, cdekSitePage, cdekSiteRequest, parseCdekSite } from './site.js';
@@ -61,11 +62,11 @@ describe('CDEK tracking adapter', () => {
     expect(new Headers(fetcher.mock.calls[1]![1]!.headers).get('user-agent')).toBe('SyntheticHost/1.0');
   });
 
-  it('reads an order collected at a pickup point newest first, on UTC clocks, by city, with the recipient and the pickup code', () => {
+  it('reads an order collected at a pickup point newest first, on UTC clocks, by city, with the recipient', () => {
     const result = parseCdek(fixture('pickup'), PICKUP);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Вручён', last_update: '2026-05-07T15:20:30Z', delivered_at: '2026-05-07T15:20:30Z', expected_delivery: null,
-      receiver_name: 'Иван П.', receiver_address: 'Образцово, ул. Вымышленная, 7', pickup_code: '4321' });
+      receiver_name: 'Иван П.', receiver_address: 'Образцово, ул. Вымышленная, 7' });
     expect(rows(result)).toEqual([
       ['2026-05-07T15:20:30Z', 'DELIVERED', 'Вручён', undefined, 'delivered'],
       ['2026-05-06T11:22:33.444Z', 'READY_FOR_PICK_UP', 'Поступил. Заберите заказ', 'Образцово', 'ready_for_pickup'],
@@ -183,6 +184,15 @@ describe('CDEK tracking adapter', () => {
     // A milestone without a clock is not an event.
     const unclocked = edited('pickup', payload => { payload.data.trackingDetails.at(-1)!.timestamp = null; });
     expect(parseCdek(unclocked, PICKUP)).toMatchObject({ current_stage: 'ready_for_pickup' });
+  });
+
+  it('gives the pickup code until the order is handed over or ends, to its recipient alone', () => {
+    const waiting = parseCdek(edited('pickup', payload => { payload.data.trackingDetails.at(-1)!.timestamp = null; }), PICKUP);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_code: '4321' });
+    expect(viewerText(waiting)).not.toMatch(/4321|Иван/);
+    for (const code of ['DELIVERED', 'NOT_DELIVERED']) {
+      expect(parseCdek(edited('pickup', payload => { payload.data.trackingDetails.at(-1)!.code = code; }), PICKUP), code).not.toHaveProperty('pickup_code');
+    }
   });
 
   it('reads the last day to collect on the office’s clock while the order waits', () => {

@@ -68,8 +68,9 @@ ParcelsApp relays CDEK's scans as labels naming the leg of the trip, such as "П
 отправителя" and "Вручено", without a code. A scan filed under CDEK's name takes its stage from
 these labels and keeps the relayed wording.
 
-The recipient's initials and address are read, the pickup code when the reply gives one, and the
-last day of storage while the order waits: the app's service gives the instant it ends at the office.
+The recipient's initials and address are read, the pickup code when the reply gives one, until the
+order is handed over or ends, and the last day of storage while the order waits: the app's service
+gives the instant it ends at the office.
 The recipient's office is the pickup point while the order waits there and once it is collected; the
 site's reply gives that office no name, so its address stands alone. The office's country, or the
 address's in the site's reply, is the destination. The sender's address and office,

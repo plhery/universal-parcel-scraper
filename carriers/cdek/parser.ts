@@ -197,7 +197,8 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
   const stage = newest.stage as Stage | undefined;
   const receiver = clean(data.receiverInitials, 120);
   const address = clean(data.receiverAddress, 300);
-  const code = clean(data.pickupCode, 40);
+  // The code hands the order over: a collected or ended order has none left.
+  const code = stage === 'delivered' || stage === 'exception' ? '' : clean(data.pickupCode, 40);
   const receiving = isRecord(data.receiverOffice) ? data.receiverOffice : {};
   const country = countryCode(receiving.countryIsoCode);
   const office = cdekCollected(events) ? receiving : {};
