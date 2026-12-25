@@ -150,9 +150,9 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   and place, a scan worded in one language takes over the row stored in another
   ([`identity.ts`](identity.ts)). A sentence iMile translates wrongly keeps its English: the Italian
   driver assigned says a delivery day was set, and the Spanish and Italian clearance start read as a
-  settlement and an eviction. These languages drop a delivery's receiver type, so a delivery to a
-  person, who stays the signatory, is worded for the reader, and one left at a place, such as a
-  mail box, keeps the English that names it. The scans of Cainiao's leg take Cainiao's own sentence
+  settlement and an eviction. These languages drop a delivery's receiver type, so a delivery that
+  tells who took the parcel or where it was left keeps the English that says it, whose scan
+  template words it for every reader. The scans of Cainiao's leg take Cainiao's own sentence
   for the step ([`aliexpress/language.ts`](../aliexpress/language.ts)), and at one time and place
   such a scan is the same step stored in English.
 - `country` is iMile's own three-letter code, mostly ISO's, though `KSA`, `UAE`, `RSA` and `BIH`

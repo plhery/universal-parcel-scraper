@@ -1248,7 +1248,7 @@ describe('iMile in the reader\u2019s language', () => {
   const policy = sameInstantIdentityPolicy('imile', { supportsScanMatching: true })!;
   const scan = (description: string, location = 'Sample Center', providerCode = '1003') => ({ stage: 'in_transit', description, location, providerCode });
   // Sample slots for each sentence of the table.
-  const SLOTS = { place: 'Sample Center', station: 'Sample Station', day: '2026-05-20', receiver: 'Self', type: 'Self' } as const;
+  const SLOTS = { place: 'Sample Center', station: 'Sample Station', day: '2026-05-20', receiver: 'Self', type: 'Others' } as const;
   const filled = (sentence: string, language = 'en') => sentence.replace(/\{(\w+)\}/g, (_, slot: keyof typeof SLOTS) =>
     slot === 'receiver' && language === 'pt' ? IMILE_RECEIVERS.Self! : SLOTS[slot]);
 
@@ -1257,7 +1257,8 @@ describe('iMile in the reader\u2019s language', () => {
     const fetcher = answering(fixture('delivered'));
     const spanish = await carrier(fetcher).track({ number: DELIVERED, language: 'es-ES' });
     expect(descriptions(spanish)).toEqual([
-      'Su paquete ha sido entregado con éxito.',
+      // The Spanish leaves out who took the parcel: the English tells it, and its template words it for the reader.
+      'Your order has been delivered successfully, Receiver Type: Self.',
       // The driver's phone follows the sentence in brackets.
       'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto. (+000 500000000)',
       'Fecha de entrega programada en [2026-05-20].',
@@ -1328,12 +1329,14 @@ describe('iMile in the reader\u2019s language', () => {
     }
   });
 
-  it('words a delivery for the reader unless it names where the parcel was left, and a Brazilian receiver iMile names', () => {
-    for (const type of ['Self', 'family', 'Concierge']) {
-      expect(imileSentence(`Your order has been delivered successfully, Receiver Type: ${type}.`, '', 'es')).toBe('Su paquete ha sido entregado con éxito.');
+  it('words a delivery for the reader unless it names who took the parcel or where it was left, and a Brazilian receiver iMile names', () => {
+    expect(imileSentence('Your order has been delivered successfully, Receiver Type: Others.', '', 'es')).toBe('Su paquete ha sido entregado con éxito.');
+    for (const [type, id] of [['Self', 'delivered_to_recipient'], ['family', 'delivered_at_address'], ['neighbors', 'delivered_neighbor'],
+      ['Concierge', 'delivered_reception'], ['Mail box', 'delivered_mailbox']] as const) {
+      const told = `Your order has been delivered successfully, Receiver Type: ${type}.`;
+      for (const language of IMILE_LANGUAGES) expect(imileSentence(told, '', language)).toBe(told);
+      expect(scanTemplate('imile', { providerCode: '2060', description: told, stage: 'delivered' })).toEqual({ id, language: 'en' });
     }
-    const mailBox = 'Your order has been delivered successfully, Receiver Type: Mail box.';
-    for (const language of IMILE_LANGUAGES) expect(imileSentence(mailBox, '', language)).toBe(mailBox);
     expect(imileSentence('Your package was received by Self.', '', 'pt')).toBe('Seu pacote foi recebido por Proprietário.');
     expect(imileSentence('Your package was received by family.', '', 'pt')).toBe('Seu pacote foi recebido por Familiar.');
     expect(imileSentence('Your package was received by Sample Person.', '', 'pt')).toBe('Your package was received by Sample Person.');
@@ -1367,7 +1370,7 @@ describe('iMile in the reader\u2019s language', () => {
         const wording = filled(sentence[language], language);
         // A delivery whose receiver type the language leaves out reads back as the delivery without one, and the
         // parcel back at the station, which the Spanish says of every attempt's end, as that end.
-        const twin = english.replace(/, Receiver Type: Self\.$/, '.')
+        const twin = english.replace(/, Receiver Type: Others\.$/, '.')
           .replace(IMILE_AT_STATION, 'Delivery attempt finished,return to Local logistics company warehouse.');
         if (seen.has(wording)) expect(seen.get(wording), wording).toBe(twin);
         seen.set(wording, twin);

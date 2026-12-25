@@ -25,6 +25,16 @@
     {"wording": "Arriving today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "expected_today"},
     {"wording": "Ankunft heute", "language": "de", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "expected_today"},
     {"wording": "In arrivo oggi", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_today"},
-    {"wording": "Wordt vandaag bezorgd", "language": "nl", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_today"}
+    {"wording": "Wordt vandaag bezorgd", "language": "nl", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_today"},
+    {"wording": "Llega hoy", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_today"},
+    {"wording": "Livraison prévue aujourd'hui", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_today"},
+    {"wording": "Chega hoje", "language": "pt", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_today"},
+    {"wording": "Arriving tomorrow", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_tomorrow"},
+    {"wording": "Ankunft morgen", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_tomorrow"},
+    {"wording": "Livraison prévue demain", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_tomorrow"},
+    {"wording": "Llega mañana", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_tomorrow"},
+    {"wording": "Chega amanhã", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_tomorrow"},
+    {"wording": "In arrivo domani", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_tomorrow"},
+    {"wording": "Wordt morgen bezorgd", "language": "nl", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "expected_tomorrow"}
   ]
 }

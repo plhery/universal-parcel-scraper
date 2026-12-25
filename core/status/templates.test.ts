@@ -212,7 +212,9 @@ describe('scan templates', () => {
       .toEqual({ id: 'at_sorting_center', language: 'en' });
     expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'In transit to Lille, FR' }))
       .toEqual({ id: 'on_the_way', language: 'en' });
-    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'Le colis est en chemin vers le/la consigne' })).toBeUndefined();
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'Le colis est en chemin vers le/la consigne' }))
+      .toEqual({ id: 'to_pickup_point', language: 'fr' });
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'The parcel is on its way to the disposal (Example Point)' })).toBeUndefined();
   });
 
   it('reads a scan that names a place by the words around it', () => {

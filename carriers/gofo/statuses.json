@@ -25,7 +25,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "GOFO has not received the parcel from the sender's warehouse yet."
+      "note": "GOFO has not received the parcel from the sender's warehouse yet.",
+      "template": "awaiting_delivery_company"
     },
     {
       "code": "216",
@@ -44,7 +45,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-24",
-      "note": "GOFO collected the parcel from the sender."
+      "note": "GOFO collected the parcel from the sender.",
+      "template": "picked_up"
     },
     {
       "code": "813",
@@ -73,7 +75,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-24",
-      "note": "A delivery attempt that failed; the reason after the comma varies."
+      "note": "A delivery attempt that failed; the reason after the comma varies.",
+      "template": "delivery_failed"
     },
     {
       "code": "209",
@@ -82,7 +85,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-08",
-      "note": "The day after code 206's failed attempt: the parcel is back at GOFO's facility for another try. GOFO's own summary for the parcel stays Transit, not its Returned."
+      "note": "The day after code 206's failed attempt: the parcel is back at GOFO's facility for another try. GOFO's own summary for the parcel stays Transit, not its Returned.",
+      "template": "returned_to_depot"
     },
     {
       "code": "306",
@@ -91,7 +95,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-29",
-      "note": "The night after a round out for delivery that did not deliver the parcel, with no attempt or reason. GOFO's own summary for the parcel stays Transit, and the parcel goes out again."
+      "note": "The night after a round out for delivery that did not deliver the parcel, with no attempt or reason. GOFO's own summary for the parcel stays Transit, and the parcel goes out again.",
+      "template": "round_ended"
     },
     {
       "code": "322",
@@ -120,7 +125,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-08",
-      "note": "The address fixed after code 322; the parcel is loaded and moves on."
+      "note": "The address fixed after code 322; the parcel is loaded and moves on.",
+      "template": "delivery_address_changed"
     },
     {
       "code": "612",
@@ -129,7 +135,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-23",
-      "note": "Before the regional hub's arrival scan."
+      "note": "Before the regional hub's arrival scan.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "202",

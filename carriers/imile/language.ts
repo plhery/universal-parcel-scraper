@@ -1,4 +1,5 @@
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { handoverTemplate } from '../../core/status/deliveredTo.js';
 import { respelled } from '../../core/status/spelling.js';
 import { cainiaoSentence } from '../aliexpress/language.js';
 import { driverContact, IMILE_AT_STATION, PLACE_RECEIVER } from './wording.js';
@@ -125,7 +126,9 @@ function sentenceIn(english: string, location: string, language: ImileLanguage):
     if (!match) continue;
     const slots: Partial<Record<Slot, string>> = { ...match.groups, station: location.trim() };
     if (worded!.includes('{station}') && !slots.station) return undefined;
-    if (slots.type !== undefined && PLACE_RECEIVER.test(slots.type.trim())) return undefined;
+    // The other languages leave the receiver's type out. One the shared reading of a handover knows stays in English, as its
+    // template tells every reader who has the parcel.
+    if (slots.type !== undefined && (PLACE_RECEIVER.test(slots.type.trim()) || handoverTemplate({ description: english, stage: 'delivered' }, undefined))) return undefined;
     if (slots.receiver !== undefined) {
       const receiver = RECEIVER_KEYS.get(slots.receiver.trim().toLocaleLowerCase('en-US'));
       if (!receiver) return undefined;

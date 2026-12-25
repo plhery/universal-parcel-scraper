@@ -10,7 +10,7 @@ import { adapter, DSV_SCHENKER_ENDPOINT, DSV_SEARCH_ENDPOINT, DSV_SHIPMENT_ENDPO
 import { confirmDsvShipment, parseDsvStatuses, pickDsvShipment, type DsvShipment } from './parser.js';
 import { parseDsvPuzzles } from './puzzle.js';
 import { dsvSchenkerRoute, parseDsvSchenkerShipment, pickDsvSchenkerShipment } from './schenker.js';
-import { dsvCodeStage, statusMap } from './status.js';
+import { dsvCodeStage, dsvStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const HOUSE_BILL = 'ZZX0000017';
@@ -732,6 +732,12 @@ describe('DSV status vocabulary', () => {
   it('records every code the map knows with the stage it gives, and the estimates it leaves out on purpose', () => {
     for (const entry of statuses.entries) {
       const stage = 'stage' in entry ? entry.stage : undefined;
+      // A wording with a reason after its code's own is staged by both.
+      const [, reason] = entry.wording.split(': ');
+      if (reason) {
+        expect(dsvStage(entry.code, entry.wording, [reason]), entry.wording).toEqual({ stage, source: 'carrier_map' });
+        continue;
+      }
       expect(dsvCodeStage(entry.code), entry.code).toBe(stage);
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase())).toBe(stage);
       if (!stage) {

@@ -914,7 +914,11 @@ results show it, without them. An entry that another entry's code or words aroun
 as another scan comes first with both its code and its wording, and gets no template where it names
 none. The scan's stage, which the call can leave out, then settles what words alone leave open: a
 parcel only announced takes no template that has it received or moving, and on its way back to the
-sender a round, a wait or a delivery is the sender's. The texts are in [data/scan-templates.json](data/scan-templates.json), which the apps bundle.
+sender a round, a wait or a delivery is the sender's. A delivery no entry says more of than that the
+parcel is delivered takes the template of the handover its words tell
+([deliveredTo.ts](core/status/deliveredTo.ts)): a neighbor, the reception, the mailbox, a locker, the
+door, or somebody at the address. Words in two languages come with the language `und`, so every
+reader is shown the template. The texts are in [data/scan-templates.json](data/scan-templates.json), which the apps bundle.
 
 A carrier can declare a `statusMap` next to its map in `status.ts`: the stage its map gives
 one provider code and wording, and the codes and wordings it leaves without a stage on

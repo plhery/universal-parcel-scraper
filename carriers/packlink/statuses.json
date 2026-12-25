@@ -1,8 +1,9 @@
 {
   "carrier": "packlink",
   "entries": [
-    {"code": "READY_FOR_COLLECTION", "wording": "SIN RECEPCION", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "Correos Express has the booking but not the parcel yet."},
+    {"code": "READY_FOR_COLLECTION", "wording": "SIN RECEPCION", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "Correos Express has the booking but not the parcel yet.", "template": "awaiting_delivery_company"},
     {"code": "READY_FOR_COLLECTION", "wording": "RECIBIDO EN ORIGEN", "language": "es", "stage": "accepted", "confirmedBy": "live", "note": "SEUR's origin depot received the parcel, which Packlink still files as waiting for collection."},
+    {"code": "IN_TRANSIT", "wording": "TRAMO DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Correos Express has the parcel on the leg to its destination.", "template": "on_the_way"},
     {"code": "IN_TRANSIT", "wording": "EN ARRASTRE", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way"},
     {"code": "IN_TRANSIT_02", "wording": "DELEGACION DESTINO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_delivery_depot"},
     {"code": "OUT_FOR_DELIVERY", "wording": "EN REPARTO", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live"},

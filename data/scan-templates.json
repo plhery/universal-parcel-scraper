@@ -1597,6 +1597,22 @@
         "uk": "Доставка очікується сьогодні"
       }
     },
+    "expected_tomorrow": {
+      "stage": null,
+      "text": {
+        "en": "Delivery expected tomorrow",
+        "de": "Zustellung voraussichtlich morgen",
+        "fr": "Livraison prévue demain",
+        "it": "Consegna prevista per domani",
+        "es": "Entrega prevista para mañana",
+        "pt": "Entrega prevista para amanhã",
+        "pt-br": "Entrega prevista para amanhã",
+        "pl": "Doręczenie przewidziane na jutro",
+        "ru": "Доставка ожидается завтра",
+        "zh": "预计明天送达",
+        "uk": "Доставка очікується завтра"
+      }
+    },
     "out_for_delivery_today": {
       "stage": "out_for_delivery",
       "text": {
@@ -2011,6 +2027,22 @@
         "ru": "Доставлена соседу",
         "zh": "已由邻居代收",
         "uk": "Доставлена сусідові"
+      }
+    },
+    "delivered_at_address": {
+      "stage": "delivered",
+      "text": {
+        "en": "Handed to someone at the address",
+        "de": "An eine Person an der Adresse übergeben",
+        "fr": "Remis à une personne présente à l’adresse",
+        "it": "Consegnato a una persona presente all’indirizzo",
+        "es": "Entregado a una persona en el domicilio",
+        "pt": "Entregue a uma pessoa na morada",
+        "pt-br": "Entregue a uma pessoa no endereço",
+        "pl": "Przekazana osobie pod adresem doręczenia",
+        "ru": "Вручена человеку по адресу доставки",
+        "zh": "已由收件地址的人员签收",
+        "uk": "Вручена людині за адресою доставки"
       }
     },
     "delivered_door": {

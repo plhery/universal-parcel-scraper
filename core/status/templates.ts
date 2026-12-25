@@ -8,6 +8,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { SCAN_TEMPLATE_KEYS, SCAN_TEMPLATE_STAGES, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, type ScanTemplateKey } from '../../generated/scanTemplates.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
+import { handoverTemplate } from './deliveredTo.js';
 import { normalizeStatusWording } from './statusMap.js';
 
 export interface ScanTemplate {
@@ -143,5 +144,5 @@ export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate
     ?? (unnamed ? SHARED_SCAN_TEMPLATES[unnamed] : undefined)
     ?? templateAtSite(shared);
   const id = found && atStage(found, scan.stage ?? '');
-  return id ? { id, language: found[1] } : undefined;
+  return handoverTemplate(scan, id ? { id, language: found[1] } : undefined);
 }
