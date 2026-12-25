@@ -6,17 +6,26 @@ interface Entry { readonly wording: string; readonly stage: string | null }
 const ENTRIES: readonly Entry[] = statuses.entries;
 
 // Rows naming a vessel, port, date or depot, listed with "…" in its place: the sailing's vessel and voyage, the
-// loading's vessel and expected departure, the expected and actual arrival's port, and the depot of the Australian
-// delivery service before its step in 【】.
+// loading's vessel and expected departure, and the expected and actual arrival's port. The depot of the Australian
+// delivery service, listed as "…" before its step in 【】, is the row's place.
 const VARIABLE: ReadonlyArray<readonly [RegExp, string]> = [
   [/^(【atd】大船启航，船名航次：).+$/, '$1…'],
   [/^(【etd】 ?container loaded into ).+$/, '$1…'],
   [/^(【eta】 ?estimate arrive at port ).+$/, '$1…'],
   [/^(【ata】 ?sea vessel arrived at ).+$/, '$1…'],
-  [/^【[^】]+】 ?(【(?:开始派送|转运中|已送达)】)/, '【…】 $1'],
+  [/^【[^】]+】 ?(【(?:开始派送|转运中|已送达)】)/, '$1'],
 ];
 
-/** The key a row is listed under: a vessel, port, date or depot stands as "…". */
+// The Australian delivery service's step with its depot before it: "【SAMPLETOWN QLD】 【转运中】Transferred".
+const DEPOT = /^【([^】]*\p{L}[^】]*)】\s*(【(?:开始派送|转运中|已送达)】.*)$/u;
+
+/** The depot or town a row of the Australian delivery service opens with, and its words after it. */
+export function jingshengxinPlace(wording: string): { location: string; wording: string } | null {
+  const depot = DEPOT.exec(wording);
+  return depot ? { location: depot[1]!, wording: depot[2]! } : null;
+}
+
+/** The key a row is listed under: a vessel, port or date stands as "…", and the depot is left out. */
 const key = (wording: string): string => VARIABLE
   .reduce((text, [pattern, listed]) => text.replace(pattern, listed), normalizeStatusWording(wording));
 

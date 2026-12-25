@@ -3,6 +3,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
+import { jingshengxinPlace, jingshengxinStage } from './status.js';
 
 // Made-up numbers, and the tenant's answers for them.
 const UNKNOWN = 'TEST0000000001';
@@ -14,14 +15,14 @@ const LIST = JSON.stringify({ code: 0, count: 1, data: [{ pkid: 99, systemnumber
 const row = (clock: string, wording: string) =>
   `<li class="trackitem"><span class="trackdate">${clock}</span><span class="tracklocation"></span><span class="trackinfo">${wording}</span></li>`;
 const ITEM = `<div class="t6-track-detail" id="track-item-data-${SAMPLE}"><ul class="layui-timeline">${[
-  row('2026-11-30 17:16:04', '【已推送澳洲服务商】Shipping Information Received'),
-  row('2026-11-30 17:16:00', '【口岸拆包】Deconsolidation has been done, waiting for despatch'),
-  row('2026-11-25 14:32:00', '【澳洲海关已放行】Shipment cleared'),
-  row('2026-10-10 10:14:47', '清关中 Customs held(HV)'),
-  row('2026-09-28 22:17:41', '【ATD】大船启航，船名航次：EXAMPLE VESSEL/001S'),
-  row('2026-09-19 09:22:38', '订单创建Order Created'),
-  row('2026-09-17 14:31:18', '货件已揽收.'),
-  row('2026-09-16 09:05:35', '已预报货件.'),
+  row('2026-11-27 16:42:09', '【已推送澳洲服务商】Shipping Information Received'),
+  row('2026-11-27 16:42:00', '【口岸拆包】Deconsolidation has been done, waiting for despatch'),
+  row('2026-11-20 11:05:00', '【澳洲海关已放行】Shipment cleared'),
+  row('2026-10-07 13:51:26', '清关中 Customs held(HV)'),
+  row('2026-09-25 20:33:12', '【ATD】大船启航，船名航次：EXAMPLE VESSEL/001S'),
+  row('2026-09-15 10:48:55', '订单创建Order Created'),
+  row('2026-09-14 16:07:43', '货件已揽收.'),
+  row('2026-09-13 11:26:20', '已预报货件.'),
 ].join('')}</ul></div>`;
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
@@ -43,6 +44,21 @@ describe('Jingshengxin International Supply Chain', () => {
     expect(result.events!.map((event) => event.stage)).toEqual(
       ['in_transit', 'in_transit', 'in_transit', 'customs', 'in_transit', 'accepted', 'accepted', 'registered']);
     expect(String(fetcher.mock.calls[1]![0])).toBe('http://120.76.43.89:8480/trackItem');
+  });
+
+  it('places the Australian delivery service’s rows in the depot or town they open with, on its clock', async () => {
+    const item = ITEM.replace('<li', `${row('2026-12-03 11:20:00', '【MOUNT SHERIDAN QLD】 【已送达】Delivered')}${
+      row('2026-12-03 07:10:00', '【DARRA QLD】【开始派送】On board for delivery')}<li`);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(LIST))
+      .mockResolvedValueOnce(new Response(item, { status: 200, headers: { 'Content-Type': 'text/html' } }));
+    const result = await adapter(environment(fetcher)).track({ number: SAMPLE });
+    expect(result.events!.slice(0, 3).map((event) => [event.local_time, event.time_zone, event.location, event.description, event.stage])).toEqual([
+      ['2026-12-03T11:20:00', 'Australia/Brisbane', 'MOUNT SHERIDAN QLD', '【已送达】Delivered', 'delivered'],
+      ['2026-12-03T07:10:00', 'Australia/Brisbane', 'DARRA QLD', '【开始派送】On board for delivery', 'out_for_delivery'],
+      ['2026-11-27T16:42:09', 'Asia/Shanghai', undefined, '【已推送澳洲服务商】Shipping Information Received', 'in_transit'],
+    ]);
+    expect(jingshengxinPlace('【口岸拆包】Deconsolidation has been done, waiting for despatch')).toBeNull();
+    for (const wording of ['【SAMPLETOWN QLD】 【转运中】Transferred', '【转运中】Transferred']) expect(jingshengxinStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
   it('searches its own T6 tenant for the whole number, and reads the platform’s empty answer as not found', async () => {

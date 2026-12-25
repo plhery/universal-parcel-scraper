@@ -18,7 +18,8 @@ letters and digits.
 
 - The T6 server has no host name of its own: the site sends the number to its address, over plain HTTP.
 - Rows give no zone: each keeps its wall clock in `local_time` and is dated on its place's clock,
-  or on Beijing's when it names no place.
+  or on Beijing's when it names no place. The Australian delivery service's rows open with their
+  depot or town in 【】, which is their place.
 - The line's own wordings are in [`statuses.json`](statuses.json); the vessel, port, date or depot
   some rows name stands as "…" there, and the map reads it as any. Other rows take the shared wording rules, and
   a row they do not read has no stage. The rows that push the parcel's details to the Australian
@@ -29,7 +30,7 @@ letters and digits.
 ## Limitations
 
 - No delivery estimate or weight, and no delivery carrier: the rows name the Australian delivery
-  service's step but not the service or its number.
+  service's step but not the service.
 
 ## Numbers
 

@@ -67,6 +67,8 @@ export interface T6Tenant {
   readonly provider: string;
   /** The tenant's origin, as `https://tbwl.t6soft.com`. */
   readonly origin: string;
+  /** The place a row's words open with, for a tenant whose rows leave the place's own field empty, and the words after it. */
+  readonly placed?: (wording: string) => { readonly location: string; readonly wording: string } | null;
   /** A row's stage from its wording, or null to leave it open. */
   readonly stage: (wording: string) => ClassifiedWording | null;
   /** The tenant's status map, which passes over the notices it lists without a stage. */
@@ -260,7 +262,8 @@ function dated(local: string, location: string, readAt: number): Pick<CarrierEve
  */
 export function t6Scans(rows: readonly T6Row[], entry: T6Entry, tenant: T6Tenant, readAt: number): CarrierEvent[] {
   const seen = new Map<string, CarrierEvent>();
-  for (const row of rows) {
+  for (const given of rows) {
+    const row = { ...given, ...(given.location ? {} : tenant.placed?.(given.wording)) };
     const local = wallClock(row.clock, tenant.provider);
     const description = without(row.wording, [entry.fba]);
     const bare = without(row.wording.replace(RECEIVER, ''), [entry.postcode, entry.fba]);
