@@ -22,6 +22,10 @@ branch` is a branch receiving the parcel, which it still has to sort: only the r
 shelf makes it ready, and names the pickup point. The status map lists the messages without the names
 they carry in 【】, and the shared wording rules stage the others.
 
+The shelf row also gives the branch manager's name and phone, for the recipient to call about the parcel. The words stay as they
+are for the parcel's owner; the shared check for private details finds them, so people the parcel is shared with read the
+stage and the pickup point without them.
+
 ## Limitations
 
 No public page shows a Jańa Post code, so the found fixture is synthetic.

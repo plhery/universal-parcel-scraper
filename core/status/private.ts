@@ -42,6 +42,8 @@ const LABELLED = new RegExp([
   String.raw`(?<![\p{L}\p{N}]|(?<!\p{L})by (?:the )?)(?:${PEOPLE})(?:['’]s)?(?: (?:name|details?|info(?:rmation)?|asignado|assigned))?(?:\s*[:：]|\s+(?:is\s+)?(?=[[【][^\]】]*[\]】](?!\s*[[【]))[[【])${NO_DETAIL}`,
   String.raw`(?<![\p{L}\p{N}])(?:neue )?(?:${DOORSTEP})\s*[:：]${NO_DETAIL}`,
   String.raw`(?:${EASTERN})(?:姓名)?\s*[:：【[(（]${NO_DETAIL}`,
+  // The keeper of the branch that holds the parcel, whom the recipient can call: Jańa Post's "Manager: 【…】, phone: 【…】".
+  String.raw`(?<![\p{L}\p{N}])manager\s*[:：]\s*[[【]?${NO_DETAIL}`,
   // J&T's Mexican wording, which other carriers pass on: "El mensajero de J&T asignado … recolectó tu envío".
   String.raw`mensajero de(?: J&T)? asignado ${NO_DETAIL}`,
 ].join('|'), 'iu');
@@ -80,11 +82,11 @@ const RECIPIENT_POSTCODE = /^(?=[^,]*(?:\d{4}|\d{3} \d{2}|[a-z]\d[a-z] ?\d[a-z]\
  * Whether a scan's wording or place names what lets someone other than the recipient collect
  * the parcel or find its door: a PIN, a one-time password or passcode, an access, pickup,
  * delivery or verification code, a door or house number, a signature or the person who signed, the recipient, the
- * courier, a neighbour, the delivery address or a delivery note behind a label that says so, or the recipient's postcode
- * before a step of the last mile. A host can hide such a scan
- * where people other than the parcel's owner read the history, as a shared link's viewers do. A name in another sentence of
- * a carrier's own has no label: the adapter reads it into the result's field, which holds the newest courier only. The
- * sentences of couriers in China, whose earlier rounds stay in the history, are read for the courier here too.
+ * courier, a neighbour, a branch's manager, the delivery address or a delivery note behind a label that says so, or
+ * the recipient's postcode before a step of the last mile. A host
+ * can hide such a scan where people other than the parcel's owner read the history, as a shared link's viewers do. A name in
+ * another sentence of a carrier's own has no label: the adapter reads it into the result's field, which holds the newest
+ * courier only. The sentences of couriers in China, whose earlier rounds stay in the history, are read for the courier here too.
  *
  * Raw text, so accented and plain spellings are both listed, and Chinese labels in simplified and
  * traditional characters (取件码, 取件碼). A carrier receiving the
@@ -92,7 +94,8 @@ const RECIPIENT_POSTCODE = /^(?=[^,]*(?:\d{4}|\d{3} \d{2}|[a-z]\d[a-z] ?\d[a-z]\
  */
 export function hasPrivateDeliveryDetails(description: string): boolean {
   return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description)
-    || UNLABELLED_COURIER.test(description) || RECIPIENT_POSTCODE.test(description) || (/\p{Script=Han}/u.test(description) && !!namedCourier(description).name);
+    || UNLABELLED_COURIER.test(description) || RECIPIENT_POSTCODE.test(description)
+    || (/\p{Script=Han}/u.test(description) && !!namedCourier(description).name);
 }
 
 // A telephone that tells it is one: with a country's prefix or an area's zero, or a Chinese mobile. A host cuts these from the words it shows.

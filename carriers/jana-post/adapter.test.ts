@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { hasPrivateDeliveryDetails } from '../../core/status/private.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { JANA_POST_LOOKUP, janaPostPage, janaPostRequest, JanaPostTracker, normalizeJanaPostNumber, parseJanaPostReply } from './adapter.js';
 
@@ -39,6 +40,13 @@ describe('Jańa Post replies', () => {
     const shelf = (address: string) => ({ operationtime: '11.03.2026 14:25', message: 'Your package has arrived at the 【Example branch】 pickup point '
       + `and has been placed on the shelf. Manager: 【Example】, phone: 【77000000000】, address: 【${address}】` });
     expect(parseJanaPostReply(reply('TRACKED', [shelf('Example Street 1')]), CODE).pickup_point).toBe('Example branch\nExample Street 1');
+  });
+
+  it('keeps the branch manager for the parcel\'s owner: the shelf row alone is private, the pickup point names nobody', () => {
+    const result = parseJanaPostReply(found, CODE);
+    expect(result.events!.filter(({ description }) => hasPrivateDeliveryDetails(description!)).map(({ stage }) => stage)).toEqual(['ready_for_pickup']);
+    expect(result.events!.find(({ stage }) => stage === 'ready_for_pickup')!.description).toContain('Manager: 【Example】, phone: 【77000000000】');
+    expect(hasPrivateDeliveryDetails(result.pickup_point!)).toBe(false);
   });
 
   it('reads times that state an offset or come day first', () => {

@@ -188,6 +188,21 @@ describe('private delivery details', () => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
 
+  it.each([
+    'Your package is on the shelf. Manager: 【Example】, phone: 【77000000000】, address: 【Example Street 1】',
+    'Manager: Example Person',
+  ])('finds the manager of the branch in "%s"', (text) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(true);
+  });
+
+  it.each([
+    'Your package is on the shelf. Manager: 【】, phone: 【】, address: 【Example Street 1】',
+    'Manager: 77000000000',
+    'Handed to the branch manager',
+  ])('finds no manager in "%s"', (text) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(false);
+  });
+
   it('tells a code from a name or a door number', () => {
     for (const text of ['Out for delivery, PIN 4821', '快件已到达驿站，取件码：12-3-4567', 'Code de retrait 4821', 'Abholcode 123456']) {
       expect(holdsCollectionCode(text), text).toBe(true);
