@@ -79,6 +79,7 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   KANAGAWA" is in Kawasaki.
 - A town of a country written in Cyrillic, Greek or Thai also matches by its names in
   that script, however small ("Тюмень", "ΑΘΗΝΑ", "เชียงใหม่"). Thai's vowel and tone marks are part of its words.
+  Thai joins the word for a district to its name, and the word for a province's own town: "อำเภอเมืองสมุทรสาคร" is Samut Sakhon.
 - A country also goes by its Chinese or Japanese name ("日本"), Taiwan as Chinese posts write
   it, as part of China ("中国台湾") or in its formal characters ("臺灣"), and a few others as
   Chunghwa Post does ("英國及北愛爾蘭").
@@ -404,7 +405,7 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
 - A code with an airport word ("JFK Airport") or the airport's country or state ("BNE, AU")
   is that airport, whatever town elsewhere has its letters, unless a town of 100,000 people
   in that country has them ("POA, BR" is Poá). An operator in brackets does not change that
-  ("MUC(DE-POST), DE").
+  ("MUC(DE-POST), DE"), nor does the code written twice, for the airport and its city ("LAX,LAX,US").
 - A code and the word hub or warehouse ("LAX HUB", "EWR-HUB", "ATL Warehouse 30300", with the site's ZIP Code), as lines from
   China name their US gateways, is that airport when the parcel is known to be in the airport's country, before any town with
   its letters ("ORD HUB" is O'Hare, not Ord in Nebraska). Elsewhere it places nothing:
@@ -451,8 +452,10 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   name ("TERRASSON", Mondial Relay's agency in Terrasson-Lavilledieu), in the wrong one of
   two towns ("Shatian Town" is Cainiao's warehouse in Dongguan), or named after an area
   (Royal Mail's "South Midlands MC" is in Northampton: `site` then holds the facility's
-  name). A longer place name that contains a hub's ("Beauregard-de-Terrasson",
-  "Roissy-en-Brie") is that place. A hub with `carriers` counts only on their parcels,
+  name) or a quarter ("Charleston, NV" is in Las Vegas). An area whose town no source tells is
+  a point in its middle, under its own name: Chronopost's "HUB CHRONOPOST VAL D OISE", or "Co Laois".
+  A longer place name that contains a hub's
+  ("Beauregard-de-Terrasson", "Roissy-en-Brie") is that place. A hub with `carriers` counts only on their parcels,
   ahead of the towns of its name, which still win when the text says which one: on a DPD
   parcel "Buchs, CH" is the depot in Buchs ZH, and "Buchs SG" the town in St. Gallen. SPX
   Brazil's "ShiYan", whose wording names Shenzhen, is in Shenzhen's Shiyan, not the city in Hubei.

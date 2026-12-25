@@ -618,12 +618,24 @@ interface Token { key: string; start: number; end: number; link?: true }
  */
 interface Phrase { key: string; text: string; rank: number; start: number; end: number; whole: boolean; middle?: boolean }
 
+// The word for a district Thai joins to the district's name, and the one for a province's own town: "อำเภอเมืองสมุทรสาคร".
+const THAI_DISTRICT = /^(?:อำเภอ|เขต)(?=\p{Script=Thai}{2})/u;
+const THAI_CAPITAL = /^เมือง(?=\p{Script=Thai}{2})/u;
+
+/** A Thai district by its town's name, where only that is known: "อำเภอบางเสาธง" is Bang Sao Thong. */
+function thaiTown(word: string): string {
+  if (!THAI_DISTRICT.test(word)) return word;
+  const { keys } = gazetteer();
+  const district = word.replace(THAI_DISTRICT, '');
+  return [word, district, district.replace(THAI_CAPITAL, '')].find((name) => keys.has(nameKey(name))) ?? word;
+}
+
 function tokens(text: string): Token[] {
   // Chinese, Japanese and Korean script is read by `cjkPhrases`. Latin letters next to it are
   // still a word: "Changsha市". A mark belongs to its letter's word: Thai writes vowels as marks.
   return [...text.matchAll(/(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}])[\p{L}\p{M}\p{N}])+/gu)].flatMap((match) => {
     // "BARCELONA2": a depot number glued to the town.
-    const word = /\p{L}/u.test(match[0]) ? match[0].replace(/\d+$/u, '') : match[0];
+    const word = thaiTown(/\p{L}/u.test(match[0]) ? match[0].replace(/\d+$/u, '') : match[0]);
     // "TrondheimSorter": a facility word joined to its town.
     const [, town, facility] = /^(.*\p{Ll})(\p{Lu}\p{Ll}+)$/u.exec(word) ?? [];
     if (town && FACILITY_WORDS.has(nameKey(facility!))) {
@@ -1957,7 +1969,8 @@ function codedAirport(data: Gazetteer, rest: string, country: string | null): { 
   const region = others.length ? regionNear(airport.country, airport.latitude, airport.longitude) : null;
   // An operator in brackets says nothing against the airport: "MUC(DE-POST), DE".
   const operator = (other: string) => tokens(other).every((token) => FACILITY_WORDS.has(token.key) || token.key === airport.country.toLowerCase());
-  if (!others.every((other) => other === airport.country || other === region || operator(other))) return null;
+  // Or its code again, "LAX,LAX,US": the airport, then its city.
+  if (!others.every((other) => other === airport.country || other === region || (country && other === airport.code) || operator(other))) return null;
   return worded || country || others.length ? { airport, worded } : null;
 }
 
