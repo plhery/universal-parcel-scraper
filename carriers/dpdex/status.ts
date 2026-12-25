@@ -17,6 +17,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
 
 // The airport of departure has the cargo: the row gives the flight's planned departure and arrival, new on every flight.
 const AT_DEPARTURE_AIRPORT = /^起运港已收货，预计[<>\d :-]{1,24}起飞，预计[<>\d :-]{1,24}到达(?:【[^】]{0,60}】)?$/u;
+// iMile's centre, named in 【】, taking the parcel in ("【Example center】已收到货物。") or sending it on to a site it names.
+const AT_IMILE_CENTRE = /^【[^【】]{1,60}】(?:已收到货物|包裹已发往【[^【】]{0,60}】)。?$/u;
 // The end of a return, which the delivering carrier's own history doesn't have.
 const BACK_AT_WAREHOUSE = /已退回海外仓。?$/u;
 // The site a relayed scan names before its words: "【Example Transit Center】包裹已退回。".
@@ -34,7 +36,8 @@ export function isDpdexRow(code: string, wording: string): boolean {
 /** The stage the map holds for a scan, by its code, else by its wording, with or without the site before it. */
 function mappedStage(code: string | null, wording: string): Stage | undefined {
   const worded = normalizeStatusWording(wording);
-  return (code ? CODES.get(code) : undefined) ?? WORDINGS.get(worded.replace(SITE, '')) ?? (AT_DEPARTURE_AIRPORT.test(worded) ? 'in_transit' : undefined);
+  return (code ? CODES.get(code) : undefined) ?? WORDINGS.get(worded.replace(SITE, ''))
+    ?? (AT_DEPARTURE_AIRPORT.test(worded) || AT_IMILE_CENTRE.test(worded) ? 'in_transit' : undefined);
 }
 
 /** A scan's stage: its code, else its wording in the map, else the shared wording rules, else nothing. */

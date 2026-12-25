@@ -679,6 +679,16 @@
       "note": "A label of PostNL's domestic tracker, before the day's round: the parcel locker the recipient chose has no free compartment, so the driver takes the parcel to a PostNL point instead (J55, J21). Nothing is asked of the recipient."
     },
     {
+      "code": "J31",
+      "wording": "Held at the sorting channel",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "A label of PostNL's domestic tracker, minutes before its planning desk holds the parcel (J30) on the morning it is delivered: nothing is asked of the recipient.",
+      "template": "held_at_depot"
+    },
+    {
       "code": "K33",
       "wording": "empty",
       "language": "en",

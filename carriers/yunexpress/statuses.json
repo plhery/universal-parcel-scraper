@@ -334,6 +334,15 @@
       "template": "arrived_delivery_depot"
     },
     {
+      "wording": "Departed GOFO Delivery Station",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "Relayed from GOFO in the US, five minutes before its round.",
+      "template": "departed_facility"
+    },
+    {
       "wording": "Out for Delivery",
       "stage": "out_for_delivery",
       "language": "en",
