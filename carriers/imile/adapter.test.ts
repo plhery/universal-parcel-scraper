@@ -398,7 +398,7 @@ describe('iMile HTTP adapter', () => {
   });
 
   it('keeps the wall clocks of a country with several zones or none named', () => {
-    for (const country of ['BRA', 'USA', 'XXX', '']) {
+    for (const country of ['USA', 'XXX', '']) {
       const result = parseImile(changed('in-transit', (shipment) => { shipment.country = country; }), IN_TRANSIT);
       expect(result).toMatchObject({ last_update: null, last_update_local: '2026-06-04T02:15:00' });
       expect(result.events!.every((event) => event.time === undefined && event.local_time !== undefined)).toBe(true);
@@ -407,14 +407,14 @@ describe('iMile HTTP adapter', () => {
 
   it('dates the scans away from a country of several zones on its main clock, not the clock where they happened', () => {
     // iMile gives every scan on the recipient country's clock: a Mexican parcel's Shenzhen scans read fourteen hours
-    // behind the forwarder's copy of them on Beijing's clock. A Brazilian parcel's are on Brasília's.
+    // behind the forwarder's copy of them on Beijing's clock. An American parcel's are on New York's.
     const row = (time: string, trackStage: number | null, content: string, operateStationName: string | null = null) =>
       ({ content, trackStage, trackStageTx: null, time, operateStationName, proofs: null });
     const result = parseImile(changed('delivered', (shipment) => {
-      shipment.country = 'BRA';
+      shipment.country = 'USA';
       shipment.trackInfos = [
         row('2026-04-13 17:11:47', 2060, 'Your order has been delivered successfully.'),
-        row('2026-04-09 16:23:02', 1002, 'Your order has arrived at Sao Paulo Center', 'Sao Paulo Center'),
+        row('2026-04-09 16:23:02', 1002, 'Your order has arrived at New York Center', 'New York Center'),
         row('2026-04-03 10:00:00', 1002, 'Flight Arrived - Waiting for customs clearance.'),
         row('2026-04-02 10:00:00', 1002, '【HKG】The flight has taken off.'),
         row('2026-03-31 02:49:35', null, 'Your order has been shipped from 【shenzhen】.', 'shenzhen'),
@@ -423,26 +423,39 @@ describe('iMile HTTP adapter', () => {
       ];
     }), DELIVERED);
     const clocks = (events: typeof result.events) => events!.map(({ local_time: local, time, time_zone: zone, time_zone_basis: basis }) => [local, time, zone, basis]);
-    const away = (local: string, time: string) => [local, time, 'America/Sao_Paulo', 'destination'];
+    const away = (local: string, time: string) => [local, time, 'America/New_York', 'destination'];
     const kept = (local: string) => [local, undefined, undefined, undefined];
-    expect(result).toMatchObject({ destination_country: 'BR', last_update: null, last_update_local: '2026-04-13T17:11:47' });
+    expect(result).toMatchObject({ destination_country: 'US', last_update: null, last_update_local: '2026-04-13T17:11:47' });
     expect(clocks(result.events)).toEqual([
       kept('2026-04-13T17:11:47'),
       kept('2026-04-09T16:23:02'),
-      away('2026-04-03T10:00:00', '2026-04-03T10:00:00-03:00'),
-      away('2026-04-02T10:00:00', '2026-04-02T10:00:00-03:00'),
-      away('2026-03-31T02:49:35', '2026-03-31T02:49:35-03:00'),
-      away('2026-03-30T23:38:55', '2026-03-30T23:38:55-03:00'),
-      away('2026-03-27T02:46:47', '2026-03-27T02:46:47-03:00'),
+      away('2026-04-03T10:00:00', '2026-04-03T10:00:00-04:00'),
+      away('2026-04-02T10:00:00', '2026-04-02T10:00:00-04:00'),
+      away('2026-03-31T02:49:35', '2026-03-31T02:49:35-04:00'),
+      away('2026-03-30T23:38:55', '2026-03-30T23:38:55-04:00'),
+      away('2026-03-27T02:46:47', '2026-03-27T02:46:47-04:00'),
     ]);
-    // The runner dates the scans in Brazil by their places and leaves those dated here.
+    // The runner dates the scans in the United States by their places and leaves those dated here.
     expect(clocks(dateLocalClocks('imile', result).events).slice(2)).toEqual(clocks(result.events).slice(2));
     // Without a scan placed abroad, every scan keeps its wall clock.
     const home = parseImile(changed('delivered', (shipment) => {
-      shipment.country = 'BRA';
+      shipment.country = 'USA';
       shipment.trackInfos = shipment.trackInfos.filter((info) => info.operateStationName !== 'shenzhen');
     }), DELIVERED);
     expect(home.events!.every((event) => event.time === undefined)).toBe(true);
+  });
+
+  it('dates a Brazilian parcel on Brasília’s clock wherever its centres are, and keeps their states', () => {
+    const result = parseImile(changed('delivered', (shipment) => {
+      shipment.country = 'BRA';
+      shipment.trackInfos = [
+        { content: 'Your order has arrived at DC-MT2', trackStage: 1002, trackStageTx: null, time: '2026-04-09 16:23:02', operateStationName: 'DC-MT2', proofs: null },
+        { content: 'Your order has arrived at CDC-SP', trackStage: 1002, trackStageTx: null, time: '2026-04-08 10:00:00', operateStationName: 'CDC-SP', proofs: null },
+      ];
+    }), DELIVERED);
+    expect(result).toMatchObject({ destination_country: 'BR', last_update: '2026-04-09T16:23:02-03:00' });
+    // The runner leaves them so: Mato Grosso's own clock is an hour behind.
+    expect(dateLocalClocks('imile', result).events!.map(({ time }) => time)).toEqual(['2026-04-09T16:23:02-03:00', '2026-04-08T10:00:00-03:00']);
   });
 
   it('takes proof links, support contacts and hub operators out of the wording and keeps who took the parcel and the driver’s phone', () => {
@@ -1097,7 +1110,7 @@ describe('Cainiao’s leg in front of iMile’s history', () => {
   });
 
   it('keeps only the Cainiao scans older than iMile’s at any offset when iMile’s clocks have no zone', () => {
-    const own = parseImile(changed('delivered', (shipment) => { shipment.country = 'BRA'; }), DELIVERED);
+    const own = parseImile(changed('delivered', (shipment) => { shipment.country = 'USA'; }), DELIVERED);
     expect(own.events![0]).not.toHaveProperty('time');
     const merged = withCainiaoLeg(own, cainiaoScans(cainiaoFixture(), DELIVERED));
     expect({ ...merged, events: own.events }).toEqual(own);

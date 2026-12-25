@@ -11,14 +11,18 @@ import { countryZones } from '../../places/zones.js';
  * dates every scan on Sydney's, Queensland's included: on Brisbane's clock, its
  * hubs' arrivals there would come after a consumer first saw them. iMile Mexico dates
  * every scan on Mexico City's: on Mazatlán's clock, a delivery there would come an
- * hour after a consumer first saw it, and its round's start just after.
+ * hour after a consumer first saw it, and its round's start just after. iMile Brazil
+ * dates every scan on Brasília's: on Manaus's or Cuiabá's clock, its centres' scans in
+ * Amazonas, Mato Grosso and Rondônia would come up to an hour after a consumer first
+ * saw them.
  */
-const COUNTRY_CLOCKS: Readonly<Record<string, string>> = { NZ: 'Pacific/Auckland', AU: 'Australia/Sydney', MX: 'America/Mexico_City' };
+const COUNTRY_CLOCKS: Readonly<Record<string, string>> = { NZ: 'Pacific/Auckland', AU: 'Australia/Sydney', MX: 'America/Mexico_City',
+  BR: 'America/Sao_Paulo' };
 
 /**
  * The zone of the recipient country's clock, which every scan shows, where iMile
- * delivers on one. iMile names a country, never a state or province, so Peru's
- * code is Peru's. Null for a country whose clock the scans do not say.
+ * delivers on one. The reply names the recipient's country, never a state or
+ * province, so Peru's code is Peru's. Null for a country whose clock the scans do not say.
  */
 export function imileCountryClock(country: string): string | null {
   const zones = countryZones(country);

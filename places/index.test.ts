@@ -471,6 +471,13 @@ describe('locatePlace', () => {
       .map((found) => found?.name)).toEqual(['Milan', 'Milan', 'Bologna', 'Bologna']);
   });
 
+  it("reads the state in the name of iMile Brazil's centres, on its Brazilian parcels", () => {
+    const centres = (destinationCountry: string, carrier: string) => placesForEvents(['CDC-SP', 'RDC-BA1', 'DC-MT2', 'CDC-GU', 'DC-BA'],
+      { destinationCountry, carriers: [carrier] }).map((found) => found && [found.country, found.precision, found.region]);
+    expect(centres('BR', 'imile')).toEqual([['BR', 'country', 'SP'], ['BR', 'country', 'BA'], ['BR', 'country', 'MT'], null, ['BR', 'country', 'BA']]);
+    expect(centres('MX', 'imile')).toEqual([null, null, null, null, null]);
+  });
+
   it("puts a line's hub named by an airport's code at that airport, where the parcel is", () => {
     expect(place('LAX HUB', ['US'])).toMatchObject({ country: 'US', name: 'Los Angeles', site: 'Los Angeles International Airport' });
     expect(place('EWR-HUB', ['CN', 'US'])).toMatchObject({ country: 'US', name: 'Newark', site: 'Newark Liberty International Airport' });

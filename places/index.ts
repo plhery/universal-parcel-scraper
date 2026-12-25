@@ -1152,6 +1152,12 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // A carrier's site named after the country it serves ("MR Pays Bas", Mondial Relay's Dutch network): that country.
   const site = countrySite(text, carriers);
   if (site) return countryPlace(data, site.country, true);
+  // iMile Brazil's distribution centre by its state, "RDC-BA1" in Bahia: the state is known, the town is not.
+  const stateCode = carriers.includes('imile') && context.includes('BR') ? IMILE_BRAZIL_CENTRE.exec(text)?.[1] : undefined;
+  if (stateCode && ADMIN_CODES.BR![stateCode]) {
+    const brazil = countryPlace(data, 'BR', true);
+    return brazil && { ...brazil, place: { ...brazil.place, region: stateCode } };
+  }
   // A carrier's own site by its whole name, whatever its words name elsewhere: Mondial Relay's "Palau - solità i
   // Plegamans" is not in Palau.
   const ownSite = HUBS.get(nameKey(text))?.find((hub) => hub.town && hub.latitude !== undefined && hub.longitude !== undefined
@@ -2014,6 +2020,9 @@ const AIR_CARGO_CARRIERS: ReadonlySet<string> = new Set([
 function airportCode(data: Gazetteer, code: string): Airport | undefined {
   return /^[A-Z]{3}$/.test(code) && code !== 'USA' && !FACILITY_WORDS.has(code.toLowerCase()) ? data.airports.get(code) : undefined;
 }
+
+/** iMile Brazil's centres by the state they are in and a number: "RDC-SP2", "DC-MT2", "CDC-SP". */
+const IMILE_BRAZIL_CENTRE = /^(?:CDC|R?DC)-([A-Z]{2})\d{0,2}$/;
 
 /** The carriers' own site of which only the country is known: jiayou's "LAR", a port on the United States' Pacific coast and no airport. */
 function countrySite(text: string, carriers: readonly string[]): Hub | undefined {

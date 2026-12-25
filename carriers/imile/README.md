@@ -81,25 +81,28 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
 ## Notes
 
 - Each scan's `time` is a wall clock to the second with no zone. The page says it shows the
-  recipient country's time. In a Saudi history the take-off and landing scans read five hours
-  behind the clocks of the flight's own schedule line, which are China's, so the scans are
-  Saudi time, and a Colombian take-off reads just after its flight's departure on Colombia's
-  clock. A recipient country with one zone places every scan as an instant, and so do New
-  Zealand, whose other zone is the Chatham Islands' (its delivery stations keep Auckland's clock),
-  Australia, whose scans are all on Sydney's clock: read on Brisbane's, a Queensland hub's
-  arrival would come after a consumer first saw it, and Mexico, whose scans are all on Mexico
-  City's: read on Mazatlán's, a delivery there would come an hour after a consumer first saw it.
-  Brazil and the United States span several zones and the reply does not say which, so their
-  clocks stay `local_time`, except the scans away from the country once one is placed abroad:
-  those, and the scans placed nowhere before the parcel reaches the country, such as the order
-  record and the take-off, are on its main clock, with `time_zone_basis` `destination`. A Mexican parcel's scans at iMile's Shenzhen
-  centre read fourteen hours behind the forwarder's copy of them on Beijing's clock; dated by their
-  place, they would come fourteen hours early. Ship24 relays these digits and reads them on the same
-  clock ([`clock.ts`](clock.ts)). They relay iMile's sentences without its codes, and the map reads
-  those sentences whole, as on iMile's page. "Shipment received." after a centre's name comes only
-  under the return code, so without a code it is the return under way. A rule scoped to iMile reads
-  its driver's reason "Route not completed", relayed bare after the round, as the delay the map
-  reads.
+  recipient country's time. In a Saudi history the take-off and landing scans read five hours behind
+  the clocks of the flight's own schedule line, which are China's, so the scans are Saudi time, and
+  a Colombian take-off reads just after its flight's departure on Colombia's clock. A recipient
+  country with one zone places every scan as an instant, and so do New Zealand, whose other zone is
+  the Chatham Islands' (its delivery stations keep Auckland's clock), Australia, whose scans are all
+  on Sydney's clock: read on Brisbane's, a Queensland hub's arrival would come after a consumer
+  first saw it, Mexico, whose scans are all on Mexico City's: read on Mazatlán's, a delivery there
+  would come an hour after a consumer first saw it, and Brazil, whose scans are all on Brasília's:
+  read on their own state's, those in Amazonas, Mato Grosso and Rondônia would come up to an hour
+  after a consumer first saw them. The United States spans several zones and the reply does not say
+  which, so its clocks stay `local_time`, except the scans away from the country once one is placed
+  abroad: those, and the scans placed nowhere before the parcel reaches the country, such as the
+  order record and the take-off, are on its main clock, with `time_zone_basis` `destination`. A
+  Mexican parcel's scans at iMile's Shenzhen centre read fourteen hours behind the forwarder's copy
+  of them on Beijing's clock; dated by their place, they would come fourteen hours early. Ship24
+  relays these digits and reads them on the same clock ([`clock.ts`](clock.ts)). They relay iMile's
+  sentences without its codes, and the map reads those sentences whole, as on iMile's page.
+  "Shipment received." after a centre's name comes only under the return code, so without a code it
+  is the return under way. A rule scoped to iMile reads its driver's reason "Route not completed",
+  relayed bare after the round, as the delay the map reads.
+- A Brazilian centre's name holds its state, "RDC-BA1", which places its scans in the country with
+  that `region`. No source tells its town, nor what "CDC-GU" stands for.
 - The order record (`1001`) is on the recipient's clock too. On a parcel with Cainiao's leg it
   lands seconds after Cainiao's last sorting-centre dispatch, when Cainiao notifies iMile; read
   on China's clock it would come hours before that dispatch.
