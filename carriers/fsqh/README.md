@@ -26,7 +26,15 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   United States. A US partner's row the platform wrote less than twelve hours after its clock is the
   exception: no US clock is that close to Beijing's, so the row is on Beijing's clock, as a copy of
   GOFO's hub scan placed by town and state shows. A record copies all of GOFO's rows on one clock, so
-  its other rows, the label included, are then on Beijing's too.
+  its other rows, the label included, are then on Beijing's too. The rows at an American airport's
+  code are read the same way.
+- The flight's landing in Europe, worded in Chinese at the country's code, is on that country's clock:
+  on Beijing's, the flight from China would last four to five hours. The clearance and the hand-over
+  after it stay on Beijing's: nothing shows which clock they keep. The air agent's notice of the
+  flight's day there is written minutes after the departure, on Beijing's.
+- A US partner's order ("Shipping Order Created.") is on the clock of the town it names in brackets, and
+  so is its copy without the town: the line's own row of it, "Shipment information received", gives the
+  same instant to the second on Beijing's clock.
 - La Poste's scans, copied in French without a place, come on La Poste's own clock and are dated in
   Paris. Its label, that the parcel will be handed to it, stays on Beijing's clock.
 - The line from the US warehouse copies its last mile's rows, USPS's or GOFO's, on Beijing's clock

@@ -66,6 +66,30 @@ const isPlatformUsCopy = (row: HualeiRow): boolean =>
 const LA_POSTE_SCAN = /^votre (?:colis|colissimo|envoi) (?!.*\bconfié)/iu;
 const LA_POSTE_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carrier' };
 
+// The flight's landing in Europe, worded in Chinese at a country's code ("航班落地，清关中" at "NL").
+const isLandingAbroad = ({ content, location }: HualeiRow): boolean => content.trim().startsWith('航班落地') && /^(?!CN$)[A-Z]{2}$/.test(location.trim());
+
+// The air agent's notice of the flight's day at the destination, which it writes minutes after the departure.
+const FLIGHT_ETA = /^flight eta\b/i;
+
+const ORDER = /^shipping order created\.?$/i;
+/** The clock of a US partner's order: its town's state's, which the copy of the row without its place shares. */
+function orderClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
+  const split = ({ content, location }: HualeiRow) => splitFsqhRow(content, location);
+  if (!ORDER.test(split(row).content.trim())) return null;
+  for (const other of [row, ...rows]) {
+    const { content, location } = split(other);
+    const zone = other.clock === row.clock && ORDER.test(content.trim()) ? usStateTimeZone(location.split(',')[1]) : null;
+    if (zone) return { zone, basis: 'carrier' };
+  }
+  return null;
+}
+
+/** Whether a row is at an American airport's code one of whose rows the platform wrote too soon after its clock for a US one. */
+const isPlatformAirportRow = ({ location }: HualeiRow, rows: readonly HualeiRow[], destination: string): boolean => destination === 'US'
+  && /^[A-Z]{3}$/.test(location.trim()) && rows.some((other) => other.location.trim() === location.trim() && !stampedAsWritten(other)
+    && writtenBeforeUsScan(other.clock, other.written));
+
 /**
  * A row's clock. The line's rows in China, placed in Chinese, at "CN" or without a place, or worded
  * in Chinese, are on the platform's Beijing clock, and so is a row the platform stamped as it wrote
@@ -78,15 +102,20 @@ const LA_POSTE_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carrier'
  * hub named in English, keep that place's wall clock, and so does GOFO's label, unless the platform wrote a US
  * partner's row less than twelve hours after its clock: a record copies all of that partner's rows on one clock, so
  * they are all on the platform's. La Poste's scans keep La Poste's own French clock, though the line copies them without
- * a place.
+ * a place. The landing in Europe is on the clock of the country it names: on Beijing's, the flight from China would last
+ * four hours. A US partner's order is on its town's clock: the line's own row of it, "Shipment information received",
+ * gives the same instant to the second on Beijing's.
  */
-function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
+function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | 'wall' | HualeiZoneClock {
   const { content, location } = row;
+  const order = orderClock(row, rows);
+  if (order) return order;
   if (stampedAsWritten(row)) return 'platform';
   if (isUspsCopy(content, location) || fromUsWarehouse(rows)) return 'platform';
   if (isHualeiUsPartnerRow(content, location)) return rows.some(isPlatformUsCopy) ? 'platform' : 'wall';
   if (!location.trim() && LA_POSTE_SCAN.test(content.trim())) return LA_POSTE_CLOCK;
-  return !location.trim() || inChina(row) ? 'platform' : 'wall';
+  if (isLandingAbroad(row)) return 'wall';
+  return !location.trim() || inChina(row) || FLIGHT_ETA.test(content.trim()) || isPlatformAirportRow(row, rows, destination) ? 'platform' : 'wall';
 }
 
 /**

@@ -180,19 +180,62 @@ describe('Foshan Qianhe tracking adapter', () => {
     for (const wording of ['Departed GOFO Regional Hub', 'Shipping Label Created']) expect(written[wording]).not.toHaveProperty('local_time');
   });
 
-  it('takes the place a US partner writes in brackets before its order row out of the wording', () => {
+  it('reads a US partner’s order at the town it writes in brackets, on that town’s clock', () => {
     const payload = JSON.parse(own('track.json'));
     const record = payload[0].data[0];
     const template = record.trackDetails[0];
     record.trackDetails = [
       ['2026-05-20 18:38:23', '广州', 'ARRIVAL', 'Package received and scanned at warehouse'],
+      ['2026-05-20 18:35:40', '', '', 'Shipment information received'],
+      ['2026-05-20 06:35:40', '', '', 'Shipping Order Created.'],
       ['2026-05-20 06:35:40', '', '', '[Example Town,FL,,US] Shipping Order Created.'],
     ].map(([date, location, kind, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
-      track_createdate: date, track_location: location, track_kind: kind, track_content: content }));
+      track_createdate: '2026-05-22 15:12:27', track_location: location, track_kind: kind, track_content: content }));
     Object.assign(record, { trackContent: 'Package received and scanned at warehouse', trackDate: '2026-05-20 18:38:23', trackLocation: '广州' });
-    const result = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
-    expect(result.events?.at(-1)).toMatchObject({ time: '2026-05-20T06:35:40+08:00', description: 'Shipping Order Created.',
+    const read = () => parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!.events!;
+    expect(read().at(-1)).toMatchObject({ time: '2026-05-20T06:35:40-04:00', time_zone: 'America/New_York', description: 'Shipping Order Created.',
       location: 'Example Town, FL', stage: 'registered', stage_source: 'carrier_map' });
+    // The line's own row of the same order is on Beijing's clock, and the copy without the place on the town's.
+    const at = read().filter(({ stage }) => stage === 'registered').map(({ time }) => Date.parse(time!));
+    expect(at).toEqual([at[0], at[0], at[0]]);
+    // A lone copy names no clock.
+    record.trackDetails.pop();
+    expect(read().find(({ description }) => description === 'Shipping Order Created.')).toMatchObject({ time: '2026-05-20T06:35:40+08:00' });
+  });
+
+  it('reads the flight’s landing in Europe on the clock of the country it names, and its booked day as the agent writes it', () => {
+    const payload = JSON.parse(own('gb-line.json'));
+    const record = payload[0].data[0];
+    const template = record.trackDetails[0];
+    record.trackDetails = [
+      ['2026-05-21 15:19:00', 'NL', '航班落地，清关中'],
+      ['2026-05-21 10:36:00', 'NL', 'Flight ETA May 21.'],
+      ['2026-05-21 10:30:00', 'CN', '航班起飞，预计航班落地时间(05.21)'],
+    ].map(([date, location, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: '2026-05-23 09:00:00', track_location: location, track_content: content }));
+    const [landing, eta, departure] = parseHualeiTrack(payload, GB_NUMBER, FSQH, READ_AT)!.events!;
+    // On Beijing's clock the flight would last five hours.
+    expect(landing).toMatchObject({ local_time: '2026-05-21T15:19:00', location: 'NL', stage: 'customs' });
+    expect(landing).not.toHaveProperty('time');
+    expect(eta).toMatchObject({ time: '2026-05-21T10:36:00+08:00', location: 'NL', stage_source: 'none' });
+    expect(departure).toMatchObject({ time: '2026-05-21T10:30:00+08:00' });
+  });
+
+  it('reads the rows at an American airport on the platform’s clock once one was written too soon after its own for a US one', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    const template = record.trackDetails[0];
+    record.trackDetails = [
+      ['2026-05-21 07:00:00', '2026-05-21 17:31:00', 'ORD', 'Delivery to local courier'],
+      ['2026-05-19 20:41:00', '2026-05-20 11:08:00', 'ORD', 'Item Flight landing'],
+      ['2026-05-19 06:12:00', '2026-05-20 11:08:00', 'CN', 'Item Flight departure'],
+    ].map(([date, written, location, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: written, track_location: location, track_kind: '', track_content: content }));
+    const landing = () => parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!.events!.find(({ description }) => description === 'Item Flight landing')!;
+    expect(landing()).toMatchObject({ time: '2026-05-19T20:41:00+08:00', location: 'ORD' });
+    record.trackDetails.shift();
+    expect(landing()).toMatchObject({ local_time: '2026-05-19T20:41:00' });
+    expect(landing()).not.toHaveProperty('time');
   });
 
   it('names Royal Mail on the line to Britain and shows the line’s Chinese rows in English', () => {
