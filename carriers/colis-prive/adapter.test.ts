@@ -262,7 +262,9 @@ describe('Colis Privé HTML normalization', () => {
       .toMatchObject({ receiver_name: 'PRIVATE RECIPIENT', receiver_address: '10 PRIVATE STREET, BAT PRIVATE\n75012 PRIVATE CITY' });
     expect(block(['PRIVATE RECIPIENT', '75012 PRIVATE CITY'])).toMatchObject({ receiver_address: '75012 PRIVATE CITY' });
     // A block without the name opens at the street.
-    for (const street of ['10 PRIVATE STREET', '10B PRIVATE STREET', '10 BIS PRIVATE STREET', '10, PRIVATE STREET']) {
+    for (const street of ['10 PRIVATE STREET', '10B PRIVATE STREET', '10 BIS PRIVATE STREET', '10, PRIVATE STREET',
+      // Belgian addresses end with the number, and a street can have none.
+      'PRIVATE STREET 10', 'PRIVATE STREET 10/2', 'PRIVATE STREET 10, 2', 'RUE PRIVATE']) {
       const unnamed = block([street, '75012 PRIVATE CITY']);
       expect(unnamed).toMatchObject({ receiver_address: `${street}\n75012 PRIVATE CITY` });
       expect(unnamed).not.toHaveProperty('receiver_name');

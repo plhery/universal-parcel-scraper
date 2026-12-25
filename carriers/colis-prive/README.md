@@ -53,7 +53,8 @@ recipient's postcode.
   `CNG` and DobroPost's `DBRPST`, even when they end in five digits. The adapter still takes
   any twelve letters and digits from a link or a chosen carrier.
 - `.divDesti` lists the recipient's name, street, and postcode and town, one per line. Some
-  pages leave the name out and open at the street. It is
+  pages leave the name out and open at the street, which ends with its number in Belgium: a first
+  line with a digit, or that opens with a kind of street, is no name. It is
   read on its own and then removed, not filtered afterwards: a later selector can forget a
   filter, not a removal.
 - A page for another shipment is a schema error, never a result.
