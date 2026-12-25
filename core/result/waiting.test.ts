@@ -23,6 +23,7 @@ describe('a waiting parcel whose scans name its point or last day', () => {
       ['Your parcel arrived at 【EXA-Example】. Please come to collect with the Pick-Up Code.', 'EXA-Example'],
       ['Ready For Collection (Received at PostNet - Example Mall)', 'PostNet - Example Mall'],
       ['Delivered to pickup point, Venipak locker, Example pakomāts, Exampletown', 'Example pakomāts, Exampletown'],
+      ['AVAILABLE FOR PICKUP (Objeto aguardando retirada no endereço indicado SC RUA EXEMPLO 1 CENTRO)', 'SC RUA EXEMPLO 1 CENTRO'],
       ['סניף דוגמה, דוגמה - נשלח מסרון הגעה ליחידה', 'סניף דוגמה, דוגמה'],
       ['您的快件已到达【示例校园服务站】，联系电话：，请凭取件码及时取件。', '示例校园服务站'],
       ['您的快件已派送至【示例驿站02号】，自提点，请您凭取件码领取快件', '示例驿站02号'],
@@ -31,6 +32,7 @@ describe('a waiting parcel whose scans name its point or last day', () => {
     ]) expect(answer([scan('2030-01-03T10:00:00+01:00', description!)]), description).toEqual([point, undefined]);
     for (const description of ['The parcel has been delivered to 【】. Please collect your parcel promptly at 【】 using your pickup code.',
       'The shipment is available for pick-up from the retail outlet as of now.', 'The parcel has arrived at the delivery point.', 'Awaiting collection at Service Hub',
+      'AVAILABLE FOR PICKUP (Objeto aguardando retirada no endereço indicado)',
       '您的快件已到达【示例服务站】，准备装车', '您的快件已送达至【本人】，快递员示例，联系电话：', '您的快件已送达至【家门口】，感谢使用']) expect(answer([scan('2030-01-03T10:00:00+01:00', description)]), description).toEqual([undefined, undefined]);
   });
 

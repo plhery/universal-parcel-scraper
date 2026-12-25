@@ -31,6 +31,8 @@ const NAMED = [
   /\byour parcel arrived at 【?([^【】]{1,120}?)】?\. ?please come to collect\b/i,
   /^ready for collection \(received at (postnet - [^()]{1,120})\)$/i,
   /^delivered to pickup point, venipak locker, (\S.{1,160})$/i,
+  // Correios', in the comment SkyPostal keeps beside its own words: "AVAILABLE FOR PICKUP (Objeto aguardando … <address>)".
+  /\bobjeto aguardando retirada no endereço indicado:? ([\p{L}\d][^()]{4,160}?)\)?$/iu,
   /^(סניף .{1,120}?) - נשלח מסרון/u,
   // JD's "您的快件已到达【<point>】，联系电话：…，请凭取件码及时取件" and China Post's "您的快件已派送至【<point>】，自提点…".
   /已到达【([^【】]{1,120})】[，,][^。；;]{0,60}请凭取件码/u, /已派送至【([^【】]{1,120})】[，,]自提点/u,
