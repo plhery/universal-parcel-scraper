@@ -16,12 +16,15 @@ const WORDINGS = new Map<string, Stage>(statuses.entries.filter((entry) => entry
   const english = lingdongEnglish(entry.wording);
   return [entry.wording, ...(english ? [english] : [])].map((wording) => [normalizeStatusWording(wording), entry.stage as Stage] as const);
 }));
-// The English the map gives a row the tracker copies from UPS in Chinese alone: UPS's own.
+// The declaration for the crossing into Hong Kong names its batch ahead, by day and letter: "10.7B，申报过港中".
+const BATCH = /^[0-9a-z][0-9a-z.\-/]{0,15}(，申报过港中)$/;
+const withoutBatch = (wording: string): string => wording.replace(BATCH, '…$1');
+// The English the map gives a row in Chinese alone: UPS's own for the rows the tracker copies from it.
 const ENGLISH = new Map(statuses.entries.flatMap((entry) => ('english' in entry && entry.english
   ? [[normalizeStatusWording(entry.wording), entry.english] as const] : [])));
 
-/** The English a row shows: the English half of a row in both languages, or UPS's English for UPS's row in Chinese alone. */
-export const lingdongShown = (wording: string): string | undefined => lingdongEnglish(wording) ?? ENGLISH.get(normalizeStatusWording(wording));
+/** The English a row shows: the English half of a row in both languages, or the map's for a row in Chinese alone. */
+export const lingdongShown = (wording: string): string | undefined => lingdongEnglish(wording) ?? ENGLISH.get(withoutBatch(normalizeStatusWording(wording)));
 
 // The booked flight's day, as month.day and in English, "预计10.28航班/Flight scheduled for October 28th" or
 // "预计11.9航班/Scheduled flight on November 9st", or as the day of the month in both, "预计30号航班【Expect flight 30th.】".
@@ -37,8 +40,8 @@ const LINE_DAY = String.raw`[a-z]{3}\.?[?？]? ?\d{1,2}(?:st|nd|rd|th)?`;
 // Its flight's estimated departure before it flies.
 const FLIGHT_ETD = new RegExp(`^flight etd ${LINE_DAY}\\.?$`);
 
-// The booked flight's day in Chinese alone, as month.day, month and day run together, or the day: "预计12.01号航班", "预计1201号航班".
-const CHINESE_FLIGHT_DAY = /^预计(?:\d{1,2}\.)?\d{1,4}号航班$/;
+// The booked flight's day in Chinese alone, as month.day, month and day run together, or the day: "预计12.01号航班", "预计1201号航班", "预计13号的航班".
+const CHINESE_FLIGHT_DAY = /^预计(?:\d{1,2}\.)?\d{1,4}号的?航班$/;
 
 const FLIGHT_BOOKED = [FLIGHT_DAY, FLIGHT_DATE, ENGLISH_FLIGHT_DAY, ENGLISH_FLIGHT_DATE, FLIGHT_ETD, CHINESE_FLIGHT_DAY];
 // The flight's expected landing once it has taken off, on the day of the month at the destination, after a delay to
@@ -76,7 +79,7 @@ export function isLingdongArrivalForecast(wording: string): boolean {
 function mapped(wording: string): Stage | undefined {
   return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(FLIGHT_DAY, '$1…$2…').replace(FLIGHT_DATE, '$1…$2…$3')
     .replace(ENGLISH_FLIGHT_DAY, '$1…').replace(ENGLISH_FLIGHT_DATE, '$1…$2').replace(AIRPORT_ARRIVAL, '$1…$2')
-    .replace(TOWN_ARRIVAL, '$1…').replace(FLIGHT_DEPARTED, '$1…').replace(AGENT_AIRPORT, '…$1'));
+    .replace(TOWN_ARRIVAL, '$1…').replace(FLIGHT_DEPARTED, '$1…').replace(AGENT_AIRPORT, '…$1').replace(BATCH, '…$1'));
 }
 
 // USPS's status followed by its sentence, which names the facility, the day and the time: "Arrived at USPS Facility -> Your

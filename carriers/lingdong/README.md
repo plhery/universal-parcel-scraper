@@ -78,6 +78,14 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   row's wall clock on a US clock is that scan, kept once in English. A Chinese row without one shows
   UPS's English and keeps its wall clock, which its town dates.
 
+- On the line to Australia the tracking number is Australia Post's: an article id, or a consignment
+  number. Australia Post knows the parcel only once it scans it there, so its number is passed on as
+  the delivery carrier's once a row has the flight landed, the goods through customs or in the
+  warehouse after it, or names Australia Post, other than its approval of the data before the
+  flight. A consignment's shape is not Australia Post's alone, so that needs a row naming it.
+  The line writes these steps in Chinese, with the booked flight's day and the batch declared for
+  Hong Kong read as ellipses.
+
 ## Limitations
 
 The record names no delivery carrier, so the delivery partner's scans are only those the
@@ -94,7 +102,13 @@ Lingdong International's waybills are SZLD and ten digits. The prefix is the for
 Shenzhen and Lingdong initials and no other carrier issues the layout, so the rule has high
 confidence. The tracker also answers LD, six digits and JP; one such waybill is little evidence,
 so `lingdong-2` offers the carrier for that layout at low confidence and recognition settles it.
-No public number has been found, so the corpus holds synthetic ones.
+No public number of either layout has been found, so the corpus holds synthetic ones.
+
+Two more low rules are for the parcels to Australia under Australia Post's number. The tracker
+answers article ids of the senders whose location IDs are `B36` and `BRK`, and consignments of
+`EQE`'s, though not every parcel of theirs: other forwarders bring some. An article id makes Lingdong
+an origin beside Australia Post, asked while Australia Post has nothing, and a consignment a second
+suggestion. Anhua International's public examples are such numbers, and Lingdong's tracker answers both.
 
 ## Links
 

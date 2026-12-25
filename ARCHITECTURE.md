@@ -286,7 +286,8 @@ The tracker then tries the carrier's
 dedicated adapter, and after that the fallbacks the caller enabled, in the coverage order.
 Detection can list `origins` beside the carrier its high-confidence rule names: carriers that
 follow some parcels under that carrier's number from an earlier leg, as Cainiao follows GOFO's
-GFUS waybills and SXW Express Aramex New Zealand's `MX` labels. While the carrier's answer holds
+GFUS waybills, SXW Express Aramex New Zealand's `MX` labels and Lingdong International some of
+Australia Post's article ids. While the carrier's answer holds
 only the label, or the carrier knows nothing of the parcel, the tracker asks them before the
 fallbacks; movement files the parcel under the origin, and the hand-off proposes the carrier. An
 origin that cannot answer leaves the carrier's own failure standing.

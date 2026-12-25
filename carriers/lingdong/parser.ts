@@ -68,6 +68,18 @@ function landingClock(row: HualeiRow, rows: readonly HualeiRow[], destination: s
   return row === landing || (instantOf(row) >= instantOf(landing) && instantOf(row) < instantOf(landing, zone)) ? { zone, basis: 'destination' } : null;
 }
 
+// Australia Post on the line to Australia, whose rows it copies on some parcels and whose late scans the line excuses.
+const AUSTRALIA_POST_ROW = /\bAustralia Post\b|澳邮|^your consignment has been picked up$/i;
+// Its approval of the shipment's data, before the flight.
+const AUSTRALIA_POST_APPROVAL = /^shipping information approved by australia post$/i;
+// The flight landed, the import clearance done or the goods in the warehouse after it: the export clearance opens with 国内,
+// and a forecast of the landing with the flight.
+const LANDED_ROW = /^(?:(?:航班)?已?落地|航班抵达|(?:货物)?(?:已?清关完成|已完成清关|已交仓))/;
+
+/** Whether Australia Post can know a parcel the line flies to it: a row has it landed, or is Australia Post's own scan. */
+const reachedAustraliaPost = ({ content }: HualeiRow): boolean => LANDED_ROW.test(content.trim())
+  || (AUSTRALIA_POST_ROW.test(content.trim()) && !AUSTRALIA_POST_APPROVAL.test(content.trim()));
+
 /** The shared client's result with GOFO's rows on GOFO's clocks, and each UPS and USPS scan once. */
 export const lingdongResult = (result: CarrierResult): CarrierResult =>
   withoutHualeiUspsCopies(withoutLingdongUpsCopies(dateHualeiGofoRows(dateHualeiDpdRows(result))));
@@ -81,7 +93,10 @@ export const lingdongResult = (result: CarrierResult): CarrierResult =>
 // punctuation alone, which names nothing.
 export const LINGDONG: HualeiTenant = { carrier: 'lingdong', provider: PROVIDER, origin: LINGDONG_ORIGIN, stage: lingdongStage, returnArrives: true,
   english: (_code, _wording, shown) => lingdongShown(shown), repeats: repeatsLingdongRow, ownNumber: /^SZLD\d{10}$/,
-  rowBrand: hualeiDpdRow,
+  rowBrand: hualeiDpdRow, unlabelledPartners: ['australia-post'],
+  // A consignment's shape is not Australia Post's alone, so a row has to be its.
+  copiedPartner: { carrier: 'australia-post', copies: ({ content }) => AUSTRALIA_POST_ROW.test(content.trim()) },
+  arrivalPartners: { carriers: ['australia-post'], arrived: reachedAustraliaPost },
   clock: (row, rows, destination) => uspsClock(row, rows) ?? landingClock(row, rows, destination) ?? hualeiGofoFranceClock(row) ?? hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDpdScan(row, rows) || (!USPS_TOWN.test(row.location.trim())
     && (isHualeiUsPartnerRow(row.content, row.location) || isUpsChineseCopy(row))) ? 'wall' : hualeiGofoStationClock(row, rows) ?? 'platform'),
   notice: (_code, wording) => isLingdongFlightBooked(wording) || isLingdongArrivalForecast(wording) };

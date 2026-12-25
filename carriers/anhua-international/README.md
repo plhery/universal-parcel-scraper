@@ -43,6 +43,8 @@ The product name is kept as the line writes it, in Chinese. No delivery estimate
 
 TrackShip's Anhua International page gives two examples, both Australia Post's article ids, which
 Australia Post's rules already read. No detection rule claims an Anhua layout.
+[Lingdong International's](../lingdong/README.md) tracker answers both too and is asked about their
+shape, so Anhua is not.
 
 ## Links
 

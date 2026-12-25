@@ -89229,6 +89229,15 @@
       {
         "pattern": "^LD\\d{6}JP$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^\\d{2}(?:B36|BRK)\\d{9}00\\d{7}$",
+        "confidence": "low",
+        "checksum": "australia-post"
+      },
+      {
+        "pattern": "^\\d{2}EQE\\d{7}$",
+        "confidence": "low"
       }
     ]
   },

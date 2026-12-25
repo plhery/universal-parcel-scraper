@@ -116,6 +116,17 @@
       "id": "lingdong-2",
       "pattern": "^LD\\d{6}JP$",
       "confidence": "low"
+    },
+    {
+      "id": "lingdong-australia-post",
+      "pattern": "^\\d{2}(?:B36|BRK)\\d{9}00\\d{7}$",
+      "confidence": "low",
+      "checksum": "australia-post"
+    },
+    {
+      "id": "lingdong-australia-post-consignment",
+      "pattern": "^\\d{2}EQE\\d{7}$",
+      "confidence": "low"
     }
   ]
 }
