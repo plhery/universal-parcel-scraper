@@ -8,5 +8,8 @@
   "[].data[].shipper_country": "The country the parcel comes from, for which a result has no field.",
   "[].data[].shipper_name": "Filled only in a made-up reply: no recorded reply of a firm on Hualei's platform fills it.",
   "[].data[].business_*weight*": "Filled only in a made-up reply: no recorded reply of a firm on Hualei's platform fills it.",
-  "[].data[].business_pieces": "Filled only in a made-up reply: no recorded reply of a firm on Hualei's platform fills it."
+  "[].data[].business_pieces": "Filled only in a made-up reply: no recorded reply of a firm on Hualei's platform fills it.",
+  "[].data[].trackContent": "The newest row's wording again.",
+  "[].data[].trackDate": "The newest row's time again.",
+  "[].data[].trackLocation": "The newest row's place again."
 }

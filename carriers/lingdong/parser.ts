@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { comparablePlace } from '../../core/result/repeats.js';
+import { countryTimeZone, isoTime } from '../../core/time/index.js';
 import { dateHualeiGofoRows, hualeiGofoStationClock, isHualeiUpsRow, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import { dateHualeiDpdRows, hualeiBritishClock, hualeiColissimoClock, hualeiGofoFranceClock, isHualeiDpdScan } from '../gzyl/europe-rows.js';
 import { hualeiDpdRow, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
@@ -46,6 +47,27 @@ const USPS_TOWN = /,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/;
 const uspsClock = (row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null =>
   hualeiUspsWallClock(row, rows, ({ content }) => isEchoedRow(content)) ?? hualeiUspsMisreadClock(row, rows);
 
+const TAKE_OFF = /航班已起飞|\bflight has taken off\b/i;
+const LANDING = /航班抵达|^flight arrival\b/i;
+const DESTUFFING = /拆板作业中|\bunder destuffing\b/i;
+// No freighter flies from southern China to Europe or America in less.
+const SHORTEST_FLIGHT_MS = 8 * 3_600_000;
+const instantOf = (row: HualeiRow, zone = 'Asia/Shanghai'): number => isoTime(row.clock.trim().replace(' ', 'T'), zone)?.timestamp ?? NaN;
+
+/**
+ * The clock of the flight's landing, a row without a place: the destination's when the flight would last a few hours on
+ * Beijing's, as the five hours to Spain it writes for some flights, and so is that of the unloading, which Beijing's would
+ * put before the landing. The other landings, twelve hours or days after the departure, fit either and stay on Beijing's.
+ */
+function landingClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): HualeiZoneClock | null {
+  const landing = LANDING.test(row.content) ? row : DESTUFFING.test(row.content) ? rows.find(({ content }) => LANDING.test(content)) : undefined;
+  const zone = landing && !row.location.trim() ? countryTimeZone(destination) : null;
+  if (!landing || !zone) return null;
+  const flights = rows.filter(({ content }) => TAKE_OFF.test(content)).map((other) => instantOf(landing) - instantOf(other)).filter((lasted) => lasted > 0);
+  if (!flights.length || Math.min(...flights) >= SHORTEST_FLIGHT_MS) return null;
+  return row === landing || (instantOf(row) >= instantOf(landing) && instantOf(row) < instantOf(landing, zone)) ? { zone, basis: 'destination' } : null;
+}
+
 /** The shared client's result with GOFO's rows on GOFO's clocks, and each UPS and USPS scan once. */
 export const lingdongResult = (result: CarrierResult): CarrierResult =>
   withoutHualeiUspsCopies(withoutLingdongUpsCopies(dateHualeiGofoRows(dateHualeiDpdRows(result))));
@@ -60,7 +82,7 @@ export const lingdongResult = (result: CarrierResult): CarrierResult =>
 export const LINGDONG: HualeiTenant = { carrier: 'lingdong', provider: PROVIDER, origin: LINGDONG_ORIGIN, stage: lingdongStage, returnArrives: true,
   english: (_code, _wording, shown) => lingdongShown(shown), repeats: repeatsLingdongRow, ownNumber: /^SZLD\d{10}$/,
   rowBrand: hualeiDpdRow,
-  clock: (row, rows) => uspsClock(row, rows) ?? hualeiGofoFranceClock(row) ?? hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDpdScan(row, rows) || (!USPS_TOWN.test(row.location.trim())
+  clock: (row, rows, destination) => uspsClock(row, rows) ?? landingClock(row, rows, destination) ?? hualeiGofoFranceClock(row) ?? hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDpdScan(row, rows) || (!USPS_TOWN.test(row.location.trim())
     && (isHualeiUsPartnerRow(row.content, row.location) || isUpsChineseCopy(row))) ? 'wall' : hualeiGofoStationClock(row, rows) ?? 'platform'),
   notice: (_code, wording) => isLingdongFlightBooked(wording) || isLingdongArrivalForecast(wording) };
 

@@ -156,6 +156,29 @@ describe('Lingdong International tracking adapter', () => {
     }
   });
 
+  it('reads the landing on the destination’s clock when the flight would last five hours on Beijing’s', () => {
+    const read = (landing: string, unloading: string, country = 'ES') => {
+      const payload = structuredClone(fixture('track')) as Array<{ data: Array<Record<string, unknown> & { trackDetails: Array<Record<string, string>> }> }>;
+      const record = payload[0]!.data[0]!;
+      const template = record.trackDetails[0]!;
+      record.consigneeCountry = country;
+      record.trackDetails = [
+        ['2026-02-04 19:04:00', '清关中【Customs clearance in progress】'], [unloading, '拆板作业中，等待取货通知【Under destuffing, waiting for pickup instructions.】'],
+        [landing, '航班抵达【Flight arrival】'], ['2026-02-04 03:29:00', '航班已起飞【The flight has taken off.】'],
+      ].map(([date, content], index) => ({ ...template, track_id: String(index + 1), track_date: date!, track_createdate: '2026-02-05 15:50:00',
+        track_kind: '', track_location: '', track_content: content! }));
+      return Object.fromEntries((parseLingdongTrack(payload, NUMBER, Date.parse('2026-02-06T06:00:00Z'))!.events ?? [])
+        .map(({ description, time, time_zone_basis }) => [description!.split(' ')[0], [time, time_zone_basis]]));
+    };
+    expect(read('2026-02-04 08:41:00', '2026-02-04 10:31:00')).toEqual({
+      The: ['2026-02-04T03:29:00+08:00', undefined], Flight: ['2026-02-04T08:41:00+01:00', 'destination'],
+      Under: ['2026-02-04T10:31:00+01:00', 'destination'], Customs: ['2026-02-04T19:04:00+08:00', undefined],
+    });
+    // A flight of thirteen hours fits Beijing's clock, and a country of several zones names none.
+    expect(read('2026-02-04 16:41:00', '2026-02-04 18:31:00').Flight).toEqual(['2026-02-04T16:41:00+08:00', undefined]);
+    expect(read('2026-02-04 08:41:00', '2026-02-04 10:31:00', 'US').Flight).toEqual(['2026-02-04T08:41:00+08:00', undefined]);
+  });
+
   it('reads an air agent\'s flight rows whose day comes with a question mark after the month', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;

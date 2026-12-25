@@ -39,6 +39,9 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   "In Transit to Next Facility" comes with its status for the parcel's schedule, whose sentence
   names that move ("In Transit, Arriving On Time -> … currently in transit to the next
   facility."), and folds into it too. Two statuses alone stay two rows.
+- The flight's landing, a row without a place, is on the destination's clock when Beijing's would have the flight last less
+  than eight hours, as five to Spain, and so is the unloading that would then come before it. Longer flights fit either clock
+  and stay on Beijing's, as do the clearance and the hand-over.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back. Poste Italiane's relayed scans are on it too: the platform wrote one hours after its
