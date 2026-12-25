@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import type { Page, Request } from 'playwright-core';
 import { describe, expect, it, vi } from 'vitest';
-import { captureRoyalMailReply, royalMailBrowserUserAgent, royalMailTrackingForm } from './browser.js';
+import { captureRoyalMailReply, royalMailBrowserUserAgent, royalMailConsent, royalMailTrackingForm } from './browser.js';
 import { royalMailEventsApiUrl, royalMailSummaryApiUrl } from './parser.js';
 import { ChallengeError } from '../../core/errors/index.js';
 
@@ -287,5 +287,68 @@ describe('Royal Mail tracking form', () => {
     await expect(royalMailTrackingForm(page(true), 1000)).rejects.toMatchObject({ kind: 'maintenance',
       message: 'Royal Mail tracking is temporarily unavailable' });
     await expect(royalMailTrackingForm(page(false), 1000)).resolves.toBeDefined();
+  });
+});
+
+describe('Royal Mail cookie choice', () => {
+  // A site whose consent button shows on the pages listed, over three categories left undecided.
+  const site = (shown: boolean[]) => {
+    const categories = ['Required', 'Functional', 'Advertising'].map(name => ({ name, allowed: true }));
+    const seen = { page: 0, waits: [] as number[], saves: 0, categories };
+    const button = { waitFor: async ({ timeout }: { timeout: number }) => {
+      seen.waits.push(timeout);
+      if (!shown[seen.page]) throw new Error('Timeout');
+    }, isVisible: async () => shown[seen.page] === true, click: async () => {} };
+    const box = (name?: string) => ({ name });
+    const toggles = categories.map(category => ({
+      getByRole: () => ({ isChecked: async () => category.allowed }),
+      filter: ({ has }: { has: { name?: string } }) => ({ count: async () => has.name?.startsWith(category.name) ? 1 : 0 }),
+      click: async () => { category.allowed = !category.allowed; },
+    }));
+    const dialog = { locator: () => ({ filter: () => ({ waitFor: async () => {}, all: async () => toggles }) }),
+      getByRole: () => ({ click: async () => { seen.saves += 1; shown[seen.page] = false; } }) };
+    const page = { locator: () => button, waitForEvent: async () => {},
+      getByRole: (role: string, options?: { name?: string }) => role === 'dialog' ? dialog : box(options?.name) } as unknown as Page;
+    return { page, seen };
+  };
+  const allowed = (seen: ReturnType<typeof site>['seen']) => seen.categories.filter(category => category.allowed).map(category => category.name);
+
+  it('allows functional cookies alone, then does not wait for the button on the next page', async () => {
+    const { page, seen } = site([true, false]);
+    const consent = royalMailConsent(page, new AbortController().signal, () => 20_000);
+    await consent();
+    expect(allowed(seen)).toEqual(['Functional']);
+    expect(seen).toMatchObject({ saves: 1, waits: [3_000] });
+    seen.page = 1;
+    await consent();
+    expect(seen).toMatchObject({ saves: 1, waits: [3_000] });
+  });
+
+  it('makes the choice again on a page that still shows the button', async () => {
+    const { page, seen } = site([true, true]);
+    const consent = royalMailConsent(page, new AbortController().signal, () => 20_000);
+    await consent();
+    seen.page = 1;
+    await consent();
+    expect(allowed(seen)).toEqual(['Functional']);
+    expect(seen).toMatchObject({ saves: 2, waits: [3_000] });
+  });
+
+  it('waits for the button on each page until a choice is saved', async () => {
+    const { page, seen } = site([false, true, false]);
+    const consent = royalMailConsent(page, new AbortController().signal, () => 20_000);
+    await consent();
+    expect(seen).toMatchObject({ saves: 0, waits: [3_000] });
+    seen.page = 1;
+    await consent();
+    expect(allowed(seen)).toEqual(['Functional']);
+    expect(seen).toMatchObject({ saves: 1, waits: [3_000, 3_000] });
+  });
+
+  it('stops at a cancellation without touching the dialog', async () => {
+    const { page, seen } = site([true]);
+    const reason = new Error('cancelled');
+    await expect(royalMailConsent(page, AbortSignal.abort(reason), () => 20_000)()).rejects.toBe(reason);
+    expect(seen.saves).toBe(0);
   });
 });
