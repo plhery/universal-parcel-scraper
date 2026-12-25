@@ -6,7 +6,7 @@ import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EkartTracker } from './adapter.js';
 import { parseEkart } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
-import { ekartScan, statusMap } from './status.js';
+import { ekartScan, ekartWords, statusMap } from './status.js';
 const NUMBER = 'FMPP9999999980';
 const RETURN = 'BSIC0000000001';
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
@@ -55,7 +55,7 @@ describe('Ekart parser', () => {
   });
   it('maps scan codes and follows the return leg back to the seller', () => {
     const result = parseEkart(load('return'), RETURN);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'InscannedAtDH - OriginHub_AAA' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'Inscanned at DH - OriginHub_AAA' });
     expect(result.expected_delivery).toBeUndefined();
     const history = [...result.events!].reverse();
     // The round's second outcome, an hour after the first, is the same attempt.
@@ -149,8 +149,20 @@ describe('Ekart parser', () => {
       const description = 'code' in entry && entry.code ? `${entry.code} - ExampleHub_AAA` : entry.wording === 'Received at' || entry.wording === 'Dispatched to' ? `${entry.wording} ExampleHub` : entry.wording!;
       expect(ekartScan(description).stage, description).toBe(entry.stage);
     }
+    // The words results show for a code read as the code does.
+    for (const entry of statuses.entries) {
+      if ('code' in entry && entry.code) expect(statusMapAnswer({ carrier: 'ekart', description: ekartWords(`${entry.code} - ExampleHub_AAA`) }), entry.code).toEqual({ kind: 'mapped', stage: entry.stage });
+    }
     // The hand-over to a hub begun, before that hub receives the parcel.
     expect(statusMapAnswer({ carrier: 'ekart', description: 'handover_initiated - Motherhub_EXA_AAA' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+  it('shows an operational code in words before its hub, and prose as Ekart writes it', () => {
+    expect(['InscannedAtDH', 'PrimaryDHInscan', 'OutForPickupEvent', 'dispatched_to_tc', 'handover_initiated', 'received', 'ShipmentUndeliveredAttempted', 'RtoExpected']
+      .map(code => ekartWords(`${code} - ExampleHub_AAA`))).toEqual(['Inscanned at DH', 'Primary DH inscan', 'Out for pickup', 'Dispatched to TC', 'Handover initiated', 'Received',
+      'Shipment undelivered attempted', 'RTO expected'].map(words => `${words} - ExampleHub_AAA`));
+    for (const prose of ['Shipment Created', 'Received at ExampleHub_AAA', 'Dispatched to LKO/BTS', 'Out For Delivery', 'Delivery attempt failed(No response from customer)']) expect(ekartWords(prose)).toBe(prose);
+    const [last] = parseEkart(load('return'), RETURN).events!;
+    expect(last).toMatchObject({ provider_code: 'InscannedAtDH', description: 'Inscanned at DH - OriginHub_AAA', provider_leg: 'return' });
   });
   it('rejects mixed identities and malformed rows', () => {
     const value = fixture(); value.OTHER0000000001 = value[NUMBER];
