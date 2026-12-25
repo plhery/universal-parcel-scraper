@@ -434,9 +434,9 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     }
     throw new IndeterminateError('Poste Italiane', 'Poste Italiane returned no shipment activity or native result');
   }
-  // A delivery or return the envelope has not caught up with ends the estimate too. The estimate is a
-  // deadline ("entro"): a parcel out for delivery is due on its round's day, in Italy, not by the deadline.
-  const final = latest.classified!.stage === 'delivered' || latest.classified!.stage === 'returned';
+  // A delivery or return the envelope has not caught up with ends the estimate too, as does the wait at a pickup point. The
+  // estimate is a deadline ("entro"): a parcel out for delivery is due on its round's day, in Italy, not by the deadline.
+  const final = ['delivered', 'returned', 'ready_for_pickup'].includes(latest.classified!.stage);
   const round = latest.classified!.stage === 'out_for_delivery' ? roundDay(latest.event) : null;
   // A parcel waits at the point its scan names, else at the office the envelope holds it at.
   const heldAt = latest.classified!.stage === 'ready_for_pickup' && !latest.point ? clean(payload.ufficioGiacenza, 120) : '';

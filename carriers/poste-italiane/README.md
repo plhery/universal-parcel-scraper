@@ -208,7 +208,7 @@ it is its receipt from that post and reads as transit.
   `FINESTRA_PAGAMENTO_CHIUSA` says the online window shut: the online price is left out, as
   what is left is paid on delivery. Every code stays in `status_code`.
 - `dataPrevistaConsegna` is Italian prose ("Consegna prevista entro Venerdì 2 Gennaio 2026"),
-  reduced to a calendar day and cleared once delivered. Unparsable text yields no estimate.
+  reduced to a calendar day and cleared once delivered or waiting to be collected. Unparsable text yields no estimate.
   A delay takes the day's place ("La consegna ha subìto un ritardo. …") and withdraws the
   estimate (`expected_delivery_withdrawn`).
   The day is a deadline ("entro"): once the parcel is out for delivery, it is due on the

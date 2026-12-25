@@ -693,6 +693,9 @@ describe('Poste Italiane response parsing', () => {
       listaMovimenti: [{ dataOra: 1767225600000, statoLavorazione, luogo: 'NAPOLI (NA)', flagRitorno: false }] }), TRACKING_NUMBER);
     expect(read(DELAYED, 'la spedizione è in transito')).toMatchObject({ current_stage: 'in_transit', expected_delivery: null, expected_delivery_withdrawn: true });
     expect(read('Consegna prevista entro Venerdì 2 Gennaio 2026', 'la spedizione è in transito')).toMatchObject({ expected_delivery: '2026-01-02' });
+    // A parcel that waits for its recipient has no delivery to come.
+    expect(read('Consegna prevista entro Venerdì 2 Gennaio 2026', 'Disponibile per il ritiro entro i termini indicati su SMS/email'))
+      .toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: null });
     // On the round the day is known again, and a delivery needs none.
     const round = read(DELAYED, 'la spedizione è in consegna', '4');
     expect(round).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-01-01' });
