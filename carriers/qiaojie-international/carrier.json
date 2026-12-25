@@ -1,0 +1,72 @@
+{
+  "id": "qiaojie-international",
+  "displayName": "Qiaojie International Logistics",
+  "aliases": [
+    "Qiaojie",
+    "Qiaojie International",
+    "巧捷国际物流",
+    "巧捷国际物流（江苏）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#172a88"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "qiaojie-international",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://tms.qiaojiexp.net/outtrack?companyId=34&companyNo=QIL&serialNumber={trackingNumber}",
+    "searchUrl": "https://tms.qiaojiexp.net/outtrack?companyId=34&companyNo=QIL",
+    "canaryUrl": "https://tms.qiaojiexp.net/outtrack",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "related_tracking_numbers"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "tms.qiaojiexp.net"
+      ],
+      "pathPattern": "^/outtrack/?$",
+      "params": [
+        "serialNumber"
+      ]
+    }
+  ],
+  "detection": []
+}

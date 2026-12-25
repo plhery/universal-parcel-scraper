@@ -2225,6 +2225,7 @@ import { adapter as qianxiangBox } from '../carriers/qianxiang-box/adapter.js';
 import { adapter as qianyiLogistics } from '../carriers/qianyi-logistics/adapter.js';
 import { adapter as qianyiMujie } from '../carriers/qianyi-mujie/adapter.js';
 import { adapter as qianyunfan } from '../carriers/qianyunfan/adapter.js';
+import { adapter as qiaojieInternational } from '../carriers/qiaojie-international/adapter.js';
 import { adapter as qibingSupplyChain } from '../carriers/qibing-supply-chain/adapter.js';
 import { adapter as qichengInternational } from '../carriers/qicheng-international/adapter.js';
 import { adapter as qideSupplyChain } from '../carriers/qide-supply-chain/adapter.js';
@@ -5569,6 +5570,7 @@ export const REGISTRY: RegistryDefinition = {
     "qianyi-logistics": qianyiLogistics,
     "qianyi-mujie": qianyiMujie,
     "qianyunfan": qianyunfan,
+    "qiaojie-international": qiaojieInternational,
     "qibing-supply-chain": qibingSupplyChain,
     "qicheng-international": qichengInternational,
     "qide-supply-chain": qideSupplyChain,
@@ -10377,6 +10379,7 @@ export const REGISTRY: RegistryDefinition = {
     "qianyi-mujie": "qianyi-mujie",
     "qianyu": "universal",
     "qianyunfan": "qianyunfan",
+    "qiaojie-international": "qiaojie-international",
     "qibing-supply-chain": "qibing-supply-chain",
     "qichen": "universal",
     "qicheng-international": "qicheng-international",

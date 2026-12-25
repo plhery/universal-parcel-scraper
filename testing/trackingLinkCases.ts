@@ -6021,6 +6021,13 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'shyexpress', number: 'TEST0000000001',
     route: /^https:\/\/tms\.shyexpress\.com\/service\/track\/list\?waybillNum=TEST0000000001$/,
     marker: /运输渠道|轨迹查询/ },
+  // HYE's guest page and Qiaojie's on the same system fill their field from the address and look the number up on load.
+  { carrier: 'hye', number: 'TEST0000000001',
+    route: /^https:\/\/tms\.hyexp\.net\/outtrack\?companyId=34&companyNo=HYE&serialNumber=TEST0000000001$/,
+    marker: /未找到对应的信息/ },
+  { carrier: 'qiaojie-international', number: 'TEST0000000001',
+    route: /^https:\/\/tms\.qiaojiexp\.net\/outtrack\?companyId=34&companyNo=QIL&serialNumber=TEST0000000001$/,
+    marker: /未找到对应的信息/ },
   // jiyunamei tenants, over plain HTTP: the page opens the number from NOS and shows "无此单号" for an unknown one.
   { carrier: 'feihu-logistics', number: 'TEST0000000199',
     route: /^http:\/\/dgfhwl\.jiyunamei\.com:5902\/track\/ViewTrack\?NOS=TEST0000000199$/,

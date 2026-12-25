@@ -15,7 +15,7 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { countryCode } from '../../core/time/index.js';
+import { countryCode, isoTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 import { chineseCountryCode } from '../linhan/countries.js';
@@ -42,6 +42,8 @@ export interface OuttrackTenant {
    * so a station that names only a country places none of them.
    */
   readonly destinationStations?: boolean;
+  /** The zone all the firm's rows are on, those abroad too, where its parcels show it. Unset, a scan keeps its wall clock alone. */
+  readonly zone?: string;
 }
 
 // A waybill's reply is a few kilobytes.
@@ -57,6 +59,8 @@ const CLOCK = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent/i;
 // A firm without its own map: rows take the shared wording rules alone.
 const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
+// A ZIP+4 code names the recipient's block: a station keeps its five digits.
+const ZIP_ADD_ON = /\b(\d{5})-\d{4}\b/;
 // The codes whose wording the page writes with the scan's station: their station is where the scan was made.
 const STATION_CODES = new Set(['DF', 'AF', 'DA', 'PK', 'PU', 'BC']);
 // The scan codes whose wording is the scan's status text, as the page shows them.
@@ -127,8 +131,8 @@ export function outtrackScanText(scan: Record<string, unknown>): string {
 /**
  * The reply for one number. A `result_code` other than 0 is the system's own failure; an empty `body` is a number
  * the firm does not hold. The waybill whose `jobno`, `refno` or `referenceno` is the number asked is read, as the
- * page picks it, with its destination; its scans are kept newest first on their wall clocks and staged by the firm's
- * map, then by the shared wording rules. The order date and child waybills are not read.
+ * page picks it, with its destination; its scans are kept newest first on their wall clocks, dated on the firm's zone
+ * where it has one, and staged by the firm's map, then by the shared wording rules. The order date and child waybills are not read.
  */
 export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTenant): CarrierResult {
   const { provider } = tenant;
@@ -158,7 +162,7 @@ export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTe
     if (!isRecord(scan)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
     const local = wallClock(scan.scanTime, provider);
     const description = clean(outtrackScanText(scan), 500);
-    const station = text(scan.scanStation, 120);
+    const station = text(scan.scanStation, 120).replace(ZIP_ADD_ON, '$1');
     // A status row's station that names only a country is, for some firms, the waybill's destination, written on rows
     // made in China too: it places nothing, and the row takes the firm's clock.
     const location = tenant.destinationStations && !STATION_CODES.has(text(scan.scanCode, 10)) && countryCode(station) ? '' : station;
@@ -168,7 +172,8 @@ export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTe
     seen.add(key);
     const mapped = map.stage(null, normalizeStatusWording(description));
     const worded = mapped ? { stage: mapped, source: 'carrier_map' } : classifyWording(description, 'in_transit');
-    events.push({ local_time: local, description, ...(location ? { location } : {}),
+    const instant = tenant.zone ? isoTime(local, tenant.zone) : null;
+    events.push({ ...(instant ? { time: instant.iso, time_zone: tenant.zone, time_zone_basis: 'carrier' } : {}), local_time: local, description, ...(location ? { location } : {}),
       ...(worded.source === 'none' ? {} : { stage: worded.stage, stage_source: worded.source }) });
   }
   if (!events.length) throw new NoHistoryError(provider);
@@ -183,7 +188,7 @@ export function parseOuttrackReply(body: string, raw: string, tenant: OuttrackTe
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
-    last_update: null,
+    last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),

@@ -2830,6 +2830,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"qianhai-zhongxin":"https://www.qhzx-express.com/"',
   '"qiantong-hk":"https://chintongex.com/"',
   '"qianxiang-box":"https://track.qxbox.com/"',
+  '"qiaojie-international":"https://tms.qiaojiexp.net/outtrack"',
   '"qicheng-international":"https://gzqc.ollogistic.com/tracking"',
   '"qide-supply-chain":"https://qdgyl.ollogistic.com/tracking"',
   '"qifly-logistics":"https://dzsqif.nextsls.com/tracking/app"',

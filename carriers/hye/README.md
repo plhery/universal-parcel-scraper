@@ -11,7 +11,9 @@ site is hyexp.net.
    `sign` header, which the API does not check.
 2. `retry`: one more request when the first fails to reach the tracker or hangs. The first gets half of the budget.
 
-The request, the reply's checks and the reading of its scans are in [`outtrack.ts`](outtrack.ts), which it shares with [Lucky Sky](../lucky-sky/README.md) and [JR International](../jr-international/README.md).
+The request, the reply's checks and the reading of its scans are in [`outtrack.ts`](outtrack.ts), which it shares with
+[Lucky Sky](../lucky-sky/README.md), [JR International](../jr-international/README.md) and
+[Qiaojie International Logistics](../qiaojie-international/README.md), a firm on HYE's own system under its own company code.
 
 ## Notes
 
@@ -41,7 +43,7 @@ and hyphens.
 
 ## Links
 
-The guest page looks numbers up in place, so no address names one and the catalog gives no tracking link.
+The guest page looks up the number in its `serialNumber` parameter.
 
 ## Testing
 

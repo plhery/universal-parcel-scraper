@@ -34,7 +34,7 @@
     "destination_country"
   ],
   "portal": {
-    "url": "https://tms.hyexp.net/outtrack?companyId=34&companyNo=HYE",
+    "url": "https://tms.hyexp.net/outtrack?companyId=34&companyNo=HYE&serialNumber={trackingNumber}",
     "searchUrl": "https://tms.hyexp.net/outtrack?companyId=34&companyNo=HYE",
     "canaryUrl": "https://tms.hyexp.net/outtrack",
     "shows": [
@@ -59,6 +59,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tms.hyexp.net"
+      ],
+      "pathPattern": "^/outtrack/?$",
+      "params": [
+        "serialNumber"
+      ]
+    }
+  ],
   "detection": []
 }

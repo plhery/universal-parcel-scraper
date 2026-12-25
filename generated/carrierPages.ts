@@ -3130,6 +3130,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"qianyi-logistics":{"trackingSearchUrl":"http://qywl.kingtrans.cn/WebTrack"}',
   '"qianyi-mujie":{"trackingSearchUrl":"http://qymj.rtb56.com/track_query.aspx"}',
   '"qianyunfan":{"trackingSearchUrl":"http://139.199.155.92:8082/trackIndex.htm"}',
+  '"qiaojie-international":{"trackingSearchUrl":"https://tms.qiaojiexp.net/outtrack?companyId=34&companyNo=QIL"}',
   '"qibing-supply-chain":{"trackingSearchUrl":"http://www.qbgyl-ex.com:8082/trackIndex.htm"}',
   '"qicheng-international":{"trackingSearchUrl":"https://gzqc.ollogistic.com/tracking"}',
   '"qide-supply-chain":{"trackingSearchUrl":"https://qdgyl.ollogistic.com/tracking"}',

@@ -1334,6 +1334,7 @@ export const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'slkd': ['TEST0000000001'],
   'xlty56': ['TEST0000000001'],
   'hye': ['TEST0000000001'],
+  'qiaojie-international': ['TEST0000000001'],
   'lucky-sky': ['TEST0000000001'],
   'jr-international': ['TEST0000000001'],
   'europai': ['TEST0000000001'],

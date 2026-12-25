@@ -1419,6 +1419,7 @@ import { statusMap as usasd } from '../../carriers/usasd/status.js';
 import { statusMap as express2global } from '../../carriers/express2global/status.js';
 import { statusMap as jdexpressusa } from '../../carriers/jdexpressusa/status.js';
 import { statusMap as hye } from '../../carriers/hye/status.js';
+import { statusMap as qiaojieInternational } from '../../carriers/qiaojie-international/status.js';
 import { statusMap as hyeship } from '../../carriers/hyeship/status.js';
 import { statusMap as yhtlogistics } from '../../carriers/yhtlogistics/status.js';
 import { statusMap as meixi } from '../../carriers/meixi/status.js';
@@ -2184,6 +2185,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   express2global,
   jdexpressusa,
   hye,
+  'qiaojie-international': qiaojieInternational,
   hyeship,
   yhtlogistics,
   meixi,
