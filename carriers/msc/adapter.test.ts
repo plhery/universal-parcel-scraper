@@ -44,7 +44,7 @@ describe('MSC tracking replies', () => {
   it('reads a bill\'s container moves newest first on their days, with the terminal before the place', () => {
     const result = read(BILL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Empty received at CY', last_update: null, last_update_local: '2026-10-05', expected_delivery: null });
+      last_status_text: 'Empty received at CY', last_update: null, last_update_local: '2026-10-05', expected_delivery: null, destination_country: 'US' });
     expect(result).not.toHaveProperty('planned_events');
     expect(rows(result)).toEqual([
       ['2026-10-05', 'Empty received at CY', 'MAHER TERMINALS, NEW YORK, US', 'delivered'],
@@ -119,6 +119,28 @@ describe('MSC tracking replies', () => {
       { local_time: '2026-10-01', description: 'Import to consignee', location: NEWARK, stage: 'out_for_delivery' },
       { local_time: '2026-10-05', description: 'Empty received at CY', location: 'MAHER TERMINALS, NEW YORK, US', stage: 'delivered' },
     ]);
+  });
+
+  it('keeps a transshipment MSC only intends as a planned step on the reply\'s own day', () => {
+    const waiting = read(BILL, reply => {
+      reply.Data.CurrentDate = '12/08/2026';
+      const loaded = container(reply).Events.findIndex(move => move.Description === 'Full Transshipment Loaded');
+      container(reply).Events.splice(0, loaded + 1, { ...container(reply).Events[loaded]!, Date: '12/08/2026', Description: 'Full Intended Transshipment' });
+    });
+    expect(waiting).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Full Transshipment Discharged', last_update_local: '2026-08-08' });
+    expect(waiting.events).toHaveLength(4);
+    expect(waiting.planned_events).toEqual([{ local_time: '2026-08-12', description: 'Full Intended Transshipment',
+      location: 'MULTITERMINAIS RIO DE JANEIRO, RIO DE JANEIRO, BR', stage: 'in_transit' }]);
+  });
+
+  it('names the country the bills are shipped to when they agree on one', () => {
+    const shippedTo = (...places: string[]) => read(CONTAINER, reply => {
+      reply.Data.BillOfLadings = places.map(place => ({ ...reply.Data.BillOfLadings[0]!, GeneralTrackingInfo: { ShippedTo: place } }));
+    }).destination_country;
+    expect(shippedTo('VERACRUZ, MX')).toBe('MX');
+    expect(shippedTo('VERACRUZ, MX', 'ALTAMIRA, MX')).toBe('MX');
+    expect(shippedTo('VERACRUZ, MX', 'BOSTON, US')).toBeUndefined();
+    expect(shippedTo('')).toBeUndefined();
   });
 
   it('answers no history for a shipment MSC lists without moves', () => {

@@ -10,7 +10,7 @@
     {"wording": "Full Transshipment Positioned Out", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Moved out of one terminal of a transshipment port towards another."},
     {"wording": "Full Transshipment Positioned In", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Full Transshipment Loaded", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Full Intended Transshipment", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "MSC naming a transshipment port the container is to change vessels at, with the loading there: still at sea or between vessels."},
+    {"wording": "Full Intended Transshipment", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The port where the container is to change vessels, named before the loading there. A planned step whatever its day."},
     {"wording": "Estimated Time of Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The vessel's expected arrival at the port of discharge, a planned step."},
     {"wording": "Import Discharged from Vessel", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Import Positioning Out", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Moved out of the terminal of discharge towards another yard."},

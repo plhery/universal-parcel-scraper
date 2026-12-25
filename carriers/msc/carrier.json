@@ -27,7 +27,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.msc.com/en/track-a-shipment",
@@ -40,13 +41,15 @@
       "origin",
       "destination",
       "vehicle",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "discarded": [
       "origin",
