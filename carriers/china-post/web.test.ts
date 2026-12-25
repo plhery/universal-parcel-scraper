@@ -65,6 +65,20 @@ describe('China Post public web preview', () => {
     expect(result.destination_country).toBe('GB');
   });
 
+  it('says a clearance is over by the scan’s text or the export one’s code, while its state label still reads in clearance', () => {
+    const read = (code: string, text?: string) => {
+      const { events, current_stage: stage } = parseChinaPostWebPreview(page(entry({ success: true, match: true, scans: [{ ...scan, code, state: '清关中', text }] })), number);
+      return [events![0]!.description, events![0]!.stage, stage];
+    };
+    const [exported, imported, clearing] = [['Export customs clearance completed', 'in_transit', 'in_transit'],
+      ['Import customs clearance completed', 'in_transit', 'in_transit'], ['In customs clearance', 'customs', 'customs']];
+    expect(read('O_046', '深圳市，出口清关完成【深圳市】')).toEqual(exported);
+    expect(read('O_046')).toEqual(exported);
+    expect(read('O_043', 'customs，目的国清关完成【US customs】')).toEqual(imported);
+    expect(read('O_043', 'customs，进口清关中【US customs】')).toEqual(clearing);
+    expect(read('O_043')).toEqual(clearing);
+  });
+
   it('names who took the parcel and where it waits', () => {
     const domestic = (code: string, state: string, text: string) => parseChinaPostWebPreview(page(entry({ success: true, match: true,
       scans: [{ ...scan, code, state, city: '武汉市', text, receiver: '武汉市' }] })), number);

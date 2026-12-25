@@ -20,8 +20,17 @@ function countryInEnglish(incoming: SameInstantScan, stored: SameInstantScan): b
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode));
 }
 
+const FINISHED: ReadonlySet<string> = new Set(['出口清关完成', '目的国清关完成'].map(label => normalizeStatusWording(chinaPostEnglish(label)!)));
+const CLEARING = normalizeStatusWording(chinaPostEnglish('清关中')!);
+
+/** A web preview's row stored as in clearance, by its state label, whose scan says that the clearance is over. */
+function clearanceFinished(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  return incoming.providerCode !== '' && incoming.providerCode === stored.providerCode && incoming.location.trim() === stored.location.trim()
+    && FINISHED.has(normalizeStatusWording(incoming.description)) && normalizeStatusWording(stored.description) === CLEARING;
+}
+
 // The destination's customs asking for its taxes (562) was once read on China's clock.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   ...translated, relabelledFrom: 'Asia/Shanghai',
-  matches: (incoming, stored) => translated.matches!(incoming, stored) || countryInEnglish(incoming, stored),
+  matches: (incoming, stored) => translated.matches!(incoming, stored) || countryInEnglish(incoming, stored) || clearanceFinished(incoming, stored),
 };

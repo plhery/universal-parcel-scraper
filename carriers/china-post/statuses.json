@@ -222,6 +222,13 @@
       "note": "Scan code (operationCode). 出口海关/放行 (released by export customs); transit resumes."
     },
     {
+      "code": "O_046",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The web preview's code of 出口清关完成 (export clearance finished), under a state label that still reads 清关中."
+    },
+    {
       "code": "462",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
@@ -428,6 +435,26 @@
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
       "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+    },
+    {
+      "wording": "出口清关完成",
+      "language": "zh",
+      "english": "Export customs clearance completed",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The end of a clearance in a web preview's text (O_046), whose state label still reads 清关中.",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "目的国清关完成",
+      "language": "zh",
+      "english": "Import customs clearance completed",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The end of a clearance in a web preview's text (O_043), whose state label still reads 清关中.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "等待客户网点取件",
