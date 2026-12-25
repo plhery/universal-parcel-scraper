@@ -16,8 +16,8 @@
       <trackitem index="trackitem_0_11" sdate="2026-01-30 12:00:00" manual="0" place="NINGBO" intro="在NINGBO, CHINA (CN)装船" />
       <trackitem index="trackitem_0_12" sdate="2026-01-28 09:30:00" manual="1" place="宁波" intro="1.28装柜 预计1.30开船，联系电话13800000000" />
       <trackitem index="trackitem_0_13" sdate="2026-01-26 10:15:00" manual="0" place="深圳" intro="出仓" />
-      <trackitem index="trackitem_0_14" sdate="2026-01-24 16:13:48" manual="0" place="深圳" intro="入仓" />
-      <trackitem index="trackitem_0_15" sdate="2026-01-24 16:13:48" manual="0" place="深圳" />
+      <trackitem index="trackitem_0_14" sdate="2026-01-24 16:00:00" manual="0" place="深圳" intro="入仓" />
+      <trackitem index="trackitem_0_15" sdate="2026-01-24 16:00:00" manual="0" place="深圳" />
     </track>
   </xout>
 </xdoc>

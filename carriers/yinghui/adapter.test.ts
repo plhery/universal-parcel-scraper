@@ -61,7 +61,7 @@ describe('Yinghui International tracking lookup', () => {
       ['2026-01-30T12:00:00', '在NINGBO, CHINA (CN)装船', 'NINGBO', 'in_transit'],
       ['2026-01-28T09:30:00', '1.28装柜 预计1.30开船，联系电话13800000000', '宁波', 'in_transit'],
       ['2026-01-26T10:15:00', '出仓', '深圳', 'in_transit'],
-      ['2026-01-24T16:13:48', '入仓', '深圳', 'accepted'],
+      ['2026-01-24T16:00:00', '入仓', '深圳', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/REF-0000|YH0000000000|12\.000/);
