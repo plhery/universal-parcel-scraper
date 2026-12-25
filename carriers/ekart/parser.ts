@@ -53,6 +53,19 @@ function readRoundOutcomes(events: readonly CarrierEvent[]): void {
   }
 }
 
+// "Shipment Created" and "Dispatched to ExampleHub" come within two minutes of each other, in either order.
+const SAME_BOOKING_MS = 10 * 60_000;
+
+/** The hub a booking names as it is made, before the pickup from the seller: the parcel is still with the seller. */
+function readBookedHubs(events: readonly CarrierEvent[]): void {
+  const created = events.find(event => /^shipment created$/i.test(event.description ?? ''))?.time;
+  for (const event of [...events].reverse()) {
+    if (event.stage === 'registered') continue;
+    if (!created || !event.time || !/^dispatched to /i.test(event.description ?? '') || Math.abs(Date.parse(event.time) - Date.parse(created)) > SAME_BOOKING_MS) return;
+    event.stage = 'registered';
+  }
+}
+
 export function parseEkart(payload: unknown, raw: string): CarrierResult {
   const number = normalizeEkartNumber(raw);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER);
@@ -89,6 +102,7 @@ export function parseEkart(payload: unknown, raw: string): CarrierResult {
   }).reverse();
   const unique = events.filter((row, index) => events.findIndex(other => JSON.stringify(other) === JSON.stringify(row)) === index);
   readRoundOutcomes(unique);
+  readBookedHubs(unique);
   const latest = unique[0]!;
   const status: CarrierStatus = latest.stage === 'delivered' ? 'delivered' : latest.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['returned', 'exception', 'failed_attempt'].includes(latest.stage ?? '') ? 'exception'

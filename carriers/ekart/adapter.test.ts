@@ -87,6 +87,19 @@ describe('Ekart parser', () => {
       expect(parseEkart(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', expected_delivery: '2026-01-03T16:00:00Z' });
     }
   });
+  it('reads the hub a booking names before the pickup as part of the booking', () => {
+    const at = Date.parse('2026-01-02T04:00:00Z');
+    const stages = (...scans: [minutes: number, statusDetails: string][]) => {
+      const value = fixture(); value[NUMBER].shipmentTrackingDetails = scans.map(([minutes, statusDetails]) => ({ date: at + minutes * 60_000, city: 'Example hub', statusDetails }));
+      const result = parseEkart(value, NUMBER);
+      return [result.current_stage, ...result.events!.map(event => event.stage).reverse()];
+    };
+    expect(stages([0, 'Shipment Created'], [1, 'Dispatched to ExampleHub_AAA'])).toEqual(['registered', 'registered', 'registered']);
+    expect(stages([0, 'Dispatched to ExampleHub_AAA'], [1, 'Shipment Created'], [300, 'Pickup From Seller'])).toEqual(['accepted', 'registered', 'registered', 'accepted']);
+    // Once Ekart has the parcel, or hours after the booking, it is on its way there.
+    expect(stages([0, 'Shipment Created'], [1, 'Pickup From Seller'], [2, 'Dispatched to ExampleHub_AAA'])).toEqual(['in_transit', 'registered', 'accepted', 'in_transit']);
+    expect(stages([0, 'Shipment Created'], [300, 'Dispatched to ExampleHub_AAA'])).toEqual(['in_transit', 'registered', 'in_transit']);
+  });
   it('gives a scan that sends the parcel on to a hub no place, as its town is the hub\'s', () => {
     const value = fixture();
     value[NUMBER].shipmentTrackingDetails.splice(1, 2, ...['Received at Example Hub', 'Dispatched to ExampleHub_AAA', 'Expected - ExampleHub_AAA', 'RtoExpected - ExampleHub_AAA', 'Received at ExampleHub_AAA']
