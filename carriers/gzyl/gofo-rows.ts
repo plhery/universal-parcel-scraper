@@ -4,6 +4,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { gofoScanZone } from '../gofo/clock.js';
 import type { HualeiRow, HualeiZoneClock } from './hualei.js';
+import { otherRegionZones } from '../../places/zones.js';
 import { hualeiPlace } from './text.js';
 
 // A US partner's scan a tracker copies under the town and its state's code, as GOFO's hub scans ("EXAMPLE TOWN,IL").
@@ -23,28 +24,51 @@ export const isHualeiUsPartnerRow = (wording: string, place: string): boolean =>
 const GOFO_WORDING = /\bGOFO\b|^(?:loaded on vehicle|in transit to next facility|out for delivery|delivered\b)/i;
 
 /**
+ * The zone of a place a tracker copies from GOFO: that of the station GOFO lists under its name, unless the place is a town
+ * written with the code of a state that keeps no such clock ("Newark, NJ" is not GOFO's hub in California): the state's then.
+ */
+function gofoPlaceZone(place: string, words: string): string | null {
+  const [, town, state] = US_TOWN_STATE.exec(place) ?? [];
+  const inState = usStateTimeZone(state);
+  const station = gofoScanZone(inState ? town! : place, words);
+  // A station's code ("ORD02.V") is the station's, whatever state follows it.
+  return inState && !(station && (/[\d.]/.test(town!) || otherRegionZones('US', state!).includes(station))) ? inState : station;
+}
+
+/**
  * GOFO's clock for a row a tracker copies from it beside its own rows in the same words, null for another row: a
- * scan in GOFO's words at a station GOFO names or at a town and its state's code, on that station's zone or else the
- * state's, and GOFO's label, without a place, on Pacific time. A row the platform wrote too soon after its digits for
+ * scan in GOFO's words at a station GOFO names or at a town and its state's code, on that station's zone or the
+ * town's, and GOFO's label, without a place, on Pacific time. A row the platform wrote too soon after its digits for
  * a US clock is on the platform's (`writtenBeforeUsScan`).
  */
 export function hualeiGofoClock({ clock, content, location, written }: HualeiRow): HualeiZoneClock | null {
   if (writtenBeforeUsScan(clock, written)) return null;
   const [words, place] = [content.trim(), location.trim()];
   if (place ? !GOFO_WORDING.test(words) : !GOFO_LABEL.test(words)) return null;
-  const zone = gofoScanZone(hualeiUsTown(place) ?? place, words) ?? usStateTimeZone(US_TOWN_STATE.exec(place)?.[2]);
+  const zone = gofoPlaceZone(place, words);
   return zone ? { zone, basis: 'carrier' } : null;
 }
 
 // A record one of whose rows names GOFO is on GOFO's line: USPS writes some of the same words.
 const NAMES_GOFO = /\bGOFO\b/i;
+// GOFO's round, which it names after the recipient's town and dates on its delivery station's clock.
+const GOFO_ROUND = /^(?:out for delivery|delivered\b|delivery failed\b)/i;
 
 /**
  * GOFO's clock for a row a tracker copies from it at a station without its state, or without a place, on a record
  * whose rows name GOFO: the station's, or that of GOFO's scan nearest in time that the tracker wrote in the same second.
+ * A round at a town GOFO does not list is on the clock of the station that sent it out, the one before it: "Peru" is
+ * a town in Indiana there, not the country.
  */
 export function hualeiGofoStationClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
   if (!rows.some(({ content }) => NAMES_GOFO.test(content))) return null;
+  if (row.location.trim() && GOFO_ROUND.test(row.content.trim()) && !writtenBeforeUsScan(row.clock, row.written)) {
+    const own = hualeiGofoClock(row);
+    if (own) return own;
+    const [station] = rows.filter((other) => digits(other.clock) <= digits(row.clock) && other.location.trim()
+      && !GOFO_ROUND.test(other.content.trim()) && hualeiGofoClock(other)).sort((left, right) => digits(right.clock) - digits(left.clock));
+    return station ? hualeiGofoClock(station) : null;
+  }
   if (row.location.trim() || !row.written || !GOFO_WORDING.test(row.content.trim())) return hualeiGofoClock(row);
   const apart = (other: HualeiRow) => Math.abs(digits(other.clock) - digits(row.clock));
   const [beside] = rows.filter((other) => other.written === row.written && other.location.trim() && hualeiGofoClock(other))
@@ -115,6 +139,6 @@ export const dateHualeiGofoRows = (result: CarrierResult): CarrierResult => date
   const location = hualeiPlace(event.location ?? '');
   if (!isHualeiUsPartnerRow(description, location)) return null;
   const town = hualeiUsTown(location);
-  const zone = gofoScanZone(town ?? '', description);
+  const zone = gofoScanZone(town ?? '', description) && gofoPlaceZone(location, description);
   return zone ? { zone, basis: town ? 'place' : 'carrier' } : null;
 });
