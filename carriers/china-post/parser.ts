@@ -21,14 +21,15 @@ const GUEST_SCANS = 3;
 const ACCEPTED = '已揽收';
 
 /**
- * S10 numbers issued in China, ZS, ZC, ZA, PH, XA or NE numbers of eleven digits, and
- * domestic parcel waybills of thirteen digits starting 98. The service asks for
- * phone digits on them; the public web preview is separate.
+ * S10 numbers, ZS, ZC, ZA, PH, XA or NE numbers of eleven digits, and domestic parcel
+ * waybills of thirteen digits starting 98. The service asks for phone digits on the last two;
+ * the public web preview is separate. Of the S10 numbers another country's code ends, the
+ * service holds the items China Post carries, one from abroad within China among them.
  */
 export function normalizeChinaPostNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
-  if (!/^(?:(?:Z[SCA]|PH|XA|NE)\d{11}|98\d{11})$/.test(number) && (!/^[A-Z]{2}\d{9}CN$/.test(number) || !isValidS10TrackingNumber(number))) {
-    throw new InvalidInputError(PROVIDER, 'China Post tracks international postal numbers ending in CN, ZS, ZC, ZA, PH, XA or NE numbers and domestic parcel waybills starting 98');
+  if (!/^(?:(?:Z[SCA]|PH|XA|NE)\d{11}|98\d{11})$/.test(number) && !isValidS10TrackingNumber(number)) {
+    throw new InvalidInputError(PROVIDER, 'China Post tracks international postal numbers, ZS, ZC, ZA, PH, XA or NE numbers and domestic parcel waybills starting 98');
   }
   return number;
 }
@@ -87,7 +88,7 @@ const CONTACT = /电话|手机|致电|联系|快递员|投递员|揽投员|揽�
 // counties of flight legs end with one of these. 区 is left out: it also ends
 // residential compounds (小区). A bare 州 or 省 can end a given name, so only
 // an autonomous prefecture's full name counts.
-const OFFICE = /(?:局|部|中心|站|所|处|公司|仓|港|场|口岸|海关|网点|营业厅|厅|机场|航空|车间|市|县|自治州)$/;
+const OFFICE = /(?:局|部|中心|枢纽|站|所|处|公司|仓|港|场|口岸|海关|网点|营业厅|厅|机场|航空|车间|市|县|自治州)$/;
 
 function statusText(value: string): boolean {
   if (!value || CONTACT.test(value) || /[【】]/.test(value.replace(/【[^【】]*】/g, ''))) return false;

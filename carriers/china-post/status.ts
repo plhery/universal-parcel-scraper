@@ -164,15 +164,14 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['邮件已在…完成分拣，准备发出', 'Sorted and ready to leave'],
   ['邮件已完成分拣，准备发出', 'Sorted and ready to leave'],
   ['邮件已在…完成分拣', 'Sorted'],
-  // The same scans for an express item (快件), as China Post words them for its express parcels.
-  ['快件到达…', 'Arrival'],
-  ['快件离开…', 'Departure'],
-  ['快件离开…，正在发往下一站', 'Departed for the next stop'],
-  ['快件离开…，正在发往…', 'Departed for the next office'],
+  // China Post words the same scans with 快件 for an express item: `expressAsMail`.
   ['中国邮政已收取快件', 'China Post has received the item'],
   ['邮件到达…，准备发往…', 'Arrived, to leave for the next office'],
   ['邮件到达投递点…', 'Arrived at the delivery point'],
   ['邮件已乘机由…飞往…', 'Left on a flight'],
+  ['邮件已搭乘邮航专机由…飞往…', 'Left on a China Post Airlines flight'],
+  // An item from abroad, before China Post has it.
+  ['邮件到达中国海关', "Arrived at China's customs"],
   ['您的邮件正途经…', 'Passing through'],
   ['…已出口直封', 'Closed into an export dispatch'],
   ['已交承运商运输', 'Handed to the carrier for transport'],
@@ -226,7 +225,8 @@ export function chinaPostLabel(wording: string): string {
     previous = label;
     label = label.replace(/【[^【】]*】/g, '…');
   }
-  label = label.replace(/【[^【】]*$/, '…').replace(/(?:（[^（）]*）|\([^()]*\))$/, '').trim();
+  // A departure's boast of the electric lorry that takes it on: "…，该运输环节由绿色低碳新能源车辆承运，绿色邮政，绿动未来！".
+  label = label.replace(/，该运输环节由绿色低碳新能源车辆承运.*$/u, '').replace(/【[^【】]*$/, '…').replace(/(?:（[^（）]*）|\([^()]*\))$/, '').trim();
   // Track123 can give a label twice, the second time with a note: "飞机进港，飞机进港（到达中转地）".
   return /^(.+)，\1$/u.exec(label)?.[1] ?? label;
 }
@@ -255,9 +255,12 @@ function estimate(wording: string): string | undefined {
   return month && day >= 1 && day <= 31 ? `Expected to arrive at the next stop on ${month} ${day}` : undefined;
 }
 
+/** A label for an express item (快件) as China Post words it for mail (邮件): the scans are the same. */
+const expressAsMail = (label: string): string => label.replace(/^快件/u, '邮件');
+
 /** The English shown for one China Post label, its places aside, or undefined when none is known. */
 export function chinaPostEnglish(wording: string): string | undefined {
-  const label = chinaPostLabel(wording);
+  const label = expressAsMail(chinaPostLabel(wording));
   const bare = label.replace(/…$/, '');
   return estimate(wording) ?? ENGLISH.get(label) ?? ENGLISH.get(bare) ?? ENGLISH.get(`${label}…`)
     ?? WORDINGS.english(normalizeStatusWording(label)) ?? WORDINGS.english(normalizeStatusWording(bare))
@@ -282,7 +285,10 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^(?:邮件|快件)(?:到达|离开)(?:$|[【，])/u, 'in_transit'],
   // Track123 words a domestic parcel's sorting at the collecting office with 快件 ("快件已在【…】完成分拣，准备发出").
   [/^(?:邮件|快件)已在【[^【】]+】完成分拣，准备发出$/u, 'in_transit'],
-  [/^邮件已乘机由【[^【】]+】飞往【[^【】]+】$/u, 'in_transit'],
+  // A flight between two cities, on an airline's or on China Post's own (邮航专机).
+  [/^(?:邮件|快件)已(?:乘机|搭乘邮航专机)由【[^【】]+】飞往【[^【】]+】$/u, 'in_transit'],
+  // An item from abroad presented to China's customs, before China Post receives it.
+  [/^(?:邮件|快件)到达中国海关$/u, 'customs'],
   [/^【[^【】]+】已出口直封$/u, 'in_transit'],
   [/^(?:已交承运商运输|已?送交承运商|揽投配发)$/u, 'in_transit'],
   // The EU's pre-declaration of air mail bound for it, as Track123 relays it: under way, as the code table reads 预报关中,
@@ -494,6 +500,8 @@ const COUNTRY_BY_NAME: ReadonlyMap<string, string> = new Map([
   ['香港', 'HK'], ['中国香港', 'HK'], ['澳门', 'MO'], ['中国澳门', 'MO'], ['中国台湾', 'TW'],
   // The short names China Post writes for a destination: 阿拉伯联合酋长国 as 阿联酋.
   ['阿联酋', 'AE'],
+  // The recipient's country on an item it carries within China.
+  ['中华人民共和国', 'CN'],
 ]);
 
 export function chinaPostCountry(name: string): string | undefined {

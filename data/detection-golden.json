@@ -108646,6 +108646,23 @@
     "candidates": []
   },
   {
+    "input": "BZ999999995US",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "usps",
+      "chronopost",
+      "china-post"
+    ],
+    "preferred": [
+      "usps"
+    ],
+    "asked": [
+      "china-post",
+      "chronopost"
+    ]
+  },
+  {
     "input": "C00HHA0294471274",
     "carrier": "unknown",
     "confidence": "low",

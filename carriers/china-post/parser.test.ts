@@ -31,7 +31,8 @@ describe('China Post number scope', () => {
     expect(normalizeChinaPostNumber('xa 0000 0000 001')).toBe('XA00000000001');
     expect(normalizeChinaPostNumber('ne 0000 0000 001')).toBe('NE00000000001');
     expect(normalizeChinaPostNumber('98 9999 9999 980')).toBe('9899999999980');
-    for (const number of ['LZ123456780CN', 'LZ123456785FR', '1100000000000', '9700000000000', '980000000000', '98000000000000', 'LZ12345678CN',
+    expect(normalizeChinaPostNumber('bz 999 999 995 us')).toBe('BZ999999995US');
+    for (const number of ['LZ123456780CN', 'BZ999999996US', '1100000000000', '9700000000000', '980000000000', '98000000000000', 'LZ12345678CN',
       'ZS0000000001', 'ZS000000000001', 'ZC0000000001', 'ZC000000000001', 'ZA0000000001', 'ZA000000000001', 'ZT00000000001', 'ZB00000000001',
       'XA0000000001', 'XA000000000001', 'XB00000000001', 'NE0000000001', 'NF00000000001']) {
       expect(() => normalizeChinaPostNumber(number)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
@@ -514,6 +515,7 @@ describe('China Post scan text', () => {
     ['邮件到达【示例市】，准备发往【示例航空中心】', '已落地', '邮件到达【示例市】'],
     ['邮件到达【示例航站包件车间】', '运送中', '邮件到达【示例航站包件车间】'],
     ['邮件到达【示例县】', '运送中', '邮件到达【示例县】'],
+    ['快件离开【示例航空枢纽】，正在发往下一站', '运送中', '快件离开【示例航空枢纽】'],
     ['邮件到达【示例花园小区】', '运送中', '运送中'],
     ['邮件到达【示例自治州】', '运送中', '邮件到达【示例自治州】'],
     ['波兰，到达口岸', '运送中', '到达口岸'],
@@ -539,6 +541,7 @@ describe('China Post scan text', () => {
   it('maps Chinese country labels to ISO codes', () => {
     expect(['美国', '日本', '巴西', '新西兰', '澳大利亚', '印度', '波兰', '英国', '德国', '香港', '中国香港特别行政区'].map(chinaPostCountry))
       .toEqual(['US', 'JP', 'BR', 'NZ', 'AU', 'IN', 'PL', 'GB', 'DE', 'HK', 'HK']);
+    expect(chinaPostCountry('中华人民共和国')).toBe('CN');
     expect(chinaPostCountry('欧盟')).toBeUndefined();
     expect(chinaPostCountry('未知地区')).toBeUndefined();
   });

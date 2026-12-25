@@ -2143,7 +2143,7 @@ it.each([
   ['The package was handed to Sample Courier.. It is currently on the way for delivery (If you have any problems, you can contact me first)', 'out_for_delivery'],
   // Customs releasing the parcel, and the clearance begun.
   ['Release by Customs', 'in_transit'], ['CLEARANCE AUTHORIZED BY CUSTOMS', 'in_transit'], ['Customs clearance to release', 'in_transit'],
-  ['Customs is preparing to release', 'customs'], ['目的地清关开始', 'customs'], ['清关开始', 'customs'],
+  ['Customs is preparing to release', 'customs'], ['目的地清关开始', 'customs'], ['快件到达中国海关', 'customs'], ['清关开始', 'customs'],
   ['航班已到达，实际航班号XX000，实际起飞时间2030-03-05，实际到达时间2030-03-06', 'in_transit'], ['快件途径示例市', 'in_transit'],
   // A failure with a slash between its words, which is no delivery.
   ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden', 'exception'], ['Die Sendung konnte nicht im Zielland / Zielgebiet zugestellt werden', 'exception'], ['The shipment cannot be delivered in the destination country /region .Please find more information here', 'exception'],

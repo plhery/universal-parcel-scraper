@@ -15,6 +15,8 @@ const BUDGET_MS = 15_000;
  * without asking the app first.
  */
 const DOMESTIC = /^(?:(?:Z[SCA]|PH|XA|NE)\d{11}|98\d{11})$/;
+/** Numbers another country's code ends: of these the app holds only the items China Post carries. */
+const ISSUED_ABROAD = /^[A-Z]{2}\d{9}(?!CN$)[A-Z]{2}$/;
 
 export class ChinaPostTracker {
   readonly #userAgent: string;
@@ -45,8 +47,9 @@ export class ChinaPostTracker {
         run: ({ signal, remainingMs }) => this.direct(number, { signal, budgetMs: remainingMs }).catch(error => failed(error, signal)) },
       { id: 'trawl', enabled: !!this.options.trawl,
         // The app can also give "no information" for mail the web preview holds.
-        // Neither answer prevents the anonymous site from checking the number.
-        recovers: error => error instanceof NoHistoryError || carrierErrorKind(error) === 'input_required'
+        // Neither answer prevents the anonymous site from checking the number. A number issued abroad
+        // that the app knows nothing of is most often another post's alone: no browser for it.
+        recovers: error => (error instanceof NoHistoryError && !ISSUED_ABROAD.test(number)) || carrierErrorKind(error) === 'input_required'
           || (carrierErrorKind(error) !== 'indeterminate' && recoverableByDefault(error)),
         run: async ({ signal, remainingMs }) => {
           const timeoutMs = Math.max(1, Math.floor(remainingMs - 2500));

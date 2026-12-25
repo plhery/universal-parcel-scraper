@@ -1,7 +1,11 @@
 # China Post
 
-Tracks China Post's international postal items (S10 numbers ending in `CN`)
-through the guest trace API of China Post's EMS app. EMS items issued in China
+Tracks China Post's postal items (S10 numbers, those issued in China ending in `CN`)
+through the guest trace API of China Post's EMS app. The adapter takes S10 numbers issued abroad too: the app
+holds those China Post carries, such as a commercial import it delivers within China or a consignment
+handed to another post's network, and has "no information" on the rest, after which no browser is
+asked. Detection offers China Post for one such shape, `BZ…US` (`china-post-bz-us`), beside USPS, and
+recognition asks. EMS items issued in China
 (`E…CN`) are detected as China Post and read here too; the
 [EMS adapter](../ems/README.md) reads the EMS Cooperative's tracker when EMS is
 chosen. Domestic parcel waybills of thirteen digits starting `98` are read here too: the
@@ -31,7 +35,7 @@ provider results are in [COVERAGE.md](../../providers/COVERAGE.md).
 
 A link to `ems.com.cn` names China Post for one of its own numbers in `mailNum`, the
 parameter its tracking pages have long used, or in `TrackingNumber`; any other number
-there is detected on its own, as the adapter takes only China Post's. China Post's
+there is detected on its own. China Post's
 express service is also known as China EMS.
 
 ## How it works

@@ -143,6 +143,12 @@
       "checksum": "s10-serial"
     },
     {
+      "id": "china-post-bz-us",
+      "pattern": "^BZ\\d{9}US$",
+      "confidence": "low",
+      "checksum": "s10"
+    },
+    {
       "id": "china-post-domestic",
       "pattern": "^98\\d{11}$",
       "confidence": "low",

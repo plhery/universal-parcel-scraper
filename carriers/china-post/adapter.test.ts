@@ -77,10 +77,22 @@ describe('China Post adapter', () => {
 
   it('rejects numbers outside its scope before any request', async () => {
     const fetcher = transport();
-    for (const number of ['LZ123456780CN', 'LZ123456785FR', '1100000000000', 'XX12']) {
+    for (const number of ['LZ123456780CN', 'LZ123456780FR', '1100000000000', 'XX12']) {
       await expect(instance(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("asks the app alone about a number issued abroad, and no browser once it knows nothing of it", async () => {
+    const closed = transport(() => json('{"code":"000000","info":3,"msg":"SUCCESS"}'));
+    const browserFetcher = vi.fn<typeof fetch>();
+    const tracker = adapter({ fetcher: closed, env: {}, recorder: NOOP_RECORDER,
+      trawl: new TrawlClient('http://browser.test', browserFetcher), browserExecutablePath: null });
+    await expect(tracker.track({ number: 'BZ999999995US' })).rejects.toMatchObject({ kind: 'indeterminate' });
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(browserFetcher).not.toHaveBeenCalled();
+    const held = transport(open, () => json(text('delivered').replaceAll(NUMBER, 'BZ999999995US')));
+    await expect(instance(held).track({ number: 'BZ999999995US' })).resolves.toMatchObject({ current_stage: 'delivered' });
   });
 
   it('stops at the check step when the app would', async () => {
@@ -318,6 +330,20 @@ describe('China Post adapter', () => {
     }
     expect(statusMapAnswer({ carrier: 'china-post', providerCode: '705', description: '邮件于3月8日投递失败' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'china-post', providerCode: null, description: '邮件于3月8日投递' })).toEqual({ kind: 'unknown' });
+  });
+
+  it("reads an express import's scans within China as it reads mail's", () => {
+    for (const [wording, english, stage] of [
+      ['快件到达中国海关', "Arrived at China's customs", 'customs'],
+      ['快件已在【示例市国际快件营业部】完成分拣，准备发出', 'Sorted and ready to leave', 'in_transit'],
+      ['快件离开【示例市国际快件营业部】，正在发往【示例航空中心】，该运输环节由绿色低碳新能源车辆承运，绿色邮政，绿动未来！', 'Departed for the next office', 'in_transit'],
+      ['快件离开【示例航空中心】，正在发往航站准备安检', "Departed for the airport's security check", 'in_transit'],
+      ['快件已搭乘邮航专机由【示例市】飞往【示例二市】', 'Left on a China Post Airlines flight', 'in_transit'],
+      ['快件到达【示例市】，准备发往【示例航空枢纽】', 'Arrived, to leave for the next office', 'in_transit'],
+    ] as const) {
+      expect([chinaPostEnglish(wording), chinaPostRelayedStage(wording)], wording).toEqual([english, stage]);
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording }), wording).toMatchObject({ stage });
+    }
   });
 
   it('shows the notice of a delay by the weather or another cause in English, without a stage', () => {
