@@ -59,6 +59,27 @@ describe('Ozon guest tracking', () => {
     for (const bad of [number + '0', 'PL-123456-shop', '48271635/2048/1']) expect(() => normalizeOzonNumber(bad)).toThrow();
   });
 
+  it('reads an order from abroad through export and import customs, until it waits at the pickup point', () => {
+    const items = [
+      { event: 'Created', moment: '2031-04-01T14:00:00+08:00' },
+      { event: 'ArrivedToOutwardExchangeOffice', moment: '2031-04-03T09:12:00+08:00' },
+      { event: 'OutFromOutwardExchangeOffice', moment: '2031-04-04T20:30:00+08:00' },
+      { event: 'CustomsClearanceStarted', moment: '2031-04-08T07:15:00Z' },
+      { event: 'CustomsClearanceInProcess', moment: '2031-04-08T11:40:00Z' },
+      { event: 'CustomsClearanceCompleted', moment: '2031-04-10T06:05:00Z' },
+      { event: 'AvailableForPickup', moment: '2031-04-14T12:00:00Z' },
+      { event: 'FantomDelivery', moment: null },
+    ];
+    const upTo = (rows: number) => parseOzon({ ...found(), items: items.slice(0, rows) });
+    expect(upTo(2)).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_update: '2031-04-03T09:12:00+08:00' });
+    expect(upTo(3)).toMatchObject({ current_stage: 'in_transit' });
+    expect(upTo(5)).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_status_text: 'Заказ проходит импортное таможенное оформление' });
+    expect(upTo(6)).toMatchObject({ current_stage: 'in_transit' });
+    const waiting = upTo(8);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', last_update: '2031-04-14T12:00:00Z' });
+    expect(waiting.events!.map((event) => event.stage).slice(0, 6)).toEqual(['ready_for_pickup', 'in_transit', 'customs', 'customs', 'in_transit', 'customs']);
+  });
+
   it("reads import customs' release as transit resuming, its start and hold as customs", () => {
     expect(statusMap.stage('CustomsClearanceCompleted', '')).toBe('in_transit');
     expect(statusMap.stage('CustomsClearanceStarted', '')).toBe('customs');
