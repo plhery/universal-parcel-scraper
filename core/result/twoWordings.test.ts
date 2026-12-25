@@ -13,6 +13,7 @@ describe('one scan told in two sentences', () => {
     ['Mondial Relay, Spain', 'Paquete en proceso de tratamiento en el centro SAMPLETOWN', 'admisión en Agencia'],
     ['Mondial Relay, Portugal', 'Encomenda em tratamento nas instalações SAMPLETOWN', 'Aceite na Agência SAMPLETOWN'],
     ['YWE', 'Parcel received by ORD01.', 'Parcel received by Destination Facility.'],
+    ['YWE, its hub in words', 'Parcel received by Transit Facility.', 'Parcel received by Destination Facility.'],
     ['GLS, a ParcelShop pickup', 'The parcel has been picked up.', 'The parcel has been picked up from the ParcelShop.'],
     ['GLS, sorted by hand', 'The parcel has reached the parcel center.', 'The parcel has reached the parcel center and was sorted manually.'],
     ['GLS, sorted by hand, in German', 'Das Paket ist im Paketzentrum eingetroffen.', 'Das Paket ist im Paketzentrum eingetroffen; das Paket wurde manuell sortiert.'],
@@ -30,6 +31,17 @@ describe('one scan told in two sentences', () => {
     ['JS Express', 'Processed', 'Shipment Data Uploaded'],
     ['JCEX', 'The order information has been sent', 'Shipment information received.'],
     ['JCEX, in two languages', 'The order information has been sent', '预报订单信息已收到Shipment order info received'],
+    ['Shouwu, the goods', 'The electronic cargo information has been received', 'Shipment information received'],
+    ['JRT', 'Parcel Information Received', 'Shipment information received'],
+    ['JRT, in two languages', '货件信息已发送给 FedEx', 'Shipment information sent to FedEx'],
+    ['SXW', 'Electronic notification of order creation received.', 'The electronic cargo information has been received'],
+    ['Yanwen, the pickup', 'Processing information input', 'Yanwen Pickup Scan'],
+    ['Yanwen, the hand-over', 'Batch delivery to carrier', 'Pick up by local carrier at destination port'],
+    ['PostNL', 'The item is at the PostNL sorting center', 'The item is processed at the PostNL sorting center'],
+    ['ePost Global', 'Parcel Shipped', 'In transit to Royal Mail, tracking number TEST0000000000'],
+    ['ePost Global, in its own words', 'Parcel Shipped', 'In transit via PostNL tracking#: TEST0000000000'],
+    ['iMile', 'Your order has been received.', 'Your order has arrived at SAMPLETOWN Center'],
+    ['iMile, in Spanish', 'Su paquete ha sido recibido en SAMPLETOWN Center.', 'Su paquete ha llegado a SAMPLETOWN Center'],
     ['a leg before its step', 'In transit to destination country. Flight', 'Flight'],
   ])('keeps the sentence that says more: %s', (_name, less, more) => {
     expect(lines(scan('08:20:11', less), scan('08:20:08', more))).toEqual([more]);
@@ -57,6 +69,7 @@ describe('one scan told in two sentences', () => {
 
   it('keeps steps that only come together', () => {
     const steps = ['Parcel received at SAMPLETOWN Sorting Centre.', 'Parcel processed at SAMPLETOWN Sorting Centre.',
+      'The item is received by PostNL', 'The item is processed at the PostNL sorting center', 'International shipment release - Export', 'Port of departure - Received by carrier',
       "Colis en cours d'acheminement", "Tri effectué dans l'agence de départ", 'The parcel was handed over to GLS.', 'The parcel has reached the parcel center.'];
     const events = steps.map((step) => scan('08:20:00', step));
     const result = { status: 'in_transit' as const, events };

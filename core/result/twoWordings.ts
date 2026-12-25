@@ -27,8 +27,8 @@ const TWO_WORDINGS: readonly TwoWordings[] = [
   { left: /^Colis en cours de traitement sur le site\b/i, kept: /^Prise en charge de votre colis sur notre site logistique\b/i },
   { left: /^Paquete en proceso de tratamiento en el centro\b/i, kept: /^admisi[oó]n en Agencia\b/i },
   { left: /^Encomenda em tratamento nas instala[cç][oõ]es\b/i, kept: /^Aceite na Ag[eê]ncia\b/i },
-  // YWE: the facility's code, then what the facility is to the parcel.
-  { left: /^Parcel received by [A-Z]{3}\d{1,2}\.?$/, kept: /^Parcel received by (?:destination|local) facility\.?$/i },
+  // YWE: the facility by its code, which is read as a transit facility (plainWords.ts), then what it is to the parcel.
+  { left: /^Parcel received by (?:[A-Z]{3}\d{1,2}|transit facility)\.?$/i, kept: /^Parcel received by (?:destination|local) facility\.?$/i },
   // GLS: the bare step, and the step with where or how it was done.
   { left: /^The parcel has been picked up\.?$/i, kept: /^The parcel has been picked up from the ParcelShop\.?$/i },
   { left: /^The parcel has reached the parcel center\.?$/i, kept: /^The parcel has reached the parcel center and was sorted manually\.?$/i },
@@ -53,8 +53,22 @@ const TWO_WORDINGS: readonly TwoWordings[] = [
   // The sender's data, as Shouwu's and JS Express's lines write its sending and its receipt.
   { left: /^Shipment information submitted\.?$/i, kept: /^Shipment information received\.?$/i },
   { left: /^Processed$/, kept: /^Shipment Data Uploaded$/i },
+  // The same data in the other words Shouwu's, JRT's and SXW's lines write beside it, FedEx's in Chinese and in English.
+  { left: /^(?:The electronic (?:cargo information|information of the goods) has been received|Parcel (?:data|information) received)\.?$/i, kept: /^Shipment information received\.?$/i },
+  { left: /^Electronic notification of order creation received\.?$/i, kept: /^The electronic cargo information has been received\.?$/i },
+  { left: /^货件信息已发送给 ?FedEx$/, kept: /^Shipment information sent to FedEx$/i },
   // The same data as JCEX's record tells it, on the order's side and on its own.
   { left: /^The order information has been sent\.?$/i, kept: /^(?:预报订单信息已收到)?Shipment (?:information|order info) received\.?$/i },
+  // Yanwen: its data entry at the second of its pickup scan, and the hand-over to the local carrier under two milestones.
+  { left: /^Processing information input$/i, kept: /^Yanwen Pickup Scan$/i },
+  { left: /^Batch delivery to carrier$/i, kept: /^Pick up by local carrier at destination port$/i },
+  // PostNL, as Spring copies it: at the sorting center, and processed there.
+  { left: /^The item is at the PostNL sorting center\.?$/i, kept: /^The item is processed at the PostNL sorting center\.?$/i },
+  // ePost Global: the parcel shipped, alone and with who carries it on.
+  { left: /^Parcel Shipped$/i, kept: /^In transit (?:to|via) \S.*(?:, tracking number| tracking ?#:) +\S+$/i },
+  // iMile: a centre that receives the parcel, and the parcel's arrival at it.
+  { left: /^(?:【[^【】]+】\s*)?Your order has been received\.?$/i, kept: /^Your order has arrived at \S/i },
+  { left: /^Su paquete ha sido recibido en \S/i, kept: /^Su paquete ha llegado a \S/i },
 ];
 
 // A line's own step with its leg in front of it, "In transit to destination country. Flight", beside the step alone.
