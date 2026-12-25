@@ -37,6 +37,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "url": "http://www.fourseasonsfly.net/tracking",
     "searchUrl": "http://www.fourseasonsfly.net/tracking",
     "shows": [
       "status",

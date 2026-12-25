@@ -41,6 +41,16 @@
     "url": "https://emonitoring.poczta-polska.pl/?lang=en&numer={trackingNumber}",
     "searchUrl": "https://emonitoring.poczta-polska.pl/?lang=en",
     "helpUrl": "https://www.poczta-polska.pl/kontakt/",
+    "languages": [
+      {
+        "en": "?lang=en",
+        "pl": "?lang=pl"
+      },
+      {
+        "pl": "poczta-polska.pl/kontakt/",
+        "en": "poczta-polska.pl/en/kontakt/"
+      }
+    ],
     "canaryUrl": "https://emonitoring.poczta-polska.pl/",
     "shows": [
       "status",

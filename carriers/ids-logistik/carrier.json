@@ -45,6 +45,7 @@
     "weight"
   ],
   "portal": {
+    "url": "https://www.ids-logistik.de/de/sendungsverfolgung",
     "searchUrl": "https://www.ids-logistik.de/de/sendungsverfolgung",
     "helpUrl": "https://www.ids-logistik.de/de/hilfe",
     "canaryUrl": "https://www.ids-logistik.de/de/sendungsverfolgung",

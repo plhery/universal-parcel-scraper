@@ -38,6 +38,7 @@
     "delivered_at"
   ],
   "portal": {
+    "url": "https://www.unitedcargo.com/en/us/track",
     "searchUrl": "https://www.unitedcargo.com/en/us/track",
     "canaryUrl": "https://united.mediaroom.com/",
     "shows": [

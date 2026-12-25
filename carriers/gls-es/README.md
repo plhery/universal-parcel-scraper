@@ -81,9 +81,9 @@ shipment numbers.
 
 ## Links
 
-The link opens GLS Spain's tracking page on gls-group.com without the number: its form asks
-for the delivery postcode too, and a page given the number alone ignores it. The form opens
-`mygls.gls-spain.es/e/{number}/{postcode}/es`, and notifications link to
+The link opens the parcel at `mygls.gls-spain.es/e/{number}/{postcode}/es`, the page the form
+of GLS Spain's tracking page opens. Without the delivery postcode it opens that form on
+gls-group.com: a page given the number alone ignores it. Notifications link to
 `mygls.gls-spain.es/e/{number}/{postcode}`. The number and the postcode are read from these links, the number alone from
 older `mygls.gls-spain.es/e/?codigo={number}` links, which now land on a not-found page, and
 from the group tracker's `?match=`. GLS Portugal's links take the same forms on

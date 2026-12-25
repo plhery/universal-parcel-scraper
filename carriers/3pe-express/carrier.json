@@ -33,6 +33,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "url": "https://www.3peex.com/tracking.html",
     "searchUrl": "https://www.3peex.com/tracking.html",
     "helpUrl": "https://www.3peex.com/contact.html",
     "canaryUrl": "https://www.3peex.com/",

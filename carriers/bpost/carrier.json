@@ -44,9 +44,23 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "url": "https://track.bpost.cloud/",
-    "searchUrl": "https://track.bpost.cloud/",
+    "url": "https://track.bpost.cloud/btr/web/#/home?lang=en",
+    "searchUrl": "https://track.bpost.cloud/btr/web/#/home?lang=en",
     "helpUrl": "https://www.bpost.be/nl/faq/mijn-pakje-lijkt-ergens-vast-te-zitten-het-beweegt-al-een-tijdje-niet-meer-op-track-trace",
+    "languages": [
+      {
+        "en": "?lang=en",
+        "fr": "?lang=fr",
+        "de": "?lang=de",
+        "nl": "?lang=nl"
+      },
+      {
+        "nl": "/nl/faq/mijn-pakje-lijkt-ergens-vast-te-zitten-het-beweegt-al-een-tijdje-niet-meer-op-track-trace",
+        "en": "/en/faq/my-parcel-seems-be-stuck-somewhere-it-has-not-moved-while-track-trace",
+        "fr": "/fr/faq/mon-colis-semble-coince-quelque-part-il-na-pas-bouge-sur-track-trace-depuis-un-moment",
+        "de": "/de/faq/mein-paket-steckt-offenbar-fest-es-bewegt-sich-track-trace-seit-einer-weile-nicht-mehr"
+      }
+    ],
     "canaryUrl": "https://track.bpost.cloud/",
     "shows": [
       "status",

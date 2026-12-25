@@ -50,6 +50,16 @@
     "url": "https://global.cainiao.com/detail.htm?mailNoList={trackingNumber}",
     "searchUrl": "https://global.cainiao.com/detail.htm",
     "helpUrl": "https://www.cainiao.com/en/about-us-contact-us.html",
+    "languages": [
+      {
+        "en": "/detail.htm?mailNoList=",
+        "de": "/detail.htm?lang=de&mailNoList=",
+        "fr": "/detail.htm?lang=fr-FR&mailNoList=",
+        "it": "/detail.htm?lang=it-IT&mailNoList=",
+        "es": "/detail.htm?lang=es-ES&mailNoList=",
+        "pt": "/detail.htm?lang=pt-PT&mailNoList="
+      }
+    ],
     "canaryUrl": "https://global.cainiao.com/",
     "shows": [
       "status",

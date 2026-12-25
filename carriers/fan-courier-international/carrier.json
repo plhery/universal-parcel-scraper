@@ -28,6 +28,7 @@
     "provider_code"
   ],
   "portal": {
+    "url": "https://fancourier.eu/track-order",
     "searchUrl": "https://fancourier.eu/track-order",
     "helpUrl": "https://fancourier.eu/contact",
     "canaryUrl": "https://fancourier.eu/track-order",

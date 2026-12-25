@@ -49,6 +49,7 @@
     "destination_country"
   ],
   "portal": {
+    "url": "https://rhenusmydelivery.com/de",
     "searchUrl": "https://rhenusmydelivery.com/de",
     "helpUrl": "https://rhenusmydelivery.com/de/contact",
     "canaryUrl": "https://www.rhenus.group/de/de/",

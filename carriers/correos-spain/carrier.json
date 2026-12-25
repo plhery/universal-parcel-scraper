@@ -37,6 +37,16 @@
     "url": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number={trackingNumber}",
     "searchUrl": "https://www.correos.es/es/es/herramientas/localizador/envios/detalle",
     "helpUrl": "https://www.correos.es/es/es/atencion-al-cliente/tu-consulta-tu-reclamacion",
+    "languages": [
+      {
+        "es": "/es/es/herramientas/localizador/envios/detalle",
+        "en": "/es/en/tools/tracker/items/details"
+      },
+      {
+        "es": "/es/es/atencion-al-cliente/tu-consulta-tu-reclamacion",
+        "en": "/es/en/customer-service/your-query-your-complaint"
+      }
+    ],
     "canaryUrl": "https://www.correos.es/",
     "shows": [
       "status",

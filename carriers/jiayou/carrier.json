@@ -37,6 +37,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "url": "http://www.jiayouexp.com/inquire",
     "searchUrl": "http://www.jiayouexp.com/inquire",
     "helpUrl": "http://www.jiayouexp.com/ContactUs",
     "shows": [

@@ -42,6 +42,7 @@
     "location"
   ],
   "portal": {
+    "url": "https://track.instabox.com/en",
     "searchUrl": "https://track.instabox.com/en",
     "helpUrl": "https://instabox.com/en-SE/help",
     "canaryUrl": "https://track.instabox.com/",

@@ -31,6 +31,7 @@
     "history"
   ],
   "portal": {
+    "url": "https://x-cargo.co/",
     "searchUrl": "https://x-cargo.co/",
     "helpUrl": "https://x-cargo.co/contact/",
     "canaryUrl": "https://x-cargo.co/",

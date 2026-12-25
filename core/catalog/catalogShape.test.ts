@@ -10,7 +10,7 @@ type Presence<T> = { [K in keyof T]-?: object extends Pick<T, K> ? 'optional' : 
 const DEFINITION_KEYS = {
   displayName: 'required', displayNames: 'optional', aliases: 'optional', countries: 'optional', trackingSiteName: 'optional',
   color: 'required', selectable: 'required', timezone: 'required', canaryUrl: 'optional', noOfficialPage: 'optional', tracking: 'required',
-  trackingUrlTemplate: 'optional', postcodeTrackingUrlTemplate: 'optional', trackingUrlForms: 'optional', trackingSearchUrl: 'optional', helpUrl: 'optional', hidesDestinationLeg: 'optional',
+  trackingUrlTemplate: 'optional', postcodeTrackingUrlTemplate: 'optional', trackingUrlForms: 'optional', trackingSearchUrl: 'optional', helpUrl: 'optional', pageLanguages: 'optional', hidesDestinationLeg: 'optional',
   linkRules: 'required', detectionRules: 'required', namedOnlyRules: 'optional',
 } as const satisfies Presence<CarrierDefinition>;
 

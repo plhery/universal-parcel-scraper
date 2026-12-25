@@ -39,6 +39,16 @@
     "url": "https://www.gofo.com/nl/tracking-results/?id={trackingNumber}",
     "searchUrl": "https://www.gofo.com/nl/tracking-results/",
     "helpUrl": "https://www.gofo.com/nl/contact-us/",
+    "languages": [
+      {
+        "nl": "/nl/tracking-results/",
+        "en": "/nl/en/tracking-results/"
+      },
+      {
+        "nl": "/nl/contact-us/",
+        "en": "/nl/en/contact-us/"
+      }
+    ],
     "canaryUrl": "https://www.gofo.com/nl/",
     "shows": [
       "status",

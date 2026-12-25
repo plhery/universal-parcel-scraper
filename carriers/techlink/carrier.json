@@ -36,6 +36,7 @@
     "delivery_note"
   ],
   "portal": {
+    "url": "http://www.techlinksz.cn/trajectory",
     "searchUrl": "http://www.techlinksz.cn/trajectory",
     "shows": [
       "status",

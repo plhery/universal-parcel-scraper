@@ -172,13 +172,18 @@ export function tracksAutomatically(carrierId: CarrierId): boolean {
   return CARRIERS[carrierId].capabilities.tracking.mode === 'automatic';
 }
 
-/** Point a carrier portal at the reader's language when the site supports it. */
+const PAGE_LOCALES = ['en', 'de', 'fr', 'it', 'es', 'pt', 'pl'];
+
+/**
+ * Point a carrier portal at the reader's language when the site supports it: by its `pageLanguages`, where a language
+ * the site lacks opens its English page if it has one.
+ */
 export function localizedCarrierUrl(
   carrierId: CarrierId,
   url: string,
   locale?: string,
 ): string {
-  if (!locale || !['en', 'de', 'fr', 'it', 'es', 'pt', 'pl'].includes(locale)) return url;
+  if (!locale || !PAGE_LOCALES.includes(locale)) return url;
   try {
     const localizedUrl = new URL(url);
     if (carrierId === 'swiss-post') {
@@ -186,7 +191,11 @@ export function localizedCarrierUrl(
     } else if (localizedUrl.hostname === 't.17track.net') {
       localizedUrl.pathname = localizedUrl.pathname.replace(/^\/[a-z]{2}(?=\/|$)/i, `/${locale}`);
     } else {
-      return url;
+      return (CARRIER_DEFINITIONS[carrierId]?.pageLanguages ?? []).reduce((link, parts) => {
+        const written = Object.values(parts).find((part) => link.includes(part));
+        const wanted = parts[locale] ?? parts.en;
+        return written && wanted ? link.replace(written, () => wanted) : link;
+      }, url);
     }
     return localizedUrl.toString();
   } catch {

@@ -282,6 +282,11 @@ export interface CarrierDefinition {
   trackingUrlForms?: readonly TrackingUrlForm[];
   trackingSearchUrl?: string;
   helpUrl?: string;
+  /**
+   * The parts of the carrier's links that name the page's language, by language, for a site that has it in several.
+   * `localizedCarrierUrl` puts the reader's in place of the one written; a language an entry lacks takes its English.
+   */
+  pageLanguages?: readonly Readonly<Record<string, string>>[];
   /** Regular expression matched against the normalized number. */
   hidesDestinationLeg?: string;
   linkRules: readonly RawTrackingLinkRule[];

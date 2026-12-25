@@ -46,6 +46,12 @@
     "url": "https://www.laposte.fr/outils/suivre-vos-envois?code={trackingNumber}",
     "searchUrl": "https://www.laposte.fr/outils/suivre-vos-envois",
     "helpUrl": "https://aide.laposte.fr/nous-contacter",
+    "languages": [
+      {
+        "fr": "/outils/suivre-vos-envois",
+        "en": "/outils/track-a-parcel"
+      }
+    ],
     "canaryUrl": "https://www.laposte.fr/outils/suivre-vos-envois",
     "shows": [
       "status",

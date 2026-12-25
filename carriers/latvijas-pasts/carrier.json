@@ -40,6 +40,15 @@
     "url": "https://mans.pasts.lv/track?locale=lv-LV&id={trackingNumber}",
     "searchUrl": "https://pasts.lv/izsekot-sutijumu",
     "helpUrl": "https://pasts.lv/klientu-atbalsts",
+    "languages": [
+      {
+        "lv": "?locale=lv-LV&",
+        "en": "?locale=en-US&",
+        "de": "?locale=de-DE&",
+        "fr": "?locale=fr-FR&",
+        "es": "?locale=es-ES&"
+      }
+    ],
     "canaryUrl": "https://pasts.lv/izsekot-sutijumu",
     "shows": [
       "status",

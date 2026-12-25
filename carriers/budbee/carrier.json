@@ -48,6 +48,7 @@
     "destination_country"
   ],
   "portal": {
+    "url": "https://track.budbee.com/en",
     "searchUrl": "https://track.budbee.com/en",
     "helpUrl": "https://budbee.com/customer-service/",
     "canaryUrl": "https://track.budbee.com/en",

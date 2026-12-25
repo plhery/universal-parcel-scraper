@@ -43,6 +43,12 @@
     "url": "https://www.elta.gr/track?code={trackingNumber}",
     "searchUrl": "https://www.elta.gr/track",
     "helpUrl": "https://www.elta.gr/contact",
+    "languages": [
+      {
+        "el": "elta.gr/track",
+        "en": "elta.gr/en/track"
+      }
+    ],
     "canaryUrl": "https://www.elta.gr/track",
     "shows": [
       "status",

@@ -45,6 +45,17 @@
     "url": "https://tracking.packeta.com/en/{trackingNumber}",
     "searchUrl": "https://tracking.packeta.com/en/",
     "helpUrl": "https://www.zasilkovna.cz/zakaznicky-servis",
+    "languages": [
+      {
+        "en": "packeta.com/en/",
+        "de": "packeta.com/de/",
+        "fr": "packeta.com/fr/",
+        "es": "packeta.com/es/",
+        "it": "packeta.com/it/",
+        "pt": "packeta.com/pt/",
+        "pl": "packeta.com/pl/"
+      }
+    ],
     "canaryUrl": "https://tracking.packeta.com/",
     "shows": [
       "status",

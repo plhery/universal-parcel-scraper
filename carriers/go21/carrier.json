@@ -34,6 +34,7 @@
     "signed_by"
   ],
   "portal": {
+    "url": "https://www.go21.com.ph/tracking",
     "searchUrl": "https://www.go21.com.ph/tracking",
     "helpUrl": "https://www.go21.com.ph/contact",
     "canaryUrl": "https://www.go21.com.ph/",

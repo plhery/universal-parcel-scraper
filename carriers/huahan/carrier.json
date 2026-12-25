@@ -36,6 +36,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "url": "https://www.hh-exp.cn/WebTrack/CargoTrack.html",
     "searchUrl": "https://www.hh-exp.cn/WebTrack/CargoTrack.html",
     "helpUrl": "https://www.hh-exp.com/lxwm",
     "canaryUrl": "https://www.hh-exp.cn/WebTrack/CargoTrack.html",

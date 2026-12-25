@@ -74,6 +74,16 @@
     "url": "https://gls-group.eu/EU/en/parcel-tracking?match={trackingNumber}",
     "searchUrl": "https://gls-group.eu/EU/en/parcel-tracking",
     "helpUrl": "https://www.gls-pakete.de/glossar-privat/kontaktmoeglichkeiten",
+    "languages": [
+      {
+        "en": "/EU/en/parcel-tracking",
+        "de": "/DE/de/paketverfolgung"
+      },
+      {
+        "de": "gls-pakete.de/glossar-privat/kontaktmoeglichkeiten",
+        "en": "gls-pakete.de/en/glossary-private/contact-options"
+      }
+    ],
     "canaryUrl": "https://gls-group.eu/EU/en/parcel-tracking",
     "shows": [
       "status",

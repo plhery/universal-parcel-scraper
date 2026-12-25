@@ -299,7 +299,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"aloha-air-cargo":"https://www.alohaaircargo.com/shipment-tracking/"',
   '"aloha-freight":"https://www.alohafreight.com/portal/"',
   '"alpha-cargo-th":"https://prod.alphacargo.io/en/tracking"',
-  '"alphastline":"https://www.alphastline.com/"',
+  '"alphastline":"https://www.alphastline.cn/"',
   '"altcamp-express":"https://valls.factapp.es/IRIS/Seguimiento"',
   '"altex-curier":"https://curier.altex.ro/"',
   '"altimax-courier":"https://tracking.carrierlogistics.com/scripts/altm.pol/facts.htm"',

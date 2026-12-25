@@ -41,6 +41,12 @@
     "url": "https://www.uniuni.com/tracking/?no={trackingNumber}",
     "searchUrl": "https://www.uniuni.com/tracking/",
     "helpUrl": "https://www.uniuni.com/support/",
+    "languages": [
+      {
+        "en": "uniuni.com/tracking/",
+        "fr": "uniuni.com/fr/suivi/"
+      }
+    ],
     "canaryUrl": "https://www.uniuni.com/tracking/",
     "shows": [
       "status",

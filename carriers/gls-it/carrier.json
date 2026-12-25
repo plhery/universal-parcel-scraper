@@ -40,6 +40,12 @@
     "url": "https://gls-group.com/IT/it/servizi-online/ricerca-spedizioni/?match={trackingNumber}&type=NAT",
     "searchUrl": "https://gls-group.com/IT/it/servizi-online/ricerca-spedizioni/",
     "helpUrl": "https://gls-group.com/IT/it/servizi-online/contatti/",
+    "languages": [
+      {
+        "it": "/IT/it/servizi-online/ricerca-spedizioni/",
+        "en": "/IT/en/online-services/track-trace/"
+      }
+    ],
     "canaryUrl": "https://gls-group.com/IT/it/servizi-online/ricerca-spedizioni/",
     "shows": [
       "status",

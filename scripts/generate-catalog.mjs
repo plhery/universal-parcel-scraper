@@ -162,12 +162,31 @@ function validateCarrierSemantics(carrier, adapterFolders) {
       throw new Error(`${where} defines portal.urlForms[${index}], so it must define portal.url and write each group of the pattern in the form's number`);
     }
   }
-  // The postcode's page is the tracking page with one more value, for the parcels whose owner gave the carrier one.
+  // The postcode's page is the tracking page with one more value, for the parcels whose owner gave the carrier one, or
+  // the page the carrier's own links open: one the link rules read.
   if (portal.postcodeUrl !== undefined) {
     const host = template => new URL(template.replaceAll('{trackingNumber}', 'number').replaceAll('{postcode}', 'postcode')).host;
-    if (portal.url === undefined || host(portal.url) !== host(portal.postcodeUrl)
+    const own = portal.url === undefined ? [] : [host(portal.url), ...carrier.links.flatMap(rule => rule.postcodePath || rule.postcodeQuery ? rule.domains : [])];
+    if (!own.includes(host(portal.postcodeUrl))
       || !(tracking.requirements ?? []).some(requirement => requirement.field === 'postcode')) {
-      throw new Error(`${where} defines portal.postcodeUrl, so it must define portal.url on the same host and take a postcode input`);
+      throw new Error(`${where} defines portal.postcodeUrl, so it must define portal.url, stand on its host or one whose links name a postcode, and take a postcode input`);
+    }
+  }
+  // A page in the reader's language is the same link with another part in it: `localizedCarrierUrl` swaps the parts.
+  for (const [index, parts] of (portal.languages ?? []).entries()) {
+    const at = `${where} defines portal.languages[${index}], so`;
+    const values = Object.values(parts);
+    if (values.some((part, position) => values.some((other, place) => place !== position && other.includes(part)))) {
+      throw new Error(`${at} none of its parts may stand inside another`);
+    }
+    const written = links.map(([, template]) => template).filter(template => template && values.some(part => template.includes(part)));
+    if (!written.length) throw new Error(`${at} one of the portal's links must hold one of its parts`);
+    for (const template of written) {
+      const [own, ...more] = values.filter(part => template.includes(part));
+      const host = link => new URL(link.replaceAll('{trackingNumber}', 'number').replaceAll('{postcode}', 'postcode')).host;
+      if (more.length || template.split(own).length > 2 || values.some(part => host(template.replace(own, part)) !== host(template))) {
+        throw new Error(`${at} a link must hold one of its parts once and stay on its host in every language`);
+      }
     }
   }
   // One requirement per field, or several that each name the numbers they apply to.
@@ -299,7 +318,7 @@ function contractTracking(tracking) {
 
 /** The keys of an x-carriers entry, in the order `contractEntry` writes them. */
 const ENTRY_KEYS = ['displayName', 'displayNames', 'color', 'aliases', 'countries', 'selectable', 'timezone', 'tracking', 'canaryUrl',
-  'noOfficialPage', 'trackingUrlTemplate', 'postcodeTrackingUrlTemplate', 'trackingUrlForms', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
+  'noOfficialPage', 'trackingUrlTemplate', 'postcodeTrackingUrlTemplate', 'trackingUrlForms', 'trackingSearchUrl', 'trackingSiteName', 'helpUrl', 'pageLanguages', 'hidesDestinationLeg', 'linkRules', 'detectionRules',
   'namedOnlyRules'];
 
 /** Projects one carrier.json onto the published x-carriers entry shape. */
@@ -323,6 +342,8 @@ function contractEntry(carrier) {
   if (carrier.portal.searchUrl !== undefined) entry.trackingSearchUrl = carrier.portal.searchUrl;
   if (carrier.portal.siteName !== undefined) entry.trackingSiteName = carrier.portal.siteName;
   if (carrier.portal.helpUrl !== undefined) entry.helpUrl = carrier.portal.helpUrl;
+  // Consumers swap one language's part of a link for another's, so the page opens in the reader's.
+  if (carrier.portal.languages !== undefined) entry.pageLanguages = carrier.portal.languages;
   if (carrier.portal.hidesDestinationLeg !== undefined) entry.hidesDestinationLeg = carrier.portal.hidesDestinationLeg;
   entry.linkRules = carrier.links;
   entry.detectionRules = detectionRules(carrier).map(contractDetectionRule);

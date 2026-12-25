@@ -43,6 +43,13 @@
     "url": "https://tracking.dpd.pt/pt?reference={trackingNumber}",
     "searchUrl": "https://tracking.dpd.pt/pt",
     "helpUrl": "https://www.dpd.com/pt/pt/faq/a-minha-encomenda-ainda-nao-chegou-e-agora/",
+    "languages": [
+      {
+        "pt": "tracking.dpd.pt/pt",
+        "en": "tracking.dpd.pt/en",
+        "fr": "tracking.dpd.pt/fr"
+      }
+    ],
     "canaryUrl": "https://tracking.dpd.pt/pt",
     "shows": [
       "status",
@@ -97,7 +104,7 @@
       "domains": [
         "tracking.dpd.pt"
       ],
-      "pathPattern": "^/(?:pt|en)/?$",
+      "pathPattern": "^/(?:pt|en|fr)/?$",
       "params": [
         "reference"
       ]

@@ -45,6 +45,16 @@
     ],
     "searchUrl": "https://www.gofo.com/fr/tracking-results/",
     "helpUrl": "https://www.gofo.com/fr/contact-us/",
+    "languages": [
+      {
+        "fr": "/fr/tracking-results/",
+        "en": "/fr/en/tracking-results/"
+      },
+      {
+        "fr": "/fr/contact-us/",
+        "en": "/fr/en/contact-us/"
+      }
+    ],
     "canaryUrl": "https://www.gofo.com/fr/",
     "shows": [
       "status",

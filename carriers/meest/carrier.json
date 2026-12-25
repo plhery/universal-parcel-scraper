@@ -57,6 +57,12 @@
     "url": "https://t.meest-group.com/n/{trackingNumber}",
     "searchUrl": "https://t.meest-group.com/n/",
     "helpUrl": "https://ua.meest.com/contact-center",
+    "languages": [
+      {
+        "uk": "meest-group.com/n/",
+        "en": "meest-group.com/en/n/"
+      }
+    ],
     "canaryUrl": "https://t.meest-group.com/n/",
     "shows": [
       "status",
@@ -118,7 +124,7 @@
       "domains": [
         "t.meest-group.com"
       ],
-      "path": "^/n/([A-Za-z0-9-]{4,40})/?$"
+      "path": "^/(?:[a-z]{2}/)?n/([A-Za-z0-9-]{4,40})/?$"
     },
     {
       "domains": [

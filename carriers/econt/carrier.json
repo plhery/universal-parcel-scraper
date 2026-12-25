@@ -44,6 +44,12 @@
     "url": "https://www.econt.com/services/track-shipment/{trackingNumber}",
     "searchUrl": "https://www.econt.com/services/track-shipment",
     "helpUrl": "https://www.econt.com/client-center",
+    "languages": [
+      {
+        "bg": "econt.com/services/",
+        "en": "econt.com/en/services/"
+      }
+    ],
     "canaryUrl": "https://www.econt.com/services/track-shipment",
     "shows": [
       "status",

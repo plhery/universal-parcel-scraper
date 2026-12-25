@@ -55,6 +55,14 @@
     ],
     "searchUrl": "https://services.brt.it/en/tracking",
     "helpUrl": "https://services.brt.it/it/assistenza",
+    "languages": [
+      {
+        "en": "&lang=en",
+        "it": "&lang=it",
+        "fr": "&lang=fr",
+        "de": "&lang=de"
+      }
+    ],
     "canaryUrl": "https://services.brt.it/en/tracking",
     "shows": [
       "status",

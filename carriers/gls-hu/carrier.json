@@ -44,6 +44,12 @@
     "url": "https://gls-group.com/HU/hu/csomagkovetes/?match={trackingNumber}",
     "searchUrl": "https://gls-group.com/HU/hu/csomagkovetes/",
     "helpUrl": "https://gls-group.com/HU/hu/kapcsolat/",
+    "languages": [
+      {
+        "hu": "/HU/hu/csomagkovetes/",
+        "en": "/HU/en/parcel-tracking/"
+      }
+    ],
     "canaryUrl": "https://gls-group.com/HU/hu/csomagkovetes/",
     "shows": [
       "status",

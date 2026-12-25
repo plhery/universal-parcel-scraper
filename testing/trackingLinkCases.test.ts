@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CARRIER_CATALOG } from '../generated/catalog.js';
 import { parcelTrackingLinks } from '../core/catalog/parcel.js';
+import { CARRIERS, localizedCarrierUrl } from '../core/catalog/index.js';
+import { parseTrackingInput } from '../core/detection/index.js';
 import type { CarrierId } from '../generated/catalog.js';
 import { trackingLinkCases, uncheckedTrackingLinks } from './trackingLinkCases.js';
 
@@ -20,6 +22,8 @@ const checkedHosts = new Set(trackingLinkCases.map((item) => linkHost(item.carri
 describe('rendered tracking link coverage', () => {
   it('opens every carrier-owned tracking page daily or records why it cannot', () => {
     const unchecked = carrierOwned.filter((carrier) => {
+      // A link that is the carrier's search page is opened by the weekly check of those pages.
+      if (CARRIERS[carrier].trackingUrl?.('ZZ0000000000') === CARRIERS[carrier].trackingSearchUrl) return false;
       const host = linkHost(carrier, 'ZZ0000000000');
       return host !== undefined && !checkedHosts.has(host) && !uncheckedTrackingLinks[carrier];
     });
@@ -40,6 +44,18 @@ describe('rendered tracking link coverage', () => {
       }, 'en');
       expect(link, item.carrier).toBeDefined();
       if (item.forwarding !== 'none') expect(decodeURIComponent(link!.url), item.carrier).toContain(item.number);
+    }
+  });
+
+  it('reads the parcel back from the carrier\'s page in every language', () => {
+    for (const { carrier, number } of trackingLinkCases) {
+      if (!('pageLanguages' in CARRIER_CATALOG[carrier])) continue;
+      const [link] = parcelTrackingLinks({ carrier, trackingNumber: number });
+      const { carrier: read, trackingNumber } = parseTrackingInput(link!.url);
+      for (const locale of ['en', 'de', 'fr', 'it', 'es', 'pt', 'pl']) {
+        const url = localizedCarrierUrl(carrier, link!.url, locale);
+        expect(parseTrackingInput(url), url).toMatchObject({ carrier: read, trackingNumber });
+      }
     }
   });
 });

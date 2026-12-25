@@ -43,6 +43,12 @@
     "url": "https://www.postaonline.cz/trackandtrace/-/zasilka/{trackingNumber}",
     "searchUrl": "https://www.postaonline.cz/trackandtrace",
     "helpUrl": "https://www.ceskaposta.cz/kontakty",
+    "languages": [
+      {
+        "cs": "postaonline.cz/trackandtrace",
+        "en": "postaonline.cz/en/trackandtrace"
+      }
+    ],
     "canaryUrl": "https://www.postaonline.cz/trackandtrace",
     "shows": [
       "status",

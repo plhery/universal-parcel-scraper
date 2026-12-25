@@ -38,6 +38,7 @@
     "eta"
   ],
   "portal": {
+    "url": "https://www.one-express.cn/app/Index/track",
     "searchUrl": "https://www.one-express.cn/app/Index/track",
     "helpUrl": "https://www.one-express.cn/index.php/web/Index/newdetail/id/4",
     "canaryUrl": "https://www.one-express.cn/",

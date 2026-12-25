@@ -57,6 +57,13 @@
     "url": "https://www.dpdgroup.com/be/mydpd/my-parcels/track?lang=en&parcelNumber={trackingNumber}",
     "searchUrl": "https://www.dpd.com/be/en/receiving/track-trace/",
     "helpUrl": "https://www.dpd.com/be/en/contact/",
+    "languages": [
+      {
+        "en": "?lang=en&",
+        "fr": "?lang=fr&",
+        "nl": "?lang=nl&"
+      }
+    ],
     "canaryUrl": "https://www.dpd.com/be/en/receiving/track-trace/",
     "shows": [
       "status",

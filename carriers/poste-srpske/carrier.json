@@ -34,6 +34,7 @@
     "location"
   ],
   "portal": {
+    "url": "https://www.postesrpske.com/pracenje-posiljaka/",
     "searchUrl": "https://www.postesrpske.com/pracenje-posiljaka/",
     "helpUrl": "https://www.postesrpske.com/kontakt/",
     "canaryUrl": "https://www.postesrpske.com/track/tracktracel.html",

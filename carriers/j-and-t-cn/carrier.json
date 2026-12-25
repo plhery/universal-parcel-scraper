@@ -53,7 +53,7 @@
     "courier_phone"
   ],
   "portal": {
-    "url": "https://www.jtexpress.com.cn/service.html?indexIpt={trackingNumber}",
+    "url": "https://www.jtexpress.com.cn/distM/serviceSearch.html?waybill={trackingNumber}",
     "searchUrl": "https://www.jtexpress.com.cn/",
     "helpUrl": "https://www.jtexpress.com.cn/aboutUs.html?type=LX",
     "canaryUrl": "https://www.jtexpress.com.cn/",
@@ -99,9 +99,10 @@
         "www.jtexpress.com.cn",
         "jtexpress.com.cn"
       ],
-      "pathPattern": "^/service\\.html$",
+      "pathPattern": "^/(?:service|distM/serviceSearch)\\.html$",
       "params": [
-        "indexIpt"
+        "indexIpt",
+        "waybill"
       ]
     }
   ],

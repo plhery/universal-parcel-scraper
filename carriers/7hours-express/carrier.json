@@ -41,6 +41,7 @@
     "delivery_note"
   ],
   "portal": {
+    "url": "https://www.7hoursexpress.com/tracking/",
     "searchUrl": "https://www.7hoursexpress.com/tracking/",
     "helpUrl": "https://7hoursexpress.com/contact.html",
     "canaryUrl": "https://www.7hoursexpress.com/tracking/",

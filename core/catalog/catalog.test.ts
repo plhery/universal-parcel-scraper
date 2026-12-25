@@ -318,6 +318,27 @@ describe('tracking links', () => {
     expect(localizedCarrierUrl('dhl', 'https://www.dhl.com/x', 'fr')).toBe('https://www.dhl.com/x');
   });
 
+  it('opens a carrier\'s page in the reader\'s language, and in English where the site lacks it', () => {
+    const page = (id: CarrierId, locale?: string) => localizedCarrierUrl(id, CARRIERS[id].trackingUrl!('ZZ000000000ZZ'), locale);
+    expect(page('gls-de')).toBe('https://gls-group.eu/EU/en/parcel-tracking?match=ZZ000000000ZZ');
+    expect(page('gls-de', 'de')).toBe('https://gls-group.eu/DE/de/paketverfolgung?match=ZZ000000000ZZ');
+    expect(page('gls-de', 'fr')).toBe(page('gls-de'));
+    expect(page('la-poste', 'fr')).toBe('https://www.laposte.fr/outils/suivre-vos-envois?code=ZZ000000000ZZ');
+    expect(page('la-poste', 'pl')).toBe('https://www.laposte.fr/outils/track-a-parcel?code=ZZ000000000ZZ');
+    // Two parts of one address: the page's language and its country.
+    expect(page('vinted-go', 'es')).toBe('https://vintedgo.com/es/tracking/ZZ000000000ZZ?country=es&region=europe');
+    // The search page and a link the carrier sent follow the reader too.
+    expect(localizedCarrierUrl('gls-fr', 'https://moncolis.gls-france.com/fr/00ZZ00Z0', 'en')).toBe('https://moncolis.gls-france.com/en/00ZZ00Z0');
+    expect(localizedCarrierUrl('elta', CARRIERS.elta.trackingSearchUrl!, 'en')).toBe('https://www.elta.gr/en/track');
+    expect(localizedCarrierUrl('elta', CARRIERS.elta.trackingSearchUrl!, 'nl')).toBe('https://www.elta.gr/track');
+  });
+
+  it('links GLS Spain\'s parcel page with the postcode, and its form without', () => {
+    const link = (postcode?: string) => CARRIERS['gls-es'].trackingUrl!('1000000001', postcode);
+    expect(link('28001')).toBe('https://mygls.gls-spain.es/e/1000000001/28001/es');
+    expect(link()).toBe('https://gls-group.com/ES/es/recibir-paquetes/seguimiento-envio/');
+  });
+
   it('links a parcel to the source of its displayed result', () => {
     expect(parcelTrackingLinks({ carrier: 'swiss-post', trackingNumber: 'RA999999987CH' })).toEqual([{
       carrier: CARRIERS['swiss-post'],
@@ -393,12 +414,13 @@ describe('tracking links', () => {
       .toBe('https://track.yw56.com.cn/en/querydel?nums=UK000000005YP&cyp=7cbe10bb0451c723ffac72e72cb79aa2');
   });
 
-  it('gives a postcode page only beside the carrier\'s own, on its host', () => {
+  it('gives a postcode page only beside the carrier\'s own, on its host or one its links name', () => {
     for (const [id, definition] of Object.entries(CARRIER_DEFINITIONS)) {
       const template = definition.postcodeTrackingUrlTemplate;
       if (!template) continue;
       expect(definition.trackingUrlTemplate, id).toBeDefined();
-      expect(new URL(template).host, id).toBe(new URL(definition.trackingUrlTemplate!).host);
+      expect([new URL(definition.trackingUrlTemplate!).host, ...(definition.linkRules ?? []).flatMap(rule => rule.domains)], id)
+        .toContain(new URL(template).host);
       expect(template, id).toMatch(/\{trackingNumber\}.*\{postcode\}|\{postcode\}.*\{trackingNumber\}/);
     }
   });

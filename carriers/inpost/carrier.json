@@ -52,6 +52,16 @@
     ],
     "searchUrl": "https://inpost.pl/sledzenie-przesylek",
     "helpUrl": "https://inpost.pl/kontakt",
+    "languages": [
+      {
+        "pl": "inpost.pl/sledzenie-przesylek",
+        "en": "inpost.pl/en/find-parcel"
+      },
+      {
+        "pl": "inpost.pl/kontakt",
+        "en": "inpost.pl/en/contact"
+      }
+    ],
     "canaryUrl": "https://inposteasy.com/",
     "shows": [
       "status",

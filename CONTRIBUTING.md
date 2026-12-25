@@ -107,7 +107,14 @@ apps paint the carrier's parcels with it, and the grey is kept for the unknown c
    `searchFieldReveals` ([trackingSearchPages.ts](testing/trackingSearchPages.ts)) for the
    weekly check. `portal.postcodeUrl` is `portal.url` with the delivery postcode at
    `{postcode}`, for a carrier that takes one and whose page fills it in from the link: the
-   apps link it when the parcel has a postcode the carrier did not refuse. `portal.urlForms`
+   apps link it when the parcel has a postcode the carrier did not refuse. It may stand on
+   another host than `portal.url` when the carrier's own links, which `links` reads, do.
+   `portal.languages` gives the parts of these addresses that name the page's language, as
+   `/en/tracking/` and `/fr/suivi/`, so a reader gets the page in theirs: enter a language
+   once you have opened the page with a number in it and read its words, and keep out one
+   whose page is another country's. When no page takes a number from its address, `portal.url`
+   is the search page: without it the parcel's owner gets no link to the carrier.
+   `portal.urlForms`
    lists the numbers that `portal.url` does not open as they are kept, in capitals without
    separators: the page wants their hyphens back, or another page knows them. The apps build
    links from this data, so keep such a rule out of the code. `portal.helpUrl`
@@ -127,7 +134,9 @@ apps paint the carrier's parcels with it, and the grey is kept for the unknown c
 7. Add a case for the tracking link to `testing/trackingLinkCases.ts`, with the address the
    page ends on and wording only the carrier's tracker shows, both read from the rendered
    page. A link no case can open gets its reason in `uncheckedTrackingLinks` instead.
-   `npm run test:tracking-links -- -t <id>` opens it.
+   `npm run test:tracking-links -- -t <id>` opens it, and `npm run test:page-links -- -t <id>`
+   opens it at phone size and in each language of `portal.languages`, with the help page. A link
+   that is the search page needs no case.
 8. Run `npm run generate` to rebuild the catalog and the registry.
 9. Run the full suite once. Only it catches a missing `trackingLinkCases.ts` entry, or a carrier
    with no public number missing its synthetic one in `UNSAMPLED` in `testing/adapterContextSuite.ts`.

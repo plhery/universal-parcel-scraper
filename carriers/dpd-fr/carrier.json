@@ -43,6 +43,16 @@
     "url": "https://trace.dpd.fr/fr/trace/{trackingNumber}",
     "searchUrl": "https://trace.dpd.fr/fr/trace",
     "helpUrl": "https://www.dpd.com/fr/fr/contact/service-clients/",
+    "languages": [
+      {
+        "fr": "trace.dpd.fr/fr/",
+        "en": "trace.dpd.fr/en/"
+      },
+      {
+        "fr": "/fr/fr/contact/service-clients/",
+        "en": "/fr/en/contact/customer-service/"
+      }
+    ],
     "canaryUrl": "https://trace.dpd.fr/fr/trace",
     "shows": [
       "status",
@@ -79,7 +89,7 @@
       "domains": [
         "trace.dpd.fr"
       ],
-      "path": "^/(?:fr/trace|trace-particuliers)/([^/?#]+)/?$"
+      "path": "^/(?:[a-z]{2}/trace|trace-particuliers)/([^/?#]+)/?$"
     },
     {
       "domains": [

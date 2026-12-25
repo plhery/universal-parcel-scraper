@@ -58,6 +58,13 @@
     "url": "https://mailamericas.com/tracking?number_id={trackingNumber}",
     "searchUrl": "https://mailamericas.com/",
     "helpUrl": "https://mailamericas.com/help-center",
+    "languages": [
+      {
+        "es": "mailamericas.com/tracking",
+        "en": "mailamericas.com/en/tracking",
+        "pt": "mailamericas.com/pt/tracking"
+      }
+    ],
     "canaryUrl": "https://mailamericas.com/tracking",
     "shows": [
       "status",

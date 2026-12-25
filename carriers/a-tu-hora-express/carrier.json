@@ -56,6 +56,7 @@
     "delivery_note"
   ],
   "portal": {
+    "url": "https://mydelivery.atuhoraexpress.com/",
     "searchUrl": "https://mydelivery.atuhoraexpress.com/",
     "helpUrl": "https://atuhoraexpress.com/#contactar",
     "canaryUrl": "https://mydelivery.atuhoraexpress.com/",

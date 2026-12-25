@@ -35,6 +35,20 @@
     "url": "https://tracktrace.dpd.com.pl/EN/parcelDetails?typ=1&p1={trackingNumber}",
     "searchUrl": "https://tracktrace.dpd.com.pl/EN/findParcel",
     "helpUrl": "https://www.dpd.com/pl/pl/obsluga-klienta/",
+    "languages": [
+      {
+        "en": "dpd.com.pl/EN/parcelDetails",
+        "pl": "dpd.com.pl/parcelDetails"
+      },
+      {
+        "en": "dpd.com.pl/EN/findParcel",
+        "pl": "dpd.com.pl/findParcel"
+      },
+      {
+        "pl": "/pl/pl/obsluga-klienta/",
+        "en": "/pl/en/customer-service/"
+      }
+    ],
     "canaryUrl": "https://tracktrace.dpd.com.pl/EN/findParcel",
     "shows": [
       "status",

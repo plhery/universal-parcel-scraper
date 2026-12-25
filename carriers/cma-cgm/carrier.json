@@ -26,6 +26,7 @@
   },
   "capabilities": [],
   "portal": {
+    "url": "https://www.cma-cgm.com/ebusiness/tracking",
     "searchUrl": "https://www.cma-cgm.com/ebusiness/tracking",
     "helpUrl": "https://mycustomerservice.cma-cgm.com/s/contact-support-guest?language=en_US",
     "canaryUrl": "https://www.cma-cgm.com/",

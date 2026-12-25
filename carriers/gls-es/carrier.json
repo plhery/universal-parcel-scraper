@@ -66,6 +66,7 @@
   ],
   "portal": {
     "url": "https://gls-group.com/ES/es/recibir-paquetes/seguimiento-envio/",
+    "postcodeUrl": "https://mygls.gls-spain.es/e/{trackingNumber}/{postcode}/es",
     "searchUrl": "https://gls-group.com/ES/es/recibir-paquetes/seguimiento-envio/",
     "helpUrl": "https://gls-group.com/ES/es/faq/recibir-paquetes/",
     "canaryUrl": "https://gls-group.com/ES/es/recibir-paquetes/seguimiento-envio/",

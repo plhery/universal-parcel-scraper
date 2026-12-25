@@ -55,6 +55,12 @@
     "url": "https://www.jtexpress.de/tracking?q={trackingNumber}",
     "searchUrl": "https://www.jtexpress.de/tracking",
     "helpUrl": "https://www.jtexpress.de/get-help",
+    "languages": [
+      {
+        "de": "/tracking?q=",
+        "en": "/tracking?lang=EN&q="
+      }
+    ],
     "canaryUrl": "https://www.jtexpress.de/tracking",
     "shows": [
       "status",

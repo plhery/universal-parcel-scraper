@@ -32,6 +32,7 @@
     "receiver_address"
   ],
   "portal": {
+    "url": "https://clients.memphiscourier.com.br/",
     "searchUrl": "https://clients.memphiscourier.com.br/",
     "helpUrl": "https://memphiscourier.com.br/fale-conosco/",
     "canaryUrl": "https://clients.memphiscourier.com.br/",

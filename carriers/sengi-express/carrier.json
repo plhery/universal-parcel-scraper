@@ -39,6 +39,7 @@
     "delivered_at"
   ],
   "portal": {
+    "url": "https://portal.sengiexpress.com/",
     "searchUrl": "https://portal.sengiexpress.com/",
     "helpUrl": "https://portal.sengiexpress.com/contact/",
     "canaryUrl": "https://portal.sengiexpress.com/",

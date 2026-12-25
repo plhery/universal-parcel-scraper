@@ -30,6 +30,7 @@
     "provider_code"
   ],
   "portal": {
+    "url": "https://arxp.com.au/",
     "searchUrl": "https://arxp.com.au/",
     "canaryUrl": "https://arxp.com.au/",
     "shows": [

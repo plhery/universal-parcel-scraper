@@ -44,6 +44,19 @@
     "url": "https://www.chronopost.fr/tracking-no-cms/suivi-page?langue=fr&listeNumerosLT={trackingNumber}",
     "searchUrl": "https://www.chronopost.fr/fr/suivi-colis",
     "helpUrl": "https://www.chronopost.fr/fr/particulier/nous-contacter",
+    "languages": [
+      {
+        "fr": "?langue=fr&",
+        "en": "?langue=en&",
+        "de": "?langue=de&",
+        "es": "?langue=es&",
+        "pt": "?langue=pt&"
+      },
+      {
+        "fr": "/fr/particulier/nous-contacter",
+        "en": "/en/private/contact-us"
+      }
+    ],
     "canaryUrl": "https://www.chronopost.fr/tracking-no-cms/suivi-page",
     "shows": [
       "status",

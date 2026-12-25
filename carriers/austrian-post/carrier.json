@@ -47,6 +47,16 @@
     "url": "https://www.post.at/v2/tnt/en/item-details?snr={trackingNumber}",
     "searchUrl": "https://www.post.at/v2/tnt/en/track-and-trace",
     "helpUrl": "https://www.post.at/k/c/kontakt",
+    "languages": [
+      {
+        "en": "/v2/tnt/en/",
+        "de": "/v2/tnt/de/"
+      },
+      {
+        "de": "post.at/k/c/kontakt",
+        "en": "post.at/en/k/c/contact-us"
+      }
+    ],
     "canaryUrl": "https://www.post.at/v2/tnt/en/track-and-trace",
     "shows": [
       "status",

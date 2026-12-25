@@ -40,6 +40,18 @@
     "url": "https://www.dhl.com/gb-en/home/tracking/tracking-express.html?submit=1&tracking-id={trackingNumber}",
     "searchUrl": "https://www.dhl.com/gb-en/home/tracking.html",
     "helpUrl": "https://mydhl.express.dhl/gb/en/help-and-support.html",
+    "languages": [
+      {
+        "en": "/gb-en/home/tracking/tracking-express.html",
+        "de": "/de-de/home/tracking.html",
+        "it": "/it-it/home/tracking.html"
+      },
+      {
+        "en": "/gb-en/home/tracking.html",
+        "de": "/de-de/home/tracking.html",
+        "it": "/it-it/home/tracking.html"
+      }
+    ],
     "canaryUrl": "https://mydhl.express.dhl/gb/en/tracking.html",
     "shows": [
       "status",

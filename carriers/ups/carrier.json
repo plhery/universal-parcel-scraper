@@ -51,6 +51,26 @@
     "url": "https://www.ups.com/track?tracknum={trackingNumber}",
     "searchUrl": "https://www.ups.com/track",
     "helpUrl": "https://www.ups.com/gb/en/support/contact-us",
+    "languages": [
+      {
+        "en": "/track?tracknum=",
+        "de": "/track?loc=de_DE&tracknum=",
+        "fr": "/track?loc=fr_FR&tracknum=",
+        "it": "/track?loc=it_IT&tracknum=",
+        "es": "/track?loc=es_ES&tracknum=",
+        "pt": "/track?loc=pt_PT&tracknum=",
+        "pl": "/track?loc=pl_PL&tracknum="
+      },
+      {
+        "en": "ups.com/gb/en/support/",
+        "de": "ups.com/de/de/support/",
+        "fr": "ups.com/fr/fr/support/",
+        "it": "ups.com/it/it/support/",
+        "es": "ups.com/es/es/support/",
+        "pt": "ups.com/pt/pt/support/",
+        "pl": "ups.com/pl/pl/support/"
+      }
+    ],
     "canaryUrl": "https://www.ups.com/assets/resources/webcontent/en_GB/terms_carriage_eur.pdf",
     "shows": [
       "status",

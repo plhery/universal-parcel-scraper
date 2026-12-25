@@ -46,6 +46,12 @@
     "url": "https://moncolis.gls-france.com/fr/{trackingNumber}",
     "searchUrl": "https://gls-group.com/FR/fr/suivi-colis",
     "helpUrl": "https://gls-group.com/FR/fr/recevoir-colis/aide/",
+    "languages": [
+      {
+        "fr": "moncolis.gls-france.com/fr/",
+        "en": "moncolis.gls-france.com/en/"
+      }
+    ],
     "canaryUrl": "https://moncolis.gls-france.com/fr/",
     "shows": [
       "status",
@@ -89,7 +95,7 @@
         "moncolis.gls-france.com",
         "gls-france.com"
       ],
-      "path": "^/fr/([^/?#]+)/?$"
+      "path": "^/(?:fr|en)/([^/?#]+)/?$"
     },
     {
       "domains": [

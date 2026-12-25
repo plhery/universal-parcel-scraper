@@ -38,8 +38,9 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "searchUrl": "https://www.alphastline.com/",
-    "canaryUrl": "https://www.alphastline.com/",
+    "url": "https://www.alphastline.cn/",
+    "searchUrl": "https://www.alphastline.cn/",
+    "canaryUrl": "https://www.alphastline.cn/",
     "shows": [
       "status",
       "history",

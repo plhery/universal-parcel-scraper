@@ -81,8 +81,11 @@ Bare thirteen-digit numbers are shared by many carriers and have no rule.
 
 ## Links
 
-The home page form sends up to ten numbers to `jtexpress.com.cn/service.html` in `indexIpt`,
-so `www.jtexpress.com.cn/service.html?indexIpt={number}` opens one parcel.
+The link opens `www.jtexpress.com.cn/distM/serviceSearch.html?waybill={number}`, the tracker of
+the phone site, on phones and computers alike: it fills the number in and asks for the four phone
+digits. The home page form sends up to ten numbers to `jtexpress.com.cn/service.html` in
+`indexIpt`, an address that sends a phone to the phone site's home page without the number. Both
+name the parcel.
 
 ## Testing
 

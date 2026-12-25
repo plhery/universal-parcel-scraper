@@ -39,6 +39,12 @@
     "url": "https://www.fancourier.ro/awb-tracking/?tracking={trackingNumber}",
     "searchUrl": "https://www.fancourier.ro/awb-tracking/",
     "helpUrl": "https://www.fancourier.ro/contact/",
+    "languages": [
+      {
+        "ro": "/awb-tracking/",
+        "en": "/en/awb-track/"
+      }
+    ],
     "canaryUrl": "https://www.fancourier.ro/awb-tracking/",
     "shows": [
       "status",
