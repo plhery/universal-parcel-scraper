@@ -2,7 +2,7 @@
   "*entry_date": "The scan's clock again, on the server's offset whatever the place.",
   "*entry_date_db": "When SkyPostal's system wrote the scan down, on the server's offset.",
   "*entry_date_db_str": "When SkyPostal's system wrote the scan down, which can be a day after it.",
-  "*time_zone": "The zone of the scan's country, also on SkyPostal's own steps there, whose digits are Miami's.",
+  "*time_zone": "The zone of the scan's country, also on the landing and the customs entry there, whose digits are Miami's.",
   "*track_description_op": "The wording again, cut short on some scans.",
   "*track_type*": "The kind of row, always an event.",
   "*webhook_id": "A record number of SkyPostal's system, always -1.",

@@ -6,6 +6,7 @@ import { ChallengeError, InvalidInputError, RateLimitedError, SchemaError } from
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import type { TrawlCapturedResponse, TrawlClient, TrawlScrapeResponse } from '../../core/transport/trawl.js';
@@ -93,17 +94,20 @@ describe('SkyPostal sealed lookup', () => {
       { local_time: '2026-05-19T06:30:00', location: 'CIUDAD PRUEBA', description: 'TENDERED TO LOCAL CARRIER', provider_code: 'TTC', stage: 'in_transit',
         stage_source: 'carrier_map' },
       // Without the partner's town, SkyPostal's station.
-      // Its own steps after Miami are on Miami's clock.
-      { local_time: '2026-05-18T17:25:00', time: '2026-05-18T17:25:00-04:00', time_zone: 'America/New_York', time_zone_basis: 'carrier', location: 'SAO',
-        description: 'CUSTOMS CLEARED', provider_code: 'CCH', stage: 'in_transit', stage_source: 'carrier_map' },
+      { local_time: '2026-05-18T17:25:00', location: 'SAO', description: 'CUSTOMS CLEARED', provider_code: 'CCH', stage: 'in_transit',
+        stage_source: 'carrier_map' },
     ]);
+    // The flight, the landing and the customs entry are on Miami's clock.
+    expect(result.events!.find((event) => event.provider_code === 'CEN')).toEqual({ local_time: '2026-05-18T09:30:00', time: '2026-05-18T09:30:00-04:00',
+      time_zone: 'America/New_York', time_zone_basis: 'carrier', location: 'SAO', description: 'CUSTOMS ENTRY', provider_code: 'CEN', stage: 'customs',
+      stage_source: 'carrier_map' });
     expect(result.events).toHaveLength(19);
     // The fuel surcharge moves nothing.
     expect(result.events!.find((event) => event.provider_code === 'FSC')).toEqual({ local_time: '2026-05-16T10:30:00', location: 'MIA',
       description: 'FUEL SURCHARGE', provider_code: 'FSC' });
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-05-12T01:46:50', provider_code: 'DRC', stage: 'registered' });
-    // Miami's own scans are placed there, and the partner's keep the clock of its towns.
-    expect([...new Set(result.events!.filter((event) => event.time).map((event) => event.provider_code))].sort()).toEqual(['ATC', 'CCH', 'CEN', 'FDP']);
+    // Miami's own scans are placed there, and the release and the partner's keep the clock of their places.
+    expect([...new Set(result.events!.filter((event) => event.time).map((event) => event.provider_code))].sort()).toEqual(['ATC', 'CEN', 'FDP']);
     expect(JSON.stringify(result)).not.toMatch(/example\.invalid|operador|postrac|MANIFEST|BAG|em rota|SP0+1BR|SKAMZUS|10000000|GMT/);
     // Only a delivery's comment that names who took the parcel gives the signatory.
     const commented = (comment: string) => readSkypostal(changed('delivered', (rows) => {
@@ -112,6 +116,22 @@ describe('SkyPostal sealed lookup', () => {
     expect(commented('Recibido por: Persona Ejemplo')).toMatchObject({ signed_by: 'Persona Ejemplo' });
     expect(commented('conferido')).not.toHaveProperty('signed_by');
     expect(commented('--').events![0]!.description).toBe('DELIVERED');
+    expect(commented('Entrega app v1.0.2').events![0]!.description).toBe('DELIVERED');
+  });
+
+  it('reads what the airport’s operator tells, its customs entry too, on the airport’s clock', () => {
+    const { result } = readSkypostal(fixture('in-transit'), IN_TRANSIT);
+    expect(dateLocalClocks('skypostal', result).events!.filter((event) => event.location === 'SAO').map((event) => [event.provider_code, event.time])).toEqual([
+      ['CEN', '2026-06-04T09:10:00-03:00'], ['DTP', '2026-06-03T15:55:00-03:00'], ['ATC', '2026-06-03T04:15:00-04:00']]);
+  });
+
+  it('leaves the round to the parcel when customs paperwork is written down after the partner received it', () => {
+    const { result } = readSkypostal(changed('delivered', (rows) => {
+      rows.splice(0, 1);
+      Object.assign(rows.find((row) => row.track_cdg === 'CEN')!, { entry_date_str: '2026-05-20 09:46:29' });
+    }), DELIVERED);
+    expect(result.events![0]).toMatchObject({ provider_code: 'CEN', stage: 'customs' });
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
   });
 
   it('takes the destination from the country of the steps after the flight, not of a stop between flights', () => {
@@ -292,7 +312,7 @@ describe('SkyPostal sealed lookup', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementationOnce(async () => sealed(fixture('delivered')))
       .mockImplementationOnce(async () => sealed(fixture('not-found')));
     // The newest of its own steps has an instant, which goes before the partner's later clock.
-    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-05-18T21:25:00.000Z', finished: true });
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-05-18T13:30:00.000Z', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('0000000')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);

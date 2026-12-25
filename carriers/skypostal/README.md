@@ -43,9 +43,14 @@ on its tracker. Tracked through the lookup its tracking page makes.
 - Each scan's `entry_date_str` is a wall clock to the second, with no zone. The Miami scans are
   Miami's clock, and the destination partner's scans arrive in the partner's local time. One
   partner's scans came twice, from two feeds four hours apart, so those clocks stay `local_time`.
-  SkyPostal's own steps after Miami (the flight, the landing, customs and the hand-over, at a station
-  code) are on Miami's clock too, and the adapter dates them so: read on São Paulo's, its flights would
-  take six hours instead of eight.
+  SkyPostal's own steps after Miami (the flight, the landing and the customs entry minutes after it, at a
+  station code) are on Miami's clock too, and the adapter dates them so: read on São Paulo's, its flights
+  would take six hours instead of eight. The airline's hand-over to the ground operator (`DTP`), the
+  release and the hand-over to the partner are on the station's own clock: on Miami's, SkyPostal's system
+  would have written some down before they happened. Where the reply holds the operator's scan, the customs
+  entry is the operator's too.
+- A customs step dated after the partner's receipt is late paperwork: the scan stays, and the stage is the
+  partner's.
 - Because of those twin feeds, a delivery stands over a later scan of an earlier stage. A later
   problem or return stands over the delivery.
 - The description is SkyPostal's English wording and the code stages it. `DTP`, the airline's
@@ -65,8 +70,8 @@ on its tracker. Tracked through the lookup its tracking page makes.
 - The comment of a delivery, of a failed attempt or another problem, and of a parcel waiting for
   collection follows the wording in brackets, and a delivery's that names the person who took the
   parcel, as in `Entregue a …` or `Recibido por …`, gives `signed_by`. The other scans' comments are
-  the hub's bag and manifest numbers and are not kept, nor are the proof-of-delivery image and each
-  scan's label.
+  the hub's bag and manifest numbers and are not kept, nor are a courier app's name and version, the
+  proof-of-delivery image and each scan's label.
 - A scan's label is the number the parcel then travelled under: SkyPostal's own label at the hub,
   then the partner's. On recent shipments the partner's is the number asked, so there is no
   hand-off.

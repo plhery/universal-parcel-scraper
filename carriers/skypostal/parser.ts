@@ -21,6 +21,8 @@ const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // A delivery's comment naming who took the parcel: "Entregue a …", "Recibido por: …", "Signed by …".
 const TAKEN_BY = /^(?:(?:entregue|entregad[oa]|delivered)\s+(?:a|ao|à|para|to)|(?:recebid[oa]|recibid[oa]|received|signed(?:\s+for)?)\s+(?:por|by))\s*:?\s*(.+)$/i;
+// The courier's app signing a scan with its version.
+const APP_STAMP = /\bv\d+\.\d+(?:\.\d+)?$/i;
 // Stages whose comment tells the recipient something: who took the parcel, why it was not delivered, where it waits.
 // The other scans' comments are the hub's bag and manifest numbers, or the wording again.
 const COMMENTED = new Set<Stage>(['delivered', 'failed_attempt', 'ready_for_pickup', 'exception']);
@@ -28,12 +30,15 @@ const COMMENTED = new Set<Stage>(['delivered', 'failed_attempt', 'ready_for_pick
 const BEFORE_DELIVERY = new Set<Stage>(['pending', 'registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery',
   'failed_attempt', 'ready_for_pickup']);
 
-// SkyPostal's own steps after Miami: the flight, the customs of the country it lands in and the hand-over there.
-// They stand at the station SkyPostal's code names, on Miami's clock: a flight of eight hours to São Paulo
-// lands eight hours later by it, and customs start minutes after.
-const LINE_CODES = new Set(['FDP', 'ATT', 'ATC', 'DTP', 'PCN', 'CEN', 'CAC', 'CCH', 'DTL', 'TTC']);
+// SkyPostal's own steps after the parcel leaves Miami, at the station its code names but on Miami's clock: a flight of
+// eight hours to São Paulo lands eight hours later by it, and the customs entry follows minutes after. The steps the
+// people there tell, the airline's hand-over, the release and the partner's receipt, are on the station's clock: on
+// Miami's some would have been written down before they happened, and the partner would leave before it received.
+const LINE_CODES = new Set(['FDP', 'ATT', 'ATC', 'PCN', 'CEN']);
 const HOME_ZONE = 'America/New_York';
-// Of those, the steps that stand in the country the parcel goes to: not the flight, nor a stop between flights.
+// The declaration to the destination's customs and their entry of the parcel.
+const PAPERWORK = new Set(['PCN', 'CEN']);
+// The steps that stand in the country the parcel goes to: not the flight, nor a stop between flights.
 const ARRIVAL_CODES = new Set(['ATC', 'DTP', 'PCN', 'CEN', 'CAC', 'CCH', 'DTL', 'TTC']);
 
 /** A number for SkyPostal's tracker, in capitals; anything else is not one it issues. */
@@ -83,14 +88,17 @@ function signerOf(comment: string): string {
   return /\p{L}/u.test(name) ? name : '';
 }
 
+const codeOf = (row: Record<string, unknown>): string => text(row, 'track_cdg', 16).toUpperCase();
+
 /**
  * A scan as the page lists it: its code, its wording, the partner's town or
  * else SkyPostal's station, and its clock. The comment of a delivery, of a
  * problem or of a parcel waiting follows the wording in brackets; the proof of
- * delivery and the partner's own number are not kept.
+ * delivery and the partner's own number are not kept. In an `operated`
+ * history the airport's operator tells the customs entry, on its own clock.
  */
-function scanOf(row: Record<string, unknown>): Scan {
-  const code = text(row, 'track_cdg', 16).toUpperCase();
+function scanOf(row: Record<string, unknown>, operated: boolean): Scan {
+  const code = codeOf(row);
   const description = text(row, 'track_description', 160);
   if (!description) throw new SchemaError(PROVIDER, 'SkyPostal returned a scan without wording');
   const local = scanClock(row);
@@ -99,8 +107,8 @@ function scanOf(row: Record<string, unknown>): Scan {
   const location = (/\p{Lu}/u.test(locality) ? locality : locality.toLocaleUpperCase('es')) || text(row, 'iata_code', 8).toUpperCase();
   const staged = skypostalStage(code, description);
   const comment = text(row, 'track_obs', 200);
-  const told = staged && COMMENTED.has(staged.stage) && /\p{L}{2}/u.test(comment) && comment.toLowerCase() !== description.toLowerCase();
-  const time = !locality && LINE_CODES.has(code) ? isoTime(local, HOME_ZONE)?.iso : undefined;
+  const told = staged && COMMENTED.has(staged.stage) && /\p{L}{2}/u.test(comment) && !APP_STAMP.test(comment) && comment.toLowerCase() !== description.toLowerCase();
+  const time = !locality && LINE_CODES.has(code) && !(operated && code === 'CEN') ? isoTime(local, HOME_ZONE)?.iso : undefined;
   const event: CarrierEvent = {
     local_time: local,
     ...(time ? { time, time_zone: HOME_ZONE, time_zone_basis: 'carrier' as const } : {}),
@@ -141,6 +149,7 @@ export function readSkypostal(payload: unknown, raw: string): SkypostalReading {
   const waybills = new Set<number>();
   const seen = new Set<string>();
   const scans: Scan[] = [];
+  const operated = rows.some((row) => isRecord(row) && codeOf(row) === 'DTP');
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'SkyPostal returned an invalid scan');
     const error = row.error ?? {};
@@ -151,7 +160,7 @@ export function readSkypostal(payload: unknown, raw: string): SkypostalReading {
       continue;
     }
     waybills.add(waybillOf(row));
-    const scan = scanOf(row);
+    const scan = scanOf(row, operated);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     scans.push(scan);
@@ -171,7 +180,11 @@ export function readSkypostal(payload: unknown, raw: string): SkypostalReading {
   const events = scans.map((scan) => scan.event)
     .sort((a, b) => (b.local_time as string).localeCompare(a.local_time as string));
   const newest = events[0]!;
-  const staged = events.find((event) => event.stage);
+  // A customs step written down after the partner received the parcel is late paperwork.
+  const received = events.find((event) => event.provider_code === 'TTC');
+  const paperwork = (event: CarrierEvent) => PAPERWORK.has(event.provider_code!) && received !== undefined
+    && (event.local_time as string) > (received.local_time as string);
+  const staged = events.find((event) => event.stage && !paperwork(event));
   // A destination partner's scans can come twice, from feeds whose clocks
   // differ by hours, so an earlier stage after a delivery does not undo it.
   const delivered = events.find((event) => event.stage === 'delivered');
