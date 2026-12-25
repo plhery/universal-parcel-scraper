@@ -211,6 +211,9 @@ capture failure.
   scans are not placed, except a delivery, which is read as afternoon (12:59 in Dubois,
   Wyoming). A scan of Sending's or GLS Italy's at midnight, a step they date by the day alone,
   keeps its day, as their own adapters keep it.
+- GLS's page heads its tracker with the arrival, "Delivered on", which Postal Ninja lists as a row
+  of its own beside the scan it is taken from. GLS gives it for a parcel left at a ParcelShop
+  too, so it is left out when a scan of the same minute says what happened.
 - Once every scan has an instant, scans are ordered by it; otherwise the provider's order
   is kept, because wall times cannot be sorted against instants. If the newest scan has no
   instant, `last_update` is null, and a history with none at all is inconclusive through

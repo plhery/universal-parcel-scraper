@@ -44,6 +44,17 @@ const DEADLINE = /^last day\b/i;
 /** The states whose history the provider considers established. */
 const TRACKED_STATES = ['TRACKING', 'FINISHED', 'STOPPED', 'ARCHIVED'];
 
+/**
+ * Postal Ninja also lists the arrival time GLS's page heads its tracker with, "Delivered on", to the minute. It is the
+ * time of a scan the feed has beside it, and GLS gives it for a parcel left at a ParcelShop too, days before the
+ * recipient collects it: that scan says which.
+ */
+function isGlsArrivalLabel(scans: readonly { service: string; dt: string; description: string }[], index: number): boolean {
+  const { service, dt, description } = scans[index]!;
+  return /^GLS\b/i.test(service) && /^delivered on:?$/i.test(description)
+    && scans.some((scan, other) => other !== index && scan.service === service && scan.dt.slice(0, 16) === dt.slice(0, 16) && scan.description !== description);
+}
+
 function isMatchingResultPage(page: TrawlScrapeResponse, number: string): boolean {
   return page.capturedResponses.some((entry) => {
     if (entry.url !== GET_API || entry.status !== 200 || !entry.body || entry.truncated || entry.base64Encoded) return false;
@@ -138,7 +149,7 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
     if (!description || isNotice(description) || DEADLINE.test(description)) continue;
     if (typeof raw.dt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?/.test(raw.dt)
       || !DateTime.fromISO(raw.dt, { zone: 'UTC' }).isValid) throw new SchemaError(SOURCE, 'Postal Ninja returned an invalid event date');
-    if (former.has(index)) continue;
+    if (former.has(index) || isGlsArrivalLabel(listed, index)) continue;
     const service = text(raw.ds);
     const partner = royalMailPartnerScanWall(service, raw.dt, leftFor);
     leftFor ??= royalMailLeavesFor(service, description, destination);

@@ -558,6 +558,20 @@ describe('Postal Ninja result parsing', () => {
     ]), number).last_update).toBeNull();
   });
 
+  it("leaves out the arrival GLS's page is headed with when the scan it is taken from says where the parcel is", () => {
+    const gls = (dt: string, dsc: string) => ({ ds: 'GLS', dt, dsc, loc: '' });
+    const stages = (events: ReturnType<typeof gls>[]) => parsePostalNinjaResponse(withEvents(events), number, 'Europe/Berlin')
+      .events?.map(({ description, stage }) => [description, stage]);
+    const round = gls('2026-08-16T08:20:00', 'The parcel is expected to be delivered during the day');
+    const label = gls('2026-08-16T13:05:00', 'Delivered on');
+    expect(stages([round, label, gls('2026-08-16T13:05:41', 'The parcel has been delivered at the ParcelShop (see ParcelShop information)')])?.map(([, stage]) => stage))
+      .toEqual(['ready_for_pickup', 'out_for_delivery']);
+    expect(stages([round, label, gls('2026-08-16T13:05:41', 'The parcel has been delivered')])?.map(([description]) => description))
+      .toEqual(['The parcel has been delivered', 'The parcel is expected to be delivered during the day']);
+    // Alone, it is all the feed says of the delivery.
+    expect(stages([round, label])?.[0]).toEqual(['Delivered on', 'delivered']);
+  });
+
   it('places USPS\'s scans by their facility beside other services, and keeps those nothing places off a zone abroad', () => {
     const scans = [
       // PostNL's label, stamped in UTC to the minute: Postal Ninja gives its UTC digits.
