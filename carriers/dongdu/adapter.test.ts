@@ -7,6 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { placesForEvents } from '../../places/index.js';
 import { adapter, DONGDU_API, DONGDU_PAGE, DongduTracker } from './adapter.js';
 import { normalizeDongduNumber, parseDongdu } from './parser.js';
 import { dongduStage, statusMap } from './status.js';
@@ -61,6 +62,19 @@ describe('Dongdu HTTP adapter', () => {
       ['2026-03-12T16:07:29+08:00', 'registered'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/中国|天/);
+  });
+
+  it('gives an American town the tracker names in Spanish its own name, so the map finds it', () => {
+    const parcel = changed('in-transit', (item) => {
+      item.toCountry = '美国';
+      item.details.unshift({ create_time: '2026-03-29 14:10:00', content: 'Oeste de Hartford, Connecticut, 00000 Delivered' },
+        { create_time: '2026-03-28 08:40:00', content: 'Tucson, Arizona, 00000 Leaving the sorting center' });
+    });
+    const events = parseDongdu(parcel, IN_TRANSIT).events!.slice(0, 2);
+    expect(events.map(({ location, description }) => [location, description])).toEqual([
+      ['West Hartford, Connecticut, 00000', 'Delivered'], ['Tucson, Arizona, 00000', 'Leaving the sorting center']]);
+    expect(placesForEvents(events.map(({ location }) => location), { destinationCountry: 'US', carriers: ['dongdu'] })[0])
+      .toMatchObject({ name: 'West Hartford', country: 'US', precision: 'city' });
   });
 
   it('reads only the tracker’s unknown-number answer as not found, and binds the reply to the number asked', () => {
