@@ -8,6 +8,7 @@ import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { dpdPtCountry, dpdPtDepot } from './depots.js';
 import {
@@ -28,6 +29,7 @@ const DATE = /^(\d{2})-(\d{2})-(\d{4})$/;
 const CLOCK = /^(\d{2}):(\d{2})$/;
 // The delivery window a message to the recipient gives, as "10:45 - 11:45".
 const WINDOW = /^((?:[01]\d|2[0-3]):[0-5]\d)\s*-\s*((?:[01]\d|2[0-3]):[0-5]\d)$/;
+const HOME_ZONE = 'Europe/Lisbon';
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // The stages of a scan that moves the parcel on towards a delivery.
@@ -58,6 +60,14 @@ function wallClock(shownDay: string, shownTime: string): string {
     throw new SchemaError(PROVIDER, 'DPD Portugal returned an invalid scan time');
   }
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+}
+
+/**
+ * A hub abroad: its scans are listed on Lisbon's clock, not on their own country's. DPD Germany's and DPD Belgium's
+ * records of the same scans, which state their offsets, come at the minute Lisbon's clock gives.
+ */
+function abroad(local: string, country: string): CarrierEvent {
+  return { local_time: local, time: isoTime(local, HOME_ZONE)!.iso, time_zone: HOME_ZONE, time_zone_basis: 'carrier', location: country };
 }
 
 interface Scan { code: string; comment: string; event: CarrierEvent }
@@ -201,7 +211,9 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
     // courier's position at the recipient's door, or the pickup point's.
     const depot = DPD_PT_AT_DEPOT.has(code) ? dpdPtDepot(cells.eq(5).find('a').attr('href') ?? '') : null;
     const country = !depot && DPD_PT_AT_DEPOT.has(code) ? dpdPtCountry(comment) : '';
-    scans.push({ code, comment, event: { local_time, description, provider_code: code, ...depot, ...(country ? { location: country } : {}) } });
+    scans.push({ code, comment, event: {
+      local_time, description, provider_code: code, ...depot, ...(country === 'Portugal' ? { location: country } : country ? abroad(local_time, country) : {}),
+    } });
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER);
 
