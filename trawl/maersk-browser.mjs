@@ -27,8 +27,8 @@ export function boundMaerskLookup(request, number, page) {
 }
 
 /**
- * The shipment's kind and number, its containers and their moves at each place: vessels, voyages,
- * parties and cargo stay behind. Lists keep one entry past the adapter's limits, so an overflow
+ * The shipment's kind and number, the country it is bound for, its containers and their moves at each
+ * place: vessels, voyages, parties and cargo stay behind. Lists keep one entry past the adapter's limits, so an overflow
  * still shows.
  */
 export function projectMaerskReply(payload) {
@@ -37,10 +37,12 @@ export function projectMaerskReply(payload) {
   const pick = (x, keys) => Object.fromEntries(keys.filter(k => Object.hasOwn(x, k)).map(k => [k, text(x[k])]));
   const list = (x, max, read) => Array.isArray(x) ? x.slice(0, max + 1).map(row => record(row) ? read(row) : null) : x === null || x === undefined ? x : 'unreadable';
   if (!record(payload)) return 'null';
-  const out = pick(payload, ['is_container_search', 'tpdoc_num', 'is_cancelled_shipment', 'status', 'message', 'requestUri']);
+  // The country the shipment, or one container of it, is bound for.
+  const bound = x => record(x.destination) ? { destination: pick(x.destination, ['country_code']) } : {};
+  const out = { ...pick(payload, ['is_container_search', 'tpdoc_num', 'is_cancelled_shipment', 'status', 'message', 'requestUri']), ...bound(payload) };
   if (Object.hasOwn(payload, 'containers')) {
     out.containers = list(payload.containers, MAX_CONTAINERS, container => {
-      const kept = pick(container, ['container_num', 'shipment_num']);
+      const kept = { ...pick(container, ['container_num', 'shipment_num']), ...bound(container) };
       if (Object.hasOwn(container, 'locations')) {
         kept.locations = list(container.locations, MAX_ROWS, location => {
           const place = pick(location, ['terminal', 'city', 'state', 'country', 'country_code']);

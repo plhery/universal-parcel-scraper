@@ -156,8 +156,8 @@ Maersk opens its tracking page for the whole bill, booking or container. Akamai 
 service's browser through, with the sensor data the page's script sends, and the page then asks
 Maersk's tracking API for the number. That reply comes gzipped, which the generic capture does not
 read. Only that request for the whole number goes out, at most twice, and the helper passes on
-the decoded shipment kind and number, the containers and their moves at each place, or the
-not-found answer, without vessels, voyages, parties or cargo.
+the decoded shipment kind and number, the country it is bound for, the containers and their moves
+at each place, or the not-found answer, without vessels, voyages, parties or cargo.
 
 Neighbour Express opens the return-label guest page in a fresh context and lets its native
 reCAPTCHA v3 callback submit the whole reference. The helper captures that single POST and

@@ -6,7 +6,9 @@ import { MAERSK_CAPTURE_BYTES, MAERSK_LOOKUP, MAERSK_PAGE, boundMaerskLookup, ma
 // Synthetic: a bill of lading in the page's nine characters.
 const number = '000000001', url = maerskPageUrl(number), capture = { captureResponses: [maerskLookupUrl(number)] }, frame = {};
 const payload = { is_container_search: false, tpdoc_num: number, is_cancelled_shipment: false, origin: { city: 'PRIVATE' },
-  containers: [{ container_num: 'ZZZU0000023', shipment_num: number, container_size: 'PRIVATE', locations: [
+  destination: { terminal: 'PRIVATE', city: 'PRIVATE', country: 'PRIVATE', country_code: 'US' },
+  containers: [{ container_num: 'ZZZU0000023', shipment_num: number, container_size: 'PRIVATE',
+    destination: { terminal: 'PRIVATE', city: 'PRIVATE', country: 'PRIVATE', country_code: 'US' }, locations: [
     { terminal: 'APM Terminals', city: 'Rotterdam', country: 'Netherlands', country_code: 'NL', site_type: 'PRIVATE', events: [
       { activity: 'LOAD', event_time: '2026-01-08T22:15:00.000', event_time_type: 'ACTUAL', stempty: false, actfor: 'EXP',
         transport_mode: 'MVS', vessel_name: 'PRIVATE', voyage_num: 'PRIVATE' }] }] }] };
@@ -53,16 +55,17 @@ test('scopes recovery to the tracking page for a whole number and its exact look
   assert.equal(MAERSK_PAGE, 'https://www.maersk.com/tracking/');
 });
 
-test('projects the shipment, its containers and their moves only, keeping malformed fields visible', () => {
+test('projects the shipment, the country it is bound for, its containers and their moves only, keeping malformed fields visible', () => {
   const x = JSON.parse(projectMaerskReply(payload));
-  assert.deepEqual(x, { is_container_search: false, tpdoc_num: number, is_cancelled_shipment: false, containers: [{ container_num: 'ZZZU0000023',
-    shipment_num: number, locations: [{ terminal: 'APM Terminals', city: 'Rotterdam', country: 'Netherlands', country_code: 'NL', events: [
+  assert.deepEqual(x, { is_container_search: false, tpdoc_num: number, is_cancelled_shipment: false, destination: { country_code: 'US' }, containers: [{ container_num: 'ZZZU0000023',
+    shipment_num: number, destination: { country_code: 'US' }, locations: [{ terminal: 'APM Terminals', city: 'Rotterdam', country: 'Netherlands', country_code: 'NL', events: [
       { activity: 'LOAD', event_time: '2026-01-08T22:15:00.000', event_time_type: 'ACTUAL', stempty: false, actfor: 'EXP', transport_mode: 'MVS' }] }] }] });
   assert.equal(JSON.stringify(x).includes('PRIVATE'), false);
   const missing = { status: 404, message: `No tracking data found for: ${number}`, requestUri: `/synergy/tracking/${number}`, timestamp: 'PRIVATE' };
   assert.deepEqual(JSON.parse(projectMaerskReply(missing)), { status: 404, message: missing.message, requestUri: missing.requestUri });
   for (const p of [null, [], 'x']) assert.equal(projectMaerskReply(p), 'null');
   assert.equal(JSON.parse(projectMaerskReply({ containers: {} })).containers, 'unreadable');
+  assert.deepEqual(JSON.parse(projectMaerskReply({ destination: 'PRIVATE', containers: [{ destination: null }] })), { containers: [{}] });
   assert.equal(JSON.parse(projectMaerskReply({ containers: [{ locations: 7 }] })).containers[0].locations, 'unreadable');
   assert.deepEqual(JSON.parse(projectMaerskReply({ containers: [7, { locations: [7, { events: [7, { event_time: {} }] }] }] })).containers,
     [null, { locations: [null, { events: [null, { event_time: null }] }] }]);
