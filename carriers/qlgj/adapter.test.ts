@@ -157,6 +157,21 @@ describe('Qilin International tracking adapter', () => {
     }
   });
 
+  it('reads the label on UTC\'s clock where that puts it beside the deliverer\'s row, and on Beijing\'s elsewhere', () => {
+    const label = (location: string, date: string) => {
+      const payload = JSON.parse(own('track.json'));
+      const record = payload[0].data[0];
+      const row = (id: string, track_date: string, track_content: string, track_location: string) => ({ ...record.trackDetails[0], track_id: id,
+        track_date, track_createdate: '2026-05-30 12:00:00', track_content, track_location });
+      record.trackDetails = [row('2', date, 'Prepared by the Sender The Sender informed us that they had prepared the parcel for shipment The journey of the parcel has not yet begun', location),
+        row('1', '2026-05-24 06:54:10', 'Shipment information received', '')];
+      return parseHualeiTrack(payload, NUMBER, QLGJ, Date.parse('2026-05-31T00:00:00Z'))!.events!.find((event) => event.description === 'Shipment information received')!.time;
+    };
+    expect(label('PL', '2026-05-24 08:54:07')).toBe('2026-05-24T06:54:10Z');
+    expect(label('PL', '2026-05-24 09:54:07')).toBe('2026-05-24T06:54:10+08:00');
+    expect(label('CN', '2026-05-24 14:54:07')).toBe('2026-05-24T06:54:10+08:00');
+  });
+
   it('reads the moves, round and delivery after the partner sends the parcel back as the way back to the sender', async () => {
     vi.useFakeTimers({ now: READ_AT, toFake: ['Date'] });
     try {

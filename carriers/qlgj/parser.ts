@@ -26,10 +26,13 @@ const DELIVERER = new RegExp(`^(?:${[
 ].join('|')})\\.?$`, 'i');
 // The label La Poste or DHL copies, which the tracker writes on UTC's clock, as JRT's does.
 const LABEL_IN_UTC = /^shipment information received$/;
+// The same label in the capital the line's own row has too.
+const LABEL = /^shipment information received$/i;
 // The places in China the tracker writes in Latin letters, spaced or not ("shen zhen", "shanghai").
 const CHINA = /^(?:shen ?zhen|shang ?hai|guang ?zhou|cn|china)$/i;
 
 const PLATFORM_ZONE = 'Asia/Shanghai';
+const MINUTE_MS = 60_000;
 const ROW_CLOCK = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})$/;
 
 /** A row's wall clock or writing time on a zone, as an instant. */
@@ -63,20 +66,30 @@ function writtenBeforeItsPlace(row: HualeiRow): boolean {
   return zones.length > 0 && zones.every((zone) => (instant(row.clock, zone) ?? -Infinity) > written + CLOCK_SKEW_MS);
 }
 
+/** Whether a row abroad, read on its place's clock, is within a minute of this row read on UTC's. */
+function meetsPartnerInUtc(row: HualeiRow, rows: readonly HualeiRow[]): boolean {
+  const own = instant(row.clock, 'UTC');
+  return own !== undefined && rows.some((other) => {
+    const zones = other.location.trim() ? placeZones(other.location.trim()) : [];
+    return zones.length === 1 && zones[0] !== PLATFORM_ZONE && Math.abs((instant(other.clock, zones[0]!) ?? Infinity) - own) <= MINUTE_MS;
+  });
+}
+
 /**
  * Rows in China, placed there or nowhere, are on the platform's Beijing clock, and so are the line's
  * own steps abroad and every row worded in Chinese, China Post's copies of a partner's scans included:
  * its arrival at Athens came six hours after the airport's own row in English. A partner's row placed
  * abroad in English keeps its wall clock: its zone is not stated. So does the deliverer's without a
  * place, and a row copied from DHL, placed or not: it is on DHL's clock where DHL scanned the parcel.
- * A row abroad written before its place's clock would date it is on Beijing's.
+ * A row abroad written before its place's clock would date it is on Beijing's. The label is on UTC's clock where that
+ * puts it beside a deliverer's row, as InPost's in Poland.
  */
-function qlgjClock(row: HualeiRow): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
+function qlgjClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
   const place = row.location.trim();
   const content = row.content.replace(ECHO, '').trim();
   if (isQlgjDhlRow(row.content)) return 'wall';
   if (CHINESE.test(content) || LINE_ABROAD.test(content) || LINE_LANDING.test(content)) return 'platform';
-  if (!place && LABEL_IN_UTC.test(content)) return { offset: '+00:00' };
+  if (!place && (LABEL_IN_UTC.test(content) || (LABEL.test(content) && meetsPartnerInUtc(row, rows)))) return { offset: '+00:00' };
   const deliverer = hualeiBritishClock(row) ?? hualeiColissimoClock(row);
   if (deliverer) return deliverer;
   if (!place) return DELIVERER.test(content) ? 'wall' : 'platform';

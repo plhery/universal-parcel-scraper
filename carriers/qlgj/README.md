@@ -25,6 +25,7 @@ Recognition asks the same lookup: a row says Qilin holds the number.
 - A partner's row placed abroad in English, or a deliverer's without a place, keeps its wall clock:
   the tracker states no zone for it. Royal Mail's scans under `GB` are on its clock, La Poste's
   sentences on French time, and the label in lower case, "shipment information received", on UTC's.
+  With a capital it is the line's own on Beijing's clock, unless UTC's puts it beside a deliverer's row.
   The interface also says when the platform wrote each row, on Beijing's clock: a row abroad written
   after its wall clock read there, but before any clock of its place would date it, is on Beijing's.
 - The flight's rows name Shanghai "SH", which is Saint Helena's country code; they are read as
