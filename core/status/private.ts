@@ -49,8 +49,8 @@ const LABELLED = new RegExp([
 /**
  * The courier where a carrier's own words name them without such a label: a staff number before the name ("派件员12345+…"),
  * "快件交给…（电话:…）" unless a shop or a locker takes the parcel, "to your address by …" unless a day or an hour follows,
- * and a round's "Delivering (…, <telephone>)". Speedaf, JD, Flash Express, Delhivery, Pathao, J&T in Brazil, Pos Indonesia and
- * Uzbekistan Post have a sentence of their own for the round, whose courier no label announces. RAM's collections name the driver, or the sender who asked for them:
+ * and a round's "Delivering (…, <telephone>)". Speedaf, JD, Flash Express, Delhivery, Pathao, J&T in Brazil, Pos Indonesia,
+ * Uzbekistan Post and DPD UK have a sentence of their own for the round, whose courier no label announces. RAM's collections name the driver, or the sender who asked for them:
  * "COLLECTION ASSIGNED TO <driver> (<plate>)", "RAMMobile Collected by <driver>", "COLLECTION REQUESTED BY <sender>".
  */
 const UNLABELLED_COURIER = new RegExp([
@@ -65,6 +65,7 @@ const UNLABELLED_COURIER = new RegExp([
   String.raw`\bJ&T courier\s*(?!is\b|has\b|will\b)\p{L}[^,，]{1,60}Delivering`,
   String.raw`\|\s*(?!kurir|petugas)\p{L}[^|]{1,60} sudah ditugaskan`,
   String.raw`(?:В пути для доставки|(?:первая|вторая|третья) попытка доставки|адресу не найден) \(${NO_DETAIL}`,
+  String.raw`\byour driver (?!won\b)\p{L}[^.,;!?]{0,59} won['’]t be back\b|\byour DPD driver (?!has\b)\p{L}[^.,;!?]{0,59} has been delayed\b|\bby \p{L}[^,;]{0,59}, your DPD driver\b`,
   String.raw`\b(?:collection (?:assigned to|requested by)|RAMMobile collected by)\s+(?!(?:the|our|your|an?|driver|courier|customer|client|sender|shipper|seller|merchant|shop|store|warehouse|agent|branch|depot)(?!\p{L}))\p{L}`,
 ].join('|'), 'iu');
 

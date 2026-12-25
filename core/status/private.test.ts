@@ -100,6 +100,9 @@ describe('private delivery details', () => {
     'On Delivery | Ann Example sudah ditugaskan dan paket siap diantar',
     'В пути для доставки (Example Ann)',
     'Адресат по указанному адресу не найден (Example Ann, 900000000)',
+    "We missed you. Your driver Al won't be back today but we'll be back Wed 28 October with your parcel",
+    'Your DPD driver Al has been delayed',
+    'Your Example Shop order will be delivered today by Al, your DPD driver, between 10:14 and 11:14.',
   ])('finds the courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(true);
   });
@@ -129,6 +132,9 @@ describe('private delivery details', () => {
     'Our executive is on the way to deliver your package',
     'Отправление передано курьеру для доставки (Example Town)',
     'On Delivery | Kurir sudah ditugaskan',
+    "We missed you. Your driver won't be back today but you can still rearrange your delivery.",
+    'Your DPD driver has been delayed',
+    'Your order will be delivered today by your DPD driver',
   ])('finds no courier in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
