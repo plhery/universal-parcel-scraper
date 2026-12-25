@@ -116,8 +116,10 @@ the DPD number the `delivery_tracking_number`. A `DPD CHR …` depot is Chronopo
 delivers in France and tracks the parcel under the DPD number, down to the relay it waits
 at: BRT's page names no parcel shop. BRT copies that network's scans,
 often with their dates alone; the network dates them. Its FOR DELIVERY at such a
-depot is the hand-over to that network, in transit: the network's own round
-comes later. Before that, while BRT's newest scan is its own, the parcel is
+depot is that network's round of the day, listed up to hours before it starts, so it
+is in transit until the network's own scan of the round. At a depot of a partner tracking
+can't ask (`CHR-FR SUD`, `DPD-GE-SPAGNA`) it is the only word of the round and
+reads as one. Before that, while BRT's newest scan is its own, the parcel is
 already on DPD's network, and BRT's page can stay at its departure for days:
 tracking asks DPD's guest service about the DPD number, and DPD's milestones
 after BRT's newest scan come first and give the current status. The parcel was

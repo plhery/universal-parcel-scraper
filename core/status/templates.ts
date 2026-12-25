@@ -6,7 +6,7 @@
  * language and keep the carrier's own words for a reader of that one.
  */
 import type { CarrierId } from '../../generated/catalog.js';
-import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, type ScanTemplateKey } from '../../generated/scanTemplates.js';
+import { SCAN_TEMPLATE_KEYS, SCAN_TEMPLATE_STAGES, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, type ScanTemplateKey } from '../../generated/scanTemplates.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { normalizeStatusWording } from './statusMap.js';
 
@@ -20,6 +20,8 @@ export interface ScanTemplate {
 export interface TemplatedScan {
   readonly providerCode?: string | null;
   readonly description: string;
+  /** The stage the scan is shown in, which its template then says too. Without one its code and words decide alone. */
+  readonly stage?: string | null;
 }
 
 function templateKeys(carrier: string) {
@@ -93,8 +95,36 @@ function ownTemplate(keys: ReturnType<typeof templateKeys>[number], code: string
 }
 
 /**
+ * What a template that has the recipient wait for the parcel says of one on its way back to its sender. A scan with one of
+ * these texts is an exception or a return only on that way (`returnLegStage`).
+ */
+const ON_WAY_BACK: Readonly<Record<string, string>> = {
+  arrived_delivery_region: 'returning_to_sender', arrived_delivery_depot: 'returning_to_sender', to_pickup_point: 'returning_to_sender',
+  delivery_in_preparation: 'returning_to_sender', preparing_delivery: 'returning_to_sender',
+  out_for_delivery: 'out_for_delivery_to_sender', out_for_delivery_today: 'out_for_delivery_to_sender',
+  out_for_delivery_by_8pm: 'out_for_delivery_to_sender', next_stop: 'out_for_delivery_to_sender',
+  ready_for_pickup: 'pickup_on_way_back', ready_at_shop: 'pickup_on_way_back', ready_at_locker: 'pickup_on_way_back',
+  pickup_reminder: 'pickup_on_way_back', pickup_ending: 'pickup_on_way_back',
+};
+
+/**
+ * The template a scan's words have at its stage. Carriers word a parcel they only heard of as one they have, and one on
+ * its way back to its sender as any other. So a scan that registers the parcel takes no template that says it was
+ * received, moved or arrived, and on the way back a round, a wait at a pickup point and a delivery are the sender's.
+ */
+function atStage([template, , at]: ScanTemplateKey, stage: string): string | undefined {
+  const said = keyed(at, stage);
+  if (said) return said;
+  const own = SCAN_TEMPLATE_STAGES[template];
+  if (stage === 'registered') return own === null || own === stage ? template : undefined;
+  if (stage !== 'exception' && stage !== 'returned') return template;
+  if (own === 'delivered') return stage === 'returned' ? 'returned_to_sender' : undefined;
+  return keyed(ON_WAY_BACK, template) ?? template;
+}
+
+/**
  * The template of a carrier's scan, by its provider code and then its wording, or undefined when no
- * `statuses.json` names one. A carrier that another folder's adapter serves reads that folder's entries
+ * `statuses.json` names one or none fits its stage. A carrier that another folder's adapter serves reads that folder's entries
  * after its own. A wording none of them templates takes the template another carrier's entry gives the same
  * words, unless carriers mean different things by them.
  */
@@ -111,5 +141,6 @@ export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate
     ?? keyed(SHARED_SCAN_TEMPLATES, shared)
     ?? (unnamed ? SHARED_SCAN_TEMPLATES[unnamed] : undefined)
     ?? templateAtSite(shared);
-  return found ? { id: found[0], language: found[1] } : undefined;
+  const id = found && atStage(found, scan.stage ?? '');
+  return id ? { id, language: found[1] } : undefined;
 }

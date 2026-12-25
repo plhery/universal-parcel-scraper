@@ -10,6 +10,9 @@
  * templates' text in every language. The script fails on a template that is not there, an entry without a
  * language, a stage the template's disagrees with, and two templates for one key of a carrier. A template whose
  * stage is null is a notice, which moves the parcel nowhere by itself: an entry of any stage, or of none, may name it.
+ * `templateAt` names other templates for the same words where a parser gives the scan another stage than the entry's, by
+ * that stage: iMile's "Your order has been received." is an arrival at a depot, and the acceptance as its first scan.
+ * They go with that carrier's parser: a wording it shares is shared with the entry's own template alone.
  *
  * A code takes any wording under it and a pattern anything in place of its placeholder, the pattern with the most words
  * first. An entry they would tell as another scan is told apart: with a code and a wording, by both; without a template,
@@ -107,6 +110,9 @@ for (const [id, template] of Object.entries(templates)) {
 /** Whether a stage is the template's, or the template is a notice, which any stage can hold. The way back is an exception until the sender has the parcel, or a return where the history ends with it. */
 const says = (template, stage) => template?.stage === null || stage === template?.stage || (template?.stage === 'returned' && stage === 'exception');
 
+/** What an entry's wording leads to: its template, the wording's language, and its templates at other stages. */
+const keyOf = ({ template, templateAt }, language) => (templateAt ? [template, language, templateAt] : [template, language]);
+
 const carriers = {};
 /** Every wording of an entry, in `shared` form: its template keys, the carriers that name one, and each carrier's stage. */
 const wordingUse = new Map();
@@ -120,8 +126,8 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   const patterns = new Map();
   const add = (keys, key, value, at) => {
     const known = keys.get(key);
-    if (known && (known[0] !== value[0] || known[1] !== value[1])) {
-      problems.push(`${file} entry ${at}: ${JSON.stringify(key)} is already ${known.join('/')}, not ${value.join('/')}`);
+    if (known && JSON.stringify(known) !== JSON.stringify(value)) {
+      problems.push(`${file} entry ${at}: ${JSON.stringify(key)} is already ${JSON.stringify(known)}, not ${JSON.stringify(value)}`);
     } else keys.set(key, value);
   };
   const { entries } = read(file);
@@ -159,7 +165,11 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     if (entry.stage && !says(template, entry.stage)) {
       return problems.push(`${file} entry ${at}: stage ${entry.stage}, but ${entry.template} is ${template.stage}`);
     }
-    const key = [entry.template, entry.language];
+    for (const [stage, other] of Object.entries(entry.templateAt ?? {})) {
+      if (!stages.has(stage) || stage === entry.stage) problems.push(`${file} entry ${at}: templateAt needs another stage than ${stage}`);
+      else if (!templates[other] || !says(templates[other], stage)) problems.push(`${file} entry ${at}: ${other} says nothing of a scan at ${stage}`);
+    }
+    const key = keyOf(entry, entry.language);
     if (!entry.wording) {
       if (entry.code === undefined) problems.push(`${file} entry ${at}: a templated entry needs a code or a wording`);
       else add(codes, String(entry.code), key, at);
@@ -172,14 +182,14 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
       const han = said.match(/\p{Script=Han}/gu)?.length ?? 0;
       if (said.length + han > 5 || (han > 1 && /【<[^>]+>】/u.test(entry.wording))) {
         for (const [wording, language] of given(entry.wording, entry.language, entry.stage)) {
-          if (placeholder.test(wording)) add(patterns, patternOf(wording), [entry.template, language], at);
-          else add(wordings, normalize(wording), [entry.template, language], at);
+          if (placeholder.test(wording)) add(patterns, patternOf(wording), keyOf(entry, language), at);
+          else add(wordings, normalize(wording), keyOf(entry, language), at);
         }
       } else if (!ownCode && !withoutNames(entry.wording)) problems.push(`${file} entry ${at}: says too little around its placeholder to be told by its wording`);
     } else if (toldByCode(entry)) add(both, `${entry.code} ${normalize(entry.wording)}`, key, at);
     else {
       const inEnglish = entry.english ? given(entry.english, 'en', entry.stage) : [];
-      for (const [wording, language] of [...given(entry.wording, entry.language, entry.stage), ...inEnglish]) add(wordings, normalize(wording), [entry.template, language], at);
+      for (const [wording, language] of [...given(entry.wording, entry.language, entry.stage), ...inEnglish]) add(wordings, normalize(wording), keyOf(entry, language), at);
     }
   });
   const mostWords = [...patterns].sort(([a], [b]) => b.length - a.length || a.localeCompare(b));
@@ -189,7 +199,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     const code = entry.code === undefined ? undefined : String(entry.code);
     const open = placeholder.test(entry.wording);
     const words = normalize(entry.wording.split(placeholder).join('x'));
-    const own = entry.template ? [entry.template, entry.language] : null;
+    const own = entry.template ? keyOf(entry, entry.language) : null;
     const another = (key) => key && (own ? key[0] !== own[0] : entry.stage && !says(templates[key[0]], entry.stage));
     if (codes.has(code)) {
       if (another(codes.get(code)) && !open) both.set(`${code} ${words}`, own);
@@ -210,12 +220,13 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
 }
 const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: stated }]) => {
   if (!wording || keys.size !== 1 || eitherWay.has(wording) || (named.size < 2 && oneWord.test(wording))) return [];
-  const [template, language] = JSON.parse([...keys][0]);
+  const key = JSON.parse([...keys][0]);
+  const [template] = key;
   // A carrier that also gives the wording another stage by a code of its own, as on the way back, still agrees.
   const agree = new Set([...stated].filter((stage) => says(templates[template], stage.split(' ')[0])).map((stage) => stage.split(' ')[1]));
   const agreeing = [...stated].filter((stage) => agree.has(stage.split(' ')[1])).length;
   const settled = agreeing === stated.size || (named.size > 1 && agreeing >= stated.size * 0.9);
-  return settled ? [[wording, [template, language]]] : [];
+  return settled ? [[wording, key]] : [];
 }).sort(([a], [b]) => a.localeCompare(b));
 
 // A carrier that files a shared wording under another step may mean something else by it, as the South African Post Office by
@@ -250,8 +261,13 @@ if (problems.length) throw new Error(`Scan templates:\n${problems.join('\n')}`);
 const content = [
   '/* This file is generated by scripts/generate-scan-templates.mjs from the carriers\' statuses.json. Do not edit. */',
   '',
-  '/** A scan template\'s id and the language of the carrier wording it stands for. */',
-  'export type ScanTemplateKey = readonly [template: string, language: string];',
+  '/** A scan template\'s id, the language of the carrier wording it stands for, and the templates the wording has at other stages. */',
+  'export type ScanTemplateKey = readonly [template: string, language: string, at?: Readonly<Record<string, string>>];',
+  '',
+  '/** The stage each template says, null for a notice, which any stage can hold. */',
+  'export const SCAN_TEMPLATE_STAGES: Readonly<Record<string, string | null>> = {',
+  ...Object.entries(templates).map(([id, { stage }]) => `  ${id}: ${JSON.stringify(stage)},`),
+  '};',
   '',
   '/**',
   ' * By carrier: the templates its scans take, by provider code and `normalizeStatusWording` wording together, by code, by',

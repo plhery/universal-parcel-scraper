@@ -136,6 +136,36 @@
       "firstSeen": "2026-12-25",
       "note": "The vehicle between two sites: 正在…途运输中，车辆临近【…】，距离下一站 【…】 约【…】公里.",
       "template": "on_the_way"
+    },
+    {
+      "code": "派送中",
+      "wording": "Out for delivery back to the sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The parser's wording of a round on the way back.",
+      "template": "out_for_delivery_to_sender"
+    },
+    {
+      "code": "待取件",
+      "wording": "Ready for pickup on its way back",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The parser's wording of a wait on the way back.",
+      "template": "pickup_on_way_back"
+    },
+    {
+      "code": "已签收",
+      "wording": "Returned to the sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The parser's wording of a signature on the way back.",
+      "template": "returned_to_sender"
     }
   ]
 }

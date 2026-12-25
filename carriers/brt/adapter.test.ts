@@ -12,6 +12,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { isBrtCarrierDepot } from './depot.js';
 import { groupShipment, normalizeBrtNumber, parseBrt, partnerShipment, readBrt, stagedDpdLeg, withEstimate, withOnwardLeg, withOriginLeg } from './parser.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { classifyBrtStatus, isBrtClaim, startsBrtReturn, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { IndeterminateError, InvalidInputError, MaintenanceError, UpstreamNetworkError } from '../../core/errors/index.js';
@@ -402,6 +403,29 @@ describe('BRT direct tracking', () => {
     }
   });
 
+  it('keeps a delivery round in Italy a round, and one at a partner’s depot abroad that nothing else tells', () => {
+    const round = (label: string, place: string, body = html) => parseBrt(changed(body, $ => {
+      const first = $('.table_stato_dati tr').eq(1).children('td');
+      first.eq(1).text(''); first.eq(2).text(place); first.eq(3).text(label);
+    }), NUMBER);
+    const words = (result: CarrierResult) => {
+      const [scan] = result.events!;
+      return scanTemplate('brt', { description: scan!.description!, stage: scan!.stage })?.id;
+    };
+    // No arrival depot in Italy, as for a parcel handed to a partner abroad.
+    const unnamed = edit($ => $('.table_dati_spedizione tr').last().remove());
+    for (const label of ['FOR DELIVERY', 'IN CONSEGNA']) {
+      for (const [place, body] of [['TEST DEPOT (991)', html], ['DPD DE SAMPLE (990)', html], ['TEST DEPOT (991)', unnamed], ['CHR-FR SAMPLE (998)', unnamed]] as const) {
+        const result = round(label, place, body);
+        expect(result, `${label} ${place}`).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: label });
+        expect(words(result), `${label} ${place}`).toBe('out_for_delivery');
+      }
+      const abroad = round(label, 'DPD DE SAMPLE (990)', unnamed);
+      expect(abroad, label).toMatchObject({ current_stage: 'in_transit', last_status_text: label });
+      expect(words(abroad), label).toBe('delivery_in_preparation');
+    }
+  });
+
   it('names the DPD network that delivers a parcel BRT sent abroad, under the DPD number its detail gives', () => {
     const DPD_NUMBER = '99000000000009';
     // No arrival depot in Italy, the parcel's DPD number, and BRT's copy of DPD's newest scan, dated alone.
@@ -412,7 +436,7 @@ describe('BRT direct tracking', () => {
       first.eq(1).text(''); first.eq(2).text(place); first.eq(3).text('FOR DELIVERY');
     });
     const result = normalizeCarrierResult(parseBrt(sent('DPD DE SAMPLE (990)'), NUMBER));
-    // BRT's FOR DELIVERY there is its copy of the hand-over to DPD; DPD's own round comes later.
+    // BRT's FOR DELIVERY there is DPD's round of the day, listed before it starts; DPD's own scan tells the round.
     expect(result).toMatchObject({ current_stage: 'in_transit', last_update: null, delivery_carrier: 'dpd-de', delivery_tracking_number: DPD_NUMBER });
     expect(result.events?.[0]).toMatchObject({ description: 'FOR DELIVERY', stage: 'in_transit' });
     expect(deliveryHandoff('brt', NUMBER, result)).toEqual({ carrier: 'dpd-de', number: DPD_NUMBER, basis: 'partner' });

@@ -427,6 +427,16 @@
     },
     {
       "code": "710",
+      "wording": "派件扫描 (…)",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The round with its courier named.",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "710",
       "wording": "派件扫描 (专属号码, …)",
       "language": "zh",
       "stage": "out_for_delivery",
@@ -457,6 +467,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "handed_to_airline"
+    },
+    {
+      "code": "710",
+      "wording": "Out for delivery back to the sender (…)",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The parser's wording of a round after a return scan, with its courier.",
+      "template": "out_for_delivery_to_sender"
+    },
+    {
+      "code": "710",
+      "wording": "Out for delivery back to the sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The same where YTO names no courier.",
+      "template": "out_for_delivery_to_sender"
+    },
+    {
+      "code": "745",
+      "wording": "Returned to the sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The parser's wording of a signature after a return scan.",
+      "template": "returned_to_sender"
+    },
+    {
+      "code": "751",
+      "wording": "In a parcel locker or station on its way back",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The parser's wording of a wait after a return scan.",
+      "template": "pickup_on_way_back"
     }
   ]
 }

@@ -899,7 +899,9 @@ last at the wordings that name the same template with other carriers, a Chinese 
 the offices it names in 【】, and one in another language at any site it names, with the 【】 or, as
 results show it, without them. An entry that another entry's code or words around a place would tell
 as another scan comes first with both its code and its wording, and gets no template where it names
-none. The texts are in [data/scan-templates.json](data/scan-templates.json), which the apps bundle.
+none. The scan's stage, which the call can leave out, then settles what words alone leave open: a
+parcel only announced takes no template that has it received or moving, and on its way back to the
+sender a round, a wait or a delivery is the sender's. The texts are in [data/scan-templates.json](data/scan-templates.json), which the apps bundle.
 
 A carrier can declare a `statusMap` next to its map in `status.ts`: the stage its map gives
 one provider code and wording, and the codes and wordings it leaves without a stage on

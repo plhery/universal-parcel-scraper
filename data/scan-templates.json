@@ -2269,6 +2269,38 @@
         "uk": "Повертається відправнику"
       }
     },
+    "out_for_delivery_to_sender": {
+      "stage": "returned",
+      "text": {
+        "en": "Out for delivery back to the sender",
+        "de": "In Zustellung zurück an den Absender",
+        "fr": "En cours de livraison, en retour vers l’expéditeur",
+        "it": "In consegna per la restituzione al mittente",
+        "es": "En reparto para su devolución al remitente",
+        "pt": "Em distribuição para devolução ao remetente",
+        "pt-br": "Saiu para entrega de volta ao remetente",
+        "pl": "Wydana do doręczenia z powrotem nadawcy",
+        "ru": "Передана курьеру для возврата отправителю",
+        "zh": "退回寄件人派送中",
+        "uk": "Передана кур’єру для повернення відправнику"
+      }
+    },
+    "pickup_on_way_back": {
+      "stage": "returned",
+      "text": {
+        "en": "At a pickup point on its way back to the sender",
+        "de": "In einer Abholstelle auf dem Rückweg zum Absender",
+        "fr": "Dans un point de retrait, en retour vers l’expéditeur",
+        "it": "In un punto di ritiro, in restituzione al mittente",
+        "es": "En un punto de recogida, en devolución al remitente",
+        "pt": "Num ponto de recolha, em devolução ao remetente",
+        "pt-br": "Em um ponto de retirada, em devolução ao remetente",
+        "pl": "W punkcie odbioru, w drodze powrotnej do nadawcy",
+        "ru": "В пункте выдачи, возвращается отправителю",
+        "zh": "退回寄件人途中，暂存于取件点",
+        "uk": "У пункті видачі, повертається відправнику"
+      }
+    },
     "collected_for_transport": {
       "stage": "in_transit",
       "text": {

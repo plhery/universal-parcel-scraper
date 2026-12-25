@@ -374,8 +374,8 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   const deliveredHome = arrival.length === 2 && clean(arrival.last().text(), 80) !== '';
   const origin = scans.at(-1)!.location;
   const broughtBy = brtOriginPartner(origin);
-  // BRT's FOR DELIVERY at the depot of the DPD network abroad that delivers a parcel it sent there is its
-  // copy of the hand-over to that network, dated alone: the network's own round comes later.
+  // BRT's FOR DELIVERY at the depot of the DPD network abroad that delivers a parcel it sent there is its copy of that
+  // network's round of the day, dated alone and listed up to hours before the round, which the network's own scan starts.
   const staged = (label: string, location: string): ClassifiedStatus | undefined => {
     const mapped = brtStatus(label, broughtBy);
     return mapped?.stage === 'out_for_delivery' && !deliveredHome && dpdNetwork(location)

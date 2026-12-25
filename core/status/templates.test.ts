@@ -372,6 +372,71 @@ describe('scan templates', () => {
     expect(scanTemplate('suhu', { providerCode: '1009', description: 'Arrival transit center' })?.id).toBe('arrived_facility');
   });
 
+  describe('at the stage of the scan', () => {
+    const at = (carrier: string, description: string, stage?: string | null, providerCode?: string) =>
+      scanTemplate(carrier, { description, ...(stage === undefined ? {} : { stage }), ...(providerCode ? { providerCode } : {}) })?.id;
+
+    it('tells the words alone without one, and the same at the stage they say', () => {
+      for (const carrier of ['usps', 'dhl', 'yto', 'imile', 'shouwu']) {
+        for (const [wording, key] of Object.entries(SCAN_TEMPLATE_KEYS[carrier]!.wordings ?? {})) {
+          if (!key) continue;
+          for (const stage of [undefined, null, '', 'pending', templates[key[0]]!.stage]) expect(at(carrier, wording, stage), `${carrier} ${wording} ${stage}`).toBe(key[0]);
+        }
+      }
+    });
+
+    it('never has a parcel that is only announced received, on the way or arrived', () => {
+      expect(at('usps', 'Arrived Shipping Partner Facility', 'in_transit')).toBe('arrived_facility');
+      for (const [carrier, wording] of [['usps', 'Arrived Shipping Partner Facility'], ['sxw-express', 'Picked up by Shipping Partner'], ['nacex', 'Aceptada'],
+        ['bpost', 'Arrival at international depot'], ['spring-gds', 'The item is ready for shipment']] as const) {
+        expect(at(carrier, wording), wording).toBeDefined();
+        expect(at(carrier, wording, 'registered'), wording).toBeUndefined();
+      }
+      for (const id of Object.values(SHARED_SCAN_TEMPLATES).map(([template]) => template)) {
+        const wording = Object.keys(SHARED_SCAN_TEMPLATES).find((words) => SHARED_SCAN_TEMPLATES[words]![0] === id)!;
+        const told = at('not-a-carrier', wording, 'registered');
+        if (told) expect([null, 'registered'], `${wording}: ${told}`).toContain(templates[told]!.stage);
+      }
+      expect(at('gls-de', 'The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.', 'registered')).toBe('awaiting_delivery_company');
+    });
+
+    it('has a round, a wait and a delivery on the way back be for the sender', () => {
+      for (const stage of ['exception', 'returned']) {
+        expect(at('usps', 'Out for Delivery', stage)).toBe('out_for_delivery_to_sender');
+        expect(at('gls-de', 'The parcel is expected to be delivered during the day.', stage)).toBe('out_for_delivery_to_sender');
+        expect(at('yto', '派件扫描', stage, '710')).toBe('out_for_delivery_to_sender');
+        expect(at('dhl', 'Die Sendung wird für die Verladung ins Zustellfahrzeug vorbereitet.', stage)).toBe('returning_to_sender');
+        expect(at('dhl', 'Sendung liegt in der Filiale zur Abholung bereit', stage)).toBe('pickup_on_way_back');
+        // A movement that names no one it goes to is as true on the way back.
+        expect(at('usps', 'Arrived at USPS Facility', stage)).toBe('arrived_facility');
+      }
+      expect(at('poste-italiane', 'la spedizione è stata consegnata', 'returned')).toBe('returned_to_sender');
+      expect(at('poste-italiane', 'la spedizione è stata consegnata', 'exception')).toBeUndefined();
+      expect(at('poste-italiane', 'la spedizione è stata consegnata', 'delivered')).toBe('delivered');
+    });
+
+    it('reads the words an adapter gives a scan on the way back without its stage too', () => {
+      for (const [carrier, providerCode, description, id] of [
+        ['yto', '710', 'Out for delivery back to the sender (Sample Courier, 000)', 'out_for_delivery_to_sender'], ['yto', '710', 'Out for delivery back to the sender', 'out_for_delivery_to_sender'],
+        ['yto', '745', 'Returned to the sender', 'returned_to_sender'], ['yto', '751', 'In a parcel locker or station on its way back', 'pickup_on_way_back'],
+        ['yto', '710', 'Out for delivery (Sample Courier, 000)', 'out_for_delivery'], ['yunda', '派送中', 'Out for delivery back to the sender', 'out_for_delivery_to_sender'],
+        ['yunda', '待取件', 'Ready for pickup on its way back', 'pickup_on_way_back'], ['yunda', '已签收', 'Returned to the sender', 'returned_to_sender'],
+        ['js-express', 'DRS', '【SAMPLE 1】Parcel shipped to【Return Center】.', 'returning_to_sender'],
+      ] as const) expect(scanTemplate(carrier, { providerCode, description }), description).toEqual({ id, language: 'en' });
+    });
+
+    it("tells iMile's first receipt as the acceptance, and Shouwu's order data as a receipt once the parcel is with it", () => {
+      for (const wording of ['Your order has been received.', 'Your order has been received at Sample Center.', 'Su paquete ha sido recibido en Sample Center.',
+        'Il tuo ordine è stato ricevuto presso Sample center.']) {
+        expect(at('imile', wording, undefined, '2004'), wording).toBe('arrived_facility');
+        expect(at('imile', wording, 'in_transit', '2004'), wording).toBe('arrived_facility');
+        expect(at('imile', wording, 'accepted', '2004'), wording).toBe('received_by_carrier');
+      }
+      expect(['registered', 'accepted', 'in_transit'].map((stage) => at('shouwu', 'Carrier received the shipment', stage)))
+        .toEqual(['shipment_data_received', 'received_by_carrier', 'handed_to_carrier']);
+    });
+  });
+
   it('gives every shared wording to a carrier with no record of its own', () => {
     for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });
