@@ -654,6 +654,7 @@ const NOTICES = new Map(([
   ['The recipient has selected a retail outlet as the new delivery address.', "DHL Paket's record of the recipient's choice of an outlet, not a movement: the parcel keeps the stage it had."],
   ['Status updated', "A relayed row that names no step, beside the last mile's label and the sea leg: not a movement, so the parcel keeps the stage it had."],
   ['ETA of delivery', "Evri's delivery estimate after its courier has the parcel, not a movement: the parcel keeps the stage it had."],
+  ['Delivery Delay, Local Weather Issue', "USPS's notice that local weather delays the round, not a movement: the parcel keeps the stage it had."],
   ['LOCKER_CHANGED', "Posti's record of the parcel locker the recipient chose, between its terminal's sorts: not a movement, so the parcel keeps the stage it had."],
   ['Parcel locker changed', "The same record in the words results show for it: not a movement, so the parcel keeps the stage it had."],
   ['Delivery instructions are provided by the recipient.',

@@ -327,6 +327,8 @@ describe('WanbExpress', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
     // The origin's export inspection, coded, before the line-haul agent's departure: the journey goes on.
     expect(wanbStage('CustomsArrival', 'Customs inspection has not yet released')).toBe('in_transit');
+    // The destination's customs agent has the parcel: customs, unlike the origin's inspection above.
+    expect(wanbStage('InCustomsArrival', 'Customs clearance agent received the shipment in destination country.')).toBe('customs');
     expect(wanbStage(null, 'The parcel has been successfully picked up and is being prepared for transportation.')).toBe('in_transit');
     expect(wanbStage(null, 'The parcel arrives at the distribution center and is prepared for transport to the next destination.')).toBe('in_transit');
     // Waiting at the sorting centre for the partner that delivers it.

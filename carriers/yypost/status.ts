@@ -5,16 +5,16 @@ import { withoutGofoSupportLine } from '../gofo/support.js';
 import { imileSentenceStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-interface Entry { readonly wording?: string; readonly stage?: string }
+interface Entry { readonly wording?: string; readonly stage?: string | null; readonly note?: string }
 const ENTRIES: readonly Entry[] = statuses.entries;
 
 /**
  * YYpost's scans are English wording from its warehouse in Shenzhen, its air
  * line through Hong Kong and the destination's clearance. The map is the
- * wording recorded in `statuses.json`; other wording goes to the shared rules.
+ * wording recorded in `statuses.json`, null for one that moves nothing; other wording goes to the shared rules.
  */
-const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entry.wording && entry.stage)
-  .map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
+const WORDINGS: ReadonlyMap<string, Stage | null> = new Map(ENTRIES.filter((entry) => entry.wording && entry.stage !== undefined)
+  .map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage | null]));
 
 // GOFO's failed delivery attempt in the United States, whatever reason follows the comma, as
 // GOFO's own map reads its code 206.
@@ -45,7 +45,9 @@ function mappedStage(wording: string): Stage | null | undefined {
   const stripped = withoutGofoSupportLine(wording);
   const text = stripped === wording ? wording : stripped.replace(/\.$/, '');
   const lower = text.toLowerCase();
-  const mapped = WORDINGS.get(normalizeStatusWording(text)) ?? (GOFO_ATTEMPT.test(lower) || FAILED_ATTEMPT.test(lower) ? 'failed_attempt'
+  const recorded = WORDINGS.get(normalizeStatusWording(text));
+  if (recorded === null) return null;
+  const mapped = recorded ?? (GOFO_ATTEMPT.test(lower) || FAILED_ATTEMPT.test(lower) ? 'failed_attempt'
     : PTT_TRANSFER.test(lower) ? PTT_TO_CUSTOMS.test(lower) ? 'customs' : 'in_transit' : undefined);
   const leg = mapped ? null : IMILE_LEG.exec(lower);
   return leg ? imileSentenceStage('', text.slice(leg[0].length)) : mapped ?? chinaPostRelayedStage(wording.replace(CHINA_POST_PLACE, ''));
@@ -63,7 +65,7 @@ export function yypostStage(wording: string): ClassifiedWording | null {
 /** Scans carry no code the adapter reads; the map reads the wording. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : mappedStage(wording) ?? undefined),
-  gaps: [],
+  gaps: ENTRIES.filter((entry) => entry.stage === null).map((entry) => ({ wording: normalizeStatusWording(entry.wording!), note: entry.note! })),
   gapNote: (code, wording) => (!code && mappedStage(wording) === null
     ? "iMile's delivery day booked, on its last mile: it moves nothing, so the parcel keeps the stage it had." : undefined),
 };

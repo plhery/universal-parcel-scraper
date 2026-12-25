@@ -34,6 +34,8 @@
     { "code": "59116", "wording": "Parcel Disposal", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Category LAST_MILE_UNDELIVERED." },
     { "code": "57201", "wording": "Delivered. Position: Front door", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered_door" },
     { "code": "57204", "wording": "Delivered to PUDO. Position: Front door", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" },
+    { "code": "57204", "wording": "Delivered to PUDO. Position: Lobby", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" },
+    { "code": "57204", "wording": "Delivered to PUDO. Position: receptionist", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-07", "template": "ready_at_shop" },
     { "code": "57201", "wording": "Delivered. Position: Meet customer", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_to_recipient" },
     { "code": "57201", "wording": "Delivered. Position: Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_locker" },
     { "code": "57201", "wording": "Delivered. Position: Mailroom", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_reception" },

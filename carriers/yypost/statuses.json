@@ -44,6 +44,7 @@
     {"wording": "Arrival in the country of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country", "note": "The mail landed in Belgium, at the minute bpost has it at its international depot."},
     {"wording": "Shipment arrived from outside EU", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "bpost's heading for mail from outside the EU, a minute after its arrival and before customs."},
     {"wording": "Payment required", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "bpost asks the addressee to pay the import charges before it brings the item.", "template": "duties_due"},
+    {"wording": "Confirmation of preparation of the shipment received", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "bpost records the shipper's data again, minutes after it asks for the import charges: not a scan, so the parcel keeps the stage it had."},
     {"wording": "广州市, 送交出口海关", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "China Post's sentence after the place, read as China Post's map reads a relayed one."}
   ]
 }

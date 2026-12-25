@@ -377,11 +377,17 @@ describe('the scan reader the rtb56 tenants share', () => {
 describe('YYpost status vocabulary', () => {
   it('maps every wording it recorded to the stage recorded for it', () => {
     for (const entry of statuses.entries) {
+      if (entry.stage === null) continue;
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'yypost', providerCode: null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });
       expect(yypostStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
+    // bpost's record of the shipper's data, written again after its request for the import charges, moves nothing.
+    const again = 'Confirmation of preparation of the shipment received';
+    expect(yypostStage(again)).toBeNull();
+    expect(statusMapAnswer({ carrier: 'yypost', providerCode: null, description: again }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
     // The waybill's data before the warehouse takes the parcel in.
     expect(statusMapAnswer({ carrier: 'yypost', providerCode: null, description: 'Waybill created. Tracking will update upon carrier receipt.' }))
       .toEqual({ kind: 'mapped', stage: 'registered' });

@@ -327,6 +327,8 @@ describe('YunExpress captured response projection', () => {
     expect(yunExpressStatus('The item has been received by the courier and will be out for delivery soon.'))
       .toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('ETA of delivery')).toBeUndefined();
+    // USPS's notice of the weather's delay, as USPS's own map reads it.
+    expect(isYunExpressNotice('Delivery Delay, Local Weather Issue')).toBe(true);
     expect(isYunExpressNotice('ETA of delivery')).toBe(true);
     expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording('ETA of delivery'))).toBe(true);
   });

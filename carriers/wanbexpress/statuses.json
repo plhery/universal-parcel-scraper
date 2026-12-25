@@ -53,6 +53,15 @@
       "template": "export_customs_cleared"
     },
     {
+      "code": "InCustomsArrival",
+      "wording": "Customs clearance agent received the shipment in destination country.",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The destination's customs agent taking the parcel in, hours after the flight's arrival and before CustomsCleared."
+    },
+    {
       "code": "CustomsArrival",
       "wording": "Customs inspection has not yet released",
       "language": "en",

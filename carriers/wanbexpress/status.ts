@@ -9,6 +9,8 @@ const STAGES: Readonly<Record<string, Stage>> = {
   // The origin's export inspection, between the line-haul agent's customs declaration and its departure: the journey
   // goes on at origin, as other export clearances read, not the destination's customs.
   CustomsArrival: 'in_transit',
+  // The destination's customs agent taking the parcel in, after the flight and before CustomsCleared.
+  InCustomsArrival: 'customs',
   LinehaulArrival: 'in_transit', CustomsCleared: 'in_transit', SupplierAndLastMileReceive: 'in_transit',
   // The last-mile depot's departure before the local depot's receipt (LastMileWarehouseReceive) on a parcel to Germany.
   LastMileWarehouseDeparture: 'in_transit',
