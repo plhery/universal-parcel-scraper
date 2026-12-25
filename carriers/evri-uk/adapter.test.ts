@@ -5,6 +5,7 @@ import { noHistoryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -108,6 +109,18 @@ describe('Evri UK anonymous history', () => {
     expect(parseEvriUk(payload, NUMBER, URN)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     payload.results[0].trackingEvents.unshift(scan('A', 'RETURNED_TO_RETAILER', '2026-07-07T11:00:00Z'));
     expect(parseEvriUk(payload, NUMBER, URN)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
+  it('reads a parcel its sender asked back as an exception from that request on, though Evri marks it a return', () => {
+    const payload = history();
+    payload.results[0].returnParcel = true;
+    payload.results[0].trackingEvents = [scan('4', 'PARCEL_WAY_BACK_TO_RETAILER', '2026-07-06T11:00:00Z'), scan('6_INFO', 'RETURN_SENDER_REQUESTED', '2026-07-05T14:00:00Z'),
+      scan('4_COURIER', 'COURIER_DELIVERY', '2026-07-05T11:00:00Z'), scan('4', 'PROCESSING_HUB', '2026-07-04T11:00:00Z'), scan('0', 'RETURN_REQUEST_RECEIVED', '2026-07-03T11:00:00Z')];
+    const result = parseEvriUk(payload, NUMBER, URN);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(result.events!.map(({ stage, provider_leg }) => [stage, provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'],
+      ['out_for_delivery', undefined], ['in_transit', undefined], ['registered', undefined]]);
+    expect(withReturnStates(result).events![0]!.return_state).toBe('under_way');
   });
 
   it.each([{}, { results: [], failures: [] }, { results: [null], failures: [] }, { results: [], failures: [{}] }])('rejects incomplete envelopes: %j', payload => {

@@ -51,6 +51,9 @@ const INFO_POINTS = new Map<string, Stage>([
   ['RETURN_SENDER_REQUESTED', 'exception'], ['STOP_AND_RETURN', 'exception'],
 ]);
 
+// The points on which the sender has the parcel back before its delivery. Evri marks it a return from then on, as it does a customer's own.
+const ASKED_BACK = new Set(['6_INFO/RETURN_SENDER_REQUESTED', '6_INFO/STOP_AND_RETURN']);
+
 function stageOf(stageCode: string, pointCode: string): Stage | undefined {
   if (stageCode === '6_INFO') return INFO_POINTS.get(pointCode) ?? (pointCode.startsWith('NOT_DELIVERED_') ? 'failed_attempt' : undefined);
   const rail = STAGES.get(stageCode);
@@ -171,16 +174,14 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
     const code = cleanScalar(rawEvent.trackingPoint.trackingPointCode, 64);
     const stageCode = cleanScalar(rawEvent.trackingStage.trackingStageCode, 64);
     if (!description || !code || !stageCode) throw new SchemaError('Evri UK', 'Evri UK returned invalid tracking events');
-    // Only the way back to the sender is an exception here, and a customer's own return is simply on its way.
-    const back = stageOf(stageCode, code);
-    const stage = back === 'exception' && parcel.returnParcel === true ? 'in_transit' : back;
+    const stage = stageOf(stageCode, code);
     const time = scanTime(rawEvent.dateTime);
     const clock = cleanScalar(rawEvent.dateTime, 64);
     const event: CarrierEvent = {
       ...(time ? { time: time.iso } : clock ? { provider_time_text: clock } : {}),
       description,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
-      ...(back === 'exception' || back === 'returned' ? { provider_leg: 'return' } : {}),
+      ...(stage === 'exception' || stage === 'returned' ? { provider_leg: 'return' } : {}),
       provider_code: scanCode(stageCode, code),
       provider_stage_code: stageCode,
     };
@@ -193,6 +194,15 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
   }
   if (!events.some(event => event.time)) throw new IndeterminateError('Evri UK', 'Evri UK returned no dated parcel activity');
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
+  // Only the way back to the sender is an exception here, from the sender's request on. A customer's own return is simply on its way.
+  if (parcel.returnParcel === true) {
+    const asked = events.findIndex(event => ASKED_BACK.has(event.provider_code!));
+    for (const event of events.slice(asked + 1)) {
+      if (event.stage !== 'exception') continue;
+      event.stage = 'in_transit';
+      if (asked >= 0) delete event.provider_leg;
+    }
+  }
   // Evri's "We've collected your parcel" after a courier's round is the parcel on its way again, not the sender's hand-over.
   const round = events.map(event => event.stage).lastIndexOf('out_for_delivery');
   for (const event of round < 0 ? [] : events.slice(0, round)) if (event.stage === 'accepted') event.stage = 'in_transit';

@@ -87,7 +87,9 @@ caller's deadline and cancellation signal.
   drop-off or collection is the acceptance, the round to a ParcelShop or locker is
   out for delivery and a failed courier visit is a failed attempt. The processing of a return and its journey back are an exception
   on a parcel sent back to its sender and in transit on a customer's own return
-  (`returnParcel`); rail `A` is the retailer having the parcel back, returned. Unknown rail codes remain unstaged. A scan's `provider_code` keeps
+  (`returnParcel`). Evri sets the same mark on a parcel its sender asked back
+  (`RETURN_SENDER_REQUESTED`, `STOP_AND_RETURN`): its way back is an exception from
+  that request on. Rail `A` is the retailer having the parcel back, returned. Unknown rail codes remain unstaged. A scan's `provider_code` keeps
   its rail and its tracking point, as `rail/point` (`4_SHOP/ARRIVED_PARCELSHOP`).
   The app's review (`statusMap`) stages a scan by that code as the adapter does
   and leaves a scan on an unknown rail open. A scan stored with its tracking
