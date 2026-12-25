@@ -194,6 +194,10 @@ describe('FAR International HTTP adapter', () => {
       ['Shipment delivered, signed by SAMPLE RECIPIENT', 'Springfield, IL, US', 'delivered', 'wording:language'],
       ['Sample Status Note', undefined, undefined, undefined]]);
     expect(worded).toMatchObject({ signed_by: 'SAMPLE RECIPIENT' });
+    // FedEx's sentence for a parcel left at the door.
+    const left = parseFar(rows(row('2026-03-12 12:00:00', '【Springfield,IL,US】', 'GMT-05:00', 'Package delivered. Left at front door. Signature Service not requested.')), PARCEL);
+    expect(left.current_stage).toBe('delivered');
+    expect(left).not.toHaveProperty('signed_by');
     // A line whose first rows are its sender's notice, its record of the data, then the pickup: the parcel's acceptance.
     const collected = parseFar(rows(row('2026-03-04 16:10:00', '', 'GMT+08:00', 'Arrived at origin facility'),
       row('2026-03-04 08:05:00', '', 'GMT+08:00', 'Pickup completed, scanned'),

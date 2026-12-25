@@ -23,7 +23,9 @@ const ONWARD = /^[A-Z0-9]{8,40}$/;
 // A Chinese scan with its English translation: the English is kept.
 const BILINGUAL = /^[^A-Za-z]*\p{Script=Han}[^A-Za-z]*?\s+([A-Za-z][^\p{Script=Han}]*)$/u;
 // Who took a delivered parcel, as a delivery scan can name them.
-const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b\s*:?\s*(.*)$/i;
+const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b.*$/i;
+// The name in it. FedEx's "Signature Service not requested." after a parcel left at the door names nobody.
+const SIGNER = /\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by\b|signatory\b|signature\s*:)\s*:?\s*(.*)$/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -137,7 +139,7 @@ export function parseFar(html: string, raw: string): CarrierResult {
     const event: CarrierEvent = { ...time, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     listed.push(event);
-    const name = clean(signer?.[1], 160);
+    const name = clean(signer && SIGNER.exec(wording)?.[1], 160);
     if (name) signers.set(event, name);
   }
   if (!listed.length) throw new NoHistoryError(PROVIDER);
