@@ -182,32 +182,32 @@ export function parseIcargoNeoTracking(summaryBody: string, activityBody: string
     .filter(row => row.code === 'DLV' && row.airport === destination).reduce((sum, row) => sum + row.pieces, 0);
   const complete = deliveredMilestone || (total > 0 && deliveredPieces >= total);
   // The tracker books later legs, and rebooks them, while the goods travel: a booking after the
-  // acceptance or a move keeps the stage before it.
+  // acceptance or a move keeps the stage before it, without saying it again.
   const rows = [...merged.values()];
-  const progressed = new Set<Row>();
-  let moved = false;
+  const stages = new Map<Row, { stage?: Stage; source: 'carrier_map' | 'none' }>();
+  let held: Stage | undefined;
   for (const row of [...rows].reverse()) {
-    if (moved) progressed.add(row);
-    const stage = portal.activityStage(row.code);
-    if (stage && stage !== 'registered') moved = true;
+    let stage = portal.activityStage(row.code);
+    if (stage === 'delivered' && (!complete || (destination && row.airport !== destination))) stage = 'in_transit';
+    const later = stage === 'registered' && held !== undefined;
+    stages.set(row, later ? { stage: held!, source: 'none' } : { ...(stage && { stage }), source: 'carrier_map' });
+    if (stage && stage !== 'registered') held = stage;
   }
   const offices = officeBookings(rows, AIRPORT.test(origin) ? origin : '');
   const events: CarrierEvent[] = rows.map(row => {
-    let stage: Stage | undefined = portal.activityStage(row.code);
-    if (stage === 'registered' && progressed.has(row)) stage = undefined;
-    if (stage === 'delivered' && (!complete || (destination && row.airport !== destination))) stage = 'in_transit';
+    const { stage, source } = stages.get(row)!;
     const wording = portal.activityWording(row.code) ?? row.code;
     const flights = row.flights.length ? ` ${PREPOSITION[row.code] ?? 'for'} ${row.flights.join(', ')}` : '';
     return {
       ...(offices.has(row) ? officeClock(row) : { local_time: row.localTime, ...(row.airport && { location: row.airport }) }),
       description: wording + flights, provider_code: row.code,
-      ...(stage && { stage, stage_source: 'carrier_map' }),
+      ...(stage && { stage, stage_source: source }),
     };
   });
 
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, `${name} listed the waybill without dated activity`, { reason: 'listed' });
-  const stage = events.find(event => event.stage)?.stage as Stage | undefined;
+  const stage = events.find(event => event.stage_source === 'carrier_map')?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),

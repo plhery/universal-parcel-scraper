@@ -39,7 +39,7 @@ it('counts each flight arrival once and keeps the stage before a booking made af
     ['DLV', 'BKD', 'NFD', 'RCF', 'ARR', 'BKD', 'DEP', 'MAN', 'PRE', 'FOH', 'RCS', 'BKD', 'BKD', 'BKD'],
   );
   expect(events.slice(1, 5)).toEqual([
-    expect.not.objectContaining({ stage: expect.anything() }),
+    expect.objectContaining({ description: 'Booked for UL0192', stage: 'ready_for_pickup', stage_source: 'none' }),
     expect.objectContaining({ description: 'Consignee notified for UL0192', location: 'CMB', stage: 'ready_for_pickup' }),
     expect.objectContaining({ description: 'Broken down from UL0192', stage: 'in_transit' }),
     expect.objectContaining({ description: 'Arrived on UL0192', local_time: '2025-02-04T08:51:00' }),
