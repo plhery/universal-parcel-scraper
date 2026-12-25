@@ -102,13 +102,20 @@ describe('Total Express HTTP adapter', () => {
   });
 
   it('names the pickup point a parcel waits at', () => {
-    const result = parseTotalExpress(changed('in-transit', (shipment, milestones) => {
+    const after = (...rows: [number, string, string][]) => parseTotalExpress(changed('in-transit', (shipment, milestones) => {
       shipment.pudo = { pickUp: { nome: 'Sample Shop', endereco: 'Rua Exemplo', enderecoNumero: 100, complemento: '', bairro: 'Centro', cidade: 'Sample City' } };
-      milestones[2]!.listaStatus.unshift({ ...milestones[2]!.listaStatus[0]!, statid: 144,
-        statusDescricao: 'DISPONÍVEL PARA RETIRADA REDE PUDO', data: '2026-04-16', hora: '09:00:00' });
+      const list = milestones[2]!.listaStatus;
+      for (const [statid, statusDescricao, data] of [[144, 'DISPONÍVEL PARA RETIRADA REDE PUDO', '2026-04-16'], ...rows]) list.unshift({ ...list[0]!, statid, statusDescricao, data, hora: '09:00:00' });
     }), IN_TRANSIT);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
-      pickup_point: 'Sample Shop\nRua Exemplo, 100\nCentro\nSample City' });
+    const point = 'Sample Shop\nRua Exemplo, 100\nCentro\nSample City';
+    expect(after()).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: point });
+    expect(after([1, 'ENTREGA REALIZADA', '2026-04-17'])).toMatchObject({ current_stage: 'delivered', pickup_point: point });
+    // Sent back from it, then with the merchant again.
+    const back: [number, string, string] = [146, 'DEVOLUÇÃO REDE PUDO', '2026-04-24'];
+    expect(after(back)).toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    expect(after(back)).not.toHaveProperty('pickup_point');
+    expect(after(back, [61, 'DEVOLVIDA AO REMETENTE', '2026-04-28'])).toMatchObject({ current_stage: 'returned' });
+    expect(after(back, [61, 'DEVOLVIDA AO REMETENTE', '2026-04-28'])).not.toHaveProperty('pickup_point');
   });
 
   it('reads milestones listed oldest first newest first', () => {

@@ -157,11 +157,12 @@ export function parseTotalExpress(payload: unknown, raw: string): CarrierResult 
   const booked = newestFirst.findIndex((event) => event.provider_code === '161');
   for (const event of newestFirst.slice(0, Math.max(booked, 0))) if (event.provider_code === '25') event.stage = 'in_transit';
   // The scans after a return's first are its way back, and a delivery there is the sender's.
-  readReturnLeg(newestFirst, (event) => event.return_state === 'under_way');
+  const wayBack = readReturnLeg(newestFirst, (event) => event.return_state === 'under_way');
 
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const goesBack = wayBack || stage === 'returned';
   const sender = text(isRecord(shipment.cliente) ? shipment.cliente : {}, 'fantasia', 120);
   const pickup = pickupPoint(shipment);
   // Correios' number, when Total Express handed the parcel to it for the delivery.
@@ -172,9 +173,9 @@ export function parseTotalExpress(payload: unknown, raw: string): CarrierResult 
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: stage === 'delivered' || stage === 'returned' || scanned?.return_state ? null : estimate(shipment),
+    expected_delivery: stage === 'delivered' || goesBack ? null : estimate(shipment),
     ...(sender ? { sender_name: sender } : {}),
-    ...(pickup ? { pickup_point: pickup } : {}),
+    ...(pickup && !goesBack ? { pickup_point: pickup } : {}),
     ...(isValidS10TrackingNumber(handoff) ? { delivery_carrier: 'correios-br', delivery_tracking_number: handoff } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

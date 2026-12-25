@@ -47,7 +47,7 @@ itself, or hands some to Correios. Tracked through the API its tracking page rea
   a delivery or a return.
 - When Total Express hands a parcel to Correios, the reply gives the Correios number, which
   becomes the delivery partner's number. The pickup point the reply names for a parcel waiting
-  there is kept.
+  there is kept, unless the parcel goes back to the merchant.
 - The order and invoice numbers in the reply are not kept. The reply has no recipient details.
 
 ## Limitations
