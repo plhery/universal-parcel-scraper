@@ -23,7 +23,6 @@ it('reads booking and flight milestones in station wall time and keeps the liste
     ['Arrived', 'PTY', '2021-06-22T05:45:00'],
     ['Departed', 'GYE', '2021-06-22T03:36:00'],
     ['Accepted', 'GYE', '2021-06-21T23:16:00'],
-    ['Booked', 'PTY', '2021-06-04T09:06:00'],
     ['Booked', 'GYE', '2021-06-04T09:06:00'],
   ]);
   expect(result.events?.every(event => event.time === undefined)).toBe(true);

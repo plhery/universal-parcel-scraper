@@ -89,6 +89,21 @@ function readRows($: CheerioAPI, table: string, statusColumn: string, dateColumn
   });
 }
 
+/**
+ * A booking over several flights has a row for each, at the airport that flight leaves from and at one
+ * minute. The first flight's says it: the goods are booked once, at the station they leave.
+ */
+function bookedOnce(rows: readonly CarrierEvent[]): CarrierEvent[] {
+  const booked = new Set<string>();
+  return rows.filter(({ stage, description, local_time: at }) => {
+    const key = `${description} ${at}`;
+    if (stage !== 'registered') return true;
+    if (booked.has(key)) return false;
+    booked.add(key);
+    return true;
+  });
+}
+
 /** The latest activity the tracker's waybill list gives for the requested number. */
 function listedActivity($: CheerioAPI, number: string): string {
   const button = $('[id$="_btnAWBNumber"]').toArray()
@@ -113,7 +128,7 @@ export function parseSmartKargoTracking(html: string, number: string, portal: Sm
   if (identity !== number) throw new IndeterminateError(provider, 'The tracker returned another air waybill');
 
   const events = [
-    ...readRows($, 'gvBkAcInfo', 'Status', ['Event Date-Time'], portal),
+    ...bookedOnce(readRows($, 'gvBkAcInfo', 'Status', ['Event Date-Time'], portal)),
     // Without an event clock, the movement table's flight clock is the milestone's departure or arrival.
     ...readRows($, 'GridViewAwbTracking', 'Milestone', ['Event Date-Time', 'Flight Date'], portal),
   ].reverse().sort((left, right) => (right.local_time ?? '').localeCompare(left.local_time ?? ''));
