@@ -252,6 +252,16 @@ describe('SF Express public route parsing', () => {
     const back = waiting('125', LOCKER);
     back.result[0]!.routes.push({ ...back.result[0]!.routes[0]!, scanDateTime: '2026-01-09 10:00:00', opCode: '208', remark: 'Status updated' });
     expect(parse(back, NUMBER)).not.toHaveProperty('pickup_point');
+    // Taken back to a site and delivered from there, no round between, or left at another point the remark does not name.
+    const delivered = { ...copy().result[0]!.routes.at(-1)!, scanDateTime: '2026-01-10 10:00:00' };
+    back.result[0]!.routes.push(delivered);
+    back.result[0]!.signed = true;
+    expect(parse(back, NUMBER)).toMatchObject({ current_stage: 'delivered' });
+    expect(parse(back, NUMBER)).not.toHaveProperty('pickup_point');
+    back.result[0]!.routes.splice(-1, 1, { ...delivered, opCode: '70', stayWhyCode: '222', remark: 'The shipment has been placed at the self-pickup location, waiting for the customer to pick it up' });
+    back.result[0]!.signed = false;
+    expect(parse(back, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(parse(back, NUMBER)).not.toHaveProperty('pickup_point');
   });
 
   it('does not turn warehouse dispatch, redirects, returns or ambiguous codes into delivery', () => {

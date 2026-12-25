@@ -2,6 +2,7 @@
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
@@ -319,8 +320,11 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   const service = clean(shipment.productCode, 32) ? clean(shipment.productName, 80) : '';
   // A delivered parcel's newest delivery scan dates its delivery.
   const delivery = status?.status === 'delivered' ? scans.find((scan) => scan.status?.status === 'delivered') : undefined;
-  // The locker or store where the parcel waits or was collected.
-  const point = status?.stage === 'ready_for_pickup' || delivery ? scans.find((scan) => scan.point)?.point : undefined;
+  // The locker or store where the parcel waits or was collected, until it moves on or goes out again.
+  const moved = sinceLastMove(scans.map(({ event }) => event));
+  const round = moved.findIndex((event) => event.stage === 'out_for_delivery');
+  const point = status?.stage === 'ready_for_pickup' || delivery
+    ? scans.slice(0, round < 0 ? moved.length : round).find((scan) => scan.point)?.point : undefined;
   return { status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
     last_status_text: status?.status === 'delivered' ? delivery?.event.description ?? 'Delivered' : summaryText ?? latest.event.description,
     last_update: latest.time, ...(delivery ? { delivered_at: delivery.time } : {}), ...(delivery?.signer ? { signed_by: delivery.signer } : {}),
