@@ -106,7 +106,8 @@ interface RelayedScan { country: string; wall: string }
  * answered before it. Elsewhere it is off by the hours between the two: Chunghwa Post's 09:00 in Taipei comes as
  * 08:00Z, and a scan at Vantaa an hour after the loading it is.
  *
- * A post delivering abroad relays instants, and with no destination a foreign post's scan stays as labelled.
+ * The post that delivers abroad has every scan turned the same way: in China the label is hours after the scan.
+ * With no destination, a foreign post's scan stays as labelled.
  */
 function relayedScan(raw: Record<string, unknown>, rawTime: string, code: string, description: string,
   { origin, destination }: { origin: string | null; destination: string | null }): RelayedScan | null {
@@ -131,7 +132,8 @@ function relayedScan(raw: Record<string, unknown>, rawTime: string, code: string
     if (location.locationType !== 'HUB' || !own) return null;
     if (letter && /\bBREVTERMINAL\b/i.test(place)) return { country, wall: digits };
   } else {
-    if (location.locationType !== 'UNDEF' || !(own || (destination && country !== destination))) return null;
+    if (location.locationType !== 'UNDEF' || !(own || destination)) return null;
+    if (!own && country === destination) return swedish(country);
     if (letter || !destination || !POSTNORD_COUNTRIES.has(destination) || (own && country !== destination)) return { country, wall: digits };
   }
   return swedish(country);

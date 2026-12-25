@@ -41,7 +41,8 @@ Poczta Polska's own instant, and an airport letter terminal's scans were answere
 time. The other scans had their wall clock taken for Sweden's and turned to UTC, so the label is the
 instant wherever the clock is Sweden's, as at the parcel terminals and in Germany. From Taiwan or Finland it is
 off by the hours between the two clocks. A country of several clocks keeps the wall clock, and a twin
-labelled with the instant counts once. A post delivering abroad relays instants, and without a
+labelled with the instant counts once. Every scan of the post that delivers abroad was turned to UTC
+that way, letter mail's too: in China the label is hours after the scan. Without a
 destination a foreign post's scan stays as labelled. PostNord's own scans carry seconds. A foreign
 post's scan placed in no country (`999`) and no named place, to the minute, had the sender's wall clock
 taken for Sweden's the same way, the sender's country being the one the postal number ends with: a Ukrainian item's

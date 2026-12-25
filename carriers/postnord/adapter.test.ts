@@ -175,7 +175,7 @@ describe('PostNord direct tracking', () => {
     expect(parsePostnord(value, NUMBER).events?.slice(0, 2).map((event) => event.provider_code)).toEqual(['OTHER', 'DELIVERED']);
   });
 
-  it('reads a relayed scan without a place on its country\'s wall clock, unless a post delivering abroad relays it', () => {
+  it('reads a relayed scan without a place on its country\'s wall clock, and the delivering post\'s abroad on Sweden\'s', () => {
     const relayed = (country: string, eventTime: string, status = 'OTHER', eventDescription = 'The shipment item is under transportation.') =>
       ({ eventDescription, eventTime, status, location: { countryCode: country, locationType: 'UNDEF' } });
     const value = payload();
@@ -199,9 +199,13 @@ describe('PostNord direct tracking', () => {
       '2026-10-23T10:23:00+02:00',
     ]);
     expect(parsePostnord(value, NUMBER).last_update).toBe('2026-10-26T12:51:00+01:00');
-    // Germany's post, delivering there, relays its instants.
+    // Germany's post, delivering there, has its clock taken for Sweden's, which is the same.
     value.receiver.address.countryCode = 'DE';
     expect(clocks(parsePostnord(value, NUMBER))?.[0]).toBe('2026-10-26T12:51:00Z');
+    // China's, delivering there, has it taken the same way: 13:51 in China, seven hours before the label.
+    value.items[0].events.push(relayed('CN', '2026-10-26T12:51:00.000Z', 'STOPPED', 'The shipment item is being customs cleared by us.'));
+    value.receiver.address.countryCode = 'CN';
+    expect(clocks(parsePostnord(value, NUMBER))).toContain('2026-10-26T13:51:00+08:00');
     // Nothing tells a foreign post's side without a destination.
     delete value.receiver;
     expect(clocks(parsePostnord(value, NUMBER))?.at(-1)).toBe('2026-10-23T10:23:00Z');
