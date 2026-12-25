@@ -1159,6 +1159,7 @@ import { statusMap as shipglobalUs } from '../../carriers/shipglobal-us/status.j
 import { statusMap as royaleInternational } from '../../carriers/royale-international/status.js';
 import { statusMap as topdelivery } from '../../carriers/topdelivery/status.js';
 import { statusMap as jAndTBr } from '../../carriers/j-and-t-br/status.js';
+import { statusMap as jAndTMy } from '../../carriers/j-and-t-my/status.js';
 import { statusMap as zheldor } from '../../carriers/zheldor/status.js';
 import { statusMap as costcoLogistics } from '../../carriers/costco-logistics/status.js';
 import { statusMap as kargoturk } from '../../carriers/kargoturk/status.js';
@@ -2006,7 +2007,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   torbon,
   longtengus,
   yijiangky,
-  'j-and-t-br': jAndTBr,
+  'j-and-t-br': jAndTBr, 'j-and-t-my': jAndTMy,
   zheldor,
   'costco-logistics': costcoLogistics,
   'ftd-nz': ftdNz, 'benniao-express': benniaoExpress, 'best-freight-cn': bestFreightCn, lhtex, polonez, 'v-xpress': vXpress, airspeed, topdelivery, kargoturk, 'karibu-parcels': karibuParcels, tumaboda, expedico, 'professional-couriers': professionalCouriers, 'profit-fields': profitFields, 'lm-parcel': lmParcel, znlogic, 'freightways-global': freightwaysGlobal, 'fxdc-post': fxdcPost, 'frontier-ca': frontierCa, pdu,

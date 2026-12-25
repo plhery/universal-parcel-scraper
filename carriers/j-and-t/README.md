@@ -1,9 +1,9 @@
 # J&T Express
 
 Tracks J&T Express Indonesia waybills through the tracking router of its consumer app.
-The other J&T networks (Philippines, Malaysia, Thailand, Vietnam) have no direct lookup
-here. [J&T Express Singapore](../j-and-t-sg/README.md) has its own entry, and
-[J&T Cargo](../j-and-t-cargo/README.md) is a separate Indonesian network with its own site
+J&T's networks in the Philippines, Thailand and Vietnam have no direct lookup here.
+[J&T Express Malaysia](../j-and-t-my/README.md) and [J&T Express Singapore](../j-and-t-sg/README.md)
+have their own entries, and [J&T Cargo](../j-and-t-cargo/README.md) is a separate Indonesian network with its own site
 and carrier id.
 
 ## How it works
@@ -69,8 +69,8 @@ approval.
   answers such a number as unknown without a request.
 - The Indonesian website's tracker, `query/findTrack` on `jet.co.id/index/router/index.html`,
   asks for the recipient's phone digits, so only the app's router is read.
-- The Philippine router answers code `500` and the Malaysian one `490`; Thailand and
-  Vietnam need an account, and the websites ask for CAPTCHA or phone digits.
+- The Philippine router answers code `500`; Thailand and Vietnam need an account, and the
+  websites ask for CAPTCHA or phone digits.
 - Thailand's website, `jtexpress.co.th/service/track`, reads a waybill with
   `POST /api/v2/track/orderTrack` on `websiteapi.jtexpress.co.th/jts-tha-website-api`. Each
   request's `sign` header is the MD5 of its body and a constant in the page's script. That read

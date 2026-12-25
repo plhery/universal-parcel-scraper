@@ -1,0 +1,20 @@
+{
+  "carrier": "j-and-t-my",
+  "entries": [
+    {"wording": "Parcel Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "A scan's label. The sentence under it says J&T received the parcel."},
+    {"wording": "Package is received by J&T", "stage": "accepted", "language": "en", "confirmedBy": "live", "template": "received_by_carrier"},
+    {"wording": "Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Package is departing from 【…】", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_facility", "note": "The drop point or transit center stands in the brackets."},
+    {"wording": "Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At a drop point, the delivering one included."},
+    {"wording": "Arrival | GW", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An arrival at a gateway."},
+    {"wording": "Package is arrived to 【…】", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_facility", "note": "The drop point or transit center stands in the brackets."},
+    {"wording": "Delivery Scan", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"wording": "The package is out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery", "note": "J&T adds the courier's name, the result's courier_name, and the last digits of their phone."},
+    {"wording": "Parcel Signed", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Package is received by customer", "stage": "delivered", "language": "en", "confirmedBy": "live", "template": "delivered_to_recipient"},
+    {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "source", "note": "The page's script lights the first step of its progress bar for it."},
+    {"wording": "On Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "source", "note": "The page's script lights three steps of four for it."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "source", "note": "The page's script lights its whole progress bar for it."},
+    {"wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "source", "note": "The page's script lights its whole progress bar for it, as for a delivery: the sender has the parcel again."}
+  ]
+}

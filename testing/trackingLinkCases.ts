@@ -7601,6 +7601,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'indah-logistik': 'the resi page answers an unknown number with a generic internal server error page without the number, so only a real resi verifies the link',
   'integral-pack': 'the page looks the guide in its address up with its parts padded and IPE- before them, and leaves its search form as it was, without the guide or a notice, for one it does not know, so only a real guide verifies the link',
   'j-and-t': 'the Philippine page the link opens asks for a Tencent CAPTCHA before it looks a waybill up, and the adapter reads the Indonesian network instead',
+  'j-and-t-my': 'the tracker looks a waybill up only after its Tencent puzzle is solved, which the daily link check does not do; native retrieval solves it in a scoped browser helper',
   'j-and-t-cargo': 'headless Chrome receives the page frame without the tracking form, which a regular browser shows with the waybill filled in',
   'j-and-t-cn': 'the tracker asks for the last four digits of the recipient\'s or sender\'s phone before it looks a waybill up, so only a real parcel and its digits verify the link',
   'j-and-t-co': 'the tracker asks for the last four digits of the recipient\'s or sender\'s phone before it looks a waybill up, so only a real parcel and its digits verify the link',

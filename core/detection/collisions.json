@@ -9589,6 +9589,42 @@
     "reason": "jne numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
   },
   {
+    "shape": "Fifteen digits from 680",
+    "carriers": [
+      "brt",
+      "chronopost",
+      "dpd",
+      "dpd-de",
+      "dpd-uk",
+      "yunda",
+      "dpd-pt",
+      "ozon-logistics",
+      "dpd-at",
+      "j-and-t-my"
+    ],
+    "reason": "J&T Express Malaysia's own tracker answers fifteen digits from 680, and each of the other carriers prints any fifteen digits or DPD's; recognition asks BRT, DPD and Yunda in turn, and J&T Malaysia through the browser service once they have missed it. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+  },
+  {
+    "shape": "Twelve digits from 63 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "chilexpress",
+      "colis-prive",
+      "interrapidisimo",
+      "j-and-t",
+      "j-and-t-my",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "paquetexpress",
+      "sending",
+      "sf-express",
+      "sto",
+      "zto"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; J&T Express Malaysia takes the twelve digits that start with 63, as its own tracker's do. The number stays a low-confidence suggestion."
+  },
+  {
     "shape": "^\\d{12}$",
     "carriers": [
       "brt",

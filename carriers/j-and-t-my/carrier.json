@@ -1,0 +1,98 @@
+{
+  "id": "j-and-t-my",
+  "displayName": "J&T Express Malaysia",
+  "aliases": [
+    "J&T Express (MY)",
+    "J&T Express MY",
+    "J&T Malaysia",
+    "J&T (MY)"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#e60000"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "j-and-t-my",
+    "steps": [
+      "trawl"
+    ],
+    "browser": true,
+    "browserRecognition": {
+      "rank": 268,
+      "pattern": "^680\\d{12}$"
+    },
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.jtexpress.my/tracking/{trackingNumber}",
+    "searchUrl": "https://www.jtexpress.my/tracking",
+    "helpUrl": "https://www.jtexpress.my/faq",
+    "canaryUrl": "https://www.jtexpress.my/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "driver_name",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "driver_name"
+    ],
+    "discarded": [
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "signatory",
+      "recipient_name",
+      "recipient_address",
+      "sender_name",
+      "provider_code",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "jtexpress.my"
+      ],
+      "path": "^/tracking/([^/?#]+)/?$"
+    },
+    {
+      "domains": [
+        "jtexpress.my"
+      ],
+      "pathPattern": "^/track\\.php$",
+      "params": [
+        "awbs"
+      ]
+    }
+  ],
+  "detection": [
+    {
+      "id": "j-and-t-my-1",
+      "pattern": "^680\\d{12}$",
+      "confidence": "low"
+    },
+    {
+      "id": "j-and-t-my-2",
+      "pattern": "^63\\d{10}$",
+      "confidence": "low"
+    }
+  ]
+}

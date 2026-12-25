@@ -6568,7 +6568,6 @@
     "countries": [
       "PH",
       "ID",
-      "MY",
       "TH",
       "VN"
     ],
@@ -75151,6 +75150,60 @@
       {
         "pattern": "^JMX\\d{12}$",
         "confidence": "high"
+      }
+    ]
+  },
+  "j-and-t-my": {
+    "displayName": "J&T Express Malaysia",
+    "color": "#e60000",
+    "aliases": [
+      "J&T Express (MY)",
+      "J&T Express MY",
+      "J&T Malaysia",
+      "J&T (MY)"
+    ],
+    "countries": [
+      "MY"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kuala_Lumpur",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "j-and-t-my",
+      "browserRecognitionRank": 268,
+      "browserRecognitionPattern": "^680\\d{12}$",
+      "localClocks": true,
+      "browser": true
+    },
+    "canaryUrl": "https://www.jtexpress.my/tracking",
+    "trackingUrlTemplate": "https://www.jtexpress.my/tracking/{trackingNumber}",
+    "trackingSearchUrl": "https://www.jtexpress.my/tracking",
+    "helpUrl": "https://www.jtexpress.my/faq",
+    "linkRules": [
+      {
+        "domains": [
+          "jtexpress.my"
+        ],
+        "path": "^/tracking/([^/?#]+)/?$"
+      },
+      {
+        "domains": [
+          "jtexpress.my"
+        ],
+        "pathPattern": "^/track\\.php$",
+        "params": [
+          "awbs"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^680\\d{12}$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^63\\d{10}$",
+        "confidence": "low"
       }
     ]
   },

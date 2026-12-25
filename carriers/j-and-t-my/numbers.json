@@ -1,0 +1,99 @@
+{
+  "carrier": "j-and-t-my",
+  "records": [
+    {
+      "number": "632206827468",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/jtexpress-my/",
+        "date": "2026-12-25",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "j-and-t-my",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A shop-tracking service's page for J&T Express Malaysia gives it as its example. J&T Malaysia's own tracker answers it with its scans up to the delivery."
+    },
+    {
+      "number": "632204350376",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/jtexpress-my/",
+        "date": "2026-12-25",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "sf-express",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "j-and-t-my",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "The same page's example on another visit. J&T Malaysia's own tracker answers it with its way to Sarawak, whose gateway repeats its scans."
+    },
+    {
+      "number": "680999999999997",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-24",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "chronopost",
+          "brt",
+          "yunda",
+          "dpd-at",
+          "dpd-de",
+          "dpd-pt",
+          "dpd-uk",
+          "j-and-t-my",
+          "ozon-logistics"
+        ]
+      },
+      "note": "Made-up number in the shape of one J&T Express Malaysia's tracker returned with its scans: fifteen digits from 680. Its serial sits far beyond the range in use."
+    }
+  ]
+}
