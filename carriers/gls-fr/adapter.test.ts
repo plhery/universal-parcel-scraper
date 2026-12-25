@@ -563,10 +563,12 @@ describe('GLS France response normalization', () => {
 
   it("puts a scan at its depot's town, and leaves an unlisted depot and an instruction without a place", () => {
     const fixture = deliveredFixture();
-    fixture.evenements = [event('27 08:10', 'CON', 'CON', { codelieuEvenement: 'FR9900' }), event('28 21:10', 'EXP', 'EXP', { codelieuEvenement: 'FR0094' }),
+    fixture.evenements = [event('27 08:10', 'CON', 'CON', { codelieuEvenement: 'FR9900' }),
+      event('28 05:00', 'REC', 'REC', { codelieuEvenement: 'FR0076' }), event('28 21:10', 'EXP', 'EXP', { codelieuEvenement: 'FR0094' }),
       event('29 07:20', 'REC', 'ACT', { codelieuEvenement: 'FR0051' }), event('29 11:42', 'LIV', 'LIV', { codelieuEvenement: 'fr0a05' })];
     expect(parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER).events!.map(({ location, point }) => [location, point])).toEqual([
-      ['Gap', { latitude: 44.5645, longitude: 6.1035 }], [undefined, undefined], ['Fleury-Mérogis', { latitude: 48.643, longitude: 2.3892 }], [undefined, undefined],
+      ['Gap', { latitude: 44.5645, longitude: 6.1035 }], [undefined, undefined], ['Fleury-Mérogis', { latitude: 48.643, longitude: 2.3892 }],
+      ['Le Grand-Quevilly', { latitude: 49.401, longitude: 1.046 }], [undefined, undefined],
     ]);
   });
 
