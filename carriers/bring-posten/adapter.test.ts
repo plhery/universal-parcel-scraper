@@ -332,7 +332,14 @@ describe('Bring fields, pieces and causes', () => {
     expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Handed in after the deadline (The parcel was handed to Sam Sample)' });
     latest(value, { status: 'DEVIATION', lmCauseCode: '41' });
     expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Delayed (The parcel was handed to Sam Sample)' });
-    latest(value, { status: 'DEVIATION', lmCauseCode: '99' });
+    // Too late for the day's lorry: it goes with the next one, whatever the cause code.
+    const { description } = parcel(value).eventSet[0];
+    latest(value, { status: 'DEVIATION', lmCauseCode: '99',
+      description: 'Unfortunately, the consignment arrived too late at the terminal for further transportation. Will be forwarded at the earliest opportunity.' });
+    const late = parseBring(value, NUMBER);
+    expect(late).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'bring-posten', providerCode: 'DEVIATION', description: late.events![0]!.description! })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    latest(value, { status: 'DEVIATION', lmCauseCode: '99', description });
     expect(parseBring(value, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery exception (The parcel was handed to Sam Sample)' });
     latest(value, { status: 'CUSTOMS', lmCauseCode: '' });
     expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'customs' });

@@ -100,7 +100,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Cause code 41: delayed and forwarded with the first possible dispatch."
+      "note": "Cause code 41, delayed and forwarded with the first possible dispatch, or a sentence saying that the parcel arrived too late at the terminal."
     },
     {
       "code": "DELIVERY_CHANGED",

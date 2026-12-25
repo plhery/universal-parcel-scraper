@@ -24,12 +24,15 @@ const CAUSES = new Map([['28', 'Handed in after the deadline'], ['41', 'Delayed'
 /** The sentence of a letter given to the postman for the coming days: it is on no round yet. */
 const COMING_DAYS = /\bwill be delivered within the next few days\b/i;
 
+/** The sentence of a parcel that missed the day's lorry at a terminal: it goes with the next one, as a delayed parcel does. */
+const TOO_LATE_AT_TERMINAL = /\barrived too late at the terminal\b/i;
+
 export function bringStatus(code: string, cause = '', sentence = ''): ClassifiedStatus | undefined {
   if (code === 'TRANSPORT_TO_RECIPIENT' && COMING_DAYS.test(sentence)) return { status: 'in_transit', stage: 'in_transit' };
   // A parcel handed in after the day's deadline is accepted and leaves the next working day.
   if (code === 'DEVIATION' && cause === '28') return { status: 'in_transit', stage: 'accepted' };
   // A delayed parcel goes with the first possible dispatch.
-  if (code === 'DEVIATION' && cause === '41') return { status: 'in_transit', stage: 'in_transit' };
+  if (code === 'DEVIATION' && (cause === '41' || TOO_LATE_AT_TERMINAL.test(sentence))) return { status: 'in_transit', stage: 'in_transit' };
   return codes.get(code);
 }
 
@@ -67,8 +70,8 @@ const CAUSE_BY_WORDING = new Map([...CAUSES].map(([cause, wording]) => [normaliz
 
 /**
  * What the map says about one scan: its event code, as the parser reads it, with a deviation's
- * cause told by the label its wording starts with and a delivery due in the coming days by its sentence. The wording is ours, not Bring's, so a copy
- * without a code stays open.
+ * cause told by the label its wording starts with, and a delivery due in the coming days or a parcel too late at
+ * its terminal by the sentence. The wording is ours, not Bring's, so a copy without a code stays open.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? bringStatus(code, CAUSE_BY_WORDING.get(wording.replace(/ \(.*\)$/, '')), wording)?.stage : undefined),
