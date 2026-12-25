@@ -57,6 +57,12 @@ export const MANDAE_ORDER_LABELS: Readonly<Record<string, string>> = {
 const EVENTS = new Map(Object.entries(MANDAE_EVENTS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 const STATES = new Map(Object.entries(MANDAE_ORDER_STATES));
 
+// The scans Mandaê makes itself: the parcel's receipt and its hand-over to the partner carrier.
+const OWN = new Set(['Recebida na Mandaê', 'Encomenda encaminhada'].map(normalizeStatusWording));
+
+/** Whether a scan title is Mandaê's own, not a partner carrier's scan. */
+export const isMandaeOwnScan = (title: string): boolean => OWN.has(normalizeStatusWording(title));
+
 /** The stage the map gives a scan title, if it knows it. */
 export function mandaeEventStage(wording: string): Stage | undefined {
   return EVENTS.get(normalizeStatusWording(wording));

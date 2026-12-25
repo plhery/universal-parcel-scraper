@@ -75,7 +75,8 @@ describe('carrier.json', () => {
     // TNT gives instants, and the day of a French label announced without its hour.
     // OCA gives instants; only a collection still to be made has a day alone.
     // GLS gives instants, and the day of a record its service states at midnight.
-    const unflagged = ['amass', 'apd-parcel', 'asap-couriers', 'bfe-express', 'cathedis', 'cdek', 'dpd', 'exelot', 'fan-courier-international', 'fedex', 'fst-express', 'gls-ch', 'guatex', 'gzyl', 'iflow', 'kec-ecommerce', 'la-poste', 'lufthansa-cargo', 'max-pakket', 'neighbour-express', 'oca', 'postplus', 'raben', 'shipter', 'solitair', 'spaceship', 'tfmxpress', 'tnt', 'united-airlines-cargo', 'ups', 'usps', 'yanwen', 'yfhex', 'yuema-express'];
+    // Mandaê gives instants; a partner's scans whose clocks lost their hour have their day alone.
+    const unflagged = ['amass', 'apd-parcel', 'asap-couriers', 'bfe-express', 'cathedis', 'cdek', 'dpd', 'exelot', 'fan-courier-international', 'fedex', 'fst-express', 'gls-ch', 'guatex', 'gzyl', 'iflow', 'kec-ecommerce', 'la-poste', 'lufthansa-cargo', 'mandae', 'max-pakket', 'neighbour-express', 'oca', 'postplus', 'raben', 'shipter', 'solitair', 'spaceship', 'tfmxpress', 'tnt', 'united-airlines-cargo', 'ups', 'usps', 'yanwen', 'yfhex', 'yuema-express'];
     const writes = (folder: string) => readdirSync(path.join(carriersDirectory, folder))
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
       .some((file) => /[{ ,]local_time:/.test(readFileSync(path.join(carriersDirectory, folder, file), 'utf8')));

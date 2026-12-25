@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { MANDAE_ORDER_LABELS, mandaeOrderStage, mandaeStage } from './status.js';
+import { isMandaeOwnScan, MANDAE_ORDER_LABELS, mandaeOrderStage, mandaeStage } from './status.js';
 
 export const PROVIDER = 'Mandaê';
 
@@ -15,6 +15,11 @@ const MAX_SCANS = 500;
 const CODE = /^[A-Z0-9]{6,40}$/;
 const STATE = /^[A-Za-z]{1,40}$/;
 const ARRIVAL = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?(?:Z|[+-]\d{2}:\d{2})$/;
+// A partner's clock that lost its hour: a whole minute of the day's first hour, no higher than 23, as if the hour stood
+// in the minutes. Its day holds.
+const LOST_HOUR = /^(\d{4}-\d{2}-\d{2})T00:(?:[01]\d|2[0-3]):00(?:\.0+)?(?:Z|[+-]\d{2}:\d{2})$/;
+// Places such a scan after its day's timed ones, among which Mandaê's hand-over to the partner is.
+const LATE_IN_DAY_MS = 23 * 3_600_000;
 // The scan that hands the parcel over names the partner carrier and its code for it.
 const POSTED = /\bpostada via .{1,60}? com o código ([A-Z0-9-]{4,40})\.?\s*$/i;
 // Mandaê's stock sentences, which say again what the scan's title says or name the partner's code.
@@ -50,11 +55,18 @@ function partnerNote(sentence: string): string {
   return clean(STOCK.reduce((note, stock) => note.replace(stock, ' '), sentence), 300);
 }
 
-function scanOf(row: unknown): Scan {
+/** Whether every scan a partner made comes with a clock that lost its hour; Mandaê stamps its own to the second. */
+function lostHours(rows: readonly unknown[]): boolean {
+  const partners = rows.filter(row => isRecord(row) && typeof row.descricao === 'string' && !isMandaeOwnScan(row.descricao));
+  return partners.every(row => isRecord(row) && typeof row.dataHora === 'string' && LOST_HOUR.test(row.dataHora));
+}
+
+function scanOf(row: unknown, hourless: boolean): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Mandaê returned an invalid scan');
   const title = text(row, 'descricao', 200);
   if (!title) throw new SchemaError(PROVIDER, 'Mandaê returned a scan without a title');
-  const time = explicitOffsetTime(text(row, 'dataHora', 40));
+  const stamp = text(row, 'dataHora', 40), time = explicitOffsetTime(stamp);
+  const day = hourless ? LOST_HOUR.exec(stamp)?.[1] : undefined;
   if (!time) throw new SchemaError(PROVIDER, 'Mandaê returned an invalid scan time');
   const sentence = text(row, 'complemento', 500);
   const partnerCode = POSTED.exec(sentence)?.[1]?.toUpperCase().replaceAll('-', '');
@@ -64,13 +76,13 @@ function scanOf(row: unknown): Scan {
   // Some scans carry milliseconds; the second is what other sources give for the same scan.
   return {
     event: {
-      time: time.iso.replace(/\.\d+(?=[+-]|Z$)/, ''),
+      ...(day ? { local_time: day } : { time: time.iso.replace(/\.\d+(?=[+-]|Z$)/, '') }),
       // A title no rule reads stays alone, so that it is still read as the title it is.
       description: staged ? noted : title,
       ...(note && !staged ? { original_description: noted } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     },
-    timestamp: Math.floor(time.timestamp / 1000) * 1000,
+    timestamp: Math.floor(time.timestamp / 1000) * 1000 + (day ? LATE_IN_DAY_MS : 0),
     ...(partnerCode ? { partnerCode } : {}),
   };
 }
@@ -91,7 +103,8 @@ export function parseMandae(payload: unknown, rawNumber: string): CarrierResult 
   if (state && !STATE.test(state)) throw new SchemaError(PROVIDER, 'Mandaê returned an invalid order state');
   if (payload.historico.length > MAX_SCANS) throw new SchemaError(PROVIDER, 'Mandaê returned an oversized history');
 
-  const scans = payload.historico.map(scanOf);
+  const hourless = lostHours(payload.historico);
+  const scans = payload.historico.map(row => scanOf(row, hourless));
   if (own !== number && !scans.some(scan => scan.partnerCode === number)) {
     throw new IndeterminateError(PROVIDER, 'Mandaê answered with a record that names neither the code nor its partner\'s');
   }
@@ -119,7 +132,8 @@ export function parseMandae(payload: unknown, rawNumber: string): CarrierResult 
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: byState ? 'carrier_map' : scanned!.stage_source! } : {}),
     last_status_text: byState ? MANDAE_ORDER_LABELS[state] ?? state : latest.description!,
-    last_update: latest.time!,
+    last_update: latest.time ?? null,
+    ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     // The arrival day the store promised at the sale.
     expected_delivery: arrival && stage !== 'delivered' ? arrival : null,
     ...(own !== number ? { canonical_tracking_number: own } : {}),

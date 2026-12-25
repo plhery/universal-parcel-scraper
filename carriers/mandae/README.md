@@ -32,6 +32,8 @@ until delivery.
   ("postada via … com o código …"); asked by the partner code, Mandaê's own code is the canonical
   number.
 - A scan's instant keeps Rastreaê's offset and drops the milliseconds some scans carry.
+- A partner's scans can all come within a day's first 23 minutes, on whole minutes, even ahead of the
+  hand-over to that partner: their clocks lost the hour, so each keeps its day alone.
 - What the sentence beside a title adds follows the title in brackets, such as the partner's own
   words about the scan. Mandaê's stock sentences, which repeat the title, are left out. A title no
   rule reads stays alone, with the sentence in `original_description`.
