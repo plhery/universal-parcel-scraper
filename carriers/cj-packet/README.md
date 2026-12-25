@@ -45,8 +45,8 @@ Tracked through the lookup its tracking page makes.
   town's is kept.
 - The courier's lines can open with their place in brackets, which stands in for a missing
   location. A line keeps the courier's support contact and any phone number it gives, which its
-  stage is read without; e-mail addresses are taken out. A delivery keeps the person who signed for it, and the newest
-  that names them gives `signed_by`.
+  stage is read without; e-mail addresses are taken out. A delivery keeps the person who signed for it, who is
+  the delivered parcel's `signed_by` unless it has moved on since.
 - The courier's number comes from the reply's last-mile field, which the page labels "Last Mile
   Delivery Tracking Number". The courier is handed over when the reply names one the catalog
   knows and its rules fit that number. A USPS routing barcode gives its package identifier.

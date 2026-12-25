@@ -192,6 +192,14 @@ describe('CJ Packet HTTP adapter', () => {
     expect(result.signed_by).toBe('Sample Person');
     const unsigned = parseCjPacket(changed('delivered', (shipment) => { shipment.trackEvent[0]!.activity = 'Package delivered'; }), DELIVERED);
     expect(unsigned).not.toHaveProperty('signed_by');
+    // Nor does one the parcel has moved on from, whether it is on its way or delivered again without a name.
+    const then = (status: number, ...lines: string[]) => parseCjPacket(changed('delivered', (shipment) => {
+      shipment.status = status;
+      lines.forEach((activity, index) => shipment.trackEvent.unshift({ eventTime: `2026-05-14 0${index + 1}:05:10`, activity, location: 'SAMPLE CITY,US' }));
+    }), DELIVERED);
+    for (const moved of [then(4, 'Out for delivery'), then(7, 'Out for delivery', 'Package delivered'), then(6)]) expect(moved).not.toHaveProperty('signed_by');
+    // The line's own row of the same delivery leaves the name.
+    expect(then(7, 'Final delivery').signed_by).toBe('Sample Person');
     // A line left empty says nothing and is skipped.
     const empty = parseCjPacket(changed('delivered', (shipment) => { shipment.trackEvent[1]!.activity = '<br>'; }), DELIVERED);
     expect(empty.events).toHaveLength(11);

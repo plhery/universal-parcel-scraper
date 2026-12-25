@@ -22,6 +22,8 @@ const PLACE = /^\[([^\]]{1,120})\]\s*/;
 const EMAIL = /(?:\s+or\s+)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
 // Who took a delivered parcel, after the delivery's own words: "Package delivered, signed by Sample Person".
 const RECEIVER = /[,;:.\-–]\s*(?:signed(?: for)? by|signatory|received by|recibido por|entregado a)\b\s*:?\s*([^,;]+)/i;
+// The steps that move a parcel on from a delivery.
+const MOVES: ReadonlySet<string | undefined> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
 const MAX_SHIPMENTS = 50;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -172,15 +174,14 @@ export function parseCjPacket(payload: unknown, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'CJ Packet returned an oversized history');
   const seen = new Set<string>();
   const listed: CarrierEvent[] = [];
-  let signatory: string | undefined;
+  const signers = new Map<CarrierEvent, string>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'CJ Packet returned an invalid scan');
     const scan = projectRow(row);
     if (!scan || seen.has(scan.key)) continue;
     seen.add(scan.key);
     listed.push(scan.event);
-    // The newest delivery that names who took the parcel.
-    signatory ??= scan.signatory;
+    if (scan.signatory) signers.set(scan.event, scan.signatory);
   }
 
   const events = withoutStateCopies(listed);
@@ -214,6 +215,10 @@ export function parseCjPacket(payload: unknown, raw: string): CarrierResult {
   // A delivery's moment is its delivered scan's, when that scan has an offset;
   // the summary alone, or a wall clock, gives none.
   const deliveredAt = stage === 'delivered' && scanned?.stage === 'delivered' ? scanned.time : undefined;
+  // Who took the parcel: the newest delivery that names them, of its scans since the parcel last moved.
+  const deliveries = stage === 'delivered' ? events.slice(Math.max(0, events.findIndex((event) => event.stage === 'delivered'))) : [];
+  const moved = deliveries.findIndex((event) => MOVES.has(event.stage));
+  const signatory = deliveries.slice(0, moved < 0 ? undefined : moved).map((event) => signers.get(event)).find(Boolean);
   // A summary ahead of the scans says the status in its own words: the newest scan's would name an earlier step at
   // the summary's stage ("Order information has been received" as Dispatched).
   const said = summary && stage !== scanned?.stage ? text(shipment, 'statusDescription', 80) || summary.wording : newest.description!;
