@@ -12,6 +12,7 @@ import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
 import { normalizeSkypostalNumber, PROVIDER, readSkypostal, SKYPOSTAL_MAX_BYTES, skypostalSummaryNames } from './parser.js';
+import { PRINDEL_MAX_BYTES, prindelPageUrl, readPrindel } from './prindel.js';
 
 /** The gateway the tracking page on tracking.skypostal.com sends its sealed lookups to. */
 export const SKYPOSTAL_API = 'https://gtw.skypostal.com/api/secure';
@@ -30,6 +31,9 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const GATEWAY_REFUSAL = /^\s*\{\s*"statusCode"\s*:\s*403\b/;
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|<title>\s*Attention Required|captcha/i;
+// The numbers Prindel's page finds. The other layouts are of parcels to Brazil.
+const PRINDEL_NUMBER = /^SKAMZUS\d{10}$/;
+const PRINDEL_MS = 15_000;
 const SEALED = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+$/;
 
 const derive = promisify(pbkdf2);
@@ -169,13 +173,37 @@ export class SkypostalTracker {
       }
       throw new IndeterminateError(PROVIDER, 'SkyPostal answered for another shipment');
     };
-    // The gateway's firewall turns away a lookup without the page's Turnstile token; the page in the browser service earns one.
+    // The gateway's firewall turns away a lookup without the page's Turnstile token. Prindel's open page then shows a
+    // parcel it has in Colombia; for any other, the page in the browser service earns a token.
+    const challenged = (error: unknown) => carrierErrorKind(error) === 'challenge';
+    let turnedAway = false;
     return runSteps({ carrier: 'skypostal', budgetMs: context.budgetMs ?? (this.options.trawl ? 90_000 : 30_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, this.options.trawl ? Math.min(20_000, remainingMs) : remainingMs) },
-      { id: 'trawl', enabled: !!this.options.trawl, recovers: (error) => carrierErrorKind(error) === 'challenge',
+      { id: 'prindel', enabled: PRINDEL_NUMBER.test(number), recovers: challenged, run: async ({ signal, remainingMs, previousError }) => {
+        turnedAway = true;
+        try {
+          return await this.prindel(number, signal, this.options.trawl ? Math.min(PRINDEL_MS, remainingMs) : remainingMs);
+        } catch (error) {
+          // A parcel Prindel does not have, or no answer from its site, says nothing of SkyPostal's: the refusal stands.
+          if (['not_found', 'rate_limited', 'challenge'].includes(carrierErrorKind(error) ?? '')) throw previousError;
+          throw error;
+        }
+      } },
+      { id: 'trawl', enabled: !!this.options.trawl, recovers: (error) => turnedAway || challenged(error),
         run: ({ signal, remainingMs }) => this.browser(number, signal, remainingMs) },
     ]);
+  }
+
+  /** The parcel's steps in Colombia, from the page of the courier that delivers there. */
+  private async prindel(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+    const { response, bytes } = await fetchBounded(prindelPageUrl(number), { signal, headers: {
+      Accept: 'text/html', 'Accept-Language': 'es-CO,es;q=0.9', 'User-Agent': userAgentOf(this.options.userAgent),
+    } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: PRINDEL_MAX_BYTES, redirect: 'manual',
+      fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 403, 404, 410] });
+    if (response.status === 403) throw new ChallengeError(PROVIDER, 'Prindel refused the lookup', { status: 403 });
+    if (response.status !== 200) throw new TransportError(PROVIDER, 'Prindel\'s tracking page is unavailable', { status: response.status });
+    return readPrindel(decodeText(bytes), number);
   }
 
   /** `readPage`, unless the page's check refused the browser service's last reads. */
@@ -246,7 +274,7 @@ export const adapter: AdapterFactory = (environment) => {
   const tracker = new SkypostalTracker({ ...options, trawl: environment.trawl });
   const http = new SkypostalTracker(options);
   return {
-    id: 'skypostal', recordsSteps: true, steps: ['direct', 'trawl'],
+    id: 'skypostal', recordsSteps: true, steps: ['direct', 'prindel', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeFromLookup(() => http.fetch(number, context),
       () => accepted(() => normalizeSkypostalNumber(number))),

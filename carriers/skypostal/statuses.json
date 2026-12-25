@@ -50,6 +50,7 @@
     {"code": "OUC", "wording": "OUT OF CONTAINER", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The parcel taken out of its receptacle on the way."},
     {"code": "DBC", "wording": "DELAY BEYOND OUR CONTROL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A delay notice while the parcel moves on: still in transit.", "template": "delayed"},
     {"code": "OMH", "wording": "OUT OF MISC HOLD", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Released from a hold at the hub, minutes after its X-ray scan and before it is bagged for export: the parcel moves on."},
-    {"code": "CAC", "wording": "CLEARANCE AUTHORIZED BY CUSTOMS", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's customs releasing the parcel, days after CUSTOMS ENTRY: it moves on, as CUSTOMS CLEARED reads."}
+    {"code": "CAC", "wording": "CLEARANCE AUTHORIZED BY CUSTOMS", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination's customs releasing the parcel, days after CUSTOMS ENTRY: it moves on, as CUSTOMS CLEARED reads."},
+    {"wording": "Recogida en Aduanas", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "On Prindel's page alone: it takes the released parcel from Colombia's customs.", "template": "left_customs_warehouse"}
   ]
 }

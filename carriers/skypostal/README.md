@@ -14,8 +14,13 @@ on its tracker. Tracked through the lookup its tracking page makes.
    under half the id's MD5, and the lookup names the guest account the script uses for every
    visitor. It needs no cookie, session or browser. The reply is sealed the same way and holds
    the scans, newest first.
-2. `trawl`, after a challenge: the gateway's firewall turns away a lookup without the
-   `x-turnstile-token` header the page adds from its Turnstile widget. The browser service opens
+2. `prindel`, after a challenge: the gateway's firewall turns away a lookup without the
+   `x-turnstile-token` header the page adds from its Turnstile widget. Prindel, the courier that
+   clears and delivers SkyPostal's parcels in Colombia, finds them under the same `SKAMZUS` number on its
+   own page, `GET https://www.prindel.com.co/tracking/?code={number}`, whose HTML holds the steps with no
+   bot check. A number it does not have reads "GUIA NO ENCONTRADA", as every parcel to another country
+   and one still on its way to Colombia do: SkyPostal's refusal then stays the answer.
+3. `trawl`, when Prindel has no answer either: the browser service opens
    `tracking.skypostal.com/?trck_number={number}&lng_code=ENG`, presses Search once the widget holds
    a token and passes on the reply to that one lookup, opened and cut to the scans' fields
    ([helper](../../trawl/skypostal-browser.mjs)). When the scans leave the number unnamed, it waits
@@ -35,7 +40,7 @@ on its tracker. Tracked through the lookup its tracking page makes.
 - The gateway allows twenty lookups a minute from one address, then answers 429 with
   `Retry-After`. It answers a request it cannot open with its own 403 JSON, which the adapter
   reports as a changed reply; any other 403 is a challenge.
-- HTTP recognition makes the `direct` request only. Browser recognition opens the page through
+- HTTP recognition makes the `direct` and `prindel` requests only. Browser recognition opens the page through
   the `trawl` step, unless the `direct` request was throttled, refused the number or broke.
 
 ## Notes
@@ -53,6 +58,13 @@ on its tracker. Tracked through the lookup its tracking page makes.
   partner's.
 - Because of those twin feeds, a delivery stands over a later scan of an earlier stage. A later
   problem or return stands over the delivery.
+- SkyPostal's tracker relays Prindel's steps at the same second under codes and wordings of its own
+  (`Ingreso a CEDI` is `TTC`, `Salida a Ruta` is `OFD`), and the `prindel` step gives them those, so a step
+  read from both sites is one scan: `identity.ts` goes by its instant and code, since SkyPostal can name the
+  parcel's destination where Prindel names the town of the step. `Recogida en Aduanas`, Prindel taking the
+  released parcel from customs, is only on Prindel's page and keeps its words. Prindel's clocks are
+  Colombia's. Its page starts in Colombia, so the history is marked as part of a longer one, and the heading
+  above it, which can name a hold that no step tells, is not read.
 - The description is SkyPostal's English wording and the code stages it. `DTP`, the airline's
   handover to the ground operator at the destination airport, and `PRH`, a partner's transfer
   hub, read as a delivery and an acceptance by wording, so their codes decide. So does `UCL`, the

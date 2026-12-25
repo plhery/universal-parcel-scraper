@@ -14,6 +14,7 @@ import { createTracker } from '../../facade/index.js';
 import type { TrawlCapturedResponse, TrawlClient, TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { adapter, openSkypostalText, SKYPOSTAL_API, SkypostalTracker, sealSkypostalText, skypostalPageUrl, skypostalRequest } from './adapter.js';
 import { normalizeSkypostalNumber, readSkypostal, skypostalSummaryNames } from './parser.js';
+import { prindelPageUrl } from './prindel.js';
 import { skypostalStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -46,7 +47,11 @@ const sealed = async (body: unknown, init: ResponseInit = {}) => new Response(JS
   { ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });
 const plain = (body: string, init: ResponseInit = {}) => new Response(body, init);
 const opened = async (init: RequestInit | undefined) => JSON.parse(await openSkypostalText(JSON.parse(String(init?.body)).payload)) as Row;
-const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+// Prindel's page, asked once the firewall turned a lookup away, does not know these parcels (prindel.test.ts).
+const unknownToPrindel = readFileSync(new URL('./fixtures/prindel-unknown.html', import.meta.url), 'utf8');
+const apartFromPrindel = (fetcher: typeof fetch): typeof fetch => async (url, init) => (String(url).startsWith('https://www.prindel.com.co/')
+  ? plain(unknownToPrindel) : fetcher(url, init));
+const carrier = (fetcher: typeof fetch) => adapter({ fetcher: apartFromPrindel(fetcher), recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('SkyPostal sealed lookup', () => {
   it('seals one lookup for the whole number in capitals as the page does, through the supplied transport', async () => {
@@ -401,7 +406,7 @@ describe('SkyPostal browser recovery', () => {
     const page: TrawlScrapeResponse = { url, html: '', cookies: [], userAgent: null, tier: 3, statusCode: 200, capturedResponses: rows ?? [row],
       raw: { timings } };
     const scrape = vi.fn().mockResolvedValue(page);
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => plain(firewall, { status: 403, headers: { 'Content-Type': 'text/html' } }));
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(apartFromPrindel(async () => plain(firewall, { status: 403, headers: { 'Content-Type': 'text/html' } })));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     const instance = adapter({ fetcher, recorder, env: {}, trawl: { scrape } as unknown as TrawlClient, browserExecutablePath: null });
     return { instance, fetcher, scrape, page, row, recorder };
@@ -409,7 +414,8 @@ describe('SkyPostal browser recovery', () => {
   it('recovers a lookup the firewall turned away through the page, while HTTP recognition stays without the browser', async () => {
     const f = setup();
     await expect(f.instance.track({ number: DELIVERED })).resolves.toMatchObject({ current_stage: 'delivered' });
-    expect(f.fetcher).toHaveBeenCalledOnce(); expect(f.scrape).toHaveBeenCalledOnce();
+    expect(f.fetcher.mock.calls.map(([url]) => String(url))).toEqual([SKYPOSTAL_API, prindelPageUrl(DELIVERED)]);
+    expect(f.scrape).toHaveBeenCalledOnce();
     expect(f.scrape).toHaveBeenCalledWith(expect.objectContaining({ url: f.page.url, skipHttp: true, maxTier: 3, captureResponses: [SKYPOSTAL_API] }),
       expect.objectContaining({ signal: expect.any(AbortSignal), requireSolved: false, fetcher: f.fetcher, captureWindow: 'last' }));
     expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', fallbackReason: 'challenge', outcome: 'ok' }));
@@ -516,7 +522,8 @@ describe('SkyPostal numbers', () => {
 
 describe('SkyPostal status vocabulary', () => {
   it('records every code the map knows with the stage it gives, and the codes it leaves out on purpose', () => {
-    for (const entry of statuses.entries as { code: string; wording: string; stage?: string }[]) {
+    // Prindel's own steps have no code (prindel.test.ts).
+    for (const entry of (statuses.entries as { code: string; wording: string; stage?: string }[]).filter(({ code }) => code)) {
       if (!entry.stage) {
         expect(skypostalStage(entry.code, entry.wording), entry.code).toBeNull();
         expect(statusMapAnswer({ carrier: 'skypostal', providerCode: entry.code, description: entry.wording }), entry.code)
