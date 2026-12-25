@@ -2647,7 +2647,41 @@ export function placesForEvents(
     const town = townAtPoint(point, place?.precision === 'country' ? [place.country] : place ? base : known);
     return town ?? place;
   });
-  if (!stages.length) return places;
+  if (!stages.length) return oneName(data, places);
   const away = awayScans(places, stages, times, destinationCountry, carriers.some(chinaBased));
-  return places.map((place, index) => away.has(index) ? null : place);
+  return oneName(data, places.map((place, index) => away.has(index) ? null : place));
+}
+
+/**
+ * One name for each town of a parcel, which a map would draw twice under two: of the spellings of one name, "Goiânia" and
+ * "Goiania", and of the names of one point, "Warsaw" and "Warszawa", the gazetteer's own, then the one with its accents and
+ * capitals, then the one most scans have.
+ */
+function oneName(data: Gazetteer, places: (EventPlace | null)[]): (EventPlace | null)[] {
+  if (new Set(places.map((place) => place?.precision === 'city' ? place.name : '')).size < 2) return places;
+  const rank = (place: EventPlace) => [
+    candidates(data, nameKey(place.name), []).some((town) => !town.hub && !town.alternate && town.country === place.country
+      && distanceKm(town.latitude, town.longitude, place.latitude, place.longitude) <= PART_OF_NAME_KM) ? 1 : 0,
+    place.name.match(/[^\P{L}A-Za-z]/gu)?.length ?? 0,
+    /\p{Ll}\p{Lu}|(?:^|[\s-])\p{Ll}{4}/u.test(place.name) ? 0 : 1,
+    places.filter((other) => other?.name === place.name).length,
+  ];
+  const rename = (list: (EventPlace | null)[], group: (place: EventPlace) => string, near: number) => {
+    const groups = new Map<string, EventPlace[]>();
+    for (const place of list) {
+      const towns = place?.precision === 'city' ? groups.get(group(place)) : null;
+      if (towns && !towns.some(({ name }) => name === place!.name)) towns.push(place!);
+      else if (place?.precision === 'city' && group(place) && !towns) groups.set(group(place), [place]);
+    }
+    return list.map((place) => {
+      if (place?.precision !== 'city') return place;
+      const named = (groups.get(group(place)) ?? []).filter((other) => distanceKm(place.latitude, place.longitude, other.latitude, other.longitude) <= near);
+      if (named.length < 2) return place;
+      const { name } = named.map((other) => ({ name: other.name, rank: rank(other) }))
+        .reduce((best, other) => (other.rank.map((value, index) => value - best.rank[index]!).find(Boolean) ?? 0) > 0 ? other : best);
+      return name === place.name ? place : { ...place, name };
+    });
+  };
+  const spelled = rename(places, ({ country, name }) => `${country} ${nameKey(name).replaceAll(' ', '')}`, PART_OF_NAME_KM);
+  return rename(spelled, ({ country, latitude, longitude, site }) => site ? '' : `${country} ${latitude} ${longitude}`, 0);
 }

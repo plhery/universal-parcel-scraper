@@ -1633,6 +1633,18 @@ describe('placesForEvents', () => {
     expect(towns(['TORONTO, ON', 'VANCOUVER, BC', 'RICHMOND, BC'], ['-04:00', '-07:00', '-04:00'])?.[2]).toEqual(['America/Vancouver', -123]);
   });
 
+  it('gives a town one name on a parcel, however its scans spell it', () => {
+    expect(route(['Aparecida de Goiania - GO', 'Aparecida de Goiânia - GO', 'APARECIDA DE GOIANIA - GO'], { destinationCountry: 'BR' }))
+      .toEqual(Array(3).fill('Aparecida de Goiânia, BR'));
+    expect(route(['Bogota, Colombia', 'Bogotá, Colombia'])).toEqual(['Bogotá, CO', 'Bogotá, CO']);
+    // Two names of one town: the gazetteer's.
+    expect(route(['Warsaw, PL', 'Warszawa, PL', 'Warszawa, PL'])).toEqual(Array(3).fill('Warsaw, PL'));
+    expect(route(['ShenZhen, CN', 'ShenZhen, CN', 'SHENZHEN, CN'])).toEqual(Array(3).fill('Shenzhen, CN'));
+    expect(route(['Warszawa, PL', 'Warszawa, PL'])).toEqual(Array(2).fill('Warszawa, PL'));
+    // Two towns of one name each keep theirs.
+    expect(route(['Neuenstein, Germany', 'Öhringen, Germany'])).toEqual(['Neuenstein, DE', 'Öhringen, DE']);
+  });
+
   it("reads a town in a shop's name only near the towns around it", () => {
     expect(route(['Milano', 'STAZIONE DI SERVIZIO TAMOIL'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Milano, IT', null]);
     expect(route(['Milano', 'BAR VITERBO'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Milano, IT', null]);
