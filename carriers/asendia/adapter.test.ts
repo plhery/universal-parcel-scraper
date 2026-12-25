@@ -262,7 +262,9 @@ describe('Asendia A1 reply projection', () => {
     expect(stageOf('10')).toBe('in_transit');
     expect(stageOf('B1')).toBeUndefined();
     expect(stageOf('2')).toBe('accepted');
-    expect(result.events?.at(-1)).toMatchObject({ provider_code: 'MA', time: '2026-03-27T00:00:00Z' });
+    // USPS dates its notice of the label by the day alone, which A1 gives as midnight.
+    expect(result.events?.at(-1)).toMatchObject({ provider_code: 'MA', local_time: '2026-03-27' });
+    expect(result.events?.at(-1)).not.toHaveProperty('time');
   });
 
   it("reads USPS's relayed clocks as the facility's local time, and its label rows and Asendia's own scans as labelled", () => {
@@ -283,7 +285,7 @@ describe('Asendia A1 reply projection', () => {
       ['OA', 'local 2026-03-31T04:07:00'],
       ['1', '2026-03-28T00:35:48.943Z'],
       ['GX', '2026-03-28T00:35:00Z'],
-      ['MA', '2026-03-27T00:00:00Z'],
+      ['MA', 'local 2026-03-27'],
     ]);
   });
 

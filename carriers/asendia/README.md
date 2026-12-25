@@ -93,7 +93,8 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
 - USPS's relayed scans (`USPS TrackV2 API`) carry the facility's wall clock labelled UTC: a scan in
   Los Angeles came at the minute of USPS's own row of it, eight hours early. They are read on the
   clock of the state they name; one abroad or without a place keeps a `local_time`. USPS's label rows
-  there are Asendia's own data and stay on UTC.
+  there are Asendia's own data and stay on UTC, but its notice of the label, which USPS dates by
+  the day alone and A1 as that day's midnight, keeps the day.
 - An A1 scan without an explicit offset is dropped.
 - `AS` + 9 digits + `US` needs no S10 checksum: a real A1 number fails it. The generic postal
   rule excludes this shape.
@@ -145,7 +146,7 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   too: A1 has listed scans in California hours before they would have happened on California's
   clock. The check-in `FullTrack API` relays from there takes the first one's digits for local time
   and comes seven or eight hours after it, and UPU's posting has the same digits as a local time.
-  Offsets are kept as sent. USPS pre-shipment scans are date-only and arrive as midnight UTC.
+  Offsets are kept as sent.
 - A structural change to `main.js` fails as schema drift.
 
 ## Testing

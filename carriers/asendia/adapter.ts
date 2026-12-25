@@ -237,10 +237,12 @@ interface ParsedEvent {
  * their scans carry the wall clock their own trackers show, the scan's local
  * time, labelled UTC. DAI Post's are read as its adapter reads them, in the
  * scan country's zone or kept local, and USPS's on the clock of the state they
- * name, or kept local. USPS's label rows are Asendia's own data, on UTC.
+ * name, or kept local. USPS's label rows are Asendia's own data, on UTC, or
+ * the notice of one, which USPS dates by its day alone and A1 as that day's midnight.
  */
 function eventClock(raw: JsonObject, labelled: ParsedTime, source: string, code: string, registered: boolean): (Pick<CarrierEvent, 'time'> & { local_time?: string }) | null {
   const feed = comparableText(source);
+  if (feed === USPS_SOURCE && registered && labelled.iso.endsWith('T00:00:00Z')) return { local_time: labelled.iso.slice(0, 10) };
   if (!(feed === DAI_SOURCE || (feed === USPS_SOURCE && !registered)) || !labelled.iso.endsWith('Z')) return { time: labelled.iso };
   const details = record(raw.eventLocationDetails);
   const country = clean(details.countryIso2, 2).toUpperCase();
