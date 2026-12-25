@@ -114,9 +114,12 @@ describe('PDU guest adapter', () => {
     ]);
     expect(failed.events![0]).toMatchObject({ time: '2026-03-17T15:01:00-06:00', provider_code: 'DELIVERY_EXCEPTION' });
     expect(failed.events![0]!.location).toBeUndefined();
-    // The cancellation after a failed round stays under the state PDU files it in.
+    // The cancellation after a failed round ends the rounds, whatever state PDU files it in: the parcel goes back.
     const cancelled = parsePdu(reply('TRANSIT', [scan('TRANSIT', 'CANCEL', '2026-03-17 21:00:00'), ...history]), NUMBER);
-    expect(cancelled).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Delivery cancelled' });
+    expect(cancelled).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery cancelled' });
+    const returned = parsePdu(reply('RETURNED', [scan('RETURNED', 'RETURN', '2026-03-20 10:00:00'), ...history]), NUMBER);
+    expect(returned).toMatchObject({ current_stage: 'returned', last_status_text: 'Returned' });
+    expect(returned.events![0]).toMatchObject({ description: 'Returned', original_description: 'RETURN', stage: 'returned' });
     // A problem the parcel's state names, under a scan that is no failed attempt, still decides.
     expect(parsePdu(reply('DELIVERY_EXCEPTION', history.slice(1)), NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery Exception' });
     // Rows stored under the bare codes read so too.
@@ -134,6 +137,8 @@ describe('PDU guest adapter', () => {
     expect(policy?.matches?.(round, round)).toBe(true);
     expect(policy?.matches?.(round, { ...round, description: 'INROUTE', providerCode: 'TRANSIT' })).toBe(false);
     expect(policy?.matches?.(round, { ...round, description: 'INMOOVIN' })).toBe(false);
+    const back = { stage: 'returned', description: 'Returned', location: '', providerCode: 'RETURNED' };
+    expect(policy?.matches?.(back, { ...back, description: 'RETURN' })).toBe(true);
     expect(policy?.matches?.(round, { ...round, description: 'INROUTE', location: 'Example' })).toBe(false);
   });
 

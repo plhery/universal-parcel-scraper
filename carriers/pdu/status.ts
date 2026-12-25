@@ -50,7 +50,8 @@ interface BareCode {
  * The codes PDU passes on bare, with no wording, from Moovin, its last mile in Costa Rica, whose code for
  * its hub names it (`INMOOVIN`). A round (`INROUTE`, under `DELIVERY`) ends in a failed attempt (`FAILED`,
  * under `DELIVERY_EXCEPTION`), and the parcel goes back to the hub for the next one. `COORDINATE` comes
- * between the round and its failure and `CANCEL` after it, both under `TRANSIT`, whose stage they keep.
+ * between the round and its failure, under `TRANSIT`, whose stage it keeps. `CANCEL`, under `TRANSIT` too, ends the
+ * rounds: no hub scan follows it, and the parcel goes back to its sender (`RETURN`, under `RETURNED`).
  * The round's wording is not the `DELIVERY` state's label, which stays in transit.
  */
 const BARE_CODES: ReadonlyMap<string, BareCode> = new Map<string, BareCode>([
@@ -64,7 +65,8 @@ const BARE_CODES: ReadonlyMap<string, BareCode> = new Map<string, BareCode>([
   ['INROUTE', { wording: 'Out for delivery with the courier', stage: 'out_for_delivery' }],
   ['COORDINATE', { wording: 'Delivery being arranged' }],
   ['FAILED', { wording: 'Delivery attempt failed', stage: 'failed_attempt' }],
-  ['CANCEL', { wording: 'Delivery cancelled' }],
+  ['CANCEL', { wording: 'Delivery cancelled', stage: 'exception' }],
+  ['RETURN', { wording: 'Returned' }],
 ]);
 
 /** The bare code a scan is written as, with its wording and stage, or undefined for any other text. */
