@@ -103,6 +103,16 @@ export function isDhlExpressNotice(description: string): boolean {
 type Checkpoint = { description?: string; stage?: string; stage_source?: string; time?: string; local_time?: string };
 
 /**
+ * The country a shipment goes to by its clearance notes, which only the destination's facilities write: undefined
+ * without a note, or when the notes name several countries or one this knows no code of.
+ */
+export function clearanceDestination(events: ReadonlyArray<{ description?: string; location?: string }>): string | undefined {
+  const [country, ...others] = new Set(events.flatMap(({ description, location }) =>
+    isDhlExpressClearanceAhead(description ?? '') ? [facilityCountry(location)] : []));
+  return country && !others.length && /^[A-Z]{2}$/.test(country) ? country : undefined;
+}
+
+/**
  * Events newest first by their instants, as DHL can list them by each facility's wall clock: a scan abroad then stands
  * among those of hours before or after it, and a note that keeps the stage before it would take the wrong one. Scans of
  * one instant keep DHL's order, and so does the whole history when one has no instant.

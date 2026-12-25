@@ -16,7 +16,7 @@ import { DhlTrackingApi, isMissingShipment } from './api.js';
 import { facilityZone } from './clock.js';
 import { DHL_EXPRESS_LANGUAGES, dhlExpressWorded } from './language.js';
 import { DhlMobileApi, MobilePacedError } from './mobile.js';
-import { dhlExpressStage, inTimeOrder, isDhlExpressNotice, isDhlExpressPieceDelivery, isPiecesHeadline, withCustomsHolds, withPayments, withPieceDeliveries, withReturnDeliveries } from './status.js';
+import { clearanceDestination, dhlExpressStage, inTimeOrder, isDhlExpressNotice, isDhlExpressPieceDelivery, isPiecesHeadline, withCustomsHolds, withPayments, withPieceDeliveries, withReturnDeliveries } from './status.js';
 
 const PROVIDER = 'DHL Express';
 const BROWSER_API = 'https://www.dhl.com/utapi';
@@ -124,6 +124,12 @@ function estimatedDay(value: unknown): string | null {
   return match && DateTime.fromISO(match[1]!).isValid ? match[1]! : null;
 }
 
+/** The consignee's country, by its code where the reply has one, else by the shipment's clearance notes. */
+function destinationCountry(code: unknown, events: readonly CarrierEvent[]): Pick<CarrierResult, 'destination_country'> {
+  const country = typeof code === 'string' && /^[A-Z]{2}$/.test(code) ? code : clearanceDestination(events);
+  return country ? { destination_country: country } : {};
+}
+
 function unifiedResult(shipment: Record<string, unknown>): CarrierResult {
   if (!Array.isArray(shipment.events) || shipment.events.length > 1000) throw new SchemaError(PROVIDER, 'DHL returned invalid events');
   if (!shipment.events.length) throw new IndeterminateError(PROVIDER, 'DHL has no shipment activity');
@@ -158,7 +164,7 @@ function unifiedResult(shipment: Record<string, unknown>): CarrierResult {
     last_status_text: current.description, last_update: current.time ?? null, expected_delivery: expected, events,
     ...(consignee ? { receiver_name: consignee } : {}),
     ...(street ? { receiver_address: [street, town].filter(Boolean).join('\n') } : {}),
-    ...(typeof destination.countryCode === 'string' && /^[A-Z]{2}$/.test(destination.countryCode) ? { destination_country: destination.countryCode } : {}) };
+    ...destinationCountry(destination.countryCode, events) };
 }
 
 /**
@@ -247,8 +253,7 @@ export function parse(payload: unknown, raw: string): CarrierResult {
     expected_delivery: ['delivered', 'returned'].includes(current.stage!) || current.return_state ? null : estimate,
     ...(!estimate && clean(shipment.eddDate) ? unreadEstimates({ eddDate: shipment.eddDate, eddTime: shipment.eddTime }) : {}),
     ...(signatory ? { signed_by: signatory } : {}), events,
-    ...(typeof shipment.consigneeCountryCode === 'string' && /^[A-Z]{2}$/.test(shipment.consigneeCountryCode)
-      ? { destination_country: shipment.consigneeCountryCode } : {}) };
+    ...destinationCountry(shipment.consigneeCountryCode, events) };
 }
 
 /** Guest mobile history has facility-local clocks and orders scans by counter. */

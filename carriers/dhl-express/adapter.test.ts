@@ -317,6 +317,28 @@ describe('DHL Express projection', () => {
     expect(statusMapAnswer({ carrier: 'dhl-express', providerCode: null, description: ahead }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
+  it('names the destination by the clearance notes, which only its facilities write, when DHL gives no code', () => {
+    const ahead = 'Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.';
+    const destination = (...notes: string[]) => {
+      const web = payload();
+      delete (web.results[0] as { consigneeCountryCode?: string }).consigneeCountryCode;
+      web.results[0]!.checkpoints = [
+        ...notes.map((location, index) => ({ description: ahead, date: 'Tuesday, October 06, 2026', time: `17:${40 - index}`, location })),
+        { description: 'Shipment picked up', date: 'Monday, October 05, 2026', time: '03:26', location: 'EXAMPLE TOWN - GERMANY' },
+      ];
+      return parse(web, number).destination_country;
+    };
+    expect(destination('EXAMPLE CITY - AUSTRALIA', 'EXAMPLE TOWN - AUSTRALIA')).toBe('AU');
+    expect(destination('EXAMPLE HUB - Ohio - USA')).toBe('US');
+    expect(destination('EXAMPLE CITY - HONG KONG SAR, CHINA')).toBe('HK');
+    for (const notes of [[], ['EXAMPLE CITY - SAMPLELAND'], ['EXAMPLE CITY - FRANCE', 'EXAMPLE CITY - SPAIN']]) expect(destination(...notes)).toBeUndefined();
+    const unified = unifiedPayload(), [, , pickup] = unified.shipments[0]!.events;
+    unified.shipments[0]!.events = [{ ...pickup!, description: ahead, status: 'RR', location: { address: { addressLocality: 'EXAMPLE CITY - PORTUGAL', streetAddress: 'EXAMPLE CITY - PORTUGAL' } } }, pickup!];
+    // DHL's own code comes first.
+    expect(parseUnified(unified, number).destination_country).toBe('CA');
+    Object.assign(unified.shipments[0]!, { destination: {} });
+    expect(parseUnified(unified, number).destination_country).toBe('PT');
+  });
   it('dates a scan where its location settles the facility zone', () => {
     const clock = (location: string, date = 'Monday, October 05, 2026') => {
       const data = payload();

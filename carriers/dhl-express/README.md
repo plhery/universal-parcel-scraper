@@ -170,7 +170,8 @@ beside it with the courier out again, or the shipment moving, after them is the 
 those pieces: it keeps that stage too, and the newest scan is where the shipment stands,
 although DHL's headline stays "Delivered". So does the
 note that the clearance "may start while the shipment is in transit to the destination",
-which DHL writes at the destination's facilities from the pickup on. A hold
+which DHL writes at the destination's facilities from the pickup on: where no reply gives the
+consignee's country code, the note's facility names `destination_country`. A hold
 written in the same minute as a "Clearance Event", a pair DHL repeats each day the
 parcel waits in clearance, is that customs hold; one in the same minute as "Scheduled to
 depart on the next planned movement" is that routine wait, in transit; a hold alone is a
