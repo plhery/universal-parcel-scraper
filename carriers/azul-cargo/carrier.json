@@ -31,7 +31,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivery_note",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://www.azullogistica.com.br/Rastreio/Rastrear?awb={trackingNumber}",
@@ -49,7 +51,9 @@
       "parcel_count",
       "origin",
       "destination",
-      "progress_rail"
+      "progress_rail",
+      "delivery_note",
+      "recipient_name"
     ],
     "scraped": [
       "status",
@@ -59,7 +63,9 @@
       "signatory",
       "weight",
       "service_name",
-      "progress_rail"
+      "progress_rail",
+      "delivery_note",
+      "recipient_name"
     ],
     "discarded": [
       "parcel_count",
@@ -68,7 +74,6 @@
     ],
     "unavailable": [
       "offset_timestamps",
-      "recipient_name",
       "recipient_address",
       "sender_name",
       "proof_of_delivery"
