@@ -3,6 +3,7 @@ import type { AnyNode } from 'domhandler';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -168,7 +169,7 @@ export function parseAzulCargo(html: string, raw: string, now = Date.now()): Car
     expected_delivery: !finished && due?.isValid ? due.toISODate() : null,
     ...(service ? { service_name: service } : {}),
     ...(weight !== null && weight > 0 ? { weight_kg: weight } : {}),
-    ...(signedBy ? { signed_by: signedBy } : {}),
+    ...signerOrSpot(signedBy),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}),
   };
 }

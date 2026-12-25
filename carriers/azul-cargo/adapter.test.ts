@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AzulCargoTracker, azulCargoTrackingUrl, normalizeAzulCargoNumber, parseAzulCargo } from './adapter.js';
 
 // Synthetic AWB, names and terminals, laid out as the tracker's share link renders a card.
@@ -75,6 +76,15 @@ describe('Azul Cargo Express tracking page', () => {
     ]);
     expect(result.events?.every(event => !event.time)).toBe(true);
     expect(JSON.stringify(result.events)).not.toContain('EXEMPLO');
+    expect(viewerText(result)).not.toContain('EXEMPLO DESTINATARIO');
+  });
+
+  it('reads a front desk that took the parcel as where it was left, not as a person', () => {
+    const [delivery, ...before] = DELIVERED;
+    const left = parseAzulCargo(page(card({ scans: [{ ...delivery!, lines: ['Recebido por: Portaria '] }, ...before] })), NUMBER, NOW);
+    expect(left).toMatchObject({ current_stage: 'delivered', delivery_note: 'Portaria' });
+    expect(left).not.toHaveProperty('signed_by');
+    expect(viewerText(left)).not.toContain('Portaria');
   });
 
   it('keeps the phase as the current stage and the forecast while the parcel travels', () => {
