@@ -319,6 +319,20 @@ describe('Delhivery direct tracking', () => {
     expect(snapshot.events?.[0]).toMatchObject({ description: 'DELIVERED (Private instruction)', time: '2026-03-04T10:00:00+05:30', stage: 'delivered', summary_snapshot: true });
     expect(snapshot.delivered_at).toBe('2026-03-04T10:00:00+05:30');
   });
+  it('names the courier of the round the parcel is on, not of one before it', () => {
+    const read = (status: string, ...scans: [string, string, string?][]) => {
+      const value = payload();
+      Object.assign(value.data[0], { currentTrackIndex: 0, trackingStates: [{ label: 'On the Way', scans: scans.map(([scan, at, name]) => ({ scan, scanDateTime: `2026-01-0${at}`,
+        ...(name ? { scanNslRemark: `Our executive ${name} is on their way to deliver your package` } : {}) })) }] });
+      value.data[0].status = { ...value.data[0].status, status, statusDateTime: `2026-01-0${scans[0]![1]}`, instructions: '' };
+      return parseDelhivery(value, NUMBER).courier_name;
+    };
+    const first: [string, string, string] = ['Dispatched', '2T09:00:00', 'Asha Sample'];
+    expect(read('Dispatched', first)).toBe('Asha Sample');
+    expect(read('In Transit', ['In Transit', '2T21:00:00'], first)).toBeUndefined();
+    expect(read('Dispatched', ['Dispatched', '3T09:00:00', 'Ravi Sample'], ['In Transit', '2T21:00:00'], first)).toBe('Ravi Sample');
+    expect(read('Dispatched', ['Dispatched', '3T09:00:00'], ['In Transit', '2T21:00:00'], first)).toBeUndefined();
+  });
   it('gives the town of a reply that names no street, and none on a customer\'s own return', () => {
     const read = (change: Record<string, unknown>) => parseDelhivery({ ...payload(), data: [{ ...payload().data[0], ...change }] }, NUMBER);
     const town = { city: 'EXAMPLETOWN', pincode: '100001', state: 'Example State' };

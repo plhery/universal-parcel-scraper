@@ -1,5 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove, type NamedCourier } from '../../core/result/courier.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -76,7 +77,7 @@ export function parseBoxinda(html: string, raw: string, readAt = Date.now()): Ca
   const seen = new Set<string>();
   const read: Read[] = [];
   let address: string | undefined;
-  let driver: RegExpExecArray | null = null;
+  const drivers = new Map<CarrierEvent, NamedCourier>();
   for (const [index, item] of items.entries()) {
     const row = ROW.exec(item);
     if (!row) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
@@ -86,7 +87,6 @@ export function parseBoxinda(html: string, raw: string, readAt = Date.now()): Ca
     const checked = isoTime(local, 'UTC');
     if (!checked || checked.iso.slice(0, 19) !== local) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
     address = ADDRESS.exec(text)?.[1] ?? address;
-    driver = DRIVER.exec(text) ?? driver;
     const kept = boxindaText(text);
     const description = `【${label.trim()}】${kept}`.slice(0, 300);
     const key = JSON.stringify([local, description]);
@@ -94,11 +94,14 @@ export function parseBoxinda(html: string, raw: string, readAt = Date.now()): Ca
     seen.add(key);
     const staged = boxindaStage(label.trim(), description);
     const instant = isoTime(local, BOXINDA_ZONE);
-    read.push({ local, tie: index, event: {
+    const event = {
       ...(instant && instant.timestamp <= readAt + CLOCK_SKEW_MS ? { time: instant.iso, time_zone: BOXINDA_ZONE, time_zone_basis: 'carrier' as const } : {}),
       local_time: local, description, provider_code: label.trim(),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    read.push({ local, tie: index, event });
+    const driver = DRIVER.exec(text);
+    if (driver) drivers.set(event, { name: driver[1]!, phone: driver[2]! });
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   // The rows run oldest first; equal clocks keep the later row first.
@@ -114,7 +117,7 @@ export function parseBoxinda(html: string, raw: string, readAt = Date.now()): Ca
     last_update_local: latest.local_time,
     expected_delivery: null,
     ...(address ? { receiver_address: address } : {}),
-    ...(driver ? { courier_name: driver[1]!, courier_phone: driver[2]! } : {}),
+    ...courierFields(sinceLastMove(events).map((event) => drivers.get(event))),
     events,
   };
 }

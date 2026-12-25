@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, sinceLastMove, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { isDayAhead } from '../../core/result/window.js';
@@ -110,7 +111,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   const receiverAddress = [noteText(recipient.address, 400), addressedTown(item, recipient)].filter(Boolean).join('\n');
   // A freight waybill is one box or the master of a consignment, which Delhivery numbers apart (its LR number).
   const consignment = clean(typeof item.lrn === 'number' ? String(item.lrn) : item.lrn, 40);
-  let courier: string | undefined;
+  const couriers = new Map<CarrierEvent, NamedCourier>();
   const events: CarrierEvent[] = [];
   // A scan's own label, beside the wording that adds its remark.
   const labels = new Map<CarrierEvent, string>();
@@ -160,7 +161,6 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
       const location = clean(scan.cityLocation, 160);
       const returnScan = scan.scanType === 'RT' || item.currentFlow === 'Reverse';
       const remark = noteText(scan.scanNslRemark);
-      courier = COURIER.exec(remark)?.[1] ?? courier;
       const key = `${time?.timestamp ?? timeText}\u0000${label}\u0000${remark}\u0000${location}\u0000${returnScan ? 'return' : ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -171,6 +171,8 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
       events.push(event);
       labels.set(event, label);
       if (remark) remarked.add(event);
+      const courier = COURIER.exec(remark)?.[1];
+      if (courier) couriers.set(event, { name: courier });
       scanEvents += 1;
     }
   }
@@ -189,6 +191,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   if (latest) {
     events[0] = { description: remarked.has(latest) ? latest.description : withNote(latestWords, instructions), time: updated!.iso, ...(latest.location ? { location: latest.location } : {}),
       stage: mapped!.stage, ...(returning ? { provider_leg: 'return' } : {}), summary_snapshot: true };
+    if (couriers.has(latest)) couriers.set(events[0], couriers.get(latest)!);
   }
   // Repeated scan labels cannot bind a summary timestamp to a particular
   // historical location. Keep the dated status snapshot separate. A dated
@@ -215,13 +218,15 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   const deliveryTime = deliveredAt ?? updated;
   const day = mapped?.status === 'delivered' || returning ? null : expectedDay(item);
   const status = { time: updated?.iso, ...(mapped ? { stage: mapped.stage } : {}) };
+  // Undated scans stand in the order of the website's rail, oldest first.
+  const round = dated.some((event) => couriers.has(event)) ? dated : [...undated].reverse();
   const scanDay = ({ time }: { time?: string | null }) => (time ? DateTime.fromISO(time).setZone('Asia/Kolkata').toISODate() : null);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest && !returning ? events[0]!.description! : withNote(statusWords(typedLabel(description, item.status.statusType)), instructions), last_update: updated?.iso ?? null,
     expected_delivery: day && isDayAhead(day, [status, ...dated, ...undated], scanDay) ? day : null,
     ...(mapped?.status === 'delivered' && deliveryTime ? { delivered_at: deliveryTime.iso } : {}),
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
-    ...(courier ? { courier_name: courier } : {}), ...(/^\d{6,20}$/.test(consignment) ? { shipment_number: consignment } : {}),
+    ...courierFields(sinceLastMove([status, ...round]).map((event) => couriers.get(event))), ...(/^\d{6,20}$/.test(consignment) ? { shipment_number: consignment } : {}),
     ...(item.isInternational === false ? { destination_country: 'IN' } : {}),
     timezone: 'Asia/Kolkata', events: [...dated, ...undated].slice(0, 100) };
 }

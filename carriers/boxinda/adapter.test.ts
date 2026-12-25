@@ -53,6 +53,16 @@ describe('Boxinda Logistics tracking lookup', () => {
     for (const personal of ['示例', '张三', '15200000000', '****', '配送地址', '送货人', '确认码']) expect(text).not.toContain(personal);
   });
 
+  it('names the driver of the round the order is on, not of one before it', () => {
+    const load = (day: string, driver: string) => `<li>【上车扫描】2025-02-${day} 09:00:00 送货人：示例--示例 ${driver} 15200000000</li>`;
+    const back = '<li>【拣货完成】2025-02-18 19:00:00 拣货完成，等待装车</li>';
+    const read = (rows: string) => parseBoxinda(list(rows), NUMBER, READ_AT);
+    expect(read(load('18', '张三'))).toMatchObject({ courier_name: '张三', courier_phone: '15200000000' });
+    expect(read(load('18', '张三') + back)).not.toHaveProperty('courier_name');
+    expect(read(load('18', '张三') + back)).not.toHaveProperty('courier_phone');
+    expect(read(load('18', '张三') + back + load('19', '李四'))).toMatchObject({ courier_name: '李四' });
+  });
+
   it('drops a text from its first personal label on, and a text that still names a phone', () => {
     expect(boxindaText('已到站 收货人：示例 电话：15200000000')).toBe('已到站');
     expect(boxindaText('请联系 15200000000')).toBe('');
