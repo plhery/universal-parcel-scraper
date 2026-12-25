@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { carrierIdFromName, carrierIdFromPartner } from '../../core/catalog/hints.js';
@@ -6,7 +7,7 @@ import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { PASSPORT_UTC_PARTNERS, passportOwnWording, passportStage } from './status.js';
@@ -27,6 +28,13 @@ const DAY = /^([A-Z][a-z]{2}) (\d{2})$/;
 const CLOCK = /^(\d{2}):(\d{2})$/;
 // A scan dated weeks before the order belongs to the next year.
 const ORDER_SLACK_MS = 30 * 86_400_000;
+// MailAmericas carries some parcels to Latin America. Its rows here, "<milestone>. <step>", are the wall clocks its own
+// tracker shows: a warehouse in Miami's on New York's clock, and those from customs to the delivery office on the
+// destination's, for which that tracker gave the offsets of these zones (mailamericas/clock.ts).
+const LINE_AT_DESTINATION = /^(?:Destination customs|Wi – intermediate warehouse|Received in destination office|Delivery office)\. /i;
+const LINE_ZONES: ReadonlyMap<string, string> = new Map([
+  ['AR', 'America/Argentina/Buenos_Aires'], ['CL', 'America/Santiago'], ['CO', 'America/Bogota'], ['MX', 'America/Mexico_City'], ['PE', 'America/Lima'],
+]);
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 
@@ -136,6 +144,15 @@ function eventOf(row: Row, after: number, utcPartner: boolean): CarrierEvent {
   };
 }
 
+/** MailAmericas's rows in the destination country on its clock, which no place of theirs names; one that would be after the lookup stays local. */
+function onLineClock(event: CarrierEvent, country: string, readAt: number): CarrierEvent {
+  const zone = LINE_ZONES.get(country);
+  if (!zone || !event.local_time || event.location || !LINE_AT_DESTINATION.test(event.description!)) return event;
+  const read = firstOccurrence(DateTime.fromISO(event.local_time, { zone }));
+  const time = read.toMillis() <= readAt ? read.toISO({ suppressMilliseconds: true }) : null;
+  return time ? { ...event, time, time_zone: zone, time_zone_basis: 'destination' } : event;
+}
+
 /** The estimate the page shows, a day or a range, while the parcel is on its way. */
 function estimateOf($: CheerioAPI, orderedAt: number | null): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
   const block = $('.delivery-date-block').first();
@@ -202,7 +219,7 @@ export function parsePassport(html: string, raw: string, readAt = Date.now()): C
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).map((row) => eventOf(row, after, utcPartner));
+  }).map((row) => onLineClock(eventOf(row, after, utcPartner), shipment.country, readAt));
 
   // A receipt after the parcel moved on is the next depot's or the partner's, not its acceptance.
   let moved = false;

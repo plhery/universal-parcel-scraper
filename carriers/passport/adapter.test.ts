@@ -7,6 +7,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, PassportTracker, passportTrackingUrl } from './adapter.js';
 import { normalizePassportNumber, parsePassport } from './parser.js';
 import { passportScanStage, passportStage, statusMap } from './status.js';
@@ -149,6 +150,28 @@ describe('Passport tracking page', () => {
     expect(long).toMatchObject({ history_truncated: true });
     expect(long.events).toHaveLength(100);
     expect(() => parsePassport(history(...rows, ...rows, ...rows), DELIVERED, READ_AT)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('reads MailAmericas’s rows in the destination country on its clock, not on that of the warehouse they left', () => {
+    const number = 'PG1000000005MX';
+    const rows = [
+      scan('Delivery office. received at branch', 'Mar 06', '08:15'),
+      scan('Destination customs. received by destination customs', 'Mar 04', '14:20'),
+      scan('In transit to destination country. in transit to the airport', 'Mar 03', '20:05'),
+      scan('Origin warehouse. processed', 'Mar 03', '17:40', 'MIAMI, FL, US'),
+    ];
+    const read = (country: string, readAt: number) => dateLocalClocks('passport', parsePassport(
+      shipment(history(...rows), (data) => { data.tracking_code = number; data.country_to = country; }), number, readAt), readAt);
+    const mexican = read('MX', READ_AT);
+    expect(mexican.events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-03-06T08:15:00-06:00', 'America/Mexico_City', 'destination'], ['2026-03-04T14:20:00-06:00', 'America/Mexico_City', 'destination'],
+      ['2026-03-03T20:05:00-05:00', 'America/New_York', 'neighbour'], ['2026-03-03T17:40:00-05:00', 'America/New_York', 'place'],
+    ]);
+    expect(mexican.last_update).toBe('2026-03-06T08:15:00-06:00');
+    // A clock that would put the scan after the lookup is not its own, nor is one of a country the line's tracker gave none for.
+    expect(parsePassport(shipment(history(...rows), (data) => { data.tracking_code = number; data.country_to = 'MX'; }), number,
+      Date.parse('2026-03-06T13:30:00Z')).events?.[0]).not.toHaveProperty('time');
+    expect(read('SV', READ_AT).events?.[0]).not.toMatchObject({ time_zone_basis: 'destination' });
   });
 
   it('counts a page only when its shipment is the number asked for', () => {
