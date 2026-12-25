@@ -38,6 +38,8 @@ import {
 } from '../../core/time/index.js';
 import { clean, cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { countryZones } from '../../places/zones.js';
 import { FedExApiClient, fedexApiCredentials, type FedExApiCredentials } from './api.js';
 import { readInBrowser, type TrackingReply } from './browser.js';
 import { fedexDateRequest, fedexScanStage, fedexStage, fedexStartsReturn, fedexStatus, statusForStage } from './status.js';
@@ -128,6 +130,9 @@ export function fedexTrackingUrl(trackingNumber: string): string {
   return url.toString();
 }
 
+/** An instant with its offset, or a day or wall clock without one. */
+type Clock = Pick<CarrierEvent, 'time'> & { local_time?: string };
+
 /**
  * A scan's clock. FedEx sends a local wall-clock pair plus its explicit
  * offset, assembled into an offset-carrying ISO string rather than parsed, so
@@ -135,7 +140,7 @@ export function fedexTrackingUrl(trackingNumber: string): string {
  * pickup, comes with a 00:00:00 time and no offset; it keeps the day in
  * `local_time` rather than a midnight. Any other unusable triple keeps no clock.
  */
-function scanClock(scan: JsonObject): Pick<CarrierEvent, 'time'> & { local_time?: string } {
+function scanClock(scan: JsonObject): Clock {
   const date = cleanScalar(scan.date);
   const time = cleanScalar(scan.time);
   const offset = cleanScalar(scan.gmtOffset);
@@ -163,18 +168,46 @@ function placeZone(country: string, region: string): string | null {
   return SEVERAL_CLOCKS.has(country) ? null : countryTimeZone(country);
 }
 
+/** Where FedEx made a scan; each part is empty when it doesn't name it. */
+interface ScanPlace { town: string; region: string; country: string }
+
 /** The page names a US or Canadian scan's state ("MEMPHIS, TN") and any other scan's country ("BOLOGNA IT"). */
-function pageZone(location: string): string | null {
-  const [, comma, code] = /(,?) ([A-Z]{2})$/.exec(location) ?? [];
-  if (!code) return null;
-  if (comma && usStateTimeZone(code)) return placeZone('US', code);
-  if (comma && canadaProvinceTimeZone(code)) return placeZone('CA', code);
-  return placeZone(code, '');
+function pagePlace(location: string): ScanPlace {
+  const [, town = '', comma, code = ''] = /^(.*?)(,?) ([A-Z]{2})$/.exec(location) ?? [];
+  if (comma && usStateTimeZone(code)) return { town, region: code, country: 'US' };
+  if (comma && canadaProvinceTimeZone(code)) return { town, region: code, country: 'CA' };
+  return { town, region: '', country: code };
 }
 
-function apiZone(value: unknown): string | null {
-  if (!isRecord(value)) return null;
-  return placeZone(cleanScalar(value.countryCode).toUpperCase(), cleanScalar(value.stateOrProvinceCode).toUpperCase());
+function apiScanPlace(value: unknown): ScanPlace {
+  const place: JsonObject = isRecord(value) ? value : {};
+  return {
+    town: clean(place.city, 80), region: cleanScalar(place.stateOrProvinceCode).toUpperCase(), country: cleanScalar(place.countryCode).toUpperCase(),
+  };
+}
+
+/** A scan's clock, read with its place, and the zone of a place that keeps one clock. */
+function placed(clock: Clock, place: ScanPlace, readAt: number): { clock: Clock; zone: string | null } {
+  const zone = placeZone(place.country, place.region);
+  return { clock: placeClock(withoutLostOffset(clock, place, zone), zone, readAt), zone };
+}
+
+/**
+ * Of a shipment months old FedEx can keep the delivery alone, on the wall clock of its place but with +00:00 for
+ * its offset. Where no clock of the country is on UTC at that date, the time is read on the place's own: its
+ * zone's, else its town's. A town the place reader doesn't know leaves a wall clock without an offset.
+ */
+function withoutLostOffset(clock: Clock, { town, region, country }: ScanPlace, zone: string | null): Clock {
+  const shown = clock.time ? DateTime.fromISO(clock.time, { setZone: true }) : null;
+  const zones = countryZones(country);
+  if (!shown?.isValid || shown.offset !== 0 || !zones.length) return clock;
+  const { year, month, day, hour, minute, second } = shown;
+  const on = (own: string) => firstOccurrence(DateTime.fromObject({ year, month, day, hour, minute, second }, { zone: own }));
+  if (zones.some((own) => on(own).offset === 0)) return clock;
+  const place = zone || !town ? null : locatePlace([town, region].filter(Boolean).join(', '), { countries: [country] });
+  const own = zone ?? (place?.precision === 'city' && place.country === country ? placeTimeZone(place) : null);
+  const time = own && on(own).hour === hour ? on(own).toISO({ suppressMilliseconds: true }) : null;
+  return time ? { time } : { local_time: shown.toFormat("yyyy-MM-dd'T'HH:mm:ss") };
 }
 
 /**
@@ -185,7 +218,7 @@ function apiZone(value: unknown): string | null {
  * the scan's wall clock is put back on the place's clock. A wall clock the
  * place repeats or skips keeps its label.
  */
-function placeClock<Clock extends { time?: string }>(clock: Clock, zone: string | null, readAt: number): Clock {
+function placeClock(clock: Clock, zone: string | null, readAt: number): Clock {
   const shown = clock.time && zone ? DateTime.fromISO(clock.time, { setZone: true }) : null;
   if (!zone || !shown?.isValid || DateTime.fromMillis(readAt, { zone }).offset !== shown.offset) return clock;
   const { year, month, day, hour, minute, second } = shown;
@@ -200,7 +233,7 @@ interface ListedScan {
   event: CarrierEvent;
   /** Its place in FedEx's list, which runs newest first. */
   index: number;
-  /** The day of a scan dated by its day alone, else empty. */
+  /** The day of a scan without an instant, else empty. */
   day: string;
 }
 
@@ -231,7 +264,7 @@ function newestFirst(scans: readonly ListedScan[]): CarrierEvent[] {
  * by its day alone, which the tracking page sends as midnight without an offset,
  * keeps that day in `local_time`, as it does there.
  */
-function apiClock(value: unknown): Pick<CarrierEvent, 'time'> & { local_time?: string } {
+function apiClock(value: unknown): Clock {
   const raw = cleanScalar(value, 64);
   const parsed = explicitOffsetTime(raw);
   if (parsed) return { time: parsed.iso };
@@ -300,9 +333,14 @@ function windowEstimate(beginsValue: unknown, endsValue: unknown): Estimate | nu
   return begins.day < ends.day ? { expected_delivery_from: begins.day, expected_delivery: ends.day } : null;
 }
 
-/** A delivered-at instant; offset-less or unparsable values are dropped. */
-function deliveredAt(value: unknown): string | null {
-  return explicitOffsetTime(value)?.iso ?? null;
+/**
+ * A delivered-at instant; offset-less or unparsable values are dropped. One at the wall clock of the delivery's scan
+ * is that scan's, which was read with its place.
+ */
+function deliveredAt(value: unknown, scans: readonly FedExScan[]): string | null {
+  const told = explicitOffsetTime(value)?.iso ?? null;
+  const scan = told && scans.find(({ code, clock }) => code === 'DL' && (clock.time ?? clock.local_time)?.slice(0, 19) === told.slice(0, 19));
+  return scan ? scan.clock.time ?? null : told;
 }
 
 /**
@@ -470,7 +508,7 @@ interface FedExScan {
   wording: string;
   /** Its code, uppercased. */
   code: string;
-  clock: Pick<CarrierEvent, 'time'> & { local_time?: string };
+  clock: Clock;
   location: string;
   /** Its place's zone, when the place keeps one clock. */
   zone: string | null;
@@ -585,7 +623,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     const identity = JSON.stringify([clock.time ?? clock.local_time ?? '', event.location ?? '', event.description]);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    listed.push({ event, index, day: clock.local_time ?? '' });
+    listed.push({ event, index, day: clock.local_time?.slice(0, 10) ?? '' });
   }
   // FedEx writes its generic "On the way" beside a specific scan at the same instant and place, as
   // beside "Departed FedEx hub": a second copy of that scan.
@@ -623,11 +661,12 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   const status = stage && (standing || goingBack || told !== stated) ? statusForStage(stage)
     : fedexStatus(keyStatusCD, `${keyStatus} ${statusDetails}`, trimmed.length > 0);
   const delivered = stage === 'delivered';
+  const handedOver = delivered ? deliveredAt(shipment.deliveredAt, shipment.scans) : null;
   // FedEx can answer a status without listing a single scan. The summary then keeps FedEx's own clock of the
   // step it states, the delivery, else the newest scan: without a date, recognition cannot tell the shipment
   // from an earlier one under a reused number, and leaves the parcel unclaimed.
   const summaryUpdate = newest ? null
-    : (delivered ? deliveredAt(shipment.deliveredAt) : null) ?? explicitOffsetTime(shipment.lastScanAt)?.iso ?? null;
+    : handedOver ?? explicitOffsetTime(shipment.lastScanAt)?.iso ?? null;
   // No delivery to the recipient is planned for a parcel that waits to be collected or goes back.
   const estimate = delivered || goingBack || stage === 'ready_for_pickup' ? null : shipment.estimate;
   const pickupPoint = stage === 'ready_for_pickup' ? shipment.holdLocation : '';
@@ -647,8 +686,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     ...(dayZone ? { timezone: dayZone } : {}),
     expected_delivery: estimate?.expected_delivery ?? null,
     ...(estimate?.expected_delivery_from ? { expected_delivery_from: estimate.expected_delivery_from } : {}),
-    ...(delivered && deliveredAt(shipment.deliveredAt)
-      ? { delivered_at: deliveredAt(shipment.deliveredAt) } : {}),
+    ...(handedOver ? { delivered_at: handedOver } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(shipment.receiver ? { receiver_name: shipment.receiver } : {}),
     ...(shipment.receiverAddress ? { receiver_address: shipment.receiverAddress } : {}),
@@ -749,9 +787,8 @@ export function parseFedExTrackingResponse(payload: unknown, trackingNumber: str
       description: scanDescription(clean(raw.status), clean(raw.scanDetails)),
       wording: `${clean(raw.status)} ${clean(raw.scanDetails)}`,
       code: cleanScalar(raw.statusCD).toLocaleUpperCase('en-US'),
-      clock: placeClock(scanClock(raw), pageZone(clean(raw.scanLocation)), readAt),
+      ...placed(scanClock(raw), pagePlace(clean(raw.scanLocation)), readAt),
       location: clean(raw.scanLocation),
-      zone: pageZone(clean(raw.scanLocation)),
     })),
     statusText: keyStatus,
     statusCode: keyStatusCD,
@@ -869,9 +906,8 @@ export function parseFedExApiResponse(payload: unknown, trackingNumber: string, 
       description: scanDescription(clean(raw.eventDescription), clean(raw.exceptionDescription)),
       wording: `${clean(raw.eventDescription)} ${clean(raw.exceptionDescription)}`,
       code: cleanScalar(raw.eventType).toLocaleUpperCase('en-US'),
-      clock: placeClock(apiClock(raw.date), apiZone(raw.scanLocation), readAt),
+      ...placed(apiClock(raw.date), apiScanPlace(raw.scanLocation), readAt),
       location: apiPlace(raw.scanLocation),
-      zone: apiZone(raw.scanLocation),
     })),
     statusText,
     statusCode,
