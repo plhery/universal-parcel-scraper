@@ -2129,7 +2129,7 @@ it.each([
   ['待提柜 Prepare to pick up container', 'in_transit'], ['已出仓 Out of the warehouse', 'in_transit'], ['已出库', 'in_transit'], ['转运中', 'in_transit'],
   ['已清关', 'in_transit'], ['出口放行 Customs release ETD:2026-02-17', 'in_transit'], ['报关已放行', 'in_transit'],
   ['清关延误', 'customs'], ['查验中', 'customs'], ['等待清关', 'customs'], ['派件', 'out_for_delivery'], ['派送完成', 'delivered'],
-  ['派送异常', 'exception'], ['包裹丢失', 'exception'], ['已取消', 'exception'], ['国外退件', 'exception'], ['退返客户', 'returned'],
+  ['派送异常', 'exception'], ['包裹丢失', 'exception'], ['已取消', 'exception'], ['国外退件', 'exception'], ['国内退件', 'exception'], ['退返客户', 'returned'],
   // DHL Express's partner, as a forwarder relays it.
   ['Forwarded to a third party agent[Sampletown-AU]', 'in_transit'],
 ] as const)('reads the freight scan %s', (wording, stage) => {

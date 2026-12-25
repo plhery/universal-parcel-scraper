@@ -5,6 +5,7 @@ import { CARRIERS } from '../../core/catalog/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { wordedReturnState } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseHualeiTrack } from '../gzyl/hualei.js';
@@ -361,6 +362,13 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(read('航班启运')).toEqual(['in_transit', 'Flight departed']);
     expect(read('航班抵达，清关中')).toEqual(['customs', 'Flight arrived, customs clearance in progress']);
     expect(read('清关完成，待交仓')).toEqual(['in_transit', 'Customs clearance completed, awaiting handover to the warehouse']);
+  });
+
+  it('reads a parcel sent back within China as on its way to the sender', () => {
+    const wording = normalizeStatusWording('国内退件');
+    expect(fsqhStage(null, wording)).toBe('exception');
+    expect(fsqhEnglish(null, wording)).toBe('On its way back to the sender within China');
+    expect(wordedReturnState(fsqhEnglish(null, wording))).toBe('under_way');
   });
 
   it('reads the postal line’s rows in transit, its sort centre whatever city it names', () => {

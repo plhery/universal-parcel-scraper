@@ -644,8 +644,8 @@ const ZH_FREIGHT: ReadonlyArray<readonly [RegExp, Stage]> = ([
   ['派件|货物正在派送中', 'out_for_delivery'],
   ['派送完成', 'delivered'],
   ['(?:派送|转运)异常|包裹丢失|销毁|出货拦截|已取消|取消订单', 'exception'],
-  // Sent back by the agent or from abroad, then back with the forwarder's customer or in its warehouse.
-  ['(?:代理|国外)退件', 'exception'],
+  // Sent back by the agent, from abroad or within China, then back with the forwarder's customer or in its warehouse.
+  ['(?:代理|国[内外])退件', 'exception'],
   ['退返客户|退件入库', 'returned'],
 ] as const).map(([words, stage]) => [new RegExp(String.raw`^(?:${words})(?:[。！]?$| (?=[a-z\d])[^\u3040-\u30ff\u4e00-\u9fff]*$)`), stage]);
 

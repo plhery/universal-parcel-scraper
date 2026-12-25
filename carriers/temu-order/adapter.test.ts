@@ -175,6 +175,9 @@ describe('Temu step stages', () => {
       ['In Delivery', 'Your parcel could not be delivered', 'failed_attempt'],
     ] as const) expect(temuOrderStage(heading, wording)?.stage, wording).toBe(stage);
     expect(temuOrderStage('Something new', 'Words nobody maps')).toBeNull();
+    // A heading that agrees settles a relayed wording; one that doesn't leaves it to the shared rules.
+    expect(temuOrderStage('Delivered', 'Delivered, Mail Room.')).toEqual({ stage: 'delivered', source: 'carrier_map' });
+    expect(temuOrderStage('In Transit', 'Delivered, Mail Room.')).toMatchObject({ stage: 'delivered', source: 'wording:language' });
   });
 });
 

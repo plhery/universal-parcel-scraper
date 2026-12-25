@@ -266,6 +266,7 @@ describe('SHENGAO tracking adapter', () => {
     expect(policy?.matches?.({ ...shown, location: 'HK' }, { ...shown, description: rows[1]![1] })).toBe(false);
     const takeOff = { ...shown, description: 'Leave Airport of Departure', location: 'SZX' };
     expect(policy?.matches?.(takeOff, { ...takeOff, description: rows[0]![1] })).toBe(true);
+    expect(statusMap.stage(null, 'arrive airport of destination ,us,arrive airport of destination')).toBe('in_transit');
   });
 
   it('gives JFK its city back, which the line writes without its first word', () => {
