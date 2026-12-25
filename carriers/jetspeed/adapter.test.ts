@@ -192,6 +192,8 @@ describe('JETSPEED tracking adapter', () => {
       ['Shipment information has been received for destination processing. ALL.', 'Shipment information has been received for destination processing.', undefined],
       ['Parcel arrived at the local delivery station, serving Example Town,AA1 1AA,ALL.', 'Parcel arrived at the local delivery station.', 'Example Town'],
       ['Arrived at the delivery station Example Town,Example Town,0000-000', 'Arrived at the delivery station', 'Example Town'],
+      ['Out for delivery in Example Town,AA1 1AA ALL,UNITED KINGDOM', 'Out for delivery', 'Example Town, UNITED KINGDOM'],
+      ['Out for delivery in Example Town,AA1 1AA Example County,UNITED KINGDOM', 'Out for delivery', 'Example Town, Example County, UNITED KINGDOM'],
       ['Shipment arrived at the local warehouse Example Town 00000; inbound processing is in progress.', 'Shipment arrived at the local warehouse; inbound processing is in progress.', 'Example Town'],
       ['Example Town,NJ,00000,Departed from Facility', 'Departed from Facility', 'Example Town, NJ, US'],
       // Without a country, a state or a postcode there, nothing says the words name a place.
