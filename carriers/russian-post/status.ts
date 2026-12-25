@@ -18,7 +18,7 @@ const LISTED: readonly (readonly [Stage, string])[] = [
   ['registered', '27.0 37.0'],
   ['in_transit', '4.1 4.2 4.4 4.7 4.8 4.9 4.10 4.12 4.13 4.14 4.15 4.16 4.17 4.18 4.19 5.3'],
   ['in_transit', '8.11 8.12 8.22 8.32 8.44 8.49 8.55 8.64 8.70 8.71 8.72 8.73 8.76 8.77 29.0'],
-  ['in_transit', '31.1 31.5 31.6 31.7 31.23 31.31 31.40 31.41 31.42 31.43 31.48 31.57 31.59 31.74 32.0 61.0'],
+  ['in_transit', '31.1 31.5 31.6 31.7 31.23 31.31 31.40 31.41 31.42 31.43 31.48 31.57 31.59 31.74 32.0 51.6 61.0'],
   // Released, some with their payment due at the hand-over.
   ['in_transit', '14.5 14.6 14.13 14.16 14.26'],
   ['customs', '8.51 14.3 14.7 14.8 14.10 14.11 14.12 14.15 14.18 14.19 14.21 14.24 19.0 40.1 40.2'],
@@ -27,11 +27,12 @@ const LISTED: readonly (readonly [Stage, string])[] = [
   // At a parcel locker, a pickup centre or the office, the notices of the term's last days included.
   ['ready_for_pickup', '6.1 6.2 6.3 6.4 6.5 8.9 8.10 8.14 8.23 8.27 8.28 8.33 8.35 8.42 8.43 8.56 8.57 8.58 8.59 8.60 8.74'],
   // Nor could the courier leave it in a locker (type 50) or at a pickup point (51).
-  ['failed_attempt', '22.1 22.2 22.3 22.4 22.6 22.7 22.8 22.9 50.1 50.2 50.3 50.4 50.5 50.6 50.7 50.8 51.1 51.2 51.3 51.4'],
-  // An address in doubt, a term that ended, an item missing, examined or stopped, or a hand-over refused.
+  ['failed_attempt', '22.1 22.2 22.3 22.4 22.6 22.7 22.8 22.9 50.1 50.2 50.3 50.4 50.5 50.6 50.7 50.8 51.1 51.2 51.3 51.4 57.0'],
+  // An address in doubt, a term that ended, an item missing, examined or stopped, or a hand-over or a release refused.
   ['exception', '4.6 4.11 5.1 5.2 5.8 7.1 7.2 7.3 7.4 8.21 8.29 8.40 8.41 8.47 8.53 8.65 14.4 14.9 14.14 14.17 14.20 14.22 14.23 14.25'],
-  ['exception', '15.0 16.0 17.0 18.0 22.5 23.0 38.4 38.13 46.0'],
-  ['returned', '2.16 2.20 2.22 2.24 2.28 2.29 2.30 2.31'],
+  ['exception', '15.0 16.0 17.0 18.0 22.5 23.0 38.4 38.13 40.3 46.0 51.5 1027.1 1027.2 1027.3 1027.4'],
+  // Handed back to its sender, or to the client who sent it.
+  ['returned', '2.16 2.20 2.22 2.24 2.28 2.29 2.30 2.31 62.0'],
 ];
 
 /**
@@ -93,6 +94,8 @@ const NEUTRAL: ReadonlyMap<string, string> = new Map([
   ['43.0', 'The office allowing the hand-over, not a movement: it keeps the stage of the scan before it.'],
   ...['8.19', '8.48', '8.62'].map(code => [code, 'The item put in its place at the office, not a movement: it keeps the stage of the scan before it.'] as const),
   ...['8.36', '8.37', '8.38', '8.61', '8.66', '8.67'].map(code => [code, 'A request about the return, the storage term or the hand-over, not a movement: it keeps the stage of the scan before it.'] as const),
+  ...['35.1', '35.2', '35.3', '35.4', '35.5', '35.6', '35.7', '35.8', '35.9'].map(code => [code, 'No courier will bring the item, not a movement: it keeps the stage of the scan before it.'] as const),
+  ['44.7', 'A barcode the acceptance had scanned already, not a movement: it keeps the stage of the scan before it.'],
   ...['26.1', '26.2'].map(code => [code, 'The operation before it cancelled, without saying where the item is: it keeps the stage of the scan before it.'] as const),
 ]);
 
@@ -103,10 +106,12 @@ export const russianPostKeepsStage = (code: string): boolean => NEUTRAL.has(code
  * An operation of type 1 is the acceptance ("Прием"), whatever its attribute: single, batch, simplified
  * prepaid (1.8) or on a forwarder's order, by the lapaygroup/RussianPost operation list. One of type 24,
  * "Продление срока выпуска таможней", is customs holding the item longer, in Russia or abroad ("Retained
- * by customs in China"), whatever its attribute.
+ * by customs in China"), whatever its attribute. One of type 44, "Отказ в приеме", is the post refusing to
+ * take the item from its sender, for a reason its attribute gives.
  */
 const codeStage = (code: string): Stage | undefined =>
-  code.startsWith('3.') ? 'exception' : code.startsWith('1.') ? 'accepted' : code.startsWith('24.') ? 'customs' : CODES.get(code);
+  code.startsWith('3.') ? 'exception' : code.startsWith('1.') ? 'accepted' : code.startsWith('24.') ? 'customs'
+    : code.startsWith('44.') && !NEUTRAL.has(code) ? 'exception' : CODES.get(code);
 
 /** A return operation starts the return leg; a later delivery completes that leg. */
 export function russianPostStage(code: string, wording: string, returnLeg = false): ClassifiedWording | null {

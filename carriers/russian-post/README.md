@@ -32,7 +32,8 @@ that leg's context or the carrier's return flag. A forwarded item (type 4) stays
 single-scan status map leaves delivery codes for the adapter to interpret with that context.
 
 Operations are staged by their type and attribute codes. Every type 1 operation is the acceptance,
-whatever its attribute, and every type 3 one the return. The codes the page has not shown yet are
+whatever its attribute, and every type 3 one the return. Type 44, "Acceptance is rejected", is the
+post refusing the item from its sender, a problem until it takes the item after all. The codes the page has not shown yet are
 mapped from the operation list of the open-source
 [lapaygroup/RussianPost](https://github.com/lapaygroup/RussianPost/blob/master/src/StatusList.php)
 client, a copy of Russian Post's own, which names each operation in Russian. It tells apart what the

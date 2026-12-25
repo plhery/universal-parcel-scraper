@@ -221,6 +221,22 @@
         "uk": "Не вдалося забрати у відправника"
       }
     },
+    "not_accepted": {
+      "stage": "exception",
+      "text": {
+        "en": "Not accepted by the carrier",
+        "de": "Vom Paketdienst nicht angenommen",
+        "fr": "Non accepté par le transporteur",
+        "it": "Non accettato dal corriere",
+        "es": "No aceptado por el transportista",
+        "pt": "Não aceite pela transportadora",
+        "pt-br": "Não aceita pela transportadora",
+        "pl": "Nieprzyjęta przez przewoźnika",
+        "ru": "Не принята службой доставки",
+        "zh": "承运商未收件",
+        "uk": "Не прийнята службою доставки"
+      }
+    },
     "picked_up": {
       "stage": "accepted",
       "text": {
