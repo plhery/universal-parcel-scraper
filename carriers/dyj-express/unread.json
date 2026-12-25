@@ -5,5 +5,8 @@
   "[].data[].track_cid": "An internal key of Hualei's.",
   "[].data[].trackDetails[].business_id": "Hualei's internal key of the order, on every row.",
   "[].data[].trackDetails[].system_id": "An internal key of Hualei's.",
-  "[].data[].trackDetails[].track_id": "Hualei's internal key of the row."
+  "[].data[].trackDetails[].track_id": "Hualei's internal key of the row.",
+  "[].data[].trackContent": "The newest row's wording again.",
+  "[].data[].trackDate": "The newest row's time again.",
+  "[].data[].trackLocation": "The newest row's place again."
 }

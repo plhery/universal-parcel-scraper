@@ -70,7 +70,6 @@ describe('DYJ Express tracking adapter', () => {
       ['2025-11-18T06:10:00', 'Out for Delivery', 'HOLLAND, MI, 49424', 'out_for_delivery'],
       ['2025-11-18T02:25:00', 'Arrived at Post Office', 'HOLLAND, MI, 49423', 'in_transit'],
       ['2025-11-18T00:51:00', 'Arrived at USPS Facility', 'HOLLAND, MI, 49423', 'in_transit'],
-      ['2025-11-17T14:38:00', 'In Transit, Arriving On Time', undefined, 'in_transit'],
       ['2025-11-17T14:38:00', 'In Transit to Next Facility', undefined, 'in_transit'],
       ['2025-11-17T14:22:00', 'Departed USPS Regional Facility', 'GRAND RAPIDS MI DISTRIBUTION CENTER', 'in_transit'],
       ['2025-11-17T07:54:00', 'Arrived at USPS Regional Facility', 'GRAND RAPIDS MI DISTRIBUTION CENTER', 'in_transit'],
@@ -86,7 +85,7 @@ describe('DYJ Express tracking adapter', () => {
     ]);
     // USPS's copies keep their wall clock without a zone, and its midnight row its day alone.
     expect(events[0]).not.toHaveProperty('time');
-    expect(events[11]).toMatchObject({ local_time: '2025-11-16' });
+    expect(events[10]).toMatchObject({ local_time: '2025-11-16' });
     // The platform's custom track rows, the warehouse in Shenzhen to the clearance in Los Angeles, are planned steps, not scans.
     expect(result.written_ahead).toHaveLength(6);
     expect(result.planned_events?.map((step) => [step.time, step.description, step.stage])).toEqual([
@@ -98,6 +97,23 @@ describe('DYJ Express tracking adapter', () => {
       ['2025-11-12T20:40:51+08:00', 'Complete customs clearance', 'in_transit'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/signperson|customer_code/);
+  });
+
+  it('tells a USPS scan once, copied with USPS’s category and explanation and copied again without them', () => {
+    const payload = JSON.parse(own('delivered.json'));
+    const [record] = payload[0].data;
+    const row = record.trackDetails.find((entry: { track_content: string }) => entry.track_content === 'Arrived at USPS Regional Facility');
+    record.trackDetails = [
+      { ...row, track_content: 'On the Way, Arrived at USPS Regional Facility -> Your item arrived at our GRAND RAPIDS MI DISTRIBUTION CENTER destination facility on November 17, 2025 at 7:54 am.' },
+      row,
+      { ...row, track_date: '2025-11-17 09:10:00', track_content: 'On the Way In Transit, Arriving On Time -> Your package is moving within the USPS network and is on track to be delivered by the expected delivery date.' },
+      { ...row, track_date: '2025-11-17 14:22:00', track_content: 'On the Way, Departed USPS Regional Facility -> Your item departed our USPS facility in GRAND RAPIDS MI DISTRIBUTION CENTER on November 17, 2025 at 2:22 pm.' },
+    ];
+    expect(parseHualeiTrack(payload, NUMBER, DYJ_EXPRESS, READ_AT)!.events!.map((event) => [event.local_time, event.description, event.stage])).toEqual([
+      ['2025-11-17T14:22:00', 'Departed USPS Regional Facility', 'in_transit'],
+      ['2025-11-17T09:10:00', 'In Transit, Arriving On Time', 'in_transit'],
+      ['2025-11-17T07:54:00', 'Arrived at USPS Regional Facility', 'in_transit'],
+    ]);
   });
 
   it('finds the record by USPS’s number too, and then names DYJ’s own number as the canonical one', () => {

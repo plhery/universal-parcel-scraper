@@ -26,6 +26,9 @@ Recognition asks the same lookup: a row says DYJ holds the number.
 - The tracker copies USPS's scans to the minute on the facility's clock, which it does not name:
   those rows keep their wall clock, and a midnight row its day alone, as on Kun Express's tracker.
   The line's own rows come to the second on the platform's Beijing clock.
+- A USPS scan copied while it is the newest comes with USPS's category before it and USPS's explanation after an arrow
+  ("On the Way, Arrived at USPS Facility -> Your item arrived …"), and is copied again later without them. Both read as
+  USPS's status alone, so the scan is told once.
 - The line's warehouse, flight and clearance rows are the platform's custom track rows
   (`CO_C_CR`), written by script: they are held back as written ahead and listed as planned steps,
   as on every Hualei tenant.
