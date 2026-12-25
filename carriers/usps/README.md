@@ -195,10 +195,12 @@ Parsing, in order:
   than five minutes after the lookup is held back until it is due (`plannedScans`).
 - A label row, such as "Shipping Label Created", "Shipping Label Created, USPS Awaiting Item"
   or a merchant's "Merchant Order Receipt Notification", is mostly on the facility's clock:
-  DHL eCommerce, 4PX and Yanwen date the mailer's own label at its digits on that clock, to the
-  second. Some mailers write it on UTC, so a label row is read on UTC when the facility's zone
-  dates it after the lookup and UTC does not. Once both date it in the past, nothing tells them
-  apart and it keeps the facility's zone; its row takes over the stored one by its wall clock.
+  DHL eCommerce, 4PX and JS Express date the mailer's own label at its digits on that clock, to the
+  minute. One label service, known by its Mailer IDs, writes it at UTC-4 in winter too, whatever
+  the facility: Yanwen, JRT and Lingdong date the same labels there. Some mailers write it on
+  UTC, so a label row is read on UTC when the facility's zone dates it after the lookup and UTC
+  does not. Once both date it in the past, nothing tells them apart and it keeps the facility's
+  zone; its row takes over the stored one by its wall clock.
   17TRACK's and Postal Ninja's copies are read the same way.
 - A delivery keeps USPS's sentence, which says where the item was left ("Delivered, In/At Mailbox")
   and can name who signed for it (`signed_by`). A delivery back to the sender reads "Returned to the

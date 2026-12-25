@@ -42,16 +42,26 @@ const UPS_NUMBER = /^(?:1Z[0-9A-Z]{16}|(?:420\d{5}(?:\d{4})?)?926129\d{20})$/;
 const PARTNER_FACILITY = /\bshipping partner facility\b/i;
 const PARTNER_ARRIVAL = /\barrived(?: at(?: a)?)? shipping partner facility\b/i;
 
+// The Mailer IDs of one label service, in a package barcode of channel 92, after its ZIP code or alone.
+const FIXED_CLOCK_MAILER = /^(?:420\d{5}(?:\d{4})?)?92\d{3}9041642\d{10}$/;
+const LABEL_CREATED = /^shipping label created\b/i;
+
 /**
- * The zone of a shipping partner's scan that is not on its place's clock. UPS dates the one facility scan it sends USPS
+ * The zone of a shipping partner's row that is not on its place's clock. UPS dates the one facility scan it sends USPS
  * for a Ground Saver parcel ("Departed Shipping Partner Facility") on Eastern time wherever it happens: its own tracker
  * has a parcel's scan in Texas an hour, and one in California three hours, before their digits on the town's clock, and
  * one in North Carolina at the same minute. The row names no partner, so the number says that it is UPS. UPS's Mail
  * Innovations parcels have the same numbers, but their scans are on the place's clock, as UPS's own tracker lists them,
  * and `history`, the wordings of the reply, has their arrival at a facility, which a Ground Saver parcel's never has.
- * Other partners' scans are on their place's clock too. Null for any other row.
+ * Other partners' scans are on their place's clock too.
+ *
+ * One label service writes "Shipping Label Created" four hours behind UTC in winter too, whatever facility the row
+ * names: Yanwen, JRT and Lingdong, which order its labels, date the same label at those digits, to the minute, for
+ * parcels to Eastern, Central and Pacific facilities alike. The Mailer ID in the number says that it is that service.
+ * Null for any other row.
  */
 export function uspsPartnerZone(number: string, description: string, history: readonly string[]): string | null {
+  if (LABEL_CREATED.test(description) && FIXED_CLOCK_MAILER.test(number)) return 'Etc/GMT+4';
   return PARTNER_FACILITY.test(description) && UPS_NUMBER.test(number) && !history.some((wording) => PARTNER_ARRIVAL.test(wording))
     ? 'America/New_York' : null;
 }
@@ -59,8 +69,8 @@ export function uspsPartnerZone(number: string, description: string, history: re
 /**
  * The zone of a row's wall clock, given its facility's zone. A label row ("Shipping Label
  * Created", "Shipping Label Created, USPS Awaiting Item", "Pre-Shipment Info Sent") is mostly
- * on the facility's clock: DHL eCommerce, 4PX and Yanwen date the mailer's own label at those
- * digits on the facility's clock, to the second. Some mailers write it on UTC: one that the
+ * on the facility's clock: DHL eCommerce, 4PX and JS Express date the mailer's own label at those
+ * digits on the facility's clock, to the minute. Some mailers write it on UTC: one that the
  * facility's zone dates after `readAt`, and UTC does not, is read on UTC. Any other row keeps
  * the facility's zone, and so does such a label older than the gap between the two, which
  * nothing tells apart.
