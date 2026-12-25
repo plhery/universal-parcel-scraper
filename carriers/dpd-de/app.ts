@@ -176,6 +176,9 @@ function dimensionsOf(order: XmlNode): string | null {
   return `${sides.map(side => Number(side) / 10).join(' × ')} cm`;
 }
 
+/** DPD's record of the sender's order data, by its `dpdDeScanKey`. */
+const ORDER_RECORD = 'Order information has been transmitted to DPD.';
+
 /**
  * Scans arrive oldest first, with a facility's wall clock and no offset. `shop` is the PUDO id of
  * the shop the result names as its pickup point, else empty.
@@ -210,14 +213,20 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
     if (sortable(wall) > newest) newest = sortable(wall);
     const place = /^(.{1,120}) \(([A-Z]{2})\)$/.exec(scalar(row, 'Location'));
     if (place) placed = place[2]!;
-    // German facilities keep German civil time; a clock elsewhere has no established zone.
-    const clock = zonedTime(wall, 'dd.MM.yyyy HH:mm', place?.[2] === 'DE' ? 'Europe/Berlin' : 'UTC');
+    const key = dpdDeScanKey(wording);
+    // German facilities keep German civil time, and so does the order's record, wherever the sender's depot is:
+    // DPD Ireland's own copy of it comes at that instant. A clock elsewhere has no established zone.
+    const german = place?.[2] === 'DE';
+    const recorded = !german && key === ORDER_RECORD;
+    const clock = zonedTime(wall, 'dd.MM.yyyy HH:mm', german || recorded ? 'Europe/Berlin' : 'UTC');
     if (!clock) invalid();
-    const stage = dpdDeAppScanStage(dpdDeScanKey(wording), waited, previous);
+    const stage = dpdDeAppScanStage(key, waited, previous);
     if (stage === 'ready_for_pickup') [shop, waited] = [shopOf(row), true];
     previous = stage ?? previous;
     const event: CarrierEvent = {
-      ...(place?.[2] === 'DE' ? { time: clock.iso } : { local_time: clock.iso.slice(0, 19), provider_time_text: `${day} ${time}` }),
+      ...(german || recorded ? { time: clock.iso } : {}),
+      ...(german ? {} : { local_time: clock.iso.slice(0, 19), provider_time_text: `${day} ${time}` }),
+      ...(recorded ? { time_zone: 'Europe/Berlin', time_zone_basis: 'carrier' as const } : {}),
       ...(place ? { location: `${place[1]}, ${place[2]}` } : {}),
       description: wording,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),

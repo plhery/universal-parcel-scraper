@@ -241,7 +241,8 @@ whose Pickup shops `getParcelShopByID` also knows.
   slot, one across days its days.
 - Scan clocks have minutes and no offset. A scan at a German facility is read
   in German civil time, which agrees with the guest API's offsets for the same
-  scans. A clock elsewhere stays local.
+  scans. So is the record of the order's data, whatever depot it names: DPD
+  Ireland's own row of it comes at that instant. A clock elsewhere stays local.
 - The scans name their facility's town and country without a postcode, and
   include order registration before the first guest API event. A parcel shop
   or locker scan also names the shop and its PUDO id. While the parcel waits

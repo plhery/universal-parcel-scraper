@@ -63,7 +63,7 @@ describe('DPD Germany app service', () => {
       { time: '2026-01-03T03:55:00+01:00', location: 'Musterstadt, DE', description: 'At parcel delivery centre.', stage: 'in_transit', stage_source: 'carrier_map' },
       // The first depot's scan, before which nothing moved the parcel, is DPD taking it over.
       { local_time: '2026-01-02T17:39:00', provider_time_text: '02.01.2026 17:39', location: 'Musterville, FR', description: 'In transit.', stage: 'accepted', stage_source: 'carrier_map' },
-      { local_time: '2026-01-01T13:29:00', provider_time_text: '01.01.2026 13:29', description: 'Order information has been transmitted to DPD.', stage: 'registered', stage_source: 'carrier_map' },
+      { time: '2026-01-01T13:29:00+01:00', local_time: '2026-01-01T13:29:00', provider_time_text: '01.01.2026 13:29', time_zone: 'Europe/Berlin', time_zone_basis: 'carrier', description: 'Order information has been transmitted to DPD.', stage: 'registered', stage_source: 'carrier_map' },
     ]);
     expect(result.expected_delivery).toBe('2026-01-03');
     // The recipient's name and street; the reference and the depot's mail are not read.
@@ -494,6 +494,21 @@ describe('DPD Germany app projection', () => {
     expect(stages(result)).toEqual([
       ['Goods issue at sender.', 'registered'],
       ['Order information has been transmitted to DPD.', 'registered'],
+    ]);
+  });
+
+  it("dates the order's record on Germany's clock wherever its depot is, and no other scan abroad", async () => {
+    // DPD Ireland's own "Order received / DPD awaiting parcel" comes at 05:16Z, this row's 06:16 in Germany.
+    const { events } = await track('ACCEPTED', [
+      ['07.01.2026', '06:16', 'Order information has been transmitted to DPD.', 'ATHLONE (IE)'],
+      ['08.01.2026', '20:37', 'In transit.', 'Musterstadt (DE)'],
+      ['10.01.2026', '04:44', 'At parcel delivery centre.', 'Dublin (IE)'],
+      ['11.01.2026', '08:00', 'Out for delivery.', 'Musterstadt (DE)'],
+    ]);
+    expect(events?.map(({ time, local_time, time_zone }) => [time, local_time, time_zone]).slice(1)).toEqual([
+      [undefined, '2026-01-10T04:44:00', undefined],
+      ['2026-01-08T20:37:00+01:00', undefined, undefined],
+      ['2026-01-07T06:16:00+01:00', '2026-01-07T06:16:00', 'Europe/Berlin'],
     ]);
   });
 
