@@ -317,6 +317,11 @@ describe('GLS Switzerland response normalization', () => {
     expect(pickup({ ...shop, parcelShop: { address: { ...address, name1: '' } } }))
       .toBe('GLS ParcelShop Zurich Altstetten Switzerland Zurich');
     expect(pickup({ ...shop, parcelShop: undefined })).toBe('GLS ParcelShop Zurich Altstetten Switzerland Zurich');
+    // The shop where the sender handed the parcel in is not the one it waits at.
+    const [waits, round] = shop.history as JsonObject[];
+    const handedIn = { ...round, status: undefined, date: '2026-01-02', evtDscr: 'The parcel has reached the Parcelshop.', address: { city: 'Bern', countryName: 'Switzerland', parcelShopName: 'GLS ParcelShop Musterladen' } };
+    const collected = { ...round, status: undefined, date: '2026-01-03', evtDscr: 'The parcel was handed over to GLS.' };
+    expect(pickup({ ...shop, parcelShop: undefined, history: [{ ...waits, address: { city: 'Zurich', countryName: 'Switzerland' } }, round, collected, handedIn] })).toBeUndefined();
     // Collected or not yet there: no pickup point.
     expect(pickup({ ...shop, progressBar: { statusInfo: 'DELIVERED' }, history: [] })).toBeUndefined();
   });

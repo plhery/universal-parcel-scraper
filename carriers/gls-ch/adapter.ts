@@ -4,6 +4,7 @@ import { DateTime } from 'luxon';
 import { lookupBudget, readerLanguage, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
@@ -410,9 +411,11 @@ function parcelShop(parcel: JsonObject): string | null {
     [plainText(area.postalCodeDisplay, 16), city].filter(Boolean).join(' ')}`;
 }
 
-function parcelShopName(parcel: JsonObject): string | null {
-  for (const event of records(parcel.history)) {
-    const name = scanPlace(event);
+/** The shop a scan since the parcel last moved names: one named before is the sender's, where the parcel was dropped off. */
+function parcelShopName(parcel: JsonObject, newestFirst: readonly ParsedEvent[]): string | null {
+  const history = records(parcel.history);
+  for (const { sourceIndex } of newestFirst.slice(0, sinceLastMove(newestFirst.map(({ event }) => event)).length)) {
+    const name = scanPlace(history[sourceIndex]!);
     if (/parcel.?shop|locker|point relais|paketshop/i.test(name) && name) return name.slice(0, 200);
   }
   return null;
@@ -689,7 +692,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   // At a ParcelShop the same field holds the moment the parcel came there ("Ready for collection since:").
   const estimate = ['delivered', 'exception'].includes(status) || stage === 'ready_for_pickup' ? null : expectedDelivery(parcel);
   const missed = estimate !== null && (missedArrival(estimate, events[0]?.time ?? undefined, stage) || postponedArrival(estimate, parsedEvents));
-  const shop = parcelShop(parcel) ?? parcelShopName(parcel);
+  const shop = parcelShop(parcel) ?? parcelShopName(parcel, parsedEvents);
   const weight = parcelWeight(parcel);
   // A parcel on its way back may be the sender's company's.
   const destination = goesBack || stage === 'returned' ? null : destinationCountry(parcel);
