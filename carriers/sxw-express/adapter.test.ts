@@ -721,6 +721,21 @@ describe('SXW Express tracking adapter', () => {
     ]);
   });
 
+  it("dates the flight's rows at Auckland's airport on Beijing's clock, as its departure from Hong Kong", () => {
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-18 08:00:00', track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'NZ', trackDetails: [
+      row('2026-12-15 07:36:00', 'Your parcel has completed its international flight and will soon be processed for its arrival into the destination country', 'Auckland'),
+      row('2026-12-15 02:36:00', 'Freight collected', 'AKL'),
+      row('2026-12-14 15:33:00', 'Flight arrived', 'AKL'),
+      row('2026-12-14 05:12:00', 'Flight departed', 'HKG'),
+    ] });
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-18T08:00:00Z'))!.events?.map((event) => event.time ?? `local ${event.local_time}`)).toEqual([
+      'local 2026-12-15T07:36:00', '2026-12-15T02:36:00+08:00', '2026-12-14T15:33:00+08:00', 'local 2026-12-14T05:12:00',
+    ]);
+  });
+
   it('reads the rows after the shipper took the parcel back as the parcel sent again', () => {
     const payload = JSON.parse(own('track.json'));
     const row = (date: string, content: string, location: string) =>

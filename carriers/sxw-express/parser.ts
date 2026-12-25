@@ -135,6 +135,12 @@ const airportAbroad = (place: string): boolean => {
   return found?.precision === 'city' && !['CN', 'HK', 'MO'].includes(found.country);
 };
 
+// The flight's rows at Auckland's airport on the line through a Hong Kong processing centre, "Flight arrived" and "Freight collected", are
+// on Beijing's clock, as its departure from Hong Kong is: New Zealand's put the landing five hours after a take-off ten hours and a half
+// away, and the collection five hours before Aramex New Zealand's notice of the same minute that the flight is over.
+const AUCKLAND_FLIGHT = /^(?:Flight arrived|Freight collected)\.?$/i;
+const aucklandFlight = (row: HualeiRow): boolean => row.location.trim() === 'AKL' && AUCKLAND_FLIGHT.test(row.content.trim());
+
 // Emile's waybill row in Canada, which SXW places at "CA" while the parcel is still in China, keeps Emile's UTC digits: on
 // Beijing's clock it came eight hours before Emile's own row of it, ahead of the scan at the sorting centre it follows by a minute.
 const EMILE_WAYBILL: HualeiOffsetClock = { offset: '+00:00' };
@@ -162,8 +168,9 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * Switzerland's and PostNord's and Early Bird's rows in Sweden on Sweden's; Emile's
  * waybill row is in UTC. A row at an airport abroad named in full keeps its wall clock before the
  * parcel has arrived too. J&T Express Australia's, DPD Poland's and Hermes
- * Germany's rows stay on Beijing's, and so does Royal Mail's receipt at a mail
- * centre on the line that passes a Sorting Centre in Shenzhen.
+ * Germany's rows stay on Beijing's, and so do Royal Mail's receipt at a mail
+ * centre on the line that passes a Sorting Centre in Shenzhen and the flight's
+ * rows at Auckland's airport.
  */
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
   if (!arrivals.has(rows)) {
@@ -173,7 +180,7 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
       sortingCentre: rows.some((other) => SORTING_CENTRE_LINE.test(other.content.trim())), jAndTAu: relaysJAndTAu(rows.map((other) => other.content)),
       dpdPl: relaysDpdPl(rows.map((other) => other.content)) });
   }
-  if (HERMES_SITE.test(row.location.trim())) return 'platform';
+  if (HERMES_SITE.test(row.location.trim()) || aucklandFlight(row)) return 'platform';
   if (!row.location.trim() && SWISS_POST_ROW.test(row.content.trim())) return SWISS_POST_CLOCK;
   if (postnordSweden(row, destination)) return SWEDEN_CLOCK;
   if (row.location.trim() === 'CA' && EMILE_WAYBILL_ROW.test(row.content.trim())) return EMILE_WAYBILL;

@@ -43,6 +43,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
 - A row at an airport abroad that it names in full ("Doha Hamad International Airport") keeps its wall
   clock before that first row too: on Beijing's, the flight there from Hong Kong would take half
   its time.
+- The flight's rows at Auckland's airport ("AKL": "Flight arrived", "Freight collected") are on Beijing's clock, as
+  the take-off from Hong Kong is: on New Zealand's, the flight would take five hours instead of ten and a half.
 - SXW can list a site's receipt and its dispatch or processing, all at one second, in either order: the receipt
   comes first.
 - Emile's waybill row in Canada, at the place "CA", keeps Emile's UTC digits: Beijing's clock put it
