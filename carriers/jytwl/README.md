@@ -22,7 +22,8 @@ Recognition asks the same lookup: a row says JYTWL holds the number.
 - The line's own rows, with a kind code, placed in Chinese or nowhere, or worded in Chinese, are
   read on the platform's Beijing clock. The rows it copies from Europe, worded in English or
   Finnish at a place in Latin letters (the exchange office, Dutch customs, Amsterdam's airport and
-  Posti), keep their wall clock: the tracker gives no zone for them.
+  Posti), keep their wall clock: the tracker gives no zone for them. CTT Express's rows, worded in
+  Spanish without a place, are read on Spain's clock.
 - The reply is GBK, which has no Finnish ä or ö: Posti's wording arrives with a question mark in
   each such letter's place. The text is kept as received, and the status map lists it so, rather
   than guessing the letter or reading the mark as a lost space as the shared cleaning does for
@@ -37,7 +38,7 @@ Recognition asks the same lookup: a row says JYTWL holds the number.
 
 ## Limitations
 
-- The copied European rows have no instant.
+- The rows copied from the Netherlands and Finland have no instant.
 
 ## Numbers
 
