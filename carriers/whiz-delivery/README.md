@@ -24,6 +24,8 @@ whizdelivery.ca.
   stages the ids. Ids the public tracker has not shown yet, such as a failed delivery, a return
   or a cancellation, are staged from WooDelivery's list and the status Whiz's API reference
   names for a missed delivery awaiting another attempt.
+- A parcel a round did not deliver is received at the warehouse again. That scan is in transit; only the first one
+  accepts the parcel.
 - Events are UTC instants. The tracking page reads one without an offset as UTC, and so does
   the adapter.
 - The destination town and province become `receiver_address`, and the shop is the sender. The

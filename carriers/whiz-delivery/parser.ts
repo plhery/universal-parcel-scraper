@@ -3,6 +3,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { furtherAlong } from '../../core/status/progress.js';
 import { isRecord } from '../../core/types.js';
 import { whizMappedStage } from './status.js';
 
@@ -83,6 +84,12 @@ export function parseWhiz(payload: unknown, raw: string): CarrierResult {
   const scans = payload.events.map(scan);
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
   const events = scans.sort((left, right) => right.time.localeCompare(left.time)).map(({ event }) => event);
+  // A parcel the driver did not deliver comes back to the warehouse, which receives it again: it is still on its way.
+  let moved = false;
+  for (const event of [...events].reverse()) {
+    if (moved && event.stage === 'accepted') event.stage = 'in_transit';
+    moved ||= furtherAlong('accepted', event.stage);
+  }
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
