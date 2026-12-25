@@ -19,9 +19,9 @@ export function isReturnState(value: unknown): value is ReturnState {
   return typeof value === 'string' && (RETURN_STATES as readonly string[]).includes(value);
 }
 
-/** Lower case, without accents, with words apart by one space: "Rückgabe – Absender" is "ruckgabe absender". */
+/** Lower case, without accents, with words apart by one space: "Rückgabe – Absender" is "ruckgabe absender". An apostrophe a carrier escaped is one. */
 export function comparable(wording: string): string {
-  return wording.slice(0, 2_000).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/[’‘`]/g, "'")
+  return wording.slice(0, 2_000).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\\?[’‘`']/g, "'")
     .replace(/[łıđ]/g, (letter) => ({ ł: 'l', ı: 'i', đ: 'd' })[letter]!)
     .replace(/[_∗*–—‐‑-]/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -86,9 +86,9 @@ const OTHER_LANGUAGES: Wordings[] = [
   { // German, with the sender's gendered forms ("Versender∗in").
     says: [
       String.raw`\b(?:geht|wird|wurde|ist|befindet sich)\b[^.;]*\bzuruck (?:an|zum|zur) (?:den |die |das )?(?:ab|ver)sender|\b(?:geht|wird|wurde|ist|befindet sich)\b[^.;]*\b(?:an|zum|zur) (?:den |die |das )?(?:ab|ver)sender\w*(?: in\b)?(?: \w+)? (?:zuruck|retour)\w*|\bauf dem (?:ruck)?weg (?:zuruck )?zu(?:m|r) (?:ab|ver)sender`,
-      String.raw`\b(?:zuruck|retoure|rucksendung) (?:an|zu|zum) (?:den )?(?:ab|ver)sender|\brucksendung (?:der lieferung hat begonnen|wurde bei\b.* erfasst|sendung|zustellversuch|eingeleitet)|\bwird\b[^.;]* (?:retourniert|zuruckgeschickt|zuruckgesandt|zuruckgesendet)\b|\bim ruckversand\b|\bauf dem ruckweg\b`,
+      String.raw`\b(?:zuruck|retoure|rucksendung) (?:an|zu|zum) (?:den )?(?:ab|ver)sender|\berfolgt (?:die|eine) rucksendung\b|\brucksendung (?:der lieferung hat begonnen|wurde bei\b.* erfasst|sendung|zustellversuch|eingeleitet)|\bwird\b[^.;]* (?:retourniert|zuruckgeschickt|zuruckgesandt|zuruckgesendet)\b|\bim ruckversand\b|\bauf dem ruckweg\b`,
     ],
-    unless: [String.raw`\b(?:wenn|falls|sofern|sonst|andernfalls|nach ablauf\b.*\bwird|wird nach ablauf|beantragt|angefordert|storniert|abzuholen|(?:kann|konnte|nicht) (?:an den (?:ab|ver)sender )?(?:zuruck|retour)\w*|(?:e ?mail|information|nachricht|benachrichtigung|nachnahme\w*|betrag)\b.*\b(?:an|zuruck)|(?:depot|filiale|zustellbasis|lager|niederlassung) (?:zuruck|retour)\w*)\b`],
+    unless: [String.raw`\b(?:wenn|falls|sofern|sonst|andernfalls|nach ablauf\b.*\b(?:wird|erfolgt)|wird nach ablauf|beantragt|angefordert|storniert|abzuholen|(?:kann|konnte|nicht) (?:an den (?:ab|ver)sender )?(?:zuruck|retour)\w*|(?:e ?mail|information|nachricht|benachrichtigung|nachnahme\w*|betrag)\b.*\b(?:an|zuruck)|(?:depot|filiale|zustellbasis|lager|niederlassung) (?:zuruck|retour)\w*)\b`],
   },
   { // Italian.
     says: [String.raw`\b(?:in restituzione|in fase di restituzione|in ritorno|in rientro|reso|restituit[oa]|rinviat[oa]|rispedit[oa]|di ritorno) al mittente\b|^reso mittente$|\bin restituzione$|\b(?:rientro|in consegna) al mittente\b|\binviata a mittente\b|\bil reso del pacco e iniziato\b`],

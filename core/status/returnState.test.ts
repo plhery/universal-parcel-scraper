@@ -36,8 +36,10 @@ describe('a wording that says the parcel goes back', () => {
     // La Poste's sentence with its apostrophes lost, as other carriers copy it.
     'Votre envoi na pas été retiré par son destinataire dans les délais impartis. Il va être retourné à lexpéditeur.',
     'Return received at the warehouse',
-    // JD's parcel its sender calls back.
-    '应寄件人的要求，快件将退回',
+    // JD's and DHL's parcels that their senders call back.
+    '应寄件人的要求，快件将退回', 'Es erfolgt eine Rücksendung auf Wunsch des Absenders.',
+    // Mondial Relay's sentence with its apostrophe escaped.
+    'Colis en cours de retour vers l\\\'expéditeur',
   ])('%s', (wording) => {
     expect(wordedReturnState(wording)).toBe('under_way');
     expect(returnState({ stage: 'exception', description: wording })).toBe('under_way');
@@ -51,7 +53,7 @@ describe('a wording that says the parcel goes back', () => {
     'Collect it until 5 June, after which it is returned to the sender', 'You have 12 hours to collect it. Then it will be returned to the Sender.',
     'After 7 days it will be returned to the sender', 'Shipment unclaimed - to be returned to sender', 'Awaiting return to sender', 'No return to sender',
     'We\'ve been asked to return this parcel back to the sender.', 'S\'il n\'est pas retiré, le colis sera retourné à l\'expéditeur',
-    'Wenn Sie die Sendung nicht abholen, wird sie an den Absender zurückgesandt.', 'Se non ritirato, sarà restituito al mittente',
+    'Wenn Sie die Sendung nicht abholen, wird sie an den Absender zurückgesandt.', 'Nach Ablauf der Lagerfrist erfolgt eine Rücksendung an den Absender.', 'Se non ritirato, sarà restituito al mittente',
     'Si no se recoge, será devuelto al remitente', 'Caso não seja retirado, será devolvido ao remetente', 'Indien niet afgehaald gaat het retour afzender',
     'Jeśli nie odbierzesz paczki, zostanie zwrócona do nadawcy', 'Pokud si zásilku nevyzvednete, bude vrácena', 'Om du inte hämtar den går den i retur till avsändaren',
     'Если не забрать, будет возвращено отправителю', '如未取件，将退回寄件人',
