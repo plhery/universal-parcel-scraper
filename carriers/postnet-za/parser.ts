@@ -9,7 +9,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { courierItEventName } from '../courier-it/status.js';
 import { repeatedName } from './identity.js';
-import { postNetStage } from './status.js';
+import { AT_POSTNET, postNetStage } from './status.js';
 
 export const PROVIDER = 'PostNet';
 export const POSTNET_ORIGIN = 'https://www.postnet.co.za';
@@ -36,6 +36,8 @@ const TOKEN = /^[0-9a-f]{32}$/;
 const DETAILED = /^(?:delivery details|text pod|delivery exception \(manual\))$/i;
 // The counter-to-counter waybills: PN or PP and seven digits, then PNA and ten digits or PPA and eleven.
 const WAYBILL = /^(?:P[NP]\d{7}|PNA\d{10}|PPA\d{11})$/;
+// The PostNet a parcel waits at or was collected from: "Ready For Collection (Received at PostNet - Example Mall)".
+const POINT = /^(?:ready for collection|customer collection)\s*\((?:received at|collected from)\s+(postnet\s+-\s+[^\s)].*?)\s*\)$/i;
 const DAY = /^\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
 const TIME = /^(?:0[1-9]|1[0-2]):[0-5]\d [AP]M$/;
 // A firewall's, CDN's or bot check's page in place of the tracker's, which can come back with HTTP 200.
@@ -118,10 +120,20 @@ export function parsePostNetEvents(body: string, network: PostNetNetwork): Carri
   }).filter((event) => !(network === 'cit' && /^comment$/i.test(event.description!)));
 }
 
-/** Who a delivery's event says took the parcel: "Delivery Details - Example Person", "Shipment delivered to Example Person". */
+/**
+ * Who a delivery's event says took the parcel: "Delivery Details - Example Person", "Shipment delivered to Example
+ * Person". The PostNet the courier brings it to is not who took it.
+ */
 function takerOf(description: string): string {
+  if (AT_POSTNET.test(description)) return '';
   const taker = clean(/^(?:(?:delivery details|text pod)\s+-|shipment delivered to)\s+(.+)$/i.exec(description)?.[1], 160);
   return /\p{L}/u.test(taker) ? taker : '';
+}
+
+/** The PostNet an event names, with the event's place on the line below, or ''. */
+function pointOf({ description, location }: CarrierEvent): string {
+  const point = clean(POINT.exec(description!)?.[1], 120);
+  return point && location ? `${point}\n${location}` : point;
 }
 
 /**
@@ -138,6 +150,7 @@ export function postNetResult(events: CarrierEvent[]): CarrierResult {
   const stage = (staged[0]?.stage === 'registered' ? staged.find((event) => furtherAlong('registered', event.stage)) ?? staged[0]
     : staged[0])?.stage as Stage | undefined;
   const taker = stage === 'delivered' ? ordered.map((event) => takerOf(event.description!)).find(Boolean) : undefined;
+  const point = stage === 'delivered' || stage === 'ready_for_pickup' ? ordered.map(pointOf).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -145,6 +158,7 @@ export function postNetResult(events: CarrierEvent[]): CarrierResult {
     last_update: ordered[0]!.time!,
     expected_delivery: null,
     ...(taker ? { signed_by: taker } : {}),
+    ...(point ? { pickup_point: point } : {}),
     events: ordered,
   };
 }

@@ -51,6 +51,7 @@ describe('PostNet tracking adapter', () => {
     expect(postNetResult(parsePostNetEvents(fixture('collected.json'), 'aramex'))).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Customer Collection (Collected from PostNet - Robertson)', last_update: '2026-03-20T14:13:00+02:00', expected_delivery: null,
+      pickup_point: 'PostNet - Robertson\nRobertson, South Africa',
       events: [
         { time: '2026-03-20T14:13:00+02:00', location: 'Robertson, South Africa', description: 'Customer Collection (Collected from PostNet - Robertson)',
           stage: 'delivered', stage_source: 'carrier_map' },
@@ -60,7 +61,8 @@ describe('PostNet tracking adapter', () => {
           stage: 'accepted', stage_source: 'carrier_map' },
       ] });
     expect(postNetResult(parsePostNetEvents(fixture('ready-for-collection.json'), 'aramex')))
-      .toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2022-03-15T09:07:00+02:00' });
+      .toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2022-03-15T09:07:00+02:00',
+        pickup_point: 'PostNet - Middelburg Aerorand\nMiddelburg, South Africa' });
   });
 
   it('reads a business sender\'s waybill as registered until the pickup, and an event that repeats its name as its detail once', () => {
@@ -88,6 +90,13 @@ describe('PostNet tracking adapter', () => {
       const waiting = postNetResult(parsePostNetEvents(JSON.stringify([scan('03:00 PM', `Shipment delivered to ${taker}(Shipment delivered to ${taker}.)`)]), 'aramex'));
       expect(waiting, taker).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: `Shipment delivered to ${taker}` });
       expect(waiting, taker).not.toHaveProperty('signed_by');
+      expect(waiting, taker).not.toHaveProperty('pickup_point');
+      // Collected there, it was signed for by nobody the tracker names: the courier's drop at the shop is no signature.
+      const collected = postNetResult(parsePostNetEvents(JSON.stringify([
+        { ...scan('10:00 AM', 'Customer Collection (Collected from PostNet - Example Mall)'), date: '18 December 2026' },
+        scan('03:00 PM', `Shipment delivered to ${taker}(Shipment delivered to ${taker}.)`)]), 'aramex'));
+      expect(collected, taker).toMatchObject({ current_stage: 'delivered', pickup_point: 'PostNet - Example Mall\nExample Town' });
+      expect(collected, taker).not.toHaveProperty('signed_by');
     }
   });
 
