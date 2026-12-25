@@ -250,7 +250,7 @@ describe('MRW anonymous tracking', () => {
   });
 
   it('dates an office in Portugal on Lisbon\'s clock and names its country, and tells the country the parcel is delivered in', () => {
-    const portuguese = latestAt('08000 Penafiel', '10/09/2026', '19:29', 'Pendiente de recibir en destino');
+    const portuguese = latestAt('08000 Penafiel', '10/09/2026', '19:29', 'Recibido en Franquicia de destino');
     // Penafiel alone is read as the town in Spain.
     expect(portuguese).toMatchObject({ last_update: '2026-09-10T19:29:00+01:00', destination_country: 'ES' });
     expect(portuguese.events?.[0]).toMatchObject({ time: '2026-09-10T19:29:00+01:00', location: 'Penafiel, PT' });
@@ -263,6 +263,10 @@ describe('MRW anonymous tracking', () => {
       expect(abroad(status).destination_country, status).toBe('PT');
     }
     expect(abroad('En tránsito').destination_country).toBeUndefined();
+    // The office that awaits the parcel dates the row, but the parcel isn't there yet.
+    const awaited = latestAt('08000 Penafiel', '10/09/2026', '19:29', 'Pendiente de recibir en destino').events?.[0];
+    expect(awaited).toMatchObject({ time: '2026-09-10T19:29:00+01:00' });
+    expect(awaited).not.toHaveProperty('location');
     // A row stored before it named the country is the same scan, and so is one stored at "Corporate".
     const matches = sameInstantIdentityPolicy.matches!;
     const stored = { stage: 'in_transit', description: 'En tránsito', location: 'Exemplo (Plataforma)', providerCode: '' };

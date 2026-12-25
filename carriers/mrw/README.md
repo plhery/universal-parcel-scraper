@@ -68,6 +68,7 @@ delivered.
 
 An office in Portugal is shown with its country, since some of its towns share their name with a
 larger one in Spain. "Corporate", which stands where the town belongs on some orders, is no place. The
+franchise that still awaits the parcel ("Pendiente de recibir en destino") isn't told as its place. The
 country of the franchise that delivers is the `destination_country`, from the oldest row that names it,
 so that a return doesn't change it.
 

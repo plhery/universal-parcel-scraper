@@ -135,6 +135,8 @@ function mrwShownPlace(label: string, country: string | null): string {
 // The stages only the franchise that delivers writes, and the statuses that name it before its first round.
 const DELIVERING = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 const NAMES_DELIVERING_OFFICE = /^(?:pendiente de recibir en destino|recibido en franquicia de destino)$/i;
+// The delivering office awaits the parcel, which is still elsewhere.
+const AWAITED = /^pendiente de recibir en destino$/i;
 
 /**
  * The pickup point a row's place links to, from the text its map link opens the map with: the place, the point's name, its
@@ -241,7 +243,7 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     if (seen.has(key)) continue;
     seen.add(key);
     const mapped = classifyMrwStatus(rawStatus);
-    const place = mrwShownPlace(location, office.country);
+    const place = AWAITED.test(rawStatus) ? '' : mrwShownPlace(location, office.country);
     if (office.country && (DELIVERING.has(mapped?.stage ?? '') || NAMES_DELIVERING_OFFICE.test(rawStatus))) destination = office.country;
     if (atPoint && mapped?.stage === 'ready_for_pickup') {
       pickup ||= pointAddress(cells.eq(3).find('a[onclick*="openMap"]').attr('onclick'));
