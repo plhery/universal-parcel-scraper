@@ -3,6 +3,7 @@ import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { parseGetOnline, type GetOnlineMember } from '../skynet-worldwide/getonline.js';
@@ -59,20 +60,31 @@ function json(text: string): unknown {
 // The scans of the delivery whose note tells the reader what happened: a round, a failed attempt, a wait or a problem.
 const NOTED: ReadonlySet<Stage> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'exception', 'returned']);
 
+// "New Zealand Other": a scan filed under the country alone.
+const OTHER = /^(.+?) Others?$/i;
+
+/** A scan's note, unless it holds no word ("-", "x") or only says the scan's wording again ("Perth - AUSTRALIA : Out for Delivery"). */
+function noteOf(value: unknown, description: string): string {
+  const notes = clean(value, 120);
+  return /\p{L}{2}/u.test(notes) && notes !== 'N/A' && !normalizeStatusWording(notes).endsWith(normalizeStatusWording(description)) ? notes : '';
+}
+
 /** One scan: the entering station's wall clock, the event's tracker number and wording, and its place, with its note. */
 function scanOf([track, event]: Row, place: unknown): { scan: CarrierEvent; notes: string } {
   const clock = typeof track.TrackDateTime === 'string' ? CLOCK.exec(track.TrackDateTime) : null;
   const code = text(event.TrackEventCode);
   const description = clean(event.TrackEventCustViewName, 300);
   if (!clock || !CODE.test(code) || !description) throw new SchemaError(PROVIDER, 'DPEX China returned a scan it does not render');
-  const location = clean(place, 120);
+  const named = clean(place, 120);
+  const country = OTHER.exec(named)?.[1];
+  const location = country && countryCode(country) ? country : named;
   const staged = dpexStage(code, description);
-  const notes = clean(track.TrackNotes, 120);
+  const notes = noteOf(track.TrackNotes, description);
   return {
     scan: {
       local_time: `${clock[1]}T${clock[2]}`,
       ...(location && location !== 'N/A' ? { location } : {}),
-      description: staged && NOTED.has(staged.stage) && notes && notes !== 'N/A' ? `${description} (${notes})` : description,
+      description: staged && NOTED.has(staged.stage) && notes ? `${description} (${notes})` : description,
       provider_code: code,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     },
@@ -88,6 +100,7 @@ function scanOf([track, event]: Row, place: unknown): { scan: CarrierEvent; note
  * nothing for comes back as its "No track found" entry. A delivery's note
  * names who signed, and the note of a round, a failed attempt or a problem
  * follows its wording in brackets; the notes of the first legs are not read.
+ * A scan written twice, in its town and under the country alone, is one scan.
  */
 export function parseDpexChina(html: string, rawNumber: string): CarrierResult {
   const number = normalizeDpexNumber(rawNumber);
@@ -115,7 +128,9 @@ export function parseDpexChina(html: string, rawNumber: string): CarrierResult {
     throw new IndeterminateError(PROVIDER, 'DPEX China answered for another shipment');
   }
   // Oldest first on the page; newest first here, the page's order kept for scans of the same minute.
-  const scans = rows.map((row, index) => scanOf(row, names[index])).reverse();
+  const written = rows.map((row, index) => scanOf(row, names[index])).reverse();
+  const scans = written.filter(({ scan }) => !countryCode(scan.location) || !written.some(({ scan: other }) => other.location && !countryCode(other.location)
+    && other.provider_code === scan.provider_code && other.local_time === scan.local_time));
   const signatory = scans.find(({ scan, notes }) => scan.stage === 'delivered' && notes)?.notes;
   const events = scans.map(({ scan }) => scan);
   const newest = events[0]!;

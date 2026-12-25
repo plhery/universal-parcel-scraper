@@ -49,7 +49,9 @@ trace-and-track system of its own. Tracked through both.
   the collection are a registration. Providers relay DPEX's scans in the same words without the
   numbers; the map reads each by the number it is written with.
 - DPEX China's note on a delivery names who signed, and is read as the signatory. Its note on a
-  round, a failed attempt or a problem follows the scan's wording in brackets; its notes on the
+  round, a failed attempt or a problem follows the scan's wording in brackets. A note that only
+  says the scan's wording again is neither. It writes some scans twice, in the town and as "New
+  Zealand Other", the country alone: the one in the town is kept. Its notes on the
   first legs and its references are not kept. The GETOnline page gives the destination's town, the
   recipient's address, and a masked signatory, which counts when DPEX China names none. Its
   service type is `service_name`. The proof of delivery, behind a check of the recipient's phone number or

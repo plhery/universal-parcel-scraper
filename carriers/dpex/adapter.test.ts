@@ -139,6 +139,27 @@ describe('DPEX Worldwide HTTP adapter', () => {
     expect(result).not.toHaveProperty('signed_by');
   });
 
+  it('names no signatory from a note that only says the delivery again, and shows a scan written twice once', () => {
+    const page = fixture('china-delivered');
+    for (const note of ['Delivered ', 'Singapore : Delivered', '-', 'x']) {
+      const result = parseDpexChina(page.replace('"TrackNotes":"S. SAMPLE"', `"TrackNotes":"${note}"`), DELIVERED);
+      expect(result).not.toHaveProperty('signed_by');
+      expect(result.events![0]).toMatchObject({ stage: 'delivered', description: 'Delivered' });
+    }
+    const arrays = /(var trackAndEventsArray = )(\[[\s\S]*?\])(;\s*var cardInfoArray = [\s\S]*?var locationNamesArray = )(\[[\s\S]*?\])(;\s*<\/script>)/.exec(page)!;
+    const [tracks, places] = [JSON.parse(arrays[2]!), JSON.parse(arrays[4]!)];
+    const round = tracks[0].at(-2);
+    round[0].TrackNotes = 'Sampletown - AUSTRALIA : Out for Delivery';
+    const doubled = page.replace(arrays[0], () => arrays[1]! + JSON.stringify([[...tracks[0], tracks[0].at(-1)]]) + arrays[3]!
+      + JSON.stringify([[...places[0].slice(0, -2), 'New Zealand Other', 'SAMPLETOWN SOUTH (STS)', 'New Zealand Other']]) + arrays[5]!);
+    const events = parseDpexChina(doubled, DELIVERED).events!;
+    expect(events).toHaveLength(tracks[0].length);
+    expect(events.slice(0, 2)).toMatchObject([
+      { stage: 'delivered', location: 'SAMPLETOWN SOUTH (STS)' },
+      { stage: 'out_for_delivery', location: 'New Zealand', description: 'Out for Delivery' },
+    ]);
+  });
+
   it('binds DPEX China’s answer to the number asked', () => {
     expect(() => parseDpexChina(chinaUnknown(UNKNOWN), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     for (const [page, number] of [
