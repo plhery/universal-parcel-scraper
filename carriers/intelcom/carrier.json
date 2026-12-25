@@ -33,7 +33,8 @@
     "eta",
     "sender_name",
     "courier_name",
-    "delivery_note"
+    "delivery_note",
+    "destination_country"
   ],
   "portal": {
     "url": "https://dragonflyshipping.ca/en/track-your-package/?tracking-id={trackingNumber}",
@@ -60,7 +61,8 @@
       "recipient_name",
       "recipient_details",
       "driver_name",
-      "delivery_place"
+      "delivery_place",
+      "destination_country"
     ],
     "discarded": [
       "proof_of_delivery"

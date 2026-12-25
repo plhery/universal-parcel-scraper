@@ -30,7 +30,8 @@
     "eta",
     "delivered_at",
     "provider_code",
-    "receiver_address"
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "url": "https://ekartlogistics.com/ekartlogistics-web/shipmenttrack/{trackingNumber}",
@@ -49,7 +50,8 @@
       "history",
       "location",
       "eta",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "discarded": [
       "origin",

@@ -34,7 +34,8 @@
     "sender_name",
     "pickup_point",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country"
   ],
   "portal": {
     "url": "https://totalconecta.totalexpress.com.br/rastreamento?codigo={trackingNumber}",
@@ -61,7 +62,8 @@
       "sender_name",
       "pickup_point",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country"
     ],
     "discarded": [
       "progress_rail",

@@ -34,7 +34,8 @@
     "pickup_point",
     "courier_name",
     "courier_phone",
-    "pickup_code"
+    "pickup_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://web.yundaex.com/infoInquiry?nav_id=262&cid=0&homeWaybill={trackingNumber}",
@@ -60,7 +61,8 @@
       "pickup_point",
       "driver_name",
       "driver_phone",
-      "pickup_code"
+      "pickup_code",
+      "destination_country"
     ],
     "discarded": [
       "contact_details",

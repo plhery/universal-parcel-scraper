@@ -65,7 +65,9 @@ The events a foreign post relays for an item sent abroad name the country instea
 and the app gives them three hours after that post's wall clock: it reads the wall clock as UTC,
 as PTT sends its own scans to the postal union, and gives it on Turkey's clock. Kazpost's own
 copies of its scans and PTT's website give the wall clock, which the adapter keeps. The country of
-an incoming event abroad, "(Gelen)" or "(Inb)", is the one the item is sent to.
+an incoming event abroad, "(Gelen)" or "(Inb)", is the one the item is sent to. A `KP` number or a
+thirteen-digit barcode is a parcel within Turkey, its destination except on a return; an S10 number
+of PTT's can go either way, so none is told before an event abroad.
 
 An item its destination sends back is delivered to its sender with the recipient's wording, "Teslim
 Edildi". For an S10 number the adapter follows the countries: the return starts when the country that

@@ -48,6 +48,8 @@ lookup its tracking page makes.
 - The sender is the shop the reply names, and the service the one of the shop's contract. The rest of
   the merchant's account, the driver's identity number, the coordinates, the help texts and the remarks
   in the reply are not kept.
+- The reply names no country. The network delivers in Argentina alone, which is the destination except on a
+  return ([homeDestination.ts](../../places/homeDestination.ts)).
 
 ## Limitations
 

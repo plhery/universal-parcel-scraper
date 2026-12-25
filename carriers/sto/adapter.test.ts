@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { failureKind } from '../../core/errors/hint.js';
@@ -286,10 +287,11 @@ describe('STO trace parser', () => {
 
   it('backs the declared capabilities with synthetic history', () => {
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
-    const result = parseSto(fixture(), NUMBER);
+    const result = finishAdapterAnswer('sto', parseSto(fixture(), NUMBER));
     const supported: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)),
       delivered_at: Boolean(result.delivered_at), provider_code: Boolean(result.events?.every(event => event.provider_code)),
-      weight: Boolean(result.weight_kg), courier_name: Boolean(result.courier_name), courier_phone: Boolean(result.courier_phone) };
+      weight: Boolean(result.weight_kg), courier_name: Boolean(result.courier_name), courier_phone: Boolean(result.courier_phone),
+        destination_country: result.destination_country === 'CN' };
     for (const capability of capabilities) expect(supported[capability], capability).toBe(true);
   });
 });

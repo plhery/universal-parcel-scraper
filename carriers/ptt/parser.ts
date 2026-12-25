@@ -253,8 +253,10 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   // Abroad, and in a relayed event, a scan names the country alone. A notice left with an official is not at the office.
   const point = scans.some(scan => scan.event === waiting && !scan.abroad && !pttLeftWithOfficial(scan.wording)) && !TURKEY_ALONE.test(waiting!.location ?? '')
     ? waiting!.location ?? '' : '';
-  // The country whose post took in an item sent abroad; the issuer's own is where one sent back arrives.
-  const destination = scans.find(({ abroad, inbound, country }) => abroad && inbound && country && country !== issuer)?.country;
+  // The country whose post took in an item sent abroad; the issuer's own is where one sent back arrives. PTT Kargo's
+  // numbers and barcodes that are not S10 are for parcels within Turkey.
+  const destination = scans.find(({ abroad, inbound, country }) => abroad && inbound && country && country !== issuer)?.country
+    ?? (issuer || returning || scans.some(({ abroad }) => abroad) ? undefined : 'TR');
   const weight = weightKg(payload.GR);
   const recipient = name(payload.ALICI);
   // An item on its way back to its sender owes its recipient's charges no more.

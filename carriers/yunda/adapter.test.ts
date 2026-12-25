@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
@@ -37,7 +38,8 @@ describe('Yunda domestic history', () => {
     rows(waiting).at(-1).trackRecord = '【示例市】快件已到达示例驿站，取件码：0-0-0000，请及时领取';
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)),
       pickup_point: Boolean(result.pickup_point), courier_name: Boolean(result.courier_name), courier_phone: Boolean(result.courier_phone),
-      pickup_code: Boolean(parseYunda(waiting, NUMBER).pickup_code) };
+      pickup_code: Boolean(parseYunda(waiting, NUMBER).pickup_code),
+        destination_country: finishAdapterAnswer('yunda', result).destination_country === 'CN' };
     for (const capability of declared) expect(evidence[capability], capability).toBe(true);
   });
 

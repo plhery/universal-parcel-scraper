@@ -50,6 +50,8 @@ itself, or hands some to Correios. Tracked through the API its tracking page rea
   becomes the delivery partner's number. The pickup point the reply names for a parcel waiting
   there is kept, unless the parcel goes back to the merchant.
 - The order and invoice numbers in the reply are not kept. The reply has no recipient details.
+- The reply names no country. The network delivers in Brazil alone, which is the destination except on a
+  return ([homeDestination.ts](../../places/homeDestination.ts)).
 
 ## Limitations
 

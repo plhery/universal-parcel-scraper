@@ -44,6 +44,8 @@ networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian networks.
 - Tracking codes give the stages. The arrival at Thai customs, worded as an inspection, is
   customs. Assigning a driver is still in transit. A return's scans are the return leg, an
   exception until the seller has the parcel.
+- The reply names no country. The network delivers in Thailand alone, which is the destination except on a
+  return ([homeDestination.ts](../../places/homeDestination.ts)).
 
 ## Limitations
 

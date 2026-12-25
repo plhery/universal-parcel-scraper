@@ -58,6 +58,8 @@ approval.
   live were all made at facilities on Western Indonesian Time, which does not show whether
   facilities elsewhere keep their own clock. The clock stays in `local_time`; no offset or
   `timezone` is set. Scans keep the router's newest-first order.
+- The reply names no country. The network delivers in Indonesia alone, which is the destination except on a
+  return ([homeDestination.ts](../../places/homeDestination.ts)).
 
 ## Limitations
 

@@ -56,6 +56,8 @@ describe('PTT tracking adapter', () => {
       last_status_text: 'TESLİM EDİLDİ / Z**** Y****', last_update: null, last_update_local: '2026-03-06T16:40:05', expected_delivery: null,
       weight_kg: 1.25, receiver_name: 'Z**** Y****', signed_by: 'Z**** Y****' });
     expect(viewerText(result)).not.toContain('Z**** Y****');
+    // A KP number is a parcel within Turkey; an S10 number of PTT's may go abroad.
+    expect(result.destination_country).toBe('TR');
     // The repeated transfer scan appears once, and empty place separators are dropped.
     expect(rows(result)).toEqual([
       ['2026-03-06T16:40:05', 'TESLİM EDİLDİ / Z**** Y****', 'ÖRNEKKÖY ŞUBE ÖRNEKİL-MERKEZ', 'delivered'],

@@ -1225,6 +1225,7 @@
       "last_status_text": "Delivered",
       "last_update": "2026-01-03T18:00:00+08:00",
       "delivered_at": "2026-01-03T18:00:00+08:00",
+      "destination_country": "CN",
       "receiver_address": "Synthetic address\n示例市",
       "courier_name": "示例员",
       "courier_phone": "13000000001",

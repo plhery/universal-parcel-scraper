@@ -538,7 +538,9 @@ town, repeats read once, late registrations and an unstaged newest scan read as 
 USPS partner's rows written ahead of the parcel read as its pre-advice
 ([preAdvice.ts](places/preAdvice.ts)), a missed delivery whose address was corrected since read as on its way
 ([answered.ts](core/result/answered.ts)), and the pickup point and last day a waiting parcel's own scans name read
-where the answer has none ([waiting.ts](core/result/waiting.ts)), as in universal providers' answers. It and
+where the answer has none ([waiting.ts](core/result/waiting.ts)), as in universal providers' answers. A network
+that delivers in one country alone and never names it gives that country as the destination, except on a return
+([homeDestination.ts](places/homeDestination.ts)). It and
 `UniversalTracker` hand adapters and providers the normalized number, as `createTracker()` does: a number stored as typed, with a
 letter O for a zero in an S10 serial, reaches them corrected. A caller that holds a delivery
 estimate can pass it as `knownEstimate` with the `last_update` it came with: an adapter whose

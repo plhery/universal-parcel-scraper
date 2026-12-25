@@ -43,6 +43,9 @@ delivery's sentence names after 签收人, or after 已投递，收件人：, is
 recipient address and city are `receiver_address`.
 The sender, the recipient's phone, signature images and unlabelled weights are not read.
 
+The reply names no country. Domestic waybills go to addresses in mainland China, which is the destination
+except on a return, or where the address or a scan is outside it ([homeDestination.ts](../../places/homeDestination.ts)).
+
 ## Limitations
 
 Anonymous queries expose a partial history; the website requires login for the full

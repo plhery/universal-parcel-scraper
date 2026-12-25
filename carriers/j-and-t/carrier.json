@@ -35,7 +35,8 @@
     "location",
     "provider_code",
     "courier_name",
-    "courier_phone"
+    "courier_phone",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.jtexpress.ph/track-and-trace?flag=1&waybillNo={trackingNumber}",
@@ -70,7 +71,8 @@
       "driver_name",
       "contact_details",
       "coordinates",
-      "driver_phone"
+      "driver_phone",
+      "destination_country"
     ],
     "discarded": [
       "recipient_name",

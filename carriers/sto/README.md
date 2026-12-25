@@ -42,6 +42,9 @@ facility phone and code fields are not read.
 Facility names abbreviate the province and city ("广东广州转运中心"), which the places lookup
 cannot read, so the location adds the province and city fields STO sends with each scan.
 
+The reply names no country. The parcels go to addresses in mainland China, which is the destination except
+on a return or once a scan is outside it ([homeDestination.ts](../../places/homeDestination.ts)).
+
 Scan clocks are China wall clocks without an offset, read as `+08:00` times like the other
 Chinese domestic carriers. An unreadable clock stays as provider text and never borrows an
 older scan's time.

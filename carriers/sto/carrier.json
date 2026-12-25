@@ -36,7 +36,8 @@
     "provider_code",
     "weight",
     "courier_name",
-    "courier_phone"
+    "courier_phone",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.sto.cn/",
@@ -69,7 +70,8 @@
       "signatory",
       "collection_addresses",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": [

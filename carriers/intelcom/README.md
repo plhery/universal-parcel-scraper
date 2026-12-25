@@ -12,6 +12,8 @@ A return collected from the customer has its own codes. The service flags a coll
 
 The delivery estimate is the one the tracking page shows: a time window once a driver has the parcel, otherwise a day, taken in the timezone of the service's own estimate. There is none for pickups, problems, deliveries or a window that has passed. The sender is the client the tracking page names, and it names only some clients. A return collected from the customer names none, since the client is its recipient; its `sender_name` is null, so a name an earlier check gave is dropped.
 
+The reply names no country. This service's parcels are delivered in Canada, which is the destination except on a return ([homeDestination.ts](../../places/homeDestination.ts)).
+
 ## Limitations
 
 Merchant references can identify Intelcom shipments without an Intelcom prefix. `INTLCM` numbers, including the lettered series such as `INTLCMD` and `INTLCMJ`, are
