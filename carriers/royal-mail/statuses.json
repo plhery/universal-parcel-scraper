@@ -495,7 +495,7 @@
       "unmapped": true,
       "confirmedBy": "live",
       "firstSeen": "2026-11-09",
-      "note": "The delivery office's retention, 40 seconds after \"Held as Customs fee to pay\" at the same office and before the charge was paid: no movement, so the item keeps the stage of the scan before it."
+      "note": "The delivery office's retention, 40 seconds after \"Held as Customs fee to pay\" at the same office and before the charge was paid: no movement, so the item keeps the stage of the scan before it. On the evening of a round it is the item back at the office, in transit until the next round's own scan."
     },
     {
       "code": "EVNLC",

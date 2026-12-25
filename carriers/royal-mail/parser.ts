@@ -337,6 +337,13 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
       if (before?.provider_code === 'EVKOP' && before.stage === 'delivered'
         && (event.provider_code === 'EVPLA' || officeOf(before.location) === officeOf(event.location))) before.stage = 'in_transit';
     }
+    // The delivery office keeping the item right after its round ("Item Retention"): the round came back with it, and the
+    // next one has its own scan.
+    for (const [index, event] of events.entries()) {
+      if (event.provider_code === 'EVNRT' && !event.stage && events[index + 1]?.stage === 'out_for_delivery') {
+        Object.assign(event, { stage: 'in_transit', stage_source: 'carrier_map' });
+      }
+    }
     const first = [...events].reverse().find(event => event.stage !== 'registered' && event.stage !== 'pending');
     if (first?.stage === 'in_transit' && FIRST_RECEIPTS.has(first.provider_code ?? '')) {
       first.stage = 'accepted';

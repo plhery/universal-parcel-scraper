@@ -98,6 +98,9 @@ describe('USPS status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     // A round closed at the end of the day without an attempt, as Awaiting Delivery is.
     expect(uspsStage('Rescheduled to Next Delivery Day')).toBe('in_transit');
+    // So is one the local weather put off.
+    expect(uspsStage('Delivery Delay, Local Weather Issue')).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'usps', description: 'DELIVERY DELAY, LOCAL WEATHER ISSUE, SAMPLE CITY, CA 90000' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // International mail: the destination post's unsuccessful delivery.
     expect(uspsStage('Attempted Delivery Abroad')).toBe('failed_attempt');
     expect(statusMapAnswer({ carrier: 'usps', description: 'attempted delivery abroad' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });

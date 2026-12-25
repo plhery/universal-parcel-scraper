@@ -192,6 +192,24 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ stage: 'out_for_delivery' });
   });
 
+  it("reads JD Logistics's rows filed under the round's code by what they say: delivered, put off or not out yet", () => {
+    const fresh = '【生鲜快件提醒】您的生鲜快件';
+    for (const [description, stage] of [
+      [`${fresh}已送达，签收后第一时间开箱验视并放入冰箱储存。快递员：示例，联系电话：00000000000`, 'delivered'],
+      ['快递员未成功联系上您，最新的派送时间是【2030-01-06 19:00】。如需更改时间，请及时联系快递员：示例00000000000 ，感谢您的配合！', 'in_transit'],
+      ['已与收件人约定新的派送时间（2030-01-06 20:00），待再次派送，快递员电话：00000000000', 'in_transit'],
+      ['您的快件已到达【示例站】，电话：00000000000', 'in_transit'], ['您的快件已到达【示例站】', 'in_transit'],
+      ['您的快件已到达【示例校园服务站】，联系电话：00000000000，请凭取件码及时取件', 'ready_for_pickup'],
+      // The round itself, whose advice names the signature to come, and the courier's call before the door.
+      [`${fresh}正在派送中，请当面签收，签收后第一时间开箱验视并放入冰箱储存。（快递员：示例，联系电话：00000000000）`, 'out_for_delivery'],
+      ['快递员已于09:24:34电话联系您，此单为生鲜快件，后续会依据电话沟通内容进行操作', 'out_for_delivery'],
+      ['您的快件已到达【示例中转仓】，仓库正在验收中，分拣完成后将为您送货进村', 'out_for_delivery'],
+    ] as const) {
+      expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description).toMatchObject({ stage });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: 'OutForDelivery_Other', description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it("reads Israel Post's missed round in Hebrew, filed under the round's code, as the failed attempt", () => {
     for (const description of ['התבצע נסיון מסירה .', 'מחלקת דוורים לדוגמה, לדוגמה - הושארה הודעה והפריט יועבר למסירה ביחידת הדואר',
       'מחלקת דוורים לדוגמה, לדוגמה - הושארה הודעה/נשלח מסרון לנמען והפריט יועבר למסירה ביחידת הדואר']) {

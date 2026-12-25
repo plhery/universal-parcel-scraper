@@ -117,13 +117,17 @@ function stageInpostScans(scans: readonly InpostScan[], code: string): { parsed:
   }
   if (listsNewestFirst(parsed.map(({ event }) => event)) === false) parsed.reverse();
   parsed.sort((left, right) => right.timestamp - left.timestamp);
-  // A redirect or a delay notice keeps the stage the parcel had before it.
+  // A redirect or a delay notice keeps the stage the parcel had before it. On a later day than the courier's round it
+  // says that round ended without a delivery: the parcel waits for the next one, which has its own scan.
   let before: ClassifiedStatus | undefined;
+  let beforeDay = '';
   for (const entry of [...parsed].reverse()) {
+    const day = entry.event.time?.slice(0, 10) ?? '';
     if (!entry.classified && keepsInpostStage(entry.code) && before) {
-      entry.classified = before;
-      Object.assign(entry.event, { stage: before.stage, stage_source: 'none' });
-    }
+      const roundOver = before.stage === 'out_for_delivery' && day > beforeDay;
+      entry.classified = roundOver ? { status: 'in_transit', stage: 'in_transit' } : before;
+      Object.assign(entry.event, { stage: entry.classified.stage, ...(roundOver ? {} : { stage_source: 'none' }) });
+    } else if (entry.classified) beforeDay = day;
     before = entry.classified ?? before;
   }
   // The logistics centre's receipt is the acceptance when only the parcel's creation comes before it: a sender

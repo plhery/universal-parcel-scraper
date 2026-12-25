@@ -770,6 +770,7 @@ describe('SXW Express tracking adapter', () => {
     // A row with a mark and no words moves nothing; one with words stays for review.
     expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: '.' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/without words/) });
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Locker【ABC01M】' }).kind).toBe('intentional_gap');
     expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Sample wording' }).kind).toBe('unknown');
     expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Parcel picked up' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });

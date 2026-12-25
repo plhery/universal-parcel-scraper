@@ -75,7 +75,7 @@ const CUSTOMS_TERMS = ['customs', 'clearance', 'payment of charges'];
 // A destination post's delivery office abroad has the item ("Held at Delivery Depot/Delivery Office") minutes or hours
 // before its first round; after a missed one, the item waits there for its recipient (`isUspsOfficeHold`).
 const IN_TRANSIT_TERMS = [
-  'awaiting delivery', 'rescheduled to next delivery day', 'in transit', 'on its way', 'in-transit', 'arrived', 'departed', 'departure',
+  'awaiting delivery', 'rescheduled to next delivery day', 'delivery delay, local weather issue', 'in transit', 'on its way', 'in-transit', 'arrived', 'departed', 'departure',
   'arrival', 'processed', 'processing', 'distribution center', 'sorting facility',
   'en route', 'in route', 'forwarded', 'transferred', 'tendered to', 'dispatch', 'address being verified',
   'held at delivery depot', 'held at delivery office',
@@ -168,8 +168,7 @@ const MISSING_MAIL = /^missing mail search request (?:initiated|notice|reminder|
 /** What the map says about one scan: USPS's scans carry no code, and their wording alone stages them. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => uspsStage(wording) ?? undefined,
-  gaps: [{ wording: 'reminder to schedule redelivery of your item', note: REMINDER_NOTE },
-    { wording: 'delivery delay, local weather issue', note: "A notice that local weather delays the delivery, after the round began: not a scan, so the item keeps the stage of the scan before it." }],
+  gaps: [{ wording: 'reminder to schedule redelivery of your item', note: REMINDER_NOTE }],
   gapNote: (_code, wording) => (MISSING_MAIL.test(wording)
     ? 'A request to look for the item, not a scan, so the item keeps the stage of the scan before it.'
     : isUspsRedeliveryReminder(wording) ? REMINDER_NOTE : undefined),

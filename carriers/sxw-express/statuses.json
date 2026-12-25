@@ -310,6 +310,7 @@
     {"wording": "【<hub>】Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"wording": "【<hub>】Parcel shipped.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "to_next_facility", "note": "iMile's hub sending the parcel on, the next site left out where the row names none."},
     {"wording": "Out for Delivery, Expected Delivery Between … and …", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from USPS: the round, with the window it is expected in. Its pattern covers any hours."},
+    {"wording": "Locker【…】", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "A copy of InPost's notice of another locker chosen, its words missing and the locker's code alone left: not a movement, so the parcel keeps the stage it had."},
     {"wording": "Delivered, Front Door/Porch", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from USPS: the delivery, at the front door or porch."}
   ]
 }

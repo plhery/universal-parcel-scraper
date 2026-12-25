@@ -329,6 +329,11 @@ describe('FIRST LINE status vocabulary', () => {
     expect(firstLineStage(null, 'parcel received by sample')).toBeUndefined();
   });
 
+  it("reads the last mile's failed case and its depot's receipt", () => {
+    expect(statusMapAnswer({ carrier: 'first-line', providerCode: null, description: 'Case Fail,Unable to find recipient' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'first-line', providerCode: null, description: 'Shipment received' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
   it('leaves the delivering partner’s wording to the shared rules', () => {
     expect(firstLineStage(null, 'delivered')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'first-line', providerCode: null, description: 'Sample note' })).toEqual({ kind: 'unknown' });

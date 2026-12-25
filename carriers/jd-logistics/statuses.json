@@ -789,6 +789,32 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered"
+    },
+    {
+      "wording": "您的生鲜快件已揽收完成",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "picked_up",
+      "note": "Fresh goods (生鲜) collected from the sender; every other step words them the same way."
+    },
+    {
+      "wording": "【生鲜快件提醒】您的生鲜快件已送达，签收后第一时间开箱验视并放入冰箱储存。…",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-16",
+      "template": "delivered",
+      "note": "Fresh goods delivered, with the advice to open the box and put them in the fridge: the last scan of their histories, minutes after the courier's call. 17TRACK files it under the round."
+    },
+    {
+      "wording": "快递员未成功联系上您，最新的派送时间是【…】。…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The courier could not reach the recipient and the delivery moves to the time named, as after a new time agreed with them (200003): a round of its own follows."
     }
   ]
 }

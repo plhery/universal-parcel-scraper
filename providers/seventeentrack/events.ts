@@ -6,7 +6,7 @@ import { unescapeHtmlQuotes } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { classifyEvent, event, eventStage, isMessageRow, place, text } from '../shared/result.js';
 import {
-  deliveryCodeAtPickupPoint, deliveryCodeOnLeg, endCodeOnJourney, failureCodeBeforeLastMile, returnLeg, roundCodeAtPickupPoint, roundCodeOnFailedAttempt,
+  chineseStageUnderRound, deliveryCodeAtPickupPoint, deliveryCodeOnLeg, endCodeOnJourney, failureCodeBeforeLastMile, returnLeg, roundCodeAtPickupPoint, roundCodeOnFailedAttempt,
   roundCodeOnLineHaul, SUB_STAGES, subStatusStage, transitCodeBeforeCollection, wordedOnGenericTransit,
 } from './status.js';
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
@@ -81,6 +81,8 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
     Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
   }
   if (roundCodeOnFailedAttempt(code, parsed.description)) Object.assign(parsed, { stage: 'failed_attempt', stage_source: 'wording:language' });
+  const underRound = chineseStageUnderRound(code, parsed.description);
+  if (underRound) Object.assign(parsed, { stage: underRound, stage_source: 'wording:language' });
   if (transitCodeBeforeCollection(code, parsed.description)) Object.assign(parsed, { stage: 'registered', stage_source: 'wording:language' });
   if (failureCodeBeforeLastMile(code, parsed.description)) Object.assign(parsed, { stage: 'exception', stage_source: 'wording:language' });
   // Generic transit names no step: the round, the failed delivery, the pickup point or the problem its wording names is the scan's.

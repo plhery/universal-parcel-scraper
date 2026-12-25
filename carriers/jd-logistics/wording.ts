@@ -84,7 +84,7 @@ export function jdDomesticShown(raw: unknown): string {
  * Where a domestic sentence says the parcel is: the site it reached or left, the town the line haul is passing, or the one ahead of
  * a cross-border step ("[样本市]包裹清关中"). Not the next stop, a flight, a hand-over or JD's own line (京东专线).
  */
-const AT_SITE = /^(?:您的快件已?(?:到达|离开)|正在长途运输中[，,]\s*当前位于)\s*【(?!京东专线】)([^【】]{2,60})】|^\[(\p{Script=Han}{2,20})\]\s*包裹/u;
+const AT_SITE = /^(?:您的(?:生鲜|医药冷链)?快件已?(?:到达|离开)|正在长途运输中[，,]\s*当前位于)\s*【(?!京东专线】)([^【】]{2,60})】|^\[(\p{Script=Han}{2,20})\]\s*包裹/u;
 
 export function jdDomesticSite(sentence: string): string {
   const [, site, town] = AT_SITE.exec(sentence) ?? [];
