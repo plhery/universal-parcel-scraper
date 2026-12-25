@@ -1,4 +1,17 @@
 {
   "carrier": "jp-home",
-  "entries": []
+  "entries": [
+    {"code": "ATURL", "wording": "Informations de livraison envoyées à JP Home", "stage": "registered", "language": "fr", "confirmedBy": "bundle", "template": "shipment_info_received", "note": "The page dates its first step, the order's data reaching JP HOME, by the code that opens so."},
+    {"code": "REC", "wording": "Reçu à l’agence", "stage": "in_transit", "language": "fr", "confirmedBy": "bundle", "note": "A family: every code that opens so, or holds HUB or AGE, is the page's agency step."},
+    {"code": "PRIRDV", "wording": "Rendez-vous réservé", "stage": "in_transit", "language": "fr", "confirmedBy": "bundle", "note": "The recipient's appointment. Every code that holds RDV carries the page's calendar."},
+    {"code": "PRINET", "wording": "Rendez-vous réservé", "stage": "in_transit", "language": "fr", "confirmedBy": "bundle", "note": "The page reads an appointment from it as from PRIRDV."},
+    {"code": "CHALIV", "wording": "En cours de livraison", "stage": "out_for_delivery", "language": "fr", "confirmedBy": "bundle", "template": "out_for_delivery", "note": "A family: every code that opens so carries the page's lorry."},
+    {"code": "RENAVI", "wording": "Avis laissé", "stage": "failed_attempt", "language": "fr", "confirmedBy": "bundle", "template": "absent_notice_left", "note": "The page's sentence: the driver came and the recipient was absent."},
+    {"code": "IE77", "wording": "Avis laissé", "stage": "failed_attempt", "language": "fr", "confirmedBy": "bundle", "template": "absent_notice_left", "note": "The page reads it as RENAVI."},
+    {"code": "AARAAL", "wording": "Annulée", "stage": "exception", "language": "fr", "confirmedBy": "bundle", "template": "shipment_cancelled"},
+    {"code": "AARAAR", "wording": "Annulée", "stage": "exception", "language": "fr", "confirmedBy": "bundle", "template": "shipment_cancelled"},
+    {"code": "AVA", "wording": "Problème", "stage": "exception", "language": "fr", "confirmedBy": "bundle", "note": "A family: every code that holds it is the page's issue, unless it holds RCA."},
+    {"code": "INC", "wording": "Problème", "stage": "exception", "language": "fr", "confirmedBy": "bundle", "note": "A family: every code that holds it carries the page's warning."},
+    {"code": "REF", "wording": "Refusé", "stage": "exception", "language": "fr", "confirmedBy": "bundle", "template": "delivery_refused", "note": "A family: every code that holds it carries the page's refusal."}
+  ]
 }

@@ -23,18 +23,72 @@
   "timezone": "Europe/Paris",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "jp-home",
+    "requirements": [
+      {
+        "field": "postcode",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+        "maxLength": 12,
+        "autoComplete": "postal-code",
+        "help": "JP HOME shows an order only with its delivery postcode. Without it, other sources are asked.",
+        "validator": "internationalPostcode"
+      }
+    ],
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta",
+    "delivered_at",
+    "provider_code",
+    "sender_name",
+    "receiver_name"
+  ],
   "portal": {
+    "url": "https://jphome.eu/suivi-de-livraison/",
+    "postcodeUrl": "https://jphome.eu/suivi-de-livraison/?reference={trackingNumber}&zipcode={postcode}",
     "searchUrl": "https://jphome.eu/suivi-de-livraison/",
     "helpUrl": "https://jphome.eu/faq-consommateur/",
     "canaryUrl": "https://jphome.eu/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "eta_window",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "order_reference",
+      "customer_reference",
+      "proof_of_delivery",
+      "delivery_options"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "eta_window",
+      "delivered_at",
+      "provider_code",
+      "service_name",
+      "sender_name",
+      "recipient_name"
+    ],
+    "discarded": [
+      "order_reference",
+      "customer_reference",
+      "proof_of_delivery",
+      "delivery_options"
+    ],
+    "unavailable": [
+      "location",
+      "weight"
+    ]
   },
   "links": [
     {
@@ -48,6 +102,11 @@
         "commande",
         "numero_commande",
         "numero"
+      ],
+      "postcodeParams": [
+        "zipcode",
+        "code_postal",
+        "cp"
       ]
     },
     {

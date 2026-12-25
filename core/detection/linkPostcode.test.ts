@@ -20,6 +20,7 @@ describe('the delivery postcode a pasted carrier link holds', () => {
     ['https://askaxl.co.uk/tracking?upi=848L00000000A000&postcode=ZZ1+1ZZ', 'arrow-xl', 'ZZ1 1ZZ'],
     ['https://www.ids-logistik.de/de/sendungsverfolgung?trackingNumber=1234567890123456&zipCode=00000', 'ids-logistik', '00000'],
     ['https://www.packs.nl/tracktrace?zendingnr=12345678&postcode=0000AA', 'packs', '0000AA'],
+    ['https://jphome.eu/suivi-de-livraison/?reference=10000017&zipcode=00000', 'jp-home', '00000'],
     ['https://www.postmediaparcelservices.com/?bniTrackingID=BNI000000001&bniPostalCode=Z0Z%200Z0', 'postmedia-parcel-services', 'Z0Z 0Z0'],
   ])('%s', (link, carrier, postcode) => {
     expect(parseTrackingInput(link)).toMatchObject({ carrier, postcode, source: 'link' });

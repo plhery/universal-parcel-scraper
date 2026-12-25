@@ -1207,6 +1207,7 @@ import { statusMap as paxel } from '../../carriers/paxel/status.js';
 import { statusMap as pxcPacific } from '../../carriers/pxc-pacific/status.js';
 import { statusMap as rayspeed } from '../../carriers/rayspeed/status.js';
 import { statusMap as relayExpress } from '../../carriers/relay-express/status.js';
+import { statusMap as jpHome } from '../../carriers/jp-home/status.js';
 import { statusMap as rhenusDe } from '../../carriers/rhenus-de/status.js';
 import { statusMap as rhenusIt } from '../../carriers/rhenus-it/status.js';
 import { statusMap as shipgce } from '../../carriers/shipgce/status.js';
@@ -2012,6 +2013,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   yijiangky,
   'j-and-t-br': jAndTBr, 'j-and-t-my': jAndTMy,
   zheldor,
+  'jp-home': jpHome,
   'costco-logistics': costcoLogistics,
   'ftd-nz': ftdNz, 'benniao-express': benniaoExpress, 'best-freight-cn': bestFreightCn, lhtex, polonez, 'v-xpress': vXpress, airspeed, topdelivery, kargoturk, 'karibu-parcels': karibuParcels, tumaboda, expedico, 'professional-couriers': professionalCouriers, 'profit-fields': profitFields, 'lm-parcel': lmParcel, znlogic, 'freightways-global': freightwaysGlobal, 'fxdc-post': fxdcPost, 'frontier-ca': frontierCa, pdu,
   'airways-courier-in': airwaysCourierIn, 'akis-express': akisExpress, 'ambro-express': ambroExpress, 'apg-ecommerce': apgEcommerce, 'bigfoot-express': bigfootExpress, 'biz-courier': bizCourier, cvc,

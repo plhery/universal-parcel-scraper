@@ -80982,9 +80982,25 @@
     "timezone": "Europe/Paris",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jp-home",
+      "requirements": [
+        {
+          "field": "postcode",
+          "optional": true,
+          "showsMore": true,
+          "label": "Delivery postcode",
+          "type": "text",
+          "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+          "maxLength": 12,
+          "autoComplete": "postal-code",
+          "help": "JP HOME shows an order only with its delivery postcode. Without it, other sources are asked.",
+          "validator": "internationalPostcode"
+        }
+      ]
     },
     "canaryUrl": "https://jphome.eu/",
+    "trackingUrlTemplate": "https://jphome.eu/suivi-de-livraison/",
+    "postcodeTrackingUrlTemplate": "https://jphome.eu/suivi-de-livraison/?reference={trackingNumber}&zipcode={postcode}",
     "trackingSearchUrl": "https://jphome.eu/suivi-de-livraison/",
     "helpUrl": "https://jphome.eu/faq-consommateur/",
     "linkRules": [
@@ -80999,6 +81015,11 @@
           "commande",
           "numero_commande",
           "numero"
+        ],
+        "postcodeParams": [
+          "zipcode",
+          "code_postal",
+          "cp"
         ]
       },
       {

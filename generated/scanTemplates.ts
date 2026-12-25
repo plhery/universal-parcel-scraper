@@ -5316,6 +5316,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "receive item at location (inb)": ["arrived_facility","en"],
     },
   },
+  "jp-home": {
+    wordings: {
+      "annulée": ["shipment_cancelled","fr"],
+      "avis laissé": ["absent_notice_left","fr"],
+      "en cours de livraison": ["out_for_delivery","fr"],
+      "informations de livraison envoyées à jp home": ["shipment_info_received","fr"],
+      "refusé": ["delivery_refused","fr"],
+    },
+  },
   "jrt": {
     wordings: {
       "accepted at usps facility": ["arrived_facility","en"],
@@ -11000,6 +11009,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "available for pickup": ["ready_for_pickup","en"],
   "available for pickup at the post office": ["ready_for_pickup","en"],
   "avis de passage": ["notice_left","fr"],
+  "avis laissé": ["absent_notice_left","fr"],
   "awaiting collection at the post office": ["ready_for_pickup","en"],
   "awaiting collection by the consignee": ["ready_for_pickup","en"],
   "awaiting consignee for collection and sms sent at example district, example street": ["ready_for_pickup","en"],
@@ -12318,6 +12328,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "information (manifest) of the shipment received": ["shipment_info_received","en"],
   "information that the parcel is delivered successfully": ["delivered","en"],
   "information that the parcel is delivered successfully - letter box": ["delivered_mailbox","en"],
+  "informations de livraison envoyées à jp home": ["shipment_info_received","fr"],
   "informations de livraison reçues par l'entrepôt par voie électronique": ["shipment_info_received","fr"],
   "informazioni sulla spedizione ricevute elettronicamente dal magazzino": ["shipment_info_received","it"],
   "ingreso al correo": ["received_by_carrier","es"],
