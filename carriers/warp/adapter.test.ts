@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeWarpNumber, parseWarp, WARP_STOPS, WARP_TRACKING } from './adapter.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -94,6 +95,7 @@ describe('WARP replies', () => {
         { time: '2026-09-24T18:50:46.930Z', description: 'Order received', provider_code: 'create', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
+    expect(viewerText(result)).not.toContain('01835');
     // The same shipment by its own number; the customer, stops, streets and references stay behind.
     expect(parseWarp(delivered(), SHIPMENT)).toEqual(result);
     expect(JSON.stringify(result)).not.toMatch(/0386|PALLET|lbs|SHIPMENT_|ORDER_|pod/i);

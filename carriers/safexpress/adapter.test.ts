@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CarrierError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { isPartialAnswer } from '../../core/result/partial.js';
 import type { LookupRecord, StepRecord } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { SafexpressTracker } from './adapter.js';
 import { normalizeSafexpressNumber, parseSafexpress } from './parser.js';
 
@@ -44,6 +45,7 @@ describe('Safexpress history parsing', () => {
     const addressed = (destination: string) => parseSafexpress(payload(shipment({ status: [],
       details: [detail('IN-TRANSIT', '2025-04-01 13:14:15', { destination })] })), NUMBER);
     expect(addressed('SAMPLE TOWN')).toMatchObject({ receiver_address: 'SAMPLE TOWN' });
+    expect(viewerText(addressed('SAMPLE TOWN'))).not.toContain('SAMPLE TOWN');
     // Only a place's name: no sentence, phone or digit.
     for (const other of ['', 'Sample Recipient, 00000', 'SAMPLE TOWN 00']) expect(addressed(other)).not.toHaveProperty('receiver_address');
   });

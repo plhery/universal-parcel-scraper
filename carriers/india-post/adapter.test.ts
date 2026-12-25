@@ -10,6 +10,7 @@ import {
   parseIndiaPostTrack91Result,
   parseIndiaPostTrackingHtml,
 } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { classifyIndiaPostEvent, statusMap } from './status.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { locatePlace } from '../../places/index.js';
@@ -1215,6 +1216,7 @@ describe('India Post Livewire session', () => {
       { ...track91Result(), destination: [destination, { s: 'arr' }], delivered_postal_code: '100002' }, SAMPLE_NUMBER);
     const result = read({ address: 'EXAMPLE BAZAR SO', postal_code: '100001' });
     expect(result.receiver_address).toBe('100001');
+    expect(viewerText(result)).not.toContain('100001');
     expect(JSON.stringify(result)).not.toMatch(/EXAMPLE BAZAR|100002/);
     expect(read({ address: 'EXAMPLE BAZAR SO', postal_code: null })).not.toHaveProperty('receiver_address');
   });

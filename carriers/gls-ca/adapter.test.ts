@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseGlsCanada } from './parser.js';
 import delivered from './fixtures/delivered.json' with { type: 'json' };
@@ -14,6 +15,7 @@ describe('GLS Canada guest tracking', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', service_name: 'Ground', destination_country: 'CA',
       receiver_address: 'Aurora, ON', weight_kg: 0.816, dimensions_text: '129.5 × 17.8 × 12.7 cm',
       last_update: null, last_update_local: '2026-10-13T15:21:01' });
+    expect(viewerText(result)).not.toContain('Aurora');
     expect(result.events?.map(scan => [scan.provider_code, scan.stage])).toEqual([
       ['69D', 'delivered'], ['68', 'out_for_delivery'], ['34', 'in_transit'], ['33', 'in_transit'], ['NU', 'registered'],
     ]);

@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { directTrackingNumber } from '../../core/adapter/track.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import availableEvents from './fixtures/CHS246914-events.json' with { type: 'json' };
 import availableSearch from './fixtures/CHS246914-search.json' with { type: 'json' };
@@ -45,6 +46,7 @@ it('gives the town the cargo is handed out in, and the day it is due there while
     { ...availableEvents, data: availableEvents.data.filter(row => row.date_time < `${from} 23`) },
     parseSearch({ ...availableSearch, data: [{ ...availableSearch.data[0], routing: { ...routing, ...fields } }] }, 'CHS246914'));
   expect(read()).toMatchObject({ current_stage: 'in_transit', receiver_address: 'Sampleville', expected_delivery: '2026-10-08' });
+  expect(viewerText(read())).not.toContain('Sampleville');
   expect(JSON.stringify(read())).not.toMatch(/Origin Town|Loading Port|Discharge Port/);
   // The bill keeps the day once a scan has passed it, or the freight is available.
   expect(read({ eta_delivery: '04.10.2026' })).not.toHaveProperty('expected_delivery');
