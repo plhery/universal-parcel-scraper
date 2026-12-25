@@ -115,7 +115,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
-      "note": "An acceptance scan relayed without a code between the sorting centre's processing and its departure, on a parcel to Germany: the journey goes on."
+      "note": "An acceptance scan relayed without a code between the sorting centre's processing and its departure, on a parcel to Germany: the journey goes on.",
+      "template": "on_the_way"
     },
     {
       "wording": "In Processing at Transit Facility.",
@@ -690,7 +691,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "A connecting airport's arrival, without a code, beside the line-haul's coded copy."
+      "note": "A connecting airport's arrival, without a code, beside the line-haul's coded copy.",
+      "template": "arrived_transit_airport"
     },
     {
       "wording": "Parcel is leaving Transit Airport, Parcel Leaving Port",
@@ -698,7 +700,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "A connecting airport's departure, without a code, beside the line-haul's coded copy."
+      "note": "A connecting airport's departure, without a code, beside the line-haul's coded copy.",
+      "template": "departed_transit_airport"
     },
     {
       "wording": "Shipment Data Processed",
@@ -1224,7 +1227,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "InPost's in the UK."
+      "note": "InPost's in the UK.",
+      "template": "at_sorting_center"
     },
     {
       "wording": "Your parcel has arrived at your delivery depot",
@@ -1609,6 +1613,31 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "departed_sorting_center"
+    },
+    {
+      "code": "SupplierAndLastMileReceive",
+      "wording": "Received.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "wording": "Delivered, Receiver Type:【neighbors】.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "delivered_neighbor"
+    },
+    {
+      "wording": "Delivered, Receiver Type:【Reception】.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "delivered_reception"
     }
   ]
 }

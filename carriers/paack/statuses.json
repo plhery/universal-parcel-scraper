@@ -710,7 +710,8 @@
       "stage": "exception",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-22",
-      "note": "Paack's label for rejected, in French."
+      "note": "Paack's label for rejected, in French.",
+      "template": "delivery_refused"
     },
     {
       "wording": "Logistic issue",
@@ -817,6 +818,30 @@
       "firstSeen": "2026-12-24",
       "template": "collected_by_recipient",
       "note": "The adapter's wording for collectedByCustomer."
+    },
+    {
+      "wording": "Courier assigned",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "driver_assigned"
+    },
+    {
+      "wording": "Customs cleared",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "New delivery attempt scheduled",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "delivery_failed_retry"
     }
   ]
 }

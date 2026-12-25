@@ -917,14 +917,16 @@
       "language": "fr",
       "stage": "exception",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "address_incomplete"
     },
     {
       "wording": "Nous n'avons pas pu livrer votre colis L'adresse de livraison nécessite un complément d'informations de la part de l'expéditeur",
       "language": "fr",
       "stage": "exception",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "address_incomplete"
     },
     {
       "wording": "Le destinataire est informé par e-mail de la prise en charge de son colis dans notre réseau",

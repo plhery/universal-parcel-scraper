@@ -57,7 +57,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "portal",
-      "note": "Seen in an archived reply of FarEye Canada's tracker for an E24 parcel: the parcel was collected."
+      "note": "Seen in an archived reply of FarEye Canada's tracker for an E24 parcel: the parcel was collected.",
+      "template": "picked_up"
     },
     {
       "wording": "Assigned to Last mile Driver for Delivery",

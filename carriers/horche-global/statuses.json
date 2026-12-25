@@ -7,7 +7,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The order’s data, at the Hong Kong hub."
+      "note": "The order’s data, at the Hong Kong hub.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "[HONGKONG CHN] Consignment Received At Transit Point",
@@ -15,7 +16,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The parcel received at the Hong Kong hub."
+      "note": "The parcel received at the Hong Kong hub.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "HONGKONG Processing Center has received it [HONGKONG]",
@@ -155,6 +157,62 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "The last mile sending the parcel on to its branch."
+    },
+    {
+      "wording": "Arrive at Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_destination_airport"
+    },
+    {
+      "wording": "Export customs/release",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Express delivery arrives at the International processing center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "The shipment leaves the International processing center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "HONGKONG Processing Center has received it",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Package leaves processing center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Package has been sorted and is ready to be sent",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "ready_for_transport"
     }
   ]
 }

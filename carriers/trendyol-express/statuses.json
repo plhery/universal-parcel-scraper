@@ -5,7 +5,7 @@
     {"code": "AT_TRANSFER_CENTER", "wording": "Transfer Merkezinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "At a branch, sorting centre or main hub, which the scan names.", "template": "at_sorting_center"},
     {"code": "ON_JOURNEY_TO_TRANSFER_CENTER", "wording": "Gönderi Yolda", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "template": "on_the_way"},
     {"code": "ON_JOURNEY_TO_XDOCK", "wording": "Gönderi Yolda", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "On the way to the delivery branch."},
-    {"code": "AT_XDOCK", "wording": "Teslimat Şubesinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "At the delivery branch."},
+    {"code": "AT_XDOCK", "wording": "Teslimat Şubesinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "At the delivery branch.", "template": "arrived_delivery_depot"},
     {"code": "ON_COURIER", "wording": "Taşıyıcı Dağıtıma Çıktı", "stage": "out_for_delivery", "language": "tr", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "RETURN_PROCESS_STARTED", "wording": "İade Süreci Başladı", "stage": "exception", "language": "tr", "confirmedBy": "live", "note": "A return to the sender started; the parcel is not back yet."},
     {"code": "RETURNED", "wording": "Depoya İade Edildi", "stage": "returned", "language": "tr", "confirmedBy": "live", "note": "Returned to the warehouse it came from."},

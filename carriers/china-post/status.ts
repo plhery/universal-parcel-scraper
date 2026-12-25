@@ -272,7 +272,7 @@ function estimate(wording: string): string | undefined {
 }
 
 /** A label for an express item (快件) as China Post words it for mail (邮件): the scans are the same. */
-const expressAsMail = (label: string): string => label.replace(/^快件/u, '邮件');
+const expressAsMail = (label: string): string => label.replace(/^(您的)?快件/u, '$1邮件');
 
 /** The English shown for one China Post label, its places aside, or undefined when none is known. */
 export function chinaPostEnglish(wording: string): string | undefined {
@@ -295,7 +295,7 @@ export function chinaPostEnglish(wording: string): string | undefined {
 // ("【广州市处理中心】退回，备注:安检退回"): a problem the centre deals with before dispatching it
 // again, not a return to the sender.
 const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
-  [/^中国邮政已收取邮件$/u, 'accepted'],
+  [/^中国邮政已收取(?:邮件|快件)$/u, 'accepted'],
   [/^【[^【】]+】退回(?:[，,]备注[:：].+)?$/u, 'exception'],
   [/^出口海关\/留存待验$/u, 'customs'],
   [/^(?:邮件|快件)(?:到达|离开)(?:$|[【，])/u, 'in_transit'],
@@ -327,7 +327,7 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^(?:承运商接收|抵达)$/u, 'in_transit'],
   // The city a parcel passes, and the estimate of its next arrival, with the distance left and the time of the next
   // update: between two centres either way.
-  [/^您的邮件正途经【[^【】]+】。?$/u, 'in_transit'],
+  [/^您的(?:邮件|快件)正途经【[^【】]+】。?$/u, 'in_transit'],
   [/^预计【\d{1,2}月\d{1,2}日】到达【[^【】]+】，两地距离\d+(?:\.\d+)?km，将在【[^【】]+】更新(?:邮件|快件)状态，请您放心。?$/iu, 'in_transit'],
   // Leaving the border port, after the dispatch to the carrier, and arriving at a port, as China Post's codes 521 and
   // 520 read them.

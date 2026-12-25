@@ -76,7 +76,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "The sender's booking as Postal Ninja relays it under GLS Italy's name, in its own English for the Italian sentence: the tracker's first scan."
+      "note": "The sender's booking as Postal Ninja relays it under GLS Italy's name, in its own English for the Italian sentence: the tracker's first scan.",
+      "template": "awaiting_sender"
     },
     {
       "wording": "Available for collection at GLS POINT.",
@@ -84,7 +85,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Left at a GLS Point for the recipient to collect. The note beside the scan names the point."
+      "note": "Left at a GLS Point for the recipient to collect. The note beside the scan names the point.",
+      "template": "ready_at_shop"
     },
     {
       "wording": "Delivered.",
@@ -143,7 +145,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "GLS Italy sent the shipment on to another GLS country."
+      "note": "GLS Italy sent the shipment on to another GLS country.",
+      "template": "to_destination_country"
     },
     {
       "wording": "The parcel has left the parcel center.",
@@ -152,7 +155,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
       "note": "A depot of the next GLS country dispatched the shipment.",
-      "template": "departed_facility"
+      "template": "departed_sorting_center"
     },
     {
       "wording": "The parcel has reached the parcel center.",
@@ -218,7 +221,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "The receiving depot serves the recipient's area only every so many hours, so the shipment waits there for the next round."
+      "note": "The receiving depot serves the recipient's area only every so many hours, so the shipment waits there for the next round.",
+      "template": "delivery_within_two_working_days"
     },
     {
       "wording": "Delivery scheduled for first next business day.",

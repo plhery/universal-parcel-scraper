@@ -21,7 +21,7 @@
     { "code": "DA05", "wording": "Collected from the airline for processing", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "DH01", "wording": "Your parcel is being checked by customs. We’ll let you know when it’s cleared.", "language": "en", "stage": "customs", "confirmedBy": "live" },
     { "code": "DH01", "wording": "Parcel processed by clearance facility", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Handed to the clearance facility; customs has not released it yet." },
-    { "code": "DC11", "wording": "Customs clearance delay", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Customs still holds the parcel, in one case for GST." },
+    { "code": "DC11", "wording": "Customs clearance delay", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Customs still holds the parcel, in one case for GST.", "template": "customs_delayed" },
     { "code": "DC01", "wording": "All clear! Your parcel’s passed customs and is ready for the next leg.", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "DC01", "wording": "Customs cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "OP07", "wording": "We’ve got your parcel and it’s been sorted for delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live" },

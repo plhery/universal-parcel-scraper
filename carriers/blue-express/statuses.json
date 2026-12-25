@@ -36,7 +36,7 @@
     {"code": "NH", "wording": "Nadie en casa", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Nobody was in."},
     {"code": "NH", "wording": "Reiterado: Nadie en casa", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Nobody was in again."},
     {"code": "CX", "wording": "Sin acceso al lugar de entrega", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The driver could not reach the address."},
-    {"code": "RD", "wording": "Entrega rechaza por destinatario", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The recipient refused the parcel; a return follows."},
+    {"code": "RD", "wording": "Entrega rechaza por destinatario", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The recipient refused the parcel; a return follows.", "template": "delivery_refused"},
     {"code": "CM", "wording": "Necesitamos un nuevo destino", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The round failed and the recipient is asked for another address."},
     {"code": "BA", "wording": "Faltan datos para la entrega", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The round failed for want of delivery details."},
     {"code": "MR", "wording": "Problemas en la ruta", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The round did not reach the parcel's address."},

@@ -51,7 +51,7 @@
     {"code": "UnloadAtPickupHub", "wording": "Unload at pickup hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "CourierLeftFromBranch", "wording": "Courier left from branch", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
-    {"code": "Pickup", "wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Pickup", "wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "template": "picked_up"},
     {"code": "Sorted", "wording": "Sorted", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "LoadToLineHaul", "wording": "Load to line haul", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "UnloadAtDeliveryHub", "wording": "Unload at delivery hub", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},

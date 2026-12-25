@@ -20,7 +20,7 @@
     {"code": "BPS-1830", "wording": "Lost — eligible for claim", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "An outcome BPX's web app closes a parcel with; the tracker's wording for it was not seen."},
     {"code": "BPS-1808", "wording": "Stolen", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "An outcome BPX's web app closes a parcel with; the tracker's wording for it was not seen."},
     {"code": "BPS-1837", "wording": "Abandoned", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "An outcome BPX's web app closes a parcel with; the tracker's wording for it was not seen."},
-    {"code": "BPS-5005", "wording": "Refused by recipient", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "An outcome BPX's web app closes a parcel with; the tracker's wording for it was not seen."},
+    {"code": "BPS-5005", "wording": "Refused by recipient", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "An outcome BPX's web app closes a parcel with; the tracker's wording for it was not seen.", "template": "delivery_refused"},
     {"code": "BPS-1826", "wording": "Disposed", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "An outcome BPX's web app closes a parcel with; the tracker's wording for it was not seen."},
     {"code": "BPS-1809", "wording": "Refused by regulatory agency", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "An outcome BPX's web app closes a parcel with; the tracker's wording for it was not seen."}
   ]

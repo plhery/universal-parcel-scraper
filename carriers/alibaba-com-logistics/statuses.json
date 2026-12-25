@@ -1,4 +1,10 @@
 {
   "carrier": "alibaba-com-logistics",
-  "entries": []
+  "entries": [
+    {"wording": "The package has been shipped out", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "shipped"},
+    {"wording": "Received by the shipping line", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_carrier"},
+    {"wording": "Dispatched from the center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
+    {"wording": "Sent out from the center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
+    {"wording": "Center has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
+  ]
 }

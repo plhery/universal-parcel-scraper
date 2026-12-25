@@ -62,7 +62,7 @@
     {"code": "410", "wording": "Accompanying documents received", "stage": "customs", "language": "en", "confirmedBy": "live"},
     {"code": "54", "wording": "The truck departed for its destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "to_next_facility"},
     {"code": "54", "wording": "Рейс вибув до пункту призначення", "stage": "in_transit", "language": "uk", "confirmedBy": "live", "template": "to_next_facility"},
-    {"code": "55", "wording": "The truck arrived at the destination point", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "55", "wording": "The truck arrived at the destination point", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_facility"},
     {"code": "55", "wording": "Рейс прибув в пункт призначення", "stage": "in_transit", "language": "uk", "confirmedBy": "live", "template": "arrived_facility"},
     {"code": "553", "wording": "Shipment lost", "stage": "exception", "language": "en", "confirmedBy": "live"},
     {"code": "63-4", "wording": "IEW released from the \"Unregistered\" area", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Released from the hub's area for parcels that arrived without an order."},

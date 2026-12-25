@@ -309,7 +309,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The courier starting the round, minutes after LM_DELIVERY_DEPART's \"Out for Delivery\"."
+      "note": "The courier starting the round, minutes after LM_DELIVERY_DEPART's \"Out for Delivery\".",
+      "template": "out_for_delivery"
     },
     {
       "code": "CW_COMMON_PROCESSING2",
@@ -392,7 +393,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
-      "note": "The first carrier signing the parcel in from the seller, worded as PU_PICKUP_SUCCESS is, after \"Awaiting seller dispatch\" and before the sorting center."
+      "note": "The first carrier signing the parcel in from the seller, worded as PU_PICKUP_SUCCESS is, after \"Awaiting seller dispatch\" and before the sorting center.",
+      "template": "received_by_carrier"
     },
     {
       "code": "PU_SD_PICKUP_SUCCESS",
@@ -925,7 +927,52 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "A postal partner accepting the parcel after the hand-off, not the parcel's acceptance."
+      "note": "A postal partner accepting the parcel after the hand-off, not the parcel's acceptance.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "LH_POST_COLLECTION",
+      "wording": "Accepté par le service postal",
+      "language": "fr",
+      "english": "Accepted for transportation by postal service",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "LH_POST_COLLECTION",
+      "wording": "Akzeptiert für den Transport per Post",
+      "language": "de",
+      "english": "Accepted for transportation by postal service",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "LH_POST_COLLECTION",
+      "wording": "Aceptado para el transporte por servicio postal",
+      "language": "es",
+      "english": "Accepted for transportation by postal service",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "LH_POST_COLLECTION",
+      "wording": "Accettato per il trasporto da parte del servizio postale",
+      "language": "it",
+      "english": "Accepted for transportation by postal service",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "COMMON_INTRANSIT",
@@ -1467,7 +1514,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Customs still holds the parcel. A reason can follow, such as \"We're inspecting your order\", \"Recipient's information is incorrect/incomplete\" or \"Customs duties payment requested\"; most are released within two days."
+      "note": "Customs still holds the parcel. A reason can follow, such as \"We're inspecting your order\", \"Recipient's information is incorrect/incomplete\" or \"Customs duties payment requested\"; most are released within two days.",
+      "template": "customs_delayed"
     },
     {
       "code": "GTMS_ACCEPT",
@@ -1635,7 +1683,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The delivery partner's leg leaving the country the parcel crosses, between its scans there and Cainiao's own departure from the transit country."
+      "note": "The delivery partner's leg leaving the country the parcel crosses, between its scans there and Cainiao's own departure from the transit country.",
+      "template": "departed_transit_country"
     },
     {
       "code": "LAST_MILE_HO_SUCCESS",
@@ -1994,7 +2043,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-23",
-      "note": "The pickup point signed for the parcel, not the recipient: it waits there."
+      "note": "The pickup point signed for the parcel, not the recipient: it waits there.",
+      "template": "at_parcel_shop"
     },
     {
       "code": "PUDO_INBOUND",
@@ -2002,7 +2052,8 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "note": "The pickup point's own inbound scan after the courier left the parcel there: it waits for the recipient, as Ecoscooting's map reads the code."
+      "note": "The pickup point's own inbound scan after the courier left the parcel there: it waits for the recipient, as Ecoscooting's map reads the code.",
+      "template": "at_parcel_shop"
     },
     {
       "code": "PUDO_SIGN_SUCCESS",
@@ -2256,7 +2307,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-30",
-      "note": "The delivery carrier's station, before the parcel leaves it (LM_DELIVERY_OUTBOUND) and the round (LM_DELIVERY_DEPART)."
+      "note": "The delivery carrier's station, before the parcel leaves it (LM_DELIVERY_OUTBOUND) and the round (LM_DELIVERY_DEPART).",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "LM_DELIVERY_OUTBOUND",
@@ -2265,7 +2317,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-02",
-      "note": "The parcel leaving the last-mile station in the evening, hours after the delivery carrier accepted it: on its way, as GTMS_STATION_OUT. The round is LM_DELIVERY_DEPART."
+      "note": "The parcel leaving the last-mile station in the evening, hours after the delivery carrier accepted it: on its way, as GTMS_STATION_OUT. The round is LM_DELIVERY_DEPART.",
+      "template": "departed_facility"
     },
     {
       "code": "LM_DELIVERY_DEPART",
@@ -2437,7 +2490,63 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": ""
+      "note": "",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_HO_OUT_SUCCESS",
+      "wording": "A quitté le centre de tri du pays/région de départ",
+      "language": "fr",
+      "english": "Departed from departure country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_HO_OUT_SUCCESS",
+      "wording": "Sortierzentrum in Ausgangsland/-region wurde verlassen",
+      "language": "de",
+      "english": "Departed from departure country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_HO_OUT_SUCCESS",
+      "wording": "El paquete salió del centro de distribución del país/región de salida",
+      "language": "es",
+      "english": "Departed from departure country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_HO_OUT_SUCCESS",
+      "wording": "Partito dal centro di smistamento del Paese/regione di partenza",
+      "language": "it",
+      "english": "Departed from departure country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "SC_HO_OUT_SUCCESS",
+      "wording": "Saiu do centro de triagem do país/região de origem",
+      "language": "pt",
+      "english": "Departed from departure country/region sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "departed_sorting_center"
     },
     {
       "code": "SC_INBOUND",
@@ -2466,7 +2575,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-17",
-      "note": "The sorting center turned the parcel away on arrival: not an acceptance, and unlike a processing delay, a fault."
+      "note": "The sorting center turned the parcel away on arrival: not an acceptance, and unlike a processing delay, a fault.",
+      "template": "not_accepted_sorting_center"
     },
     {
       "code": "LH_HO_AIRLINE_FAILURE",
@@ -2484,7 +2594,63 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "A processing delay before the parcel left the sorting center; a delay is not an exception."
+      "note": "A processing delay before the parcel left the sorting center; a delay is not an exception.",
+      "template": "delayed"
+    },
+    {
+      "code": "SC_OUTBOUND_FAILURE",
+      "wording": "Retard de traitement au centre de tri",
+      "language": "fr",
+      "english": "Processing delay at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French, for a reader of French.",
+      "template": "delayed"
+    },
+    {
+      "code": "SC_OUTBOUND_FAILURE",
+      "wording": "Verzögerung bei der Bearbeitung im Sortierzentrum",
+      "language": "de",
+      "english": "Processing delay at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The German, for a reader of German.",
+      "template": "delayed"
+    },
+    {
+      "code": "SC_OUTBOUND_FAILURE",
+      "wording": "Retraso del procesamiento en el centro de distribución",
+      "language": "es",
+      "english": "Processing delay at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "delayed"
+    },
+    {
+      "code": "SC_OUTBOUND_FAILURE",
+      "wording": "Ritardo di elaborazione al centro di smistamento",
+      "language": "it",
+      "english": "Processing delay at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "delayed"
+    },
+    {
+      "code": "SC_OUTBOUND_FAILURE",
+      "wording": "Atraso de processamento no centro de triagem",
+      "language": "pt",
+      "english": "Processing delay at sorting center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The Portuguese of Brazil, for a reader of Portuguese.",
+      "template": "delayed"
     },
     {
       "code": "LINEHAUL_PARCEL_FORWARD_PREBOOKING_PLAN_SUCCESS_CALLBACK",
@@ -2611,7 +2777,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": ""
+      "note": "",
+      "template": "arrived_facility"
     },
     {
       "code": "TRANSFER_DEPART",
@@ -2620,7 +2787,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": ""
+      "note": "",
+      "template": "departed_facility"
     },
     {
       "code": "GTMS_ORDER_INFO_UPDATE",

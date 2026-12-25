@@ -160,7 +160,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The receiver refused the shipment at the door. Another round or the return follows."
+      "note": "The receiver refused the shipment at the door. Another round or the return follows.",
+      "template": "delivery_refused"
     },
     {
       "wording": "Undelivered Shipment Held At Location",

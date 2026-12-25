@@ -46,14 +46,16 @@
       "wording": "Vertrokken uit de regionale hub",
       "language": "nl",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "202",
       "wording": "Aangekomen in de regionale hub",
       "language": "nl",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "200",
@@ -76,14 +78,16 @@
       "wording": "Vertrokken uit het lokale depot",
       "language": "nl",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "202",
       "wording": "Aangekomen in het lokale depot",
       "language": "nl",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "100",

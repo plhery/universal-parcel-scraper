@@ -306,6 +306,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_delivery_depot"
+    },
+    {
+      "wording": "Arrived At GMTC",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_transit_country"
+    },
+    {
+      "wording": "Departed From GMTC",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_transit_country"
+    },
+    {
+      "wording": "Departed Sunyou Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "departed_facility"
     }
   ]
 }

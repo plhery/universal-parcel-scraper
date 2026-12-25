@@ -8,7 +8,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "A partner feed registers the parcel it takes over."
+      "note": "A partner feed registers the parcel it takes over.",
+      "template": "shipment_info_received"
     },
     {
       "code": "100",
@@ -141,7 +142,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "in_customs"
     },
     {
       "code": "2220",
@@ -149,7 +151,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "customs_cleared"
     },
     {
       "code": "2227",
@@ -198,7 +201,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "departed_sorting_center"
     },
     {
       "code": "11",
@@ -206,7 +210,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "departed_sorting_center"
     },
     {
       "code": "12",

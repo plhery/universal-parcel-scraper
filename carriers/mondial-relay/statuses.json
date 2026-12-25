@@ -121,7 +121,7 @@
     { "wording": "Vol", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Stolen. Matched whole." },
     { "wording": "Egaré Mondial Relay", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
     { "wording": "Egaré sur Agence ou Tournée", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
-    { "wording": "Refus du colis par le client final lors de la présentation", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
+    { "wording": "Refus du colis par le client final lors de la présentation", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "delivery_refused" },
     { "wording": "Colis déclaré déposé en Lockers (collecte), mais absent du casier lors de la collecte transporteur", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
     { "wording": "Inventaire / Colis déclaré absent par le relais lors d'un inventaire, à confirmer", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
     { "wording": "Inventaire / Colis absent lors de l'inventaire : déclaré manquant par le Point Relais", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },

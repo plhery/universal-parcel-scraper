@@ -8,7 +8,7 @@
     {"wording": "Package Received with Origin Scan warehouse", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "The first scan in Canada, at the same time as the first station row. The history row adds the town and province in brackets.", "template": "received_by_carrier"},
     {"wording": "Package is received at a Straightship station", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The history row adds the town and province in brackets.", "template": "arrived_facility"},
     {"wording": "Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Older pages; the history row adds the town and province in brackets."},
-    {"wording": "Package arrived at transit station", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"wording": "Package arrived at transit station", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "template": "arrived_facility"},
     {"wording": "Package is in transit to a Straightship station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-08", "note": "Between stations, before the station that delivers.", "template": "to_next_facility"},
     {"wording": "Loading", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "At the station before the delivery round, sometimes twice a few seconds apart."},
     {"wording": "Delivery is in progress", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen after a delivery attempt, before a return; the history row adds the town and province in brackets."},

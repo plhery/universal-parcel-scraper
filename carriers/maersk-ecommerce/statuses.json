@@ -83,7 +83,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "A scan the last-mile carrier reports."
+      "note": "A scan the last-mile carrier reports.",
+      "template": "arrived_facility"
     },
     {
       "code": "77103",

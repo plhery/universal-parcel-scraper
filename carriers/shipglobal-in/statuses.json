@@ -84,7 +84,8 @@
       "wording": "Your shipment is being inspected by customs",
       "stage": "customs",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "customs_inspection"
     },
     {
       "wording": "Your Shipment has cleared customs",

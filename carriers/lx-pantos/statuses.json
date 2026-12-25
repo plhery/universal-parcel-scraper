@@ -9,9 +9,9 @@
     { "code": "OWOW", "wording": "Origin W/H Out Wait", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
     { "code": "OWOP", "wording": "Origin W/H Out Process", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
     { "code": "OWOC", "wording": "Origin W/H Out Complete", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
-    { "code": "LWHI", "wording": "Origin Distribution Center In", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The first scan of the parcel in the carrier’s hands at its export warehouse." },
-    { "code": "LWHO", "wording": "Origin Distribution Center Out", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
-    { "code": "DEP", "wording": "Origin Onboard", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
+    { "code": "LWHI", "wording": "Origin Distribution Center In", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The first scan of the parcel in the carrier’s hands at its export warehouse.", "template": "received_by_carrier" },
+    { "code": "LWHO", "wording": "Origin Distribution Center Out", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_facility" },
+    { "code": "DEP", "wording": "Origin Onboard", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "flight_departed" },
     { "code": "TARR", "wording": "Triangle Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A stop in a third country on the way." },
     { "code": "TWIW", "wording": "Triangle W/H In Wait", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A stop in a third country on the way." },
     { "code": "TWIP", "wording": "Triangle W/H In Process", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A stop in a third country on the way." },
@@ -21,7 +21,7 @@
     { "code": "TWOC", "wording": "Triangle W/H Out Complete", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A stop in a third country on the way." },
     { "code": "TOFF", "wording": "Triangle Local Office", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A stop in a third country on the way." },
     { "code": "TDEP", "wording": "Triangle On board", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A stop in a third country on the way." },
-    { "code": "ARR", "wording": "Destination Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
+    { "code": "ARR", "wording": "Destination Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_destination_country" },
     { "code": "DWIW", "wording": "Destination W/H In Wait", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
     { "code": "DWIP", "wording": "Destination W/H In Process", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
     { "code": "DWHI", "wording": "Destination Warehouse In Complete", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
@@ -29,8 +29,8 @@
     { "code": "DWOP", "wording": "Destination W/H Out Process", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
     { "code": "DWHO", "wording": "Destination Warehouse Out Complete", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "code": "DOFF", "wording": "Destination Local Office", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
-    { "code": "DCCC", "wording": "Destination Customs Clearance", "stage": "customs", "language": "en", "confirmedBy": "live" },
+    { "code": "DCCC", "wording": "Destination Customs Clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "template": "import_customs_started" },
     { "code": "FST", "wording": "Destination Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery" },
-    { "code": "DLI", "wording": "Destination Delivery", "stage": "delivered", "language": "en", "confirmedBy": "live" }
+    { "code": "DLI", "wording": "Destination Delivery", "stage": "delivered", "language": "en", "confirmedBy": "live", "template": "delivered" }
   ]
 }

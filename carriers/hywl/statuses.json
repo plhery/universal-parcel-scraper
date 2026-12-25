@@ -10,7 +10,7 @@
     {"code": "In Transit", "wording": "邮件到达处理中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_sorting_center"},
     {"code": "In Transit", "wording": "邮件离开处理中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "template": "departed_sorting_center"},
     {"code": "In Transit", "wording": "Received by Carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line carrier took the parcel; the Chinese wording adds 承运商接收.", "template": "handed_to_carrier"},
-    {"code": "In Transit", "wording": "承运商接收", "language": "zh", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "承运商接收", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "template": "handed_to_carrier"},
     {"code": "In Transit", "wording": "Departure from", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Departure from the place in brackets; the Chinese wording adds 启运."},
     {"code": "In Transit", "wording": "启运", "language": "zh", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "In Transit", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
@@ -40,6 +40,7 @@
     {"code": "In Transit", "wording": "Arrival at Destination Gateway [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
     {"code": "Customs", "wording": "Customs Clearance Completed [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "export_customs_cleared"},
     {"code": "Picked Up", "wording": "Shipment accepted [<town>], received by SZHYWL", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"},
-    {"code": "In Transit", "wording": "Received by Carrier […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_carrier"}
+    {"code": "In Transit", "wording": "Received by Carrier […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_carrier"},
+    {"code": "Picked Up", "wording": "<town> <number>, SZHYWL已收取邮件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"}
   ]
 }

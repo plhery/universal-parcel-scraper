@@ -25,6 +25,8 @@
     {"code": "运送中", "wording": "快件离开 …，已发往 …", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"wording": "已揽件 (…)", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
     {"wording": "已签收 (…)", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
-    {"wording": "派件中 (…)", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"}
+    {"wording": "派件中 (…)", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"},
+    {"wording": "Arrived at origin facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"},
+    {"wording": "Start Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "import_customs_started"}
   ]
 }

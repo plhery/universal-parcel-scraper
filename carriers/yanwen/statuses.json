@@ -99,7 +99,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "Import customs inspecting the parcel minutes after the local carrier's pickup at the destination port, before the import release.",
-      "template": "in_customs"
+      "template": "customs_inspection"
     },
     {
       "wording": "International shipment release - Import",
@@ -201,7 +201,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Order Submited.",
@@ -409,7 +410,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
       "note": "USPS's first sorting centre after the hand-over.",
-      "template": "arrived_sorting_center"
+      "template": "arrived_facility"
     },
     {
       "wording": "Accepted at USPS Regional Origin Facility",
@@ -452,7 +453,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
       "note": "USPS's departure from a regional sorting centre on the way to the delivering office.",
-      "template": "departed_sorting_center"
+      "template": "departed_facility"
     },
     {
       "wording": "Arrived at USPS Regional Destination Facility",
@@ -1032,7 +1033,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "Written at Yanwen's terminal minutes after its outbound scan, before the export release: the hand-over to the line-haul, not a delivery round."
+      "note": "Written at Yanwen's terminal minutes after its outbound scan, before the export release: the hand-over to the line-haul, not a delivery round.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Cleared Customs",
@@ -1057,7 +1059,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "The delivering carrier's intake after the batch hand-over."
+      "note": "The delivering carrier's intake after the batch hand-over.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Arrived at Terminal Location",
@@ -1082,7 +1085,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "The delivering carrier taking the parcel on to the terminal that delivers it, between two of its terminal scans."
+      "note": "The delivering carrier taking the parcel on to the terminal that delivers it, between two of its terminal scans.",
+      "template": "on_the_way"
     },
     {
       "wording": "Loaded on Truck",
@@ -1751,7 +1755,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "A partner's warehouse abroad taking the parcel in: the parcel is on its way."
+      "note": "A partner's warehouse abroad taking the parcel in: the parcel is on its way.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Time at which your consignment was mailed",
@@ -1767,7 +1772,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The posting list the parcel is on closed for dispatch: on the way."
+      "note": "The posting list the parcel is on closed for dispatch: on the way.",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Depart from facility to service provider",
@@ -2231,7 +2237,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "The forwarder's dispatch from that warehouse, minutes after receiving the parcel."
+      "note": "The forwarder's dispatch from that warehouse, minutes after receiving the parcel.",
+      "template": "departed_facility"
     },
     {
       "wording": "In transit to the airport",

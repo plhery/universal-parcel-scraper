@@ -16,7 +16,7 @@
     {"code": "CA", "wording": "Change of delivery address", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The page adds the new address after \" - \"."},
     {"code": "OD", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "PNA", "wording": "The phone does not answer", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The courier could not reach the recipient by phone; the parcel went out again later."},
-    {"code": "CR", "wording": "Receiver refused delivery.", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The parcel then went back to Kyiv and was returned to origin."},
+    {"code": "CR", "wording": "Receiver refused delivery.", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The parcel then went back to Kyiv and was returned to origin.", "template": "delivery_refused"},
     {"code": "RO", "wording": "Returned to origin", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "Followed on the page by \" - \" and an optional remark."},
     {"code": "OK", "wording": "Consignment delivered in good condition", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"code": "AA", "wording": "Duplicate or non-existing consignment note", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "A depot reports the waybill as a duplicate or unknown to it."},

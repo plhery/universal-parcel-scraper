@@ -7,7 +7,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28",
-      "template": "in_customs"
+      "template": "customs_inspection"
     },
     {
       "wording": "Clearance processing completed - Import",
@@ -535,7 +535,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-28"
+      "firstSeen": "2026-10-28",
+      "template": "to_next_facility"
     },
     {
       "wording": "Arrived at delivery centre",
@@ -582,7 +583,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
-      "note": "DHL's data record in Germany with DHL's name replaced by \"Carrier\", a day before the line on the way to the carrier."
+      "note": "DHL's data record in Germany with DHL's name replaced by \"Carrier\", a day before the line on the way to the carrier.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Pick-up was successful.",
@@ -648,7 +650,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
-      "note": "The same step worded with an article, after DHL's data record that names the carrier the same way."
+      "note": "The same step worded with an article, after DHL's data record that names the carrier the same way.",
+      "template": "to_delivery_company"
     },
     {
       "wording": "Sender goods issue",
@@ -665,7 +668,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "Relayed from a European last-mile carrier ahead of its first scan of the parcel: a data record, not a scan."
+      "note": "Relayed from a European last-mile carrier ahead of its first scan of the parcel: a data record, not a scan.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "In transit.",
@@ -1038,7 +1042,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "Relayed from GLS after \"Delivered to local carrier\": its intake of a parcel YunExpress already carried, a hand-over, not the parcel's acceptance."
+      "note": "Relayed from GLS after \"Delivered to local carrier\": its intake of a parcel YunExpress already carried, a hand-over, not the parcel's acceptance.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "The parcel has reached the parcel center.",
@@ -1046,7 +1051,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "Relayed from GLS: one of its depots."
+      "note": "Relayed from GLS: one of its depots.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "The parcel is expected to be delivered during the day.",
@@ -1426,7 +1432,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-14",
-      "note": "The shipper's receipt of a parcel sent back from the origin facility, the day after its return to the sender, in the feed's own spelling: the return is done."
+      "note": "The shipper's receipt of a parcel sent back from the origin facility, the day after its return to the sender, in the feed's own spelling: the return is done.",
+      "template": "returned_to_sender"
     },
     {
       "wording": "The parcel has been successfully picked up and is being prepared for transportation.",
@@ -1678,7 +1685,7 @@
     {"wording": "Outward MC - Handheld Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Royal Mail's scan at its outward mail centre: the last-mile carrier moving the parcel on, not its acceptance."},
     {"wording": "ご不在", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent", "note": "Sagawa Express in Japan, relayed in its own words: its driver found nobody in."},
     {"wording": "持戻り", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the round's parcel brought back to the office undelivered."},
-    {"wording": "保管中", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: its office keeping the parcel after a round that missed the recipient, until the next one: not a collection."},
+    {"wording": "保管中", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: its office keeping the parcel after a round that missed the recipient, until the next one: not a collection.", "template": "held_at_depot"},
     {"wording": "再配達受付", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the recipient's request for another delivery taken, an hour before the parcel is kept for it and the next round."},
     {"wording": "82 - Uložena - adresát nezastižen", "language": "cs", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Czech Post, relayed with its code: nobody was in, and the post office keeps the parcel for its recipient, as Czech Post's own map reads 82."},
     {"wording": "Collected", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A last mile in Sweden, relayed: its truck taking the parcel over from the line."},
@@ -1706,6 +1713,9 @@
     {"wording": "Parcel cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Israel's customs clear the parcel, so it goes on in transit."},
     {"wording": "Sorted to delivery point (after Customs)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Sorted to its delivery unit once customs has cleared it."},
     {"wording": "Item received at delivery unit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The Israel Post unit that delivers the parcel receives it, the day before the delivery."},
-    {"wording": "Final delivery", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Israel Post's delivery."}
+    {"wording": "Final delivery", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Israel Post's delivery."},
+    {"wording": "In transit (<code>)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "on_the_way"},
+    {"wording": "91 - Doručena", "language": "cs", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered"},
+    {"wording": "Shipment has been returned to sender.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "returning_to_sender"}
   ]
 }

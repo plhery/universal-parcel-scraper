@@ -10,7 +10,7 @@
     {"code": "52", "wording": "Ügyfeles utánvét adat fogadva", "language": "hu", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "GLS Online: the sender's cash-on-delivery data received, at the same second as its parcel data (51), before GLS has the parcel."},
     {"code": "01", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at a hub, routed and weighed."},
     {"code": "03", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at the delivering depot."},
-    {"code": "53", "wording": "Depó tranzit", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "GLS Online: a depot the parcel passes through on its way, hours after the courier picked it up and before a hub's registration (01)."},
+    {"code": "53", "wording": "Depó tranzit", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "GLS Online: a depot the parcel passes through on its way, hours after the courier picked it up and before a hub's registration (01).", "template": "on_the_way"},
     {"code": "04", "stage": "out_for_delivery", "confirmedBy": "live", "note": "GLS Online: on the delivery list, with the round's window."},
     {"code": "54", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "GLS Online: the driver's delivery to a parcel locker after the round began, worded \"CsomagAutomatában elhelyezve\"; the recipient collects it there."},
     {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."},
@@ -94,6 +94,7 @@
     {"wording": "Depó beérkezés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
     {"code": "01", "wording": "Irányítás és súly rögzítése, beérkezés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "51", "wording": "Ügyfeles adat fogadva", "language": "hu", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"},
-    {"code": "86", "wording": "Csomag felvéve", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"}
+    {"code": "86", "wording": "Csomag felvéve", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
+    {"code": "97", "wording": "Automatában feladva", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "dropped_off_locker"}
   ]
 }

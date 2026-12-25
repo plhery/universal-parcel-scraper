@@ -256,7 +256,8 @@
       "stage": "in_transit",
       "confirmedBy": "fixture",
       "firstSeen": "2026-09-12",
-      "note": "Global portal (probe). Matched on the fixture scan \"Arrived at destination\" (harmonizedCode ARRIVED_DESTINATION)."
+      "note": "Global portal (probe). Matched on the fixture scan \"Arrived at destination\" (harmonizedCode ARRIVED_DESTINATION).",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "in transit",
@@ -553,7 +554,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-12",
-      "note": "A1 FullTrack API code for the customs data sent ahead, after the departure from Asendia's facility or the manifest and before the clearance: electronic data, not customs at work."
+      "note": "A1 FullTrack API code for the customs data sent ahead, after the departure from Asendia's facility or the manifest and before the clearance: electronic data, not customs at work.",
+      "template": "customs_data_sent"
     },
     {
       "code": "CLEARIN",
@@ -906,7 +908,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "A1 partner scan wording (Broadreach B40), matched exactly: the pallet loaded in the minute of Asendia's dispatch."
+      "note": "A1 partner scan wording (Broadreach B40), matched exactly: the pallet loaded in the minute of Asendia's dispatch.",
+      "template": "packed_for_transport"
     },
     {
       "wording": "scanned to vehicle",
@@ -1141,6 +1144,31 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "departed_facility"
+    },
+    {
+      "code": "1.2",
+      "wording": "Manifest to Asendia created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Manifest received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Scanned to Container",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "packed_for_transport"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "carrier": "dpd-cn",
   "entries": [
     { "wording": "Order Created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "DPD China's first row: the shipper's data received in Shenzhen." },
-    { "wording": "Order Printed", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The label is printed; the parcel is not yet in DPD China's hands." },
+    { "wording": "Order Printed", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The label is printed; the parcel is not yet in DPD China's hands.", "template": "label_created" },
     { "wording": "Depot scan in Shenzhen", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The first scan of the parcel at DPD China's Shenzhen depot." },
     { "wording": "Add Hawb to Mawb …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel is consolidated under the master air waybill the wording names, read as an ellipsis." },
     { "wording": "Processed for export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export processing in China before the flight; no customs hold is stated." },
@@ -33,6 +33,7 @@
     { "code": "Return", "wording": "Return", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The row's status: returned to the origin, to the overseas warehouse or picked up there by the sender, as the tracker's help says. Read only when no scan has a stage." },
     { "code": "Exception", "wording": "Exception", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The row's status: a failed delivery, a customs hold, damage or loss, as the tracker's help says. Read only when no scan has a stage." },
     { "code": "NoRecord", "wording": "NoRecord", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "The status the tracker's filter gives a number it holds nothing under; the adapter reads the row's NotFound mark instead." },
-    { "code": "Not Found", "wording": "Not Found", "stage": null, "language": "en", "confirmedBy": "live", "note": "The row's status for a number the tracker holds nothing under, beside its NotFound mark; not a stage." }
+    { "code": "Not Found", "wording": "Not Found", "stage": null, "language": "en", "confirmedBy": "live", "note": "The row's status for a number the tracker holds nothing under, beside its NotFound mark; not a stage." },
+    { "wording": "Parcel handed", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier" }
   ]
 }

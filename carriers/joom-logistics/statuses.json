@@ -1,12 +1,12 @@
 {
   "carrier": "joom-logistics",
   "entries": [
-    {"code": "informationReceived", "wording": "Order is created, JL is waiting for check-in at the warehouse", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Joom Logistics' order system, before its warehouse takes the parcel in."},
+    {"code": "informationReceived", "wording": "Order is created, JL is waiting for check-in at the warehouse", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Joom Logistics' order system, before its warehouse takes the parcel in.", "template": "awaiting_delivery_company"},
     {"code": "parcelCheckIn", "wording": "Parcel check in at warehouse", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Joom Logistics' warehouse takes the parcel in. The order system's own rows under this code name the order and the status it moves to."},
     {"code": "originCountry", "wording": "Order is checked-in at the warehouse", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "originCountry", "wording": "Package accepted at Joom Logistics sorting centre in Hong Kong", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "originCountry", "wording": "Package accepted at Joom Logistics sorting centre in Shenzhen", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
-    {"code": "originCountry", "wording": "Package arrived at sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
+    {"code": "originCountry", "wording": "Package arrived at sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "template": "arrived_sorting_center"},
     {"code": "originCountry", "wording": "Package assigned to a carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "originCountry", "wording": "Package handed over to carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "originCountry", "wording": "Package departed from warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "The air line's manifest, minutes before the flight lands; a relayed wall clock."},
@@ -16,7 +16,7 @@
     {"code": "inTransit", "wording": "Package processed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Joom Logistics' Hong Kong centre; with its country it is an instant."},
     {"code": "inTransit", "wording": "Package left Joom Logistics sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "inTransit", "wording": "Package sent from the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
-    {"code": "inTransit", "wording": "Package left the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The order system's record, in UTC, with no country and no place."},
+    {"code": "inTransit", "wording": "Package left the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The order system's record, in UTC, with no country and no place.", "template": "departed_facility"},
     {"code": "inTransit", "wording": "Depart from warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "inTransit", "wording": "Arrive at the customs clearance port", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "inTransit", "wording": "Package handed over to Airbridge", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
@@ -31,7 +31,7 @@
     {"code": "internationalTransit", "wording": "Package is ready for customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "destinationCountry", "wording": "Arrived to the country of destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "destinationCountry", "wording": "Package arrived in destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
-    {"code": "destinationCountry", "wording": "Package arrived at sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
+    {"code": "destinationCountry", "wording": "Package arrived at sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "template": "arrived_sorting_center"},
     {"code": "destinationCountry", "wording": "Package processed at sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "destinationCountry", "wording": "Left Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "destinationCountry", "wording": "Initial Package Scan", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
@@ -71,6 +71,7 @@
     {"wording": "ACCEPTANCE AT DESTINATION", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"wording": "ARRIVAL AT UNIT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"wording": "Delivery in progress", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "USPS's out for delivery, relayed without a code."},
-    {"wording": "Data from the trading platform received", "stage": null, "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Joom Logistics received the order's data from the marketplace, after it took the parcel in; it moves nothing."}
+    {"wording": "Data from the trading platform received", "stage": null, "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Joom Logistics received the order's data from the marketplace, after it took the parcel in; it moves nothing."},
+    {"code": "parcelCheckIn", "wording": "Package checked in at warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"}
   ]
 }

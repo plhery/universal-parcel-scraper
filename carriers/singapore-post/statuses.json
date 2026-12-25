@@ -72,7 +72,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "customs_inspection"
     },
     {
       "code": "DI",

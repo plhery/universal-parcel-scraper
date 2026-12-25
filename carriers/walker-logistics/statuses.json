@@ -11,7 +11,8 @@
       "wording": "Pickup",
       "stage": "accepted",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "picked_up"
     },
     {
       "wording": "In Depot",

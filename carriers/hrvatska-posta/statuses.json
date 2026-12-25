@@ -22,14 +22,16 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "An outbound item at the office of exchange; the Croatian page words it as being prepared for dispatch."
+      "note": "An outbound item at the office of exchange; the Croatian page words it as being prepared for dispatch.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Item sent",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Dispatched from the office of exchange."
+      "note": "Dispatched from the office of exchange.",
+      "template": "shipped"
     },
     {
       "wording": "Item sent abroad",
@@ -60,7 +62,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Relayed from the post abroad; seen in an archived capture of the tracker."
+      "note": "Relayed from the post abroad; seen in an archived capture of the tracker.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Item sent to Customs",
@@ -74,7 +77,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Relayed from the post abroad: customs handed the item back to the post, which goes on with it."
+      "note": "Relayed from the post abroad: customs handed the item back to the post, which goes on with it.",
+      "template": "back_from_customs"
     },
     {
       "wording": "Delivery was redirected to the parcelstation",

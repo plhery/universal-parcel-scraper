@@ -167,7 +167,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Departure to country of destination",
@@ -199,21 +200,24 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "A movement scan, with or without a place, as a parcel posted abroad leaves the sending country or Belgium."
+      "note": "A movement scan, with or without a place, as a parcel posted abroad leaves the sending country or Belgium.",
+      "template": "scanned_on_the_way"
     },
     {
       "wording": "Parcel is handled",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "processed_by_carrier"
     },
     {
       "wording": "Landmark Global (bpost) has received the item",
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Drop off item by the customer",
@@ -221,14 +225,16 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "The sender's drop-off, before bpost's acceptance of it."
+      "note": "The sender's drop-off, before bpost's acceptance of it.",
+      "template": "dropped_off_shop"
     },
     {
       "wording": "Item accepted after deposit by sender",
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-22"
+      "firstSeen": "2026-10-22",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Item information registered manually at the counter",
@@ -236,7 +242,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
-      "note": "At a post office, a minute after the sender's preparation of the shipment, with the item's sorting the next day: the clerk keyed the item in as the sender handed it over."
+      "note": "At a post office, a minute after the sender's preparation of the shipment, with the item's sorting the next day: the clerk keyed the item in as the sender handed it over.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "The return item has been sorted and will be made available for the sender",

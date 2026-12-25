@@ -228,7 +228,8 @@
       "language": "it",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The Italian page's label for NOTICE OF ATTEMPTED DELIVERY."
+      "note": "The Italian page's label for NOTICE OF ATTEMPTED DELIVERY.",
+      "template": "absent_notice_left"
     },
     {
       "wording": "PATRONAL HOLIDAY",
@@ -243,7 +244,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Sent on by another route at the depot, between the shipping information and the departure from that depot."
+      "note": "Sent on by another route at the depot, between the shipping information and the departure from that depot.",
+      "template": "rerouted"
     },
     {
       "wording": "FORWARD TO OTHER DEPOT",
@@ -251,7 +253,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "A parcel bound abroad sent on from BRT's depot to the depot of the partner that delivers it, after its departure; DPD's tracker shows BRT's leg with the same words."
+      "note": "A parcel bound abroad sent on from BRT's depot to the depot of the partner that delivers it, after its departure; DPD's tracker shows BRT's leg with the same words.",
+      "template": "rerouted"
     },
     {
       "wording": "Meteorological event",
@@ -787,7 +790,8 @@
       "language": "it",
       "stage": "exception",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "delivery_refused"
     },
     {
       "wording": "SCADUTI TERMINI PER IL RITIRO",

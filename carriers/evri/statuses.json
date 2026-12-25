@@ -34,7 +34,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact GlobalEco international event label."
+      "note": "Exact GlobalEco international event label.",
+      "template": "packed_for_transport"
     },
     {
       "wording": "Processed at Export Gateway",
@@ -50,7 +51,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact GlobalEco international event label."
+      "note": "Exact GlobalEco international event label.",
+      "template": "reloaded"
     },
     {
       "wording": "In transit",

@@ -1,7 +1,7 @@
 {
   "carrier": "nz-couriers",
   "entries": [
-    {"wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Event heading on the older tracker; the help centre calls it the Pickup scan, the time the parcel was collected."},
+    {"wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Event heading on the older tracker; the help centre calls it the Pickup scan, the time the parcel was collected.", "template": "picked_up"},
     {"wording": "Status", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "The help centre's Status scan: a stage of the journey such as a depot scan."},
     {"wording": "On Board", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "Event heading on the older tracker; the help centre's On Board scan, onto the delivery driver's vehicle."},
     {"wording": "Delivery", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Event heading on the older tracker followed by 'Delivered in area …'."},

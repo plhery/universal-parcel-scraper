@@ -117,21 +117,24 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The last-mile carrier taking over a parcel Cainiao accepted long before."
+      "note": "The last-mile carrier taking over a parcel Cainiao accepted long before.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "TD_TRANSWH_OUTBOUND",
       "wording": "Parcels outbound from sorting center",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_sorting_center"
     },
     {
       "code": "TD_TRANS_ARRIVE_C",
       "wording": "Parcel arrives at sorting center",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "In_transit",
@@ -227,7 +230,8 @@
       "language": "en",
       "stage": "exception",
       "confirmedBy": "live",
-      "note": "On the way back to the sender: the return under way."
+      "note": "On the way back to the sender: the return under way.",
+      "template": "returning_to_sender"
     },
     {
       "code": "RT_RETURN_CREATED",
@@ -551,7 +555,8 @@
       "wording": "parcel arrives at sorting center",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "GTMS_SIGNED",

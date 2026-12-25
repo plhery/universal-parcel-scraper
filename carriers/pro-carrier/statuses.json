@@ -1,9 +1,9 @@
 {
   "carrier": "pro-carrier",
   "entries": [
-    {"wording": "pre-advice received", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The retailer's data reached Pro Carrier; nothing has moved yet."},
+    {"wording": "pre-advice received", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The retailer's data reached Pro Carrier; nothing has moved yet.", "template": "shipment_info_received"},
     {"wording": "parcel departed from retailers facility", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "The first scan: the parcel left the retailer's warehouse with Pro Carrier. A 2022 capture writes it with a capital P."},
-    {"wording": "received at drop-off point", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "A return handed to USPS in the US; the comment names USPS."},
+    {"wording": "received at drop-off point", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "A return handed to USPS in the US; the comment names USPS.", "template": "dropped_off_shop"},
     {"wording": "outbound gateway process centre", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "parcel added to pallet/group", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "parcel is on route to destination country", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Comment: flight departed."},
@@ -17,7 +17,7 @@
     {"wording": "arrived at processing centre", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "On a return from the US it carries USPS's delivery to Pro Carrier's returns address."},
     {"wording": "parcel received", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Pro Carrier's own scan at its processing centre."},
     {"wording": "parcel awaiting clearance by customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Comment: import declaration has been created."},
-    {"wording": "departed from pro carrier hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "departed from pro carrier hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_facility"},
     {"wording": "arrived in country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Comment: received destination hub."},
     {"wording": "in transit (in country)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Comment: received by distributor, the delivery partner in the destination country."},
     {"wording": "email notification sent to consignee", "language": "en", "confirmedBy": "live", "note": "An email to the recipient: the parcel keeps the stage of the scan before it."},

@@ -325,7 +325,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Arrival before the customs review."
+      "note": "Arrival before the customs review.",
+      "template": "in_customs"
     },
     {
       "code": "0800",
@@ -473,7 +474,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Canada Post's own delay in transport: processing goes on after it, minutes later on some parcels, and the parcel is delivered."
+      "note": "Canada Post's own delay in transport: processing goes on after it, minutes later on some parcels, and the parcel is delivered.",
+      "template": "delivery_may_be_delayed"
     },
     {
       "code": "0804",
@@ -884,7 +886,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "in_customs"
     },
     {
       "code": "0710",

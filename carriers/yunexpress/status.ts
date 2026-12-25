@@ -546,6 +546,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['The parcel has arrived at the terminal and is soon on its way to your mailbox. The next update will be when it is delivered.', { status: 'in_transit', stage: 'in_transit' }],
   // Czech Post's parcel kept at the post office after a round that found nobody in, with its code 82.
   ['82 - Uložena - adresát nezastižen', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // Its delivery, with its code 91.
+  ['91 - Doručena', { status: 'delivered', stage: 'delivered' }],
 ];
 
 /**

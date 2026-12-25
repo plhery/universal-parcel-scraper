@@ -2,17 +2,17 @@
   "carrier": "suhu",
   "entries": [
     {"code": "1004", "wording": "Shipment data received.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The order's data, before Suhu has the parcel."},
-    {"code": "1002", "wording": "Domestic sorting center inbound", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Suhu's sorting center in China has the parcel."},
-    {"code": "1003", "wording": "Domestic sorting center outbound", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "1009", "wording": "Arrival transit center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "1010", "wording": "Cargo leaves operation center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "1002", "wording": "Domestic sorting center inbound", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Suhu's sorting center in China has the parcel.", "template": "received_by_carrier"},
+    {"code": "1003", "wording": "Domestic sorting center outbound", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_sorting_center"},
+    {"code": "1009", "wording": "Arrival transit center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_transit_country"},
+    {"code": "1010", "wording": "Cargo leaves operation center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_facility"},
     {"code": "1099", "wording": "The shipment is in transit in origin country", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "2001", "wording": "Arrived at departure transport hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "2004", "wording": "Handover to airline", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "2003", "wording": "Export clearance success", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Written in China before the flight, and at the destination after the arrival and clearance scan."},
-    {"code": "2005", "wording": "Flight departed from origin country", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "2006", "wording": "The flight arrived at the destination port", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "2008", "wording": "Arrive at the destination and clear the customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "The destination's clearance starts; its release comes as 2003 a little later."},
+    {"code": "2005", "wording": "Flight departed from origin country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "flight_departed"},
+    {"code": "2006", "wording": "The flight arrived at the destination port", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_destination_airport"},
+    {"code": "2008", "wording": "Arrive at the destination and clear the customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "The destination's clearance starts; its release comes as 2003 a little later.", "template": "import_customs_started"},
     {"code": "3099", "wording": "Delivery to local courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed to the line that delivers in the destination country."},
     {"code": "3001", "wording": "Accepted by last-mile carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The line's first scan; the line's own tracker follows the parcel from there."},
     {"code": "3002", "wording": "The package left sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The last mile's sorting centre sending the parcel on, hours after its arrival there under 3001."},
@@ -28,6 +28,7 @@
     {"wording": "NOA-Notification of arrival from GHA", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Without a scan code: the destination airport's ground handling agent announcing the flight's arrival, after the landing (2006) and before the clearance (2008)."},
     {"wording": "SHIPMENT RECEIVED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Without a scan code: the last mile's own receipt, after its hub processed the parcel and before the parcel left that depot. Not Suhu's acceptance."},
     {"code": "3016", "wording": "RECEIVED AT LOCAL DEPOT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's delivery depot, before its round."},
-    {"code": "3017", "wording": "DELIVERY ATTEMPTED: 1ST DELIVERY ATTEMPT", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's round ending without a delivery."}
+    {"code": "3017", "wording": "DELIVERY ATTEMPTED: 1ST DELIVERY ATTEMPT", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's round ending without a delivery."},
+    {"code": "1009", "wording": "Item inbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"}
   ]
 }

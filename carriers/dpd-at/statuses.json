@@ -68,7 +68,8 @@
       "wording": "Unfortunately, consignee not present. Notification was left.",
       "stage": "failed_attempt",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "absent_notice_left"
     },
     {
       "code": "HANDOVER/SHOP",
@@ -94,7 +95,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "Handed over to DPD, at the instant of the driver's collection from the parcelshop the sender used."
+      "note": "Handed over to DPD, at the instant of the driver's collection from the parcelshop the sender used.",
+      "template": "received_by_carrier"
     },
     {
       "code": "DRIVER_PICKUP/SHOP",
@@ -342,6 +344,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivered"
+    },
+    {
+      "code": "DELIVERED/ASG",
+      "wording": "Parcel has been delivered to a safe place",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "delivered_safe_place"
     }
   ]
 }

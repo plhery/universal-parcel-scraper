@@ -20,7 +20,7 @@
     { "wording": "The parcel is undergoing customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-10-08" },
     { "wording": "Duties and Taxes paid", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Between the clearance scan and its release.", "template": "duties_paid" },
     { "wording": "The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Hours after the parcel left the sortation facility for abroad: customs holds it until the receiver gives a tax ID or pays the duty." },
-    { "wording": "The parcel has now cleared customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08" },
+    { "wording": "The parcel has now cleared customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "template": "customs_cleared" },
     { "wording": "The parcel has arrived at the delivery depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "template": "arrived_delivery_depot" },
     { "wording": "Your delivery has been cancelled", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Goes on to ask the recipient to contact the named sender." },
     { "wording": "As requested, your parcel will now be delivered on Thu 05 November 2026 at 11:00", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-10-30", "note": "The day and hour the recipient chose, after the depot scan: a notice, so the scan before it keeps its stage." },

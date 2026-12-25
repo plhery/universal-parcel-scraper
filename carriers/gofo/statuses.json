@@ -53,7 +53,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
-      "note": "The same line as 816 under another code: a shipping partner collected the parcel for GOFO, its first scan after the label, before the regional hub's arrival."
+      "note": "The same line as 816 under another code: a shipping partner collected the parcel for GOFO, its first scan after the label, before the regional hub's arrival.",
+      "template": "picked_up"
     },
     {
       "code": "816",
@@ -62,7 +63,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "A shipping partner collected the parcel for GOFO: its first scan after the label, a day before GOFO's sorting center's arrival."
+      "note": "A shipping partner collected the parcel for GOFO: its first scan after the label, a day before GOFO's sorting center's arrival.",
+      "template": "picked_up"
     },
     {
       "code": "206",

@@ -10,7 +10,7 @@
     {"wording": "Record item customs information (Inb)", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Customs recorded its status for the item, given as the retention reason in the extra information."},
     {"wording": "Return item from customs (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Customs handed the item back, a release, which the shared rules would read as customs."},
     {"wording": "Send item to domestic location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Receive item at location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Receive item at location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_facility"},
     {"wording": "Insert item into domestic bag", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Printed without a leg."},
     {"wording": "Receive item at delivery office (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Unsuccessful item delivery attempt (Inb)", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The extra information gives the reason and the measure taken."}

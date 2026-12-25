@@ -433,6 +433,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "out_for_delivery"
+    },
+    {
+      "wording": "Collected",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "picked_up"
+    },
+    {
+      "wording": "Shipment Information Received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Handovered to airlines",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "handed_to_airline"
     }
   ]
 }

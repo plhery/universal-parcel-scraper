@@ -15,7 +15,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-06",
-      "note": ""
+      "note": "",
+      "template": "reloaded"
     },
     {
       "wording": "In delivery",

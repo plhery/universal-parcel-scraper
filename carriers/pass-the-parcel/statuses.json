@@ -1,7 +1,7 @@
 {
   "carrier": "pass-the-parcel",
   "entries": [
-    {"wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Event heading on the Pass the Parcel tracking page, followed by 'Picked up in area … by Courier …'."},
+    {"wording": "Pickup", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Event heading on the Pass the Parcel tracking page, followed by 'Picked up in area … by Courier …'.", "template": "picked_up"},
     {"wording": "On Board", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "Event heading on the Pass the Parcel tracking page for the scan onto the delivering courier's vehicle."},
     {"wording": "Delivery", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Event heading on the Pass the Parcel tracking page, followed by 'Delivered in area … by Courier …' and the signature."},
     {"wording": "Status", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "The tracking page's legend: further information for the parcel, shown as 'Check'."},

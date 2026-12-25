@@ -28,7 +28,7 @@
     {"code": "CO_C_CR", "wording": "已到达目的国", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Arrived in the destination country or region.", "template": "arrived_destination_country"},
     {"code": "CO_C_CR", "wording": "清关完成", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Customs cleared the parcel, which carries on.", "template": "import_customs_cleared"},
     {"wording": "清关完成，待转运Clearance has been completed and it is awaiting transfer.", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Cleared at the destination and waiting to be handed to the delivering carrier.", "template": "customs_cleared"},
-    {"wording": "已转运transferred", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Handed to the delivering carrier, whose number the tracker then shows."},
+    {"wording": "已转运transferred", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Handed to the delivering carrier, whose number the tracker then shows.", "template": "handed_to_carrier"},
     {"wording": "The instruction data for this shipment have been provided by the sender to DHL electronically", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "Relayed from DHL: the label's data, on the day the order was created."},
     {"wording": "The international shipment has been processed in the parcel center of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Relayed from DHL in Germany after the hand-off."},
     {"wording": "The international shipment has been processed in the export parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Relayed from DHL in Germany."},

@@ -50,7 +50,7 @@
     {"code": "EXC13", "wording": "RECONSIGNED/REROUTED", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Listed in the event status table of Pilot's Tracking API documentation. The consignee or shipper changed the destination."},
     {"code": "EXC15", "wording": "CONSIGNEE NOT READY FOR DELIVERY", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Listed in the event status table of Pilot's Tracking API documentation."},
     {"code": "EXC16", "wording": "LOST", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Listed in the event status table of Pilot's Tracking API documentation."},
-    {"code": "EXC17", "wording": "CONSIGNEE REFUSED", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Listed in the event status table of Pilot's Tracking API documentation."},
+    {"code": "EXC17", "wording": "CONSIGNEE REFUSED", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Listed in the event status table of Pilot's Tracking API documentation.", "template": "delivery_refused"},
     {"code": "EXC21", "wording": "BAD PHONE NUMBER", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Listed in the event status table of Pilot's Tracking API documentation."},
     {"code": "EXC24", "wording": "NO PHONE NUMBER PROVIDED", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Listed in the event status table of Pilot's Tracking API documentation."},
     {"code": "DLY", "wording": "PACKAGE DELAYED", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Listed in the event status table of Pilot's Tracking API documentation."},

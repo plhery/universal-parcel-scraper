@@ -17,7 +17,8 @@
       "language": "en",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-04",
-      "note": "The journey's pickup stage, drawn with a truck: the goods collected from the supplier."
+      "note": "The journey's pickup stage, drawn with a truck: the goods collected from the supplier.",
+      "template": "picked_up"
     },
     {
       "code": "warehouse",

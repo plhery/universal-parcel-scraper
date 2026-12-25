@@ -65,7 +65,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "A missed delivery: nobody was in."
+      "note": "A missed delivery: nobody was in.",
+      "template": "recipient_absent"
     },
     {
       "code": "incidence",
@@ -83,7 +84,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "A return to the sender follows."
+      "note": "A return to the sender follows.",
+      "template": "delivery_refused"
     },
     {
       "code": "incidence",
@@ -216,6 +218,15 @@
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-11",
       "note": "A failed collection from the recipient. No reply showed it."
+    },
+    {
+      "code": "onTransit",
+      "wording": "In Transit to the destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "on_the_way"
     }
   ]
 }

@@ -742,7 +742,8 @@
       "language": "fr",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "delivered_reception"
     },
     {
       "code": "EXPANN/DR1",
@@ -774,7 +775,8 @@
       "language": "fr",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "received_too_late"
     },
     {
       "wording": "Votre colis est en cours d'acheminement.",
@@ -1064,7 +1066,8 @@
       "language": "fr",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "notice_left"
     },
     {
       "code": "EP1",
@@ -1091,6 +1094,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Order Pre-Alerted",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Package arrived at facility of the local delivery company",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "arrived_delivery_depot"
     }
   ]
 }

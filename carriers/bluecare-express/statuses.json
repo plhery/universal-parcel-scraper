@@ -10,7 +10,7 @@
     {"wording": "Logistics contract", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A Chinese warehouse's scan before the parcel leaves it."},
     {"wording": "Leave the warehouse", "stage": "accepted", "language": "en", "confirmedBy": "live"},
     {"wording": "Carrier shipped out from warehouse", "stage": "accepted", "language": "en", "confirmedBy": "live"},
-    {"wording": "Received by logistics company", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "Received by logistics company", "stage": "accepted", "language": "en", "confirmedBy": "live", "template": "received_by_carrier"},
     {"wording": "Accepted by carrier", "stage": "accepted", "language": "en", "confirmedBy": "live"},
     {"wording": "Acceptance", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "USPS's acceptance of a China Post item."},
     {"wording": "Origin Scan", "stage": "accepted", "language": "en", "confirmedBy": "live"},

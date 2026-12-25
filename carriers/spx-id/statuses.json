@@ -2,7 +2,7 @@
   "carrier": "spx-id",
   "entries": [
     {"code": "A000", "wording": "SLSTN has been created, sending request to logistics partners", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Hidden on the public page."},
-    {"code": "F000", "wording": "Pengirim telah mengatur pengiriman. Menunggu pesanan diserahkan ke pihak jasa kirim.", "stage": "registered", "language": "id", "confirmedBy": "live"},
+    {"code": "F000", "wording": "Pengirim telah mengatur pengiriman. Menunggu pesanan diserahkan ke pihak jasa kirim.", "stage": "registered", "language": "id", "confirmedBy": "live", "template": "sender_preparing"},
     {"code": "F004", "wording": "Kurir ditugaskan untuk menjemput pesanan.", "stage": "registered", "language": "id", "confirmedBy": "live"},
     {"code": "F049", "wording": "Pesanan telah diserahkan kepada kurir.", "stage": "registered", "language": "id", "confirmedBy": "live", "note": "The seller entered another carrier's number."},
     {"code": "F050", "wording": "Pesanan gagal di-pick up . Segera jadwalkan ulang pick up pesananan.", "stage": "registered", "language": "id", "confirmedBy": "live"},
@@ -22,7 +22,7 @@
     {"code": "F580", "wording": "Pesanan tiba di lokasi transit", "stage": "in_transit", "language": "id", "confirmedBy": "live", "note": "Followed by the hub."},
     {"code": "F585", "wording": "3PL interception of parcel was successful", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Hidden on the public page."},
     {"code": "F596", "wording": "Pesanan telah disortir di lokasi transit", "stage": "in_transit", "language": "id", "confirmedBy": "live", "note": "Followed by the delivery hub."},
-    {"code": "F598", "wording": "Kurir sudah ditugaskan. Pesanan akan dikirim.", "stage": "in_transit", "language": "id", "confirmedBy": "live", "note": "Assigning a driver is not yet out for delivery."},
+    {"code": "F598", "wording": "Kurir sudah ditugaskan. Pesanan akan dikirim.", "stage": "in_transit", "language": "id", "confirmedBy": "live", "note": "Assigning a driver is not yet out for delivery.", "template": "driver_assigned"},
     {"code": "F599", "wording": "Pesanan diproses di lokasi transit", "stage": "in_transit", "language": "id", "confirmedBy": "live", "note": "Followed by the delivery hub."},
     {"code": "F600", "wording": "Pesanan dalam proses pengantaran.", "stage": "out_for_delivery", "language": "id", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "F601", "wording": "Pesanan tiba di lokasi pengambilan", "stage": "ready_for_pickup", "language": "id", "confirmedBy": "live", "note": "Followed by the pickup point."},

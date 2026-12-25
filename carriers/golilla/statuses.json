@@ -18,7 +18,7 @@
     {"code": "24", "wording": "RICHIESTO POSTICIPO INTERVENTO", "language": "it", "unmapped": true, "confirmedBy": "portal", "note": "The recipient asked to put off the delivery or the installation; the parcel has not moved."},
     {"code": "25", "wording": "PRENOTAZIONE FALLITA: NUMERO ERRATO O INESISTENTE", "language": "it", "stage": "exception", "confirmedBy": "portal", "note": "A delivery appointment could not be booked because the recipient's number is wrong."},
     {"code": "26", "wording": "PRENOTAZIONE FALLITA: DESTINATARIO NON RISPONDE", "language": "it", "stage": "exception", "confirmedBy": "portal", "note": "A delivery appointment could not be booked because the recipient did not answer."},
-    {"code": "27", "wording": "LASCIATO AVVISO", "language": "it", "stage": "failed_attempt", "confirmedBy": "portal"},
+    {"code": "27", "wording": "LASCIATO AVVISO", "language": "it", "stage": "failed_attempt", "confirmedBy": "portal", "template": "notice_left"},
     {"code": "28", "wording": "ASSENTE", "language": "it", "stage": "failed_attempt", "confirmedBy": "portal"},
     {"code": "29", "wording": "OVERSIZE", "language": "en", "stage": "exception", "confirmedBy": "portal"},
     {"code": "30", "wording": "COLLO DANNEGGIATO", "language": "it", "stage": "exception", "confirmedBy": "portal"},
