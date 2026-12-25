@@ -4,7 +4,7 @@ const SPOT = /^(?:left|placed|dropped|dejado)\b|\b(?:door|dock|porch|garage|desk
 // The recipient, in the words couriers write where a name goes.
 const RECIPIENT = new RegExp(`^(?:(?:the|el|la|il|lo|o|a|le|l|der|die|de) ?['’]?)?(?:${[
   'customer', 'client', 'clientes?', 'mism[oa]', 'mesm[oa]', 'pr[oó]pri[oa]', 'titular', 'interesad[oa]', 'recebedor', 'destinat[aá]ri[oa]', 'intestatari[oa]',
-  'destinataire', 'destinatar(?:ul)?', 'empf[aä]nger(?:in)?', 'ontvanger', 'klant', 'geadresseerde', 'odbiorca', 'adresat', 'klient', 'p[rř][ií]jemce', 'c[ií]mzett',
+  'destinataire', 'destinatar(?:ul)?', 'empf[aä]nger(?:[∗*:_/]?in)?', 'ontvanger', 'klant', 'geadresseerde', 'odbiorca', 'adresat', 'klient', 'p[rř][ií]jemce', 'c[ií]mzett',
   'получатель', 'адресат', 'клиент', 'al[iı]c[iı]', '客户(?:本人)?', '본인',
 ].join('|')})$`, 'iu');
 // The same in the words the apps know and word in the reader's language: they stay as written.

@@ -53,7 +53,7 @@ describe('names and addresses in a result', () => {
   });
 
   it('reads a word for the recipient as "Recipient" where somebody signed, and as no name elsewhere', () => {
-    for (const word of ['CUSTOMER', 'El mismo', 'Titular', 'destinatário', 'Destinataire', 'Empfänger', 'odbiorca', 'Получатель', '客户本人', 'Cliente.']) {
+    for (const word of ['CUSTOMER', 'El mismo', 'Titular', 'destinatário', 'Destinataire', 'Empfänger', 'Empfänger∗in', 'odbiorca', 'Получатель', '客户本人', 'Cliente.']) {
       expect(tidied('signed_by', word), word).toBe('Recipient');
       expect(tidied('receiver_name', word.replace('.', '')), word).toBeUndefined();
     }
