@@ -283,7 +283,7 @@ describe('TNT Italy status vocabulary', () => {
   it('records every code and wording the map knows with the stage it gives', () => {
     for (const entry of statuses.entries as { code: string; wording: string; stage: string }[]) {
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
-      expect(tntItalyStage(entry.code), entry.code).toBe(entry.stage);
+      expect(tntItalyStage(entry.code, entry.wording), entry.code).toBe(entry.stage);
     }
     expect(statusMapAnswer({ carrier: 'tnt-it', providerCode: '90', description: 'Spedizione consegnata' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'tnt-it', providerCode: 'XX', description: 'Aggiornamento di prova' })).toEqual({ kind: 'unknown' });

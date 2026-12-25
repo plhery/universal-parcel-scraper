@@ -67,7 +67,7 @@ function history(consignment: XmlNode): Scan[] {
     const key = JSON.stringify([time.iso, code, description, location]);
     if (seen.has(key)) return;
     seen.add(key);
-    const stage = code ? tntItalyStage(code) : undefined;
+    const stage = code ? tntItalyStage(code, description) : undefined;
     scans.push({ event: {
       time: time.iso, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
