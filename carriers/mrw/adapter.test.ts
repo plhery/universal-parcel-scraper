@@ -236,9 +236,9 @@ describe('MRW anonymous tracking', () => {
   });
 
   it('keeps the wall clocks of offices whose code does not settle their clock', () => {
-    // The Canary Islands, Portugal, an MRW Point, an office named for a Canary Islands town, a postcode and a bare code.
-    for (const location of ['04900 Ejemplo', '05000 Ejemplo', '08000 Exemplo', '08099 Exemplo (Plataforma)', '07700 Exemplo',
-      '40000 Muestra', '10000 Exemplo', '02600 Telde', '4000-001 Exemplo', '02699', '']) {
+    // The Canary Islands, an MRW Point, offices named for a town of the Canary Islands and of the Azores, a postcode and a bare code.
+    for (const location of ['04900 Ejemplo', '05000 Ejemplo', '40000 Muestra', '10000 Exemplo', '02600 Telde', '08000 Ponta Delgada',
+      '4000-001 Exemplo', '02699', '']) {
       const result = latestAt(location);
       expect(result, location).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-09-10T19:29:00' });
       expect(result.delivered_at, location).toBeUndefined();
@@ -247,6 +247,35 @@ describe('MRW anonymous tracking', () => {
       // The older rows keep their own offices' instants.
       expect(result.events?.[2]?.time, location).toBe('2026-09-09T16:47:00+02:00');
     }
+  });
+
+  it('dates an office in Portugal on Lisbon\'s clock and names its country, and tells the country the parcel is delivered in', () => {
+    const portuguese = latestAt('08000 Penafiel', '10/09/2026', '19:29', 'Pendiente de recibir en destino');
+    // Penafiel alone is read as the town in Spain.
+    expect(portuguese).toMatchObject({ last_update: '2026-09-10T19:29:00+01:00', destination_country: 'ES' });
+    expect(portuguese.events?.[0]).toMatchObject({ time: '2026-09-10T19:29:00+01:00', location: 'Penafiel, PT' });
+    expect(latestAt('08099 Exemplo (Plataforma)', '15/01/2026').events?.[0])
+      .toMatchObject({ time: '2026-01-15T19:29:00+00:00', location: 'Exemplo (Plataforma), PT' });
+    // The oldest row at the franchise that delivers says where the parcel goes: the fixture's missed visit, else the newest row.
+    const abroad = (status: string) => parseMrwHistory(fixture('history').replace(newest, newest.replace('02600 Ejemplo', '08000 Exemplo').replace('Envío entregado', status))
+      .replace('Destinatario ausente o cerrado', 'En tránsito').replace('Depositado en PointCorner destino', 'En tránsito'), NUMBER, { ...summary(), status });
+    for (const status of ['Pendiente de recibir en destino', 'Recibido en Franquicia de destino', 'Envío en reparto', 'Envío entregado']) {
+      expect(abroad(status).destination_country, status).toBe('PT');
+    }
+    expect(abroad('En tránsito').destination_country).toBeUndefined();
+    // A row stored before it named the country is the same scan, and so is one stored at "Corporate".
+    const matches = sameInstantIdentityPolicy.matches!;
+    const stored = { stage: 'in_transit', description: 'En tránsito', location: 'Exemplo (Plataforma)', providerCode: '' };
+    expect(matches({ ...stored, location: 'Exemplo (Plataforma), PT' }, stored)).toBe(true);
+    expect(matches({ ...stored, location: 'Exemplo (Plataforma), PT' }, { ...stored, location: '' })).toBe(true);
+    expect(matches({ ...stored, location: '' }, { ...stored, location: 'Corporate' })).toBe(true);
+    expect(matches({ ...stored, location: 'Muestra, PT' }, stored)).toBe(false);
+  });
+
+  it('gives no place to a row at "Corporate", whose code still settles its clock', () => {
+    const row = latestAt('02600 Corporate', '10/09/2026', '19:29', 'Pendiente de recoger').events?.[0];
+    expect(row).toMatchObject({ time: '2026-09-10T19:29:00+02:00', stage: 'registered' });
+    expect(row).not.toHaveProperty('location');
   });
 
   it('keeps the wall clocks of a pickup point whose code reads as a province, with or without its map link', () => {
@@ -267,6 +296,7 @@ describe('MRW anonymous tracking', () => {
     expect(atPoint.events?.slice(0, 2).map(event => [event.location, event.time])).toEqual([
       ['Ejemplo', '2026-09-10T19:29:00+02:00'], ['Ejemplo', '2026-09-10T13:40:00+02:00']]);
     // An office of that town whose code does not settle its clock leaves the point on its wall clock.
+    // So do offices of one town's name on two clocks.
     for (const office of ['04900 Ejemplo', '08000 Ejemplo']) {
       const unsettled = parseMrwHistory(fixture('history').replace('>40000 Muestra</a>', '>40000 Ejemplo</a>')
         .replace(newest, newest.replace('02600 Ejemplo', office)), NUMBER, summary());

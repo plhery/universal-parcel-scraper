@@ -48,14 +48,14 @@ a hub's bracketed kind, without the code, which readers take for a postcode. It
 is MRW's own: it opens with MRW's number for the office's province, not the
 official one: 001 to 048 for mainland Spain and the Balearic Islands, Ceuta
 and Melilla included, 052 for Gibraltar and 060 for Andorra, all on Madrid's
-clock. Their rows are written on it: a hand-over to a pickup point,
+clock, and 070 to 089 for Portugal, on Lisbon's. A hand-over to a pickup point in Spain,
 scanned by the courier's office and the point a minute apart, falls within the
-point's opening hours on that clock, and not on UTC or Lisbon's. These rows are
-dated in `Europe/Madrid`, `Europe/Gibraltar` or `Europe/Andorra`. A clock
+point's opening hours on Madrid's clock, and not on UTC or Lisbon's. These rows are
+dated in `Europe/Madrid`, `Europe/Gibraltar`, `Europe/Andorra` or `Europe/Lisbon`. A clock
 skipped when summer time starts stays a wall clock, and one repeated when it
 ends reads as its first occurrence. The Canary Islands' offices (049 and 050)
-and Portugal's (070 to 089) keep clocks of their own, and nothing shows whether
-their rows follow the office's clock or Madrid's, so they keep wall clocks. So
+keep a clock of their own, and nothing shows whether
+their rows follow it or Madrid's, so they keep wall clocks, as an office named for a town in the Azores does. So
 do MRW Points, whose codes name no province: a code shown with a PointCorner
 map link marks a point in every row of that history, including later rows that
 show it without the link. An office of its town hands a point its parcels, so a
@@ -65,6 +65,11 @@ summary, which names no office, keep wall clocks too. Node lookups date them on 
 zone: the office town's, else the nearest row's ([clocks](../../places/README.md#clocks)).
 The newest row's instant is the last update, and the delivery's when it
 delivered.
+
+An office in Portugal is shown with its country, since some of its towns share their name with a
+larger one in Spain. "Corporate", which stands where the town belongs on some orders, is no place. The
+country of the franchise that delivers is the `destination_country`, from the oldest row that names it,
+so that a return doesn't change it.
 
 The place of a hand-over to a PointCorner links to its map. The point's name and
 address in that link are the `pickup_point` while the parcel waits there and once it was

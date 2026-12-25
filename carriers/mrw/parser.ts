@@ -96,28 +96,45 @@ function officeLabel(value: string): string {
   return /^(?:\d{5}|\d{4}-\d{3})\s+[\p{L} .'-]{2,70}(?: \([\p{L} ]{2,30}\))?$/u.test(text) ? text : '';
 }
 
-/** An office's label as readers see it: its town, with a hub's bracketed kind, without the office's code before it. */
-const mrwShownPlace = (label: string): string => label.replace(/^\d{5}\s+/, '');
+/** Where an office is, as its code says: its country, and the zone of its clock when the code settles it. */
+interface Office { country: string | null; zone: string | null }
+const UNPLACED: Office = { country: null, zone: null };
 
 /**
- * The zone of an office's clock, read from its code, which opens with MRW's
+ * An office's country and clock, read from its code, which opens with MRW's
  * number for its province: 001 to 048 for mainland Spain and the Balearic Islands,
  * Ceuta's and Melilla's offices among them, 052 for Gibraltar and 060 for
- * Andorra, all on Madrid's clock. The Canary Islands' 049 and 050 and
- * Portugal's 070 to 089 keep clocks of their own, and nothing shows whether
- * their rows are written on the office's clock or on Madrid's. Those, and an
- * office named for a town of the Canary Islands, have none. A pickup point's
+ * Andorra, all on Madrid's clock, and 070 to 089 for Portugal, on Lisbon's.
+ * The Canary Islands' 049 and 050 keep a clock of their own, and nothing shows
+ * whether their rows are written on the office's clock or on Madrid's. Those, and an
+ * office named for a town of the Canary Islands or the Azores, have none. A pickup point's
  * code names no province, but an office of its town hands it the parcel: a
- * point in the town of an office of the same history keeps that office's zone.
+ * point in the town of an office of the same history is where that office is.
  */
-function officeZone(location: string, points: ReadonlySet<string>, townZones: ReadonlyMap<string, string | null> = new Map()): string | null {
+function officeOf(location: string, points: ReadonlySet<string>, towns: ReadonlyMap<string, Office> = new Map()): Office {
   const office = /^((\d{3})\d{2})\s+(.+?)(?: \([\p{L} ]+\))?$/u.exec(location);
-  if (!office || regionHasTown('ES-CN', office[3]!)) return null;
-  if (points.has(office[1]!)) return townZones.get(townKey(office[3]!)) ?? null;
+  if (!office) return UNPLACED;
+  const town = office[3]!;
+  if (points.has(office[1]!)) return towns.get(townKey(town)) ?? UNPLACED;
   const province = Number(office[2]);
-  if (province >= 1 && province <= 48) return 'Europe/Madrid';
-  return province === 52 ? 'Europe/Gibraltar' : province === 60 ? 'Europe/Andorra' : null;
+  if (province >= 1 && province <= 50) return { country: 'ES', zone: province <= 48 && !regionHasTown('ES-CN', town) ? 'Europe/Madrid' : null };
+  if (province >= 70 && province <= 89) return { country: 'PT', zone: regionHasTown('PT-20', town) ? null : 'Europe/Lisbon' };
+  return province === 52 ? { country: 'GI', zone: 'Europe/Gibraltar' } : province === 60 ? { country: 'AD', zone: 'Europe/Andorra' } : UNPLACED;
 }
+
+/**
+ * An office's label as readers see it: its town, with a hub's bracketed kind, without the office's code before it.
+ * One in Portugal names its country, which the code said: Penafiel is also a town in Spain. "Corporate", which stands
+ * where the town belongs on some orders, is no place.
+ */
+function mrwShownPlace(label: string, country: string | null): string {
+  const place = label.replace(/^\d{5}\s+/, '');
+  return place === 'Corporate' ? '' : country === 'PT' ? `${place}, PT` : place;
+}
+
+// The stages only the franchise that delivers writes, and the statuses that name it before its first round.
+const DELIVERING = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+const NAMES_DELIVERING_OFFICE = /^(?:pendiente de recibir en destino|recibido en franquicia de destino)$/i;
 
 /**
  * The pickup point a row's place links to, from the text its map link opens the map with: the place, the point's name, its
@@ -143,9 +160,8 @@ function instant(wall: string, zone: string): string | null {
 }
 
 /** A row's clock: an instant when its office settles the zone, else the wall clock or the text as shown. */
-function rowClock(rawDate: string, rawHour: string, location: string, points: ReadonlySet<string>, townZones: ReadonlyMap<string, string | null>): { time?: string; local_time?: string; provider_time_text?: string } {
+function rowClock(rawDate: string, rawHour: string, zone: string | null): { time?: string; local_time?: string; provider_time_text?: string } {
   const clock = buildLocalDate(rawDate, rawHour);
-  const zone = location ? officeZone(location, points, townZones) : null;
   const time = zone && clock.local_time ? instant(clock.local_time, zone) : null;
   return time ? { time } : clock;
 }
@@ -190,21 +206,23 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     if (code && link.length) maps.set(code, maps.get(code) ?? pointOnMap(link.attr('onclick')));
   }
   const points = new Set(maps.keys());
-  // The zones of the offices' towns, for the points among them; none for a town whose offices disagree.
-  const townZones = new Map<string, string | null>();
+  // Where the offices of each town are, for the points among them; no clock for a town whose offices disagree.
+  const towns = new Map<string, Office>();
   for (const row of rows.toArray()) {
     const location = officeLabel($(row).children('td').eq(3).text());
     const town = /^\d{5}\s+(.+?)(?: \([\p{L} ]+\))?$/u.exec(location)?.[1];
     if (!town || points.has(location.slice(0, 5))) continue;
-    const zone = officeZone(location, points);
-    const key = townKey(town);
-    townZones.set(key, townZones.has(key) && townZones.get(key) !== zone ? null : zone);
+    const office = officeOf(location, points);
+    const known = towns.get(townKey(town)) ?? office;
+    towns.set(townKey(town), { country: known.country === office.country ? office.country : null, zone: known.zone === office.zone ? office.zone : null });
   }
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   // The point the parcel waits at, or was collected from: its hand-over there, with only the collection above it.
   let pickup = '';
   let atPoint = true;
+  // The country of the franchise that delivers, on the oldest row that names it: a return comes later.
+  let destination: string | null = null;
   // MRW renders the current row first. Do not promote an older dated row when
   // the current scan has an unresolved clock or unrecognized status.
   for (const row of rows.toArray()) {
@@ -217,17 +235,20 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     // A pickup point's place shows its town; its map link holds its address and coordinates.
     const location = officeLabel(cells.eq(3).text());
     const point = maps.get(location.slice(0, 5));
-    const clock = rowClock(date, hour, location, points, townZones);
+    const office = officeOf(location, points, towns);
+    const clock = rowClock(date, hour, office.zone);
     const key = JSON.stringify([date, hour, rawStatus, location]);
     if (seen.has(key)) continue;
     seen.add(key);
     const mapped = classifyMrwStatus(rawStatus);
+    const place = mrwShownPlace(location, office.country);
+    if (office.country && (DELIVERING.has(mapped?.stage ?? '') || NAMES_DELIVERING_OFFICE.test(rawStatus))) destination = office.country;
     if (atPoint && mapped?.stage === 'ready_for_pickup') {
       pickup ||= pointAddress(cells.eq(3).find('a[onclick*="openMap"]').attr('onclick'));
     } else if (events.length || mapped?.stage !== 'delivered' || !points.has(location.slice(0, 5))) atPoint = false;
     events.push({ description: mapped ? rawStatus : MRW_NEUTRAL_STATUS,
       ...(mapped ? { provider_status: rawStatus, stage: mapped.stage } : { original_description: rawStatus }),
-      ...clock, ...(location ? { location: mrwShownPlace(location) } : {}), ...(point ? { point } : {}) });
+      ...clock, ...(place ? { location: place } : {}), ...(point ? { point } : {}) });
   }
   const latest = events[0]!;
   const listed = rows.toArray().map((row) => {
@@ -248,6 +269,6 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: latest.local_time ?? null }),
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(pickup ? { pickup_point: pickup } : {}),
+    ...(pickup ? { pickup_point: pickup } : {}), ...(destination ? { destination_country: destination } : {}),
     expected_delivery: null, events: events.slice(0, 100) };
 }
