@@ -5,6 +5,17 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+const COMPILED_REGISTRY = `import { adapter as acme } from '../carriers/acme/adapter.js';
+export const REGISTRY = {
+    factories: {
+        "acme": acme,
+    },
+    carriers: {
+        "acme": "acme",
+    },
+};
+`;
+
 // Run the real build orchestration; stand-ins isolate version/asset handling
 // from TypeScript and Vite, which have their own package checks.
 test('build derives source and shipped OpenAPI versions from the manifest, including prereleases', t => {
@@ -16,10 +27,11 @@ test('build derives source and shipped OpenAPI versions from the manifest, inclu
   for (const directory of ['scripts', 'server', 'carriers', 'providers', 'places', 'core/transport', 'bin']) {
     mkdirSync(path.join(root, directory), { recursive: true });
   }
-  copyFileSync(new URL('./build.mjs', import.meta.url), path.join(root, 'scripts/build.mjs'));
+  for (const script of ['build.mjs', 'lazy-modules.mjs']) copyFileSync(new URL(`./${script}`, import.meta.url), path.join(root, 'scripts', script));
   writeFileSync(path.join(root, 'scripts/canary-report.mjs'), 'export {};\n');
   for (const [name, source] of [
-    ['tsc', "import{mkdirSync,writeFileSync}from'node:fs';mkdirSync('dist/cli',{recursive:true});writeFileSync('dist/cli/index.js','');"],
+    ['tsc', "import{mkdirSync,writeFileSync}from'node:fs';mkdirSync('dist/cli',{recursive:true});writeFileSync('dist/cli/index.js','');"
+      + `mkdirSync('dist/generated');writeFileSync('dist/generated/registry.js',${JSON.stringify(COMPILED_REGISTRY)});`],
     ['vite', ''],
   ]) {
     const binary = path.join(root, 'bin', name);
@@ -45,6 +57,8 @@ test('build derives source and shipped OpenAPI versions from the manifest, inclu
     for (const file of ['server/openapi.json', 'dist/server/openapi.json']) {
       assert.deepEqual(JSON.parse(readFileSync(path.join(root, file), 'utf8')), expected, file);
     }
+    assert.equal(readFileSync(path.join(root, 'dist/generated/registry.js'), 'utf8'), COMPILED_REGISTRY);
+    assert.match(readFileSync(path.join(root, 'dist/generated/registry.node.js'), 'utf8'), /get "acme"\(\)/);
   }
   // Release builds first, then npm assigns the final prerelease version.
   const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).scripts;

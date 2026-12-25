@@ -13,7 +13,10 @@ RuleTester.itOnly = it.only;
 const root = mkdtempSync(path.join(tmpdir(), 'browser-imports-'));
 after(() => rmSync(root, { recursive: true, force: true }));
 const files = {
-  'app.ts': "import './text-user.js';\nexport * from './status.js';\nimport './types.js';",
+  'tsconfig.json': '{ "compilerOptions": { "paths": { "#own": ["./own.ts"] } } }',
+  'app.ts': "import './text-user.js';\nexport * from './status.js';\nimport './types.js';\nimport '#own';",
+  'own.ts': "import './own-parser.js';",
+  'own-parser.ts': "import { clean } from './core/transport/index.js';",
   'text-user.ts': "import { clean } from './core/transport/text.js';",
   'status.ts': "export { clean } from './parser.js';",
   'parser.ts': "import { clean } from './core/transport/index.js';",
@@ -41,7 +44,8 @@ new RuleTester({ languageOptions: { parser: tseslint.parser } }).run('browser-im
   invalid: [
     { ...at('parser.ts'), errors: [reaches('')] },
     { ...at('status.ts'), errors: [reaches(' through parser.ts')] },
-    { ...at('app.ts'), errors: [reaches(' through status.ts → parser.ts')] },
+    { ...at('app.ts'), errors: [reaches(' through status.ts → parser.ts'), reaches(' through own.ts → own-parser.ts')] },
+    { ...at('own.ts'), errors: [reaches(' through own-parser.ts')] },
     // The linted text, not the saved file: a new import fails before it is written.
     { ...at('text-user.ts', "await import('./parser.js');"), errors: [reaches(' through parser.ts')] },
   ],

@@ -11,7 +11,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 const NODE_ONLY_KEYS = ['canaryUrl', 'trackingSearchUrl', 'helpUrl'] as const;
 const NODE_ONLY_MODULES = ['generated/catalog.ts', 'generated/carrierPages.ts', 'generated/canaryUrls.ts'];
-const catalogImport: Record<string, string> = JSON.parse(read('package.json')).imports['#catalog'];
+const packageImports: Record<string, Record<string, string>> = JSON.parse(read('package.json')).imports;
+const catalogImport = packageImports['#catalog']!;
 
 /** A built target of the package's `imports`, as its source file. */
 const sourceOf = (target: string) => target.replace(/^\.\/dist\//, '').replace(/\.js$/, '.ts');
@@ -34,7 +35,8 @@ function staticImports(file: string, condition: 'browser' | 'default'): string[]
       if (statement.isTypeOnly || (clause && ts.isNamedExports(clause) && clause.elements.length && clause.elements.every((element) => element.isTypeOnly))) continue;
     }
     const name = specifier.text;
-    if (name === '#catalog') found.push(sourceOf(catalogImport[condition]!));
+    const own = packageImports[name];
+    if (own) found.push(sourceOf(own[condition] ?? own.default!));
     else if (name.startsWith('.')) {
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));
       const typescript = target.replace(/\.js$/, '.ts');

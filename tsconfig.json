@@ -28,6 +28,9 @@
     "paths": {
       "#catalog": [
         "./generated/catalog.ts"
+      ],
+      "#registry": [
+        "./generated/registry.ts"
       ]
     }
   },

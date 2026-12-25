@@ -16,7 +16,7 @@ import { devToolsAddress } from '../core/transport/localBrowser.js';
 import { TrawlClient } from '../core/transport/trawl.js';
 import { sendsThrough } from '../core/transport/transportOf.js';
 import { userAgentOf } from '../core/transport/userAgent.js';
-import { REGISTRY } from '../generated/registry.js';
+import { REGISTRY } from '#registry';
 import { universalPlan, universalSourceBudget, universalSourcePatience } from '../providers/plan.js';
 import type { UniversalSource } from '../providers/types.js';
 import { UniversalTracker } from '../providers/universal.js';
