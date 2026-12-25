@@ -105,6 +105,16 @@ describe('GFS Express tracking', () => {
     }
   });
 
+  it("reads the courier's trip to the sender as the order GFS still waits on, and the collection as its first hold of the parcel", () => {
+    const payload = reply();
+    const at = Date.UTC(2026, 9, 29) / 1000;
+    payload.data[0].tracks = [{ description: 'Parcel picked up', timestamp: at + 7_200 }, { description: 'Out for collect', timestamp: at + 3_600 },
+      { description: 'Data Registed', timestamp: at }];
+    const result = parseGfs(payload, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Parcel picked up' });
+    expect(result.events!.map(event => event.stage)).toEqual(['accepted', 'registered', 'registered']);
+  });
+
   it("reads the flight's rows before GFS's first scan abroad as transit, the airline's acceptance too", () => {
     for (const wording of ["Shipment Accepted at Airline's Center", 'Departed from parcel origin port', 'Arrive at the port of destination']) {
       expect(statusMap.stage(null, wording.toLowerCase()), wording).toBe('in_transit');

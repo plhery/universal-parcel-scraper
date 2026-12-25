@@ -2,6 +2,8 @@
   "carrier": "gfs-express",
   "entries": [
     { "wording": "Data Registed", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "GFS's first row, spelled so: the order's data reached GFS before the parcel." },
+    { "wording": "Out for collect", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The courier on the way to collect the parcel from its sender, between the order's data and the collection: GFS does not have the parcel yet. Not a round to the recipient." },
+    { "wording": "Parcel picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The courier took the parcel from its sender, after going out to collect it: GFS's first hold of it." },
     { "wording": "Pickup failed - Customer not ready", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "A collection the courier could not make, the customer not ready, repeated day after day after the order's data: GFS does not have the parcel yet, so it stays registered. Not a delivery attempt." },
     { "wording": "Pickup failed - No answer", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same failed collection, nobody answering: GFS does not have the parcel yet." },
     { "wording": "Shipment Accepted at Airline's Center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "The airline took the parcel for its flight, after GFS sent it from its warehouse at origin: a hand-over on the way, not the first acceptance the shared rules read.", "template": "handed_to_airline" },
