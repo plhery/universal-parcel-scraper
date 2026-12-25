@@ -977,7 +977,7 @@ describe('17TRACK result parsing', () => {
     const parsed = parse17TrackResponse(reply(190164, rows), number);
     expect(parsed.events?.map((event) => [event.description, event.time, event.time_zone, event.time_zone_basis])).toEqual([
       ['Entered the EU.', '2026-12-12T23:10:00.000Z', 'Asia/Shanghai', 'carrier'],
-      ['Arrived at EU border, queuing for entry; estimated entry on:', '2026-12-10T07:22:41.000Z', 'Europe/Minsk', 'place'],
+      ['Arrived at EU border, queuing for entry; estimated entry on:', '2026-12-10T02:22:41.000Z', 'Asia/Shanghai', 'carrier'],
       ['Arrived in Belarus', '2026-12-07T14:05:00.000Z', 'Europe/Minsk', 'place'],
       ['Arrived in Russia', '2026-12-04T17:16:00.000Z', 'Europe/Moscow', 'place'],
       ['Arrived in Kazakhstan', '2026-12-02T08:58:00.000Z', 'Asia/Almaty', 'place'],

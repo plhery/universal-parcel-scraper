@@ -51,9 +51,11 @@ Tracked through the lookup its tracking page makes.
   the flight, from the row written twelve hours after the order data to the export declaration,
   are read on Beijing time: the backend writes the warehouse's receipt on it, and DPD Germany
   records the order that receipt creates minutes later. The flight's and customs' milestones may
-  be on China's clock or the destination's, so they keep their wall clocks, and the parcel's
-  places date them: the take-off on the warehouse's clock, and from the landing on the delivering
-  partner's. Read so, an order's take-off and landing lie a long-haul flight apart.
+  be on China's clock or the destination's, so those on a whole minute, which 17FEIA's staff
+  dated, keep their wall clocks, and the parcel's places date them: the take-off on the warehouse's
+  clock, and from the landing on the delivering partner's. Read so, an order's take-off and landing lie a long-haul flight apart. A milestone
+  stamped to the second is the backend's own, on Beijing time: the sea line's hand-in at the hub
+  was read two minutes after its stamp there.
 - The newest scan's instant, when it has one, is the last update, and a delivered scan's is the
   delivery time.
 - The estimated departure of a flight or a ship, written before it leaves, the estimated landing
@@ -66,11 +68,10 @@ Tracked through the lookup its tracking page makes.
   its wording, not as its time. A border row names no place, but its label and wording name the
   country the truck reached ("Arrived in Belarus"), which becomes its place. Its clock stays a wall
   clock, as the other milestones' do, and that place dates it. Ship24's copy keeps only the
-  wording, so `clock.ts` reads the country from it; the queue at the EU's border takes Belarus's
-  clock, which the adapter's row borrows from the arrival in Belarus before it. The truck's entry
-  into the EU and its arrival in Poland are on Beijing time, the adapter's rows and their copies
-  alike: on Belarus's or Poland's clock the entry came hours after the read that first returned it,
-  and on Poland's clock the arrival came an hour after it.
+  wording, so `clock.ts` reads the country from it. From the queue at the EU's border on, the truck's
+  rows (the entry into the EU, the arrivals in Poland, Latvia and Lithuania) are on Beijing time, the
+  adapter's rows and their copies alike: on Belarus's clock or the country's own, each came after the
+  read that first returned it.
 - The partner is handed over from an explicit table of 17FEIA's names: `DPD-DE` to `dpd-de`,
   `DPD-UK` to `dpd-uk`, `DE-DHL` to `dhl`, `FEDEX-GROUND` to `fedex`, `NL-FEDEX` to
   `fedex-international-connect`, whose tracker answers the numbers it gives, `RoyalMail` to

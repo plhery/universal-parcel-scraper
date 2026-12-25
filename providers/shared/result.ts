@@ -1452,8 +1452,9 @@ const CLEARANCE_STATUS = /^B2C Clearance ?(?:Status ?)?\d{1,3}\. +(?=\S)/i;
 
 // A forwarder's rows that keep its template's place field unfilled, as 17TRACK relays them:
 // "LOCATION, Custom Clearance in process - Import", "LOCATION,Batch delivery to carrier". The field names no
-// place, and left in front it hides the wording from the rules that read it whole.
-const UNFILLED_PLACE = /^LOCATION *, *(?=\S)/;
+// place, and left in front it hides the wording from the rules that read it whole. 17TRACK relays an empty field of
+// Spring GDS's rows the same way, as a comma in front: ", ACCEPTANCE".
+const UNFILLED_PLACE = /^(?:LOCATION *, *(?=\S)|, *(?=\p{L}))/u;
 
 // A label followed by itself in brackets, whatever the copy's capitals: 17TRACK relays some Juxi Express rows so
 // ("Out for Delivery(Out for Delivery)"), and a provider some Chinese rows as a translation it lacks ("飞机进港(飞机进港)").
@@ -1472,6 +1473,10 @@ const LOCAL_WALL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 // one on a GOFO parcel's Chinese leg: "预计11.4航班/Scheduled flight on November 4st".
 // Another writes the month and day in Chinese behind its English label: "[Expected Flight]预计12月11号航班".
 const BOOKED_FLIGHT = /^(?:预计\d{1,2}\.\d{1,2}航班(?:\s*\/\s*scheduled flight on [a-z]+ \d{1,2}(?:st|nd|rd|th)?)?|scheduled flight on [a-z]+ \d{1,2}(?:st|nd|rd|th)?|\[expected flight\]\s*预计\d{1,2}月\d{1,2}[号日]的?航班)[.!]?$/iu;
+
+// 17FEIA's forecasts of a ship's sailing and of the arrival at the clearance or destination port, each followed by its
+// date and, in Ship24's copy, the row's label: written days before, so no scan, as its adapter drops them.
+const PORT_FORECAST = /^estimated (?:sail date|arrival at (?:clearance|destination) port on): ?\d{4}-\d{2}-\d{2}\b/i;
 
 // A flight written before it leaves is still to come: no scan, as the lines' own trackers drop it.
 // 17FEIA's estimated departure, and the flight DHLink, Intel-Valley, Mayi Yinfu and other forwarders book.
@@ -1496,7 +1501,7 @@ const WORDLESS = /^[^\p{L}\p{N}]+$/u;
 
 // A label the providers leave out of a history: a notice, a flight or schedule still to come, a bare time, an empty
 // language label or one without words.
-const leftOut = (label: string): boolean => isNotice(label) || flightToCome(label) || SCHEDULE.test(label) || BARE_TIME.test(label)
+const leftOut = (label: string): boolean => isNotice(label) || flightToCome(label) || PORT_FORECAST.test(label) || SCHEDULE.test(label) || BARE_TIME.test(label)
   || EMPTY_LABEL.test(label) || WORDLESS.test(label);
 
 /** A relayed row's wording before the providers' own changes to it: SunYou's departure without the last-mile number, as SunYou's own result has it. */

@@ -222,8 +222,6 @@ interface Feed {
   stated?: (status: string, placed: boolean, timestamp: string, location: string) => boolean;
   /** A scan nothing places keeps its wall clock instead of borrowing a neighbour's or the courier's. */
   walls?: true;
-  /** Of a feed that keeps its wall clocks, the scans that borrow their neighbour's all the same, by their wording. */
-  borrows?: (status: string) => boolean;
   /** The feed's offsets are as the scans had them: only its offset-less scans are wall clocks, which borrow. */
   keepsOffsets?: true;
   /** An offset-less scan nothing places takes the offset of the feed's scan before it. */
@@ -246,10 +244,8 @@ const RELABELLED_FEEDS: Readonly<Record<string, Omit<Feed, 'code'>>> = {
   'amazon-uk-tracking': { home: () => 'Europe/London' },
   'portugal-ctt-tracking': { place: (location, journey) => cttSiteZone(location, [journey.origin, journey.destination]), home: portugalZone },
   '4px-tracking': { shift: 'Asia/Shanghai' },
-  // A status is 17FEIA's words, then its label or "OTHER". The truck's entry into the EU follows its queue on
-  // Belarus's side of the border, whose clock 17FEIA's adapter dates it on.
-  'feia-tracking': { place: (location, _journey, status) => seventeenFeiaCopyZone(feiaWords(status), location), walls: true,
-    borrows: (status) => feiaWords(status).toLowerCase() === 'entered the eu.' },
+  // A status is 17FEIA's words, then its label or "OTHER".
+  'feia-tracking': { place: (location, _journey, status) => seventeenFeiaCopyZone(feiaWords(status), location), walls: true },
   // A country of several clocks keeps its wall clocks, as iMile's adapter does, not iMile's Dubai clock.
   'imile-tracking': { clock: (journey) => journey.destination ? imileCountryClock(journey.destination) : null, walls: true },
   // Its depots' names need not name Italy, and neither the parcel's clock nor GLS's catalog clock is the Italian network's.
@@ -880,8 +876,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const abroad = zuluAbroad(reading, readings);
     if (abroad) return abroad;
     const { event, wall, feed } = reading;
-    const borrows = !feed?.walls || Boolean(feed.borrows?.(typeof event.description === 'string' ? event.description : ''));
-    const borrowed = reading.zone || !wall || !feed || !borrows ? null
+    const borrowed = reading.zone || !wall || !feed || feed.walls ? null
       : borrowedZone(readings, reading, journey) ?? (feed.borrowsOffset ? borrowedOffset(readings, reading) : null);
     const chosen: Placed | null = reading.zone ? { zone: reading.zone, basis: reading.basis ?? 'carrier' }
       : borrowed ? { zone: borrowed, basis: 'neighbour' } : wall && feed && !feed.walls ? carrierZone(namedZone(journey, wall) ?? feed.own) : null;

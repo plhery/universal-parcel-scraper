@@ -707,13 +707,13 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       '2026-10-14T10:00:00.000Z', '2026-10-12T08:33:42.000Z', '2026-09-21T13:16:14.000Z']);
   });
 
-  it('reads 17FEIA\'s truck rows on the clocks its adapter gives them, the entry into the EU on Beijing time', () => {
+  it('reads 17FEIA\'s truck rows on the clocks its adapter gives them, the queue at the EU\'s border and the entry on Beijing time', () => {
     expect(feed('feia-tracking', 'FEIA', [['2026-12-13T07:10:00', undefined, 'Entered the EU., OTHER'],
       ['2026-12-10T10:22:41', undefined, 'Arrived at EU border, queuing for entry; estimated entry on:, OTHER'],
       ['2026-12-04T20:16:00', undefined, 'Arrived in Russia, OTHER'],
       ['2026-12-02T13:58:00', undefined, 'Arrived in Kazakhstan, OTHER'],
       ['2026-12-02T08:47:00', undefined, 'Truck has departed the country., OTHER']])).toEqual([
-      '2026-12-12T23:10:00.000Z', '2026-12-10T07:22:41.000Z', '2026-12-04T17:16:00.000Z', '2026-12-02T08:58:00.000Z', 'local 2026-12-02T08:47:00']);
+      '2026-12-12T23:10:00.000Z', '2026-12-10T02:22:41.000Z', '2026-12-04T17:16:00.000Z', '2026-12-02T08:58:00.000Z', 'local 2026-12-02T08:47:00']);
   });
 
   it('reads DPD UK\'s rows of a DPD network abroad, and DPD\'s placeless copies at their minute, on that country\'s clock', () => {

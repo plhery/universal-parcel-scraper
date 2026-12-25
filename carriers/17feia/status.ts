@@ -12,6 +12,8 @@ import statuses from './statuses.json' with { type: 'json' };
  */
 /** The broker taking the shipment to its warehouse, which follows the clearance at some airports. */
 export const BROKER_LABEL = '清关行提货到仓';
+/** The delivery, which the partner makes. */
+export const DELIVERED_LABEL = '成功签收';
 /** Customs releasing the shipment. */
 export const CLEARED_LABEL = '清关完成';
 
@@ -77,7 +79,7 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   ['已交仓，等待上网', 'in_transit'],
   // The delivering partner has the order's data and no scan yet, while the truck is still on its way.
   ['未上网', 'registered'],
-  ['成功签收', 'delivered'],
+  [DELIVERED_LABEL, 'delivered'],
   // The parcel goes back to the sender in China instead of leaving the country.
   ['国内退回', 'returned'],
 ]);

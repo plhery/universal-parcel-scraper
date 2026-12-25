@@ -103,7 +103,7 @@ describe('17FEIA HTTP adapter', () => {
       ['2026-02-14T17:59:00+08:00', 'in_transit', 'carrier_map'], ['2026-02-13T23:35:00', 'in_transit', 'carrier_map'],
       ['2026-02-11T09:48:00', 'in_transit', 'carrier_map'], ['2026-02-08T20:00:00', 'in_transit', 'carrier_map'],
       ['2026-02-08T17:18:00', 'in_transit', 'carrier_map'], ['2026-02-08T14:34:00', 'in_transit', 'carrier_map'],
-      ['2026-02-07T14:30:00', 'in_transit', 'carrier_map'], ['2026-02-05T19:05:33', 'in_transit', 'carrier_map'],
+      ['2026-02-07T14:30:00', 'in_transit', 'carrier_map'], ['2026-02-05T19:05:33+08:00', 'in_transit', 'carrier_map'],
     ]);
     // The border rows name the country the truck reached, which is their place; their clocks stay wall clocks. The
     // entry into the EU and the arrival in Poland are on Beijing time: on Belarus's or Poland's clock they came after
@@ -132,6 +132,24 @@ describe('17FEIA HTTP adapter', () => {
     expect(result.events!.some((event) => /estimated/i.test(event.description ?? ''))).toBe(false);
   });
 
+  it('dates the truck’s queue at the EU’s border and its arrivals in Latvia and Lithuania on Beijing time, and a milestone its backend stamped to the second', () => {
+    const row = (createTime: string, status: string, description: string) => ({ id: null, createTime, status, description, location: '',
+      timeZone: '-05:00', country: '', state: '', city: '', postalCode: '', code: '' });
+    const clocks = (...rows: ReturnType<typeof row>[]) => parseSeventeenFeia(changed('dpd-at-warehouse', (order) => { order.currentOrderTrackInfos.unshift(...rows); }), WAREHOUSE, LATER)
+      .events!.slice(0, rows.length).map((event) => [event.time ?? null, event.local_time ?? null, event.location ?? null]);
+    expect(clocks(row('2026-02-20 13:20:00', '卡车到达立陶宛', 'Arrived in Lithuania.'), row('2026-02-18 10:05:00', '卡车到达拉脱维亚', 'Arrived in Latvia.'),
+      row('2026-02-14 09:12:30', '卡车到达欧盟边境，排队入欧中，预计入欧时间', 'Arrived at EU border, queuing for entry; estimated entry on:  2026-02-14 17:00:00'))).toEqual([
+      ['2026-02-20T13:20:00+08:00', null, 'Lithuania'], ['2026-02-18T10:05:00+08:00', null, 'Latvia'], ['2026-02-14T09:12:30+08:00', null, null]]);
+    // The sea line's steps: its backend's stamps, and one its staff dated on a whole minute.
+    expect(clocks(row('2026-02-22 10:20:02', '已交仓，等待上网', 'Arrived at delivery hub，Awaiting carrie scan.'),
+      row('2026-02-20 10:20:02', '清关完成，预约提柜中', 'Customs cleared – Container pickup scheduled.'),
+      row('2026-02-18 16:32:00', '抵达目的港，待卸船中', 'Arrived at destination port, pending unloading.'))).toEqual([
+      ['2026-02-22T10:20:02+08:00', null, null], ['2026-02-20T10:20:02+08:00', null, null], [null, '2026-02-18T16:32:00', null]]);
+    for (const wording of ['Arrived in Lithuania.', 'Arrived in Latvia.', 'Customs cleared – Container pickup scheduled.']) expect(seventeenFeiaCopyZone(wording, '')).toBe('Asia/Shanghai');
+    // A row stored on Belarus's or the destination's clock shows the same wall clock.
+    expect(sameInstantIdentityPolicy).toMatchObject({ storedSources: ['17feia'], matchWallClock: true });
+  });
+
   it("gives a copy's truck rows, which keep only their words, the clocks the adapter's rows take", () => {
     const row = (createTime: string, status: string, description: string) => ({ id: null, createTime, status, description, location: '',
       timeZone: '', country: '', state: '', city: '', postalCode: '', code: '' });
@@ -146,15 +164,15 @@ describe('17FEIA HTTP adapter', () => {
         row('2026-02-08 20:00:00', '卡车到达哈萨克斯坦', 'Arrived in Kazakhstan'),
         row('2026-02-08 17:18:00', '卡车已出境', 'Truck has departed the country.'));
     }), WAREHOUSE, LATER));
-    // Ship24's copy drops the label and the place the parser gives the arrivals; the queue at the EU's border is on Belarus's side.
+    // Ship24's copy drops the label and the place the parser gives the arrivals; the queue at the EU's border is on Beijing time.
     expect(result.events!.slice(0, 8).map((event) => [event.description, event.time_zone, seventeenFeiaCopyZone(event.description!, '')])).toEqual([
       ['Entry into the United Kingdom.', 'Europe/London', 'Europe/London'], ['Arrived in Poland', undefined, 'Asia/Shanghai'],
       ['Entered the EU.', undefined, 'Asia/Shanghai'],
-      ['Arrived at EU border, queuing for entry; estimated entry on: 2026-02-14 17:00:00', 'Europe/Minsk', 'Europe/Minsk'],
+      ['Arrived at EU border, queuing for entry; estimated entry on: 2026-02-14 17:00:00', undefined, 'Asia/Shanghai'],
       ['Arrived in Belarus', 'Europe/Minsk', 'Europe/Minsk'], ['Arrived in Russia', 'Europe/Moscow', 'Europe/Moscow'],
       ['Arrived in Kazakhstan', 'Asia/Almaty', 'Asia/Almaty'], ['Truck has departed the country.', 'Asia/Shanghai', null],
     ]);
-    expect(seventeenFeiaCopyZone('Arrived at EU border, queuing for entry; estimated entry on:  2026-02-14 17:00:00', '')).toBe('Europe/Minsk');
+    expect(seventeenFeiaCopyZone('Arrived at EU border, queuing for entry; estimated entry on:  2026-02-14 17:00:00', '')).toBe('Asia/Shanghai');
   });
 
   it('dates the warehouse’s receipt on Beijing time without its country or offset', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyEvent, event, localEvent, result } from './result.js';
+import { classifyEvent, event, localEvent, relayedRowLeftOut, result } from './result.js';
 import { statusMap } from '../status.js';
 import { hasPrivateDeliveryDetails } from '../../core/status/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -755,6 +755,15 @@ describe('shared provider result', () => {
       .filter((scan) => scan !== null), 'Ship24')).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Export declaration in progress.' });
   });
 
+  it("leaves out 17FEIA's forecasts of a ship's sailing and of the arrival at a port, whichever label follows them", () => {
+    for (const label of ['Estimated sail date: 2026-01-12 11:00:00', 'Estimated sail date: 2026-01-12 11:00:00, OTHER',
+      'Estimated Arrival at Clearance Port on: 2026-01-12 19:00:00', 'Estimated arrival at destination port on: 2026-01-20 11:00:00, OTHER']) {
+      expect(event('2026-01-07T09:16:18Z', label, 'InTransit'), label).toBeNull();
+      expect(relayedRowLeftOut(label), label).toBe(true);
+    }
+    expect(event('2026-01-20T09:16:00Z', 'Arrived at destination port, pending unloading.', 'InTransit')).toMatchObject({ stage: 'in_transit' });
+  });
+
   it("leaves out a carrier's schedule, dated when it is due: a vessel's estimated departure and arrival, the cut-off, a flight's ETD or ETA", () => {
     for (const label of ['Estimated Vessel Departure', 'Estimated Vessel Departure (Last Updated)', 'Estimated Vessel Arrival',
       'Estimated Vessel Arrival (Last Updated)', '(Estimate) Gate In to Outbound Terminal', 'CFS/CY Cut-Off Date', 'Customer Documentation Cut-off', 'Flight ETD Sep 23.', 'Flight ETA Sep 25.',
@@ -1216,6 +1225,8 @@ describe('shared provider result', () => {
   it("reads a forwarder's rows without the place field its template left unfilled, so customs' release reads after the clearance", () => {
     expect(localEvent('2026-03-05T12:23:00', 'LOCATION, International shipment release - Import'))
       .toMatchObject({ description: 'International shipment release - Import', stage: 'in_transit' });
+    // An empty field in front leaves its comma alone.
+    expect(event('2026-03-01T03:20:11Z', ', ACCEPTANCE')).toMatchObject({ description: 'ACCEPTANCE' });
     expect(event('2026-03-02T16:58:00+08:00', 'LOCATION, Custom Clearance in process - Import'))
       .toMatchObject({ description: 'Custom Clearance in process - Import', stage: 'customs' });
     expect(event('2026-02-25T01:07:00+08:00', 'LOCATION,Batch delivery to carrier')).toMatchObject({ description: 'Batch delivery to carrier', stage: 'in_transit' });

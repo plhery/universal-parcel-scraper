@@ -10,7 +10,7 @@ import { isRecord } from '../../core/types.js';
 import { classifyDpdUkWording } from '../dpd-uk/status.js';
 import { chineseCountryCode } from '../linhan/countries.js';
 import { SEVENTEENFEIA_HOME_ZONE } from './clock.js';
-import { BROKER_LABEL, CLEARED_LABEL, DELAY_LABELS, ESTIMATE_LABELS, seventeenFeiaStage } from './status.js';
+import { BROKER_LABEL, CLEARED_LABEL, DELAY_LABELS, DELIVERED_LABEL, ESTIMATE_LABELS, seventeenFeiaLabelStage, seventeenFeiaStage } from './status.js';
 
 export const PROVIDER = '17FEIA';
 // A long history is a few dozen kilobytes.
@@ -29,18 +29,26 @@ const HOME_ZONE = SEVENTEENFEIA_HOME_ZONE;
  */
 const WAREHOUSE_STEPS: ReadonlySet<string> = new Set(['包裹在去设施路上', '仓库收货', '订单待客户确认', '订单已确认', '订单已出库', '出口报关中', '国内退回']);
 /**
- * The truck's entry into the EU and its arrival in Poland, also on Beijing time: on Belarus's or
- * Poland's clock the entry came hours after the read that first returned it, and on Poland's clock
- * the arrival came an hour after it.
+ * The truck's queue at the EU's border, its entry into the EU and its arrival in Poland, Latvia and
+ * Lithuania, also on Beijing time: on Belarus's clock or the country's own each came after the read
+ * that first returned it.
  */
-const BEIJING_ROAD_STEPS: ReadonlySet<string> = new Set(['卡车进入欧盟境内', '卡车到达波兰']);
+const BEIJING_ROAD_STEPS: ReadonlySet<string> = new Set(['卡车到达欧盟边境，排队入欧中，预计入欧时间', '卡车进入欧盟境内', '卡车到达波兰', '卡车到达拉脱维亚', '卡车到达立陶宛']);
 /**
  * The country a truck's row on the road to Europe says it reached, by its label, as its wording does too ("Arrived
  * in Belarus"). The row names no place of its own, and the country is where the parcel is.
  */
 const ROAD_COUNTRIES: Readonly<Record<string, string>> = {
-  卡车到达哈萨克斯坦: 'Kazakhstan', 卡车到达俄罗斯: 'Russia', 卡车到达白俄: 'Belarus', 卡车到达波兰: 'Poland', 进入英国境内: 'United Kingdom',
+  卡车到达哈萨克斯坦: 'Kazakhstan', 卡车到达俄罗斯: 'Russia', 卡车到达白俄: 'Belarus', 卡车到达波兰: 'Poland',
+  卡车到达拉脱维亚: 'Latvia', 卡车到达立陶宛: 'Lithuania', 进入英国境内: 'United Kingdom',
 };
+/**
+ * A milestone 17FEIA's backend stamped itself, to the second, on Beijing time like the warehouse's steps: the sea line's
+ * hand-in at the hub was read two minutes after its stamp there. Those its staff date are on a whole minute, on a clock
+ * the row does not say. The arrivals on the road keep their countries' clocks, and a delivery is the partner's.
+ */
+const stampedHere = (label: string, local: string): boolean => !local.endsWith(':00') && label !== '' && label !== DELIVERED_LABEL
+  && !Object.hasOwn(ROAD_COUNTRIES, label) && seventeenFeiaLabelStage(label, '') !== undefined;
 /** A line's system name where a place would go, as "DE-DHL-server" on a domestic return: no place. */
 const SYSTEM_PLACE = /-server$/i;
 // States whose places keep different clocks, so a state does not settle a clock's zone.
@@ -109,14 +117,14 @@ function placedTime(local: string, label: string, country: string, state: string
 const dpdUkCountry = (partner: string | undefined, country: string, description: string): string =>
   (partner === 'dpd-uk' && !country && classifyDpdUkWording(description).source === 'carrier_map' ? 'GB' : '');
 
-/** A row's clock: its instant where its place or its step at the warehouse settles one, else its wall clock. */
+/** A row's clock: its instant where its place, its step or its seconds settle one, else its wall clock. */
 function clockOf(stamp: string, step: string, label: string, country: string, state: string): { time: string; at: number } | { local_time: string; at: number } {
   const wall = WALL_CLOCK.exec(stamp);
   const local = wall ? `${wall[1]}T${wall[2]}` : '';
   const home = local ? firstOccurrence(DateTime.fromISO(local, { zone: HOME_ZONE })) : null;
   // Luxon rolls 24:00:00 over to the next day; only a clock that reads back unchanged is kept.
   if (!home?.isValid || home.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) throw new SchemaError(PROVIDER, '17FEIA returned an invalid scan time');
-  if (WAREHOUSE_STEPS.has(step) || BEIJING_ROAD_STEPS.has(step)) return { time: home.toISO({ suppressMilliseconds: true }), at: home.toMillis() };
+  if (WAREHOUSE_STEPS.has(step) || BEIJING_ROAD_STEPS.has(step) || (!country && stampedHere(step, local))) return { time: home.toISO({ suppressMilliseconds: true }), at: home.toMillis() };
   const time = placedTime(local, label, country, state);
   return time ? { time: time.iso, at: time.timestamp } : { local_time: local, at: home.toMillis() };
 }
