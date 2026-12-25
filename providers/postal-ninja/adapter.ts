@@ -16,7 +16,7 @@ import { ChallengeError, NoHistoryError, SchemaError } from '../../core/errors/i
 import { runSteps } from '../../core/runner/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
-import { relayedWordingStage } from '../../core/catalog/statusMaps.js';
+import { relayedWordingStage } from '#status-maps';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
