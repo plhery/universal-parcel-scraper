@@ -4,6 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import browserImports from './scripts/eslint-browser-imports.mjs';
 import importTimeEffects from './scripts/eslint-import-time-effects.mjs';
+import { typeInformation } from './scripts/eslint-named-files.mjs';
 
 const local = { rules: { 'browser-imports': browserImports, 'import-time-effects': importTimeEffects } };
 const unsafe = ['assignment', 'member-access', 'call', 'return', 'argument'].map(name => `@typescript-eslint/no-unsafe-${name}`);
@@ -11,7 +12,7 @@ const unsafe = ['assignment', 'member-access', 'call', 'return', 'argument'].map
 export default defineConfig(
   { ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'generated/**', '.private/**'] },
   { files: ['**/*.ts', '**/*.mjs'], extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
-    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    languageOptions: { parserOptions: typeInformation(import.meta.dirname) },
     rules: {
       'no-restricted-imports': ['error', { paths: ['server-only', 'next', 'react'], patterns: ['@/*', '@carriers/*', '**/delivery-tracker/**'] }],
       // A comment between two labels that share one outcome is not a fallthrough.
@@ -44,7 +45,7 @@ export default defineConfig(
     'local/import-time-effects': 'error',
   } },
   // Scripts are outside the TypeScript project: syntax rules only.
-  { files: ['**/*.mjs'], extends: [tseslint.configs.disableTypeChecked], languageOptions: { globals: globals.node } },
+  { files: ['**/*.mjs'], extends: [tseslint.configs.disableTypeChecked], languageOptions: { globals: globals.node, parserOptions: { programs: null } } },
   { files: ['trawl/**/*.mjs'], languageOptions: { globals: globals.browser } },
   // Tests read fixtures, captured requests and mocks as loose JSON.
   { files: ['**/*.test.ts', 'testing/adapterContextSuite.ts'], rules: {
