@@ -742,6 +742,25 @@ describe('DHLink HTTP adapter', () => {
       .toMatchObject({ local_time: '2026-03-11T01:53:00' });
   });
 
+  it('reads the landing of a line’s air freight on Beijing’s clock, at Amsterdam’s airport or without a place', () => {
+    const row = (trackTime: string, place: string, info: string, nodeCode: string | null = null) =>
+      ({ trackTime, createDate: '2026-03-12 14:00:00', place, info, nodeCode, nodeName: nodeCode && 'Node' });
+    const read = (destCountryCode: string, rows: Row[]) => parseDhlink(changed('swiftx-at-warehouse', (parcel) => {
+      Object.assign(parcel, { destCountryCode, lastTurnNo: null, trackinfoList: rows });
+    }), WAREHOUSE, LATER).events!.map((event) => event.time ?? event.local_time);
+    const freight = (place: string) => [row('2026-03-11 02:10:00', '', 'Arrived at sorting center'), row('2026-03-10 21:14:00', place, 'Package picked up by last-mile carrier', 'TQ001'),
+      row('2026-03-10 11:20:00', place, 'Picked up at destination airport'), row('2026-03-10 00:16:00', place, 'Package arrived at destination country', 'AD001')];
+    const waybill = row('2026-03-08 11:04:00', 'SHA', 'MAWB Received');
+    // Recorded a day later, when the destination's clock had struck too. The partner's scan after them can be on either clock.
+    for (const [country, place] of [['US', ''], ['IT', 'AMS, IT']] as const) {
+      expect(read(country, [...freight(place), waybill]), country).toEqual(['2026-03-11T02:10:00', '2026-03-10T21:14:00+08:00', '2026-03-10T11:20:00+08:00',
+        '2026-03-10T00:16:00+08:00', '2026-03-08T11:04:00+08:00']);
+    }
+    // A landing in a town is on its clock, and one of another feed on either.
+    expect(read('US', [row('2026-03-10 02:16:00', 'Chicago,US', 'Package arrived at destination country', 'AD001'), waybill])[0]).toBe('2026-03-10T02:16:00');
+    expect(read('US', freight('')).at(-1)).toBe('2026-03-10T00:16:00');
+  });
+
   it('keeps one row of a US partner’s scan relayed on its hub’s clock and again on UTC, on the hub’s clock', () => {
     const row = (trackTime: string, createDate: string, info: string) => ({ trackTime, createDate, place: 'none', info, nodeCode: null, nodeName: null });
     const relayed = (rows: Row[], destination = 'US') => parseDhlink(changed('swiftx-at-warehouse', (parcel) => {

@@ -258,6 +258,12 @@ function recordedAt(row: Record<string, unknown>): number | null {
   return wall ? isoTime(`${wall[1]}T${wall[2]}`, RECORD_ZONE)?.timestamp ?? null : null;
 }
 
+// The feed of a line's air freight, told by its air waybill, and its rows of the landing. They and DHLink's nodes among them
+// are on Beijing's clock wherever the freight lands.
+const AIR_WAYBILL = /^(?:mawb|master airway bill number) received\b/i;
+const FREIGHT_LANDING = /^(?:flight arrived, pallet breakdown|pallet deconsolidation|picked up at destination airport|customs released|handed over to last-mile carrier|shipment in transit for trunk transfer)\b/i;
+const LANDING_NODES = new Set(['AD001', 'QG002', LAST_MILE_PICKUP]);
+
 // The rows of Pactic, the Hungarian platform a line to south-eastern Europe goes through: its data record, the
 // arrival at its hub in Hungary and the line haul from there, on Budapest's clock whatever the destination's.
 const PACTIC_ROW = /^(?:data received; data transferred and received by carrier|arrived to hu hub|linehaul transit; parcel has entered the linehaul network)\b/i;
@@ -588,6 +594,12 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   }
   for (const entry of last?.leg.townsOnBeijing ? dated : []) {
     if (!entry.scan.event.location || entry.scan.china || AIRPORT.test(entry.scan.event.location)) continue;
+    const time = isoTime(entry.scan.stamp, RECORD_ZONE);
+    if (time && time.timestamp <= entry.scan.recorded + CLOCK_SKEW_MS) Object.assign(entry, { zone: RECORD_ZONE, time });
+  }
+  for (const entry of dated.some(({ scan }) => AIR_WAYBILL.test(scan.event.description ?? '')) ? dated : []) {
+    const { location, description = '', provider_code: node = '' } = entry.scan.event;
+    if (entry.zone || (location ? location !== SHARED_AIRPORT : !LANDING_NODES.has(node) && !FREIGHT_LANDING.test(description))) continue;
     const time = isoTime(entry.scan.stamp, RECORD_ZONE);
     if (time && time.timestamp <= entry.scan.recorded + CLOCK_SKEW_MS) Object.assign(entry, { zone: RECORD_ZONE, time });
   }

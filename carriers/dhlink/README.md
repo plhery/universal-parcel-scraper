@@ -162,7 +162,9 @@ page makes.
   [Sameday](../sameday/README.md)): its data record, the arrival at its hub in Hungary ("HU HUB")
   and the line haul from there are read on Budapest's clock, where the destination's would put
   them an hour early. PostNord's scans, the rows that name a town, are on Beijing time, the
-  instants PostNord's own tracker gives, while DHLink's rows of the landing on the same line are on Sweden's. Any other scan could be on either clock and keeps its wall clock in `local_time`; the newest
+  instants PostNord's own tracker gives, while DHLink's rows of the landing on the same line are on Sweden's. On a line whose rows include
+  an air waybill ("MAWB Received"), DHLink's rows of the landing, at Amsterdam's airport (`AMS`) or without a place, are on Beijing time
+  too, in the US and in Europe: recorded at once, they come before any clock there strikes. Any other scan could be on either clock and keeps its wall clock in `local_time`; the newest
   scan's instant, when it has one, is the last update.
 - A row still after the read at UTC+14, the earliest instant it can stand for, is dropped, and
   the delivered count is then not trusted. So is the flight DHLink books the parcel on
