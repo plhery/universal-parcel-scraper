@@ -123,6 +123,12 @@ export function parsePargo(payload: unknown, number: string): CarrierResult {
   });
   // The tracker lists its scans by their order, oldest first; scans of one instant keep it, reversed.
   const events = scans.sort((left, right) => right.at - left.at || right.seq - left.seq).map(({ event }) => event);
+  // The courier's hub can scan a parcel before the courier's collection is recorded: that parcel stays on its way.
+  let moved = false;
+  for (const event of [...events].reverse()) {
+    if (moved && event.stage === 'accepted') event.stage = 'in_transit';
+    moved ||= furtherAlong('accepted', event.stage);
+  }
 
   const status = isRecord(data.currentStatus) ? data.currentStatus : undefined;
   if (data.currentStatus != null && !status) return invalid('Pargo returned an invalid current status');
