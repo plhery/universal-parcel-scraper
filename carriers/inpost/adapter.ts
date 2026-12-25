@@ -126,7 +126,7 @@ function stageInpostScans(scans: readonly InpostScan[], code: string): { parsed:
     if (!entry.classified && keepsInpostStage(entry.code) && before) {
       const roundOver = before.stage === 'out_for_delivery' && day > beforeDay;
       entry.classified = roundOver ? { status: 'in_transit', stage: 'in_transit' } : before;
-      Object.assign(entry.event, { stage: entry.classified.stage, ...(roundOver ? {} : { stage_source: 'none' }) });
+      Object.assign(entry.event, { stage: entry.classified.stage, stage_source: roundOver ? 'carrier_map' : 'none' });
     } else if (entry.classified) beforeDay = day;
     before = entry.classified ?? before;
   }

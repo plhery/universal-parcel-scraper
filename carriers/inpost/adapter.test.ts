@@ -361,7 +361,7 @@ describe('InPost response parsing', () => {
       const morning = read({ status, datetime: '2026-05-07T08:10:00+02:00' });
       expect(morning, status).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
       expect(morning.events?.map((event) => event.stage), status).toEqual(['in_transit', 'out_for_delivery']);
-      expect(morning.events?.[0]?.stage_source, status).toBeUndefined();
+      expect(morning.events?.[0]?.stage_source, status).toBe('carrier_map');
       // So does a second notice after one of the round's own day.
       const both = read({ status, datetime: '2026-05-07T08:10:00+02:00' }, { status, datetime: '2026-05-06T19:10:00+02:00' });
       expect(both.events?.map((event) => event.stage), status).toEqual(['in_transit', 'out_for_delivery', 'out_for_delivery']);
