@@ -15,13 +15,16 @@ tracker. That short form is a bare digit run and is not claimed, so there is no 
 ## How it works
 
 The tracking page posts `code`, the waybill as НФ-0 and seven digits, to
-`nordw.ru/ajax/track-consignment/` as an Ajax form, without a session or challenge. The adapter posts
-the same and reads the reply's waybill, its origin and destination terminals, its status wording and
-its days. A lookup that fails to reach the tracker or hangs gets one more try.
+`nordw.ru/ajax/track-consignment/` as an Ajax form, with a reCAPTCHA token in `X-Nordw-Recaptcha`.
+The adapter posts the same without the token, which the tracker refuses, and reads the reply's
+waybill, its origin and destination terminals, its status wording and its days. A lookup that fails
+to reach the tracker or hangs gets one more try.
 
 - A reply without terminals or days, flagged `Y`, whose wording is "Информация не найдена…" ("no
   information found"), is a waybill the tracker does not hold: not found.
 - A waybill with its terminals and no day that has come has no history yet.
+- `status` "error" with "Не удалось пройти проверку на спам" ("the spam check was not passed") is the
+  tracker asking for the token: a challenge.
 - A reply for another waybill, without terminals but with another flag, wording or a day, or whose
   `status` is not "success", is inconclusive. HTTP 429 is a rate limit, and another HTTP answer an
   unavailable tracker.
@@ -41,8 +44,8 @@ its days. A lookup that fails to reach the tracker or hangs gets one more try.
 
 ## Links
 
-The tracker reads the number from `n` on `nordw.ru/tracking/` and writes the short form there
-after a lookup. A pasted link is read for its digits.
+The tracker reads the number from `n` on `nordw.ru/tracking/` and writes the full form in its field.
+A pasted link is read for its digits.
 
 ## Testing
 

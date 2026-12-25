@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
-import numbers from './numbers.json' with { type: 'json' };
 
 const direct = () => adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-// The public sample, unless another consignment number is given.
-const NUMBER = process.env.CITYMAIL_PK_TRACKING_NUMBER ?? numbers.records[0]!.number;
+const NUMBER = process.env.CITYMAIL_PK_TRACKING_NUMBER!;
 
+// CityMail warns the clients it refuses of legal action, so this asks it nothing unless a number is given.
 describe('CityMail Pakistan live retrieval', () => {
-  it('retrieves the requested consignment with providers disabled', async () => {
+  it.skipIf(!process.env.CITYMAIL_PK_TRACKING_NUMBER)('retrieves the requested consignment with providers disabled', async () => {
     const answer = await createTracker({ providers: [] }).track({ number: NUMBER, carrier: 'citymail-pk' });
     expect(answer).toMatchObject({ carrier: 'citymail-pk', source: 'citymail-pk' });
     expect(answer.attempts[0]).toMatchObject({ source: 'citymail-pk', kind: 'ok' });
@@ -20,7 +19,7 @@ describe('CityMail Pakistan live retrieval', () => {
       && String(event.local_time) <= new Date().toISOString())).toBe(true);
   }, 45_000);
 
-  it('reads a number CityMail does not know as not found', async () => {
-    await expect(direct().track({ number: process.env.CITYMAIL_PK_UNKNOWN_NUMBER ?? '987654321' })).rejects.toMatchObject({ kind: 'not_found' });
+  it.skipIf(!process.env.CITYMAIL_PK_UNKNOWN_NUMBER)('reads a number CityMail does not know as not found', async () => {
+    await expect(direct().track({ number: process.env.CITYMAIL_PK_UNKNOWN_NUMBER! })).rejects.toMatchObject({ kind: 'not_found' });
   }, 45_000);
 });

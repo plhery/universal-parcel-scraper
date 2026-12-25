@@ -24,6 +24,8 @@ export const NORD_WHEEL_MAX_BYTES = 256 * 1024;
 // НФ-0 and seven digits; the tracker also takes the digits alone, without the prefix and the leading zeros.
 const NUMBER = /^(?:НФ)?(\d{1,8})$/u;
 const NOT_FOUND = /^Информация\s+не\s+найдена/iu;
+// "Не удалось пройти проверку на спам…" ("the spam check was not passed"): the page sends a reCAPTCHA token.
+const SPAM_CHECK = /проверк\S*\s+на\s+спам/iu;
 const CHALLENGE = /qrator|_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|captcha|access denied/i;
 // "01.09.2025", or "2025-09-01".
 const DAY = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$|^(\d{4})-(\d{2})-(\d{2})$/;
@@ -89,6 +91,7 @@ export function parseNordWheelReply(body: string, raw: string, now = Date.now())
   const code = normalizeNordWheelNumber(raw);
   const reply = readReply(body);
   if (reply.status !== 'success') {
+    if (typeof reply.error === 'string' && SPAM_CHECK.test(reply.error)) throw new ChallengeError(PROVIDER, `${PROVIDER} asks for a reCAPTCHA with the lookup`);
     if (typeof reply.status === 'string') throw new IndeterminateError(PROVIDER, `${PROVIDER} refused the lookup`);
     throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status`);
   }

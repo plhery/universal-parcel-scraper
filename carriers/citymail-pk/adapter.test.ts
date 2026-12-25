@@ -145,6 +145,11 @@ describe('CityMail Pakistan replies', () => {
     expect(() => parseCityMail(reply({ rows: [] }), OTHER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
   });
 
+  it('reads the tracker’s refusal of the client as a challenge, not as an answer about the parcel', () => {
+    const refusal = { status: '0', message: 'Unauthorized access attempt detected. Your IP address has been logged for security monitoring.', payload: [] };
+    expect(() => parseCityMail(refusal, OTHER)).toThrow(expect.objectContaining({ kind: 'challenge', reason: 'api_denied' }));
+  });
+
   it('refuses a changed reply', () => {
     for (const changed of [null, {}, { status: 1, payload: [] }, { status: 0, message: 'Something else', payload: [] },
       { ...CANCELLED, payload: CANCELLED.payload.replace('CN# ', 'Number') }, reply({ rows: ['2025-08-28 18:28 - Booked - Shipment is booked'] }),

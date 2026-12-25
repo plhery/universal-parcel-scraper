@@ -48,6 +48,8 @@ describe('Nord Wheel', () => {
     expect(() => parseNordWheelReply(missingWith({ displayStatus: null }), unknown, NOW)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseNordWheelReply(withData({ destination: null }), number, NOW)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseNordWheelReply(JSON.stringify({ status: 'error', message: 'Ошибка' }), number, NOW)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseNordWheelReply(JSON.stringify({ status: 'error', error: 'Не удалось пройти проверку на спам, обновите страницу.' }), number, NOW))
+      .toThrow(expect.objectContaining({ kind: 'challenge' }));
   });
 
   it('refuses replies it cannot read, and a browser check as a challenge', () => {

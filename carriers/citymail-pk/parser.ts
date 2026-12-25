@@ -1,6 +1,6 @@
 import { load } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -22,6 +22,8 @@ export const CITYMAIL_MAX_BYTES = 256 * 1024;
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{9}$/;
 const NOT_FOUND = 'Invalid consignment no';
 // Laravel's token for the session, in the page's head.
+// "Unauthorized access attempt detected. …": the tracker's answer to a client it takes for a script.
+const REFUSED = /^Unauthorized access attempt/i;
 const TOKEN = /<meta\s+name=["']csrf-token["']\s+content=["']([A-Za-z0-9]{20,100})["']/i;
 // A firewall's or bot check's page in place of the tracker's.
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied|Just a moment|Attention Required)|_cf_chl_opt|cf-turnstile|g-recaptcha|hcaptcha/i;
@@ -123,5 +125,9 @@ export function parseCityMail(payload: unknown, rawNumber: string): CarrierResul
   if (!isRecord(payload)) return invalid('CityMail returned an unreadable reply');
   if (payload.status === 1 && typeof payload.payload === 'string') return parcelOf(payload.payload, number);
   if (payload.status === 0 && payload.message === NOT_FOUND) throw new NotFoundError(PROVIDER);
+  // HTTP 200, with a warning that the address asking is recorded.
+  if (typeof payload.message === 'string' && REFUSED.test(payload.message)) {
+    throw new ChallengeError(PROVIDER, 'CityMail refused the lookup', { reason: 'api_denied' });
+  }
   return invalid('CityMail returned an unexpected reply');
 }

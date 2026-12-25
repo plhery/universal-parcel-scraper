@@ -18,6 +18,9 @@ UAE, Saudi Arabia, the United States and the United Kingdom. Its site is citymai
 - No login or CAPTCHA. A post without the session's token gets HTTP 419, a challenge rather than
   not found. A post without `X-Requested-With: XMLHttpRequest`, which jQuery sends, gets an empty
   page.
+- The tracker refuses clients it takes for scripts with status 0 and "Unauthorized access attempt
+  detected", and warns that their address is recorded and that further unauthorized activity may
+  result in legal action. That is a challenge, and the adapter makes no second attempt.
 - The fragment's head must name the number asked.
 
 ## Notes
@@ -46,5 +49,5 @@ samples and their sources are in [`numbers.json`](numbers.json).
 
 `npm run test:carriers:live -- carriers/citymail-pk`
 
-The live test tracks the public sample in `numbers.json` and checks the not-found answer;
-`CITYMAIL_PK_TRACKING_NUMBER` tracks another number, and `CITYMAIL_PK_UNKNOWN_NUMBER` another unknown one.
+Because of the tracker's warning, the live test asks nothing unless `CITYMAIL_PK_TRACKING_NUMBER` names
+a held number or `CITYMAIL_PK_UNKNOWN_NUMBER` an unknown one.
