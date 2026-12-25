@@ -114,7 +114,8 @@ Chronopost after the departure sort. The sender can date that announcement at th
 it plans, days ahead: a row dated more than 15 minutes after the read is no scan but a step
 written ahead (`planned_events`, its clock in `written_ahead`). A courier's drop-off at
 the pickup point (RB) after the round that carries the parcel there keeps the stage too; it
-can come hours before the point's arrival scan, or after that scan. Before the parcel
+can come hours before the point's arrival scan, or after that scan. A hold (IP) whose comment says a point will
+get the parcel within 24 hours ends the round instead. Before the parcel
 has moved, a pickup point's scan of it at another point than the one planned is the
 sender's drop-off there, which the point hands to the courier next: it accepts the
 parcel, which does not wait for the recipient. The point's hand-over to the courier

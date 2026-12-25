@@ -27,6 +27,9 @@ const DEPARTURE_SORTS: ReadonlySet<string> = new Set(['SC', 'EC']);
 // The courier's drop-off at the pickup point (RB) is part of the round that carries the parcel
 // there, and comes before the point's arrival scan or just after it: it keeps either stage.
 const DROP_OFF_KEEPS: ReadonlySet<Stage> = new Set(['out_for_delivery', 'ready_for_pickup']);
+// A hold (IP) whose comment leaves the parcel to a point yet to be named ends the round: "Votre colis sera déposé dans un
+// point de proximité dans un délai de 24h".
+const POINT_TO_COME = /sera déposé dans un point de proximité dans un délai de \d+ ?h/i;
 // "Colis pris en charge par le transporteur", and a pickup point's hand-over to the courier,
 // "Colis remis par le relais Pickup au chauffeur".
 const TAKE_OVERS: ReadonlySet<string> = new Set(['PC', 'PE', 'TT']);
@@ -329,7 +332,8 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     // Nor does the drop-off point's hand-over to the courier (TT) written once the parcel is delivered.
     const late = (scan.mapped.stage === 'registered' && !UNANNOUNCED.has(stage))
       || (scan.event.provider_code === 'TT' && stage === 'delivered');
-    const kept = scan.notification || retold || late || (scan.dropOff && DROP_OFF_KEEPS.has(stage));
+    const roundOver = stage === 'out_for_delivery' && POINT_TO_COME.test(scan.comment);
+    const kept = scan.notification || retold || late || (scan.dropOff && DROP_OFF_KEEPS.has(stage) && !roundOver);
     // Once the parcel starts back to the sender, the scans that follow are the return's,
     // and a delivery reaches the sender.
     if (returning) scan.event.provider_leg = 'return';
