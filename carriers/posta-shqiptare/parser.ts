@@ -14,6 +14,7 @@ export const POSTA_SHQIPTARE_MAX_BYTES = 256 * 1024;
 const ZONE = 'Europe/Tirane';
 const MAX_ROWS = 500;
 // The tracker's wall clock, with no offset.
+const WALL = "yyyy-MM-dd'T'HH:mm:ss";
 const WALL_CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 // The notices the tracker's page shows for a code it does not have.
 const MISSING = new Set(['Pakoja nuk ekziston', 'package_not_found']);
@@ -26,6 +27,10 @@ const DELIVERY = /^(dorëzuar|dorezuar|objekti u dorëzua|objekti u dorezua)(?:\
 const EXCHANGE_ARRIVAL = /^Objekti u pranua n[eë] zyren e shk[eë]mbimit$/i;
 // Albania's own office of exchange taking in an item from abroad.
 const HOME_ARRIVAL = /^U pranua objekt nga jashte\b/i;
+// The item leaving Albania, which Tirana's office of exchange scans after its own steps.
+const SENT_ABROAD = /^Objekti u fut n[eë] thes dhe u d[eë]rgua jasht[eë]$/i;
+// The scans a foreign post or the exchange of postal messages brings are written this far ahead of their place's clock.
+const RELAYED_AHEAD_HOURS = 2;
 // A courier's office can start with its postcode: "12345 SHEMBULL-GRC".
 const POSTCODE = /^(\d{4,6})\s+(.*\p{L}.*)$/u;
 const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -58,9 +63,10 @@ function text(row: Record<string, unknown>, key: string, maxLength: number): str
  * The scan's wording as the page shows it, without an empty English half, the
  * words that stage it, and who took the item when a delivery names them.
  * `own` is true for Posta Shqiptare's own scans, the ones that add the IPS
- * event name in English.
+ * event name in English, and `relayed` for those of the posts' messages, which
+ * leave it empty after the slash. A courier's scan has no slash.
  */
-function wordingOf(raw: string): { description: string; staged: string; signer: string; own: boolean } {
+function wordingOf(raw: string): { description: string; staged: string; signer: string; own: boolean; relayed: boolean } {
   const halves = HALVES.exec(raw);
   const albanian = halves ? halves[1]! : raw;
   const english = halves?.[2] ?? '';
@@ -68,7 +74,7 @@ function wordingOf(raw: string): { description: string; staged: string; signer: 
   const signer = clean(delivery?.[2], 120);
   const worded = (own: string) => (english ? `${own} / ${english}` : own);
   return { description: worded(albanian), staged: worded(delivery?.[1] ?? albanian),
-    signer: /\p{L}/u.test(signer) ? signer : '', own: Boolean(english) };
+    signer: /\p{L}/u.test(signer) ? signer : '', own: Boolean(english), relayed: Boolean(halves) && !english };
 }
 
 /** The country a foreign post's scan names in Albanian. */
@@ -82,19 +88,27 @@ function placeOf(office: string): string {
   return postcode ? `${postcode[2]}, ${postcode[1]}` : office;
 }
 
-/**
- * When the scan happened. Posta Shqiptare's own scans are on Tirana's clock.
- * The scans it relays from a foreign post or a courier carry a clock hours
- * off that partner's own, so they keep their wall clock without an offset, as
- * does a wall clock the clocks skip or repeat in Albania.
- */
-function clockOf(raw: string, own: boolean): Pick<CarrierEvent, 'time'> & { local_time?: string } {
+/** The tracker's wall clock, checked digit by digit. */
+function wallClock(raw: string): DateTime {
   const wall = WALL_CLOCK.exec(raw)?.[1] ?? '';
   // Parsing in UTC checks the calendar digits only; Luxon rolls 24:00 over, so the clock must read back unchanged.
   const parsed = DateTime.fromISO(wall, { zone: 'UTC' });
-  if (!wall || !parsed.isValid || parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== wall) {
+  if (!wall || !parsed.isValid || parsed.toFormat(WALL) !== wall) {
     throw new SchemaError(PROVIDER, 'Posta Shqiptare returned an invalid scan time');
   }
+  return parsed;
+}
+
+/**
+ * When the scan happened. Posta Shqiptare's own scans are on Tirana's clock.
+ * The scans of the posts' messages are two hours ahead of the clock of their
+ * place, in summer and in winter: a delivery abroad beside the foreign post's
+ * own, and Tirana's dispatch beside its scans of the same minutes. Nothing
+ * shows the zone of a courier's clock, which stays as it is. Those two, and a
+ * wall clock the clocks skip or repeat in Albania, have no offset.
+ */
+function clockOf(clock: DateTime, { own, ahead }: { own: boolean; ahead: boolean }): Pick<CarrierEvent, 'time'> & { local_time?: string } {
+  const wall = (ahead ? clock.minus({ hours: RELAYED_AHEAD_HOURS }) : clock).toFormat(WALL);
   if (own && DateTime.fromISO(wall, { zone: ZONE }).getPossibleOffsets().length === 1) {
     const placed = isoTime(wall, ZONE);
     if (placed?.iso.startsWith(wall)) return { time: placed.iso };
@@ -102,12 +116,28 @@ function clockOf(raw: string, own: boolean): Pick<CarrierEvent, 'time'> & { loca
   return { local_time: wall };
 }
 
-function scanOf(row: unknown): { event: CarrierEvent; signer: string; entered: string | null } {
+type Row = ReturnType<typeof wordingOf> & { clock: DateTime; office: string };
+
+function rowOf(row: unknown): Row {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Posta Shqiptare returned an invalid scan');
-  const { description, staged: words, signer, own } = wordingOf(text(row, 'description', 300));
-  if (!description) throw new SchemaError(PROVIDER, 'Posta Shqiptare returned a scan without wording');
-  const clock = clockOf(text(row, 'date', 40), own);
-  const office = text(row, 'office', 120);
+  const wording = wordingOf(text(row, 'description', 300));
+  if (!wording.description) throw new SchemaError(PROVIDER, 'Posta Shqiptare returned a scan without wording');
+  return { ...wording, clock: wallClock(text(row, 'date', 40)), office: text(row, 'office', 120) };
+}
+
+/**
+ * Whether an item's relayed scans are written ahead of their clocks. An old
+ * item's aren't: two hours less would send it abroad before Tirana's own scan
+ * takes it out of the bag.
+ */
+function relayedAhead(rows: readonly Row[]): boolean {
+  return !rows.some(sent => sent.relayed && SENT_ABROAD.test(sent.staged)
+    && rows.some(own => own.own && own.clock <= sent.clock && own.clock > sent.clock.minus({ hours: RELAYED_AHEAD_HOURS })));
+}
+
+function scanOf(row: Row, ahead: boolean): { event: CarrierEvent; signer: string; entered: string | null } {
+  const { description, staged: words, signer, own, relayed, office } = row;
+  const clock = clockOf(row.clock, { own, ahead: relayed && ahead });
   const location = placeOf(office);
   const staged = postaShqiptareStage(words);
   const entered = own ? (HOME_ARRIVAL.test(words) ? 'AL' : null) : EXCHANGE_ARRIVAL.test(words) ? countryOf(office) : null;
@@ -138,8 +168,10 @@ export function parsePostaShqiptare(payload: unknown, raw: string): CarrierResul
   const events: CarrierEvent[] = [];
   const signers = new Map<CarrierEvent, string>();
   const entries = new Map<CarrierEvent, string>();
-  for (const row of payload) {
-    const { event, signer, entered } = scanOf(row);
+  const rows = payload.map(rowOf);
+  const ahead = relayedAhead(rows);
+  for (const row of rows) {
+    const { event, signer, entered } = scanOf(row, ahead);
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);

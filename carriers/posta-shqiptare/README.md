@@ -42,9 +42,13 @@ about them.
   carries abroad gets the courier's scans, in Albanian, each with a town and a three-letter country
   code.
 - Posta Shqiptare's own scans are on Tirana's clock: UPU's tracker has the posting at the same
-  minute. A relayed scan's clock is hours ahead of the foreign post's own, by an amount that
-  differs between countries, and nothing shows the zone of a courier's clock, so those scans keep
-  their wall clock without an offset, as does an hour the clocks skip or repeat in Albania.
+  minute. A scan whose Albanian wording ends in a slash with nothing after it is two hours
+  ahead of its place's clock, in summer and in winter, so it is read two hours earlier: Lietuvos
+  paštas, Pošta Srbije and Posti give the same scans with their own clocks, and Tirana's dispatch
+  abroad is two hours ahead of its other scans. An old item's relayed scans aren't ahead: two hours
+  less would send it abroad before Tirana's own last scan, and they are left as written.
+- Nothing shows the zone of a courier's clock, so those scans keep their wall clock without an
+  offset, as does an hour the clocks skip or repeat in Albania.
 - The map reads the Albanian wording without accents; wording it does not know goes to the shared
   wording rules. The courier's "Marrë nga korrieri" (taken by the courier) comes before its
   delivery but does not say the item went out for delivery, so it stays in transit.
@@ -54,7 +58,8 @@ about them.
 ## Limitations
 
 The tracker has no delivery estimate, weight, service, pickup point or proof of delivery, and the
-relayed scans carry no number of the partner's own, so no delivery partner is named.
+relayed scans carry no number of the partner's own, so no delivery partner is named. The arrival at
+Serbia's office of exchange can be four hours ahead of the post's own instead of two.
 
 ## Links
 

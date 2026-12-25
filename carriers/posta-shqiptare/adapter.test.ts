@@ -43,20 +43,30 @@ describe('Posta Shqiptare HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('dates its own scans on Tirana’s clock and keeps a foreign post’s relayed clocks local', () => {
+  it('dates its own scans on Tirana’s clock and reads a foreign post’s relayed clocks two hours earlier, on that country’s', () => {
     const result = parsePostaShqiptare(fixture('delivered'), KNOWN);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Objekti u dorezua', last_update: null, last_update_local: '2026-07-14T16:05:00', expected_delivery: null });
+      last_status_text: 'Objekti u dorezua', last_update: null, last_update_local: '2026-07-14T14:05:00', expected_delivery: null });
     expect(rows(result)).toEqual([
-      ['2026-07-14T16:05:00', 'Objekti u dorezua', 'Austria', 'delivered'],
-      ['2026-07-14T09:40:00', 'Objekti u pranua ne zyren e shperndarjes', 'Austria', 'in_transit'],
-      ['2026-07-13T02:10:00', 'Objekti u dergua ne zyren destinacion', 'Austria', 'in_transit'],
-      ['2026-07-11T15:22:00', 'Regjistrimi i informacionit doganor te objektit', 'Austria', 'customs'],
-      ['2026-07-11T15:20:00', 'Objekti u pranua ne zyren e shkembimit', 'Austria', 'in_transit'],
+      ['2026-07-14T14:05:00', 'Objekti u dorezua', 'Austria', 'delivered'],
+      ['2026-07-14T07:40:00', 'Objekti u pranua ne zyren e shperndarjes', 'Austria', 'in_transit'],
+      ['2026-07-13T00:10:00', 'Objekti u dergua ne zyren destinacion', 'Austria', 'in_transit'],
+      ['2026-07-11T13:22:00', 'Regjistrimi i informacionit doganor te objektit', 'Austria', 'customs'],
+      ['2026-07-11T13:20:00', 'Objekti u pranua ne zyren e shkembimit', 'Austria', 'in_transit'],
       ['2026-07-08T18:45:00+02:00', 'Objekti u nxor nga thesi per perpunim / Receive item at location (Inb)', 'Qendra Shembull (nisje), QYTET', 'in_transit'],
       ['2026-07-08T11:02:00+02:00', 'Pranim objekti nga klienti / Receive item from customer', 'Zyra Postare Qytet 7, QYTET', 'accepted'],
     ]);
     expect(result.events!.every(event => (event.time === undefined) !== (event.local_time === undefined))).toBe(true);
+  });
+
+  it('sends an item abroad two hours before the clock Tirana’s relayed scan writes, unless that is before its own scan', () => {
+    const history = (sent: string) => parsePostaShqiptare([
+      { eventId: 0, date: '2026-07-11T15:20:00', description: 'Objekti u pranua ne zyren e shkembimit / ', destination: '', office: 'Austri' },
+      { eventId: 0, date: sent, description: 'Objekti u fut ne thes dhe u dergua jashte / ', destination: '', office: 'ZP EMS, TIRANA' },
+      { eventId: 0, date: '2026-07-08T18:45:00', description: 'Objekti u nxor nga thesi per perpunim / Receive item at location (Inb) ', destination: null, office: 'ZP EMS, TIRANA' },
+    ], KNOWN).events!.map(event => event.time ?? event.local_time);
+    expect(history('2026-07-08T20:55:00')).toEqual(['2026-07-11T13:20:00', '2026-07-08T18:55:00', '2026-07-08T18:45:00+02:00']);
+    expect(history('2026-07-08T19:30:00')).toEqual(['2026-07-11T15:20:00', '2026-07-08T19:30:00', '2026-07-08T18:45:00+02:00']);
   });
 
   it('names the country whose office of exchange took an item in, not the issuer’s', () => {
@@ -73,11 +83,11 @@ describe('Posta Shqiptare HTTP adapter', () => {
 
   it('reads winter clocks, a failed delivery abroad and a repeated relayed scan once', () => {
     const result = parsePostaShqiptare(fixture('in-transit'), KNOWN);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_update_local: '2026-02-03T10:12:00' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_update_local: '2026-02-03T08:12:00' });
     expect(rows(result)).toEqual([
-      ['2026-02-03T10:12:00', 'Tentative e pasuksesshme ne shperndarjen e objektit', 'Serbia', 'failed_attempt'],
-      ['2026-02-03T08:30:00', 'Objekti u pranua ne zyren e shperndarjes', 'Serbia', 'in_transit'],
-      ['2026-02-02T13:31:00', 'Objekti u dergua ne zyren destinacion', 'Serbia', 'in_transit'],
+      ['2026-02-03T08:12:00', 'Tentative e pasuksesshme ne shperndarjen e objektit', 'Serbia', 'failed_attempt'],
+      ['2026-02-03T06:30:00', 'Objekti u pranua ne zyren e shperndarjes', 'Serbia', 'in_transit'],
+      ['2026-02-02T11:31:00', 'Objekti u dergua ne zyren destinacion', 'Serbia', 'in_transit'],
       ['2026-01-30T19:10:00+01:00', 'Objekti u nxor nga thesi per perpunim / Receive item at location (Inb)', 'ZP Shembull, QYTET', 'in_transit'],
       ['2026-01-30T14:59:00+01:00', 'Pranim objekti nga klienti / Receive item from customer', 'Zyra Postare Qytet 3, QYTET', 'accepted'],
     ]);
@@ -108,7 +118,7 @@ describe('Posta Shqiptare HTTP adapter', () => {
 
   it('turns an oldest-first reply round', () => {
     expect(rows(parsePostaShqiptare(fixture('delivered').reverse(), KNOWN))[0]).toEqual(
-      ['2026-07-14T16:05:00', 'Objekti u dorezua', 'Austria', 'delivered']);
+      ['2026-07-14T14:05:00', 'Objekti u dorezua', 'Austria', 'delivered']);
   });
 
   it('keeps the missed delivery while the item waits at the delivery office to be handed over', () => {
@@ -128,7 +138,7 @@ describe('Posta Shqiptare HTTP adapter', () => {
 
   it('leaves wording the map does not know to the shared rules, and without a stage when they do not know it either', () => {
     const result = parsePostaShqiptare(scan({ description: 'Ngjarje e panjohur / ', office: 'Austri' }), KNOWN);
-    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Ngjarje e panjohur', last_update_local: '2026-07-08T11:02:00' });
+    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Ngjarje e panjohur', last_update_local: '2026-07-08T09:02:00' });
     expect(result.events![0]).not.toHaveProperty('stage');
   });
 
