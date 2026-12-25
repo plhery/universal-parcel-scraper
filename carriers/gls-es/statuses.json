@@ -96,6 +96,22 @@
     },
     {
       "code": "incidence",
+      "wording": "Holiday",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The holiday in fewer words: the day's round is off, and the delivery planned for the next day follows."
+    },
+    {
+      "code": "incidence",
+      "wording": "Next day scheduled delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The delivery is put off to the next day. The same sentence comes under onTransit and onDelivery."
+    },
+    {
+      "code": "incidence",
       "wording": "Shipment redirected to GLS Point <point>",
       "language": "en",
       "stage": "in_transit",
