@@ -35,8 +35,8 @@ Home agents that take in parcels. Tracked through the lookup its tracking page m
   location. Sites are Flash's own codes and names inside the wording.
 - The delivery wording names who signed, and a change of details gives the old and new
   values. Both stay in the description, as phone numbers do, and are left out when the scan is
-  staged. Who signed comes from the summary's `signer_show` and the recipient's address is the
-  destination province. The scan that takes the parcel out adds the courier's name and phone in
+  staged. Who signed comes from the summary's `signer_show`, without the `;-&n` it can write after the
+  name, and the recipient's address is the destination province. The scan that takes the parcel out adds the courier's name and phone in
   brackets, and the newest gives `courier_name` and `courier_phone`. The pickup's courier, the branch phones, the call list and the delivery photos are
   not kept.
 - Some histories use newer wording, whose scans carry no state of their own. The codes are the

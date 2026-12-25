@@ -57,6 +57,9 @@ const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8
 // A phone number with its middle masked, as the page lists the courier's calls.
 const MASKED_PHONE = /\d{2,4}\*{3,}\d{2,4}/g;
 
+// What the tracker can write between the signer's name and how they relate to the parcel: "Name;-&n(In Person)".
+const SIGNER_MARK = /;-&n(?=\(|$)/;
+
 /** Wording without empty brackets and stray punctuation. */
 function tidy(value: string): string {
   return clean(value
@@ -221,7 +224,7 @@ export function parseFlashExpress(payload: unknown, raw: string): CarrierResult 
     return projectRow(row);
   });
   // The tracker names the destination's province, and who signed as the delivery wording shows them.
-  const signed = isRecord(entry.sign_info) ? text(entry.sign_info, 'signer_show', 160) : '';
+  const signed = isRecord(entry.sign_info) ? text(entry.sign_info, 'signer_show', 160).replace(SIGNER_MARK, '') : '';
   return flashExpressResult(PROVIDER, scans, typeof entry.state === 'number' ? entry.state : undefined, {
     address: text(entry, 'dst_province_name', 120), signer: signed,
   });

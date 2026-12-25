@@ -81,6 +81,14 @@ describe('Flash Express HTTP adapter', () => {
     expect(parseFlashExpress(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('signed_by');
   });
 
+  it('reads who signed without the marks the tracker can write after the name', () => {
+    const signed = (signer: string) => parseFlashExpress(changed('delivered', (_body, entry) => { entry.sign_info = { signer_show: signer }; }), DELIVERED);
+    const marked = signed('Sample Person;-&n(In Person)');
+    expect(marked.signed_by).toBe('Sample Person(In Person)');
+    expect(viewerText(marked)).not.toContain('Sample Person');
+    expect(signed('Sample & Person(In Person)').signed_by).toBe('Sample & Person(In Person)');
+  });
+
   it('lets the summary decide a journey that ended, whatever scan comes last', () => {
     // Calls and reminders can follow a delivery.
     const late = parseFlashExpress(changed('delivered', (_body, entry) => {
