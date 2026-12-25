@@ -32,7 +32,7 @@ describe('SiCepat app history', () => {
     expect(result).toMatchObject({ current_stage: 'returned', status: 'exception', last_update: null,
       last_update_local: '2026-11-10T21:31', expected_delivery: null });
     expect(result.events).toHaveLength(24);
-    expect(result.events![0]).toMatchObject({ provider_code: 'RETURN TO SHIPPER', stage: 'returned', local_time: '2026-11-10T21:31', location: 'Tangerang Kosambi FM' });
+    expect(result.events![0]).toMatchObject({ provider_code: 'RETURN TO SHIPPER', stage: 'returned', local_time: '2026-11-10T21:31', location: 'Tangerang Kosambi FM, Tangerang' });
     expect(result.events!.at(-1)).toMatchObject({ provider_code: 'PICKREQ', stage: 'registered', local_time: '2026-10-30T07:17' });
     expect(result.events!.every(e => !e.time)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/receiver|address|sigesit_img|POD_/);
@@ -40,6 +40,17 @@ describe('SiCepat app history', () => {
     expect(result.events!.find(e => e.provider_code === 'ANT')!.location).toBeUndefined();
     expect(result.events!.find(event => event.description?.includes('pick up oleh'))).not.toHaveProperty('location');
     expect(result.events!.at(-1)!.location).toBeUndefined();
+  });
+
+  it('puts a facility in the city or regency its sentences name, also where a sentence says only an outlet', () => {
+    const at = (...sentences: string[]) => parseSicepat(changed(p => {
+      p.data.sicepat.result.track_history = sentences.map((city, hour) => ({ date_time: `2026-11-03 0${hour}:05`, status: 'IN', city }));
+    }), NUMBER).events!.map(event => event.location).reverse();
+    expect(at('Paket telah di drop di gerai [Sleman Depok FM]', 'Paket telah di input (manifested) di Sleman [Sleman Depok FM]',
+      'Paket keluar dari Bantul [DIY Sortation]', 'Paket telah di terima di BATAM [BATAM]', 'Paket di kembalikan di Palembang [Palembang Jakabaring] - (NTH) Not Home',
+    )).toEqual(['Sleman Depok FM, Sleman', 'Sleman Depok FM, Sleman', 'DIY Sortation, Bantul', 'BATAM', 'Palembang Jakabaring, Palembang']);
+    expect(at('Paket telah di drop di gerai [Sleman Depok FM]')).toEqual(['Sleman Depok FM']);
+    expect(at('Paket telah di pick up oleh [SIGESIT]')).toEqual([undefined]);
   });
 
   it('names the courier of the round until the parcel moves on or turns back', () => {

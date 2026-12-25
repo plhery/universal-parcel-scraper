@@ -32,6 +32,14 @@ function clock(raw: unknown): string {
   return String(raw).replace(' ', 'T');
 }
 
+/** The site a scan's sentence names in brackets; what follows "oleh" is a person. */
+const siteOf = (sentence: string): string =>
+  /\boleh\s+\[/i.test(sentence) ? '' : clean(/\b(?:di|dari)\s+[^[\]]+\[([^\]]+)\]/i.exec(sentence)?.[1], 200);
+
+/** The city or regency, a proper name, the sentence puts that site in, "di Bantul [DIY Sortation]"; "di gerai" only says an outlet. */
+const townOf = (sentence: string): string =>
+  clean(/.*\b(?:[Dd]i|DI|[Dd]ari|DARI)\s+(?!GERAI\b)(\p{Lu}[^[\]]*)\[/u.exec(sentence)?.[1], 100);
+
 export function parseSicepat(payload: unknown, raw: string): CarrierResult {
   const number = normalizeSicepatNumber(raw);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'SiCepat omitted its tracking envelope');
@@ -49,6 +57,13 @@ export function parseSicepat(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(row.track_history) || row.track_history.length > 1000) throw new SchemaError(PROVIDER, 'SiCepat changed its history');
   if (!row.track_history.length) throw new NoHistoryError(PROVIDER);
   const events: CarrierEvent[] = [], seen = new Set<string>();
+  // A site's own name can read as another town: "Sleman Depok FM" is in Sleman, by Yogyakarta, not in Depok by Jakarta.
+  const towns = new Map<string, string>();
+  for (const scan of row.track_history) {
+    const sentence = isRecord(scan) && typeof scan.city === 'string' && scan.city.length <= 2000 ? scan.city : '';
+    const site = siteOf(sentence), town = site && townOf(sentence);
+    if (town) towns.set(site, town);
+  }
   // The feed is oldest first. Visit the newest row first so equal minutes retain that order.
   for (let index = row.track_history.length - 1; index >= 0; index -= 1) {
     const scan: unknown = row.track_history[index];
@@ -59,9 +74,10 @@ export function parseSicepat(payload: unknown, raw: string): CarrierResult {
     const description = clean(scan.city, 1000) || (code === 'DLV' ? 'Delivered' : '');
     if (!description) throw new SchemaError(PROVIDER, 'SiCepat omitted scan wording');
     const stage = sicepatStage(code, description);
-    const site = /\boleh\s+\[/i.test(description) ? undefined : /\b(?:di|dari)\s+[^[\]]+\[([^\]]+)\]/i.exec(description)?.[1];
+    const site = siteOf(description), town = towns.get(site) ?? '';
+    const location = town && town.toLowerCase() !== site.toLowerCase() ? `${site}, ${town}` : site;
     const event: CarrierEvent = { local_time: clock(scan.date_time), provider_code: code, description,
-      ...(site ? { location: clean(site, 200) } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
