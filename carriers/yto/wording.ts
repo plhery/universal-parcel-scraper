@@ -41,8 +41,9 @@ const POINTS = [/存放[至在于]\s*【([^【】]{1,120})】/u, /已到(?:达)?
 // "您的快件已到达[代收点](<shop>)<address>，请及时取件", "您的快件已到达[妈妈驿站]<address>，请您及时取件": the kind of point or its
 // chain, the shop, then where it is, which a shop also words as an errand, "请到<point>取件".
 const POINT_AND_ADDRESS = /已到达\s*\[([^[\]]{1,40})\]\s*(?:[(（]([^()（）]{1,120})[)）])?\s*([^。；;]{0,160}?)[，,]\s*请您?及时取件/u;
-// Where it was collected, in its delivery's description: "您的快件已领取，收件人在[<point>]取件（凭取件码领取）".
-const COLLECTED_AT = /已领取[，,]\s*收件人在\s*\[([^[\]]{1,120})\]\s*取件/u;
+// Where it was collected, in its delivery's description: "您的快件已领取，收件人在[<point>]取件（凭取件码领取）", or
+// "您的快件已投递，收件人在[<point>]取件（凭取件码签收）".
+const COLLECTED_AT = /已(?:领取|投递)[，,]\s*收件人在\s*\[([^[\]]{1,120})\]\s*取件/u;
 /** What YTO calls any point that keeps parcels, which names none. */
 const UNNAMED = /^(?:代收点|快递柜|驿站|自提点)$/u;
 

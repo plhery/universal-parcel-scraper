@@ -87,23 +87,33 @@ export const YTO_RETURNED = 'Returned to the sender';
 /** The wording of a round on the way back, followed by its courier in brackets. */
 export const YTO_ROUND_BACK = 'Out for delivery back to the sender';
 
+/** YTO's name for the sender in the place of whoever signed, "收件人: 退回": the signature ends the trip back. */
+export const YTO_SIGNED_BACK = /(?:收件人|签收人)\s*[:：]\s*退回(?:[，。,]|$)/u;
+/**
+ * YTO's last sentence, which its copies relay without the operation code: "您的快件已投递，收件人:<who or where>",
+ * "您的快件已投递，收件人在[<point>]取件（凭取件码签收）" and "您的快件已领取". One that tells the recipient to collect the
+ * parcel with a code ("已投递，收件人凭取件码在…领取") is a parcel still waiting.
+ */
+const LAST_SENTENCE = /^(?:您的)?快件已(?:领取(?:$|[，,。])|投递(?:$|。|[，,](?!收件人[^。]*领取)))/u;
+
 const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, YTO_SENT_ON_CLAUSE].map(normalizeStatusWording));
 
 /**
  * What the map says about one scan by its operation code, where a signature
  * worded as the trip back is the return, a round worded so is the return under way, and one a forwarder's warehouse gave is
  * a parcel still on its way. Code 751 is read by a sign type the code does not carry, so the code alone gives it no stage.
- * A scan without a code, as a provider relays it, is read by its label.
+ * Without a code, as a provider relays it, a scan is read by YTO's last sentence (`LAST_SENTENCE`) or by its label.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    if (!code) return ytoScan(wording)?.stage;
+    if (!code) return !LAST_SENTENCE.test(wording) ? ytoScan(wording)?.stage : YTO_SIGNED_BACK.test(wording) ? returnLegStage('delivered') : 'delivered';
     const stage = code !== STATION ? ytoStatus(code)?.stage : undefined;
     if (stage === 'delivered' && SENT_ON.has(wording)) return 'in_transit';
     return (stage === 'delivered' && wording === normalizeStatusWording(YTO_RETURNED))
       || (stage === 'out_for_delivery' && wording.startsWith(normalizeStatusWording(YTO_ROUND_BACK))) ? returnLegStage(stage) : stage;
   },
   gaps: [],
+  wholeWording: true,
 };
 
 export interface YtoScan {

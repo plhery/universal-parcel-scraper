@@ -7,7 +7,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isYtoOverseasCode, YTO_AT_WAREHOUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SENT_ON_CLAUSE, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
+import { isYtoOverseasCode, YTO_AT_WAREHOUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SENT_ON_CLAUSE, YTO_SIGNED_BACK, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
 import { ytoAtWarehouse, ytoCollectedAt, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSentOn, ytoSigner } from './wording.js';
 
 const PROVIDER = 'YTO Express';
@@ -61,7 +61,7 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     if (!code || !label) throw new SchemaError(PROVIDER, 'YTO returned a scan with no operation');
     const returnType = clean(raw.ioTypeName, 32);
     if (code === '835' || /^退回(?:[一二三四五六七八九十\d]+次)?$/.test(returnType)
-      || /(?:收件人|签收人)\s*[:：]\s*退回(?:[，。,]|$)/.test(details)) returning = true;
+      || YTO_SIGNED_BACK.test(details)) returning = true;
     const mapped = ytoStatus(code, ext.signType);
     // The station's code also marks a warehouse checking in the parcel it is addressed to.
     const checkedIn = mapped?.stage === 'ready_for_pickup' && !returning && ytoAtWarehouse(details);

@@ -6,7 +6,7 @@ import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
-import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { relayedWordingStage, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -172,6 +172,8 @@ describe('YTO domestic parser', () => {
     // The delivery names where the parcel was collected, or only the kind of point.
     signed.description = '您的快件已领取，收件人在[示例超市]取件（凭取件码领取），如有疑问请联系站点：13000000000';
     expect(point()).toBe('示例超市');
+    signed.description = '您的快件已投递，收件人在[示例超市]取件（凭取件码签收），如有疑问请联系站点：13000000000';
+    expect(point()).toBe('示例超市');
     signed.description = '您的快件已领取，收件人在[代收点]取件（凭取件码领取），如有疑问请联系站点：13000000000';
     expect(point()).toBe('Example驿站');
     // The wait gave the address too, which the delivery's name for the same point doesn't take away.
@@ -197,6 +199,24 @@ describe('YTO domestic parser', () => {
     expect(policy.matches!(row(result.events![0]!.description!), stored)).toBe(true);
     expect(policy.matches!(row(result.events![0]!.description!, '710'), stored)).toBe(false);
     expect(policy.matches!(row('Out for delivery'), stored)).toBe(false);
+  });
+
+  it('answers for its last sentence as a provider copies it, without a code', () => {
+    const answer = (description: string, providerCode?: string) => statusMapAnswer({ carrier: 'yto', providerCode, description });
+    for (const [description, stage] of [
+      ['您的快件已投递', 'delivered'], ['您的快件已投递，收件人:示例门口。如遇找不到包裹等问题，请联系', 'delivered'],
+      ['您的快件已投递，收件人在[示例驿站]取件（凭取件码签收），如有疑问请联系站点', 'delivered'], ['您的快件已领取', 'delivered'],
+      ['快件已领取', 'delivered'], ['您的快件已领取，收件人在[示例驿站]取件（凭取件码领取），如有疑问请联系站点', 'delivered'],
+      // Signed for on the way back: the sender has it.
+      ['您的快件已投递，收件人: 退回。', 'returned'],
+    ] as const) {
+      expect(answer(description), description).toEqual({ kind: 'mapped', stage });
+      expect(relayedWordingStage('yto', description), description).toBe(stage);
+    }
+    // Waiting at a point for the recipient's code, or another sentence, which the shared rules read.
+    for (const description of ['您的快件已投递，收件人凭取件码在【示例驿站】领取', '您的快件已投递至【示例驿站】，请及时取件', '您的快件已到达【示例转运中心】']) {
+      expect(answer(description), description).toEqual({ kind: 'unknown' });
+    }
   });
 
   it("reads the signature of a forwarder's warehouse that sends the parcel on as no delivery", () => {
