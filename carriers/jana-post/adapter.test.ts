@@ -24,6 +24,7 @@ describe('Jańa Post replies', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered 【EXAMPLE】',
       last_update: null, last_update_local: '2026-03-12T16:40:00', expected_delivery: null,
       pickup_point: 'Exampletown, 1/2 (Example Street)' });
+    expect(result.events!.map(({ location }) => location)).toEqual([undefined, undefined, undefined, undefined, undefined, 'EXAMPLE']);
     expect(JSON.stringify(result)).not.toMatch(/EXAMPLE CREATOR|EX000000/);
   });
 

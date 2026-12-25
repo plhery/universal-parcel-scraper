@@ -29,6 +29,8 @@ const EPOCH_MS = [946_684_800_000, 4_102_444_800_000] as const;
 const ON_THE_WAY = new Set(['IN_PROCESS', 'PDD_NOT_ARRIVED']);
 // The row of a parcel on a branch's shelf names the branch, which can be its address again.
 const ON_THE_SHELF = /^Your package has arrived at the 【([^】]+)】 pickup point\b.*\baddress: 【([^】]+)】$/u;
+// A sorting centre goes by its town, where a branch goes by its street.
+const SORTING_CENTER = /^Arrived at sorting center 【([^】]+)】$/u;
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
 
@@ -109,7 +111,8 @@ export function parseJanaPostReply(body: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = janaPostStage(description);
-    const event: CarrierEvent = { ...clock.when, description,
+    const town = SORTING_CENTER.exec(description)?.[1]?.trim();
+    const event: CarrierEvent = { ...clock.when, ...(town ? { location: town } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     order.set(event, clock.order);
     events.push(event);
