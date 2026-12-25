@@ -51,8 +51,12 @@ guest tracking client. It is included with the maintainer's approval.
   scans, which carry seconds, are also dated on `Europe/Dublin`: the universal providers'
   copies of them show the same instants. After an outbound item's dispatch abroad (code 5,
   itself dated) or from its first relayed partner scan (code 40, 49, 67 or 68, in whole
-  minutes), whichever comes first, scans may keep the destination country's clock, so none
-  of them is dated or reordered, An Post's own on a return included. The update instant is
+  minutes), whichever comes first, scans may keep the destination country's clock, so the
+  adapter dates and reorders none of them, An Post's own on a return included. The reply names
+  no destination, so where no scan's place gives a clock the package reads them on Dublin's, an
+  hour late in most of continental Europe. A caller that learned the destination from another
+  carrier has no way to pass it for this: across all carriers it would move the scans of very few
+  parcels, as most replies name their destination or the scans' places. The update instant is
   the current scan's when it is dated; a summary ahead of the history keeps its wall clock.
   No delivery estimate is invented.
 - Stages map from `traceCode` through `status.ts`: the codes seen live, and the app's own
