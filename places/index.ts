@@ -194,6 +194,8 @@ const SAME_TOWN_KM = 50;
 // filed ahead. A shorter way is a depot across a border, which a parcel sent astray can see twice.
 const FLIGHT_KM = 1000;
 const FILED_AHEAD_MS = 72 * 3_600_000;
+// For one that names only a far country, not a town there.
+const NOTED_AHEAD_MS = 7 * 24 * 3_600_000;
 // It takes more scans than this elsewhere to believe a parcel left its destination's country, when the times do not fit.
 const RETURN_SCANS = 5;
 // A county-level city lies this close to the city of its prefecture.
@@ -476,7 +478,10 @@ function instant(time: string | null | undefined): number | null {
  * - it registers the parcel in a country it names alone, after the parcel
  *   was handled elsewhere and before it was handled there;
  * - it registers a parcel of a carrier based in China (`chinese`) in the country it
- *   ends in, before the scans of the way there, which name no place.
+ *   ends in, before the scans of the way there, which name no place;
+ * - it registers the parcel in its destination's country, no scan has handled it there yet, and it comes from
+ *   abroad: it was handled or registered in another country, or a carrier based in China registered it
+ *   without a place.
  * A scan that handles the parcel can be a notice filed elsewhere too
  * ("Customs clearance status updated" in Mexico City between two scans in
  * Leipzig): see `detours`.
@@ -492,6 +497,7 @@ function awayScans(
   const paperwork = (index: number) => PAPERWORK_STAGES.has(stages[index] ?? '');
   const handling = places.flatMap((place, index) => place && !paperwork(index) ? [index] : []);
   for (const index of detours(places, handling, times, destination)) away.add(index);
+  for (const index of notedAhead(places, handling.filter((index) => !away.has(index)), times, destination)) away.add(index);
   const met = handling.filter((index) => !away.has(index));
   const handled = met.filter((index) => places[index]!.precision === 'city');
   const end = destination ?? places.filter((place, index) => place && !paperwork(index)).at(-1)?.country;
@@ -532,7 +538,39 @@ function awayScans(
     };
     if (offWay() || flown(before) || flown(after) || ahead(handled) || (registers && ahead(met)) || unreached() || beforeSetting()) away.add(index);
   });
+  if (!destination) return away;
+  const registers = (index: number) => REGISTRATION_STAGES.has(stages[index] ?? '');
+  // The first carrier's copy of the delivering one's registration, at its second and place, announces the parcel too.
+  const copies = (index: number) => stages[index] === 'in_transit' && places.some((place, at) => place && registers(at)
+    && instant(times[at]) === instant(times[index]) && place.latitude === places[index]?.latitude && place.longitude === places[index].longitude);
+  const announces = (index: number) => places[index]?.country === destination && instant(times[index]) !== null && (registers(index) || copies(index));
+  const abroad = met.filter((index) => !announces(index));
+  // A follower's own row ("Tracking added", pending) tells nothing of where the parcel comes from.
+  const fromAbroad = abroad.length > 0 || places.some((place, index) => stages[index] === 'registered'
+    && (place ? place.country !== destination : chinese && !CHINA.has(destination)));
+  if (!fromAbroad || abroad.some((index) => places[index]!.country === destination)) return away;
+  places.forEach((_, index) => { if (announces(index)) away.add(index); });
   return away;
+}
+
+/**
+ * The lone scans that name only a country the parcel ends in or comes to later, between two of another country far
+ * from it, less than a week apart: Canada's customs approves the data of a parcel that is still in China. No parcel
+ * flies there, back and out again in that time. A scan in the country the parcel started in stays.
+ */
+function notedAhead(places: readonly (EventPlace | null)[], handled: readonly number[], times: readonly (string | null | undefined)[],
+  destination: string | null | undefined): number[] {
+  const at = (index: number) => CHINA.has(places[index]!.country) ? 'CN' : places[index]!.country;
+  return handled.filter((scan, index) => {
+    const [before, after] = [handled[index - 1], handled[index + 1]];
+    if (places[scan]!.precision !== 'country' || before === undefined || after === undefined || at(before) !== at(after) || at(scan) === at(before)
+      || at(scan) === at(handled[0]!)) return false;
+    const [left, back] = [instant(times[before]), instant(times[after])];
+    if (left === null || back === null || back - left > NOTED_AHEAD_MS) return false;
+    const { country } = places[scan]!;
+    return (country === destination || handled.some((later, other) => other > index + 1 && places[later]!.country === country))
+      && countryDistanceKm(country, places[before]!.latitude, places[before]!.longitude) > FLIGHT_KM;
+  });
 }
 
 /**

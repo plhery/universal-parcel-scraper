@@ -298,7 +298,11 @@ The scans that handle the parcel in a town say where it is. A scan of paperwork 
 - it registers the parcel (`registered` or `pending`) in a country it names alone, after the
   parcel was handled elsewhere and before it was handled there;
 - it registers, in the country the parcel ends in, a parcel one of whose `carriers` is based in China, before
-  scans that name no place: YWE's hub in Texas records Yanwen's parcels before Yanwen has them.
+  scans that name no place: YWE's hub in Texas records Yanwen's parcels before Yanwen has them;
+- it registers the parcel in its destination's country, `destinationCountry`, where no scan has handled it yet, and
+  the parcel comes from abroad: a scan handled or registered it in another country, or a carrier based in China
+  registered it without a place. The first carrier's copy of that announcement, at its second and place, goes with
+  it. Without a destination, or alone, an announcement keeps its place: the parcel can start there.
 
 A country between two handling scans abroad can be the way through: a Hong Kong hub between
 Shenzhen and Leipzig stays.
@@ -315,7 +319,9 @@ parcel did not start in, is away when a plane could not have gone there and back
 them, the two hours counted once: "Customs clearance status updated" in Paris half an hour after the
 pickup in Istanbul and two before the departure from there. So is a lone one more than 1,000 km away, in
 another country, between two of one town within three days, when the parcel reaches that country later: no
-parcel flies out, back and out again.
+parcel flies out, back and out again. A lone scan that names only such a country, or the destination's, between two
+of one other country less than a week apart, is a notice too: Canada's customs approves the data of a parcel that
+is still in China.
 
 The gazetteer loads once per process, from the packaged asset. `preloadPlaces()` loads it
 ahead of the first lookup. Results are cached in memory; consumers decide whether to

@@ -1672,6 +1672,46 @@ describe('placesForEvents', () => {
     expect(flownIn([[hub, 'registered'], [hub, 'accepted'], [null, 'in_transit']], ['ywe', 'yanwen'])).toEqual(['Grapevine, US', 'Grapevine, US', null]);
   });
 
+  it('gives an announcement where the parcel goes no place until it is there', () => {
+    const scans = (list: [string | null, string][], destinationCountry: string | null = 'BR', carriers: string[] = []) => route(list.map(([location]) => location), {
+      stages: list.map(([, stage]) => stage), times: list.map((_, index) => `2026-01-${10 + index}T12:00:00Z`), destinationCountry, carriers });
+    // The delivering carrier's customs notice is the newest scan of a parcel still in China. Once a scan handles the parcel there, it was there.
+    const abroad: [string, string][] = [['Dongguan', 'in_transit'], ['Valinhos, SP, BR', 'registered']];
+    expect(scans(abroad)).toEqual(['Dongguan, CN', null]);
+    expect(scans([...abroad, ['Valinhos, SP, BR', 'customs']])).toEqual(['Dongguan, CN', null, 'Valinhos, BR']);
+    expect(scans([...abroad, ['Valinhos, SP, BR', 'in_transit']]).at(-1)).toBe('Valinhos, BR');
+    expect(scans(abroad, null)).toEqual(['Dongguan, CN', 'Valinhos, BR']);
+    // Registered in two countries: the parcel comes from the one it doesn't go to.
+    expect(scans([['NJ, US', 'registered'], ['Shenzhen', 'registered']], 'US')).toEqual([null, 'Shenzhen, CN']);
+    // A line from China registers it without a place, its partner in the destination's country. "Tracking added" is a follower's row.
+    expect(scans([[null, 'registered'], ['Belgium', 'registered']], 'BE', ['yunexpress'])).toEqual([null, null]);
+    expect(scans([[null, 'registered'], ['Belgium', 'registered']], 'BE', ['bpost'])).toEqual([null, 'Belgium, BE']);
+    expect(scans([[null, 'pending'], ['Castle Douglas, GB', 'registered']], 'GB', ['yunexpress'])).toEqual([null, 'Castle Douglas, GB']);
+    // A true start at home stays, and so does the only scan.
+    expect(scans([['Valinhos, SP, BR', 'registered'], ['Valinhos, SP, BR', 'accepted']])).toEqual(['Valinhos, BR', 'Valinhos, BR']);
+    expect(scans([['Valinhos, SP, BR', 'registered']])).toEqual(['Valinhos, BR']);
+    // The first carrier copies the announcement as a step on the way.
+    const copied = (time: string) => route(['Ningbo', 'Chullora NSW', 'Chullora NSW'], { stages: ['accepted', 'registered', 'in_transit'],
+      times: ['2026-01-10T12:00:00Z', '2026-01-11T14:52:00Z', time], destinationCountry: 'AU' });
+    expect(copied('2026-01-11T14:52:00Z')).toEqual(['Ningbo, CN', null, null]);
+    expect(copied('2026-01-11T18:52:00Z').at(-1)).toBe('Chullora, AU');
+  });
+
+  it('gives a lone scan that names a far country alone, between two of another, no place', () => {
+    const scans = (list: [string, string][], destinationCountry: string | null = null) => route(list.map(([location]) => location), {
+      stages: list.map(() => 'in_transit'), times: list.map(([, time]) => `2026-01-${time}:00Z`), destinationCountry });
+    // Canada's customs approves the data while the parcel waits for its flight.
+    expect(scans([['China', '05T08:00'], ['Canada', '06T18:00'], ['China', '08T09:00'], ['Canada', '09T20:00']])).toEqual(['China, CN', null, 'China, CN', 'Canada, CA']);
+    expect(scans([['Hong Kong', '05T08:00'], ['US', '06T18:00'], ['China', '06T22:00']], 'US')).toEqual(['Hong Kong, HK', null, 'China, CN']);
+    // Two scans there, a week, a country next door or one it doesn't go to: the parcel can have been there.
+    expect(scans([['China', '05T08:00'], ['Canada', '06T18:00'], ['Canada', '07T18:00'], ['China', '08T09:00'], ['Canada', '09T20:00']])[1]).toBe('Canada, CA');
+    expect(scans([['China', '05T08:00'], ['Canada', '08T18:00'], ['China', '13T09:00'], ['Canada', '14T20:00']])[1]).toBe('Canada, CA');
+    expect(scans([['Netherlands', '05T08:00'], ['Germany', '06T18:00'], ['Netherlands', '07T09:00'], ['Germany', '09T20:00']])[1]).toBe('Germany, DE');
+    expect(scans([['China', '05T08:00'], ['Canada', '06T18:00'], ['China', '08T09:00']], 'GB')[1]).toBe('Canada, CA');
+    // The parcel comes back to the country it started in.
+    expect(scans([['China', '05T08:00'], ['US', '08T18:00'], ['China', '10T09:00'], ['US', '12T09:00']], 'US')).toEqual(['China, CN', null, 'China, CN', 'United States of America, US']);
+  });
+
   it('names a code by the city its airport serves, not the town it lies in', () => {
     expect(route(['PVG', 'SHA'], { destinationCountry: 'CN' })).toEqual(['Shanghai, CN', 'Shanghai, CN']);
     expect(route(['LGG', 'BRU'], { destinationCountry: 'BE' })).toEqual(['Liège, BE', 'Brussels, BE']);
