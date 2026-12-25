@@ -72,7 +72,8 @@ describe('DHL eCommerce UK parser', () => {
       .replace(/<h3>[^<]*<\/h3>/, `<h3>Your shipment ${NUMBER} (1 parcel expected) has now been returned to the sender. Please contact your sender for further information</h3>`)
       .replace('<tr><td nowrap="nowrap">03rd April 2026', `${row('14:09', `Your shipment ${NUMBER} is at the delivery depot`)}${row('10:39', `We’re sorry but your shipment ${NUMBER} was refused on delivery. Please contact your sender for further information`)}<tr><td nowrap="nowrap">03rd April 2026`);
     const result = parseDhlEcommerceUk(page, NUMBER);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null,
+      last_status_text: 'Your shipment (1 parcel expected) has now been returned to the sender. Please contact your sender for further information' });
     expect(result.events?.slice(0, 2).map((event) => event.stage)).toEqual(['in_transit', 'exception']);
   });
 

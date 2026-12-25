@@ -101,7 +101,8 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
   const latest = events[0]!;
   // A refused shipment goes back through the depot, and only the headline says
   // it is returning to the sender.
-  const stage = /\bhas now been returned to the sender\b/i.test(headline) ? 'returned' : latest.stage;
+  const returned = /\bhas now been returned to the sender\b/i.test(headline);
+  const stage = returned ? 'returned' : latest.stage;
   const secondary = clean($(`${PANEL}LO_02_pnlSecondaryDesc`).text(), 200);
   const due = /^Your shipment is due to be delivered (?:to your ServicePoint )?on (.+)$/.exec(secondary)?.[1];
   const signer = stage === 'delivered' ? SIGNED.exec(secondary)?.[1]?.trim() ?? '' : '';
@@ -110,7 +111,7 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
   return {
     status: stage ? statusForStage(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: latest.description ?? null,
+    last_status_text: (returned && sentence(headline, number)) || (latest.description ?? null),
     last_update: latest.time ?? null,
     // The page keeps a planned day after it has passed, and for a returning shipment.
     expected_delivery: planned && stage !== 'delivered' && stage !== 'returned' && (!latest.time || planned >= latest.time.slice(0, 10)) ? planned : null,

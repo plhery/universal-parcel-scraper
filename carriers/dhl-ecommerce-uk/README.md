@@ -32,7 +32,8 @@ and UK Mail, through its tracking page. German DHL Paket is
 - A depot scan can follow a delivery scan. The page then shows the shipment at
   the depot again, so the newest row sets the current stage. A refused
   shipment also returns to the depot, and only the headline says it is going
-  back to the sender, so that headline makes it returned.
+  back to the sender, so that headline makes it returned
+  and is the parcel's latest text.
 - The network runs in one time zone, so the clocks are read as British time.
 - Under the headline of a delivered shipment the page names who signed for it, which
   becomes `signed_by`, or the safe place it was left in, which becomes `delivery_note`.
