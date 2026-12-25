@@ -546,6 +546,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "rpx-indonesia": 947,
   "russian-post": 782,
   "safeway-express-cargo": 77,
+  "sagawa": 88,
   "sagawa-global": 749,
   "saia": 12,
   "sameday": 370,

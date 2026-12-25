@@ -120517,7 +120517,9 @@
     "timezone": "Asia/Tokyo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "sagawa"
+      "adapter": "sagawa",
+      "recognitionRank": 88,
+      "recognitionServedCountriesOnly": true
     },
     "canaryUrl": "https://www.sagawa-exp.co.jp/howto-search/",
     "trackingUrlTemplate": "https://k2k.sagawa-exp.co.jp/p/sagawa/web/okurijoinput.jsp",

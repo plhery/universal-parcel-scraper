@@ -30,6 +30,14 @@ lead for a history.
    front of the API has refused browser User-Agents with its Access Denied page, and the
    app never sends one.
 
+## Recognition
+
+Detection offers a 12-digit number only when the first eleven digits, divided by seven, leave the
+last digit. Yamato and Japan Post print numbers with the same check digit, so recognition asks
+Sagawa beside the other carriers only for parcels looked up from Japan, and for others once they
+have all missed the number. Any state the widget gives for the waybill says Sagawa knows it, a
+state the adapter cannot read included; the widget's no-data answer says it does not.
+
 ## Reading the answer
 
 - The reply's `baggageInfo.trackingNo` must be the waybill asked for; anything else is a

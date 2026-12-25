@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -19,5 +19,18 @@ export class SagawaTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new SagawaTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent, recorder: environment.recorder });
-  return { id: 'sagawa', recordsSteps: true, steps: ['app'], track: (input, context) => tracker.fetch(input.number, context) };
+  return {
+    id: 'sagawa', recordsSteps: true, steps: ['app'],
+    track: (input, context) => tracker.fetch(input.number, context),
+    recognize: async (number, context) => {
+      let held = false;
+      const answer = await recognizeFromLookup(async () => {
+        const result = await tracker.fetch(number, context);
+        held = true;
+        return result;
+      }, () => accepted(() => normalizeSagawaNumber(number)));
+      // The widget gives a state only for a waybill it holds, one whose word the adapter cannot read included.
+      return held ? { ...answer, known: true } : answer;
+    },
+  };
 };

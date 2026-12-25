@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -235,5 +236,31 @@ describe('Sagawa Express app request', () => {
     // The request's own deadline can fire a moment before the step's.
     const timeout = vi.fn<typeof fetch>().mockRejectedValue(new DOMException('The operation was aborted due to timeout', 'TimeoutError'));
     await expect(track(timeout)).rejects.toMatchObject({ kind: 'budget' });
+  });
+});
+
+describe('Sagawa Express recognition', () => {
+  it('is asked beside the others from Japan and once they have missed the number elsewhere', () => {
+    // Synthetic: the first eleven digits leave the last one divided by seven, or don't.
+    expect(recognitionAskedCarriers('100000000004', { countryHint: 'JP' })).toContain('sagawa');
+    expect(recognitionAskedCarriers('100000000004', { countryHint: 'US' })).not.toContain('sagawa');
+    const later = recognitionCandidates('100000000004', { countryHint: 'US' }).filter(({ lastResort }) => lastResort);
+    expect(later.map(({ carrier }) => carrier).slice(0, 2)).toEqual(['sagawa', 'yamato']);
+    expect(recognitionCandidates('100000000005', { countryHint: 'JP' }).map(({ carrier }) => carrier)).not.toContain('sagawa');
+  });
+
+  it('knows a waybill the widget gives a state for, and tells no data from no answer', async () => {
+    const recognize = (fetcher: typeof fetch, number = NUMBER) => adapter(environment(fetcher)).recognize!(number);
+    const answering = (body: string, status = 200) => vi.fn<typeof fetch>().mockImplementation(async () => json(body, status));
+    await expect(recognize(answering(DELIVERED))).resolves.toEqual({ known: true, lastActivityAt: null, finished: true });
+    // A state whose word the adapter cannot read is still an answer about this waybill.
+    const unread = JSON.stringify(widget(info => { info.state = '0099'; info.stateMassage = '【未知】'; }));
+    await expect(recognize(answering(unread))).resolves.toEqual({ known: true, lastActivityAt: null });
+    await expect(recognize(answering(NO_DATA, 422))).resolves.toEqual({ known: false });
+    await expect(recognize(answering(REFUSED, 422))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(recognize(vi.fn<typeof fetch>().mockImplementation(async () => html(403)))).rejects.toMatchObject({ kind: 'challenge' });
+    const idle = vi.fn<typeof fetch>();
+    await expect(recognize(idle, 'UL000000005JP')).resolves.toEqual({ known: false });
+    expect(idle).not.toHaveBeenCalled();
   });
 });

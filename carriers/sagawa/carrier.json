@@ -20,7 +20,11 @@
     "adapter": "sagawa",
     "steps": [
       "app"
-    ]
+    ],
+    "recognition": {
+      "rank": 88,
+      "servedCountriesOnly": true
+    }
   },
   "capabilities": [],
   "portal": {
