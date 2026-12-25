@@ -46,6 +46,10 @@ const LABELLED = new RegExp([
   String.raw`mensajero de(?: J&T)? asignado ${NO_DETAIL}`,
 ].join('|'), 'iu');
 
+// Who comes for a parcel in China, and the words that follow them where no name does: "快递员已送达", "快递员正在派送", "快递员上门取件".
+const STAFF = '快[递遞][员員]|(?:派[件送]|配送|投[递遞]|[揽攬][收投件]|收[派件]|取件|[业業][务務]|送[货貨])[员員]|司[机機]|小哥';
+const NOT_A_PERSON = String.raw`[已将將正会會未不无無没沒再暂暫尽盡可即就在到把代帮幫派送取揽攬收你您]|上[门門]|于\s*\d|[马馬]上|[电電][话話]|[手联聯]|(?:师|師)傅`;
+
 /**
  * The courier where a carrier's own words name them without such a label: a staff number before the name ("派件员12345+…"),
  * "快件交给…（电话:…）" unless a shop or a locker takes the parcel, "to your address by …" unless a day or an hour follows,
@@ -54,7 +58,10 @@ const LABELLED = new RegExp([
  * "COLLECTION ASSIGNED TO <driver> (<plate>)", "RAMMobile Collected by <driver>", "COLLECTION REQUESTED BY <sender>".
  */
 const UNLABELLED_COURIER = new RegExp([
-  String.raw`(?:快[递遞][员員]|派[件送][员員人]|配送[员員])\s*\d+\+\p{Script=Han}`,
+  String.raw`(?:快[递遞][员員]|派[件送][员員人]|配送[员員])\s*[a-z]?\d+\+\p{Script=Han}`,
+  // "快递员…送达代收点", "由快递员…上门取件", "揽收员…已取件", "极兔小哥…正在派件": a name between who comes and what they do.
+  String.raw`(?:${STAFF})\s*(?!${NOT_A_PERSON})\p{L}[^，,。；;：:（(【\[]{0,60}?(?:送[达達]|上[门門][取揽攬收]|已[取揽攬收]件|正在(?:[为為]您)?派)`,
+  String.raw`(?:${STAFF}|送[货貨]人|[揽攬]件人|[扫掃]描人)(?:姓名\s*[:：]|是)\s*[【\[]?${NO_DETAIL}`,
   String.raw`快件交[给給](?!\p{Script=Han}*(?:站|柜|櫃|店|巢|超市|代收|物[业業]|中心))\p{Script=Han}{2,4}[（(]`,
   String.raw`\bto your address by\s+(?!(?:the|our|your|an?|end|close|to(?:day|morrow|night)|noon|midnight|(?:early |late )?(?:morning|afternoon|evening)|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|[a-z]{3,9}\.? \d{1,2}(?!\d)|couriers?|drivers?)(?!\p{L}))\p{L}`,
   String.raw`\b(?:delivering|out for delivery|delivery scheduled|courier)\b[^()]*\([^()]{2,80}, ?\+?\d[\d -]{6,}\)`,
@@ -62,7 +69,10 @@ const UNLABELLED_COURIER = new RegExp([
   String.raw`\bbeing delivered by [^()]{2,40}\(${NO_DETAIL}`,
   String.raw`\bexecutive (?!is\b)\p{L}[^()]{0,60} is on (?:the|their|his|her) way\b`,
   String.raw`\bassigned to \p{L}[^()]{0,80}\(\+?\d[\d -]{6,}\) for delivery\b|\bdeliver(?:y)? man \(${NO_DETAIL}`,
-  String.raw`\bJ&T courier\s*(?!is\b|has\b|will\b)\p{L}[^,，]{1,60}Delivering`,
+  String.raw`\bJ&T courier\s*(?!is\b|has\b|will\b)\p{L}[^,，。]{1,60}(?:Delivering|Picked up)`,
+  String.raw`\bmensajero de (?:J&T )?Express\s+(?!está )[\p{L}\d][^()]{1,80}? está en camino`,
+  String.raw`\bpackage (?:has been|was) (?:given|handed) to (?!(?:the|our|your|an?|local)(?!\p{L}))\p{L}[^,()]{1,60}[,.]+ (?:and )?it is (?:currently )?on the way`,
+  String.raw`\bcourier['’]s name is ${NO_DETAIL}|\bparcel created by \p{L}`,
   String.raw`\|\s*(?!kurir|petugas)\p{L}[^|]{1,60} sudah ditugaskan`,
   String.raw`(?:В пути для доставки|(?:первая|вторая|третья) попытка доставки|адресу не найден) \(${NO_DETAIL}`,
   String.raw`\b(?:collection (?:assigned to|requested by)|RAMMobile collected by)\s+(?!(?:the|our|your|an?|driver|courier|customer|client|sender|shipper|seller|merchant|shop|store|warehouse|agent|branch|depot)(?!\p{L}))\p{L}`,
