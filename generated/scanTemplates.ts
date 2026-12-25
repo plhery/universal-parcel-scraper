@@ -5058,6 +5058,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "aceptada": ["received_by_carrier","es"],
       "disponible en punto nacex": ["ready_at_shop","es"],
       "en tránsito": ["on_the_way","es"],
+      "entregado": ["delivered","es"],
       "notificado": ["shipment_info_received","es"],
     },
   },
