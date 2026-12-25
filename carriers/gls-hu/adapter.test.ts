@@ -219,6 +219,14 @@ describe('GLS Online', () => {
     ]);
   });
 
+  it('reads a wrong address as a failed delivery after a round, and as a hold at the depot without one', () => {
+    const stages = (...codes: string[]) => parseGLSOnlinePage('GLS Romania', `<table class="cbst-2"><tr><th colspan="4">Parcel Nr.: 1000000001;</th></tr>${
+      codes.map((code, hour) => `<tr><td>2026-11-06 ${String(20 - hour)}:00:00</td><td>${code}-Status</td><td>21 Sampletown</td><td></td></tr>`).join('')}</table>`,
+    '1000000001')!.events.map((scan) => scan.stage);
+    expect(stages('20', '03', '51')).toEqual(['exception', 'in_transit', 'registered']);
+    expect(stages('18', '20', '04', '03')).toEqual(['failed_attempt', 'failed_attempt', 'out_for_delivery', 'in_transit']);
+  });
+
   it("reads the weight, the locker a parcel is left in with its address and place, and the round's window until it is over", () => {
     // The rows GLS Hungary lists for a parcel left in a locker, whose info links it on a map; the depot stands in another town.
     const rows = (...statuses: [string, string, string, string][]) => `<table class="cbst-2"><tr><th colspan="4">Csomagszám: 1000000001;&emsp;Ügyfél hivatkozás: -</th></tr>${

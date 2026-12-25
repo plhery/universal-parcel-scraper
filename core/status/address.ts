@@ -62,6 +62,8 @@ const WORDINGS: readonly RegExp[] = [
   /^el envio no se pudo entregar, se necesita informacion adicional de la direccion$/,
   /^a encomenda nao pode ser entregue pois e necessario mais informacao sobre a morada$/,
   /^paczka (?:w magazynie gls - zly adres odbiorcy|niedoreczona - zly adres)$/,
+  // GLS Romania's own tracker, of a wrong postcode.
+  /^cod postal gresit$/,
   /^incorrect address, please contact sender to schedule redelivery$/,
   /^indirizzo errato, ti invitiamo a contattare il mittente per programmare la riconsegna$/,
   // GLS France's reason 3.13.6, in the adapter's words.
