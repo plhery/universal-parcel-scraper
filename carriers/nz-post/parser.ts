@@ -158,6 +158,9 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
     const description = /\p{L}/u.test(detail) && !status.toLowerCase().includes(detail.toLowerCase()) ? `${status} (${detail})` : status;
     if (mapped?.stage === 'delivered') {
       signer = (isRecord(raw.signed_by) ? person(raw.signed_by.name) : '') || person(/^signed for by:? ([^.]+)/i.exec(detail)?.[1]) || signer;
+    } else if (mapped && !AIRLINE.test(code)) {
+      // The parcel moved on, went on another round or waited again: whoever signed before did not take the next delivery.
+      signer = '';
     }
     const clocked = clock(raw.date_time);
     if (departed && country !== 'NZ') {

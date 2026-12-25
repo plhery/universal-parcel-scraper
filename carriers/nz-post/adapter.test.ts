@@ -71,6 +71,27 @@ describe('NZ Post exact-reference projection', () => {
     expect(matches!({ ...stored, description: 'Delivered (Left at the front door)' }, { ...stored, description: `Delivered (${courier}${link})` })).toBe(false);
   });
 
+  it('names who signed for the last delivery alone', () => {
+    // A signed delivery, the scans after it, and a delivery that names nobody.
+    const after = (...between: [string, string][]) => {
+      const value = payload(); const scans = value.results[0].tracking_events; const signed = scans.at(-1);
+      const next = [...between, ['22', 'Delivered']].map(([edifact_code, status], index) => ({ ...signed, edifact_code, status,
+        description: 'Left at the front door', signed_by: { name: '# PHOTO' }, date_time: `2026-01-07T0${index}:00:00Z` }));
+      scans.push(...next);
+      return parseNzPost(value, NUMBER);
+    };
+    for (const [code, status] of [['8', 'Processed at depot'], ['32', 'With courier for delivery'], ['52', 'Delivery attempted - refer to card'],
+      ['141', 'Ready for collection']] as const) {
+      const result = after([code, status]);
+      expect(result, code).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-07T01:00:00Z' });
+      expect(result, code).not.toHaveProperty('signed_by');
+    }
+    // A second row of the same delivery, the authority to leave or an airline's late scan does not undo the signature.
+    for (const between of [[], [['203', 'Authority to leave']], [['5064', 'In transit with airline']]] as [string, string][][]) {
+      expect(after(...between).signed_by).toBe('JANE EXAMPLE');
+    }
+  });
+
   it('rejects unrelated, duplicated or expanded references and malformed envelopes', () => {
     const wrong = payload(); wrong.results[0].tracking_reference = '00000000000000000002';
     const punctuation = payload(); punctuation.results[0].tracking_reference = '0000000000 0000000001';
