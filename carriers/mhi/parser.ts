@@ -153,7 +153,8 @@ export function parseMhi(html: string, raw: string): CarrierResult {
     if (!description) throw new SchemaError(PROVIDER, 'MHI returned an event without a text');
     if (UNKNOWN.test(description)) throw new SchemaError(PROVIDER, 'MHI returned an unexpected page');
     const place = cell('.itemlocationinfo');
-    const location = NO_PLACE.test(place) ? '' : place;
+    // Town, municipality, province, country: a town that names the next one too is written once.
+    const location = NO_PLACE.test(place) ? '' : place.split(/\s*,\s*/).filter((part, at, parts) => part !== parts[at - 1]).join(', ');
     const category = cell('.itemstatusinfo .itemdetail');
     const staged = mhiStage(description, category);
     const event: CarrierEvent = {

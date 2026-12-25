@@ -76,6 +76,12 @@ describe('MHI HTTP adapter', () => {
     }
   });
 
+  it('names a town once when its municipality and province have its name too', () => {
+    const at = (written: string) => parseMhi(newest((row) => row.replace(/(<div class="itemlocationinfo">)[^<]*/, `$1${written}`)), PARCEL).events![0]!.location;
+    expect(at('Sampletown, Sampletown, Sampletown, Netherlands')).toBe('Sampletown, Netherlands');
+    expect(at('Sampletown, Samplecounty, Sampleprovince, Netherlands')).toBe('Sampletown, Samplecounty, Sampleprovince, Netherlands');
+  });
+
   it('dates every scan on British time, a courier’s abroad included, newest first, and the courier its link names without the link', () => {
     const result = parseMhi(text('delivered.html'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
