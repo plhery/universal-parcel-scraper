@@ -31,6 +31,8 @@ const RETURNED_AT = /\breturned\s+at\s+[^.]*\./i;
 // and a masked phone number, up to the place.
 const COURIER = /\s*Courier information[\s\S]*?(?=\s*[,，]\s*【|$)/i;
 const COURIER_DETAILS = /^\s*Courier information\s*:?\s*(.*?)\s*\(\d+\)\s*([\d*+-]{6,20})?/i;
+// The recipient's and the signer's names can end in marks no name ends in: "Sample Person;-&".
+const NAME_TAIL = /[\s;&-]+$/;
 const MAX_ROWS = 500;
 
 /** A number for Flash Express Philippines' tracker, in upper case; anything else is not one it issues. */
@@ -145,10 +147,10 @@ export function parseFlashExpressPh(payload: unknown, raw: string): CarrierResul
   // A returned state over a trip back that goes on leaves the stage to the newest scan.
   const state = typeof entry.state === 'number' && !(returning && RETURNED_STATES.has(entry.state)) ? entry.state : undefined;
   // The recipient's name, town and province, who signed, the sender's name and the service's.
-  const signed = isRecord(entry.sign_info) ? text(entry.sign_info, 'signer_content', 160) : '';
+  const signed = isRecord(entry.sign_info) ? text(entry.sign_info, 'signer_content', 160).replace(NAME_TAIL, '') : '';
   const service = text(entry, 'express_category_text', 80);
   return { ...flashExpressResult(PROVIDER, back ? scans.map(({ event, at }) => ({ event, at })) : scans, state, {
-    name: text(entry, 'dst_name', 160),
+    name: text(entry, 'dst_name', 160).replace(NAME_TAIL, ''),
     address: [text(entry, 'dst_city_name', 120), text(entry, 'dst_province_name', 120)].filter(Boolean).join(', '),
     signer: signed,
     sender: text(entry, 'src_name', 160),
