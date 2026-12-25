@@ -44,13 +44,14 @@ function scanWeight(value: unknown): number | undefined {
 const PICKUP_CODE = /取件码\s*[：:]\s*([0-9A-Za-z][0-9A-Za-z-]{0,31})/;
 // The same memo names the station or locker, and mostly its address: "快件已到达<station>，地址：<address>，取件码：…",
 // "您的包裹已存放至【<station>】，取件地址：【<address>】，…", "已存放至【<station>】，记得来【<address>】取它回家",
-// "已放入<station>，请您尽快前往<address>领取您的包裹", "已由<station>代收".
+// "已放入<station>，请您尽快前往<address>领取您的包裹", "已由<station>代收", "快件已暂存至<station>，如有疑问请联系…".
 const POINT_AND_ADDRESS = [
   /已(?:到达|存放至)\s*【?([^，,。；;：:【】]{2,80})】?[，,]\s*(?:取件)?地址\s*[：:]\s*(?:【([^【】]{2,160})】|([^，,。；;【】]{2,160}))/u,
   /已存放至\s*【([^【】]{2,80})】[，,]\s*记得来\s*【([^【】]{2,160})】\s*取/u,
   /已放入\s*([^，,。；;：:【】]{2,80})[，,]\s*请您?尽快前往\s*([^，,。；;【】]{2,160}?)\s*领取/u,
 ];
-const POINT_ALONE = [/已存放至\s*【([^【】]{2,80})】/u, /已由\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*代收/u];
+const POINT_ALONE = [/已(?:存放|暂存)至\s*【([^【】]{2,80})】/u, /已暂存至\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*(?=[，,。；;]|$)/u,
+  /已由\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*代收/u];
 
 /** The station or locker a memo names, then its address. A locker's memo without one leaves it to the scan's `bizEmpName`, a courier's in other scans. */
 function pickupPoint(memo: string, scan: Record<string, unknown>): string {
