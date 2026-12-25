@@ -460,6 +460,19 @@ describe('Chronopost direct tracking', () => {
     expect(parseChronopostTrackingXml(history(prepared), number)).not.toHaveProperty('expected_delivery_from');
   });
 
+  it('never tells the relay or agency a recipient asks for as their address', () => {
+    const point = { Origine: 'Client via page de suivi', 'Point de livraison': 'EXAMPLE RELAY - 1 EXAMPLE STREET - 00000 - EXAMPLE CITY - FR' };
+    const asked = (wish: string) => parseChronopostTrackingXml(history(prepared, outForDelivery,
+      scan('CL', '2026-06-27T10:07:00+02:00', 'Instruction de livraison reçue', { ...point, 'Instruction choisie': wish })), number);
+    for (const wish of ['Mise à disposition dans un relais Pickup', "Mise à disposition a l'agence"]) {
+      expect(asked(wish).receiver_address).toBeUndefined();
+      expect(asked(wish)).toMatchObject({ current_stage: 'out_for_delivery', delivery_note: wish });
+      expect(asked(wish).pickup_point).toBeUndefined();
+    }
+    // Another address the recipient gives is theirs.
+    expect(asked("Changement d'adresse").receiver_address).toBe('EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY');
+  });
+
   it("keeps the stage the parcel had through the recipient's delivery instruction", () => {
     const instruction = (at: string) => scan('CL', at, 'Instruction de livraison reçue', { Origine: 'Destinataire' });
     const during = parseChronopostTrackingXml(history(prepared, outForDelivery, instruction('2026-06-27T10:07:00+02:00')), number);

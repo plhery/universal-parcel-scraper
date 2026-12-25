@@ -162,6 +162,9 @@ function ownReference(reference: string, skybill: string): boolean {
 const LETTERBOX = /^(?:bal|bo[iî]te aux lettres)$/i;
 // The recipient's instruction for another day, which the estimate gives.
 const NEW_DAY = /^reprogrammation de la date\b/i;
+// An instruction to keep the parcel where the recipient collects it ("Mise à disposition dans un relais Pickup", "à l'agence"):
+// the delivery point on that scan is the relay or the agency.
+const TO_COLLECT = /^mise à disposition\b|\b(?:relais|agence|consigne|bureau de poste|point de (?:retrait|proximité))/i;
 
 /** The calendar day of a scan's own clock, or '' without one. */
 const clockDay = (event: CarrierEvent) => {
@@ -277,6 +280,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       ...(code ? { provider_code: code } : {}),
     };
     const mapped = chronopostStage(code, description);
+    const collected = Boolean(collection) || TO_COLLECT.test(instruction);
     return { event, mapped, notification: isChronopostNotification(description), index, redelivery,
       monday: nextMonday(code, description, event),
       appointment: start === undefined && end === undefined ? undefined : appointmentWindow(start ?? '', end ?? ''),
@@ -284,11 +288,11 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       dropOff: isPickupDropOff(code, description), returnStart: isReturnToSender(code, description),
       otherPoint: isOtherPickupPoint(code, description),
       comment: [...notes].filter(note => note && !description.toLowerCase().includes(note.toLowerCase())).join(', '),
-      // A delivery point is a relay only when the scan names how it is collected or the relay's reference. Another
-      // is where the parcel is delivered, but not the one the sender announces: that is the relay it chose, which only
-      // the scans of the point name as one.
-      address: collection || mapped.stage === 'registered' ? '' : deliveryAddress(point),
-      pickup: relay ? relayPoint(relay) : collection && point ? relayPoint(point) : '' };
+      // A delivery point is a relay only when the scan names how it is collected, the relay's reference or the
+      // recipient's wish to collect. Another is where the parcel is delivered, but not the one the sender announces:
+      // that is the relay it chose, which only the scans of the point name as one.
+      address: collected || mapped.stage === 'registered' ? '' : deliveryAddress(point),
+      pickup: relay ? relayPoint(relay) : collected && point ? relayPoint(point) : '' };
   });
   // A row dated after the read, such as the sender's announcement dated at the drop-off it plans, is no scan: it is
   // kept as a planned step and its clock named in `written_ahead`.
