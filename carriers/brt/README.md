@@ -197,8 +197,10 @@ BRT labels some parcels again under a BRTcode of its own, and answers the fourte
 sender printed with the parcel-label error. The DPD group's guest service finds such a parcel by
 that code and names it as the parcel's original code: tracking then reads BRT's page for the
 BRTcode DPD gives, when DPD places the parcel in Italy. A reply naming another original code, as
-one for another parcel of the shipment can, leaves BRT's negative. Recognition reads BRT alone, and
-for such a code BRT's page for that BRTcode too: DPD binds the code to it, and BRT holds the parcel.
+one for another parcel of the shipment can, leaves BRT's negative. While the service can't be read,
+nobody has said whether BRT labelled the code again, and the lookup fails with the service's error.
+Recognition reads BRT alone, and for such a code BRT's page for that BRTcode too: DPD binds the
+code to it, and BRT holds the parcel.
 Another network's lookup need not know a code it printed once BRT has labelled the parcel again.
 
 Fourteen digits can also be a shipment number after the two digits of its year: the code of BRT's

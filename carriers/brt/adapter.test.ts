@@ -29,6 +29,15 @@ const changed = (page: string, fn: (document: ReturnType<typeof load>) => void) 
 const edit = (fn: (document: ReturnType<typeof load>) => void) => changed(html, fn);
 const response = (body = html) => new Response(body, { headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: { step() {}, lookup() {} } });
+/** BRT's pages answer with `brt`; the DPD group's guest service signs a guest in and answers a parcel with `details`. */
+const besideGuestService = (brt: () => Response, details: () => Response) => vi.fn<typeof fetch>(async (input) => {
+  const url = String(input);
+  if (url.startsWith('https://vas.brt.it/')) return brt();
+  if (url.includes('firebaseinstallations')) return Response.json({ fid: 'synthetic-fid', authToken: { token: 'synthetic-installation', expiresIn: '604800s' } });
+  if (url.includes('firebaseremoteconfig')) return Response.json({ entries: { basic_dpd_token: 'c3ludGhldGljOnRva2Vu' } }); // gitleaks:allow
+  if (url.includes('/oauth/token')) return Response.json({ access_token: 'synthetic-access', expires_in: 3600 });
+  return details();
+});
 // Each scan's instant, else its wall clock marked local, else its provider text.
 const clocks = (events: ReturnType<typeof parseBrt>['events']) =>
   events!.map(event => event.time ?? (typeof event.local_time === 'string' ? `local ${event.local_time}` : event.provider_time_text));
@@ -499,11 +508,18 @@ describe('BRT direct tracking', () => {
     expect(relabeled.mock.calls[0]![0]).toBe(NUMBER);
     expect(relabeled.mock.calls[0]![1].budgetMs).toBeLessThan(10_000);
     expect(result).toEqual(parseBrt(html.replaceAll(NUMBER, OTHER), OTHER));
-    // A code neither knows, a BRTcode BRT does not know either, or no answer from the group leaves BRT's negative.
-    for (const [lookup, alias] of [[async () => null, html], [async () => OTHER, negative(OTHER)], [async () => { throw new Error('Sample outage'); }, html]] as const) {
+    // A code neither knows and a BRTcode BRT does not know either leave BRT's negative.
+    for (const [lookup, alias] of [[async () => null, html], [async () => OTHER, negative(OTHER)]] as const) {
       await expect(new BrtTracker({ fetcher: pages(alias), relabeled: vi.fn<BrtRelabelLookup>(lookup) }).fetch(NUMBER))
         .rejects.toMatchObject({ kind: 'not_found' });
     }
+    // While the group's service cannot be read, nobody has said whether BRT labelled the code again: tracking and recognition say so.
+    const beside = (status: number) => adapter(environment(besideGuestService(() => response(negative()), () => new Response('', { status }))));
+    await expect(beside(503).track({ number: NUMBER, postcode: null })).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(beside(503).recognize!(NUMBER)).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(beside(404).track({ number: NUMBER, postcode: null })).rejects.toMatchObject({ kind: 'not_found', provider: 'BRT' });
+    const slow = vi.fn<BrtRelabelLookup>(() => new Promise((resolve) => { setTimeout(() => resolve(OTHER), 60); }));
+    await expect(new BrtTracker({ fetcher: pages(html), relabeled: slow }).fetch(NUMBER, { budgetMs: 40 })).rejects.toMatchObject({ kind: 'budget' });
     // Any other answer is BRT's own.
     const found = vi.fn<BrtRelabelLookup>();
     await new BrtTracker({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(response()), relabeled: found }).fetch(NUMBER);
@@ -624,7 +640,7 @@ describe('BRT direct tracking', () => {
     // Without an arrival depot in Italy, only the depot of origin is on Rome's clock.
     const abroad = vi.fn<typeof fetch>().mockResolvedValue(response(edit($ => $('.table_dati_spedizione tr').last().remove())));
     expect(await adapter(environment(abroad)).recognize!(NUMBER)).toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-01-16T21:07:00', finished: true });
-    const absent = vi.fn<typeof fetch>().mockResolvedValue(response(negative()));
+    const absent = besideGuestService(() => response(negative()), () => new Response('', { status: 404 }));
     expect(await adapter(environment(absent)).recognize!(NUMBER)).toEqual({ known: false });
     const outage = vi.fn<typeof fetch>().mockResolvedValue(response('<html>Unavailable</html>'));
     await expect(adapter(environment(outage)).recognize!(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
@@ -1332,14 +1348,7 @@ describe('BRT through the DPD group while its tracker is down', () => {
   });
 
   it('reads the guest service as BRT\'s unit for a parcel DPD places in Italy, and nowhere else', async () => {
-    const routed = (details: () => Response) => vi.fn<typeof fetch>(async (input) => {
-      const url = String(input);
-      if (url.startsWith('https://vas.brt.it/')) return MAINTENANCE();
-      if (url.includes('firebaseinstallations')) return Response.json({ fid: 'synthetic-fid', authToken: { token: 'synthetic-installation', expiresIn: '604800s' } });
-      if (url.includes('firebaseremoteconfig')) return Response.json({ entries: { basic_dpd_token: 'c3ludGhldGljOnRva2Vu' } }); // gitleaks:allow
-      if (url.includes('/oauth/token')) return Response.json({ access_token: 'synthetic-access', expires_in: 3600 });
-      return details();
-    });
+    const routed = (details: () => Response) => besideGuestService(MAINTENANCE, details);
     const fetcher = routed(() => Response.json(reply()));
     const result = await adapter(environment(fetcher)).track({ number: NUMBER, postcode: null });
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update: '2026-10-30T08:50:13+01:00',

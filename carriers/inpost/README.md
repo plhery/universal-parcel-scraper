@@ -32,8 +32,9 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
    - The tracker's answer replaces the hub's when it holds more than the creation. When its scans
      stop short of InPost having the parcel, such as its notices that the parcel is on its way to
      InPost, they are shown and the answer stays open to a provider's fuller history. A tracker
-     that can't be read, or adds no scan, leaves the hub's answer as it was: the partial one, still
-     open to a provider, or its not-found. Both must say not-found for the lookup to say so.
+     that can't be read, or adds no scan, leaves the hub's partial answer as it was, still open to a
+     provider. For a number the hub doesn't know, both must say not-found for the lookup to say so: a
+     tracker that can't be read fails the lookup with its own error.
    - The hub's creation-only answer hands the parcel to this step with reason `other_country`, as
      DPD Germany's does for a parcel its group holds abroad: the hub answered, so a consumer's
      health need not count the hand-off as the hub failing.

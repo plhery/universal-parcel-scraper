@@ -347,9 +347,10 @@ export class InpostTracker {
           parcel = await fetchInpostUk({ trawl: this.trawl, fetcher: this.fetcher }, trackingNumber, signal, remainingMs);
         } catch (error) {
           signal.throwIfAborted();
-          // When InPost UK's tracker cannot be read, the hub's answer stands: its creation, partial, or its not-found.
+          // When InPost UK's tracker cannot be read, the hub's creation stands, partial. The hub's not-found alone proves
+          // nothing for a number in Yodel's layouts, so the tracker's failure is the answer.
           if (hub) return hub;
-          throw previousError ?? error;
+          throw error;
         }
         if (parcel === null) {
           if (hub) return hub;

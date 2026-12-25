@@ -189,17 +189,16 @@ export class BrtTracker {
       id: 'relabel',
       // BRT labels some parcels again under a BRTcode of its own, and its page then knows nothing of the code the
       // sender printed. The DPD group's guest service files the parcel under that code: BRT's page for the BRTcode it
-      // names is the parcel's history. When neither knows the code, BRT's negative stands.
+      // names is the parcel's history. When neither knows the code, BRT's negative stands; while the service cannot be
+      // read, nobody has said whether the code was labelled again, and its failure is the answer.
       enabled: number.length === 14 && Boolean(this.options.relabeled),
       recovers: (error) => error instanceof NotFoundError && error.provider === 'BRT',
       run: async ({ signal, remainingMs, previousError }) => {
         const deadline = performance.now() + remainingMs;
-        const code = await this.options.relabeled!(number, { signal, budgetMs: Math.floor(remainingMs / 2) }).catch(() => {
-          context.signal?.throwIfAborted();
-          return null;
-        });
+        const code = await this.options.relabeled!(number, { signal, budgetMs: Math.floor(remainingMs / 2) });
+        if (!code || code === number) throw previousError;
         const left = Math.floor(deadline - performance.now());
-        if (!code || code === number || left <= 0) throw previousError;
+        if (left <= 0) throw new BudgetExceededError('BRT', Math.floor(remainingMs));
         const { fetcher, userAgent, origins, group } = this.options;
         return new BrtTracker({ fetcher, userAgent, origins, group }).fetch(code, { signal, budgetMs: left }, language).catch((error: unknown) => {
           throw error instanceof NotFoundError ? previousError : error;

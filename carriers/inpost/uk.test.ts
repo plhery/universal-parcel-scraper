@@ -110,7 +110,7 @@ describe('InPost UK step', () => {
       ['registered', 'On its way to us'], ['registered', 'Parcel loading']]);
   });
 
-  it('finds a UK parcel the hub does not know, and leaves the hub\'s not-found when the tracker cannot say', async () => {
+  it('finds a UK parcel the hub does not know, and says the tracker could not be read rather than the hub\'s not-found', async () => {
     const found = trawlAnswering([{ body: JSON.stringify(reply([out, received, created])) }]);
     await expect(instanceWith(json(notFoundProblem, 404), found.trawl).instance.track({ number: UK }))
       .resolves.toMatchObject({ current_stage: 'out_for_delivery' });
@@ -118,11 +118,14 @@ describe('InPost UK step', () => {
     await expect(instanceWith(json(notFoundProblem, 404), none.trawl).instance.track({ number: UK })).rejects.toThrow(NotFoundError);
     const blocked = trawlAnswering([]);
     await expect(instanceWith(json(notFoundProblem, 404), blocked.trawl).instance.track({ number: UK }))
-      .rejects.toMatchObject({ name: 'NotFoundError', provider: 'InPost' });
+      .rejects.toMatchObject({ kind: 'challenge', provider: 'InPost UK' });
     // A reply whose JSON contradicts its status proves nothing either way.
     const mismatch = trawlAnswering([{ status: 200, body: JSON.stringify({ status: 'not_found' }) }]);
     await expect(instanceWith(json(notFoundProblem, 404), mismatch.trawl).instance.track({ number: UK }))
-      .rejects.toMatchObject({ provider: 'InPost' });
+      .rejects.toMatchObject({ kind: 'schema', provider: 'InPost UK' });
+    // Without the browser service nobody else is asked: the hub's not-found is the answer.
+    await expect(instanceWith(json(notFoundProblem, 404), null).instance.track({ number: UK }))
+      .rejects.toMatchObject({ kind: 'not_found', provider: 'InPost' });
   });
 
   it('opens no browser for recognition, without the browser service, or for a hub answer with more than creation', async () => {
