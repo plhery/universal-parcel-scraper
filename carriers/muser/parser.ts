@@ -1,6 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, usZipState } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
@@ -18,6 +18,8 @@ const TRAILING_PLACE = /^(\S.*?)\s{3,}(\S.*)$/s;
 const TRAILING_TOWN_ZIP = /^(\S.*?)\s{2,}(\S.*?\S[\s,]+\d{5}(?:-\d{4})?)$/s;
 const TOWN_ZIP = /^(.*?\S)[\s,]+(\d{5})(-\d{4})?$/;
 const MAX_EVENTS = 100;
+// The tracker's own word of the delivery, beside the delivering network's scan of it.
+const OWN_DELIVERY = /^shipment delivered\.?$/i;
 
 /** A Muser parcel number; anything else is not one its tracker is asked about. */
 export function normalizeMuserNumber(raw: string): string {
@@ -56,6 +58,23 @@ function placedScan(row: unknown, country: string | null): unknown {
 }
 
 /**
+ * Whether a row's stated offset, always China's, is the one its clock is on. It is for the steps Muser enters itself,
+ * which carry the tracker's code, at the destination too: it enters a parcel's steps at one hour of its day, those in
+ * the United States with those in Hong Kong. The delivering network's scans have no code and are on their town's clock,
+ * and so is the tracker's own word of the delivery, which copies theirs.
+ */
+function onChinasClock(row: Record<string, unknown>): boolean {
+  return rtb56Text(row, 'track_code', PROVIDER, 16) !== ''
+    && muserStage(rtb56Text(row, 'track_description_en', PROVIDER) || rtb56Text(row, 'track_description', PROVIDER))?.stage !== 'delivered';
+}
+
+/** The scans without the tracker's own word of a delivery that the delivering network's scan of the same moment tells with its town. */
+function withoutDeliveryTwin(events: CarrierEvent[]): CarrierEvent[] {
+  return events.filter((event) => !(OWN_DELIVERY.test(event.description ?? '') && !event.location
+    && events.some((other) => other.stage === 'delivered' && other.location && other.local_time === event.local_time)));
+}
+
+/**
  * The reply of the tracker's `Service.ashx` lookup for one number: `data`
  * holds an entry per number, with the scans newest first, each a wall clock,
  * an offset, a place and English wording. Only the entry whose
@@ -67,9 +86,7 @@ export function parseMuser(payload: unknown, raw: string): CarrierResult {
   const number = normalizeMuserNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
   const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
-  // The tracker states China's offset on every scan, the delivering network's in its own town too,
-  // so each scan keeps its wall clock.
-  const events = rtb56Scans(rows.map((row) => placedScan(row, country)), PROVIDER, muserStage, { offsets: false });
+  const events = withoutDeliveryTwin(rtb56Scans(rows.map((row) => placedScan(row, country)), PROVIDER, muserStage, { offsets: onChinasClock }));
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
