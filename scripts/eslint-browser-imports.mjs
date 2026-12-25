@@ -14,6 +14,7 @@ import ts from 'typescript';
 const GRAPH_MS = 2_000;
 const parsed = new Map();
 const graphs = new Map();
+const owned = new Map();
 
 /** The specifiers a source file loads at run time, as testing/publicSurface.test.ts reads them. */
 function runtimeSpecifiers(file) {
@@ -39,10 +40,20 @@ function runtimeSpecifiers(file) {
   return specifiers;
 }
 
-/** The source module a relative specifier names, or null for a package or data. */
-function resolve(from, specifier) {
-  if (!specifier.startsWith('.')) return null;
-  const target = path.join(path.dirname(from), specifier);
+/** The source files of the project's own `#` imports, as the `paths` of its tsconfig.json name them. */
+function ownImports(root) {
+  if (!owned.has(root)) {
+    const config = path.join(root, 'tsconfig.json');
+    owned.set(root, existsSync(config) ? ts.readConfigFile(config, ts.sys.readFile).config?.compilerOptions?.paths ?? {} : {});
+  }
+  return owned.get(root);
+}
+
+/** The source module a relative specifier or one of the project's own imports names, or null for a package or data. */
+function resolve(root, from, specifier) {
+  const own = ownImports(root)[specifier]?.[0];
+  if (!own && !specifier.startsWith('.')) return null;
+  const target = own ? path.join(root, own) : path.join(path.dirname(from), specifier);
   return [target.replace(/\.js$/, '.ts'), target].find((candidate) => !candidate.endsWith('.json') && existsSync(candidate)) ?? null;
 }
 
@@ -57,7 +68,7 @@ function graph(root, entries, module) {
   while (queue.length) {
     const file = queue.pop();
     if (imports.has(file) || !existsSync(file)) continue;
-    const targets = runtimeSpecifiers(file).map((specifier) => resolve(file, specifier)).filter(Boolean);
+    const targets = runtimeSpecifiers(file).map((specifier) => resolve(root, file, specifier)).filter(Boolean);
     imports.set(file, targets);
     if (file !== forbidden) queue.push(...targets);
   }
@@ -101,7 +112,7 @@ export default {
     if (!imports.has(file) || file === forbidden) return {};
     const check = (node, source) => {
       if (typeof source?.value !== 'string') return;
-      const target = resolve(file, source.value);
+      const target = resolve(root, file, source.value);
       if (target !== forbidden && !next.has(target)) return;
       const chain = [];
       for (let step = target; step !== forbidden; step = next.get(step)) chain.push(path.relative(root, step));

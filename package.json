@@ -53,6 +53,12 @@
       "types": "./dist/generated/catalog.d.ts",
       "browser": "./dist/generated/catalog.browser.js",
       "default": "./dist/generated/catalog.js"
+    },
+    "#registry": {
+      "types": "./dist/generated/registry.d.ts",
+      "module": "./dist/generated/registry.js",
+      "node": "./dist/generated/registry.node.js",
+      "default": "./dist/generated/registry.js"
     }
   },
   "bin": {

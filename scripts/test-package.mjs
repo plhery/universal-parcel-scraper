@@ -313,6 +313,22 @@ try {
     assert.equal(typeof require('universal-parcel-scraper/pages').carrierPages('swiss-post').helpUrl, 'string');
   `);
   execFileSync(process.execPath, ['smoke.cjs'], { cwd: scratch, stdio: 'inherit' });
+  // Node loads a carrier's modules when it is first asked for: none at the start but those `/node` itself names, and every one when asked.
+  writeFileSync(path.join(scratch,'first-use.mjs'), `
+    import assert from 'node:assert/strict';
+    import { registerHooks } from 'node:module';
+    const loaded = new Set();
+    registerHooks({ load: (url, context, next) => { loaded.add(url); return next(url, context); } });
+    const adapters = () => [...loaded].filter(url => /\\/dist\\/carriers\\/[^/]+\\/adapter\\.js$/.test(url)).length;
+    const { REGISTRY, NOOP_RECORDER, createTracker } = await import('universal-parcel-scraper/node');
+    createTracker({ providers: [] }).detect('1Z999AA10123456784');
+    const start = adapters();
+    assert(start < 20, start + ' adapters loaded at the start');
+    const environment = { trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} };
+    for (const [id, factory] of Object.entries(REGISTRY.factories)) assert.equal(factory(environment).id, id);
+    assert.equal(adapters(), Object.keys(REGISTRY.factories).length);
+  `);
+  execFileSync(process.execPath, ['first-use.mjs'], { cwd: scratch, stdio: 'inherit' });
   await checkBrowserBundles();
   const cli = execFileSync(path.join(scratch, 'node_modules/.bin/parcel-scraper'), ['detect','1Z999AA10123456784'], { cwd: scratch, encoding: 'utf8' });
   assert.equal(JSON.parse(cli).carrier, 'ups');

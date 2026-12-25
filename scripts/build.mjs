@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { cp, mkdir, readdir, rm, chmod, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { loadedOnFirstUse } from './lazy-modules.mjs';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 // The manifest owns the version in both the source contract and its shipped copy.
 const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
@@ -13,6 +14,10 @@ if (contract.info.version !== version) {
 await rm('dist', { recursive: true, force: true });
 const result = spawnSync('tsc', ['-p', 'tsconfig.build.json'], { stdio: 'inherit', shell: process.platform === 'win32' });
 if (result.status !== 0) process.exit(result.status ?? 1);
+// Node takes these copies, which load a carrier's module when it is first asked for; a bundler takes the modules as compiled.
+for (const [module, opening] of [['generated/registry', 'factories: {']]) {
+  await writeFile(`dist/${module}.node.js`, loadedOnFirstUse(await readFile(`dist/${module}.js`, 'utf8'), opening));
+}
 const browser = spawnSync('vite', ['build', '--config', 'vite.browser.config.ts'], { stdio: 'inherit', shell: process.platform === 'win32' });
 if (browser.status !== 0) process.exit(browser.status ?? 1);
 // A carrier's facts, its sample numbers and the values its reader leaves out make the generated files and serve the tests: no built code reads them.
