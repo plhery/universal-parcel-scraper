@@ -18,9 +18,11 @@ export const API = 'https://esus.graph.shipveho.com/graphql';
 export const ATTESTATION = 'https://content-firebaseappcheck.googleapis.com/v1/projects/veho-consumer-mobile/';
 export const MAX_BYTES = 1_000_000;
 
-// The tracker's own query, without the recipient's address, the support case and the delivery PIN.
+// The tracker's own query, without the support case, the PIN for the driver and what the service refuses a guest of the address:
+// the name, the street and the apartment, which it answers with an error each.
 export const QUERY = 'query getOrderByTrackingIdCWA($trackingId: String!) { order: getOrderByTrackingIdCWA(trackingId: $trackingId, '
   + 'includePickups: false, includeConsumerSupportCases: false) { clientDisplayName timeZone deliveryDateInfo { date dateType } '
+  + 'address { city state zipCode } '
   + 'packages { trackingId timeZone deliveryTimeWindow { startsAt endsAt } eventLog { operation timestamp message facility { city state } } } } }';
 
 export const vehoRequest = (number: string): string => JSON.stringify({ operationName: 'getOrderByTrackingIdCWA',
@@ -85,6 +87,7 @@ export function parseVeho(payload: unknown, rawNumber: string): CarrierResult {
   if (!Array.isArray(log) || log.length > 500) throw new SchemaError(PROVIDER, 'Veho returned an invalid history');
   if (!log.length) throw new NoHistoryError(PROVIDER, 'Veho returned a package without events', { reason: 'listed' });
   const sender = clean(order.clientDisplayName, 100);
+  const destination = town(order.address);
   const scans: { event: CarrierEvent; at: number; index: number }[] = [];
   const seen = new Set<string>();
   for (const [index, row] of log.entries()) {
@@ -114,11 +117,19 @@ export function parseVeho(payload: unknown, rawNumber: string): CarrierResult {
     ...(stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : estimate(order, pkg.row, zone, stage, events[0]!.provider_code!)),
     ...(delivered ? { delivered_at: delivered.time } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
     ...(pkg.id !== number ? { canonical_tracking_number: pkg.id } : {}),
     ...(/^[A-Za-z]+(?:\/[A-Za-z_+-]+){1,2}$/.test(zone) ? { timezone: zone } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
   };
+}
+
+/** The town a package goes to, as the tracker shows it to a guest: with its state, and its ZIP code when the reply holds it. */
+function town(value: unknown): string {
+  if (!isRecord(value)) return '';
+  const region = [clean(value.state, 40), clean(value.zipCode, 12)].filter(Boolean).join(' ');
+  return [clean(value.city, 80), region].filter(Boolean).join(', ');
 }
 
 // Operations beside which the tracker names no day, but says an updated date and window will follow.

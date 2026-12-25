@@ -43,13 +43,14 @@ spacing, fails as our own pacing (`rate_limited`, `self_paced`) with the wait, n
 a rest of the browser service's own address still turns to the proxy. A host that keeps adapters'
 holds (`keepAdapterHolds`) keeps each rest across restarts, under the path and a tag of its address.
 
-The query is the tracker's own without the recipient's address, the support case and the
-delivery PIN. The operations, their labels and the sentence for each delivery issue come from
-the tracker's script. Each event keeps its operation as `provider_code`, the tracker's label as
-its description, its stated instant and the facility's city and state. A delivery issue the
-driver met at the address is a failed attempt; one of the route or the package is an exception.
-A delay, for the weather included, is in transit. An operation the tracker does not name is kept as
-"Update received" without a stage.
+The query is the tracker's own without the support case, the PIN a recipient gives the driver and,
+of the address, all but the town: the service answers a guest the town and state a package goes to,
+and an error in place of the name, the street and the apartment. The operations, their labels and
+the sentence for each delivery issue come from the tracker's script. Each event keeps its operation
+as `provider_code`, the tracker's label as its description, its stated instant and the facility's
+city and state. A delivery issue the driver met at the address is a failed attempt; one of the
+route or the package is an exception. A delay, for the weather included, is in transit. An
+operation the tracker does not name is kept as "Update received" without a stage.
 
 The delivery window is given once the package has one, else the order's estimated or expected
 day. A delay for which Veho names no new day withdraws the estimate, and so does a package delayed
