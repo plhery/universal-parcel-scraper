@@ -30,6 +30,13 @@ const ALIBABA_STEPS: readonly (readonly [relayed: string, english: string])[] = 
   ['清关完成', 'Customs clearance completed'],
   ['目的地清关开始', 'Customs clearance at the destination has started.'],
   ['目的地清关完成', 'Customs clearance at the destination is complete.'],
+  // Steps no provider was seen to give in English.
+  ['清关', 'Customs clearance'],
+  ['包裹已配载航班', 'The package has been booked on a flight'],
+  ['货物等待中转', 'The package is waiting for transfer'],
+  ['末端承运商已提取', 'The last-mile carrier has picked up the package'],
+  ['末端承运商已提取，待送达', 'The last-mile carrier has picked up the package, which awaits delivery'],
+  ['安排投递', 'Arranged for delivery'],
 ];
 
 const ESCAPED = /[.*+?^${}()|[\]\\]/g;

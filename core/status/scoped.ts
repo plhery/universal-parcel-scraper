@@ -241,6 +241,30 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     carrier: 'alibaba-com-logistics', wording: '航班到达', stage: 'in_transit',
     note: "The line's flight landing, in Alibaba.com's Chinese as a provider relays it untranslated.",
   },
+  // The line's last steps, in the words results show for their Chinese.
+  {
+    carrier: 'alibaba-com-logistics', wording: 'the package has been booked on a flight', stage: 'in_transit',
+    note: "The package assigned to the line's flight (包裹已配载航班), a day after its carrier took it in and a day before the take-off.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'the package is waiting for transfer', stage: 'in_transit',
+    note: 'The package waiting in the destination country for its hand-over to the last-mile carrier (货物等待中转), days after the clearance.',
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'the last-mile carrier has picked up the package', stage: 'in_transit',
+    note: 'The destination carrier taking the package over (末端承运商已提取), after the flight and the clearance: a movement, not '
+      + "the parcel's acceptance.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'the last-mile carrier has picked up the package, which awaits delivery', stage: 'in_transit',
+    note: "The same with the delivery still to come (末端承运商已提取，待送达). It copies each of La Poste's scans at its platforms, "
+      + 'days before the round.',
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'arranged for delivery', stage: 'out_for_delivery',
+    note: "The last-mile carrier's round (安排投递), which 17TRACK files as out for delivery: it copies La Poste's scan at the delivery "
+      + 'office on the morning of the delivery.',
+  },
   // The first leg's courier, as a provider relays its Chinese untranslated around HEAD_WAIT_PICKUP and HEAD_PICKUP.
   {
     carrier: 'alibaba-com-logistics', wording: '揽收异常：经客户同意,更改收派时间', stage: 'registered',

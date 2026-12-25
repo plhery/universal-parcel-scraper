@@ -43,6 +43,11 @@ describe('withOneWording', () => {
       ['清关开始', 'Customs clearance begins', 'customs'], ['清关完成', 'Customs clearance completed', 'in_transit'],
       ['目的地清关开始', 'Customs clearance at the destination has started.', 'customs'],
       ['目的地清关完成', 'Customs clearance at the destination is complete.', 'in_transit'],
+      ['清关', 'Customs clearance', 'customs'], ['包裹已配载航班', 'The package has been booked on a flight', 'in_transit'],
+      ['货物等待中转', 'The package is waiting for transfer', 'in_transit'],
+      ['末端承运商已提取', 'The last-mile carrier has picked up the package', 'in_transit'],
+      ['末端承运商已提取，待送达', 'The last-mile carrier has picked up the package, which awaits delivery', 'in_transit'],
+      ['安排投递', 'Arranged for delivery', 'out_for_delivery'],
     ]) {
       for (const words of [relayed!, english!]) {
         const own = read(answer([scan('2026-03-05T01:39:00.000Z', words)]), 'Ship24');
