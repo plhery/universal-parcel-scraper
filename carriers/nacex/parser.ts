@@ -209,9 +209,10 @@ export function parseNacex(html: string, raw: string): CarrierResult {
   const estimate = block && !block.delivered && newestDay && current?.stage !== 'exception'
     ? nearestDay(newestDay, block.month, block.day) : null;
   // Who took the parcel, written after the delivery's label, where a long name is cut to twenty letters, or in full in
-  // the signature field of the detail.
-  const signature = noteText(detail('Firma/sello', 160)[0] ?? '');
-  const taker = latestPhysical?.note ?? '';
+  // the signature field of the detail. A stamp or a code in place of a signature names nobody.
+  const person = (written: string) => /^(?:pin|sello)$/i.test(written) ? '' : written;
+  const signature = person(noteText(detail('Firma/sello', 160)[0] ?? ''));
+  const taker = person(latestPhysical?.note ?? '');
   const signer = mapped?.status !== 'delivered' ? '' : taker && !signature.startsWith(taker) ? taker : signature;
   // What was agreed for the next delivery, "LLAMAR ANTES DE ENTREGAR"; not that the agency dealt with an incident.
   const agreed = scans.find(scan => isNacexArrangement(String(scan.event.provider_status)) && scan.note && !/^INCIDENCIA\b/i.test(scan.note))?.note;

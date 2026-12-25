@@ -78,8 +78,9 @@ describe('NACEX direct tracking', () => {
     expect(signedBy('', 'J EXAMPLE')).toBe('J EXAMPLE');
     // The label cuts a long name the field gives in full.
     expect(signedBy('<br>9901-13 - JANE Q. EXAMPLE SYNT', 'JANE Q. EXAMPLE SYNTHETIC')).toBe('JANE Q. EXAMPLE SYNTHETIC');
-    // An agency's code, a dash or a picture names nobody.
-    for (const [scan, signature] of [['<br>9901 - ', '-'], ['', 'https://example.invalid/firma.png'], ['', '<img src="firma.png">']]) {
+    expect(signedBy('<br>9901 - PIN', 'J EXAMPLE')).toBe('J EXAMPLE');
+    // An agency's code, a dash, a picture, a stamp or a collection code names nobody.
+    for (const [scan, signature] of [['<br>9901 - ', '-'], ['', 'SELLO'], ['<br>9901 - PIN', 'PIN'], ['', 'https://example.invalid/firma.png'], ['', '<img src="firma.png">']]) {
       expect(signedBy(scan!, signature!)).toBeUndefined();
     }
     expect(parseNacex(edit($ => {
