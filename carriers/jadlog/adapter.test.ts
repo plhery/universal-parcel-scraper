@@ -5,6 +5,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { adapter as dpdBe } from '../dpd-be/adapter.js';
 import { adapter as dpdHu } from '../dpd-hu/adapter.js';
 import { adapter as dpdNl } from '../dpd-nl/adapter.js';
@@ -294,10 +295,14 @@ describe("Jadlog's tracker", () => {
     await expect(jadlog(routed(() => Promise.reject(new TypeError('fetch failed')))).recognize!(COLLECTION)).rejects.toMatchObject({ kind: 'transport' });
   });
 
-  it('asks Jadlog about nine digits for a lookup in Brazil, and elsewhere only once the others have missed', () => {
+  it('asks Jadlog about nine digits for a lookup in Brazil, and elsewhere only when a provider names it', () => {
     expect(detectCarrierMatch(COLLECTION)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['jadlog']) });
     expect(recognitionAskedCarriers(COLLECTION, { countryHint: 'BR' })).toContain('jadlog');
-    for (const countryHint of ['FR', 'US', undefined]) expect(recognitionAskedCarriers(COLLECTION, { countryHint })).not.toContain('jadlog');
+    for (const countryHint of ['ES', 'US', undefined]) {
+      expect(askedOnlyWhenNamed(COLLECTION, 'jadlog', { countryHint }), String(countryHint)).toBe(true);
+      // A parcel number of fourteen digits stays a last resort abroad, for whoever sends to Brazil.
+      expect(askedOnlyWhenNamed(NUMBER, 'jadlog', { countryHint }), String(countryHint)).toBe(false);
+    }
   });
 
   it("lets a tracker row and Geopost's copy of it, less than a minute apart with the same stage, share one row", () => {

@@ -87,8 +87,10 @@ have all missed the number. The same tracking field takes the sender's CNPJ.
 Jadlog's replies to customers ask for that fourteen-digit code or a nine-digit collection code
 ([Reclame Aqui](https://www.reclameaqui.com.br/jadlog/compra-aliexpress_jAbVsMulMBC08PIb/)),
 and the tracker's field takes the collection code too, as an archived lookup shows. Nine digits
-are also TNT's and DPD Ireland's consignments and several freight carriers' PRO numbers, so
-recognition asks Jadlog about them in the same way.
+are also TNT's and DPD Ireland's consignments and several freight carriers' PRO numbers. Jadlog's
+codes are a running serial, so it knows most nine-digit numbers up to the latest one, some with the
+undated notice alone: recognition asks it about them only for a lookup from Brazil, or when a
+provider names it (`servedCountryLookupsOnly`).
 
 ## Links
 

@@ -75958,7 +75958,8 @@
       },
       {
         "pattern": "^\\d{9}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },
