@@ -541,6 +541,11 @@ describe('Postal Ninja result parsing', () => {
       branch('2026-12-13T00:00:00', 'Arrival'),
       branch('2026-12-13T09:13:00', 'In delivery'),
     ]), number, 'Europe/Madrid'))).toEqual(['2026-12-13T08:13:00.000Z', 'local 2026-12-13']);
+    // So does GLS Italy for its announcement of a parcel.
+    expect(times(parsePostalNinjaResponse(withEvents([
+      { ds: 'GLS Italy', dt: '2026-12-13T00:00:00', dsc: 'Parcel announced', loc: 'Sample Town' },
+      { ds: 'GLS Italy', dt: '2026-12-14T09:13:00', dsc: 'Out for delivery', loc: 'Sample Town' },
+    ]), number, 'Europe/Rome'))?.at(-1)).toBe('local 2026-12-13');
     expect(times(parsePostalNinjaResponse(withEvents([
       memphis('UPS', '2026-08-16T12:25:00', 'Arrived at Facility'),
       memphis('UPS', '2026-08-16T13:25:00', 'Departed from Facility'),

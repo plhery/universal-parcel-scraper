@@ -209,8 +209,8 @@ capture failure.
   its scans between midnight and 1 a.m. at 12:xx (its arrival in Lenexa at 00:25 is
   12:25, and a departure from Atlanta at 00:12 comes after the delivery), so its 12:xx
   scans are not placed, except a delivery, which is read as afternoon (12:59 in Dubois,
-  Wyoming). A Sending scan at midnight, a step Sending dates by the day alone, keeps its
-  day, as Sending's own adapter keeps it.
+  Wyoming). A scan of Sending's or GLS Italy's at midnight, a step they date by the day alone,
+  keeps its day, as their own adapters keep it.
 - Once every scan has an instant, scans are ordered by it; otherwise the provider's order
   is kept, because wall times cannot be sorted against instants. If the newest scan has no
   instant, `last_update` is null, and a history with none at all is inconclusive through

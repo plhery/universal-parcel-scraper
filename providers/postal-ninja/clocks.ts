@@ -303,13 +303,15 @@ function russianPostOriginZone(service: string, description: string, number: str
 /** A scan dated without a time is written as midnight (FedEx's pickup, Geodis's departure). */
 const MIDNIGHT = /T00:00(?::00)?$/;
 
+/** Carriers that date a step by its day alone, which Postal Ninja writes as midnight. */
+const DAY_ALONE: ReadonlySet<string | undefined> = new Set(['sending', 'gls-it']);
+
 /**
- * The day of a scan its carrier dates by the day alone: Sending writes midnight for such a step, as its
- * "Arrival" at the delivering branch, which Sending's own adapter keeps as its day (carriers/sending). Null
- * for any other scan.
+ * The day of a scan its carrier dates by the day alone, as its own adapter keeps it: Sending's "Arrival" at the
+ * delivering branch (carriers/sending), GLS Italy's announcement of a parcel (carriers/gls-it). Null for any other scan.
  */
 export function dayAlone(service: string, wall: string): string | null {
-  return carrierIdFromName(service) === 'sending' && MIDNIGHT.test(wall) ? wall.slice(0, 10) : null;
+  return DAY_ALONE.has(carrierIdFromName(service)) && MIDNIGHT.test(wall) ? wall.slice(0, 10) : null;
 }
 const POSTAL_CODE = /^(?:\d{5}(?:-\d{4})?|[A-Z]\d[A-Z] ?\d[A-Z]\d)$/i;
 
