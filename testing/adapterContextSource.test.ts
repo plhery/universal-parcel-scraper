@@ -59,9 +59,26 @@ const program = ts.createProgram(
 );
 const checker = program.getTypeChecker();
 
+/** Every name a module may call a transport by: its own, and those an import or an export gives it. */
+const names = new Set(Object.keys(TRANSPORTS));
+const renamed = program.getSourceFiles().flatMap((source) => source.isDeclarationFile ? [] : source.statements.flatMap((statement) => {
+  const clause = ts.isImportDeclaration(statement) ? statement.importClause : undefined;
+  const list = clause ? clause.namedBindings : ts.isExportDeclaration(statement) ? statement.exportClause : undefined;
+  return [
+    ...(clause?.name ? [['default', clause.name.text] as const] : []),
+    ...(list && (ts.isNamedImports(list) || ts.isNamedExports(list)) ? list.elements.flatMap(({ name, propertyName }) => propertyName ? [[propertyName.text, name.text] as const] : []) : []),
+  ];
+}));
+for (let known = 0; known !== names.size;) {
+  known = names.size;
+  for (const [from, to] of renamed) if (names.has(from)) names.add(to);
+}
+
 /** The transport or timer a call resolves to, through import aliases and re-exports, or null. */
 function transportOf(call: ts.CallExpression): string | null {
   const callee = ts.isPropertyAccessExpression(call.expression) ? call.expression.name : call.expression;
+  // Asked of every call, the checker works out the type of all they are made on.
+  if (ts.isIdentifier(callee) && !names.has(callee.text)) return null;
   let symbol = checker.getSymbolAtLocation(callee);
   if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
   if (!symbol || !Object.hasOwn(TRANSPORTS, symbol.name)) return null;
