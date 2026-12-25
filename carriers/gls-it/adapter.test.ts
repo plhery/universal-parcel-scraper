@@ -51,6 +51,13 @@ describe('GLS Italy direct tracking', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Pr\*{4}|Privatetown|SAMPLE DEPOT|EXAMPLE DEPOT|Departure|02\/03\/2026|Volume|2,0/);
     // Without the shipment's signature, the note beside the delivery names who took it; before the delivery, nobody signed.
     expect(parseGLSItaly(shipment((row) => { delete row.signature; }), NUMBER).signed_by).toBe('Pr**** Re********');
+    // The page asks for the consignee's postcode before it shows such a signature.
+    expect(parseGLSItaly(shipment((row) => { Object.assign(row.signature as object, { validate: true }); }), NUMBER).signed_by).toBe('Pr**** Re********');
+    // An earlier delivery's note names nobody of the newest one.
+    expect(parseGLSItaly(shipment((row) => {
+      delete row.signature;
+      row.history.unshift({ time: '10:05:00', date: '2026-03-07', evtDscr: 'Delivered.' }, { time: '08:05:00', date: '2026-03-06', evtDscr: 'Shipment in transit.' });
+    }), NUMBER)).not.toHaveProperty('signed_by');
     const before = parseGLSItaly(shipment((row) => { row.history.shift(); }), NUMBER);
     expect(before).not.toHaveProperty('signed_by');
     expect(before).not.toHaveProperty('delivered_at');
@@ -164,6 +171,10 @@ describe('GLS Italy direct tracking', () => {
     // Sent on from there, the parcel waits nowhere.
     const onward = { ...delivered, time: '08:05:00', evtDscr: 'Shipment in transit.' };
     for (const newer of [[onward], [delivered, onward]]) expect(held(point, ...newer)).not.toHaveProperty('pickup_point');
+    // It waits again, at a point its scan doesn't name.
+    const waiting = { ...delivered, evtDscr: 'Available for collection at GLS POINT.' };
+    expect(held(point, waiting, onward)).not.toHaveProperty('pickup_point');
+    expect(held(point, waiting)).toMatchObject({ pickup_point: expect.stringContaining('Bar Example') });
   });
 
   it("gives the depot's note after a failed, held or returned scan, and never a masked name or a phone", () => {

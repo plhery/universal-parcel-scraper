@@ -23,6 +23,8 @@ const ABSENT = /^(?:Unfortunately there are no results\.|Non sono stati trovati 
 const POINT_NOTE = /^(.+?) - (.+) - (\d{3,5}) - (.+?)(?: - \((\p{L}{2})\))?$/u;
 // The scans the depot of the parcel's destination makes.
 const AT_DESTINATION: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+// The scans before a delivery or a wait at a point: past them stands an earlier one, with another person's or shop's note.
+const ON_THE_ROAD: ReadonlySet<string> = new Set(['in_transit', 'out_for_delivery', 'failed_attempt', 'returned']);
 const MAX_ROWS = 50;
 const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
@@ -192,6 +194,8 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
   let deliveryNote = '';
   // The note beside the newest scan that leaves the parcel at a point.
   let point = '';
+  let arrived = false;
+  let earlierRound = false;
   // The country of the newest round, which only a parcel sent abroad names.
   let destination: string | null = null;
   const forwarded = forwardedDays(row.history, locale);
@@ -209,8 +213,10 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     seen.add(key);
     const stage = glsItalyScanStage(sentence);
     const description = withGLSItalyNote(sentence, reasonNote(scan, stage?.stage));
-    if (!deliveryNote && stage?.stage === 'delivered') deliveryNote = textFromHtml(scan.note, 160);
-    if (!point && stage?.stage === 'ready_for_pickup') point = pickupPoint(textFromHtml(scan.note, 300));
+    if (stage?.stage === 'delivered' || stage?.stage === 'ready_for_pickup') arrived = true;
+    else if (arrived && stage && ON_THE_ROAD.has(stage.stage)) earlierRound = true;
+    if (!earlierRound && !deliveryNote && stage?.stage === 'delivered') deliveryNote = textFromHtml(scan.note, 160);
+    if (!earlierRound && !point && stage?.stage === 'ready_for_pickup') point = pickupPoint(textFromHtml(scan.note, 300));
     if (!destination && stage && AT_DESTINATION.has(stage.stage) && isRecord(scan.address)) destination = countryCode(scan.address.countryCode);
     events.push({ ...clock, description, ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
@@ -228,8 +234,9 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
   // The GLS network's own number of a parcel sent abroad.
   const international = reference(row, 'RifInternazionale');
   const town = consigneeTown(row);
-  // Who signed, masked as the page shows them: the shipment's signature, else the delivery's note.
-  const signature = isRecord(row.signature) ? textFromHtml(row.signature.value, 160) : '';
+  // Who signed, masked as the page shows them: the shipment's signature, which the page can keep
+  // behind the consignee's postcode (`validate`), else the delivery's note.
+  const signature = isRecord(row.signature) && row.signature.validate !== true ? textFromHtml(row.signature.value, 160) : '';
   const signedBy = current?.stage === 'delivered' ? signature || deliveryNote : '';
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
