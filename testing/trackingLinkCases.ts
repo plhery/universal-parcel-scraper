@@ -1231,10 +1231,10 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/mys\.post\.ch\/my-consignments\/deeplink-search(?:[?#]|$)/,
     marker: /Meine Sendungen|My consignments|Mes envois|Sendungsnummer/ },
   { carrier: 'postlogistics', number: '099999999999999980',
-    route: /^https:\/\/apv\.swisspost-cargo\.com\/public\/trackandtrace\//,
+    route: /^https:\/\/tt\.swisspost-cargo\.com\/public\/trackandtrace\//,
     marker: /Sendungsnummer\/Referenz|Keine Daten gefunden|TRACK&TRACE/i },
   { carrier: 'swiss-post-cargo', number: 'CODEXINVALID20260831',
-    route: /^https:\/\/apv\.swisspost-cargo\.com\/public\/trackandtrace\//,
+    route: /^https:\/\/tt\.swisspost-cargo\.com\/public\/trackandtrace\//,
     marker: /Sendungsnummer\/Referenz|Keine Daten gefunden|TRACK&TRACE/i },
   { carrier: 'quickpac', number: '440000000000000001',
     route: /^https:\/\/tracking\.app\.planzer\.ch\/delivery\/info\?/,
@@ -1559,7 +1559,7 @@ const firstCases: TrackingLinkCase[] = [
   // The server-rendered page names the reference and its not-found notice repeats it.
   { carrier: 'dpd-pt', number: '09999999999999',
     route: /^https:\/\/tracking\.dpd\.pt\/pt\?reference=09999999999999$/,
-    marker: /No results were found for 09999999999999|Não encontrámos resultados para 09999999999999/ },
+    marker: /No results were found for 09999999999999|Não (?:foram encontrados|encontrámos) resultados para 09999999999999/ },
   { carrier: 'fan-courier', number: '9999999999990',
     route: /^https:\/\/www\.fancourier\.ro\/awb-tracking\/\?tracking=/,
     marker: /AWB-ul nu a fost gasit|Detalii expediție/i },
@@ -2383,9 +2383,9 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'j-and-t-middle-east', number: 'JTE300000000000',
     route: /^https:\/\/www\.jtexpress\.me\/KSA\/trajectoryList\?waybillNo=JTE300000000000&type=0$/,
     marker: /Waybill list/ },
-  // The page looks up the waybills in `q` and says it has no tracking records for an unknown one.
+  // The page looks up the waybills in `q`, adds its language to the address and says it has no tracking records for an unknown one.
   { carrier: 'j-and-t-au', number: 'JTAU000000000000',
-    route: /^https:\/\/www\.jtexpress\.au\/tracking\?q=JTAU000000000000$/,
+    route: /^https:\/\/www\.jtexpress\.au\/tracking\?q=JTAU000000000000(?:&lang=[A-Z]{2})?$/,
     marker: /No tracking records yet|Keine Abfrageergebnisse|暂无查询记录|Waybill list/ },
   // The page adds its language to the address and shows its empty list for an unknown number.
   { carrier: 'j-and-t-de', number: 'JTDE000000000005',
@@ -4337,9 +4337,10 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.dimex\.ws\/otslezhivanie-nakladnyh\/(?:\?nomer=00000001&lng=rus)?$/,
     marker: /Информации по накладной не найдено/,
     shipmentNotFound: { status: 404, marker: /Информации по накладной не найдено/ } },
+  // The page writes the number in its field as the full waybill, НФ-09999999, and shows its notice only when it has one.
   { carrier: 'nord-wheel', number: '9999999',
     route: /^https:\/\/nordw\.ru\/tracking\/\?n=9999999$/,
-    marker: /Информация не найдена/ },
+    marker: /Информация не найдена/, forwarding: { notFound: /Информация не найдена/ } },
   { carrier: 'tuffnells', number: 'TN0000000001',
     route: /^https:\/\/www\.tuffnells\.co\.uk\/track\/TN0000000001$/,
     marker: /find a booked consignment TN0000000001/ },
