@@ -109,7 +109,8 @@
       "wording": "Shipment has arrived at depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "Received at international processing center",

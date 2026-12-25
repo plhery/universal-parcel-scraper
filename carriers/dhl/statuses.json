@@ -164,6 +164,12 @@
     {"wording": "Die Sendung wurde zur Exportverzollung im Ursprungsland angemeldet.", "language": "de", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"wording": "The shipment has been declared for export customs clearance.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"wording": "Ihre Sendung wurde am … in unserem Logistikzentrum … bearbeitet.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processed_sorting_center"},
-    {"wording": "The shipment could not be delivered because the recipient is unknown.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24"}
+    {"wording": "The shipment could not be delivered because the recipient is unknown.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24"},
+    {"wording": "Shipment picked up", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "picked_up"},
+    {"wording": "The shipment has been processed at terminal", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
+    {"wording": "The shipment has been processed at terminal in transit country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
+    {"wording": "shipment information received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "shipment_info_received"},
+    {"wording": "Die Sendung wird im Durchgangs-Paketzentrum bearbeitet", "stage": "in_transit", "language": "de", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
+    {"code": "P040000V", "wording": "Clasificado", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processed_sorting_center"}
   ]
 }

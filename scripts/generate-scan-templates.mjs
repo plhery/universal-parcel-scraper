@@ -63,7 +63,7 @@ const withoutNames = (wording) => {
     return placeholder.test(emptied) || !/\p{L}{4}/u.test(emptied) ? undefined : emptied;
   }
   const bare = shared(wording.replace(/【\s*(?:<[^<>]+>|…)\s*】|…/gu, ''));
-  return !placeholder.test(bare) && (bare.match(/\p{Script=Han}/gu)?.length ?? 0) >= 4 ? bare : undefined;
+  return !placeholder.test(bare) && (bare.match(/\p{Script=Han}/gu)?.length ?? 0) >= (bare.startsWith('已') ? 3 : 4) ? bare : undefined;
 };
 const lastPlace = /\[(<[^>]+>)\]$/;
 /**

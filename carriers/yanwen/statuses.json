@@ -1040,7 +1040,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "Customs released the parcel."
+      "note": "Customs released the parcel.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Scanned arrived at FB Canada",

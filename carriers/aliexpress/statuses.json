@@ -2896,6 +2896,15 @@
       "confirmedBy": "portal",
       "firstSeen": "2026-12-24",
       "template": "tracking_number_changed"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Delivery Failed: Recipient address unknown/incorrect",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "wrong_address"
     }
   ]
 }

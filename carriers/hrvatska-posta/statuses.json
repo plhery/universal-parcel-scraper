@@ -6,7 +6,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The sender entered the item's data; the Croatian page reads \"Pošiljatelj je unio podatke, pošiljka još nije predana Hrvatskoj pošti\", not yet handed to Hrvatska pošta."
+      "note": "The sender entered the item's data; the Croatian page reads \"Pošiljatelj je unio podatke, pošiljka još nije predana Hrvatskoj pošti\", not yet handed to Hrvatska pošta.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Item received",

@@ -16,7 +16,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "快件到达分拨中心: the parcel reached DpdEx's hub in Shenzhen."
+      "note": "快件到达分拨中心: the parcel reached DpdEx's hub in Shenzhen.",
+      "template": "received_by_carrier"
     },
     {
       "code": "DF",
@@ -24,7 +25,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "快件已离开分拨中心: left the hub for the airport."
+      "note": "快件已离开分拨中心: left the hub for the airport.",
+      "template": "to_airport"
     },
     {
       "code": "AA",
@@ -41,7 +43,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "快件出口报关放行: export clearance done."
+      "note": "快件出口报关放行: export clearance done.",
+      "template": "export_customs_cleared"
     },
     {
       "code": "STTA",

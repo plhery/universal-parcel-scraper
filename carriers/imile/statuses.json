@@ -147,6 +147,7 @@
     {"code": "1002", "wording": "The driver has arrived at the warehouse.", "language": "en", "template": "driver_at_warehouse", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"code": "1002", "wording": "Arrived in warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "1003", "wording": "Arrived in warehouse.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
-    {"code": "1002", "wording": "Paquete en camino a ….", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"}
+    {"code": "1002", "wording": "Paquete en camino a ….", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
+    {"wording": "Back at the delivery station.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "returned_to_depot"}
   ]
 }

@@ -41,6 +41,7 @@
     {"wording": "Bag Received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "ItemReceived", "wording": "Item received at office of exchange (Inb)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country"},
     {"code": "Item received at Destination", "wording": "Item received at Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
-    {"code": "ItemReceivedAtDestination", "wording": "Item received at Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"}
+    {"code": "ItemReceivedAtDestination", "wording": "Item received at Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
+    {"code": "MailArrived", "wording": "Arrived at sorting Centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"}
   ]
 }

@@ -19,7 +19,7 @@
     {"code": "180", "wording": "Packed into shipping bag", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "190", "wording": "Parcel left the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility"},
     {"code": "213", "wording": "Package is clearing customs at the China port", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Export clearance of a parcel leaving China."},
-    {"code": "220", "wording": "Flight take off", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "220", "wording": "Flight take off", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "flight_departed"},
     {"code": "221", "wording": "Ship departure", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "222", "wording": "Line-haul has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A truck from Hong Kong to the mainland."},
     {"code": "230", "wording": "Flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

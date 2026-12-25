@@ -969,6 +969,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivery_scheduled"
+    },
+    {
+      "code": "PARCEL_HANDED",
+      "wording": "Parcel handed to DPD",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "parcel handed",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "received_by_carrier"
     }
   ]
 }
