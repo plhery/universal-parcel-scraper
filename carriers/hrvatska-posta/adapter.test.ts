@@ -153,6 +153,13 @@ describe('Hrvatska pošta tracking adapter', () => {
     expect(parseHrvatskaPosta(page('abroad').replaceAll('ZZXMPA', 'DEXMPA').replaceAll(ABROAD, issued), issued).destination_country).toBeUndefined();
   });
 
+  it('gives a postcode alone the country the item was received in', () => {
+    const last = (office: string, postcode: string) => parseHrvatskaPosta(page('abroad').replaceAll('ZZXMPA', office)
+      .replace('>Item delivered</span>', `>Item is out for delivery</span><span class="text-style-52-md-4">${postcode}</span>`), ABROAD).events![0]!;
+    expect(last('DEXMPA', '99999')).toMatchObject({ location: '99999, Germany', stage: 'out_for_delivery' });
+    expect(last('EXAMPLE', '99999').location).toBe('99999');
+  });
+
   it('keeps a home scan the autumn change of clocks makes ambiguous as a local time', () => {
     const result = parseHrvatskaPosta(page('locker').replaceAll('05.03.2026', '25.10.2026').replaceAll('10:15:45', '02:30:00'), LOCKER);
     expect(result).toMatchObject({ last_update: null, last_update_local: '2026-10-25T02:30:00' });

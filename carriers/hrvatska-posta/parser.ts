@@ -36,6 +36,9 @@ const OFFICE_NUMBER = /^(\d{5})\s+/;
 const LOCKER = /^paketomat/i;
 // A facility abroad comes with its UPU office code before its name ("GBLALA LANGLEY HWDC").
 const FOREIGN_OFFICE = /^([A-Z]{2}[A-Z]{3}[A-Z0-9])\s+\S/;
+// An office abroad on the delivery round can be its postcode alone, which names no town.
+const BARE_POSTCODE = /^\d{4,6}$/;
+const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
 // The office abroad whose code names the country an item is sent to.
 const DESTINATION_ARRIVAL = 'item received in destination country';
 const WEIGHT = /^(\d{1,7}) g$/;
@@ -191,6 +194,14 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
     Object.assign(event, { stage, stage_source: classified.source, ...(returning ? { provider_leg: 'return' } : {}) });
   }
 
+  const arrival = events.find(event => normalizeStatusWording(event.description!) === DESTINATION_ARRIVAL && FOREIGN_OFFICE.test(event.location ?? ''));
+  const destination = arrival ? countryCode(arrival.location!.slice(0, 2)) : null;
+  if (destination && destination !== 'HR') {
+    for (const event of events.slice(0, events.indexOf(arrival!))) {
+      if (BARE_POSTCODE.test(event.location ?? '')) event.location = `${event.location}, ${ENGLISH_REGIONS.of(destination) ?? destination}`;
+    }
+  }
+
   const latest = events[0]!;
   const stage = latest.stage as Stage | undefined;
   // The office or locker an item waits at is its pickup point. A delivered
@@ -201,8 +212,6 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
       ? earlier.find(event => event.stage === 'ready_for_pickup')
       : undefined;
   const point = waiting?.location ?? '';
-  const arrival = events.find(event => normalizeStatusWording(event.description!) === DESTINATION_ARRIVAL && FOREIGN_OFFICE.test(event.location ?? ''));
-  const destination = arrival ? countryCode(arrival.location!.slice(0, 2)) : null;
   // The issuer's own country is where an item sent back arrives.
   const issuer = isValidS10TrackingNumber(number) ? number.slice(-2) : null;
   // The header's value next to its "Weight" label.
