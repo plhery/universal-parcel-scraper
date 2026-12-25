@@ -1,4 +1,6 @@
 import { locatePlace } from '../../places/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { chinaPostCountry, chinaPostPlace } from './status.js';
 
 // What a delivery's text gives between 【】 or after the label: "您的快件已代收【示例站签收】", "已签收【本人】",
@@ -15,6 +17,19 @@ export function chinaPostSigner(text: string): string | undefined {
 /** The locker, shop or station a parcel waits at: "您的快件已派送至【示例超市(东门)】，自提点电话:…，请您凭取件码领取快件". */
 export function chinaPostPickupPoint(text: string): string | undefined {
   return /已(?:派送|投递|送达?)至【([^【】]{1,100})】(?=.*(?:自提|取件|领取))/u.exec(text)?.[1]?.trim() || undefined;
+}
+
+/**
+ * Who took a parcel that stands delivered, and where one waits or was collected, from its scans' texts, newest first.
+ * A later movement or a return ends both.
+ */
+export function chinaPostHandover(stage: string | undefined, scans: readonly (CarrierEvent & { text: string })[]): Pick<CarrierResult, 'signed_by' | 'pickup_point'> {
+  if (stage !== 'delivered' && stage !== 'ready_for_pickup') return {};
+  const standing = sinceLastMove(scans);
+  const read = (of: string, reader: (text: string) => string | undefined) => standing.filter((scan) => scan.stage === of).map((scan) => reader(scan.text)).find(Boolean);
+  const signer = stage === 'delivered' ? read('delivered', chinaPostSigner) : undefined;
+  const pickup = read('ready_for_pickup', chinaPostPickupPoint);
+  return { ...(signer ? { signed_by: signer } : {}), ...(pickup ? { pickup_point: pickup } : {}) };
 }
 
 // A region written right before its town, without a space: "Example RegionExample Town".

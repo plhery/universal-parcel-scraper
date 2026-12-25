@@ -80,6 +80,19 @@ describe('China Post trace projection', () => {
     }), NUMBER);
     expect(newest('704', '已签收', '您的邮件已签收，签收人：示例，投递员：示例，电话：10000000000')).toMatchObject({ signed_by: '示例', last_status_text: 'Delivered' });
     expect(newest('747', '待取件', '您的邮件已投递至【示例超市】，请凭取件码领取')).toMatchObject({ pickup_point: '示例超市' });
+    const history = (...steps: ReadonlyArray<readonly [string, string, string]>) => parseChinaPostTraces(edit('delivered', (mail) => {
+      const base = scan(mail, 2);
+      mail.mailInfos = steps.map(([operationCode, stateDesc, operation], index) => ({ ...base, operationCode, stateDesc, operation, time: `2026-09-0${1 + index} 09:00:00` }));
+    }), NUMBER);
+    const waits = ['747', '待取件', '您的邮件已投递至【示例超市】，请凭取件码领取'] as const;
+    const taken = ['704', '已签收', '您的邮件已签收，签收人：示例'] as const;
+    expect(history(waits, taken)).toMatchObject({ current_stage: 'delivered', signed_by: '示例', pickup_point: '示例超市' });
+    for (const next of [['711', '已退回', '邮件已退回'], ['305', '运送中', '邮件离开【示例营业部】，正在发往【示例中心】']] as const) {
+      const left = history(waits, taken, next);
+      expect(left.events?.[1]).toMatchObject({ stage: 'delivered' });
+      expect(left).not.toHaveProperty('signed_by');
+      expect(left).not.toHaveProperty('pickup_point');
+    }
   });
 
   it("names the product, the recipient's town and the courier of the round", () => {

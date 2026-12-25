@@ -200,7 +200,8 @@ a text of two clauses the label table holds whole stays whole. A text naming a c
 - who took a delivered parcel (`signed_by`: "已代收【…】", "签收人：…");
 - the courier of the round and their phone, unless the item goes back to its sender. An item numbered `…CN` is
   sent abroad and has a round in China only on its way back, so it names none;
-- the shop, station or locker a parcel waits at (`pickup_point`: "已派送至【…】");
+- the shop, station or locker a parcel waits at (`pickup_point`: "已派送至【…】"), which ends with who took it
+  once the parcel moves on or goes back;
 - each preview scan's place. Lines word it their own way: a town or an office ("Example Town DO"),
   one in brackets after the event ("Delivered【Example Town】"), or the postcode of the delivery
   ("SW1A 1AA DELIVERED"). A place that only repeats the event leaves the country the text names.

@@ -4,7 +4,7 @@ import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { TrawlScrapeResponse } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { chinaPostPickupPoint, chinaPostPreviewDestination, chinaPostPreviewPlace, chinaPostSigner, sentAbroad } from './details.js';
+import { chinaPostHandover, chinaPostPreviewDestination, chinaPostPreviewPlace, sentAbroad } from './details.js';
 import { chinaClock, chinaPostDescription, PROVIDER } from './parser.js';
 import { chinaPostEnglish, chinaPostStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
@@ -48,7 +48,7 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
   const events: CarrierEvent[] = [];
   // Each scan's state label, which stages it; the event shows its English.
   const labels: string[] = [];
-  let destination: string | undefined, signer: string | undefined, pickup: string | undefined;
+  let destination: string | undefined;
   for (const scan of [...scans].reverse()) {
     if (!isRecord(scan) || scan.number !== number || typeof scan.time !== 'string'
       || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?$/.test(scan.time)
@@ -63,8 +63,6 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
     const [text, city, receiver] = [scan.text, scan.city, scan.receiver].map(value => typeof value === 'string' ? value.trim() : '') as [string, string, string];
     const location = chinaPostPreviewPlace(city, text, stage === 'delivered' || stage === 'out_for_delivery');
     destination ??= chinaPostPreviewDestination(receiver);
-    if (stage === 'delivered') signer ??= chinaPostSigner(text);
-    if (stage === 'ready_for_pickup') pickup ??= chinaPostPickupPoint(text);
     // The preview dates the destination post's scans on China's clock too: on its own,
     // a delivery or a round out for delivery would fall after the preview showed it.
     events.push({ ...chinaClock(date.toFormat("yyyy-MM-dd'T'HH:mm:ss")), description: chinaPostEnglish(description) ?? description,
@@ -74,7 +72,8 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
   const current = chinaPostStatus(events[0]!.provider_code ?? '', labels[0]!);
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: events[0]!.description, last_update: events[0]!.time ?? null, last_update_local: events[0]!.local_time,
-    ...(destination ? { destination_country: destination } : {}), ...(signer ? { signed_by: signer } : {}),
-    ...(sentAbroad(number) || events.some((event) => event.stage === 'returned') ? {} : roundCourierFields(events)), ...(pickup ? { pickup_point: pickup } : {}),
+    ...(destination ? { destination_country: destination } : {}),
+    ...(sentAbroad(number) || events.some((event) => event.stage === 'returned') ? {} : roundCourierFields(events)),
+    ...chinaPostHandover(current?.stage, events.map((event) => ({ ...event, text: event.original_description ?? '' }))),
     history_truncated: true, events };
 }

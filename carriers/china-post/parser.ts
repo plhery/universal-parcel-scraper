@@ -8,7 +8,7 @@ import { clean, cleanScalar } from '../../core/transport/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { argentinaInwardZone } from '../correo-argentino/clock.js';
-import { chinaPostPickupPoint, chinaPostReceiverTown, chinaPostSigner, sentAbroad } from './details.js';
+import { chinaPostHandover, chinaPostReceiverTown, sentAbroad } from './details.js';
 import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
 export const PROVIDER = 'China Post';
@@ -189,6 +189,7 @@ function placeOfScan(scan: Record<string, unknown>, country: string | undefined)
 
 interface Scan {
   event: CarrierEvent;
+  text: string;
   code: string;
   status: ClassifiedStatus | undefined;
   /** Scanned by one of the destination's own offices. */
@@ -266,7 +267,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
   const destination = country ? chinaPostCountry(country) : undefined;
   const kept: Scan[] = [];
   const seen = new Set<string>();
-  let signer: string | undefined, pickup: string | undefined, town: string | undefined;
+  let town: string | undefined;
   const landings = chinaPostLandings(scans.map((scan) => ({
     wording: isRecord(scan) ? chinaPostDescription(scan.operation, scan.stateDesc) : '',
     wall: isRecord(scan) ? Date.parse(`${wallClock(scan.time)}Z`) : Number.NaN,
@@ -298,15 +299,13 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     // The label shows in English where one is known; the code and state label stage it.
     const text = clean(scan.operation, 1000);
     town ??= chinaPostReceiverTown(clean(scan.arrivalCity, 100), destination);
-    if (status?.stage === 'delivered') signer ??= chinaPostSigner(text);
-    if (status?.stage === 'ready_for_pickup') pickup ??= chinaPostPickupPoint(text);
     const event: CarrierEvent = { ...clock, description: chinaPostEnglish(description) ?? description, ...(CONTACT.test(text) ? { original_description: text } : {}), ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}), ...(status ? { stage: status.stage, stage_source: 'carrier_map' } : {}),
       ...(chinaPostReturning(code, state) ? { return_state: 'under_way' as const } : {}) };
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    kept.push({ event, code, status, atDestination: local });
+    kept.push({ event, text, code, status, atDestination: local });
   }
 
   const events = kept.map(({ event }) => event);
@@ -329,9 +328,8 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     last_update_local: latest.local_time,
     ...(destination ? { destination_country: destination } : country ? { destination_country_name: country } : {}),
     ...(town ? { receiver_address: town } : {}),
-    ...(signer ? { signed_by: signer } : {}),
+    ...chinaPostHandover(current?.stage, kept.slice(kept.indexOf(establishing)).map(({ event, text }) => ({ ...event, text }))),
     ...(returnedAt < 0 && !sentAbroad(number) ? roundCourierFields(events) : {}),
-    ...(pickup ? { pickup_point: pickup } : {}),
     ...(service ? { service_name: service } : {}),
     ...(truncated ? { history_truncated: true } : {}),
     events: acceptance ? [...newest, acceptance] : newest,

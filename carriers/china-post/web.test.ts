@@ -73,6 +73,11 @@ describe('China Post public web preview', () => {
       { ...scan, code: '702', state: '派送中', text: '武汉市，快件正在派送中，如有疑问请电联快递员【张示例，电话:13800000000】' }] })), number)).not.toHaveProperty('courier_name');
     expect(round).not.toHaveProperty('pickup_point');
     expect(round).not.toHaveProperty('destination_country');
+    const left = parseChinaPostWebPreview(page(entry({ success: true, match: true, scans: [
+      { ...scan, code: '747', state: '待取件', text: '武汉市，您的快件已派送至【示例超市】，请您凭取件码领取快件' },
+      { ...scan, code: '305', state: '运送中', text: '武汉市，邮件离开【示例营业部】，正在发往【示例中心】', time: '2030-01-02 13:30' }] })), number);
+    expect(left).toMatchObject({ current_stage: 'in_transit', events: [{}, { stage: 'ready_for_pickup' }] });
+    expect(left).not.toHaveProperty('pickup_point');
   });
 
   it('binds the request, every scan and the final response', () => {
