@@ -273,6 +273,16 @@ describe('GLS Switzerland response normalization', () => {
     expect(parse({ ...detailedFixture(), arrivalTime: { value: unread } })).toMatchObject({ expected_delivery: null, unread_estimates: ['arrivalTime'] });
   });
 
+  it("reads a scan in Finland on Finland's clock, and one in Portugal or Romania on the network's", () => {
+    const handedOver = (countryName: string) => parseGLSSwitzerlandTrackingResponse({
+      tuNo: OFFICIAL_TEST_PARCEL_NUMBER,
+      progressBar: { statusInfo: 'INTRANSIT', statusBar: [{ status: 'INTRANSIT', imageStatus: 'CURRENT', statusText: 'The parcel is on its way to the final parcel center.' }] },
+      history: [{ date: '2030-01-15', time: '08:52:38', evtDscr: 'The parcel was handed over to GLS.', evtNo: '1.0', address: { countryName } }],
+    }, OFFICIAL_TEST_PARCEL_NUMBER).events?.[0]?.time;
+    expect(['Finland', 'Portugal', 'Romania'].map(handedOver))
+      .toEqual(['2030-01-15T08:52:38+02:00', '2030-01-15T08:52:38+01:00', '2030-01-15T08:52:38+01:00']);
+  });
+
   // GLS keeps showing a slot it missed: here the parcel reaches a parcel centre hours after the slot ends.
   it('withdraws an arrival slot a later scan shows GLS missed, and keeps one the scans leave open', () => {
     const parse = (payload: JsonObject) => parseGLSSwitzerlandTrackingResponse(payload, OFFICIAL_TEST_PARCEL_NUMBER);

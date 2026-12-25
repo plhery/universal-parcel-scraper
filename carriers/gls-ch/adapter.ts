@@ -318,10 +318,11 @@ export function selectGLSParcel(payload: unknown, rawTrackingNumber: string): Js
  * Local time policy: the service splits a scan into a `date` and a `time`
  * field, neither carrying an offset, in a list of formats that includes
  * `dd-MMM-yyyy`. They are wall-clock values at the scan facility and are read
- * in Europe/Zurich; the German folder relabels the result's timezone only.
+ * in Europe/Zurich, but for Finland's, on Finland's clock (`scanZone`); the
+ * German folder relabels the result's timezone only.
  * Scans are to the second: one at midnight to the second is a record GLS keeps the day of, its `day`.
  */
-function parseEventTime(dateValue: unknown, timeValue: unknown): {
+function parseEventTime(dateValue: unknown, timeValue: unknown, zone = 'Europe/Zurich'): {
   iso: string;
   timestamp: number;
   day?: string;
@@ -330,7 +331,7 @@ function parseEventTime(dateValue: unknown, timeValue: unknown): {
   const time = text(timeValue, 32);
   const joined = paddedDate(`${date} ${time}`.trim());
   if (!joined) return null;
-  let parsed = firstOccurrence(DateTime.fromISO(joined, { zone: 'Europe/Zurich' }));
+  let parsed = firstOccurrence(DateTime.fromISO(joined, { zone }));
   if (!parsed.isValid) {
     for (const format of [
       'yyyy-MM-dd HH:mm:ss',
@@ -342,13 +343,20 @@ function parseEventTime(dateValue: unknown, timeValue: unknown): {
       'dd/MM/yyyy',
       'dd.MM.yyyy',
     ]) {
-      parsed = firstOccurrence(DateTime.fromFormat(joined, format, { zone: 'Europe/Zurich', locale: 'en' }));
+      parsed = firstOccurrence(DateTime.fromFormat(joined, format, { zone, locale: 'en' }));
       if (parsed.isValid) break;
     }
   }
   const iso = parsed.toISO({ suppressMilliseconds: true });
   return parsed.isValid && iso ? { iso, timestamp: parsed.toMillis(), ...(time === '00:00:00' ? { day: parsed.toISODate() } : {}) } : null;
 }
+
+/**
+ * The clock of a scan's facility. GLS in Finland writes its own: read in Switzerland's, a hand-over there came after GLS
+ * had listed it. In Portugal GLS keeps Central European time, and nothing settles its other countries off that time.
+ */
+const scanZone = (raw: JsonObject): string | undefined =>
+  isRecord(raw.address) && countryCode(plainText(raw.address.countryName, 80)) === 'FI' ? 'Europe/Helsinki' : undefined;
 
 /**
  * Where a scan was made: the ParcelShop or locker when it names one, its town, with its postcode before it when `postcode`
@@ -446,7 +454,7 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
   const seen = new Set<string>();
   records(parcel.history).slice(0, MAX_EVENTS_TO_INSPECT).forEach((raw, sourceIndex) => {
     const description = plainText(raw.evtDscr) || plainText(raw.description);
-    const time = parseEventTime(raw.date, raw.time);
+    const time = parseEventTime(raw.date, raw.time, scanZone(raw));
     if (!description || !time) return;
     const location = scanPlace(raw, true);
     const code = text(raw.evtNo ?? raw.code, 32);
