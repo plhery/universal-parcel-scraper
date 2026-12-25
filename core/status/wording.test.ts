@@ -1261,7 +1261,7 @@ describe('classifyWording', () => {
       'Abholung im Paketshop durch Empfänger',
       'Ritirato dal destinatario', "La spedizione è stata ritirata dal destinatario presso l'ufficio postale",
       'Il destinatario ha ritirato la spedizione', 'Recogido por el destinatario', 'Retirado por el destinatario',
-      'El destinatario ha retirado el envío de la tienda SEUR Pickup seleccionada.', 'Levantado pelo destinatário',
+      'El destinatario ha retirado el envío de la tienda SEUR Pickup seleccionada.', 'Levantado pelo destinatário', 'Recolhido pelo cliente',
       'Odebrana przez odbiorcę',
     ]) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'delivered', source: 'wording:language' });
     // A bare pickup is the sender's hand-in, and so is the courier's collection, even at a pickup point.
