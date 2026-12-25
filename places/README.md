@@ -473,7 +473,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   ("BJGJHHJ" is Beijing's 国际互换局, its international exchange office), placed at their city, and Argentina's
   by Buenos Aires' code and the mail they take ("BUE AVION", not Avion in France).
   A carrier's site named after the country it serves, without a town, is in that country on
-  that carrier's parcels: Mondial Relay's "MR Pays Bas" is its Dutch network.
+  that carrier's parcels: Mondial Relay's "MR Pays Bas" is its Dutch network. Where that country keeps
+  several clocks, `zone` holds the site's.
   A hub with a state (`admin1`) counts where the text writes that state, or no other town has the
   name: "Vernon, CA" is by Los Angeles, "Vernon, TX" the town in Texas.
 - A province written with the word ("Guangdong Province") holds the town beside it: a town of the name

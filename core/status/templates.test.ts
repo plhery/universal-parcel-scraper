@@ -355,6 +355,12 @@ describe('scan templates', () => {
     expect(wrong).toEqual([]);
   });
 
+  it("reads GLS's departure from a parcel center alike in every country, and where another service relays it", () => {
+    for (const carrier of ['gls-de', 'gls-ch', 'gls-nl', 'gls-it', 'epost-global', 'globalpost']) {
+      expect(scanTemplate(carrier, { description: 'The parcel has left the parcel center.' }), carrier).toEqual({ id: 'departed_sorting_center', language: 'en' });
+    }
+  });
+
   it('gives every shared wording to a carrier with no record of its own', () => {
     for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });

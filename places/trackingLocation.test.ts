@@ -81,7 +81,12 @@ describe('tracking places', () => {
 
   it('says the country a place is in once, and a town written without a capital with one, where the gazetteer placed it', () => {
     for (const [location, placed, country, place] of [['Mississauga ON Canada, CA', 'CA', 'CA', 'Mississauga ON'], ['China, Transit Center', 'CN', 'CN', 'Transit Center'],
-      ['shen zhen', 'CN', null, 'Shen Zhen'], ['grâce-hollogne, BE', 'BE', 'BE', 'Grâce-Hollogne'], ["villeneuve-d'ascq", 'FR', null, "Villeneuve-D'ascq"],
+      ['shen zhen', 'CN', null, 'Shen Zhen'], ['grâce-hollogne, BE', 'BE', 'BE', 'Grâce-Hollogne'], ["villeneuve-d'ascq", 'FR', null, "Villeneuve-d'Ascq"],
+      ['île-de-france', 'FR', null, 'Île-de-France'], ['frankfurt am main', 'DE', null, 'Frankfurt am Main'], ["king's lynn", 'GB', null, "King's Lynn"], ['shun de', 'CN', null, 'Shun De'],
+      // The rest of a country's formal name is no place, and a capital named as its country is one.
+      ['BOLIVIA, PLURINATIONAL STATE OF', 'BO', 'BO', ''], ['KOREA, REPUBLIC OF', 'KR', 'KR', ''], ['MOLDOVA, REPUBLIC OF', 'MD', 'MD', ''],
+      ['Micronesia, Federated States of', 'FM', 'FM', ''], ['TAIWAN, PROVINCE OF CHINA', 'TW', 'TW', ''], ['KOREA, REPUBLIC OF, Seoul', 'KR', 'KR', 'Seoul'],
+      ['Italy, Province of Milan', 'IT', 'IT', 'Province of Milan'], ['LUXEMBOURG, LUXEMBOURG REGION', 'LU', 'LU', 'LUXEMBOURG'],
       // Part of the town's name, a namesake placed elsewhere, a postcode alone, or a hub named after its country.
       ['TREMBLAY EN FRANCE FR', 'FR', 'FR', 'TREMBLAY EN FRANCE'], ['Ciudad de México, MX', 'MX', 'MX', 'Ciudad de México'], ['Georgia, Atlanta', 'US', null, 'Georgia, Atlanta'],
       ['Bulgaria, 1000', 'BG', null, 'Bulgaria, 1000'], ['Mexico Center', 'MX', null, 'Mexico Center']] as const) {

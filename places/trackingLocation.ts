@@ -246,23 +246,42 @@ export function trackingPlace(location: string, context: PlaceContext = {}): Tra
   const written = writtenPlace(text, context);
   const { country, place } = written.country && written.country !== placed ? { country: placed, place: text } : written;
   const rest = withoutOwnCountry(place, country, placed);
-  return { country: rest === place ? country : placed, place: capitalized(rest) };
+  return { country: rest === place ? country : placed, place: capitalized(rest, placed) };
 }
+
+/** The rest of a country's formal name after its short one and a comma: "KOREA, REPUBLIC OF", "BOLIVIA, PLURINATIONAL STATE OF". */
+const FORMAL_REST = /^(?:[\p{L}'’]+\s+){0,3}(?:republic|states?|province)\s+of(?:\s+(?:the|china))?(?:\s*\(the\))?(?:\s*,\s*|$)/iu;
 
 /**
  * A place without the name of the country it is in, where it says that country a second time after a state's code
- * ("Mississauga ON Canada, Canada") or first, before a place the gazetteer found there ("China, Transit Center").
+ * ("Mississauga ON Canada, Canada") or first, before a place the gazetteer found there ("China, Transit Center"), with
+ * the rest of its formal name if it has one. A capital named as its country is keeps its name before its region's
+ * ("LUXEMBOURG, LUXEMBOURG REGION").
  */
 function withoutOwnCountry(place: string, country: string | null, placed: string): string {
   const again = country && /^(.*\b([A-Z]{2,3}))\s+(\p{L}[\p{L} ]*)$/u.exec(place);
   if (again && (subdivisionOf(country, again[2]!) || australianState(country, again[2]!)) && namedCountry(again[3]!, true) === country) return again[1]!;
   const first = !country || country === placed ? /^([^,;|()[\]]+),\s*(\p{L}.{3,})$/u.exec(place) : null;
-  return first && namedCountry(first[1]!.trim(), true) === placed ? first[2]! : place;
+  if (!first || namedCountry(first[1]!.trim(), true) !== placed) return place;
+  const region = /^(.*\S)\s+region$/iu.exec(first[2]!);
+  return region && namedCountry(region[1]!, true) === placed ? first[1]!.trim() : first[2]!.replace(FORMAL_REST, '');
 }
 
-/** A place written without one capital ("shen zhen", "grâce-hollogne"), with one at each word. */
-function capitalized(place: string): string {
-  return /^(?=.*\p{Ll})(?!.*\.\p{L})[\p{Ll}\p{M}\s'’.-]+$/u.test(place) ? place.replace(/(?<![\p{L}\p{M}'’])\p{Ll}/gu, (letter) => letter.toUpperCase()) : place;
+/** The small words within a town's name: "Île-de-France", "Frankfurt am Main". */
+const SMALL_WORD = /^(?:am|aux|de|del|della|den|der|des|du|en|et|im|la|le|les|sous|sur|upon)$/;
+/** Where a syllable of a town's name can be spelled as one of them: "Shun De", in Guangdong. */
+const CHINESE_NAMES: ReadonlySet<string> = new Set(['CN', 'HK', 'MO', 'SG', 'TW']);
+
+/** A place written without one capital ("shen zhen", "grâce-hollogne"), with one at each word, but at a small one within it ("d'", "sur"). */
+function capitalized(place: string, country: string): string {
+  if (!/^(?=.*\p{Ll})(?!.*\.\p{L})[\p{Ll}\p{M}\s'’.-]+$/u.test(place)) return place;
+  return place.replace(/(?<![\p{L}\p{M}])\p{Ll}[\p{Ll}\p{M}]*/gu, (word, at: number) => {
+    const [before, after] = [place.slice(0, at), place.slice(at + word.length)];
+    // The end of a word, as in "king's lynn", but not a name after "d'" or "l'".
+    const ending = /['’]$/.test(before) && !/(?<![\p{L}\p{M}])\p{Ll}['’]$/u.test(before);
+    const small = Boolean(before && after) && (/^[dl]$/.test(word) ? /^['’]/.test(after) : SMALL_WORD.test(word) && !CHINESE_NAMES.has(country));
+    return ending || small ? word : word[0]!.toUpperCase() + word.slice(1);
+  });
 }
 
 /**

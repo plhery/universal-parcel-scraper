@@ -5122,9 +5122,6 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "js-express": {
-    codes: {
-      "DSD": ["delivered","en"],
-    },
     wordings: {
       "【】die sendung hat【】verlassen. weiterversand nach【】": ["departed_facility","de"],
       "【】die sendung ist bei【】 angekommen.": ["arrived_facility","de"],
@@ -5287,6 +5284,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "【.+】delivered, receiver type:【】\\.": ["delivered","en"],
       "【.+】shipment out for delivery\\.": ["out_for_delivery","en"],
       "waybill generated for .+": ["label_created","en"],
+      "您的邮件已代签收【.+】，成功退回至寄件人.+": ["returned_to_sender","zh"],
       "【.+】parcel shipped\\.": ["to_next_facility","en"],
       "【.+】 back to ds\\.": ["returned_to_depot","en"],
       "【.+】delivered": ["delivered","en"],
@@ -14485,6 +14483,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "您的生鲜快件已揽收完成": ["picked_up","zh"],
   "您的生鲜快件已由揽收完成": ["picked_up","zh"],
   "您的订单已被收件员揽收": ["picked_up","zh"],
+  "您的邮件已代签收，成功退回至寄件人": ["returned_to_sender","zh"],
   "您的邮件正途经": ["on_the_way","zh"],
   "成功签收": ["delivered","zh"],
   "承运商接收": ["handed_to_carrier","zh"],

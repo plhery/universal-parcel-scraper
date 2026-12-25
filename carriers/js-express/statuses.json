@@ -481,6 +481,7 @@
     {"code": "OIT", "wording": "国际运输环节中", "english": "In international transport", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "ZTO International's step after the export clearance, in the words its own English has for it.", "template": "on_the_way"},
     {"wording": "Your order has been shipped from iMile Köln DC Center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "iMile's sentence for one of its German centres.", "template": "departed_facility"},
     {"code": "DSD", "wording": "【…】Delivered, Receiver Type:【】.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered"},
+    {"code": "DSD", "wording": "您的邮件已代签收【…】，成功退回至寄件人…", "stage": "returned", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "returned_to_sender", "note": "China Post's delivery back to the sender's office, which JS Express files under its delivery code."},
     {"code": "OCP", "wording": "Presented to export customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "in_customs"},
     {"code": "OCP", "wording": "送交出口海关", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "in_customs"},
     {"wording": "【<office>】已出口直封", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "ready_for_transport"},

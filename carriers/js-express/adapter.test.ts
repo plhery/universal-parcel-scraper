@@ -8,6 +8,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { settleRecognition } from '../../core/recognition/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -435,6 +436,10 @@ describe('JS Express tracking adapter', () => {
     expect(back.delivered_at).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DSD', description: wording })).toEqual({ kind: 'mapped', stage: 'returned' });
     expect(jsExpressStage('您的邮件已代签收【前台】', 'DSD')).toEqual({ stage: 'delivered', source: 'carrier_map' });
+    // The delivery code says nothing of where: each delivery keeps the text of its words.
+    const told = (description: string) => scanTemplate('js-express', { providerCode: 'DSD', description })?.id;
+    expect([wording, '【Example 01】Delivered, Receiver Type:【Mail box】.', '【Example 01】Delivered, Receiver Type:【】.', 'Delivered. Position: Front door', 'Delivered in the lobby'].map(told))
+      .toEqual(['returned_to_sender', 'delivered_mailbox', 'delivered', 'delivered_door', undefined]);
   });
 
   it("reads the rows after a courier's own words of a return as the way back, and a round after JS Express's note alone as a new one", () => {
