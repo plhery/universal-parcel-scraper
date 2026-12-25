@@ -102,7 +102,7 @@ export function speedafSigner(wording: string): string {
 const ROUND_COURIER = /(?:(?:delivery|the) courier is|派件员是)\s*【([^】]*)】(?:\s*【([^】]*)】)?/i;
 
 /** The courier the newest delivery round names, masked or not, with their phone when it is whole; none once the parcel moved on. */
-function roundCourier(newestFirst: readonly CarrierEvent[]): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+export function speedafCourier(newestFirst: readonly CarrierEvent[]): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
   for (const { stage, description } of sinceLastMove(newestFirst)) {
     const match = stage === 'out_for_delivery' ? ROUND_COURIER.exec(description ?? '') : null;
     const name = clean(match?.[1], 100);
@@ -319,7 +319,7 @@ export function parseSpeedaf(payload: unknown, raw: string, options: { piece?: b
     expected_delivery: rescheduledDay(newestFirst),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
-    ...roundCourier(newestFirst),
+    ...speedafCourier(newestFirst),
     ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -99,7 +99,9 @@ describe('Temu shared tracking pages', () => {
     expect(result).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Ben Example', courier_phone: '0000000000' });
     expect(viewerText(result)).not.toMatch(/Ben Example|0000000000/);
     for (const none of [read(round('【】', 'May 17, 2026, 8:00 am')),
-      read(row('In Transit', 'Received in 【Site A】，Pick-Up Courier is【Dee Example】', 'May 16, 2026, 8:00 am'))]) {
+      read(row('In Transit', 'Received in 【Site A】，Pick-Up Courier is【Dee Example】', 'May 16, 2026, 8:00 am')),
+      // Back at a site after the round.
+      read(row('In Transit', 'Arrived at 【Site A】', 'May 18, 2026, 8:00 am'), round('【Ben Example】', 'May 17, 2026, 8:00 am'))]) {
       expect(none).not.toHaveProperty('courier_name');
       expect(none).not.toHaveProperty('courier_phone');
     }
