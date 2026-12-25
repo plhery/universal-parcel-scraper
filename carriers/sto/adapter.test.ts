@@ -75,6 +75,8 @@ describe('STO trace parser', () => {
     expect(parseSto(value, NUMBER)).toMatchObject({ courier_name: '示例快递员', courier_phone: '13000000000' });
     // On its way back, the round that failed is over.
     expect(parseSto({ ...fixture(), data: [{ ...round, scanType: '退回件', opTime: '2026-01-04 10:00:00' }, ...fixture().data.slice(2)] }, NUMBER)).not.toHaveProperty('courier_name');
+    // Nor is it with that courier once it is back at a site.
+    expect(parseSto({ ...fixture(), data: [{ ...round, scanType: '到件', opTime: '2026-01-04 10:00:00' }, ...fixture().data.slice(2)] }, NUMBER)).not.toHaveProperty('courier_name');
   });
 
   it("reads a partner carrier's round as out for delivery", () => {

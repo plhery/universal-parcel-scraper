@@ -36,7 +36,7 @@ their phones, and gives collection addresses, pickup codes and delivery places. 
 scan's original wording, beside the English one, without the pickup code. The newest station
 or locker scan gives the pickup point with its address, until the parcel is sent on from there, and,
 while the parcel waits there, the pickup code. A locker's memo has no address: the employee field says where the locker stands. A delivery's signer field is `signed_by`,
-and the courier and phone of the newest round are `courier_name` and `courier_phone`, unless the parcel goes back. The operator,
+and the courier and phone of the newest round are `courier_name` and `courier_phone`, unless the parcel has moved on or goes back. The operator,
 facility phone and code fields are not read.
 
 Facility names abbreviate the province and city ("广东广州转运中心"), which the places lookup
