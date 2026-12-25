@@ -6,7 +6,7 @@ import { windowEstimate } from '../../core/result/window.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { classifyPurolatorStatus } from './status.js';
+import { AT_COUNTER, classifyPurolatorStatus } from './status.js';
 
 export function normalizePurolatorNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -99,6 +99,12 @@ export function parsePurolator(payload: unknown, number: string): CarrierResult 
       ...(mapped ? { stage: mapped.stage } : {}) });
   }
   if (!events.length) throw new IndeterminateError('Purolator', 'Purolator returned no tracking scans');
+  // The delivery's code also records the hand-over to the counter that then holds the parcel, minutes before its pickup opens.
+  for (const [index, event] of events.entries()) {
+    if (event.provider_code === '9000' && events[index - 1]?.provider_code === '9550') {
+      events[index] = { ...event, description: AT_COUNTER, original_description: event.description!, stage: 'ready_for_pickup' };
+    }
+  }
   // Request eventSortOrder=d and preserve that order, including unresolved clocks.
   const latest = events[0]!;
   const mapped = classifyPurolatorStatus(latest.provider_code ?? '');

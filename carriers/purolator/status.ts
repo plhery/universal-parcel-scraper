@@ -1,5 +1,5 @@
 import type { ClassifiedStatus } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 // Event codes observed in the official anonymous tracking service. The
 // website's lifecycle rail combines these into much broader presentation states.
@@ -44,8 +44,9 @@ const codes: Record<string, ClassifiedStatus> = {
   '9550': { status: 'in_transit', stage: 'ready_for_pickup' },
   // Nobody collected the parcel, which is to go back to the sender. The recipient can still have it redirected.
   '9620': { status: 'exception', stage: 'exception' },
-  // 9000 is the delivery to the address or to the counter that then holds the
-  // parcel; 9500 is the collection there.
+  // 9000 is the delivery to the address, or to the counter that then holds the
+  // parcel, which the parser tells by the pickup (9550) after it; 9500 is the
+  // collection there.
   '9000': { status: 'delivered', stage: 'delivered' },
   '9500': { status: 'delivered', stage: 'delivered' },
 };
@@ -54,6 +55,10 @@ export function classifyPurolatorStatus(code: string): ClassifiedStatus | undefi
   return Object.hasOwn(codes, code) ? codes[code] : undefined;
 }
 
-/** What the map says about one scan: its code, as the parser stores it. */
-export const statusMap: CarrierStatusMap = { stage: (code) => (code ? classifyPurolatorStatus(code)?.stage : undefined),
+/** The parser's wording for a delivery to the counter that then holds the parcel, which Purolator words as any other. */
+export const AT_COUNTER = 'Delivered to the pickup counter';
+
+/** What the map says about one scan: its code, as the parser stores it, and the wording of a delivery to the counter. */
+export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code === '9000' && normalizeStatusWording(wording) === normalizeStatusWording(AT_COUNTER) ? 'ready_for_pickup'
+  : code ? classifyPurolatorStatus(code)?.stage : undefined),
   gaps: [{ code: '6600', note: "A label's new number, recorded minutes before the shipper's label: a notice, not a movement." }] };

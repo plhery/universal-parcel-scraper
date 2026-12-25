@@ -4,6 +4,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { adapter, PurolatorTracker } from './adapter.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { normalizePurolatorNumber, parsePurolator } from './parser.js';
+import { statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 
@@ -54,6 +55,23 @@ describe('Purolator direct tracking', () => {
     expect(parsePurolator(waiting, NUMBER)).not.toHaveProperty('signed_by');
     delete waiting.shipment[0].details;
     expect(parsePurolator(waiting, NUMBER)).not.toHaveProperty('receiver_address');
+  });
+
+  it('reads a delivery that the pickup follows as the hand-over to the counter', () => {
+    const scan = (dateTime: string, code: string, description: string) => ({ dateTime, code, description, location: { city: 'Example City', provinceState: 'QC', countryCode: 'CA' } });
+    const value = payload();
+    const { events } = value.shipment[0].package[0];
+    events.splice(0, 3, scan('2026-01-03 16:02:00', '9550', 'Available for pickup for 5 business days from arrival date at the counter'), scan('2026-01-03 16:00:00', '9000', 'Shipment delivered'));
+    const waiting = parsePurolator(value, NUMBER);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', status: 'in_transit' });
+    expect(waiting).not.toHaveProperty('signed_by');
+    expect(waiting.events![1]).toMatchObject({ provider_code: '9000', description: 'Delivered to the pickup counter', original_description: 'Shipment delivered', stage: 'ready_for_pickup' });
+    expect(statusMap.stage('9000', waiting.events![1]!.description!)).toBe('ready_for_pickup');
+    // The collection there is the delivery, and so is a 9000 nothing follows.
+    events.unshift(scan('2026-01-04 14:00:00', '9500', 'Shipment delivered'));
+    expect(parsePurolator(value, NUMBER).events!.slice(0, 3).map(({ stage }) => stage)).toEqual(['delivered', 'ready_for_pickup', 'ready_for_pickup']);
+    events.splice(0, 2);
+    expect(parsePurolator(value, NUMBER)).toMatchObject({ current_stage: 'delivered', last_status_text: 'Shipment delivered' });
   });
 
   it('maps the delivery, label, delay and address codes the tracker also sends', () => {

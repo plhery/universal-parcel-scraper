@@ -35,6 +35,7 @@
     { "code": "9250", "wording": "Attempted delivery - receiver unavailable", "language": "en", "stage": "failed_attempt", "confirmedBy": "live" },
     { "code": "9330", "wording": "Delivery rescheduled for the next business day", "language": "en", "template": "delivery_failed_next_day", "stage": "failed_attempt", "confirmedBy": "live", "note": "Late on the day of the round (4200) that did not deliver the parcel: it goes out again the next business day." },
     { "code": "9000", "wording": "Shipment delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Delivery to the address, or to the counter that then holds the parcel for collection under 9550 and 9500.", "template": "delivered" },
+    { "code": "9000", "wording": "Delivered to the pickup counter", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The parser's wording for a 9000 that 9550, the pickup, follows: Purolator words both deliveries the same.", "template": "at_parcel_shop" },
     {"code": "6600", "wording": "New tracking number assigned …", "language": "en", "confirmedBy": "live", "note": "A label's new number, recorded minutes before the shipper's label: a notice, not a movement."}
   ]
 }

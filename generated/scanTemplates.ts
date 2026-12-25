@@ -5599,6 +5599,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "purolator": {
     wordings: {
+      "delivered to the pickup counter": ["at_parcel_shop","en"],
       "delivery rescheduled for the next business day": ["delivery_failed_next_day","en"],
       "departed sort facility": ["departed_sorting_center","en"],
       "label information electronically submitted": ["shipment_info_received","en"],
@@ -8968,6 +8969,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivered to the locker": ["ready_at_locker","en"],
   "delivered to the mailbox/letter box": ["delivered_mailbox","en"],
   "delivered to the mailroom": ["delivered_reception","en"],
+  "delivered to the pickup counter": ["at_parcel_shop","en"],
   "delivered to ups access point™": ["ready_at_shop","en"],
   "delivered to your neighbour": ["delivered_neighbor","en"],
   "delivered to your safe space": ["delivered_safe_place","en"],
