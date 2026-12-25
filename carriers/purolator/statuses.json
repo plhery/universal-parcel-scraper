@@ -22,7 +22,7 @@
     { "code": "1310", "wording": "Arrived at sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "4020", "wording": "Arrived at sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "7520", "wording": "Departed sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_sorting_center" },
-    { "code": "7810", "wording": "Cleared customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Customs released the parcel, so it is back in transit." },
+    { "code": "7810", "wording": "Cleared customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Customs released the parcel, so it is back in transit.", "template": "customs_cleared" },
     { "code": "6500", "wording": "Address correction required - resolution in progress", "language": "en", "stage": "exception", "confirmedBy": "live" },
     { "code": "6720", "wording": "Shipment scheduled for delivery next business day", "language": "en", "template": "delivery_next_working_day", "stage": "in_transit", "confirmedBy": "live", "note": "Follows an address correction; the parcel resumes its route." },
     { "code": "6530", "wording": "Illegible label - update required", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "The parcel stops until its label is updated, then is scheduled again." },

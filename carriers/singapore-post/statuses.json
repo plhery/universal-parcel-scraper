@@ -31,7 +31,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "arrived_facility"
     },
     {
       "code": "AD",

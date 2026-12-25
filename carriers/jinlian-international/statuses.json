@@ -23,7 +23,7 @@
     {"code": "ALREADY_DEPARTED_PORT", "wording": "Departed port", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已离港."},
     {"code": "ALREADY_ARRIVED_PORT", "wording": "Arrived port", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已到港: the destination port, before import declaration."},
     {"code": "ALREADY_DECLARED_AGAIN", "wording": "Import declared", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "已申报: the import declaration at destination."},
-    {"code": "ALREADY_CLEARED_AND_RELEASED", "wording": "Customs released", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已清关放行: import customs released the goods."},
+    {"code": "ALREADY_CLEARED_AND_RELEASED", "wording": "Customs released", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已清关放行: import customs released the goods.", "template": "customs_cleared"},
     {"code": "ALREADY_PICKED_UP", "wording": "Container picked up", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已提柜: the container collected from the port."},
     {"code": "ALREADY_ARRIVED", "wording": "Arrived at warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已到仓: the firm's warehouse abroad, before the goods are transferred on; not the delivery."},
     {"code": "ALREADY_TRANSFERRED", "wording": "Transferred", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已转运: handed on toward the consignee."},

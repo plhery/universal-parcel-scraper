@@ -1,4 +1,11 @@
 {
   "carrier": "juxi-express",
-  "entries": []
+  "entries": [
+    {"wording": "Item inbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "arrived_sorting_center"},
+    {"wording": "Leave the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "departed_facility"},
+    {"wording": "Departed on time from the originating airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "flight_departed"},
+    {"wording": "The goods have arrived at the destination country's airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "arrived_destination_airport"},
+    {"wording": "In transit to the destination hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "to_next_facility"},
+    {"wording": "Customs released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "customs_cleared"}
+  ]
 }

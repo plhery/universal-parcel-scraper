@@ -5,7 +5,7 @@
     {"code": "0/29", "wording": "Data creation/sorted as Business-Small Parcel", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Sorted on arrival as a small business parcel."},
     {"code": "0/100", "wording": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.", "language": "en", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live", "note": "The sender's data reached GLS; GLS does not have the parcel yet."},
     {"code": "0/1480", "wording": "The parcel was provided by the sender for collection by GLS.", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender has the parcel ready for GLS to collect. In Dutch: \"Pakket gereed voor overdracht aan GLS\"."},
-    {"code": "1/0", "wording": "The parcel has left the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "1/0", "wording": "The parcel has left the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility"},
     {"code": "1/124", "wording": "The parcel was picked up in the GLS ParcelShop by GLS.", "language": "en", "stage": "accepted", "confirmedBy": "portal", "note": "GLS took the parcel from the ParcelShop the sender left it at."},
     {"code": "2/0", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_sorting_center"},
     {"code": "2/29", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "template": "arrived_sorting_center"},

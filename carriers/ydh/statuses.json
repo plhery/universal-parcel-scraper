@@ -270,7 +270,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",
-      "note": "USPS's scan, relayed without a code."
+      "note": "USPS's scan, relayed without a code.",
+      "template": "arrived_facility"
     },
     {
       "wording": "In Transit, Arriving On Time",

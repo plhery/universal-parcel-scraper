@@ -48,7 +48,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "to_next_facility"
     },
     {
       "code": "FPX_D_STPP",
@@ -224,7 +225,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-06",
-      "note": "The destination post's processing centre, in the minute that post scans the parcel's arrival in the country."
+      "note": "The destination post's processing centre, in the minute that post scans the parcel's arrival in the country.",
+      "template": "arrived_facility"
     },
     {
       "code": "FPX_C_SPQS",
@@ -581,7 +583,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Relayed without a code: GOFO's record of the parcel on its way to its facility, beside GOFO's coded copy (810) of the same scan."
+      "note": "Relayed without a code: GOFO's record of the parcel on its way to its facility, beside GOFO's coded copy (810) of the same scan.",
+      "template": "to_next_facility"
     },
     {
       "code": "FPX_O_IRI",
@@ -616,7 +619,7 @@
     {"code": "FPX_M_IT", "wording": "Item has been held in the depot. please contact your local branch", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The same row as results show it, without NZ Post's event code."},
     {"wording": "Redel Item has been sent for redelivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Relayed without a code: NZ Post's depot sending a parcel it held out again, its event code leading the sentence."},
     {"wording": "Item has been sent for redelivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The same row as results show it, without NZ Post's event code."},
-    {"wording": "Cleared customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Relayed without a code, beside the delivering post's own release from customs: the parcel goes on."},
+    {"wording": "Cleared customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Relayed without a code, beside the delivering post's own release from customs: the parcel goes on.", "template": "customs_cleared"},
     {"wording": "Ready for transit to last mile operator", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Relayed without a code, a minute after the clearance warehouse's arrival (FPX_D_AOPC) and before the way to the delivering post (FPX_D_STPP): the parcel goes on."},
     {"code": "FPX_D_FAD", "wording": "Your parcel is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "A Swedish partner's delivery round in English, under the code of Sagawa's round in Japan."},
     {"wording": "Your parcel is on our premises", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed without a code: the same Swedish partner has the parcel at its facility."},

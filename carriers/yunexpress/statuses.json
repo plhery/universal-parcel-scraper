@@ -295,7 +295,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-23",
-      "note": "Relayed from GOFO in the US, as GOFO reads its own scan."
+      "note": "Relayed from GOFO in the US, as GOFO reads its own scan.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Departed GOFO Regional Hub",
@@ -303,7 +304,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "Relayed from GOFO in the US, as GOFO reads its own scan."
+      "note": "Relayed from GOFO in the US, as GOFO reads its own scan.",
+      "template": "departed_facility"
     },
     {
       "wording": "In Transit to Next Facility",
@@ -319,7 +321,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-23",
-      "note": "Relayed from GOFO: loaded for the line haul between its facilities, before its delivery station."
+      "note": "Relayed from GOFO: loaded for the line haul between its facilities, before its delivery station.",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "Arrived at GOFO Delivery Station",
@@ -1245,7 +1248,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Relayed from China Post: handed to the carrier that flies the dispatch."
+      "note": "Relayed from China Post: handed to the carrier that flies the dispatch.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "航空公司接收",

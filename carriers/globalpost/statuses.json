@@ -12,7 +12,7 @@
     {"wording": "Departed from Origin Country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-20"},
     {"wording": "Arrived in Destination Country", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "In Customs", "stage": "customs", "language": "en", "confirmedBy": "portal"},
-    {"wording": "Cleared Customs", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Customs let the parcel go on, so it is moving again."},
+    {"wording": "Cleared Customs", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Customs let the parcel go on, so it is moving again.", "template": "customs_cleared"},
     {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},
     {"wording": "Attempted Delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal"},
     {"wording": "Exception, No Action Required", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "Shown for a final-mile exception that the recipient does not need to act on."},

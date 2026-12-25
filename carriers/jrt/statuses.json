@@ -261,7 +261,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "After the parcel left the operation center, before its flight."
+      "note": "After the parcel left the operation center, before its flight.",
+      "template": "handed_to_airline"
     },
     {
       "wording": "抵达航司已起飞",
@@ -478,7 +479,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
-      "note": "Copied from DHL, beside the destination's code, within a second of DHL's parcel-centre scan on the same wall clock."
+      "note": "Copied from DHL, beside the destination's code, within a second of DHL's parcel-centre scan on the same wall clock.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "the shipment has been processed in the destination parcel center",
@@ -1992,7 +1994,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "GOFO's line haul on the line into the United States: loaded for the trip between its hubs, before its departure from the regional hub; its round comes as its own row."
+      "note": "GOFO's line haul on the line into the United States: loaded for the trip between its hubs, before its departure from the regional hub; its round comes as its own row.",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "Arrived at GOFO Regional Hub",

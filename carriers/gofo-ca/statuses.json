@@ -13,14 +13,16 @@
       "wording": "Arrived at GOFO Regional Hub",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "200",
       "wording": "Loaded on Vehicle",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "loaded_on_vehicle"
     },
     {
       "code": "201",

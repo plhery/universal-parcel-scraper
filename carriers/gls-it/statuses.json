@@ -151,7 +151,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "A depot of the next GLS country dispatched the shipment."
+      "note": "A depot of the next GLS country dispatched the shipment.",
+      "template": "departed_facility"
     },
     {
       "wording": "The parcel has reached the parcel center.",

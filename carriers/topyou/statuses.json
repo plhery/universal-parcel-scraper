@@ -71,7 +71,7 @@
     {"code": "20", "wording": "Handed over for delivery within Russia", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The Russian delivering partner passing the parcel on inside Russia, after it was accepted: a step in transit, not an acceptance."},
     {"code": "20", "wording": "Arrived at the local distribution center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The Russian delivering partner's line, relayed on UTC."},
     {"code": "20", "wording": "Parcel was not picked up", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-07", "note": "The recipient did not collect the parcel from the Pickup parcelshop in time (NOT_PICKED_UP); DPD sends it back to the sender, which its next scan states."},
-    {"wording": "Export customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Export customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "export_customs_cleared"},
     {"wording": "Awaiting international departure", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Departed country/region of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "20", "wording": "Die Sendung wurde im Briefzentrum bearbeitet.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Deutsche Post's sorting at a mail centre, relayed in German on a line it delivers."},
@@ -97,6 +97,7 @@
     {"code": "30", "wording": "Delivered by Hand to Recipient.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_to_recipient", "note": "GOFO Italy's delivery, stated +08:00 on UTC's clock, at the second of its own scan."},
     {"code": "20", "wording": "Almacenado temporalmente", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "CTT Express's label (1700): held at its depot after a failed delivery, until a new round or a return."},
     {"code": "20", "wording": "Almacenado temporalmente, Has rechazado el envío", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "CTT Express's label (1700) and sentence: held at its depot after the recipient refused the parcel."},
-    {"code": "20", "wording": "En devolución, Tu envío está en camino a la dirección del remitente", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "CTT Express's label (2500) and sentence: the parcel goes back to the sender."}
+    {"code": "20", "wording": "En devolución, Tu envío está en camino a la dirección del remitente", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "CTT Express's label (2500) and sentence: the parcel goes back to the sender."},
+    {"wording": "Your order has been shipped from iMile Köln DC Center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "iMile's sentence for one of its German centres.", "template": "departed_facility"}
   ]
 }

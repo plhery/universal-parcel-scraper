@@ -127,7 +127,7 @@
     { "wording": "The recipient was not present. The recipient has been notified.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "recipient_absent" },
     { "wording": "Being delivered.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery" },
     { "wording": "Die Sendung wurde elektronisch angekündigt.", "language": "de", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received" },
-    { "wording": "Die Sendung befindet sich im Weitertransport zu DHL.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "on_the_way" },
+    { "wording": "Die Sendung befindet sich im Weitertransport zu DHL.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "to_delivery_company" },
     { "wording": "Die Sendung wurde vom Absender in der Filiale eingeliefert.", "language": "de", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "dropped_off_shop" },
     { "wording": "Die Sendung wurde vom Absender in die Packstation eingeliefert.", "language": "de", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "dropped_off_locker" },
     { "wording": "Die Sendung wird ins Zielland/Zielgebiet transportiert und dort an die Zustellorganisation übergeben.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "to_destination_country" },

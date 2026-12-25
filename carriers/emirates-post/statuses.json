@@ -39,6 +39,7 @@
     {"code": "CLC9", "wording": "In Transit - Shipment is forwarded to", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The item sent on inside the UAE; the row names no next office."},
     {"code": "CLC0", "wording": "Shipment ready for collection", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_carrier_pickup"},
     {"code": "P-9", "wording": "Shipped to …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_destination_country"},
-    {"code": "P-1", "wording": "Transfer to … Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"}
+    {"code": "P-1", "wording": "Transfer to … Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
+    {"wording": "Product sorting is completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "processed_sorting_center"}
   ]
 }

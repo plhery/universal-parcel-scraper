@@ -404,7 +404,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "The delivering partner's processing centre taking the parcel in, days after the destination's import clearance."
+      "note": "The delivering partner's processing centre taking the parcel in, days after the destination's import clearance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Sorter exit",
@@ -618,7 +619,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
-      "note": "The destination's clearance under way, placed only in the destination country two days after the take-off, with the same Chinese echoed after it."
+      "note": "The destination's clearance under way, placed only in the destination country two days after the take-off, with the same Chinese echoed after it.",
+      "template": "in_customs"
     },
     {
       "wording": "包裹已交付邮局",
@@ -719,7 +721,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "GOFO's hub in the United States after the import clearance, its English written twice."
+      "note": "GOFO's hub in the United States after the import clearance, its English written twice.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Loaded on Vehicle",
@@ -727,7 +730,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "GOFO loading the parcel at that hub, its English written twice."
+      "note": "GOFO loading the parcel at that hub, its English written twice.",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "Departed GOFO Regional Hub",
@@ -735,7 +739,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "GOFO leaving that hub, its English written twice."
+      "note": "GOFO leaving that hub, its English written twice.",
+      "template": "departed_facility"
     },
     {
       "wording": "In Transit to Next Facility",

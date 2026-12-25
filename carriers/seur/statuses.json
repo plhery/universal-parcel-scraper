@@ -78,7 +78,8 @@
       "language": "es",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The pickup made on a pickup reference, before SEUR's origin facility receives the parcel."
+      "note": "The pickup made on a pickup reference, before SEUR's origin facility receives the parcel.",
+      "template": "picked_up"
     },
     {
       "code": "GL001",
@@ -87,7 +88,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
-      "note": "Group RECOGIDA REALIZADA: the courier collected the parcel, hours after confirming the collection (GC002). SX605's wording."
+      "note": "Group RECOGIDA REALIZADA: the courier collected the parcel, hours after confirming the collection (GC002). SX605's wording.",
+      "template": "picked_up"
     },
     {
       "code": "GO008",

@@ -211,7 +211,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-15",
-      "note": "Relayed without a code: SpeedX's scan 57112 on its way to the delivering facility, at the same second as its coded line."
+      "note": "Relayed without a code: SpeedX's scan 57112 on its way to the delivering facility, at the same second as its coded line.",
+      "template": "to_next_facility"
     },
     {
       "wording": "Arrival at destination facility",
@@ -219,7 +220,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-15",
-      "note": "Relayed without a code: SpeedX's scan 57101 at the delivering facility, at the same second as its coded line."
+      "note": "Relayed without a code: SpeedX's scan 57101 at the delivering facility, at the same second as its coded line.",
+      "template": "arrived_facility"
     },
     {
       "wording": "In Transit, Arriving Late",
@@ -415,7 +417,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
-      "note": "Cainiao's order created with the parcel's data, at the minute of WanbExpress's DataReceived; AliExpress sends the same line under CREATE_ORDER_CES."
+      "note": "Cainiao's order created with the parcel's data, at the minute of WanbExpress's DataReceived; AliExpress sends the same line under CREATE_ORDER_CES.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Your shipment has been processed at sorting center and ready for shipping",
@@ -572,7 +575,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "InPost's line on a parcel to the UK, without a code, two days before WanbExpress's sorting centre takes the parcel in."
+      "note": "InPost's line on a parcel to the UK, without a code, two days before WanbExpress's sorting centre takes the parcel in.",
+      "template": "to_delivery_company"
     },
     {
       "wording": "We're expecting your parcel from your sender. We will provide updates here once we receive it",
@@ -867,7 +871,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "Relayed without a code: SpeedX's scan 57102 at a facility after its arrival there, at the same second as its coded line."
+      "note": "Relayed without a code: SpeedX's scan 57102 at a facility after its arrival there, at the same second as its coded line.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "A preferred location was designated as a reception option for this shipment.",
@@ -1099,7 +1104,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-22"
+      "firstSeen": "2026-12-22",
+      "template": "on_the_way"
     },
     {
       "code": "DestinationCountryArrival",

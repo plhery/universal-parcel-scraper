@@ -2850,7 +2850,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A transit hub's departure."
+      "note": "A transit hub's departure.",
+      "template": "departed_facility"
     },
     {
       "wording": "Shipment is under customs review",
