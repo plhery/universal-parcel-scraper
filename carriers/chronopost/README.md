@@ -155,7 +155,8 @@ pickup point, or as the delivery point together with how the parcel is
 collected or the relay's own reference ("Point de proximité"); a delivery point
 alone can be the recipient's home. A post office comes as its name alone. A
 delivered parcel has none, collected there or not. A delivery point no scan says
-how to collect from is the recipient's address (`receiver_address`).
+how to collect from is the recipient's address (`receiver_address`), except the one in the
+sender's announcement: that is the relay chosen for the parcel, named without saying so.
 
 Chronopost's comment on a scan (`Commentaire`), the reason of a return or a delay (`Motif`, `Raison`)
 and a round's kind (`Type de livraison`), unless it is the standard one, follow the scan's label in

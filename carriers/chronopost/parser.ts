@@ -277,8 +277,9 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       otherPoint: isOtherPickupPoint(code, description),
       comment: [...notes].filter(note => note && !description.toLowerCase().includes(note.toLowerCase())).join(', '),
       // A delivery point is a relay only when the scan names how it is collected or the relay's reference. Another
-      // is where the parcel is delivered.
-      address: collection ? '' : deliveryAddress(point),
+      // is where the parcel is delivered, but not the one the sender announces: that is the relay it chose, which only
+      // the scans of the point name as one.
+      address: collection || mapped.stage === 'registered' ? '' : deliveryAddress(point),
       pickup: relay ? relayPoint(relay) : collection && point ? relayPoint(point) : '' };
   });
   // A row dated after the read, such as the sender's announcement dated at the drop-off it plans, is no scan: it is

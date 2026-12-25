@@ -72,8 +72,9 @@ describe('Chronopost direct tracking', () => {
     expect(result.events?.[1]).toMatchObject({ location: 'EXAMPLE DEPOT - DE (depot 0001)', time: '2026-01-04T18:09:18+01:00' });
     expect(result.events?.[5]).toMatchObject({ location: 'EXAMPLE TOWN, FR', stage: 'accepted' });
     expect(result.events?.[6]).toMatchObject({ location: '', stage: 'registered' });
-    // The address it is delivered at, and Chronopost's comments after its labels.
-    expect(result.receiver_address).toBe('SYNTHETIC SHOP\n1 EXAMPLE STREET\n00000 EXAMPLE CITY');
+    // The point the sender announces is a shop, not where the recipient lives.
+    expect(result.receiver_address).toBeUndefined();
+    // Chronopost's comments follow its labels.
     expect(result.events?.map(event => event.description).slice(2, 5)).toEqual([
       "Colis en cours d'acheminement (Acheminé sur une liaison internationale)", "Colis en cours d'acheminement",
       "Tri effectué dans l'agence de départ (Colis pris en charge par Chronopost, en cours d'acheminement)"]);
