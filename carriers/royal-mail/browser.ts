@@ -181,6 +181,41 @@ export async function captureRoyalMailReply(page: Page, url: string, number: str
   }
 }
 
+/**
+ * Answers the consent manager. It withholds hCaptcha's frame unless functional cookies are allowed,
+ * and the tracking application sends nothing without its token: that category alone is allowed.
+ * Until a choice is saved, a page gets three seconds to show the manager's button. The pages after it
+ * keep the choice, so they are only looked at.
+ */
+export function royalMailConsent(page: Page, session: AbortSignal, remainingMs: () => number): () => Promise<void> {
+  const timeout = () => Math.min(10_000, remainingMs());
+  let saved = false;
+  return async () => {
+    const choose = page.locator('#truste-show-consent');
+    if (!saved) await choose.waitFor({ state: 'visible', timeout: Math.min(3_000, remainingMs()) }).catch(() => {});
+    session.throwIfAborted();
+    if (!await choose.isVisible()) return;
+    await choose.click({ timeout: timeout() });
+    const dialog = page.getByRole('dialog', { name: /cookies/i });
+    const functional = page.getByRole('checkbox', { name: 'Functional choice', exact: true });
+    await dialog.locator('label').filter({ has: functional }).waitFor({ state: 'visible', timeout: timeout() });
+    // The dialog saves once every category has a choice, so each switch is set explicitly.
+    for (const toggle of await dialog.locator('label').filter({ has: page.getByRole('checkbox') }).all()) {
+      const box = toggle.getByRole('checkbox');
+      const allow = await toggle.filter({ has: functional }).count() > 0;
+      if (await box.isChecked() === allow) await toggle.click({ timeout: timeout() });
+      await toggle.click({ timeout: timeout() });
+      if (await box.isChecked() !== allow) throw new SchemaError(PROVIDER, "Royal Mail's cookie preferences did not change");
+    }
+    // Saving reloads the document and would clear a number already typed.
+    const reload = page.waitForEvent('domcontentloaded', { timeout: Math.min(4_000, remainingMs()) }).catch(() => {});
+    await dialog.getByRole('button', { name: /^Saves? preferences$/i }).click({ timeout: timeout() });
+    await reload;
+    saved = true;
+    session.throwIfAborted();
+  };
+}
+
 export function fetchRoyalMailInBrowser(number: string, executablePath: string, signal: AbortSignal,
   timeoutMs: number, fullHistory: boolean, proxy: string | null = null, endpoint: string | null = null,
   vision?: RoyalMailVisionContext): Promise<CarrierResult> {
@@ -198,32 +233,7 @@ export function fetchRoyalMailInBrowser(number: string, executablePath: string, 
       recovery = vision ? royalMailVisionRecovery(page, vision, session, remainingMs) : undefined;
       const timeout = () => Math.min(10_000, remainingMs());
       const solvingMs = recovery ? () => remainingMs() - 500 : undefined;
-      // The consent manager withholds hCaptcha's frame unless functional cookies
-      // are allowed, and the tracking application sends nothing without its token.
-      // Allow that category alone.
-      const consent = async () => {
-        const choose = page.locator('#truste-show-consent');
-        await choose.waitFor({ state: 'visible', timeout: Math.min(3_000, remainingMs()) }).catch(() => {});
-        session.throwIfAborted();
-        if (!await choose.isVisible()) return;
-        await choose.click({ timeout: timeout() });
-        const dialog = page.getByRole('dialog', { name: /cookies/i });
-        const functional = page.getByRole('checkbox', { name: 'Functional choice', exact: true });
-        await dialog.locator('label').filter({ has: functional }).waitFor({ state: 'visible', timeout: timeout() });
-        // The dialog saves once every category has a choice, so each switch is set explicitly.
-        for (const toggle of await dialog.locator('label').filter({ has: page.getByRole('checkbox') }).all()) {
-          const box = toggle.getByRole('checkbox');
-          const allow = await toggle.filter({ has: functional }).count() > 0;
-          if (await box.isChecked() === allow) await toggle.click({ timeout: timeout() });
-          await toggle.click({ timeout: timeout() });
-          if (await box.isChecked() !== allow) throw new SchemaError(PROVIDER, "Royal Mail's cookie preferences did not change");
-        }
-        // Saving reloads the document and would clear a number already typed.
-        const reload = page.waitForEvent('domcontentloaded', { timeout: Math.min(4_000, remainingMs()) }).catch(() => {});
-        await dialog.getByRole('button', { name: /^Saves? preferences$/i }).click({ timeout: timeout() });
-        await reload;
-        session.throwIfAborted();
-      };
+      const consent = royalMailConsent(page, session, remainingMs);
       // Ordinary navigation lets the public site initialize its anonymous edge
       // session before the tracking application starts.
       const response = await page.goto(`${ORIGIN}/`, { waitUntil: 'domcontentloaded', timeout: timeout() });
