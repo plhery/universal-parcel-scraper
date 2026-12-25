@@ -132,6 +132,9 @@ describe('SPX Express Brazil HTTP adapter', () => {
     }), DELIVERED);
     expect(at()).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Agência Exemplo\nRua Exemplo, 1, Cidade Exemplo - SP' });
     expect(at({ tracking_code: 'F980', description: 'Pedido entregue' })).toMatchObject({ current_stage: 'delivered', pickup_point: expect.stringContaining('Agência') });
+    // The address as most agencies' come, with the region ahead of it and its empty fields.
+    place.full_address = 'BR Estado Exemplo Cidade Exemplo 20000000 Avenida Exemplo, 1, N/A, , Cidade Exemplo, Estado Exemplo, 20000000';
+    expect(at().pickup_point).toBe('Agência Exemplo\nAvenida Exemplo, 1, Cidade Exemplo, Estado Exemplo, 20000000');
     expect(at({ tracking_code: 'F600' })).not.toHaveProperty('pickup_point');
     expect(at({ tracking_code: 'F680', description: 'Pedido em devolução' })).not.toHaveProperty('pickup_point');
     const left = at({ tracking_code: 'F980', description: 'Pedido entregue' }, { tracking_code: 'F599', description: 'Seu pedido chegou ao último centro logístico: Porto Modelo - RJ' });

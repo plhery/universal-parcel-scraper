@@ -243,8 +243,19 @@ function agency(rows: readonly unknown[], { events = [], current_stage: stage }:
   const row = rows.filter(isRecord).filter((scan) => scan.tracking_code === AT_AGENCY)
     .sort((a, b) => Number(b.actual_time) - Number(a.actual_time))[0];
   const place = isRecord(row?.current_location) ? row.current_location : {};
-  const point = [clean(text(place, 'location_name'), 120), clean(text(place, 'full_address'), 300)].filter(Boolean).join('\n');
+  const point = [clean(text(place, 'location_name'), 120), agencyAddress(clean(text(place, 'full_address'), 300))].filter(Boolean).join('\n');
   return point ? { pickup_point: point } : {};
+}
+
+/**
+ * An agency's address without what the reply sets before and into it: the country, state, town and postcode it ends with,
+ * and its empty fields, "BR Rio de Janeiro Exemplo 20000000 Rua Exemplo, 1, N/A, , Exemplo, Rio de Janeiro, 20000000".
+ */
+function agencyAddress(text: string): string {
+  const parts = text.split(',').map((part) => part.trim()).filter((part) => part && !/^n\/a$/i.test(part));
+  const postcode = parts.at(-1) ?? '';
+  if (/^\d{8}$/.test(postcode)) parts[0] = parts[0]!.replace(new RegExp(`^BR .{1,120}? ${postcode} (?=\\S)`), '');
+  return parts.join(', ');
 }
 
 /** The result for a history's scans, each once and newest first, with who took a delivered parcel. */
