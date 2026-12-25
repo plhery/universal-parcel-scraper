@@ -62,9 +62,9 @@ it('opens a guest session on Virgin Australia’s portal and reads a waybill to 
 it('gives a booking made at the airline’s office no place, on that office’s clock', async () => {
   const result = dateLocalClocks('virgin-australia-cargo', await tracker(answer(MOVING, false)).track({ number: WAYBILL }));
   const [rebooked, departed] = result.events!;
-  expect(rebooked).toMatchObject({ description: 'Booked for VA0802, VA0801', local_time: '2026-03-10T13:32:10', time: '2026-03-10T13:32:10+11:00' });
+  expect(rebooked).toMatchObject({ description: 'Booked for VA0802, VA0801', local_time: '2026-03-10T13:32:10', time: '2026-03-10T13:32:10+11:00',
+    stage: 'in_transit', stage_source: 'none' });
   expect(rebooked).not.toHaveProperty('location');
-  expect(rebooked).not.toHaveProperty('stage');
   expect(departed).toMatchObject({ description: 'Departed on VA0802', location: 'MEL', stage: 'in_transit' });
   // Brisbane keeps no summer time, an hour behind the office that booked the goods from Sydney.
   expect(result.events!.at(-2)).toMatchObject({ description: 'Executed', location: 'BNE', time: '2026-03-10T05:01:58+10:00' });

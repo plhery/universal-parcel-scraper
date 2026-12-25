@@ -86,7 +86,7 @@ it('reads a shipment still on its way by its newest staged activity', () => {
   }), withoutRows(row => row.event === 'DLV' || row.event === 'RCF' || row.event === 'ARR'), waybill);
   expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Booked for CI5239, CI0721' });
   // A booking after the goods moved keeps the stage before it; the first booking registers the waybill.
-  expect(result.events?.[0]).not.toHaveProperty('stage');
+  expect(result.events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
   expect(result.events?.at(-1)).toMatchObject({ provider_code: 'BKD', stage: 'registered' });
 });
 
