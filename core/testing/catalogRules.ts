@@ -77,17 +77,22 @@ export interface CarrierRule {
   readonly rule: DetectionRule;
 }
 
-export const RULES: CarrierRule[] = carrierFolders().flatMap((carrier) => {
+export const RULES: readonly CarrierRule[] = carrierFolders().flatMap((carrier) => {
   const definition = JSON.parse(
     readFileSync(path.join(CARRIERS_DIRECTORY, carrier, 'carrier.json'), 'utf8'),
   ) as { detection?: DetectionRule[] };
   return (definition.detection ?? []).filter((rule) => !rule.namedOnly).map((rule) => ({ carrier, rule }));
 });
 
-/** The engine's own gate, rule by rule: pattern first, then the checksum. */
-function ruleMatches(rule: DetectionRule, value: string, raw: string): boolean {
-  if (!new RegExp(rule.pattern).test(value)) return false;
-  if (rule.rawPattern && !new RegExp(rule.rawPattern).test(raw.trim().toUpperCase())) return false;
+/** The rules with their patterns compiled, once for all the numbers. */
+const COMPILED = RULES.map((carrierRule) => ({
+  carrierRule,
+  pattern: new RegExp(carrierRule.rule.pattern),
+  rawPattern: carrierRule.rule.rawPattern ? new RegExp(carrierRule.rule.rawPattern) : undefined,
+}));
+
+/** The checksum a rule asks for beside its pattern. */
+function passesChecksum(rule: DetectionRule, value: string): boolean {
   if (rule.checksum === 's10') return isValidS10TrackingNumber(value);
   if (rule.checksum === 'mondial-relay') return isValidMondialRelayBarcode(value);
   if (rule.checksum === 'hermes') return isValidHermesParcelNumber(value);
@@ -132,9 +137,21 @@ function ruleMatches(rule: DetectionRule, value: string, raw: string): boolean {
   return true;
 }
 
-export function matchingRules(input: string): CarrierRule[] {
+/** What each number matched: the sweep asks about the same ones in several tests. */
+const matched = new Map<string, readonly CarrierRule[]>();
+
+/** The engine's own gate, rule by rule: pattern first, then the checksum. */
+export function matchingRules(input: string): readonly CarrierRule[] {
+  const known = matched.get(input);
+  if (known) return known;
   const value = normalizeTrackingNumber(input);
-  return RULES.filter(({ rule }) => ruleMatches(rule, value, input));
+  const raw = input.trim().toUpperCase();
+  const rules = COMPILED
+    .filter(({ carrierRule: { rule }, pattern, rawPattern }) =>
+      pattern.test(value) && (!rawPattern || rawPattern.test(raw)) && passesChecksum(rule, value))
+    .map(({ carrierRule }) => carrierRule);
+  matched.set(input, rules);
+  return rules;
 }
 
 /** Carriers with at least one matching rule, in catalog order. */
