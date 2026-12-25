@@ -160,7 +160,9 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const description = details && details !== label && !/[:：]$/.test(details) ? `${label} (${details})` : label;
     const region = clean(cells.eq(4).text(), 100);
     const office = clean(cells.eq(3).text(), 150);
-    const location = [office, region, clean(postalCode.text(), 20)].filter(Boolean).join(', ');
+    // The portal writes the kind of office onto its name: "EXAMPLEpostoffice".
+    const place = office.replace(/(?<=[A-Z])(post|branch)office\b/g, ' $1 office');
+    const location = [place, region, clean(postalCode.text(), 20)].filter(Boolean).join(', ');
     const time = eventInstant(localTime, region, office);
     const status = japanPostStatus(label);
     // The host treats `time` as an instant and applies the catalog's timezone

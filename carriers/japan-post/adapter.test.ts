@@ -76,6 +76,14 @@ describe('Japan Post result projection', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|60 size/);
   });
 
+  it('sets the kind of office apart from the name the portal writes it onto', () => {
+    const $ = load(fixture('domestic'));
+    const row = $('table[summary="履歴情報"] tr').eq(-2).children('td');
+    row.eq(3).text('EXAMPLEpostoffice COUNTERbranchoffice');
+    expect(parse($.html(), '000000000005').events?.[0]!.location)
+      .toBe('EXAMPLE post office COUNTER branch office, HOKKAIDO, 000-0000');
+  });
+
   it('shows what the details column adds after the label, which alone gives the stage', () => {
     const $ = load(fixture('domestic'));
     const row = $('table[summary="履歴情報"] tr').eq(-2).children('td');
