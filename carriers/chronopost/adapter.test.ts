@@ -718,6 +718,12 @@ describe('Chronopost direct tracking', () => {
     const kept = parseChronopostTrackingXml(history(prepared, round, received, available, heldLater), number);
     expect(kept).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
     expect(kept.events?.[0]).toMatchObject({ provider_code: 'IP', stage: 'ready_for_pickup', stage_source: 'none' });
+    // With a comment that a point will get the parcel within 24 hours, the round is over; the point's arrival scan stays.
+    const comment = { Commentaire: 'Votre colis sera déposé dans un point de proximité dans un délai de 24h.' };
+    const toCome = scan('IP', '2026-06-27T10:30:37+02:00', 'Colis en instance au point de retrait', comment);
+    expect(parseChronopostTrackingXml(history(prepared, round, toCome), number)).toMatchObject({
+      current_stage: 'in_transit', current_stage_source: 'carrier_map', events: [{ stage: 'in_transit' }, { stage: 'out_for_delivery' }, {}] });
+    expect(parseChronopostTrackingXml(history(prepared, round, received, available, toCome), number)).toMatchObject({ current_stage: 'ready_for_pickup' });
   });
 
   it("reads a pickup point's scan at another point than planned, before the parcel moves, as the sender's drop-off", () => {
