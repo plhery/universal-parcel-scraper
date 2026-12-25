@@ -13,9 +13,9 @@ tracking page makes. Select the carrier explicitly.
 2. `retry`: the same read once more after a network failure or a hang.
 
 - The shipment in the reply must be the number asked.
-- An unknown number is HTTP 500 with a description asking for a valid AWB, which is read as not
-  found; the tracking page also reads an empty list as not found. Another 500, a 404 or a
-  reply that is not JSON is a failure, never a missing shipment.
+- An unknown number is HTTP 404 with the status `NOT_FOUND` and the number asked, or HTTP 500
+  with a description asking for a valid AWB; the tracking page also reads an empty list as not
+  found. Another 404 or 500, or a reply that is not JSON, is a failure, never a missing shipment.
 
 ## Notes
 

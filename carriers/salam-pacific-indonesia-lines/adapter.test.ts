@@ -57,6 +57,11 @@ it('distinguishes an exact empty result and rejects an unrelated container', () 
     .toMatchObject({ kind: 'indeterminate', message: 'SPIL returned a voyage of a different container' });
 });
 
+it('reads its firewall’s refusal, which comes with HTTP 200, as a challenge', () => {
+  expect(failure('<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: 0</body></html>'))
+    .toMatchObject({ kind: 'challenge' });
+});
+
 it('rejects a changed table, an unknown label and an invalid date', () => {
   for (const body of [
     voyage.replace('copyData(', 'copyRows('),

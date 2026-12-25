@@ -1,17 +1,17 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { CARRIER, EXLINE_MAX_BYTES, normalizeExlineNumber, parseExline, PROVIDER, readExlineError } from './parser.js';
+import { CARRIER, EXLINE_MAX_BYTES, isExlineUnknown, normalizeExlineNumber, parseExline, PROVIDER, readExlineError } from './parser.js';
 
 /** The lookup the tracking page on exline.kz makes for the number in its address or form. */
 export const EXLINE_API = 'https://apiv1.exline.kz/api/v1/track/detail';
 const REDIRECTS = [301, 302, 303, 307, 308];
-// The tracker answers an unknown number in an error body: a missing route is not a missing parcel.
-const GONE = [404, 405, 410];
+// The tracker answers an unknown number in an error body, with 404 or 502: a missing route is not a missing parcel.
+const GONE = [405, 410];
 // The API's own check of the request, which a ten-digit number passes.
 const REJECTED = [400, 422];
 // Bot checks a CDN or firewall could put in place of the reply.
@@ -37,11 +37,15 @@ export class ExlineTracker {
         'User-Agent': userAgentOf(this.options.userAgent),
       }, body: JSON.stringify({ orderno: number }) }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
         maxBytes: EXLINE_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher,
-        allowHttpStatuses: [...REDIRECTS, ...GONE, ...REJECTED, 403, 502] });
+        allowHttpStatuses: [...REDIRECTS, ...GONE, ...REJECTED, 403, 404, 502] });
       const status = response.status;
       if (REDIRECTS.includes(status) || GONE.includes(status)) throw new TransportError(PROVIDER, 'Exline tracking lookup is unavailable', { status });
       if (status === 403) throw new ChallengeError(PROVIDER, 'Exline refused the lookup', { status });
       const body = decodeText(bytes).replace(/^\uFEFF/, '').trim();
+      if (status === 404) {
+        if (isExlineUnknown(body)) throw new NotFoundError(PROVIDER);
+        throw new TransportError(PROVIDER, 'Exline tracking lookup is unavailable', { status });
+      }
       if (REJECTED.includes(status)) throw new SchemaError(PROVIDER, 'Exline rejected the lookup request', { status });
       if (status === 502) {
         // MeaSoft's answer without an order comes as a JSON error; a gateway page is a failure.

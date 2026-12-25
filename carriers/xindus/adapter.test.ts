@@ -110,6 +110,10 @@ describe('Xindus tracking', () => {
     await expect(limited.track.track({ number: 'X000570999' })).rejects.toMatchObject({ kind: 'rate_limited' });
     const moved = tracker(() => new Response('Not Found', { status: 404 }));
     await expect(moved.track.track({ number: 'X000570999' })).rejects.toMatchObject({ kind: 'transport' });
+    // The 404 that repeats the number is the tracker's answer; for another number, or without one, it is not.
+    const missing = tracker(() => new Response('{"status":"NOT_FOUND","scan_code":"X099999991","message":"shipment not found"}', { status: 404 }));
+    await expect(missing.track.track({ number: 'X099999991' })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(missing.track.track({ number: 'X000570999' })).rejects.toMatchObject({ kind: 'transport' });
     await expect(found.track.track({ number: 'X' })).rejects.toMatchObject({ kind: 'invalid_input' });
   });
 });

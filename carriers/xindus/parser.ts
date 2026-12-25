@@ -42,6 +42,16 @@ function json(body: string, httpStatus: number): unknown {
   }
 }
 
+/** Whether a 404's body is the tracker's own answer for the number asked, which it repeats; a missing route has another body. */
+export function isXindusUnknown(body: string, number: string): boolean {
+  try {
+    const reply: unknown = JSON.parse(body);
+    return isRecord(reply) && reply.status === 'NOT_FOUND' && normalizeTrackingNumber(clean(reply.scan_code, 64)) === number;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * A scan's instant: the wall clock in `date` read in the zone Xindus states beside it in
  * `timezone`. A clock the zone repeats when its clocks go back reads as its first occurrence.
@@ -108,8 +118,8 @@ function plannedDay(shipment: Record<string, unknown>, newest: string): string |
  * The reply of `shipment-tracking/shipment?scancode={number}`, the lookup Xindus's tracking page
  * makes. A known shipment is HTTP 200 with one entry in `data`: the shipment's status, and its
  * boxes, each with the carrier that delivers it in the destination country and its scans. A
- * number Xindus has no shipment for is HTTP 500 with a description asking for a valid AWB; the
- * page also reads an empty `data` as not found.
+ * number Xindus has no shipment for is HTTP 404 with the number, which the adapter reads, or HTTP
+ * 500 with a description asking for a valid AWB; the page also reads an empty `data` as not found.
  */
 export function parseXindus(body: string, number: string, httpStatus: number): CarrierResult {
   const reply = json(body, httpStatus);

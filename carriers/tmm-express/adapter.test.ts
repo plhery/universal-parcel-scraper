@@ -138,6 +138,17 @@ describe('TMM Express HTTP adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('reads the information table that says there is no such shipment as not found, bound to the number', () => {
+    const table = `<table class="common_information"><tr><th colspan="2" class="label-td"><p class="common_title">Common information</p></tr>
+      <tr><td class="label-td">AWB number</td><td id="awbnum">${UNKNOWN}</td></tr>
+      <tr><td colspan="2" class="label-td">Shipment with such number does not exist or was not transferred to TMM Express</td><tr></table>`;
+    const answer = page('not-found').replace(/<div class="messages notice">[\s\S]*?<\/div>/, table);
+    expect(() => parseTmmExpress(answer, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseTmmExpress(answer, '0000000009'))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'TMM Express answered for another number' }));
+    expect(() => parseTmmExpress(answer.replace('does not exist', 'is being read'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('binds the page to the whole number asked', () => {
     expect(() => parseTmmExpress(page('in-transit'), '0000000004'))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'TMM Express answered for another number' }));

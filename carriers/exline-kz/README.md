@@ -13,9 +13,10 @@ lookup its tracking page makes.
 - The backend relays the tracking of MeaSoft, the courier software Exline runs on. A found order
   comes with HTTP 200: its number, current status, status history, weight and planned delivery
   day. The order must name the whole requested number.
-- An unknown number comes with HTTP 502 and the error `MEASOFT_ERROR`, whose detail says
-  MeaSoft's reply has no order. That is a missing parcel. Any other error, or a gateway page, is
-  inconclusive. A 403 or a firewall page is a challenge. A 404 or a redirect is a moved route.
+- An unknown number comes with HTTP 404 and the error `PARCEL_NOT_FOUND`, or with HTTP 502 and
+  the error `MEASOFT_ERROR`, whose detail says MeaSoft's reply has no order. That is a missing
+  parcel. Any other error, or a gateway page, is inconclusive. A 403 or a firewall page is a
+  challenge. Another 404 or a redirect is a moved route.
 - Recognition makes the same request. No detection rule offers Exline, so preflight does not
   ask it.
 

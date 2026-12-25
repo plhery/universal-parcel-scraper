@@ -31,6 +31,7 @@
   "data[].status_info.code": "The status in a shorter code; the full one is read.",
   "data[].status_name": "The status in fewer words than the description that is read.",
   "data[].tracking_url": "The delivering carrier's tracking page; the box's own link is read.",
+  "message": "The 404's answer in words; its status and number are read.",
   "http_status": "The HTTP status, written in the reply again.",
   "xindus_error_code": "One code Xindus gives every error; the description tells them apart."
 }

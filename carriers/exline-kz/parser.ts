@@ -131,6 +131,16 @@ function people(data: Record<string, unknown>, stage: Stage | undefined, events:
   };
 }
 
+/** Whether a 404's body is the lookup's own answer for a number it has no parcel under; a missing route has another body. */
+export function isExlineUnknown(body: string): boolean {
+  try {
+    const payload: unknown = JSON.parse(body);
+    return isRecord(payload) && isRecord(payload.error) && payload.error.code === 'PARCEL_NOT_FOUND';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The error body of the tracker's lookup, which comes with HTTP 502. MeaSoft
  * answering without an order is the page's "not found"; any other error is a

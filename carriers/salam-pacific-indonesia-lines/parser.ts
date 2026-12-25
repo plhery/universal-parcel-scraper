@@ -41,7 +41,7 @@ function voyages(script: string): JsonObject[] {
 }
 
 export function parseTracking(body: string, number: string): CarrierResult {
-  if (/cf-chl|_Incapsula_Resource|<title>\s*(?:Just a moment|Access Denied|Security Check)/i.test(body)) {
+  if (/cf-chl|_Incapsula_Resource|<title>\s*(?:Just a moment|Access Denied|Request Rejected|Security Check)|The requested URL was rejected/i.test(body)) {
     throw new ChallengeError(provider, 'SPIL requires verification');
   }
   const $ = load(body);

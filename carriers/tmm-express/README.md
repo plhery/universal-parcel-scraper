@@ -16,7 +16,9 @@ its tracker's own page.
 - The page also carries the consignment as base64 XML for its download button. The adapter reads
   the scans from it, because only the XML has each scan's status code.
 - The Common information table and the XML must both echo the number asked.
-- A page without a consignment is not found only when Drupal's notice above it repeats the
+- A number the tracker has nothing for has its Common information table with the number and
+  `Shipment with such number does not exist or was not transferred to TMM Express`.
+- A page without that table is not found only when Drupal's notice above it repeats the
   number asked and says nothing was found, as the tracker's Ukrainian notice
   `за запитом -{number} інформація не знайдена` does. The English page can show it in English or
   in the site's Russian source wording, as it does its buttons. Any other notice is

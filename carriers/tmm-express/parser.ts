@@ -20,6 +20,8 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied)|_c
 // The notice for a number the tracker holds nothing for, in English or in the
 // site's Russian or Ukrainian: "за запитом -{number} інформація не знайдена".
 const NOT_FOUND = /\bnot\s+found\b|не\s+знайден|не\s+найден/i;
+// What the Common information table says under a number the tracker has no consignment for.
+const UNKNOWN_ROW = /^Shipment with such number does not exist or was not transferred to TMM Express$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^(\d{1,2}):(\d{2}):(\d{2})$/;
 const MAX_ROWS = 300;
@@ -150,6 +152,9 @@ export function parseTmmExpress(html: string, raw: string): CarrierResult {
   if (clean(echoed.text(), 64) !== number) throw new IndeterminateError(PROVIDER, 'TMM Express answered for another number');
 
   const data = $('input[name="xmltosave[0]"]');
+  if (!data.length && tables.find('td.label-td').toArray().some((cell) => UNKNOWN_ROW.test(clean($(cell).text(), 200)))) {
+    throw new NotFoundError(PROVIDER);
+  }
   if (data.length !== 1 || $('input[name="xmltosave[1]"]').length) {
     throw new SchemaError(PROVIDER, 'TMM Express returned a consignment without its data');
   }

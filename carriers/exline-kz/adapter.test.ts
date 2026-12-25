@@ -189,6 +189,16 @@ describe('Exline tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it('reads a 404 that says the parcel was not found as an unknown number, and any other 404 as a moved route', async () => {
+    const answer = (body: string) => carrier(vi.fn<typeof fetch>().mockImplementation(async () => reply(body, 404)));
+    const unknown = JSON.stringify({ error: { code: 'PARCEL_NOT_FOUND', message: 'Посылка не найдена', trace_id: '0' }, ctx: {} });
+    await expect(answer(unknown).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(answer(unknown).recognize!(IN_TRANSIT)).resolves.toEqual({ known: false });
+    for (const body of ['{"detail":"Not Found"}', '<html><title>404 Not Found</title></html>', '', 'null']) {
+      await expect(answer(body).track({ number: IN_TRANSIT }), body).rejects.toMatchObject({ kind: 'transport', status: 404 });
+    }
+  });
+
   it('keeps a rate limit with its retry window', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('', { status: 429, headers: { 'Retry-After': '30' } }));
     await expect(carrier(fetcher).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 30_000 });
