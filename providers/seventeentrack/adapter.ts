@@ -1123,12 +1123,22 @@ const ARRIVED_THERE = /\barriv(?:e|ed|ing) (?:in|at) (?:the )?(?:destination cou
 // The arrival at its airport tells it in the United States alone: a flight to the Netherlands can carry parcels for all of Europe.
 const ARRIVED_AT_AIRPORT = /\barriv(?:e|ed) at (?:the )?destination international airport\b/i;
 
-/** The country a forwarder's arrival scans place the destination in ("Arrive in the destination country", NL), where they agree. */
+// Countries a line's parcels reach by road from its hub in another of them.
+const EUROPE: ReadonlySet<string> = new Set(['AT', 'BE', 'BG', 'CH', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU',
+  'LV', 'NL', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']);
+
+/**
+ * The country a forwarder's arrival scans place the destination in ("Arrive in the destination country", NL), where they
+ * agree. Of scans newest first: a line writes it at its European hub too, and a later scan in another country there says so.
+ */
 function arrivedIn(events: readonly CarrierEvent[]): string | null {
-  const countries = new Set(events.filter(({ description, location }) => /^[A-Z]{2}$/.test(location ?? '')
-    && (ARRIVED_THERE.test(description ?? '') || (location === 'US' && ARRIVED_AT_AIRPORT.test(description ?? ''))))
-    .map(({ location }) => location!));
-  return countries.size === 1 ? [...countries][0]! : null;
+  const arrived = ({ description, location }: CarrierEvent) => /^[A-Z]{2}$/.test(location ?? '')
+    && (ARRIVED_THERE.test(description ?? '') || (location === 'US' && ARRIVED_AT_AIRPORT.test(description ?? '')));
+  const countries = new Set(events.filter(arrived).map(({ location }) => location!));
+  const [country] = countries;
+  if (!country || countries.size > 1) return null;
+  const later = events.slice(0, events.map(arrived).lastIndexOf(true)).map(({ location }) => /(?:^|, ?)([A-Z]{2})$/.exec(location ?? '')?.[1] ?? '');
+  return EUROPE.has(country) && later.some((there) => there !== country && EUROPE.has(there)) ? null : country;
 }
 
 /** Where the parcel goes, its weight and its service, where the carrier's page gave them to 17TRACK. */
