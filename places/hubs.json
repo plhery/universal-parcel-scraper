@@ -359,5 +359,6 @@
   { "country": "GB", "names": ["Slaithwaite"], "town": "Slaithwaite", "latitude": 53.624, "longitude": -1.879, "source": "https://www.openstreetmap.org/node/29796270" },
   { "country": "GB", "names": ["Coombs Wood"], "town": "Halesowen", "site": "Coombs Wood", "latitude": 52.468, "longitude": -2.044, "source": "https://www.openstreetmap.org/node/8357399733" },
   { "country": "SE", "names": ["Jaerfaella"], "town": "Järfälla", "latitude": 59.42, "longitude": 17.829, "source": "https://www.openstreetmap.org/relation/398022" },
-  { "country": "PL", "names": ["Pruszcz Gd."], "town": "Pruszcz Gdański", "latitude": 54.261, "longitude": 18.646, "source": "https://www.openstreetmap.org/relation/3174473" }
+  { "country": "PL", "names": ["Pruszcz Gd."], "town": "Pruszcz Gdański", "latitude": 54.261, "longitude": 18.646, "source": "https://www.openstreetmap.org/relation/3174473" },
+  { "country": "US", "names": ["LAR"], "carriers": ["jiayou"], "source": "https://www.geonames.org/6252001" }
 ]
