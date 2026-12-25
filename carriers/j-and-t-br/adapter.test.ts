@@ -257,9 +257,9 @@ describe('J&T Brazil guest history', () => {
     }
     const d = fixture(); d.data[0].details[0].code = 999;
     expect(parseJAndTBr(d, NUMBER).events![0]!.stage).toBeUndefined();
-    // Worded like the transfers 50 and 90, but before the collection: a record of the shipment.
+    // Worded like the transfers 50 and 90: the intake at a J&T point, before the courier's collection.
     d.data[0].details[0].code = 210;
-    expect(parseJAndTBr(d, NUMBER).events![0]!.stage).toBe('registered');
+    expect(parseJAndTBr(d, NUMBER).events![0]!.stage).toBe('accepted');
     // J&T's return scan, worded the same.
     d.data[0].details[0].code = 172;
     expect(parseJAndTBr(d, NUMBER).events![0]!.stage).toBe('exception');

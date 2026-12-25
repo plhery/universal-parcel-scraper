@@ -3,11 +3,11 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 const STAGES: Readonly<Record<string, Stage>> = {
   // 110, 172 and 210 are worded "Em transferencia" like 50 and 90. 110 is J&T's problem scan (问题件扫描): its page line
-  // states the problem (PROBLEM_LINES). 172 is J&T's return scan, which sends the parcel back to its sender. 210 came
-  // hours to a day before the collection scan, 10, so J&T did not have the parcel yet: a record of the shipment, as
-  // transit once a scan moved it. 608, worded the same, is J&T's pre-clearance scan (清关前) of a parcel from abroad:
+  // states the problem (PROBLEM_LINES). 172 is J&T's return scan, which sends the parcel back to its sender. 210 is
+  // the intake of a parcel handed in at a J&T point (寄件入库扫描), hours before the courier collects it there, 10.
+  // 608, worded the same, is J&T's pre-clearance scan (清关前) of a parcel from abroad:
   // its line tells which step (CUSTOMS_LINES).
-  '10': 'accepted', '50': 'in_transit', '90': 'in_transit', '92': 'in_transit', '110': 'exception', '172': 'exception', '210': 'registered',
+  '10': 'accepted', '50': 'in_transit', '90': 'in_transit', '92': 'in_transit', '110': 'exception', '172': 'exception', '210': 'accepted',
   '608': 'customs',
   // The load collected from the airline in Brazil, before 680.
   '612': 'in_transit',

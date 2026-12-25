@@ -48,10 +48,11 @@ failed collection, a problem in transfer or one on the way back as an exception.
 city in full-width brackets or spells J&T's label with dots and its Chinese name, read in words
 without the name. A later scan moves the parcel on, and the problem stays in its history, except a
 failed collection before the courier collected the parcel: the parcel was still its sender's, so it
-reads registered. Code 608 is its pre-clearance scan of a parcel from abroad, also worded "Em
-transferencia": its line, kept, says whether it is the destination's pre-alert, read as transit, or a
-customs step. Staff codes, signature images and proof-of-delivery links are omitted. The browser
-helper leaves the reply's recipient fields and remarks out.
+reads registered. Code 210 is the intake of a parcel handed in at a J&T point, hours before the
+courier collects it there, so it reads as received. Code 608 is its pre-clearance scan of a parcel
+from abroad, also worded "Em transferencia": its line, kept, says whether it is the destination's
+pre-alert, read as transit, or a customs step. Staff codes, signature images and proof-of-delivery
+links are omitted. The browser helper leaves the reply's recipient fields and remarks out.
 
 ## Numbers
 
