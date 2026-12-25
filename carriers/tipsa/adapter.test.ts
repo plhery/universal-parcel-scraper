@@ -101,6 +101,15 @@ describe('TIPSA shipment page', () => {
     for (const remark of ['', '.', '123', 'Llamar al 000 000 000']) expect(page(remark, ' ')).not.toHaveProperty('delivery_note');
   });
 
+  it('tells Spain and Portugal by the recipient\'s postcode, not the agency\'s', () => {
+    const bound = (postcode: string) => parseTipsaDetail(DETAIL.replace('>99999 </div>', `>${postcode} </div>`), NUMBER);
+    expect(bound('28999')).toMatchObject({ receiver_address: 'CALLE EJ*****\n28999 VILLA EJEMPLO', destination_country: 'ES' });
+    expect(bound('09999').destination_country).toBe('ES');
+    // Portugal's four digits behind a 6.
+    expect(bound('64999').destination_country).toBe('PT');
+    for (const postcode of ['', '99999', '00999', '53999', '60999', '4999']) expect(bound(postcode)).not.toHaveProperty('destination_country');
+  });
+
   it('declares the destination agency read as a gap, since its stage comes from the scans before it', () => {
     expect(statusMapAnswer({ carrier: 'tipsa', description: 'LECTURA EN AGENCIA DESTINO EXAMPLE' }).kind).toBe('intentional_gap');
     expect(statusMapAnswer({ carrier: 'tipsa', description: 'TRANSITO' })).toEqual({ kind: 'mapped', stage: 'in_transit' });

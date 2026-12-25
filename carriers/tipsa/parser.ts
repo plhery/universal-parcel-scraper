@@ -11,6 +11,8 @@ const PROVIDER = 'TIPSA';
 const DETAIL_ORIGIN = 'https://dinapaqweb.tipsa-dinapaq.com';
 const DETAIL_PATH = '/dinapaqweb/detalle_envio.php';
 const SERVICE = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
+/** TIPSA's five digits for the recipient's postcode, by country: Portugal's four stand behind a 6, above Spain's last province. */
+const POSTCODES: readonly (readonly [string, RegExp])[] = [['ES', /^(?:0[1-9]|[1-4]\d|5[0-2])\d{3}$/], ['PT', /^6[1-9]\d{3}$/]];
 const MAX_ROWS = 500;
 export const TIPSA_ZONE = 'Europe/Madrid';
 // A hub read names its hub: "LECTURA EN HUB BAILEN".
@@ -144,7 +146,9 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
   const sender = general('Remitente');
   const kilos = general('Kilos');
   const receiver = general('Destinatario');
-  const address = lines(general('Dirección Destino'), general('Código postal'), general('Población Destino'));
+  const postcode = general('Código postal');
+  const address = lines(general('Dirección Destino'), postcode, general('Población Destino'));
+  const destination = POSTCODES.find(([, shape]) => shape.test(postcode))?.[0];
   const weight = /^\d{1,6}(?:[.,]\d{1,3})?$/.test(kilos) ? Number(kilos.replace(',', '.')) : 0;
   // Newest first, as the page lists them; rows of one minute keep the page's order.
   events.sort((left, right) => Date.parse(right.time) - Date.parse(left.time));
@@ -199,6 +203,7 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
     ...(sender && !sender.includes('*') ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(note ? { delivery_note: note } : {}),
     ...(delivery ? { delivered_at: delivery.time } : {}),
