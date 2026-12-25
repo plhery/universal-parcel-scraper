@@ -1440,6 +1440,9 @@ describe('placesForEvents', () => {
       expect(scans([['MAD', 'in_transit', '2026-01-05T09:00:00Z'], ['EZE', 'in_transit', '2026-01-05T10:00:00Z'], [country, 'in_transit', '2026-01-07T10:00:00Z']], 'AR')[1],
         country).toBe('Ezeiza, AR');
     }
+    // Two countries named alone aren't one town, so a hub between them stays though its country comes again.
+    expect(scans([['Hong Kong', 'in_transit', '2026-01-05T09:00:00Z'], ['HK', 'in_transit', '2026-01-05T10:00:00Z'], ['Frankfurt', 'in_transit', '2026-01-06T10:00:00Z'],
+      ['PL', 'in_transit', '2026-01-07T10:00:00Z'], ['Frankfurt', 'in_transit', '2026-01-08T10:00:00Z']], 'PL')[2]).toBe('Frankfurt, DE');
     // Without a time that says so, nothing is away.
     expect(scans([['Leipzig, Germany', 'in_transit', '2026-01-05T20:00:00'], ['Mexico City, Mexico', 'in_transit', '2026-01-05T22:00:00'],
       ['Leipzig, Germany', 'in_transit', '2026-01-06T01:00:00']], 'MX')).toEqual(['Leipzig, DE', 'Mexico City, MX', 'Leipzig, DE']);

@@ -545,12 +545,17 @@ function detours(places: readonly (EventPlace | null)[], handled: readonly numbe
     || apart(one, other) <= PLANE_KMH * (Math.abs(at[other]! - at[one]!) / 3_600_000 + CLOCK_SLACK_HOURS);
   // Each leg can fit by the two hours a clock may be off while the way there and back does not: one scan has one clock.
   const back = new Set<number>();
+  // Two countries named alone, which `apart` can't tell apart, are one town only when they are the same.
+  const sameTown = (one: number, other: number) => {
+    const [from, to] = [places[handled[one]!]!, places[handled[other]!]!];
+    return apart(one, other) <= SAME_TOWN_KM && (from.country === to.country || from.precision === 'city' || to.precision === 'city');
+  };
   handled.forEach((scan, index) => {
     if (places[scan]!.country === places[handled[0]!]!.country) return;
     const far = (other: number) => !back.has(other) && apart(index, other) > AWAY_DETOUR_KM;
     const around = [...handled.keys()].filter(far);
     const [before, after] = [around.filter((other) => other < index).at(-1), around.find((other) => other > index)];
-    if (before === undefined || after === undefined || at[before] === null || at[after] === null || apart(before, after) > SAME_TOWN_KM) return;
+    if (before === undefined || after === undefined || at[before] === null || at[after] === null || !sameTown(before, after)) return;
     const time = at[after]! - at[before]!;
     const { country } = places[scan]!;
     const filed = before === index - 1 && after === index + 1 && time <= FILED_AHEAD_MS && apart(before, index) > FLIGHT_KM
