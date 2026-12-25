@@ -15,7 +15,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
-import { roundCourierFields, sinceLastMove } from '../../core/result/courier.js';
+import { roundCourierFields, sinceLastRound } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/result/planned.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -695,7 +695,7 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
   }
   // The steps held back, the earliest first, each once.
   held.sort((a, b) => (a.clock === b.clock ? b.index - a.index : a.clock < b.clock ? -1 : 1));
-  const signer = unique.slice(0, sinceLastMove(events).length).find((entry, index) => entry.signer && events[index]!.stage === 'delivered')?.signer ?? '';
+  const signer = unique.slice(0, sinceLastRound(events).length).find((entry, index) => entry.signer && events[index]!.stage === 'delivered')?.signer ?? '';
   return { events: events.slice(0, MAX_EVENTS), truncated: events.length > MAX_EVENTS, ahead: [...ahead], signer,
     planned: plannedEvents(held.map(({ step }) => step)) };
 }

@@ -110,6 +110,13 @@ describe('the fields the sentences of a delivery fill', () => {
     expect(relayedFields([delivered, round, flown, left, waiting], 'delivered')).toEqual({ signed_by: '示例某', courier_name: '示例乙', courier_phone: PHONE });
   });
 
+  it('takes neither the signer nor the point of before a new round', () => {
+    const unsigned = { stage: 'delivered', description: '已签收' };
+    const kept = { stage: 'ready_for_pickup', description: '您的快件已暂存' };
+    expect(relayedFields([unsigned, round, waiting, delivered], 'delivered')).toEqual({ courier_name: '示例乙', courier_phone: PHONE });
+    expect(relayedFields([kept, round, waiting], 'ready_for_pickup')).toEqual({ courier_name: '示例乙', courier_phone: PHONE });
+  });
+
   it('names no courier once the parcel went back', () => {
     expect(relayedFields([{ stage: 'returned', description: '退件已签收' }, round], 'returned')).toEqual({});
   });

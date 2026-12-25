@@ -1,7 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isZtoTrackingNumber } from '../../core/detection/zto.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
-import { roundCourierFields, sinceLastMove } from '../../core/result/courier.js';
+import { roundCourierFields, sinceLastRound } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -76,10 +76,8 @@ export function parseZto(payload: unknown, raw: string, chinese = false): Carrie
   const newest = events[0]!;
   const current = ztoStage(newest.provider_code ?? '', newest.description!);
   // A parcel that moves on or goes out again leaves its point, and a signature before that is an earlier leg's.
-  const moved = sinceLastMove(events);
-  const round = moved.findIndex((event) => event.stage === 'out_for_delivery');
   // The newest sentence since then at a stage that names someone or a point.
-  const told = (stage: string, key: 'signedBy' | 'pickupPoint') => moved.slice(0, round < 0 ? undefined : round).filter((event) => event.stage === stage)
+  const told = (stage: string, key: 'signedBy' | 'pickupPoint') => sinceLastRound(events).filter((event) => event.stage === stage)
     .map((event) => sentences.get(event)?.[key]).find(Boolean);
   const signer = current?.stage === 'delivered' ? told('delivered', 'signedBy') : undefined;
   const point = current?.stage === 'delivered' || current?.stage === 'ready_for_pickup' ? told('ready_for_pickup', 'pickupPoint') : undefined;

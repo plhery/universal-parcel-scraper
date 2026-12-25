@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError,
 } from '../../core/errors/index.js';
-import { roundCourierFields, sinceLastMove } from '../../core/result/courier.js';
+import { roundCourierFields, sinceLastRound } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -142,9 +142,7 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
  */
 function deliveryDetails(answer: Record<string, unknown>, scans: readonly { event: CarrierEvent; sentence: string }[], stage: Stage | undefined): Partial<CarrierResult> {
   const named = (read: (sentence: string) => string, from = scans) => from.map(({ sentence }) => read(sentence)).find(Boolean);
-  const moved = sinceLastMove(scans.map(({ event }) => event));
-  const round = moved.findIndex((event) => event.stage === 'out_for_delivery');
-  const last = scans.slice(0, round < 0 ? moved.length : round);
+  const last = scans.slice(0, sinceLastRound(scans.map(({ event }) => event)).length);
   const signer = stage === 'delivered' ? named(jAndTCnSigner, last) : undefined;
   const receiver = named(jAndTCnReceiver);
   const town = clean(answer.receiverCityName, 100);

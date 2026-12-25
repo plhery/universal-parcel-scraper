@@ -1,4 +1,4 @@
-import { roundCourierFields, sinceLastMove } from './courier.js';
+import { roundCourierFields, sinceLastRound } from './courier.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 
 /** The fields that the sentences of couriers in China name people and places for. */
@@ -90,7 +90,7 @@ export function leftAt(sentence: string): string {
 const PICKUP_CODE = /(?:取[件货]|提货)码\s*(?:是|为|[:：])\s*([0-9A-Za-z][0-9A-Za-z-]{2,31})/u;
 
 /**
- * What the sentences of a courier in China say of a parcel's delivery, from its scans since it last moved, newest first:
+ * What the sentences of a courier in China say of a parcel's delivery, from its scans since it last moved or went out, newest first:
  * the courier of the round with their phone, and by the parcel's current stage who took it, where it was left, or the
  * point it waits at with its code. Forwarders copy these sentences into their own trackers; `sentence` gives a scan's whole one where
  * the adapter shows it cut.
@@ -100,7 +100,7 @@ export function relayedFields(
   stage: string | undefined,
   sentence: (event: CarrierEvent) => string | undefined = (event) => event.original_description ?? event.description,
 ): RelayedFields {
-  const leg = sinceLastMove(events);
+  const leg = sinceLastRound(events);
   const all = (stages: readonly string[], read: (text: string) => string) => leg
     .map((event) => (event.stage && stages.includes(event.stage) ? read(sentence(event) ?? '') : '')).filter(Boolean);
   const first = (stages: readonly string[], read: (text: string) => string) => all(stages, read)[0] ?? '';

@@ -94,6 +94,16 @@ export function sinceLastMove<T extends CarrierEvent>(events: readonly T[]): rea
 }
 
 /**
+ * The scans since the parcel last moved or went out for delivery, of scans newest first: its wait, its collection and
+ * its delivery. A point it was taken from again and a signature before a new round are an earlier leg's.
+ */
+export function sinceLastRound<T extends CarrierEvent>(events: readonly T[]): readonly T[] {
+  const leg = sinceLastMove(events);
+  const round = leg.findIndex((event) => event.stage === 'out_for_delivery');
+  return round < 0 ? leg : leg.slice(0, round);
+}
+
+/**
  * The courier the sentences of a parcel's round name, from its scans, newest first, unless the parcel has moved on
  * since. `sentence` gives a scan's own sentence where the adapter shows it cut: the default is the wording kept beside
  * the scan, else the scan's.
