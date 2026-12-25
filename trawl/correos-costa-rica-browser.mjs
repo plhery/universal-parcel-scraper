@@ -17,12 +17,16 @@ export function costaRicaBrowserNumber(rawUrl, capture = {}) {
   return number;
 }
 
-/** Selected guest history only; forms, cookies, signer and verification values stay in the context. */
+/**
+ * Selected guest history only: the shipment's number, its scans and the names of the list's rows, without the values
+ * beside them. Forms, cookies, signer and verification values stay in the context.
+ */
 export function costaRicaHistory(html, expected) {
   if (Buffer.byteLength(html) > MAX_BODY) return { kind: 'schema' };
   const { document } = parseHTML(html);
   document.querySelectorAll('script,style,form,input,textarea,iframe,[hidden],[aria-hidden="true"],.d-none,[style*="display:none"],[style*="display: none"]').forEach(e => e.remove());
-  const heads = [...document.querySelectorAll('li.d-flex.justify-content-between')].filter(li => clean(li.firstElementChild) === 'Número de envío');
+  const list = [...document.querySelectorAll('li.d-flex.justify-content-between')];
+  const heads = list.filter(li => clean(li.firstElementChild) === 'Número de envío');
   const rows = [...document.querySelectorAll('tr')].filter(tr => tr.querySelector('td.col-9 h5'));
   if (heads.length > 1 || rows.length > 500) return { kind: 'schema' };
   if (!heads.length) {
@@ -31,7 +35,8 @@ export function costaRicaHistory(html, expected) {
   }
   const number = clean(heads[0].lastElementChild);
   if (number !== expected) return { kind: 'identity_mismatch' };
-  return { kind: 'history', number, events: rows.map(tr => {
+  const labels = list.filter(li => li.children.length > 1).map(li => clean(li.firstElementChild)).filter(label => /^[\p{L} :.]{3,40}$/u.test(label)).slice(0, 20);
+  return { kind: 'history', number, labels, events: rows.map(tr => {
     const cells = tr.querySelectorAll('td.col-9');
     const headings = cells[0]?.querySelectorAll('h5');
     const description = cells[0]?.querySelectorAll('b.upperCase');
