@@ -53,6 +53,8 @@ export function jAndTCnSentOn(sentence: string): boolean {
 /** A hub or site's name: no brackets and no run of three digits, as a phone or an address has. */
 const SITE = String.raw`【([^【】]{1,60})】`;
 const SITE_NAME = /^(?!.*\d{3})[^【】]{1,60}$/u;
+/** The city some outlets write in brackets of its own ahead of the sentence: "【样本市】快件到达【…】". */
+const CITY = String.raw`(?:【[^【】]{1,20}】\s*)`;
 // The pickup points a courier leaves a parcel at, by kind, longest first: a form's own words name a point by the kind
 // its name ends with, or else as a pickup point (代收点).
 const PICKUP_KINDS = ['京东快递柜', '丰巢快递柜', '丰巢智能柜', '菜鸟驿站', '妈妈驿站', '快宝驿站', '中邮驿站', '兔喜生活', '熊猫快收', '近邻宝',
@@ -70,7 +72,7 @@ const FORMS: readonly Form[] = [
   // Left a hub or site for the next: "您的快件已离开【…】，正发往【…】", "快件离开【…】已发往【…】".
   { pattern: new RegExp(String.raw`^(您的快件已离开|快件离开)${SITE}([，,]?)\s*(正|已)?发往${SITE}`, 'u'),
     words: (m) => `${m[1]}【${m[2]}】${m[3] ? '，' : ''}${m[4] ?? ''}发往【${m[5]}】`, sites: [2, 5] },
-  { pattern: new RegExp(String.raw`^快件(已)?到达${SITE}`, 'u'), words: (m) => `快件${m[1] ?? ''}到达【${m[2]}】`, sites: [2] },
+  { pattern: new RegExp(String.raw`^${CITY}?快件(已)?到达${SITE}`, 'u'), words: (m) => `快件${m[1] ?? ''}到达【${m[2]}】`, sites: [2] },
   { pattern: new RegExp(String.raw`^您的快件已抵达${SITE}[，,](正在积极为您安排派送|正在分拣处理中[，,]即将发往下一站)`, 'u'),
     words: (m) => `您的快件已抵达【${m[1]}】，${m[2]!.replace(',', '，')}`, sites: [1] },
   { pattern: new RegExp(String.raw`^您的快件在${SITE}已揽收`, 'u'), words: (m) => `您的快件在【${m[1]}】已揽收`, sites: [1] },
@@ -78,6 +80,7 @@ const FORMS: readonly Form[] = [
   // A site's courier, whom the sentence names, on the round or collecting the parcel.
   { pattern: new RegExp(String.raw`^${SITE}的(兔兔)?快递员[^。；;！!]{0,60}?正在为您(派送|派件)`, 'u'),
     words: (m) => `【${m[1]}】的${m[2] ?? ''}快递员正在为您${m[3]}`, sites: [1] },
+  { pattern: new RegExp(String.raw`^${CITY}${SITE}的\s*【[^【】]{1,60}】\s*正在派件`, 'u'), words: (m) => `【${m[1]}】的快递员正在派件`, sites: [1] },
   { pattern: new RegExp(String.raw`^${SITE}的[^，,。；;！!]{0,60}?已(取件|揽收|揽件)`, 'u'), words: (m) => `【${m[1]}】已${m[2]}`, sites: [1] },
   // A pickup point keeping the parcel, giving it to its recipient or back to the courier for a new round.
   { pattern: /^您的快件已暂存于【([^【】]{1,100})】/u, words: (m) => `您的快件已暂存于${pickupKind(m[1]!)}，请凭取件码及时领取` },
