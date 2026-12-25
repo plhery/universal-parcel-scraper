@@ -50,3 +50,24 @@ const NEIGHBOUR = /\s*Der Name des Nachbarn ist\s*【[^】]*(?:】|$)\s*\.?/gu;
 
 /** A row's wording without the name of the neighbour who took the parcel, as J&T Express Germany's German row gives it. */
 export const withoutJAndTGermanyNeighbour = (wording: string): string => wording.replace(NEIGHBOUR, ' ').replace(/\s+/g, ' ').trim();
+
+/** A delivering depot's code, as the copies give it for the row's place: "C.BAW000". */
+export const J_AND_T_GERMANY_DEPOT = /^C\.[A-Z]{3}\d{3}$/i;
+// The district a copy names with its depot: before the sentence, which then names the site in it first ("【Example, Stadt】Die
+// Sendung ist bei【C.BAW000】 angekommen."), or after it on the round ("Die Sendung von 【C.BAW000】 in 【Example, Stadt】 …").
+const DISTRICT_FIRST = /^【([^】]+)】[^【[]*[【[](C\.[A-Z]{3}\d{3})[】\]]/iu;
+const DISTRICT_AFTER = /【(C\.[A-Z]{3}\d{3})】 in 【([^】]+)】/iu;
+
+/** The town or district of each delivering depot a parcel's copies name, by the depot's code. */
+export function jAndTGermanyDepotTowns(wordings: readonly string[]): Map<string, string> {
+  const towns = new Map<string, string>();
+  for (const wording of wordings) {
+    const [, before, site] = DISTRICT_FIRST.exec(wording) ?? [];
+    const [, depot, after] = DISTRICT_AFTER.exec(wording) ?? [];
+    const code = (site ?? depot)?.toUpperCase();
+    // "Example, Stadt" is the town that is a district of its own.
+    const district = (before ?? after)?.replace(/,\s*(?:Stadt|Landkreis|Kreis)$/iu, '').trim();
+    if (code && district) towns.set(code, `${district}, DE`);
+  }
+  return towns;
+}

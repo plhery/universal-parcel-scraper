@@ -124,7 +124,11 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
 - A row can come without an address but with its country, its province and an offset, as JS
   Express's collection and outbound sorting do. When that country keeps one clock and the offset is
   that clock's, the row is dated at it: it would otherwise take the clock of a scan beside it, at
-  the airport abroad.
+  the airport abroad. Its place is the town the reply names in `city` with that country, or China
+  alone. The province is left out, as it can be another town's (Guangzhou for Dongguan), and so is a
+  town in the destination's country, which can be the recipient's.
+- J&T Express Germany's delivering depots come as codes ("C.BAW000"). A row there shows the town or
+  district that one of the parcel's scans names with that code, and no place when none does.
 - On a parcel a private courier delivers in the US, that courier's rows are dated at the offset they
   state: GOFO's, SpeedX's and YWE's own trackers give the same scans at the same instants, at a bare town
   or no place at all. SwiftX's rows name a state, whose clock the offset must be. JS Express's own

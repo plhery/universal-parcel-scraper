@@ -1474,8 +1474,42 @@ describe('JS Express tracking adapter', () => {
       { ...at('2026-12-05 21:02:44', 'Item inbound in sorting center.', '+08:00', 'CN'), province: 'Zhejiang', city: 'Sample City' },
     ], { country: 'Netherlands' }), DELIVERED);
     expect(result.events?.map((event) => [event.time ?? event.local_time, event.location])).toEqual([
-      ['2026-12-10T10:09:00', 'AMS'], ['2026-12-06T23:10:00', undefined], ['2026-12-06T03:14:00+08:00', undefined],
-      ['2026-12-06T02:14:00', undefined], ['2026-12-05T21:02:44+08:00', undefined]]);
+      ['2026-12-10T10:09:00', 'AMS'], ['2026-12-06T23:10:00', 'China'], ['2026-12-06T03:14:00+08:00', 'China'],
+      ['2026-12-06T02:14:00', 'China'], ['2026-12-05T21:02:44+08:00', 'Sample City, CN']]);
+  });
+
+  it('places a row without an address in the town the reply gives beside it, outside the destination', () => {
+    const at = (address: string, fields: Record<string, string>) => parseJsExpress(waybill([
+      { ...row('2026-12-06 03:14:00', address, 'Item departed from origin.'), timeZone: '+08:00', code: 'OIT', ...fields } as Row,
+    ], { country: 'Netherlands' }), DELIVERED).events?.[0]?.location;
+    expect(at('', { country: 'CN', province: 'Guangzhou', city: 'Dongguan' })).toBe('Dongguan, CN');
+    expect(at('', { country: 'CN', province: '四川', city: 'chengdu' })).toBe('Chengdu, CN');
+    expect(at('', { country: 'CN', province: 'GuangDong', city: 'GuangZhou' })).toBe('Guangzhou, CN');
+    expect(at('', { country: 'CN', province: '香港', city: 'xianggang' })).toBe('Hong Kong');
+    expect(at('', { country: 'BE', city: 'Liege' })).toBe('Liege, BE');
+    expect(at('', { country: 'CN' })).toBe('China');
+    // The address stays the row's place, another country alone names none, and in the destination's the town can be the recipient's.
+    expect(at('BRU', { country: 'BE', city: 'Brussels' })).toBe('BRU');
+    expect(at('', { country: 'BE' })).toBeUndefined();
+    expect(at('', { country: 'NL', city: 'Sample Town' })).toBeUndefined();
+    expect(at('', {})).toBeUndefined();
+  });
+
+  it("places J&T Express Germany's depots in the town its scans name with them, not at their codes", () => {
+    const at = (time: string, address: string, status: string) => ({ ...row(`2026-12-21 ${time}`, address, status), timeZone: '-01:00' });
+    const places = (...rows: Row[]) => parseJsExpress(waybill(rows, { country: 'Germany' }), DELIVERED).events?.map((event) => event.location);
+    expect(places(
+      at('15:10:00', 'C.ABC000', 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Briefkasten.'),
+      at('08:42:00', 'C.ABC000', 'Die Sendung von 【C.ABC000】 in 【Musterstadt, Stadt】 ist unterwegs zur Zustellung.'),
+      at('03:10:00', 'Dusseldorf HUB', '【Mettmann】Die Sendung hat【Dusseldorf HUB】verlassen. Weiterversand nach【C.ABC000】'),
+    )).toEqual(['Musterstadt, DE', 'Musterstadt, DE', 'Dusseldorf HUB']);
+    expect(places(at('05:26:00', 'C.ABC001', '【Beispielkreis】Die Sendung ist bei【C.ABC001】 angekommen.'))).toEqual(['Beispielkreis, DE']);
+    expect(places(at('05:26:00', 'C.ABC002', '【Musterstadt, Stadt】[C.ABC002] [address not found]'))).toEqual(['Musterstadt, DE']);
+    // A district before another site is that site's.
+    expect(places(
+      at('15:10:00', 'C.ABC000', 'Ihre Sendung ist zu [C.ABC000] zurückgekehrt.'),
+      at('03:10:00', 'Dusseldorf HUB', '【Mettmann】Die Sendung hat【Dusseldorf HUB】verlassen. Weiterversand nach【C.ABC000】'),
+    )).toEqual([undefined, 'Dusseldorf HUB']);
   });
 
   it("dates a private US courier's rows at the offset they state, and not USPS's or an airport's", () => {

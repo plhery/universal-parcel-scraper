@@ -14,7 +14,7 @@ import { countryZones, hasSeveralClocks, mainZone } from '../../places/zones.js'
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
-import { isJAndTGermanyCopy, jAndTGermanyCopyTime, withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
+import { isJAndTGermanyCopy, J_AND_T_GERMANY_DEPOT, jAndTGermanyCopyTime, jAndTGermanyDepotTowns, withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
 import { isMicroExpressCopy } from '../micro-express/copies.js';
 import { kennedyCustomsInUtc } from '../ock-cn/clock.js';
 import { jsExpressChinaClock, jsExpressEmileClock, jsExpressJapanClock, jsExpressLandmarkRecordClock, jsExpressLaPosteClock, jsExpressSeaNoteClock, relaysEmile } from './clock.js';
@@ -155,6 +155,22 @@ function wallClock(stamp: string): string {
     throw new SchemaError(PROVIDER, 'JS Express returned an invalid scan time');
   }
   return local;
+}
+
+// Hong Kong as JS Express's rows without an address name it: China's town "xianggang", in the province "香港".
+const HONG_KONG = /^(?:xianggang|香港)$/i;
+
+/**
+ * The place of a row without an address: the town and country the reply gives beside it, as JS Express's own rows
+ * at origin have them ("Quanzhou", CN), or China alone. The province is left out: it can be the wrong one, as
+ * Guangzhou for Dongguan. A row of the destination's country names no town but the parcel's own.
+ */
+function statedTown(city: string, state: string, stated: string | null, destination: string | null): string {
+  if (!stated || stated === destination) return '';
+  if (stated === 'CN' && [city, state].some((name) => HONG_KONG.test(name))) return 'Hong Kong';
+  // A town in one case, or in two words run together, as "chengdu" and "GuangZhou".
+  if (/\p{L}/u.test(city)) return `${/^[a-z]+$/i.test(city) ? city[0]!.toUpperCase() + city.slice(1).toLowerCase() : city}, ${stated}`;
+  return stated === 'CN' ? 'China' : '';
 }
 
 /** Whether the courier's wording gave the row its place, a town and a Canadian province. */
@@ -500,7 +516,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   const country = countryCode(destination);
   const seen = new Set<string>();
   const listed: { local: string; label: string; description: string; whole: string; location: string; offset: string;
-    country: string | null; state: string; code: string | null; added: boolean }[] = [];
+    country: string | null; state: string; city: string; code: string | null; added: boolean }[] = [];
   for (const row of rows) {
     if (!isRecord(row) || typeof row.date !== 'string' || typeof row.status !== 'string') throw new SchemaError(PROVIDER, 'JS Express history changed');
     const label = text(row, 'address', 200);
@@ -518,7 +534,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     // JS Express's own rows, written on its clock rather than scanned: `is_add` 1.
     const added = row.is_add === 1 || row.is_add === '1';
     listed.push({ local, label: clean(label, 120), description, whole, location, offset: optional(row, 'timeZone'),
-      country: countryCode(optional(row, 'country')), state: optional(row, 'province'), code: CODE.test(code) ? code : null, added });
+      country: countryCode(optional(row, 'country')), state: optional(row, 'province'), city: optional(row, 'city'), code: CODE.test(code) ? code : null, added });
   }
   if (!listed.length) throw new NoHistoryError(PROVIDER);
   // The steps JS Express writes for the courier abroad on its own clock, which that courier's first scan can follow by days.
@@ -539,6 +555,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   const privateUs = country === 'US' && partner.delivery_carrier !== 'usps' && !scans.some((scan) => USPS.test(scan.description));
   const usCouriers = privateUs && Boolean(partner.delivery_tracking_number);
   const receivers = new Map<CarrierEvent, string>();
+  const depots = jAndTGermanyDepotTowns(scans.map((scan) => scan.whole));
   const events = scans.map((scan): CarrierEvent => {
     const { local, label, description, whole, location, offset, code, added } = scan;
     // A place that is the destination's country code alone names no place within it.
@@ -554,11 +571,15 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     const staged = jsExpressStage(description, code);
     const english = jsExpressShownEnglish(description);
     const phones = whole.match(PHONE) ?? [];
-    // Nor does it place the row: the destination courier's waybill, made in China, gives it as its address.
+    // The place a reader sees: the town the reply gives beside an empty address, and that of J&T Express Germany's
+    // depot rather than its code. The destination's code alone is none: the destination courier's waybill, made in
+    // China, gives it as its address.
+    const shown = J_AND_T_GERMANY_DEPOT.test(location) ? depots.get(location.toUpperCase())
+      : location ? (placeless ? '' : location) : statedTown(scan.city, scan.state, scan.country, country);
     const event: CarrierEvent = {
       // A clock at midnight to the second is a day the tracker had no hour for.
       ...(time ? { time } : { local_time: local.endsWith('T00:00:00') ? local.slice(0, 10) : local }),
-      ...(placeless ? {} : { location }),
+      ...(shown ? { location: shown } : {}),
       description: english ? `${english}${phones.length ? ` (${phones.join(', ')})` : ''}` : whole,
       // The English leaves out the office China Post's scan names, and the words around a phone.
       ...(english && (whole !== description || /【[^】]+】/.test(whole)) ? { original_description: whole } : {}),
