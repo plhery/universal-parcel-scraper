@@ -42,6 +42,8 @@ service its tracking page's search box calls.
   the same number. They stay a low suggestion beside Paack's and Ecoscooting's, asked after
   Ecoscooting, whose history goes on to the delivery, and only for Spain and Portugal. The `E2`
   form is left out until CACESA answers one.
+- It answers some of the `CNESP` and `CNPRT` references Ecoscooting delivers under, so detection lists it
+  in their `origins`, asked after Cainiao while Ecoscooting lists the parcel without scans.
 
 ## Links
 

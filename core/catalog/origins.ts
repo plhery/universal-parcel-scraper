@@ -21,8 +21,14 @@ export function followsPartnerNumbers(carrier: string): boolean {
 /** The shape of a delivery carrier's numbers that a carrier follows from the sender on. */
 const PARTNER_NUMBER_SHAPES: ReadonlyMap<string, RegExp> = new Map([
   // Emile's barcodes on the parcels 4PX hands over to it in Canada, and the items it sends from China through
-  // Singapore Post, which that post knows only once it has them.
-  ['four-px', /^(?:EM\d{16}CA|L[FT]\d{9}SG)$/],
+  // Singapore Post, DHL, Royal Mail and Poczta Polska, which know them only once they have them.
+  ['four-px', /^(?:EM\d{16}CA|L[FT]\d{9}SG|CM\d{9}DE|QP\d{9}GB|PX\d{10})$/],
+  // The postal items ePost Global hands over to USPS, which USPS can know as their label alone while they are abroad.
+  ['epost-global', /^(?:LV|RL|UM)\d{9}US$/],
+  // Emirates Post's items that MailAmericas flies to the Emirates.
+  ['mailamericas', /^LA\d{9}AE$/],
+  // Shein's parcels to Spain and Portugal, which CACESA clears before Ecoscooting has them.
+  ['cacesa', /^CN(?:ESP|PRT)\d{20}$/],
   // The barcodes of the network's members, which EURODIS's page follows from one member to the other.
   ['eurodis', /^(?:158|563)\d{21}$/],
   // Post Haste's labels on imports, which Freightways Global's page reads from the day they are allocated abroad.

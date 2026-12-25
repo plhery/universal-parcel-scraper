@@ -478,8 +478,12 @@ describe('Paack label numbers of eighteen digits', () => {
 
 describe('Ecoscooting numbers of parcels from China', () => {
   it("keeps AliExpress as the origin of Ecoscooting's own labels and references, which Cainiao follows from China", () => {
-    for (const number of ['280010000999999980', '010010000999999980', 'CNESP00000123400000000001', 'CNPRT00000001234000000001']) {
+    for (const number of ['280010000999999980', '010010000999999980']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'ecoscooting', confidence: 'high', candidates: ['ecoscooting'], origins: ['aliexpress'] });
+    }
+    // CACESA, which clears them into Spain and Portugal, answers for some of the references too.
+    for (const number of ['CNESP00000123400000000001', 'CNPRT00000001234000000001']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'ecoscooting', confidence: 'high', candidates: ['ecoscooting'], origins: ['aliexpress', 'cacesa'] });
     }
     // Neither tracker answers a reference typed without its CN, and other carriers' eighteen digits are no label of Ecoscooting's.
     expect(detectCarrierMatch('PRT00000001234000000001').origins).toBeUndefined();

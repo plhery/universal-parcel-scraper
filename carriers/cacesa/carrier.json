@@ -74,6 +74,11 @@
       "pattern": "^C2\\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{8}$",
       "confidence": "low",
       "servedCountriesOnly": true
+    },
+    {
+      "id": "cacesa-ecoscooting",
+      "pattern": "^CN(?:ESP|PRT)\\d{20}$",
+      "confidence": "low"
     }
   ]
 }

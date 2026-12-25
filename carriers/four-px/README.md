@@ -139,7 +139,9 @@ digits, with GLS Spain's scans and without the postcode GLS Spain asks for, so d
 suggests 4PX first for them and recognition asks it. Items 4PX sends from China through
 [Singapore Post](../singapore-post/README.md), `LF` or `LT` numbers ending in SG, are in 4PX's feed from its pickup on,
 days before Singapore Post has them: the number stays Singapore Post's and 4PX is its origin, asked while
-Singapore Post knows nothing of the item. It also follows the Cainiao Express `DOFR…HD` numbers of parcels 4PX hands to
+Singapore Post knows nothing of the item. The same holds for some of the parcels DHL delivers under `CM…DE`
+numbers, the items Royal Mail delivers under `QP…GB` numbers and the parcels Poczta Polska delivers under
+`PX` and ten digits: 4PX's tracker answered such numbers with its own leg from China. It also follows the Cainiao Express `DOFR…HD` numbers of parcels 4PX hands to
 Cainiao Express in France, from the first mile; Cainiao answers them only once Cainiao
 Express has the parcel, without 4PX's leg. Aggregators name 4PX "4PX Express" for those, and
 that name is an alias, so their naming leads to this adapter, which still has to find the parcel.

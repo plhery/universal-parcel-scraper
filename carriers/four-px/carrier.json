@@ -138,6 +138,24 @@
       "pattern": "^L[FT]\\d{9}SG$",
       "confidence": "low",
       "checksum": "s10"
+    },
+    {
+      "id": "four-px-dhl",
+      "pattern": "^CM\\d{9}DE$",
+      "confidence": "low",
+      "checksum": "s10"
+    },
+    {
+      "id": "four-px-royal-mail",
+      "pattern": "^QP\\d{9}GB$",
+      "confidence": "low",
+      "checksum": "s10"
+    },
+    {
+      "id": "four-px-poczta-polska",
+      "pattern": "^PX\\d{10}$",
+      "confidence": "low",
+      "checksum": "poczta-polska-px"
     }
   ]
 }

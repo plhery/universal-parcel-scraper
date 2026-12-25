@@ -110632,6 +110632,14 @@
     ]
   },
   {
+    "input": "CM833145353DE",
+    "carrier": "dhl",
+    "confidence": "high",
+    "candidates": [
+      "dhl"
+    ]
+  },
+  {
     "input": "CMT123456789012",
     "carrier": "unknown",
     "confidence": "low",

@@ -191,10 +191,26 @@ describe('S10-shaped numbers', () => {
   });
 
   it('names USPS for the parcels, EMS, registered, tracked-letter and small-packet items it issues', () => {
-    for (const number of ['EC123456785US', 'LV123456785US', 'RR123456785US', 'CP123456785US', 'lz 123 456 785 us', 'UM123456785US', 'UX123456785US']) {
+    for (const number of ['EC123456785US', 'LX123456785US', 'RR123456785US', 'CP123456785US', 'lz 123 456 785 us', 'UX123456785US']) {
       expect(detectCarrierMatch(number), number).toEqual({ carrier: 'usps', confidence: 'high', candidates: ['usps'], preferred: [] });
     }
     for (const number of ['EC123456789US', 'LV123456784US', 'UM123456789US']) expect(detectCarrierMatch(number).candidates, number).not.toContain('usps');
+  });
+
+  it('names the forwarders that follow another carrier\'s items from the sender on as their origins, beside that carrier alone', () => {
+    for (const [number, post, origins] of [
+      ['LV123456785US', 'usps', ['epost-global']], ['RL123456785US', 'usps', ['epost-global']], ['UM123456785US', 'usps', ['epost-global']],
+      ['CM123456785DE', 'dhl', ['four-px']], ['QP123456785GB', 'royal-mail', ['aliexpress', 'four-px']], ['LA123456785AE', 'emirates-post', ['aliexpress', 'mailamericas']],
+      ['LV123456785FR', 'la-poste', ['aliexpress']], ['NN123456785BR', 'correios-br', ['aliexpress']], ['LW123456785CH', 'swiss-post', ['aliexpress']],
+      ['LR123456785NL', 'spring-gds', ['aliexpress']], ['CH123456785NL', 'spring-gds', ['aliexpress']], ['YY123456785CN', 'yypost', ['aliexpress']],
+      ['LF123456785SG', 'singapore-post', ['four-px']], ['PX0000000013', 'poczta-polska', ['four-px']], ['1ST00000000001', 'first-line', ['aliexpress']],
+    ] as const) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: post, confidence: 'high', candidates: [post], origins });
+    }
+    // Those carriers' other series, and numbers whose check digit fails, have no such origin.
+    for (const number of ['LH123456785US', 'CH123456785US', 'CY123456785DE', 'LO123456785GB', 'LX123456785FR', 'LV123456784US', 'CM123456784DE']) {
+      expect(detectCarrierMatch(number).origins, number).toBeUndefined();
+    }
   });
 
   it('offers USPS its other US-issued numbers in the browser phase only', () => {

@@ -14,8 +14,11 @@ it on ppxtrack.com, so that name counts as ePost Global's.
 2. `retry`: one more try when the request fails to reach the site or hangs. The first try gets
    half of the budget.
 
-- The tracker also finds a shipment by its partner's number. The card counts only when it
-  echoes the number asked and its details' own number is that number.
+- The tracker also finds a shipment by its partner's number. It answered USPS's `LV`, `RL` and `UM` items
+  ending in US, and none of the `CH`, `LH` and `LS` ones asked, so detection names USPS for the first
+  three and lists ePost Global in `origins`: it is asked while USPS knows nothing of the item or holds
+  only its label.
+- The card counts only when it echoes the number asked and its details' own number is that number.
 - An empty card with "We haven't received any tracking updates" is the unknown-number answer;
   the tracker gives the same for expired numbers and for anything that is not a number. A card
   without details is inconclusive, and a page without a card is a changed reply. A shipment

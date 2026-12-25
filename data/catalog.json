@@ -468,6 +468,20 @@
         "confidence": "low",
         "checksum": "s10",
         "preferred": true
+      },
+      {
+        "pattern": "^(?:LV\\d{9}FR|NN\\d{9}BR|(?:CH|LR)\\d{9}NL|LW\\d{9}CH|LA\\d{9}AE|QP\\d{9}GB)$",
+        "confidence": "low",
+        "checksum": "s10"
+      },
+      {
+        "pattern": "^YY\\d{9}CN$",
+        "confidence": "low",
+        "checksum": "s10"
+      },
+      {
+        "pattern": "^1ST\\d{11}$",
+        "confidence": "low"
       }
     ]
   },
@@ -5007,6 +5021,21 @@
         "pattern": "^L[FT]\\d{9}SG$",
         "confidence": "low",
         "checksum": "s10"
+      },
+      {
+        "pattern": "^CM\\d{9}DE$",
+        "confidence": "low",
+        "checksum": "s10"
+      },
+      {
+        "pattern": "^QP\\d{9}GB$",
+        "confidence": "low",
+        "checksum": "s10"
+      },
+      {
+        "pattern": "^PX\\d{10}$",
+        "confidence": "low",
+        "checksum": "poczta-polska-px"
       }
     ]
   },
@@ -26070,6 +26099,10 @@
         "pattern": "^C2\\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{8}$",
         "confidence": "low",
         "servedCountriesOnly": true
+      },
+      {
+        "pattern": "^CN(?:ESP|PRT)\\d{20}$",
+        "confidence": "low"
       }
     ]
   },
@@ -48189,6 +48222,11 @@
       {
         "pattern": "^EPG\\d{10,15}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^(?:LV|RL|UM)\\d{9}US$",
+        "confidence": "low",
+        "checksum": "s10"
       }
     ]
   },
@@ -93400,6 +93438,11 @@
         "confidence": "low",
         "checksum": "s10",
         "preferred": true
+      },
+      {
+        "pattern": "^LA\\d{9}AE$",
+        "confidence": "low",
+        "checksum": "s10"
       }
     ]
   },

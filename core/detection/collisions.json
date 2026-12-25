@@ -412,6 +412,15 @@
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Correios BR numbers; the country-specific high-confidence rule decides."
   },
   {
+    "shape": "AA9{9}AA",
+    "carriers": [
+      "chronopost",
+      "correios-br",
+      "aliexpress"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Correios BR numbers; the country-specific high-confidence rule decides. Cainiao's tracker follows some NN items from China on, as their origin."
+  },
+  {
     "shape": "AA9{9}CL",
     "carriers": [
       "chronopost",
@@ -505,6 +514,15 @@
     "shape": "AA9{9}AA",
     "carriers": [
       "chronopost",
+      "dhl",
+      "four-px"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps DHL DE numbers; the country-specific high-confidence rule decides. 4PX hands some of its parcels over to DHL under CM numbers and follows them from China on, as their origin."
+  },
+  {
+    "shape": "AA9{9}AA",
+    "carriers": [
+      "chronopost",
       "hongkong-post"
     ],
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Hongkong Post HK numbers; the country-specific high-confidence rule decides."
@@ -521,9 +539,10 @@
     "shape": "YY9{9}CN with a valid S10 check digit",
     "carriers": [
       "chronopost",
-      "yypost"
+      "yypost",
+      "aliexpress"
     ],
-    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps YYpost's numbers; YYpost's high-confidence rule, for the unassigned Y series its tracker answers, decides."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps YYpost's numbers; YYpost's high-confidence rule, for the unassigned Y series its tracker answers, decides. Cainiao's tracker follows some of them from China on, as their origin."
   },
   {
     "shape": "AA9{9}AA",
@@ -688,6 +707,16 @@
       "emirates-post"
     ],
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Emirates Post AE numbers; the country-specific high-confidence rule decides."
+  },
+  {
+    "shape": "AA9{9}AA",
+    "carriers": [
+      "chronopost",
+      "emirates-post",
+      "aliexpress",
+      "mailamericas"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Emirates Post AE numbers; the country-specific high-confidence rule decides. MailAmericas flies some LA items to the Emirates and Cainiao's tracker follows some from China on, both as their origin."
   },
   {
     "shape": "AA9{9}AA",
@@ -1194,6 +1223,15 @@
     "carriers": [
       "chronopost",
       "usps",
+      "epost-global"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps the US numbers USPS issues; the country-specific high-confidence rule decides. ePost Global hands some LV, RL and UM items over to USPS and follows them from its processing center on, as their origin."
+  },
+  {
+    "shape": "AA9{9}AA",
+    "carriers": [
+      "chronopost",
+      "usps",
       "china-post"
     ],
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps the US numbers USPS issues; the country-specific high-confidence rule decides. China Post carries commercial imports from the United States within China under BZ numbers of this shape, and recognition asks it beside USPS."
@@ -1292,6 +1330,16 @@
     "shape": "AA9{9}AA",
     "carriers": [
       "chronopost",
+      "royal-mail",
+      "aliexpress",
+      "four-px"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Royal Mail GB numbers; the country-specific high-confidence rule decides. 4PX sends some QP items from China through Royal Mail and Cainiao's tracker follows some, both as their origin."
+  },
+  {
+    "shape": "AA9{9}AA",
+    "carriers": [
+      "chronopost",
       "singapore-post"
     ],
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Singapore Post SG numbers; the country-specific high-confidence rule decides."
@@ -1317,9 +1365,27 @@
     "shape": "AA9{9}AA",
     "carriers": [
       "chronopost",
+      "spring-gds",
+      "aliexpress"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps PostNL NL numbers; the country-specific high-confidence rule decides. Cainiao's tracker follows some CH and LR items from China on, as their origin."
+  },
+  {
+    "shape": "AA9{9}AA",
+    "carriers": [
+      "chronopost",
       "swiss-post"
     ],
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Swiss Post CH numbers; the country-specific high-confidence rule decides."
+  },
+  {
+    "shape": "AA9{9}AA",
+    "carriers": [
+      "chronopost",
+      "swiss-post",
+      "aliexpress"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Swiss Post CH numbers; the country-specific high-confidence rule decides. Cainiao's tracker follows some LW items from China on, as their origin."
   },
   {
     "shape": "AA9{9}AA",
@@ -1364,6 +1430,17 @@
       "aramex-nz"
     ],
     "reason": "Colis Privé accepts any 12-character alphanumeric and Aramex Australia and Aramex New Zealand any two letters and ten digits, so all three overlap Poczta Polska PX numbers; the specific high-confidence rule decides."
+  },
+  {
+    "shape": "AA9{10}",
+    "carriers": [
+      "colis-prive",
+      "poczta-polska",
+      "aramex-au",
+      "aramex-nz",
+      "four-px"
+    ],
+    "reason": "Colis Privé accepts any 12-character alphanumeric and Aramex Australia and Aramex New Zealand any two letters and ten digits, so all three overlap Poczta Polska PX numbers; the specific high-confidence rule decides. 4PX sends some parcels from China through Poczta Polska under them, as their origin."
   },
   {
     "shape": "A{3}9{9}",
@@ -10263,9 +10340,10 @@
     "shape": "Five digits of a Spanish postcode, four zeros and nine digits, or CNESP or CNPRT and twenty digits",
     "carriers": [
       "aliexpress",
-      "ecoscooting"
+      "ecoscooting",
+      "cacesa"
     ],
-    "reason": "Ecoscooting's labels and references are Ecoscooting's. It delivers AliExpress parcels in Spain and Portugal under them and lists one without scans until it takes it over, while Cainiao's tracker follows it from China. Ecoscooting's rule is high confidence; AliExpress's low rule names Cainiao as an origin beside Ecoscooting."
+    "reason": "Ecoscooting's labels and references are Ecoscooting's. It delivers AliExpress parcels in Spain and Portugal under them and lists one without scans until it takes it over, while Cainiao's tracker follows it from China. Ecoscooting's rule is high confidence; AliExpress's low rule names Cainiao as an origin beside Ecoscooting. CACESA, which clears parcels into both countries, answers for some references, as their origin too."
   },
   {
     "shape": "SPX, three letters and twelve digits",
@@ -13308,9 +13386,18 @@
     "shape": "1ST18 and nine digits",
     "carriers": [
       "3pe-express",
-      "first-line"
+      "first-line",
+      "aliexpress"
     ],
-    "reason": "3PE Express, a line of the 1ST group, numbers its parcels so, and its tracker answers them. FIRST LINE's tracker holds a few of them too."
+    "reason": "3PE Express, a line of the 1ST group, numbers its parcels so, and its tracker answers them. FIRST LINE's tracker holds a few of them too. Cainiao's tracker follows some of the group's parcels."
+  },
+  {
+    "shape": "1ST and eleven digits",
+    "carriers": [
+      "first-line",
+      "aliexpress"
+    ],
+    "reason": "FIRST LINE's high-confidence rule decides. Cainiao's tracker follows some of its parcels from China on, as their origin."
   },
   {
     "shape": "NZC and nine digits",

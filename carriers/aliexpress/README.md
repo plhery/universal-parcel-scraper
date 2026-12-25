@@ -42,7 +42,10 @@ references list AliExpress in `origins` too: Ecoscooting lists a parcel without 
 takes it over, days after Cainiao's tracker began to follow it from China under the same number.
 J&T Express Mexico's `JMX` waybills list AliExpress in
 `origins` as well: Cainiao's tracker follows the AliExpress parcels J&T delivers in Mexico from
-China, before J&T lists them. Detection also
+China, before J&T lists them. So do postal items of the series its tracker answered from China on, while
+the post that numbers them knew nothing: La Poste's `LV…FR`, Correios' `NN…BR`, PostNL's `CH…NL` and `LR…NL`,
+Swiss Post's `LW…CH`, Emirates Post's `LA…AE`, Royal Mail's `QP…GB` and YYpost's `YY…CN`, and FIRST LINE's
+`1ST` and eleven digits. Detection also
 suggests AliExpress for `HRBC` and ten digits, numbers universal providers file under YFH and Cainiao: Cainiao's tracker answered
 one, YFH's did not know it and Ekart's knew neither. The forwarder's `HRBZ` series gets the same suggestion: Cainiao's
 tracker followed one to its delivery. It suggests AliExpress for `SK0SCZD`, ten

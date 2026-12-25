@@ -120,6 +120,12 @@
       "id": "epost-global-1",
       "pattern": "^EPG\\d{10,15}$",
       "confidence": "high"
+    },
+    {
+      "id": "epost-global-usps",
+      "pattern": "^(?:LV|RL|UM)\\d{9}US$",
+      "confidence": "low",
+      "checksum": "s10"
     }
   ]
 }

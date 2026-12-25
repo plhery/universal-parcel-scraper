@@ -614,6 +614,22 @@
         "confidence": "high"
       },
       "note": "Made-up JJD000030 licence plate typed without its (J), as readers gave two. DHL's tracker answered a reader's once the J was restored."
+    },
+    {
+      "number": "CM833145353DE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.paketda.de/fragen-antworten.php?suche=CM833145353DE",
+        "date": "2026-11-21",
+        "dateKind": "forum_post",
+        "access": "full_page"
+      },
+      "expect": {
+        "carrier": "dhl",
+        "confidence": "high"
+      },
+      "note": "DHL parcel from Germany to Austria, held in Salzburg as damaged; its poster gives the number. 4PX, which hands some of its parcels to DHL under this prefix, is listed as an origin."
     }
   ]
 }

@@ -347,6 +347,23 @@
       "confidence": "low",
       "preferred": true,
       "checksum": "s10"
+    },
+    {
+      "id": "aliexpress-post-items",
+      "pattern": "^(?:LV\\d{9}FR|NN\\d{9}BR|(?:CH|LR)\\d{9}NL|LW\\d{9}CH|LA\\d{9}AE|QP\\d{9}GB)$",
+      "confidence": "low",
+      "checksum": "s10"
+    },
+    {
+      "id": "aliexpress-yypost",
+      "pattern": "^YY\\d{9}CN$",
+      "confidence": "low",
+      "checksum": "s10"
+    },
+    {
+      "id": "aliexpress-1st",
+      "pattern": "^1ST\\d{11}$",
+      "confidence": "low"
     }
   ]
 }

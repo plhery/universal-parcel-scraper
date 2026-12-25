@@ -148,6 +148,12 @@
       "confidence": "low",
       "preferred": true,
       "checksum": "s10"
+    },
+    {
+      "id": "mailamericas-emirates-post",
+      "pattern": "^LA\\d{9}AE$",
+      "confidence": "low",
+      "checksum": "s10"
     }
   ]
 }
