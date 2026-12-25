@@ -15,11 +15,13 @@ const result = spawnSync('tsc', ['-p', 'tsconfig.build.json'], { stdio: 'inherit
 if (result.status !== 0) process.exit(result.status ?? 1);
 const browser = spawnSync('vite', ['build', '--config', 'vite.browser.config.ts'], { stdio: 'inherit', shell: process.platform === 'win32' });
 if (browser.status !== 0) process.exit(browser.status ?? 1);
+// A carrier's facts, its sample numbers and the values its reader leaves out make the generated files and serve the tests: no built code reads them.
+const SOURCES = /^(?:carrier|numbers|(?:.+\.)?unread)\.json$/;
 async function assets(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const source = `${directory}/${entry.name}`;
     if (entry.isDirectory()) { if (!['fixtures','testing'].includes(entry.name)) await assets(source); }
-    else if ((/\.(?:mjs|onnx|br|json)$/.test(entry.name) || entry.name === 'LICENSE')) { await mkdir(`dist/${directory}`, { recursive: true }); await cp(source, `dist/${source}`); }
+    else if ((/\.(?:mjs|onnx|br|json)$/.test(entry.name) || entry.name === 'LICENSE') && !SOURCES.test(entry.name)) { await mkdir(`dist/${directory}`, { recursive: true }); await cp(source, `dist/${source}`); }
   }
 }
 for (const directory of ['carriers','providers','places','core/transport']) await assets(directory);

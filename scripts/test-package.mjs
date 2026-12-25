@@ -63,7 +63,7 @@ async function checkBrowserBundles() {
   const tables = new Set(['generated/catalog.js', 'generated/catalog.browser.js', 'generated/carrierPages.js', 'generated/canaryUrls.js',
     'browser/scraper.js', 'data/catalog.json', 'server/openapi.json']);
   const code = readdirSync(dist, { recursive: true }).map(file => String(file).split(path.sep).join('/'))
-    .filter(file => /\.(?:m?js|json)$/.test(file) && !tables.has(file) && !file.endsWith('/carrier.json'))
+    .filter(file => /\.(?:m?js|json)$/.test(file) && !tables.has(file))
     .map(file => readFileSync(path.join(dist, file), 'utf8')).join('\n');
   // A host as a URL names it, so that one host is not read inside a longer one.
   const names = (text, host) => new RegExp(`//${host.replaceAll('.', '\\.')}(?![\\w.-])`).test(text);
@@ -97,7 +97,7 @@ try {
   // The JSON lists every packed file, which outgrows the default 1 MiB buffer.
   const packed = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }))[0];
   tarball = path.join(scratch, packed.filename);
-  assert(packed.files.every(file => !/fixtures|private\.numbers|\.env|\.test\.|\.git\//.test(file.path)));
+  assert(packed.files.every(file => !/fixtures|private\.numbers|\.env|\.test\.|\.git\/|\/(?:carrier|numbers|[\w.-]*unread)\.json$/.test(file.path)));
   writeFileSync(path.join(scratch,'package.json'), JSON.stringify({ private: true, type: 'module' }));
   installPacked(tarball);
   const dpdAppReplies = Object.fromEntries([
