@@ -58668,7 +58668,8 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "australia-post"
+      "australia-post",
+      "lingdong"
     ],
     "preferred": [
       "australia-post"

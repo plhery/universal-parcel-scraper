@@ -237,6 +237,9 @@ key alone does not clear a DataDome challenge; browser verification stays in its
 
 ## Limitations
 
+- An article id or consignment on a parcel from China is unknown here, or shows only its label, until
+  it lands. For the location IDs whose parcels [Lingdong International](../lingdong/README.md) flies
+  over, detection lists Lingdong too, whose tracker has the earlier scans.
 - The sender block, barcodes, access
   instructions, proof links, collection credentials and facility IDs are never kept. At most 100 of 500 events are kept.
 

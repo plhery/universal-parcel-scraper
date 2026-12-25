@@ -10,7 +10,7 @@ import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, LingdongTracker } from './adapter.js';
 import { LINGDONG_ORIGIN, parseLingdongPage, parseLingdongTrack } from './parser.js';
 import { sameInstantIdentityPolicy } from './identity.js';
-import { lingdongEnglish, repeatsLingdongRow, statusMap } from './status.js';
+import { lingdongEnglish, lingdongShown, repeatsLingdongRow, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import carrier from './carrier.json' with { type: 'json' };
 
@@ -18,6 +18,9 @@ const NUMBER = 'SZLD9999999980';
 const UNKNOWN = 'SZLD9900000009';
 // The delivery carrier's number, which takes the order's tracking number on the tracker once the forwarder hands it on.
 const PARTNER = '9900000000000000000001';
+// Made-up Australia Post numbers on the line to Australia: an article id and a consignment.
+const ARTICLE = '39BRK999999999000000002';
+const CONSIGNMENT = '39EQE9999998';
 // Noon in Beijing on 5 March, after the fixture's rows.
 const READ_AT = Date.parse('2026-03-05T04:00:00Z');
 // USPS's sentence for its move to the next facility, after its status for the parcel's schedule.
@@ -41,6 +44,19 @@ describe('Lingdong International numbers', () => {
     expect(detectCarrierMatch('LD999980JP')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['lingdong'] });
     for (const other of ['LD99998JP', 'LD9999980JP', 'LD999980CN', 'LX999980JP', 'LD999980JPX']) {
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('lingdong');
+    }
+  });
+
+  it('is an origin beside Australia Post for the article ids of the parcels it flies to Australia, and a suggestion after it for a consignment', () => {
+    for (const number of [ARTICLE, '39B36999999999000000008']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'australia-post', confidence: 'high', candidates: ['australia-post'], origins: ['lingdong'] });
+    }
+    expect(detectCarrierMatch(CONSIGNMENT)).toMatchObject({ carrier: 'unknown', candidates: ['australia-post', 'lingdong'], preferred: ['australia-post'] });
+    // Another sender's article, one whose check digit fails, and a consignment without its first two digits.
+    for (const other of ['39XYZ9999998', '39BRK999999999000000003', 'EQE9999998', 'BRK999999999000000002']) {
+      const { candidates, origins } = detectCarrierMatch(other);
+      expect(candidates, other).not.toContain('lingdong');
+      expect(origins, other).toBeUndefined();
     }
   });
 
@@ -566,6 +582,42 @@ describe('Lingdong International tracking adapter', () => {
     expect(parseLingdongTrack(handed('Parcel handed to DPD', { consigneeCountry: 'DE' }), NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
     expect(parseLingdongTrack(handed('Parcel handed to DPD', { channel_name: 'GLS Line' }), NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
     expect(parseLingdongTrack(handed('Parcel handed to DPD'), NUMBER, READ_AT)).toMatchObject({ delivery_tracking_number: dpd });
+  });
+
+  it('passes Australia Post’s number on once a row has the parcel in Australia, and a consignment’s only with a row naming it', () => {
+    const record = (fixture('track') as [{ data: Record<string, unknown>[] }])[0].data[0]!;
+    const [row] = record.trackDetails as Record<string, unknown>[];
+    const track = (number: string, wordings: string[], changes: Record<string, unknown> = {}) => parseLingdongTrack([{ ack: 'true', data: [{ ...record,
+      trackingNumber: number, business_seqinvoicecode: NUMBER, consigneeCountry: 'AU', trackDetails: [...wordings.map((wording, index) => ({ ...row,
+        track_content: wording, track_kind: '', track_location: '', track_date: `2026-03-04 23:${50 - index}:00`, track_createdate: `2026-03-04 23:${50 - index}:00` })),
+      ...(record.trackDetails as unknown[])], ...changes }] }], number, READ_AT)!;
+    const handed = { delivery_carrier: 'australia-post', destination_country: 'AU' };
+    for (const wording of ['航班落地 货物清关中', '已落地，清关提货中', '清关完成', '货物已交仓', '已交仓扫描', '由于澳邮系统问题 扫描延迟，已经催促处理', 'Your consignment has been picked up']) {
+      expect(track(ARTICLE, [wording]), wording).toMatchObject(handed);
+    }
+    // Before that the parcel is Lingdong's alone: the approved data, the export clearance, the flight and its expected landing.
+    for (const wording of ['Shipping information approved by Australia Post', '国内清关完成(Domestic customs clearance completed)', '航班已飞',
+      '二程飞预计4号落地', '10.7B，申报过港中', '已到港，安排航班中']) {
+      expect(track(ARTICLE, [wording]), wording).not.toHaveProperty('delivery_carrier');
+      expect(track(ARTICLE, [wording]), wording).not.toHaveProperty('delivery_tracking_number');
+    }
+    expect(track(CONSIGNMENT, ['清关完成', 'Shipping information approved by Australia Post'])).toMatchObject(handed);
+    expect(track(CONSIGNMENT, ['清关完成'])).not.toHaveProperty('delivery_carrier');
+    expect(track(CONSIGNMENT, ['Shipping information approved by Australia Post'])).not.toHaveProperty('delivery_carrier');
+    // Nor into a country Australia Post does not deliver in, or under a channel naming another carrier.
+    expect(track(CONSIGNMENT, ['清关完成', '由于澳邮系统问题 扫描延迟，已经催促处理'], { consigneeCountry: 'DE' })).not.toHaveProperty('delivery_carrier');
+    expect(track(ARTICLE, ['清关完成'], { channel_name: 'GLS Line' })).not.toHaveProperty('delivery_carrier');
+  });
+
+  it('shows the line to Australia’s Chinese rows in English, and its booked flight as a forecast', () => {
+    for (const [wording, stage, english] of [['10.7B，申报过港中', 'in_transit', 'Declared for the crossing into Hong Kong'],
+      ['已到港，安排航班中', 'in_transit', 'Arrived in Hong Kong, booking a flight'], ['已落地，清关提货中', 'customs', 'Landed, clearing customs and collecting the goods'],
+      ['已交仓扫描', 'in_transit', 'Scanned on handover to the delivery warehouse']] as const) {
+      expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
+      expect(lingdongShown(wording), wording).toBe(english);
+    }
+    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: '预计13号的航班' }).kind).toBe('intentional_gap');
+    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: '合成的批次名称，申报过港中' }).kind).toBe('unknown');
   });
 
   it('maps every wording it lists by wording alone, and the app reads the map', () => {

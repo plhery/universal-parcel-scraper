@@ -262,6 +262,14 @@
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps An Post IE numbers; the country-specific high-confidence rule decides."
   },
   {
+    "shape": "Australia Post article ids and consignments of three location IDs, two digits first",
+    "carriers": [
+      "australia-post",
+      "lingdong"
+    ],
+    "reason": "Lingdong International follows the parcels it flies to Australia under Australia Post's own number, for three senders' location IDs. Its low rule makes it an origin beside Australia Post for an article id and a second suggestion for a consignment."
+  },
+  {
     "shape": "99 then a three-character location ID with a letter, then 9{7}",
     "carriers": [
       "australia-post",

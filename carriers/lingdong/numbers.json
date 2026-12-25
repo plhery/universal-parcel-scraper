@@ -122,6 +122,48 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Lingdong International's own tracker answers it with 10 scans on its way."
+    },
+    {
+      "number": "39BRK509054301000931502",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/anhua-international/",
+        "date": "2026-11-27",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "australia-post",
+        "confidence": "high"
+      },
+      "note": "TrackShip's Anhua International page gives it as a tracking code example. Lingdong International's own tracker answers it too, with the parcel's scans to Australia Post's delivery under the same article id."
+    },
+    {
+      "number": "39EQE1000223",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/anhua-international/",
+        "date": "2026-11-27",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post",
+          "lingdong"
+        ]
+      },
+      "note": "TrackShip's Anhua International page gives it as a second example. Lingdong International's own tracker answers it too, with the order's first row."
     }
   ]
 }

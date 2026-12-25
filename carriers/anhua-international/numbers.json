@@ -37,7 +37,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "australia-post"
+          "australia-post",
+          "lingdong"
         ]
       },
       "note": "TrackShip's Anhua International page gives it as a second example. Anhua's track interface holds no row for it, and its tracking page shows the order with Australia Post's first row alone."
