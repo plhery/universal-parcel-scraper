@@ -81,8 +81,8 @@ describe('recognition candidates', () => {
   });
 
   it('asks Colis Privé with the others only for a caller in France, Belgium or Luxembourg, or one with no country', () => {
-    // Synthetic: twelve characters, bare or with a French or Belgian postcode, a shape carriers everywhere print.
-    for (const number of ['12345678901275001', 'AB123456789075001', '123456789012B1000', 'AB1234567890', '123456789012']) {
+    // Synthetic: twelve characters and a French or Belgian postcode, a shape carriers everywhere print.
+    for (const number of ['12345678901275001', 'AB123456789075001', '123456789012B1000']) {
       expect(detectCarrierMatch(number).candidates, number).toContain('colis-prive');
       for (const countryHint of [undefined, 'FR', 'BE', 'LU']) {
         const candidate = recognitionCandidates(number, { countryHint }).find(({ carrier }) => carrier === 'colis-prive');
@@ -90,6 +90,15 @@ describe('recognition candidates', () => {
       }
       for (const countryHint of ['DE', 'CH', 'US', 'PT']) {
         expect(outsideCountryLast(number, 'colis-prive', { countryHint }), `${number} ${countryHint}`).toBe(true);
+      }
+    }
+  });
+
+  it('does not ask Colis Privé about its number without the postcode, which its page needs', () => {
+    for (const number of ['AB1234567890', '123456789012']) {
+      expect(detectCarrierMatch(number).candidates, number).toContain('colis-prive');
+      for (const countryHint of [undefined, 'FR', 'BE', 'LU']) {
+        expect(recognitionCandidates(number, { countryHint }).map(({ carrier }) => carrier), `${number} ${countryHint}`).not.toContain('colis-prive');
       }
     }
   });

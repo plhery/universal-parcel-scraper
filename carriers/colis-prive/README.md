@@ -34,9 +34,10 @@ recipient's postcode.
   letter. The page never opens without the postcode, so a bare number with no
   postcode is `input_required`. The catalog link writes the postcode the same way; without
   one it ends on Colis Privé's home page.
-- An origin that names Colis Privé as its last mile, as Shouwu's relayed notices do, gives neither
-  its number nor the postcode, so the hand-off asks Colis Privé only about a number written with
-  the postcode after it.
+- An origin that names Colis Privé as its last mile gives no postcode, and some, as Shouwu's relayed
+  notices, no number either, so the hand-off asks Colis Privé only about a number written with the
+  postcode after it. Recognition's pattern says the same, so a consumer can offer the postcode field
+  for a bare number that no carrier it can ask knows.
 - Twelve characters, or twelve and five digits, are printed by carriers everywhere. Colis Privé
   delivers only in France, Belgium and Luxembourg, so recognition asks it about them for a
   reader elsewhere only once every other candidate has missed (`servedCountriesOnly`).

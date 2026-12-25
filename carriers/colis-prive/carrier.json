@@ -38,7 +38,8 @@
       "direct"
     ],
     "recognition": {
-      "rank": 740
+      "rank": 740,
+      "pattern": "^[A-Z0-9]{12}(?:\\d{5}|[BL]?\\d{4})$"
     },
     "localClocks": true,
     "dateOnlyScans": true

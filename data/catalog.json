@@ -2061,6 +2061,7 @@
         }
       ],
       "recognitionRank": 740,
+      "recognitionPattern": "^[A-Z0-9]{12}(?:\\d{5}|[BL]?\\d{4})$",
       "localClocks": true,
       "dateOnlyScans": true
     },
