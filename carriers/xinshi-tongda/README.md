@@ -20,7 +20,9 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
   platform's own order row, so its rule names the forwarder rather than DHLink. The map stages the platform's rows as its other
   tenants write them; the shared wording rules stage the rest, and a row naming the flight booked ahead keeps no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
-  keeps its wall clock.
+  but the order's keeps its wall clock. The order's row is the platform's own, on China's clock: the
+  last-mile carrier can register the parcel abroad before the warehouse's first scan, and the order
+  would take that carrier's clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
   instead of probing it.
 

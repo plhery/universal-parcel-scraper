@@ -5,6 +5,8 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
+import { parseHualeiTrack } from '../gzyl/hualei.js';
 import { TENANT, adapter } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
@@ -49,6 +51,18 @@ describe('Xinshi Tongda International', () => {
         .toEqual({ kind: 'intentional_gap', note: expect.any(String) });
     }
     expect(TENANT.notice?.(null, normalizeStatusWording('预计配载航班'))).toBe(false);
+  });
+
+  it('keeps the order’s row on China’s clock when the last-mile carrier registers the parcel abroad before the warehouse scans it', () => {
+    const own = 'XSTD99999999CN';
+    const row = (content: string, clock: string, place = '') => ({ track_content: content, track_date: clock, track_createdate: '', track_location: place, track_kind: '', track_signperson: '' });
+    const record = [{ ack: 'true', data: [{ businessId: '1', businessStatusCode: 'TS', business_seqinvoicecode: own, consigneeCountry: 'IE', trackDetails: [
+      row('Package received and scanned at warehouse', '2026-03-10 18:00:00', '深圳'), row('Registered by last mile carrier', '2026-03-10 14:00:00', 'IE,Dublin'),
+      row('货物电子信息已经收到', '2026-03-09 12:00:00')] }] }];
+    const result = dateLocalClocks('xinshi-tongda', parseHualeiTrack(record, own, TENANT, Date.parse('2026-03-12T04:00:00Z'))!);
+    expect(result.events!.map((event) => [event.time, event.description])).toEqual([
+      ['2026-03-10T18:00:00+08:00', 'Package received and scanned at warehouse'], ['2026-03-10T14:00:00+00:00', 'Registered by last mile carrier'],
+      ['2026-03-09T12:00:00+08:00', 'The electronic cargo information has been received']]);
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {
