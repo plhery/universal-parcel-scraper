@@ -170,6 +170,7 @@ describe('time policies', () => {
     expect(countryCode('Bosnia and Herzegovina')).toBe('BA');
     expect(countryCode('HONG KONG')).toBe('HK');
     expect(countryCode('Macau')).toBe('MO');
+    for (const none of ['ZZ', 'XA', 'Unknown Region']) expect(countryCode(none), none).toBeNull();
     expect(countryCode('Bosnia & Herzegovina')).toBe('BA');
     expect(countryCode('Saint Kitts and Nevis')).toBe('KN');
     expect(countryCode('Trinidad and Tobago')).toBe('TT');

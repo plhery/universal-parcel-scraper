@@ -30,7 +30,8 @@
     "location",
     "destination_country",
     "canonical_tracking_number",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "http://ywkk.rtb56.com/track_query.aspx",
@@ -52,11 +53,11 @@
       "location",
       "destination_country",
       "canonical_tracking_number",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [
       "customer_reference",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

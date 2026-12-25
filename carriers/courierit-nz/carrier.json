@@ -26,7 +26,12 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "receiver_address",
+    "sender_name",
+    "weight",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.courierit.net.nz/Home/Track",
@@ -40,7 +45,12 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "recipient_address",
+      "sender_name",
+      "weight",
+      "service_name"
     ],
     "discarded": [],
     "unavailable": [

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { RoyaleInternationalTracker } from './adapter.js';
 import { normalizeRoyaleInternationalNumber, parseRoyaleInternational } from './parser.js';
 import { royaleInternationalStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '970682415309';
 const fixture = () => readFileSync(new URL('./fixtures/tracking.html', import.meta.url), 'utf8');
@@ -14,13 +15,15 @@ describe('Royale International history', () => {
     const result = parseRoyaleInternational(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', service_name: 'Express',
       last_status_text: 'POD Details Captured', last_update: null, last_update_local: '2026-07-04T16:30:00',
-      receiver_name: 'PRIVATE CONSIGNEE', signed_by: 'PRIVATE RECIPIENT' });
+      sender_name: 'PRIVATE SHIPPER', receiver_name: 'PRIVATE CONSIGNEE', signed_by: 'PRIVATE RECIPIENT' });
+    expect(parseRoyaleInternational(fixture().replace('PRIVATE SHIPPER', 'PRIVATE CONSIGNEE'), NUMBER)).not.toHaveProperty('sender_name');
+    expect(viewerText(result)).not.toMatch(/PRIVATE (?:CONSIGNEE|RECIPIENT)/);
     expect(result.events).toHaveLength(4);
     expect(result.events![1]).toMatchObject({ local_time: '2026-07-04T15:00:00', description: 'Proof of delivery', stage: 'delivered' });
     expect(result.events![2]).toMatchObject({ location: 'Example facility' });
     expect(result.events![3]).not.toHaveProperty('location');
     expect(result.events!.every(event => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE (?:SHIPPER|REFERENCE|SIGNATURE)|private-signature/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE (?:REFERENCE|SIGNATURE)|private-signature/);
   });
 
   it('keeps an update’s whole wording and stages it from the wording before a link, a recipient or a phone number', () => {

@@ -30,7 +30,8 @@
     "location",
     "destination_country",
     "delivery_tracking_number",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by"
   ],
   "portal": {
     "url": "http://shgj.rtb56.com/track_query.aspx",
@@ -51,11 +52,11 @@
       "location",
       "destination_country",
       "delivery_tracking_number",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
       "customer_reference",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

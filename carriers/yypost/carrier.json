@@ -33,7 +33,8 @@
     "history",
     "location",
     "delivery_tracking_number",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "url": "http://www.yypostal.com/track.html?c={trackingNumber}",

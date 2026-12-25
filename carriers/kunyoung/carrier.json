@@ -33,7 +33,8 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "courier_name"
   ],
   "portal": {
     "url": "https://mj.kunyoung.com/?invoiceNumber={trackingNumber}",
@@ -53,10 +54,10 @@
       "history",
       "location",
       "provider_code",
-      "delivered_at"
+      "delivered_at",
+      "driver_name"
     ],
     "discarded": [
-      "driver_name",
       "contact_details",
       "delivery_photo"
     ],

@@ -32,7 +32,8 @@
     "weight",
     "delivery_partner",
     "delivery_tracking_number",
-    "destination_country"
+    "destination_country",
+    "sender_name"
   ],
   "portal": {
     "url": "https://starlinks.app/track/{trackingNumber}",
@@ -57,11 +58,10 @@
       "delivery_partner",
       "delivery_tracking_number",
       "destination_country",
-      "recipient_address"
-    ],
-    "discarded": [
+      "recipient_address",
       "sender_name"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "provider_code",

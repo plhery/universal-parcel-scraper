@@ -22,7 +22,13 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by",
+    "receiver_address",
+    "delivery_note",
+    "service_name",
+    "weight",
+    "eta"
   ],
   "portal": {
     "url": "https://apollo.e-courier.com/apollo/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
@@ -46,17 +52,20 @@
       "status",
       "history",
       "scan_times",
-      "milestones"
-    ],
-    "discarded": [
-      "eta",
-      "event_details",
+      "milestones",
       "signatory",
-      "delivered_at",
+      "recipient_address",
+      "delivery_instructions",
       "service_name",
       "weight",
-      "parcel_count",
+      "eta",
+      "delivered_at",
       "destination"
+    ],
+    "discarded": [
+      "event_details",
+      "parcel_count"
+      
     ],
     "unavailable": [
       "location",

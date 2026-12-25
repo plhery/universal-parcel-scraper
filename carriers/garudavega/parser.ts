@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
+import { clean } from '../../core/transport/text.js';
 import { garudavegaStage } from './status.js';
 
 export const PROVIDER = 'Garudavega';
@@ -37,9 +38,13 @@ export function parseReply(body: string, number: string): CarrierResult {
     }
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
+  // "Town, State - postcode" over several lines, then the country.
+  const receiver = $('.info-block').filter((_, block) => clean($(block).children('h6').text()) === 'RECEIVER DETAILS:').first();
+  const address = receiver.children('p').toArray().map((line) => clean($(line).text(), 200).replace(/\s+,/g, ',')).filter((line) => /[\p{L}\d]/u.test(line)).join('\n');
   const latest = events[0]!;
   const stage = stages[0];
   return { status: stage ? languageStageStatus(stage.stage) : 'unknown',
     ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
-    last_status_text: latest.description, last_update: null, last_update_local: latest.local_time, expected_delivery: null, events };
+    last_status_text: latest.description, last_update: null, last_update_local: latest.local_time, expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}), events };
 }

@@ -29,7 +29,8 @@
     "history",
     "location",
     "delivery_tracking_number",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "url": "https://sheen-sync.com/track.html?c={trackingNumber}",
@@ -50,11 +51,11 @@
       "location",
       "provider_code",
       "destination_country",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [
-      "customer_reference",
-      "signatory"
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

@@ -12,13 +12,14 @@ import {
 } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { isoTime } from '../../core/time/index.js';
+import { calendarDay, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, textFromHtml, userAgentOf } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
@@ -53,6 +54,9 @@ const LABELLED = new RegExp(`[，,；;。\\s]*${LABEL}\\s*(?:【[^】]{0,40}】|
 const CONTACT = /签收人|收货人|联系人|司机|(?:联系|查询|咨询)?(?:电话|手机)(?:号码?)?\s*\d|(?<!\d)1[3-9]\d{9}(?!\d)|(?<!\d)0\d{2,3}-?\d{7,8}(?!\d)/u;
 // The place a row starts with, as 【长沙市】,…; the platform leaves it empty, 【】, when it has none.
 const LEADING_PLACE = /^【([^【】]{0,40})】[\s，,]*/u;
+// The day a row plans the delivery for, as 预计派送时间：2024-7-1 and 预计签收时间：2024-7-1.
+const PLANNED = /预计(?:派送|签收|送达)时间\s*[:：]\s*(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)/u;
+const ENDED: ReadonlySet<Stage | undefined> = new Set<Stage>(['delivered', 'returned', 'ready_for_pickup']);
 // A depot a row names elsewhere, as 进入【沈阳营业部】仓库.
 const PLACE = /【([^【】]{1,40})】/u;
 
@@ -84,7 +88,7 @@ export function kepponLookupUrl(tenant: Pick<KepponTenant, 'page' | 'cid'>, numb
 }
 
 /**
- * A row's wording and its place, without whoever signed, a driver, a truck's plate or a phone. The
+ * A row's wording and its place, without whoever signed or a phone, which the result gives on their own, a driver or a truck's plate. The
  * place is the one the row starts with in brackets, else the first depot it names in brackets.
  */
 export function kepponWording(content: string): { description: string; location?: string } {
@@ -114,9 +118,10 @@ const cells = (row: string): string[] => [...row.matchAll(CELL)].map((cell) => t
 /**
  * The waybill's rows, newest first. Each keeps its wall clock in `local_time`, dated on China's
  * clock with `carrier` as the basis; a clock that would date a row after the read keeps its wall
- * clock alone. Rows at one clock keep the page's order, and a repeated row is read once.
+ * clock alone. Rows at one clock keep the page's order, and a repeated row is read once. Each comes with its whole
+ * sentence.
  */
-function kepponScans(table: string, tenant: KepponTenant, readAt: number): CarrierEvent[] {
+function kepponScans(table: string, tenant: KepponTenant, readAt: number): { event: CarrierEvent; sentence: string }[] {
   const { provider } = tenant;
   const body = table.replace(HEADER, '');
   const rows = [...body.matchAll(ROW)];
@@ -124,24 +129,32 @@ function kepponScans(table: string, tenant: KepponTenant, readAt: number): Carri
   if (body.replace(ROW, '').replace(/<\/?tbody>/g, '').trim()) throw new SchemaError(provider, `${provider} returned an invalid row`);
   if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an oversized history`);
   const seen = new Set<string>();
-  const scans: { local: string; index: number; event: CarrierEvent }[] = [];
+  const scans: { local: string; index: number; event: CarrierEvent; sentence: string }[] = [];
   for (const [index, [, clock, content]] of rows.entries()) {
     const local = wallClock(textFromHtml(clock, 40), provider);
-    const { description, location } = kepponWording(textFromHtml(content, 2000));
+    const sentence = textFromHtml(content, 2000);
+    const { description, location } = kepponWording(sentence);
     if (!description) continue;
     const key = JSON.stringify([local, location, description]);
     if (seen.has(key)) continue;
     seen.add(key);
     const time = isoTime(local, KEPPON_ZONE);
     const staged = tenant.stage(description);
-    scans.push({ local, index, event: {
+    scans.push({ local, index, sentence, event: {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: KEPPON_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     } });
   }
-  return scans.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index))
-    .map((scan) => scan.event);
+  return scans.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index));
+}
+
+/** The day the newest row that plans one gives, unless the parcel has ended or its newest row is later. */
+function plannedDay(events: readonly CarrierEvent[], stage: Stage | undefined): string | null {
+  if (ENDED.has(stage)) return null;
+  const plan = events.map((event) => PLANNED.exec(event.description!)).find(Boolean);
+  const day = plan ? calendarDay(Number(plan[1]), Number(plan[2]), Number(plan[3])) : null;
+  return day && day >= events[0]!.local_time!.slice(0, 10) ? day : null;
 }
 
 /**
@@ -172,18 +185,22 @@ export function parseKeppon(html: string, raw: string, tenant: KepponTenant, rea
   if (details.length > 1 || (details.length && normalizeTrackingNumber(textFromHtml(details[0]![1], 64)) !== number)) {
     throw new SchemaError(provider, `${provider} did not answer for the parcel asked`);
   }
-  const events = details.length ? kepponScans(details[0]![2]!, tenant, readAt) : [];
+  const scans = details.length ? kepponScans(details[0]![2]!, tenant, readAt) : [];
+  const events = scans.map((scan) => scan.event);
   if (!events.length) throw new NoHistoryError(provider, `${provider} lists the waybill without a row`, { reason: 'listed' });
   const latest = events[0]!;
   const staged = leadingScan(events, tenant.statusMap);
   const stage = staged?.stage as Stage | undefined;
+  const sentences = new Map(scans.map((scan) => [scan.event, scan.sentence]));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
-    expected_delivery: null,
+    expected_delivery: plannedDay(events, stage),
+    // Whoever a parcel sent back is handed to is the sender's side.
+    ...(events.some((event) => event.stage === 'returned') ? {} : relayedFields(events, stage, (event) => sentences.get(event))),
     events,
   };
 }

@@ -26,10 +26,10 @@ route, and a firewall page or a 403 is a challenge.
 
 - Scans keep the page's wall clocks to the minute, with no zone. A warehouse is named by its town,
   which is kept; its code and contact details are not.
-- The delivered scan's remarks open a proof of delivery that names who received the parcel. It is
-  removed before anything is read, and remarks are never read. The sender's reference and the
-  progress bar are not kept.
-- The estimate's day is kept until the delivery; the time it gives is not.
+- The proof of delivery behind a delivered scan names who received the parcel; its signature and
+  photo are not kept. Remarks are the staff's free text, of which only a weight the portal notes is
+  read. The sender's reference and the progress bar are not kept.
+- The estimate's day is kept until the delivery; its hour is not, as the page names no zone.
 - Scans are staged by the shared wording rules, for the state's name and then for the sentence that
   explains it. A scan they do not read has no stage.
 
@@ -38,7 +38,7 @@ route, and a firewall page or a 403 is a challenge.
 - The found card is read as the portal's layout, which other tenants show: no Cintilante Rota
   shipment has been seen found, and its own state names have not been seen. The live check covers
   the request and the not-found answer.
-- No provider codes, offsets, weight, service or proof of delivery.
+- No provider codes or offsets; a service or a weight only where the page names one.
 
 ## Numbers
 

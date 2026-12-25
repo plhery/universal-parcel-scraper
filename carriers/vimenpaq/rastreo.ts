@@ -55,6 +55,9 @@ const ASKED = /<div\b[^>]*\bclass\s*=\s*["']?error-title\b[^>]*>([\s\S]*?)<\/div
 const GUIDE = /<p\b[^>]*\bclass\s*=\s*["']?color-blue-grey\b[^>]*>([\s\S]*?)<\/p>/gi;
 // The count of rows the page renders, beside "Status".
 const COUNT = /<span\b[^>]*\bid\s*=\s*["']?spnCantStatus\b[^>]*>([\s\S]*?)<\/span>/i;
+// The guide's weight on its card: "Peso: 19 Lb".
+const WEIGHT = /<p>\s*Peso:\s*(\d{1,5}(?:\.\d{1,3})?)\s*(lb|kg)s?\s*<\/p>/i;
+const KILOGRAMS: Readonly<Record<string, number>> = { lb: 0.45359237, kg: 1 };
 const ITEM = /<div\b[^>]*\bclass\s*=\s*["'][^"']*\bwidget-activity-item\b[^"']*["'][^>]*>/gi;
 // A row: its clock in bold, then its wording; its comment, a paragraph after them, is not read.
 const ROW = /<span\b[^>]*\bclass\s*=\s*["']?semibold\b[^>]*>([^<]*)<\/span>\s*<span\b[^>]*>([^<]*)<\/span>/i;
@@ -119,7 +122,7 @@ function rowStage(tenant: ControlboxRastreoTenant, wording: string): ClassifiedW
  * hay guías relacionadas a este número de tracking" under the number asked. A guide gets a card with its number,
  * receipt date, weight and pieces, then a count and the rows newest first, each a clock, a wording and a comment.
  * The guide counts only when its number is the whole number asked, and its rows only when they are as many as the
- * count. Only the rows' clocks and wording are read: a comment is free text the firm's staff write. A page with
+ * count. The rows' clocks and wording and the card's weight are read: a comment is free text the firm's staff write. A page with
  * neither box nor card is a browser check, a failure on the server when its status says so, or a changed page.
  */
 export function parseControlboxRastreo(page: string, raw: string, tenant: ControlboxRastreoTenant, status = 200): CarrierResult {
@@ -169,6 +172,8 @@ export function parseControlboxRastreo(page: string, raw: string, tenant: Contro
   const newest = events[0]!;
   const lead = leadingScan(events, tenant.statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const [, weight, unit] = WEIGHT.exec(visible) ?? [];
+  const kilograms = weight ? Number((Number(weight) * KILOGRAMS[unit!.toLowerCase()]!).toFixed(3)) : 0;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -176,6 +181,7 @@ export function parseControlboxRastreo(page: string, raw: string, tenant: Contro
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

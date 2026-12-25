@@ -35,7 +35,8 @@
     "provider_code",
     "delivered_at",
     "weight",
-    "destination_country"
+    "destination_country",
+    "sender_name"
   ],
   "portal": {
     "url": "https://ems.com.vn/tra-cuu/tra-cuu-buu-gui?code={trackingNumber}",
@@ -73,13 +74,13 @@
       "destination_country",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "origin_country",
       "acceptance_office",
       "delivery_office",
-      "sender_name",
       "sender_address",
       "customer_reference",
       "office_addresses",

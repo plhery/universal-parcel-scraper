@@ -34,7 +34,7 @@ describe('RAN Express tracking page', () => {
   it('reads the portal’s shipment card newest first on wall clocks, staged by the shared wording rules', () => {
     const result = parseRanExpress(text('delivered.html'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
-      last_status_text: 'Entregue', last_update: null, last_update_local: '2026-06-02T14:55:00' });
+      last_status_text: 'Entregue', signed_by: 'SYNTHETIC RECEIVER', last_update: null, last_update_local: '2026-06-02T14:55:00' });
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage ?? null])).toEqual([
       ['2026-06-02T14:55:00', 'Entregue', 'Quinta Exemplar', 'delivered'],
       ['2026-06-02T08:40:00', 'Em distribuição', 'Quinta Exemplar', 'out_for_delivery'],
@@ -43,8 +43,8 @@ describe('RAN Express tracking page', () => {
       ['2026-06-01T12:05:00', 'Pendente', 'Vila Ensaio', null],
     ]);
     expect(result.events!.every((event) => event.time === undefined && (!event.stage || event.stage_source === 'wording:language'))).toBe(true);
-    // Neither the proof of delivery's recipient, the warehouses' codes and contacts nor the sender's reference is kept.
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC RECEIVER|Recebido|example\.pt|200 000 000|01\]|SAMPLE-|Consultar/);
+    // Neither the proof of delivery's button, the warehouses' codes and contacts nor the sender's reference is kept.
+    expect(JSON.stringify(result)).not.toMatch(/Recebido|example\.pt|200 000 000|01\]|SAMPLE-|Consultar/);
   });
 
   it('drops the estimate once the parcel is delivered, and keeps its day while the parcel is to come', () => {

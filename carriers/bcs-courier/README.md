@@ -26,9 +26,9 @@ kind.
 - The row must name the whole voucher asked, in the `Voucher` column; the status is in `Κατάσταση`.
 - Statuses keep their Athens wall clocks without an offset. They are staged by TAS Courier's
   wordings of the software's statuses, else by the shared wording rules.
-- The row also shows the partner's voucher when another courier delivers, the sender, the recipient,
-  and the pickup and delivery dates. None is read: the partner's voucher does not say which courier
-  issued it, and the rest is personal or repeats the status.
+- The row names the sender and the recipient. It also shows the partner's voucher when another courier
+  delivers, and the pickup and delivery dates. None is read: the partner's voucher does not say which
+  courier issued it, and the dates repeat the status.
 - The search also finds a shipment by its notice number, but the row names the voucher, so a notice
   number gets an inconclusive answer for another voucher.
 

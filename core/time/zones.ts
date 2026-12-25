@@ -82,10 +82,11 @@ function regionNames(): Regions {
   if (regions) return regions;
   const english = new Intl.DisplayNames(['en'], { type: 'region' });
   // Every region Intl names. Retired codes ("FX", "UK") repeat a current
-  // region's name and are left out.
+  // region's name and are left out, as are the codes of no country: unknown,
+  // outlying Oceania and two test languages'.
   const codes = new Set(Array.from({ length: 26 * 26 }, (_, index) =>
     String.fromCharCode(65 + Math.floor(index / 26), 65 + (index % 26)))
-    .filter((code) => english.of(code) !== code && new Intl.Locale(`und-${code}`).region === code));
+    .filter((code) => !['ZZ', 'QO', 'XA', 'XB'].includes(code) && english.of(code) !== code && new Intl.Locale(`und-${code}`).region === code));
   const byName = new Map<string, string>();
   for (const language of ['en', 'de', 'fr', 'it', 'es', 'nl', 'pt', 'pt-PT']) {
     const names = language === 'en' ? english : new Intl.DisplayNames([language], { type: 'region' });

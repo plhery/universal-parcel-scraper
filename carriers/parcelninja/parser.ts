@@ -33,9 +33,13 @@ export function parseTracking(html: string, number: string): CarrierResult {
     throw new SchemaError(carrier, 'Parcelninja changed its scan history');
   }
   const events: CarrierEvent[] = [];
+  let signer = '';
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
-    if (cells.length === 1 && cells.attr('colspan') === '2' && /^Signed By:/i.test(clean(cells.text()))) continue;
+    if (cells.length === 1 && cells.attr('colspan') === '2' && /^Signed By:/i.test(clean(cells.text()))) {
+      signer = clean(cells.text(), 160).slice('Signed By:'.length).trim();
+      continue;
+    }
     const stamp = clean(cells.eq(0).text(), 35);
     const description = clean(cells.eq(1).text(), 160);
     const date = DateTime.fromFormat(stamp, "yyyy-MM-dd '/' hh:mm:ss a", { zone: 'UTC', locale: 'en' });
@@ -56,7 +60,7 @@ export function parseTracking(html: string, number: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'explicit_mapping' }),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time,
-    expected_delivery: null, events: events.slice(0, 100),
+    expected_delivery: null, ...(stage === 'delivered' && /\p{L}/u.test(signer) && { signed_by: signer }), events: events.slice(0, 100),
     ...(events.length > 100 && { history_truncated: true }),
   };
 }

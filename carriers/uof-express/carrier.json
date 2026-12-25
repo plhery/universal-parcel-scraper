@@ -31,7 +31,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination"
+    "destination",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.uofexp.com/search_order.aspx?trackNumber={trackingNumber}",
@@ -50,7 +51,8 @@
       "status",
       "history",
       "location",
-      "destination"
+      "destination",
+      "signatory"
     ],
     "discarded": [
       "canonical_tracking_number",

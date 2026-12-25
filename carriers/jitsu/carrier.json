@@ -31,7 +31,9 @@
     "location",
     "eta",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "delivery_note",
+    "sender_name"
   ],
   "portal": {
     "url": "https://recipient.gojitsu.com/noredirect/{trackingNumber}",
@@ -64,16 +66,16 @@
       "provider_code",
       "offset_timestamps",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "delivery_instructions",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
-      "sender_name",
       "coordinates",
       "proof_of_delivery",
       "signature",
       "driver_name",
-      "delivery_instructions",
       "contact_details",
       "remarks",
       "customer_reference",

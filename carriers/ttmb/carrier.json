@@ -26,7 +26,8 @@
   "capabilities": [
     "history",
     "location",
-    "eta"
+    "eta",
+    "signed_by"
   ],
   "portal": {
     "url": "https://ttmb.pt/pt/tracking?tracking={trackingNumber}",
@@ -51,7 +52,8 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "signatory"
     ],
     "discarded": [
       "eta_window",
@@ -61,7 +63,6 @@
       "depot_code",
       "office_contact_details",
       "remarks",
-      "recipient_name",
       "proof_of_delivery"
     ],
     "unavailable": [

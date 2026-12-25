@@ -27,7 +27,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "searchUrl": "http://www.yx56.cn/ix/m/orderQuery.html",
@@ -47,12 +48,12 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
-      "weight",
       "pieces",
       "volume",
       "customer_card_number"

@@ -29,7 +29,8 @@
     "delivered_at",
     "eta",
     "offset_timestamps",
-    "pickup_point"
+    "pickup_point",
+    "courier_name"
   ],
   "portal": {
     "url": "https://tracking.jumppoint.io/?q={trackingNumber}",
@@ -58,12 +59,12 @@
       "offset_timestamps",
       "pickup_point",
       "signatory",
-      "remarks"
+      "remarks",
+      "driver_name"
     ],
     "discarded": [
       "office_contact_details",
       "office_opening_hours",
-      "driver_name",
       "contact_details",
       "customer_reference"
     ],

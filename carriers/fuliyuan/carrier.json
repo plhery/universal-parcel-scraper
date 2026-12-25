@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "http://se.keppon.cn:8057/OnlineTrack.aspx?cid=6212",
@@ -42,12 +43,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
       "origin",
       "milestones",
-      "recipient_name",
       "phone_numbers"
     ],
     "unavailable": [

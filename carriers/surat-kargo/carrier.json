@@ -31,7 +31,12 @@
   "capabilities": [
     "history",
     "location",
-    "delivered_at"
+    "delivered_at",
+    "eta",
+    "receiver_name",
+    "receiver_address",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "url": "https://www.suratkargo.com.tr/KargoTakip/?kargotakipno={trackingNumber}",
@@ -43,7 +48,12 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "expected_delivery",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "weight"
     ],
     "discarded": [],
     "unavailable": []

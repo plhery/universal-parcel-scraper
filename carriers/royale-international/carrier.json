@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "service_name"
+    "service_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.royaleinternational.com/tracking?waybillno={trackingNumber}",
@@ -50,7 +51,8 @@
       "location",
       "service_name",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [],
     "unavailable": [

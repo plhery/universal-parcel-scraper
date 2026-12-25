@@ -24,7 +24,11 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "sender_name",
+    "service_name",
+    "weight"
   ],
   "portal": {
     "url": "https://t.bftlogistik.dk/#/t/{trackingNumber}",
@@ -52,15 +56,15 @@
       "status",
       "progress_rail",
       "history",
-      "scan_times"
+      "scan_times",
+      "recipient_name",
+      "sender_name",
+      "service_name",
+      "weight"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name",
       "customer_reference",
-      "service_name",
       "parcel_count",
-      "weight",
       "volume",
       "order_contents",
       "signature_image",

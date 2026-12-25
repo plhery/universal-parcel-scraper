@@ -35,7 +35,10 @@
     "delivery_partner",
     "delivery_tracking_number",
     "pickup_point",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "signed_by",
+    "courier_name",
+    "courier_phone"
   ],
   "portal": {
     "url": "https://track.4px.com/#/result/0/{trackingNumber}",
@@ -56,7 +59,10 @@
       "location",
       "delivery_partner",
       "pickup_point",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": []

@@ -28,7 +28,7 @@ so a redirect or a 404 is a moved route, and a firewall page or a 403 is a chall
   "Envio não encontrado." included, is a schema failure, never a not-found.
 - The live check covers the request and the not-found answer. State names have not been seen, so
   the shared wording rules stage the scans, and a scan they do not read has no stage.
-- No provider codes, offsets, weight or proof of delivery.
+- No provider codes or offsets; a service or a weight only where the page names one.
 
 ## Numbers
 

@@ -181,8 +181,9 @@ when every clock among them is dated. A BRT clock without an offset may be up to
 14 hours ahead of UTC, so a partner scan must be older than that. While BRT has only
 the shipping data, a newer partner scan gives the current status.
 
-Recipient details, sender references and shipment identifiers other than the
-requested identifier and that DPD number are excluded from the result.
+The page names the sender, with their province or country after a no-break space: the name is
+read. It leaves the recipient's cell empty for a guest. Sender references and shipment identifiers
+other than the requested identifier and that DPD number are excluded from the result.
 
 A negative requires the portal's matching parcel-label error, in either language. BRT answers a
 shipment number it has not found with its TIS0564 error, "Shipment not found or

@@ -58,8 +58,7 @@ five Australian abbreviations give the offset, and another keeps the wall clock.
 - The estimate is a day or a window of two days, until a delivery.
 - The status map holds the wordings VT Freight Express's and Hunter Express's trackers show and
   the delivery statuses Transvirtual's help documents. Another wording falls to the shared rules.
-- The receiver's suburb and postcode, the name the delivery was received by, the item counts and
-  the map's points are not read.
+- The item counts and the map's points are not read.
 
 ## Limitations
 

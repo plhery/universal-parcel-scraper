@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HUAXINTAI } from './adapter.js';
 import { kepponLookupUrl, kepponWording, parseKeppon } from './keppon.js';
 import { huaxintaiStage, statusMap } from './status.js';
@@ -25,7 +26,7 @@ describe('Huaxintai Logistics on its Keppon tracking page', () => {
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the example newest first, on China\'s clock, without the signer', () => {
+  it('reads the example newest first, on China\'s clock, with who signed beside the rows', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '已签收', last_update: '2026-05-11T16:05:11+08:00', last_update_local: '2026-05-11T16:05:11', expected_delivery: null }));
@@ -38,7 +39,15 @@ describe('Huaxintai Logistics on its Keppon tracking page', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('某某');
+    expect(result.signed_by).toBe('某某');
+    expect(viewerText(result)).not.toContain('某某');
+  });
+
+  it('names who signed only for a delivered waybill, and never a stock word', () => {
+    for (const nobody of ['', '收件人', '13800000000']) expect(parse(page('delivered').replace('某某', nobody)), nobody).not.toHaveProperty('signed_by');
+    const back = page('delivered').replace('已签收,签收人【某某】', '【沈阳市】,快件已退回发件人,签收人【某某】');
+    expect(parse(back)).toMatchObject({ current_stage: 'returned' });
+    expect(parse(back)).not.toHaveProperty('signed_by');
   });
 
   it('keeps people and phones out of a row', () => {

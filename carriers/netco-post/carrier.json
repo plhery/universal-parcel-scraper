@@ -29,7 +29,10 @@
   "capabilities": [
     "history",
     "eta",
-    "service_name"
+    "service_name",
+    "receiver_name",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://netco.com.vn/vi/tracking?code={trackingNumber}",
@@ -51,13 +54,13 @@
       "history",
       "scan_times",
       "eta",
-      "service_name"
+      "service_name",
+      "recipient_name",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
-      "weight",
-      "pieces",
-      "recipient_name",
-      "recipient_address"
+      "pieces"
     ],
     "unavailable": [
       "location",

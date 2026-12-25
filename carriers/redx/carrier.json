@@ -30,7 +30,8 @@
     "history",
     "provider_code",
     "offset_timestamps",
-    "delivered_at"
+    "delivered_at",
+    "courier_name"
   ],
   "portal": {
     "url": "https://redx.com.bd/track-global-parcel/?trackingId={trackingNumber}",
@@ -52,10 +53,10 @@
       "history",
       "provider_code",
       "offset_timestamps",
-      "delivered_at"
+      "delivered_at",
+      "driver_name"
     ],
     "discarded": [
-      "driver_name",
       "contact_details",
       "recipient_name",
       "recipient_address",

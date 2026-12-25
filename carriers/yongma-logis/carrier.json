@@ -26,7 +26,12 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_name",
+    "receiver_address",
+    "courier_name",
+    "courier_phone",
+    "sender_name"
   ],
   "portal": {
     "url": "https://ylis.yongmalogis.co.kr/cmm/modalDeliveryCargoTrace.do?ordno={trackingNumber}",
@@ -55,19 +60,19 @@
       "history",
       "location",
       "progress_rail",
-      "failed_delivery_reason"
+      "failed_delivery_reason",
+      "recipient_name",
+      "recipient_address",
+      "driver_name",
+      "driver_phone",
+      "sender_name"
     ],
     "discarded": [
       "staff_details",
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
       "parcel_count",
       "delivery_office",
       "vehicle",
-      "driver_name",
-      "driver_phone",
       "order_contents"
     ],
     "unavailable": [

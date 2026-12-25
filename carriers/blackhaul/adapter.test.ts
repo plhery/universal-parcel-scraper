@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { createTracker } from '../../facade/index.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BlackhaulTracker, blackhaulLookupUrl } from './adapter.js';
 import { normalizeBlackhaulNumber, parseBlackhaul } from './parser.js';
 import { blackhaulMappedStage, blackhaulStage, statusMap } from './status.js';
@@ -62,10 +63,11 @@ describe('Blackhaul HTTP adapter', () => {
     expect(result).not.toHaveProperty('last_update_local');
   });
 
-  it('never reads the receiver\'s suburb, postcode or name, or the map\'s points', () => {
+  it('names who received the delivery and the receiver\'s suburb, for the parcel\'s owner alone, and never the map\'s points', () => {
     const result = parseBlackhaul(text('synthetic-delivered.html'), DELIVERED);
-    for (const field of ['receiver_address', 'receiver_name', 'signed_by', 'sender_name']) expect(result).not.toHaveProperty(field);
-    expect(JSON.stringify(result)).not.toMatch(/Sampletown|SAMPLE\b|0000\b|100000001|-10\.0|mydel/);
+    expect(result).toMatchObject({ signed_by: 'SAMPLE', receiver_address: 'Sampletown WA, 0000' });
+    expect(viewerText(result)).not.toMatch(/Sampletown|SAMPLE\b|0000\b/);
+    expect(JSON.stringify(result)).not.toMatch(/100000001|-10\.0|mydel/);
   });
 
   it('reads the estimate before the delivery, and a dated status above the history that is newer than every scan', () => {

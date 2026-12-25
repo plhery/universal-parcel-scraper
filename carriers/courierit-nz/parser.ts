@@ -4,9 +4,12 @@ import { ChallengeError, IndeterminateError, NoHistoryError, SchemaError } from 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, trackingLanguageStage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
+import { textFromHtml } from '../../core/transport/text.js';
 import { stageForCode } from './status.js';
 
 export const provider = 'courierit-nz';
+type BookingDetails = Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'sender_name' | 'weight_kg' | 'service_name'>;
+
 export const referencePattern = /^\d{12}$/;
 
 function readHtml(html: string) {
@@ -26,6 +29,23 @@ export function verifyBooking(html: string, reference: string): void {
   if (headings[0] !== `Consignment ${reference}`) {
     throw new IndeterminateError(provider, 'Courierit returned a different consignment');
   }
+}
+
+/** What the booking page shows beside the scans: the recipient, the shop, the weight and the service. */
+export function parseBooking(html: string): BookingDetails {
+  const $ = readHtml(html);
+  const block = (label: string) => {
+    const field = $('.detail-wrapper').filter((_, el) => clean($(el).children('label').text()) === label).first().children('.order-detail-field');
+    return (field.html() ?? '').split(/<br\s*\/?>/i).map(line => textFromHtml(line, 160));
+  };
+  const [receiver = '', ...address] = block('Recipient');
+  const sender = block('Sender');
+  // A contact, the firm, the street, the suburb and the town: the contact is the sender's own.
+  const firm = sender.length === 5 ? sender[1]! : '';
+  const weight = Number(/^Total Weight (\d{1,5}(?:\.\d{1,3})?)KG$/i.exec(block('Packages').at(-1)!)?.[1] ?? 0);
+  const service = block('Service Type')[0]!;
+  return { ...(receiver ? { receiver_name: receiver } : {}), ...(address.some(Boolean) ? { receiver_address: address.filter(Boolean).join('\n') } : {}),
+    ...(firm ? { sender_name: firm } : {}), ...(weight > 0 ? { weight_kg: weight } : {}), ...(service ? { service_name: service } : {}) };
 }
 
 function parseEvent(code: string, text: string): CarrierEvent | undefined {

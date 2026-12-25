@@ -32,7 +32,8 @@
     "history",
     "location",
     "delivery_tracking_number",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "url": "http://www.yiwangda.cn/track.html?c={trackingNumber}",

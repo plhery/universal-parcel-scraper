@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, LogisimpleTracker } from './adapter.js';
 import { LOGISIMPLE, normalizeLogisimpleNumber, parseLogisimple } from './parser.js';
@@ -59,9 +60,19 @@ describe('Logisimple HTTP adapter', () => {
       ['2026-02-24T21:09:00', 'Aceite', undefined, 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // The proof of delivery names who received the parcel; neither it, the warehouse's contact
-    // details nor the sender's reference are kept.
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC RECEIVER|Recebido|example\.pt|200 000 000|EXE01|#0001|Consultar/);
+    // Neither the proof of delivery's button, the warehouse's contact details nor the sender's reference are kept.
+    expect(JSON.stringify(result)).not.toMatch(/Recebido|example\.pt|200 000 000|EXE01|#0001|Consultar/);
+  });
+
+  it('names who received a delivered parcel, from the proof behind the scan that delivered it', () => {
+    const result = parseLogisimple(text('delivered.html'), PARCEL);
+    expect(result.signed_by).toBe('SYNTHETIC RECEIVER');
+    expect(viewerText(result)).not.toContain('SYNTHETIC RECEIVER');
+    // A box without a name, and a parcel that went back to its sender after it.
+    for (const none of ['', '-', '000']) expect(parseLogisimple(text('delivered.html').replace('SYNTHETIC RECEIVER', none), PARCEL)).not.toHaveProperty('signed_by');
+    const returned = newest((row) => `${row.replace('>Entregue<', '>Devolvido<').replace('11:19', '12:00').replace('SYNTHETIC RECEIVER', 'SYNTHETIC SENDER')}${row}`);
+    expect(parseLogisimple(returned, PARCEL)).toMatchObject({ current_stage: 'returned' });
+    expect(parseLogisimple(returned, PARCEL)).not.toHaveProperty('signed_by');
   });
 
   it('keeps the expected day while the parcel is still to come', () => {

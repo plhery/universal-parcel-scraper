@@ -30,7 +30,8 @@
     "history",
     "location",
     "delivery_tracking_number",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "url": "https://track.ydhex.com/track_query.aspx?track_number={trackingNumber}",

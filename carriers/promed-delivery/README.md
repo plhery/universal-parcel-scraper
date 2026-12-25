@@ -23,8 +23,9 @@ for selected criteria" when nothing matches the number at all.
 
 The search also matches order references, so it can show another order or a list of orders. Only
 details naming the whole number asked are read; another order or a list is an inconclusive answer, never
-a not-found. The activity is read when the order has one, the milestones otherwise; "Due By", a promised
-time, is not a milestone and is not read. Signatures and other proof taken at a stop keep the stage of the
+a not-found. The activity is read when the order has one, the milestones otherwise. "Due By" stands in the
+place of the delivery until there is one: its day is the expected day, while its hour, in a zone the page
+only abbreviates, is not kept. Signatures and other proof taken at a stop keep the stage of the
 event before them.
 
 Some couriers keep further accounts on the platform, a branch's or an older brand's, each with its own

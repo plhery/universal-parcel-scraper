@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { kepponLookupUrl, parseKeppon } from '../huaxintai/keppon.js';
 import { adapter, FULIYUAN } from './adapter.js';
 import { fuliyuanStage, statusMap } from './status.js';
@@ -25,7 +26,7 @@ describe('Fuliyuan Logistics on Keppon\'s tracking page', () => {
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the example newest first, on China\'s clock, without the signer or the phone', () => {
+  it('reads the example newest first, on China\'s clock, with who signed and without the phone', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '已签收', last_update: '2025-03-21T17:41:22+08:00', last_update_local: '2025-03-21T17:41:22', expected_delivery: null }));
@@ -42,7 +43,8 @@ describe('Fuliyuan Logistics on Keppon\'s tracking page', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/某某|13800000000|电话/u);
+    expect(result.signed_by).toBe('某某');
+    expect(viewerText(result)).not.toMatch(/某某|13800000000|电话/u);
   });
 
   it('answers only for the number asked', () => {

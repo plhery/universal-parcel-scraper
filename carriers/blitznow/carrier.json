@@ -26,7 +26,8 @@
     "history",
     "eta",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name"
   ],
   "portal": {
     "url": "https://track.blitznow.in/{trackingNumber}",
@@ -47,11 +48,11 @@
       "history",
       "eta",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
-      "sender_name",
       "recipient_contact"
     ],
     "unavailable": [

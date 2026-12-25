@@ -24,13 +24,12 @@ national Jiaji network. It tracks its waybills on the shared online tracking pag
 - The firm's own site no longer resolves; its waybills still answer on the platform.
 - Rows are oldest first on the page and dated on China's clock with `carrier` as the basis, each keeping its wall
   clock. A row that starts with a city or branch in brackets has it as its location.
-- The last row of a delivered waybill names the signer, which the reader drops, as it does drivers, plates and
-  phones.
+- The last row of a delivered waybill names the signer, who stands in the result's own field; drivers, plates and
+  phones are dropped. The newest day a row plans the delivery for is the expected day until then.
 
 ## Limitations
 
 - The progress bar under the rows and the summary's branches and state are not read; the rows carry the history.
-- The planned delivery day some rows give stays in their wording; it is not read as an expected delivery.
 - No destination or weight.
 
 ## Numbers

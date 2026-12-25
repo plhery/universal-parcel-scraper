@@ -580,6 +580,15 @@ describe('BRT direct tracking', () => {
     expect(parseBrt(many, NUMBER).events).toHaveLength(100);
   });
 
+  it('names the sender without the province or country the page writes after a no-break space', () => {
+    const from = (text: string) => parseBrt(edit($ => $('td').filter((_, cell) => $(cell).text() === 'Mittente').next().text(text)), NUMBER).sender_name;
+    expect(parseBrt(html, NUMBER).sender_name).toBe('SAMPLE SHOP');
+    expect(from('\n\u00a0SAMPLE SHOP\u00a0E\n')).toBe('SAMPLE SHOP');
+    expect(from('\u00a0SAMPLE SHOP\u00a0')).toBe('SAMPLE SHOP');
+    expect(from('SAMPLE SHOP SL')).toBe('SAMPLE SHOP SL');
+    for (const nobody of ['', '\n', '\u00a0\u00a0MI', '-']) expect(from(nobody), nobody).toBeUndefined();
+  });
+
   it('retains only positive, unambiguous explicit kilogram weights of a single-parcel shipment', () => {
     const goods = (text: string) => parseBrt(edit($ => $('.table_dati_spedizione tr').eq(5).children('td').last().text(text)), NUMBER);
     for (const weight of ['0', '-1', 'NaN', '100001', '1 lb', '0,2 Peso (kg): 0,3']) {

@@ -34,14 +34,15 @@ customer portal.
   every scan of a state, so it is read only when the map does not know the state.
 - Clocks are wall clocks to the minute with no zone, so they stay `local_time`.
 - A warehouse is named by its town, which is kept. Its code and contact details are not.
-- The delivered scan's remarks open a proof of delivery that names the person who received the
-  parcel. It is removed from the page before anything is read, and remarks are never read.
-- The estimate's day is kept until the delivery; the time it gives is not. The sender's
-  reference and the progress bar are not kept.
+- The proof of delivery behind a delivered scan names who received the parcel; its signature and
+  photo are not kept. Remarks are the staff's free text, of which only a weight the portal notes is
+  read ("Peso atualizado: … kg").
+- The estimate's day is kept until the delivery; its hour is not, as the page names no zone. The
+  sender's reference and the progress bar are not kept.
 
 ## Limitations
 
-- No provider codes, offsets, weight, service or proof of delivery.
+- No provider codes or offsets; a service or a weight only where the page names one.
 - The adapter asks only for twelve-digit numbers.
 
 ## Numbers

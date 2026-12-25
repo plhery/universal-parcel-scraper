@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "url": "http://msgyl.rtb56.com/track_query.aspx",

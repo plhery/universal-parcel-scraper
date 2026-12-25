@@ -38,7 +38,8 @@
     "delivered_at",
     "receiver_address",
     "pickup_point",
-    "destination_country"
+    "destination_country",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://tracking.airmee.com/#/shipment-track/{trackingNumber}?startDate=2018-01-01&endDate=2099-12-31",
@@ -70,11 +71,11 @@
       "destination",
       "delivered_at",
       "recipient_address",
-      "pickup_point"
+      "pickup_point",
+      "delivery_instructions"
     ],
     "discarded": [
       "delivery_attempts",
-      "delivery_instructions",
       "coordinates"
     ],
     "unavailable": [

@@ -3,7 +3,6 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -57,13 +56,6 @@ export function suratHistoryTokens(html: string, raw: string, requestedUrl: stri
   return [...tokens];
 }
 
-/** The planned delivery day the page shows beside the number, as it writes it. No recorded page fills the cell with a known layout. */
-export function suratPlannedDelivery(html: string): string {
-  const $ = load(html);
-  const heading = $('thead tr > th').filter((_, cell) => clean($(cell).text(), 100) === 'Planlanan Teslim Tarihi').first();
-  return clean(heading.closest('thead').next('tbody').find('tr').first().children('td').eq(heading.index()).text(), 100);
-}
-
 export function parseSuratHistory(payload: unknown): CarrierEvent[] {
   if (!Array.isArray(payload) || payload.length > 500) throw new SchemaError(PROVIDER, 'Sürat Kargo returned an invalid history');
   const events = payload.map((row): CarrierEvent => {
@@ -87,7 +79,7 @@ export function parseSuratHistory(payload: unknown): CarrierEvent[] {
 }
 
 /** A piece delivered or back with its sender never completes a shipment whose other pieces are still moving or say nothing. */
-export function suratKargoResult(histories: readonly CarrierEvent[][], planned = ''): CarrierResult {
+export function suratKargoResult(histories: readonly CarrierEvent[][]): CarrierResult {
   const heads = histories.flatMap(events => events.slice(0, 1));
   if (!heads.length) throw new NoHistoryError(PROVIDER);
   const partial = heads.length < histories.length;
@@ -103,6 +95,28 @@ export function suratKargoResult(histories: readonly CarrierEvent[][], planned =
   return { status: stage ? languageStageStatus(stage as Stage) : 'unknown',
     ...(current.stage ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
     last_status_text: stage === current.stage ? current.description! : `${stage === 'exception' ? 'Return' : 'Delivery'} of individual pieces`, last_update: current.time, last_update_local: current.local_time,
-    expected_delivery: null, ...(stage === 'delivered' || stage === 'returned' ? {} : unreadEstimates({ 'Planlanan-Teslim-Tarihi': planned })), events: events.slice(0, 100), ...(partial || events.length > 100 ? { history_truncated: true } : {}),
+    expected_delivery: null, events: events.slice(0, 100), ...(partial || events.length > 100 ? { history_truncated: true } : {}),
     ...(!partial && !undelivered.length ? { delivered_at: current.time } : {}) };
+}
+
+/** What the page shows of the parcel beside its scans: the recipient, who took each piece, its weight and the planned day. */
+export function suratParcel(html: string, result: CarrierResult): CarrierResult {
+  const $ = load(html);
+  // The sender's and the recipient's name carry the same label name: the recipient's stands second.
+  const beside = (name: string) => clean($(`label[for="EvrakBilgisi_${name}"]`).last().closest('td').next('td').text(), 320);
+  const under = (heading: string) => {
+    const cell = $('thead tr > th').filter((_, th) => clean($(th).text(), 100) === heading).first();
+    return cell.closest('thead').next('tbody').children('tr').toArray().map((row) => clean($(row).children('td').eq(cell.index()).text(), 160));
+  };
+  const party = $('label[for="EvrakBilgisi_AliciAdres"]').length > 0;
+  const receiver = party ? beside('AliciUnvan') : '';
+  const address = party ? beside('AliciAdres') : '';
+  const signers = result.current_stage === 'delivered' ? [...new Set(under('Teslim Alan').filter((name) => /\p{L}/u.test(name)))] : [];
+  const weights = under('Kg');
+  const weight = weights.length === 1 && /^\d{1,5}(?:[.,]\d{1,3})?$/.test(weights[0]!) ? Number(weights[0]!.replace(',', '.')) : 0;
+  const planned = DateTime.fromFormat(under('Planlanan Teslim Tarihi')[0] ?? '', 'dd.MM.yyyy').toISODate();
+  const newest = result.events?.[0]?.local_time?.slice(0, 10) ?? '';
+  const coming = ['registered', 'in_transit', 'out_for_delivery'].includes(result.current_stage ?? '') && planned && planned >= newest;
+  return { ...result, ...(coming ? { expected_delivery: planned } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(signers.length === 1 ? { signed_by: signers[0] } : {}), ...(weight > 0 ? { weight_kg: weight } : {}) };
 }

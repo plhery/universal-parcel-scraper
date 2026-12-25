@@ -31,7 +31,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.qatarpost.qa/TrackAndTrace?trackingNumber={trackingNumber}",
@@ -48,11 +50,11 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "recipient_name",
-      "recipient_address",
       "phone_numbers",
       "postcodes",
       "proof_of_delivery",

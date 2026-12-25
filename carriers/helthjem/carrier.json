@@ -35,7 +35,8 @@
     "delivery_partner",
     "delivery_tracking_number",
     "receiver_address",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "eta"
   ],
   "portal": {
     "url": "https://helthjem.no/sporing/{trackingNumber}",
@@ -66,10 +67,10 @@
       "delivery_partner",
       "delivery_tracking_number",
       "pickup_point_address",
-      "postcodes"
+      "postcodes",
+      "eta"
     ],
     "discarded": [
-      "eta",
       "delivery_photo",
       "event_details"
     ],

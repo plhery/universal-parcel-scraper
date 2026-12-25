@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.ctlgroup.pl/tracking/{trackingNumber}",
@@ -42,11 +43,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "offset_timestamps",
       "eta",

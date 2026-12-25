@@ -33,7 +33,8 @@
     "provider_code",
     "service_name",
     "weight",
-    "eta"
+    "eta",
+    "sender_name"
   ],
   "portal": {
     "url": "https://gtaairskip.com/tracking/?trackingid={trackingNumber}",
@@ -68,12 +69,12 @@
       "delivered_at",
       "failed_delivery_reason",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "sender_name",
       "parcel_count",
       "customer_reference",
       "proof_of_delivery"

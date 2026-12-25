@@ -25,7 +25,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://losdorados.controlbox.net/app/rastreo/",
@@ -39,10 +40,10 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "weight"
     ],
     "discarded": [
-      "weight",
       "parcel_count",
       "remarks"
     ],

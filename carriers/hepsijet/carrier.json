@@ -35,7 +35,8 @@
     "eta",
     "delivered_at",
     "service_name",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.hepsijet.com/gonderi-takibi/{trackingNumber}",
@@ -67,11 +68,11 @@
       "offset_timestamps",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
-      "sender_name",
       "pickup_point",
       "delivery_controls"
     ],

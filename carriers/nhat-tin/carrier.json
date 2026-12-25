@@ -31,7 +31,9 @@
     "location",
     "eta",
     "provider_code",
-    "service_name"
+    "service_name",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://ntlogistics.vn/tra-van-don.html?bill={trackingNumber}",
@@ -59,11 +61,11 @@
       "location",
       "eta",
       "provider_code",
-      "service_name"
+      "service_name",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
-      "recipient_name",
       "phone_numbers",
       "origin",
       "destination",

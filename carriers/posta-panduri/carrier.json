@@ -31,7 +31,9 @@
     "eta",
     "service_name",
     "weight",
-    "delivery_carrier"
+    "delivery_carrier",
+    "receiver_address",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://static.livrarionline.ro/Tracking/?awb={trackingNumber}",
@@ -59,12 +61,12 @@
       "eta",
       "service_name",
       "weight",
-      "delivery_partner"
+      "delivery_partner",
+      "recipient_address",
+      "pickup_point"
     ],
     "discarded": [
       "parcel_count",
-      "recipient_address",
-      "pickup_point",
       "office_contact_details",
       "coordinates",
       "progress_rail"

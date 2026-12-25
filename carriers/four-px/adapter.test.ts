@@ -12,11 +12,19 @@ import { InvalidInputError } from '../../core/errors/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '4PX0000000000001CN';
 const fixture = (name = 'delivered') => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 // A partner's pickup-shop record as 4PX relays it in place of a scan's wording.
 const SHOP_RECORD = 'Shop;xx00001;example shop;xx;;exampletown;;example street 1;;;;0000_store_type;pudo_id;pudo_name;country_code;province;city;district;street;property_number;address_line_2;address_line_3;postcode';
+/** The delivered fixture with a partner's rows on top, a minute apart, newest first. */
+const inChina = (...rows: [string, string][]) => {
+  const payload = fixture(), tracks = payload.data[0].tracks;
+  payload.data[0].tracks = [...rows.map(([tkCode, tkDesc], index) => ({ ...tracks[0], tkCode, tkDesc,
+    tkDateStr: tracks[0].tkDateStr.replace(/:\d\d:/, `:${59 - index}:`) })), ...tracks.slice(1)];
+  return payload;
+};
 /** The delivered fixture whose newest scans went to a pickup shop after a missed delivery, as DPD relays them. */
 function atShop() {
   const payload = fixture();
@@ -555,6 +563,17 @@ describe('4PX result projection', () => {
     expect(JSON.stringify([home, point])).not.toContain('PRIVATE');
   });
 
+  it("names the courier of a round in China, not one of an earlier round or of a parcel that went back", () => {
+    const relayed = (...rows: [string, string][]) => normalizeCarrierResult(parse(inChina(...rows), NUMBER));
+    const round: [string, string] = ['FPX_D_OFD', '【示例市】示例公司 快递员 李示例(13800000000) 正在为您派送'];
+    const onRound = relayed(round);
+    expect(onRound).toMatchObject({ current_stage: 'out_for_delivery', courier_name: '李示例', courier_phone: '13800000000' });
+    expect(viewerText(onRound)).not.toMatch(/李示例|13800000000/);
+    expect(relayed(['FPX_S_OK', '快件已签收'], round)).toMatchObject({ current_stage: 'delivered', courier_name: '李示例' });
+    expect(relayed(['FPX_D_SD', 'In transit'], round).courier_name ?? null).toBeNull();
+    expect(relayed(['FPX_O_RTOC', 'Returned to sender'], round).courier_name ?? null).toBeNull();
+  });
+
   it('drops a partner\'s qualifier from its wording and reads its pickup-shop record as the pickup point', () => {
     const result = parse(atShop(), NUMBER);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Takeover by pickup parcel shop',
@@ -776,7 +795,10 @@ describe('4PX result projection', () => {
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)), delivered_at: Boolean(result.delivered_at),
       provider_code: Boolean(result.events?.every((event) => event.provider_code)), delivery_partner: Boolean(result.delivery_carrier),
       delivery_tracking_number: Boolean(result.delivery_tracking_number), pickup_point: Boolean(parse(atShop(), NUMBER).pickup_point),
-      canonical_tracking_number: Boolean(byPartner.canonical_tracking_number) };
+      canonical_tracking_number: Boolean(byPartner.canonical_tracking_number),
+      signed_by: Boolean(parse(inChina(['FPX_S_OK', 'ENTREGADO CON TIPO DE FIRMA (MANUSCRITA) DNI: NOMBRE:EXAMPLE PERSON']), NUMBER).signed_by) };
+    const { courier_name, courier_phone } = parse(inChina(['FPX_D_OFD', '快递员 李示例(13800000000) 正在为您派送']), NUMBER);
+    Object.assign(checks, { courier_name: Boolean(courier_name), courier_phone: Boolean(courier_phone) });
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
   });

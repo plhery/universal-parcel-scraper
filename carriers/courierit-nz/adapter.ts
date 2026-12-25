@@ -2,7 +2,7 @@ import type { AdapterFactory } from '../../core/adapter/index.js';
 import { ChallengeError, InvalidInputError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { parseStatus, provider, referencePattern, verifyBooking } from './parser.js';
+import { parseBooking, parseStatus, provider, referencePattern, verifyBooking } from './parser.js';
 
 const gateway = 'https://www.courierit.net.nz';
 
@@ -26,12 +26,13 @@ export const adapter: AdapterFactory = environment => ({
           allowHttpStatuses: [403], fetcher: environment.fetcher };
         const booking = await fetchBounded(`${gateway}/Order/View?${query}`, { signal, headers }, options);
         if (booking.response.status === 403) throw new ChallengeError(provider, 'Courierit blocked the booking lookup');
-        verifyBooking(decodeText(booking.bytes), reference);
+        const page = decodeText(booking.bytes);
+        verifyBooking(page, reference);
         const status = await fetchBounded(`${gateway}/Order/OrderViewWithLatestStatus?${query}`, {
           signal, method: 'POST', body: new URLSearchParams(), headers: { ...headers, 'X-Requested-With': 'XMLHttpRequest' },
         }, options);
         if (status.response.status === 403) throw new ChallengeError(provider, 'Courierit blocked the status lookup');
-        return parseStatus(decodeText(status.bytes));
+        return { ...parseStatus(decodeText(status.bytes)), ...parseBooking(page) };
       },
     }]);
   },

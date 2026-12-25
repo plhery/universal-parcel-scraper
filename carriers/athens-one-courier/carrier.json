@@ -24,7 +24,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://ao.e-anaptixi.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
@@ -41,12 +43,12 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
-    ],
-    "discarded": [
-      "customer_reference",
+      "scan_times",
       "sender_name",
       "recipient_name"
+    ],
+    "discarded": [
+      "customer_reference"
     ],
     "unavailable": [
       "location",

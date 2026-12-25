@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "http://se.keppon.cn:8057/OnlineTrack.aspx?cid=3356",
@@ -40,12 +41,13 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
       "origin",
-      "milestones",
-      "recipient_name"
+      "milestones"
+      
     ],
     "unavailable": [
       "destination",

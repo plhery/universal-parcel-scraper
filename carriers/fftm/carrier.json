@@ -29,7 +29,9 @@
     "offset_timestamps",
     "delivered_at",
     "eta",
-    "weight"
+    "weight",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://portal.transvirtual.com/Track/766545/{trackingNumber}",
@@ -58,15 +60,15 @@
       "offset_timestamps",
       "eta",
       "weight",
-      "delivered_at"
+      "delivered_at",
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
       "parcel_count",
-      "parcel_scans",
-      "destination",
-      "postcodes",
-      "signatory"
+      "parcel_scans"
+      
     ],
     "unavailable": [
       "provider_code",

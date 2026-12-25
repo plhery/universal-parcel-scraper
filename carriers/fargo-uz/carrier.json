@@ -30,7 +30,8 @@
     "provider_code",
     "location",
     "offset_timestamps",
-    "delivered_at"
+    "delivered_at",
+    "courier_name"
   ],
   "portal": {
     "url": "https://fargo.uz/track?id={trackingNumber}",
@@ -49,11 +50,10 @@
       "provider_code",
       "location",
       "offset_timestamps",
-      "delivered_at"
-    ],
-    "discarded": [
+      "delivered_at",
       "driver_name"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

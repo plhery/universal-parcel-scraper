@@ -31,7 +31,9 @@
     "location",
     "provider_code",
     "eta",
-    "weight"
+    "weight",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "url": "https://www.urbano.com.pe/tracking/{trackingNumber}",
@@ -70,17 +72,17 @@
       "failed_delivery_reason",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "service_name"
     ],
     "discarded": [
       "progress_rail",
-      "service_name",
       "origin",
       "destination",
       "event_details",
       "courier_name",
       "recipient_id",
-      "sender_name",
       "parcel_count",
       "delivery_photos",
       "coordinates"

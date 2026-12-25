@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "delivered_at"
+    "delivered_at",
+    "courier_name"
   ],
   "portal": {
     "url": "https://skyking.co/track?cno={trackingNumber}",
@@ -48,11 +49,11 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "driver_name"
     ],
     "discarded": [
       "proof_of_delivery",
-      "driver_name",
       "remarks"
     ],
     "unavailable": [

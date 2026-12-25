@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
-import { parseStatus, verifyBooking } from './parser.js';
+import { parseBooking, parseStatus, verifyBooking } from './parser.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 
@@ -28,6 +29,19 @@ it('keeps the delivery summary and the earlier consignment scans in local time',
   expect(parseStatus(fixture('001872527051-status'))).toMatchObject({
     status: 'delivered', events: [{ local_time: '2022-04-11T11:30:00' }],
   });
+});
+
+it('reads the recipient, the shop, the weight and the service from the booking page', () => {
+  const block = (label: string, lines: string[]) => `<div class="detail-wrapper"><label>${label}</label><div class="order-detail-field">\n ${lines.join('<br />\n')}\n</div></div>`;
+  const page = (sender: string[]) => `<h2>Consignment 303240072994</h2>${block('Sender', sender)}${block('Recipient', ['Sample Recipient', '', '12 Sample Street', 'Sample Suburb', 'Sampletown 0000'])}
+    ${block('Packages', ['1 Packages', 'Total Weight 3.50KG'])}${block('Service Type', ['P1 - Sample'])}`;
+  const details = parseBooking(page(['Contact Person', 'Sample Shop Limited', '9 Origin Road', 'Origin Suburb', 'Origintown 0001']));
+  expect(details).toEqual({ receiver_name: 'Sample Recipient', receiver_address: '12 Sample Street\nSample Suburb\nSampletown 0000',
+    sender_name: 'Sample Shop Limited', weight_kg: 3.5, service_name: 'P1 - Sample' });
+  expect(viewerText({ ...parseStatus(fixture('303240072994-status')), ...details })).not.toMatch(/Recipient|Sample Street|Sampletown|0000/);
+  // Without a firm, the contact stands alone and stays out.
+  expect(parseBooking(page(['Contact Person', '9 Origin Road', 'Origin Suburb', 'Origintown 0001']))).not.toHaveProperty('sender_name');
+  expect(parseBooking(fixture('303240072994-booking'))).toEqual({});
 });
 
 it('preserves the transit summary after an earlier delivery row on the native page', () => {

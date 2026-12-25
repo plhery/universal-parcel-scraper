@@ -429,6 +429,9 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   const single = parcels.length === 1 && parcels[0]![1] === '1';
   // The declared weight is the whole shipment's: the parcel's own only when the shipment is that one parcel.
   const weight = single && weightLabels.length === 1 && weightMatch ? Number(weightMatch[1]!.replace(',', '.')) : NaN;
+  // The sender's name, then a no-break space and their province or country in up to three letters.
+  const senderRow = metadata.find('tr').filter((_, node) => rowLabel($, node) === 'Mittente').children('td');
+  const sender = senderRow.length === 2 ? clean(senderRow.last().text().replace(/\u00a0\s*\p{Lu}{0,3}\s*$/u, ''), 160) : '';
   // A shipment of one parcel that BRT sent from Italy and DPD delivers abroad: the detail
   // names the parcel's DPD number. BRT's DPD import depots in Italy go by their province's letters.
   const dpdRow = metadata.find('tr').filter((_, node) => rowLabel($, node) === 'Parcel number dpd').children('td');
@@ -441,6 +444,7 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
     ...(mapped?.stage === 'delivered' && decider.time ? { delivered_at: decider.time } : {}),
     ...collectByDay(mapped?.stage, collectionEnd($)),
     ...(Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
+    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     ...(partner ? { delivery_carrier: partner, delivery_tracking_number: dpdNumber } : {}),
     ...(upcoming.length ? { planned_events: upcoming } : {}),
     events: events.slice(0, 100) };

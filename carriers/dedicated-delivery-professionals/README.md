@@ -28,7 +28,7 @@ Nevada and Arizona. Its site is ddpddl.com, whose tracking link opens the trace.
   gets a stage and the status stays unknown.
 - Rows keep wall clocks in `local_time`: the page names no zone.
 - Who signed for a delivery is kept, and of the parties the consignee's name, town, state and ZIP
-  code; the shipper, manifest numbers and references are not.
+  code and the shipper's name; manifest numbers and references are not.
 - The tracking link on ddpddl.com opens the trace's form.
 
 ## Limitations

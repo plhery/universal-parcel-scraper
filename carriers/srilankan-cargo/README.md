@@ -18,7 +18,8 @@ passes, and recognition asks its tracker: other carriers' eleven digits can look
 
 ## Limitations
 
-- Flight numbers stay in the event wording. The pieces, weights, ULDs and routing are not returned as fields.
+- Flight numbers stay in the event wording. The guest queries ask for the movements and their pieces alone, so a
+  reply holds no weight; pieces, ULDs and routing are not returned as fields.
 - The portal's shipper and consignee queries are not used.
 
 ## Testing

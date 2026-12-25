@@ -26,7 +26,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "eta"
   ],
   "portal": {
     "url": "https://www.kart2door.com/EcomTracking?axb={trackingNumber}",
@@ -42,7 +43,8 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "eta"
     ],
     "discarded": [
       "proof_of_delivery"

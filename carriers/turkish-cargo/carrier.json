@@ -33,7 +33,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight"
   ],
   "portal": {
     "url": "https://www.turkishcargo.com/en/cargo-tracking",
@@ -59,13 +60,13 @@
       "location",
       "provider_code",
       "flight",
-      "future_milestones"
+      "future_milestones",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "eta"
     ],
     "unavailable": [

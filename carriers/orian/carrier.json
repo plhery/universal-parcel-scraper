@@ -31,7 +31,8 @@
     "provider_code",
     "eta",
     "weight",
-    "destination_country"
+    "destination_country",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search?searchKey={trackingNumber}",
@@ -65,14 +66,14 @@
       "eta",
       "weight",
       "destination_country",
-      "pickup_point"
+      "pickup_point",
+      "sender_name"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "customer_reference",
-      "sender_name"
+      "customer_reference"
     ],
     "unavailable": [
       "location",

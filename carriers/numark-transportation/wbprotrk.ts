@@ -122,27 +122,24 @@ export async function fetchWbprotrk(tenant: WbprotrkTenant, pro: string, options
 
 const cellsOf = ($: CheerioAPI, row: Element) => $(row).children('td').toArray().map((cell) => clean($(cell).text(), 120));
 
-/** The consignee's name and its town line, when the page gives them as expected. */
-function consigneeOf($: CheerioAPI): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const label = $('b').filter((_, element) => clean($(element).text(), 40) === 'Consignee');
-  if (label.length !== 1) return {};
-  // The label's table, then the name's beside the P.O. number, then the town line's.
+/** The shipper's or the consignee's name and its town line, when the page gives them as expected. */
+function partyOf($: CheerioAPI, party: 'Shipper' | 'Consignee'): { name: string; town: string } | null {
+  const label = $('b').filter((_, element) => clean($(element).text(), 40) === party);
+  if (label.length !== 1) return null;
+  // The label's table, then the name's beside a reference number, then the town line's.
   const tables = label.closest('table').nextAll('table');
   const town = TOWN.exec(clean(tables.eq(1).text(), 120));
-  if (!town) return {};
+  if (!town) return null;
   const name = clean(tables.eq(0).find('td').first().text(), 120);
   const zip = town[3]?.replace(/-0000$/, '');
-  return {
-    ...(/\p{L}/u.test(name) ? { receiver_name: name } : {}),
-    receiver_address: `${town[1]}, ${town[2]}${zip ? ` ${zip}` : ''}`,
-  };
+  return { name: /\p{L}/u.test(name) ? name : '', town: `${town[1]}, ${town[2]}${zip ? ` ${zip}` : ''}` };
 }
 
 /**
  * Reads the trace's page for one PRO number. A row keeps its status, its day, the driver's
  * clock when one is given and its terminal. The signature column gives who signed on the
- * delivery's row. The manifest numbers it gives on the others, the shipper, the debtor and the
- * references stay behind.
+ * delivery's row. The manifest numbers it gives on the others, the shipper's town, the debtor and
+ * the references stay behind.
  */
 export function parseWbprotrk(html: string, pro: string, tenant: WbprotrkTenant): CarrierResult {
   const { provider, name } = tenant;
@@ -207,14 +204,19 @@ export function parseWbprotrk(html: string, pro: string, tenant: WbprotrkTenant)
   const newest = events[0];
   if (!newest) throw new NoHistoryError(provider, `${name} lists the bill without a status`, { reason: 'listed' });
 
+  const shipper = partyOf($, 'Shipper');
+  const consignee = partyOf($, 'Consignee');
   return {
     status: newest.stage ? languageStageStatus(newest.stage as Stage) : 'unknown',
     ...(newest.stage ? { current_stage: newest.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description,
     last_update: null,
     last_update_local: newest.local_time,
-    ...(signer ? { signed_by: signer } : {}),
-    ...consigneeOf($),
+    ...(signer && newest.stage !== 'returned' ? { signed_by: signer } : {}),
+    // Whoever ships to themselves is the consignee, whose name only the parcel's owner reads.
+    ...(shipper?.name && shipper.name !== consignee?.name ? { sender_name: shipper.name } : {}),
+    ...(consignee?.name ? { receiver_name: consignee.name } : {}),
+    ...(consignee ? { receiver_address: consignee.town } : {}),
     events,
   };
 }

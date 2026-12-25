@@ -30,7 +30,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://gtl.id/tracking?tracking_number={trackingNumber}",
@@ -49,14 +51,14 @@
     "scraped": [
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
       "weight",
       "service_name",
       "delivered_at",
-      "sender_name",
-      "recipient_name",
       "proof_of_delivery"
     ],
     "unavailable": [

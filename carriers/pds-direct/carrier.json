@@ -24,7 +24,11 @@
   },
   "capabilities": [
     "history",
-    "eta"
+    "eta",
+    "signed_by",
+    "receiver_name",
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://webportal.pdsdirect.co.uk/tracktrace?reference={trackingNumber}",
@@ -59,16 +63,16 @@
       "status",
       "history",
       "scan_times",
-      "eta"
+      "eta",
+      "signatory",
+      "recipient_name",
+      "recipient_address",
+      "driver_name"
     ],
     "discarded": [
       "eta_window",
       "customer_reference",
-      "recipient_name",
-      "recipient_address",
-      "driver_name",
       "proof_of_delivery",
-      "signatory",
       "parcel_count",
       "weight",
       "coordinates",

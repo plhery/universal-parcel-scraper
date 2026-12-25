@@ -42,11 +42,12 @@ describe('AVA Logistics', () => {
     expect(JSON.stringify(result)).not.toContain('SAMPLE-1');
   });
 
-  it('reads the public sample’s card newest first, without its remarks or proof of delivery', async () => {
+  it('reads the public sample’s card newest first, with the weight its remarks note and nothing else of them', async () => {
     const fetcher = () => vi.fn<typeof fetch>().mockImplementation(async () => new Response(RETURNED, { headers: { 'Content-Type': 'text/html; charset=UTF-8' } }));
     const result = await carrier(fetcher()).track({ number: SAMPLE });
     expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Devolvido',
-      last_update: null, last_update_local: '2026-09-14T16:29:00', expected_delivery: null });
+      last_update: null, last_update_local: '2026-09-14T16:29:00', expected_delivery: null, weight_kg: 23.6 });
+    expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.map((event) => event.stage ?? null)).toEqual([
       'returned', 'in_transit', 'returned', 'delivered', 'in_transit', 'in_transit', 'in_transit',
       'exception', 'in_transit', 'accepted', null, 'accepted', null,

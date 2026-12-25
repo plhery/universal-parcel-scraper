@@ -23,7 +23,8 @@ Virgin Australia Cargo carries air cargo on Virgin Australia's network from its 
 
 - Select Virgin Australia Cargo and enter the full air waybill. Every airline uses the same waybill format, so
   detection does not offer it.
-- Flight numbers stay in the event wording. The pieces, weights and routing are not returned as fields.
+- Flight numbers stay in the event wording. The guest queries ask for the movements and their pieces alone, so a
+  reply holds no weight; pieces and routing are not returned as fields.
 
 ## Numbers
 

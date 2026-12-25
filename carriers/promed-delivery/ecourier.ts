@@ -24,6 +24,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { calendarDay } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 import { ecourierStage, statusMap } from './status.js';
@@ -55,6 +56,8 @@ const CLOCK = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))? ?([
 const NOT_FOUND = 'No orders found for selected criteria';
 const CHALLENGE = /<title>\s*(?:Just a moment|Attention Required)|_cf_chl_opt|cf-turnstile|challenges\.cloudflare\.com|g-recaptcha|access denied/i;
 const MILESTONES = ['Ordered', 'Ready', 'Dispatched', 'Picked Up', 'Delivered'] as const;
+const DUE = 'Due By';
+const ENDED: ReadonlySet<Stage | undefined> = new Set<Stage>(['delivered', 'returned', 'ready_for_pickup']);
 
 /** An order number on an e-Courier tracker: letters and digits, with a digit. */
 export function normalizeEcourierNumber(raw: string, provider: string): string {
@@ -118,11 +121,18 @@ function milestones(rows: readonly string[][], provider: string): Row[] {
   const [header, clocks] = rows;
   if (!header || !clocks || header.length !== clocks.length) throw new SchemaError(provider, `${provider} returned invalid tracking details`);
   return header.flatMap((name, index) => {
-    // "Due By" is a promised time, not a milestone reached.
+    // "Due By" is a promised time, not a milestone reached: `dueDay` reads it.
     if (!(MILESTONES as readonly string[]).includes(name)) return [];
     const clock = clocks[index]!.replace(/\s+/g, ' ').trim();
     return clock ? [{ local_time: ecourierWallClock(clock, provider), wording: name }] : [];
   });
+}
+
+/** The day of "Due By", which stands in the place of Delivered while the order is on its way; a value that is no clock gives none. */
+function dueDay(details: readonly string[][] | null): string | null {
+  const [header, clocks] = details ?? [];
+  const parts = CLOCK.exec(clean(clocks?.[header?.indexOf(DUE) ?? -1], 40));
+  return parts ? calendarDay(Number(parts[3]), Number(parts[1]), Number(parts[2])) : null;
 }
 
 /** What the order's own table adds: who signed, where it goes, its service and weight in pounds. */
@@ -144,7 +154,7 @@ function facts(order: readonly string[][], rows: readonly Row[], stage: Stage | 
   };
 }
 
-function result(rows: readonly Row[], order: readonly string[][]): CarrierResult {
+function result(rows: readonly Row[], order: readonly string[][], due: string | null): CarrierResult {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [...rows]
     .sort((left, right) => right.local_time.localeCompare(left.local_time))
@@ -165,7 +175,8 @@ function result(rows: readonly Row[], order: readonly string[][]): CarrierResult
     last_status_text: (lead && lead.local_time === latest.local_time ? lead : latest).description!,
     last_update: null,
     last_update_local: latest.local_time!,
-    expected_delivery: null,
+    // A day the newest scan has passed is no plan any more.
+    expected_delivery: due && !ENDED.has(stage) && due >= latest.local_time!.slice(0, 10) ? due : null,
     ...facts(order, rows, stage),
     events,
   };
@@ -205,7 +216,7 @@ export function readEcourierPage(html: string, raw: string, tenant: EcourierTena
   const shipment = section($, 'Shipment Activity', provider);
   const rows = shipment && shipment.length > 1 ? activity(shipment, provider) : details ? milestones(details, provider) : [];
   if (!rows.length) throw new NoHistoryError(provider, `${provider} lists the order without a history`, { reason: 'listed' });
-  return { kind: 'order', result: result(rows, order) };
+  return { kind: 'order', result: result(rows, order, dueDay(details)) };
 }
 
 async function fetchPage(url: string, tenant: EcourierTenant, options: EcourierOptions, signal: AbortSignal, timeoutMs: number,

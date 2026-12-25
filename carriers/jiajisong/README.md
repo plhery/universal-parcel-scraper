@@ -22,7 +22,7 @@ waybills on the shared online tracking page of Keppon's TMS (科邦在线查询�
   the same port. It is plain HTTP only, so the catalog gives it no canary.
 - Rows are oldest first on the page and dated on China's clock with `carrier` as the basis, each keeping its wall
   clock. A row that starts with a city in brackets has it as its location.
-- The last row names the signer, which the reader drops, as it does drivers, plates and phones.
+- The last row names the signer, who stands in the result's own field; drivers, plates and phones are dropped.
 
 ## Limitations
 

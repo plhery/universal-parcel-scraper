@@ -39,7 +39,13 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_name",
+    "receiver_address",
+    "courier_name",
+    "courier_phone",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://steadfast.com.bd/tracking",
@@ -68,18 +74,18 @@
       "scan_times",
       "location",
       "canonical_tracking_number",
-      "remarks"
+      "remarks",
+      "recipient_name",
+      "recipient_address",
+      "driver_name",
+      "driver_phone",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
       "customer_reference",
-      "weight",
       "cod_amount",
-      "recipient_name",
-      "recipient_address",
-      "recipient_phone",
-      "driver_name",
-      "driver_phone",
-      "sender_name"
+      "recipient_phone"
     ],
     "unavailable": [
       "eta",

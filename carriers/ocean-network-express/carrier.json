@@ -26,7 +26,8 @@
     "history",
     "location",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.one-line.com/one-ecom/manage-shipment/cargo-tracking",
@@ -47,13 +48,13 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "vehicle",
-      "weight",
       "customs_status"
     ],
     "unavailable": [

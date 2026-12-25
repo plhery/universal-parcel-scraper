@@ -34,8 +34,11 @@ describe('ControlBox tracking form', () => {
     ]);
     expect(result.events?.at(-1)).toEqual({ local_time: '2024-06-01T10:21:20', description: 'AEROLINEA', stage: 'in_transit', stage_source: 'carrier_map' });
     expect(result.events?.find((event) => event.description === 'ENTR ADUANA')).toMatchObject({ local_time: '2024-06-08', stage: 'customs' });
-    // The comments, weight and pieces stay unread.
-    expect(JSON.stringify(result)).not.toMatch(/sin novedad|cons#|Bolsa|PEREIRA|19 Lb/i);
+    // The card gives pounds: "Peso: 19 Lb".
+    expect(result.weight_kg).toBe(8.618);
+    expect(parseControlboxRastreo(page('rastreo-found').replace('19 Lb', '19'), DELIVERED, LOS_DORADOS_CARGO)).not.toHaveProperty('weight_kg');
+    // The comments and pieces stay unread.
+    expect(JSON.stringify(result)).not.toMatch(/sin novedad|cons#|Bolsa|PEREIRA/i);
   });
 
   it('reads a found page served as HTTP 500 above an ASP error, staging rows the map lacks by the shared wording rules', () => {

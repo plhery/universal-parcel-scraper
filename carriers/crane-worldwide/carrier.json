@@ -28,7 +28,10 @@
     "history",
     "location",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "service_name",
+    "weight",
+    "eta"
   ],
   "portal": {
     "searchUrl": "https://cview.craneww.com/track",
@@ -54,15 +57,15 @@
       "history",
       "location",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "service_name",
+      "weight",
+      "eta"
     ],
     "discarded": [
-      "eta",
       "origin",
       "destination",
-      "weight",
       "parcel_count",
-      "service_name",
       "customer_reference",
       "remarks",
       "coordinates"

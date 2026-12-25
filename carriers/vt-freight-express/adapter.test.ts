@@ -5,6 +5,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, VT_FREIGHT_EXPRESS_TRACKER, VtFreightExpressTracker, vtFreightExpressLookupUrl } from './adapter.js';
 import { normalizeVtFreightExpressNumber, parseVtFreightExpress } from './parser.js';
 import { statusMap, vtFreightExpressMappedStage, vtFreightExpressStage } from './status.js';
@@ -74,10 +75,16 @@ describe('VT Freight Express HTTP adapter', () => {
     expect(result).not.toHaveProperty('last_update_local');
   });
 
-  it('never reads the receiver\'s suburb, postcode or name', () => {
+  it('names who received the delivery and the receiver\'s suburb, for the parcel\'s owner alone', () => {
     const result = parseVtFreightExpress(text('delivered.html'), SAMPLE);
-    for (const field of ['receiver_address', 'receiver_name', 'signed_by', 'sender_name']) expect(result).not.toHaveProperty(field);
-    expect(JSON.stringify(result)).not.toMatch(/Sampletown|SAMPLE|0000|878040964|mydel/);
+    expect(JSON.stringify(result)).not.toMatch(/878040964|mydel/);
+    expect(result).toMatchObject({ signed_by: 'SAMPLE', receiver_address: 'Sampletown QLD, 0000' });
+    expect(viewerText(result)).not.toMatch(/Sampletown|SAMPLE|0000/);
+    // A clock without a name, an empty suburb, and a consignment that isn't delivered.
+    const bare = text('delivered.html').replace('SAMPLE (19/', '(19/').replace('Sampletown QLD, 0000', '');
+    expect(parseVtFreightExpress(bare, SAMPLE)).not.toHaveProperty('signed_by');
+    expect(parseVtFreightExpress(bare, SAMPLE)).not.toHaveProperty('receiver_address');
+    expect(parseVtFreightExpress(onBoard(), SAMPLE)).not.toHaveProperty('signed_by');
   });
 
   it('reads the estimate before the delivery, and a dated status above the history that is newer than every scan', () => {

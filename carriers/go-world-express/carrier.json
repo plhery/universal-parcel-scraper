@@ -29,7 +29,8 @@
     "history",
     "location",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://oms.goworldexpress.cn/track_query.aspx?track_number={trackingNumber}",
@@ -51,11 +52,11 @@
       "history",
       "location",
       "destination_country",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [
       "customer_reference",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

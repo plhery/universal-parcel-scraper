@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "sender_name"
   ],
   "portal": {
     "url": "https://track.roadie.com/id/{trackingNumber}",
@@ -44,10 +45,10 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "recipient_address"
     ],
     "unavailable": [

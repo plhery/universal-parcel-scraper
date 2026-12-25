@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
-import { parseSuratHistory, SURAT_HISTORY, SURAT_ORIGIN, suratHistoryTokens, suratKargoResult, suratPlannedDelivery } from './parser.js';
+import { parseSuratHistory, SURAT_HISTORY, SURAT_ORIGIN, suratHistoryTokens, suratKargoResult, suratParcel } from './parser.js';
 
 const NUMBER = '82460739162048';
 const PAGE = `${SURAT_ORIGIN}/KargoTakip/?kargotakipno=${NUMBER}`;
@@ -31,14 +32,27 @@ describe('Sürat Kargo merchant tracking flow', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|aaaaaaaaaaaaaaaa/);
   });
 
-  it('names the planned delivery day as unread until the parcel is delivered', () => {
-    expect(suratPlannedDelivery(fixture())).toBe('PRIVATE estimate');
-    expect(suratPlannedDelivery('<table></table>')).toBe('');
-    const round = parseSuratHistory(history().slice(1));
-    expect(suratKargoResult([round], 'Sample day')).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null,
-      unread_estimates: ['Planlanan-Teslim-Tarihi'], unread_estimate_values: { 'Planlanan-Teslim-Tarihi': 'Sample day' } });
-    expect(suratKargoResult([round], '')).not.toHaveProperty('unread_estimates');
-    expect(suratKargoResult([parseSuratHistory(history())], 'Sample day')).not.toHaveProperty('unread_estimates');
+  it('reads the recipient, who took the parcel, its weight and the planned day from the page', () => {
+    const page = (planned: string, taker = 'Sample Taker', pieces = 1) => `<table><thead><tr><th colspan="2">GÖNDEREN</th><th colspan="2">ALICI</th></tr></thead><tbody>
+      <tr><td><label for="EvrakBilgisi_AliciUnvan">Ünvan/Adı Soyadı</label></td><td>S*** S*****</td><td><label for="EvrakBilgisi_AliciUnvan">Ünvan/Adı Soyadı</label></td><td>S***** R********</td></tr>
+      <tr><td><label for="EvrakBilgisi_GonderenAdres">Adres</label></td><td>P****** S*****</td><td><label for="EvrakBilgisi_AliciAdres">Adres</label></td><td>S***** M** S***** S** / S*****</td></tr>
+      <tr><td><label for="EvrakBilgisi_GonderenTelefon">Telefon</label></td><td>01********</td><td><label for="EvrakBilgisi_AliciTelefon">Telefon</label></td><td>02********</td></tr></tbody></table>
+      <table><thead><tr><th><label>Kayıt Tarihi</label></th><th><label>Planlanan Teslim Tarihi</label></th><th><label>Web Sipariş Kodu</label></th><th><label>Kargo Takip No</label></th></tr></thead>
+      <tbody><tr><td>11.03.2026 10:00:00</td><td>${planned} </td><td></td><td>824***********</td></tr></tbody></table>
+      <table><thead><tr><th><label>Adet</label></th><th><label>Birim</label></th><th><label>Desi</label></th><th><label>Kg</label></th><th><label>Teslim Alan</label></th></tr></thead>
+      <tbody>${'<tr><td>1/1</td><td>Koli</td><td>12</td><td>3,5</td><td>TAKER</td></tr>'.replace('TAKER', taker).repeat(pieces)}</tbody></table>`;
+    const delivered = suratKargoResult([parseSuratHistory(history())]);
+    const done = suratParcel(page('13.03.2026'), delivered);
+    expect(done).toMatchObject({ receiver_name: 'S***** R********', receiver_address: 'S***** M** S***** S** / S*****', signed_by: 'Sample Taker', weight_kg: 3.5, expected_delivery: null });
+    expect(JSON.stringify(done)).not.toMatch(/0[12]\*|P\*/);
+    expect(viewerText(done)).not.toMatch(/Taker|R\*|M\*/);
+    const round = suratKargoResult([parseSuratHistory(history().slice(1))]);
+    expect(suratParcel(page('13.03.2026'), round)).toMatchObject({ expected_delivery: '2026-03-13' });
+    expect(suratParcel(page('13.03.2026'), round)).not.toHaveProperty('signed_by');
+    expect(suratParcel(page('11.03.2026'), round)).toMatchObject({ expected_delivery: null });
+    expect(suratParcel(page('13.03.2026', '', 2), delivered)).not.toHaveProperty('weight_kg');
+    expect(suratParcel(page('13.03.2026', ''), delivered)).not.toHaveProperty('signed_by');
+    expect(suratParcel(fixture(), delivered)).toEqual(delivered);
   });
 
   it('binds capabilities to the whole request and matching masked identifier', () => {

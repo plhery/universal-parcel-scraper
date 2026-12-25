@@ -23,7 +23,7 @@ tenant id Kuaidi100's carrier list links with as the firm's tracker.
   keeping its wall clock.
 - A row that starts with a city in brackets has it as its location, and the platform leaves the
   brackets empty when it has none; the opening row names the branch's warehouse in brackets instead.
-- The rows name the signer, which the reader drops, as it does drivers, plates and phones.
+- The rows name the signer, who stands in the result's own field; drivers, plates and phones are dropped.
 - [`keppon.ts`](keppon.ts) takes the firm's page and tenant id as parameters, so another firm on
   Keppon needs only its adapter and status map. Lanqiao's template reader
   ([`../anjiexin56/lqfastStatus.ts`](../anjiexin56/lqfastStatus.ts)) reads the wordings in

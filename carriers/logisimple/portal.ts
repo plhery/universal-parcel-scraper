@@ -65,6 +65,13 @@ const MINUTE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 // The estimate's day, with the time it gives: "2025-08-25 até 12:00".
 const ESTIMATE = /^(\d{4})-(\d{2})-(\d{2})(?:\s|$)/;
 const ESTIMATE_LABEL = 'prev. entrega';
+// The older version's card names the service: "Serviço Standard".
+const SERVICE_LABEL = 'serviço';
+// The proof of delivery behind a delivered scan's remarks: "Recebido Por:" and a name.
+const RECEIVER = /^Recebido Por:\s*(?=.*\p{L})(.+)$/u;
+// "Peso atualizado: 23.6kg Volumetria: 0.027"
+const REMARKS = 'observações';
+const WEIGHT = /^Peso atualizado:\s*(\d{1,5}(?:\.\d{1,3})?)\s?kg\b/i;
 // The scan table's headings, in the Portuguese page the adapter asks for.
 const COLUMNS = { day: 'data', minute: 'hora', state: 'estados', place: 'armazém', detail: 'detalhes' } as const;
 // A firewall's, CDN's or bot check's page in place of the portal's, which can come back with HTTP 200.
@@ -100,11 +107,16 @@ function wallClock(day: string, minute: string, provider: string): string {
   return `${valid}T${minute}:00`;
 }
 
+/** The value beside a label in the box at the top of a card, or an empty string. */
+function boxValue(card: Cheerio<AnyNode>, $: CheerioAPI, label: string): string {
+  const row = card.find('.details-box tr').toArray()
+    .find((element) => text($, $(element).children('td').first()).toLocaleLowerCase('pt-PT') === label);
+  return row ? text($, $(row).children('td').eq(1), 120) : '';
+}
+
 /** The estimate's day while the parcel is still to come, and not a day before its newest scan. */
 function estimateDay(card: Cheerio<AnyNode>, $: CheerioAPI, newest: string): string | null {
-  const row = card.find('.details-box tr').toArray()
-    .find((element) => text($, $(element).children('td').first()).toLocaleLowerCase('pt-PT') === ESTIMATE_LABEL);
-  const match = row ? ESTIMATE.exec(text($, $(row).children('td').eq(1))) : null;
+  const match = ESTIMATE.exec(boxValue(card, $, ESTIMATE_LABEL));
   const day = match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
   return day && day >= newest.slice(0, 10) ? day : null;
 }
@@ -115,27 +127,30 @@ function tableRows(table: Cheerio<AnyNode>): AnyNode[] {
 }
 
 /** The column of each heading the scan table must have, from its first row of headings. */
-function columns($: CheerioAPI, table: Cheerio<AnyNode>, provider: string): Record<keyof typeof COLUMNS, number> {
+function columns($: CheerioAPI, table: Cheerio<AnyNode>, provider: string): Record<keyof typeof COLUMNS | 'remarks', number> {
   const heading = tableRows(table).find((row) => $(row).children('th').length);
   const headings = (heading ? $(heading).children('th').toArray() : []).map((element) => text($, element, 60).toLocaleLowerCase('pt-PT'));
-  return Object.fromEntries(Object.entries(COLUMNS).map(([key, heading]) => {
+  const required = Object.fromEntries(Object.entries(COLUMNS).map(([key, heading]) => {
     const index = headings.indexOf(heading);
     if (index < 0 || headings.lastIndexOf(heading) !== index) throw new SchemaError(provider, `${provider} returned an unexpected scan table`);
     return [key, index];
   })) as Record<keyof typeof COLUMNS, number>;
+  return { ...required, remarks: headings.indexOf(REMARKS) };
 }
 
 /**
  * The tracking page the portal renders for one number. The scan table has
  * the day, the minute, the state, the warehouse, the state's explanation and
- * remarks. A delivered scan's remarks open the proof of delivery, which names
- * the person who received the parcel: it is removed before anything is read,
- * and the remarks are never read.
+ * remarks. A delivered scan's remarks open the proof of delivery, of which only
+ * the receiver's name is kept, never the signature or the photo. Of the remarks
+ * themselves, which staff write freely, only the weight the portal notes is read.
  */
 export function parseCourierPortal(html: string, raw: string, tenant: CourierPortalTenant): CarrierResult {
   const { provider } = tenant;
   const number = normalizeCourierPortalNumber(raw, tenant);
   const $ = load(html);
+  const receivers = new Map($('.modal .receiver').toArray()
+    .map((element) => [$(element).closest('tr').get(0), RECEIVER.exec(text($, element, 120))?.[1]] as const));
   $('.modal').remove();
 
   // A shipment's card, headed by its code; the search form can sit in a card of the same class.
@@ -165,11 +180,11 @@ export function parseCourierPortal(html: string, raw: string, tenant: CourierPor
   if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an oversized history`);
 
   const seen = new Set<string>();
-  const scans: { local: string; index: number; event: CarrierEvent }[] = [];
+  const scans: { local: string; index: number; event: CarrierEvent; receiver?: string; weight?: number }[] = [];
   for (const [index, row] of rows.entries()) {
     const cells = $(row).children('td');
-    if (cells.length <= Math.max(...Object.values(column))) throw new SchemaError(provider, `${provider} returned an incomplete scan`);
-    const cell = (key: keyof typeof COLUMNS) => text($, cells.eq(column[key]));
+    if (cells.length <= Math.max(column.day, column.minute, column.state, column.place, column.detail)) throw new SchemaError(provider, `${provider} returned an incomplete scan`);
+    const cell = (key: keyof typeof column) => text($, cells.eq(column[key]));
     const local = wallClock(cell('day'), cell('minute'), provider);
     const state = cell('state');
     const detail = cell('detail');
@@ -180,7 +195,8 @@ export function parseCourierPortal(html: string, raw: string, tenant: CourierPor
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = tenant.stage(state, detail);
-    scans.push({ local, index, event: {
+    const weight = column.remarks < 0 ? undefined : Number(WEIGHT.exec(cell('remarks'))?.[1]);
+    scans.push({ local, index, receiver: receivers.get(row), ...(weight ? { weight } : {}), event: {
       local_time: local,
       description,
       ...(location ? { location } : {}),
@@ -194,6 +210,9 @@ export function parseCourierPortal(html: string, raw: string, tenant: CourierPor
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const final = stage === 'delivered' || stage === 'returned';
+  const signedBy = stage === 'delivered' ? scans.find((scan) => scan.event === current)?.receiver : undefined;
+  const service = boxValue(card, $, SERVICE_LABEL);
+  const weight = scans.find((scan) => scan.weight)?.weight;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -202,6 +221,9 @@ export function parseCourierPortal(html: string, raw: string, tenant: CourierPor
     last_update_local: newest,
     // The estimate stays on the page after the delivery.
     expected_delivery: final ? null : estimateDay(card, $, newest),
+    ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(/\p{L}/u.test(service) ? { service_name: service } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
     events,
   };
 }

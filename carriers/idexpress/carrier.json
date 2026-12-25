@@ -47,7 +47,11 @@
     "location",
     "provider_code",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by",
+    "receiver_name",
+    "courier_name",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.idexpress.com/lacak-paket?waybillNo={trackingNumber}",
@@ -72,16 +76,16 @@
       "location",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory",
+      "recipient_name",
+      "driver_name",
+      "sender_name"
     ],
     "discarded": [
       "ship_date",
-      "sender_name",
       "origin",
-      "recipient_name",
-      "destination",
-      "driver_name",
-      "signatory"
+      "destination"
     ],
     "unavailable": [
       "eta",

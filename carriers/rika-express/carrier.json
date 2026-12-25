@@ -28,7 +28,9 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "delivery_note",
+    "weight"
   ],
   "portal": {
     "url": "https://home.courierexe.ru/350/tracking?orderno={trackingNumber}&submit=1&singlebutton=submit",
@@ -62,11 +64,12 @@
       "history",
       "location",
       "provider_code",
-      "eta"
+      "eta",
+      "delivery_instructions",
+      "weight"
     ],
     "discarded": [
       "eta_window",
-      "weight",
       "parcel_count",
       "origin",
       "destination",
@@ -76,7 +79,6 @@
       "coordinates",
       "payment_details",
       "order_contents",
-      "delivery_instructions",
       "recipient_name",
       "delivered_at",
       "remarks"

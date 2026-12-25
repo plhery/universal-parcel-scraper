@@ -30,7 +30,8 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "courier_name"
   ],
   "portal": {
     "url": "https://spx.co.th/track?{trackingNumber}",
@@ -50,13 +51,13 @@
       "location",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "driver_name"
     ],
     "discarded": [
       "progress_rail",
       "seller_location",
       "office_addresses",
-      "driver_name",
       "customer_reference",
       "eta_window"
     ],

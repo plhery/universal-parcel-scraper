@@ -5,13 +5,14 @@ import { activos24, parseActivos24 } from './parser.js';
 
 const load = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 
-it('reads the public shipment card, with its scan clocks and without the proof of delivery', () => {
+it('reads the public shipment card, with its scan clocks, its service and who received the parcel', () => {
   const result = parseActivos24(load('delivered'), '035065897641');
   expect(result.events).toHaveLength(7);
   expect(result.events?.[0]).toMatchObject({ description: 'Entregue', local_time: '2026-06-01T11:02:00', stage: 'delivered' });
   expect(result.events?.map((event) => event.stage)).toEqual(
     ['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'registered', 'registered']);
-  expect(result).toMatchObject({ status: 'delivered', last_update_local: '2026-06-01T11:02:00', expected_delivery: null });
+  expect(result).toMatchObject({ status: 'delivered', last_update_local: '2026-06-01T11:02:00', expected_delivery: null,
+    signed_by: 'Paula', service_name: 'Serviço Standard' });
   expect(JSON.stringify(result)).not.toMatch(/Recebido/);
 });
 

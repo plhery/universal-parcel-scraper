@@ -22,8 +22,8 @@ Guizhou and other provinces. It tracks its waybills on the shared online trackin
 - The page is plain HTTP only, so the carrier has no canary.
 - Rows are oldest first on the page and dated on China's clock with `carrier` as the basis, each keeping its wall
   clock. A row that starts with a city or branch in brackets has it as its location.
-- The loading row gives an inquiry phone and the last row names the signer; the reader drops both, as it does
-  drivers and plates.
+- The last row names the signer, who stands in the result's own field. The loading row's inquiry phone is dropped,
+  as are drivers and plates.
 
 ## Limitations
 

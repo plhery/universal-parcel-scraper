@@ -28,7 +28,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://www.kolaygelsin.com/tracking",
@@ -44,12 +47,12 @@
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
       "recipient_name",
       "recipient_address",
-      "sender_name",
+      "sender_name"
+    ],
+    "discarded": [
       "location"
     ],
     "unavailable": [

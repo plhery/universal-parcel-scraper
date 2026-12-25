@@ -79,6 +79,9 @@ describe('private delivery details', () => {
     'Package will be delivered to your address by April Example',
     'Package will be delivered to your address by Sun Example',
     'Delivering (Sample Courier - Sample Station, 0500000000)',
+    'COLLECTION REQUESTED BY Ann Example (Example Estate)',
+    'COLLECTION ASSIGNED TO Ann Example (AB12CDGP)',
+    'RAMMobile Collected by Ann Example',
     '【示例站】的示例某（13800000000）正在为您派件',
     '快递员示例某正在派件',
   ])('finds the courier in "%s"', (text) => {
@@ -97,6 +100,10 @@ describe('private delivery details', () => {
     'Will be delivered to your address by our courier',
     'Delivered to the pickup point (Example Shop, 0500000000)',
     'With the courier for delivery',
+    'Collection requested by the sender',
+    'Collection requested by customer',
+    'Collection assigned to driver',
+    'Collected by customer',
     '【示例市】快件已到达 示例中转部',
     '快递小哥正在为您派送，请保持电话畅通',
   ])('finds no courier in "%s"', (text) => {

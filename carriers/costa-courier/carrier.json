@@ -23,7 +23,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://cbone.controlbox.net/costacourier/cbone/app/rastreo/",
@@ -37,10 +38,10 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "weight"
     ],
     "discarded": [
-      "weight",
       "parcel_count",
       "remarks"
     ],

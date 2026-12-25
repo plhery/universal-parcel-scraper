@@ -69,6 +69,20 @@ describe('ProMed Delivery on e-Courier', () => {
     expect(read.result.current_stage).toBe('delivered');
   });
 
+  it('expects an order on its way on the day it is due by', () => {
+    // An order on its way shows "Due By" where a delivered one shows its delivery.
+    const due = (clock: string, wording = 'PickedUp') => {
+      const page = fixture('delivered.html').replace(/(<td[^>]*>(?:<[^>]+>)*)Delivered((?:<[^>]+>)*<\/td>)/, '$1Due By$2')
+        .replace(/10\/22\/2020\s+12:51PM(?:&nbsp;|\s)*PST/, clock).replaceAll(/>(?:Delivered|PodSign|Suplemental POD)&nbsp;</g, `>${wording}<`);
+      const read = readEcourierPage(page, ORDER, TENANT);
+      return read.kind === 'order' ? [read.result.current_stage, read.result.expected_delivery] : [read.kind];
+    };
+    expect(due('10/23/2020 5:00PM PST')).toEqual(['accepted', '2020-10-23']);
+    // A day already passed, a value that is no clock, and an order that came back.
+    for (const none of ['10/21/2020 5:00PM PST', '2/30/2021 5:00PM PST', 'Call', '']) expect(due(none), none).toEqual(['accepted', null]);
+    expect(due('10/23/2020 5:00PM PST', 'Delivered')).toEqual(['delivered', null]);
+  });
+
   it('asks the form when the link shows nothing or another order, and reads its answer', async () => {
     const fetcher = site(fixture('silent.html'), fixture('not-found.html'));
     await expect(adapter(environment(fetcher)).track({ number: NUMBER }))

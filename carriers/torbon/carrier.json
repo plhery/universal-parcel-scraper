@@ -28,7 +28,8 @@
     "history",
     "location",
     "destination_country",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://torbon.com/track/",
@@ -48,7 +49,8 @@
       "location",
       "provider_code",
       "destination_country",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
       "customer_reference",

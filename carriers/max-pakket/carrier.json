@@ -37,7 +37,8 @@
     "history",
     "eta",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://emens.mendrix.cloud/TrackAndTrace",
@@ -62,10 +63,10 @@
       "scan_times",
       "eta",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
       "destination",
       "proof_of_delivery",
       "weight",

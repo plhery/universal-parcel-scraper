@@ -24,7 +24,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.garudavega.com/track/{trackingNumber}",
@@ -39,9 +40,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_address"
     ],
-    "discarded": [],
+    "discarded": [
+      "weight"
+    ],
     "unavailable": []
   },
   "links": [

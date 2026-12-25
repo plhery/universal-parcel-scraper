@@ -225,7 +225,7 @@ export function parseHunterExpress(html: string, raw: string): CarrierResult {
   const weight = weightOf(field($, 'TotalWeight'));
   const suburb = field($, 'ReceiverSuburb');
   // "SAMPLE (15/04/2026 1:15 PM AEST)": who received the delivery, then its clock.
-  const receivedBy = field($, 'DeliveryReceivedBy').replace(/\s*\([^()]*\d[^()]*\)$/, '');
+  const receivedBy = stage === 'delivered' ? field($, 'DeliveryReceivedBy').replace(/\s*\([^()]*\d[^()]*\)$/, '') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),

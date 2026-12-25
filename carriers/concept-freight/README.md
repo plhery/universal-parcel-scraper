@@ -28,7 +28,7 @@ delivers locally and regionally with its own trucks. Its site is conceptfreight.
   gets a stage and the status stays unknown.
 - Rows keep wall clocks in `local_time`: the page names no zone.
 - Who signed for a delivery is kept, and of the parties the consignee's name, town, state and ZIP
-  code; the shipper, manifest numbers and references are not.
+  code and the shipper's name; manifest numbers and references are not.
 - The Tracking link in the menu of conceptfreight.com opens the trace's form.
 
 ## Limitations

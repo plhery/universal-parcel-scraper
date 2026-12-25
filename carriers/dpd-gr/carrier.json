@@ -32,7 +32,8 @@
     "delivered_at",
     "delivery_partner",
     "delivery_tracking_number",
-    "signed_by"
+    "signed_by",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://services.dpd.gr/tracking/?shipmentNumber={trackingNumber}&language=en",
@@ -61,7 +62,8 @@
       "delivered_at",
       "delivery_partner",
       "delivery_tracking_number",
-      "signatory"
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
       "proof_of_delivery",

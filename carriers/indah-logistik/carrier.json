@@ -34,7 +34,8 @@
     "history",
     "location",
     "service_name",
-    "weight"
+    "weight",
+    "courier_name"
   ],
   "portal": {
     "url": "https://indahonline.com/services/view?NO_RESI={trackingNumber}",
@@ -70,7 +71,8 @@
       "weight",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "driver_name"
     ],
     "discarded": [
       "origin",
@@ -82,8 +84,7 @@
       "sender_name",
       "sender_address",
       "phone_numbers",
-      "staff_details",
-      "driver_name"
+      "staff_details"
     ],
     "unavailable": [
       "eta",

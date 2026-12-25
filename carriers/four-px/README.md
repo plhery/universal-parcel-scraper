@@ -108,7 +108,8 @@ event codes ahead of a sentence ("Hldfr8", "Redel") are left out of the words.
 GLS Spain's delivery row ends with who signed and their identity document: the
 name is the signer and the document's number is left out. A row signed by a GLS
 point (`PS`, its number and name) is the parcel waiting there, though 4PX files
-it as delivered.
+it as delivered. A partner in China names the courier of the round in its sentence,
+as `快递员 …(…) 正在为您派送`: name and phone are read until the parcel moves on.
 A US partner's postcode that 4PX writes twice at the end of a place
 (`…,CA,90058 90058`) is kept once.
 

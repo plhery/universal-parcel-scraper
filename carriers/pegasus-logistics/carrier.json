@@ -25,7 +25,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "url": "https://partners.pegasuslogistics.com/Tracking/ShipmentTrackingWithoutLogin?ID={trackingNumber}",
@@ -51,16 +53,16 @@
       "history",
       "scan_times",
       "eta",
-      "delivered_at"
+      "delivered_at",
+      "signatory",
+      "weight"
     ],
     "discarded": [
       "departure_date",
-      "signatory",
       "sender_address",
       "recipient_address",
       "customer_reference",
       "parcel_count",
-      "weight",
       "service_name"
     ],
     "unavailable": []

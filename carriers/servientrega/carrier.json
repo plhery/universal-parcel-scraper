@@ -31,7 +31,9 @@
     "provider_code",
     "delivered_at",
     "service_name",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name",
+    "weight"
   ],
   "portal": {
     "url": "https://www.servientrega.com/wps/portal/rastreo-envio/detalle?id={trackingNumber}&tipo=0",
@@ -66,16 +68,16 @@
       "offset_timestamps",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "progress_rail",
-      "weight",
       "parcel_count",
       "payment_details",
-      "sender_name",
       "sender_address",
       "proof_of_delivery",
       "invoice"

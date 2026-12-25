@@ -32,7 +32,9 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "sender_name",
+    "service_name"
   ],
   "portal": {
     "searchUrl": "https://www.jne.co.id/tracking-package",
@@ -61,12 +63,12 @@
       "weight",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "service_name"
     ],
     "discarded": [
-      "service_name",
       "delivered_at",
-      "sender_name",
       "sender_address",
       "proof_of_delivery",
       "signature",

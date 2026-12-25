@@ -30,7 +30,7 @@ Goodyear, Arizona. Its site is wcsdistribution.com.
   gets a stage and the status stays unknown.
 - Rows keep wall clocks in `local_time`: the page names no zone.
 - Who signed for a delivery is kept, and of the parties the consignee's name, town, state and ZIP
-  code; the shipper, manifest numbers and references are not.
+  code and the shipper's name; manifest numbers and references are not.
 - The site links only the customer login of the same system; the trace answers on the same host without one.
 
 ## Limitations

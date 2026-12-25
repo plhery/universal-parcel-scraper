@@ -31,8 +31,8 @@ quick trace form on its site opens.
   first to the second. A delivery names no terminal.
 - The signature column gives who signed on a delivery's row, kept as `signed_by`, and a manifest
   number on the others, left out. The consignee's name is `receiver_name`, and its town, state and
-  ZIP code `receiver_address`: the page gives no street. The shipper, the debtor and the shipper
-  and P.O. numbers stay behind.
+  ZIP code `receiver_address`: the page gives no street. The shipper's name is `sender_name`. Its
+  town, the debtor and the shipper and P.O. numbers stay behind.
 - Wording the map does not know stays without a stage: the shared wording rules read "pick up"
   as a parcel waiting at a pickup point, which an LTL pickup is not.
 

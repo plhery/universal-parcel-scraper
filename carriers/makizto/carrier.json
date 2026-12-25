@@ -27,7 +27,9 @@
   "capabilities": [
     "history",
     "provider_code",
-    "eta"
+    "eta",
+    "receiver_name",
+    "courier_name"
   ],
   "portal": {
     "url": "https://makizto-track-and-tr-bbgb.bolt.host/#/track/{trackingNumber}",
@@ -50,14 +52,14 @@
       "history",
       "scan_times",
       "provider_code",
-      "eta"
+      "eta",
+      "recipient_name",
+      "driver_name"
     ],
     "discarded": [
-      "recipient_name",
       "destination",
       "ship_date",
       "delivered_at",
-      "driver_name",
       "remarks"
     ],
     "unavailable": [

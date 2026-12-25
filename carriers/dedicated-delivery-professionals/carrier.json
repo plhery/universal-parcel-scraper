@@ -25,7 +25,10 @@
   "capabilities": [
     "history",
     "location",
-    "receiver_address"
+    "receiver_address",
+    "signed_by",
+    "receiver_name",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://my.ddpddl.com/cgi-bin/wbprotrk",
@@ -53,10 +56,10 @@
       "recipient_address",
       "signatory",
       "recipient_name",
-      "postcodes"
+      "postcodes",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "sender_address",
       "customer_reference",
       "payment_details"

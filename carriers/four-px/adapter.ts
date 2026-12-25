@@ -6,6 +6,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { partnerNumberOwner } from '../../core/catalog/partners.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { countryCode, countryTimeZone, firstOccurrence, isoTime } from '../../core/time/index.js';
@@ -378,6 +379,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(classified?.stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    // The courier a partner in China names on the round; the round of a parcel that went back is its sender's.
+    ...(scans.some(({ stage }) => stage === 'returned') ? {} : roundCourierFields(scans)),
     ...(own !== number && /^4PX\d{13}CN$/.test(own) ? { canonical_tracking_number: own } : {}),
     ...(deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? { delivery_tracking_number: deliveryNumber } : {}),
     events: scans.slice(0, 100),

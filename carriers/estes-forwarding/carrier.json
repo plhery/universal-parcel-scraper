@@ -34,7 +34,8 @@
     "eta",
     "delivered_at",
     "service_name",
-    "weight"
+    "weight",
+    "signed_by"
   ],
   "portal": {
     "url": "https://efwtrack.com/track/{trackingNumber}",
@@ -69,7 +70,8 @@
       "eta_window",
       "delivered_at",
       "service_name",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
@@ -77,7 +79,6 @@
       "dimensions",
       "order_contents",
       "location",
-      "signatory",
       "customer_reference",
       "delivery_partner",
       "office_contact_details"

@@ -29,9 +29,9 @@ kind.
   ΑΠΟΣΤΟΛΗΣ`.
 - Statuses keep their Athens wall clocks without an offset. They are staged by TAS Courier's
   wordings of the software's statuses, else by the shared wording rules.
-- The row also shows the partner's voucher when another courier delivers, the recipient and the
-  delivery date. None is read: the partner's voucher does not say which courier issued it, and the
-  rest is personal or repeats the status.
+- The row names the recipient. It also shows the partner's voucher when another courier delivers and
+  the delivery date. Neither is read: the partner's voucher does not say which courier issued it, and
+  the date repeats the status.
 
 ## Limitations
 

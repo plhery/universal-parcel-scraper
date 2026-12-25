@@ -14,7 +14,7 @@ The request, the not-found answer, the page’s checks and the rows’ clocks ar
 ## Limitations
 
 - Each row keeps the wall clock the firm’s staff gave it, with no zone, and some rows have a date alone.
-- Row comments, the weight and the pieces are not read. No location, estimate or service.
+- Row comments and the pieces are not read. No location, estimate or service.
 - None of the firm’s guides has been seen found, so its own wordings are not known: rows are staged by the shared
   wording rules. The live check covers the form and its not-found answer.
 

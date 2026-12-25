@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { kepponLookupUrl, parseKeppon } from '../huaxintai/keppon.js';
 import { adapter, GYJJWL } from './adapter.js';
 import { gyjjwlStage, statusMap } from './status.js';
@@ -26,7 +27,7 @@ describe('Guiyang Jiaji Transport on Keppon\'s tracking page', () => {
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the delivered example newest first, on China\'s clock, without the signer', () => {
+  it('reads the delivered example newest first, on China\'s clock, with who signed beside the rows', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '已签收', last_update: '2024-07-01T15:47:35+08:00', last_update_local: '2024-07-01T15:47:35', expected_delivery: null }));
@@ -42,7 +43,16 @@ describe('Guiyang Jiaji Transport on Keppon\'s tracking page', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('签收人');
+    expect(result.signed_by).toBe('本人');
+    expect(viewerText(result)).not.toContain('签收人');
+  });
+
+  it('expects the parcel on the day its newest row plans, until it is delivered', () => {
+    // The delivered waybill before its last two rows.
+    const coming = (html = page('delivered')) => parse(html.replace(/<tr class="tabr1_sj">(?:(?!<tr class="tabr1_sj">)[\s\S])*?(?:货物已完好签收|已签收,签收人)[\s\S]*?<\/tr>/g, ''));
+    expect(coming()).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2024-07-01' });
+    // A day that has passed, and one the calendar has not.
+    for (const day of ['2024-6-30', '2024-7-32']) expect(coming(page('delivered').replace(/预计签收时间：2024-7-1/, `预计签收时间：${day}`)).expected_delivery, day).toBeNull();
   });
 
   it('reads the test waybill, handed on to a partner', () => {

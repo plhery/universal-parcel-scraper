@@ -6,6 +6,7 @@ import {
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeNumarkPro, parseNumark } from './adapter.js';
 import { numarkStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -27,7 +28,9 @@ describe('NuMark Transportation PRO trace', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED', last_update: null, last_update_local: '2017-04-06T14:14:00',
       signed_by: 'J.SAMPLE', receiver_name: "EXAMPLE'S CANYON SUPPLY CO", receiver_address: 'SAN CARLOS, CA 94070',
+      sender_name: 'GUARDION DISTRUBUTORS OF LA',
     });
+    expect(viewerText(result)).not.toMatch(/J\.SAMPLE|CANYON SUPPLY/);
     expect(result.events).toEqual([
       { description: 'DELIVERED', local_time: '2017-04-06T14:14:00', stage: 'delivered', stage_source: 'carrier_map' },
       { description: 'OUT FOR DELVRY', local_time: '2017-04-06', location: 'SAN LEANDRO', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -35,9 +38,9 @@ describe('NuMark Transportation PRO trace', () => {
       { description: 'PICK UP MADE', local_time: '2017-04-05', location: 'VERNON', stage: 'accepted', stage_source: 'carrier_map' },
       { description: 'PU', local_time: '2017-04-05', stage: 'registered', stage_source: 'carrier_map' },
     ]);
-    // The manifest numbers, the shipper, the debtor and the references stay behind.
+    // The manifest numbers, the shipper's town, the debtor and the references stay behind.
     const written = JSON.stringify(result);
-    for (const hidden of ['00367554', '00367382', 'GUARDION', 'COMMERCE', 'DCB_EMPTIES01', 'P.O.', 'Prepaid']) {
+    for (const hidden of ['00367554', '00367382', 'COMMERCE', 'DCB_EMPTIES01', 'P.O.', 'Prepaid']) {
       expect(written).not.toContain(hidden);
     }
   });
@@ -49,6 +52,8 @@ describe('NuMark Transportation PRO trace', () => {
     const moved = parseNumark(delivered.replace('SAN CARLOS, CA 94070-0000', 'CALL FOR ADDRESS'), PRO);
     expect(moved).not.toHaveProperty('receiver_name');
     expect(moved).not.toHaveProperty('receiver_address');
+    expect(parseNumark(delivered.replace('COMMERCE, CA 90040-0000', 'CALL FOR ADDRESS'), PRO)).not.toHaveProperty('sender_name');
+    expect(parseNumark(delivered.replace('GUARDION DISTRUBUTORS OF LA', "EXAMPLE'S CANYON SUPPLY CO"), PRO)).not.toHaveProperty('sender_name');
   });
 
   it('dates a delivery by its in clock without an out clock, and by its day without either', () => {

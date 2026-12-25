@@ -29,7 +29,7 @@ function clock(date: string, time: string): string {
 }
 
 /**
- * Read the visible SSR result, never embedded application data: the service, the consignee,
+ * Read the visible SSR result, never embedded application data: the service, the shipper, the consignee,
  * the proof row's date and recipient, and the updates. An update keeps its whole wording;
  * its stage and place are read from the wording before a link, a recipient or a phone number.
  */
@@ -60,7 +60,7 @@ export function parseRoyaleInternational(html: string, raw: string): CarrierResu
   const details = table('table.details', 'Date|Shipper|Consignee|Services|Origin|Destination|Pieces|Reference', 1);
   if (details.length !== 1 || details.children('td').length !== 8) throw new SchemaError(PROVIDER, 'Royale International returned no unique shipment details');
   const service = clean(details.children('td').eq(3).text());
-  const consignee = clean(details.children('td').eq(2).text(), 160);
+  const [shipper, consignee] = [1, 2].map((index) => clean(details.children('td').eq(index).text(), 160));
   if (service.length > 100) throw new SchemaError(PROVIDER, 'Royale International returned an invalid service');
   const proofRows = table('table.pod', 'Date|Time|Recipient|Details', 1);
   let proof: CarrierEvent | undefined, recipient = '';
@@ -111,6 +111,7 @@ export function parseRoyaleInternational(html: string, raw: string): CarrierResu
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
-    ...(service ? { service_name: service } : {}), ...(consignee ? { receiver_name: consignee } : {}),
+    ...(service ? { service_name: service } : {}), ...(shipper && shipper !== consignee ? { sender_name: shipper } : {}),
+    ...(consignee ? { receiver_name: consignee } : {}),
     ...(recipient && stage === 'delivered' ? { signed_by: recipient } : {}), ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

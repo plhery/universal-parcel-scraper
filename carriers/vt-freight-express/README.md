@@ -47,7 +47,8 @@ all year.
 
 - A dated status above the history that is newer than every row becomes the newest scan.
 - The estimate is a day or a window of two days, until a delivery.
-- The receiver's suburb and postcode, the name the delivery was received by and the item counts are not read.
+- The page names who received the delivery, whose clock is cut off, and the receiver's suburb, state and
+  postcode, no street. The item counts are not read.
 - Locations are the tracker's depot codes.
 
 ## Limitations

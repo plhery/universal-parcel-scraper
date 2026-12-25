@@ -22,7 +22,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by",
+    "courier_name"
   ],
   "portal": {
     "url": "https://odmexpress.com.mx/rastreo/?rastreo_fall={trackingNumber}",
@@ -40,12 +42,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
-      "proof_of_delivery",
+      "location",
       "signatory",
       "driver_name"
+    ],
+    "discarded": [
+      "proof_of_delivery"
     ],
     "unavailable": []
   },

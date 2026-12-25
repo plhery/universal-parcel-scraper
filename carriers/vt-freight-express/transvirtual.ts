@@ -165,8 +165,7 @@ function isAfter(later: Clock, earlier: Clock): boolean {
  * incorrect tracking number", under an id built from the address asked.
  *
  * The page must be the portal's and its details must name the whole number
- * asked. The receiver's suburb and postcode, who received the delivery and
- * the item counts are not read.
+ * asked. The item counts are not read.
  */
 export function parseTransvirtualPage(portal: TransvirtualPortal, html: string, raw: string): CarrierResult {
   const { provider } = portal;
@@ -242,6 +241,9 @@ export function parseTransvirtualPage(portal: TransvirtualPortal, html: string, 
   const finished = stage === 'delivered' || stage === 'returned';
   const expected = finished ? null : estimate(field($, 'TransitText'));
   const weight = weightOf(field($, 'TotalWeight'));
+  const suburb = field($, 'ReceiverSuburb');
+  // "SAMPLE (19/06/2026 11:46 AM AEST)": who received the delivery, then its clock.
+  const receivedBy = stage === 'delivered' ? field($, 'DeliveryReceivedBy').replace(/\s*\([^()]*\d[^()]*\)$/, '') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -252,6 +254,8 @@ export function parseTransvirtualPage(portal: TransvirtualPortal, html: string, 
     ...(expected?.from ? { expected_delivery_from: expected.from } : {}),
     delivered_at: delivered,
     ...(weight ? { weight_kg: weight } : {}),
+    ...(/\p{L}/u.test(suburb) ? { receiver_address: suburb } : {}),
+    ...(/\p{L}/u.test(receivedBy) ? { signed_by: receivedBy } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
