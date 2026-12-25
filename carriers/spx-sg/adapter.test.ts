@@ -58,6 +58,25 @@ describe('SPX Express Singapore HTTP adapter', () => {
     expect(parseSpxSg(fixture('delivered'), DELIVERED_SLS)).toEqual(result);
   });
 
+  it('leaves a parcel dropped off when a pickup planned for it collects nothing, and registered when none was dropped off', () => {
+    const at = (dropped: boolean) => {
+      const value = fixture('delivered');
+      const origin = value.data.sls_tracking_info.records.find((row) => row.tracking_code === 'F000')!;
+      const since = (origin.actual_time as number);
+      value.data.sls_tracking_info.records = [
+        { ...origin, tracking_code: 'F001', description: 'Pickup attempt was unsuccessful: Pickup Location Closed', actual_time: since + 7200 },
+        ...(dropped ? [{ ...origin, tracking_code: 'F098', description: 'Parcel has been received at dropoff point', actual_time: since + 3600 }] : []),
+        origin,
+      ];
+      return parseSpxSg(value, DELIVERED);
+    };
+    expect(at(true)).toMatchObject({ current_stage: 'accepted' });
+    expect(at(true).events!.map((event) => [event.provider_code, event.stage, event.stage_source]))
+      .toEqual([['F001', 'accepted', 'none'], ['F098', 'accepted', 'carrier_map'], ['F000', 'registered', 'carrier_map']]);
+    expect(at(false).events!.map((event) => [event.provider_code, event.stage]))
+      .toEqual([['F001', 'registered'], ['F000', 'registered']]);
+  });
+
   it('keeps an unknown SPX number, a Shopee number it cannot find, a gateway page and a broken reply apart', async () => {
     const lookup = (number: string, body: unknown, init?: ResponseInit) =>
       carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, init))).track({ number });

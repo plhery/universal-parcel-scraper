@@ -33,7 +33,8 @@ cover Shopee's networks in other countries.
 - Scans keep the place the reply gives. Only scans at SPX's warehouses, forwarders, ports and
   sorting centres keep its coordinates: a pickup's or a delivery's are a person's. Facility
   addresses are not kept.
-- Tracking codes give the stages, the same ones as at the sister networks.
+- Tracking codes give the stages, the same ones as at the sister networks. A pickup that collected
+  nothing leaves the parcel with its seller, registered, or accepted once it was dropped off.
 
 ## Limitations
 

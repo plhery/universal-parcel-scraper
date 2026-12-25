@@ -231,6 +231,11 @@ export function parseSpxOrder(network: SpxNetwork, payload: unknown, raw: string
   if (!events.length) throw new NoHistoryError(provider);
   // Every scan is an instant; newest first by the clock, the order stays stable.
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
+  // A pickup that collected nothing after the sender dropped the parcel off leaves it there: accepted, neither a
+  // registration nor a movement.
+  events.forEach((event, index) => {
+    if (event.provider_code === 'F001' && events.slice(index + 1).some((scan) => scan.stage === 'accepted')) Object.assign(event, { stage: 'accepted', stage_source: 'none' });
+  });
   markSpxReturn(events);
 
   const newest = events[0]!;
