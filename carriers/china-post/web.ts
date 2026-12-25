@@ -65,7 +65,9 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
     destination ??= chinaPostPreviewDestination(receiver);
     // The preview dates the destination post's scans on China's clock too: on its own,
     // a delivery or a round out for delivery would fall after the preview showed it.
-    events.push({ ...chinaClock(date.toFormat("yyyy-MM-dd'T'HH:mm:ss")), description: chinaPostEnglish(description) ?? description,
+    // Midnight sharp is a line's day without an hour.
+    const clock = / 00:00(?::00)?$/.test(scan.time) ? { local_time: date.toFormat('yyyy-MM-dd') } : chinaClock(date.toFormat("yyyy-MM-dd'T'HH:mm:ss"));
+    events.push({ ...clock, description: chinaPostEnglish(description) ?? description,
       ...(text ? { original_description: text } : {}), ...(location ? { location } : {}),
       ...(scan.code ? { provider_code: scan.code } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }

@@ -137,13 +137,18 @@ function zoned(local: string, zone: string): { time: string; time_zone: string }
 // presentation to import customs (486), customs' hold (493), taxes or duties to pay (562) and release (487),
 // departure from the processing centre (460), arrival at the delivery office
 // (461), out for delivery (462), delivery (463), a failed delivery attempt
-// (542), arrival at and departure from a transit office (488, 489), arrival at a
-// pickup point (491) and the handover to the carrier that flies the item on (538).
-const DESTINATION_CLOCK = new Set(['516', '459', '460', '461', '462', '463', '485', '486', '487', '488', '489', '491', '493', '538', '542', '562']);
+// (542), arrival at and departure from a transit office (488, 489), an item kept at the delivery
+// office (490), arrival at a pickup point (491) and the handover to the carrier that flies the item on (538).
+const DESTINATION_CLOCK = new Set(['516', '459', '460', '461', '462', '463', '485', '486', '487', '488', '489', '490', '491', '493', '538', '542', '562']);
 
 // Those of them another country's office can write too: a transit office's (488, 489) and the handover to the carrier
 // that flies the item on (538). The others are the destination post's even under a scan that names no office.
 const ALSO_IN_TRANSIT = new Set(['488', '489', '538']);
+
+/** The clock of the destination post's record, where it is not the destination's own: La Poste's in Réunion is on Paris's. */
+function inwardZone(destination: string | undefined, wall: string): string | null {
+  return destination === 'AR' ? argentinaInwardZone(wall) : destination === 'RE' ? 'Europe/Paris' : null;
+}
 
 /** The item handed back to its sender (您的邮件已代签收…成功退回至寄件人). */
 const RETURNED_TO_SENDER = '711';
@@ -161,7 +166,7 @@ function scanLocation(value: unknown): string | undefined {
 /**
  * Whether one of the destination's own offices made the scan: its code is the
  * country's ("BR") or a UPU office of exchange code that starts with it
- * ("COBOGC"), or its office is named after the country. Airline handovers use
+ * ("COBOGC"), or its office is named after the country, France for Réunion too. Airline handovers use
  * codes too ("CF", "HKG"), so no other code counts. A scan that names no office is the
  * destination's by its operation, such as the arrival at its processing centre, which the
  * app lists again under the office later.
@@ -174,7 +179,9 @@ function atDestination(scan: Record<string, unknown>, destination: string | unde
     const operation = cleanScalar(scan.operationCode, 16);
     return DESTINATION_CLOCK.has(operation) && !ALSO_IN_TRANSIT.has(operation);
   }
-  return code === destination || (/^[A-Z]{5}[A-Z0-9]$/.test(code) && code.startsWith(destination)) || chinaPostCountry(office) === destination;
+  const country = chinaPostCountry(office);
+  return code === destination || (/^[A-Z]{5}[A-Z0-9]$/.test(code) && code.startsWith(destination)) || country === destination
+    || (destination === 'RE' && country === 'FR');
 }
 
 /**
@@ -282,19 +289,20 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     const description = chinaPostDescription(scan.operation, state);
     if (!description) throw new SchemaError(PROVIDER, 'China Post returned a scan without a readable status');
     const local = atDestination(scan, destination);
-    // The request for its taxes (562) names no office, and a row stored before its clock was the destination's shows none.
-    const unplaced = code === '562' && !clean(scan.orgName, 100) && !cleanScalar(scan.orgCode, 8);
+    // The request for its taxes (562) and the item kept at the delivery office (490) name no office, and a row stored
+    // before their clock was the destination's shows none.
+    const unplaced = (code === '562' || code === '490') && !clean(scan.orgName, 100) && !cleanScalar(scan.orgCode, 8);
     const location = placeOfScan(scan, local && !unplaced ? country : undefined);
     const coded = chinaPostStatus(code, state);
     // A delivery logged after the item went back to its sender, as at an office in China for an item bound abroad,
     // is that return delivered, not the item reaching its addressee.
     const status = coded?.stage === 'delivered' && returnedAt >= 0 && scans.length - 1 - newerScans > returnedAt
       ? chinaPostStatus(RETURNED_TO_SENDER, '') : coded;
-    // The destination post's own scan keeps its wall clock alone, for its place to date; Argentina's are on UTC.
+    // The destination post's own scan keeps its wall clock alone, for its place to date, unless that post keeps another clock.
     const time = scanTime(scan.time);
     const landing = landings.get(scans.length - 1 - newerScans);
-    const argentine = destination === 'AR' ? argentinaInwardZone(time) : null;
-    const clock = local && DESTINATION_CLOCK.has(code) ? { local_time: time, ...(argentine ? { ...zoned(time, argentine), time_zone_basis: 'carrier' as const } : {}) }
+    const inward = inwardZone(destination, time);
+    const clock = local && DESTINATION_CLOCK.has(code) ? { local_time: time, ...(inward ? { ...zoned(time, inward), time_zone_basis: 'carrier' as const } : {}) }
       : landing ? { local_time: time, ...zoned(time, landing), time_zone_basis: 'destination' as const } : chinaClock(time);
     // The label shows in English where one is known; the code and state label stage it.
     const text = clean(scan.operation, 1000);

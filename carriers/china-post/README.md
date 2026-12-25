@@ -174,13 +174,15 @@ own scans on that post's wall clock, to the minute of the post's own record or
 UPU's: arrival in the country, arrival at and departure from its processing centre, the import office of
 exchange's hold, import customs' presentation, hold, charges to pay and release, arrivals at the
 delivery office, rounds, deliveries, failed attempts, arrivals at and departures from a transit
-office, arrivals at a pickup point and the handover to the carrier that flies the item on (codes
-516, 459 to 463, 485 to 489, 491, 493, 538, 542 and 562). Those keep the wall clock alone, which the shared clock step dates by
+office, items kept at the delivery office, arrivals at a pickup point and the handover to the carrier that flies the item on (codes
+516, 459 to 463, 485 to 491, 493, 538, 542 and 562). Those keep the wall clock alone, which the shared clock step dates by
 the destination it names, except Argentina's, which are on UTC
-([Correo Argentino](../correo-argentino/README.md)). A scan under one of these codes can come without an office first: it is read and placed at the
+([Correo Argentino](../correo-argentino/README.md)), and Réunion's, which are on Paris's clock as in
+[La Poste's own tracker](../la-poste/README.md), under an office named Réunion, France or nothing. A scan under one of these codes can come without an office first: it is read and placed at the
 destination too, except a transit office's and the handover (488, 489, 538), which another country can write.
 The web preview dates the destination post's scans on China's clock too: on that post's own, a
-delivery or a round would fall after the preview showed it. Because one history mixes these clocks, the catalog
+delivery or a round would fall after the preview showed it. A line can give a scan's day alone, at
+midnight sharp: the row keeps the day without an hour. Because one history mixes these clocks, the catalog
 timezone stays UTC with local clocks, and `last_update` is set only when the
 newest scan is on China's clock.
 
@@ -203,7 +205,8 @@ a text of two clauses the label table holds whole stays whole. A text naming a c
   once the parcel moves on or goes back;
 - each preview scan's place. Lines word it their own way: a town or an office ("Example Town DO"),
   one in brackets after the event ("Delivered【Example Town】"), or the postcode of the delivery
-  ("SW1A 1AA DELIVERED"). A place that only repeats the event leaves the country the text names.
+  ("SW1A 1AA DELIVERED"). A place that only repeats the event, or is "AIR" or "customs",
+  leaves the country the text names, and a country's code beside itself shows the country once.
 
 The app masks the recipient's town in the item's record, but each scan abroad holds it beside its own
 place (`arrivalCity`), with the region written right before it without a space. It is the

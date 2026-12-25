@@ -21,6 +21,13 @@ describe('China Post public web preview', () => {
         { local_time: '2030-01-01T23:00:00', time: '2030-01-01T23:00:00+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier' }] });
   });
 
+  it('keeps the day alone of a scan at midnight sharp', () => {
+    const result = parseChinaPostWebPreview(page(entry({ success: true, match: true,
+      scans: [{ ...scan, time: '2030-01-02 00:00' }, { ...scan, time: '2030-01-02 00:01' }, { ...scan, time: '2030-01-03 00:00:00', code: 'O_016', state: '已签收' }] })), number);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update: null, last_update_local: '2030-01-03' });
+    expect(result.events!.map(({ time, local_time }) => time ?? local_time)).toEqual(['2030-01-03', '2030-01-02T00:01:00+08:00', '2030-01-02']);
+  });
+
   it('shows the state label in English, staged by the label', () => {
     const result = parseChinaPostWebPreview(page(entry({ success: true, match: true,
       scans: [{ ...scan, time: '2030-01-01 23:00', code: 'O_098', state: '未知状态' }, { ...scan, code: 'O_099', state: '待取件' }] })), number);
@@ -46,6 +53,9 @@ describe('China Post public web preview', () => {
     ['O_046', '清关中', 'SHENZHEN', 'SHENZHEN，出口清关完成【SHENZHEN】', 'SHENZHEN'],
     ['O_046', '清关中', 'Export Customs Clearance Completed', 'Export Customs Clearance Completed，出口清关完成【Export Customs Clearance Completed】', undefined],
     ['O_035', '运送中', 'Departure from Airport', 'Departure from Airport，启运【日本】', 'Japan'],
+    ['O_037', '到达境外目的地', 'AIR', 'AIR，到达目的地【AIR】', undefined],
+    ['O_043', '清关中', 'customs', 'customs，进口清关中【US customs】', 'United States'],
+    ['O_037', '到达境外目的地', 'FR', 'FR，到达目的地【FR FR】', 'France'],
     ['305', '运送中', '深圳市', '深圳市，邮件离开【示例营业部】，正在发往【示例中心】', '深圳市'],
   ] as const)('places scan %s, %s at %s', (code, state, city, text, location) => {
     const result = parseChinaPostWebPreview(page(entry({ success: true, match: true,

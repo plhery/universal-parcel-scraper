@@ -361,6 +361,15 @@ describe('China Post trace projection', () => {
     // Argentina's post writes its scans on UTC.
     expect(unnamed('459', '到达寄达地处理中心', '阿根廷')).toMatchObject({ time: '2026-12-18T08:18:00Z', local_time: '2026-12-18T08:18:00',
       time_zone: 'UTC', time_zone_basis: 'carrier', location: 'Argentina' });
+    // La Poste writes Réunion's on Paris's clock, under its own office's name or France's.
+    for (const orgName of ['', '留尼汪', '法国']) {
+      const result = parseChinaPostTraces(edit('delivered', (mail) => {
+        mail.receiverCountryName = '留尼汪';
+        Object.assign(scan(mail, 0), { operationCode: '490', operation: '境外投递点留存', stateDesc: '运送中', orgCode: '', orgName, time: '2026-12-18 08:18:00' });
+      }), NUMBER);
+      expect(result.events!.find((event) => event.provider_code === '490')).toMatchObject({ time: '2026-12-18T08:18:00+01:00', local_time: '2026-12-18T08:18:00',
+        time_zone: 'Europe/Paris', time_zone_basis: 'carrier' });
+    }
     // A transit office can stand in another country, and a reply that names no destination places nothing.
     for (const elsewhere of [unnamed('489', '离开境外经转局'), unnamed('487', '到达寄达国', '')]) {
       expect(elsewhere).toMatchObject({ time: '2026-12-18T08:18:00+08:00' });

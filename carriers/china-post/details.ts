@@ -51,6 +51,8 @@ export function chinaPostReceiverTown(value: string, destination: string | undef
 // "DELIVERED": "Out For Delivery", "Departure from Airport", "Delivered【Example Town】", "SW1A 1AA DELIVERED".
 const EVENT_WORDS = String.raw`(?:arriv(?:al|ed)|depart(?:ure|ed)|dispatch(?:ing|ed)|delivered|out for delivery|in transit|received|(?:export |import )?customs clearance|shipment|picked up|handed over|flight|held|processed)`;
 const EVENT_PLACE = new RegExp(String.raw`^${EVENT_WORDS}\b[^【】]*(?:【([^【】]*)】?)?$`, 'iu');
+// What a line files a scan under instead of a place: the flight's or customs' own.
+const NO_PLACE = /^(?:air|customs)$/i;
 const BEFORE_DELIVERED = /^(.+?)\s+DELIVERED$/;
 const REGION_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
 const GB_POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i;
@@ -69,7 +71,8 @@ export function chinaPostPreviewPlace(city: string, text: string, delivering: bo
   let place = (words ? words[1] ?? '' : BEFORE_DELIVERED.exec(city)?.[1] ?? city).trim();
   // "启运【香港】": the place is after the label alone.
   if (!place && !country) place = closing?.[2]?.trim() ?? '';
-  if (EVENT_PLACE.test(place)) place = '';
+  // A country's code is its place whole, not one more place in it: "FR，…【FR FR】".
+  if (EVENT_PLACE.test(place) || NO_PLACE.test(place) || (country && place.toUpperCase() === country)) place = '';
   if (country === 'GB') place = place.replace(GB_POSTCODE, (postcode) => postcode.toUpperCase());
   if (!place) return country && REGION_NAMES.of(country);
   if (!country) return chinaPostPlace(place);
