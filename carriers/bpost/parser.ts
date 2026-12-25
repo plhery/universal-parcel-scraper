@@ -152,9 +152,10 @@ function brusselsTime(local: string): string {
 
 /**
  * Names bpost's feed gives as a scan's location that are no place: "LCI" on its receipt of the shipper's
- * data, and the sorting lines "PSM IN PARCELS" and "PSM AX BEUMER". bpost's own tracker shows no place for any scan.
+ * data, and the sorting lines "PSM IN PARCELS", "PSM AX BEUMER" and "TRI ISC NBX". bpost's own tracker shows no
+ * place for any scan.
  */
-const NOT_PLACES: ReadonlySet<string> = new Set(['LCI', 'PSM IN PARCELS', 'PSM AX BEUMER']);
+const NOT_PLACES: ReadonlySet<string> = new Set(['LCI', 'PSM IN PARCELS', 'PSM AX BEUMER', 'TRI ISC NBX']);
 /** A sorting centre's machine after its town: "Example Town X Parcel Sorter", "EXAMPLE TOWN X Sector sorting". */
 const SORTER = / X (?:(?:Parcel|MANU) Sorter|Sector sorting)$/i;
 /** The announcement of a parcel, Landmark Global's among them. */

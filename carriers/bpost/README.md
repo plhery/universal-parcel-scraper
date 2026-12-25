@@ -97,8 +97,8 @@ parcel waits.
 
 bpost's tracker shows no place for a scan. The feed's location names are kept,
 with the scan's country code after them, except `LCI` on the receipt of the
-shipper's data and `PSM IN PARCELS` or `PSM AX BEUMER` on a sort, which name no
-place and are left out. A sorting machine named after its town
+shipper's data and `PSM IN PARCELS`, `PSM AX BEUMER` or `TRI ISC NBX` on a sort, which
+name no place and are left out. A sorting machine named after its town
 (`GENT X Sector sorting`) gives the town. A partner's office is named by its code
 and its country's name and code, `PTLISL Portugal PT`; its place gives the country once, after the code of an
 office of exchange, which names the office's airport (`PTLISL, Portugal`), and

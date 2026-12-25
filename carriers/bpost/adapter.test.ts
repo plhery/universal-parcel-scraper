@@ -206,6 +206,7 @@ describe('bpost direct history', () => {
     expect(events[2]).toMatchObject({ local_time: '2026-01-03T10:00:00', location: 'Example hub' });
     expect(bpostPlaceName('PSM IN PARCELS')).toBe('');
     expect(bpostPlaceName('PSM AX BEUMER')).toBe('');
+    expect(bpostPlaceName('TRI ISC NBX')).toBe('');
     expect(bpostPlaceName('PSM Example')).toBe('PSM Example');
     // A sorting machine named after its town gives the town.
     expect(['EXAMPLE TOWN X Sector sorting', 'Example Town X Parcel Sorter', 'Example Town X MANU SORTER', 'NEW EXAMPLE TOWN X'].map(bpostPlaceName))
