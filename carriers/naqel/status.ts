@@ -24,6 +24,7 @@ const SCANS: Readonly<Record<string, Stage>> = {
   // Put in the parcel locker the recipient chose, to collect.
   'Loaded to Parcel Locker': 'ready_for_pickup',
   'Delivery attempted – Consignee not answered': 'failed_attempt',
+  'Delivery attempted – Consignee moved to new and known address': 'failed_attempt',
   // Back at the delivery station after a failed attempt, not a return to the sender.
   'Shipment Returned to Warehouse': 'in_transit',
   'Delivered': 'delivered',

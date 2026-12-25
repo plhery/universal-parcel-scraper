@@ -55,6 +55,8 @@
     {"wording": "Shipment processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A sorting step in the destination country, between two facilities."},
     {"wording": "Departed Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The last mile's first hub, in the destination country, sending the parcel on."},
     {"wording": "Shipment received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's depot in the destination country taking the parcel in, beside its arrival at the processing center."},
-    {"wording": "Case Fail,Unable to find recipient", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The last mile's delivery attempt that failed because the courier did not find the recipient, after the round."}
+    {"wording": "Case Fail,Unable to find recipient", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The last mile's delivery attempt that failed because the courier did not find the recipient, after the round."},
+    {"wording": "Departed from depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The last mile's hub sending the parcel to the depot that delivers it.", "template": "departed_facility"},
+    {"wording": "Received at local depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The depot the round leaves from, before it.", "template": "arrived_delivery_depot"}
   ]
 }
