@@ -72,7 +72,7 @@ function callers(): string[] {
     Error.stackTraceLimit = stackTraceLimit;
   }
 }
-const isTest = (file: string) => /\.test\.ts$|\/testing\//.test(file);
+const isTest = (file: string) => /\.test\.ts(?:\?|$)|\/testing\//.test(file);
 const isRunner = (file: string) => /\/node_modules\/(?:@?vitest|chai|tinyspy|expect)\b/.test(file);
 
 function reader(): Reader {
@@ -151,10 +151,10 @@ export function watched<T>(value: T): T {
   return proxied(value, root) as T;
 }
 
-/** Whether what is being parsed is a carrier's or a provider's reply, not the package's own data. */
+/** Whether what is being parsed is a carrier's or a provider's reply, not the package's own data, as its sample numbers are. */
 function isReply(): boolean {
   const files = callers();
-  return !/\/(?:places|generated|scripts|facade|server|cli)\//.test(files[0] ?? '') && files.some((file) => /\/(?:carriers|providers)\//.test(file));
+  return !/\/(?:places|generated|scripts|facade|server|cli|core\/testing)\//.test(files[0] ?? '') && files.some((file) => /\/(?:carriers|providers)\//.test(file));
 }
 
 /** Text whose reading says nothing: the page's frame, its code and its controls. */

@@ -34,9 +34,15 @@ therefore leaves things as it found them: `testing/worker/setup.ts` puts back ti
 globals after each file, and fails a file that leaves another global, environment variable or process
 listener changed. A file that calls `vi.mock`, `vi.doMock` or `vi.resetModules` gets a process to itself:
 [alone.ts](testing/worker/alone.ts) finds it by those calls, so write them in the test file and not in a
-helper, which `testing/worker/setup.test.ts` checks. What a module keeps for the whole process, such as a
+helper, which `testing/worker/setup.test.ts` checks. One that compiles the sources gets one too, for the
+memory that takes. What a module keeps for the whole process, such as a
 shop's domain or a session, also stays for the next file: a test that counts requests takes a host or a
 name no other test file uses.
+
+Node loads the sources of a test itself, each carrier's when it is first asked for, as in the built package
+([native.mjs](testing/worker/native.mjs)). It strips the types and compiles nothing, so the sources have no
+`enum` and no `namespace`. A test file that calls `vi.resetModules`, or spies on what another module exports,
+takes vitest's own loader, which is slower.
 
 ## Fix a carrier
 
