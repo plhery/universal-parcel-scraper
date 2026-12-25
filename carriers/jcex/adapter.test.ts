@@ -193,6 +193,13 @@ describe('JCEX HTTP adapter', () => {
     for (const mark of ['OK', 'OK.', '.OK']) expect(delivered(`Delivered -track_signperson:${mark}`), mark).not.toHaveProperty('signed_by');
     // The field names who signed.
     expect(delivered('Delivered -track_signperson:Jane Example')).toMatchObject({ signed_by: 'Jane Example', last_status_text: 'Delivered' });
+    // A parcel that moved on after a delivery is signed for at its next one.
+    const again = parseJcex(changed('delivered', (content) => {
+      content.trackDetails.splice(3, 0, { ...content.trackDetails[0]!, eventTime: '2026-04-18 15:07:00', eventTimeUtc: '2026-04-18 20:07:00',
+        eventDetailEn: 'Delivered -track_signperson:Jane Example' });
+    }), NUMBER, READ);
+    expect(again).toMatchObject({ current_stage: 'delivered' });
+    expect(again).not.toHaveProperty('signed_by');
     // A wording of the field alone keeps it.
     expect(delivered('-track_signperson:OK').events![0]!.description).toBe('-track_signperson:OK');
   });

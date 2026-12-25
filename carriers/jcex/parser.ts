@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { withoutShortenedScans } from '../../core/result/repeats.js';
@@ -587,7 +588,7 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const signer = stage === 'delivered' ? lines.find(({ row, event }) => row.signer && event.stage === 'delivered')?.row.signer : undefined;
+  const signer = stage === 'delivered' ? lines.slice(0, sinceLastMove(events).length).find(({ row, event }) => row.signer && event.stage === 'delivered')?.row.signer : undefined;
   const wording = (stage === 'delivered' && current!.description) || '';
   const leftAt = hualeiLeftAt(wording) || (LEFT.exec(wording)?.[1] ?? '');
   // USPS promises an hour of the day its scan was made, on the place's clock; a row on China's can stand on another day.
