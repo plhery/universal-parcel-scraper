@@ -117,12 +117,12 @@ apps paint the carrier's parcels with it, and the grey is kept for the unknown c
    `npm run test:tracking-links -- -t <id>` opens it.
 8. Run `npm run generate` to rebuild the catalog and the registry.
 9. Run the full suite once. Only it catches a missing `trackingLinkCases.ts` entry, or a carrier
-   with no public number missing its synthetic one in `UNSAMPLED` in `testing/adapterContext.test.ts`.
+   with no public number missing its synthetic one in `UNSAMPLED` in `testing/adapterContextSuite.ts`.
 
 Every adapter follows these rules:
 
 - It passes the caller's signal and budget into every request and takes its User-Agent from
-  the environment, unless its carrier only answers a browser. `testing/adapterContext.test.ts`
+  the environment, unless its carrier only answers a browser. `testing/adapterContextSuite.ts`
   and `testing/adapterContextSource.test.ts` check both for every registered adapter.
 - A number the carrier does not issue is an `InvalidInputError`.
 - It declares recognition only when a cheap anonymous HTTP lookup can positively tell a known

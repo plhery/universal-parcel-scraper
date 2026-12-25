@@ -47,7 +47,7 @@ export default defineConfig(
   { files: ['**/*.mjs'], extends: [tseslint.configs.disableTypeChecked], languageOptions: { globals: globals.node } },
   { files: ['trawl/**/*.mjs'], languageOptions: { globals: globals.browser } },
   // Tests read fixtures, captured requests and mocks as loose JSON.
-  { files: ['**/*.test.ts'], rules: {
+  { files: ['**/*.test.ts', 'testing/adapterContextSuite.ts'], rules: {
     ...Object.fromEntries(unsafe.map(rule => [rule, 'off'])),
     '@typescript-eslint/no-base-to-string': 'off',
     '@typescript-eslint/require-await': 'off',
