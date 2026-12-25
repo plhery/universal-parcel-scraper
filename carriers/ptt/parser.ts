@@ -10,7 +10,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { pttReturnCalledOff, pttReturnStarts, pttSentAbroad, pttStage, pttTakenIn, statusMap } from './status.js';
+import { pttLeftWithOfficial, pttReturnCalledOff, pttReturnStarts, pttSentAbroad, pttStage, pttTakenIn, statusMap } from './status.js';
 
 export const PROVIDER = 'PTT';
 // A reply with a long history is a few kilobytes.
@@ -250,8 +250,8 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
     : stage === 'delivered' && lastMovement(earlier) === 'ready_for_pickup'
       ? earlier.find(event => event.stage === 'ready_for_pickup')
       : undefined;
-  // Abroad, and in a relayed event, a scan names the country alone.
-  const point = scans.some(scan => scan.event === waiting && !scan.abroad) && !TURKEY_ALONE.test(waiting!.location ?? '')
+  // Abroad, and in a relayed event, a scan names the country alone. A notice left with an official is not at the office.
+  const point = scans.some(scan => scan.event === waiting && !scan.abroad && !pttLeftWithOfficial(scan.wording)) && !TURKEY_ALONE.test(waiting!.location ?? '')
     ? waiting!.location ?? '' : '';
   // The country whose post took in an item sent abroad; the issuer's own is where one sent back arrives.
   const destination = scans.find(({ abroad, inbound, country }) => abroad && inbound && country && country !== issuer)?.country;

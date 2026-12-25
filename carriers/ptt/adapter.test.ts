@@ -124,6 +124,12 @@ describe('PTT tracking adapter', () => {
     const door = parsePtt(edited('collected', payload => { payload.dongu!.splice(1, 1); }), COLLECTED);
     expect(door).toMatchObject({ current_stage: 'delivered' });
     expect(door.pickup_point).toBeUndefined();
+    // A notice left with the neighbourhood's headman or the police waits with them, not at the office that recorded it.
+    for (const wording of ['21.MAD. GORE MUHTARA TESLiM', '21.MAD.GÖRE ZABITA AMİRİ/MEMURA TESLİM']) {
+      const left = parsePtt(edited('collected', payload => { payload.dongu!.shift(); payload.dongu![0]!.ISLEM = wording; }), COLLECTED);
+      expect(left, wording).toMatchObject({ current_stage: 'ready_for_pickup' });
+      expect(left, wording).not.toHaveProperty('pickup_point');
+    }
   });
 
   it('passes over an instruction given for a waiting item, which keeps its stage and pickup point', () => {

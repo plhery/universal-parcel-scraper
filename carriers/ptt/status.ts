@@ -1,6 +1,9 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
+// "21.MAD. GORE MUHTARA TESLiM": a notice left with the neighbourhood's headman, council or police.
+const LEFT_WITH_OFFICIAL = /\b(?:muhtara|azaya|zabita amiri\/memura) teslim\b/;
+
 /**
  * PTT words each scan as its own status in capitals, such as "TESLİM EDİLEMEDİ",
  * with a reason or a relayed foreign event around it in mixed case. The scans
@@ -37,7 +40,7 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // it. PTT's own list does not count it as delivered.
   [/^(?:alicinin talebi ile )?ptt isyerine teslim(?: edildi)?$/, 'ready_for_pickup'],
   // An official notice left with the neighbourhood's headman, council or police, who keep it for the addressee.
-  [/\b(?:muhtara|azaya|zabita amiri\/memura) teslim\b/, 'ready_for_pickup'],
+  [LEFT_WITH_OFFICIAL, 'ready_for_pickup'],
   // "İhb-Kargomatiğe Bırakıldı": left in a locker, and "Kargomatikten Teslim Alındı", collected from it.
   [/\bkargomatige birakildi$/, 'ready_for_pickup'],
   [/^kargomatikten teslim alindi$/, 'delivered'],
@@ -134,6 +137,11 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
 export function foldPttWording(wording: string): string {
   return wording.toLocaleLowerCase('en-US').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
     .split(/\s+/).join(' ').trim();
+}
+
+/** Whether the item waits with a headman, a council or the police, not at the PTT office the scan names. */
+export function pttLeftWithOfficial(wording: string): boolean {
+  return LEFT_WITH_OFFICIAL.test(foldPttWording(wording));
 }
 
 /** The stage PTT's own wording gives a scan, if the rules know it. */
