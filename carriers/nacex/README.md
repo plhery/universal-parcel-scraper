@@ -50,9 +50,10 @@ two scans, is skipped; a label that is present but malformed still fails the pag
 row is the newest, the summary that repeats it is empty too, and the newest scan with a label
 gives the current status.
 
-A movement scan's depot locality is its location. A platform's locality is its town after "PLAT", cut to twelve letters
-("PLATMADRID"); the location leaves "PLAT" out, and a scan stored with it keeps
-its row.
+A movement scan's depot locality is its location. A platform's locality is its town after "PLAT", in one word cut to
+twelve letters ("PLATMADRID") or after a full stop ("PLAT. VALENCIA"); the location leaves "PLAT" out. NACEX cuts a few
+towns' names short ("VIANA DO CASTEL"), which the location gives in whole, since the map finds none or another town.
+"Solucionado sin OK" with the note "Devuelto" is an incident closed with the parcel on its way back to the sender.
 The detail's "Servicio" is the service. The text after a delivery's label names who took the parcel, cut to twenty letters,
 and is `signed_by`; the detail's "Firma/sello" is, where it gives the same name in full or the label gives none. An incident's note or instruction follows its label in
 brackets, "Ausente (PORTAL CERRADO)", and the [identity policy](identity.ts) lets such a scan

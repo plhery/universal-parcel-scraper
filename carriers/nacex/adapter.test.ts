@@ -29,12 +29,12 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null,
 describe('NACEX direct tracking', () => {
   it('projects identity-bound calendar-grouped scans, repeated positions and safe movement localities', () => {
     const result = normalizeCarrierResult(parseNacex(html, NUMBER));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null, signed_by: 'JANE EXAMPLE',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Entregado', last_update: null, signed_by: 'JANE EXAMPLE',
       service_name: 'TEST SERVICE', delivery_note: 'LLAMAR ANTES DE ENTREGAR' });
     expect(viewerText(result)).not.toMatch(/JANE|LLAMAR/);
     expect(parseNacex(html.replace('LLAMAR ANTES DE ENTREGAR', 'INCIDENCIA GESTIONADA'), NUMBER)).not.toHaveProperty('delivery_note');
     expect(result.events).toHaveLength(14);
-    expect(result.events?.[0]).toMatchObject({ description: 'Delivered', stage: 'delivered', local_time: '2026-01-16' });
+    expect(result.events?.[0]).toMatchObject({ description: 'Entregado', stage: 'delivered', local_time: '2026-01-16' });
     expect(result.events?.[0]!.location).toBeUndefined();
     expect(result.events?.[1]).toMatchObject({ stage: 'out_for_delivery', location: 'TEST LOCALITY' });
     expect(result.events?.[2]!.stage).toBe('ready_for_pickup');
@@ -243,6 +243,38 @@ describe('NACEX direct tracking', () => {
     expect(transit('PLAT TEST TOWN')).toBe('TEST TOWN');
     expect(transit('PLATJA D ARO')).toBe('PLATJA D ARO');
     expect(nacexPlace('PLATJAEN')).toBe('JAEN');
+    expect(transit('PLAT.TESTVILLE')).toBe('TESTVILLE');
+    expect(transit('PLAT. TEST TOWN')).toBe('TEST TOWN');
+  });
+
+  it('gives a town in whole where NACEX cuts its name short, on the row stored with the cut one', () => {
+    for (const [cut, town] of [['PLATBARCELON', 'BARCELONA'], ['PAÇOS DE FERREI', 'PAÇOS DE FERREIRA'], ['VIANA DO CASTEL', 'VIANA DO CASTELO']] as const) {
+      expect(nacexPlace(cut)).toBe(town);
+      expect(nacexPlace(town)).toBe(town);
+    }
+    const { matches } = sameInstantIdentityPolicy('nacex', { supportsScanMatching: true })!;
+    const stored = { stage: 'in_transit', description: 'En tránsito', location: 'BARCELON', providerCode: '' };
+    expect(matches!({ ...stored, location: 'BARCELONA' }, stored)).toBe(true);
+    expect(matches!({ ...stored, location: 'VALENCIA' }, { ...stored, location: 'PLAT. VALENCIA' })).toBe(true);
+    expect(matches!({ ...stored, location: 'VALENCIA' }, stored)).toBe(false);
+  });
+
+  it("keeps NACEX's own word for a delivery, and no empty brackets where a note links an agency", () => {
+    const closed = (note: string) => parseNacex(edit($ => {
+      $('#tabla_estado tr').eq(1).children('td').last().text('Solucionado sin OK');
+      $('#table_historico').html('<tr><td class="sg_hist_fecha" colspan="2">15 January 2026</td></tr>'
+        + `<tr><td class="sg_hist_desc"><b>Solucionado sin OK</b><br>${note}</td></tr><tr><td class="sg_hist_desc"><b>En reparto</b><br>9901 - TEST LOCALITY</td></tr>`);
+    }), NUMBER).events?.[0];
+    expect(closed('9901 - Contacta con agencia (<a href="#">9901</a>)')).toMatchObject({ description: 'Solucionado sin OK (Contacta con agencia)', stage: 'exception' });
+    expect(closed('9901 - Contacta con agencia (<a href="#">9901</a>)')).not.toHaveProperty('return_state');
+    // An incident closed with the parcel sent back.
+    expect(closed('9901 - Devuelto')).toMatchObject({ description: 'Solucionado sin OK (Devuelto)', stage: 'exception', return_state: 'under_way' });
+    const { matches } = sameInstantIdentityPolicy('nacex', { supportsScanMatching: true })!;
+    const delivered = { stage: 'delivered', description: 'Entregado', location: '', providerCode: '' };
+    expect(matches!(delivered, { ...delivered, description: 'Delivered' })).toBe(true);
+    expect(matches!({ ...delivered, stage: 'in_transit', description: 'En tránsito' }, { ...delivered, description: 'Delivered' })).toBe(false);
+    const incident = { stage: 'exception', description: 'Solucionado sin OK (Contacta con agencia)', location: '', providerCode: '' };
+    expect(matches!(incident, { ...incident, description: 'Solucionado sin OK (Contacta con agencia ( ))' })).toBe(true);
   });
 
   it('registers a shipment booked through the web channel until its first movement', () => {

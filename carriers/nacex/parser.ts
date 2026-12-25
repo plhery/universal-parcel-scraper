@@ -51,16 +51,19 @@ function nearestDay(near: string, month: number, day: number): string | null {
 
 /**
  * The note after a scan's label, a comment, an instruction or who took the parcel, without the
- * agency's code before it: ": LLAMAR ANTES DE ENTREGAR", "9901 - CERRADO".
+ * agency's code before it: ": LLAMAR ANTES DE ENTREGAR", "9901 - CERRADO". Brackets the page puts around a link
+ * to an agency, "9901 - Contacta con agencia (9901)", are empty in the text.
  */
 function noteText(trailing: string): string {
-  const note = trailing.replace(/^[\s:-]+/, '').replace(/^\d{4}(?:-\d{1,3})?\s*-\s*/, '');
+  const note = trailing.replace(/^[\s:-]+/, '').replace(/^\d{4}(?:-\d{1,3})?\s*-\s*/, '').replace(/\s*\(\s*\)$/, '');
   return /\p{L}{2}/u.test(note) && !/^(?:https?:|data:|n\/a$)/i.test(note) ? note : '';
 }
 
 const AGENCY_CODE = /\s*\(\d{4}(?:-\d{1,3})?\)$/;
 /** An acceptance placed at the agency's web channel: the shipment is booked online, not yet in NACEX's hands. */
 const WEB_CHANNEL = /^\d{4}(?:-\d{1,3})?\s*-\s*WEB$/i;
+/** The note of an incident closed with the parcel sent back: "Solucionado sin OK", "9901 - Devuelto". */
+const SENT_BACK = /^DEVUELTO$/i;
 const BOOKED: ClassifiedStatus = { status: 'pending', stage: 'registered' };
 const NO_HISTORY ='No existe ningún albarán introducido en el sistema cumpliendo los criterios especificados. Consulte con su agencia NACEX más cercana.';
 
@@ -168,9 +171,9 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     // observed depot/locality shape of a movement scan is a location. A notice names the agency's town.
     const locality = !booked && isNacexMovement(label) && /^\d{4}(?:-\d{1,3})?\s*-\s*([\p{L}][\p{L}\s.()-]{1,99})$/u.exec(trailing)?.[1];
     const note = isNacexMovement(label) || classifyNacexStatus(label)?.stage === 'registered' ? '' : noteText(trailing);
-    const description = mapped?.status === 'delivered' ? 'Delivered' : note ? `${label} (${note})` : label;
+    const description = mapped?.status !== 'delivered' && note ? `${label} (${note})` : label;
     scans.push({ mapped, notice: isNacexNotice(label), note, event: { description,
-      provider_status: label, ...(day ? { local_time: day } : dayText ? { provider_time_text: dayText } : {}),
+      provider_status: label, ...(mapped?.stage === 'exception' && SENT_BACK.test(note) ? { return_state: 'under_way' as const } : {}), ...(day ? { local_time: day } : dayText ? { provider_time_text: dayText } : {}),
       ...(locality ? { location: nacexPlace(locality) } : {}) } });
   }
   // Rows run newest first. A notice keeps the stage of the scan before it.
@@ -220,7 +223,7 @@ export function parseNacex(html: string, raw: string): CarrierResult {
   const services = new Set(detail('Servicio', 80).filter(Boolean));
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     ...(services.size === 1 ? { service_name: [...services][0]! } : {}),
-    last_status_text: shown === events[0]!.provider_status ? events[0]!.description : mapped?.status === 'delivered' ? 'Delivered' : shown,
+    last_status_text: shown === events[0]!.provider_status ? events[0]!.description : shown,
     last_update: null, ...(events[0]!.local_time ? { last_update_local: events[0]!.local_time } : {}),
     ...(estimate && estimate >= newestDay! ? { expected_delivery: estimate } : {}), ...(signer ? { signed_by: signer } : {}),
     ...(agreed ? { delivery_note: agreed } : {}), events: events.slice(0, 100) };
