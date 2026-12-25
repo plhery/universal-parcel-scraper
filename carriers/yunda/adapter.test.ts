@@ -150,6 +150,11 @@ describe('Yunda domestic history', () => {
     expect(point()).toBeUndefined();
     rows(value).push({ ...last(), scanTm: '2026-01-04 11:00:00', status: '已签收', trackRecord: '【示例市】您的快件已签收，签收人：示例人' });
     expect(point()).toBeUndefined();
+    // Nor does one the station sent back to the branch, or whose delivery follows such a move.
+    rows(value).splice(-2, 2, { ...last(), scanTm: '2026-01-04 09:00:00', status: '运输中', trackRecord: '【示例市】已离开示例网点' });
+    expect(point()).toBeUndefined();
+    rows(value).push({ ...last(), scanTm: '2026-01-04 11:00:00', status: '已签收', trackRecord: '【示例市】您的快件已签收，签收人：示例人' });
+    expect(point()).toBeUndefined();
     // On the way back it waits for the sender.
     const back = fixture();
     rows(back).at(-3).trackRecord = '【示例市】快件已退回寄件网点';

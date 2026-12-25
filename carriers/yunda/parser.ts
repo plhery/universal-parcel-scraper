@@ -46,7 +46,7 @@ const PICKUP_CODE = /[，,]?\s*取件码\s*[：:]?\s*([0-9A-Za-z][0-9A-Za-z-]{0,
 // follows: "<branch>(<phone>) 快递员 <name>(<phone>) 正在为您派送【95114为韵达快递员外呼专属号码，请放心接听】".
 const COURIER = /快递员(?:\s*[：:]\s*|\s+(?=[^\s，,。；;：:()（）【】\d]{1,40}[(（]\s*\+?\d))(\p{L}[^，,。；;：:()（）【】\d]{0,39})(?:[(（]\s*(\+?\d[\d-]{5,19})\s*[)）])?/u;
 
-// The stages of a scan that leave an earlier round's courier behind: a new round, or the parcel moving on.
+// The stages of a scan that leave an earlier round's courier and the point it waited at behind: a new round, or the parcel moving on.
 const ENDS_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'accepted', 'in_transit', 'customs']);
 
 // Where a parcel waits, in the sentence of that scan: "您的快件已暂存至<station>，地址：<address>，请及时领取签收".
@@ -135,8 +135,8 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     // gives while the parcel waits.
     const sentence = detail.replace(PICKUP_CODE, '').trim();
     code = stage === 'ready_for_pickup' && !returning ? [...detail.matchAll(PICKUP_CODE)][0]?.[1] ?? '' : '';
-    // On the way back the point holds the parcel for its sender.
-    if (returning) point = '';
+    // On the way back the point holds the parcel for its sender, and one that moves on is not collected there.
+    if (returning || ENDS_ROUND.has(stage ?? '')) point = '';
     else if (stage === 'ready_for_pickup') point = pickupPoint(sentence, WAITING_AT, WAITING_WITHIN);
     else if (stage === 'delivered') {
       // The name alone says no more than the wait's own scan.

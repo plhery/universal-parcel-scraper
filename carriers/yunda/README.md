@@ -35,7 +35,7 @@ A scan shows its short status wording, placed at the bracketed city. Its sentenc
 name the courier and their phone, who signed and where the parcel waits, is kept whole in
 `original_description`, without a pickup code, which is `pickup_code` while the parcel waits. The
 station or locker that sentence names, with its address, is `pickup_point` while the parcel waits
-there and once it is collected; a courier taking the parcel out again ends the wait. The newest
+there and once it is collected; a courier taking the parcel out again or a move ends the wait. The newest
 sentence that names a courier after 快递员 gives `courier_name` and `courier_phone`; the phones of the
 station, the branch and complaints beside it are not theirs. A new round or a move drops the courier of
 the one before, and the round back to the sender names none. The person a
