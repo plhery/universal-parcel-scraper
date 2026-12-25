@@ -53,7 +53,8 @@ The tracker names no delivery partner, last-mile number or destination country, 
 "system number" (系统单号) is the platform's own key. A place's
 postcode is a part of its own after the town ("SAMPLE TOWN FL, 00000"); GOFO's town and state said
 again after its hub's, and the state USPS's offices repeat after their ZIP, are dropped. So
-is "LC", its own centre's code after Liège's airport, which reads as Saint Lucia.
+is "LC", its own centre's code after Liège's airport, which reads as Saint Lucia, and the bare number
+of one of La Poste's sites, which names no town.
 
 It does not know every 1ST waybill: it answers 1ST04, 1ST06 and 1ST09 waybills but few 1ST18 ones,
 which are [3PE Express](../3pe-express/README.md)'s and which 3PE's tracker answers. No other public
