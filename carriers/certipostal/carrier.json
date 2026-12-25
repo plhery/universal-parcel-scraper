@@ -28,7 +28,8 @@
     "location",
     "sender_name",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://certipostal.fivesoftcolombia.com/tag_detail_v1.html?d={trackingNumber}",
@@ -53,13 +54,13 @@
       "location",
       "sender_name",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
-      "proof_of_delivery",
-      "weight"
+      "proof_of_delivery"
     ],
     "unavailable": []
   },
