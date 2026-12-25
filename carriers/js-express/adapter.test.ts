@@ -1493,6 +1493,8 @@ describe('JS Express tracking adapter', () => {
     expect(at('', { country: 'BE' })).toBeUndefined();
     expect(at('', { country: 'NL', city: 'Sample Town' })).toBeUndefined();
     expect(at('', {})).toBeUndefined();
+    // SwiftX's delivery names the recipient's door in place of a town.
+    expect(at('Delivery Location', { country: 'US' })).toBeUndefined();
   });
 
   it("places J&T Express Germany's depots in the town its scans name with them, not at their codes", () => {

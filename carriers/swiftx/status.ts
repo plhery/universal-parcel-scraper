@@ -80,3 +80,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? swiftxScanStage(code, wording) : undefined),
   gaps: Object.entries(QUIET).map(([code, note]) => ({ code, note })),
 };
+
+/** What SwiftX's delivery names in place of a town, as a carrier relays it: the recipient's door. */
+export const SWIFTX_DOOR = /^delivery location$/i;

@@ -181,6 +181,9 @@ describe('Techlink HTTP adapter', () => {
       expect(event!.time).toBeUndefined();
       expect(event!.time_zone).toBeUndefined();
     }
+    // Its delivery names the recipient's door in place of a town.
+    expect(read(swiftx('Delivery Location', '2026-01-10 11:10:40', 'Delivered'))[0]).not.toHaveProperty('location');
+    expect(read(swiftx('Example Town', '2026-01-10 11:10:40', 'Delivered'))[0]!.location).toBe('Example Town');
   });
 
   it('dates J&T Express Australia’s scans of a parcel bound for Australia on Sydney’s clock, its pickup there a handover', () => {

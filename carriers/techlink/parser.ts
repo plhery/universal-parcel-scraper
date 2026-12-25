@@ -11,6 +11,7 @@ import { airportTimeZone } from '../../places/index.js';
 import { keepsZone } from '../../places/zones.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
+import { SWIFTX_DOOR } from '../swiftx/status.js';
 import { techlinkStage } from './status.js';
 
 export const PROVIDER = 'Techlink';
@@ -77,8 +78,9 @@ function wallClock(value: string): string {
   return `${date}T${match![4]}:${match![5]}:${match![6]}`;
 }
 
-/** A country code as its English name; anything else as given. */
+/** A country code as its English name, nothing for SwiftX's "Delivery Location", which names no place; anything else as given. */
 function place(location: string): string {
+  if (SWIFTX_DOOR.test(location)) return '';
   return COUNTRY.test(location) ? countries.of(location) ?? location : location;
 }
 
@@ -132,12 +134,13 @@ function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
   const sited = site ? isoTime(local, site)?.iso : null;
   const royalMail = location === 'GB' && ROYAL_MAIL_SCAN.test(description) ? DateTime.fromISO(`${local}-01:00`).setZone(LONDON) : null;
   const staged = techlinkStage(code, description);
+  const shown = place(location);
   return {
     ...(royalMail ? { local_time: royalMail.toFormat("yyyy-MM-dd'T'HH:mm:ss"), time: royalMail.toISO({ suppressMilliseconds: true })!, time_zone: LONDON, time_zone_basis: 'carrier' }
       : time ? { time } : freightways ? { local_time: local, time: freightways, time_zone: AUCKLAND, time_zone_basis: 'carrier' } : sydney ? { local_time: local, time: sydney, time_zone: SYDNEY, time_zone_basis: 'carrier' }
       : sited ? { local_time: local, time: sited, time_zone: site!, time_zone_basis: 'place' } : { local_time: local }),
     description,
-    ...(location ? { location: place(location) } : {}),
+    ...(shown ? { location: shown } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };

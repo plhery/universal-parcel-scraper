@@ -22,6 +22,7 @@ import { imileReceiver } from '../imile/parser.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { IMILE_RECEIVER, LIST_PLACE, RECEIVER } from './identity.js';
 import { isJsExpressDepotReceipt, isJsExpressGap, jsExpressShownEnglish, jsExpressStage, readJsExpressDepotReturns } from './status.js';
+import { SWIFTX_DOOR } from '../swiftx/status.js';
 import { uspsScanZone } from '../usps/clock.js';
 import { isUspsRedeliveryReminder } from '../usps/status.js';
 
@@ -573,9 +574,9 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     const phones = whole.match(PHONE) ?? [];
     // The place a reader sees: the town the reply gives beside an empty address, and that of J&T Express Germany's
     // depot rather than its code. The destination's code alone is none: the destination courier's waybill, made in
-    // China, gives it as its address.
+    // China, gives it as its address. SwiftX's "Delivery Location" names none either.
     const shown = J_AND_T_GERMANY_DEPOT.test(location) ? depots.get(location.toUpperCase())
-      : location ? (placeless ? '' : location) : statedTown(scan.city, scan.state, scan.country, country);
+      : location ? (placeless || SWIFTX_DOOR.test(location) ? '' : location) : statedTown(scan.city, scan.state, scan.country, country);
     const event: CarrierEvent = {
       // A clock at midnight to the second is a day the tracker had no hour for.
       ...(time ? { time } : { local_time: local.endsWith('T00:00:00') ? local.slice(0, 10) : local }),
