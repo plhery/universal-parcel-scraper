@@ -114,7 +114,16 @@ describe('Ecoscooting parcel history', () => {
       returned.popStationParam = pickupFixture().popStationParam;
       expect(parseEcoscooting(returned, NUMBER)).toMatchObject({ current_stage: scans ? 'exception' : 'returned' });
       expect(parseEcoscooting(returned, NUMBER)).not.toHaveProperty('pickup_point');
+      expect(parseEcoscooting(returned, NUMBER)).not.toHaveProperty('pickup_code');
     }
+  });
+  it('names no pickup point while a parcel nobody could collect there is on a new round', () => {
+    const round = pickupFixture();
+    round.statuses.splice(0, 1, { opTimestamp: '1770399000000', actionCode: 'GTMS_DO_DEPART', statusName: 'Out for Delivery', description: 'Your shipment is out for delivery' });
+    const result = parseEcoscooting(round, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(result).not.toHaveProperty('pickup_point');
+    expect(result).not.toHaveProperty('pickup_code');
   });
   it('names no pickup point once the courier delivers the parcel instead', () => {
     const atDoor = pickupFixture();

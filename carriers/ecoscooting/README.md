@@ -51,11 +51,12 @@ code for that deadline (`GTMS_PUDO_OVERDUE`); only the last-mile one
 published `CNESP` references.
 The labelled gram weight is converted to kilograms. Once a scan places the
 parcel at a pickup point, the shop's name and address become `pickup_point`.
-They stay after collection so the parcel still shows where it was collected. An
+They stay after collection so the parcel still shows where it was collected, but not once
+the parcel leaves uncollected. An
 address part the reply spells `NaN` is left out. A
 parcel the courier delivers instead (`GTMS_SIGNED`, `LM_SIGN_SUCCESS`) has none,
-and neither has one on its way back or returned, which no longer waits there.
-The pickup PIN is the pickup code, and the destination's postcode and town are
+and neither has one on a new round, on its way back or returned, which no longer waits there.
+The pickup PIN is the pickup code, told with the point, and the destination's postcode and town are
 the recipient's address. The shop's phone, opening hours and station id are
 never read, nor are coordinates, delivery photos, order identifiers and routing
 features. References

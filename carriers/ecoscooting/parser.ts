@@ -17,11 +17,9 @@ const COMPLETION_LABELS = new Map<string, readonly [string, readonly string[]]>(
   ['GTMS_PUDO_SIGNED', COLLECTED],
   ['PUDO_SIGN_SUCCESS', COLLECTED],
 ]);
-/** Deliveries that are a collection at the pickup point, in either code family. */
-const COLLECTION_CODES = new Set(['GTMS_PUDO_SIGNED', 'PUDO_SIGN_SUCCESS']);
 /** Scans that place the parcel at a pickup point, in either code family. */
-const PICKUP_POINT_CODES = new Set(['GTMS_PUDO_INBOUND', 'GTMS_STA_SIGNED', 'GTMS_PUDO_SIGNED', 'GTMS_PUDO_OVERDUE',
-  'PUDO_INBOUND', 'PUDO_DELIVERY', 'PUDO_SIGN_SUCCESS', 'PUDO_OVERDUE']);
+const PICKUP_POINT_CODES = new Set(['GTMS_PUDO_INBOUND', 'GTMS_STA_SIGNED', 'GTMS_PUDO_SIGNED',
+  'PUDO_INBOUND', 'PUDO_DELIVERY', 'PUDO_SIGN_SUCCESS']);
 
 /** The country alone, which some scans give for their town: every parcel is Spanish or Portuguese. */
 const COUNTRY_ONLY = /^(?:ES|PT|Spain|Portugal)$/i;
@@ -94,27 +92,26 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
   const grams = typeof dims.weight === 'string' && /^\d+(?:\.\d+)?$/.test(dims.weight) ? Number(dims.weight) : Number.NaN;
   // The destination's postcode and town, the whole of the recipient's address the reply gives.
   const destination = [cleanScalar(listed.toZipcode, 32), clean(listed.toCity, 120)].filter(Boolean).join(' ');
-  // The PIN the recipient collects the parcel with at the pickup point.
-  const pin = isRecord(payload.popStationParam) ? cleanScalar(payload.popStationParam.pinCode, 40) : '';
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, expected_delivery: null,
     ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(dims.weightUnit === 'g' && Number.isFinite(grams) && grams > 0 ? { weight_kg: grams / 1000 } : {}),
-    ...(destination ? { receiver_address: destination } : {}), ...(pin ? { pickup_code: pin } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
     ...pickupPoint(payload.popStationParam, events), events: events.slice(0, 100) };
 }
 
-// A shop's name and address, once a scan places the parcel there. It stays
-// after collection so the parcel still says where it was collected, but a
-// delivery by the courier, at the door, has none, and neither has a parcel on
-// its way back to the sender, which no longer waits there. The shop's phone and
+// A shop's name and address and the PIN the parcel is collected with, from the
+// scan that places the parcel there. They stay after collection so the parcel
+// still says where it was collected, but not once it leaves uncollected: on a
+// new round, at the door or on its way back to the sender. The shop's phone and
 // the station id are never read.
-function pickupPoint(station: unknown, events: CarrierEvent[]): { pickup_point?: string } {
-  if (!isRecord(station) || events[0]?.provider_leg === 'return' || !events.some(event => PICKUP_POINT_CODES.has(String(event.provider_code)))) return {};
-  if (events[0]?.stage === 'delivered' && !COLLECTION_CODES.has(String(events[0]?.provider_code))) return {};
+function pickupPoint(station: unknown, events: CarrierEvent[]): { pickup_point?: string; pickup_code?: string } {
+  const latest = events.find(event => event.stage);
+  if (!isRecord(station) || !latest || !PICKUP_POINT_CODES.has(String(latest.provider_code))) return {};
   // The address joins its parts with commas and spells an empty one "NaN".
   const address = clean(station.detailAddress, 300).split(',').map(part => part.trim())
     .filter(part => part && !/^(?:NaN|null|undefined)$/i.test(part)).join(', ');
   const lines = [...new Set([clean(station.stationName, 160), address].filter(Boolean))];
-  return lines.length ? { pickup_point: lines.join('\n') } : {};
+  const pin = cleanScalar(station.pinCode, 40);
+  return { ...(lines.length ? { pickup_point: lines.join('\n') } : {}), ...(pin ? { pickup_code: pin } : {}) };
 }
