@@ -29,6 +29,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   // Its flight at an airport on its way, then leaving a transit airport.
   '49': 'in_transit',
   '53': 'in_transit',
+  // The airline handing the mail bags to the destination's post, which is no delivery of the item.
+  '56': 'in_transit',
 };
 
 /**
@@ -81,8 +83,9 @@ export function thailandPostStage(code: string, label: string, group?: number | 
   return grouped ? { stage: grouped, source: 'carrier_map' } : null;
 }
 
-// The air carrier's scans (41, 49, 53) as a universal provider relays them, without their codes, by `normalizeStatusWording` wording.
-const UNCODED: ReadonlySet<string> = new Set(['in transit', 'the transport arrived at airport', 'the transport departed from transit airport']);
+// The air carrier's scans (41, 49, 53, 56) as a universal provider relays them, without their codes, by `normalizeStatusWording` wording.
+const UNCODED: ReadonlySet<string> = new Set(['in transit', 'the transport arrived at airport', 'the transport departed from transit airport',
+  'the receptacles delivered to the destination post']);
 
 /**
  * The stage this map gives one scan by its code alone, or by its wording for the air carrier's scans relayed without one.

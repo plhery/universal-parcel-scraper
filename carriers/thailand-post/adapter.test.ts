@@ -511,9 +511,11 @@ describe('Thailand Post lookup', () => {
   });
 
   it("maps the air carrier's scans a universal provider relays without their codes", () => {
-    for (const description of ['In transit', 'The transport arrived at airport', 'The transport departed from transit airport']) {
+    for (const description of ['In transit', 'The transport arrived at airport', 'The transport departed from transit airport',
+      'The receptacles delivered to the destination post']) {
       expect(statusMapAnswer({ carrier: 'thailand-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    expect(statusMapAnswer({ carrier: 'thailand-post', providerCode: '56', description: 'The receptacles delivered to the destination post' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'thailand-post', providerCode: null, description: 'Sample step' })).toEqual({ kind: 'unknown' });
   });
 });
