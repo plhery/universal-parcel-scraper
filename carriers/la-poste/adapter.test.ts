@@ -918,6 +918,32 @@ describe('La Poste response normalization', () => {
     expect(eventStatus('AARIDOU', 'DO1', 'Les formalités import/export sont en cours sur votre colis.', true)).toBe('in_transit');
   });
 
+  it('reads a letter from abroad through customs in France, and on to its delivery once released', () => {
+    const data = deliveredFixture();
+    const scans = [
+      { group: 'DESLIVD', code: 'DI1', label: 'Votre envoi est distribué.', date: '2026-07-16T11:42:10+02:00', country: 'FR', order: 6 },
+      { group: 'DISTOU', code: 'MD1', label: 'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.', date: '2026-07-16T07:31:02+02:00', country: 'FR', order: 5 },
+      { group: 'AARENDDOU', code: 'DO2', label: 'Les formalités d’importation sont terminées sur votre envoi et il poursuit son acheminement.', date: '2026-07-14T16:05:44+02:00', country: 'FR', order: 4 },
+      { group: 'ACHDOU', code: 'PC1', label: 'Les formalités d’importation sont en cours sur votre envoi.', date: '2026-07-13T09:18:27+02:00', country: 'FR', order: 3 },
+      { group: 'ACHFR', code: 'ET3', label: 'Votre envoi vient d\'arriver en France.', date: '2026-07-12T22:50:12+02:00', country: 'FR', order: 2 },
+      { group: 'ACHORI', code: 'ET2', label: 'Votre envoi est prêt à quitter son pays d\'origine', date: '2026-07-08T16:10:00+02:00', country: 'CN', order: 1 },
+    ];
+    const read = (from: number, isFinal = false) => {
+      Object.assign(data[0]!.shipment, { product: 'Lettre et PPI import suivi', isFinal, event: scans.slice(from) });
+      return parseLaPosteTrackingResponse(data, TRACKING_NUMBER);
+    };
+    const held = read(3);
+    expect(held).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_update: '2026-07-13T09:18:27+02:00',
+      last_status_text: 'Les formalités d’importation sont en cours sur votre envoi.' });
+    expect(held.events?.map((event) => [event.time, event.location, event.stage])).toEqual([
+      ['2026-07-13T09:18:27+02:00', 'FR', 'customs'], ['2026-07-12T22:50:12+02:00', 'FR', 'in_transit'], ['2026-07-08T14:10:00+08:00', 'CN', 'in_transit'],
+    ]);
+    expect(read(2)).toMatchObject({ current_stage: 'in_transit' });
+    const delivered = read(0, true);
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-07-16T11:42:10+02:00' });
+    expect(delivered.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'customs', 'in_transit', 'in_transit']);
+  });
+
   it('stages the sort into the delivery round as out for delivery, for parcels and letters', () => {
     for (const item of ['colis', 'envoi']) {
       const label = `Votre ${item} est sur son site de distribution. Nous le préparons pour le mettre en livraison.`;
