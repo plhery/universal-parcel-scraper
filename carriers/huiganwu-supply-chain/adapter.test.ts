@@ -17,9 +17,10 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
   .mockResolvedValueOnce(xml(shared('not-found.xml').replaceAll('YHGJWL9999S997', UNKNOWN)));
 
 describe('Huiganwu Supply Chain', () => {
-  it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
+  it('takes the forwarder’s names, its own ending of the line’s numbers and reads the number out of a link to its tracker', () => {
     for (const name of ['Huiganwu Supply Chain', 'HUIGANWU', '汇赣武', '南昌汇赣武供应链有限公司']) expect(carrierIdFromName(name), name).toBe('huiganwu-supply-chain');
-    expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('huiganwu-supply-chain');
+    expect(detectCarrierMatch('EYT9999999999HGW')).toMatchObject({ carrier: 'huiganwu-supply-chain', confidence: 'high' });
+    for (const other of [UNKNOWN, 'EYT9999999999SZ', 'EYT9999999999HWU', 'EYT999999999HGW']) expect(detectCarrierMatch(other).carrier, other).not.toBe('huiganwu-supply-chain');
     expect(parseTrackingInput(`http://fjq.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'huiganwu-supply-chain' });
   });

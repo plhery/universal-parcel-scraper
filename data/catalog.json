@@ -70497,7 +70497,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^EYT\\d{10}HGW$",
+        "confidence": "high"
+      }
+    ]
   },
   "huijuxing": {
     "displayName": "Huijuxing Logistics",

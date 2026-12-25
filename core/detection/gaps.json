@@ -8286,12 +8286,6 @@
     "reason": "One public Shiprocket number has this layout, GS and ten digits; one number does not establish the family, and Shiprocket's page answers it by explicit selection."
   },
   {
-    "carrier": "huiganwu-supply-chain",
-    "pattern": "^EYT\\d{10}HGW$",
-    "kind": "open",
-    "reason": "One public Huiganwu waybill, EYT, ten digits and HGW: too few to claim the layout from other forwarders' numbers."
-  },
-  {
     "carrier": "xinlian-logistics",
     "pattern": "^AX\\d{10}CD$",
     "kind": "open",

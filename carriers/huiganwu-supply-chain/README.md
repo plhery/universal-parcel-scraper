@@ -23,15 +23,16 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Limitations
 
-- One parcel has been seen, with the platform's usual layout, so wordings the shared rules do not read may
+- Few parcels have been seen, all with the platform's usual layout, so wordings the shared rules do not read may
   remain.
 - The result names the delivering carrier only when the partner's number has one carrier's own layout.
 
 ## Numbers
 
-The one public waybill is EYT, ten digits and HGW, which its tracker answers with a parcel USPS delivered in
-the United States. One number is too few for a rule: parcels reach the carrier by an explicit choice or a
-universal provider's carrier name. The samples and their sources are in [`numbers.json`](numbers.json).
+Its waybills are EYT, ten digits and HGW, the forwarder's initials, which detection reads as Huiganwu's at high
+confidence. Other forwarders' numbers on the same line to the United States end in other letters, as the ones in HZ
+that [DHLink](../dhlink/README.md) knows, so EYT alone names nobody. The samples and their sources are in
+[`numbers.json`](numbers.json).
 
 ## Links
 

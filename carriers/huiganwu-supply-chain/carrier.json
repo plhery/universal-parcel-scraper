@@ -81,5 +81,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "huiganwu-supply-chain-1",
+      "pattern": "^EYT\\d{10}HGW$",
+      "confidence": "high"
+    }
+  ]
 }

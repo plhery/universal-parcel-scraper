@@ -118317,10 +118317,28 @@
     ]
   },
   {
+    "input": "EYT5042430739HGW",
+    "carrier": "huiganwu-supply-chain",
+    "confidence": "high",
+    "candidates": [
+      "huiganwu-supply-chain"
+    ]
+  },
+  {
+    "input": "EYT6011304943HGW",
+    "carrier": "huiganwu-supply-chain",
+    "confidence": "high",
+    "candidates": [
+      "huiganwu-supply-chain"
+    ]
+  },
+  {
     "input": "EYT6111136951HGW",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "huiganwu-supply-chain",
+    "confidence": "high",
+    "candidates": [
+      "huiganwu-supply-chain"
+    ]
   },
   {
     "input": "EYT9999999980HZ",

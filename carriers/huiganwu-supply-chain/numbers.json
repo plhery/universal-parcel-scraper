@@ -15,10 +15,48 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "huiganwu-supply-chain",
+        "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Huiganwu Supply Chain's own tracker answers it with 25 scans to its delivery in US, past customs."
+    },
+    {
+      "number": "EYT5042430739HGW",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/huiganwu/",
+        "date": "2026-12-25",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "huiganwu-supply-chain",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Huiganwu Supply Chain's own tracker answers it with its scans to a delivery in the US."
+    },
+    {
+      "number": "EYT6011304943HGW",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.justanswer.com/software/ufv9w-package-tracking-delivery-status-hivebabe.html",
+        "date": "2026-12-25",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "huiganwu-supply-chain",
+        "confidence": "high"
+      },
+      "note": "A buyer's question names it in its title. Huiganwu Supply Chain's own tracker answers it with scans up to a USPS counter in the US."
     }
   ]
 }
