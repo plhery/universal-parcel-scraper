@@ -260,6 +260,9 @@ describe('Express One Bulgaria status vocabulary', () => {
 
   it('splits a status into its wording, office and town', () => {
     expect(expressOneBgPlace('Delivered - Примерно- Е1 | SAMPLEVILLE')).toEqual({ wording: 'Delivered', office: 'Примерно- Е1', town: 'SAMPLEVILLE' });
+    // The van's crew is no part of the place.
+    expect(expressOneBgPlace('Delivered - [Ек.2] Примерно | SAMPLEVILLE')).toEqual({ wording: 'Delivered', office: 'Примерно', town: 'SAMPLEVILLE' });
+    expect(expressOneBgPlace('Delivered - [Ек.2] | SAMPLEVILLE')).toEqual({ wording: 'Delivered', town: 'SAMPLEVILLE' });
     expect(expressOneBgPlace('Available for office pickup - | SAMPLEVILLE')).toEqual({ wording: 'Available for office pickup', town: 'SAMPLEVILLE' });
     expect(expressOneBgPlace('Delivered - PUP 9001 | SPECIMEN CITY')).toEqual({ wording: 'Delivered', office: 'PUP 9001', town: 'SPECIMEN CITY' });
     expect(expressOneBgPlace('Data received - shipment pending')).toEqual({ wording: 'Data received - shipment pending' });

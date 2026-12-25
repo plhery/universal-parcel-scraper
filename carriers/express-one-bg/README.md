@@ -33,7 +33,8 @@ carrier.
 ## Notes
 
 - A status reads "wording - office | TOWN". The wording is kept as the description and the
-  office and town as the location. "Data received - shipment pending" is one wording.
+  office and town as the location, without the van's crew some rows put before the office
+  ("[Ек.1]"). "Data received - shipment pending" is one wording.
 - The page lists statuses newest first and sometimes repeats a row; a repeat is kept once.
 - Times are wall clocks to the minute without a zone, so they stay `local_time`.
 - "Finalized" closes the record after a delivery and moves nothing.

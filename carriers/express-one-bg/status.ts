@@ -31,6 +31,8 @@ const QUIET = new Map<string, string>([
 // "Delivered - Office | TOWN", "Available for office pickup - | TOWN": the wording, the office and the town.
 const TOWN = /^(.*) \|(?: ([^|]+))?$/;
 const DASH = / -(?= |$)/g;
+// The van's crew (екип) before the office's name: "[Ек.1] Office".
+const CREW = /^\[Ек\.? ?\d+\] ?/u;
 
 /** A status split into its wording and, when it names them, the office and town it happened in. */
 export function expressOneBgPlace(text: string): { wording: string; office?: string; town?: string } {
@@ -45,7 +47,7 @@ export function expressOneBgPlace(text: string): { wording: string; office?: str
     return WORDINGS.has(wording) || QUIET.has(wording);
   };
   const end = dashes.find(known) ?? dashes[0]!;
-  const office = left.slice(end + 2).trim();
+  const office = left.slice(end + 2).trim().replace(CREW, '');
   const town = placed[2]?.trim();
   return { wording: left.slice(0, end), ...(office ? { office } : {}), ...(town ? { town } : {}) };
 }
