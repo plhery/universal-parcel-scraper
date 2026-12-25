@@ -124,8 +124,9 @@ is revoked.
 - An item sent abroad (`international` `EXPORT`) goes to the country of its
   delivery address. Many replies carry no address: the destination is then the
   country domain of the destination post's tracker that Swiss Post links
-  (`exportTrackingUrl`), or the United States for USPS. An item at home takes
-  Switzerland or Liechtenstein from the delivery postcode.
+  (`exportTrackingUrl`), or the United States for USPS, else the one country that
+  post's own scans name. An item at home takes Switzerland or Liechtenstein from
+  the delivery postcode.
 - Timestamps are kept as sent, with the seconds the tracker leaves out when they
   are zero written back, and parsed only to sort (offset-less values read as UTC
   for that comparison), but for the destination post's events and those of the

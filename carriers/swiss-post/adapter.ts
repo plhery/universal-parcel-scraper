@@ -348,6 +348,14 @@ function destinationCountry(item: JsonObject): string | null {
   return LIECHTENSTEIN.test(postcode) ? 'LI' : 'CH';
 }
 
+/** The one country the destination post's scans name, for an item sent abroad that names none itself. */
+function scannedDestination(item: JsonObject, rawEvents: readonly unknown[]): string | null {
+  if (text(item.international, 20) !== 'EXPORT') return null;
+  const countries = new Set(rawEvents.map(record).filter((event) => DESTINATION_EVENTS.has(text(event.code, 20)))
+    .map((event) => countryCode(record(event.location).country)).filter((country) => country && country !== 'CH' && country !== 'ZZ'));
+  return countries.size === 1 ? [...countries][0]! : null;
+}
+
 /** The badge Swiss Post puts on an item sent back to its sender, in each of the tracker's languages. */
 const RETURN_BADGES = new Set(['return item', 'rücksendung', 'renvoi', 'rinvio']);
 
@@ -372,7 +380,7 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
   // cancelled, or that came back, can read DELIVERED untitled: that claims no delivery.
   const claimed = globalStatus !== 'DELIVERED' || Boolean(text(summary.title, 100) || text(summary.deliveredTimestamp, 100));
   let status: CarrierStatus = (claimed ? STATUS_MAP.get(globalStatus) : undefined) ?? 'in_transit';
-  const destination = destinationCountry(item);
+  const destination = destinationCountry(item) ?? scannedDestination(item, rawEvents);
   const abroad = destination && destination !== 'CH' && text(item.international, 20) === 'EXPORT' ? destination : null;
   const imported = text(item.international, 20) === 'IMPORT';
   const events: CarrierEvent[] = [];

@@ -249,11 +249,11 @@ describe('Swiss Post event codes', () => {
     // cancelled import (911) are the destination office's as well.
     const letter = parseSwissPostShipment(item({ type: 'LETTER', product: { code: '82' }, international: 'EXPORT',
       recipientAddress: { address: ['9999 Example'], details: { zipCode: '9999', city: 'Example', country: 'PH' } } }), [
-      scan('911', '2026-12-17T11:07+01:00'), scan('904', '2026-12-17T11:06+01:00'), scan('813', '2026-12-08T09:00:12+01:00'),
+      scan('911', '2026-12-10T10:21+01:00'), scan('904', '2026-12-10T10:20+01:00'), scan('813', '2026-12-08T09:00:12+01:00'),
     ]);
     expect(letter).toMatchObject({ destination_country: 'PH' });
     expect(letter.events?.map((event) => event.time)).toEqual([
-      '2026-12-17T11:07:00+08:00', '2026-12-17T11:06:00+08:00', '2026-12-08T09:00:12+01:00']);
+      '2026-12-10T10:21:00+08:00', '2026-12-10T10:20:00+08:00', '2026-12-08T09:00:12+01:00']);
   });
 
   it("reads a London office of exchange's events on a parcel from abroad on London's clock", () => {
@@ -301,7 +301,7 @@ describe('Swiss Post event codes', () => {
     });
     expect(parseSwissPostShipment(item({ status: { status: 'UNKNOWN' } }), [])).not.toHaveProperty('current_stage');
     // An export whose import abroad was cancelled reads DELIVERED with no title: that claims no delivery.
-    const cancelled = [scan('902', '2026-11-12T13:17+01:00'), scan('911', '2026-11-23T17:00+01:00')];
+    const cancelled = [scan('902', '2026-11-11T09:41+01:00'), scan('911', '2026-11-20T15:30+01:00')];
     const untitled = parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'DELIVERED', title: '' } }), cancelled);
     expect(untitled).toMatchObject({ status: 'in_transit', current_stage: 'customs', global_status: 'DELIVERED' });
     expect(untitled).not.toHaveProperty('delivered_at');
@@ -567,6 +567,18 @@ describe('Swiss Post projection', () => {
     for (const code of ['CH', 'ZZ', '', null]) expect(addressed(code, 'https://www.post.at/track')).toBe('AT');
   });
 
+  it("takes the destination from the destination post's scans when an item sent abroad names none", () => {
+    const at = (code: string, country: string) => scan(code, '2026-10-14T10:05:00+02:00', { location: { country } });
+    const country = (scans: JsonObject[], extra: JsonObject = {}) =>
+      parseSwissPostShipment(item({ international: 'EXPORT', ...extra }), scans).destination_country;
+    expect(country([at('911', 'BR'), at('815', 'CH')])).toBe('BR');
+    expect(country([at('911', 'BR')], { exportTrackingUrl: 'https://www.post.at/track' })).toBe('AT');
+    // Swiss Post's own scan, two countries, or an item from abroad say nothing of where it goes.
+    expect(country([at('818', 'BR')])).toBeUndefined();
+    expect(country([at('911', 'BR'), at('918', 'AR')])).toBeUndefined();
+    expect(country([at('911', 'BR')], { international: 'IMPORT' })).toBeUndefined();
+  });
+
   it('dates the delivery from the summary, else from the delivery scan', () => {
     const delivered = scan('4000', '2026-07-28T08:22:56+02:00');
     const summary = (deliveredTimestamp?: string) => item({ status: { status: 'DELIVERED', deliveredTimestamp } });
@@ -693,15 +705,15 @@ describe('Swiss Post lookup', () => {
     // journey abroad as another, under the same number.
     const counter = {
       mailpieceId: SHIPMENT, mailpieceKey: 'counter-key', type: 'PARCEL', product: { code: '2' }, international: 'EXPORT',
-      status: { status: 'ON_GOING_DELIVERY' }, lastUpdateTimestamp: '2026-11-06T15:37:40+01:00',
+      status: { status: 'ON_GOING_DELIVERY' }, lastUpdateTimestamp: '2026-11-04T10:12:50+01:00',
     };
-    const journey = { ...counter, mailpieceKey: 'journey-key', lastUpdateTimestamp: '2026-11-12T13:17+01:00' };
-    const posting = [scan('200', '2026-11-06T15:37:02+01:00', { title: 'Time at which your consignment was mailed' })];
+    const journey = { ...counter, mailpieceKey: 'journey-key', lastUpdateTimestamp: '2026-11-11T09:41+01:00' };
+    const posting = [scan('200', '2026-11-04T10:12:05+01:00', { title: 'Time at which your consignment was mailed' })];
     const travel = [
-      scan('902', '2026-11-12T13:17+01:00', { title: 'Customs clearance process underway' }),
-      scan('918', '2026-11-12T13:16+01:00', { title: 'Arrival in destination country' }),
-      scan('815', '2026-11-09T11:33:09+01:00', { title: 'The consignment has left the border point' }),
-      scan('1202', '2026-11-06T18:14:21+01:00', { title: 'Shipment was sorted' }),
+      scan('902', '2026-11-11T09:41+01:00', { title: 'Customs clearance process underway' }),
+      scan('918', '2026-11-11T09:40+01:00', { title: 'Arrival in destination country' }),
+      scan('815', '2026-11-06T08:20:30+01:00', { title: 'The consignment has left the border point' }),
+      scan('1202', '2026-11-04T19:45:15+01:00', { title: 'Shipment was sorted' }),
     ];
     /** A tracker whose search lists `mailpieces` and whose item details answer by key. */
     const records = (mailpieces: JsonObject[], details: Record<string, () => Response>) => {
@@ -774,7 +786,7 @@ describe('Swiss Post lookup', () => {
 
       it.each([
         ['when the newest was posted itself', [...cancelling, scan('100', '2027-02-08T09:00:00+01:00')], {}],
-        ['when it ended too long before', cancelling, { lastUpdateTimestamp: '2026-07-12T13:17+02:00' }],
+        ['when it ended too long before', cancelling, { lastUpdateTimestamp: '2026-07-11T09:41+02:00' }],
         ['of another product', cancelling, { product: { code: '1' } }],
       ])('leaves an older record out %s', async (_, newest, extra) => {
         const app = records([cancelled, { ...addressed, ...extra }], details(newest, { ...addressed, ...extra }));
