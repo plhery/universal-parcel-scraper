@@ -265,6 +265,9 @@ describe('scan templates', () => {
     expect(scanTemplate('china-post', { description: '启运【示例】' })).toEqual({ id: 'departed_origin_country', language: 'zh' });
     expect(scanTemplate('china-post', { description: '抵达【EXP】' })).toEqual({ id: 'arrived_destination_country', language: 'zh' });
     for (const description of ['启运【示例】', '抵达【EXP】', '抵达', '启运']) expect(scanTemplate('not-a-carrier', { description }), description).toBeUndefined();
+    // A name the feed cut off within its own 【】.
+    expect(scanTemplate('china-post', { description: '已妥投【US EXAMPLE TOWN【DELIVERED】' })).toEqual({ id: 'delivered', language: 'zh' });
+    expect(scanTemplate('china-post', { description: '出门投递【US EXAMPLE TOWN【OUT FOR】' })?.id).toBe('out_for_delivery');
   });
 
   it('reads who took the parcel in, a refusal, a notice left and what customs waits for as such', () => {
