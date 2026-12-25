@@ -217,7 +217,7 @@ interface Hub {
   names: string[];
   /** Absent for a carrier's site named after the country it serves, which places a scan in that country alone. */
   town?: string;
-  /** The clock of a site without a town, where its country keeps several. */
+  /** The clock of a site without a town, where its country keeps several (clocks.ts). */
   zone?: string;
   /** The state, province or canton, where carriers write one after the town. */
   admin1?: string;
@@ -1980,11 +1980,6 @@ function airportCode(data: Gazetteer, code: string): Airport | undefined {
 /** The carriers' own site of which only the country is known: jiayou's "LAR", a port on the United States' Pacific coast and no airport. */
 function countrySite(text: string, carriers: readonly string[]): Hub | undefined {
   return HUBS.get(nameKey(text))?.find((hub) => !hub.town && hub.carriers?.some((carrier) => carriers.includes(carrier)));
-}
-
-/** The clock of such a site, where the hub list gives it. @internal */
-export function countrySiteZone(location: string, carriers: readonly string[]): string | null {
-  return countrySite(location.trim(), carriers)?.zone ?? null;
 }
 
 /**

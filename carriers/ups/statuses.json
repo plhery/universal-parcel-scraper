@@ -633,7 +633,7 @@
     {"code": "72", "wording": "All packages in the shipment have arrived and are on the way.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"},
     {"code": "ZV", "wording": "Received at Export Processing Site.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"wording": "Package was driver released", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Left at the address without a signature.", "template": "delivered_no_handover"},
-    {"code": "1D", "wording": "Import C.O.D. (ICOD) charges have been paid or billed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "duties_paid"},
+    {"code": "1D", "wording": "Import C.O.D. (ICOD) charges have been paid or billed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "duties_paid_or_billed"},
     {"wording": "Item information received.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "shipment_info_received"},
     {"wording": "Arrived at exit port.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_border"},
     {"wording": "Arrived at customs terminal", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "customs_warehouse"},

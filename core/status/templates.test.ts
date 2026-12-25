@@ -361,6 +361,17 @@ describe('scan templates', () => {
     }
   });
 
+  it('says no more than the carrier: which airport, a delivery day, charges paid or billed, a center', () => {
+    for (const [carrier, description, id] of [
+      ['shouwu', 'Arrived at Guangzhou Airport', 'arrived_origin_airport'], ['shouwu', 'Arrived at destination airport', 'arrived_destination_airport'],
+      ['shouwu', 'Arrived at transit airport', 'arrived_transit_airport'], ['shouwu', 'Arrived at Los Angeles Airport', undefined],
+      ['amazon-order', 'Arriving today', 'expected_today'], ['amazon-order', 'Wordt vandaag bezorgd', 'expected_today'],
+      ['sunyou', 'Arrived At GMTC', 'arrived_facility'],
+    ] as const) expect(scanTemplate(carrier, { description })?.id, description).toBe(id);
+    expect(scanTemplate('ups', { providerCode: '1D', description: 'Import C.O.D. (ICOD) charges have been paid or billed.' })?.id).toBe('duties_paid_or_billed');
+    expect(scanTemplate('suhu', { providerCode: '1009', description: 'Arrival transit center' })?.id).toBe('arrived_facility');
+  });
+
   it('gives every shared wording to a carrier with no record of its own', () => {
     for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });

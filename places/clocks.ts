@@ -8,7 +8,9 @@ import { CARRIER_DEFINITIONS } from '../core/catalog/definitions.js';
 import { CLOCK_SKEW_MS } from '../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../core/result/index.js';
 import { EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../core/time/index.js';
-import { airportTimeZone, countrySiteZone, placesForEvents, placeTimeZone, type EventPlace } from './index.js';
+import hubs from './hubs.json' with { type: 'json' };
+import { airportTimeZone, placesForEvents, placeTimeZone, type EventPlace } from './index.js';
+import { nameKey } from './names.mjs';
 import { glsGatewayZone, hasSeveralClocks, keepsZone, mainZone } from './zones.js';
 
 /**
@@ -26,6 +28,10 @@ const PAPERWORK = new Set(['registered', 'pending']);
 const ROUND_ENDS = new Set(['delivered', 'failed_attempt', 'ready_for_pickup']);
 
 const text = (value: unknown): string => typeof value === 'string' ? value.trim() : '';
+// The clocks the hub list gives a carrier's own site of which only the country is known, by carrier and name.
+const COUNTRY_SITE_ZONES: ReadonlyMap<string, string> = new Map(hubs.flatMap(({ carriers = [], names, zone }) =>
+  zone ? carriers.flatMap((carrier) => names.map((name) => [`${carrier} ${nameKey(name)}`, zone] as const)) : []));
+const countrySiteZone = (carrier: string, location: string): string | undefined => COUNTRY_SITE_ZONES.get(`${carrier} ${nameKey(location)}`);
 // Wording that says the parcel came off a crossing: it landed, reached its destination or an import office, or arrived
 // in the country or, as An Post says of a parcel it sent, abroad. Not a forecast, nor the country of origin, nor a
 // flight that took off and awaits its arrival (HuaHan's "航班，待抵达。—The flight has taken off and is awaiting arrival",
@@ -173,7 +179,7 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   // its code alone names. Read apart from its carrier, GOFO's hub in Vernon, California, was Vernon in British Columbia.
   // GLS's gateway abroad is on GLS's clock, not its town's.
   const gateways = scans.map((event) => glsGatewayZone(text(event.location)));
-  const own = places.map((place, at) => gateways[at] ?? stated(scans[at]!) ?? countrySiteZone(text(scans[at]!.location), [carrier])
+  const own = places.map((place, at) => gateways[at] ?? stated(scans[at]!) ?? countrySiteZone(carrier, text(scans[at]!.location))
     ?? (place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location))));
   // A registration in a country where the carrier does not work, the parcel's destination when it is known, is the
   // carrier that delivers there recording the parcel ahead of it, as DHL's record of the sender's data that lines from

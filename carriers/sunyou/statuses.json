@@ -313,7 +313,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
-      "template": "arrived_transit_country"
+      "template": "arrived_facility"
     },
     {
       "wording": "Departed From GMTC",
@@ -321,7 +321,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
-      "template": "departed_transit_country"
+      "template": "departed_facility"
     },
     {
       "wording": "Departed Sunyou Facility",

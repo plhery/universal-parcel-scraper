@@ -4,7 +4,7 @@
     {"code": "1004", "wording": "Shipment data received.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The order's data, before Suhu has the parcel."},
     {"code": "1002", "wording": "Domestic sorting center inbound", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Suhu's sorting center in China has the parcel.", "template": "received_by_carrier"},
     {"code": "1003", "wording": "Domestic sorting center outbound", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_sorting_center"},
-    {"code": "1009", "wording": "Arrival transit center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_transit_country"},
+    {"code": "1009", "wording": "Arrival transit center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_facility"},
     {"code": "1010", "wording": "Cargo leaves operation center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_facility"},
     {"code": "1099", "wording": "The shipment is in transit in origin country", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "2001", "wording": "Arrived at departure transport hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

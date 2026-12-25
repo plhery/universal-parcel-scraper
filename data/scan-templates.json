@@ -829,6 +829,22 @@
         "uk": "Випущена державним органом"
       }
     },
+    "duties_paid_or_billed": {
+      "stage": null,
+      "text": {
+        "en": "Duties and taxes paid or billed",
+        "de": "Zoll und Steuern bezahlt oder in Rechnung gestellt",
+        "fr": "Droits et taxes payés ou facturés",
+        "it": "Dazi e imposte pagati o fatturati",
+        "es": "Aranceles e impuestos pagados o facturados",
+        "pt": "Direitos e impostos pagos ou faturados",
+        "pt-br": "Impostos de importação pagos ou faturados",
+        "pl": "Cło i podatki opłacone lub zafakturowane",
+        "ru": "Пошлины и налоги оплачены или включены в счёт",
+        "zh": "关税和税费已支付或已开具账单",
+        "uk": "Мито й податки сплачено або включено в рахунок"
+      }
+    },
     "to_airport": {
       "stage": "in_transit",
       "text": {
@@ -1563,6 +1579,22 @@
         "ru": "Передана курьеру для доставки",
         "zh": "派送中",
         "uk": "Передана кур’єру для доставки"
+      }
+    },
+    "expected_today": {
+      "stage": null,
+      "text": {
+        "en": "Delivery expected today",
+        "de": "Zustellung voraussichtlich heute",
+        "fr": "Livraison prévue aujourd’hui",
+        "it": "Consegna prevista per oggi",
+        "es": "Entrega prevista para hoy",
+        "pt": "Entrega prevista para hoje",
+        "pt-br": "Entrega prevista para hoje",
+        "pl": "Doręczenie przewidziane na dzisiaj",
+        "ru": "Доставка ожидается сегодня",
+        "zh": "预计今天送达",
+        "uk": "Доставка очікується сьогодні"
       }
     },
     "out_for_delivery_today": {
