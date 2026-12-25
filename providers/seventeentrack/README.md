@@ -226,6 +226,11 @@ carrier.
   on the clock of the town or province its place names (`TORONTO, ON, CA`); one that names none
   (`PUROLATOR, CA`) keeps its wall clock in `local_time`, as the
   [Purolator adapter](../../carriers/purolator/README.md) gives every scan.
+- Alibaba.com Logistics' leg (carrier key 191193) shows each row's wall clock where it happened, and
+  17TRACK labels them all `+08:00`: so read, its copies of La Poste's scans came seven hours before
+  La Poste's own rows of them. A row placed abroad (`FR`, or a post office's name) is read on that
+  place's clock. The hand-over to the main line names the destination before the flight leaves, and
+  stays on China's.
 - DPD Group's leg (carrier key 101108) shows DPD Germany's wall clocks, and 17TRACK labels them
   `+00:00`: DPD's data centre booked an order an hour after DPD Germany's own row of it. A row is
   read on the clock of the country its place ends with (`09219 Miranda de Ebro ES`), and one that

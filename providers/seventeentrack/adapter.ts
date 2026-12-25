@@ -594,6 +594,26 @@ function purolatorZone(location: string): string | null {
 }
 
 /**
+ * 17TRACK's carrier 191193, Alibaba.com Logistics, shows each row's wall clock where it happened (`time_raw` has no
+ * zone) and labels them all +08:00: its copies of La Poste's scans, placed at "FR" or at La Poste's office, came seven
+ * hours before La Poste's own rows of them, which show the same digits, to the second, on France's clock. A row placed
+ * abroad is read on that place's clock, or keeps its wall clock in a country of several. The hand-over to the main line
+ * names the destination's country days before the flight, and is the warehouse's in China. Undefined for that row and
+ * any other, which 17TRACK's label dates right. `bound` is the country the leg's own rows name abroad.
+ */
+const ALIBABA_COM = 191193;
+const ALIBABA_CHINA = new Set(['CN', 'HK', 'MO', 'TW']);
+const ALIBABA_MAIN_LINE = /^line[ _]deliver(?:y)?[ _]main ?line[ _]success$/i;
+function alibabaAbroadZone(location: string, wording: string, bound: string | null): string | null | undefined {
+  if (!location.trim() || ALIBABA_MAIN_LINE.test(wording.trim())) return undefined;
+  const country = countryCode(location) ?? null;
+  const found = country ? null : locatePlace(location, { countries: bound ? [bound] : [] });
+  const abroad = country ?? found?.country ?? null;
+  if (!abroad || ALIBABA_CHINA.has(abroad)) return undefined;
+  return found ? placeTimeZone(found) : countryTimeZone(abroad);
+}
+
+/**
  * 17TRACK's carrier 13141, Mexico Post, reads the digits Correos de México's tracker shows as UTC:
  * `time_utc` keeps them, and `time_raw` and `time_iso` show them six hours earlier under -06:00, so
  * that offices received items in the small hours, six hours before the tracker's own rows of them.
@@ -1312,6 +1332,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const anjunExpress = reported.key === ANJUN_EXPRESS;
     const neighbourExpress = reported.key === NEIGHBOUR_EXPRESS;
     const purolator = reported.key === PUROLATOR;
+    const alibabaCom = reported.key === ALIBABA_COM;
+    // The newest country abroad the leg's rows name alone: La Poste's offices come without theirs.
+    const alibabaBound = !alibabaCom || provider.events.length > MAX_EVENTS ? null : provider.events.map((raw: unknown) => (
+      isRecord(raw) ? countryCode(text(raw.location)) : null)).find((country) => country && !ALIBABA_CHINA.has(country)) ?? null;
     const correiosBr = reported.key === CORREIOS_BRAZIL;
     const postnl = POSTNL_KEYS.has(reported.key);
     const postnlDestination = postnl ? postnlDestinationZone(recipientCountry(shipment)) : null;
@@ -1384,6 +1408,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const saudi = reported.key === J_AND_T_SAUDI ? jAndTSaudiWall(raw) : null;
       // Correios Brazil's copy of the sending post's scan abroad: that country's clock, or null for its wall clock.
       const sending = correiosBr ? correiosAbroadZone(text(raw.location)) : undefined;
+      // Alibaba.com Logistics' row placed abroad: that place's clock, or null for its wall clock.
+      const alibabaAbroad = alibabaCom ? alibabaAbroadZone(text(raw.location), text(raw.description), alibabaBound) : undefined;
       // PostNL's UTC record, Aramex's row in a country on one clock, or the delivering carrier's row SDH relays at an American town.
       const postnlUtc = postnl && postnlUtcRecord(raw);
       // PostNL's copy of the destination post's scan, on the destination's clock.
@@ -1431,7 +1457,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // which 17TRACK labels with its carrier's offset,
       // and DHL Paket's rows abroad, under Germany's.
       const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || landed !== undefined || postOffice !== undefined || own || chile
-        || anjunExpress || neighbourExpress || purolator || shiprocket || daiPost || quickRabbit || dpdGroup || sent !== undefined || sending !== undefined || mexican !== undefined
+        || anjunExpress || neighbourExpress || purolator || shiprocket || daiPost || quickRabbit || dpdGroup || sent !== undefined || sending !== undefined || alibabaAbroad !== undefined || mexican !== undefined
         || copied !== undefined || japanCountry !== undefined || korean !== undefined || postnlUtc || postnlArrived || aramexZone || sdhTown || dhlAbroad !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted || miami[index] ? null : seasonZone(raw, labelled, now);
@@ -1448,7 +1474,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : saudi ? at(RIYADH, 'carrier') : jsZone ? at(jsZone, 'carrier') : miami[index] ? at('America/New_York', 'carrier') : airport ? at(airport, 'place') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, juxiAbroad === 'UTC' ? 'carrier' : 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, uspsPartner ? 'carrier' : 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
-        : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
+        : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : alibabaAbroad !== undefined ? at(alibabaAbroad, 'place') : abroad.has(index) ? abroad.get(index) ?? null
         : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? (chinaPostBound === 'AR' ? at(argentinaInwardZone(wall), 'carrier') : null) ?? at(inbound, 'destination') : landed ? at(landed, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
         : aramexZone ? at(aramexZone, 'place') : sdhTown ? at(sdhTown, 'place') : dhlAbroad !== undefined ? at(dhlAbroad, 'place')
         : polish ? at(polish, left && !beforePoland ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
@@ -1491,10 +1517,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         latest.see(day, false);
         continue;
       }
-      if (wall && (abroad.has(index) || arrived || shiprocket || anjunExpress || neighbourExpress || purolator || hywl || firstLineAbroad || posted || sent !== undefined || sending !== undefined || located !== undefined
+      if (wall && (abroad.has(index) || arrived || shiprocket || anjunExpress || neighbourExpress || purolator || hywl || firstLineAbroad || posted || sent !== undefined || sending !== undefined || alibabaAbroad !== undefined || located !== undefined
         || juxiAbroad !== undefined || mexican !== undefined || copied !== undefined || japanCountry !== undefined || korean !== undefined || dhlAbroad !== undefined) && !zone) {
         // A scan NZ Post dated abroad or India Post or China Post relays from the destination's post, a DPD China row its place does not date, or an origin post's that Correos, Correios, USPS or La Poste relays, or a
-        // local carrier's that Juxi Express relays or DHL Paket's abroad, in a country on several clocks, a Shiprocket row outside India, an Anjun Express row at a place
+        // local carrier's that Juxi Express or Alibaba.com relays or DHL Paket's abroad, in a country on several clocks, a Shiprocket row outside India, an Anjun Express row at a place
         // not found, a Neighbour Express or Purolator row whose place names no province, a Huiyi Logistics or FIRST LINE row outside China or a Correos de México office off central time, keeps its description as a wall time.
         const local: CarrierEvent = { ...parsed, local_time: wall };
         delete local.time;

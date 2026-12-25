@@ -948,6 +948,31 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, rows), number).events?.[0]?.time).toBe('2026-11-10T21:00:00.000Z');
   });
 
+  it('reads Alibaba.com Logistics\' rows abroad on the clock of their place, not under the +08:00 17TRACK adds', () => {
+    const row = (day: string, time: string, location: string, description: string) => ({
+      time_iso: `2026-03-${day}T${time}+08:00`, time_utc: null, time_raw: { date: `2026-03-${day}`, time, timezone: null },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const reply = (key: number, events: unknown[]) => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key, name: 'Alibaba.com Logistics', country: 'CN' }, events }] } } }] });
+    const rows = [
+      row('20', '08:00:00', 'LE THILLAY PFC 95500', '末端承运商已提取，待送达'),
+      row('19', '10:00:00', 'FR', '目的地清关完成'),
+      row('18', '09:00:00', 'US', '货物等待中转'),
+      row('17', '20:00:00', 'NL', '航班到达'),
+      row('17', '12:00:00', 'HK', '航班起飞'),
+      row('15', '18:00:00', 'FR', 'LINE_DELIVER_MAINLINE_SUCCESS'),
+      row('14', '09:00:00', '深圳', 'ARRIVAL_WAREHOUSE'),
+      row('13', '09:00:00', 'ONLINE', 'PAY_ONLINE'),
+    ];
+    const parsed = parse17TrackResponse(reply(191193, rows), number);
+    expect(parsed.events?.map((event) => [event.time ?? event.local_time, event.time_zone])).toEqual([
+      ['2026-03-20T07:00:00.000Z', 'Europe/Paris'], ['2026-03-19T09:00:00.000Z', 'Europe/Paris'], ['2026-03-18T09:00:00', undefined],
+      ['2026-03-17T19:00:00.000Z', 'Europe/Amsterdam'], ['2026-03-17T04:00:00.000Z', undefined], ['2026-03-15T10:00:00.000Z', undefined],
+      ['2026-03-14T01:00:00.000Z', undefined], ['2026-03-13T01:00:00.000Z', undefined]]);
+    // Another feed keeps 17TRACK's reading.
+    expect(parse17TrackResponse(reply(100999, rows), number).events?.[0]?.time).toBe('2026-03-20T00:00:00.000Z');
+  });
+
   it('dates DPD China\'s rows by their place, as its adapter does, not under the +08:00 17TRACK adds', () => {
     const row = (day: string, time: string, description: string, location: string) => ({
       time_iso: `2026-11-${day}T${time}+08:00`, time_utc: null, time_raw: { date: `2026-11-${day}`, time, timezone: null },
