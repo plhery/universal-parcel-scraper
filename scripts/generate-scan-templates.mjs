@@ -25,6 +25,9 @@
  * "Arrival" or "Departure" alone, whose entries can agree and still not say what arrives, and "Payment required", which
  * does not say for what.
  *
+ * A shared wording that any carrier's entry gives another template or stage, or templates at other stages, is also listed as one
+ * whose carrier must be known: read with any carrier but told to no reader while nobody knows whose scan it is.
+ *
  * A Chinese wording that names offices in 【】, "邮件到达处理中心【…】", is shared without them, and a sentence in another language
  * that names its sites so, "【…】Arrived.", with the brackets left empty. Results show the brackets no more
  * where a word leads to the name, so such a sentence is also listed as it then reads: "Your order has arrived at …".
@@ -117,6 +120,8 @@ const keyOf = ({ template, templateAt }, language) => (templateAt ? [template, l
 const carriers = {};
 /** Every wording of an entry, in `shared` form: its template keys, the carriers that name one, and each carrier's stage. */
 const wordingUse = new Map();
+/** What each entry says of a wording, in `shared` form. */
+const entriesOf = new Map();
 /** By carrier, the wordings of its entries that name no template, with each entry's code and stage. */
 const untold = new Map();
 for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
@@ -154,6 +159,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
         }
         if (entry.stage) use.stages.add(`${entry.stage} ${folder}`);
         wordingUse.set(key, use);
+        entriesOf.set(key, [...entriesOf.get(key) ?? [], entry]);
       }
     }
     if (entry.template === undefined) {
@@ -254,8 +260,14 @@ for (const [folder, entries] of untold) {
 const siteKeys = sharedKeys.flatMap(([wording, key]) => {
   if (!wording.includes('【】') || han.test(wording)) return [];
   const shown = shared(scanWords(wording.replaceAll('【】', '【…】')));
-  return shown.includes('【') ? [] : [[shown, key]];
+  return shown.includes('【') ? [] : [[shown, key, wording]];
 });
+
+/** Whether a carrier's entry gives a shared wording another template than all share, or a stage that template doesn't say. */
+const meansOtherwise = (wording, shares) => entriesOf.get(wording).some(({ template, templateAt, stage }) =>
+  templateAt || (template && template !== shares) || (stage && !says(templates[shares], stage)));
+const carrierKeys = sharedKeys.filter(([wording, [template]]) => meansOtherwise(wording, template)).map(([wording]) => wording);
+for (const [shown, , wording] of siteKeys) if (carrierKeys.includes(wording)) carrierKeys.push(shown);
 
 if (problems.length) throw new Error(`Scan templates:\n${problems.join('\n')}`);
 
@@ -301,6 +313,11 @@ const content = [
   'export const SITE_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = {',
   ...siteKeys.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
   '};',
+  '',
+  '/** The shared wordings one carrier or more means another step by: they say which only once the carrier is known. */',
+  'export const CARRIER_BOUND_WORDINGS: ReadonlySet<string> = new Set([',
+  ...carrierKeys.map((wording) => `  ${JSON.stringify(wording)},`),
+  ']);',
   '',
 ].join('\n');
 

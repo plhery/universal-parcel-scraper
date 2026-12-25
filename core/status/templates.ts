@@ -6,7 +6,7 @@
  * language and keep the carrier's own words for a reader of that one.
  */
 import type { CarrierId } from '../../generated/catalog.js';
-import { SCAN_TEMPLATE_KEYS, SCAN_TEMPLATE_STAGES, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, type ScanTemplateKey } from '../../generated/scanTemplates.js';
+import { CARRIER_BOUND_WORDINGS, SCAN_TEMPLATE_KEYS, SCAN_TEMPLATE_STAGES, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, type ScanTemplateKey } from '../../generated/scanTemplates.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { handoverTemplate } from './deliveredTo.js';
 import { normalizeStatusWording } from './statusMap.js';
@@ -71,12 +71,12 @@ function matches(source: string, wording: string): boolean {
 // another step ("the pickup point", "customs"), and nothing the sentence goes on with ("NB hub warehouse and is waiting to be …").
 const SITE = String.raw`(?!(?:the|an?|any|its|our|this|their|your|customs|destination|local|origin|pick-?\s?up|post office)\b)`
   + String.raw`(?:(?!\s(?:and|has|is|was|which)\b|\.\s)[^【】(),;:!?。，；：]){1,60}`;
-let atSites: ReadonlyArray<readonly [pattern: string, key: ScanTemplateKey]> | undefined;
+let atSites: ReadonlyArray<readonly [pattern: string, words: string]> | undefined;
 
-/** The template of a sentence that names a site, as results show it: without the 【】 `wordingsAtSites` finds the name by. */
-function templateAtSite(wording: string): ScanTemplateKey | undefined {
-  atSites ??= Object.entries(SITE_SCAN_TEMPLATES)
-    .map(([words, key]) => [words.split('…').map((part) => part.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')).join(SITE), key] as const);
+/** The key in `SITE_SCAN_TEMPLATES` of a sentence that names a site, as results show it: without the 【】 `wordingsAtSites` finds the name by. */
+function sentenceAtSite(wording: string): string | undefined {
+  atSites ??= Object.keys(SITE_SCAN_TEMPLATES)
+    .map((words) => [words.split('…').map((part) => part.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')).join(SITE), words] as const);
   return atSites.find(([pattern]) => matches(pattern, wording))?.[1];
 }
 
@@ -128,21 +128,21 @@ function atStage([template, , at]: ScanTemplateKey, stage: string): string | und
  * The template of a carrier's scan, by its provider code and then its wording, or undefined when no
  * `statuses.json` names one or none fits its stage. A carrier that another folder's adapter serves reads that folder's entries
  * after its own. A wording none of them templates takes the template another carrier's entry gives the same
- * words, unless carriers mean different things by them.
+ * words, unless carriers mean different things by them. Null is a carrier nobody knows yet: its scan takes the template of a
+ * wording every carrier means alike, whatever its code, and none where one means another step by it, as LEX does by "Out for
+ * delivery" to a collection point.
  */
-export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate | undefined {
-  const keys = templateKeys(carrier);
+export function scanTemplate(carrier: string | null, scan: TemplatedScan): ScanTemplate | undefined {
+  const keys = carrier === null ? [] : templateKeys(carrier);
   const code = scan.providerCode ? String(scan.providerCode) : '';
   const wording = normalizeStatusWording(scan.description);
-  const shared = sharedWording(scan.description);
-  const unnamed = [wordingWithoutNames(scan.description), ...wordingsAtSites(scan.description)]
-    .find((key) => key && Object.hasOwn(SHARED_SCAN_TEMPLATES, key));
   const own = keys.map((entries) => ownTemplate(entries, code, wording)).find((key) => key !== undefined);
   if (own === null) return undefined;
-  const found = own
-    ?? keyed(SHARED_SCAN_TEMPLATES, shared)
-    ?? (unnamed ? SHARED_SCAN_TEMPLATES[unnamed] : undefined)
-    ?? templateAtSite(shared);
+  const shared = sharedWording(scan.description);
+  const words = own ? '' : [shared, wordingWithoutNames(scan.description), ...wordingsAtSites(scan.description)]
+    .find((key) => key && Object.hasOwn(SHARED_SCAN_TEMPLATES, key)) ?? sentenceAtSite(shared) ?? '';
+  if (carrier === null && CARRIER_BOUND_WORDINGS.has(words)) return undefined;
+  const found = own ?? keyed(SHARED_SCAN_TEMPLATES, words) ?? keyed(SITE_SCAN_TEMPLATES, words);
   const id = found && atStage(found, scan.stage ?? '');
   return handoverTemplate(scan, id ? { id, language: found[1] } : undefined);
 }

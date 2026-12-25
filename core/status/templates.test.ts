@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import vocabulary from '../../data/scan-templates.json' with { type: 'json' };
-import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
+import { CARRIER_BOUND_WORDINGS, SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
 import { plainWords, scanWords } from '../result/plainWords.js';
 import { normalizeStatusWording } from './statusMap.js';
 import { scanTemplate, sharedWording } from './templates.js';
@@ -455,6 +455,22 @@ describe('scan templates', () => {
     for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });
     }
+  });
+
+  it('gives a scan whose carrier nobody knows the shared wordings no carrier means another step by', () => {
+    for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
+      expect(scanTemplate(null, { description: wording }), wording).toEqual(CARRIER_BOUND_WORDINGS.has(wording) ? undefined : { id, language });
+    }
+    // LEX also writes "Out for Delivery" of a parcel bound for a collection point, and obibox "On the way" of the round.
+    for (const wording of ['Out for delivery', 'On the way', 'Arrived at warehouse', 'Processed']) {
+      expect(scanTemplate('la-poste', { description: wording }), wording).toBeDefined();
+      expect(scanTemplate(null, { description: wording }), wording).toBeUndefined();
+    }
+    // The same at the office or the site a wording names. A code says nothing without its carrier.
+    expect(scanTemplate(null, { description: '邮件到达处理中心【义乌】' })?.id).toBe('arrived_sorting_center');
+    expect(scanTemplate(null, { description: 'Your package has arrived at Example Hub.' })?.id).toBe('arrived_facility');
+    expect(scanTemplate(null, { providerCode: 'DL', description: 'Something no carrier says' })).toBeUndefined();
+    expect(scanTemplate(null, { description: '' })).toBeUndefined();
   });
 
   it('names no template for a scan no entry templates', () => {

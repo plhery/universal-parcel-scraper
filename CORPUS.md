@@ -101,7 +101,8 @@ templates, or can mean either of two things, as "Arrival" and "Payment required"
 carrier publishes a scan in several languages, each translation is an entry with the same
 template. `scanTemplate()` in the app entry names a scan's template, and given the scan's stage, one
 that says that step: none that has a parcel received or moving while it is only announced, and the
-sender's round, wait or delivery on the way back. Where a parser gives the same words another stage,
+sender's round, wait or delivery on the way back. For a scan whose carrier nobody knows, it takes
+`null` and tells only the wordings no carrier's entry means another step by. Where a parser gives the same words another stage,
 as iMile's receipt at a depot when it is the first scan, `templateAt` names the template by that stage;
 `node scripts/generate-scan-templates.mjs` checks the entries and indexes them.
 
