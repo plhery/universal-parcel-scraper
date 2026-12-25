@@ -163,8 +163,8 @@ export function parseMondialRelayApp(payload: unknown, uid: string): CarrierResu
   const deadline = waiting ? pickupDeadline(events) : null;
   // As on the website, a delivered parcel takes its delivery scan's clock.
   const deliveredAt = current?.status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
-  // The code that opens the locker or releases the parcel at the relay.
-  const code = cleanScalar(parcel.detail.pinCode, 32);
+  // The code that opens the locker or releases the parcel at the relay, of no use once it is collected or goes back.
+  const code = current?.status === 'delivered' || back ? '' : cleanScalar(parcel.detail.pinCode, 32);
   return {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage } : {}),

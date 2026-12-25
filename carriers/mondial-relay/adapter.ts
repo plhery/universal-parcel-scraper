@@ -435,7 +435,7 @@ function parseTrackingResponse(payload: unknown, credential: MondialRelayCredent
     ...(current ? { current_stage: current.stage } : {}),
     last_status_text: statusText,
     last_update: events[0]?.time ?? null,
-    expected_delivery: ['delivered', 'exception'].includes(status)
+    expected_delivery: ['delivered', 'exception'].includes(status) || current?.stage === 'ready_for_pickup'
       ? null
       : expectedDelivery(expedition.EstimatedDeliveryDate),
     ...(pickup ? { pickup_point: pickup } : {}),

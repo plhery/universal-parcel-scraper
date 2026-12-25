@@ -59,8 +59,9 @@ export function withInpostLastMile(result: CarrierResult, hub: CarrierResult): C
       return kept;
     });
   if (!later.length) return result;
-  const { pickup_point: point, ...rest } = result;
+  const { pickup_point: point, pickup_code: code, ...rest } = result;
   const delivered = hub.status === 'delivered';
+  const goingBack = hub.current_stage === 'returned' || hub.events?.find((event) => event.stage)?.return_state === 'under_way';
   return {
     ...rest,
     status: hub.status,
@@ -70,6 +71,8 @@ export function withInpostLastMile(result: CarrierResult, hub: CarrierResult): C
     destination_country: country,
     // The relay or locker Mondial Relay named stays only while the hub has the parcel waiting there.
     ...(point && hub.current_stage === 'ready_for_pickup' ? { pickup_point: point } : {}),
+    ...(code && !delivered && !goingBack ? { pickup_code: code } : {}),
+    ...(hub.status === 'exception' || hub.current_stage === 'ready_for_pickup' ? { expected_delivery: null } : {}),
     ...(delivered ? { expected_delivery: null, delivered_at: hub.delivered_at ?? later[0]!.time } : {}),
     events: [...later, ...(result.events ?? [])],
   };

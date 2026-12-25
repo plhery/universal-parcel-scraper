@@ -229,7 +229,7 @@ describe('Mondial Relay response normalization', () => {
       current_stage: 'ready_for_pickup',
       last_status_text: 'Votre colis est disponible dans votre Point Relais®',
       last_update: '2026-08-30T10:30:00+02:00',
-      expected_delivery: '2026-08-31',
+      expected_delivery: null,
       pickup_point: 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY',
       receiver_name: 'EXAMPLE RECIPIENT',
       receiver_address: '00001',
@@ -582,7 +582,12 @@ describe('Mondial Relay response normalization', () => {
     expect(result.pickup_point).toBeTruthy();
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.at(-1)?.location).toBe('EXAMPLE TOWN');
-    expect(result.expected_delivery).toBe('2026-08-31');
+    // Told until the parcel reaches its relay, where the reply can keep the day.
+    expect(result.expected_delivery).toBeNull();
+    const moving = structuredClone(fixture);
+    Object.assign(moving.Expedition as Record<string, unknown>, { SuiviContextuel: 'En transit vers notre agence',
+      Evenements: [{ Date: '2026-08-29T09:00:00', Libelle: 'Colis expédié depuis le site EXAMPLE TOWN' }] });
+    expect(parseMondialRelayTrackingResponse(moving, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-08-31' });
   });
 
   it('names the relay holding the parcel only while it waits there', () => {

@@ -188,8 +188,8 @@ shipment → `SchemaError`.
 - The website names the delivery country. A delivered parcel takes its delivery
   scan's clock as its delivery time, whichever source answers.
 - Website timestamps are offset-less Paris wall-clock. A bare calendar day stays
-  a day. The estimate is reduced to a day and dropped once delivered or in
-  exception. App timestamps are UTC instants, shown on Paris clocks.
+  a day. The estimate is reduced to a day and dropped once the parcel waits at its
+  pickup point, is delivered or is in exception. App timestamps are UTC instants, shown on Paris clocks.
 - Neither source has a place field for a scan. A scan at a logistics site names
   it in its wording ("sur notre site logistique de METZ", "sur le site METZ",
   "depuis le site METZ"), and that name, which can start with the site's code ("MI3 - …"),
@@ -202,7 +202,8 @@ shipment → `SchemaError`.
   sender's drop-off included, so only a record on the scans since the parcel
   reached its pickup point counts: its arrival there and the locker countdown. The app can give the parcel's delivery point
   (`detail.deliveryPointModel`), whose first address line is its name, as the
-  app shows it. A delivered parcel has none, collected there or not.
+  app shows it. A delivered parcel has none, collected there or not. The app's pickup code
+  goes once the parcel is delivered or on its way back.
 - The locker or relay countdown ("5 jours restants pour retirer le colis …") is
   written once, on the parcel's arrival, and never brought up to date. The last
   day to collect is that scan's day in Paris plus the days it gives.

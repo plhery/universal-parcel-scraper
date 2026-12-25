@@ -4,9 +4,12 @@ import { readFileSync } from 'node:fs';
 import { request } from 'node:https';
 import { describe, expect, it, vi } from 'vitest';
 import { TrawlClient } from '../../core/transport/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { Stage } from '../../core/status/index.js';
 import { sendsThrough } from '../../core/transport/transportOf.js';
 import { MondialRelayTracker } from './adapter.js';
 import { MONDIAL_RELAY_APP_API, MondialRelayAppClient, parseMondialRelayApp } from './app.js';
+import { withInpostLastMile } from './lastMile.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { statusMap } from './status.js';
 
@@ -121,6 +124,14 @@ describe('Mondial Relay app service', () => {
     expect(parse('Colis disponible au Locker', undefined).pickup_point).toBeUndefined();
     expect(parse('Livré', locker).pickup_point).toBeUndefined();
     expect(parse('En cours de livraison', locker).pickup_point).toBeUndefined();
+    // A collected parcel, or one on its way back, has no code to give.
+    expect(parse('Livré', locker).pickup_code).toBeUndefined();
+    const [back] = detail(UID, 'En transit vers notre agence') as unknown as [{ detail: { pinCode?: string; steps: Array<{ events: unknown[] }> } }];
+    back.detail.pinCode = '000000';
+    back.detail.steps[1]!.events.push({ label: "Colis en retour à l'expéditeur", date: '2026-01-05T08:00:00Z' });
+    const returning = parseMondialRelayApp([back], UID);
+    expect(returning.status).toBe('exception');
+    expect(returning.pickup_code).toBeUndefined();
   });
 
   it('counts the last day to collect from the countdown scan, on Paris clocks', () => {
@@ -409,6 +420,7 @@ describe('Mondial Relay app step', () => {
     const website = JSON.parse(readFileSync(new URL('./fixtures/available-at-relay.json', import.meta.url), 'utf8')) as { Expedition: Record<string, unknown> };
     website.Expedition.Numero = SHIPMENT;
     website.Expedition.EstimatedDeliveryDate = estimate;
+    Object.assign(website.Expedition, { SuiviContextuel: 'En transit vers notre agence', Evenements: [] });
     const replies = [
       { tier: 3, statusCode: 200, url: 'https://www.mondialrelay.fr/suivi-de-colis/', html: '<div id="tracking" token="SYNTHETIC_PAGE_TOKEN_1234567890"></div>' },
       { tier: 3, statusCode: 200, url: `https://www.mondialrelay.fr/api/tracking?shipment=${SHIPMENT}&postcode=${POSTCODE}&brand=&codePays=fr`, html: `<pre>${JSON.stringify(website)}</pre>` },
@@ -470,6 +482,7 @@ describe('Mondial Relay app step', () => {
   it('keeps the caller’s estimate in place of the website’s while its day is ahead and no newer scan shows', async () => {
     const website = JSON.parse(readFileSync(new URL('./fixtures/available-at-relay.json', import.meta.url), 'utf8')) as { Expedition: Record<string, unknown> };
     website.Expedition.Numero = SHIPMENT;
+    Object.assign(website.Expedition, { SuiviContextuel: 'En transit vers notre agence', Evenements: [] });
     const browserFor = () => {
       const replies = [
         { tier: 3, statusCode: 200, url: 'https://www.mondialrelay.fr/suivi-de-colis/', html: '<div id="tracking" token="SYNTHETIC_PAGE_TOKEN_1234567890"></div>' },
@@ -622,6 +635,22 @@ describe('InPost last mile', () => {
       const { result, urls } = await track(hub);
       expect(urls).toHaveLength(1);
       expect(result).toEqual(alone);
+    }
+  });
+
+  it('drops the day and the code Mondial Relay gave once the hub has the parcel waiting, delivered or going back', () => {
+    const ours: CarrierResult = { status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Colis en route',
+      last_update: '2026-01-02T04:28:51+01:00', expected_delivery: '2026-01-03', pickup_code: '000000',
+      events: [{ time: '2026-01-02T04:28:51+01:00', description: 'Colis en route', stage: 'in_transit' }] };
+    const beside = (status: CarrierResult['status'], stage: Stage, event: Partial<CarrierEvent> = {}) => withInpostLastMile(ours, {
+      status, current_stage: stage, last_status_text: 'Hub scan', last_update: NEWEST, destination_country: 'IT',
+      events: [{ time: '2026-01-04T09:00:00+01:00', description: 'Hub scan', stage, ...event }] });
+    expect(beside('out_for_delivery', 'out_for_delivery')).toMatchObject({ expected_delivery: '2026-01-03', pickup_code: '000000' });
+    expect(beside('out_for_delivery', 'ready_for_pickup')).toMatchObject({ expected_delivery: null, pickup_code: '000000' });
+    expect(beside('exception', 'failed_attempt')).toMatchObject({ expected_delivery: null, pickup_code: '000000' });
+    for (const gone of [beside('delivered', 'delivered'), beside('exception', 'exception', { return_state: 'under_way' }), beside('exception', 'returned')]) {
+      expect(gone.expected_delivery).toBeNull();
+      expect(gone).not.toHaveProperty('pickup_code');
     }
   });
 
