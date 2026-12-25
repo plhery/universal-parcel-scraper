@@ -230,6 +230,9 @@ function dashCountry(part: string): string | null {
   return dhlSpellings.get(name) ?? namedCountry(name, true);
 }
 
+/** A depot's number behind its town: "LECCE (731)", "Berlin - DE (depot 0110)", iMile's "Bochum01". */
+const DEPOT_NUMBER = /\s*\((?:[Dd]epot\s*)?\d{2,4}\)$|(?<=^\p{Lu}\p{Ll}{3,})\d{1,2}$/u;
+
 /**
  * For display, a location's country and the rest of it, by `writtenPlace`. The gazetteer read the same words, a code or a
  * country's name among them, so where it placed them in another country, that is their country and they stay whole: a
@@ -237,10 +240,11 @@ function dashCountry(part: string): string | null {
  * not in Belize.
  */
 export function trackingPlace(location: string, context: PlaceContext = {}): TrackingPlace {
-  const written = writtenPlace(location, context);
   const { placed } = context;
-  if (!placed) return written;
-  const { country, place } = written.country && written.country !== placed ? { country: placed, place: location.trim() } : written;
+  if (!placed) return writtenPlace(location, context);
+  const text = location.trim().replace(DEPOT_NUMBER, '');
+  const written = writtenPlace(text, context);
+  const { country, place } = written.country && written.country !== placed ? { country: placed, place: text } : written;
   const rest = withoutOwnCountry(place, country, placed);
   return { country: rest === place ? country : placed, place: capitalized(rest) };
 }

@@ -91,6 +91,15 @@ describe('tracking places', () => {
     expect(trackingPlace('shen zhen')).toEqual({ country: null, place: 'shen zhen' });
   });
 
+  it("leaves a depot's number off its town, where the gazetteer placed it", () => {
+    for (const [location, placed, country, place] of [['LECCE (731)', 'IT', null, 'LECCE'], ['Berlin - DE (depot 0110)', 'DE', 'DE', 'Berlin'], ['Bochum01', 'DE', null, 'Bochum'],
+      // A country's depot is the country, and other numbers stay: a postcode, a district.
+      ['SPAIN (12)', 'ES', 'ES', ''], ['MILANO (MI), 20100', 'IT', null, 'MILANO (MI), 20100'], ['Paris 12', 'FR', null, 'Paris 12']] as const) {
+      expect(trackingPlace(location, { placed }), location).toEqual({ country, place });
+    }
+    expect(trackingPlace('LECCE (731)')).toEqual({ country: null, place: 'LECCE (731)' });
+  });
+
   it('reads a country in square brackets as one in round brackets', () => {
     // Synthetic places, in the forms an aggregator and JETSPEED's shorter rows write.
     expect(trackingPlace('EXAMPLE TOWN [France]')).toEqual({ country: 'FR', place: 'EXAMPLE TOWN' });
