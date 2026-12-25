@@ -107,6 +107,17 @@ describe('FedEx International Connect HTTP adapter', () => {
     ]);
     // Another partner's rows keep the clock of the scans around them.
     expect(rows(parseFic(partnerPage(String.raw`https:\/\/example.com\/OJ000000014GB`), DELIVERED))[2]).toEqual(['2026-02-28T13:50:00+00:00', 'neighbour']);
+    // Without a row for the arrival in the country, its depot and round are there all the same.
+    const finland = parseFic(page('delivered').replaceAll('<td nowrap>UNITED KINGDOM</td>', '<td nowrap>FINLAND</td>')
+      .replaceAll(String.raw`https:\/\/www.royalmail.com\/track-your-item#\/tracking-results\/OJ000000014GB`, String.raw`https:\/\/mailingtechnology.com\/tracking\/?tn=OJ000000014GB`)
+      .replace("<tr class='delivered' valign=top>", `${row('5th Mar 2026 09:30:00', 'OUT FOR DELIVERY', '340')}${row('5th Mar 2026 07:30:00', 'ARRIVED AT DELIVERY DEPOT', '201')}${
+        row('28th Feb 2026 13:50:00', 'IN TRANSIT', '106')}${row('28th Feb 2026 11:00:00', 'RECEIVED BY PARTNER CARRIER', '212')}<tr class='delivered' valign=top>`), DELIVERED);
+    expect(rows(finland)).toEqual([
+      ['2026-03-05T09:30:00+02:00', 'destination'],
+      ['2026-03-05T07:30:00+02:00', 'destination'],
+      ['2026-02-28T13:50:00+01:00', 'carrier'],
+      ['2026-02-28T11:00:00+01:00', 'carrier'],
+    ]);
   });
 
   it('reads the rows after the customs clearance of a parcel sent to its destination country on that country\'s clock', () => {

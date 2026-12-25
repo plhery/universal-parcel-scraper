@@ -31,6 +31,10 @@ const DUTCH_PARTNER = 'spring-gds';
 const DUTCH_CLOCK = 'Europe/Amsterdam';
 // "ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS": an arrival, or goods from outside the Union shown to customs.
 const ARRIVED_IN_COUNTRY = '204';
+// What the partner scans in the destination country alone, for a parcel whose arrival there got no row: the hub, the depot and
+// the office there, the release by customs, and by its stage the receipt by customs, the round and the delivery.
+const LANDED_CODES: ReadonlySet<string | undefined> = new Set([ARRIVED_IN_COUNTRY, '247', '201', '206', '433']);
+const LANDED_STAGES: ReadonlySet<string | undefined> = new Set<Stage>(['customs', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 const EUROPEAN_UNION: ReadonlySet<string> = new Set(['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
   'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']);
 // Canada Post's customs facility, where FIC presents the parcel to Canadian customs, "CANADA POST CORPORATION
@@ -74,7 +78,7 @@ function wallClock(value: string): string {
  * Dutch post's scans for Hungary came on Central European summer time, and the
  * London time of FIC's British hub before them put them an hour late. They are
  * read in the destination's zone when it keeps one clock, and otherwise stay
- * local. Spring's are on PostNL's clock up to the arrival in the country, where
+ * local. Spring's are on PostNL's clock up to the first scan in the country, where
  * Spring's own page has the same scans.
  */
 function partnerClocks(events: CarrierEvent[], destination: string | null, partnerId: string | undefined): CarrierEvent[] {
@@ -83,7 +87,8 @@ function partnerClocks(events: CarrierEvent[], destination: string | null, partn
     .map((event) => event.local_time ?? event.time!.slice(0, 19)).sort()[0];
   const handover = first((event) => HANDOVER.test(event.description!));
   if (!handover) return events;
-  const landed = first((event) => event.provider_code === ARRIVED_IN_COUNTRY);
+  // FIC's hub in Britain presents parcels to customs too, before the hand-over.
+  const landed = first((event) => (event.local_time ?? event.time!) >= handover && (LANDED_CODES.has(event.provider_code) || LANDED_STAGES.has(event.stage)));
   return events.map((event) => {
     if (event.location || event.local_time! < handover) return event;
     const dutch = partnerId === DUTCH_PARTNER && (!landed || event.local_time! < landed);

@@ -42,7 +42,7 @@ Recognition makes the same request.
   before the town's clock reached them, and Canada Post's own scans agree with the facility's only in UTC.
 - From `RECEIVED BY PARTNER CARRIER` on, the scans without a place are the partner's, on its clock.
   The British hub's London time put a Dutch post's scans for Hungary an hour late, so they are read
-  in the destination's zone when it keeps one clock, and otherwise stay local. Up to the arrival in the
+  in the destination's zone when it keeps one clock, and otherwise stay local. Up to the first scan in the
   destination country, Spring's rows are PostNL's scans in the Netherlands, on Dutch time. Node lookups then read
   `CUSTOMS CLEARED` after `DEPARTED TO DESTINATION COUNTRY` as the parcel's arrival, so the rows from
   it on take the destination's main clock rather than the US hub's, which put a delivery in Australia
