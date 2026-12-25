@@ -111,7 +111,7 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // The parcel on its way from the failed round to the post office that will hold it, and the office that delivers it.
     'Item in transit to Post Office', 'Arrival distribution office',
     // The destination post's own row of the clearance.
-    'Customs cleared : authorized', 'Item returned from import customs',
+    'Customs cleared : authorized', 'Customs cleared : no taxes or duties to be paid', 'Item returned from import customs',
     // The destination post's sorting centre in the two minutes after that arrival: the item sorted, and its departure
     // to the delivery network.
     'Item sorted at sorting center', 'Item has been sorted', 'Departure to distribution network',

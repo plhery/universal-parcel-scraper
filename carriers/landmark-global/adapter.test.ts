@@ -207,6 +207,7 @@ describe('Landmark Global history', () => {
   it('reads the destination post\'s customs hold, its wait for the charges, a round failed on the address and a refusal', () => {
     const cases: [string, string][] = [['Held by Customs - Unspecified reason', 'customs'], ['Customs cleared : awaiting payment', 'customs'],
       ['Retained at distribution office : awaiting payment - addressee contacted', 'customs'], ['Item returned from import customs', 'in_transit'],
+      ['Customs cleared : no taxes or duties to be paid', 'in_transit'],
       ['Item not delivered - Incorrect/ illegible/ incomplete address', 'failed_attempt'],
       ['Returned to sender - Item refused by addressee', 'exception'], ['Distribution', 'in_transit'],
       ['Posting/Collection', 'accepted'], ['Arrival at export hub', 'in_transit'], ['Item has been sorted', 'in_transit']];

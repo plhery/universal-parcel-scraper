@@ -309,6 +309,13 @@
       "note": "The destination post's own row of the clearance."
     },
     {
+      "wording": "Customs cleared : no taxes or duties to be paid",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The destination post's own row of the clearance, of a parcel with nothing to pay."
+    },
+    {
       "wording": "Departure from office of exchange",
       "language": "en",
       "stage": "in_transit",
