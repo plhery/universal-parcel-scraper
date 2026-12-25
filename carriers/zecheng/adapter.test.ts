@@ -54,6 +54,35 @@ describe('Zecheng HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/中国|天/);
   });
 
+  it('reads a parcel from its first scan in China through American customs to its delivery, all on Beijing time', () => {
+    const place = 'Sample City, Sample State, 00000';
+    const rows: [string, string][] = [
+      ['2026-03-13 18:20:05', 'Arrive at the receiving point'],
+      ['2026-03-14 02:11:40', 'Goods leave the operation center'],
+      ['2026-03-15 21:05:16', 'Departure from the airport of origin domestic'],
+      ['2026-03-17 08:32:51', 'Arrive at the destination international airport'],
+      ['2026-03-18 04:47:09', 'Sample Port Import customs clearance'],
+      ['2026-03-19 13:26:33', 'Leave the Sample Port processing center'],
+      ['2026-03-21 22:03:27', `${place} Accepted at logistics carrier Regional Destination Facility`],
+      ['2026-03-23 05:38:14', `${place} Delivered`],
+    ];
+    const upTo = (count: number) => {
+      const items = fixture('in-transit');
+      items[0]!.details.unshift(...rows.slice(0, count).map(([create_time, content]) => ({ create_time, content })).reverse());
+      return parseZecheng(items, IN_TRANSIT);
+    };
+    expect(upTo(1)).toMatchObject({ current_stage: 'accepted' });
+    expect(upTo(5)).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_status_text: 'Import customs clearance',
+      last_update: '2026-03-18T04:47:09+08:00' });
+    expect(upTo(6)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    const delivered = upTo(8);
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      delivered_at: '2026-03-23T05:38:14+08:00', last_status_text: 'Delivered' });
+    expect(delivered.events!.map((event) => [event.stage, event.location])).toEqual([['delivered', place], ['in_transit', place],
+      ['in_transit', undefined], ['customs', 'Sample Port'], ['in_transit', undefined], ['in_transit', undefined], ['in_transit', undefined],
+      ['accepted', undefined], ['registered', undefined]]);
+  });
+
   it('reads only the tracker’s unknown-number answer as not found, and binds the reply to the number asked', () => {
     expect(() => parseZecheng(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found', provider: 'Zecheng' }));
     const empty = fixture('in-transit');
