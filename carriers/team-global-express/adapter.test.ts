@@ -284,7 +284,8 @@ describe('Team Global Express HTTP adapter', () => {
   });
 
   it('offers Team Global Express first for an SSCC under its GS1 company prefix whose check digit holds, ahead of UBI', () => {
-    expect(detectCarrierMatch('00193529789999999906')).toMatchObject({ carrier: 'unknown', candidates: ['team-global-express', 'swiss-post-cargo', 'usps', 'nz-post', 'dsv'] });
+    expect(detectCarrierMatch('00193529789999999906')).toMatchObject({ carrier: 'unknown', 
+      candidates: ['team-global-express', 'swiss-post-cargo', 'dachser', 'usps', 'nz-post', 'dhl-ecommerce-nl', 'dsv'], preferred: ['team-global-express'] });
     expect(detectCarrierMatch('00593529789999999904').candidates.slice(0, 2)).toEqual(['team-global-express', 'ubi-smart-parcel']);
     expect(recognitionAskedCarriers('00593529789999999904')).toEqual(expect.arrayContaining(['team-global-express', 'ubi-smart-parcel']));
     // A wrong check digit, another company prefix and a number without the 00 identifier are not its own.

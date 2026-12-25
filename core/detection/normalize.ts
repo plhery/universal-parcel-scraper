@@ -58,6 +58,22 @@ function hasCheckedShape(number: string): boolean {
 }
 
 /**
+ * Whether a carrier's own rule takes the number as typed. A rule that takes it with other first letters too, as
+ * E24 Metro's fourteen hexadecimal characters do, doesn't say whose it is.
+ */
+function carriersOwn(number: string): boolean {
+  const relettered = (number.startsWith('AB') ? 'BA' : 'AB') + number.slice(2);
+  return Object.values(CARRIER_DEFINITIONS).some(({ detectionRules }) => detectionRules.some((rule) => ruleFits(rule, number, number)
+    && (rule.checksum === undefined || CHECKSUMS[rule.checksum](number)) && !ruleFits(rule, relettered, relettered)));
+}
+
+/** A postal item's number without the slip it was typed with, unless a carrier issues it as typed. */
+function slipRead(number: string): string | undefined {
+  const read = withoutSlip(number);
+  return read !== undefined && !carriersOwn(number) ? read : undefined;
+}
+
+/**
  * Uppercase and strip spaces, dots and dashes (Swiss Post prints 99.34.…).
  * A label prints its SSCC behind the bracketed GS1 identifier, "(00) 3 7012345
  * 678901234 7", and carriers track it as the twenty digits without brackets.
@@ -162,7 +178,7 @@ function hasCheckedShape(number: string): boolean {
  * JP), when its own shape's check digit holds. The word COPIED after a number is what a page's copy
  * button said beside it: no carrier issues a number that ends with it. An S10 number with one digit typed
  * twice, or a letter of its country typed as the digit it looks like, reads as the item its check digit
- * gives (s10Slips.ts).
+ * gives (s10Slips.ts), unless it is a carrier's own number as typed (THHY's AT, ten digits and TH).
  */
 export function normalizeTrackingNumber(raw: string): string {
   const entered = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -216,7 +232,7 @@ export function normalizeTrackingNumber(raw: string): string {
   const topYouLetter = /^T[IV]ZRB(00\d{8}YQ)$/.exec(value);
   if (topYouLetter) return `TYZRB${topYouLetter[1]}`;
   if (/^4PX\d{13}C$/.test(value) && CHECKSUMS['gs1-digits'](value)) return `${value}N`;
-  const lettersRight = withLettersRight(value) ?? withCodeOnce(value) ?? withoutSlip(value);
+  const lettersRight = withLettersRight(value) ?? withCodeOnce(value) ?? slipRead(value);
   if (lettersRight) return lettersRight;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;

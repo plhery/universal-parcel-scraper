@@ -8,7 +8,8 @@ import { hasS10CheckDigit } from './s10CheckDigit.js';
  * its country's second letter typed as the digit it looks like (I1 for IL, N0 for NO). The posts' trackers know
  * the number only as printed.
  * What it is not: no digit is guessed. One reading alone must hold the S10 check digit and end in a country's
- * code, and no carrier issues either shape as typed.
+ * code. Whether a carrier issues the number as typed, as THHY does AT, ten digits and TH, is not read here:
+ * normalize.ts leaves such a number alone (`carriersOwn`).
  */
 
 const COUNTRIES: ReadonlySet<string> = new Set(COUNTRY_CODES.values());
