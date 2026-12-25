@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { adapter, AMASS_TRACKER, AmassTracker } from './adapter.js';
 import { amassQuery, parseAmass } from './parser.js';
 import { amassStage } from './status.js';
@@ -127,22 +128,18 @@ describe('AMASS HTTP adapter', () => {
   });
 
   it('gives a slow search the whole budget', async () => {
-    vi.useFakeTimers();
-    try {
-      const hanging = vi.fn<typeof fetch>((_url, init) => new Promise((_resolve, reject) => {
-        init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason));
-      }));
-      const pending = carrier(hanging).track({ number: DELIVERED }, { budgetMs: 4000 });
-      const settled = expect(pending).rejects.toMatchObject({ kind: 'budget' });
-      await vi.advanceTimersByTimeAsync(2500);
-      // Half the budget has passed and the first search still waits.
-      expect(hanging).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(2000);
-      await settled;
-      expect(hanging).toHaveBeenCalledTimes(1);
-    } finally {
-      vi.useRealTimers();
-    }
+    fakeBudgetClock();
+    const hanging = vi.fn<typeof fetch>((_url, init) => new Promise((_resolve, reject) => {
+      init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason));
+    }));
+    const pending = carrier(hanging).track({ number: DELIVERED }, { budgetMs: 4000 });
+    const settled = expect(pending).rejects.toMatchObject({ kind: 'budget' });
+    await vi.advanceTimersByTimeAsync(2500);
+    // Half the budget has passed and the first search still waits.
+    expect(hanging).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(2000);
+    await settled;
+    expect(hanging).toHaveBeenCalledTimes(1);
   });
 
   it('sends a house bill or a nine-digit order only', () => {

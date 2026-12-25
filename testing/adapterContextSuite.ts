@@ -6,9 +6,10 @@
  * without, against a transport that never answers (plain HTTP, the browser
  * service and the local browser), in every combination of the two browsers a
  * host can configure, so each number form and each tier is driven where it
- * runs. The budget is driven with one number, since each lookup waits it out.
+ * runs. The budget is driven with one number, on a clock the test moves once
+ * the first request is in flight.
  * Each combination of browsers has a test file of its own beside this one, so
- * the waits of one don't hold up the others.
+ * they run side by side.
  * Each adapter of the registry is also dispatched through `trackCarrier` over
  * a transport that refuses every request, and reports that lookup to the
  * host's recorder at most once.
@@ -35,10 +36,11 @@ import { adapter as ship24 } from '../providers/ship24/adapter.js';
 import type { UniversalTracker } from '../providers/universal.js';
 import { adapter as track718 } from '../providers/track718/adapter.js';
 import { adapter as upu } from '../providers/upu/adapter.js';
+import { fakeBudgetClock, type BudgetClock } from './budgetClock.js';
 
 /** How long a cancelled lookup has to end. */
 const SETTLE_MS = 2_000;
-/** Long enough for a lookup to have its first request in flight; every lookup of the registry waits this long once. */
+/** Of the test's own clock, as every wait below. */
 const BUDGET_MS = 10;
 /** How long a lookup has to end once its budget is spent. */
 const BUDGET_SETTLE_MS = 500;
@@ -1923,16 +1925,22 @@ const lookups: Record<Operation, Lookup> = {
 };
 
 const settled = (pending: Promise<unknown>) => pending.then(() => 'answered' as const, () => 'failed' as const);
-const within = (pending: Promise<unknown>, ms: number) => {
+const within = (pending: Promise<unknown>, ms: number, { setTimeout, clearTimeout }: Pick<typeof globalThis, 'setTimeout' | 'clearTimeout'> = globalThis) => {
   let timer!: ReturnType<typeof setTimeout>;
   return Promise.race([settled(pending), new Promise<'pending'>((resolve) => { timer = setTimeout(() => resolve('pending'), ms); })])
     .finally(() => clearTimeout(timer));
 };
+const real = { setTimeout, clearTimeout };
+/** The same on the test's clock. What no clock moves, as a key worked out on another thread, then gets as long of the real one. */
+const withinOf = async (clock: BudgetClock, pending: Promise<unknown>, ms: number) => {
+  const outcome = await clock.settle(within(pending, ms));
+  return outcome === 'pending' ? within(pending, ms, real) : outcome;
+};
 
 /** Ends a lookup the test is done with and waits for it, so it calls no later harness. */
-async function finish(controller: AbortController, pending: Promise<unknown>): Promise<void> {
+async function finish(controller: AbortController, pending: Promise<unknown>, clock?: BudgetClock): Promise<void> {
   controller.abort(new Error('test finished'));
-  await within(pending, SETTLE_MS);
+  await (clock ? withinOf(clock, pending, SETTLE_MS) : within(pending, SETTLE_MS));
 }
 
 /**
@@ -2039,13 +2047,16 @@ export const honorsTheLookupContext = (name: keyof typeof ENVIRONMENTS) => descr
       it('ends the lookup and its requests when the budget is spent', async () => {
         const [sample] = await reached();
         if (!sample) return;
-        const { adapter, running } = harness(subject, browsers, operation);
+        const clock = fakeBudgetClock();
+        const { adapter, firstRequest, running } = harness(subject, browsers, operation);
         const controller = new AbortController();
         const pending = lookup(adapter, sample, { signal: controller.signal, budgetMs: BUDGET_MS });
-        const outcome = await within(pending, BUDGET_SETTLE_MS);
+        // The clock moves once the first request is in flight.
+        await Promise.race([settled(pending), firstRequest]);
+        const outcome = await withinOf(clock, pending, BUDGET_SETTLE_MS);
         // Read before the lookup is ended below, which would abort a request the budget left running.
         const left = running();
-        await finish(controller, pending);
+        await finish(controller, pending, clock);
         expect(outcome).toBe('failed');
         expect(left).toBe(0);
       });
@@ -2056,13 +2067,14 @@ export const honorsTheLookupContext = (name: keyof typeof ENVIRONMENTS) => descr
       it('reports a dispatched lookup to the recorder at most once', async () => {
         const [sample] = await reached();
         if (!sample) return;
+        const clock = fakeBudgetClock();
         const { registry, recorder } = refused(subject, browsers);
         const controller = new AbortController();
         // The budget ends the wait of an adapter that retries a refused request.
         const pending = trackCarrier(subject, sample, { registry, recorder, universal: {} as UniversalTracker,
           signal: controller.signal, budgetMs: BUDGET_MS });
-        const outcome = await within(pending, BUDGET_SETTLE_MS);
-        await finish(controller, pending);
+        const outcome = await withinOf(clock, pending, BUDGET_SETTLE_MS);
+        await finish(controller, pending, clock);
         expect(outcome).toBe('failed');
         expect(recorder.lookup.mock.calls.length).toBeLessThanOrEqual(1);
       });

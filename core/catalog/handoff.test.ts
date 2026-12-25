@@ -10,6 +10,7 @@ import { carrierErrorKind, IndeterminateError, NoHistoryError } from '../errors/
 import { normalizeCarrierResult, type CarrierResult } from '../result/index.js';
 import { NOOP_RECORDER } from '../telemetry/index.js';
 import { REGISTRY } from '../../generated/registry.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -54,6 +55,7 @@ describe('general delivery handoff candidates', () => {
     },
   );
   it('proposes a national post only for a postal number its adapter looks up', async () => {
+    const clock = fakeBudgetClock();
     const regions = Array.from({ length: 26 * 26 }, (_, index) => String.fromCharCode(65 + Math.floor(index / 26), 65 + (index % 26)));
     // Registered, tracked letter, parcel, EMS and customs-label items issued abroad.
     const proposals = regions.flatMap((destination_country) => ['RA', 'LX', 'CP', 'EA', 'UA'].map((service) =>
@@ -65,8 +67,8 @@ describe('general delivery handoff candidates', () => {
       const registry = new AdapterRegistry(REGISTRY, { fetcher, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
       expect(registry.has(carrier), carrier).toBe(true);
       // Some adapters refuse synchronously, before returning a promise.
-      const error = await (async () => registry.for(carrier)!.track({ number, postcode: null }, { budgetMs: 2_000 }))()
-        .catch((caught: unknown) => caught);
+      const error = await clock.settle((async () => registry.for(carrier)!.track({ number, postcode: null }, { budgetMs: 2_000 }))()
+        .catch((caught: unknown) => caught));
       // Offline, a lookup fails on its request or on a missing browser service, never on the number.
       expect(carrierErrorKind(error), `${carrier} ${number}`).not.toBeNull();
       expect(carrierErrorKind(error), `${carrier} ${number}`).not.toBe('invalid_input');
@@ -508,6 +510,7 @@ describe('a reference several carriers could have issued', () => {
 
 describe('delivery partners that look up only their own references', () => {
   it('asks Poste Italiane about its own numbers, the partner plates it takes over and S10 items from abroad', async () => {
+    const clock = fakeBudgetClock();
     // DHL names Poste Italiane for parcels bound for Italy, under DHL's own postal number.
     expect(deliveryHandoff('dhl', 'LF999999987DE', { destination_country: 'IT', delivery_carrier: 'poste-italiane' }))
       .toEqual({ carrier: 'poste-italiane', number: 'LF999999987DE', basis: 'partner' });
@@ -521,8 +524,8 @@ describe('delivery partners that look up only their own references', () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('offline'));
     vi.stubGlobal('fetch', fetcher);
     const registry = new AdapterRegistry(REGISTRY, { fetcher, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
-    const outcome = (number: string) => (async () => registry.for('poste-italiane')!.track({ number, postcode: null }, { budgetMs: 2_000 }))()
-      .then(() => null, (caught: unknown) => carrierErrorKind(caught));
+    const outcome = (number: string) => clock.settle((async () => registry.for('poste-italiane')!.track({ number, postcode: null }, { budgetMs: 2_000 }))()
+      .then(() => null, (caught: unknown) => carrierErrorKind(caught)));
     for (const number of ['LF123456790DE', '1Z1234567890123454']) expect(await outcome(number)).toBe('invalid_input');
     expect(fetcher).not.toHaveBeenCalled();
     for (const number of [plate, '990001A000001', 'LF123456799DE']) expect(await outcome(number)).not.toBe('invalid_input');

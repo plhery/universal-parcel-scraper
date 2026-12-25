@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MEEST_DETAILS, MEEST_LOOKUP, MEEST_PAGE, meestLookupUrl, meestPageSalt, MeestTracker } from './adapter.js';
 import { parseMeest, withMeestDetails } from './parser.js';
@@ -390,10 +391,11 @@ describe('Meest HTTP adapter', () => {
 
   it.each([[403, 'challenge'], [429, 'rate_limited'], [404, 'transport'], [503, 'maintenance']] as const)(
     'preserves HTTP %s from the lookup as %s during retrieval and recognition', async (status, kind) => {
+      const clock = fakeBudgetClock();
       const fetcher = site(() => new Response('', { status }));
       const instance = carrier(fetcher);
-      await expect(instance.track({ number: TRANSIT })).rejects.toMatchObject({ kind });
-      await expect(instance.recognize!(TRANSIT)).rejects.toMatchObject({ kind });
+      await expect(clock.settle(instance.track({ number: TRANSIT }))).rejects.toMatchObject({ kind });
+      await expect(clock.settle(instance.recognize!(TRANSIT))).rejects.toMatchObject({ kind });
     });
 
   it('keeps a refused or changed tracking page apart from a missing parcel', async () => {

@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { adapter, YURTICI_DETAIL_URL, YURTICI_MOVEMENT_URL, YURTICI_SEARCH_URL, YurticiKargoTracker } from './adapter.js';
 import { parseYurtici, parseYurticiSearch } from './parser.js';
 import { statusMap, yurticiScanStage, yurticiSummaryStage } from './status.js';
@@ -202,9 +203,10 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
 
   it.each([[403, 'challenge'], [429, 'rate_limited'], [404, 'transport'], [410, 'transport'], [500, 'indeterminate'], [503, 'maintenance']] as const)(
     'preserves HTTP %s from the tracker as %s during retrieval and recognition', async (status, kind) => {
+      const clock = fakeBudgetClock();
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => json('{"Message":"An error has occurred."}', status));
-      await expect(carrier(fetcher).track({ number: DELIVERED })).rejects.toMatchObject({ kind });
-      await expect(carrier(fetcher).recognize!(DELIVERED)).rejects.toMatchObject({ kind });
+      await expect(clock.settle(carrier(fetcher).track({ number: DELIVERED }))).rejects.toMatchObject({ kind });
+      await expect(clock.settle(carrier(fetcher).recognize!(DELIVERED))).rejects.toMatchObject({ kind });
     });
 
   it('keeps firewall pages and malformed replies apart from missing shipments', async () => {

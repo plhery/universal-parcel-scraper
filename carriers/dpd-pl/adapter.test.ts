@@ -9,6 +9,7 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { detectCarrierMatch, isValidDpdParcelNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { DpdPlTracker, adapter, type DpdPlFranceLookup, type DpdPlOnwardLookup } from './adapter.js';
 import { normalizeDpdPlNumber, parseDpdPl, validateDpdPlBootstrap } from './parser.js';
 import { DPD_PL_POLISH, dpdPlScanStage, isDpdPlCollection, isDpdPlNotice } from './status.js';
@@ -501,9 +502,10 @@ describe('DPD Poland waybills in the group\'s guest service', () => {
   });
 
   it('needs both to call a waybill unknown, and binds the group\'s reply to the whole waybill', async () => {
-    await expect(adapter(environment(lookup(new Response('', { status: 404 })))).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'not_found' });
-    await expect(adapter(environment(lookup(new Response('', { status: 503 })))).track({ number: NUMBER })).rejects.not.toMatchObject({ kind: 'not_found' });
-    await expect(adapter(environment(lookup(groupReply(SECOND)))).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'schema' });
+    const clock = fakeBudgetClock();
+    await expect(clock.settle(adapter(environment(lookup(new Response('', { status: 404 })))).track({ number: NUMBER }))).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(clock.settle(adapter(environment(lookup(new Response('', { status: 503 })))).track({ number: NUMBER }))).rejects.not.toMatchObject({ kind: 'not_found' });
+    await expect(clock.settle(adapter(environment(lookup(groupReply(SECOND)))).track({ number: NUMBER }))).rejects.toMatchObject({ kind: 'schema' });
   });
 
   it('leaves a parcel number, the tracker\'s history and its other failures to the tracker', async () => {

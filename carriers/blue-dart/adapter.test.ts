@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { BlueDartTracker, adapter } from './adapter.js';
 import { parseBlueDart } from './parser.js';
@@ -137,18 +138,19 @@ describe('Blue Dart direct tracking', () => {
   });
 
   it("asks again past a member's 404, and takes 404s alone, a few in a row, as the endpoint gone", async () => {
+    const clock = fakeBudgetClock();
     const missing = () => new Response('<html><title></title></html>', { status: 404 });
     const flapping = vi.fn<typeof fetch>().mockResolvedValueOnce(missing()).mockResolvedValueOnce(new Response(''))
       .mockResolvedValueOnce(missing()).mockResolvedValueOnce(new Response(html));
-    await expect(new BlueDartTracker({ fetcher: flapping }).fetch(NUMBER, { budgetMs: 5_000 })).resolves.toMatchObject({ status: 'delivered' });
+    await expect(clock.settle(new BlueDartTracker({ fetcher: flapping }).fetch(NUMBER, { budgetMs: 5_000 }))).resolves.toMatchObject({ status: 'delivered' });
     expect(flapping).toHaveBeenCalledTimes(4);
     const gone = vi.fn<typeof fetch>().mockImplementation(async () => missing());
-    await expect(new BlueDartTracker({ fetcher: gone }).fetch(NUMBER, { budgetMs: 5_000 })).rejects.toMatchObject({ kind: 'transport' });
+    await expect(clock.settle(new BlueDartTracker({ fetcher: gone }).fetch(NUMBER, { budgetMs: 5_000 }))).rejects.toMatchObject({ kind: 'transport' });
     expect(gone).toHaveBeenCalledTimes(4);
     // Empty and missing pages to the end of the budget stay inconclusive.
     let call = 0;
     const neither = vi.fn<typeof fetch>().mockImplementation(async () => (call++ % 2 ? new Response('') : missing()));
-    await expect(new BlueDartTracker({ fetcher: neither }).fetch(NUMBER, { budgetMs: 1_500 }))
+    await expect(clock.settle(new BlueDartTracker({ fetcher: neither }).fetch(NUMBER, { budgetMs: 1_500 })))
       .rejects.toMatchObject({ kind: 'indeterminate', message: 'Blue Dart returned empty and missing pages' });
   });
 
