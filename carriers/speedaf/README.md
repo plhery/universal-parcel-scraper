@@ -93,8 +93,9 @@ answers numbers in that layout with Cabo Verde or Switzerland as their destinati
 one as its own, and numbers of all four have been seen, but no public page shows one, so the corpus
 holds made-up numbers. `speedaf-12t` detects the
 twelve digits followed by `T` with high confidence: no Instabox or Bring number ends in a letter,
-and no other carrier's number in the corpus does after one of these country codes. The samples
-and their sources are in [`numbers.json`](numbers.json).
+and no other carrier's number in the corpus does after one of these country codes. A letter O typed
+among the digits, `NGO` for `NG0`, reads as a zero, since the tracker knows the number only with it.
+The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Testing
 

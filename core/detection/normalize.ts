@@ -106,7 +106,9 @@ function slipRead(number: string): string | undefined {
  * zero typed as a letter. GOFO's GFUS and GFCA waybills go on
  * with a zero, so a letter O there is that zero: no carrier issues GFUS or GFCA,
  * a letter O and thirteen digits, and GOFO's tracker knows the number with the
- * zero. Evri UK's C00HHA barcodes hold two zeros after the C, so a letter O there is a zero typed
+ * zero. Speedaf's numbers are a country's code and digits, with a letter only at their end, so a letter O
+ * among the digits (NGO, eleven digits) is a zero typed as a letter: no carrier issues such a number, and
+ * Speedaf's tracker knows it with the zero. Evri UK's C00HHA barcodes hold two zeros after the C, so a letter O there is a zero typed
  * as a letter: no carrier issues C, a letter O, HHA and ten digits, and Evri's tracker knows the
  * number with the zeros. Its H and T barcodes carry a digit in their second place, a zero in every public number, and
  * ten digits at their end, so a letter O in either place is a zero typed as a letter when Evri's check digit fails as typed
@@ -205,6 +207,11 @@ export function normalizeTrackingNumber(raw: string): string {
   if (jrtZero?.[1]!.includes('O')) return `JRT${jrtZero[1]!.replace(/O/g, '0')}MM`;
   const gofo = /^(GF(?:US|CA))O(\d{13})$/.exec(value);
   if (gofo) return `${gofo[1]}0${gofo[2]}`;
+  const speedaf = /^([A-Z]{2})((?=\d*O)[\dO]{9,12}[ERT]?)$/.exec(value);
+  if (speedaf) {
+    const zeros = `${speedaf[1]}${speedaf[2]!.replace(/O/g, '0')}`;
+    if (CARRIER_DEFINITIONS.speedaf.detectionRules.some((rule) => ruleFits(rule, zeros, zeros))) return zeros;
+  }
   const evri = /^C([0O]{2})(HHA\d{10})$/.exec(value);
   if (evri?.[1]!.includes('O')) return `C00${evri[2]}`;
   // Evri's H and T barcodes, with a digit in their second place and ten digits after five characters.

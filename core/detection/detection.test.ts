@@ -547,6 +547,22 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a letter O among the digits of a Speedaf number as a zero', () => {
+    for (const [typed, waybill, confidence] of [
+      ['NGO20099999999', 'NG020099999999', 'low'], ['ng o200 9999 999o', 'NG020099999990', 'low'],
+      ['GHO20099999999T', 'GH020099999999T', 'high'], ['MAO99999999R', 'MA099999999R', 'high'], ['AOO99999999E', 'AO099999999E', 'high'],
+    ] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
+      expect(detectCarrierMatch(typed), typed).toEqual(detectCarrierMatch(waybill));
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ confidence });
+      expect(detectCarrierMatch(typed).candidates, typed).toContain('speedaf');
+    }
+    // A country Speedaf has no numbers for, another length or another last letter stays as typed.
+    for (const typed of ['FRO20099999999', 'FRO99999999R', 'NGO2009999999', 'NGO200999999999', 'MAO99999999', 'MAO99999999T', 'MAO99999999C']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a letter O typed after GFUS or GFCA as the zero of a GOFO waybill', () => {
     for (const [typed, waybill, carrier] of [
       ['gfcao 1357924680135', 'GFCA01357924680135', 'gofo-ca'],
