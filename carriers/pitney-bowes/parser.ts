@@ -10,7 +10,7 @@ import { isRecord } from '../../core/types.js';
 import { mainZone } from '../../places/zones.js';
 import { pitneyBowesPlatformClock } from './clock.js';
 import { declarationCountry } from './identity.js';
-import { interpostClearance, pitneyBowesStage, pitneyBowesSummaryStage } from './status.js';
+import { interpostClearance, isHubInternalScan, pitneyBowesStage, pitneyBowesSummaryStage } from './status.js';
 
 export const PROVIDER = 'Pitney Bowes';
 // A long history is under twenty kilobytes.
@@ -143,6 +143,12 @@ function withoutCopies(scans: Scan[]): Scan[] {
   return unique.filter((scan) => !copies.has(scan));
 }
 
+/** The scans without the hub's measuring and container rows, unless such a row alone puts the parcel at its place. */
+function withoutHubInternalScans(events: readonly CarrierEvent[]): CarrierEvent[] {
+  const steps = events.filter((event) => !isHubInternalScan(event.description!));
+  return events.filter((event) => !isHubInternalScan(event.description!) || !steps.some((step) => step.location === event.location));
+}
+
 /**
  * The reply of `/api/track/package-details/{number}`, which the tracking page
  * reads: a summary status and the scans the page lists, newest first. The
@@ -189,7 +195,7 @@ export function parsePitneyBowes(payload: unknown, raw: string): CarrierResult {
   const kept = withoutCopies(scans);
   if (!kept.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; scans of one minute keep the reply's order.
-  const events = kept.map((scan) => onPlatformClock(withoutDeclarationCountry(scan.event)));
+  const events = withoutHubInternalScans(kept.map((scan) => onPlatformClock(withoutDeclarationCountry(scan.event))));
   if (listsNewestFirst(events) === false) events.reverse();
   events.sort((a, b) => String(b.local_time).localeCompare(String(a.local_time)));
 

@@ -45,6 +45,9 @@ tracking page makes.
   relays; other relayed wording falls to the shared rules. Export paperwork written at the hub
   ("Customs Documentation and Labeling") is not customs, and the onward carrier opening its
   record moves nothing.
+- The hub's measurements and container rows ("First Dimension Event", "Container Assignment", "Container
+  Closed") tell a recipient nothing and are left out, although the page lists them. One that alone puts the
+  parcel at its place stays.
 - Interpost's import clearance comes as its code alone, `B2C ClearanceStatus` and a status
   number. The scan shows the caption Interpost's own tracker gives status 4, "Customs import
   cleared", and keeps the code as its provider code. Another number shows as a customs
