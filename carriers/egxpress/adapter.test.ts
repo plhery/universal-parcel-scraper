@@ -64,9 +64,10 @@ describe('EGXPRESS domestic HTTP adapter', () => {
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('history_truncated');
     expect(JSON.stringify(result)).not.toMatch(COMMERCIAL);
-    // The number of the identity document that was shown at the door and the phones stay out, and the names are the owner's to see.
+    // The number of the identity document that was shown at the door stays out, and the names are the owner's to see.
     expect(JSON.stringify(result)).not.toMatch(/98765012345678|01000000000|\bID\b/);
     expect(viewerText(result)).not.toMatch(/SYNTHETIC RECIPIENT|Example Road/);
+    // An unread sender costs nothing.
     expect(parseEgxpress(changed((body) => { Object.assign(body.trackInfo[0]!.shipmentInformation, { sender: { name: 'X' } }); }), NUMBER)).not.toHaveProperty('sender_name');
   });
 

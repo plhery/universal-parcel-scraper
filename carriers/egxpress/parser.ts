@@ -22,6 +22,8 @@ const DOCUMENT = /\s*\bID\s*:.*$/i;
 const RECIPIENT = /\b(?:delivered\s+to|signed\s+(?:for\s+)?by|received\s+by)\b.*$/i;
 // "Delivered To :NAME", the person who took the parcel.
 const DELIVERED_TO = /^delivered\s+to\s*:\s*(.+)$/i;
+// The phones at the end of the consignee details, run together or apart.
+const PHONES = /(?:[\s,;/()+-]*\d{7,})+[\s,;/()-]*$/;
 
 export function normalizeEgxpressNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -97,7 +99,7 @@ function signatory(rows: readonly unknown[]): string {
  */
 function addressOf(details: string, receiver: string): string {
   if (!receiver || !details.toUpperCase().startsWith(receiver.toUpperCase())) return '';
-  const parts = details.slice(receiver.length).split(',').map((part) => part.trim()).filter(Boolean);
+  const parts = details.slice(receiver.length).replace(PHONES, '').split(',').map((part) => part.trim()).filter(Boolean);
   if (/^[\d\s+()/-]+$/.test(parts.at(-1) ?? '')) parts.pop();
   return clean([...new Set(parts)].join(', '), 300);
 }
