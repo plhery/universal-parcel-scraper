@@ -845,6 +845,17 @@ describe('locatePlace', () => {
       expect(locatePlace(location, { carriers: ['poste-srpske'], countries: ['BA'] }), location)
         .toMatchObject({ country: 'BA', name: 'Banja Luka', latitude: 44.772 });
     }
+    // Paphos by its Greek name in Latin letters, its post offices and its quarters; the name alone is also the district's.
+    for (const location of ['PAFOS D.P.O., Cyprus', 'PAFOS B.O.1, KENTRO PAFOU, Cyprus', 'ACS KATO PAFOU']) {
+      expect(locatePlace(location, { countries: ['CY'] }), location).toMatchObject({ country: 'CY', name: 'Paphos', precision: 'city', latitude: 34.774 });
+    }
+    expect(locatePlace('Pafos', { carriers: ['js-express'], countries: ['CY'] })).toMatchObject({ country: 'CY', name: 'Paphos', precision: 'city' });
+    // Metro Cebu's other cities by their official names, not Cebu City beside them.
+    for (const [location, name, longitude] of [['CITY OF MANDAUE, CEBU', 'Mandaue', 123.943], ['CITY OF LAPU-LAPU, CEBU', 'Lapu-Lapu', 123.949],
+      ['CITY OF CEBU, CEBU', 'Cebu City', 123.891]] as const) {
+      expect(locatePlace(location, { countries: ['PH'] }), location).toMatchObject({ country: 'PH', name, longitude });
+    }
+    expect(locatePlace('PAROW NORTH, South Africa', { countries: ['ZA'] })).toMatchObject({ country: 'ZA', name: 'Parow', latitude: -33.903 });
     // Santiago's airport, which the carriers of Chile call the airport, and nobody else's.
     for (const location of ['AEROPUERTO', 'AEROPUERTO - SCL']) {
       expect(locatePlace(location, { carriers: ['chilexpress'], countries: ['CL'] }), location)
