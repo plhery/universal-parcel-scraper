@@ -24,6 +24,8 @@ const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'jul
 const CLOCK = /^(\d{1,2}) de ([a-zç]+) - (\d{1,2}):(\d{2})$/i;
 // The progress rail dates a phase by its day, "14/11/2026"; one written like the scans' clocks, without a year, reads too.
 const RAIL_DAY = /^(\d{1,2})(?:\/| de )(\d{1,2}|[a-zç]+)(?:(?:\/| de )(\d{4}))?$/i;
+// "Recebido por: Recebido em nome de: Exemplo": taken in the recipient's name, by somebody the page doesn't tell.
+const IN_THE_NAME_OF = /^Recebido em nome de:\s*(\S.*)$/i;
 // Every scan counts the volumes it moved, "Volume(s): 1/1".
 const VOLUMES = /^Volume\(s\):\s*\d+\s*\/\s*\d+$/i;
 const BLOCKED = /<title>\s*(?:Access Denied|Request Rejected|403 Forbidden)\s*<\/title>|errors\.edgesuite\.net/i;
@@ -162,6 +164,7 @@ export function parseAzulCargo(html: string, raw: string, now = Date.now()): Car
   const due = forecast && DateTime.fromObject({ year: Number(forecast[3]), month: Number(forecast[2]), day: Number(forecast[1]) }, { zone: 'UTC' });
   const service = clean(card.find('.header .tipoEntrega span').first().text(), 60);
   const weight = /^\d{1,6}(?:,\d{1,3})?$/.test(field(card, $, 'Peso (Kg)')) ? Number(field(card, $, 'Peso (Kg)').replace(',', '.')) : null;
+  const recipient = IN_THE_NAME_OF.exec(signedBy)?.[1]?.trim();
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -169,7 +172,7 @@ export function parseAzulCargo(html: string, raw: string, now = Date.now()): Car
     expected_delivery: !finished && due?.isValid ? due.toISODate() : null,
     ...(service ? { service_name: service } : {}),
     ...(weight !== null && weight > 0 ? { weight_kg: weight } : {}),
-    ...signerOrSpot(signedBy),
+    ...(recipient ? { receiver_name: recipient } : signerOrSpot(signedBy)),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}),
   };
 }

@@ -87,6 +87,14 @@ describe('Azul Cargo Express tracking page', () => {
     expect(viewerText(left)).not.toContain('Portaria');
   });
 
+  it('reads a parcel taken in somebody’s name as addressed to them, not signed by them', () => {
+    const [delivery, ...before] = DELIVERED;
+    const taken = parseAzulCargo(page(card({ scans: [{ ...delivery!, lines: ['Recebido por: Recebido em nome de: EXEMPLO DESTINATARIO '] }, ...before] })), NUMBER, NOW);
+    expect(taken).toMatchObject({ current_stage: 'delivered', receiver_name: 'EXEMPLO DESTINATARIO' });
+    expect(taken).not.toHaveProperty('signed_by');
+    expect(viewerText(taken)).not.toContain('EXEMPLO DESTINATARIO');
+  });
+
   it('keeps the phase as the current stage and the forecast while the parcel travels', () => {
     const result = parseAzulCargo(page(card({ status: 'Disponível para Retirada', scans: DELIVERED.slice(1) })), NUMBER, NOW);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: '2026-11-19',
