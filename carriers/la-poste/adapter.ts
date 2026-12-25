@@ -503,8 +503,14 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   // A finished shipment, or one whose progress bar ends on a delivery, keeps
   // that state: a pre-advice La Poste files after it is paperwork, not a step
   // back to registered.
-  const finished = shipment.isFinal === true
-    || GROUP_STATUSES.get(clean(timeline[0]?.code, 40).toLocaleUpperCase('en-US')) === 'delivered';
+  const barDelivered = GROUP_STATUSES.get(clean(timeline[0]?.code, 40).toLocaleUpperCase('en-US')) === 'delivered';
+  const finished = shipment.isFinal === true || barDelivered;
+  // A platform's scan filed the night after the delivery is late too, while the bar still ends on that delivery.
+  if (barDelivered) {
+    for (const event of events.slice(0, Math.max(0, events.findIndex((event) => event.stage === 'delivered')))) {
+      if (event.stage === 'in_transit' || event.stage === 'accepted') event.stage_source = 'none';
+    }
+  }
   const current = Math.max(0, events.findIndex((event) => event.stage_source !== 'none' && (!finished || event.stage !== 'registered')));
   const latestRaw = (current > 0 ? kept[current] : rawEvents[0]) ?? {};
   const latest = events[current];

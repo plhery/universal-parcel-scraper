@@ -647,6 +647,29 @@ describe('La Poste response normalization', () => {
     expect(withPreAdvice(false, 'ACHNAT')).toMatchObject({ status: 'pending', current_stage: 'registered' });
   });
 
+  it('keeps a delivery over a platform scan filed the night after it', () => {
+    const scannedLate = (lastStep: string) => {
+      const fixture = deliveredFixture();
+      fixture[0]!.shipment.isFinal = lastStep === 'DESLIVD';
+      fixture[0]!.shipment.timeline = [{ id: 5, shortLabel: 'Livré', date: '2026-01-08T11:14:50+01:00', status: true, code: lastStep }];
+      fixture[0]!.shipment.event.push({
+        group: 'ACHNAT', code: 'ET1', label: 'Votre colis est en transit sur nos plateformes logistiques.',
+        date: '2026-01-09T00:31:12+01:00', country: 'FR', order: 6,
+      });
+      return parseLaPosteTrackingResponse(fixture, TRACKING_NUMBER);
+    };
+    const result = scannedLate('DESLIVD');
+    expect(result).toMatchObject({
+      status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-08T11:14:50+01:00',
+      last_status_text: 'Colis livré au destinataire',
+    });
+    expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'none'], ['delivered', undefined], ['in_transit', undefined],
+    ]);
+    // La Poste's own progress bar back in transit: the parcel is under way again.
+    expect(scannedLate('ACHNAT')).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it("keeps the day of a sender's announcement La Poste dates at midnight", () => {
     const announced = (group: string, date: string) => {
       const fixture = deliveredFixture();

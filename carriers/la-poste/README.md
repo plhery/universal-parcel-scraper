@@ -149,6 +149,8 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   other return wording are an exception, as the shared rules read a return under way, and only
   `DI2` (groups `DESLREXP` and `DESMDREXP`) or wording that has the sender receive it is returned.
   Apps treat a returned parcel as finished.
+- A platform's scan filed after the delivery, that night for instance, leaves the parcel delivered while La Poste's
+  progress bar ends on the delivery.
 - `DESCFM` ("La réception de votre envoi a bien été confirmée") comes days after the delivery under
   its code, `DI1`: a notice that keeps the delivery and its day, not a second one. Without a
   delivery before it, it is the delivery.
