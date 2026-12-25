@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -17,6 +18,10 @@ const NUMBER = /^(?:[A-Z]{2}\d{9}RS|RS\d{12,13})$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 // The placeholder the page's fallback reply puts in an empty field.
 const PLACEHOLDER = /^[/-]*$/;
+// A parcel locker, as M-ONE's list of locations names each: `Ep-7 Market - (Zemun)`.
+const LOCKER = /^Ep-\d+\s/i;
+// The code of a parcel waiting in a locker. One waiting at the depot or in a parcel shop has another.
+const IN_LOCKER = 'ST15';
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -82,7 +87,8 @@ function weight(row: Record<string, unknown>): number | undefined {
  * row per scan, oldest first, each naming the parcel's number. A number the
  * tracker does not know is an HTTP 404, which the adapter reads. Every row
  * must name the number asked. `posiljalacMesto` and `primalacMesto` hold the
- * sender's and the recipient's names, which the page shows as such.
+ * sender's and the recipient's names, which the page shows as such; a parcel
+ * sent to a locker has the locker in the recipient's place.
  */
 export function parseMOne(payload: unknown, raw: string): CarrierResult {
   const number = normalizeMOneNumber(raw);
@@ -110,6 +116,11 @@ export function parseMOne(payload: unknown, raw: string): CarrierResult {
   const country = text(latest, 'primalacSifraZemlje', 8).toUpperCase();
   const sender = text(latest, 'posiljalacMesto', 200);
   const recipient = text(latest, 'primalacMesto', 200);
+  const toLocker = LOCKER.test(recipient);
+  // The scan that left the parcel where it waits, or where it was collected.
+  const beforeDelivery = stage === 'delivered' ? newestFirst.slice(newestFirst.indexOf(scanned!) + 1) : [];
+  const waiting = stage === 'ready_for_pickup' ? scanned
+    : lastMovement(beforeDelivery) === 'ready_for_pickup' ? beforeDelivery.find((event) => event.stage === 'ready_for_pickup') : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source } : {}),
@@ -120,7 +131,8 @@ export function parseMOne(payload: unknown, raw: string): CarrierResult {
     ...(kilograms ? { weight_kg: kilograms } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(sender ? { sender_name: sender } : {}),
-    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(recipient && !toLocker ? { receiver_name: recipient } : {}),
+    ...(toLocker && waiting?.provider_code === IN_LOCKER ? { pickup_point: recipient } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

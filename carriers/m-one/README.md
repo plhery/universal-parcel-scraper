@@ -30,14 +30,16 @@ makes.
 - The home page shows only the newest status, with the sender, the recipient, the weight and
   the piece count. The API's history is kept with the weight, the destination country and the
   depot some scans name. `posiljalacMesto` and `primalacMesto`, places by their name, hold the
-  sender's and the recipient's names, and the page shows them as such.
+  sender's and the recipient's names, and the page shows them as such. A parcel sent to a locker
+  has the locker in the recipient's place, named as in M-ONE's list of locations: it is the
+  pickup point while the parcel waits there or once it was collected there, never a recipient.
 - When its lookup fails, the page shows a fixed delivered reply for a sample number. The
   adapter reads only the API.
 - The reply names no partner and no other number, so there is no hand-off.
 
 ## Limitations
 
-- No instants, estimate or parcel locker name.
+- No instants or estimate, and no name for the parcel shop a parcel waits in.
 - m-one.rs sends its certificate without the intermediate one, so a client that does not fetch
   the missing certificate, such as Node or headless Chromium, cannot open the tracking link. The
   API's own host sends its whole chain.

@@ -39,7 +39,8 @@
     "weight",
     "destination_country",
     "sender_name",
-    "receiver_name"
+    "receiver_name",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://m-one.rs/en?{trackingNumber}",
@@ -53,7 +54,8 @@
       "sender_name",
       "recipient_name",
       "origin_country",
-      "destination_country"
+      "destination_country",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -63,7 +65,8 @@
       "weight",
       "destination_country",
       "recipient_name",
-      "sender_name"
+      "sender_name",
+      "pickup_point"
     ],
     "discarded": [
       "parcel_count",
@@ -73,7 +76,6 @@
       "eta",
       "delivered_at",
       "offset_timestamps",
-      "pickup_point",
       "delivery_tracking_number"
     ]
   },

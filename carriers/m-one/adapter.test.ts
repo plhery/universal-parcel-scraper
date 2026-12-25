@@ -83,6 +83,21 @@ describe('M-ONE HTTP adapter', () => {
     ]);
   });
 
+  it('names the locker a parcel was sent to where the parcel waits, never as its recipient', () => {
+    const locker = 'Ep-7 Uzorak Market - (Primerovo)';
+    const sentTo = (...codes: string[]) => parseMOne(changed('in-transit', (rows) => {
+      for (const [index, code] of codes.entries()) {
+        rows.push({ ...rows[0]!, status: code, nazivStatus: code, datumStatusa: `2026-05-14T1${index}:00:00` });
+      }
+      for (const row of rows) row.primalacMesto = locker;
+    }), IN_TRANSIT);
+    expect(sentTo('ST15')).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: locker });
+    expect(sentTo('ST15', 'ST07')).toMatchObject({ current_stage: 'delivered', pickup_point: locker });
+    // On its way there, at the depot or delivered from a courier's round, it does not wait in the locker.
+    for (const codes of [[], ['ST33'], ['ST48'], ['ST15', 'ST04', 'ST05', 'ST07']]) expect(sentTo(...codes)).not.toHaveProperty('pickup_point');
+    for (const codes of [[], ['ST15'], ['ST15', 'ST07']]) expect(sentTo(...codes)).not.toHaveProperty('receiver_name');
+  });
+
   it('reads a history already newest first as it is, and leaves out the page’s placeholders', () => {
     const result = parseMOne(changed('in-transit', (rows) => {
       rows.reverse();
