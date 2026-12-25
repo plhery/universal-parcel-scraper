@@ -81,7 +81,7 @@ export type RetomsTrackerOptions = { fetcher?: typeof fetch; recorder?: StepReco
 const REDIRECTS = [301, 302, 303, 307, 308];
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|acw_sc__v2|aliyun_waf|waf\.tencent|captcha|人机验证|滑动验证|<title>\s*(?:Just a moment|Attention Required|Access denied)/i;
-// "2026-11-02 22:14:19": a wall clock without a zone.
+// "2026-01-02 21:30:05": a wall clock without a zone.
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 const CODE = /^[A-Z]{1,12}$/;
 const BUSY = /频繁|too many|rate limit/i;

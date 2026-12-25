@@ -57,20 +57,20 @@ describe('Kuayuan Express HTTP adapter', () => {
   it('keeps each scan’s wall clock and place, newest first, staged by its code, and names China Post’s number', () => {
     const result = parseKuayuan(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: '邮件离开处理中心【广州】', last_update: null, last_update_local: '2026-01-06T21:17:12',
+      last_status_text: '邮件离开处理中心【广州】', last_update: null, last_update_local: '2026-01-06T20:05:30',
       destination_country: 'CA', delivery_carrier: 'china-post', delivery_tracking_number: LINE });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage])).toEqual([
-      ['2026-01-06T21:17:12', 'ND', 'in_transit'],
-      ['2026-01-06T21:11:29', 'ND', 'in_transit'],
-      ['2026-01-06T20:54:50', 'ND', 'in_transit'],
-      ['2026-01-06T20:51:34', 'ND', 'in_transit'],
-      ['2026-01-06T20:42:42', 'ND', 'in_transit'],
-      ['2026-01-05T08:38:26', 'JH', 'in_transit'],
-      ['2026-01-04T08:38:26', 'ECYDG', 'in_transit'],
-      ['2026-01-03T16:38:26', 'ECKSBG', 'in_transit'],
-      ['2026-01-03T04:38:26', 'AF', 'in_transit'],
-      ['2026-01-02T22:38:26', 'DF', 'in_transit'],
-      ['2026-01-02T22:14:19', 'AF', 'in_transit'],
+      ['2026-01-06T20:05:30', 'ND', 'in_transit'],
+      ['2026-01-06T19:50:00', 'ND', 'in_transit'],
+      ['2026-01-06T19:25:30', 'ND', 'in_transit'],
+      ['2026-01-06T19:20:05', 'ND', 'in_transit'],
+      ['2026-01-06T19:10:00', 'ND', 'in_transit'],
+      ['2026-01-05T07:50:30', 'JH', 'in_transit'],
+      ['2026-01-04T07:50:30', 'ECYDG', 'in_transit'],
+      ['2026-01-03T15:50:30', 'ECKSBG', 'in_transit'],
+      ['2026-01-03T03:50:30', 'AF', 'in_transit'],
+      ['2026-01-02T21:50:30', 'DF', 'in_transit'],
+      ['2026-01-02T21:30:05', 'AF', 'in_transit'],
     ]);
     // Places lose the spaces they end in.
     expect(result.events![5]).toMatchObject({ description: 'Submitted to the airline', location: '中国香港' });
@@ -91,7 +91,7 @@ describe('Kuayuan Express HTTP adapter', () => {
     const doubled = parseKuayuan(changed((shipment) => shipment.track_detail_list.push(shipment.track_detail_list[0]!)), IN_TRANSIT);
     expect(doubled.events).toHaveLength(11);
     const reversed = parseKuayuan(changed((shipment) => shipment.track_detail_list.reverse()), IN_TRANSIT);
-    expect(reversed).toMatchObject({ last_update_local: '2026-01-06T21:17:12' });
+    expect(reversed).toMatchObject({ last_update_local: '2026-01-06T20:05:30' });
     expect(reversed.events!.at(-1)).toMatchObject({ provider_code: 'AF', location: 'SHENZHEN' });
   });
 
@@ -159,8 +159,8 @@ describe('Kuayuan Express HTTP adapter', () => {
       changed((shipment) => { (shipment as Row).track_detail_list = {}; }),
       changed((shipment) => { shipment.track_detail_list = Array.from({ length: 301 }, () => shipment.track_detail_list[0]!); }),
       changed((shipment) => { shipment.track_detail_list[0] = 'scan' as unknown as Row; }),
-      row((scan) => { scan.track_date = '2026/01/06 21:17:12'; }),
-      row((scan) => { scan.track_date = '2026-02-30 21:17:12'; }),
+      row((scan) => { scan.track_date = '2026/01/06 20:05:30'; }),
+      row((scan) => { scan.track_date = '2026-02-30 20:05:30'; }),
       row((scan) => { scan.track_date = '2026-01-06 24:00:00'; }),
       row((scan) => { scan.track_date = ''; }),
       row((scan) => { scan.track_content = ' '; }),
