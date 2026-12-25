@@ -108,14 +108,12 @@ function details($: CheerioAPI): Pick<CarrierResult, 'sender_name' | 'receiver_n
   };
 }
 
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:(?:el|la) )?(?:mism[oa]|titular|cliente|destinatari[oa]|recepci[oó]n)$/iu;
 
 /** What a movement's detail line says after a label: "Firma Recibio : <name>", "Operador: <name>". */
 function personOf($: CheerioAPI, movement: Cheerio<AnyNode>, label: RegExp): string {
   const next = movement.find('.timeline-content > p strong').filter((_, node) => label.test(clean($(node).text(), 40))).get(0)?.nextSibling;
   const name = next?.nodeType === 3 ? clean($(next).text(), 120) : '';
-  return /\p{L}/u.test(name) && !NOBODY.test(name) ? name : '';
+  return /\p{L}/u.test(name) ? name : '';
 }
 
 /** A run by the day over it and its wording, which numbers the visit. A piece's clock can differ from the guide's. */

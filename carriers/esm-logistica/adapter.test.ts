@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { directTrackingNumber } from '../../core/adapter/track.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
@@ -62,6 +63,6 @@ it('keeps a state that names who signed and leaves out one that holds a PIN', ()
     current_stage: 'delivered', last_status_text: 'ENTREGADO, FIRMADO POR PERSONA EJEMPLO', signed_by: 'PERSONA EJEMPLO',
     events: [{ description: 'ENTREGADO, FIRMADO POR PERSONA EJEMPLO', stage: 'delivered' }, { stage: 'registered' }],
   });
-  expect(worded('ENTREGADO, FIRMADO POR TITULAR')).not.toHaveProperty('signed_by');
+  expect(normalizeCarrierResult(worded('ENTREGADO, FIRMADO POR TITULAR')).signed_by).toBe('Recipient');
   expect(JSON.stringify(worded('ENTREGADO, PIN 1234'))).not.toContain('1234');
 });

@@ -10,8 +10,6 @@ export const provider = 'esm-logistica';
 
 // Who signed, after a scan's own words: "ENTREGADO, FIRMADO POR EJEMPLO". The stage is read without it.
 const SIGNER = /[\s,;:-]*\bfirmad[oa] por\b[\s:]*(.*)$/i;
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:(?:el|la) )?(?:mism[oa]|titular|cliente|destinatari[oa]|recepci[oó]n)$/iu;
 const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const datePattern = /^(\d{1,2}) ([a-z]+) (\d{4})(?:\s+(\d{1,2}):(\d{2}) (am|pm))?$/i;
 
@@ -84,7 +82,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
     ...(sender.name ? { sender_name: sender.name } : {}),
     ...(receiver.name ? { receiver_name: receiver.name } : {}),
     ...(receiver.town ? { receiver_address: receiver.town } : {}),
-    ...(signer && !NOBODY.test(signer) ? { signed_by: signer } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(events.length ? { events } : { summary_only: true }),
   };
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, UsendTracker, usendTrackingUrl } from './adapter.js';
@@ -85,7 +86,7 @@ describe('USEND Chile HTTP adapter', () => {
 
     const blank = read(people.replaceAll('Eva Muestra', ''), '1000 - ', '-', '');
     for (const key of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(blank).not.toHaveProperty(key);
-    expect(parseUsend(people.replaceAll('Eva Muestra', 'TITULAR'), SAMPLE)).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(parseUsend(people.replaceAll('Eva Muestra', 'TITULAR'), SAMPLE)).signed_by).toBe('Recipient');
     // Before the run nobody carries the parcel, and on it nobody has signed.
     expect(parseUsend(cutTo('ARRIBO EN CIUDAD DESTINO'), SAMPLE)).not.toHaveProperty('courier_name');
     const run = parseUsend(cutTo('SALIO A ENTREGARSE (Primera Visita)'), SAMPLE);

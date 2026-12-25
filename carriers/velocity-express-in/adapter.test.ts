@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { parseTracking } from './parser.js';
 
@@ -38,7 +39,7 @@ describe('Velocity Express tracking', () => {
     expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: '000000', signed_by: 'Sample Neighbour' });
     expect(viewerText(result)).not.toMatch(/Sample (?:Recipient|Neighbour)|000000/);
     expect(received('Self')).toMatchObject({ signed_by: 'Self' });
-    expect(received('Consignee')).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(received('Customer')).signed_by).toBe('Recipient');
     // The remark's own name stands before the field, and a parcel that is not delivered has no signer.
     expect(received('Sample Neighbour', 'SPD', 'Delivered, signed by A Neighbour')).toMatchObject({ signed_by: 'A Neighbour' });
     expect(received('Sample Neighbour', 'OFD', 'Out for delivery')).not.toHaveProperty('signed_by');

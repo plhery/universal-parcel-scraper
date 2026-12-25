@@ -32,8 +32,6 @@ const STATIONS: Readonly<Record<string, string>> = {
 };
 // A delivery's detail line, "Entregado a: <name> con CI <digits> No. Serie <digits>", the card's number sometimes without "con CI".
 const DELIVERED_TO = /^Entregado a:\s*(?!con\s+C\.?\s?I\b)(?=\p{L})([^\d:]+?)(?:\s+con\s+C\.?\s?I\b.*|\s*\d.*)?$/iu;
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:(?:el|la) )?(?:mism[oa]|titular|cliente|destinatari[oa]|recepci[oó]n)$/iu;
 const NOT_FOUND = /no hemos encontrado el c[oó]digo/i;
 const MALFORMED = /formato incorrecto/i;
 // Bot checks a CDN or firewall could put in place of the page.
@@ -170,7 +168,7 @@ export function parseCopaCourier(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...(weight ? { weight_kg: weight } : {}),
-    ...(signer && !NOBODY.test(signer) ? { signed_by: signer } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

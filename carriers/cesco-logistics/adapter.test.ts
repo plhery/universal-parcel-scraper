@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
@@ -32,7 +33,8 @@ describe('CESCO Logistics guest tracking', () => {
     const result = told('CONTOH ');
     expect(result.signed_by).toBe('CONTOH');
     expect(viewerText(result)).not.toContain('CONTOH');
-    for (const blank of [' ', 'CUSTOMER']) expect(told(blank)).not.toHaveProperty('signed_by');
+    expect(told(' ')).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(told('CUSTOMER')).signed_by).toBe('Recipient');
     const index = example.lastIndexOf('<li class="active step0');
     expect(told('CONTOH', example.slice(0, index) + example.slice(index).replace('active ', ''))).not.toHaveProperty('signed_by');
   });

@@ -24,8 +24,6 @@ const ROW_TIME = new RegExp(`^${DAY} ${CLOCK}$`);
 const LAST_UPDATE = new RegExp(`Last update as of ${CLOCK} on ${DAY}(?!\\d)`);
 const ESTIMATE = new RegExp(`(?:^|\\s)Est Dlvr: ${DAY}(?!\\d)`);
 const WEIGHT = /(?:^|\s)Wgt ([\d,]{1,9}) lbs(?:\s|$)/;
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const NO_ESTIMATE: ReadonlySet<Stage> = new Set(['delivered', 'returned']);
 // Bookkeeping rows around the moves: someone looked the PRO up, the record
 // was saved, or the system took the delivered shipment off its trailer.
@@ -142,7 +140,7 @@ export function parseXpoLtlSummary(html: string, raw: string): XpoLtlSummary {
     ...(receiverName ? { receiverName } : {}),
     ...(address.length ? { receiverAddress: address.join('\n') } : {}),
     ...(senderName ? { senderName } : {}),
-    ...(signedBy && /\p{L}/u.test(signedBy) && !NOBODY.test(signedBy) ? { signedBy } : {}) };
+    ...(signedBy && /\p{L}/u.test(signedBy) ? { signedBy } : {}) };
 }
 
 interface Scan { localTime: string; location: string; description: string }

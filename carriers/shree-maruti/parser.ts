@@ -120,8 +120,6 @@ interface Scan {
   readonly signer: string;
 }
 
-// A stock word in the signer's place. "Self" stays: it says that the recipient took the parcel in person.
-const NO_SIGNER = /^(?:consignee|customer|recipient|receiver)$/i;
 
 function projectRow(row: Record<string, unknown>, courier: boolean): Scan | null {
   const code = shreeMarutiCode(cleanScalar(row.status, 80));
@@ -152,7 +150,7 @@ function projectRow(row: Record<string, unknown>, courier: boolean): Scan | null
   };
   return { key: JSON.stringify([when, code, description, location]), at, stored: stored ?? clock, event,
     agent: returning || reading.wayBack ? null : agentOf(row, staged?.stage),
-    signer: staged?.stage === 'delivered' ? clean(row.receiverName, 160).replace(NO_SIGNER, '') : '' };
+    signer: staged?.stage === 'delivered' ? clean(row.receiverName, 160) : '' };
 }
 
 /** The order's sender and recipient by name, and the destination's PIN code and town on one line. */

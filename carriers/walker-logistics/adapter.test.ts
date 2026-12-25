@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { parseWalkerLogistics } from './parser.js';
 
@@ -16,7 +17,7 @@ describe('Walker Logistics Tempo reply', () => {
     expect(result.events?.[1]).toMatchObject({ stage: 'out_for_delivery', location: 'Mangere, Auckland' });
   });
 
-  it('names who signed for a delivered consignment, and nobody for a failed delivery or a stock word', () => {
+  it('names who signed for a delivered consignment, and nobody for a failed delivery', () => {
     // The signature is invented: the public sample's reply names a person.
     const found = fixture('found') as { eventResults: Record<string, unknown>[] };
     const read = (changes: Record<string, unknown>) => parseWalkerLogistics(
@@ -25,7 +26,7 @@ describe('Walker Logistics Tempo reply', () => {
     expect(result.signed_by).toBe('Sample Signer');
     expect(viewerText(result)).not.toContain('Sample Signer');
     expect(read({ eventOutcomeId: 2, eventOutcome: 'Failed', reasonName: 'No One Home' })).not.toHaveProperty('signed_by');
-    expect(read({ signatureName: 'Customer' })).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(read({ signatureName: 'Customer' })).signed_by).toBe('Recipient');
   });
 
   it('reads a delivery that did not succeed by its words, and never as a delivery', () => {

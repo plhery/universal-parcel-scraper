@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
@@ -54,7 +55,7 @@ it('names who signed from the box under the banner, once the job is delivered', 
   expect(signed(recent.replace('<p class="mb-0">Delivered</p>', '<p class="mb-0">Transport arrived on</p>'))).not.toHaveProperty('signed_by');
   expect(parseTracking(recent, '620X43658402')).not.toHaveProperty('signed_by');
   const customer = parseTracking(recent.replace('<ul', '<div><p>Signed by: Customer</p></div><ul'), '620X43658402');
-  expect(customer).not.toHaveProperty('signed_by');
+  expect(normalizeCarrierResult(customer).signed_by).toBe('Recipient');
 });
 
 it("gives the destination's town and country", () => {

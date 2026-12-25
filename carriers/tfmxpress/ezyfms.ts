@@ -63,8 +63,6 @@ const CLOCK = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):([0-5]\d):([0-5]\d) ([AP
 const ETA = /\bETA Date:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\b/i;
 // The notice the page gives in place of a consignment it does not know.
 const NOT_FOUND = 'the tracking information is not available.';
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const MAX_ROWS = 200;
 
 /** The tenant's tracker, where its form posts. */
@@ -169,7 +167,7 @@ export function parseEzyFms(tenant: EzyFmsTenant, html: string, raw: string): Ca
   let index = lead ? events.indexOf(lead) : -1;
   while (stage === 'delivered' && events[index + 1]?.stage === 'delivered') index += 1;
   const delivered = stage === 'delivered' ? events[index] : undefined;
-  const signer = delivered && !NOBODY.test(signers[index]!) ? signers[index] : '';
+  const signer = delivered ? signers[index] : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),

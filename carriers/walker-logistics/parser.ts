@@ -16,8 +16,6 @@ const stages = new Map<string, Stage>([
 ]);
 // The sender's side: a pickup or manifest that did not succeed is no attempt to deliver.
 const SENDER_STEPS = new Set(['Manifested', 'Pickup']);
-// A word for whoever took the parcel names nobody.
-const NO_NAME = /^(?:customer|consignee|recipient|receiver)$/i;
 
 /**
  * A scan's stage: the map for a successful step, else the shared wording rules on the whole
@@ -73,7 +71,7 @@ export function parseWalkerLogistics(payload: unknown, number: string): CarrierR
     last_update: latest.time,
     expected_delivery: null,
     ...(latest.stage === 'delivered' ? { delivered_at: latest.time } : {}),
-    ...(signer && !NO_NAME.test(signer) ? { signed_by: signer } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

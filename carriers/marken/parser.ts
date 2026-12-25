@@ -12,8 +12,6 @@ export const referencePattern = /^[A-Z0-9]{6,20}$/;
 
 // Who signed, after a scan's own words: "Delivered, signed by Sample Person".
 const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b\s*:?\s*(\S.*?)[.\s]*$/i;
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 
 function clockOf(value: string): string | undefined {
   const parsed = DateTime.fromFormat(value.replace(/\bSEPT\b/i, 'SEP'), "yyyy MMM d 'AT' HH:mm", {
@@ -89,8 +87,7 @@ export function parseTracking(html: string, reference: string): CarrierResult {
   // The page gives the signer in a box of its own under the banner, or in the banner.
   const signature = panel.children('div').toArray().slice(1).map(box => clean($(box).text(), 170))
     .find(text => /^signed by\b/i.test(text)) ?? rawStatus;
-  const named = stage === 'delivered' && !holdsCollectionCode(signature) ? SIGNER.exec(signature)?.[1] : undefined;
-  const signer = named && !NOBODY.test(named) ? named : undefined;
+  const signer = stage === 'delivered' && !holdsCollectionCode(signature) ? SIGNER.exec(signature)?.[1] : undefined;
   const due = clockOf(values.get('Scheduled Delivery Date') ?? '')?.slice(0, 10);
   const reached = [current, ...events].map(event => event.local_time?.slice(0, 10) ?? '').sort().at(-1) ?? '';
   const awaited = due && due >= reached && !['delivered', 'returned', 'ready_for_pickup'].includes(stage ?? '');

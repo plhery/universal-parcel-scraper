@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FOUR_A_LOOKUP } from './adapter.js';
@@ -71,7 +72,7 @@ describe('4A Express replies', () => {
     const result = parseFourA(JSON.parse(DELIVERED), SAMPLE);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'SHIPMENT DELIVERED',
-      last_update: null, last_update_local: '2024-01-05T12:25:59', expected_delivery: null,
+      last_update: null, last_update_local: '2024-01-05T12:25:59', expected_delivery: null, signed_by: 'RECIPIENT',
       events: [
         { local_time: '2024-01-05T12:25:59', description: 'SHIPMENT DELIVERED', location: 'LARNACA', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2024-01-05T08:14:19', description: 'OUT FOR DELIVERY', location: 'LARNACA', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -88,7 +89,8 @@ describe('4A Express replies', () => {
     const received = read(/Received By:RECIPIENT/g, 'Received By: MARLA TESTCASE ');
     expect(received.signed_by).toBe('MARLA TESTCASE');
     expect(viewerText(received)).not.toMatch(/MARLA|Received By/i);
-    for (const blank of ['', 'CUSTOMER', '-']) expect(read(/Received By:RECIPIENT/g, `Received By:${blank}`), blank).not.toHaveProperty('signed_by');
+    for (const blank of ['', '-']) expect(read(/Received By:RECIPIENT/g, `Received By:${blank}`), blank).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(read(/Received By:RECIPIENT/g, 'Received By:CUSTOMER')).signed_by).toBe('Recipient');
     const waiting = parseFourA(JSON.parse(withGrid(grid(DELIVERED).d.TrackingGrid.replace(/Received By:RECIPIENT/g, 'Received By:MARLA TESTCASE')
       .replace('>SHIPMENT DELIVERED<', '>OUT FOR DELIVERY<'))), SAMPLE);
     expect(waiting).not.toHaveProperty('signed_by');

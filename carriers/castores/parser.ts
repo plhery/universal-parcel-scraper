@@ -30,8 +30,6 @@ const NOT_FOUND = /^(?:las guias|el talon) (\S+) ingresad[oa]s? no existen? en l
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|403 Forbidden)|_cf_chl_opt|cf-turnstile|requested URL was rejected|Incapsula incident|_Incapsula_Resource|AwsWafIntegration/i;
 // Who took the freight, under the recipient: "Recibio: …".
 const RECEIVED_BY = /^recibi[oó]\s*:\s*(.*)$/i;
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:(?:el|la) )?(?:mism[oa]|titular|cliente|destinatari[oa]|recepci[oó]n)$/iu;
 const MAX_ROWS = 500;
 
 /** A Castores talón: eleven digits. Anything else, the guía included, is not what the tracker takes. */
@@ -181,7 +179,7 @@ export function parseCastores(html: string, rawNumber: string): CarrierResult {
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient.party ? { receiver_name: recipient.party } : {}),
     ...(recipient.town ? { receiver_address: recipient.town } : {}),
-    ...(stage === 'delivered' && recipient.signer && !NOBODY.test(recipient.signer) ? { signed_by: recipient.signer } : {}),
+    ...(stage === 'delivered' && recipient.signer ? { signed_by: recipient.signer } : {}),
     events,
   };
 }

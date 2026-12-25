@@ -11,8 +11,6 @@ export const provider = 'biz-courier';
 
 // The delivery station's name, for the partners that deliver for BIZ: "<codes> from ACS …", "OMEST SRL".
 const PARTNERS: ReadonlyArray<readonly [RegExp, string]> = [[/\bfrom ACS\b/, 'acs-courier'], [/^OMEST\b/, 'omest']];
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const PARTNER_NUMBER = /^(?=.*\d)[A-Z0-9-]{6,30}$/;
 
 export function parseTracking(html: string, number: string): CarrierResult {
@@ -65,7 +63,7 @@ export function parseTracking(html: string, number: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: newest.time,
     ...(PARTNER_NUMBER.test(onward) && onward !== number ? { ...(partner ? { delivery_carrier: partner } : {}), delivery_tracking_number: onward } : {}),
-    ...(stage === 'delivered' && signer && !NOBODY.test(signer) ? { signed_by: signer } : {}),
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     events: [...(useSummary ? [newest] : []), ...scans.map(row => row.event)],
   };
 }

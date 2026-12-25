@@ -10,8 +10,6 @@ const provider = 'velocity-express-in';
 
 // Who signed, after a scan's own words: "Delivered, signed by Sample Person".
 const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b\s*:?\s*(\S.*?)[.\s]*$/i;
-// A stock word in the signer's place. "Self" stays: it says that the recipient took the parcel in person.
-const NO_SIGNER = /^(?:consignee|customer|recipient|receiver)$/i;
 
 export function parseTracking(body: string, number: string, httpStatus: number): CarrierResult {
   let reply: unknown;
@@ -61,7 +59,7 @@ export function parseTracking(body: string, number: string, httpStatus: number):
   const newest = events[0];
   if (!newest) throw new NoHistoryError(provider);
   const stage = stageOf(newest.provider_code!);
-  const signer = stage === 'delivered' ? SIGNER.exec(newest.description!)?.[1] ?? receivers.get(newest)?.replace(NO_SIGNER, '') : undefined;
+  const signer = stage === 'delivered' ? SIGNER.exec(newest.description!)?.[1] ?? receivers.get(newest) : undefined;
   const receiver = clean(shipment.Consignee, 200);
   // The PIN code of the delivery; the reply names no street or town beside it.
   const pin = cleanScalar(shipment.Pincode, 20);

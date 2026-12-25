@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SHREE_MARUTI_API, ShreeMarutiTracker } from './adapter.js';
@@ -96,7 +97,7 @@ describe('Shree Maruti HTTP adapter', () => {
     expect(result).toMatchObject({ signed_by: 'SAMPLE NEIGHBOUR' });
     expect(viewerText(result)).not.toContain('SAMPLE NEIGHBOUR');
     expect(received('Self')).toMatchObject({ signed_by: 'Self' });
-    expect(received('Consignee')).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(received('Customer')).signed_by).toBe('Recipient');
     // Another row's name, or that of a parcel taken back by its sender, is no signer.
     expect(received('SAMPLE NEIGHBOUR', 3)).not.toHaveProperty('signed_by');
     expect(received('SAMPLE SENDER', 2, 'rto_delivered')).not.toHaveProperty('signed_by');

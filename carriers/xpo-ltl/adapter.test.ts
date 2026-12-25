@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -105,9 +106,10 @@ describe('XPO HTTP adapter', () => {
     expect(result).toMatchObject({ signed_by: 'Avery Invented', receiver_name: 'Jane Placeholder', sender_name: 'Synthetic Supply Co' });
     expect(viewerText(result)).not.toContain('Avery');
     expect(read('Avery -<br>signed on Nov 19, 2026 at 12:05 PM').signed_by).toBe('Avery');
-    for (const cell of ['', '<br>signed on Nov 19, 2026 at 12:05 PM', '-<br>signed on Nov 19, 2026 at 12:05 PM', 'Customer<br>signed on Nov 19, 2026 at 12:05 PM']) {
+    for (const cell of ['', '<br>signed on Nov 19, 2026 at 12:05 PM', '-<br>signed on Nov 19, 2026 at 12:05 PM']) {
       expect(read(cell)).not.toHaveProperty('signed_by');
     }
+    expect(normalizeCarrierResult(read('Customer<br>signed on Nov 19, 2026 at 12:05 PM')).signed_by).toBe('Recipient');
     expect(xpoLtlResult(parseXpoLtlSummary(signed('in-transit', 'Avery Invented<br>signed on Mar 4, 2026 at 9:05 AM'), MOVING), null))
       .not.toHaveProperty('signed_by');
   });

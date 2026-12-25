@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TFMXPRESS_TRACKER } from './adapter.js';
@@ -107,7 +108,9 @@ describe('TFMXpress pages', () => {
       row('04/01/2025 09:30:01 AM', 'POD REGISTERED', 'BRISBANE'));
     expect(delivered.signed_by).toBe('MARLA TESTCASE');
     expect(viewerText(delivered)).not.toMatch(/TESTCASE|SHIPPING/);
-    for (const name of ['', 'Customer']) expect(signed(row('04/01/2025 09:30:00 AM', 'DELIVERED', 'BRISBANE', signature(name)))).not.toHaveProperty('signed_by');
+    const bare = (name: string) => normalizeCarrierResult(signed(row('04/01/2025 09:30:00 AM', 'DELIVERED', 'BRISBANE', signature(name))));
+    expect(bare('')).not.toHaveProperty('signed_by');
+    expect(bare('Customer').signed_by).toBe('Recipient');
     expect(signed(row('04/01/2025 09:30:00 AM', 'DELIVERED', 'BRISBANE'))).not.toHaveProperty('signed_by');
     expect(signed(row('04/01/2025 09:30:00 AM', 'LOAD FOR DELIVERY', 'BRISBANE', signature('MARLA TESTCASE')))).not.toHaveProperty('signed_by');
   });

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -88,9 +89,10 @@ describe('Copa Courier HTTP adapter', () => {
       expect(result.signed_by, written).toBe('SAMPLE RECIPIENT NAME');
       expect(viewerText(result)).not.toContain('SAMPLE RECIPIENT');
     }
-    for (const written of ['', '00000000000', 'con CI 00000000000', 'EL TITULAR con CI 00000000000']) {
+    for (const written of ['', '00000000000', 'con CI 00000000000']) {
       expect(parseCopaCourier(changed('delivered', detail, written), DELIVERED), written).not.toHaveProperty('signed_by');
     }
+    expect(normalizeCarrierResult(parseCopaCourier(changed('delivered', detail, 'EL TITULAR con CI 00000000000'), DELIVERED)).signed_by).toBe('Recipient');
     const later = changed('delivered', '17-feb.-2026 11:35</label>\n                                               <label class=\'etiq hitodescripcion\'>EN VEH', '18-feb.-2026 11:35</label><label class=\'etiq hitodescripcion\'>EN VEH');
     expect(parseCopaCourier(later, DELIVERED)).not.toHaveProperty('signed_by');
   });

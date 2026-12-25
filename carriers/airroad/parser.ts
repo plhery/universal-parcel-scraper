@@ -23,8 +23,6 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.
 const DAY = /^(\d{4})-(\d{2})-(\d{2})(?:T[\d:.]{0,20})?$/;
 // The lookup's answer for a number it does not know names that number.
 const NOT_FOUND = /^(\S{1,64}) not found\.$/;
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 
 /** A consignment number for Quick Track, which matches it whole and in capitals, as its page sends it. */
 export function normalizeAirroadNumber(raw: string): string {
@@ -87,7 +85,7 @@ export function parseAirroad(payload: unknown, rawNumber: string): CarrierResult
   if (!text) throw new NoHistoryError(PROVIDER, 'AirRoad lists the consignment without a status', { reason: 'listed' });
   // The page shows a delivered consignment's status text after "Delivered to:"; a status is no name.
   const taken = clean(row.statusText, 80);
-  const taker = delivered && /\p{L}/u.test(taken) && !NOBODY.test(taken) && !airroadStage(taken) ? taken : '';
+  const taker = delivered && /\p{L}/u.test(taken) && !airroadStage(taken) ? taken : '';
   const local = wallClock(row.statusDate) ?? invalid('AirRoad returned a status without its time');
   const staged = airroadStage(text);
   const depot = delivered ? undefined : airroadDepot(text);

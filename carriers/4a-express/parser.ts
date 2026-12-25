@@ -30,8 +30,6 @@ const WALL_CLOCK = /^(\d{2})-([A-Z]{3})-(\d{4}) ([01]\d|2[0-3]):([0-5]\d):([0-5]
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 // The delivery summary under the history: "Received By:" and the signer's name.
 const RECEIVED_BY = /\bReceived By\s*:([^<]{1,120})</i;
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const MAX_ROWS = 200;
 
 /** A number for 4A Express's tracker: letters and digits with at least one digit, in capitals. */
@@ -120,7 +118,7 @@ export function parseFourA(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
-    ...(/\p{L}/u.test(signer) && !NOBODY.test(signer) ? { signed_by: signer } : {}),
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     events,
   };
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -60,7 +61,7 @@ describe('Castores tracking adapter', () => {
     const bare = parseCastores(page('delivered').replace('<p>DESTINATARIO INVENTADO</p>', '<p></p>').replace('Recibio: PERSONA INVENTADA', 'Recibio: ')
       .replace('<p>REMITENTE DE MUESTRA SA DE CV</p>', '').replace('</small>PUERTO FICTICIO, SIN.', '</small>'), DELIVERED);
     for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(bare).not.toHaveProperty(field);
-    expect(parseCastores(page('delivered').replace('Recibio: PERSONA INVENTADA', 'Recibio: EL MISMO'), DELIVERED)).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(parseCastores(page('delivered').replace('Recibio: PERSONA INVENTADA', 'Recibio: EL MISMO'), DELIVERED)).signed_by).toBe('Recipient');
     // A list oldest first is turned round, and a row the page repeats appears once.
     const body = page('delivered');
     const list = /<ul>\s*(<li[\s\S]*?<\/li>)\s*<\/ul>/.exec(body)![1]!;

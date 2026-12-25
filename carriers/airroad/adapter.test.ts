@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AIRROAD_LOOKUP } from './adapter.js';
@@ -87,9 +88,10 @@ describe('AirRoad replies', () => {
     const delivered = parseAirroad([row({ statusText: 'A. SYNTHETIC RECEIVER', delivered: true, statusDate: '2026-04-21T12:20:00' })], SAMPLE);
     expect(delivered).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered', signed_by: 'A. SYNTHETIC RECEIVER' });
     expect(viewerText(delivered)).not.toMatch(/SYNTHETIC|RECEIVER/);
-    for (const statusText of [null, '', 7, {}, 'Delivered', 'Customer', '-']) {
+    for (const statusText of [null, '', 7, {}, 'Delivered', '-']) {
       expect(parseAirroad([row({ statusText, delivered: true })], SAMPLE), String(statusText)).not.toHaveProperty('signed_by');
     }
+    expect(normalizeCarrierResult(parseAirroad([row({ statusText: 'Customer', delivered: true })], SAMPLE)).signed_by).toBe('Recipient');
     expect(parseAirroad([row({ statusText: 'A. SYNTHETIC RECEIVER' })], SAMPLE)).not.toHaveProperty('signed_by');
   });
 

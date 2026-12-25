@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
@@ -64,7 +65,8 @@ describe('MRL Global HTTP adapter', () => {
     expect(viewerText(result)).not.toContain('SAMPLE SIGNER');
     // A dash is nobody, and a consignment that is not delivered has no signer.
     const signed = (name: string) => fixture('delivered').replaceAll('</strong> SAMPLE SIGNER', `</strong> ${name}`);
-    for (const name of ['-', 'Self']) expect(parseMrl(signed(name), DELIVERED)).not.toHaveProperty('signed_by');
+    expect(parseMrl(signed('-'), DELIVERED)).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(parseMrl(signed('Client'), DELIVERED)).signed_by).toBe('Recipient');
     expect(parseMrl(fixture('delivered').replaceAll('Confirmation of Delivery', 'Other Scan'), DELIVERED)).not.toHaveProperty('signed_by');
     for (const field of ['summary_only', 'history_truncated', 'delivered_at', 'receiver_name', 'pickup_point', 'weight_kg']) {
       expect(result).not.toHaveProperty(field);

@@ -61,14 +61,12 @@ function labelOf(text: string): { description: string; location: string } {
   return depot ? { description: depot[1]!, location: clean(depot[2], 80) } : { description: label, location: '' };
 }
 
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 
 /** Who signed, as the consignment's box names them; the page writes a dash for nobody. */
 function signerOf($: CheerioAPI): string {
   const label = $('.consignment_box strong').toArray().find((element) => /^Signed By:?$/i.test(clean($(element).text(), 40)));
   const name = label?.nextSibling?.nodeType === 3 ? clean($(label.nextSibling).text(), 120) : '';
-  return /\p{L}/u.test(name) && !NOBODY.test(name) ? name : '';
+  return /\p{L}/u.test(name) ? name : '';
 }
 
 /** The consignment number the page heads its answer with. */

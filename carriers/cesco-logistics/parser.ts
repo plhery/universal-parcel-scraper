@@ -8,8 +8,6 @@ import { cescoStage } from './status.js';
 
 const carrier = 'cesco-logistics';
 const RECEIVED_BY = /^STATUS DELIVERED TO (.+)$/i;
-// Words for whoever took it, which name nobody.
-const NOBODY = /^(?:the )?(?:self|customer|client|consignee|recipient|receiver|reception)$/i;
 const milestones = [
   ['booking', 'Order booking'],
   ['pickup', 'Order pickup'],
@@ -72,6 +70,6 @@ export function parseTracking(html: string, number: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'explicit_mapping' }),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time,
-    expected_delivery: null, ...(stage === 'delivered' && signer && !NOBODY.test(signer) && { signed_by: signer }), events,
+    expected_delivery: null, ...(stage === 'delivered' && signer && { signed_by: signer }), events,
   };
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NotFoundError } from '../../core/errors/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
@@ -33,7 +34,7 @@ describe('BIZ Courier Track iT', () => {
     expect(other).toMatchObject({ delivery_tracking_number: '000000001' });
     expect(other).not.toHaveProperty('delivery_carrier');
     expect(other).not.toHaveProperty('signed_by');
-    expect(parseTracking(cells('', 'Recipient', ''), 'SWS43517108')).not.toHaveProperty('signed_by');
+    expect(normalizeCarrierResult(parseTracking(cells('', 'the customer', ''), 'SWS43517108')).signed_by).toBe('Recipient');
   });
 
   it('names no partner without a number of its own, and no signer before the delivery', () => {
