@@ -27,8 +27,8 @@ No account, cookie or browser is needed.
   warehouse's town are on China's clock, and Hong Kong's on Hong Kong's. The partners' rows name a town and its
   province and are on that province's clock, and the airport rows naming Toronto or Vancouver on that city's. Rows naming only
   Canada are written on either clock (a flight's booking from China on China's) and keep their wall clock alone. The
-  border's approval of the parcel's data (CBSA) names only Canada and comes before the landing: it is dated on the clock of
-  the city the parcel lands in, once a later row names it.
+  border's approval of the parcel's data (CBSA) names only Canada and comes before the landing, often before the flight: it
+  is given no place, and is dated on the clock of the city the parcel lands in, once a later row names it.
 - Data rows name no place. JiaYou's own ("Parcel data received") is on China's clock. A partner's notice comes seconds
   after a row of JiaYou's, so the clock that puts it there is its own: China's, UTC or a Canadian province's. Away from
   such a row, a notice in UniUni's or Neighbour Express's own wording is on UTC, the instant UniUni's tracker gives it;

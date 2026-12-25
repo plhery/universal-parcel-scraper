@@ -154,11 +154,13 @@ function eventsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {
     const description = clean(row.pathInfo, 300);
     if (!description) continue;
     const place = clean(row.pathLocation, 120);
-    const location = place && !NO_PLACE.test(place) ? place : '';
-    const key = JSON.stringify([local, location, description]);
+    const named = place && !NO_PLACE.test(place) ? place : '';
+    // The border's office, not the parcel's place: it is still abroad.
+    const location = BORDER_DATA.test(description) ? '' : named;
+    const key = JSON.stringify([local, named, description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const clock = clockOf(location, description);
+    const clock = clockOf(named, description);
     // A row dated after the lookup on every clock of the line, China's being the earliest, is left out.
     const instant = isoTime(local, clock?.zone ?? CHINA)!;
     if (instant.timestamp > readAt + CLOCK_SKEW_MS) continue;
@@ -202,9 +204,9 @@ function deliveryCarrier(events: readonly CarrierEvent[]): Pick<CarrierResult, '
   return partner(alerted.size === 1 ? [...alerted][0] : undefined);
 }
 
-/** Canada, where all of JiaYou's parcels go, once a row of this one names a place there or a Canadian partner is known. */
+/** Canada, where all of JiaYou's parcels go, once a row of this one names a place or the border there, or a Canadian partner is known. */
 function destination(events: readonly CarrierEvent[], partner: CarrierResult['delivery_carrier']): Pick<CarrierResult, 'destination_country'> {
-  const named = events.some(({ location = '' }) => /\bCanada\b|^(?:Toronto|Vancouver)$/i.test(location) || PROVINCE.test(location));
+  const named = events.some(({ location = '', description }) => BORDER_DATA.test(description!) || /\bCanada\b|^(?:Toronto|Vancouver)$/i.test(location) || PROVINCE.test(location));
   return partner || named ? { destination_country: 'CA' } : {};
 }
 
