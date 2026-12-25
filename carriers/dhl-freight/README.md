@@ -33,7 +33,8 @@ Tracked through ActiveTracing's own search.
   stay `local_time`.
 - Terminals are written `DE-KOBLENZ`; the adapter turns them into `KOBLENZ, DE`. The
   out-for-delivery and delivery rows name no terminal. A consignment booked at the company
-  itself, `SE-DHL FREIGHT (SWEDEN)`, keeps only the country.
+  itself, `SE-DHL FREIGHT (SWEDEN)`, keeps only the country, as does a terminal that is the
+  country's own name, `DE-TYSKLAND`.
 - The page shows no status codes, so the sentence stages a row. `Out for Collection` means a
   driver is on the way to the shipper and stays registered.
 - `Receiver notified` can announce a delivery or say a parcel waits to be collected. On a Service

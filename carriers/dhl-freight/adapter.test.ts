@@ -86,6 +86,11 @@ describe('DHL Freight HTTP adapter', () => {
     expect(result.events!.map((event) => event.location)).toEqual(['PROVSTAD, SE', 'SE']);
   });
 
+  it('keeps only the country of a terminal that is the country’s own name', () => {
+    const place = (terminal: string) => parse(withRows(row('Received at terminal', terminal, '02.03.2026 17:40')), DELIVERED).events![0]!.location;
+    expect(['DE-TYSKLAND', 'NL-HOLLAND', 'BE-BELGIUM', 'SE-PROVSTAD'].map(place)).toEqual(['DE', 'NL', 'BE', 'PROVSTAD, SE']);
+  });
+
   it('names the shipment by its order code, with its packages when the page lists as many as it counts', () => {
     expect(parse(fixture('delivered'), '900000001')).toMatchObject({ shipment_number: 'SMPDL0000001',
       piece_numbers: ['JND00000000000000017', 'JND00000000000000024'] });

@@ -28,6 +28,10 @@ const DAY = /^(\d{2})\.(\d{2})\.(\d{4})(?: (\d{2}):(\d{2}))?$/;
 const TERMINAL = /^([A-Z]{2})-(\S.*)$/;
 // The company itself where a consignment is booked, as `SE-DHL FREIGHT (SWEDEN)`: only its country is a place.
 const COMPANY = /^DHL FREIGHT\b/i;
+// The country's own name where a terminal belongs, in Swedish as on the Swedish pages: `DE-TYSKLAND`, `NL-HOLLAND`.
+const SWEDISH_REGIONS = new Intl.DisplayNames(['sv'], { type: 'region' });
+const namesCountry = (town: string, code: string): boolean => countryCode(town) === code
+  || town.toLowerCase() === SWEDISH_REGIONS.of(code)?.toLowerCase() || (code === 'NL' && /^holland$/i.test(town));
 // The consignee's place is its country's code and its town, as `DE - KOBLENZ`.
 const PLACE = /^([A-Z]{2}) - \S/;
 // English weights group thousands with commas: `1,112`.
@@ -106,11 +110,12 @@ function clockOf(text: string): string {
   return hour === undefined ? parsed.toFormat('yyyy-MM-dd') : parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** A terminal as `KOBLENZ, DE`, or the country of the company's booking office; a row for a delivery names none. */
+/** A terminal as `KOBLENZ, DE`, or the country alone when it names that or the company's booking office; a row for a delivery names none. */
 function locationOf(text: string): string | undefined {
   const terminal = TERMINAL.exec(text);
-  if (terminal && countryCode(terminal[1])) return COMPANY.test(terminal[2]!) ? terminal[1] : `${terminal[2]!.trim()}, ${terminal[1]}`;
-  return text || undefined;
+  if (!terminal || !countryCode(terminal[1])) return text || undefined;
+  const [code, town] = [terminal[1]!, terminal[2]!.trim()];
+  return COMPANY.test(town) || namesCountry(town, code) ? code : `${town}, ${code}`;
 }
 
 // A parcel for a DHL Service Point ("DHL Servicepoint Domestic"), which its receiver collects there.
