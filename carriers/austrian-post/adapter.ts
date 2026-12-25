@@ -4,6 +4,7 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
@@ -294,7 +295,7 @@ export class AustrianPostTracker {
     const parcel = isRecord(payload) && isRecord(payload.data) && isRecord(payload.data.einzelsendung) ? payload.data.einzelsendung : {};
     const key = clean(parcel.branchkey, 32);
     const waited = result.current_stage === 'ready_for_pickup'
-      || (result.current_stage === 'delivered' && result.events?.some((event) => event.stage === 'ready_for_pickup'));
+      || (result.current_stage === 'delivered' && lastMovement(result.events ?? []) === 'ready_for_pickup');
     if (!BRANCH_KEY.test(key) || !waited || leftMs < 500) return null;
     try {
       const { bytes } = await fetchBounded(BRANCHES, {

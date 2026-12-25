@@ -445,6 +445,17 @@ describe('Austrian Post public tracking', () => {
       expect(austrianPostBranch({ data: { branch: null } }, KEY)).toBeNull();
     });
 
+    it('is not asked for a parcel delivered on another round after it waited there', async () => {
+      const payload = waiting('ZU');
+      payload.data.einzelsendung.sendungsEvents.splice(2, 0,
+        { timestamp: '2026-12-10T07:20:00.000+00:00', status: 'AZT', reasontypecode: 'AT', trackingDesc: 'Sendung in Zustellung', eventPlaceName: 'PLZ 0000', eventcountry: 'AT' });
+      const fetcher = answers(payload, branch);
+      const result = await new AustrianPostTracker({ fetcher }).fetch(NUMBER);
+      expect(result).toMatchObject({ current_stage: 'delivered' });
+      expect(result).not.toHaveProperty('pickup_point');
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    });
+
     it('is not asked for a parcel that never waited there', async () => {
       const payload = fixture();
       payload.data.einzelsendung.branchkey = KEY;
