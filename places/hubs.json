@@ -174,6 +174,8 @@
   { "country": "UY", "carriers": ["correo-uruguayo"], "names": ["Chuy"], "town": "Chuy", "latitude": -33.694, "longitude": -53.456, "source": "https://www.openstreetmap.org/relation/2608352" },
   { "country": "SG", "carriers": ["spx-sg"], "names": ["Pandan"], "town": "Singapore", "latitude": 1.309, "longitude": 103.755, "source": "https://www.openstreetmap.org/way/465236882" },
   { "country": "KR", "carriers": ["korea-post"], "names": ["Paltan"], "town": "Paltan", "latitude": 37.15, "longitude": 126.886, "source": "https://www.openstreetmap.org/node/415156190" },
+  { "country": "KR", "carriers": ["korea-post"], "names": ["동서울물류센터"], "town": "Seoul", "latitude": 37.536, "longitude": 127.086, "source": "https://www.openstreetmap.org/way/174699385" },
+  { "country": "KR", "carriers": ["korea-post"], "names": ["부평물류센터"], "town": "Incheon", "latitude": 37.507, "longitude": 126.722, "source": "https://www.openstreetmap.org/relation/2503127" },
   { "country": "CH", "carriers": ["swiss-post"], "names": ["Marin-Centre"], "town": "Marin-Epagnier", "latitude": 47.012, "longitude": 7.008, "source": "https://www.openstreetmap.org/way/86127459" },
   { "country": "SE", "carriers": ["postnord", "sxw-express"], "names": ["Malm Brevterminal", "Malmö Brevterminal"], "town": "Malmö", "latitude": 55.605, "longitude": 13, "source": "https://www.openstreetmap.org/relation/10663667" },
   { "country": "ES", "carriers": ["mondial-relay"], "names": ["Palau - solità i Plegamans"], "town": "Palau-solità i Plegamans", "latitude": 41.588, "longitude": 2.179, "source": "https://www.openstreetmap.org/relation/341789" },
