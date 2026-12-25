@@ -768,6 +768,9 @@ describe('Canada Post scan vocabulary', () => {
     const collected = normalizeCarrierResult(parse(p, MOVING_NUMBER));
     expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'EXAMPLE PHARMACY\nEXAMPLE CITY, ON' });
     expect(collected.pickup_deadline ?? null).toBeNull();
+    // Sent on from there, then delivered without a scan of the round.
+    p.events.splice(1, 0, scan('0100', 'Item processed', '2026-03-23'));
+    expect(normalizeCarrierResult(parse(p, MOVING_NUMBER))).not.toHaveProperty('pickup_point');
   });
 
   it('keeps the estimate after a customs release and a delay in transport, which are movement', () => {
@@ -786,5 +789,12 @@ describe('Canada Post scan vocabulary', () => {
     expect(parse(p).sender_name).toBe('Example Shop Ltd');
     p.custNm = 'EXA*** SHOP'; expect(parse(p)).not.toHaveProperty('sender_name');
     p.custNm = 42; expect(parse(p)).not.toHaveProperty('sender_name');
+    p.custNm = 'Adresse de Retour'; expect(parse(p)).not.toHaveProperty('sender_name');
+  });
+
+  it('names no sender on a return label, whose account the parcel goes back to', () => {
+    const p = delivered(); p.custNm = 'Example Shop Ltd';
+    p.events.push(scan('3002', 'Electronic information submitted by shipper', '2026-03-01'));
+    expect(parse(p).sender_name).toBeNull();
   });
 });

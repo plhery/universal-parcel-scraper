@@ -266,6 +266,11 @@ function recipientAddress(payload: JsonObject, postCd: string): string {
   return [/^\p{L}[^,]+, ?[A-Z]{2}/u.test(town) ? town : '', postCd].filter(Boolean).join(', ');
 }
 
+/** The scans of a return label: the tracking page then names whom the parcel returns to, and no sender. */
+const RETURN_LABEL = new Set(['1303', '3002']);
+/** "Return address", the heading of an account nobody named. */
+const NO_ACCOUNT = /^(?:adresse de retour|return address)$/i;
+
 /** The post office a scan says the parcel waits at, then its place. */
 function postOffice(row: Row | undefined): string | null {
   return row?.office ? [row.office, row.event.location].filter(Boolean).join('\n') : null;
@@ -421,7 +426,9 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     ? deliveryWindow(payload.expectedDlvryWindow, expected, deliveryZone(rows), latest.event.time ? Date.parse(latest.event.time) : null)
     : null;
   // The tracking page labels this "Sender": the business account that shipped the parcel.
-  const sender = typeof payload.custNm === 'string' && !payload.custNm.includes('*') ? clean(payload.custNm, 160) : '';
+  // On a return label it names nobody as the sender: the parcel goes back to that account.
+  const returnLabel = rows.some(row => RETURN_LABEL.has(row.event.provider_code!));
+  const sender = typeof payload.custNm === 'string' && !payload.custNm.includes('*') && !NO_ACCOUNT.test(payload.custNm.trim()) ? clean(payload.custNm, 160) : '';
   // The page's "Service type", in English.
   const service = clean(payload.productNmEn, 80);
   // The signature row beside the delivery scan names who signed.
@@ -430,8 +437,10 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   const shipTo = isRecord(payload.shipToAddr) ? payload.shipToAddr : {};
   const destination = destinationCountry(payload, rows);
   const waiting = rows.find(row => row.event.stage === 'ready_for_pickup');
+  // The office of the current wait: a parcel sent on from it, or out on another round, left it.
+  const later = rows.findIndex(row => row.event.stage && !['ready_for_pickup', 'delivered', 'exception'].includes(row.event.stage));
   const office = current === 'ready_for_pickup' || current === 'delivered'
-    ? postOffice(rows.find(row => row.event.stage === 'ready_for_pickup' && row.office)) : null;
+    ? postOffice(rows.slice(0, later < 0 ? undefined : later).find(row => row.event.stage === 'ready_for_pickup' && row.office)) : null;
   const receiver = person(shipTo.name), address = currentReturn ? '' : recipientAddress(payload, postcode(shipTo.postCd));
   return { status: current ? statusForStage(current) : 'unknown', ...(current ? { current_stage: current } : {}),
     last_status_text: snapshot === 'return' ? 'Return to sender' : current === 'delivered' ? (snapshot ? 'Delivered' : delivery?.event.description ?? 'Delivered')
@@ -439,7 +448,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     last_update: snapshot ? null : latest.event.time ?? null,
     ...(!snapshot && latest.event.local_time ? { last_update_local: latest.event.local_time } : {}),
     expected_delivery: window?.expected_delivery ?? expected,
-    ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}), ...(deliveredAt ? { delivered_at: deliveredAt } : {}), ...(sender ? { sender_name: sender } : {}),
+    ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}), ...(deliveredAt ? { delivered_at: deliveredAt } : {}), ...(returnLabel ? { sender_name: null } : sender ? { sender_name: sender } : {}),
     ...(service ? { service_name: service } : {}), ...(destination ? { destination_country: destination } : {}),
     ...(office ? { pickup_point: office } : {}), ...collectByDay(current ?? undefined, lastDay(waiting)),
     ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
