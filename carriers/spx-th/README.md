@@ -36,7 +36,8 @@ networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian networks.
   a return's way back are kept: no row the page shows stands for them, and a return's first
   shown row comes days after the parcel turned back.
 - Scans keep the place the reply gives, except the line-haul end, which names the place the truck
-  left. Only scans at SPX's warehouses, forwarders, ports, hubs and sorting centres keep its
+  left. A station or a sorting centre is told by its district, which the station's name or the
+  scan's line gives, not by SPX's code. Only scans at SPX's warehouses, forwarders, ports, hubs and sorting centres keep its
   coordinates: a pickup's or a delivery's are a person's. Facility addresses, references and the
   drivers who collect standalone orders from their senders (`driver_infos`) are not kept. The
   `operator` of a round or a delivery, where the reply gives one, is the courier.

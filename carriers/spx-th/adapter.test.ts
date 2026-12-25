@@ -58,16 +58,34 @@ describe('SPX Express Thailand HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'พัสดุถูกจัดส่งสำเร็จแล้ว',
       delivered_at: '2026-05-18T22:40:00Z' });
     expect(result.events!.map((event) => [event.provider_code, event.location ?? null])).toEqual([
-      ['F980', 'HCTO-A - ตัวอย่าง'], ['F600', 'HCTO-A - ตัวอย่าง'], ['F599', 'HCTO-A - ตัวอย่าง'], ['F510', 'SOCX'],
+      ['F980', 'ตัวอย่าง'], ['F600', 'ตัวอย่าง'], ['F599', 'ตัวอย่าง'], ['F510', 'SOCX'],
       ['F098', 'ร้านตัวอย่าง'], ['F000', null],
     ]);
-    expect(result.events![0]).toEqual({ time: '2026-05-18T22:40:00Z', location: 'HCTO-A - ตัวอย่าง', description: 'พัสดุถูกจัดส่งสำเร็จแล้ว', provider_code: 'F980',
+    expect(result.events![0]).toEqual({ time: '2026-05-18T22:40:00Z', location: 'ตัวอย่าง', description: 'พัสดุถูกจัดส่งสำเร็จแล้ว', provider_code: 'F980',
       stage: 'delivered', stage_source: 'carrier_map' });
     expect(JSON.stringify(result)).not.toMatch(/คนขับ|0800000000|REF-0000|ถนน|"eta|edd/);
     expect(parseSpxTh(fixture('delivered'), DELIVERED_SLS)).toEqual(result);
     // Another SPX number is another order.
     expect(() => parseSpxTh(fixture('delivered'), 'SPXTH26000000009Z'))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'SPX Express Thailand answered for another shipment' }));
+  });
+
+  it('places a scan in the district its line or its station names, not at SPX’s code', () => {
+    const order = fixture('delivered');
+    const row = (code: string) => order.data.sls_tracking_info.records.find((record) => record.tracking_code === code)!;
+    const place = (code: string) => {
+      const event = parseSpxTh(order, DELIVERED).events!.find(({ provider_code }) => provider_code === code)!;
+      return [event.location, event.description];
+    };
+    row('F510').description = 'พัสดุถึงศูนย์คัดแยกสินค้า: SOCXอำเภอตัวอย่าง [SPX Express]';
+    expect(place('F510')).toEqual(['อำเภอตัวอย่าง', 'พัสดุถึงศูนย์คัดแยกสินค้า: SOCXอำเภอตัวอย่าง [SPX Express]']);
+    row('F510').description = 'พัสดุถึงศูนย์คัดแยกสินค้า: SOCXเขตตัวอย่าง [SPX Express]';
+    expect(place('F510')[0]).toBe('เขตตัวอย่าง');
+    expect(place('F599')).toEqual(['ตัวอย่าง', 'พัสดุถึงสาขาปลายทาง: HCTO-A - ตัวอย่าง']);
+    (row('F599').current_location as Row).location_name = 'HCTO - ตัวอย่าง';
+    expect(place('F599')[0]).toBe('ตัวอย่าง');
+    // A partner's shop keeps its name.
+    expect(place('F098')[0]).toBe('ร้านตัวอย่าง');
   });
 
   it('names the courier of an order SPX ships on its own, whose rows give them as the operator', () => {
