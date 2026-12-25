@@ -628,7 +628,8 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   // from an earlier one under a reused number, and leaves the parcel unclaimed.
   const summaryUpdate = newest ? null
     : (delivered ? deliveredAt(shipment.deliveredAt) : null) ?? explicitOffsetTime(shipment.lastScanAt)?.iso ?? null;
-  const estimate = delivered ? null : shipment.estimate;
+  // No delivery to the recipient is planned for a parcel that waits to be collected or goes back.
+  const estimate = delivered || goingBack || stage === 'ready_for_pickup' ? null : shipment.estimate;
   const pickupPoint = stage === 'ready_for_pickup' ? shipment.holdLocation : '';
   const postal = uspsHandoff(shipment.scans, number);
   // A host starts a scan dated by its day alone at midnight on the result's zone, else the catalog's

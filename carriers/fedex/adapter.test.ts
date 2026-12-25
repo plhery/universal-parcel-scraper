@@ -178,7 +178,8 @@ describe('FedEx status vocabulary', () => {
     const scan = (hour: string, statusCD: string, status: string, scanDetails = '') => ({ ...last!, time: `${hour}:00:00`, statusCD, status, scanDetails });
     shipment.scanEventList = [scan('21', 'DP', 'Departed FedEx hub'), scan('20', 'RS', 'Returning package to shipper', 'Shipment refused by recipient'), ...earlier];
     const back = withReturnStates(parseFedExTrackingResponse(payload, IN_TRANSIT_NUMBER));
-    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // The day FedEx planned was the recipient's.
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
     expect(back.events!.slice(0, 2).map(({ description, stage, return_state }) => [description, stage, return_state])).toEqual([
       ['Departed FedEx hub', 'exception', 'under_way'],
       ['Returning package to shipper — Shipment refused by recipient', 'exception', 'under_way'],

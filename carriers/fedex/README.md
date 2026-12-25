@@ -164,6 +164,7 @@ fallback')`.
   transit, and an `RR` after the delivery moves nothing. A hold for a problem, such as clearance or a wrong address, carries another code
   and stays an exception. An `OD` scan of a parcel on its way to the hold location stays out
   for delivery, although the page labels it "Heading to pickup location".
+- A parcel that goes back or is ready for pickup has no estimate, whatever day the reply names.
 - While the parcel is ready for pickup, `pickup_point` is `halCmpnyName` on the first line,
   then `halAddress`: its street lines, and "City, ST 12345" or, without a state or province,
   "postcode city". Without a street or town it is the name alone; without a name, or for a
