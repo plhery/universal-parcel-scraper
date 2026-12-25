@@ -92,6 +92,9 @@ describe('Deppon history', () => {
     const result = parseDeppon(value, NUMBER);
     expect(result.events?.map(event => event.location)).toEqual(['中国香港', undefined, '惠州转运场', '河源市']);
     expect(result).toMatchObject({ delivery_carrier: 'jd-logistics', delivery_tracking_number: waybill });
+    // Deppon's letter in brackets before the site's name is no part of it.
+    Object.assign(value.result.tracks[2]!, { orgName: '【H】惠州转运场' });
+    expect(parseDeppon(value, NUMBER).events?.[2]?.location).toBe('惠州转运场');
     // A reference no carrier's rules claim names nobody.
     value.result.tracks[0]!.contentNoLinkLabel = '您的快件正在派送中。承运物流单号:000000000012';
     expect(parseDeppon(value, NUMBER)).not.toHaveProperty('delivery_carrier');

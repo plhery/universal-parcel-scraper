@@ -93,9 +93,12 @@ function handoff(sentences: string[], number: string): Pick<CarrierResult, 'deli
     ? { delivery_carrier: match.carrier, delivery_tracking_number: waybill } : {};
 }
 
-/** The site a row was scanned at: its branch or hub, less a line's internal name ("M-深圳-JD香港2"), or the town the lorry passes. */
+/**
+ * The site a row was scanned at: its branch or hub without Deppon's letter before it ("【H】惠州转运场"), less a line's internal
+ * name ("M-深圳-JD香港2"), or the town the lorry passes.
+ */
 function site(row: Record<string, unknown>, sentence: string): string {
-  const name = text(row, 'orgName', 120);
+  const name = text(row, 'orgName', 120).replace(/^【[A-Z]】/, '');
   return /^[A-Z]-/.test(name) ? '' : name || /^快件途经(\p{Script=Han}{2,20})$/u.exec(sentence)?.[1] || '';
 }
 

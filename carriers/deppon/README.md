@@ -25,7 +25,7 @@ pickup from the sender.
 `ERROR` ends a round without a delivery and `OPERATETRACK` is a branch's notice, so their words stage
 them: a refusal, an unanswered call, a parcel sent on to another branch, or one sent back under a new
 waybill, which its text names and which ends this one even after a signature.
-A scan's place is the branch or hub in `orgName`, less a line's internal name, or the town a
+A scan's place is the branch or hub in `orgName`, without the letter in brackets some names open with and less a line's internal name, or the town a
 `快件途经` sentence passes. A sentence that ends on another carrier's waybill (承运物流单号), such as JD's
 for the round in Hong Kong, names who delivers and under which number.
 Clocks without offsets stay local. Scans keep Deppon's whole sentence, less a phone's label that has
