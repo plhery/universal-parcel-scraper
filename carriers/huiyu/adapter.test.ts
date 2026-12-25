@@ -63,8 +63,8 @@ describe('Huiyu International tracking adapter', () => {
     expect(result.events).toEqual([
       { time: '2026-03-05T10:20:00+08:00', description: '到达收货点 / Arrive at the delivery point', location: '深圳', provider_code: 'ARRIVAL',
         stage: 'accepted', stage_source: 'carrier_map', written_at: '2026-03-05T10:20:00+08:00' },
-      { time: '2026-03-03T15:50:29+08:00', description: 'The electronic cargo information has been received',
-        stage: 'registered', stage_source: 'carrier_map', written_at: '2026-03-03T15:50:29+08:00' },
+      { time: '2026-03-03T14:30:00+08:00', description: 'The electronic cargo information has been received',
+        stage: 'registered', stage_source: 'carrier_map', written_at: '2026-03-03T14:30:00+08:00' },
     ]);
     expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, ZZ99 9ZZ' });
     const text = JSON.stringify(result);
