@@ -306,6 +306,9 @@ describe('DPD Poland direct tracking', () => {
     const moved: [string, string, string, string] = ['2026-07-03', '18:00:00', 'Parcel dispatched to be collected by pickup point', 'ZZ1'];
     expect(parseDpdPl(history(...later, moved, intake('2026-07-03', 'Example Shop')), NUMBER)).not.toHaveProperty('pickup_point');
     expect(parseDpdPl(history(['2026-07-03', '13:23:14', 'Parcel collected by pickup point', '']), NUMBER)).not.toHaveProperty('pickup_point');
+    // Delivered on a round after it left the point.
+    expect(parseDpdPl(history(['2026-07-06', '14:00:00', 'Parcel delivered', 'ZZ1'], ['2026-07-06', '08:00:00', 'Parcel dispatched to be delivered', 'ZZ1'],
+      ['2026-07-05', '18:00:00', 'Parcel received by DPD depot', 'ZZ1'], intake('2026-07-03', 'Example Shop')), NUMBER)).not.toHaveProperty('pickup_point');
   });
 
   it("gives the destination and the number a parcel sent abroad goes on under, and names the DPD network that delivers there", () => {

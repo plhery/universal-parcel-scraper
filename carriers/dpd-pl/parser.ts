@@ -107,7 +107,8 @@ const RETURN_LEG_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for
  */
 function waitingPoint(scans: readonly { point: string; event: CarrierEvent }[]): string {
   const moves = scans.filter(({ event }) => event.stage && event.stage_source === 'carrier_map');
-  const wait = moves.slice(Math.max(0, moves.findIndex(({ event }) => event.stage === 'ready_for_pickup')));
+  // Delivered from the point: a depot or a round between the two is a parcel that left it.
+  const wait = moves.slice(Math.max(0, moves.findIndex(({ event }) => event.stage !== 'delivered')));
   const before = wait.findIndex(({ event }) => event.stage !== 'ready_for_pickup');
   return wait.slice(0, before < 0 ? undefined : before).find(({ point }) => point)?.point ?? '';
 }
