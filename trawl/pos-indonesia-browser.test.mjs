@@ -8,7 +8,7 @@ const number = 'LP000000000ID', url = posIndonesiaPageUrl(number);
 const capture = { captureResponses: [url] }, frame = {};
 const action = 'a'.repeat(40);
 const shipment = { receiptId: number, product: 'EPacket', details: { shipmentDate: '2026-03-12 06:41:20', senderName: 'PRIVATE',
-  receiverName: 'PRIVATE', senderAddress: 'PRIVATE', receiverAddress: 'PRIVATE' },
+  receiverName: 'J*** E******', senderAddress: 'PRIVATE', receiverAddress: 'JL. CONTOH ***, JAKARTA' },
   journey: [{ date: '2026-03-12 06:41:20', description: 'Accepted at Post Office | Paket diterima di Cabang CONTOH', link: 'https://private.test/x' }] };
 const reply = value => `0:["$@1",["build",null]]\n1:${JSON.stringify(value)}\n`;
 const post = (body = [number, 'token']) => JSON.stringify(body);
@@ -67,14 +67,19 @@ test('reads the value the reply’s first row names', () => {
     '0:{"a":"x"}\n1:null\n', '0:{"a":"$@2"}\n1:null\n', '0:{"b":"$@1"}\n1:null\n', '0:null\n1:null\n'])
     assert.equal(posIndonesiaActionValue(bad).error, 'invalid-reply');
 });
-test('projects the item’s number, product, posting time and scans, without names, addresses or links', () => {
+test('projects the item’s number, product, posting time, scans and recipient, without the sender or links', () => {
   const x = JSON.parse(projectPosIndonesiaReply(shipment));
   assert.equal(x.result, 'shipment'); assert.equal(x.receiptId, number); assert.equal(x.product, 'EPacket'); assert.equal(x.shipmentDate, '2026-03-12 06:41:20');
   assert.deepEqual(x.journey, [{ date: '2026-03-12 06:41:20', description: 'Accepted at Post Office | Paket diterima di Cabang CONTOH' }]);
-  assert.equal(x.detailKeys.includes('receiverName'), true); assert.equal(x.eventKeys.includes('link'), true);
+  assert.equal(x.receiverName, 'J*** E******'); assert.equal(x.receiverAddress, 'JL. CONTOH ***, JAKARTA');
+  assert.equal(x.detailKeys.includes('senderName'), true); assert.equal(x.eventKeys.includes('link'), true);
   assert.equal(JSON.stringify(x).includes('PRIVATE'), false); assert.equal(JSON.stringify(x).includes('private.test'), false);
   assert.deepEqual(JSON.parse(projectPosIndonesiaReply(null)), { result: 'none' });
   assert.deepEqual(JSON.parse(projectPosIndonesiaReply('CAPTCHA_INVALID')), { result: 'code', code: 'CAPTCHA_INVALID' });
+  for (const details of [null, {}, { receiverName: null, receiverAddress: 7 }]) {
+    const none = JSON.parse(projectPosIndonesiaReply({ ...shipment, details }));
+    assert.equal(none.receiverName, null); assert.equal(none.receiverAddress, null);
+  }
   for (const bad of ['some words', 1, [], true]) assert.deepEqual(JSON.parse(projectPosIndonesiaReply(bad)), { result: 'unreadable' });
   assert.equal(JSON.parse(projectPosIndonesiaReply({ ...shipment, journey: {} })).journey, 'unreadable');
   assert.equal(JSON.parse(projectPosIndonesiaReply({ ...shipment, journey: [{ date: {} }] })).journey[0].date, 'unreadable');

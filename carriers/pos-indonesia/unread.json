@@ -1,6 +1,6 @@
 {
   "keys[]": "Names of fields, without their values, that TRAWL's helper notes.",
-  "detailKeys[]": "Names of fields that TRAWL's helper notes, without their values. The sender's and the recipient's name and address are among them: the site gives them masked, and the helper leaves them out.",
+  "detailKeys[]": "Names of fields that TRAWL's helper notes, without their values. The sender's name and address are among them: the helper leaves them out.",
   "eventKeys[]": "Names of fields, without their values, that TRAWL's helper notes.",
   "timings[].tier": "TRAWL's own account of its attempts."
 }

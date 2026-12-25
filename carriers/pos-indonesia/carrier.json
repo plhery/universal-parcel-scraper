@@ -35,7 +35,9 @@
     "location",
     "provider_code",
     "service_name",
-    "courier_name"
+    "courier_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.posindonesia.co.id/id/tracking/{trackingNumber}",
@@ -64,12 +66,12 @@
       "signatory",
       "staff_details",
       "postcodes",
-      "driver_name"
-    ],
-    "discarded": [
-      "sender_name",
+      "driver_name",
       "recipient_name",
       "recipient_address"
+    ],
+    "discarded": [
+      "sender_name"
     ],
     "unavailable": [
       "eta",

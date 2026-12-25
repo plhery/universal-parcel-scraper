@@ -41,8 +41,8 @@ page needs a browser for its check.
   delivery, who took it; who took it is read from the newest delivered scan. The postman of the newest round is
   `courier_name`, and a clerk or a staff number is not read. Locations are the last office a sentence names and its postcode, without the letters of its office code.
 - Indonesia keeps three time zones and the page names none, so scan clocks stay local times.
-- The reply also names the sender, the recipient and their addresses, masked, which the helper drops, and the
-  product, which is the service name.
+- The reply also gives the product, which is the service name, and the recipient's name and address as the site
+  masks them. The helper drops the sender's name and address.
 
 ## Limitations
 
