@@ -45,7 +45,8 @@ import { trackingPlace } from '../../places/trackingLocation.js';
 import { keepsZone } from '../../places/zones.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { brandCarrierForNumber, courierClocks, courierZone, universalCarrierHints } from '../shared/hints.js';
-import { localEvent, numberOf, place, result, type UniversalSource, withoutOwnPlace } from '../shared/result.js';
+import { classifyEvent, localEvent, numberOf, place, result, type UniversalSource, withoutOwnPlace } from '../shared/result.js';
+import { relayedWordingStage } from '#status-maps';
 import { ship24CourierCode } from './couriers.js';
 import { Ship24HttpClient } from './http.js';
 
@@ -633,6 +634,17 @@ function routedZone(journey: Journey, wall: string, scan?: Record<string, unknow
   return zone && names.length && names.every(elsewhere) ? null : zone;
 }
 
+/**
+ * A wording no shared rule reads, by the map of the courier Ship24 names on the scan, where that map reads its
+ * wordings whole: Shippit's "Packing order" comes under Shippit's name, without the code its adapter reads.
+ */
+function courierReading(scan: Record<string, unknown>, description: string): Pick<CarrierEvent, 'stage' | 'stage_source'> | undefined {
+  const name = isRecord(scan.courier) && isRecord(scan.courier.translation) ? scan.courier.translation.name : undefined;
+  const carrier = typeof name === 'string' && name.length <= 80 ? carrierIdFromName(name) : null;
+  const stage = carrier ? relayedWordingStage(carrier, description) : undefined;
+  return stage && classifyEvent(description, stage);
+}
+
 /** The country a scan's location names ("USA", "US  NY  EXAMPLE TOWN"), or null. */
 function locationCountry(location: unknown): string | null {
   if (typeof location !== 'string' || !location.trim()) return null;
@@ -852,6 +864,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const status = typeof raw.status === 'string' && raw.status.includes('----') && typeof raw.location === 'string'
       ? withoutOwnPlace(raw.status, raw.location) : raw.status;
     const parsed = localEvent(clock, status, raw.dispatch_code_id === 7 ? 'Delivered' : undefined);
+    if (parsed?.stage_source === 'none') Object.assign(parsed, courierReading(raw, parsed.description ?? ''));
     if (!parsed || planned(raw, parsed, now)) continue;
     const location = place(raw.location);
     if (location) parsed.location = location;

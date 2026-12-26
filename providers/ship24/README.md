@@ -79,6 +79,8 @@ No account, cookie, fingerprint or issued token is used.
 - A courier's words can end with the scan's own place after four dashes ("The parcel has been
   delivered.----Poland …"). It is left out, since the location says it and no wording rule reads
   the words with it.
+- A wording the shared rules do not read is read by the map of the courier the scan names, where
+  that map reads wording whole (`relayedWordingStage()`), as Shippit's "Packing order" is.
 - Some feeds relabel the carrier's wall clock with an offset it never had. By
   `courier.crawler_code`, checked against each carrier's own data (2026-10-10):
   - `canada-post-tracking` says `-05:00` on every scan; Canada Post says `-04:00` for

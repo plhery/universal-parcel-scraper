@@ -65,6 +65,20 @@ describe('Ship24 result parsing', () => {
     expect(JSON.stringify(parsed)).not.toMatch(/PRIVATE (?:recipient|street|city)|private\.example/);
   });
 
+  it('reads a wording no shared rule reads by the map of the courier the scan names', () => {
+    const stages = (name: string | undefined) => parseShip24Response({ data: { tracking_number: number, events: [
+      { timestamp: '2026-09-10T10:14:27+10:00', status: 'Order placed' }, { timestamp: '2026-09-10T10:15:41+10:00', status: 'Packing order' },
+      { timestamp: '2026-09-10T15:48:09+10:00', status: 'Booked for delivery' }, { timestamp: '2026-09-12T08:21:36+10:00', status: 'On its way' },
+    ].map((scan) => name ? { ...scan, courier: { crawler_code: 'example-tracking', translation: { name } } } : scan) } }, number).events!
+      .map((scan) => [scan.description, scan.stage, scan.stage_source]);
+    expect(stages('Shippit')).toEqual([['On its way', 'in_transit', 'wording:language'], ['Booked for delivery', 'registered', 'carrier_map'],
+      ['Packing order', 'registered', 'carrier_map'], ['Order placed', 'registered', 'wording:language']]);
+    // The words alone say nothing, nor do they under a courier whose map does not hold them.
+    for (const name of [undefined, 'UPS', 'Example Couriers']) {
+      expect(stages(name).filter(([, , source]) => source === 'none').map(([wording]) => wording), name).toEqual(['Booked for delivery', 'Packing order']);
+    }
+  });
+
   it('leaves out the DPD group feed\'s placeless copy of a Jadlog scan at the same minute and stage', () => {
     const jadlog = { crawler_code: 'dpd-br-tracking', country_code: 'BR', translation: { name: 'DPD Brazil (Jadlog)' } };
     const dpd = { slug: 'dpd-tracking', crawler_code: 'dpd-tracking', country_code: null, translation: { name: 'DPD' } };
