@@ -36,6 +36,10 @@ describe('China Post public web preview', () => {
     // Its label for a failed delivery.
     expect(parseChinaPostWebPreview(page(entry({ success: true, match: true, scans: [{ ...scan, code: 'O_098', state: '派送异常' }] })), number))
       .toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery failed' });
+    // A processing centre's scan is a step on the way, unless its label says the item is going back.
+    for (const [code, state, stage] of [['O_033', '未知状态', 'in_transit'], ['O_034', '未知状态', 'in_transit'], ['O_033', '退回寄件人', 'exception']]) {
+      expect(parseChinaPostWebPreview(page(entry({ success: true, match: true, scans: [{ ...scan, code, state }] })), number).current_stage, `${code} ${state}`).toBe(stage);
+    }
   });
 
   // The shapes the preview gives a line's scans abroad, on public places and postcodes.

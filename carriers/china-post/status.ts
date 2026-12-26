@@ -66,6 +66,9 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   EXC: IN_TRANSIT,
   // The web preview's scan of the same, whose state label still reads 清关中.
   O_046: IN_TRANSIT,
+  // The preview's arrival at and departure from a processing centre (邮件到达处理中心, 邮件离开处理中心).
+  O_033: IN_TRANSIT,
+  O_034: IN_TRANSIT,
   '462': OUT_FOR_DELIVERY,
   '702': OUT_FOR_DELIVERY,
   '463': DELIVERED,
@@ -145,14 +148,17 @@ export function chinaPostPreviewLabel(code: string, text: string): string | unde
   return PREVIEW_CLAUSE.exec(text.trim())?.[1] ?? (Object.hasOwn(PREVIEW_CODES, code) ? PREVIEW_CODES[code] : undefined);
 }
 
-/** Whether a scan's state label, read where the map does not have its code, says the item is on its way back to its sender. */
+/**
+ * Whether a scan's state label says the item is on its way back to its sender: read where the map does not have
+ * the scan's code, or where it is one of the web preview's (O_…), which tell the step and not its direction.
+ */
 export function chinaPostReturning(code: string, state: string): boolean {
-  return !chinaPostCodeStatus(code) && state.trim() === '退回寄件人';
+  return (!chinaPostCodeStatus(code) || code.startsWith('O_')) && state.trim() === '退回寄件人';
 }
 
 /** A scan's stage: its code first, then its coarse state label. */
 export function chinaPostStatus(code: string, state: string): ClassifiedStatus | undefined {
-  return chinaPostCodeStatus(code) ?? chinaPostStateStatus(state);
+  return (chinaPostReturning(code, state) ? undefined : chinaPostCodeStatus(code)) ?? chinaPostStateStatus(state);
 }
 
 // China Post words its scans in Chinese only. A state label's English is its

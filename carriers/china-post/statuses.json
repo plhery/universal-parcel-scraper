@@ -825,6 +825,24 @@
       "firstSeen": "2026-12-26",
       "note": "The sender booked the item, which China Post has not collected yet.",
       "template": "awaiting_carrier_pickup"
+    },
+    {
+      "code": "O_033",
+      "wording": "Arrival at processing center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "O_034",
+      "wording": "Departure from processing center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "departed_sorting_center"
     }
   ]
 }
