@@ -110,6 +110,8 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^flight arrival (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/, 'in_transit'],
   // The parcel at the airport a line names before its flight ("Arrived at … Airport").
   [/^arrived at [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
+  // The airline receiving the parcel at the airport it names: "Received by Carrier SHENZHEN AIRPORT".
+  [/^received by carrier [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
   // A last mile's delivery to the letterbox, followed by its delivery note and its contact details.
   [/^delivered by mailbox(?:, |$)/, 'delivered'],
   // GOFO's delivery with where it left the parcel, followed by its support line and phone number, which a reader is not

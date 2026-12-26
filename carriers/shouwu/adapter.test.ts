@@ -43,6 +43,7 @@ it.each([
   ['Failed delivery', 'failed_attempt'],
   ['In delivery', 'out_for_delivery'],
   ['Arrived at the origin international airport', 'in_transit'],
+  ['Received by Carrier EXAMPLE CITY AIRPORT', 'in_transit'],
   ['Clearance processing completed - Import', 'in_transit'],
   ['Customs clearance is in progress', 'customs'],
   ['Goods leaving the operation center', 'in_transit'],
