@@ -8,6 +8,8 @@
   { "country": "GB", "names": ["Princess Royal"], "town": "London", "site": "Princess Royal Distribution Centre", "latitude": 51.541, "longitude": -0.269, "source": "https://www.openstreetmap.org/way/235281286" },
   { "country": "GB", "names": ["North West Super"], "town": "Warrington", "site": "North West Super Hub", "latitude": 53.409, "longitude": -2.666, "source": "https://www.openstreetmap.org/way/691307577" },
   { "country": "GB", "names": ["Midlands Super"], "town": "Daventry", "site": "Midlands Super Hub", "latitude": 52.371, "longitude": -1.172, "source": "https://www.openstreetmap.org/way/992030779" },
+  { "country": "GB", "carriers": ["royal-mail"], "names": ["South West Parcel Hub"], "town": "Bristol", "site": "South West Distribution Centre", "latitude": 51.549, "longitude": -2.651, "source": "https://www.openstreetmap.org/way/201795579" },
+  { "country": "GB", "carriers": ["royal-mail"], "names": ["Scottish Parcel Hub"], "town": "Wishaw", "site": "Royal Mail Scottish Distribution Centre", "latitude": 55.774, "longitude": -3.951, "source": "https://www.openstreetmap.org/way/131721072" },
   { "country": "PL", "names": ["Sękocin Stary"], "town": "Sękocin Stary", "latitude": 52.108, "longitude": 20.88, "source": "https://download.geonames.org/export/zip/PL.zip" },
   { "country": "PL", "carriers": ["inpost"], "names": ["Mokronos Dolny"], "town": "Mokronos Dolny", "latitude": 51.071, "longitude": 16.935, "source": "https://en.wikipedia.org/wiki/Mokronos_Dolny" },
   { "country": "PL", "carriers": ["inpost"], "names": ["Szymanów"], "town": "Szymanów", "latitude": 50.999, "longitude": 16.72, "source": "https://en.wikipedia.org/wiki/Szyman%C3%B3w,_Wroc%C5%82aw_County" },

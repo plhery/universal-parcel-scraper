@@ -435,6 +435,10 @@ describe('locatePlace', () => {
     // Its parcel super hubs, by Warrington and Daventry.
     expect(place('North West Super Hub')).toEqual({ precision: 'city', country: 'GB', name: 'Warrington', site: 'North West Super Hub', latitude: 53.409, longitude: -2.666 });
     expect(place('MIDLANDS SUPER HUB')).toEqual({ precision: 'city', country: 'GB', name: 'Daventry', site: 'Midlands Super Hub', latitude: 52.371, longitude: -1.172 });
+    // Two hubs it names after a region, on its own parcels alone.
+    expect(locatePlace('South West Parcel Hub', { carriers: ['royal-mail'] })).toEqual({ precision: 'city', country: 'GB', name: 'Bristol', site: 'South West Distribution Centre', latitude: 51.549, longitude: -2.651 });
+    expect(locatePlace('Scottish Parcel Hub', { carriers: ['royal-mail'] })).toMatchObject({ country: 'GB', name: 'Wishaw', latitude: 55.774 });
+    expect(locatePlace('South West Hub', { carriers: ['royal-mail'] })).toBeNull();
     expect(place('Shatian Town')).toEqual({ precision: 'city', country: 'CN', name: 'Shatian Town', latitude: 22.923, longitude: 113.613 });
     expect(place('Mayong Town', ['FR'])).toMatchObject({ country: 'CN', name: 'Mayong Town', latitude: 23.057 });
     // Shenzhen's port district, whose seat GeoNames gives no population; not the village of Fujian.
