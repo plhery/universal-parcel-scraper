@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { JOBS, QUIET, carrierDown, clearedQuarantine, countLine, main, nextState, parseFailures, plan as planRun, readLookAgain, readQuarantine, readState, renderBody, sections, tally, verdict } from './canary-issue.mjs';
+import { JOBS, QUIET, carrierDown, clearedQuarantine, countLine, main, nextState, parseFailures, plan as planRun, readLookAgain, readQuarantine, readState, renderBody, runLine, sections, tally, verdict } from './canary-issue.mjs';
 
 const runUrl = 'https://github.com/example/carriers/actions/runs/100';
 const link = check => `UI tracking links (rendered public pages) > ${check} opens a tracking page`;
@@ -481,8 +481,23 @@ test('says in every run how many checks are open and how many the lists set asid
   assert.ok(actions[0].body.includes(`\n${line}\n`));
   const said = [];
   main({ env: { GH_REPO: 'example/carriers', RUN_ID: '100', RUN_URL: runUrl, NEEDS: JSON.stringify(needs) }, gh: args => args[0] === 'api' ? '[]' : 'https://github.com/example/carriers/issues/12',
-    today: '2026-11-04', quarantine, region, lookAgain: '2026-12-01', report: (_verdict, _env, text) => said.push(text) });
-  assert.deepEqual(said, [line]);
+    today: '2026-11-04', quarantine, region, lookAgain: '2026-12-01', report: (_verdict, _env, ...text) => said.push(...text) });
+  assert.deepEqual(said, [line, runLine(state, '2026-11-04')]);
+});
+
+test('ends every run with what failed in it, and names our own tests among the failures', () => {
+  const failures = [
+    '- `A > reads`: UpstreamNetworkError: A is unreachable',
+    '- `B > reads an unknown number as not found`: AssertionError: expected UpstreamNetworkError: B is un… { …(6) } to match object { kind: \'not_found\' }',
+    '- `C > reads an unknown number as not found`: AssertionError: expected UpstreamHttpError: C returned HTTP… { …(7) } to match object { kind: \'not_found\' }',
+    '- `D > reads`: NotFoundError: D could not locate the shipment',
+    '- `E > reads`: AssertionError: expected { status: \'delivered\', …(10) } to not have property "receiver_address"',
+  ].join('\n');
+  const needs = needsWith({ adapters: { result: 'success', outputs: { status: '1', failures } } });
+  const { state } = planRun({ issue: null, needs, today: '2026-11-04', runUrl });
+  assert.equal(runLine(state, '2026-11-04'), 'Failed in this run: 5 checks. No answer from the site: 2. Another answer than expected: 2. Our own test refused what our code read: 1 (E > reads).');
+  // A job that did not run today keeps its record, and says nothing about today.
+  assert.equal(runLine(state, '2026-11-05'), 'Failed in this run: 0 checks. No answer from the site: 0. Another answer than expected: 0. Our own test refused what our code read: 0.');
 });
 
 test('asks for the lists to be gone through once their day comes, until the next day is set', () => {

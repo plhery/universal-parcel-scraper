@@ -183,6 +183,23 @@ export function countLine({ open, look, setAside, failing }, lookAgain) {
     + `${lookAgain ? `, to go through again on ${lookAgain}` : ''}.`;
 }
 
+// A lookup came back and our own test did not accept what our code read from it: the first place to look is the test. An
+// assertion about an error instead says how the site answered.
+const OWN_TEST = /^AssertionError: (?!expected \w*Error\b)/;
+
+/**
+ * What failed in this run, set-aside checks included, as the last line it prints: the jobs themselves stay green, so that small
+ * sites that don't answer turn nothing red, and without this line a test of ours that is out of date looks like one of them.
+ */
+export function runLine(state, today) {
+  const failed = Object.entries(state.checks).flatMap(([job, checks]) => Object.entries(checks)
+    .filter(([check, entry]) => entry.last === today && check !== 'The job').map(([check, entry]) => ({ job, check, ...entry })));
+  const down = failed.filter(item => item.down);
+  const own = failed.filter(item => !item.down && item.job === 'adapters' && OWN_TEST.test(item.reason));
+  return `Failed in this run: ${failed.length} checks. No answer from the site: ${down.length}. Another answer than expected: ${failed.length - down.length - own.length}. `
+    + `Our own test refused what our code read: ${own.length}${own.length ? ` (${own.map(item => item.check).join('; ')})` : ''}.`;
+}
+
 /** What each recorded failure is, as of today. */
 export function sections(state, today, quarantine = {}, region = {}) {
   const groups = { look: [], longDown: [], down: [], recent: [], region: [], quarantined: [] };
@@ -373,19 +390,21 @@ function timedOutJobs(gh, repo, runId, needs) {
   return timedOut;
 }
 
-/** Says in the run itself how many checks are open and set aside, what turned it red and what still waits for a look, and fails the step when it is red. */
-function reportRun({ red, waiting }, env, line) {
+/** Says in the run itself how many checks are open and set aside, what turned it red, what still waits for a look and what failed today, and fails the step when it is red. */
+function reportRun({ red, waiting }, env, line, last) {
   const lines = (items) => items.map(item => `- ${JOBS[item.job] ?? 'Lists of known failures'}: \`${item.check}\`${item.asked ? ` (asked about ${item.asked})` : ''}`);
   console.log(`::notice::${line}`);
-  const summary = [line, '',
+  const summary = [line, '', last, '',
     ...red.length ? ['### The canary is red', '', `These checks started to need a look or have waited for ${OVERDUE_DAYS} days or more, or these jobs broke:`, '', ...lines(red), ''] : [],
     ...waiting.length ? ['### Still waiting for a look', '', 'Asked about on an earlier day, in the canary issue:', '', ...lines(waiting), ''] : [],
   ].join('\n');
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `${summary}\n`);
   if (waiting.length) console.log(`::warning::${waiting.length} canary checks asked about earlier still need a look; see the canary issue.`);
-  if (!red.length) return;
-  console.log(`::error::${red.length} canary checks started to need a look, have waited for ${OVERDUE_DAYS} days or are jobs that broke; see the job summary and the canary issue.`);
-  process.exitCode = 1;
+  if (red.length) {
+    console.log(`::error::${red.length} canary checks started to need a look, have waited for ${OVERDUE_DAYS} days or are jobs that broke; see the job summary and the canary issue.`);
+    process.exitCode = 1;
+  }
+  console.log(`::notice::${last}`);
 }
 
 export function main({ env = process.env, gh = defaultGh, today = new Date().toISOString().slice(0, 10),
@@ -416,7 +435,7 @@ export function main({ env = process.env, gh = defaultGh, today = new Date().toI
     else if (action.type === 'close') gh(['issue', 'close', number, '--comment', action.comment]);
     else if (action.type === 'reopen') gh(['issue', 'reopen', number]);
   }
-  report(verdict(state, today, quarantine, region), env, countLine(tally(state, today, quarantine, region), lookAgain));
+  report(verdict(state, today, quarantine, region), env, countLine(tally(state, today, quarantine, region), lookAgain), runLine(state, today));
   return actions;
 }
 

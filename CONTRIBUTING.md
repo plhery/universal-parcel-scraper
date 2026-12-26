@@ -92,7 +92,9 @@ last week, and then its summary names them. Two lists keep known failures out of
   answers from Europe or from the carrier's country. It never counts as down for two weeks, while
   a change on a page that answers still asks for a look.
 
-Every run says how many checks are open and how many the lists set aside. On the day `lookAgain`
+Every run says how many checks are open and how many the lists set aside. Its last line says what
+failed in it: no answer from the site, another answer than expected, or our own test refusing what
+our code read, by name; those tests are the ones to correct first. On the day `lookAgain`
 names in canary-quarantine.json the canary asks for both lists to be gone through: take off what
 passes, see whether the other reasons still hold, and set the next day, a month on.
 
