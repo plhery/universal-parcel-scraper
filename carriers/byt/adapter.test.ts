@@ -472,6 +472,10 @@ describe('BYT tracking adapter', () => {
       // The line's warehouse near the airport, whatever town it stands in.
       ['Your item arrived at US IL FRANKLIN PARK Chicago warehouse', 'in_transit'],
       ['Your item arrived at US EX SAMPLE TOWN Sampleton warehouse', 'in_transit'],
+      // The origin's clearance is the export's: only the destination's customs hold a parcel.
+      ['Item outbound scanning', 'in_transit'],
+      ['Start customs clearance off from the origin', 'in_transit'],
+      ['Custom clearance completed', 'in_transit'],
     ] as const;
     for (const [description, stage] of readings) {
       expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });

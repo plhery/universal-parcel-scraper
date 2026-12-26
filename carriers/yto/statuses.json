@@ -207,6 +207,7 @@
       "note": "A security check of the parcel in the network for a winter sports event; the parcel moves on. Stored as \"Security check\"."
     },
     {"code": "996", "wording": "Security check", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The adapter's wording for the scan before.", "template": "security_check"},
+    {"wording": "【…】 安检扫描，安检通过，安检机…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "A centre's security check the parcel passed, with the machine, as Ship24 copies it: the parcel moves on.", "template": "security_check"},
     {
       "wording": "已取件",
       "code": "311",

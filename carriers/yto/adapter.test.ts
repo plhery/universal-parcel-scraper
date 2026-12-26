@@ -311,6 +311,10 @@ describe('YTO domestic parser', () => {
     const result = parseYto(value, NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Security check' });
     expect(result.events?.[0]).toMatchObject({ provider_code: '996', stage: 'in_transit' });
+    // Ship24's copy of a centre's check, without a code: the check has to be passed.
+    const relayed = (description: string) => statusMapAnswer({ carrier: 'yto', providerCode: null, description });
+    expect(relayed('【示例集运中心】 安检扫描，安检通过，安检机（2号安检机）')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(relayed('【示例集运中心】 安检扫描，安检不通过')).toEqual({ kind: 'unknown' });
   });
 
   it("reads the courier's own pickup as the pickup scan", () => {

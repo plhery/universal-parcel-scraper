@@ -99,6 +99,9 @@ export const YTO_SIGNED_BACK = /(?:收件人|签收人)\s*[:：]\s*退回(?:[，
  */
 const LAST_SENTENCE = /^(?:您的)?快件已(?:领取(?:$|[，,。])|投递(?:$|。|[，,](?!收件人[^。]*领取)))/u;
 
+/** A centre's security check the parcel passed, as Ship24 copies it: "【<centre>】 安检扫描，安检通过，安检机（<machine>）". */
+const SECURITY_PASSED = /^【[^【】]{1,100}】\s*安检扫描[，,]\s*安检通过(?:[，,。]|$)/u;
+
 const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, ...YTO_SENT_ON_CLAUSES].map(normalizeStatusWording));
 
 /**
@@ -109,6 +112,7 @@ const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, ...YTO_SENT_ON_CLAUSE
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
+    if (!code && SECURITY_PASSED.test(wording)) return 'in_transit';
     if (!code) return !LAST_SENTENCE.test(wording) ? ytoScan(wording)?.stage : YTO_SIGNED_BACK.test(wording) ? returnLegStage('delivered') : 'delivered';
     const stage = code !== STATION ? ytoStatus(code)?.stage : undefined;
     if (stage === 'delivered' && SENT_ON.has(wording)) return 'in_transit';

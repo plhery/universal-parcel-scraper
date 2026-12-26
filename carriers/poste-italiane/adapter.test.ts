@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NotFoundError, SchemaError, InvalidInputError } from '../../core/errors/index.js';
 import {
@@ -235,6 +236,11 @@ describe('Poste Italiane response parsing', () => {
     // Before any scan it has no stage.
     const first = parsePosteItalianeTrackingResponse(parcel({ stato: undefined, listaMovimenti: [movement(changed, 1_000), movement('la spedizione è in consegna', 2_000)] }), TRACKING_NUMBER);
     expect(first.events?.[1]).not.toHaveProperty('stage');
+  });
+
+  it('keeps the failed round before the start of its storage, as Ship24 copies SDA', () => {
+    expect(statusMapAnswer({ carrier: 'poste-italiane', providerCode: null, description: 'INIZIO GIACENZA' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the one before it/) });
   });
 
   it('reads a delivery on the return trip as returned to the sender', () => {

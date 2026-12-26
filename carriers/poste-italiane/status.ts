@@ -165,9 +165,14 @@ export function posteItalianeUncollected(wording: string, waited: boolean): Clas
     : undefined;
 }
 
-// A change to the delivery instructions: a notice, before or during a round, after a failed one or before any.
-const KEEPERS = new Map([['cambio disposizioni di consegna',
-  'A change to the delivery instructions. It moves nothing: the scan keeps the stage of the one before it.']]);
+const KEEPERS = new Map([
+  // A change to the delivery instructions: a notice, before or during a round, after a failed one or before any.
+  ['cambio disposizioni di consegna',
+    'A change to the delivery instructions. It moves nothing: the scan keeps the stage of the one before it.'],
+  // SDA's row in Ship24's copy, after a round that found nobody in. Poste's own scan says when the parcel can be collected.
+  ['inizio giacenza',
+    'The delivering office starts to hold the parcel after a failed round. It moves nothing: the scan keeps the stage of the one before it.'],
+]);
 
 // Poste Italiane's notice of slowdowns outside its control, here for parcels from outside the EU: it moves nothing.
 const DELAY = /^per circostanze indipendenti dall['’]operatività di poste italiane si stanno registrando rallentamenti\b/u;
