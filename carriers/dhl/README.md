@@ -48,9 +48,10 @@ postcode and the record's `international` flag, which answers like `search`. It
 asks for English whatever the lookup's language, because a refused postcode is
 read by its English wording. It
 sends nothing when the record asks for the sender's postcode (`isShipperPlz`) or
-the shipping date, or names no shipment. The catalog offers the postcode,
-optional, for twelve-digit numbers: recognition asks DHL about those, so it is
-how a consumer learns that DHL holds one behind a postcode.
+the shipping date, or names no shipment. DHL seldom asks, so no form should ask
+for the postcode as a parcel is added: the catalog lists it as `pickupInput`
+alone, and an input-required error, recognition's included, is how a consumer
+learns that DHL holds the parcel behind one.
 
 ## Notes
 
@@ -335,8 +336,7 @@ how a consumer learns that DHL holds one behind a postcode.
   recipient's postcode, a `C` postal number's included. It needs the browser
   verification the [DHL Express](../dhl-express/README.md) helper completes,
   and that helper takes Express numbers only, so the adapter does not ask it:
-  such a parcel's history comes from universal providers, and the catalog
-  offers the postcode for twelve-digit numbers only.
+  such a parcel's history comes from universal providers.
 - DHL gives no weight or dimensions.
 - A ready parcel has a `pickup_point` only through the `point` step. The record the other steps read says
   no more than that it waits at an outlet or a Packstation. The postcode is the one the parcel is

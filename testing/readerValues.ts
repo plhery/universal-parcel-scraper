@@ -65,7 +65,7 @@ const DPD_GUEST_API = 'Cloudflare blocks the canary\'s network from DPD\'s guest
 export const readerValuesUnasked = {
   'buffalo-ex': BROWSER,
   canpar: NO_SAMPLE,
-  dhl: 'the postcode only tells apart shipments that share a number, and no public one does',
+  dhl: 'the postcode only tells apart shipments that share a number or names where one waits, and no public parcel of either kind is known',
   dpd: OWN_TEST,
   'dpd-be': DPD_GUEST_API,
   'dpd-de': 'its app\'s service answers the canary\'s network with a 404',

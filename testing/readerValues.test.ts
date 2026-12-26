@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeRequirements, CARRIERS } from '../core/catalog/index.js';
+import { activeRequirements, carrierDefinition, CARRIERS } from '../core/catalog/index.js';
 import type { CarrierId } from '../generated/catalog.js';
 import { readerValueCases, readerValuesUnasked, type ReaderField, type ReaderValueCase } from './readerValues.js';
 
@@ -11,7 +11,8 @@ describe('the values readers give beside a number', () => {
   // leaves every reader who answered it without scans, and no check shows it.
   it('are asked of every carrier that takes one, or it says why not', () => {
     const taking = Object.values(CARRIERS)
-      .filter((carrier) => carrier.capabilities.tracking.requirements.some(({ field }) => (FIELDS as readonly string[]).includes(field)))
+      .filter(({ id, capabilities: { tracking } }) => [...tracking.requirements, carrierDefinition(id).tracking.pickupInput]
+        .some((input) => input && (FIELDS as readonly string[]).includes(input.field)))
       .map(({ id }) => id).sort();
     expect([...Object.keys(readerValueCases), ...Object.keys(readerValuesUnasked)].sort()).toEqual(taking);
   });

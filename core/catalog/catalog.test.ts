@@ -246,11 +246,13 @@ describe('the catalog lookups the server reads', () => {
 
   it('keeps the postcode that names where a parcel waits out of the requirements, and takes it when it is given', () => {
     const number = '00340434640000000004';
-    expect(activeRequirements('dhl', number)).toEqual([]);
+    for (const any of [number, '999999999990', 'CD999999995DE']) {
+      expect(activeRequirements('dhl', any), any).toEqual([]);
+      expect(carrierTakesPostcode('dhl', any), any).toBe(true);
+    }
     expect(carrierRequirements('dhl', number)).toEqual([]);
     expect(pickupRequirement('dhl', number)).toMatchObject({ field: 'postcode', optional: true });
     expect(pickupRequirement('dhl-express', '9999999995')).toBeUndefined();
-    expect(carrierTakesPostcode('dhl', number)).toBe(true);
     expect(normalizeCarrierInputs('dhl', number, '', ' 99999 ')).toMatchObject({ postcode: '99999' });
     expect(normalizeCarrierInputs('dhl', number, '', '')).toMatchObject({ postcode: null });
     expect(() => normalizeCarrierInputs('dhl', number, '', '?')).toThrow(TypeError);
