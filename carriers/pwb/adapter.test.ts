@@ -62,7 +62,8 @@ describe('PWB tracking adapter', () => {
     expect(result.events!.map((event) => event.stage)).toEqual([
       'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'pending', 'in_transit', 'accepted', 'registered',
     ]);
-    expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
+    // The booked flight is a forecast: it keeps the stage before it.
+    expect(result.events!.filter((event) => event.stage_source !== 'carrier_map').map((event) => [event.time, event.stage_source])).toEqual([['2026-03-08T16:45:00+08:00', 'none']]);
     expect(result.delivery_carrier).toBeUndefined();
     expect(result.delivery_tracking_number).toBeUndefined();
   });
@@ -93,13 +94,18 @@ describe('PWB tracking adapter', () => {
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Order information has been transmitted to DPD.' });
   });
 
-  it('maps every wording it lists by wording alone, a booked flight on any day, and the app reads the map', () => {
-    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
-    expect(statusMap.stage(null, normalizeStatusWording('预计配载航班12月2日,Expected flight on December 2nd'))).toBe('in_transit');
-    // The same row in its Chinese half alone.
-    expect(statusMap.stage(null, normalizeStatusWording('预计配载航班12月8日'))).toBe('in_transit');
-    // And without "loaded".
-    expect(statusMap.stage(null, normalizeStatusWording('预计航班1月3日'))).toBe('in_transit');
+  it('keeps the stage before a booked flight, on any day, when that is the newest row', () => {
+    const result = parseHualeiTrack(record([row('2026-03-02 20:30:00', '预计配载航班3月11日,Expected flight on March 11th'), ...LINE.slice(9)]), NUMBER, PWB, READ_AT)!;
+    expect(result).toMatchObject({ current_stage: 'accepted' });
+    expect(result.events![0]).toMatchObject({ stage: 'accepted', stage_source: 'none' });
+    for (const description of ['预计配载航班12月2日,Expected flight on December 2nd', '预计配载航班12月8日', '预计航班1月3日', '预计航班1.3']) {
+      expect(statusMapAnswer({ carrier: 'pwb', providerCode: null, description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
+  });
+
+  it('maps every wording it lists by wording alone, and the app reads the map', () => {
+    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     // The last-mile partner's facility by any code, but not a sentence that only starts the same way.
     expect(statusMap.stage(null, normalizeStatusWording('Parcel received by ABC01.'))).toBe('in_transit');
     expect(statusMap.stage(null, normalizeStatusWording('Parcel received by recipient.'))).toBeUndefined();
