@@ -67,8 +67,10 @@ const NEXT_STATION = /(?<=\bshipped to)\s*【[^【】]{1,120}】/;
 // under, whose digits alone are gone with the phone numbers and which the map keys without it.
 const FLIGHT_PLAN = /^(your parcel is expected to (?:take off|arrive at the destination airport) at )\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?$/;
 const NEW_NUMBER = /^(new tracking number assigned) \S+$/;
+// CJ's facility abroad, named by its airport's code and a number: "Parcel received by LAX01.".
+const FACILITY = /^(parcel received by )[a-z]{3}\d{1,3}\.?$/;
 const scanKey = (wording: string): string => normalizeStatusWording(cjPacketStageWording(wording)).replace(STATION, '【…】')
-  .replace(NEXT_STATION, '【…】').replace(FLIGHT_PLAN, '$1…').replace(NEW_NUMBER, '$1');
+  .replace(NEXT_STATION, '【…】').replace(FLIGHT_PLAN, '$1…').replace(NEW_NUMBER, '$1').replace(FACILITY, '$1…');
 
 /**
  * Scans carry wording only: CJ's own label line, then the lines of the

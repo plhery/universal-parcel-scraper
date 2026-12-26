@@ -379,6 +379,12 @@ describe('CJ Packet status vocabulary', () => {
       }
       expect(cjPacketStage(entry.wording)?.stage, entry.wording).toBe(entry.stage);
     }
+    // CJ's facility abroad, whatever airport it is named after; other words after it are not read so.
+    for (const facility of ['LAX01', 'ZZZ02']) {
+      expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: `Parcel received by ${facility}.` }), facility)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: 'Parcel received by neighbour.' })).toEqual({ kind: 'unknown' });
     // The flight's plan and the parcel's next number move nothing, whatever day or number they name.
     for (const description of ['Your parcel has expected to take off at 2031-03-05 10:10:00', 'Your parcel has expected to arrive at the destination airport at 2031-03-06 19:35:00',
       'New tracking number assigned SAMPLE00001', 'New tracking number assigned 9999999999999']) {
