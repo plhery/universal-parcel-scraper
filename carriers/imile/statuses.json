@@ -112,6 +112,7 @@
     {"code": "1002", "wording": "Your order has been shipped from <station>.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
     {"code": "1002", "wording": "Your order has arrived at <station>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
     {"code": "2060", "wording": "Your order has been delivered successfully, Receiver Type: <receiver>.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered"},
+    {"code": "2060", "wording": "Your order has been delivered successfully, Receiver Type:.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The receiver left empty.", "template": "delivered"},
     {"code": "2060", "wording": "Your package was received by <receiver>.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered"},
     {"code": "2060", "wording": "Seu pacote foi recebido por <receiver>.", "language": "pt", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Portuguese, for a reader of Portuguese.", "template": "delivered"},
     {"code": "1003", "wording": "Utente non a casa", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},

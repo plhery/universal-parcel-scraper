@@ -965,6 +965,7 @@
       "firstSeen": "2026-12-21",
       "note": "The parcel leaving a hub for the next one."
     },
+    {"code": "LastMileInTransit", "wording": "Parcel shipped to【…】.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_next_facility"},
     {
       "wording": "Registered parcel data, parcel not dispatched yet",
       "language": "en",

@@ -473,6 +473,14 @@ describe('scan templates', () => {
     expect(id('j-and-t-br', 'Sua remessa foi enviada para【YoYi! DF EXEMPLO 001】, operador 【A****Z】.', 'accepted')).toBe('dropped_off_shop');
     expect(id('imile', 'Seu pedido foi recebido em Drop EXE 01.', 'accepted')).toBe('received_by_carrier');
     expect(id('spx-br', 'Seu pedido está em processamento logístico')).toBe('processing_at_facility');
+    expect(id('wanbexpress', 'Parcel shipped to【EXE 01】.')).toBe('to_next_facility');
+    expect(id('jetspeed', 'Parcel arrived at the local delivery station, serving Example Town,00000,EX.')).toBe('arrived_delivery_depot');
+    expect(id('deppon', '你的订单在示例转运场准备发往示例区分部')).toBe('ready_for_transport');
+    expect(id('dyj-express', 'On the Way, Departed USPS Facility -> Your item departed our USPS facility in EXAMPLE, EX on January 14, 2026 at 9:30 am.')).toBe('departed_facility');
+    expect(id('mailamericas', 'Buyer info: CUIL validado OK', 'registered')).toBe('tax_id_received');
+    expect(id('jrt', 'Booked on a flight')).toBe('flight_booked');
+    // A parcel only announced isn't on a flight yet.
+    expect(id('jrt', 'Booked on a flight', 'registered')).toBeUndefined();
     // As results show the letters the service writes as symbols.
     expect(id('posta-north-macedonia', plainWords('Pratkata e stavena vo vre}a (Izlez)'))).toBe('packed_for_transport');
     // The carrier, not the recipient, collects this one.

@@ -831,8 +831,10 @@
       "stage": null,
       "confirmedBy": "live",
       "firstSeen": "2026-10-30",
-      "note": "JRT's own row on its line into the United States, naming the booked flight's month and day, read as an ellipsis. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
+      "note": "JRT's own row on its line into the United States, naming the booked flight's month and day, read as an ellipsis. A forecast, not a movement, so the parcel keeps the stage of the scan before it.",
+      "template": "flight_booked"
     },
+    {"wording": "Booked on a flight", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The adapter's English for JRT's rows of a booked flight. A forecast, not a movement.", "template": "flight_booked"},
     {
       "wording": "航班延误，预计…号飞出 Flight delayed, estimated departure on …",
       "language": "zh",
@@ -1646,7 +1648,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "At the port of departure, naming the booked flight's day with its year (\"2026/11/17\"), which the map reads as an ellipsis. The English leaves out the flight, which is still to come."
+      "note": "At the port of departure, naming the booked flight's day with its year (\"2026/11/17\"), which the map reads as an ellipsis. The English leaves out the flight, which is still to come.",
+      "template": "flight_booked"
     },
     {
       "wording": "预计…号航班飞",
@@ -1655,7 +1658,8 @@
       "stage": null,
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "The booked flight's day as month.day (\"11.11\"), read as an ellipsis, after the parcel was sent to the airline and before the flight. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
+      "note": "The booked flight's day as month.day (\"11.11\"), read as an ellipsis, after the parcel was sent to the airline and before the flight. A forecast, not a movement, so the parcel keeps the stage of the scan before it.",
+      "template": "flight_booked"
     },
     {
       "wording": "理货较慢，导致提货缓慢，已催促尽快处理 Slow cargo sorting has resulted in delayed pickup. We have followed up for prompt handling.",

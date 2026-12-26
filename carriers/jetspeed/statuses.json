@@ -657,8 +657,10 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "As shown, the place taken out of the words."
+      "note": "As shown, the place taken out of the words.",
+      "template": "arrived_delivery_depot"
     },
+    {"wording": "Parcel arrived at the local delivery station, serving <town>.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "Names the town, postcode and area the station serves, after \"serving\".", "template": "arrived_delivery_depot"},
     {
       "wording": "Arrived at the delivery station",
       "stage": "in_transit",

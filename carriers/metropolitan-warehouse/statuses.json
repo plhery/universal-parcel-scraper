@@ -4,7 +4,7 @@
     {"code": "1", "wording": "Order registered", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The shipper registered the order."},
     {"code": "92", "wording": "Pickup document attached", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "A document was attached for the pickup; paperwork moves nothing."},
     {"code": "10", "wording": "Pickup scheduled for {date}", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The pickup from the vendor is booked; Metropolitan does not have the furniture yet."},
-    {"code": "18", "wording": "Pickup completed, No exceptions", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Metropolitan collected the furniture from the vendor."},
+    {"code": "18", "wording": "Pickup completed, No exceptions", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Metropolitan collected the furniture from the vendor.", "template": "picked_up"},
     {"code": "24", "wording": "Order enroute to Metro-Hub", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "On its way to a Metropolitan hub; the page writes the hub as Metro-<Warehouse>-Hub."},
     {"code": "23", "wording": "Furniture Received by Metro-Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Scanned into a Metropolitan hub; the page writes the hub as Metro-<Warehouse>-Hub."},
     {"code": "140", "wording": "Order enroute to Final Mile Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "On its way from the receiving hub to the hub that delivers it."},

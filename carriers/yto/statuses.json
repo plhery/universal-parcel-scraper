@@ -188,6 +188,7 @@
       "firstSeen": "2026-10-20",
       "note": "A security check of the parcel in the network for a winter sports event; the parcel moves on. Stored as \"Security check\"."
     },
+    {"code": "996", "wording": "Security check", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The adapter's wording for the scan before.", "template": "security_check"},
     {
       "wording": "已取件",
       "code": "311",
