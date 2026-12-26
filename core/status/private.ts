@@ -62,7 +62,7 @@ const NOT_A_PERSON = String.raw`[已将將正会會未不无無没沒再暂暫�
 const UNLABELLED_COURIER = new RegExp([
   String.raw`(?:快[递遞][员員]|派[件送][员員人]|配送[员員])\s*[a-z]?\d+\+\p{Script=Han}`,
   // "快递员…送达代收点", "由快递员…上门取件", "揽收员…已取件", "极兔小哥…正在派件": a name between who comes and what they do.
-  String.raw`(?:${STAFF})\s*(?!${NOT_A_PERSON})\p{L}[^，,。；;：:（(【\[]{0,60}?(?:送[达達]|上[门門][取揽攬收]|已[取揽攬收]件|[揽攬]收|已?[电電][话話][联聯][系繫]|正在(?:[为為]您)?派)`,
+  String.raw`(?:${STAFF})\s*(?!${NOT_A_PERSON})\p{L}[^，,。；;：:（(【\[]{0,60}?(?:送[达達]|上[门門][取揽攬收]|已[取揽攬收]件|[揽攬]收|已?[电電][话話][联聯][系繫]|正在(?:[为為]您)?派|在[^，,。；;]{2,30}[暂暫]存)`,
   String.raw`(?:${STAFF}|送[货貨]人|[揽攬]件人|[扫掃]描人)(?:姓名\s*[:：]|是)\s*[【\[]?${NO_DETAIL}`,
   String.raw`快件交[给給][【\[]?(?!\p{Script=Han}*(?:站|柜|櫃|店|巢|超市|代收|物[业業]|中心|[递遞件送][员員]|司[机機]|小哥))\p{Script=Han}{2,4}(?:[（(]|[】\]]?[，,][^，,。]{0,20}(?:[联聯][系繫][电電][话話]|派[送件]))`,
   // Who collected it, right before their mobile: "…营业部<name>（<phone>）已揽收", where a branch's own name ends in what it is.
@@ -75,7 +75,7 @@ const UNLABELLED_COURIER = new RegExp([
   String.raw`집배원\s*\p{Script=Hangul}{2,4}[\s/]+\d[\d-]{7,}|\bout for delivery \((?!派|配|正在|快[递遞])\p{Script=Han}{2,4}\)`,
   String.raw`\bto your address by\s+(?!(?:the|our|your|an?|end|close|to(?:day|morrow|night)|noon|midnight|(?:early |late )?(?:morning|afternoon|evening)|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|[a-z]{3,9}\.? \d{1,2}(?!\d)|couriers?|drivers?)(?!\p{L}))\p{L}`,
   String.raw`\b(?:delivering|out for delivery|delivery scheduled|courier)\b[^()]*\([^()]{2,80}, ?\+?\d[\d -]{6,}\)`,
-  String.raw`\bcourier is\s*(?:【${NO_DETAIL}|(?!(?:on|at|in)(?!\p{L}))\p{L}[^,，()【】]{1,60}[,，]\s*\+?\d[\d -]{6,})`,
+  String.raw`\bcourier is\s*(?:【${NO_DETAIL}|(?!(?:on|at|in)(?!\p{L}))\p{L}[^,，()【】]{1,60}[,，]\s*(?:(?:tele)?phone(?!\p{L})|\+?\d[\d -]{6,}))`,
   // Speedaf's "Received in <site>, Pick-Up Courier is <name>", also "The pick-up is <name>", and ZTO International's "the scanner is <name>".
   String.raw`(?:\bpick-?up courier|\breceived in\s*[^,，]{1,80}[,，]\s*the pick-?up|\bthe (?:scanner|dispatcher|picker)) is\s*[【@]?(?!(?:on|at|in|the|an?|your|not|now|being|currently|already|assigned|scheduled|ready)(?!\p{L}))\p{L}`,
   String.raw`操作[员員]\s*\p{Script=Han}{2,4}\s*进行处理`,
@@ -112,10 +112,18 @@ const NAMED_ALONE = /\bteslim al[ıi]nd[ıi] - \p{L}[^()]*\(|\(avvisat[oa] \p{L}
 
 /**
  * The recipient's town or street with the postcode, which some lines from China write before a step of the last mile without
- * a label: "Exampletown Ohio 00000, Delivery in progress". The postcode, of nine digits in the US, can tell the street. A
- * Japanese address ends in the block, the house and the postcode, "0-00-00 0000000", whatever step follows.
+ * a label: "Exampletown Ohio 00000, Delivery in progress". The postcode, of nine digits in the US, can tell the street, and
+ * so can a full British, Irish or Canadian one.
  */
-const RECIPIENT_POSTCODE = /^(?=[^,]*(?:\d{4}|\d{3} \d{2}|[a-z]\d[a-z] ?\d[a-z]\d|\d[a-z]? \d[a-z]{2}))\p{L}[^,]{5,120}, ?(?:delivery in progress|accepted at logistics carrier|arrived? at the last mile|leaving the sorting cent)|(?<!\d)\d{1,2}-\d{1,3}-\d{1,3} \d{3}-?\d{4}(?!\d)/iu;
+const RECIPIENT_POSTCODE = new RegExp([
+  String.raw`^(?=[^,]*(?:\d{4}|\d{3} \d{2}|[a-z]\d[a-z] ?\d[a-z]\d|\d[a-z]? \d[a-z]{2}))\p{L}[^,]{5,120}, ?(?:delivery in progress|accepted at logistics carrier|arrived? at the last mile|leaving the sorting cent)`,
+  // CTTYEX's commas: "Exampletown, South Carolina, 00000 Leaving the sorting center".
+  String.raw`^\p{L}\D{4,120}\d{5}(?:-\d{4})?,? (?:delivery in progress|accepted at logistics carrier|arrived? at the last mile|leaving the sorting cent)`,
+  // JETSPEED's and Quick Fort's "Parcel arrived at the local delivery station, serving Exampletown,AB1 2CD,GB", JCEX's "delivery, Exampletown,00000-0000 MI,USA".
+  String.raw`(?:\bserving|^delivery,) ?[^,\d]{2,60}, ?(?=[^,]*\d)[\p{L}\d -]{3,14}(?=[,.]|$)`,
+  // A Japanese address ends in the block, the house and the postcode, "0-00-00 0000000", whatever step follows.
+  String.raw`(?<!\d)\d{1,2}-\d{1,3}-\d{1,3} \d{3}-?\d{4}(?!\d)`,
+].join('|'), 'iu');
 
 /**
  * A street that stands behind a step without a label: ICS Courier's "Delivery Attempt: 1 Example St", the recipient's, and its

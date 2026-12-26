@@ -103,6 +103,7 @@ describe('private delivery details', () => {
     '快递员H12345+示例某已电话联系收货人确认派送事宜',
     '快件已由兔兔快递员示例某送达代收点暂存,取件地址:示例路1号,请及时取件。',
     '快件已由兔兔快递员示例镇-示例某13000000000送达菜鸟驿站暂存',
+    '快件已由兔兔快递员示例某在菜鸟驿站暂存',
     '您的快件将由快递员示例某上门取件，联系电话：13000000000',
     '您的快件将由快递员于示例上门取件',
     '您的快件将由司机示例某上门取件，车牌号：示A00000',
@@ -158,6 +159,8 @@ describe('private delivery details', () => {
     'TASK ASSIGNED (Ann Example)',
     'Delivery task assigned (Ann Example)',
     'Received in Example Site, Pick-Up Courier is Ann Example',
+    'The courier is Ann Example, Phone: 0000000000',
+    'The courier is Ann Example, phone',
     'Received in 【Example Site】，Pick-Up Courier is【Ann Example】',
     'Received in【Example Site】，The pick-up is 【Ann Example】',
     'Receipt has been scanned, the scanner is Ann Example, the picker is Ann Example',
@@ -243,6 +246,8 @@ describe('private delivery details', () => {
     '示例营业部（13000000000）已揽收',
     'Out for delivery [Example Post Office] (+66 2000 0000)',
     '【示例网点】的快递员已取件',
+    '快递员已将快件在菜鸟驿站暂存',
+    'Your courier is on the way, phone us with any question',
     '【示例网点】的快件已揽收',
     '【示例市】您的包裹已取件',
     'Out for delivery (On the way)',
@@ -308,6 +313,13 @@ describe('private delivery details', () => {
     'Exampletown Ohio 00000, Accepted at logistics carrier Regional Destination Facility',
     'Exampletown Ohio 00000, Arrive at the last mile sorting and distribution center',
     'Exampletown Ohio 00000, Leaving the sorting center',
+    'Exampletown, South Carolina, 00000 Leaving the sorting center',
+    'Exampletown, South Carolina, 00000 Accepted at logistics carrier Regional Destination Facility',
+    'Parcel arrived at the local delivery station, serving Exampletown,AB1 2CD,GB',
+    'Parcel arrived at the local delivery station, serving Exampletown,00000.',
+    'Parcel arrived at the local delivery station, serving Exampletown,A00AA00,Example.',
+    'Parcel arrived at the local delivery station, serving Exampletown,00-000,ALL.',
+    'delivery, Exampletown,00000-0000 MI,USA',
     'Example-ku Exampletown1-02-03 0000000 Arrived at the facility',
   ])('finds the postcode of the recipient in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(true);
@@ -322,6 +334,10 @@ describe('private delivery details', () => {
     'Parcel 1 of 2, delivery in progress',
     'Out for delivery, call 03-0000-0000',
     'Arrived on 2026-03-02 0800, Example Hub',
+    'Parcel arrived at the local delivery station, serving Exampletown,GB',
+    'A new hub serving Exampletown, 2026 the year it opens',
+    'Out for delivery, Exampletown, MI, USA',
+    'Exampletown, South Carolina, 00000 Departed USPS Regional Facility',
   ])('finds no postcode of the recipient in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
