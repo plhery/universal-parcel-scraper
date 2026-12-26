@@ -1236,6 +1236,18 @@ function localPartner(shipment: Record<string, unknown>, number: string): Pick<C
   return country && countries && !countries.includes(country) ? {} : { delivery_carrier: detected.carrier, delivery_tracking_number: id };
 }
 
+/**
+ * 17TRACK's carrier 100624, Goodluck Courier Service in India, relays a tracker that answers numbers Goodluck never issued
+ * with other customers' consignments: one trail then books and delivers a parcel in town after town. Goodluck's own numbers
+ * are runs of eight or nine digits, and one consignment is delivered once.
+ */
+const GOODLUCK_COURIER = 100624;
+function othersConsignments(provider: unknown, number: string): boolean {
+  if (!isRecord(provider) || !isRecord(provider.provider) || provider.provider.key !== GOODLUCK_COURIER || !Array.isArray(provider.events)) return false;
+  return !/^\d{8,9}$/.test(number)
+    || provider.events.filter((raw: unknown) => isRecord(raw) && /^delivered$/i.test(text(raw.description).trim())).length > 1;
+}
+
 export function parse17TrackResponse(payload: unknown, trackingNumber: string, postcode: string | null = null): CarrierResult {
   const number = numberOf(trackingNumber);
   if (!isRecord(payload) || !isRecord(payload.meta) || !Number.isInteger(payload.meta.code)) {
@@ -1269,12 +1281,14 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
   if (!isRecord(tracking) || !Array.isArray(tracking.providers) || tracking.providers.length > MAX_PROVIDERS) {
     throw new SchemaError(SOURCE, '17TRACK returned invalid providers');
   }
+  const providers = tracking.providers.filter((provider: unknown) => !othersConsignments(provider, number));
+  if (providers.length === 0 && tracking.providers.length > 0) throw new SeventeenTrackNoHistoryError();
   const events: CarrierEvent[] = [];
   let count = 0;
   let undated = 0;
   const latest = new LatestScan(SOURCE);
   const now = DateTime.now();
-  for (const provider of tracking.providers) {
+  for (const provider of providers) {
     if (!isRecord(provider) || !Array.isArray(provider.events)) throw new SchemaError(SOURCE, '17TRACK returned invalid provider history');
     const reported = isRecord(provider.provider) ? provider.provider : {};
     const name = universalCarrierHints([seventeenTrackLegName(reported)]).reported_carriers[0];
@@ -1284,7 +1298,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const nz = reported.key === NZ_POST;
     const india = typeof name === 'string' && carrierIdFromName(name) === 'india-post';
     const abroad = provider.events.length > MAX_EVENTS ? new Map<number, Placed | null>()
-      : nz ? nzPostAbroad(provider.events, number, nzPostDestination(shipment, tracking.providers))
+      : nz ? nzPostAbroad(provider.events, number, nzPostDestination(shipment, providers))
         : india ? indiaPostInbound(provider.events, recipientCountry(shipment))
           : reported.key === DPD_CHINA ? legClocks('dpd-cn', provider.events, recipientCountry(shipment), now.toMillis())
             : reported.key === KAZPOST ? legClocks('kazpost', provider.events, recipientCountry(shipment), now.toMillis())
@@ -1564,7 +1578,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
   const answer = result(genericAcceptances(returnLegsInTransit(events)), SOURCE);
   return { ...answer, ...carrierEstimate(shipment, answer.current_stage), ...(undated ? { undated_event_count: undated } : {}),
     ...parcelFacts(shipment, answer.events),
-    ...universalCarrierHints(tracking.providers.map((provider) =>
+    ...universalCarrierHints(providers.map((provider) =>
     isRecord(provider) && isRecord(provider.provider) ? seventeenTrackLegName(provider.provider) : undefined), number),
     ...localPartner(shipment, number) };
 }

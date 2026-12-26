@@ -21,6 +21,7 @@ describe('private delivery details', () => {
     'Abholcode 123456',
     'Delivered Example Residence, Esc 1 porte 2',
     'Livré escalier 3, porte 12',
+    '[Nome Sintético] Seu pacote foi recebido pelo ponto de coleta',
   ])('finds them in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(true);
   });

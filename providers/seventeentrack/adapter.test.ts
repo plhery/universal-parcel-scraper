@@ -2647,6 +2647,25 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(postalHistory([postalScan('InTransit_Other')], 'NotFound'), number).current_stage).toBe('in_transit');
   });
 
+  it("leaves out Goodluck Courier's answer to a number it never issued: other customers' consignments", () => {
+    const scan = (description: string, location: string, day: string) => ({ description, location, stage: null, sub_status: 'Delivered_Other', time_iso: `${day}T10:00:00-04:00` });
+    const first = [scan('Delivered', 'EXAMPLETOWN', '2026-06-03'), scan('On Process', 'MODELPUR', '2026-06-01')];
+    const second = [scan('Delivered', 'SAMPLEGARH', '2026-08-03'), scan('On Process', 'EXAMPLETOWN', '2026-08-01')];
+    const goodluck = (events: unknown[]) => ({ provider: { key: 100624, name: 'Goodluck Courier Service' }, events });
+    const reply = (asked: string, providers: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number: asked, code: 200,
+      shipment: { latest_status: { status: 'Delivered' }, tracking: { providers } } }] });
+    // A number with letters is none of theirs, and a consignment is delivered once.
+    for (const { asked, events } of [{ asked: 'ABC0000000', events: first }, { asked: '000000000', events: [...second, ...first] }]) {
+      expect(thrown(() => parse17TrackResponse(reply(asked, [goodluck(events)]), asked)), asked).toMatchObject({ name: 'SeventeenTrackNoHistoryError' });
+    }
+    expect(parse17TrackResponse(reply('000000000', [goodluck(first)]), '000000000')).toMatchObject({ current_stage: 'delivered', reported_carriers: ['Goodluck Courier Service'] });
+    // Another carrier's leg stands without it.
+    const other = { provider: { key: 100003, name: 'FedEx' }, events: [scan('Arrived at facility', 'Exampleton, OH', '2026-10-20')] };
+    const kept = parse17TrackResponse(reply('ABC0000000', [goodluck(first), other]), 'ABC0000000');
+    expect(kept.events).toHaveLength(1);
+    expect(kept.reported_carriers).toEqual(['FedEx']);
+  });
+
   it('distinguishes a matching no-history reply from request failure, polling and an invalid number', () => {
     expect(thrown(() => parse17TrackResponse(noHistory(), number)))
       .toMatchObject({ name: 'SeventeenTrackNoHistoryError', kind: 'indeterminate', status: 502, reason: 'no_history', providerCode: 400 });

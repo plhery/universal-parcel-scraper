@@ -91,6 +91,8 @@ carrier.
 
 - Exactly one shipment must match the requested number. Demo numbers and ambiguous
   replies are rejected.
+- Goodluck Courier Service's leg is left out where it holds other customers' consignments
+  ([why](../../carriers/goodluck-courier/README.md)); alone, it is no history.
 - Stages come from the exact `sub_status` map in [status.ts](status.ts) first. It works
   when `stage` is null or the description is Chinese, and a stage it gives is credited to
   the map (`carrier_map`). Then come the declared stage and the shared wording rules. `Exception_Returning` is not a completed return.

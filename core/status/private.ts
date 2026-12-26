@@ -106,9 +106,9 @@ const EMILE_COURIER = /^(?:OUT FOR DELIVERY|OUTBOUND SCANNED|TASK ASSIGNED|Deliv
 /**
  * Who handed a parcel over, or was told, where only the carrier's own line names them: Hepsijet's return "Teslim Alındı - <name>
  * (Kendi)", Liccardi's "ASSENTE (Avvisato <name> <phone>)", Kalitta Air's "Documentation delivered to <name>", Flash Express's
- * "Return handover (<name>)".
+ * "Return handover (<name>)", and the drop-off point SPX Brazil names by its keeper, "[<name>] Seu pacote foi recebido pelo ponto de coleta".
  */
-const NAMED_ALONE = /\bteslim al[ıi]nd[ıi] - \p{L}[^()]*\(|\(avvisat[oa] \p{L}[^()\d]{1,60}\d{3}[\s/-]?\d{6,7}\)|\bdocumentation delivered to (?!(?:the|our|your|an?|consignee|agent|broker|customs|forwarder|airline)(?!\p{L}))\p{L}|\breturn handover \(\p{L}/iu;
+const NAMED_ALONE = /\bteslim al[ıi]nd[ıi] - \p{L}[^()]*\(|\(avvisat[oa] \p{L}[^()\d]{1,60}\d{3}[\s/-]?\d{6,7}\)|\bdocumentation delivered to (?!(?:the|our|your|an?|consignee|agent|broker|customs|forwarder|airline)(?!\p{L}))\p{L}|\breturn handover \(\p{L}|^\[\p{L}[^\]]*\] ?seu pacote foi recebido pelo ponto de coleta/iu;
 
 /**
  * The recipient's town or street with the postcode, which some lines from China write before a step of the last mile without

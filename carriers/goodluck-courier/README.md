@@ -24,6 +24,9 @@ customers' consignments, and it repeats the number asked rather than the one it 
 reply cannot be tied to the parcel asked about. The archived nine-digit number is no longer
 found. So Goodluck Courier Service stays on universal providers.
 
+17TRACK relays the same answers. Its adapter leaves them out for a number that is not eight or
+nine digits, and for a trail that delivers more than once.
+
 ## Testing
 
 Provider live-test inputs and commands are in the
