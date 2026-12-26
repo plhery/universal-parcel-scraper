@@ -1,7 +1,7 @@
 {
   "carrier": "postplus",
   "entries": [
-    {"code": "OFFICE_OF_EXCHANGE_PREALERT", "wording": "Office of exchange pre-alert/posting", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The electronic notice that the parcel is coming to PostPlus's office of exchange; the tracking page's script shows it as booked."},
+    {"code": "OFFICE_OF_EXCHANGE_PREALERT", "wording": "Office of exchange pre-alert/posting", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The electronic notice that the parcel is coming to PostPlus's office of exchange; the tracking page's script shows it as booked.", "template": "shipment_info_received"},
     {"code": "OFFICE_OF_EXCHANGE_PLANNED", "wording": "OFFICE_OF_EXCHANGE_PLANNED", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's script shows it as booked, with the pre-alert. Its message was not seen."},
     {"code": "NOTICE_OF_ARRIVAL", "wording": "Notice of Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Filed under the AirTransport category, days after the pre-alert and before the office of exchange receives the parcel: the flight's arrival notice, on the way."},
     {"code": "OFFICE_OF_EXCHANGE_RECEIVED", "wording": "Receive item at office of exchange (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "PostPlus's hub receives the item for dispatch abroad; the page shows it at the sorting hub."},

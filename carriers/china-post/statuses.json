@@ -804,6 +804,17 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "flight_departed"
+    },
+    {
+      "code": "001",
+      "wording": "待揽收",
+      "language": "zh",
+      "english": "Waiting for China Post to collect it",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The sender booked the item, which China Post has not collected yet.",
+      "template": "awaiting_carrier_pickup"
     }
   ]
 }

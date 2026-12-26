@@ -6,7 +6,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "The sender booked the delivery; Early Bird does not have the parcel yet."
+      "note": "The sender booked the delivery; Early Bird does not have the parcel yet.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Din leverans är bokad med Early Bird.",

@@ -5,6 +5,6 @@
     {"code": "TRANSPORTING", "wording": "运输途中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The tracking page's script shows this code as 运输途中."},
     {"code": "DELIVERED", "wording": "成功签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The tracking page's script shows this code as 成功签收 with the days from the first scan to the newest."},
     {"code": "ERROR_TRACKING", "wording": "查询不到", "language": "zh", "confirmedBy": "live", "note": "Not a scan: the tracker's answer for a number it holds nothing for, read as not found."},
-    {"wording": "…, Shipping information received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The line's first row, the shipment's data, after the city it was written in (\"Shenzhen, …\"): the line does not hold the parcel yet."}
+    {"wording": "…, Shipping information received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The line's first row, the shipment's data, after the city it was written in (\"Shenzhen, …\"): the line does not hold the parcel yet.", "template": "shipment_info_received"}
   ]
 }

@@ -921,6 +921,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "departed_facility"
+    },
+    {
+      "wording": "Die Retoure wurde Hermes elektronisch angekündigt.",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The return's label data, before it is dropped off.",
+      "template": "shipment_info_received"
     }
   ]
 }

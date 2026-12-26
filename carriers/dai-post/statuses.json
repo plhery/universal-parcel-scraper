@@ -1,7 +1,7 @@
 {
   "carrier": "dai-post",
   "entries": [
-    { "code": "CI02", "wording": "We’ve received your delivery details. We’ll let you know as soon as your parcel is in our hands.", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipper's label data, before DAI Post holds the parcel. Its clock is not the origin hub's, so it stays a local time." },
+    { "code": "CI02", "wording": "We’ve received your delivery details. We’ll let you know as soon as your parcel is in our hands.", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipper's label data, before DAI Post holds the parcel. Its clock is not the origin hub's, so it stays a local time.", "template": "awaiting_delivery_company" },
     { "code": "CI02", "wording": "Customer label information received", "language": "en", "stage": "registered", "confirmedBy": "live" },
     { "code": "OA01", "wording": "Your parcel’s checked in and being prepared for its journey.", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan at DAI Post's origin hub." },
     { "code": "OA01", "wording": "Checked in at origin hub", "language": "en", "stage": "accepted", "confirmedBy": "live" },

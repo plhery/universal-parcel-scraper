@@ -70,7 +70,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "bundle",
-      "note": "The parcel did not arrive at Airmee's warehouse from the retailer."
+      "note": "The parcel did not arrive at Airmee's warehouse from the retailer.",
+      "template": "awaiting_delivery_company"
     },
     {
       "code": "POSTPONED_OTHER",

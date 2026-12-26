@@ -1,7 +1,7 @@
 {
   "carrier": "spaceship",
   "entries": [
-    {"code": "preparing.label_created", "wording": "Label created", "language": "en", "stage": "registered", "confirmedBy": "live"},
+    {"code": "preparing.label_created", "wording": "Label created", "language": "en", "stage": "registered", "confirmedBy": "live", "template": "label_created"},
     {"code": "preparing.info_received", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live"},
     {"code": "fulfilled.pending_dropoff", "wording": "To be dropped off", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "The sender has yet to bring it to the first carrier's service point."},
     {"code": "fulfilled.pending_pickup", "wording": "To be collected", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "note": "Waiting for the first carrier to collect it from the sender, not for the recipient."},

@@ -1470,6 +1470,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "delivered"
+    },
+    {
+      "wording": "Anmeldung der Sendung durch ausländischen Versender (Dateneinlieferung)",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The foreign sender announced the item with its data; it is not posted yet.",
+      "template": "shipment_info_received"
     }
   ]
 }

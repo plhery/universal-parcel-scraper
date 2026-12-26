@@ -16,7 +16,7 @@
     {"wording": "صدرت الفاتورة", "stage": "customs", "language": "ar", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script. A customs or duty bill was issued."},
     {"wording": "Seized", "stage": "customs", "language": "en", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script. Held by the authorities."},
     {"wording": "Waiting customer", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script. Waiting for the customer to act."},
-    {"code": "12", "wording": "We received your shipment details, waiting to receive your shipment from origin", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender announced the parcel; SPL has not received it. The office is the sender's."},
+    {"code": "12", "wording": "We received your shipment details, waiting to receive your shipment from origin", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender announced the parcel; SPL has not received it. The office is the sender's.", "template": "awaiting_delivery_company"},
     {"code": "1", "wording": "Thank you for trusting us with your shipment", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The receiving office's name follows the wording."},
     {"code": "2", "wording": "Your shipment is on its way to", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The page shows the next office under it."},
     {"code": "2", "wording": "Your shipment has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The office's name follows the wording."},

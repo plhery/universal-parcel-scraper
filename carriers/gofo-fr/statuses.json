@@ -90,7 +90,8 @@
       "language": "fr",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "On its way to GOFO, which has not received it yet: the official tracking client keeps this code with 100 in its announced step, before the sorting centre's receipt (202)."
+      "note": "On its way to GOFO, which has not received it yet: the official tracking client keeps this code with 100 in its announced step, before the sorting centre's receipt (202).",
+      "template": "to_delivery_company"
     },
     {
       "code": "203",

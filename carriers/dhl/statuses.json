@@ -196,6 +196,7 @@
     {"wording": "Shipment was delivered to recipient", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered_to_recipient"},
     {"wording": "The shipment has been successfully delivered on <day>.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered"},
     {"wording": "Shipment handed out to courier for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "out_for_delivery"},
-    {"wording": "Shipment arrived in branch office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
+    {"wording": "Shipment arrived in branch office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"},
+    {"wording": "Prenotification Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The sender's data, before DHL has the parcel.", "template": "shipment_info_received"}
   ]
 }
