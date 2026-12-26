@@ -8,7 +8,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { flowlinkText } from '../jdxexpress/flowlink.js';
-import { morelinkStage, statusMap, statusWord } from './status.js';
+import { isForecast, morelinkStage, statusMap, statusWord } from './status.js';
 
 export const PROVIDER = 'MoreLink';
 export const CARRIER = 'morelink56';
@@ -119,6 +119,8 @@ export function parseMorelink(reply: unknown, raw: string, readAt = Date.now()):
     // A remark may name people and phones; a stray quote often ends the title.
     const description = flowlinkText(row.title.replace(/[\s']+$/u, ''));
     const word = statusWord(description);
+    // A day still to come when it was written: no scan, and it neither leaves China nor arrives.
+    if (isForecast(word)) continue;
     if (ARRIVED.test(word)) abroad = true;
     const location = PLACE.exec(description)?.[1];
     // Abroad, only a place in a destination with one clock dates a row.

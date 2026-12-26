@@ -1491,8 +1491,8 @@ const flightToCome = (label: string): boolean => FLIGHT_ESTIMATE.test(label) || 
 // A carrier's schedule, as 17TRACK and Ship24 relay it beside the milestones: an ocean line's estimated vessel departure
 // and arrival, each again once updated, and its cargo and documentation cut-offs, and a flight's ETD or ETA, which iMile
 // heads "Flight Schedule" as its own adapter leaves it out, and Ocean Network Express's gates to come, as a provider
-// relays them. Each is dated when it is due, often weeks ahead, so it is no scan.
-const SCHEDULE = /^(?:estimated vessel (?:departure|arrival)|cfs\/cy cut-off date|customer documentation cut-off)(?: \(last updated\))?$|^\(estimate\) \S|^flight (?:schedule )?et[ad]\b/i;
+// relays them. So are MoreLink's days for a ship's sailing and arrival. Each is dated when it is due, often weeks ahead, so it is no scan.
+const SCHEDULE = /^(?:estimated vessel (?:departure|arrival)|cfs\/cy cut-off date|customer documentation cut-off)(?: \(last updated\))?$|^\(estimate\) \S|^flight (?:schedule )?et[ad]\b|^预计(?:开船|到港)日期$/i;
 
 // A time or date in brackets with no words, as 17TRACK relays a Juxi Express row between the flight
 // being arranged at the airport and the departure, and a provider one dated by month and day ("(10.20)")

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { NoHistoryError } from '../../core/errors/index.js';
 import { statusGapNote, normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, MORELINK_CAPTCHA, MORELINK_SEARCH, morelinkPage, MorelinkTracker, morelinkRefusedCode, normalizeMorelinkNumber,
@@ -99,7 +100,17 @@ describe('MoreLink order reply', () => {
     expect(parseMorelink(future, SAMPLE, READ_AT).events![0]).not.toHaveProperty('time');
   });
 
-  it('records each status word the reply showed, and the notice that moves nothing', () => {
+  it('leaves out a day the ship is due to sail or to arrive, which is no scan', () => {
+    const forecast = withRows((rows) => [{ ...rows[0]!, title: '预计到港日期', routedate: '2020-03-30 11:12:41' },
+      ...rows.map((row) => (row.title === '货物已装柜 ' ? { ...row, title: '预计开船日期' } : row))]);
+    const result = parseMorelink(forecast, SAMPLE, READ_AT);
+    expect(result.events!.map((event) => event.description).filter((words) => words!.startsWith('预计'))).toEqual([]);
+    expect(result).toMatchObject({ current_stage: parseMorelink(reply('found'), SAMPLE, READ_AT).current_stage });
+    expect(result.events!.find((event) => event.description!.startsWith('已开船'))).toMatchObject({ time_zone: 'Asia/Shanghai' });
+    expect(() => parseMorelink(withRows((rows) => [{ ...rows[0]!, title: '预计开船日期' }]), SAMPLE, READ_AT)).toThrow(NoHistoryError);
+  });
+
+  it('records each status word the reply showed, and the notices that move nothing', () => {
     for (const entry of statuses.entries) {
       const wording = normalizeStatusWording(`${entry.wording} 备注`);
       if (entry.stage) {

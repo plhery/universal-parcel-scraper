@@ -12,6 +12,48 @@
     },
     {
       "code": null,
+      "wording": "订单已受理 运单号为[<number>]",
+      "language": "zh",
+      "english": "Order accepted, waybill number <number>",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "17TRACK's copy: the firm gives the order its number, before its warehouse has the goods.",
+      "template": "order_confirmed"
+    },
+    {
+      "code": null,
+      "wording": "货物已入仓",
+      "language": "zh",
+      "english": "Goods received into the warehouse",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "17TRACK's copy: the firm's warehouse in China has the goods, before the sailing.",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": null,
+      "wording": "预计开船日期",
+      "language": "zh",
+      "english": "Expected sailing date",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "17TRACK's copy: the day the ship is due to sail, which the row is dated by. A forecast, not a scan, so it keeps the stage the parcel already had."
+    },
+    {
+      "code": null,
+      "wording": "预计到港日期",
+      "language": "zh",
+      "english": "Expected arrival at the port",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "17TRACK's copy: the day the ship is due at the destination port, which the row is dated by. A forecast, not a scan, so it keeps the stage the parcel already had."
+    },
+    {
+      "code": null,
       "wording": "转运中心已收货",
       "language": "zh",
       "english": "Received at the transit centre",

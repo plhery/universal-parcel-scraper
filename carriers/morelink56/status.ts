@@ -7,14 +7,17 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import statuses from './statuses.json' with { type: 'json' };
 
 const STATUS_WORDS: ReadonlyMap<string, Stage> = new Map(statuses.entries.filter((entry) => entry.stage)
-  .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+  .map((entry) => [statusWord(entry.wording), entry.stage as Stage]));
 const NOTICES: ReadonlyMap<string, string> = new Map(statuses.entries.filter((entry) => !entry.stage)
-  .map((entry) => [normalizeStatusWording(entry.wording), entry.note]));
+  .map((entry) => [statusWord(entry.wording), entry.note]));
 
 /** The status word a row starts with, before its remark. */
 export function statusWord(wording: string): string {
   return normalizeStatusWording(wording).split(' ')[0] ?? '';
 }
+
+/** A row dated by the day the ship is due to sail or to arrive. */
+export const isForecast = (word: string): boolean => word.startsWith('预计');
 
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => STATUS_WORDS.get(statusWord(wording)),

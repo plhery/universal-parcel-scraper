@@ -26,6 +26,8 @@ client.morelink56.com, behind a four-character verify code.
   worker's `morelink56` profile keeps their proportions, which read best of the settings tried.
 - Rows are a status word, then a remark after a space, such as the vessel and voyage; the status word gives the
   stage. 订单预受理, a notice naming the order, may be dated after delivery and moves nothing.
+- 预计开船日期 and 预计到港日期 are dated by the day the ship is due to sail and to arrive. They are forecasts, so the
+  adapter leaves them out, and the universal providers leave out their copies.
 - Rows carry a wall clock with no zone. Rows up to the vessel's or flight's departure are in China and dated on
   China's clock with `carrier` as the basis. From the arrival on, a row keeps its wall clock alone, unless its
   remark names a place in brackets in the destination country and that country keeps one clock: the destination
