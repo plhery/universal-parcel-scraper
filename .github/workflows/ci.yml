@@ -17,7 +17,17 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
-          cache: npm
+          package-manager-cache: false
+      # The lock file holds the package's version, so every release has a new
+      # key, and the newest earlier cache serves it. That only saves downloads:
+      # npm ci installs the lock file's versions, and npm cache verify first
+      # drops what no longer matches its hash, which npm ci alone can let in.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-
+      - run: npm cache verify
       - run: npm ci --ignore-scripts
       - run: npm run lint
   package:
@@ -33,7 +43,13 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
+          package-manager-cache: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-
+      - run: npm cache verify
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm run build
@@ -41,31 +57,44 @@ jobs:
       - run: npm run test:generated
       - run: npm run test:package
       - run: npm audit --omit=dev
-  # npm test is most of CI's time, so each Node version runs it in three
+  # npm test is most of CI's time, so each Node version runs it in two
   # parallel parts. Vitest reads the sources, so these parts need no build.
   tests:
-    name: Tests (Node ${{ matrix.node }}, part ${{ matrix.shard }} of 3)
+    name: Tests (Node ${{ matrix.node }}, part ${{ matrix.shard }} of 2)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         node: [24, 26]
-        shard: [1, 2, 3]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
+          package-manager-cache: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-
+      - run: npm cache verify
       - run: npm ci --ignore-scripts
-      - run: npm test -- --shard=${{ matrix.shard }}/3
+      - run: npm test -- --shard=${{ matrix.shard }}/2
   container:
     name: Container
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [lint, package, tests]
+    # Without this, a job skipped before this one would skip it too, and GitHub
+    # counts a run of skipped jobs as passed, which is what a release waits for.
+    if: ${{ !cancelled() }}
     steps:
+      - name: Every job before this one passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e 'map_values(.result) | ., all(. == "success")' <<< "$NEEDS"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: docker build -t universal-parcel-scraper:test .
       - name: Check health, detection, browser bundle and Chromium
