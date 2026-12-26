@@ -254,6 +254,12 @@ describe('ACS Courier HTTP adapter', () => {
       ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map']]);
   });
 
+  it("places a step at a sorting hub in the hub's city", () => {
+    const sorted = steps(8, [4, 100, 'Picked up from the sender'], [5, 200, 'At the Athens sorting hub'], [6, 201, 'At the Thessaloniki sorting hub'],
+      [7, 300, 'At the responsible ACS store for delivery']);
+    expect(sorted.events!.map((event) => event.location ?? null)).toEqual([null, 'Thessaloniki', 'Athens', null]);
+  });
+
   it("reads a pending delivery as a failed one only after a courier's round", () => {
     const missed = [[6, 300, 'At the responsible ACS store for delivery'], [7, 400, 'With the courier'], [7, 500, 'Delivery pending']] as const;
     for (const summary of [8, 9]) {
