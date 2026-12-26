@@ -323,7 +323,7 @@ export function createTracker(options: TrackerOptions = {}) {
     const houseNumber = carrierTakesHouseNumber(carrier, number) ? input.houseNumber ?? '' : '';
     let fields: ReturnType<typeof normalizeCarrierInputs>;
     try {
-      fields = normalizeCarrierInputs(carrier, number, input.trackingUrl ?? '', carrierPostcode ? postcode : '', phoneDigits, houseNumber);
+      fields = normalizeCarrierInputs(carrier, number, input.trackingUrl ?? '', carrierPostcode ? postcode : '', phoneDigits, houseNumber, true);
     } catch (error) {
       // An input the carrier's catalog entry requires is the caller's to supply, as a carrier's own gate is.
       if (error instanceof MissingCarrierInputError) {

@@ -191,6 +191,10 @@ function missingInputMessage(carrierId: string, field: CarrierInputField, requir
   return `${name} requires the delivery postcode`;
 }
 
+/**
+ * What a form collected for a carrier and a number, checked and normalized. A lookup (`forLookup`) runs without an input
+ * the form asks for though the carrier answers without it (`showsMore`).
+ */
 export function normalizeCarrierInputs(
   carrierId: string,
   trackingNumber: string,
@@ -198,6 +202,7 @@ export function normalizeCarrierInputs(
   postcode: string,
   phoneDigits = '',
   houseNumber = '',
+  forLookup = false,
 ): Record<CarrierInputField, string | null> {
   const supplied: Record<CarrierInputField, string | null> = {
     trackingUrl: trackingUrl.trim() || null,
@@ -236,7 +241,7 @@ export function normalizeCarrierInputs(
     const value = supplied[field];
     if (!value) {
       // An optional input only unlocks extra detail; a supplied one is still checked below.
-      if (requirement.optional || (requirement.replacedByUrl && standsIn && supplied.trackingUrl)) continue;
+      if (requirement.optional || (forLookup && requirement.showsMore) || (requirement.replacedByUrl && standsIn && supplied.trackingUrl)) continue;
       throw new MissingCarrierInputError(field, carrierId, missingInputMessage(carrierId, field, requirement));
     }
     switch (requirement.validator) {

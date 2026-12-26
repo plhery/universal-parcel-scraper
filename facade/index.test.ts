@@ -113,6 +113,20 @@ describe('standalone tracker', () => {
     expect(() => normalizeCarrierInputs('planzer', '9999012345678', '', '')).toThrow(TypeError);
   });
 
+  it.each(['gls-de', 'gls-ch'])('looks %s up without the postcode that only shows more, and checks one it is given', async (carrier) => {
+    const parcel = '90817263544';
+    const lookup = vi.fn().mockResolvedValue({ status: 'delivered', summary_only: true, events: [] });
+    const gls = new AdapterRegistry({ factories: { [carrier]: () => ({ id: carrier, steps: ['direct'], track: lookup }) },
+      carriers: { [carrier]: carrier } }, environment);
+    const tracker = createTracker({ registry: gls, providers: [] });
+    await expect(tracker.track({ number: parcel, carrier })).resolves.toMatchObject({ carrier, source: carrier });
+    expect(lookup.mock.calls[0]![0]).toMatchObject({ number: parcel, postcode: null });
+    await expect(tracker.track({ number: parcel, carrier, postcode: '12' })).rejects.toBeInstanceOf(TypeError);
+    expect(lookup).toHaveBeenCalledOnce();
+    // The form still asks for it.
+    expect(() => normalizeCarrierInputs(carrier, parcel, '', '')).toThrow(TypeError);
+  });
+
   it('records a single-step lookup once, leaving it to an adapter that records its own steps', async () => {
     const lookups: string[] = [];
     const recorder = { step() {}, lookup: ({ carrier }: { carrier: string }) => { lookups.push(carrier); } };
