@@ -35,7 +35,7 @@ describe('Dongdu HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('in-transit')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new DongduTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' ddgyl 9900-0002 yq ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ current_stage: 'in_transit' });
+      .resolves.toMatchObject({ current_stage: 'registered' });
     expect(fetcher).toHaveBeenCalledOnce();
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
     expect(String(url)).toBe(`${DONGDU_API}?nos=${IN_TRANSIT}`);
@@ -125,7 +125,7 @@ describe('Dongdu HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('in-transit')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: IN_TRANSIT, carrier: 'dongdu' }, { budgetMs: 3000 }))
-      .resolves.toMatchObject({ carrier: 'dongdu', source: 'dongdu', result: { current_stage: 'in_transit' } });
+      .resolves.toMatchObject({ carrier: 'dongdu', source: 'dongdu', result: { current_stage: 'registered' } });
     expect(parseTrackingInput(`https://www.ddgyl.vip/index/tracknumber/track?nos=${IN_TRANSIT}`))
       .toMatchObject({ trackingNumber: IN_TRANSIT, carrier: 'dongdu', source: 'link' });
   });

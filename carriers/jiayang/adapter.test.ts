@@ -35,7 +35,7 @@ describe('Jiayang HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(body('in-transit')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new JiayangTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' jygj 9958-3147 02 yq ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ current_stage: 'in_transit' });
+      .resolves.toMatchObject({ current_stage: 'registered' });
     expect(fetcher).toHaveBeenCalledOnce();
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
     expect(String(url)).toBe(`${JIAYANG_API}?nos=${IN_TRANSIT}`);
@@ -48,7 +48,7 @@ describe('Jiayang HTTP adapter', () => {
   it('reads the array whether the tracker encodes it once more as a string or not', async () => {
     for (const payload of [body('in-transit'), fixture('in-transit')]) {
       await expect(carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(payload))).track({ number: IN_TRANSIT }))
-        .resolves.toMatchObject({ current_stage: 'in_transit', destination_country: 'US' });
+        .resolves.toMatchObject({ current_stage: 'registered', destination_country: 'US' });
     }
   });
 
@@ -122,7 +122,7 @@ describe('Jiayang HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(body('in-transit')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: IN_TRANSIT, carrier: 'jiayang' }, { budgetMs: 3000 }))
-      .resolves.toMatchObject({ carrier: 'jiayang', source: 'jiayang', result: { current_stage: 'in_transit' } });
+      .resolves.toMatchObject({ carrier: 'jiayang', source: 'jiayang', result: { current_stage: 'registered' } });
     expect(parseTrackingInput(`https://www.jygjgyl.com/index/tracknumber/track?nos=${IN_TRANSIT}`))
       .toMatchObject({ trackingNumber: IN_TRANSIT, carrier: 'jiayang', source: 'link' });
   });

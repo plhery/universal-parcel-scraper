@@ -24,6 +24,8 @@ its tracking page makes.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - Every row is on Beijing time, abroad too, as on CTTYEX's and LinHan's trackers, so each is an
   instant there: read on Georgia's clock, an acceptance at Norcross would come nine hours after the
   tracker first listed it, and 17TRACK gives the rows in Los Angeles at the instants Beijing's clock

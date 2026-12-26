@@ -6,6 +6,7 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { CTTYEX, CTTYEX_MAX_BYTES, normalizeCttyexNumber, parseTrackingByNos, type TrackingByNosCarrier } from './parser.js';
+import { withoutScript } from './script.js';
 
 /** The lookup the tracking page on www.cttyvip888.com makes for the numbers in its form. */
 export const CTTYEX_API = 'https://www.cttyvip888.com/index/tracknumber/getTrackingByNos';
@@ -54,7 +55,7 @@ export class TrackingByNosTracker {
         redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
       // The lookup answers every number with HTTP 200; a redirect or a 404 is a moved route.
       if (response.status !== 200) throw new TransportError(provider, `${provider} tracking lookup moved`);
-      return parseTrackingByNos(json(decodeText(bytes), tenant), number, tenant);
+      return withoutScript(parseTrackingByNos(json(decodeText(bytes), tenant), number, tenant), provider);
     };
     // A read that fails to reach the site, or hangs, gets one more: the first gets half of the budget.
     return runSteps({ carrier: tenant.carrier, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,

@@ -25,6 +25,8 @@ Its site is zecwl.com. Tracked through the lookup its tracking page makes.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - Scans are in CTTYEX's words, and CTTYEX's map stages them. Every row is a wall clock on
   Beijing time.
 - Universal providers name the carrier ZHECHENG.

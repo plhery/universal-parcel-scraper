@@ -23,6 +23,8 @@ tracking page on `api.szhydo.cn`, which answers over HTTPS.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - Rows keep their wall clocks with no instant: the replies with scans do not say which clock their
   rows use. Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared
   wording rules; a row neither reads has no stage.

@@ -27,16 +27,18 @@ describe('Lianhang Supply Chain', () => {
     await expect(adapter(environment(fetcher)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
-  it('stages a found parcel’s rows by the system’s wording, each on its own wall clock', async () => {
+  it('keeps a found parcel’s registration and holds the script’s steps back, each on its own wall clock', async () => {
     const found = [{ no: 'LXGYL9900000001CN', status: '成功签收', fromCountry: '中国', toCountry: '美国', lastDetail: 'Las vegas, Nevada, 00000 Delivered', updateTime: '2026-05-27 13:38:38', details: [
       { create_time: '2026-05-27 13:38:38', content: 'Las vegas, Nevada, 00000 Delivered' },
       { create_time: '2026-05-08 11:58:20', content: 'Los Angeles Import customs clearance' },
       { create_time: '2026-04-25 22:34:42', content: 'Order information received' },
     ], days: '31 天' }];
     const result = await adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(found))))).track({ number: 'LXGYL9900000001CN' });
-    expect(result).toMatchObject({ current_stage: 'delivered', destination_country: 'US' });
-    expect(result.events!.map((event) => [event.local_time, event.time, event.stage])).toEqual([
-      ['2026-05-27T13:38:38', undefined, 'delivered'], ['2026-05-08T11:58:20', undefined, 'customs'], ['2026-04-25T22:34:42', undefined, 'registered']]);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_update: null, last_update_local: '2026-04-25T22:34:42',
+      destination_country: 'US' });
+    expect(result.events!.map((event) => [event.local_time, event.time, event.stage])).toEqual([['2026-04-25T22:34:42', undefined, 'registered']]);
+    expect(result.planned_events!.map((step) => [step.local_time, step.stage])).toEqual([
+      ['2026-05-08T11:58:20', 'customs'], ['2026-05-27T13:38:38', 'delivered']]);
   });
 
   it('reads a moved route as a transport failure, never as not found', async () => {

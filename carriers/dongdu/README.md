@@ -22,6 +22,8 @@ Canada. Its site is ddgyl.vip. Tracked through the lookup its tracking page make
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - The scans run from the order data through the flight and import clearance to the local
   partner's processing centre, in CTTYEX's words with a few of Dongdu's own, and CTTYEX's map
   stages them. Every row is a wall clock on Beijing time.

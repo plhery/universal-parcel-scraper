@@ -22,6 +22,8 @@ Tracked through the lookup its tracking page makes.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - The scans a universal provider relays from Liuchen are worded as on CTTYEX's tracker, from the
   order data to the arrival at the destination airport, and staged by CTTYEX's map. Every row is a
   wall clock on Beijing time.

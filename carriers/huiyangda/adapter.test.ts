@@ -34,17 +34,16 @@ describe('Huiyangda International Logistics', () => {
     await expect(adapter(environment(fetcher)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
-  it('stages the last mile by the system’s wording when the tracker leaves the town in lower case at its start', async () => {
+  it('holds the script’s last mile back too when the tracker leaves the town in lower case at its start', async () => {
     const rows = [['2026-03-13 16:25:10', 'sample town, 00000, Delivered'], ['2026-03-10 02:14:37', 'sample town, package is on the way'],
       ['2026-03-06 03:08:15', 'sample town, Leaving the sorting center'], ['2026-03-05 13:20:44', 'Arrive sample town, at the sorting and distribution center'],
-      ['2026-03-03 10:31:02', 'Leave the processing center and transport to sample town processing center']];
+      ['2026-03-03 10:31:02', 'Leave the processing center and transport to sample town processing center'], ['2026-02-14 21:17:46', 'Order information received']];
     const found = JSON.stringify([{ no: UNKNOWN, status: '运输途中', fromCountry: '中国', toCountry: '西班牙', lastDetail: '', updateTime: '',
       details: rows.map(([time, content]) => ({ create_time: time, content })) }]);
     const result = await adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(reply(found)))).track({ number: UNKNOWN });
-    expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([['delivered', 'carrier_map'],
-      ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map']]);
-    expect(result.events?.map((event) => event.location)).toEqual(['Sample Town, 00000', 'Sample Town', 'Sample Town', 'Sample Town', undefined]);
-    expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    expect(result).toMatchObject({ current_stage: 'registered', events: [{ description: 'Order information received', stage: 'registered' }] });
+    expect(result.planned_events?.map((step) => step.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'in_transit', 'delivered']);
+    expect(result.planned_events?.map((step) => step.location)).toEqual([undefined, 'Sample Town', 'Sample Town', 'Sample Town', 'Sample Town, 00000']);
     for (const [description, stage] of [['Arrive sample town, at the sorting and distribution center', 'in_transit'],
       ['sample town, package is on the way', 'in_transit'], ['sample town, , Delivered', 'delivered'], ['sample town, 00000, Delivered', 'delivered']] as const) {
       expect(statusMap.stage(null, normalizeStatusWording(description)), description).toBe(stage);

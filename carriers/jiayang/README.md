@@ -24,6 +24,8 @@ through the lookup its tracking page makes.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - The scans run from the order data through the flight and import clearance to the last-mile
   network in the United States, in the system's words, and CTTYEX's map stages them. The rows
   there open with the town, state and ZIP code, and the clearance with the port's town: these

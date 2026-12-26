@@ -32,7 +32,7 @@ describe('Yuanzk tracking lookup', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('delivered')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new YuanzkTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' yzk 0000-0000 01 ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ current_stage: 'delivered' });
+      .resolves.toMatchObject({ current_stage: 'registered' });
     expect(fetcher).toHaveBeenCalledOnce();
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
     expect(String(url)).toBe('https://www.yzk56.com/index/tracknumber/getTrackingByNos?nos=YZK0000000001');
@@ -67,7 +67,7 @@ describe('Yuanzk tracking lookup', () => {
 
   it('reads the array encoded once more as a JSON string, as other trackers of the system send it', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(JSON.stringify(fixture('delivered')))));
-    await expect(carrier(fetcher).track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'delivered' });
+    await expect(carrier(fetcher).track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'registered' });
     const broken = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify('[{"no":')));
     await expect(carrier(broken).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'schema' });
   });

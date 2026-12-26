@@ -34,7 +34,7 @@ describe('Liuchen HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('in-transit')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new LiuchenTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' lc 990000-000002 ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ current_stage: 'in_transit' });
+      .resolves.toMatchObject({ current_stage: 'registered' });
     expect(fetcher).toHaveBeenCalledOnce();
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
     expect(String(url)).toBe(`${LIUCHEN_API}?nos=${IN_TRANSIT}`);
@@ -108,7 +108,7 @@ describe('Liuchen HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('in-transit')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: IN_TRANSIT, carrier: 'liuchen' }, { budgetMs: 3000 }))
-      .resolves.toMatchObject({ carrier: 'liuchen', source: 'liuchen', result: { current_stage: 'in_transit' } });
+      .resolves.toMatchObject({ carrier: 'liuchen', source: 'liuchen', result: { current_stage: 'registered' } });
     expect(parseTrackingInput(`https://www.liuchenwl.com/index/tracknumber/track?nos=${IN_TRANSIT}`))
       .toMatchObject({ trackingNumber: IN_TRANSIT, carrier: 'liuchen', source: 'link' });
   });

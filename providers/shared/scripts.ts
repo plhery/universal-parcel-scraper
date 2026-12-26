@@ -1,3 +1,4 @@
+import { TRACKING_BY_NOS_SCRIPTS } from '../../carriers/cttyex/script.js';
 import { ONE_BATCH_SCRIPTS } from '../../carriers/gzyl/script.js';
 import { shouwuTimerRow } from '../../carriers/shouwu/status.js';
 import { templateRow as tipTopTemplateRow } from '../../carriers/tiptop/status.js';
@@ -7,6 +8,12 @@ import { NoHistoryError } from '../../core/errors/index.js';
 import { withoutEvents } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedDelivery } from '../../core/result/written.js';
+
+/**
+ * The carriers whose whole history but the order's registration is a script: the ones whose tracker writes it at once
+ * (`ONE_BATCH_SCRIPTS`) and the ones on CTTYEX's system (`TRACKING_BY_NOS_SCRIPTS`).
+ */
+const SCRIPTS: ReadonlySet<string> = new Set([...ONE_BATCH_SCRIPTS, ...TRACKING_BY_NOS_SCRIPTS]);
 
 /**
  * The carriers whose tracker writes the delivery round and the delivery from the route's plan, each at its planned time,
@@ -26,8 +33,8 @@ const TEMPLATE_ROWS: ReadonlyMap<string, (wording: string) => boolean> = new Map
   ['shouwu', shouwuTimerRow], ['tiptop', tipTopTemplateRow], ['xyl-ships', xylShipsTemplateRow]]);
 
 /**
- * A provider's answer without its copies of a script (`ONE_BATCH_SCRIPTS`): every row it relays from
- * a carrier that writes a record's whole feed at once but the order's registration, as the carrier's
+ * A provider's answer without its copies of a script (`SCRIPTS`): every row it relays from
+ * a carrier that writes a record's whole feed but the order's registration, as the carrier's
  * own answer holds them back. The copies carry no write times, so the carrier's own test cannot be
  * run on them: without it, a copy of the script's delivery row would read as a delivery. So are the
  * delivery round and the delivery of a carrier that writes those from its plan (`PLANNED_DELIVERIES`), and the
@@ -38,9 +45,10 @@ const TEMPLATE_ROWS: ReadonlyMap<string, (wording: string) => boolean> = new Map
 export function withoutScriptCopies(result: CarrierResult, source: string): CarrierResult {
   const named = Array.isArray(result.reported_carriers) ? result.reported_carriers : [];
   const parcel = typeof result.discovered_carrier === 'string' && named.length <= 1 ? result.discovered_carrier : null;
+  const carrierOf = (event: CarrierEvent) => typeof event.reporting_carrier === 'string' ? carrierIdFromName(event.reporting_carrier) ?? null : parcel;
   const scripted = (event: CarrierEvent) => {
-    const carrier = typeof event.reporting_carrier === 'string' ? carrierIdFromName(event.reporting_carrier) ?? null : parcel;
-    return carrier !== null && (ONE_BATCH_SCRIPTS.has(carrier) && event.stage !== 'registered'
+    const carrier = carrierOf(event);
+    return carrier !== null && (SCRIPTS.has(carrier) && event.stage !== 'registered'
       || PLANNED_DELIVERIES.has(carrier) && plannedDelivery(event)
       || TEMPLATE_ROWS.get(carrier)?.(event.description ?? '') === true);
   };

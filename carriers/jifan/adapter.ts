@@ -5,6 +5,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { withoutScript } from '../cttyex/script.js';
 import { JIFAN_MAX_BYTES, normalizeJifanNumber, parseJifan, PROVIDER } from './parser.js';
 
 /** The tracking page on www.szjf56.cn, which looks up the numbers in its address on load. */
@@ -38,7 +39,7 @@ export class JifanTracker {
         redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
       // The lookup answers every number with HTTP 200; a redirect or a 404 is a moved route.
       if (response.status !== 200) throw new TransportError(PROVIDER, 'Jifan tracking lookup moved', { status: response.status });
-      return parseJifan(json(decodeText(bytes)), number);
+      return withoutScript(parseJifan(json(decodeText(bytes)), number), PROVIDER);
     };
     // A read that fails to reach the site, or hangs, gets one more: the first gets half of the budget.
     return runSteps({ carrier: 'jifan', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,

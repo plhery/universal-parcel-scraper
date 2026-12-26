@@ -24,6 +24,8 @@ makes.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - Rows keep their wall clocks with no instant. CTTYEX's and LinHan's trackers print Beijing time,
   but no Yuanzk reply with scans has shown which clock its rows use. A consumer dates them by their
   place.

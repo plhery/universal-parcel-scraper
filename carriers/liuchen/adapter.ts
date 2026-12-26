@@ -5,6 +5,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { withoutScript } from '../cttyex/script.js';
 import { LIUCHEN_MAX_BYTES, normalizeLiuchenNumber, parseLiuchen, PROVIDER } from './parser.js';
 
 /** The tracking page on www.liuchenwl.com, which looks up the numbers in its address on load. */
@@ -38,7 +39,7 @@ export class LiuchenTracker {
         redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
       // The lookup answers every number with HTTP 200; a redirect or a 404 is a moved route.
       if (response.status !== 200) throw new TransportError(PROVIDER, 'Liuchen tracking lookup moved', { status: response.status });
-      return parseLiuchen(json(decodeText(bytes)), number);
+      return withoutScript(parseLiuchen(json(decodeText(bytes)), number), PROVIDER);
     };
     // A read that fails to reach the site, or hangs, gets one more: the first gets half of the budget.
     return runSteps({ carrier: 'liuchen', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,

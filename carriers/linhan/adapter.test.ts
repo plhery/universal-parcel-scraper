@@ -38,7 +38,7 @@ describe('LinHan International HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('delivered')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new LinhanTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' lhgj 9900-0001 cd ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ status: 'delivered' });
+      .resolves.toMatchObject({ status: 'pending', current_stage: 'registered' });
     expect(fetcher).toHaveBeenCalledOnce();
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
     expect(String(url)).toBe(`${LINHAN_API}?nos=${DELIVERED}`);
@@ -77,8 +77,8 @@ describe('LinHan International HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/中国|德国|天/);
   });
 
-  it('reads a parcel on its way out of China, its newest step there the last update', async () => {
-    const result = await carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('in-transit')))).track({ number: IN_TRANSIT });
+  it('reads a parcel on its way out of China, its newest step there the last update', () => {
+    const result = parseLinhan(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Departure from the airport of origin domestic', last_update: '2026-06-03T01:10:20+08:00', destination_country: 'FR' });
     expect(result).not.toHaveProperty('last_update_local');
@@ -86,6 +86,16 @@ describe('LinHan International HTTP adapter', () => {
       '2026-05-31T08:15:30+08:00', '2026-05-30T21:05:45+08:00', '2026-05-30T11:30:00+08:00']);
     expect(result.events!.at(-1)).toEqual({ time: '2026-05-30T11:30:00+08:00', description: 'Order information received',
       stage: 'registered', stage_source: 'carrier_map' });
+  });
+
+  it('answers with the order\'s registration, and holds the steps of the system\'s script back with their towns', async () => {
+    const result = await carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('delivered')))).track({ number: DELIVERED });
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Order information received',
+      last_update: '2026-05-08T16:30:05+08:00', destination_country: 'DE', written_ahead: expect.arrayContaining(['2026-05-14T13:42:10+08:00']) });
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(result.events!.map((event) => event.stage)).toEqual(['registered']);
+    expect(result.planned_events).toHaveLength(13);
+    expect(result.planned_events!.at(-1)).toEqual({ time: '2026-05-14T13:42:10+08:00', location: 'Sample Town, 00000', description: 'Delivered', stage: 'delivered' });
   });
 
   it('dates a row abroad, a step that names a town and wording it does not know on Beijing time', () => {
@@ -285,7 +295,7 @@ describe('LinHan International HTTP adapter', () => {
   it('sends a read that fails to connect or hangs once more inside the budget', async () => {
     fakeBudgetClock();
     const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply(fixture('in-transit')));
-    await expect(carrier(flaky).track({ number: IN_TRANSIT })).resolves.toMatchObject({ current_stage: 'in_transit' });
+    await expect(carrier(flaky).track({ number: IN_TRANSIT })).resolves.toMatchObject({ current_stage: 'registered' });
     expect(flaky).toHaveBeenCalledTimes(2);
     const started = performance.now();
     const slow = delayedFetcher([{ afterMs: Infinity }, { afterMs: Infinity }]);
@@ -303,7 +313,7 @@ describe('LinHan International HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('delivered')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: DELIVERED }, { budgetMs: 3000 }))
-      .resolves.toMatchObject({ carrier: 'linhan', source: 'linhan', result: { current_stage: 'delivered' } });
+      .resolves.toMatchObject({ carrier: 'linhan', source: 'linhan', result: { current_stage: 'registered' } });
     expect(fetcher.mock.calls.every(([url]) => String(url) === `${LINHAN_API}?nos=${DELIVERED}`)).toBe(true);
   });
 });

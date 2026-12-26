@@ -26,6 +26,8 @@ makes.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - Every row is a wall clock on Beijing time, abroad too, as on CTTYEX's and LinHan's trackers: the
   tracker lists a scan in Los Angeles hours before its wall clock comes round there.
 - Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared wording

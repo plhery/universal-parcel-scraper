@@ -22,6 +22,8 @@ Tracked through the lookup its tracking page makes.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - The scans are worded as on CTTYEX's tracker: Jifan's steps in China, from the order data to the
   flight out, then the destination agent's and the last-mile network's. They are staged by
   CTTYEX's map; others go through the shared wording rules. Every row is a wall clock on Beijing

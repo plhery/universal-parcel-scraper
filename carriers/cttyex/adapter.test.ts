@@ -36,7 +36,7 @@ describe('CTTYEX HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('in-transit')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new CttyexTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' ctty 9900-0000-02 cn ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ current_stage: 'in_transit' });
+      .resolves.toMatchObject({ current_stage: 'registered' });
     expect(fetcher).toHaveBeenCalledOnce();
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
     expect(String(url)).toBe(`${CTTYEX_API}?nos=${IN_TRANSIT}`);
@@ -228,7 +228,7 @@ describe('CTTYEX HTTP adapter', () => {
   it('recognizes a known number and the unknown-number answer, and asks nothing for a number CTTYEX does not issue', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(fixture('in-transit')))
       .mockResolvedValueOnce(reply(fixture('not-found')));
-    await expect(carrier(fetcher).recognize!(IN_TRANSIT)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-20T17:10:20.000Z' });
+    await expect(carrier(fetcher).recognize!(IN_TRANSIT)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-15T03:30:00.000Z' });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('CTTY-0')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
@@ -259,7 +259,7 @@ describe('CTTYEX HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('in-transit')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: IN_TRANSIT, carrier: 'cttyex' }, { budgetMs: 3000 }))
-      .resolves.toMatchObject({ carrier: 'cttyex', source: 'cttyex', result: { current_stage: 'in_transit' } });
+      .resolves.toMatchObject({ carrier: 'cttyex', source: 'cttyex', result: { current_stage: 'registered' } });
     await expect(tracker.track({ number: IN_TRANSIT }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'cttyex', source: 'cttyex' });
     expect(fetcher.mock.calls.some(([url]) => String(url) === `${CTTYEX_API}?nos=${IN_TRANSIT}`)).toBe(true);

@@ -34,7 +34,7 @@ describe('Jifan HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('in-transit')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new JifanTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' jfgj 990000-002 cn ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ current_stage: 'in_transit' });
+      .resolves.toMatchObject({ current_stage: 'registered' });
     expect(fetcher).toHaveBeenCalledOnce();
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
     expect(String(url)).toBe(`${JIFAN_API}?nos=${IN_TRANSIT}`);
@@ -124,7 +124,7 @@ describe('Jifan HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('in-transit')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: IN_TRANSIT, carrier: 'jifan' }, { budgetMs: 3000 }))
-      .resolves.toMatchObject({ carrier: 'jifan', source: 'jifan', result: { current_stage: 'in_transit' } });
+      .resolves.toMatchObject({ carrier: 'jifan', source: 'jifan', result: { current_stage: 'registered' } });
     await expect(tracker.track({ number: IN_TRANSIT }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'jifan', source: 'jifan' });
     expect(detectCarrierMatch(IN_TRANSIT)).toMatchObject({ carrier: 'jifan', confidence: 'high' });

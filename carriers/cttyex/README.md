@@ -29,24 +29,40 @@ cross-border e-commerce parcels from China. Tracked through the lookup its track
   trackers are the same system on their own hosts; their adapters run `TrackingByNosTracker` with their
   lookup. Hanbang's and Yuanzk's keep rows on wall clocks, since no reply of theirs with scans has been seen.
 
+## The script
+
+The system writes a parcel's history from one script and shows each step when its time comes. Every
+parcel gets the same steps in the same order whatever its country, from the receiving point in China
+to the sorting centers and the delivery. The flight never leaves at the time of another parcel's, the
+steps abroad fall evenly over day and night, and the delivery falls in China's daytime, which is the
+night of the parcel's town. No delivering carrier is named and no number of one is given. A
+[review of LinHan's parcel](https://www.trustpilot.com/reviews/6a60dd0e8ea43d59d021437c) says it never came although
+the tracking showed it as delivered.
+
+So the adapter keeps the order's registration as the parcel's only event and answers with the later
+steps as `planned_events`, their clocks in `written_ahead`, however long ago those passed
+([`script.ts`](script.ts)). A row in words the script does not use stays a scan. The copies universal
+providers relay lose the same rows (`withoutScriptCopies` in
+[`providers/shared/scripts.ts`](../../providers/shared/scripts.ts)). It holds for every carrier on the
+system.
+
 ## Notes
 
-- The tracker shows CTTYEX's own steps in China, from the order data to the departure from the
-  origin airport, then the destination agent's and the last-mile network's steps, worded as on
+- The steps are CTTYEX's own in China, from the order data to the departure from the
+  origin airport, then the destination agent's and the last-mile network's, worded as on
   [LinHan's](../linhan/README.md) tracker, the same system: the arrival, the import clearance, the
-  processing and sorting centers. Scans print a wall clock to the second without a zone, on
+  processing and sorting centers. Rows print a wall clock to the second without a zone, on
   Beijing time for every row as on LinHan's tracker, so each is an instant there, abroad too.
 - A row abroad can open with the port's town or the recipient's town, state and ZIP code. The town
   and state become the location, with the ZIP code after them, as on LinHan's tracker; a processing
   center's town stays in its wording. [`identity.ts`](identity.ts) lets a row take over the one an
   app stored from its wall clock with its place in the wording.
-- The tracker has no codes. [`status.ts`](status.ts) stages the scans by their wording, and a step
+- The tracker has no codes. [`status.ts`](status.ts) stages the rows by their wording, and a step
   after the flight it does not list by LinHan's map; others go through the shared wording rules.
   The destination network's "Internationaliy Package received at processing center" is in transit,
   not an acceptance. The last-mile network's "Accepted at … Regional Destination
-  Facility" is in transit: CTTYEX took the parcel in China. The newest staged scan decides the parcel's stage, and the
-  summary's status only when no scan has one: a status such as "运输途中" (in transit) says less
-  than the scans.
+  Facility" is in transit: CTTYEX took the parcel in China. The newest staged scan decides the parcel's stage. The
+  summary's status repeats the script's last step, and counts only when no row has a stage.
 - The destination's Chinese name becomes a country code where it names a country, and is kept as
   written otherwise.
 

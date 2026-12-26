@@ -24,8 +24,10 @@ destination. Tracked through the lookup its tracking page makes.
 
 ## Notes
 
+- The history after the order's registration is the system's script, not scans. The adapter holds it
+  back as planned steps, as [CTTYEX's README](../cttyex/README.md#the-script) explains.
 - The tracker is the same system as [CTTYEX's](../cttyex/README.md), on LinHan's own domain.
-  LinHan's history goes on past the flight out of China, through the destination agent's
+  LinHan's script goes on past the flight out of China, through the destination agent's
   customs clearance to the delivery.
 - Scan clocks are wall clocks to the second without a zone, all on Beijing time, the rows
   abroad too: a German row was on 17TRACK before its wall clock came round in Berlin, and
@@ -43,7 +45,7 @@ destination. Tracked through the lookup its tracking page makes.
   wording and is the result's signatory; the stage is read from the words before it.
 - The tracker has no codes. [`status.ts`](status.ts) stages the scans by their wording, and
   other wording goes through the shared rules. The newest staged scan decides the parcel's
-  stage, and the summary's status only when no scan has one.
+  stage, and the summary's status only when no row has one.
 - The destination's Chinese name becomes a country code where it names a country, and is kept
   as written otherwise.
 
