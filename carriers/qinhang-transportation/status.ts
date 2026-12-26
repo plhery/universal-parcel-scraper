@@ -13,20 +13,22 @@ const ENTRIES: readonly Entry[] = statuses.entries;
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Each entry's wording as a whole-wording pattern, `…` standing for any text.
-const TEMPLATES: readonly (readonly [RegExp, Stage])[] = ENTRIES.flatMap((entry) => entry.stage
-  ? [[new RegExp(`^${normalizeStatusWording(entry.wording).split('…').map(escape).join('.+?')}$`, 'u'), entry.stage as Stage] as const] : []);
-const GAPS = ENTRIES.flatMap((entry) => entry.stage ? [] : [{ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]);
+const template = (wording: string) => new RegExp(`^${normalizeStatusWording(wording).split('…').map(escape).join('.+?')}$`, 'u');
+const TEMPLATES: readonly (readonly [RegExp, Stage])[] = ENTRIES.flatMap((entry) => entry.stage ? [[template(entry.wording), entry.stage as Stage] as const] : []);
+const NOTICES: readonly (readonly [RegExp, string])[] = ENTRIES.flatMap((entry) => entry.stage ? [] : [[template(entry.wording), entry.note ?? ''] as const]);
 
 const mapped = (wording: string): Stage | undefined => TEMPLATES.find(([pattern]) => pattern.test(wording))?.[1];
+const notice = (wording: string): string | undefined => NOTICES.find(([pattern]) => pattern.test(wording))?.[1];
 
-export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code ? undefined : mapped(wording)), gaps: GAPS };
+export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code ? undefined : mapped(wording)), gaps: [],
+  gapNote: (code, wording) => (code ? undefined : notice(wording)) };
 
 /** A row's stage: the map's, none for a row it leaves out on purpose, else the shared wording rules'. */
 export function qinhangStage(wording: string): ClassifiedWording | null {
   const key = normalizeStatusWording(wording);
   const stage = mapped(key);
   if (stage) return { stage, source: 'carrier_map' };
-  if (GAPS.some((gap) => gap.wording === key)) return null;
+  if (notice(key) !== undefined) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, QINHANG_API, QINHANG_SITE, QinhangTracker, qinhangLookupUrl } from './adapter.js';
 import { normalizeQinhangNumber, parseQinhang, qinhangHandoff, qinhangRow, qinhangZone } from './parser.js';
@@ -136,6 +137,9 @@ describe('Qinhang Transportation tracking lookup', () => {
     expect(qinhangStage('Pre-forecast')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(qinhangStage('Container loaded on 2026/01/02 expected to depart: 2026/01/09')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(qinhangStage('It has arrived at the port on June 3rd and is awaiting unloading and customs clearance')).toMatchObject({ stage: 'customs' });
+    const forecast = 'The official website update is expected to arrive in Hong Kong on May 15th';
+    expect(qinhangStage(forecast)).toBeNull();
+    expect(statusMapAnswer({ carrier: 'qinhang-transportation', description: forecast })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     expect(qinhangStage('7.1, delivered')).toMatchObject({ stage: 'delivered' });
     expect(statusMap.stage(null, 'the container has been picked up and unpacked, awaiting sorting and ordering')).toBe('in_transit');
     expect(statusMap.stage(null, 'receiving scan')).toBe('accepted');

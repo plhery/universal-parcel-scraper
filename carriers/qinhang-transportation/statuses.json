@@ -31,9 +31,8 @@
     {
       "wording": "The official website update is expected to arrive in … on …",
       "language": "en",
-      "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The shipping line's new arrival estimate for the vessel, at sea."
+      "note": "The shipping line's new arrival estimate for the vessel, at sea. A forecast: it keeps the stage of the scan before it."
     },
     {
       "wording": "It has arrived at the port on … and is awaiting unloading and customs clearance",
