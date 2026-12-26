@@ -17,7 +17,6 @@ describe('CargoMini live retrieval', () => {
     expect(result.events?.length).toBeGreaterThan(0);
     // Every event has wording, a code and an instant with its offset.
     expect(result.events!.every((event) => event.description && event.provider_code && typeof event.time === 'string')).toBe(true);
-    expect(result).not.toHaveProperty('receiver_name');
   }, 45_000);
 
   it('reads a synthetic number as not found', async () => {

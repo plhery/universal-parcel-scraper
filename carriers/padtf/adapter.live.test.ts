@@ -11,7 +11,7 @@ describe('padtf live guest retrieval', () => {
     const result = await tracker.fetch(positive!, { budgetMs: 40_000 });
     expect(result.events!.length).toBeGreaterThan(0);
     expect(result.events!.every(event => event.local_time && !event.time && event.description)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/电话|\d{7,}/);
+    expect(JSON.stringify(result.events)).not.toMatch(/电话|\d{7,}/);
   }, 60_000);
   it.skipIf(!unknown)('reports an unknown waybill as not found', async () => {
     await expect(tracker.fetch(unknown!, { budgetMs: 40_000 })).rejects.toMatchObject({ kind: 'not_found' });

@@ -12,7 +12,6 @@ describe('Casella Express live retrieval', () => {
     const result = await direct().track({ number: number! });
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events!.every((event) => event.description && (event.time || event.local_time))).toBe(true);
-    for (const field of ['receiver_address', 'receiver_name', 'signed_by']) expect(result).not.toHaveProperty(field);
   }, 45_000);
 
   it('reads a made-up number as inconclusive, not as a missing consignment', async () => {

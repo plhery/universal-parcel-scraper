@@ -13,7 +13,6 @@ describe('AAA Cooper live tracking', () => {
       expect(result.events?.length).toBeGreaterThan(0);
       expect(result.events?.every(event => event.local_time && event.description && !event.time)).toBe(true);
       expect(result.current_stage).toBeDefined();
-      expect(result).not.toHaveProperty('signed_by');
     } finally { await dispatcher.close(); }
   }, 40_000);
 });

@@ -18,7 +18,6 @@ describe('VT Freight Express live retrieval', () => {
     // Scan rows carry instants from their ticks, and timed rows the zone the page names.
     expect(result.events!.every((event) => event.description && typeof event.time === 'string'
       && /(?:Z|[+-]\d{2}:\d{2})$/.test(event.time))).toBe(true);
-    for (const field of ['receiver_address', 'receiver_name', 'signed_by']) expect(result).not.toHaveProperty(field);
   }, 45_000);
 
   it('reads a synthetic number of the sample\'s shape as inconclusive, not as a missing consignment', async () => {

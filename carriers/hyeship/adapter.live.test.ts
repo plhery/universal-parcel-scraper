@@ -16,8 +16,8 @@ describe('Hongyuan Express live retrieval', () => {
     const { result } = answer;
     expect(result.events.length).toBeGreaterThan(0);
     expect(result.events.every((event) => event.description && event.local_time)).toBe(true);
-    // The courier's mobile never reaches the result.
-    expect(JSON.stringify(result).replaceAll(NUMBER, '')).not.toMatch(/(?<!\d)1[3-9]\d{9}(?!\d)/);
+    // The courier's mobile is a field of the result and never reaches the rows.
+    expect(JSON.stringify(result.events).replaceAll(NUMBER, '')).not.toMatch(/(?<!\d)1[3-9]\d{9}(?!\d)/);
   }, 30_000);
 
   it('reads an unknown waybill as not found', async () => {

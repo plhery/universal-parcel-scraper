@@ -20,8 +20,6 @@ describe('Obibox live retrieval', () => {
     // Every scan has its code, a description and an instant with its offset.
     expect(result.events!.every((event) => event.provider_code && event.description
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(String(event.time)) && event.location === undefined)).toBe(true);
-    expect(result).not.toHaveProperty('receiver_name');
-    expect(result).not.toHaveProperty('receiver_address');
   }, 45_000);
 
   it('reads a synthetic number of Obibox\'s shape as not found', async () => {

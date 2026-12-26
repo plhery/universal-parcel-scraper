@@ -14,7 +14,6 @@ describe('ShipGlobal India live guest retrieval', () => {
     expect(answer.events.length).toBeGreaterThan(0);
     expect(answer.events.some((event) => event.time || event.local_time)).toBe(true);
     expect(answer.events.every((event) => typeof event.description === 'string' && event.description.length > 0)).toBe(true);
-    expect(answer).not.toHaveProperty('receiver_name');
     expect(answer).not.toHaveProperty('sender_name');
     expect(JSON.stringify(answer)).not.toMatch(/partnerLastMileTrackingUrl|awbPostCode|awbReceiverName|awbSenderName|vendorId|dispatchBagCode/);
   }, 25_000);

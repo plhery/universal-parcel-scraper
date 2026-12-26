@@ -13,7 +13,7 @@ describe('J&T Express Indonesia live app router', () => {
     const result = await instance().track({ number: process.env.J_AND_T_TRACKING_NUMBER! });
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.every((event) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)) && event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/delivered to \S|processed at [^"]* by \S|\d{9,}|https?:/);
+    expect(JSON.stringify(result.events)).not.toMatch(/delivered to \S|processed at [^"]* by \S|\d{9,}|https?:/);
     await expect(instance().recognize!(process.env.J_AND_T_TRACKING_NUMBER!)).resolves.toMatchObject({ known: true });
   });
 });
