@@ -27,8 +27,9 @@ const SESSION_REFUSED = /身份验证失败/;
 const NOT_FOUND = '未找到此单号信息';
 // A scan as the tracker lists it: its wall clock, its place (possibly empty) and its wording, six spaces apart.
 const ROW = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:&nbsp;){6}(.*?)(?:&nbsp;){6}(.*)$/s;
-// The shipper's order data, which names no place; 17TRACK dates it on Beijing's clock.
-const ORDER_DATA = /^forecast has been received$/i;
+// The rows that name no place and come before the Shenzhen warehouse's first scan: the shipper's order data, which 17TRACK
+// dates on Beijing's clock and the tracker writes twice at one time, and the line's own warehouse.
+const PLACELESS_IN_CHINA = /^(?:forecast has been received|shipment information received|warehouse (?:in|ont)bound)$/i;
 // Where the delivering partner's fixed wording says it left the parcel: "Delivered, Door/Yard.", "Delivered. Position:
 // Front Door", "Delivered — Left at front door."
 const LEFT_AT = /^delivered(?:, |\. position: | — )(?!individual picked up|to )([^.,]{2,60})/i;
@@ -93,7 +94,7 @@ function projectRow(row: string, readAt: number): { key: string; event: CarrierE
   const location = firstLinePlace(textFromHtml(match[3], 200));
   const staged = stageOf(description);
   // A row in China or Hong Kong is on Beijing's clock; any other keeps its wall clock.
-  const inChina = location ? firstLineInChina(location) : ORDER_DATA.test(description);
+  const inChina = location ? firstLineInChina(location) : PLACELESS_IN_CHINA.test(description);
   const event: CarrierEvent = {
     ...(inChina ? { time: latest.toISO({ suppressMilliseconds: true }) } : { local_time: local }),
     description,

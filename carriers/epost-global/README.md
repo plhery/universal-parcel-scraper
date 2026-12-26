@@ -36,6 +36,9 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   USPS" (MA), relayed after the hand-over to USPS, its label data, Maersk's "Lastmile Notice:
   Parcel data updated" (77531), and MailAmericas' label for its leg (OC-1) and checks of the
   buyer's details (SM): each keeps the stage before it and names no place.
+- Label data a partner dates by its own clock can be listed above a later scan, as Maersk's "Shipment
+  Data Received" (77538) above the hand-over to it: `last_status_text` tells the newest row that is
+  not label data.
 - On the airline leg before Maersk's network (EPGAR13 to EPGAR17), "Shipment is available for
   pickup at the local facility" comes in the minute of the destination airport's receipt and a day
   before customs clear the shipment: the forwarder's pickup there, read in transit, not the

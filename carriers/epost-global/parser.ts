@@ -272,7 +272,8 @@ export function parseEpostGlobal(html: string, raw: string): CarrierResult {
     if (stage && index >= outbound) Object.assign(event, { ...onReturnLeg(stage), stage_source: 'carrier_map' });
     if (event.stage) before = event.stage as Stage;
   }
-  const newest = events[0]!;
+  // A partner's label data, listed by the digits of its own clock, can stand above a later scan: the newest scan is told.
+  const newest = events.find((event) => !epostGlobalLabelZone(event.provider_code ?? '')) ?? events[0]!;
   // A partner's announcement after ePost Global shipped the parcel is no step back, and a notice moves nothing.
   const staged = events.filter((event) => event.stage && event.stage_source !== 'none');
   const current = staged.find((event) => event.stage !== 'registered') ?? staged[0];

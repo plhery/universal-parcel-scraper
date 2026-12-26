@@ -299,6 +299,19 @@ describe('ePost Global HTTP adapter', () => {
       .toEqual([['SM-2', '12-07T15:13', null], ['OC-1', '12-07T15:12', null], ['30', '12-07T15:12', 'Sampleton IL']]);
   });
 
+  it('reads Maersk’s label and its last mile’s data as data, and tells the newest scan even below them', () => {
+    const result = parseEpostGlobal(rewrite('spring-delivered', (details) => {
+      Object.assign(details, { Vendor: 'MAERSK', VendorTrackingUrl: '', VendorBaseUrl: '' });
+      const row = (ECode: string, Event: string, EventDT: string, Loc = '') => ({ ECode, Event, EventDT, Loc, Zip: '' });
+      // The hand-over is on the processing center's clock, hours behind the digits of Maersk's.
+      details.Events = [row('77538', 'Shipment Data Received', '2026-12-07T17:30:00'), row('41', 'In transit to MAERSK tracking #: 000', '2026-12-07T16:40:00', 'Sampleton IL'),
+        row('70001', 'Maersk Shipping Label Created', '2026-12-07T15:13:00'), row('30', 'Parcel Received and Processing', '2026-12-07T09:12:20', 'Sampleton IL')];
+    }), SPRING);
+    expect(result.events!.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['77538', 'registered', 'carrier_map'], ['41', 'in_transit', 'carrier_map'], ['70001', 'registered', 'carrier_map'], ['30', 'accepted', 'carrier_map']]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'In transit to MAERSK tracking #: 000', last_update_local: '2026-12-07T16:40:00' });
+  });
+
   it('dates the airline’s arrival at Amsterdam, before any other Dutch scan, on the Netherlands’ clock', () => {
     const result = dateLocalClocks('epost-global', parseEpostGlobal(rewrite('spring-delivered', (details) => {
       Object.assign(details, { Vendor: 'MAERSK', VendorTrackingUrl: '', VendorBaseUrl: '' });

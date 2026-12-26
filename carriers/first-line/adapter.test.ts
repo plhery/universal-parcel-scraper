@@ -85,13 +85,14 @@ describe('FIRST LINE HTTP adapter', () => {
       ['Sample Park, IL, Other Town IL', 'Sample Park, IL, Other Town IL'], ['Sample Park, IL, Sample Park WI', 'Sample Park, IL, Sample Park WI'],
       ['New York NY USA', 'New York NY USA'], ['SAMPLE TOWN FL 00000', 'SAMPLE TOWN FL, 00000'], ['SAMPLE TOWN FL, 00000', 'SAMPLE TOWN FL, 00000'],
       ['SAMPLE TOWN, MI 00000 MI', 'SAMPLE TOWN, MI, 00000'], ['SAMPLE TOWN, MI 00000-0000 MI', 'SAMPLE TOWN, MI, 00000-0000'],
-      ['SAMPLE TOWN, MI 00000 WI', 'SAMPLE TOWN, MI 00000 WI'], ['LC', ''], ['LGG', 'LGG'], ['000000', ''], ['00000', '00000'],
+      ['SAMPLE TOWN, MI 00000 WI', 'SAMPLE TOWN, MI 00000 WI'], ['LC', ''], ['LGG', 'LGG'], ['000000', ''], ['company', ''], ['00000', '00000'],
     ] as const) expect(firstLinePlace(cell), cell).toBe(place);
     // The row stored with them said twice is taken over by the scan that names them once, and only that row.
     const policy = sameInstantIdentityPolicy('first-line', { supportsScanMatching: true });
     const scan = { stage: 'in_transit', description: 'Loaded on Vehicle', location: 'Sample Park, IL', providerCode: '' };
     expect(policy?.matches?.({ ...scan, location: '' }, { ...scan, location: 'LC' })).toBe(true);
     expect(policy?.matches?.({ ...scan, location: '' }, { ...scan, location: '000000' })).toBe(true);
+    expect(policy?.matches?.({ ...scan, location: '' }, { ...scan, location: 'company' })).toBe(true);
     expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL IL' })).toBe(true);
     expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL, Sample Park IL' })).toBe(true);
     expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL 00000 IL' })).toBe(true);
@@ -158,6 +159,19 @@ describe('FIRST LINE HTTP adapter', () => {
       ['Export customs declaration completed', 'in_transit', '2026-10-20T16:49:53+08:00'], ['Leaving Scan', 'in_transit', '2026-10-18T06:01:58+08:00'],
       ['Packaged', 'in_transit', '2026-10-18T02:33:12+08:00'], ['Barcode scanning', 'accepted', '2026-10-17T22:48:17+08:00'],
       ['Forecast has been received', 'registered', '2026-10-15T16:12:28+08:00'],
+    ]);
+  });
+
+  it('reads the line’s own warehouse before the Shenzhen warehouse’s first scan, on Beijing’s clock and without a place', () => {
+    const li = (clock: string, place: string, wording: string) => `<li>${clock}${'&nbsp;'.repeat(6)}${place} ${'&nbsp;'.repeat(6)}${wording}</li>`;
+    const rows = [li('2026-10-16 09:20:30', 'company', 'Warehouse ontbound'), li('2026-10-16 09:20:30', 'company', 'Warehouse inbound'),
+      li('2026-10-15 16:20:30', '', 'Shipment information received')].join('');
+    const result = parseFirstLine(text('export.txt').replace(/<ul([^>]*)>.*?<\/ul>/s, `<ul$1>${rows}</ul>`), EXPORT, READ_AT);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-10-16T09:20:30+08:00' });
+    expect(result.events!.map(({ description, stage, stage_source, time, location }) => [description, stage, stage_source, time, location])).toEqual([
+      ['Warehouse ontbound', 'in_transit', 'carrier_map', '2026-10-16T09:20:30+08:00', undefined],
+      ['Warehouse inbound', 'accepted', 'carrier_map', '2026-10-16T09:20:30+08:00', undefined],
+      ['Shipment information received', 'registered', 'carrier_map', '2026-10-15T16:20:30+08:00', undefined],
     ]);
   });
 

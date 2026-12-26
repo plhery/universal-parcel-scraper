@@ -137,6 +137,9 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['delivery re-scheduled', 'in_transit'],
   ['lastmile notice: change to self pick up', 'in_transit'],
   ['redirected to pick up point', 'in_transit'],
+  // Maersk's label for its leg (70001) and its last mile's receipt of the shipment's data (77538): data, not scans.
+  ['maersk shipping label created', 'registered'],
+  ['shipment data received', 'registered'],
   // Maersk's notice, after its label and before the flight, that it waits for the parcel to reach its network (77099):
   // the last mile's pre-advice, not a scan.
   ['waiting for parcel to enter network', 'registered'],
