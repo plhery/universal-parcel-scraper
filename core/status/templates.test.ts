@@ -196,6 +196,32 @@ describe('scan templates', () => {
     expect(scanTemplate('ukrposhta', { description: 'Released from customs for further delivery' })?.id).toBe('customs_cleared');
     expect(scanTemplate('szst', { description: 'Customs declaration completed' })?.id).toBe('export_customs_cleared');
     expect(scanTemplate('dhl', { description: 'Customs declaration completed' })).toBeUndefined();
+    // Speedaf writes it for the import alone; with a carrier of no record of its own the words name no side.
+    expect(scanTemplate('speedaf', { providerCode: '370', description: 'Customs Clearance Completed' })?.id).toBe('import_customs_cleared');
+    expect(scanTemplate('not-a-carrier', { description: 'Customs clearance completed' })?.id).toBe('customs_cleared');
+    expect(scanTemplate('huaya-express', { description: '清关完成' })?.id).toBe('import_customs_cleared');
+    expect(scanTemplate('not-a-carrier', { description: '清关完成' })).toEqual({ id: 'customs_cleared', language: 'zh' });
+  });
+
+  it('reads the steps a line writes ahead for the whole way, from its first hub to the destination', () => {
+    for (const [carrier, steps] of Object.entries({
+      yusuda: [['香港处理中心已收寄【Hong Kong】', 'received_by_carrier'], ['Arrive at the international airport', 'arrived_origin_airport'],
+        ['Departing from the airport', 'flight_departed'], ['启运【Sample International Airport】', 'flight_departed'], ['Arriveat Airport', 'arrived_destination_airport'],
+        ['The import customs keep it for inspection', 'customs_inspection'], ['Customs clearance completed', 'customs_cleared'],
+        ['Leave the email processing center', 'departed_sorting_center'], ['Arrival sorting, distribution center', 'arrived_sorting_center']],
+      mtscn: [['item inbound in sorting center', 'arrived_sorting_center'], ['Arriving at the terminal', 'arrived_origin_airport'],
+        ['Leaving the terminal, the airline will take off', 'leaving_origin_country'], ['Customs clearance completed', 'customs_cleared'],
+        ['Arriving at the mail processing center', 'arrived_sorting_center']],
+      'huaya-express': [['已入库，到达收货点', 'received_by_carrier'], ['已出库，货物离开操作中心', 'departed_facility'], ['国内清关中', 'export_customs'],
+        ['发往航站楼中 已排航班', 'to_airport'], ['已到达目的国 拆板中', 'arrived_destination_country'], ['拆板完成 清关中', 'import_customs_started']],
+      jcex: [['Released by customs at origin', 'export_customs_cleared'], ['Started the customs clearance process at destination', 'import_customs_started'],
+        ['Clearance processing completed at destination', 'import_customs_cleared'], ['In transit to local Post Office', 'to_delivery_company']],
+      feima: [['Shipping by courier', 'handed_to_local_carrier']],
+    })) for (const [description, id] of steps) expect(scanTemplate(carrier, { description: description! })?.id, `${carrier}: ${description}`).toBe(id);
+    expect(scanTemplate('hywl', { providerCode: 'Out for Delivery', description: 'Dispatching' })?.id).toBe('out_for_delivery');
+    // A terminal can be a parcel hub, and a courier the way an order is sent.
+    expect(scanTemplate('not-a-carrier', { description: 'Arriving at the terminal' })).toBeUndefined();
+    expect(scanTemplate('not-a-carrier', { description: 'Shipping by courier' })).toBeUndefined();
   });
 
   it('reads a scan by a code whose entry has no wording', () => {

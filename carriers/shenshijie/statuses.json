@@ -1,4 +1,8 @@
 {
   "carrier": "shenshijie",
-  "entries": []
+  "entries": [
+    {"wording": "启运【<airport>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_departed"},
+    {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The airport the flight lands at.", "template": "arrived_destination_airport"},
+    {"wording": "Arriveat Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same row, without its space.", "template": "arrived_destination_airport"}
+  ]
 }

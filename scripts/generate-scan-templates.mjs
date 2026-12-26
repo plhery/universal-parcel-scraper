@@ -96,7 +96,7 @@ const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required',
   'collected at the post office', 'the parcel has been collected and is on its way', 'the goods have been picked up',
   'packet has arrived at the final destination', 'arrival at the collection center', 'arrival processing center',
   'arrived at transit logistics facility', 'domestic sorting center inbound', 'the package has arrived at the operation center',
-  'item created']);
+  'item created', 'arriving at the terminal', 'shipping by courier', 'customs declaration completed']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));
@@ -226,9 +226,16 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     };
   }
 }
+/** Clearance done, of a parcel that came in or went out: words some carriers write for one side alone say no more than that elsewhere. */
+const eitherSide = { import_customs_cleared: 'customs_cleared', export_customs_cleared: 'customs_cleared' };
+const oneKey = (keys) => {
+  if (keys.size === 1) return JSON.parse([...keys][0]);
+  const sides = new Set([...keys].map((key) => JSON.parse(key)).map(([template, ...rest]) => JSON.stringify([eitherSide[template] ?? template, ...rest])));
+  return sides.size === 1 && keys.has([...sides][0]) ? JSON.parse([...sides][0]) : undefined;
+};
 const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: stated }]) => {
-  if (!wording || keys.size !== 1 || eitherWay.has(wording) || (named.size < 2 && oneWord.test(wording))) return [];
-  const key = JSON.parse([...keys][0]);
+  const key = oneKey(keys);
+  if (!wording || !key || eitherWay.has(wording) || (named.size < 2 && oneWord.test(wording))) return [];
   const [template] = key;
   // A carrier that also gives the wording another stage by a code of its own, as on the way back, still agrees.
   const agree = new Set([...stated].filter((stage) => says(templates[template], stage.split(' ')[0])).map((stage) => stage.split(' ')[1]));

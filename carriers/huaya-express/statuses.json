@@ -133,6 +133,13 @@
     {"wording": "Processing at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility", "note": "Copied from Australia Post: one of its facilities at work on the parcel."},
     {"wording": "In transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from Australia Post: the parcel between two of its facilities."},
     {"wording": "Our company has receivedtheelectronicinformation of the goods.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_data_received"},
-    {"wording": "The goods have been dispatched to the airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "to_airport"}
+    {"wording": "The goods have been dispatched to the airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "to_airport"},
+    {"wording": "已入库，到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "received_by_carrier", "note": "The same row with a full-width comma."},
+    {"wording": "已出库，货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility", "note": "The same row with a full-width comma."},
+    {"wording": "国内清关中", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "export_customs", "note": "China's export clearance, before the flight."},
+    {"wording": "发往航站楼中 已排航班", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_airport", "note": "On the way to the airline's terminal, the flight booked."},
+    {"wording": "起运地航班起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_departed"},
+    {"wording": "已到达目的国 拆板中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_destination_country", "note": "Landed; the cargo is being unloaded from its pallets."},
+    {"wording": "拆板完成 清关中", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "import_customs_started", "note": "Unloaded, in the import clearance."}
   ]
 }

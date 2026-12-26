@@ -8,7 +8,7 @@
     {"wording": "Arrive at the international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-29", "note": "As a universal provider relays it; GZYL writes the same row."},
     {"wording": "邮件离开处理中心【Sampletown】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "China Post's departure from its processing centre, the city in brackets; GZYL's map reads the wording without it."},
     {"wording": "出口海关/放行【Sampletown】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "China Post's export clearance released, the city in brackets."},
-    {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17"},
-    {"wording": "启运【Sample International Airport】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The flight's departure, the airport in brackets."}
+    {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "template": "arrived_destination_airport"},
+    {"wording": "启运【<airport>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The flight's departure.", "template": "flight_departed"}
   ]
 }

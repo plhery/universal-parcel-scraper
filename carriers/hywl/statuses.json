@@ -26,7 +26,7 @@
     {"code": "Delivered", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "快件在该国内转运中", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The description adds the place before it and in 【】 after it.", "template": "on_the_way"},
     {"code": "In Transit", "wording": "干线中转", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Line-haul transfer, appended to the in-transit text.", "template": "on_the_way"},
-    {"code": "Out for Delivery", "wording": "Dispatching", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The description adds the place and 出门投递."},
+    {"code": "Out for Delivery", "wording": "Dispatching", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The description adds the place and 出门投递.", "template": "out_for_delivery"},
     {"code": "Out for Delivery", "wording": "出门投递", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The description adds the place before it and in 【】 after it.", "template": "out_for_delivery"},
     {"code": "Delivered", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The description starts Delivered and adds the place.", "template": "delivered"},
     {"code": "In Transit", "wording": "Departure from International Hub [<hub>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},

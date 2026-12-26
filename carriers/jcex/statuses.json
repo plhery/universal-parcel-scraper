@@ -200,6 +200,11 @@
     {"code": "InTransit_Arrival", "wording": "Arrived at destination port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_destination_country"},
     {"code": "InTransit_Other", "wording": "已配载-等待航班", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_flight"},
     {"code": "InTransit_Other", "wording": "始发站出运", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
-    {"wording": "Order Creation, Order submitted, pending to receive.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_delivery_company"}
+    {"wording": "Order Creation, Order submitted, pending to receive.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_delivery_company"},
+    {"wording": "Released by customs at origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "export_customs_cleared"},
+    {"wording": "Started the customs clearance process at destination", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "import_customs_started"},
+    {"wording": "Clearance processing completed at destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "import_customs_cleared"},
+    {"wording": "In transit to local Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_delivery_company", "note": "The delivering post has yet to take the parcel."},
+    {"wording": "Parcel Departed from sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_sorting_center"}
   ]
 }
