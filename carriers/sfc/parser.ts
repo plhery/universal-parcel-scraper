@@ -51,7 +51,8 @@ const SIGNER = /La persona que recibió el envío\s*【([^【】]+)】/iu;
 const HANDOVER = /^(?:Delivery notice\s*[(（]\s*)?Last mile courier\s*=>?\s*(.+?)\.?\s+Tracking No\.?\s*:\s*([A-Z\d-]{4,40})(?![A-Z\d-])/i;
 const WEBSITE = /\bTracking website\s*:\s*(https?:\/\/[^\s<>"'()]+)/i;
 
-interface Handover { name: string; number: string; website: string }
+/** The courier a hand-over scan names, its number for the parcel and its website. */
+export interface SfcHandover { name: string; number: string; website: string }
 
 /**
  * A scan's wording as SFC writes it: its own, then the partner's text in
@@ -59,7 +60,7 @@ interface Handover { name: string; number: string; website: string }
  * partner's phone number. A bracket that only repeats SFC's wording is left
  * out. The hand-over scan also gives the courier, its number and its website.
  */
-export function sfcWording(statu: string): { description: string; handover?: Handover } {
+export function sfcWording(statu: string): { description: string; handover?: SfcHandover } {
   const line = clean(statu, 600);
   const handover = HANDOVER.exec(line);
   if (handover) {
@@ -89,7 +90,7 @@ function scanClock(row: Record<string, unknown>): string {
   return local;
 }
 
-function projectRow(row: unknown): { key: string; event: CarrierEvent; handover?: Handover; signer?: string } | null {
+function projectRow(row: unknown): { key: string; event: CarrierEvent; handover?: SfcHandover; signer?: string } | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'SFC returned an invalid scan');
   const { description, handover } = sfcWording(text(row, 'statu', 2000));
   if (!description) throw new SchemaError(PROVIDER, 'SFC returned a scan without wording');
@@ -132,7 +133,7 @@ function rowsOf(list: unknown): unknown[] {
  * The courier the order is set up for, with the order's partner number: what the reply says of the partner without a
  * hand-over scan. The phone beside it is the courier's hotline and is not read.
  */
-function configured(config: unknown, info: Record<string, unknown>): Handover | undefined {
+function configured(config: unknown, info: Record<string, unknown>): SfcHandover | undefined {
   const name = isRecord(config) ? clean(config.last_mile_carrer, 80) : '';
   return isRecord(config) && name ? { name, number: normalizeTrackingNumber(text(info, 'tracking_number', 64)).toUpperCase(),
     website: clean(config.last_mile_website, 200) } : undefined;
@@ -143,9 +144,9 @@ function configured(config: unknown, info: Record<string, unknown>): Handover | 
  * order's own partner number agrees. The courier counts when the scan's
  * website or name points to one catalog carrier whose rules take the number.
  */
-function handoff(handover: Handover | undefined, info: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+export function sfcHandoff(handover: SfcHandover | undefined, partnerNumber: string, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   if (!handover || handover.number === number || !/^[A-Z0-9]{4,40}$/.test(handover.number)) return {};
-  const listed = normalizeTrackingNumber(text(info, 'tracking_number', 64)).toUpperCase();
+  const listed = normalizeTrackingNumber(partnerNumber).toUpperCase();
   if (listed && listed !== handover.number) return {};
   const partner = carrierIdFromPartnerLinks([handover.website], 'sfc') ?? carrierIdFromPartner(handover.name, handover.website);
   const takes = partner && partner !== 'sfc' && (detectCarrierMatch(handover.number).candidates as string[]).includes(partner);
@@ -183,7 +184,7 @@ export function parseSfc(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const scans: CarrierEvent[] = [];
-  const handovers: Handover[] = [];
+  const handovers: SfcHandover[] = [];
   let signer: string | undefined;
   for (const row of rows) {
     const scan = projectRow(row);
@@ -216,7 +217,7 @@ export function parseSfc(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(signer ? { signed_by: signer } : {}),
     ...roundCourierFields(newestFirst),
-    ...handoff(handover, info, number),
+    ...sfcHandoff(handover, text(info, 'tracking_number', 64), number),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -917,6 +917,7 @@ import { statusMap as servientrega } from '../../carriers/servientrega/status.js
 import { statusMap as seur } from '../../carriers/seur/status.js';
 import { statusMap as sfExpress } from '../../carriers/sf-express/status.js';
 import { statusMap as sfc } from '../../carriers/sfc/status.js';
+import { statusMap as jomalls } from '../../carriers/jomalls/status.js';
 import { statusMap as shadowfax } from '../../carriers/shadowfax/status.js';
 import { statusMap as shaqExpress } from '../../carriers/shaq-express/status.js';
 import { statusMap as shengao } from '../../carriers/shengao/status.js';
@@ -2072,7 +2073,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'indah-logistik': indahLogistik, 'india-post': indiaPost, inpost, instabox, budbee, instapack, 'integral-pack': integralPack, 'intel-valley': intelValley, intelcom, intereuropa, 'internet-express': internetExpress, interrapidisimo,
   'intex-paketdienst': intexPaketdienst, 'islandwide-express': islandwideExpress, 'israel-post': israelPost, 'j-and-t': jAndT, 'j-and-t-au': jAndTAu, 'j-and-t-de': jAndTDe, 'j-and-t-uk': jAndTUk, 'j-and-t-co': jAndTCo, 'j-and-t-pe': jAndTPe, 'j-and-t-cargo': jntCargo,
   'j-and-t-eg': jAndTEg, 'j-and-t-middle-east': jAndTMiddleEast, 'j-and-t-mx': jAndTMx, 'j-and-t-cn': jAndTCn, jadlog, janio, 'japan-post': japanPost, jcex, jch, 'jd-logistics': jdLogistics, jeebly, 'jersey-post': jerseyPost, 'jet-logistic': jetLogistic, 'jetline-couriers': jetlineCouriers, jetizz, jetspeed,
-  jgex, jhgj, jiayang, jiayou, jifan, 'jingguang-logistics': jingguangLogistics, jitsu, jne, 'joom-logistics': joomLogistics, 'jordan-post': jordanPost, jthq, 'jrs-express': jrsExpress, jrt, 'js-express': jsExpress, 'dingxin-yuntong': dingxinYuntong, junhe, jumppoint, 'jumppoint-international': jumppointInternational, 'just-ship-sg': justShipSg, 'flash-courier': flashCourier, 'kanga-services': kangaServices, kazpost, 'kec-ecommerce': kecEcommerce, kex, 'kex-express-hk': kexExpressHk,
+  jgex, jhgj, jiayang, jiayou, jifan, 'jingguang-logistics': jingguangLogistics, jitsu, jne, jomalls, 'joom-logistics': joomLogistics, 'jordan-post': jordanPost, jthq, 'jrs-express': jrsExpress, jrt, 'js-express': jsExpress, 'dingxin-yuntong': dingxinYuntong, junhe, jumppoint, 'jumppoint-international': jumppointInternational, 'just-ship-sg': justShipSg, 'flash-courier': flashCourier, 'kanga-services': kangaServices, kazpost, 'kec-ecommerce': kecEcommerce, kex, 'kex-express-hk': kexExpressHk,
   'kit-tk': kitTk, 'komon-express': komonExpress, 'korea-post': koreaPost, 'kolay-gelsin': kolayGelsin, 'kuayuan-express': kuayuanExpress, 'kuehne-nagel': kuehneNagel, 'kuwait-post': kuwaitPost, 'kun-express': kunExpress, kunyoung, kyoungdong, 'kyrgyz-post': kyrgyzPost, 'l-post': lPost, 'la-poste': laPoste,
   'la-poste-burkina-faso': laPosteBurkinaFaso, 'la-poste-senegal': laPosteSenegal, 'laar-courier': laarCourier, labaih,
   'landmark-global': landmarkGlobal, 'last-one-mile-coop': lastOneMileCoop, 'latvijas-pasts': latvijasPasts, 'lbc-express': lbcExpress, 'leda-express': ledaExpress, 'lex-id': lexId, 'lex-my': lexMy, 'leopards-courier': leopardsCourier, lexship, liccardi, 'linear-logistics': linearLogistics,

@@ -80357,10 +80357,22 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jomalls"
     },
-    "noOfficialPage": "down",
-    "linkRules": [],
+    "canaryUrl": "https://express.jomalls.com/guest-track",
+    "trackingUrlTemplate": "https://express.jomalls.com/guest-track?companyId=1509095506715103233&nos={trackingNumber}",
+    "trackingSearchUrl": "https://express.jomalls.com/guest-track?companyId=1509095506715103233",
+    "linkRules": [
+      {
+        "domains": [
+          "express.jomalls.com"
+        ],
+        "pathPattern": "^/guest-track/?$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^JMWL\\d{10}YQ$",

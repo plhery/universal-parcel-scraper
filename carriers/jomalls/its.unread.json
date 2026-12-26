@@ -1,0 +1,9 @@
+{
+  "data[].events[].eventProvince": "The province of the facility, whose city and country are read.",
+  "data[].events[].eventZipCode": "The postcode of the firm's own facility, which its city already places.",
+  "data[].events[].status": "The system's code for the row, whose wording is read; rows copied from a partner all have the same one.",
+  "data[].lastStatus": "The code of the newest row, which is read itself.",
+  "data[].localNumber": "The same number as oriNumber, which is read.",
+  "data[].oriChannel": "The firm's own code for the service it sold.",
+  "data[].oriCountry": "The country the parcel leaves from, which its first scans show."
+}

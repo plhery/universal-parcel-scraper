@@ -1,4 +1,24 @@
 {
   "carrier": "jomalls",
-  "entries": []
+  "entries": [
+    {"wording": "已预报", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipment_info_received", "note": "The shop's order, before the parcel reaches the sorting centre in Guangzhou."},
+    {"wording": "分拣中心已入库", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "received_by_carrier", "note": "The sorting centre takes the parcel in: its first physical scan."},
+    {"wording": "包裹离开分拣中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_sorting_center"},
+    {"wording": "Order created successfully，Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipment_info_received", "note": "A provider's English copy of the order row."},
+    {"wording": "Arrived at jomalls export center，the weighing district of warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "received_by_carrier", "note": "A provider's English copy of the sorting centre's receipt."},
+    {"wording": "Departed from export center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility", "note": "A provider's English copy of the departure from the sorting centre."},
+    {"wording": "Shipment information sent to SFC", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipment_info_received", "note": "Jomalls hands the parcel to SFC's line, seconds after its own receipt: a late registration, read as transit."},
+    {"wording": "SFC driver pick-up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "picked_up", "note": "SFC's driver collects the parcel from Jomalls."},
+    {"wording": "Departured from SFC warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"wording": "Shipment started the customs clearance process at origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "export_customs_started", "note": "Export clearance, after the departure from SFC's warehouse: a routine step before the flight, not a hold."},
+    {"wording": "In transit to the international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_airport"},
+    {"wording": "Cargo have been handed over to line-haul", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26"},
+    {"wording": "Arrive SFC warehouse in processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"},
+    {"wording": "CHINA, Arrive at international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_origin_airport"},
+    {"wording": "CHINA, Flight departure from international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_departed"},
+    {"wording": "Arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_destination_airport", "note": "The airport the flight lands at, which can lie in a country on the way."},
+    {"wording": "Delivery notice", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-26", "unmapped": true, "note": "Written at the same instant as the departure from SFC's warehouse; it names no step of its own, so the parcel keeps the stage of the scan before it."},
+    {"wording": "Estimated Time of International Flight Departure", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-26", "unmapped": true, "note": "The departure SFC expects for the flight, written before it with the expected date in brackets. It is no scan, so the adapter drops the row."},
+    {"wording": "Estimated Time of International Flight Arrival", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-26", "unmapped": true, "note": "The arrival SFC expects for the flight, dated at that arrival in the destination's clock before it happens. It is no scan, so the adapter drops the row."}
+  ]
 }

@@ -2168,6 +2168,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"jne":{"trackingSearchUrl":"https://www.jne.co.id/tracking-package","helpUrl":"https://www.jne.co.id/bantuan"}',
   '"jnj-express":{"trackingSearchUrl":"http://www.jjwex.com/","helpUrl":"http://www.jjwex.com/contact"}',
   '"johnny-air-cargo":{"trackingSearchUrl":"https://johnnyaircargo.ph/tracking"}',
+  '"jomalls":{"trackingSearchUrl":"https://express.jomalls.com/guest-track?companyId=1509095506715103233"}',
   '"jomkirim":{"trackingSearchUrl":"https://courier.jomkirim.com/shipment/tracking"}',
   '"joodex":{"trackingSearchUrl":"https://www.joodex.com/tracking.html"}',
   '"joom-logistics":{"trackingSearchUrl":"https://joomlogistics.com/en/track"}',

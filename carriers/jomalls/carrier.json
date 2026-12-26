@@ -20,18 +20,57 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "jomalls",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivery_partner",
+    "delivery_tracking_number",
+    "destination_country"
+  ],
   "portal": {
-    "noOfficialPage": "down",
-    "shows": [],
-    "scraped": [],
+    "url": "https://express.jomalls.com/guest-track?companyId=1509095506715103233&nos={trackingNumber}",
+    "searchUrl": "https://express.jomalls.com/guest-track?companyId=1509095506715103233",
+    "canaryUrl": "https://express.jomalls.com/guest-track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "destination_country",
+      "offset_timestamps"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "express.jomalls.com"
+      ],
+      "pathPattern": "^/guest-track/?$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "jomalls-1",

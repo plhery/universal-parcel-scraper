@@ -6028,6 +6028,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'qiaojie-international', number: 'TEST0000000001',
     route: /^https:\/\/tms\.qiaojiexp\.net\/outtrack\?companyId=34&companyNo=QIL&serialNumber=TEST0000000001$/,
     marker: /未找到对应的信息/ },
+  // Jomalls' guest page fills its field from the address, looks the number up on load and says there is no track yet.
+  { carrier: 'jomalls', number: 'JMWL9999999981YQ',
+    route: /^https:\/\/express\.jomalls\.com\/guest-track\?companyId=1509095506715103233&nos=JMWL9999999981YQ$/,
+    marker: /此单尚未生成轨迹/, renderTimeoutMs: 45_000 },
   // jiyunamei tenants, over plain HTTP: the page opens the number from NOS and shows "无此单号" for an unknown one.
   { carrier: 'feihu-logistics', number: 'TEST0000000199',
     route: /^http:\/\/dgfhwl\.jiyunamei\.com:5902\/track\/ViewTrack\?NOS=TEST0000000199$/,
