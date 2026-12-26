@@ -22,6 +22,9 @@ const BRACKETED = /\[[^[\]]*\]/g;
 // the last mile's number: "Acceptance, Sent To …", "Departed Sunyou Facility, Carrier Tracking Number: …".
 const SENT_TO = /^(pre-shipment info|acceptance,) sent to \p{L}[\p{L} .'-]{1,40}$/u;
 const SUNYOU_DEPARTURE = /^(departed sunyou facility, carrier tracking number: ?)[^\s,;]{6,40}$/;
+// The line's warehouse near the airport in the United States, named by its state, town and city: "Your item arrived at US
+// IL … warehouse".
+const US_WAREHOUSE = /^(your item arrived at us )[a-z]{2} [a-z][a-z .'-]{1,60}( warehouse)$/;
 // The day a flight is due to leave or land: "Flight ETD Dec 18.". The map lists it with the day as an ellipsis.
 const FLIGHT_DAY = /^(flight et[ad]) [a-z]{3,9} \d{1,2}\.?$/;
 const flightDayNote = (wording: string): string | undefined => {
@@ -48,7 +51,7 @@ export function bytStage(_code: string | null, given: string): Stage | undefined
   const wording = REPEATED.exec(given)?.[1] ?? given;
   const status = USPS_SENTENCE.exec(wording)?.[1];
   return WORDINGS.get(wording) ?? (status === undefined ? undefined : WORDINGS.get(status))
-    ?? WORDINGS.get(wording.replace(BRACKETED, '[…]').replace(SENT_TO, '$1 sent to …').replace(SUNYOU_DEPARTURE, '$1…')) ?? (NEW_VENDOR.test(wording) ? 'in_transit'
+    ?? WORDINGS.get(wording.replace(BRACKETED, '[…]').replace(SENT_TO, '$1 sent to …').replace(SUNYOU_DEPARTURE, '$1…').replace(US_WAREHOUSE, '$1…$2')) ?? (NEW_VENDOR.test(wording) ? 'in_transit'
     : (wording.includes('【') ? WORDINGS.get(normalizeStatusWording(chinaPostLabel(wording))) : undefined) ?? chinaPostRelayedStage(wording));
 }
 

@@ -457,6 +457,9 @@ describe('BYT tracking adapter', () => {
       ['The package is being submitted for customs clearance', 'customs'],
       ['Case Fail,The recipient was not present during delivery', 'failed_attempt'],
       ['ARRIVED AT PICKUP POINT', 'ready_for_pickup'],
+      // The line's warehouse near the airport, whatever town it stands in.
+      ['Your item arrived at US IL FRANKLIN PARK Chicago warehouse', 'in_transit'],
+      ['Your item arrived at US EX SAMPLE TOWN Sampleton warehouse', 'in_transit'],
     ] as const;
     for (const [description, stage] of readings) {
       expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
