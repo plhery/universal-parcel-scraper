@@ -21,6 +21,10 @@ const COMPLETION_LABELS = new Map<string, readonly [string, readonly string[]]>(
 const PICKUP_POINT_CODES = new Set(['GTMS_PUDO_INBOUND', 'GTMS_STA_SIGNED', 'GTMS_PUDO_SIGNED',
   'PUDO_INBOUND', 'PUDO_DELIVERY', 'PUDO_SIGN_SUCCESS']);
 
+/** The shop's check-in, and the courier's leaving the parcel there, which can be filed after it. */
+const CHECKED_IN = new Set(['GTMS_PUDO_INBOUND', 'PUDO_INBOUND']);
+const LEFT_THERE = new Set(['GTMS_STA_SIGNED', 'PUDO_DELIVERY']);
+
 /** The country alone, which some scans give for their town: every parcel is Spanish or Portuguese. */
 const COUNTRY_ONLY = /^(?:ES|PT|Spain|Portugal)$/i;
 
@@ -86,8 +90,15 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
     && (event.stage === 'exception' || event.stage === 'failed_attempt' || event.stage === 'returned'))) {
     events.unshift(...events.splice(returning, 1));
   }
+  // The courier's leaving the parcel filed after the shop checked it in tells nothing new: it still waits there.
+  events.forEach((event, index) => {
+    if (LEFT_THERE.has(event.provider_code!) && CHECKED_IN.has(String(events.slice(index + 1).find(({ stage }) => stage)?.provider_code))) {
+      Object.assign(event, { stage: 'ready_for_pickup', stage_source: 'none' });
+    }
+  });
   const latest = events[0]!;
-  const current = ecoscootingStatus(String(latest.provider_code), latest.description);
+  const moved = events.find(event => event.stage_source !== 'none') ?? latest;
+  const current = ecoscootingStatus(String(moved.provider_code), moved.description);
   const dims = isRecord(payload.packageParam.dimWeight) ? payload.packageParam.dimWeight : {};
   const grams = typeof dims.weight === 'string' && /^\d+(?:\.\d+)?$/.test(dims.weight) ? Number(dims.weight) : Number.NaN;
   // The destination's postcode and town, the whole of the recipient's address the reply gives.

@@ -39,7 +39,8 @@ lost]"), weeks after its last round at times, which reads as a problem rather
 than a failed attempt, as the last-mile family's exception wording does. The courier leaving the parcel
 at a pickup point ("Delivered to PUDO") ends its round: the shop checks the
 parcel in minutes or an hour later, so it reads as out for delivery, and the
-shop's check-in as ready for pickup. A pickup point the courier finds closed
+shop's check-in as ready for pickup. Filed after that check-in, it leaves the parcel
+there. A pickup point the courier finds closed
 (`GTMS_STA_SIGN_FAILURE`, `PUDO_DELIVERY_FAILURE`) is a failed attempt: the
 parcel is not there. A parcel left at a pickup point past its deadline, and its
 journey back to the sender, read as an exception on the return leg, and as returned

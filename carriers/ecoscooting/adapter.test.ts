@@ -151,6 +151,20 @@ describe('Ecoscooting parcel history', () => {
     const flagged = pickupFixture(); flagged.statuses[0].actionCode = 'PUDO_SIGN_SUCCESS'; flagged.statuses[0].status = 'error';
     expect(() => parseEcoscooting(flagged, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
+  it.each([['GTMS_STA_SIGNED', 'GTMS_PUDO_INBOUND'], ['PUDO_DELIVERY', 'PUDO_INBOUND']])('keeps a parcel the shop checked in ready for pickup when %s is filed after %s', (left, checkedIn) => {
+    const value = pickupFixture();
+    const inbound = value.statuses.findIndex((row: { actionCode: string }) => row.actionCode === 'GTMS_PUDO_INBOUND');
+    const delivery = value.statuses.findIndex((row: { actionCode: string }) => row.actionCode === 'GTMS_STA_SIGNED');
+    const [shop, courier, older] = [{ ...value.statuses[inbound], actionCode: checkedIn, opTimestamp: '1770372517000' },
+      { ...value.statuses[delivery], actionCode: left, opTimestamp: '1770373081000' }, value.statuses.slice(Math.max(inbound, delivery) + 1)];
+    value.statuses = [courier, shop, ...older];
+    const result = parseEcoscooting(value, NUMBER);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: PICKUP_POINT });
+    expect(result.events?.slice(0, 2).map(event => [event.stage, event.stage_source])).toEqual([['ready_for_pickup', 'none'], ['ready_for_pickup', undefined]]);
+    // Left there first, as usual, it is a step of its own.
+    value.statuses = [{ ...shop, opTimestamp: '1770373617000' }, courier, ...older];
+    expect(parseEcoscooting(value, NUMBER).events?.slice(0, 2).map(event => event.stage)).toEqual(['ready_for_pickup', 'out_for_delivery']);
+  });
   it('reads an uncollected pickup-point parcel and its journey back as a return, over once the sender has it', () => {
     const result = normalizeCarrierResult(parseEcoscooting(returnedFixture(), NUMBER));
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Your shipment has been returned successfully to sender', weight_kg: 0.8 });
