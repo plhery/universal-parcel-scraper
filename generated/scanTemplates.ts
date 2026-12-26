@@ -15330,6 +15330,7 @@ export const CARRIER_BOUND_WORDINGS: ReadonlySet<string> = new Set([
   "in-transit",
   "item in transit",
   "label created",
+  "objeto coletado",
   "on the way",
   "order placed",
   "out for delivery",
