@@ -5,7 +5,7 @@
     {"code": "2", "wording": "Confirmed", "language": "en", "stage": "registered", "confirmedBy": "live"},
     {"code": "3", "wording": "Parcel accepted in dispatch area.", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Packed and taken into M24's dispatch area."},
     {"code": "7", "wording": "Parcel handed over to courier for delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Handed to the partner courier the tracker names."},
-    {"code": "129", "wording": "Expected Delivery Date: {date}", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The courier's delivery day, written into the wording; a notice, not a movement."},
+    {"code": "129", "wording": "Expected Delivery Date: {date}", "language": "en", "stage": null, "confirmedBy": "live", "note": "The courier's delivery day, written into the wording; a notice, not a movement. A forecast: it keeps the stage of the scan before it."},
     {"code": "29", "wording": "At Destination Branch - Delivery Pending", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "54", "wording": "Out on Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"code": "58", "wording": "Courier late", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The day's round ended without delivery; the tracker files it under Delivery Failed: Courier and shows it as Delivery failed."},

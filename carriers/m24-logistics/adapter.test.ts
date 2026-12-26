@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { discoverActionId } from './action.js';
@@ -60,6 +61,9 @@ describe('M24 Logistics tracking', () => {
       time: '2026-05-07T15:22:16+02:00', description: 'Vehicle Breakdown.', stage: 'failed_attempt',
     });
     expect(result.events!.filter((event) => event.provider_code === '54')).toHaveLength(6);
+    // The courier's delivery day is a notice: it keeps the stage before it.
+    for (const event of result.events!.filter((row) => row.provider_code === '129')) expect(event).not.toHaveProperty('stage');
+    expect(statusMapAnswer({ carrier: 'm24-logistics', providerCode: '129', description: 'Expected Delivery Date: 2026-05-08' })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     const times = result.events!.map((event) => Date.parse(event.time!));
     expect(times).toEqual([...times].sort((left, right) => right - left));
   });
