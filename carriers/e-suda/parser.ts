@@ -71,9 +71,9 @@ export function parseESuda(payload: unknown, raw: string): CarrierResult {
     .map(({ event }) => event);
   if (!events.length) throw new NoHistoryError(CARRIER);
 
-  // The order's latest status code is the tracker's reading of the whole parcel; without one the newest staged row leads.
+  // The order's latest status code is the tracker's reading of the whole parcel; without one, or with a planned step's, the newest staged row leads.
   const code = text(entry.lastPodStatusCode, 40);
-  const summary = code ? statusMap.stage(code, '') : undefined;
+  const summary = code && !ESTIMATE_CODES.has(code) ? statusMap.stage(code, '') : undefined;
   const lead = summary ? undefined : leadingScan(events, statusMap);
   const stage = (summary ?? lead?.stage) as Stage | undefined;
   const latest = events[0]!;

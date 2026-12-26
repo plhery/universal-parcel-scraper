@@ -56,6 +56,8 @@ describe('E-Suda tracking lookup', () => {
     // Without a latest code the newest staged row leads.
     const uncoded = reply((entry) => { entry.lastPodStatusCode = ''; });
     expect(parseESuda(uncoded, NUMBER)).toMatchObject({ current_stage: 'customs' });
+    // Nor does a planned step's code, the flight expected, stand for the parcel.
+    expect(parseESuda(reply((entry) => { entry.lastPodStatusCode = 'YJHB'; }), NUMBER)).toMatchObject({ current_stage: 'customs' });
   });
 
   it('reads the tracker\'s answer for an unknown number as not found and anything else as a failure', async () => {
