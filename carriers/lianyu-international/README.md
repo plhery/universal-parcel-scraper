@@ -24,6 +24,8 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - DHL's row for a parcel at a retail outlet names the outlet's street and town, which is the pickup point.
+- DHL's "Being delivered." comes hours after a missed delivery, while the parcel is held for the outlet: it is a
+  notice, no second round.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
   instead of probing it.
 

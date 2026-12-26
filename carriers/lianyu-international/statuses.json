@@ -18,7 +18,7 @@
     {"wording": "The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from DHL in Germany: near the recipient, before the delivery base.", "template": "arrived_delivery_region"},
     {"wording": "The shipment has been loaded onto the delivery vehicle.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from DHL in Germany: the round."},
     {"wording": "The shipment could not be delivered, and the recipient has been notified.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from DHL in Germany: the round without a delivery."},
-    {"wording": "Being delivered.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from DHL in Germany after that attempt: on its way to the retail outlet, before the outlet has it."},
+    {"wording": "Being delivered.", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from DHL in Germany hours after that attempt: the parcel is held for the retail outlet, which has it from the next working day, and no round follows, so the parcel keeps the stage of the scan before it."},
     {"wording": "The shipment is available for pickup at retail outlet ….", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from DHL in Germany: at the retail outlet the row names. Its pattern covers any outlet."}
   ]
 }
