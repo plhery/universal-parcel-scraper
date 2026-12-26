@@ -28,6 +28,22 @@ const OPEN = word(String.raw`(?:or|ou|oder|o|and/or)(?: that)? (?:the )?(?:(?:pa
 /** Something else that is collected at a delivery. */
 const DUES = word(String.raw`(?:cash|cod|payment|signature|fees?|dut(?:y|ies)|tax(?:es)?|amount|money|charges?)[^.]{0,20}collected`);
 
+/** English words for where a parcel is left, which street and town names hold too. */
+const SPOT = String.raw`neighbou?rs?|(?:front|back|side|rear) ?(?:door|porch)|porch|doorstep|(?:mail|letter|post) ?box(?:es)?|(?:parcel )?lockers?|reception|concierge`;
+
+/**
+ * Words of a handover that tell of none: a way it was not ("not left with a neighbour"; "no" alone is also Portuguese for "in the"),
+ * a mailbox too small, a street or town by such a name ("Porch Street"), and the collection from the sender.
+ */
+const ASIDE = new RegExp(String.raw`(?<!${LETTER})(?:`
+  + String.raw`(?:not|never)(?: been)?(?: (?:left|delivered|given|handed(?: over)?|placed))?(?: (?:with|to|at|in|by|on))?(?: (?:an?|the|your))? (?:${SPOT})`
+  + String.raw`|no neighbou?rs?|(?:nicht|niet) (?:beim?|an|bij|aan|in|im|vor|voor) (?:${LETTER}+ )?${LETTER}+`
+  + String.raw`|(?:mail|letter|post) ?box (?:is |was )?(?:too small|full)`
+  + String.raw`|(?:${SPOT}) (?:street|st|road|rd|avenue|ave|lane|ln|drive|hills?|town|city|village|square|county|creek|valley|heights)`
+  + String.raw`|(?:collected|picked up) (?:from|at|by) (?:the |your )?(?:sender|shipper|seller)|(?:retirée?|récupérée?) (?:chez|auprès de) l['’]expéditeur`
+  + String.raw`|ritirat[oa] (?:dal|presso il) mittente|(?:recogid[oa]|retirad[oa]) (?:del|en el|por el) remitente`
+  + String.raw`|(?:levantad[oa]|recolhid[oa]|retirad[oa]) (?:no|do|pelo) remetente|(?:afgehaald|opgehaald) bij (?:de )?afzender)(?!${LETTER})`, 'giu');
+
 const COLLECTED = 'collected_by_recipient';
 const NEIGHBOR = 'delivered_neighbor';
 const RECEPTION = 'delivered_reception';
@@ -43,7 +59,7 @@ type Told = readonly [template: string, language: string, words: RegExp];
 
 const TOLD: readonly Told[] = [
   // English, also as the lines that copy a local carrier's scans translate them.
-  [COLLECTED, 'en', word(String.raw`(?:parcel|package|packed|shipment|item|order|consignment|receiver|recipient|consignee|customer|individual|successfully|been|today),? (?:has |have |is |was |been |successfully )*(?:collected|picked up)(?! (?:from|at) (?:the |your )?sender)`
+  [COLLECTED, 'en', word(String.raw`(?:parcel|package|packed|shipment|item|order|consignment|receiver|recipient|consignee|customer|individual|successfully|been|today),? (?:has |have |is |was |been |successfully )*(?:collected|picked up)`
     + String.raw`|(?<!to be |can be |be )(?:collected|picked[ -]?up|pickup) (?:by|at|from) (?:the |your |a |an )?(?:[\w.-]+ ){0,2}?(?:recipient|receiver|consignee|customer|client|agent|locker|parcel ?shop|parcel ?station|packstation|service ?point|outlet|post office|postal facility|shop|store|hub|hive box)`
     + String.raw`|customer collection|to (?:the )?recipient at (?:a |the )?(?:fedex|ups|dhl|gls|parcel ?shop)`)],
   [COLLECTED, 'en', /^(?:delivered[,.]? )?(?:picked up|collected)(?: today)?\.?$/iu],
@@ -154,7 +170,7 @@ function told(text: string): ScanTemplate | undefined {
   const named = label ? LABELS.find(([, words]) => words.test(label)) : undefined;
   if (named) return { id: named[0], language: NOBODYS };
   const end = AFTERWORDS.exec(text)?.index ?? text.length;
-  const sentence = text.slice(0, end).normalize('NFC').replace(/\s+/gu, ' ').trim();
+  const sentence = text.slice(0, end).normalize('NFC').replace(/\s+/gu, ' ').replace(ASIDE, ' ').trim();
   if (!sentence || OPEN.test(sentence) || DUES.test(sentence)) return undefined;
   const found = TOLD.flatMap(([id, language, words]) => {
     const at = words.exec(sentence)?.index;

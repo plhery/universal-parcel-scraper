@@ -72,7 +72,19 @@ describe('how a delivery was handed over', () => {
       'Delivered at the delivery address , PIN: No , Door NO: -.', 'Votre colis est livré. Un avis a été déposé dans votre boîte aux lettres.',
       'Die Sendung wurde an der Empfangsadresse zugestellt.', 'Your order has been delivered successfully, Receiver Type: Others.',
       '正常签收，如有疑问请联系驿站前台', 'Delivered to VOISIN',
+      'Delivered. Not left with a neighbour', 'Delivered, no neighbour was available', 'Delivered, letter box too small',
+      'The parcel was delivered in Porch Street', 'Delivered in Neighbor Town', 'Delivered at Locker Hill',
+      'Parcel has been collected from the shipper and delivered', 'Pacco ritirato dal mittente', "Colis retiré chez l'expéditeur",
+      'Encomenda recolhida no remetente', 'Uw pakket is opgehaald bij de afzender',
     ]) expect(told(words)?.id ?? 'delivered', words).toBe('delivered');
+  });
+
+  it('reads the way it was handed over beside the one it was not', () => {
+    for (const [words, id] of [
+      ['Letter box too small, left with neighbour', 'delivered_neighbor'], ['Recipient not home, left with neighbour', 'delivered_neighbor'],
+      ['Delivered in Porch Street, left in mailbox', 'delivered_mailbox'], ['Entregue no locker', 'delivered_locker'],
+      ['Nicht an der Haustür übergeben, bei einem Nachbarn abgegeben', 'delivered_neighbor'],
+    ] as const) expect(told(words)?.id, words).toBe(id);
   });
 
   it('gives every reader the template where the words are in two languages', () => {
