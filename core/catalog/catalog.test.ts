@@ -15,12 +15,14 @@ import {
   carrierRequirements,
   carrierTimezone,
   localizedCarrierUrl,
+  pickupRequirement,
   requirementSatisfied,
   tracksAutomatically,
   trackingNumberForLink,
 } from './index.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
+import { carrierTakesPostcode, normalizeCarrierInputs } from './inputs.js';
 import { parcelTrackingLinks } from './parcel.js';
 
 /**
@@ -240,6 +242,18 @@ describe('the catalog lookups the server reads', () => {
     ] as const) {
       expect(activeRequirements(carrier, number).map((item) => item.optional), carrier).toEqual([undefined]);
     }
+  });
+
+  it('keeps the postcode that names where a parcel waits out of the requirements, and takes it when it is given', () => {
+    const number = '00340434640000000004';
+    expect(activeRequirements('dhl', number)).toEqual([]);
+    expect(carrierRequirements('dhl', number)).toEqual([]);
+    expect(pickupRequirement('dhl', number)).toMatchObject({ field: 'postcode', optional: true });
+    expect(pickupRequirement('dhl-express', '9999999995')).toBeUndefined();
+    expect(carrierTakesPostcode('dhl', number)).toBe(true);
+    expect(normalizeCarrierInputs('dhl', number, '', ' 99999 ')).toMatchObject({ postcode: '99999' });
+    expect(normalizeCarrierInputs('dhl', number, '', '')).toMatchObject({ postcode: null });
+    expect(() => normalizeCarrierInputs('dhl', number, '', '?')).toThrow(TypeError);
   });
 
   it('asks each field once for a number, where a field has requirements for different numbers', () => {

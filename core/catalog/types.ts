@@ -250,6 +250,11 @@ export interface CarrierDefinition {
     adapter: string | null;
     upstreamName?: string;
     requirements?: readonly CarrierCatalogRequirement[];
+    /**
+     * An input the carrier names the place where a parcel waits with, and shows nothing more with before the parcel is
+     * there: a form asks for it once the parcel waits and no place is known, not when it is added (`pickupRequirement`).
+     */
+    pickupInput?: CarrierCatalogRequirement;
     /** Present when the adapter can recognize a number; higher is asked first. */
     recognitionRank?: number;
     /** The normalized numbers recognition can answer; others the carrier's rules offer are not asked. */

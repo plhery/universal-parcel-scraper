@@ -21,9 +21,25 @@ such.
    rejected session or a network failure. The service solves the tracking page
    (`skipHttp`, up to tier 3); its cookies and user agent seed a new HTTP
    session, which is kept for later lookups.
+3. `point`: only with `DHL_DEVTOOLS_WS_ENDPOINT`, a Chrome reached over the DevTools
+   protocol that does not announce itself as automated, and only for a parcel that waits
+   for collection, a five-digit postcode and a record that offers more for one
+   (`mehrInformationenVerfuegbar`). DHL names the branch or Packstation for the recipient's
+   postcode alone, and refuses the `shipment` POST below for it, with a general HTTP 406, to
+   plain HTTP and to the browser service. So the page is used as a reader uses it: the cookie
+   question is declined, and the postcode typed in the form and sent. The waiting scan of the reply
+   links the place ("Packstation 123, street, postcode town", "Filiale street, postcode town"), and
+   `hasPickupLocationMismatch` with `dropPoint` names the one a parcel was moved to.
 
 Lookups are serialised per instance, so two parcels never renew the session at
 once.
+
+The `point` step comes after the history and never changes or fails it. A visit takes about ten
+seconds, so its answer is kept: the page is visited once for a parcel's wait and postcode, one parcel
+at a time and twenty times a day at most. A refused postcode is not asked again for the parcel, since
+DHL locks one after a few, and is told as `dpd_postcode_verified: false`. After a refusal of the
+browser no parcel is asked for two hours. The answers and the refusals outlive a
+restart where the host keeps the adapters' holds, numbers and postcodes as tags.
 
 When DHL holds several shipments under the number, the record asks for the
 recipient's postcode (`plzBenoetigt`). Given one, the adapter sends it as DHL's
@@ -320,14 +336,15 @@ how a consumer learns that DHL holds one behind a postcode.
   such a parcel's history comes from universal providers, and the catalog
   offers the postcode for twelve-digit numbers only.
 - DHL gives no weight or dimensions.
-- A ready parcel has no `pickup_point`: the record says only that it waits at an outlet or a
-  Packstation. DHL names the point for the recipient's postcode, in a link inside the waiting scan
-  ("Packstation 123, street, postcode town", "Filiale street, postcode town"), when
-  `mehrInformationenVerfuegbar` is set. That is the `shipment` POST above, sent by the tracking
-  page's own form. DHL answers it with a general HTTP 406 error, unlike the "Your input was
-  incorrect" of a wrong postcode, when a plain HTTP client or the browser service sends it.
+- A ready parcel has a `pickup_point` only through the `point` step. The record the other steps read says
+  no more than that it waits at an outlet or a Packstation. The postcode is the one the parcel is
+  addressed to: for a parcel sent to a Packstation it is the Packstation's, not the recipient's home.
+  The catalog names it as the carrier's `pickupInput`, asked once the parcel waits, since DHL shows
+  a consumer nothing more with it before.
 
 ## Testing
 
 `npm run test:carriers:live -- carriers/dhl` (no env vars)
-checks that a synthetic number gets a clean no-data answer or a rejected session.
+checks that a synthetic number gets a clean no-data answer or a rejected session. With
+`DHL_DEVTOOLS_WS_ENDPOINT` and the number of a public parcel in `DHL_TRACKING_NUMBER`, it also sends DHL's
+page a wrong postcode, which DHL refuses in its own words only to a browser it accepts.

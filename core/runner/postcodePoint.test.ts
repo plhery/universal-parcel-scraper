@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CarrierResult } from '../result/index.js';
+import { type AdapterHold, keepAdapterHolds, resetAdapterHolds } from './holds.js';
 import { PostcodePoints, type PointAnswer } from './postcodePoint.js';
 
 const waiting = (since = '2026-03-02T10:00:00Z'): CarrierResult => ({
@@ -105,5 +106,39 @@ describe('a pickup point given for the delivery postcode', () => {
     expect(ask).toHaveBeenCalledTimes(501);
     await read({ number: 'TEST0' });
     expect(ask).toHaveBeenCalledTimes(502);
+  });
+
+  it('takes the time a carrier\'s own reads need', async () => {
+    const { ask, read } = parcel({ point: SHOP }, new PostcodePoints({ timeoutMs: 25_000 }));
+    await read({ remainingMs: 60_000 });
+    expect(ask).toHaveBeenLastCalledWith('10115', 25_000);
+  });
+
+  it('saves a named carrier\'s answers to the host\'s holds, without the number or the postcode, and takes them up after a restart', async () => {
+    const saved: AdapterHold[] = [];
+    await keepAdapterHolds({ load: async () => [], save: async (hold) => { saved.push(hold); } });
+    try {
+      const { read } = parcel({ point: SHOP }, new PostcodePoints({ carrier: 'example' }));
+      await read({ number: 'KEPT0001' });
+      const refusing = parcel({ refused: true, restMs: 1_000 }, new PostcodePoints({ carrier: 'example' }));
+      await refusing.read({ number: 'KEPT0002' });
+      // A read that says nothing is not worth a save.
+      await parcel({}, new PostcodePoints({ carrier: 'example' })).read({ number: 'KEPT0003' });
+      expect(saved).toHaveLength(2);
+      expect(saved.every(({ key }) => /^postcode-point\/example [\w-]{24}$/.test(key))).toBe(true);
+      expect(JSON.stringify(saved)).not.toMatch(/KEPT|10115/);
+      // Another process: the same answers under another carrier's name.
+      const renamed = saved.map((hold) => ({ ...hold, key: hold.key.replace('example', 'restarted') }));
+      await keepAdapterHolds({ load: async () => [...renamed, { key: 'postcode-point/restarted broken', until: Date.now() + 1_000, value: { found: 1 } },
+        { key: 'postcode-point/', until: Date.now() + 1_000 }], save: async () => undefined });
+      const { ask, read: again } = parcel({ point: 'ASKED AGAIN' }, new PostcodePoints({ carrier: 'restarted' }));
+      expect(await again({ number: 'KEPT0001' })).toMatchObject({ pickup_point: SHOP });
+      expect(await again({ number: 'KEPT0002' })).toMatchObject({ dpd_postcode_verified: false });
+      expect(ask).not.toHaveBeenCalled();
+      await again({ number: 'KEPT0001', postcode: '20095' });
+      expect(ask).toHaveBeenCalledTimes(1);
+    } finally {
+      resetAdapterHolds();
+    }
   });
 });

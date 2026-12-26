@@ -1,5 +1,5 @@
 /** Validate parcel credentials against the catalog and pure carrier URL validators. */
-import { activeRequirements, carrierDefinition, type CarrierRequirementRule } from './index.js';
+import { activeRequirements, carrierDefinition, type CarrierRequirementRule, pickupRequirement } from './index.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import type { CarrierInputField, CarrierInputValidator } from './types.js';
 import { isValidMondialRelayBarcode, normalizeTrackingNumber } from '../detection/index.js';
@@ -29,6 +29,7 @@ export {
   carrierAdapter,
   carrierDefinition,
   carrierTimezone,
+  pickupRequirement,
   requiredRequirements,
 } from './index.js';
 export {
@@ -45,10 +46,11 @@ function mondialWithoutPostcode(carrierId: string, trackingNumber: string): bool
   return carrierId === 'mondial-relay' && /^(?:\d{10}|\d{12}|\d{14}|\d{26})$/.test(trackingNumber);
 }
 
-/** Whether the carrier reads a delivery postcode for this number, required or optional. */
+/** Whether the carrier reads a delivery postcode for this number: required, optional, or for the place where the parcel waits. */
 export function carrierTakesPostcode(carrierId: string, trackingNumber: string): boolean {
   return mondialWithoutPostcode(carrierId, trackingNumber)
-    || activeRequirements(carrierId, trackingNumber).some((item) => item.field === 'postcode');
+    || activeRequirements(carrierId, trackingNumber).some((item) => item.field === 'postcode')
+    || pickupRequirement(carrierId, trackingNumber)?.field === 'postcode';
 }
 
 /** Whether the carrier reads the last digits of a phone number for this number. */
@@ -220,6 +222,8 @@ export function normalizeCarrierInputs(
   if (mondialWithoutPostcode(carrierId, trackingNumber) && supplied.postcode) {
     requirements.set('postcode', { field: 'postcode', validator: 'internationalPostcode' });
   }
+  const pickup = pickupRequirement(carrierId, trackingNumber);
+  if (pickup && supplied[pickup.field] && !requirements.has(pickup.field)) requirements.set(pickup.field, pickup);
   const standsIn = supplied.trackingUrl !== null && !requirements.has('trackingUrl') && isStandInSite(carrierId, supplied.trackingUrl);
   if (standsIn) supplied.trackingUrl = carrierCapabilityUrl(carrierId, trackingNumber, supplied.trackingUrl!);
   for (const [field, value] of Object.entries(supplied) as Array<[CarrierInputField, string | null]>) {

@@ -19,7 +19,8 @@ import type { CarrierDefinition, CarrierInfo, CarrierInputRequirement, TrackingU
 export * from './types.js';
 // By name: `isAutomaticCarrier` and `trackingLinkRules` are the package's own, consumers have the tables.
 export {
-  activeRequirements, AUTOMATIC_CARRIER_IDS, CARRIER_DEFINITIONS, CARRIER_NAMES, carrierAdapter, carrierDefinition, carrierTimezone, requiredRequirements,
+  activeRequirements, AUTOMATIC_CARRIER_IDS, CARRIER_DEFINITIONS, CARRIER_NAMES, carrierAdapter, carrierDefinition, carrierTimezone, pickupRequirement,
+  requiredRequirements,
 } from './definitions.js';
 export { carrierLinkRules, matchesDomain, TRACKING_LINK_RULES, type TrackingLinkRule } from './linkRules.js';
 export * from './amazon.js';

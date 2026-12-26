@@ -206,6 +206,14 @@ function validateCarrierSemantics(carrier, adapterFolders) {
     if (requirement.whenTrackingNumber) new RegExp(requirement.whenTrackingNumber);
     if (requirement.pattern) new RegExp(requirement.pattern);
   }
+  const pickup = tracking.pickupInput;
+  if (pickup) {
+    if (pickup.optional !== true || !carrierInputValidators[pickup.field]?.has(pickup.validator)) {
+      throw new Error(`${where} defines tracking.pickupInput, so it must be optional and its validator one its field accepts`);
+    }
+    if (pickup.whenTrackingNumber) new RegExp(pickup.whenTrackingNumber);
+    if (pickup.pattern) new RegExp(pickup.pattern);
+  }
   if (tracking.recognition?.pattern) new RegExp(tracking.recognition.pattern);
   if (tracking.browserRecognition?.pattern) new RegExp(tracking.browserRecognition.pattern);
   for (const rule of carrier.detection) {
@@ -297,6 +305,8 @@ function contractTracking(tracking) {
   const contractValue = { mode: tracking.mode, adapter: tracking.adapter };
   if (tracking.upstreamName !== undefined) contractValue.upstreamName = tracking.upstreamName;
   if (tracking.requirements !== undefined) contractValue.requirements = tracking.requirements;
+  // Clients ask for it on the page of a parcel that waits.
+  if (tracking.pickupInput !== undefined) contractValue.pickupInput = tracking.pickupInput;
   // Clients predict which carriers the Add sheet's recognition asks.
   if (tracking.recognition !== undefined) contractValue.recognitionRank = tracking.recognition.rank;
   if (tracking.recognition?.pattern !== undefined) contractValue.recognitionPattern = tracking.recognition.pattern;

@@ -12,7 +12,9 @@
  * through a browser.
  *
  * A record that asks for the recipient's postcode gets it, when the caller gave
- * one, through the `/shipment` POST DHL's page sends.
+ * one, through the `/shipment` POST DHL's page sends. The branch or Packstation
+ * where a parcel waits is read for the same postcode, by a browser of the host's
+ * (`point.ts`).
  *
  * DHL's business API credentials are not needed for this public flow.
  */
@@ -25,7 +27,7 @@ import {
   type AdapterFactory, type LookupBudget, type Recognition, type TrackingContext,
 } from '../../core/adapter/index.js';
 import {
-  ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, RateLimitedError, SchemaError,
+  ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, SchemaError,
   type CarrierErrorOptions,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -34,9 +36,6 @@ import type { Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { carrierIdFromPartnerLinks } from '../../core/catalog/hints.js';
-import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
-import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
-import { ruleFits } from '../../core/detection/rules.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/postcode.js';
 import { runSteps, singleFlight, takeTurn } from '../../core/runner/index.js';
@@ -44,16 +43,19 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { countryCode, explicitOffsetTime, firstOccurrence, isoTime } from '../../core/time/index.js';
 import { workingDayAfter } from '../../core/time/workingDays.js';
 import {
-  clean as cleanText, fetchBounded, parseJsonBytes, type TrawlClient, UpstreamHttpError, UpstreamNetworkError,
+  fetchBounded, parseJsonBytes, type TrawlClient, UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { withoutPartnerLink } from './identity.js';
+import { addPickupPoint, asksPostcodeForMore, pickupPoint } from './point.js';
+import { clean, matchingShipment, normalizeDHLTrackingNumber, postcodeMismatch, PROVIDER, recipientPostcodeAsked, refusedPostcode } from './record.js';
 import {
   agreedSlot, announcesRound, atOriginCentre, BOOKED_OPTION, bookedDay, goesBack, keepsStage, letterRoundDay, movedParcel, nextDayRound, preAdvice,
   RECIPIENT_ORDER, returnTrip, stageForText, statusForStage, stoppedAbroad, storageEnded,
 } from './status.js';
 
-const PROVIDER = 'DHL';
+export { normalizeDHLTrackingNumber };
+
 const TIMEZONE = 'Europe/Berlin';
 const ORIGIN = 'https://www.dhl.de';
 const DATA_PATH = '/int-verfolgen/data';
@@ -67,31 +69,6 @@ const MAX_BYTES = 2_000_000;
 
 /** The languages DHL words its scans in; it answers any other in German. */
 type DHLLanguage = 'de' | 'en';
-
-/**
- * DHL status wording occasionally carries markup. Tags are dropped without a
- * separator, as this adapter has always done, before the shared cleaner
- * collapses whitespace and caps the length.
- */
-function clean(value: unknown, limit = 500): string {
-  return typeof value === 'string' ? cleanText(value.replace(/<[^>]*>/g, ''), limit) : '';
-}
-
-/**
- * An SSCC typed without its `00` application identifier, under the GS1 company prefixes the
- * catalog gives DHL Paket for the whole SSCC. It is the same SSCC, so DHL is asked for the whole
- * one and its answer is bound to it. A prefix the catalog leaves to another company, such as a
- * wholesaler's, is asked as typed.
- */
-const BARE_SSCC = /^34043\d{13}$/;
-const dhlSscc = (value: string): boolean => BARE_SSCC.test(value) && hasGs1CheckDigit(value)
-  && CARRIER_DEFINITIONS.dhl.detectionRules.some((rule) => ruleFits(rule, `00${value}`, `00${value}`));
-
-export function normalizeDHLTrackingNumber(raw: string): string {
-  const value = raw.toUpperCase().replace(/[\s.-]/g, '');
-  if (!/^[A-Z0-9]{5,40}$/.test(value)) throw new InvalidInputError(PROVIDER, 'DHL tracking number is invalid');
-  return dhlSscc(value) ? `00${value}` : value;
-}
 
 export function dhlTrackingUrl(number: string): string {
   const url = new URL(TRACKING_PAGE);
@@ -299,55 +276,6 @@ function noData(): CarrierResult {
   return { status: 'unknown', last_status_text: 'DHL has not published tracking information for this shipment yet', last_update: null, expected_delivery: null, events: [] };
 }
 
-/** The one shipment DHL returned for the requested number. */
-function matchingShipment(payload: unknown, trackingNumber: string): JsonObject {
-  const requested = normalizeDHLTrackingNumber(trackingNumber);
-  if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'DHL returned an invalid tracking response');
-  if (payload.rateLimited === true || payload.isRateLimited === true) throw new RateLimitedError(PROVIDER);
-  if (!Array.isArray(payload.sendungen)) throw new SchemaError(PROVIDER, 'DHL returned an invalid tracking response');
-  if (payload.sendungen.length === 0) throw new SchemaError(PROVIDER, 'DHL returned an empty tracking response');
-  const matches = payload.sendungen.filter(isRecord).filter((shipment) => {
-    const info = isRecord(shipment.sendungsinfo) ? shipment.sendungsinfo : {};
-    const details = isRecord(shipment.sendungsdetails) ? shipment.sendungsdetails : {};
-    const numbers = isRecord(details.sendungsnummern) ? details.sendungsnummern : {};
-    return [shipment.id, info.gesuchteSendungsnummer, numbers.sendungsnummer]
-      .some((value) => clean(value, 64).toUpperCase() === requested);
-  });
-  if (matches.length !== 1) throw new SchemaError(PROVIDER, 'DHL did not return one matching shipment');
-  return matches[0]!;
-}
-
-/**
- * DHL holds several shipments under the number and shows this one for its recipient's postcode.
- * Its page then sends the postcode with the record's `international` flag. Not when the record
- * names no shipment, or asks for the sender's postcode or the shipping date instead.
- */
-function recipientPostcodeAsked(payload: unknown, trackingNumber: string): { international: boolean } | null {
-  const shipment = matchingShipment(payload, trackingNumber);
-  const details = isRecord(shipment.sendungsdetails) ? shipment.sendungsdetails : {};
-  const missing = isRecord(shipment.sendungNichtGefunden) ? shipment.sendungNichtGefunden : {};
-  if (shipment.plzBenoetigt !== true || shipment.versandDatumBenoetigt === true || details.isShipperPlz === true
-    || Object.values(missing).some((flag) => flag === true)) return null;
-  return { international: details.international === true };
-}
-
-/** DHL holds the parcel, but not for the postcode given: the owner has to correct it. */
-function postcodeMismatch(retryAfterMs?: number): InputRequiredError {
-  return new InputRequiredError(PROVIDER, 'the delivery postcode', 'DHL has the parcel, but not for this postcode', {
-    reason: 'postcode_mismatch', ...(retryAfterMs !== undefined && retryAfterMs > 0 ? { retryAfterMs } : {}),
-  });
-}
-
-/**
- * DHL refuses a postcode with its "Your input was incorrect" message, and after repeated ones
- * with the time it accepts another. Other refusals stay HTTP errors.
- */
-function refusedPostcode(value: unknown): InputRequiredError | null {
-  if (!isRecord(value)) return null;
-  if (typeof value.blockTime === 'number') return postcodeMismatch(value.blockTime - Date.now());
-  return /\bincorrect\b/i.test(clean(value.error)) ? postcodeMismatch() : null;
-}
-
 /** The newest day DHL's booked receiving option names, which DHL keeps the parcel until. */
 function newestBookedDay(rows: readonly JsonObject[]): string | null {
   return rows.map((event) => ({ time: date(event.datum), day: bookedDay(clean(event.status)) }))
@@ -530,6 +458,8 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     // Nor does a second acceptance DHL sums up after the parcel moved on.
     || (reported === 'accepted' && latest === 'in_transit' && moved) ? latest : reported;
   const delivery = isRecord(details.zustellung) ? details.zustellung : {};
+  // Only a record DHL gives for the delivery postcode names it.
+  const point = stage === 'ready_for_pickup' ? pickupPoint(shipment) : null;
   const finished = ['delivered', 'returned'].includes(stage) || (stage === 'exception' && (goingBack || goesBack(currentText)));
   const windowed = finished ? {} : liveWindow(details) ?? deliveryWindow(delivery);
   const named = finished || windowed.expected_delivery || booked ? windowed : scannedDelivery(events);
@@ -567,6 +497,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     ...destination(details),
     ...people(details, delivery, stage === 'delivered'),
     ...shipmentFacts(details, trackingNumber),
+    ...(point ? { pickup_point: point } : {}),
   };
 }
 
@@ -620,6 +551,9 @@ function searchUrl(number: string, language: DHLLanguage): URL {
   return url;
 }
 
+/** The answers whose record offers more to a reader who gives the delivery postcode, as the place where the parcel waits. */
+const offersMore = new WeakSet<CarrierResult>();
+
 class DHLSession {
   readonly jar = new CookieJar();
   readonly fetcher: typeof fetch;
@@ -657,7 +591,11 @@ class DHLSession {
     }
     const payload = await this.request(searchUrl(number, language), limits);
     const asked = postcode ? recipientPostcodeAsked(payload, number) : null;
-    if (!asked) return this.withBookedDay(parseDHLTrackingResponse(payload, number), payload, number, limits, language);
+    if (!asked) {
+      const result = await this.withBookedDay(parseDHLTrackingResponse(payload, number), payload, number, limits, language);
+      if (asksPostcodeForMore(matchingShipment(payload, number))) offersMore.add(result);
+      return result;
+    }
     const answer = await this.request(SHIPMENT_URL, limits, { piececode: number, zip: postcode, international: asked.international });
     if (recipientPostcodeAsked(answer, number)) throw postcodeMismatch();
     return this.withBookedDay(parseDHLTrackingResponse(answer, number), answer, number, limits, language);
@@ -735,6 +673,8 @@ export interface DHLTrackerOptions {
   trawl?: TrawlClient | null;
   fetcher?: typeof fetch;
   recorder?: StepRecorder;
+  /** The DevTools WebSocket of a browser DHL's own page answers to, asked where a parcel waits; none asks nothing. */
+  devToolsEndpoint?: string | null;
   /** Clock used for the session age; injectable for tests. */
   now?: () => number;
 }
@@ -746,6 +686,7 @@ export class DHLTracker {
   private readonly trawl: TrawlClient | null;
   private readonly fetcher?: typeof fetch;
   private readonly recorder: StepRecorder;
+  private readonly devToolsEndpoint: string | null;
   private readonly serialize = singleFlight();
   private readonly now: () => number;
   private session: DHLSession | null = null;
@@ -760,6 +701,7 @@ export class DHLTracker {
     this.trawl = options.trawl ?? null;
     this.fetcher = options.fetcher;
     this.recorder = options.recorder ?? NOOP_RECORDER;
+    this.devToolsEndpoint = options.devToolsEndpoint ?? null;
     this.now = options.now ?? Date.now;
   }
 
@@ -771,7 +713,8 @@ export class DHLTracker {
 
   /**
    * Lookups share one session, so two parcels never renew it at the same time. The recipient's
-   * postcode is sent only when DHL asks for it. `language` words the scans.
+   * postcode is sent only when DHL asks for it, or to learn where the parcel waits, once the history
+   * is in hand and the turn is over. `language` words the scans.
    */
   async fetch(
     trackingNumber: string, context: TrackingContext = {}, postcode?: string | null, language: DHLLanguage = 'en',
@@ -779,7 +722,12 @@ export class DHLTracker {
     const number = normalizeDHLTrackingNumber(trackingNumber);
     const zip = postcode ? deliveryPostcodeText(postcode) : null;
     if (zip !== null && !DELIVERY_POSTCODE.test(zip)) throw new InvalidInputError(PROVIDER, 'DHL delivery postcode is invalid');
-    return takeTurn(this.serialize, 'dhl', context, (left) => this.lookup(number, left, zip, language));
+    const until = performance.now() + (context.budgetMs ?? this.budgetMs);
+    const { result, attempts } = await takeTurn(this.serialize, 'dhl', context, (left) => this.lookup(number, left, zip, language));
+    const endpoint = this.devToolsEndpoint;
+    // DHL's branches and Packstations serve German addresses alone.
+    return endpoint && zip && /^\d{5}$/.test(zip) && offersMore.has(result) ? addPickupPoint(result, { endpoint, number, postcode: zip, attempt: attempts + 1,
+      remainingMs: until - performance.now(), signal: context.signal, recorder: this.recorder }) : result;
   }
 
   /**
@@ -802,7 +750,8 @@ export class DHLTracker {
     });
   }
 
-  private async lookup(number: string, context: TrackingContext, postcode: string | null, language: DHLLanguage): Promise<CarrierResult> {
+  private async lookup(number: string, context: TrackingContext, postcode: string | null, language: DHLLanguage,
+  ): Promise<{ result: CarrierResult; attempts: number }> {
     const { signal } = context;
     // The caller may have left while the lookup waited for its turn.
     signal?.throwIfAborted();
@@ -810,22 +759,28 @@ export class DHLTracker {
     const deadline = performance.now() + budgetMs;
     // The direct step's own signal: once it has aborted, the lookup is over and no browser follows.
     let ended: AbortSignal | undefined;
+    let attempts = 0;
     const trawl = this.trawl;
     try {
-      return await runSteps<CarrierResult>({ carrier: 'dhl', budgetMs, signal, recorder: this.recorder }, [
+      const result = await runSteps<CarrierResult>({ carrier: 'dhl', budgetMs, signal, recorder: this.recorder }, [
         {
           id: 'direct',
           run: (step) => {
             ended = step.signal;
+            attempts = step.attempt;
             return this.direct(number, { signal: step.signal, deadline }, postcode, language);
           },
         },
         {
           id: 'trawl', enabled: trawl !== null,
           recovers: (error) => renewable(error) && !over(ended, deadline),
-          run: (step) => this.browser(trawl!, number, { signal: step.signal, deadline }, postcode, language),
+          run: (step) => {
+            attempts = step.attempt;
+            return this.browser(trawl!, number, { signal: step.signal, deadline }, postcode, language);
+          },
         },
       ]);
+      return { result, attempts };
     } catch (error) {
       // A session that ended the lookup is never reused by the next one.
       if (renewable(error)) this.session = null;
@@ -871,10 +826,12 @@ export class DHLTracker {
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new DHLTracker({
     fetcher: environment.fetcher, trawl: environment.trawl, recorder: environment.recorder,
+    devToolsEndpoint: environment.env.DHL_DEVTOOLS_WS_ENDPOINT?.trim() || null,
   });
   return {
     id: 'dhl',
-    steps: ['direct', 'trawl'],
+    recordsSteps: true,
+    steps: ['direct', 'trawl', 'point'],
     // DHL words its scans in German or English: a German reader reads German, anyone else English.
     track: (input, context) => tracker.fetch(input.number, context, input.postcode, readerLanguage(input, ['de']) ?? 'en'),
     recognize: (number, context) => tracker.recognizes(number, context),

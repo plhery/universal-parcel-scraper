@@ -117,6 +117,7 @@
       "numberIsLinkToken",
       "orderUniversalSources",
       "parseTrackingInput",
+      "pickupRequirement",
       "plannedEventsOf",
       "postalOfficeZone",
       "priorityUniversalSource",

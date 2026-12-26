@@ -8,7 +8,7 @@
  * here is a pure function of the generated catalog.
  */
 import { CARRIER_CATALOG, type CarrierId } from '#catalog';
-import type { CarrierDefinition, CarrierRequirementRule } from './types.js';
+import type { CarrierCatalogRequirement, CarrierDefinition, CarrierRequirementRule } from './types.js';
 
 export const CARRIER_DEFINITIONS = CARRIER_CATALOG as unknown as Record<
   CarrierId,
@@ -53,6 +53,15 @@ export function activeRequirements(
     (requirement) => !requirement.whenTrackingNumber
       || anchoredRequirementPattern(requirement, requirement.whenTrackingNumber).test(trackingNumber),
   );
+}
+
+/**
+ * The input that makes the carrier name the place where this parcel waits (`tracking.pickupInput`), for a form to ask
+ * for once the parcel waits and its place is not known. The requirements say nothing of it: no parcel needs it before.
+ */
+export function pickupRequirement(carrierId: string, trackingNumber: string): CarrierCatalogRequirement | undefined {
+  const input = carrierDefinition(carrierId).tracking.pickupInput;
+  return input && (!input.whenTrackingNumber || anchoredRequirementPattern(input, input.whenTrackingNumber).test(trackingNumber)) ? input : undefined;
 }
 
 /**

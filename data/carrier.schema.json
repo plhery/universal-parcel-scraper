@@ -130,6 +130,10 @@
             "$ref": "#/definitions/requirement"
           }
         },
+        "pickupInput": {
+          "description": "The input that makes the carrier name the place where a parcel waits, when it shows nothing more with it before. It is optional, and the forms ask for it once the parcel waits and its place is not known, not when the parcel is added.",
+          "$ref": "#/definitions/requirement"
+        },
         "steps": {
           "description": "Ordered runner steps. Reserved for the runner phase; empty means the adapter still owns its own flow.",
           "type": "array",

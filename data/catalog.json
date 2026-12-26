@@ -841,6 +841,20 @@
           "autoComplete": "postal-code"
         }
       ],
+      "pickupInput": {
+        "field": "postcode",
+        "validator": "internationalPostcode",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "placeholder": "10115",
+        "help": "The postcode the parcel is addressed to. DHL names the branch or Packstation only to readers who have it.",
+        "pattern": "^[0-9]{5}$",
+        "maxLength": 5,
+        "inputMode": "numeric",
+        "autoComplete": "postal-code"
+      },
       "recognitionRank": 999,
       "recognitionPattern": "^(?:\\d{12}|00\\d4016138\\d{10})$",
       "localClocks": true,

@@ -10,6 +10,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DHLSessionError, DHLTracker, dhlTrackingUrl, normalizeDHLTrackingNumber, parseDHLTrackingResponse } from './adapter.js';
+import { pickupPoint } from './point.js';
 import { stageForText, statusMap } from './status.js';
 
 const NUMBER = 'LF999999987DE';
@@ -751,6 +752,9 @@ describe('DHL public tracking normalization', () => {
       eta: (result) => result.expected_delivery,
       destination_country: (result) => result.destination_country,
       signed_by: () => parseDHLTrackingResponse(shipment({ istZugestellt: true, zustellung: { empfaenger: { name: 'Recipient' } } }), NUMBER).signed_by,
+      // DHL's page names it, for the delivery postcode (`point.test.ts`).
+      pickup_point: () => pickupPoint({ sendungsdetails: { sendungsverlauf: { events: [
+        { status: 'in der <a href="https://www.dhl.de/dhl-standorte-finden.html">Packstation 999, Teststraße 9, 99999 Teststadt</a>' }] } } }),
       delivery_note: () => parseDHLTrackingResponse(shipment({ istZugestellt: true,
         zustellung: { empfaenger: { name: 'Ann Example', strasse: 'Musterstr. 2', ort: '12345 Musterstadt' } } }), NUMBER).delivery_note,
       receiver_address: (result) => result.receiver_address,

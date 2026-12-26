@@ -15,7 +15,7 @@ const DEFINITION_KEYS = {
 } as const satisfies Presence<CarrierDefinition>;
 
 const TRACKING_KEYS = {
-  mode: 'required', adapter: 'required', upstreamName: 'optional', requirements: 'optional', recognitionRank: 'optional',
+  mode: 'required', adapter: 'required', upstreamName: 'optional', requirements: 'optional', pickupInput: 'optional', recognitionRank: 'optional',
   recognitionPattern: 'optional', recognitionServedCountriesOnly: 'optional', browserRecognitionRank: 'optional',
   browserRecognitionPattern: 'optional', refresh: 'optional', localClocks: 'optional', pageClock: 'optional',
   dateOnlyScans: 'optional', linkToken: 'optional', browser: 'optional',

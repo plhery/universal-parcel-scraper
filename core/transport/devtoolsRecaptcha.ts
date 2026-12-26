@@ -1,5 +1,6 @@
 import { carrierErrorKind, ChallengeError, SchemaError, TransportError } from '../errors/index.js';
 import { DevToolsConnection, devToolsEndpoint, type DevToolsCapture } from './devtoolsBrowser.js';
+import { DevToolsHand, type Box } from './devtoolsHand.js';
 import { SPEECH_SAMPLE_RATE } from './speech.js';
 
 /** How a reCAPTCHA v2 checkbox passed: at once, or once its audio challenge was answered. */
@@ -63,7 +64,6 @@ const ROUND_MS = 25_000;
 const MAX_CLIP_BYTES = 1_000_000;
 
 type Params = Record<string, unknown>;
-interface Box { x: number; y: number; width: number; height: number }
 interface Tab { context: string; session: string }
 
 const record = (value: unknown): Params => (value && typeof value === 'object' ? value as Params : {});
@@ -154,7 +154,7 @@ export async function submitRecaptchaForm(options: RecaptchaFormOptions): Promis
 }
 
 class RecaptchaForm {
-  #pointer = { x: 200 + Math.random() * 500, y: 80 + Math.random() * 200 };
+  readonly #hand = new DevToolsHand((method, params) => this.#send(method, params), (ms) => this.#pause(ms));
   readonly #frames = new Map<RegExp, string>();
   #scratch: Tab | null = null;
   #documentStatus: number | null = null;
@@ -193,7 +193,7 @@ class RecaptchaForm {
       await this.#pause(300 + Math.random() * 400);
       const button = await this.#box(this.options.submit);
       if (!button || !button.width || !button.height) throw new SchemaError(provider, `${provider}'s tracking form has no button`);
-      await this.#click(button, 0.4);
+      await this.#hand.click(button, 0.4);
       const capture = await Promise.race([this.#reply, new Promise<null>((resolve) => { deadline = setTimeout(() => resolve(null), Math.max(0, this.#left())); }),
         this.connection.closed.then(() => { throw new TransportError(provider, `${provider} browser service closed the page`); })]);
       return { documentStatus: this.#documentStatus, passed, capture };
@@ -243,7 +243,7 @@ class RecaptchaForm {
     const checkbox = await this.#inFrame(ANCHOR, '#recaptcha-anchor', anchor);
     const frame = await this.#box(ANCHOR);
     if (!checkbox && !frame) throw new TransportError(provider, `${provider}'s checkbox left the page`);
-    await this.#click(checkbox ?? { x: frame!.x + 14, y: frame!.y + 26, width: 26, height: 26 }, 0.4);
+    await this.#hand.click(checkbox ?? { x: frame!.x + 14, y: frame!.y + 26, width: 26, height: 26 }, 0.4);
     const verdict = await this.#waitFor(async () => {
       if (await this.#checked(anchor)) return 'checkbox' as const;
       const challenge = await this.#box(CHALLENGE).catch(() => null);
@@ -268,7 +268,7 @@ class RecaptchaForm {
     let previous: string | null = null;
     for (let round = 1; ; round += 1) {
       audio.asked();
-      if (round === 1) await this.#click(button);
+      if (round === 1) await this.#hand.click(button);
       const served = await this.#waitFor(async () => {
         const source = await this.#attribute('#audio-source', 'src', challenge).catch(() => null);
         if (source && source !== previous) return { source };
@@ -284,18 +284,18 @@ class RecaptchaForm {
       if (!words) {
         const reload = this.#another(audio, round) ? await this.#inFrame(CHALLENGE, '#recaptcha-reload-button', challenge) : null;
         if (!reload) throw new ChallengeError(provider, `${provider}'s audio challenge could not be heard`);
-        await this.#click(reload, 0.4);
+        await this.#hand.click(reload, 0.4);
         continue;
       }
       const field = await this.#inFrame(CHALLENGE, '#audio-response', challenge);
       if (!field) throw new ChallengeError(provider, `${provider}'s audio challenge has no answer field`);
-      await this.#click(field, 0.5);
+      await this.#hand.click(field, 0.5);
       await this.#pause(300 + Math.random() * 300);
-      await this.#type(words);
+      await this.#hand.type(words);
       await this.#pause(400 + Math.random() * 400);
       const verify = await this.#inFrame(CHALLENGE, '#recaptcha-verify-button', challenge);
       if (!verify) throw new ChallengeError(provider, `${provider}'s audio challenge has no button`);
-      await this.#click(verify, 0.4);
+      await this.#hand.click(verify, 0.4);
       // A new clip in the answered one's place is Google's verdict too: it wants another answer.
       const verdict = await this.#waitFor(async () => (await this.#checked(anchor) ? 'passed'
         : await this.#shows(BLOCKED, challenge) ? 'blocked'
@@ -443,35 +443,5 @@ class RecaptchaForm {
 
   async #checked(anchor: string): Promise<boolean> {
     return await this.#attribute('#recaptcha-anchor', 'aria-checked', anchor).catch(() => null) === 'true';
-  }
-
-  /** Moves the pointer along a bent path, slow at both ends, as a hand moves it. */
-  async #move(to: { x: number; y: number }, ms: number): Promise<void> {
-    const from = this.#pointer, steps = 18 + Math.floor(Math.random() * 10), bend = (Math.random() - 0.5) * 120;
-    for (let step = 1; step <= steps; step += 1) {
-      const t = step / steps, ease = t * t * (3 - 2 * t), arc = Math.sin(Math.PI * t) * bend;
-      this.#pointer = { x: from.x + (to.x - from.x) * ease + arc * 0.3, y: from.y + (to.y - from.y) * ease + arc };
-      await this.#send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: this.#pointer.x, y: this.#pointer.y, button: 'none', buttons: 0 });
-      await this.#pause(ms / steps * (0.6 + Math.random() * 0.8));
-    }
-    this.#pointer = { ...to };
-  }
-
-  /** Moves to a point near the middle of `target`, presses and lets go. */
-  async #click(target: Box, spread = 0.3): Promise<void> {
-    const to = { x: target.x + target.width * (0.5 + (Math.random() - 0.5) * spread), y: target.y + target.height * (0.5 + (Math.random() - 0.5) * spread) };
-    await this.#move(to, 500 + Math.random() * 500);
-    await this.#pause(80 + Math.random() * 160);
-    await this.#send('Input.dispatchMouseEvent', { type: 'mousePressed', x: to.x, y: to.y, button: 'left', buttons: 1, clickCount: 1 });
-    await this.#pause(50 + Math.random() * 70);
-    await this.#send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: to.x, y: to.y, button: 'left', buttons: 0, clickCount: 1 });
-  }
-
-  async #type(words: string): Promise<void> {
-    for (const letter of words) {
-      await this.#send('Input.dispatchKeyEvent', { type: 'keyDown', text: letter, key: letter, unmodifiedText: letter });
-      await this.#send('Input.dispatchKeyEvent', { type: 'keyUp', key: letter });
-      await this.#pause(60 + Math.random() * 110);
-    }
   }
 }
