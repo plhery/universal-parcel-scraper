@@ -320,6 +320,50 @@ describe('Magyar Posta app route', () => {
     await expect(unbound.tracker.fetch(PARCEL)).rejects.toMatchObject({ kind: 'schema' });
   });
 
+  it('gives the point an item waits at its address from the published lists, and stands without it', async () => {
+    const post = (name: string, town = 'Példaváros', street = '<name>Példa</name><type>utca</type><houseNumber>5</houseNumber>') =>
+      `<post isPostPoint="1" zipCode="9999"><ID>1</ID><name>${name}</name><city>${town}</city><street>${street}</street><phoneArea>1</phoneArea></post>`;
+    const lists: Record<string, string> = {
+      PM: post('Példaváros 2 posta') + post('Példaváros 1 posta', 'Példafalva') + post('Példaváros 1 posta'),
+      CS: post('277 sz. automata - Példa Áruház', 'Példaváros', '<name>Minta</name><type>tér</type><houseNumber/>'),
+      PP: post('45254 sz. MOL töltőállomás', 'Példaváros', '<name>Példa utca</name><type>utca</type><houseNumber>5</houseNumber>'),
+    };
+    const waiting = (place?: string, served: (list: string) => Response = (list) => new Response(`<?xml version="1.0"?><postInfo>${lists[list]}</postInfo>`)) => {
+      const reply = appFixture('app-pickup');
+      const item = (reply.data as { events: Record<string, unknown>[] }[])[0]!;
+      if (place) item.events.at(-1)!.location = place;
+      const scrape = vi.fn().mockResolvedValue({ tier: 3, statusCode: 200, capturedResponses: [added(reply, { trackingNumberSubmitted: LETTER })] });
+      const api = appApi({ [LETTER]: item });
+      const asked: string[] = [];
+      const fetcher = async (input: string | URL, init?: RequestInit) => {
+        const list = /^https:\/\/httpmegosztas\.posta\.hu\/PartnerExtra\/Out\/PostInfo_(\w+)\.xml$/.exec(String(input))?.[1];
+        if (!list) return api.fetcher(input, init);
+        asked.push(list);
+        return served(list);
+      };
+      return { asked, tracker: new MagyarPostaTracker({ trawl: { scrape } as unknown as TrawlClient, fetcher: fetcher as unknown as typeof fetch }) };
+    };
+    const office = waiting();
+    // The next check has the list in hand, and recognition reads none.
+    for (let check = 0; check < 2; check++) {
+      expect(await office.tracker.fetch(LETTER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Példaváros 1 posta\nPélda utca 5\n9999 Példaváros' });
+    }
+    expect(await office.tracker.history(LETTER)).toMatchObject({ pickup_point: 'Példaváros 1 posta, Példaváros' });
+    expect(office.asked).toEqual(['PM']);
+    for (const [place, list, point] of [
+      ['277 sz. automata - Példa Áruház|Példaváros', 'CS', '277 sz. automata - Példa Áruház\nMinta tér\n9999 Példaváros'],
+      ['45254 sz. MOL töltőállomás|Példaváros', 'PP', '45254 sz. MOL töltőállomás\nPélda utca 5\n9999 Példaváros'],
+      ['Példaváros 3 posta|Példaváros', 'PM', 'Példaváros 3 posta, Példaváros'],
+    ] as const) {
+      const { asked, tracker: active } = waiting(place);
+      expect(await active.fetch(LETTER)).toMatchObject({ pickup_point: point });
+      expect(asked).toEqual([list]);
+    }
+    for (const served of [() => new Response('', { status: 503 }), () => new Response('<html></html>')]) {
+      expect(await waiting(undefined, served).tracker.fetch(LETTER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Példaváros 1 posta, Példaváros' });
+    }
+  });
+
   it('says what an addition’s reply held when no item is the number’s', async () => {
     const pkg = `${PARCEL}0010000000000`;
     const item = (appFixture('app-delivered').data as Record<string, unknown>[])[0]!;

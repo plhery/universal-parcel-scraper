@@ -2,12 +2,15 @@ import { type AdapterFactory, recognizeFromBrowserLookup, type TrackingContext }
 import { BudgetExceededError, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
+import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 import { MAGYAR_POSTA_APP_PAGE, MAGYAR_POSTA_APP_TRACKING, magyarPostaAppFailure, magyarPostaAppJson, magyarPostaApplicationId,
   magyarPostaAppTrackingUrl, readMagyarPostaApp } from './app.js';
 import { MAGYAR_POSTA_MAX_BYTES, magyarPostaAppMiss, magyarPostaTrackingUrl, normalizeMagyarPostaNumber, parseMagyarPosta, parseMagyarPostaApp,
   PROVIDER } from './parser.js';
+import { magyarPostaPointList, parseMagyarPostaPoints } from './points.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 export { MAGYAR_POSTA_APP_PAGE, MAGYAR_POSTA_APP_TRACKING, magyarPostaAppTrackingUrl } from './app.js';
@@ -29,6 +32,8 @@ const UNADDED_MEMORY_MS = 30 * 60_000;
 const NUMBERS_PER_APPLICATION = 50;
 /** Added numbers remembered, oldest forgotten first; a forgotten one is added again. */
 const MAX_REMEMBERED = 5_000;
+const POINTS_MAX_BYTES = 8_000_000;
+const BUDGET_MS = 45_000;
 
 /** The app answered a valid token without adding the number. */
 class UnaddedError extends IndeterminateError {}
@@ -133,6 +138,11 @@ export class MagyarPostaTracker {
   #current: { id: Promise<string>; count: number } | null = null;
   /** Numbers the app would not add, until they are asked again. */
   #unadded = new Map<string, number>();
+  readonly #points = new PointDirectory(async ({ signal, timeoutMs }, list) => {
+    const { bytes } = await fetchBounded(list, { signal, headers: { Accept: 'application/xml', 'User-Agent': userAgentOf(this.options.userAgent) } },
+      { provider: PROVIDER, timeoutMs, maxBytes: POINTS_MAX_BYTES, fetcher: this.options.fetcher });
+    return parseMagyarPostaPoints(decodeText(bytes));
+  });
 
   constructor(private readonly options: { trawl?: TrawlClient | null; fetcher?: typeof fetch; userAgent?: string; recorder?: StepRecorder } = {}) {}
 
@@ -160,12 +170,21 @@ export class MagyarPostaTracker {
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const budgetMs = context.budgetMs ?? BUDGET_MS;
+    const startedAt = performance.now();
+    const result = await this.history(raw, { ...context, budgetMs });
+    return withPointAddress(result, { leftMs: budgetMs - (performance.now() - startedAt), signal: context.signal },
+      async (point, request) => (await this.#points.read(request, magyarPostaPointList(point)))?.get(point));
+  }
+
+  /** The item's own answer, without the lists of points. */
+  async history(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeMagyarPostaNumber(raw);
     const trawl = this.options.trawl;
     // Adding a number needs a solved widget, which only the browser service provides.
     if (!trawl) throw new ChallengeError(PROVIDER, 'Magyar Posta requires the browser tracking service');
     const held = this.#added.get(number);
-    return runSteps({ carrier: 'magyar-posta', budgetMs: context.budgetMs ?? 45_000, signal: context.signal,
+    return runSteps({ carrier: 'magyar-posta', budgetMs: context.budgetMs ?? BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       // A number added before is read again without a token.
       { id: 'app', enabled: held !== undefined, run: async ({ signal, remainingMs }) => {
@@ -217,5 +236,5 @@ export const adapter: AdapterFactory = (environment) => {
   const tracker = new MagyarPostaTracker({ trawl: environment.trawl, fetcher: environment.fetcher, userAgent: environment.userAgent,
     recorder: environment.recorder });
   return { id: 'magyar-posta', recordsSteps: true, steps: ['app', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
-    recognizeWithBrowser: (number, context) => recognizeFromBrowserLookup(() => tracker.fetch(number, context)) };
+    recognizeWithBrowser: (number, context) => recognizeFromBrowserLookup(() => tracker.history(number, context)) };
 };
