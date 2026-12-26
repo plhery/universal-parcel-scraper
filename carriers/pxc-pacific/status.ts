@@ -3,9 +3,10 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import { escapeRegExp } from '../../core/transport/text.js';
 import evidence from './statuses.json' with { type: 'json' };
 
-interface Entry { readonly code?: string; readonly wording: string; readonly stage: string }
+interface Entry { readonly code?: string; readonly wording: string; readonly stage: string | null; readonly note?: string }
 
-const entries = evidence.entries as readonly Entry[];
+const listed = evidence.entries as readonly Entry[];
+const entries = listed.filter((entry) => entry.stage);
 
 /** A recorded wording as a whole-text pattern, its `{placeholders}` standing for the place, branch or name the scan names. */
 function pattern(wording: string): RegExp {
@@ -14,6 +15,9 @@ function pattern(wording: string): RegExp {
 }
 
 const RULES = entries.map((entry) => ({ code: entry.code ?? '', pattern: pattern(entry.wording), stage: entry.stage as Stage }));
+
+// A notice of a step still to come, such as the flight expected at the transit point: listed without a stage.
+const NOTICES = listed.flatMap((entry) => (entry.stage ? [] : [{ ...(entry.code ? { code: entry.code } : {}), wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
 
 /** The stage of a scan code whose recorded wordings all share one; a code with several stages needs its wording. */
 const CODE_STAGES: ReadonlyMap<string, Stage> = new Map([...new Set(entries.flatMap((entry) => entry.code ?? []))]
@@ -30,6 +34,7 @@ export function pxcStage(code: string, wording: string): ClassifiedWording | nul
   const text = normalizeStatusWording(wording);
   const rule = RULES.find((candidate) => candidate.code === code && candidate.pattern.test(text));
   if (rule) return { stage: rule.stage, source: 'carrier_map' };
+  if (NOTICES.some((notice) => (notice.code ?? '') === code && notice.wording === text)) return null;
   const coded = code ? CODE_STAGES.get(code) : undefined;
   if (coded) return { stage: coded, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
@@ -42,5 +47,5 @@ export const statusMap: CarrierStatusMap = {
     const staged = pxcStage(code ?? '', wording);
     return staged?.source === 'carrier_map' ? staged.stage : undefined;
   },
-  gaps: [],
+  gaps: NOTICES,
 };

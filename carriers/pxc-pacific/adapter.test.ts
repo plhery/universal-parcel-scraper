@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
@@ -37,7 +38,11 @@ describe('PXC Pacific Global tracking', () => {
       local_time: '2025-09-17T16:33:00', location: 'MUMBAI', description: 'SHIPMENT INFORMATION RECEIVED',
       provider_code: '01', stage: 'registered', stage_source: 'carrier_map',
     });
-    expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
+    // The flight expected at the transit point is a forecast: it keeps the stage before it.
+    expect(result.events!.filter((event) => event.stage_source !== 'carrier_map').map((event) => [event.provider_code, event.description, event.stage]))
+      .toEqual([['1250', 'Expected Flight Arrival', undefined]]);
+    expect(statusMapAnswer({ carrier: 'pxc-pacific', providerCode: '1250', description: 'Expected Flight Arrival' })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    expect(result.events!.every((event) => event.time === undefined)).toBe(true);
     const clocks = result.events!.map((event) => event.local_time as string);
     expect(clocks).toEqual([...clocks].sort().reverse());
     expect(result).toMatchObject({ sender_name: 'EXAMPLE SHIPPER', receiver_name: 'EXAMPLE CONSIGNEE', signed_by: 'EXAMPLE RECEIVER' });
