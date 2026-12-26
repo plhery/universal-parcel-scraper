@@ -31,9 +31,15 @@ const GAPS = statuses.entries.flatMap((entry): { code?: string; wording: string;
   : [{ ...('code' in entry && entry.code ? { code: entry.code } : {}), wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
 const UNSTAGED = new Set(GAPS.map((gap) => key(gap.code ?? null, gap.wording)));
 
-/** Whether the map lists the row without a stage, so that no rule reads one from its code or its words. */
+// The ship of its sea line, without a code: "船名航次：{ship}/{voyage} 箱号：{container} 预计5月20日到港", the ship and its voyage,
+// the container and the day the ship is expected to sail or to reach the port.
+const SHIP_FORECAST = /^船名航次[:：][^，。]{1,80}预计 ?(?:\d{4}[-/.年])?\d{1,2}[-/.月]\d{1,2}[日号]? ?(?:开船|离港|到港|抵港)[。~]?$/;
+const SHIP_FORECAST_NOTE = 'The ship the container sails on and the day it is expected: a forecast, so the parcel keeps the stage of the scan before it.';
+const gapNote = (code: string | null, wording: string): string | undefined => (!code && SHIP_FORECAST.test(wording) ? SHIP_FORECAST_NOTE : undefined);
+
+/** Whether the map leaves the row without a stage, so that no rule reads one from its code or its words. */
 export function isJcexGap(code: string | null, wording: string): boolean {
-  return UNSTAGED.has(key(code, wording));
+  return UNSTAGED.has(key(code, wording)) || gapNote(code, wording) !== undefined;
 }
 
 /**
@@ -60,4 +66,4 @@ export function jcexStage(code: string | null, wording: string): Stage | undefin
   return worded.source === 'none' ? undefined : worded.stage;
 }
 
-export const statusMap: CarrierStatusMap = { stage: jcexStage, gaps: GAPS };
+export const statusMap: CarrierStatusMap = { stage: jcexStage, gaps: GAPS, gapNote };

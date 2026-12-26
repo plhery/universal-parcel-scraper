@@ -24,6 +24,7 @@ const SEA = 'JCZ9900000004IN';
 const JCY = 'JCY9900000005DH';
 const YQ = 'JCEZK9900000004YQ';
 const JCB = 'JCB9900000007YQ';
+const JD = 'JC9900000008JD';
 const READ = Date.parse('2026-05-01T00:00:00Z');
 
 type Row = Record<string, unknown>;
@@ -52,6 +53,16 @@ describe('JCEX numbers', () => {
     expect(normalizeJcexNumber(JCY)).toBe(JCY);
     expect(detectCarrierMatch(JCY)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['huayutong', 'jcex'] });
     expect(recognitionAskedCarriers(JCY)).toEqual(['jcex', 'huayutong']);
+  });
+
+  it('suggests JCEX at low confidence for JC, ten digits and JD, and asks its tracker to confirm', () => {
+    expect(normalizeJcexNumber(` ${JD.toLowerCase()} `)).toBe(JD);
+    expect(detectCarrierMatch(JD)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jcex'] });
+    expect(recognitionAskedCarriers(JD)).toEqual(['jcex']);
+    for (const other of ['JC990000008JD', 'JC99000000081JD', 'JC9900000008DH', 'JC9900000008YQ', 'JCZ9900000008JD', 'JC9900000008JDX', 'XJC9900000008JD', 'JD9900000008JC']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('jcex');
+      expect(() => normalizeJcexNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
   });
 
   it('suggests JCEX at low confidence for ten digits and DH typed without JCZ, and asks its tracker to confirm', () => {
@@ -110,8 +121,8 @@ describe('JCEX HTTP adapter', () => {
     expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ numberList: [SEA] });
   });
 
-  it('tracks a waybill of JCE and two letters or JCB, ten digits and YQ, which JCEX names as the shipment\'s waybill and order number', async () => {
-    for (const waybill of [YQ, JCB]) {
+  it('tracks a waybill of JCE and two letters or JCB, ten digits and YQ, or of JC, ten digits and JD, which JCEX names as the shipment\'s waybill and order number', async () => {
+    for (const waybill of [YQ, JCB, JD]) {
       const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(fixture('delivered')).replaceAll(NUMBER, waybill)));
       await expect(carrier(fetcher).track({ number: waybill.toLowerCase() })).resolves.toMatchObject({ current_stage: 'delivered' });
       expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ numberList: [waybill] });
@@ -779,6 +790,25 @@ describe('JCEX HTTP adapter', () => {
     }), NUMBER, READ);
     expect(parsed.events!.map((event) => event.stage)).toEqual([undefined, 'in_transit', undefined]);
     expect(parsed.current_stage).toBe('in_transit');
+  });
+
+  it('shows the ship of a sea waybill and the day it is expected without a stage, after the postal scans before it', () => {
+    const parsed = parseJcex(changed('delivered', (content) => {
+      const row = (eventTime: string, eventDetailEn: string) => ({
+        ...content.trackDetails[0]!, eventTime, timeZone: '+08:00', platformEventCode: '', eventDetailEn, eventDetailCn: eventDetailEn, countryCode: 'CN', location: '' });
+      content.trackDetails = [
+        row('2026-04-16 08:00:00', '船名航次：SAMPLE STAR/0001E 箱号：ABCU0000000 预计5月20日到港'),
+        row('2026-04-12 08:00:00', '邮件离开【上海市国际互换局】，正在发往下一站'),
+      ];
+    }), NUMBER, READ);
+    expect(parsed.events!.map((event) => event.stage)).toEqual([undefined, 'in_transit']);
+    expect(parsed.current_stage).toBe('in_transit');
+    for (const [description, kind] of [
+      ['船名航次：SAMPLE STAR/0001E 箱号：ABCU0000000 预计2026-05-20到港', 'intentional_gap'],
+      ['船名航次：SAMPLE STAR/0001E 预计5月2日开船', 'intentional_gap'],
+      ['船名航次：SAMPLE STAR/0001E 箱号：ABCU0000000 已到港', 'unknown'],
+      ['船名航次：SAMPLE STAR/0001E 已开船，预计5月20日到港', 'unknown'],
+    ] as const) expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description }).kind, description).toBe(kind);
   });
 
   it("drops JCEX's placeless copy to the minute of a partner's scan to the second, under its code or in its words without a code", () => {

@@ -76549,7 +76549,7 @@
       "mode": "automatic",
       "adapter": "jcex",
       "recognitionRank": 651,
-      "recognitionPattern": "^(?:JCY)?\\d{10}DH$",
+      "recognitionPattern": "^(?:(?:JCY)?\\d{10}DH|JC\\d{10}JD)$",
       "localClocks": true
     },
     "canaryUrl": "https://track.jcex.com/",
@@ -76582,6 +76582,10 @@
       },
       {
         "pattern": "^\\d{10}DH$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^JC\\d{10}JD$",
         "confidence": "low"
       }
     ]

@@ -44,7 +44,8 @@ Tracked through the lookup its tracking page makes.
   Colissimo's failed visit under `Exception_Other`, are mapped one by one. So is the courier who
   holds the parcel and has yet to set a time: in transit, although JCEX files the row as out for
   delivery. The ship's schedule ("SCHEDULE DEPARTURE TIME", "SCHEDULE ARRIVAL TIME") is a plan and
-  has no stage.
+  has no stage. Neither has the row that names the ship, its container and the day it is expected at
+  the port ("船名航次：… 预计…到港").
 - Rows come newest first, but JCEX puts its own milestone, such as that handover, on top. The
   rows are ordered by their clocks, and rows at one time keep the reply's order.
 - JCEX writes its own rows on Beijing's clock, under China's offset or the destination's. It
@@ -172,6 +173,10 @@ ten digits and `YQ`; `jcex-yq` claims both.
 JCEX's tracker names a waybill of `JCY`, ten digits and `DH` as its own as well, but
 [Huayutong's](../huayutong/README.md) tracker answers another that JCEX's does not know. `jcex-jcy` is a low
 suggestion beside Huayutong's, and recognition asks both.
+
+Waybills of `JC`, ten digits and `JD`, sent by sea through China Post, are JCEX's too: its tracker
+names such a number as the shipment's waybill and order number. `jcex-jd` is a low suggestion that
+recognition confirms there.
 
 Readers also type a `DH` waybill without its `JCZ`, which JCEX's tracker does not find. The adapter
 puts `JCZ` back and gives the waybill as the parcel's own number. Ten digits and `DH` alone are a
