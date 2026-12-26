@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -60,7 +61,7 @@ describe('Shunshanfa Logistics on Lanqiao\'s waybill portal', () => {
     expect(rows(result)).toEqual([
       ['2024-01-26T16:01:21', '无锡', '分流出库', undefined],
       ['2024-01-23T16:39:28', '无锡', '办理提货', 'delivered'],
-      ['2024-01-20T16:35:05', undefined, '预计21号到货', 'in_transit'],
+      ['2024-01-20T16:35:05', undefined, '预计21号到货', undefined],
       ['2024-01-19T15:43:00', '无锡', '开单入库', 'accepted'],
     ]);
     expect(result.signed_by).toBe('张三');
@@ -95,10 +96,12 @@ describe('Shunshanfa Logistics on Lanqiao\'s waybill portal', () => {
   });
 
   it('maps the firm\'s wordings and leaves the late sorting row open', () => {
-    expect(shunshanfaStage('预计21号到货')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    // The day the freight is expected is a forecast: it keeps the stage before it.
+    expect(shunshanfaStage('预计21号到货')).toBeNull();
+    expect(statusMapAnswer({ carrier: 'ahgbwl', description: '预计21号到货' })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     expect(shunshanfaStage('办理提货')).toEqual({ stage: 'delivered', source: 'carrier_map' });
     expect(shunshanfaStage('分流出库')).toBeNull();
     expect(statusMap.stage(null, '开单入库')).toBe('accepted');
-    expect(statusMap.gaps.map((gap) => gap.wording)).toEqual(['分流出库']);
+    expect(statusMap.gaps.map((gap) => gap.wording)).toEqual(['预计…到货', '分流出库']);
   });
 });

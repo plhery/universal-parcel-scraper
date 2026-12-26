@@ -10,10 +10,10 @@
     },
     {
       "wording": "预计…到货",
-      "stage": "in_transit",
+      "unmapped": true,
       "language": "zh",
       "confirmedBy": "live",
-      "note": "A row the depot types once the freight is on its way, with the day of the month it is expected at the destination."
+      "note": "A row the depot types once the freight is on its way, with the day of the month it is expected at the destination. A forecast: it keeps the stage of the scan before it."
     },
     {
       "wording": "分流出库",

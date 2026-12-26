@@ -43,7 +43,7 @@ describe('Haokang Logistics on Lanqiao\'s waybill portal', () => {
     expect(result).toEqual(expect.objectContaining({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: '预计2月27号到达站点', last_update: '2025-02-24T14:19:18+08:00', last_update_local: '2025-02-24T14:19:18', expected_delivery: null }));
     expect(rows(result)).toEqual([
-      ['2025-02-24T14:19:18', undefined, '预计2月27号到达站点', 'in_transit'],
+      ['2025-02-24T14:19:18', undefined, '预计2月27号到达站点', undefined],
       ['2025-02-24T13:25:57', undefined, '已分流出库', 'in_transit'],
       ['2025-02-23T13:24:47', undefined, '四川成都(四川成都)已开单入库', 'accepted'],
     ]);
@@ -81,7 +81,9 @@ describe('Haokang Logistics on Lanqiao\'s waybill portal', () => {
   });
 
   it('maps the firm\'s wordings, and the app reads the map', () => {
-    expect(haokangStage('预计3月1号到达站点')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    // The day it is expected at the site is a forecast: it keeps the stage before it.
+    expect(haokangStage('预计3月1号到达站点')).toBeNull();
+    expect(statusMapAnswer({ carrier: 'haokangwl', description: '预计3月1号到达站点' })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     expect(haokangStage('广东广州(广东广州)已开单入库')).toEqual({ stage: 'accepted', source: 'carrier_map' });
     expect(statusMap.stage(null, '已分流出库')).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'haokangwl', providerCode: null, description: '已分流出库' })).toEqual({ kind: 'mapped', stage: 'in_transit' });

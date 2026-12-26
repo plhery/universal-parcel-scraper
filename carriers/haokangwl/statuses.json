@@ -17,10 +17,10 @@
     },
     {
       "wording": "预计…到达站点",
-      "stage": "in_transit",
+      "unmapped": true,
       "language": "zh",
       "confirmedBy": "live",
-      "note": "On its way, with the day it is expected at the destination site; the reader drops the site's phone the row ends with."
+      "note": "On its way, with the day it is expected at the destination site; the reader drops the site's phone the row ends with. A forecast: it keeps the stage of the scan before it."
     }
   ]
 }
