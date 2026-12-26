@@ -119,8 +119,9 @@ const RECIPIENT_POSTCODE = new RegExp([
   String.raw`^(?=[^,]*(?:\d{4}|\d{3} \d{2}|[a-z]\d[a-z] ?\d[a-z]\d|\d[a-z]? \d[a-z]{2}))\p{L}[^,]{5,120}, ?(?:delivery in progress|accepted at logistics carrier|arrived? at the last mile|leaving the sorting cent)`,
   // CTTYEX's commas: "Exampletown, South Carolina, 00000 Leaving the sorting center".
   String.raw`^\p{L}\D{4,120}\d{5}(?:-\d{4})?,? (?:delivery in progress|accepted at logistics carrier|arrived? at the last mile|leaving the sorting cent)`,
-  // JETSPEED's and Quick Fort's "Parcel arrived at the local delivery station, serving Exampletown,AB1 2CD,GB", JCEX's "delivery, Exampletown,00000-0000 MI,USA".
-  String.raw`(?:\bserving|^delivery,) ?[^,\d]{2,60}, ?(?=[^,]*\d)[\p{L}\d -]{3,14}(?=[,.]|$)`,
+  // JETSPEED's and Quick Fort's "Parcel arrived at the local delivery station, serving Exampletown,AB1 2CD,GB", JCEX's "delivery, Exampletown,00000-0000 MI,USA",
+  // and JETSPEED's "Arrived at the delivery station Exampletown,Examplearea,0000-000", sometimes without the area.
+  String.raw`(?:(?:\bserving|^delivery,) ?[^,\d]{2,60}|\barrived at the delivery station [^,\d]{2,60}(?:,[^,\d]{1,60})?), ?(?=[^,]*\d)[\p{L}\d -]{3,14}(?=[,.]|$)`,
   // A Japanese address ends in the block, the house and the postcode, "0-00-00 0000000", whatever step follows.
   String.raw`(?<!\d)\d{1,2}-\d{1,3}-\d{1,3} \d{3}-?\d{4}(?!\d)`,
 ].join('|'), 'iu');

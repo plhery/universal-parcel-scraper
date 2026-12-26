@@ -319,6 +319,9 @@ describe('private delivery details', () => {
     'Parcel arrived at the local delivery station, serving Exampletown,00000.',
     'Parcel arrived at the local delivery station, serving Exampletown,A00AA00,Example.',
     'Parcel arrived at the local delivery station, serving Exampletown,00-000,ALL.',
+    'Arrived at the delivery station Exampletown,Examplearea,0000-000',
+    'Arrived at the delivery station Exampletown,00000',
+    'Arrived at the delivery station Exampletown,ALL,AB1 2CD.',
     'delivery, Exampletown,00000-0000 MI,USA',
     'Example-ku Exampletown1-02-03 0000000 Arrived at the facility',
   ])('finds the postcode of the recipient in "%s"', (text) => {
@@ -335,6 +338,8 @@ describe('private delivery details', () => {
     'Out for delivery, call 03-0000-0000',
     'Arrived on 2026-03-02 0800, Example Hub',
     'Parcel arrived at the local delivery station, serving Exampletown,GB',
+    'Arrived at the delivery station',
+    'Arrived at the delivery station Exampletown,Examplearea',
     'A new hub serving Exampletown, 2026 the year it opens',
     'Out for delivery, Exampletown, MI, USA',
     'Exampletown, South Carolina, 00000 Departed USPS Regional Facility',
