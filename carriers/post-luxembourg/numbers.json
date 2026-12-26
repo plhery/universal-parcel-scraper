@@ -152,6 +152,22 @@
         "confidence": "high"
       },
       "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026. POST Luxembourg's own tracker answers it with 8 scans to its delivery."
+    },
+    {
+      "number": "99W9999901",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-26",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post",
+          "post-luxembourg"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked: two digits, a W and seven digits, which POST Luxembourg's own tracker answered with its scans to the delivery. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
     }
   ]
 }

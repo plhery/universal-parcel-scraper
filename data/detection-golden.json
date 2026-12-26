@@ -103586,6 +103586,18 @@
     ]
   },
   {
+    "input": "99W9999901",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "australia-post",
+      "post-luxembourg"
+    ],
+    "asked": [
+      "post-luxembourg"
+    ]
+  },
+  {
     "input": "99ZZZ999999999000999980",
     "carrier": "unknown",
     "confidence": "none",

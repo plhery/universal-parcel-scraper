@@ -296,6 +296,14 @@
     "reason": "Australia Post consignment numbers have twelve characters, which Fez Delivery's rule for dated order numbers also takes. The Australia Post rule follows the consignment layout, so it is preferred; the number stays a suggestion, Australia Post first."
   },
   {
+    "shape": "99W9{7}",
+    "carriers": [
+      "australia-post",
+      "post-luxembourg"
+    ],
+    "reason": "POST Luxembourg's own parcel numbers, two digits, a W and seven digits, also read as an Australia Post consignment of a location ID with two digits and a letter. Neither has a check digit to tell them apart, so the number stays a suggestion and both are asked."
+  },
+  {
     "shape": "9{23} with 000 after the fourteenth digit and a GS1 check digit",
     "carriers": [
       "australia-post",

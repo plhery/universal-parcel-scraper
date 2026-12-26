@@ -13,6 +13,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const DELIVERED = 'ZZ000000014LU';
 const TRANSIT = 'ZZ000000028LU';
 const ABSENT = 'ZZ999999995LU';
+const PARCEL = '99W9999901';
 const text = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'application/json' } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
@@ -140,11 +141,14 @@ describe('POST Luxembourg tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it('takes S10 codes with a valid check digit, from any country, and nothing else, without a request', async () => {
-    const inbound = vi.fn<typeof fetch>().mockResolvedValue(reply(text('delivered').replaceAll(DELIVERED, 'ZZ000000031DE')));
-    await expect(carrier(inbound).track({ number: 'ZZ000000031DE' })).resolves.toMatchObject({ status: 'delivered' });
+  it('takes S10 codes with a valid check digit, from any country, its own parcel numbers and nothing else, without a request', async () => {
+    for (const number of ['ZZ000000031DE', PARCEL]) {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(text('delivered').replaceAll(DELIVERED, number)));
+      await expect(carrier(fetcher).track({ number: number.toLowerCase() }), number).resolves.toMatchObject({ status: 'delivered' });
+      expect(fetcher.mock.calls[0]![1]!.body).toBe(`{"ids":["${number}"]}`);
+    }
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['ZZ000000015LU', 'ZZ00000001LU', '123456789012', 'ABC']) {
+    for (const number of ['ZZ000000015LU', 'ZZ00000001LU', '123456789012', '99W999990', '99X9999901', 'ABC']) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }
@@ -194,11 +198,14 @@ describe('POST Luxembourg tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url) === POST_LUXEMBOURG_ENDPOINT)).toBe(true);
   });
 
-  it('is asked about Luxembourg S10 codes, which detection leaves with the postal fallback, and reads its links', () => {
+  it('is asked about Luxembourg S10 codes, which detection leaves with the postal fallback, and its own parcel numbers, and reads its links', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
     expect(recognitionAskedCarriers(DELIVERED)[0]).toBe('post-luxembourg');
     expect(recognitionAskedCarriers('ZZ000000015LU')).not.toContain('post-luxembourg');
     expect(recognitionAskedCarriers('ZZ000000031DE')).not.toContain('post-luxembourg');
+    // Its own parcel numbers have no other rule.
+    expect(detectCarrierMatch(PARCEL)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(recognitionAskedCarriers(PARCEL)[0]).toBe('post-luxembourg');
     for (const link of [`https://www.post.lu/en/particuliers/colis-courrier/track-and-trace#/search?numero=${DELIVERED}`,
       `https://www.post.lu/particuliers/colis-courrier/track-and-trace#/search/?numero=${DELIVERED}`,
       `https://www.trackandtrace.lu/?numero=${DELIVERED}`]) {

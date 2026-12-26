@@ -111829,6 +111829,10 @@
         "confidence": "low",
         "checksum": "s10",
         "preferred": true
+      },
+      {
+        "pattern": "^\\d{2}W\\d{7}$",
+        "confidence": "low"
       }
     ]
   },

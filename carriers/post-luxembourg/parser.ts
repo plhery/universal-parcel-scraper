@@ -18,11 +18,14 @@ const CODE = /^[A-Z0-9_]{1,16}$/;
 // The service's word for a number it holds no item under.
 const NOT_FOUND = 'item.not.found';
 
-/** POST Luxembourg tracks UPU S10 items, its own and those it delivers for other posts. */
+// The number of its own on parcels it delivers: two digits, a W and seven digits.
+const PARCEL = /^\d{2}W\d{7}$/;
+
+/** POST Luxembourg tracks UPU S10 items, its own and those it delivers for other posts, and parcels under its own number. */
 export function normalizePostLuxembourgNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
-  if (isValidS10TrackingNumber(number)) return number;
-  throw new InvalidInputError(PROVIDER, 'POST Luxembourg tracks S10 item codes');
+  if (PARCEL.test(number) || isValidS10TrackingNumber(number)) return number;
+  throw new InvalidInputError(PROVIDER, 'POST Luxembourg tracks S10 item codes and its own parcel numbers');
 }
 
 /** The scan's day ("2026-03-04"). The service gives no time of day. */

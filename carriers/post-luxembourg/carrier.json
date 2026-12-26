@@ -90,6 +90,11 @@
       "confidence": "low",
       "preferred": true,
       "checksum": "s10"
+    },
+    {
+      "id": "post-luxembourg-parcel",
+      "pattern": "^\\d{2}W\\d{7}$",
+      "confidence": "low"
     }
   ]
 }

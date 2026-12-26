@@ -24,13 +24,15 @@ account requests on `id.post.lu`, so it offers no guest route.
 
 ## Numbers
 
-The adapter takes S10 codes with a valid check digit, from any country; anything else is invalid
-without a request. POST Luxembourg's own items end `LU`, and items from abroad answer under their
-foreign S10 code.
+The adapter takes S10 codes with a valid check digit, from any country, and POST Luxembourg's own
+parcel numbers: two digits, a `W` and seven digits. Anything else is invalid without a request.
+POST Luxembourg's own postal items end `LU`, and items from abroad answer under their foreign S10
+code.
 
 A code ending `LU` is POST Luxembourg's, but the issuer of an S10 code does not establish who
 delivers it, so detection keeps such codes with the generic postal carrier. A low-confidence rule
-makes preflight ask POST Luxembourg about them.
+makes preflight ask POST Luxembourg about them. Another does so for its parcel numbers,
+which have no known check digit.
 
 ## Notes
 
