@@ -1,6 +1,7 @@
 {
   "carrier": "asiafly",
   "entries": [
-    {"code": "RTV", "wording": "Shipment arrived at facility.", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The first scan, while the order's own state is 收货: Asiafly has the parcel.", "template": "received_by_carrier"}
+    {"code": "RTV", "wording": "Shipment arrived at facility.", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The first scan, while the order's own state is 收货: Asiafly has the parcel.", "template": "received_by_carrier"},
+    {"code": "PIC", "wording": "Departed Facility in ….", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The facility that took the parcel in sends it on.", "template": "departed_facility"}
   ]
 }

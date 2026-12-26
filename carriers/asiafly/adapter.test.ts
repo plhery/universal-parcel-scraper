@@ -58,6 +58,12 @@ describe('Asiafly tracking', () => {
     });
   });
 
+  it('reads the facility sending the parcel on', () => {
+    const departed = changed((order) => order.trackResponses.unshift({ Date: '2030/3/6 20:10:30', Position: 'CN,Shanghai', Content: 'Departed Facility in Shanghai.', TrackCode: 'PIC' }));
+    expect(parseAsiafly(departed, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      events: [{ location: 'CN,Shanghai', provider_code: 'PIC', stage: 'in_transit' }, { stage: 'accepted' }] });
+  });
+
   it('stages a code it does not know by the shared wording rules, or not at all', () => {
     const newer = (row: Row) => parseAsiafly(changed((order) => order.trackResponses.unshift({ Date: '2030/3/9 10:00:00', Position: '', ...row })), NUMBER);
     expect(newer({ Content: 'Delivered', TrackCode: 'ZZZ' })).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language' });

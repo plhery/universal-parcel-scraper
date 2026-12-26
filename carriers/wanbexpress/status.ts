@@ -231,6 +231,9 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['arrived at gofo regional hub', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],
   ['loaded on vehicle', 'in_transit'],
+  // DHL eCommerce's hand-over to the American last mile, in its capitals, and USPS's sorting after it.
+  ['tendered to delivery service provider, allow 1-3 days for updates for packages within the us', 'in_transit'],
+  ['processed through usps sort facility', 'in_transit'],
   ['your parcel has been assigned to a delivery driver', 'in_transit'],
   ['dispatch to', 'in_transit'],
   // The way between a line's airports, and the partners' depots in France and the UK.
@@ -248,13 +251,15 @@ const UK_ROUND_HOUR = /^your local courier will deliver your parcel between \d{1
 
 // Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording
 // without iMile's 【】 station name in front: a round filed as waiting for collection, hours before its delivery, a
-// parcel filed as waiting for collection while the partner says it will tell when it is, and the courier's round filed
-// as transit. Under the round's own code (LastMileDeliveryReady) come lines from before it: iMile naming the delivery
-// associate hours before the run, Relay's route booked for the parcel, its code `scheduled`, sent in the small hours, and
-// GOFO's depot in the Netherlands preparing the parcel, minutes before its round.
+// parcel filed as waiting for collection while the partner says it will tell when it is, or while USPS's delivering post
+// office takes it in before the round, and the courier's round filed as transit. Under the round's own code
+// (LastMileDeliveryReady) come lines from before it: iMile naming the delivery associate hours before the run, Relay's
+// route booked for the parcel, its code `scheduled`, sent in the small hours, and GOFO's depot in the Netherlands
+// preparing the parcel, minutes before its round.
 const CODED: ReadonlyMap<string, Stage> = new Map(([
   ['LastMileWaitForCollection', 'out of delivery', 'out_for_delivery'],
   ['LastMileWaitForCollection', 'your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'in_transit'],
+  ['LastMileWaitForCollection', 'arrival at post office', 'in_transit'],
   ['LastMileInTransit', 'out for delivery, parcel is at courier, delivery expected soon.', 'out_for_delivery'],
   ['LastMileDeliveryReady', 'dispatch task assigned to da.', 'in_transit'],
   ['LastMileDeliveryReady', 'scheduled for delivery', 'in_transit'],

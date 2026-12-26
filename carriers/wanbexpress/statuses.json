@@ -1679,6 +1679,34 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "delivered_reception"
+    },
+    {
+      "wording": "TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "DHL eCommerce's hand-over to the American last mile, usually USPS, relayed without a code.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "wording": "PROCESSED THROUGH USPS SORT FACILITY",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "USPS's sorting, relayed in capitals without a code.",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "LastMileWaitForCollection",
+      "wording": "ARRIVAL AT POST OFFICE",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "USPS's delivering post office takes the parcel in before the round; USPS's own row of the minute reads \"Arrived at Hub\". Nothing waits for the recipient yet, whatever the code.",
+      "template": "arrived_facility"
     }
   ]
 }

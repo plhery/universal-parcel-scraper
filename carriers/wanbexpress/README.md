@@ -76,7 +76,8 @@ have your parcel" as accepted, and its note that the recipient's account setting
 nothing. WanbExpress files some lines from before the run under the run's code
 (`LastMileDeliveryReady`): iMile naming the delivery associate, Relay's "Scheduled for
 delivery", its route booked for a parcel in the UK, and "Preparing for delivery" at GOFO's depot in the
-Netherlands, minutes before its round. Their words keep them in transit.
+Netherlands, minutes before its round. Their words keep them in transit, as they do USPS's post office
+taking a parcel in before the round, which WanbExpress files as waiting for collection.
 The return codes go the other way: a scan that carries one is on the way back, whatever the partner's
 sentence says, an exception until its words say the sender has the parcel: DHL's "delivered directly
 from the parcel center" under `LastMileReturn` is the parcel back at the sender's warehouse, not the

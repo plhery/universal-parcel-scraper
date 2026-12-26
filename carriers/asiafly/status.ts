@@ -7,6 +7,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 const CODES: ReadonlyMap<string, Stage> = new Map([
   // "Shipment arrived at facility.", the first scan, while the order's own state is 收货: Asiafly has the parcel.
   ['RTV', 'accepted'],
+  // "Departed Facility in Shanghai.", the parcel leaving that facility the day after.
+  ['PIC', 'in_transit'],
 ]);
 
 /** The stage Asiafly's map gives a scan's code. */

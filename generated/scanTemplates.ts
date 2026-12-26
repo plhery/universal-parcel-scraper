@@ -950,8 +950,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "asiafly": {
+    codes: {
+      "PIC": ["departed_facility","en"],
+    },
     wordings: {
       "shipment arrived at facility.": ["received_by_carrier","en"],
+    },
+    patterns: {
+      "departed facility in .+\\.": ["departed_facility","en"],
     },
   },
   "auod": {
@@ -10444,6 +10450,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "a-scan: shipment in international transit": ["on_the_way","en"],
       "arrival at destination facility": ["arrived_facility","en"],
+      "arrival at post office": ["arrived_facility","en"],
       "arrive dest customs": ["in_customs","en"],
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
       "arrived at gofo regional hub": ["arrived_sorting_center","en"],
@@ -10485,11 +10492,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel received at sorting centre.": ["received_by_carrier","en"],
       "parcel received at yiwu sorting centre.": ["received_by_carrier","en"],
       "preparing for delivery": ["delivery_in_preparation","en"],
+      "processed through usps sort facility": ["processed_sorting_center","en"],
       "processing at designated facility": ["processing_at_facility","en"],
       "received.": ["handed_to_local_carrier","en"],
       "scheduled for delivery": ["delivery_scheduled","en"],
       "shipment order created": ["shipment_info_received","en"],
       "shipping order created.": ["shipment_info_received","en"],
+      "tendered to delivery service provider, allow 1-3 days for updates for packages within the us": ["handed_to_local_carrier","en"],
       "the freight station has issued a pick-up notice": ["awaiting_terminal_pickup","en"],
       "the package is in transit within the country": ["on_the_way","en"],
       "the shipment has been postponed and will probably be delivered on the next working day": ["delivery_postponed_next_day","en"],

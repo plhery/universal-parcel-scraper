@@ -392,6 +392,11 @@ describe('WanbExpress', () => {
     for (const wording of ['Picked up by Shipping Partner', 'Arrived Shipping Partner Facility', 'Departed Shipping Partner Facility']) {
       expect(wanbStage(null, wording), wording).toBe('in_transit');
     }
+    // DHL eCommerce's hand-over in the United States and USPS's sorting after it; then its post office takes the parcel in
+    // before the round, under the code of a parcel that waits for its recipient.
+    for (const wording of ['TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US',
+      'PROCESSED THROUGH USPS SORT FACILITY']) expect(wanbStage(null, wording), wording).toBe('in_transit');
+    expect(wanbStage('LastMileWaitForCollection', 'ARRIVAL AT POST OFFICE')).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: 'Consignee Contacted' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
