@@ -238,6 +238,9 @@ export function readVintedGo(payload: unknown, raw: string, readAt = Date.now(),
   const stage = known ? current.stage : undefined;
   const point = pickupPoint(listed, stage);
   const pointText = point ? vintedGoPointText(point) : '';
+  // The disposal leg after a return ends it: the parcel goes back to nobody.
+  const calledOff = (scan: Scan, index: number) => scan.state === 'dispose'
+    && listed.slice(index + 1).some((before) => vintedGoReturning(before.state, before.group));
   const worded = (event: Scan['event']) => (event.stage ? { ...event, description: vintedGoWording(event.description, language) } : event);
   const result: CarrierResult = {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -249,7 +252,8 @@ export function readVintedGo(payload: unknown, raw: string, readAt = Date.now(),
     ...(pointText ? { pickup_point: pointText } : {}),
     ...collectBy(stage, isRecord(payload.meta) ? payload.meta.expiration_time : null),
     ...handover(listed, number),
-    events: listed.slice(0, MAX_EVENTS).map((scan) => worded(scan.event)),
+    events: listed.slice(0, MAX_EVENTS).map((scan, index) => ({
+      ...worded(scan.event), ...(calledOff(scan, index) ? { return_state: 'called_off' as const } : {}) })),
     ...(listed.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
   return { result, point };

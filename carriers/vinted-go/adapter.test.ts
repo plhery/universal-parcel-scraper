@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { createTracker } from '../../facade/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { adapter, VINTED_GO_ENDPOINT, VintedGoTracker } from './adapter.js';
@@ -207,6 +208,14 @@ describe('Vinted Go HTTP adapter', () => {
       expect(result.events![0]).not.toHaveProperty('return_state');
       expect(result.pickup_point).toBeUndefined();
     }
+  });
+
+  it('ends a return under way once Vinted disposes of the parcel', () => {
+    const payload = fixture('returned');
+    rows(payload).unshift({ ...rows(payload)[0], id: 9000000061, message: 'At sorting center in Sampleville, FR', timestamp: '2030-01-02T08:00:00.000Z', group: 'in_transit', state: 'dispose' });
+    const events = withReturnStates(parseVintedGo(payload, RETURNED, Date.parse('2030-01-03T00:00:00Z'))).events!;
+    expect(events.slice(0, 3).map((event) => [event.provider_code, event.stage, event.return_state])).toEqual([
+      ['dispose/in_transit', 'exception', 'called_off'], ['return/in_transit', 'exception', 'under_way'], ['return/return', 'exception', 'under_way']]);
   });
 
   it('reads a town given with a space before its comma without it', () => {

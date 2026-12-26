@@ -27,7 +27,7 @@ Portugal and Finland. Tracked through the service its tracking page's search box
 - Each scan names its milestone (`group`) and its leg (`state`: `delivery`, `return` or
   `dispose`). The provider code joins them, as in `return/in_transit`. Every movement on the
   return leg is an exception, the return under way, until `return/returned`. So is every movement on the
-  disposal leg, which takes away a parcel that will not arrive. A milestone the map does not know is left
+  disposal leg, which takes away a parcel that will not arrive and ends a return before it. A milestone the map does not know is left
   to the shared wording rules.
 - The service words scans in English, French, Spanish, Italian, Portuguese or Dutch, as asked.
   English is always asked: the place rule and the pickup point read English wording, and the
