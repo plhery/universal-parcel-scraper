@@ -3,11 +3,13 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { onlyPlanned, withoutPlanned } from '../../core/result/written.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { anserxTownRow, place } from './place.js';
+import { plannedRows } from './plan.js';
 import { anserxStage } from './status.js';
 
 export const PROVIDER = 'AnserX';
@@ -36,9 +38,11 @@ export function normalizeAnserxNumber(raw: string): string {
 export interface AnserxBrand {
   readonly provider: string;
   readonly stage: (code: string, wording: string) => ClassifiedWording | null;
+  /** Whether the tracker computes the steps of its parcels (`plannedRows`). */
+  readonly computed?: true;
 }
 
-const ANSERX: AnserxBrand = { provider: PROVIDER, stage: anserxStage };
+const ANSERX: AnserxBrand = { provider: PROVIDER, stage: anserxStage, computed: true };
 
 /** An optional text field; anything but a string is a changed reply. */
 function text(row: Record<string, unknown>, key: string, maxLength = 300, provider = PROVIDER): string {
@@ -159,6 +163,7 @@ export function parseAnserxReply(payload: unknown, number: string, brand: Anserx
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const own: CarrierEvent[] = [];
   const relayed = new Set<string>();
   // Its newest scans are entered hours before their time on the town's own clock; on Beijing's every scan comes before
   // its entry, and USPS's rounds start in the morning.
@@ -169,10 +174,15 @@ export function parseAnserxReply(payload: unknown, number: string, brand: Anserx
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
+    if (isRecord(row) && row.trackingType === 0) own.push(scan.event);
   }
   if (!events.length) throw new NoHistoryError(provider);
+  // The rows the tracker computed are its plan; the delivering carrier's scans it relays stay.
+  const planned = brand.computed ? plannedRows(own) : new Set<CarrierEvent>();
+  const { scans, ahead } = withoutPlanned(events, (event) => planned.has(event));
+  if (!scans.length) throw onlyPlanned(provider, `${provider} lists only the steps it computes`, ahead!);
   // Newest first, as the page lists them; an oldest-first reply is turned round.
-  const newestFirst = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events;
+  const newestFirst = (scans[0]!.local_time as string) < (scans.at(-1)!.local_time as string) ? scans.reverse() : scans;
 
   const newest = newestFirst[0]!;
   const current = newestFirst.find((event) => event.stage);
@@ -191,5 +201,6 @@ export function parseAnserxReply(payload: unknown, number: string, brand: Anserx
     ...(delivery ? { delivery_tracking_number: delivery } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     events: newestFirst,
+    ...(ahead ?? {}),
   };
 }

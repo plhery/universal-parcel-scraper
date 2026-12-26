@@ -21,6 +21,16 @@ tracking page makes.
   number asked.
 - Recognition makes the same request.
 
+## Computed steps
+
+From the airline on, the tracker computes the steps of a BTY parcel: each stands a whole number of hundredths
+of a day (864 seconds) after the one before it, to the second, whatever the country, down to the delivery round
+and the delivery. No delivery number comes with them and no scan of a delivering carrier, and reviews of
+AnserX tell of parcels shown as delivered that never came. The adapter keeps the order and the warehouse's scans and
+answers with the rest as `planned_events` ([`plan.ts`](plan.ts)). A delivering carrier's scan the tracker relays stays,
+and so does a history whose clocks were entered by hand. The parcels of [Dora Gate](../dora-gate/README.md), on
+the same tracker, are scanned and lose nothing. A provider's copies lose the computed rows too.
+
 ## Notes
 
 - AnserX's own scans are on Beijing time, the scans abroad too, although the tracking page says
@@ -53,8 +63,8 @@ tracking page makes.
 
 ## Numbers
 
-The AnserX number seen is `BTY`, `CN`, ten digits and `YQ`, in an address of AnserX's own
-tracker. The tracker calls these BTY numbers its own, so rule `anserx-1` claims the layout
+AnserX's numbers are `BTY`, `CN`, ten digits and `YQ`, seen in an address of AnserX's own
+tracker and in reviews. The tracker calls these BTY numbers its own, so rule `anserx-1` claims the layout
 with high confidence. Delivery carriers' numbers stay with their carrier.
 
 ## Links

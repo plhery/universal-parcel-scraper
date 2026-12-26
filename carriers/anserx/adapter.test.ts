@@ -7,7 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, ANSERX_API, AnserxTracker } from './adapter.js';
 import { sameInstantIdentityPolicy } from './identity.js';
-import { normalizeAnserxNumber, parseAnserx } from './parser.js';
+import { normalizeAnserxNumber, parseAnserx, parseAnserxReply } from './parser.js';
 import { anserxStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -84,6 +84,43 @@ describe('AnserX HTTP adapter', () => {
     expect(result.events).toHaveLength(7);
     // No carrier is named: the delivery number's own rules propose the one confirmation lookup.
     expect(deliveryHandoff('anserx', IN_TRANSIT, normalizeCarrierResult(result))).toEqual({ carrier: 'usps', number: USPS, basis: 'reference' });
+  });
+
+  // From the airline on, each step a whole number of hundredths of a day after the one before, to the second.
+  const COMPUTED: [string, string][] = [['BTY_LASTMILE_DELIVERED', '2026-06-20 13:29:20'], ['BTY_LASTMILE_DELIVERING', '2026-06-19 08:55:44'],
+    ['BTY_LASTMILE_TRANSIT', '2026-06-16 21:24:32'], ['BTY_LINE_ARRIVED', '2026-06-14 11:05:20'], ['BTY_LINE_HANDOVER', '2026-06-11 14:55:44'],
+    ['BTY_WAREHOUSE_OUTBOUND', '2026-06-09 16:07:44'], ['BTY_WAREHOUSE_INBOUND', '2026-06-08 10:41:29'], ['BTY_ORDER_CREATED', '2026-06-05 18:26:13']];
+  const own = ([code, time]: [string, string]) => ({ waybillNo: DELIVERED, trackingType: 0, trackingCode: code, trackingContentEn: `Synthetic ${code}`,
+    trackingLocation: 'MX', trackingTime: time });
+  const history = (rows: Row[]) => parseAnserx(changed('delivered', (shipment) => { shipment.tksTrackingDetailDTOList = rows; }), DELIVERED);
+
+  it('holds the steps its tracker computed back, and keeps the warehouse\'s scans', () => {
+    const result = history(COMPUTED.map(own));
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-06-09T16:07:44+08:00' });
+    expect(result.events!.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered']);
+    expect(result.planned_events!.map((step) => [step.time, step.stage])).toEqual([['2026-06-11T14:55:44+08:00', 'in_transit'], ['2026-06-14T11:05:20+08:00', 'in_transit'],
+      ['2026-06-16T21:24:32+08:00', 'in_transit'], ['2026-06-19T08:55:44+08:00', 'out_for_delivery'], ['2026-06-20T13:29:20+08:00', 'delivered']]);
+    expect(result.written_ahead).toHaveLength(5);
+    // A step moved by hand between them is one of the plan too.
+    const moved = history(COMPUTED.map(([code, time]) => own([code, code === 'BTY_LINE_ARRIVED' ? '2026-06-14 09:03:51' : time])));
+    expect(moved.events).toHaveLength(3);
+    expect(moved.planned_events).toHaveLength(5);
+  });
+
+  it('keeps a delivering carrier\'s scan after them, clocks entered by hand, and steps on the full minute', () => {
+    const scan = { waybillNo: DELIVERED, trackingType: 1, trackingCode: null, trackingContentEn: 'Arrived at USPS Regional Facility',
+      trackingLocation: 'CHICAGO IL, US', trackingTime: '2026-06-18 21:10:37' };
+    const relayed = history([own(COMPUTED[0]!), own(COMPUTED[1]!), scan, ...COMPUTED.slice(2).map(own)]);
+    expect(relayed).toMatchObject({ current_stage: 'in_transit', last_update_local: '2026-06-18T21:10:37' });
+    expect(relayed.events).toHaveLength(4);
+    const byHand = COMPUTED.map(([code, time], index) => own([code, `${time.slice(0, -2)}${String(11 + index * 5)}`]));
+    expect(history(byHand)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(history(byHand)).not.toHaveProperty('planned_events');
+    const minutes = [['BTY_LASTMILE_DELIVERED', '2026-06-20 13:12:00'], ['BTY_LASTMILE_DELIVERING', '2026-06-20 08:24:00']] as [string, string][];
+    expect(history(minutes.map(own)).events).toHaveLength(2);
+    // The computed steps are of AnserX's own parcels: Dora Gate's on the same tracker are scanned.
+    const reply = changed('delivered', (shipment) => { shipment.tksTrackingDetailDTOList = COMPUTED.map(own); });
+    expect(parseAnserxReply(reply, DELIVERED, { provider: 'Dora Gate', stage: anserxStage }).events).toHaveLength(8);
   });
 
   it('keeps a relayed scan on the delivering carrier’s clock', () => {

@@ -21,6 +21,25 @@
       "note": "A lookup address on AnserX's own tracker that Bing had indexed; the tracker shows its history from China to its delivery in Mexico."
     },
     {
+      "number": "BTYCN0096914864YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://au.trustpilot.com/reviews/690e3f46200827d0388c1658",
+        "date": "2025-11-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "anserx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of AnserX gives this number. AnserX's tracker shows the parcel as delivered."
+    },
+    {
       "number": "BTYCN0099734264YQ",
       "role": "shipment",
       "evidence": "public_shipment_report",

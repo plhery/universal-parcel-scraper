@@ -1,3 +1,4 @@
+import { computedRows } from '../../carriers/anserx/plan.js';
 import { TRACKING_BY_NOS_SCRIPTS } from '../../carriers/cttyex/script.js';
 import { ONE_BATCH_SCRIPTS } from '../../carriers/gzyl/script.js';
 import { shouwuTimerRow } from '../../carriers/shouwu/status.js';
@@ -14,6 +15,13 @@ import { plannedDelivery } from '../../core/result/written.js';
  * (`ONE_BATCH_SCRIPTS`) and the ones on CTTYEX's system (`TRACKING_BY_NOS_SCRIPTS`).
  */
 const SCRIPTS: ReadonlySet<string> = new Set([...ONE_BATCH_SCRIPTS, ...TRACKING_BY_NOS_SCRIPTS]);
+
+/**
+ * The carriers whose clocks alone tell the rows a program wrote from the others: AnserX's computed steps. Each picks them
+ * from the carrier's rows of an answer.
+ */
+const CLOCKED_ROWS: ReadonlyMap<string, (events: readonly CarrierEvent[]) => readonly CarrierEvent[]> = new Map([
+  ['anserx', computedRows]]);
 
 /**
  * The carriers whose tracker writes the delivery round and the delivery from the route's plan, each at its planned time,
@@ -38,7 +46,8 @@ const TEMPLATE_ROWS: ReadonlyMap<string, (wording: string) => boolean> = new Map
  * own answer holds them back. The copies carry no write times, so the carrier's own test cannot be
  * run on them: without it, a copy of the script's delivery row would read as a delivery. So are the
  * delivery round and the delivery of a carrier that writes those from its plan (`PLANNED_DELIVERIES`), and the
- * route template's rows of a carrier that writes them from one (`TEMPLATE_ROWS`).
+ * route template's rows of a carrier that writes them from one (`TEMPLATE_ROWS`), and the rows only their clocks give away
+ * (`CLOCKED_ROWS`).
  * The carrier is the one a row names (`reporting_carrier`), else the parcel's (`discovered_carrier`)
  * when the provider names no other. An answer with nothing else relays only the script.
  */
@@ -46,9 +55,10 @@ export function withoutScriptCopies(result: CarrierResult, source: string): Carr
   const named = Array.isArray(result.reported_carriers) ? result.reported_carriers : [];
   const parcel = typeof result.discovered_carrier === 'string' && named.length <= 1 ? result.discovered_carrier : null;
   const carrierOf = (event: CarrierEvent) => typeof event.reporting_carrier === 'string' ? carrierIdFromName(event.reporting_carrier) ?? null : parcel;
+  const clocked = new Set([...CLOCKED_ROWS].flatMap(([carrier, pick]) => pick((result.events ?? []).filter((event) => carrierOf(event) === carrier))));
   const scripted = (event: CarrierEvent) => {
     const carrier = carrierOf(event);
-    return carrier !== null && (SCRIPTS.has(carrier) && event.stage !== 'registered'
+    return carrier !== null && (SCRIPTS.has(carrier) && event.stage !== 'registered' || clocked.has(event)
       || PLANNED_DELIVERIES.has(carrier) && plannedDelivery(event)
       || TEMPLATE_ROWS.get(carrier)?.(event.description ?? '') === true);
   };

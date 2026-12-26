@@ -105,6 +105,17 @@ describe('provider copies of a one-batch script', () => {
     }
   });
 
+  it('sets aside the steps AnserX’s tracker computed, by their clocks, and keeps its other rows', () => {
+    const row = (time: string, stage: string) => ({ time: `${time}+08:00`, description: `Synthetic ${stage}`, stage, stage_source: 'carrier_map' });
+    // 119, then 248 hundredths of a day after the row before; the delivery carrier's scan between them stands at a time of its own.
+    const copy = relayed({ reported_carriers: ['AnserX'], discovered_carrier: 'anserx', events: [row('2026-06-20T13:29:20', 'delivered'), row('2026-06-19T08:55:44', 'out_for_delivery'),
+      row('2026-06-16T21:24:32', 'in_transit'), row('2026-06-08T10:41:29', 'accepted'), row('2026-06-05T18:26:13', 'registered')] as CarrierResult['events'] });
+    expect(withoutScriptCopies(copy, '17TRACK').events!.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered']);
+    const post = { ...row('2026-06-19T19:02:51', 'in_transit'), reporting_carrier: 'USPS' };
+    const named = { ...copy, reported_carriers: ['AnserX', 'USPS'], events: [post, ...copy.events!.map((event) => ({ ...event, reporting_carrier: 'AnserX' }))] };
+    expect(withoutScriptCopies(named, '17TRACK').events!.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted', 'registered']);
+  });
+
   it('reads a copy of the script alone as no history', async () => {
     const script = relayed({ events: relayed().events!.slice(0, 2) });
     expect(() => withoutScriptCopies(script, '17TRACK')).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead' }));
