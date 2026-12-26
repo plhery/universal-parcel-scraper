@@ -9,7 +9,7 @@
  */
 import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
-import { TRACKING_LINK_RULES, matchesDomain, type TrackingLinkRule } from '../catalog/linkRules.js';
+import { matchesDomain, trackingLinkRules, type TrackingLinkRule } from '../catalog/linkRules.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../catalog/postcode.js';
 import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, isCompactDate, isDateToken, isDayBeforeNumber, keywordNumberMatchInText, numberBesideName, numberOfNamed, recognizedNumberInScan, withoutLabelledDates, type CandidateScan } from './candidates.js';
 import { pathCarriedAddress } from './carriedAddress.js';
@@ -23,7 +23,7 @@ function trimPastedUrl(raw: string): string {
   return raw.replace(/^[\s<'"(\x5b]+/, '').replace(/[\s>'")\],;.!?]+$/, '');
 }
 
-/** Each link rule's position in TRACKING_LINK_RULES, under every domain it names. */
+/** Each link rule's position in `trackingLinkRules`, under every domain it names. */
 let linkRulesByDomain: Map<string, number[]> | undefined;
 
 /**
@@ -34,7 +34,7 @@ let linkRulesByDomain: Map<string, number[]> | undefined;
 export function linkRulesForHost(host: string): TrackingLinkRule[] {
   if (!linkRulesByDomain) {
     linkRulesByDomain = new Map();
-    for (const [index, rule] of TRACKING_LINK_RULES.entries()) {
+    for (const [index, rule] of trackingLinkRules().entries()) {
       for (const domain of new Set(rule.domains)) {
         const indexes = linkRulesByDomain.get(domain);
         if (indexes) indexes.push(index);
@@ -46,7 +46,8 @@ export function linkRulesForHost(host: string): TrackingLinkRule[] {
   for (let dot = host.indexOf('.'); dot >= 0; dot = host.indexOf('.', dot + 1)) {
     for (const index of linkRulesByDomain.get(host.slice(dot + 1)) ?? []) found.add(index);
   }
-  return [...found].sort((left, right) => left - right).map((index) => TRACKING_LINK_RULES[index]!);
+  const rules = trackingLinkRules();
+  return [...found].sort((left, right) => left - right).map((index) => rules[index]!);
 }
 
 /**

@@ -11333,9 +11333,14 @@ const NAMED_RULE_IDS: Readonly<Partial<Record<CarrierId, Readonly<Record<number,
   '"yusuda":{"1":"yusuda-reference"}',
 ].join(',') + '}');
 
+/** The id of a carrier's detection rule, by its place in `detectionRules`, from 0. */
+export function detectionRuleId(carrier: CarrierId, index: number): string {
+  return NAMED_RULE_IDS[carrier]?.[index] ?? `${carrier}-${index + 1}`;
+}
+
 /** Each carrier's detection rule ids, in the order of its `detectionRules`. */
 export const DETECTION_RULE_IDS = /* @__PURE__ */ (() => Object.fromEntries(CARRIER_IDS.map((id) => [
-  id, CARRIER_CATALOG[id].detectionRules.map((_, index) => NAMED_RULE_IDS[id]?.[index] ?? `${id}-${index + 1}`),
+  id, CARRIER_CATALOG[id].detectionRules.map((_, index) => detectionRuleId(id, index)),
 ])))() as unknown as Readonly<Record<CarrierId, readonly string[]>>;
 
 export const STAGES = [

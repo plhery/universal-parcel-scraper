@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { CARRIER_CATALOG, CARRIER_IDS, DETECTION_RULE_IDS } from '../../generated/catalog.js';
 import { CARRIER_CATALOG as BROWSER_CATALOG } from '../../generated/catalog.browser.js';
 import { carrierPages } from '../../pages.js';
+import { AUTOMATIC_CARRIER_IDS, CARRIER_NAMES, isAutomaticCarrier } from './definitions.js';
+import { CARRIERS, carrierInfo, SELECTABLE_CARRIERS } from './index.js';
+import { TRACKING_LINK_RULES, trackingLinkRules } from './linkRules.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -86,6 +89,20 @@ describe('the browser catalog', () => {
     for (const id of CARRIER_IDS) {
       const { detection } = JSON.parse(read(`carriers/${id}/carrier.json`)) as { detection: { id: string; namedOnly?: boolean }[] };
       expect(DETECTION_RULE_IDS[id], id).toEqual(detection.filter((rule) => !rule.namedOnly).map((rule) => rule.id));
+    }
+  });
+
+  // Core reads one carrier at a time, and a browser bundle drops the tables of them all (`scripts/test-package.mjs`).
+  it('gives in its tables what it reads one carrier at a time', () => {
+    expect(Object.keys(CARRIERS)).toEqual(CARRIER_IDS);
+    expect(CARRIER_IDS.filter((id) => CARRIERS[id] !== carrierInfo(id))).toEqual([]);
+    expect(SELECTABLE_CARRIERS).toEqual(CARRIER_IDS.filter((id) => CARRIER_CATALOG[id].selectable).map((id) => carrierInfo(id)));
+    expect([...AUTOMATIC_CARRIER_IDS]).toEqual(CARRIER_IDS.filter(isAutomaticCarrier));
+    expect([...CARRIER_NAMES.keys()]).toEqual([...AUTOMATIC_CARRIER_IDS]);
+    expect(TRACKING_LINK_RULES).toBe(trackingLinkRules());
+    for (const id of ['toString', 'no-such-carrier'] as unknown as (typeof CARRIER_IDS)[number][]) {
+      expect(isAutomaticCarrier(id)).toBe(false);
+      expect(carrierInfo(id)).toBe(CARRIERS.unknown);
     }
   });
 

@@ -17,8 +17,11 @@ import { standInUrl } from './urls.js';
 import type { CarrierDefinition, CarrierInfo, CarrierInputRequirement, TrackingUrlForm } from './types.js';
 
 export * from './types.js';
-export * from './definitions.js';
-export * from './linkRules.js';
+// By name: `isAutomaticCarrier` and `trackingLinkRules` are the package's own, consumers have the tables.
+export {
+  activeRequirements, AUTOMATIC_CARRIER_IDS, CARRIER_DEFINITIONS, CARRIER_NAMES, carrierAdapter, carrierDefinition, carrierTimezone, requiredRequirements,
+} from './definitions.js';
+export { carrierLinkRules, matchesDomain, TRACKING_LINK_RULES, type TrackingLinkRule } from './linkRules.js';
 export * from './amazon.js';
 
 const formPatterns = new WeakMap<TrackingUrlForm, RegExp>();
@@ -107,22 +110,30 @@ function builtCarrierInfo(id: CarrierId, carrier: CarrierDefinition): CarrierInf
   };
 }
 
-export const CARRIERS = Object.fromEntries(
-  Object.entries(CARRIER_DEFINITIONS).map(([id, carrier]) => [
-    id,
-    builtCarrierInfo(id as CarrierId, carrier),
-  ]),
-) as Record<CarrierId, CarrierInfo>;
+const readCarriers = new Map<CarrierId, CarrierInfo>();
+
+/** One carrier of `CARRIERS`, built when it is first read: a page shows a few of the thousands. */
+function readCarrier(id: CarrierId): CarrierInfo {
+  let carrier = readCarriers.get(id);
+  if (!carrier) {
+    carrier = builtCarrierInfo(id, CARRIER_DEFINITIONS[id]);
+    readCarriers.set(id, carrier);
+  }
+  return carrier;
+}
+
+/** Every carrier, for consumers that walk them all: a browser bundle that reads neither table leaves out the building. */
+export const CARRIERS: Record<CarrierId, CarrierInfo> = /* @__PURE__ */ (() =>
+  Object.fromEntries((Object.keys(CARRIER_DEFINITIONS) as CarrierId[]).map((id) => [id, readCarrier(id)])))() as Record<CarrierId, CarrierInfo>;
 
 export function carrierInfo(id: CarrierId, locale?: string): CarrierInfo {
-  const carrier = CARRIERS[id] ?? CARRIERS.unknown;
+  const carrier = readCarrier(Object.hasOwn(CARRIER_DEFINITIONS, id) ? id : 'unknown');
   const name = locale ? CARRIER_DEFINITIONS[carrier.id].displayNames?.[locale] : undefined;
   return name ? { ...carrier, name } : carrier;
 }
 
-export const SELECTABLE_CARRIERS = Object.values(CARRIERS).filter(
-  (carrier) => carrier.capabilities.selectable,
-);
+export const SELECTABLE_CARRIERS: CarrierInfo[] = /* @__PURE__ */ (() =>
+  Object.values(CARRIERS).filter((carrier) => carrier.capabilities.selectable))();
 
 const numberPatterns = new WeakMap<object, RegExp>();
 const valuePatterns = new WeakMap<object, RegExp>();
@@ -147,7 +158,7 @@ export function carrierRequirements(
   trackingUrl = '',
 ): CarrierInputRequirement[] {
   const normalized = normalizeTrackingNumber(trackingNumber);
-  return CARRIERS[carrierId].capabilities.tracking.requirements.filter(
+  return readCarrier(carrierId).capabilities.tracking.requirements.filter(
     (requirement) =>
       (!requirement.whenTrackingNumber
         || requirementPattern(numberPatterns, requirement, requirement.whenTrackingNumber).test(normalized))
@@ -169,7 +180,7 @@ export function requirementSatisfied(
 }
 
 export function tracksAutomatically(carrierId: CarrierId): boolean {
-  return CARRIERS[carrierId].capabilities.tracking.mode === 'automatic';
+  return readCarrier(carrierId).capabilities.tracking.mode === 'automatic';
 }
 
 const PAGE_LOCALES = ['en', 'de', 'fr', 'it', 'es', 'pt', 'pl'];

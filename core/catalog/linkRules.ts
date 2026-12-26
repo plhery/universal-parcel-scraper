@@ -1,8 +1,8 @@
 /**
  * Compiled tracking-link rules.
  *
- * What it is: every carrier's `linkRules` with their regexes compiled once, so
- * a pasted URL can be matched against the whole catalog.
+ * What it is: every carrier's `linkRules` with their regexes compiled once, when
+ * a link is first read, so a pasted URL can be matched against the whole catalog.
  * What it is not: no fetching, no URL following, no provider I/O. Matching a
  * URL against these rules lives in `core/detection`.
  */
@@ -26,8 +26,11 @@ export interface TrackingLinkRule {
   postcodePath?: RegExp;
 }
 
-export const TRACKING_LINK_RULES: TrackingLinkRule[] = Object.entries(CARRIER_DEFINITIONS)
-  .flatMap(([carrier, definition]) => definition.linkRules.map((rule) => ({
+let compiledRules: TrackingLinkRule[] | undefined;
+
+/** Every carrier's link rules, compiled when they are first read: most pages open without a link to read. */
+export function trackingLinkRules(): TrackingLinkRule[] {
+  return compiledRules ??= Object.entries(CARRIER_DEFINITIONS).flatMap(([carrier, definition]) => definition.linkRules.map((rule) => ({
     carrier: carrier as CarrierId,
     domains: [...rule.domains],
     params: rule.params ? [...rule.params] : undefined,
@@ -43,10 +46,14 @@ export const TRACKING_LINK_RULES: TrackingLinkRule[] = Object.entries(CARRIER_DE
     postcodeParams: rule.postcodeParams ? [...rule.postcodeParams] : undefined,
     postcodePath: rule.postcodePath ? new RegExp(rule.postcodePath, 'i') : undefined,
   })));
+}
+
+/** `trackingLinkRules` as a table, for consumers: the package's own readers call the function. */
+export const TRACKING_LINK_RULES: TrackingLinkRule[] = /* @__PURE__ */ trackingLinkRules();
 
 /** The compiled link rules declared by one carrier. */
 export function carrierLinkRules(carrierId: CarrierId): TrackingLinkRule[] {
-  return TRACKING_LINK_RULES.filter((rule) => rule.carrier === carrierId);
+  return trackingLinkRules().filter((rule) => rule.carrier === carrierId);
 }
 
 /** A hostname matches a rule domain exactly or as one of its subdomains. */

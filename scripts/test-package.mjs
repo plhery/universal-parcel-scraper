@@ -51,7 +51,8 @@ function installPacked(file) {
 /**
  * Bundles the installed package for a browser, as a consumer's bundler does: the main and app entries take the slim
  * table that `#catalog` gives under the `browser` condition, without a canary, search or help page, and the pages
- * entry has those pages in a chunk of its own. The shipped browser build holds none of them either.
+ * entry has those pages in a chunk of its own. The shipped browser build holds none of them either. A bundle that looks
+ * carriers up one at a time leaves out the tables of them all, which would be built whenever a page loads it.
  */
 async function checkBrowserBundles() {
   const { build } = await import('vite');
@@ -75,11 +76,14 @@ async function checkBrowserBundles() {
   assert(canaryHosts.length > 20 && pageHosts.length > 100);
   writeFileSync(path.join(scratch, 'browser-main.mjs'), "export * from 'universal-parcel-scraper';\nexport * as app from 'universal-parcel-scraper/app';\n");
   writeFileSync(path.join(scratch, 'browser-pages.mjs'), "export { carrierPages } from 'universal-parcel-scraper/pages';\n");
-  const output = await build({ root: scratch, configFile: false, logLevel: 'silent', build: {
-    outDir: path.join(scratch, 'browser-bundle'), emptyOutDir: true, minify: false, write: false,
-    lib: { entry: { main: path.join(scratch, 'browser-main.mjs'), pages: path.join(scratch, 'browser-pages.mjs') }, formats: ['es'] },
-  } });
-  const chunks = [output].flat().flatMap(result => result.output).filter(file => file.type === 'chunk');
+  writeFileSync(path.join(scratch, 'browser-lookups.mjs'), "export { carrierInfo, detectCarrier, parseTrackingInput, tracksAutomatically } from 'universal-parcel-scraper';\n");
+  const bundled = async entry => {
+    const output = await build({ root: scratch, configFile: false, logLevel: 'silent', build: {
+      outDir: path.join(scratch, 'browser-bundle'), emptyOutDir: true, minify: false, write: false, lib: { entry, formats: ['es'] },
+    } });
+    return [output].flat().flatMap(result => result.output).filter(file => file.type === 'chunk');
+  };
+  const chunks = await bundled({ main: path.join(scratch, 'browser-main.mjs'), pages: path.join(scratch, 'browser-pages.mjs') });
   const pages = chunks.find(chunk => chunk.isEntry && chunk.name === 'pages');
   const others = chunks.filter(chunk => chunk !== pages);
   assert(pages && others.some(chunk => chunk.isEntry && chunk.name === 'main'));
@@ -88,6 +92,13 @@ async function checkBrowserBundles() {
     assert(!/"(?:canaryUrl|trackingSearchUrl|helpUrl)":/.test(chunk.code), chunk.fileName);
   }
   assert(pageHosts.every(host => names(pages.code, host)) && !canaryHosts.some(host => names(pages.code, host)));
+  const lookups = (await bundled({ lookups: path.join(scratch, 'browser-lookups.mjs') })).map(chunk => chunk.code).join('\n');
+  for (const table of ['CARRIERS', 'SELECTABLE_CARRIERS', 'AUTOMATIC_CARRIER_IDS', 'CARRIER_NAMES', 'TRACKING_LINK_RULES']) {
+    // Built by a pure call, which tells the catalog's `CARRIERS` from other modules' own.
+    const declared = new RegExp(`(?:const|let|var) ${table}(?:\\$\\d+)? = /\\* ?[@#]__PURE__ ?\\*/`);
+    assert(others.some(chunk => declared.test(chunk.code)), `the whole bundle has no ${table}`);
+    assert(!declared.test(lookups), `a bundle of look-ups builds ${table}`);
+  }
   const shipped = readFileSync(path.join(scratch, 'node_modules/universal-parcel-scraper/dist/browser/scraper.js'), 'utf8');
   assert(![...canaryHosts, ...pageHosts].some(host => names(shipped, host)), 'dist/browser/scraper.js names a canary, search or help page');
 }

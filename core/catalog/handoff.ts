@@ -1,8 +1,7 @@
 import type { CarrierResult } from '../result/index.js';
 import { NoHistoryError } from '../errors/index.js';
 import type { CarrierId } from '../../generated/catalog.js';
-import { activeRequirements, AUTOMATIC_CARRIER_IDS, carrierAdapter } from './index.js';
-import { CARRIER_DEFINITIONS } from './definitions.js';
+import { activeRequirements, CARRIER_DEFINITIONS, carrierAdapter, isAutomaticCarrier } from './definitions.js';
 import { isColisPriveCredential } from './postcode.js';
 import { carrierIdFromName, carrierIdsFromPartnerLinks, nationalPostCandidate } from './hints.js';
 import { followsPartnerNumbers, serves } from './partners.js';
@@ -185,7 +184,7 @@ function reportedDhlNetwork(reported: unknown): string | undefined {
 const FOUND_BY_NUMBER_ALONE: ReadonlySet<string> = new Set(['dhl-ecommerce-nl']);
 
 export function hasDirectHandoffAdapter(carrier: string, number: string): boolean {
-  if (!AUTOMATIC_CARRIER_IDS.has(carrier) || carrierAdapter(carrier) === 'universal') return false;
+  if (!isAutomaticCarrier(carrier) || carrierAdapter(carrier) === 'universal') return false;
   if (REFERENCES_LOOKED_UP[carrier]?.(number) === false) return false;
   // Another carrier's inputs are never borrowed, so a required one rules the carrier out, also where the
   // carrier shows its status alone without it: that adds nothing to the history the partner relays.

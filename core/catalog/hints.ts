@@ -1,5 +1,5 @@
 import { CARRIER_DEFINITIONS, carrierTimezone } from './definitions.js';
-import { TRACKING_LINK_RULES, matchesDomain } from './linkRules.js';
+import { matchesDomain, trackingLinkRules } from './linkRules.js';
 import { countryTimeZone } from '../time/zones.js';
 import { GROUP_LOOKUP_BRANDS, NETWORK_BRANDS, carrierBrand } from './networks.js';
 import type { CarrierId } from '../../generated/catalog.js';
@@ -328,7 +328,7 @@ function carriersFromUrl(raw: string, byPath: boolean): string[] {
   // Arrival notices also use the Swiss Post homepage instead of its tracking subdomain.
   if (['post.ch', 'www.post.ch'].includes(url.hostname)) return ['swiss-post'];
   // A link no carrier owns names no partner by its path.
-  const rules = TRACKING_LINK_RULES.filter((rule) => rule.domains.some((domain) => matchesDomain(url.hostname, domain))
+  const rules = trackingLinkRules().filter((rule) => rule.domains.some((domain) => matchesDomain(url.hostname, domain))
     && (!byPath || ((!rule.pathPattern || rule.pathPattern.test(url.pathname)) && rule.carrier !== 'unknown')));
   if (!byPath) return [...new Set(rules.map((rule) => rule.carrier))];
   // A rule that reads its number from the query covers a link without one only when no other rule does.

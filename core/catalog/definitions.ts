@@ -66,17 +66,20 @@ export function requiredRequirements(
   return activeRequirements(carrierId, trackingNumber).filter((requirement) => requirement.optional !== true && requirement.showsMore !== true);
 }
 
-export const AUTOMATIC_CARRIER_IDS = new Set(
-  Object.entries(CARRIER_DEFINITIONS)
-    .filter(([, definition]) => definition.tracking.mode === 'automatic')
-    .map(([carrierId]) => carrierId),
-);
+/** Whether the catalog has the carrier and looks its parcels up by itself: one of `AUTOMATIC_CARRIER_IDS`. */
+export function isAutomaticCarrier(carrierId: string): boolean {
+  return Object.hasOwn(CARRIER_DEFINITIONS, carrierId)
+    && CARRIER_DEFINITIONS[carrierId as CarrierId].tracking.mode === 'automatic';
+}
 
-export const CARRIER_NAMES = new Map(
-  Object.entries(CARRIER_DEFINITIONS)
-    .filter(([carrierId]) => AUTOMATIC_CARRIER_IDS.has(carrierId))
+// The two tables below are for consumers: a browser bundle that reads neither leaves out the walk over every carrier.
+export const AUTOMATIC_CARRIER_IDS: Set<string> = /* @__PURE__ */ (() =>
+  new Set(Object.keys(CARRIER_DEFINITIONS).filter(isAutomaticCarrier)))();
+
+export const CARRIER_NAMES: Map<string, string> = /* @__PURE__ */ (() =>
+  new Map(Object.entries(CARRIER_DEFINITIONS)
+    .filter(([carrierId]) => isAutomaticCarrier(carrierId))
     .map(([carrierId, definition]) => [
       carrierId,
       definition.tracking.upstreamName ?? definition.displayName,
-    ]),
-);
+    ])))();

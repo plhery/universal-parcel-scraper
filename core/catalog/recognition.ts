@@ -14,7 +14,7 @@ import { detectCarrierMatch } from '../detection/detect.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { isPhoneNumber } from '../detection/phone.js';
 import { restsOnCheckDigit, ruleFits } from '../detection/rules.js';
-import { AUTOMATIC_CARRIER_IDS, CARRIER_DEFINITIONS, carrierAdapter, requiredRequirements } from './definitions.js';
+import { CARRIER_DEFINITIONS, carrierAdapter, isAutomaticCarrier, requiredRequirements } from './definitions.js';
 import { carrierBrand, GROUP_LOOKUP_BRANDS } from './networks.js';
 import { followsPartnerShape } from './origins.js';
 import type { CarrierInputField } from './types.js';
@@ -202,7 +202,7 @@ export function recognitionCandidates(
   };
   // A browser lookup is costly: a carrier names the numbers worth one (DPD France its own layouts, not every run of digits).
   const answers = (carrier: string) => patterns.get(carrier)?.test(normalized) ?? true;
-  const asked = candidates.filter((carrier) => ranks[carrier] !== undefined && AUTOMATIC_CARRIER_IDS.has(carrier)
+  const asked = candidates.filter((carrier) => ranks[carrier] !== undefined && isAutomaticCarrier(carrier)
     && carrierAdapter(carrier) !== 'universal' && answers(carrier) && (leading.has(carrier) || !shadowed.has(carrierBrand(carrier)))
     && (countryScore(carrier) > 0 || carrier === options.hint || !offeredOnlyBy(carrier, 'servedCountryLookupsOnly')) && !options.skip?.(carrier));
   const outsiders = new Set(asked.filter(outside));

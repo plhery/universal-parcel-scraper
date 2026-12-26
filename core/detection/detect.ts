@@ -17,7 +17,7 @@
  * `namedOnly` rule is none of these rules: only a text that names its carrier
  * beside the code reads it (`namedOnlyCarriers`).
  */
-import { DETECTION_RULE_IDS, type CarrierId } from '#catalog';
+import { detectionRuleId, type CarrierId } from '#catalog';
 import type { DetectionRule } from '../catalog/types.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { followsPartnerNumbers, followsPartnerShape } from '../catalog/origins.js';
@@ -47,7 +47,7 @@ function decisiveRule(entry: CarrierRules, trackingNumber: string, printed: stri
     if (inText && rule.standalone) continue;
     if (!compiledRuleFits(entry.expressions[index]!, trackingNumber, printed)) continue;
     if (checksumPasses(rule, trackingNumber)) return rule;
-    rejected.push({ carrier: entry.carrier, id: DETECTION_RULE_IDS[entry.carrier][index]!, rule });
+    rejected.push({ carrier: entry.carrier, id: detectionRuleId(entry.carrier, index), rule });
   }
   return undefined;
 }
@@ -169,7 +169,7 @@ export function checksumFailures(raw: string): ChecksumRejection[] {
   return (Object.keys(CARRIER_DEFINITIONS) as CarrierId[]).flatMap((carrier) =>
     CARRIER_DEFINITIONS[carrier].detectionRules.flatMap((rule, index) =>
       ruleFits(rule, trackingNumber, printed) && !checksumPasses(rule, trackingNumber)
-        ? [{ carrier, rule: DETECTION_RULE_IDS[carrier][index]!, checksum: rule.checksum! }] : []));
+        ? [{ carrier, rule: detectionRuleId(carrier, index), checksum: rule.checksum! }] : []));
 }
 
 /**

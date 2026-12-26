@@ -60,6 +60,11 @@ a module runs as it loads builds that module's own values and never changes an i
 global; [`scripts/eslint-import-time-effects.mjs`](scripts/eslint-import-time-effects.mjs)
 reports such a change. The adapter registry lists its carriers by import for the same reason.
 
+Core reads one carrier at a time (`carrierInfo`, `isAutomaticCarrier`, `trackingLinkRules`). The
+tables of every carrier (`CARRIERS`, `SELECTABLE_CARRIERS`, `AUTOMATIC_CARRIER_IDS`,
+`CARRIER_NAMES`, `TRACKING_LINK_RULES`) are for consumers and marked `@__PURE__`: a browser bundle
+that names none of them builds none when a page loads it, which `npm run test:package` checks.
+
 The stable entry points and data schemas follow semver: fixes are patches, additions are
 minor, and breaking changes are major. Before 1.0.0, breaking changes raise the minor version.
 

@@ -6,7 +6,7 @@ import { CARRIER_CATALOG as BROWSER_CATALOG, type CarrierId } from './catalog.br
 import { CARRIER_PAGES } from './carrierPages.js';
 import { CANARY_URLS } from './canaryUrls.js';
 
-export { CARRIER_IDS, DETECTION_RULE_IDS, STAGES, type CarrierId, type Stage } from './catalog.browser.js';
+export { CARRIER_IDS, DETECTION_RULE_IDS, detectionRuleId, STAGES, type CarrierId, type Stage } from './catalog.browser.js';
 
 const ENTRY_KEYS = ["displayName","displayNames","color","aliases","countries","selectable","timezone","tracking","canaryUrl","noOfficialPage","trackingUrlTemplate","postcodeTrackingUrlTemplate","trackingUrlForms","trackingSearchUrl","trackingSiteName","helpUrl","pageLanguages","hidesDestinationLeg","linkRules","detectionRules","namedOnlyRules"] as const;
 
