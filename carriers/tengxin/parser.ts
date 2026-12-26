@@ -13,7 +13,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { statusMap } from './status.js';
+import { isTengxinNotice, statusMap } from './status.js';
 
 export const PROVIDER = 'TENGXIN';
 export const CARRIER = 'tengxin';
@@ -71,6 +71,7 @@ function names(order: Record<string, unknown>, rows: Record<string, unknown>[], 
 function stageOf(name: string, ...wordings: string[]): Pick<CarrierEvent, 'stage' | 'stage_source'> {
   const mapped = name ? statusMap.stage(name, name) : undefined;
   if (mapped) return { stage: mapped, stage_source: 'carrier_map' };
+  if (isTengxinNotice(name)) return {};
   for (const wording of wordings) {
     const worded = wording ? classifyWording(wording, 'in_transit') : null;
     if (worded && worded.source !== 'none') return { stage: worded.stage, stage_source: worded.source };

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, TENGXIN_API, TengxinTracker, tengxinBody } from './adapter.js';
@@ -169,6 +170,8 @@ describe('TENGXIN tracking lookup', () => {
     expect(statusMap.stage('上传POD', '上传POD')).toBe('delivered');
     expect(statusMap.stage('已清关', '已清关')).toBe('in_transit');
     expect(statusMap.stage('派送', '派送')).toBeUndefined();
+    // The vessel's expected days are forecasts: they keep the stage before them.
+    for (const providerCode of ['预计离港', '预计到港']) expect(statusMapAnswer({ carrier: 'tengxin', providerCode, description: `${providerCode} 12.18` })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     expect(statusMap.stage(null, '上传POD')).toBeUndefined();
   });
 });
