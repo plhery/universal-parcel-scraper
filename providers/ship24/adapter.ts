@@ -703,6 +703,19 @@ function relayedCopy(index: number, events: readonly CarrierEvent[], readings: r
 }
 
 /**
+ * Whether a scan without an offset is another feed's scan again in UTC digits: the same words, whose instant is those
+ * digits to the second. A line that relays its last mile's scans can turn them to UTC, and no zone chosen here reads
+ * them right.
+ */
+function utcCopy(index: number, events: readonly CarrierEvent[], readings: readonly Reading[]): boolean {
+  const { wall, courier, event: { description } } = readings[index]!;
+  const digits = wall && events[index]!.time ? Date.parse(`${wall}Z`) : Number.NaN;
+  // A scan told to the minute alone could be another one of the same words, hours apart.
+  return !!description && digits % 60_000 > 0 && events.some((event, other) => other !== index && !!event.time
+    && readings[other]!.courier !== courier && event.description === description && Date.parse(event.time) === digits);
+}
+
+/**
  * A scan dated with Z by a feed that writes Z on wall clocks abroad, read on the zone its postal
  * union copy at the same minute is placed on, when that zone is outside the feed's home country.
  */
@@ -886,7 +899,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     delete timed.local_time;
     return timed;
   });
-  const kept = events.filter((_event, index) => !relayedCopy(index, events, readings));
+  const kept = events.filter((_event, index) => !relayedCopy(index, events, readings) && !utcCopy(index, events, readings));
   return { ...result(kept, SOURCE), ...names, ...(journey.destination ? { destination_country: journey.destination } : {}),
     ...listedPartner(data, data.events, number) };
 }

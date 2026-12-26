@@ -83,6 +83,19 @@ describe('Ship24 result parsing', () => {
     ]);
   });
 
+  it('leaves out a line\'s copy of the last mile\'s scan in UTC digits', () => {
+    const line = { crawler_code: 'example-line-tracking', country_code: 'CN', translation: { name: 'Cainiao' } };
+    const post = { crawler_code: 'correios-tracking', country_code: 'BR', translation: { name: 'Correios (Brazil)' } };
+    const read = 'Objeto recebido pelos Correios do Brasil';
+    const events = (copy: string) => parseShip24Response({ data: { tracking_number: number, events: [
+      { timestamp: copy, status: read, location: 'EXEMPLO, SP', courier: line },
+      { timestamp: '2026-03-11T09:21:47', status: read, location: 'Unidade Exemplo, SAO PAULO - SP', courier: post },
+    ] } }, number, 'Asia/Shanghai').events?.map((event) => event.time);
+    expect(events('2026-03-11T12:21:47')).toEqual(['2026-03-11T12:21:47.000Z']);
+    // The same words a second apart are another scan.
+    expect(events('2026-03-11T12:21:48')).toHaveLength(2);
+  });
+
   it('leaves a courier that keeps only other clocks off the zone routing passes', () => {
     // Routing passes ePost Global's Los Angeles clock; DPD's networks keep none that reads 08:15 as Los Angeles does.
     const dpd = { slug: 'dpd-tracking', crawler_code: 'dpd-tracking', country_code: null, translation: { name: 'DPD' } };
