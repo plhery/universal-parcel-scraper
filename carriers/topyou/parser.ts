@@ -2,13 +2,14 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { onlyPlanned, withoutPlanned } from '../../core/result/written.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { alpha3Country } from '../../places/alpha3.js';
-import { imileRelayDepot, isRelayed, isRelayedDelivery, lastmileNumber, readAttemptEnds, shownWording, startsCttReturn, topyouStage, withoutLastmile } from './status.js';
+import { imileRelayDepot, isRelayed, isRelayedDelivery, lastmileNumber, readAttemptEnds, shownWording, startsCttReturn, timedDelivery, topyouStage, withoutLastmile } from './status.js';
 
 export const PROVIDER = 'TopYou';
 // A long history is a few kilobytes.
@@ -195,13 +196,17 @@ export function parseTopyou(payload: unknown, raw: string): CarrierResult {
   // Newest first; the tracker lists them oldest first.
   if (scans[0]!.clock < scans.at(-1)!.clock) scans.reverse();
 
-  const events = scans.map((scan) => scan.event);
+  // A delivery its timer wrote is a step of the plan, not the end the tracker's summary makes of it.
+  const listed = scans.map((scan) => scan.event);
+  const timed = timedDelivery(listed);
+  const { scans: events, ahead } = withoutPlanned(listed, (event) => timed.includes(event));
+  if (!events.length) throw onlyPlanned(PROVIDER, 'TopYou lists only a delivery its timer wrote', ahead!);
   readAttemptEnds(events);
   const back = readReturnLeg(events, (event) => startsCttReturn(event.description!));
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   // A delivery at the end of the way back is the sender's.
-  const ended = summaryStage(track);
+  const ended = ahead ? undefined : summaryStage(track);
   const summary = back && ended === 'delivered' ? 'returned' : ended;
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
@@ -224,5 +229,6 @@ export function parseTopyou(payload: unknown, raw: string): CarrierResult {
     ...(/^[A-Z0-9]{4,40}$/.test(transfer) && transfer !== number ? { delivery_tracking_number: transfer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
+    ...(ahead ?? {}),
   };
 }

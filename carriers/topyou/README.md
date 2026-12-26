@@ -64,6 +64,11 @@ hours after the row before it, plus one to ten minutes. They stay in the history
 contradicts them, but the delivery carrier can scan the parcel before TopYou writes the end of the customs clearance.
 [`timetabled`](../../core/status/timetable.ts) names them for a consumer that holds both carriers' scans.
 
+On lines into Germany the timetable can go on to the delivery: "Shipment is out for delivery" comes as long after the
+clearance on one parcel as on the next, and "Shipment delivered to customer" an hour later to the second, with no scan
+of the delivery carrier between them. Neither is a scan, so the adapter answers with both as `planned_events` and leaves
+the summary's "delivered" aside. A delivery written from the carrier's scans stands at that carrier's second and stays.
+
 A reply with no
 scans and no destination is the page's "查询不到" (not found); one with a destination and no scans
 is an order announced but not received, and the number's own entry with `success: "false"` is the

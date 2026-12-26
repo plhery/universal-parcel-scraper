@@ -65,6 +65,24 @@ const UNFINISHED_WORDS = 'Delivery round not completed';
 export const shownWording = (wording: string): string => (HANDED_OVER.test(wording.trim()) ? HANDOVER_WORDS
   : ROUND_UNFINISHED.test(wording.trim()) ? UNFINISHED_WORDS : wording);
 
+const DELIVERED = /^shipment delivered to customer\.?$/i;
+const TIMER_MS = 3_600_000;
+
+/**
+ * TopYou's hand-over to the delivery carrier and its delivery where a timer wrote both, on lines into Germany: next to
+ * each other with no scan of that carrier between them, the delivery an hour after the hand-over to the second. The
+ * hand-over itself comes as long after the clearance on one parcel as on the next. A delivery TopYou takes from the
+ * carrier's scans stands at the second of the carrier's.
+ */
+export function timedDelivery<T extends CarrierEvent>(events: readonly T[]): T[] {
+  const at = (event: T) => Date.parse(event.time ?? '');
+  const sorted = [...events].sort((a, b) => at(b) - at(a));
+  const worded = (event: T | undefined, pattern: RegExp) => pattern.test((event?.original_description ?? event?.description ?? '').trim());
+  const index = sorted.findIndex((event, position) => worded(event, DELIVERED) && worded(sorted[position + 1], HANDED_OVER)
+    && at(event) - at(sorted[position + 1]!) === TIMER_MS);
+  return index < 0 ? [] : [sorted[index]!, sorted[index + 1]!];
+}
+
 // iMile's reason for a round without a delivery, and the attempt's end after it, as TopYou relays them.
 const IMILE_STEP = /^delivery, /i;
 const ATTEMPT_END = /^delivery, delivery attempt (?:finished|failure)\b/i;

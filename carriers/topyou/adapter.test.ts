@@ -452,6 +452,27 @@ describe('TopYou HTTP adapter', () => {
     expect(parseTopyou(written, IN_TRANSIT)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-04-20T15:00:00Z' });
   });
 
+  it('holds back a hand-over and a delivery its timer wrote an hour apart, and the summary that repeats them', () => {
+    const ended = (rows: [time: string, record: string, status: string][]) => parseTopyou(changed('in-transit', (track) => {
+      track.status = 30;
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push(...rows.map(([changeDate, record, status], index) => ({ ...last, id: `90006${index}`, changeDate, record, status, location: null })));
+    }), IN_TRANSIT);
+    const handedOver = ['2026/04/20 13:27:41', 'Shipment is out for delivery', '20'] as [string, string, string];
+    const timed = ended([handedOver, ['2026/04/20 14:27:41', 'Shipment delivered to customer', '30']]);
+    expect(timed).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_update: '2026-04-17T08:14:02+08:00',
+      written_ahead: ['2026-04-20T14:27:41Z', '2026-04-20T13:27:41Z'],
+      planned_events: [{ time: '2026-04-20T13:27:41Z', stage: 'in_transit' }, { time: '2026-04-20T14:27:41Z', stage: 'delivered' }] });
+    expect(timed).not.toHaveProperty('delivered_at');
+    // The delivery carrier's own delivery beside them stands.
+    expect(ended([['2026/04/20 04:51:09', 'Delivered .', '30'], handedOver, ['2026/04/20 14:27:41', 'Shipment delivered to customer', '30']]))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-04-20T04:51:09Z' });
+    // Another gap, or the delivery carrier's scan between them, is a delivery that carrier scanned.
+    expect(ended([handedOver, ['2026/04/20 14:27:42', 'Shipment delivered to customer', '30']])).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-04-20T14:27:42Z' });
+    expect(ended([handedOver, ['2026/04/20 13:58:12', 'Delivery, Our delivery associate is out for delivery.', '20'], ['2026/04/20 14:27:41', 'Shipment delivered to customer', '30']]))
+      .toMatchObject({ current_stage: 'delivered', delivered_at: '2026-04-20T14:27:41Z' });
+  });
+
   it('stages customs by its code and lets the summary settle a return', () => {
     const result = parseTopyou(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_update: '2026-04-17T08:14:02+08:00',
