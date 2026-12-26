@@ -213,7 +213,7 @@ describe('SHENGAO tracking adapter', () => {
       ['2026-03-05T20:10:00+08:00', 'Awaiting flight assignment.', 'in_transit', 'carrier_map'],
       ['2026-03-05T17:40:00+08:00', 'Handed over to airline.', 'in_transit', 'carrier_map'],
     ]);
-    for (const description of ['Flight ETD Mar? 8.', 'Flight ETA Apr 23.']) {
+    for (const description of ['Flight ETD Mar? 8.', 'Flight ETA Apr 23.', '预计3.8日起飞', '预计11.23日起飞']) {
       expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     }
   });

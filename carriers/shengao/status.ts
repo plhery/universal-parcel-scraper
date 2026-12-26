@@ -34,6 +34,8 @@ const ESTIMATED_FLIGHTS = /^(estimated )\d{1,2}-\d{1,2}( flights?)$/;
 const FACILITY = /^(arrived at sort facility |departed facility in )[^,;:…]{1,60}$/;
 // The flight the parcel is loaded for, with the day it is expected to leave on: "已配载航班预计16号起飞".
 const LOADED_FLIGHT = /^(已配载航班预计)\d{1,2}(号起飞)$/;
+// The take-off it expects, by month and day: "预计11.8日起飞".
+const EXPECTED_TAKE_OFF = /^(预计)\d{1,2}\.\d{1,2}(日起飞)$/;
 // The line's warehouse in the United States, by its state and city: "Your item arrived at US XX Example warehouse".
 const US_WAREHOUSE = /^(your item arrived at us )[a-z]{2} [^,;:…]{1,80}( warehouse)$/;
 // GOFO's delivery with where it left the parcel and its support number, which the line cuts short and repeats after 中文; a reader is shown it without them.
@@ -66,6 +68,7 @@ const scanKey = (wording: string): string => wording
   .replace(ESTIMATED_FLIGHTS, '$1…$2')
   .replace(FACILITY, '$1…')
   .replace(LOADED_FLIGHT, '$1…$2')
+  .replace(EXPECTED_TAKE_OFF, '$1…$2')
   .replace(US_WAREHOUSE, '$1…$2')
   .replace(GOFO_DELIVERED, 'delivered, …. for delivery issues & tracking support, contact gofo at …')
   .replace(AGENT_AIRPORT, '…$1')
