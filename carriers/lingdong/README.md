@@ -108,7 +108,8 @@ Two more low rules are for the parcels to Australia under Australia Post's numbe
 answers article ids of the senders whose location IDs are `B36` and `BRK`, and consignments of
 `EQE`'s, though not every parcel of theirs: other forwarders bring some. An article id makes Lingdong
 an origin beside Australia Post, asked while Australia Post has nothing, and a consignment a second
-suggestion. Anhua International's public examples are such numbers, and Lingdong's tracker answers both.
+suggestion, which recognition asks the tracker about. Anhua International's public examples are such
+numbers, and Lingdong's tracker answers both.
 
 ## Links
 

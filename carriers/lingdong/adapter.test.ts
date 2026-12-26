@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
@@ -555,6 +556,16 @@ describe('Lingdong International tracking adapter', () => {
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
     expect(String(fetcher.mock.calls[1]![0])).toBe(`${LINGDONG_ORIGIN}/trackIndex.htm`);
     expect(() => parseLingdongPage(page('page-unknown'), UNKNOWN, READ_AT)).toThrow('could not locate');
+  });
+
+  it('recognizes a parcel under Australia Post’s consignment number, which it is asked about, and the page’s unknown answer', async () => {
+    const record = (fixture('track') as [{ data: Record<string, unknown>[] }])[0].data[0]!;
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json([{ ack: 'true', data: [{ ...record, trackingNumber: CONSIGNMENT }] }]))
+      .mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
+    await expect(adapter(environment(fetcher)).recognize!(CONSIGNMENT)).resolves.toMatchObject({ known: true });
+    await expect(adapter(environment(fetcher)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+    expect(recognitionAskedCarriers(CONSIGNMENT)).toContain('lingdong');
+    expect(recognitionAskedCarriers('LD999980JP')).toEqual(['lingdong']);
   });
 
   it('reads an order the page holds by its tracking number, before any piece, destination or scan, as having no history yet', async () => {

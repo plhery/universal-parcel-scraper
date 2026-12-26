@@ -403,6 +403,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "liccardi": 704,
   "lietuvos-pastas": 895,
   "line-clear": 741,
+  "lingdong": 182,
   "lingxun-logistics": 49,
   "lion-parcel": 952,
   "liuchen": 748,

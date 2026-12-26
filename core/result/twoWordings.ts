@@ -62,6 +62,8 @@ const TWO_WORDINGS: readonly TwoWordings[] = [
   // Yanwen: its data entry at the second of its pickup scan, and the hand-over to the local carrier under two milestones.
   { left: /^Processing information input$/i, kept: /^Yanwen Pickup Scan$/i },
   { left: /^Batch delivery to carrier$/i, kept: /^Pick up by local carrier at destination port$/i },
+  // A forwarder's record of the last-mile carrier it booked, as Yanwen copies it: before a number was booked, and with it.
+  { left: /^已预报\. ?Tracking number：，Carrier：$/i, kept: /^已预报\. ?Tracking number：[^，]+，Carrier：\S/i },
   // PostNL, as Spring copies it: at the sorting center, and processed there.
   { left: /^The item is at the PostNL sorting center\.?$/i, kept: /^The item is processed at the PostNL sorting center\.?$/i },
   // ePost Global: the parcel shipped, alone and with who carries it on.

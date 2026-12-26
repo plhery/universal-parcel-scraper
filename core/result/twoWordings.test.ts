@@ -37,6 +37,7 @@ describe('one scan told in two sentences', () => {
     ['SXW', 'Electronic notification of order creation received.', 'The electronic cargo information has been received'],
     ['Yanwen, the pickup', 'Processing information input', 'Yanwen Pickup Scan'],
     ['Yanwen, the hand-over', 'Batch delivery to carrier', 'Pick up by local carrier at destination port'],
+    ['Yanwen, the booking', '已预报. Tracking number：，Carrier：', '已预报. Tracking number：TEST0000000000，Carrier：EXAMPLE'],
     ['PostNL', 'The item is at the PostNL sorting center', 'The item is processed at the PostNL sorting center'],
     ['ePost Global', 'Parcel Shipped', 'In transit to Royal Mail, tracking number TEST0000000000'],
     ['ePost Global, in its own words', 'Parcel Shipped', 'In transit via PostNL tracking#: TEST0000000000'],

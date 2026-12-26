@@ -89783,6 +89783,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "lingdong",
+      "recognitionRank": 182,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://tms.lingdong56.com:8082/trackIndex.htm?documentCode={trackingNumber}",

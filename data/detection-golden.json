@@ -59211,6 +59211,9 @@
     ],
     "preferred": [
       "australia-post"
+    ],
+    "asked": [
+      "lingdong"
     ]
   },
   {
@@ -128385,6 +128388,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "lingdong"
+    ],
+    "asked": [
       "lingdong"
     ]
   },
