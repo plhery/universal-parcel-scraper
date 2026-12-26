@@ -1,8 +1,9 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-interface Entry { readonly code?: string; readonly wording: string; readonly stage: string }
+interface Entry { readonly code?: string; readonly wording: string; readonly stage: string | null; readonly note?: string }
 const ENTRIES: readonly Entry[] = statuses.entries;
 
 /**
@@ -13,13 +14,16 @@ const ENTRIES: readonly Entry[] = statuses.entries;
  */
 const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entry.code)
   .map((entry) => [entry.code!, entry.stage as Stage]));
-const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !entry.code)
+const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !entry.code && entry.stage)
   .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+// The day the ship is expected to leave, or the container to be collected: a forecast, listed without a stage.
+const NOTICES: ReadonlyMap<string, string> = new Map(ENTRIES.filter((entry) => !entry.stage && entry.note)
+  .map((entry) => [normalizeStatusWording(entry.wording), entry.note!]));
 
-// A day the staff name as month.day, "4.12号".
-const DAY = /(?<![\d.])\d{1,2}\.\d{1,2}(?=号)/g;
+// A day the staff name as month.day, "4.12号", or in another layout, "4月12日", "12号".
+const DAY = new RegExp(String.raw`(?<![\d.])(?:${TYPED_DAY}|\d{1,2}(?=号))号?`, 'g');
 
-const key = (wording: string): string => normalizeStatusWording(wording).replace(DAY, '…');
+const key = (wording: string): string => normalizeStatusWording(wording).replace(DAY, '…号');
 
 function mappedStage(code: string, wording: string): Stage | undefined {
   return (code ? CODES.get(code) : undefined) ?? WORDINGS.get(key(wording));
@@ -29,6 +33,7 @@ function mappedStage(code: string, wording: string): Stage | undefined {
 export function torbonStage(wording: string, code = ''): ClassifiedWording | null {
   const mapped = mappedStage(code, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (NOTICES.has(key(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -37,4 +42,5 @@ export function torbonStage(wording: string, code = ''): ClassifiedWording | nul
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => mappedStage(code ?? '', wording),
   gaps: [],
+  gapNote: (_code, wording) => NOTICES.get(key(wording)),
 };

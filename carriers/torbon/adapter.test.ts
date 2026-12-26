@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
@@ -48,15 +49,15 @@ describe('Torbon tracking lookup', () => {
       ['2025-04-06T10:00:00+08:00', 'US', undefined, 'in_transit'],
       ['2025-04-03T18:00:00+08:00', 'US', undefined, 'in_transit'],
       ['2025-04-03T09:00:00+08:00', 'US', undefined, 'in_transit'],
-      ['2025-03-31T13:22:18+08:00', 'US', undefined, 'in_transit'],
+      ['2025-03-31T13:22:18+08:00', 'US', undefined, undefined],
       ['2025-03-29T05:57:00+08:00', 'LOS ANGELES', undefined, 'in_transit'],
       ['2025-03-16T01:25:00+08:00', 'NINGBO', undefined, 'in_transit'],
-      ['2025-03-13T09:00:00+08:00', 'NINGBO', undefined, 'in_transit'],
+      ['2025-03-13T09:00:00+08:00', 'NINGBO', undefined, undefined],
       ['2025-03-10T23:00:00+08:00', 'YIWU', undefined, 'in_transit'],
       ['2025-03-05T16:10:19+08:00', 'YIWU', 'AF', 'accepted'],
       ['2025-03-03T14:36:49+08:00', undefined, 'IR', 'registered'],
     ]);
-    expect(result.events!.every((event) => !event.local_time && event.stage_source === 'carrier_map')).toBe(true);
+    expect(result.events!.every((event) => !event.local_time && event.stage_source === (event.stage ? 'carrier_map' : undefined))).toBe(true);
     // The arrival in Los Angeles, stated on China's clock, falls on the US day the sailing row expected.
     expect(new Date(result.events![5]!.time!).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' })).toBe('2025-03-28');
     expect(result).not.toHaveProperty('delivery_tracking_number');
@@ -128,10 +129,15 @@ describe('Torbon tracking lookup', () => {
   it('maps every code and wording it lists, whatever day the staff name', () => {
     for (const entry of statuses.entries) {
       const code = 'code' in entry ? entry.code : null;
-      expect(statusMap.stage(code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+      expect(statusMap.stage(code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     }
     expect(statusMap.stage(null, normalizeStatusWording('12.31号已送仓,POD已回传。后续如有疑问,请在15个工作日内及时联系我司。'))).toBe('delivered');
-    expect(statusMap.stage(null, normalizeStatusWording('预计美国时间10.2号提柜'))).toBe('in_transit');
+    // The day the ship leaves or the container is collected, in any layout, is a forecast; the loading beside such a day is a scan.
+    for (const description of ['预计美国时间10.2号提柜', '预计美国时间10月2日提柜', '预计美国时间2号提柜', '官网更新开船时间 , 预计3/15号离港 , 请知悉']) {
+      expect(torbonStage(description), description).toBeNull();
+      expect(statusMapAnswer({ carrier: 'torbon', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
+    expect(torbonStage('已装柜 , 预计3月15日的船期 , 具体离港时间以实际为准')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(torbonStage('Shipment information received', 'IR')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(statusMap.stage(null, normalizeStatusWording('仓库作业'))).toBeUndefined();
   });

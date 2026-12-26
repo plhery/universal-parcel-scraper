@@ -26,7 +26,8 @@ needs no slider, session, cookie or account.
   expected.
 - Torbon's system rows carry a code (IR, AF) and English wording. The rows its staff type, from
   loading the container to the delivery at the warehouse, are Chinese without a code and name the
-  days they expect as month.day; the status map reads such a day as an ellipsis. The delivery
+  days they expect; the status map reads such a day as an ellipsis. A row with nothing but the
+  sailing or the collection expected keeps the stage before it. The delivery
   row, 已送仓, is the parcel's end: the goods reached the Amazon warehouse.
 - The merchant's reference and the proof-of-delivery image are never read. The sample's reply
   names no onward carrier or number, so the result gives none.

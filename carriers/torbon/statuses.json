@@ -26,10 +26,10 @@
     },
     {
       "wording": "官网更新开船时间 , 预计…号离港 , 请知悉",
-      "stage": "in_transit",
+      "stage": null,
       "language": "zh",
       "confirmedBy": "live",
-      "note": "\"The shipping line's site updated the sailing date: departure expected on the day named.\" The container waits at the port."
+      "note": "\"The shipping line's site updated the sailing date: departure expected on the day named.\" The container waits at the port. A forecast: it keeps the stage of the scan before it."
     },
     {
       "wording": "已开船 , 预计美国时间…号到达洛杉矶港",
@@ -47,10 +47,10 @@
     },
     {
       "wording": "预计美国时间…号提柜",
-      "stage": "in_transit",
+      "stage": null,
       "language": "zh",
       "confirmedBy": "live",
-      "note": "\"The container is expected to be collected from the port on the US day named.\""
+      "note": "\"The container is expected to be collected from the port on the US day named.\" A forecast: it keeps the stage of the scan before it."
     },
     {
       "wording": "已提柜 , 拆柜中",
