@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { JOBS, carrierDown, clearedQuarantine, main, nextState, parseFailures, plan as planRun, readQuarantine, readState, renderBody, sections, verdict } from './canary-issue.mjs';
+import { JOBS, carrierDown, clearedQuarantine, countLine, main, nextState, parseFailures, plan as planRun, readLookAgain, readQuarantine, readState, renderBody, sections, tally, verdict } from './canary-issue.mjs';
 
 const runUrl = 'https://github.com/example/carriers/actions/runs/100';
 const link = check => `UI tracking links (rendered public pages) > ${check} opens a tracking page`;
@@ -114,7 +114,7 @@ test('asks for a look at a daily check failing three days running, and at a carr
     look: [link('seur')], longDown: [link('algerie-poste')], down: [link('jcex')], recent: [link('spx-br')], region: [], quarantined: [],
   });
   const body = renderBody(state, '2026-11-04', runUrl);
-  assert.match(body, /^### Needs a look\n/);
+  assert.match(body, /^Open: 4 failing checks, 2 of them to look at\..*\n\n### Needs a look\n/);
   assert.match(body, /### Carrier down for two weeks\n[\s\S]*algerie-poste opens a tracking page`: `TimeoutError[^`\n]*` \(failing since 2026-10-21, on 15 days\)/);
   assert.match(body, /<details><summary>Carrier down \(1\)<\/summary>/);
   assert.match(body, /<details><summary>Failed lately \(1\)<\/summary>[\s\S]*spx-br[^\n]*\(failing since 2026-11-03, on 2 days\)/);
@@ -411,4 +411,43 @@ test('quarantines only checks with a reason', () => {
     assert.ok(Object.hasOwn(JOBS, job), job);
     for (const [check, reason] of Object.entries(checks)) assert.match(reason, /^\S.{20,}\.$/s, check);
   }
+});
+
+test('says in every run how many checks are open and how many the lists set aside', () => {
+  const quarantine = { 'tracking-links': { [link('seur')]: 'The tracker asks for a CAPTCHA.' }, adapters: { 'A > passes': 'Down.' } };
+  const region = { 'tracking-links': { [link('jcex')]: 'Answers from Europe.' } };
+  const needs = linksFailing([link('seur'), changed], [link('jcex'), timeout], [link('ocs'), changed], [link('gls'), timeout]);
+  const { state, actions } = planRun({ issue: null, needs, today: '2026-11-04', runUrl, quarantine, region, lookAgain: '2026-12-01' });
+  assert.deepEqual(tally(state, '2026-11-04', quarantine, region), { open: 2, look: 0, setAside: 3, failing: 2 });
+  const line = 'Open: 2 failing checks, 0 of them to look at. Set aside: 3 known failures, 2 of them failing at their last run, to go through again on 2026-12-01.';
+  assert.equal(countLine(tally(state, '2026-11-04', quarantine, region), '2026-12-01'), line);
+  assert.ok(actions[0].body.includes(`\n${line}\n`));
+  const said = [];
+  main({ env: { GH_REPO: 'example/carriers', RUN_ID: '100', RUN_URL: runUrl, NEEDS: JSON.stringify(needs) }, gh: args => args[0] === 'api' ? '[]' : 'https://github.com/example/carriers/issues/12',
+    today: '2026-11-04', quarantine, region, lookAgain: '2026-12-01', report: (_verdict, _env, text) => said.push(text) });
+  assert.deepEqual(said, [line]);
+});
+
+test('asks for the lists to be gone through once their day comes, until the next day is set', () => {
+  let issue = { number: '12', state: 'CLOSED', body: '' };
+  const run = (today, lookAgain) => {
+    const { state, actions } = planRun({ issue, needs: needsWith(), today, runUrl, lookAgain });
+    const types = actions.map(action => action.type);
+    issue = { ...issue, body: actions[0].body, state: types.includes('reopen') ? 'OPEN' : types.includes('close') ? 'CLOSED' : issue.state };
+    const { red, waiting } = verdict(state, today);
+    return [types.join(' '), red.length ? 'red' : waiting.length ? 'waiting' : 'green'];
+  };
+  assert.deepEqual(run('2026-11-30', '2026-12-01'), ['edit', 'green']);
+  // The day itself had no run: the next one asks.
+  assert.deepEqual(run('2026-12-02', '2026-12-01'), ['edit reopen comment', 'red']);
+  assert.match(issue.body, /### Go through the set-aside checks/);
+  assert.doesNotMatch(issue.body, /Nothing needs a look/);
+  assert.deepEqual(run('2026-12-03', '2026-12-01'), ['edit', 'waiting']);
+  assert.deepEqual(run('2026-12-09', '2026-12-01'), ['edit', 'red']);
+  assert.deepEqual(run('2026-12-10', '2027-01-04'), ['edit close', 'green']);
+});
+
+test('names the day the lists are gone through again', () => {
+  assert.match(readLookAgain(), /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(Object.hasOwn(readQuarantine(), 'lookAgain'), false);
 });
