@@ -29,8 +29,9 @@ function lifetime(headers, now) {
 const reportDrop = fields => console.warn(JSON.stringify({ level: 'warn', event: 'kept-files.dropped', ...fields }));
 
 /** A bounded store for the files whose address matches `match`, with the route that serves them. */
-export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16, longest = DAY_MS, report = reportDrop }) {
+export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16, maxTotal = maxBytes * maxFiles, longest = DAY_MS, report = reportDrop }) {
   const kept = new Map();
+  const total = () => [...kept.values()].reduce((sum, file) => sum + file.body.length, 0);
   // A store too small for its page is said once per bound: the page then waits for those files again in every lookup.
   const said = new Set();
   const dropped = (reason, url, fields) => {
@@ -75,10 +76,11 @@ export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16, longest 
     kept.set(url, { until: now + ms, body, varies,
       headers: Object.fromEntries(HEADERS.filter(name => headers[name]).map(name => [name, headers[name]])) });
     // Files past their lifetime make room first, and without a word.
-    if (kept.size > maxFiles) for (const [address, file] of kept) if (file.until <= now) kept.delete(address);
-    while (kept.size > maxFiles) {
+    const full = () => kept.size > maxFiles ? 'count' : total() > maxTotal ? 'total' : null;
+    if (full()) for (const [address, file] of kept) if (file.until <= now) kept.delete(address);
+    for (let reason; (reason = full());) {
       kept.delete(kept.keys().next().value);
-      dropped('count', url, { maxFiles });
+      dropped(reason, url, reason === 'count' ? { maxFiles } : { maxTotal });
     }
   };
   /** Serves kept files to the page and keeps the ones it reads. */

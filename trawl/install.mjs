@@ -3,6 +3,7 @@ import { dhlPolandNativeSources } from '/app/packages/tiers/src/utils/dhl-poland
 import { fastRecaptchaAudio } from '/app/packages/tiers/src/utils/recaptcha-audio.mjs';
 import { logTierFailures } from '/app/apps/api/src/tier-failure-log.mjs';
 import { trawlLicense } from '/app/packages/tiers/src/utils/license.mjs';
+import { routeExits } from '/app/packages/tiers/src/utils/exit-routes.mjs';
 import { fedexBrowserPool } from '/app/packages/tiers/src/utils/fedex-session.mjs';
 import { checkLegacyCamoufox, installLegacyCamoufox } from '/app/packages/tiers/src/utils/legacy-camoufox.mjs';
 import { isolateSiteCookies } from '/app/packages/tiers/src/utils/site-cookies.mjs';
@@ -54,14 +55,22 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (source.split(`await ${quiet}`).length !== 2) throw new Error('TRAWL page wait changed');
   const pause = 'sleep(PAGE_SETTLE_MS, budget.signal)';
   if (fresh && source.split(`await ${pause}`).length !== 2) throw new Error('TRAWL page pause changed');
+  // A page read through a site's exit takes its static files from memory, above the policy that checks its addresses.
+  const policy = 'await installOutboundPolicy(page, validateOutboundUrl)';
+  if (source.split(policy).length !== 2) throw new Error('TRAWL page policy changed');
   const carrierRunners = `${entry}
   const carrierRequest = ${fresh ? '!capture.sessionContext && ' : ''}!screenshot && (!method || method === "GET")
     && !body && !Object.keys(extraHeaders ?? {}).length
-  const carrierPage = !proxyUrl && carrierRequest
-  const carrierRun = { url, handle, tier: ${tier}, maxTimeout: budget.remaining() - ${reserveMs}, capture,
-    installPolicy: page => installOutboundPolicy(page, validateOutboundUrl) }
+  // A site's own exit carries every helper, whose context opens there; a request's proxy only the ones that take one.
+  const siteExit = siteExits.owned(proxyUrl)
+  const carrierPage = (!proxyUrl || siteExit) && carrierRequest
+  const carrierRun = { url, handle: throughExit(handle, siteExit), tier: ${tier}, maxTimeout: budget.remaining() - ${reserveMs}, capture,
+    installPolicy: async page => {
+      await installOutboundPolicy(page, validateOutboundUrl)
+      if (siteExit) await siteExits.files.install(page)
+    } }
   // The helpers that solve reCAPTCHA's pictures run in the legacy browser, with what remains once it has started.
-  const legacyRun = legacy => ({ handle: legacy, maxTimeout: budget.remaining() - ${reserveMs} })
+  const legacyRun = legacy => ({ handle: throughExit(legacy, siteExit), maxTimeout: budget.remaining() - ${reserveMs} })
   if (carrierPage && dhlPolandBrowserNumber(url, capture)) {
     return await legacyCamoufox.run(handle, budget, legacy => runDhlPolandBrowser({ ...carrierRun, ...legacyRun(legacy),
       solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) }))
@@ -125,7 +134,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (carrierPage && onlogExpressBrowserNumber(url, capture)) return await runOnlogExpressBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && flashCourierRequest(url, capture)) return await runFlashCourierGuest({ ...carrierRun, signal: budget.signal, validateTarget: validateOutboundUrl ? address => budget.run(() => validateOutboundUrl(address)) : undefined })
   if (carrierPage && paxelBrowserNumber(url, capture)) return await runPaxelBrowser({ ...carrierRun, signal: budget.signal,
-    createContext: () => newWanbContext(handle.browser, { onCreated: handle.noteTemporaryContext,
+    createContext: () => newWanbContext(carrierRun.handle.browser, { onCreated: handle.noteTemporaryContext,
       requestReplacement: handle.requestBrowserReplacement, ignoreHttpsErrors: ${fresh ? 'ignoreCertificateErrors' : 'false'} }),
     waitCloudflare: waitPaxelCloudflare })
   if (carrierRequest && viettelPostBrowserNumber(url, capture)) {
@@ -152,7 +161,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (carrierPage && ztoBrowserNumber(url, capture)) {
     return await sharedLookup('zto:' + ztoBrowserNumber(url, capture), { host: 'www.zto.com', tier: ${tier},
       maxTimeout: carrierRun.maxTimeout, signal: budget.signal, settles: ztoSettled },
-    () => desktopCamoufox.run(handle, budget, desktop => runZtoBrowser({ ...carrierRun, handle: desktop,
+    () => desktopCamoufox.run(handle, budget, desktop => runZtoBrowser({ ...carrierRun, handle: throughExit(desktop, siteExit),
       maxTimeout: budget.remaining() - ${reserveMs}, signal: budget.signal, keepsBrowser: browser => fedexSessions.verifiedOn(browser) })))
   }
   if (carrierPage && chinaPostBrowserNumber(url, capture)) return await runChinaPostBrowser({ ...carrierRun, signal: budget.signal })
@@ -274,7 +283,9 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { sfExpressSessionNumber, sfExpressSessions } from "../utils/sf-express-session.mjs"\n'
     + 'import { track123Number, runTrack123Browser } from "../utils/track123-browser.mjs"\n'
     + 'import { fedexSessions, fedexSessionNumber } from "../utils/fedex-session.mjs"\n'
-    + source.replace(entry, carrierRunners)
+    + 'import { siteExits, throughExit } from "../utils/exit-routes.mjs"\n'
+    + source.replace(policy, `${policy}\n    if (siteExits.owned(proxyUrl)) await siteExits.files.install(page)`)
+      .replace(entry, carrierRunners)
       .replace(`await ${quiet}`, `await untilPageReady(${quiet}, ${usable})`)
       .replace(`await ${pause}`, `await untilPageReady(${pause}, ${usable})`)
       .replace(documentCapture, 'captureBrowserDocument(page, pageCapture.contentOptions?.(capture) ?? capture, pageCapture, budget, screenshot)')
@@ -308,6 +319,9 @@ const attempt = '      ...(r.reason === undefined ? {} : { reason: r.reason }),'
 if (orchestrator.split(attempt).length !== 2) throw new Error('TRAWL attempt history changed');
 writeFileSync(orchestratorPath, orchestrator.replace(attempt, attempt + '\n      ...(r.status === "success"'
   + ' || r.statusCode === undefined ? {} : { statusCode: r.statusCode, responseHeaders: r.responseHeaders }),'));
+
+// A site's pages leave through the exits configured for it.
+writeFileSync(orchestratorPath, routeExits(readFileSync(orchestratorPath, 'utf8')));
 
 // A USPS session sent to the outage page is dropped rather than replayed.
 writeFileSync(orchestratorPath, forgetUspsOutageSessions(readFileSync(orchestratorPath, 'utf8')));

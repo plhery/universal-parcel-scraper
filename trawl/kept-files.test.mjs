@@ -91,6 +91,14 @@ test('a store too small for its page says so once, and a file past its lifetime 
   assert.deepEqual(reports.slice(1), [{ host: 'static.example.test', reason: 'count', maxFiles: 2 }]);
 });
 
+test('a store bounded by its whole size drops its oldest files to stay within it', async () => {
+  const reports = [];
+  const files = keptFiles({ match: /^https:\/\/static\.example\.test\//, maxBytes: 10, maxFiles: 9, maxTotal: 20, report: fields => reports.push(fields) });
+  for (const name of ['a', 'b', 'c']) await files.keep(reply(`https://static.example.test/${name}.js`, { 'cache-control': 'max-age=600' }, 'x'.repeat(8)), 1000);
+  assert.deepEqual(['a', 'b', 'c'].map(name => Boolean(files.get(`https://static.example.test/${name}.js`, 1001))), [false, true, true]);
+  assert.deepEqual(reports, [{ host: 'static.example.test', reason: 'total', maxTotal: 20 }]);
+});
+
 test('each helper\'s files are its own', async () => {
   const one = keptFiles({ match: /^https:\/\/one\.example\.test\// }), two = keptFiles({ match: /^https:\/\/two\.example\.test\// });
   await one.keep(reply('https://one.example.test/a.js', { 'cache-control': 'max-age=600' }), 1000);

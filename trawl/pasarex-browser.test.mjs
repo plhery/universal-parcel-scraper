@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { throughExit } from './exit-routes.mjs';
 import { pasarexBrowserNumber, pasarexHistory, pasarexRequestMatches, runPasarexBrowser, PASAREX_PAGE as PAGE, PASAREX_RESULT as RESULT } from './pasarex-browser.mjs';
 
 // Synthetic markup in the tracker's shape, with invented values.
@@ -141,7 +142,7 @@ test('the installer runs PasarEX in the legacy browser, through a request proxy 
     return 'generic';
   })`, { url, capture, handle: { browser: 'browser', noteTemporaryContext: 'note', requestBrowserReplacement: 'replace' },
     budget: { signal: 'signal', remaining: () => 40_000 }, pasarexBrowserNumber, solveDhlPolandNative: () => {},
-    legacyCamoufox: { run: async (handle, budget, steps) => { legacies.push({ handle, budget }); return steps(legacy); } },
+    throughExit, siteExit: undefined, legacyCamoufox: { run: async (handle, budget, steps) => { legacies.push({ handle, budget }); return steps(legacy); } },
     runPasarexBrowser: async options => { runs.push(options); return options.openContext ? options.openContext() : 'direct'; },
     newWanbContext: async (browser, options) => { opens.push({ browser, options }); return 'context'; } });
   assert.equal(await dispatch({ proxyUrl: 'http://fixture:opaque@proxy.invalid:8080' }), 'context');

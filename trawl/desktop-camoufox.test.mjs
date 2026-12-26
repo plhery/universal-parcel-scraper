@@ -25,7 +25,7 @@ test('a lookup with too little time left for a launch runs in the pool', async (
 
 test('the installer runs ZTO in the desktop browser, and Docker ships it', () => {
   const install = readFileSync(new URL('./install.mjs', import.meta.url), 'utf8');
-  assert.match(install, /desktopCamoufox\.run\(handle, budget, desktop => runZtoBrowser\(\{ \.\.\.carrierRun, handle: desktop,/);
+  assert.match(install, /desktopCamoufox\.run\(handle, budget, desktop => runZtoBrowser\(\{ \.\.\.carrierRun, handle: throughExit\(desktop, siteExit\),/);
   assert.match(readFileSync(new URL('./Dockerfile', import.meta.url), 'utf8'),
     /COPY desktop-camoufox\.mjs \/app\/packages\/tiers\/src\/utils\/desktop-camoufox\.mjs/);
 });

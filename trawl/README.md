@@ -538,6 +538,24 @@ Leave `PROXY_URL` unset: when it is set, TRAWL sends every sessionless `/v1` req
 with no direct fallback, so a proxy outage fails the adapters that solve pages there. A carrier
 that needs a proxy names one in its own request.
 
+Cloudflare's check weighs the address a page is opened from, and can turn one address away while it
+lets another through with the same browser. `TRAWL_EXIT_ROUTES` sends chosen sites through proxies of
+their own:
+
+```json
+{"exits": {"one": "http://proxy-one.example:3128", "two": "http://proxy-two.example:3128"},
+ "hosts": {"tracking.example.com": ["one", "two"], "www.example.org": ["two"]}}
+```
+
+A host's pages, its helper's included, take the first exit in its list that is not resting. One the
+site turns away, or that cannot be reached, rests ten minutes for that host, and the next takes over in
+the same read when 15 seconds are left; three reads in a row without an answer rest it half an hour.
+A request that names a proxy or a session keeps its own, and every other host leaves from the
+service's address. Each read logs one `exit.read` warning with the host, the exit's name and the
+outcome (`answered`, `unanswered`, `refused` or `unreachable`), never the proxy's address. These pages'
+static files are kept in memory as described below, since a proxy is often paid by the byte. A mistake
+in the setting stops the start.
+
 `REDIS_URL` configures the session cache. `AUSTRALIA_POST_BROWSER_LOCALE` overrides the browser
 locale for Australia Post, `AUSTRALIA_POST_PROXY_FILTER=off` lets its proxied pages load
 everything, `AUSTRALIA_POST_KEEP_COOKIE=off` makes each of its reads a new visitor's, and
