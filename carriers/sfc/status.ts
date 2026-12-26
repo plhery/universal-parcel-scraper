@@ -13,12 +13,17 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment information sent to sfc', 'registered'],
   ['sfc driver pick-up', 'accepted'],
   ['arrived at sfc warehouse', 'accepted'],
+  ['arrive sfc warehouse in processing', 'accepted'],
   ['departed from sfc warehouse', 'in_transit'],
   ['in transit to the international airport to abroad', 'in_transit'],
   ['cargo have been handed over to line-haul', 'in_transit'],
   ['arrive at international airport', 'in_transit'],
   ['flight departure from international airport to abroad', 'in_transit'],
   ['arrived at destination airport', 'in_transit'],
+  // The same three scans as a line to the United States words them, the last at the airport the flight lands at.
+  ['china, arrive at international airport', 'in_transit'],
+  ['china, flight departure from international airport to abroad', 'in_transit'],
+  ['arrived at airport', 'in_transit'],
   // The flight's departure and landing on a line that words them so, each at its airport's code.
   ['flight date', 'in_transit'],
   ['land date', 'in_transit'],
@@ -47,6 +52,7 @@ const HANDOVER = /^last mile courier\s*=>/;
 
 /** SFC's delivery notice, written as the parcel leaves its warehouse: it names no step of its own. */
 export const NOTICE = 'delivery notice';
+const NOTICE_NOTE = "Written at the same instant as the departure from SFC's warehouse: it names no step of its own, so the parcel keeps the stage of the scan before it.";
 
 /** The departure or arrival SFC expects for the flight, written before it: no scan, so the adapter drops it. */
 export const ESTIMATE = /^estimated time of international flight (?:departure|arrival)\b/i;
@@ -97,8 +103,7 @@ export const statusMap: CarrierStatusMap = {
   }, {
     wording: 'estimated time of international flight arrival',
     note: 'The arrival SFC expects for the flight, dated at that arrival before it: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.',
-  }, {
-    wording: NOTICE,
-    note: "Written at the same instant as the departure from SFC's warehouse: it names no step of its own, so the parcel keeps the stage of the scan before it.",
-  }],
+  }, { wording: NOTICE, note: NOTICE_NOTE }],
+  // The notice with the courier, its number and its site in the brackets.
+  gapNote: (_code, wording) => (sfcOwnWording(wording) === NOTICE ? NOTICE_NOTE : undefined),
 };

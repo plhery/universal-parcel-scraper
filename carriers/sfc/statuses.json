@@ -250,6 +250,42 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Arrive SFC warehouse in processing",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "SFC's warehouse taking the parcel in, hours after its driver collected it.",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "CHINA, Arrive at international airport",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The airport the parcel leaves China from, after the export clearance.",
+      "template": "arrived_origin_airport"
+    },
+    {
+      "wording": "CHINA, Flight departure from international airport to abroad",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The flight leaving China.",
+      "template": "flight_departed"
+    },
+    {
+      "wording": "Arrived at airport",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The flight's landing, at the airport's city in the destination country, before the parcel is collected from its terminal.",
+      "template": "arrived_destination_airport"
     }
   ]
 }

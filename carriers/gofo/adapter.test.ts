@@ -4,12 +4,13 @@ import { AdapterRegistry } from '../../core/adapter/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GofoTracker } from './adapter.js';
 import { GOFO_CANADA, GOFO_US, normalizeGofoNumber, parseGofo } from './parser.js';
-import { gofoStatus, gofoSummaryStatus } from './status.js';
+import { gofoStatus, gofoSummaryStatus, statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
 const NUMBER = 'GFUS00000000000001';
@@ -367,6 +368,33 @@ describe('GOFO US history', () => {
     expect(parseGofo(value, NUMBER).events?.[0]).toMatchObject({ provider_code: '202', stage: 'accepted' });
     expect(gofoStatus('202', 'Arrived at GOFO Regional Hub')?.stage).toBe('in_transit');
     expect(gofoStatus('203', 'Arrived at GOFO Regional Origin Hub')?.stage).toBe('in_transit');
+  });
+
+  it('reads the hubs after a return began as the way back, and a round before the parcel sets off as the recipient\'s', () => {
+    const scan = (processCode: string, processContent: string, processCity = 'Example City') => ({ processCode, processContent, processCity,
+      processDate: '2026-01-05T12:00:00.000-0800', processProvince: 'EX' });
+    // Newest first, as GOFO lists them, in place of the fixture's delivery.
+    const history = (...scans: object[]) => {
+      const value = fixture();
+      item(value).trackEventList.splice(0, 1, ...scans); item(value).estimatedArrivalTime = '2026-01-08'; bind(value);
+      return withReturnStates(parseGofo(value, NUMBER));
+    };
+    const initiated = scan('602', 'Return Initiated');
+    const booked = scan('614', 'Return to Sender Processed');
+    const hub = scan('202', 'Arrived at GOFO Regional Hub', 'Other City');
+    const back = history(scan('810', 'In Transit to Next Facility', ''), hub, scan('818', 'In Transit, Return in Progress', ''), booked, initiated);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(back.events!.map(({ stage }) => stage)).toEqual(['exception', 'exception', 'exception', 'exception', 'exception', 'out_for_delivery', 'in_transit', 'registered']);
+    expect(back.events!.slice(0, 5).every((event) => event.return_state === 'under_way')).toBe(true);
+    // The delivery that ends it is the sender's, whether or not GOFO booked the return first.
+    expect(history(scan('205', 'Delivered', 'Other City'), hub, initiated)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    // A corrected address, or another round, gives the parcel to its recipient after all.
+    expect(history(scan('200', 'Loaded on Vehicle'), scan('225', 'Address Corrected.'), initiated)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-08' });
+    expect(history(scan('205', 'Delivered'), scan('208', 'Out for Delivery'), initiated)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // A copy that keeps GOFO's words and not its codes starts the way back too.
+    expect(statusMap.startsReturn!(null, 'return to sender processed')).toBe(true);
+    expect(statusMap.startsReturn!(null, 'package returned to gofo facility')).toBe(false);
+    expect(statusMap.startsReturn!('209', 'package returned to gofo facility')).toBe(false);
   });
 
   it("reads GOFO's Transit summary for a newest scan whose code the map does not know, and no other summary", () => {

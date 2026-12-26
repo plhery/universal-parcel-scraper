@@ -361,6 +361,9 @@ describe('SFC status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'sfc', providerCode: null, description: 'Item out for delivery' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'sfc', providerCode: null, description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
+    // The notice stays one with the courier, its number and its site in the brackets.
+    expect(statusMapAnswer({ carrier: 'sfc', providerCode: null, description: 'Delivery notice(Last mile courier=Estafeta. Tracking No.: 0000000001 Tel Tracking website: https://www.estafeta.com/)' }))
+      .toMatchObject({ kind: 'intentional_gap' });
     // Wording the map does not know falls to the shared rules.
     expect(sfcMappedStage('Arrived at the sorting centre')).toBeUndefined();
     expect(sfcStage('Arrived at the sorting centre')).toMatchObject({ stage: 'in_transit' });

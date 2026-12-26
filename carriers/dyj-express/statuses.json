@@ -27,6 +27,7 @@
     {"code": "SHIPMENT", "wording": "Goods left the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The parcel leaving the line's centre in China, minutes after its receipt."},
     {"wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "USPS's first scan, copied after the line's flight: USPS takes the parcel on, long after the line's acceptance.", "template": "arrived_facility"},
     {"wording": "Delivered, In/At Mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "USPS's delivery into the mailbox, copied."},
+    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "USPS's delivery, copied without saying where the parcel was left.", "template": "delivered"},
     {"wording": "In Transit, Arriving On Time", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "USPS's status between its facilities, copied after its departure scan with its category before it and its sentence after."}
   ]
 }

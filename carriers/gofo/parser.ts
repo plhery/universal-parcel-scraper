@@ -2,13 +2,16 @@ import { DateTime, IANAZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { gofoStatus, gofoSummaryStatus } from './status.js';
+import { gofoReturnStatus, gofoStatus, gofoSummaryStatus, returnOnItsWay, startsGofoReturn } from './status.js';
 import { withoutGofoSupportLine } from './support.js';
 
 const LABEL_CREATED = '100';
+/** The address fixed, and the parcel loaded for its recipient again. */
+const ADDRESS_CORRECTED = '225';
 /** The clock the adapter requests from GOFO US: GOFO prints Pacific clocks with their real offset. */
 export const GOFO_CLOCK_ZONE = 'America/Los_Angeles';
 
@@ -193,14 +196,20 @@ export function parseGofo(payload: unknown, rawNumber: string, site: GofoSite = 
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   const latest = events[0]!;
+  // The scans after a return began are the way back, unless the address is corrected or the recipient's town sees a round
+  // before the parcel sets off.
+  const goingBack = readAnnouncedReturn(events, { starts: (event) => startsGofoReturn(event.provider_code, event.description ?? ''),
+    shows: (event, start) => returnOnItsWay(event.provider_code) || Boolean(event.location && start.location && event.location !== start.location),
+    toRecipient: (event, shown) => !shown && event.provider_code === ADDRESS_CORRECTED });
   // A newest scan the map does not know keeps no stage, and GOFO's summary of the parcel stands in for it.
-  const current = gofoStatus(String(latest.provider_code), latest.description) ?? gofoSummaryStatus(item.status);
+  const read = gofoStatus(String(latest.provider_code), latest.description) ?? gofoSummaryStatus(item.status);
+  const current = read && goingBack ? gofoReturnStatus(read) : read;
   const service = clean(item.serviceName, 80);
   const weight = gofoWeight(item.weight);
   const leftAt = current?.stage === 'delivered' ? LEFT_AT.exec(latest.description ?? '')?.[1]!.trim() : undefined;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
-    expected_delivery: current && GOFO_ENDED_STAGES.has(current.stage) ? null : gofoDeliveryDate(item.estimatedArrivalTime),
+    expected_delivery: goingBack || (current && GOFO_ENDED_STAGES.has(current.stage)) ? null : gofoDeliveryDate(item.estimatedArrivalTime),
     ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(item.toCountry === site.toCountry ? { destination_country: site.country } : {}), ...(service ? { service_name: service } : {}),
     ...(weight === undefined ? {} : { weight_kg: weight }),

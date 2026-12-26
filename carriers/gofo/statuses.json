@@ -129,6 +129,36 @@
       "template": "delivery_address_changed"
     },
     {
+      "code": "602",
+      "wording": "Return Initiated",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The station starts the return to the sender, after an attempt that failed for the address and the wait for its details.",
+      "template": "returning_to_sender"
+    },
+    {
+      "code": "614",
+      "wording": "Return to Sender Processed",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The return booked at the station, hours after code 602: the parcel sets off for the sender.",
+      "template": "returning_to_sender"
+    },
+    {
+      "code": "818",
+      "wording": "In Transit, Return in Progress",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The way back, between code 614 and the hubs' scans, which word it like any other trip.",
+      "template": "returning_to_sender"
+    },
+    {
       "code": "612",
       "wording": "Arrived at Sorting Center",
       "language": "en",

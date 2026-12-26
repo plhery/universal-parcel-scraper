@@ -67,11 +67,14 @@ delivery requires confirming wording. For a latest scan whose code the map does 
 GOFO's summary of the parcel stands in when it is `Transit`; the scan keeps no stage. The
 page's other summaries (`Processing`, `Alert`, `Returned`) are not read until a reply shows what
 they hold, and `Delivered` still needs the wording.
+Once GOFO books a return, its hubs word the way back like any other trip: those scans read as the return
+under way, and the delivery as the sender's. A corrected address, or a round in the recipient's town
+before the parcel sets off, ends the return.
 As on the public page, scan wording drops the support contact line GOFO appends
 to some scans.
 `service_name` is the `serviceName` GOFO gives, as written.
 `expected_delivery` is GOFO's `estimatedArrivalTime`, kept as a date until the
-parcel is delivered or returned.
+parcel is delivered or sent back.
 A delivery keeps GOFO's wording, and where it says the parcel was left ("Door/Yard") is the
 `delivery_note`. Proof images are excluded, and their lookup, which requires a postcode, is not
 queried. The weight is in kilograms: it equals the one Nova Poshta states for a parcel GOFO US delivers. A parcel asked by its CR, `MGP` or
