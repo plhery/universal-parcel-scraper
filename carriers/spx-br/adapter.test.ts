@@ -100,6 +100,21 @@ describe('SPX Express Brazil HTTP adapter', () => {
     }), DELIVERED).events![0]!.description).toBe('Insucesso na entrega por endereço incorreto.');
   });
 
+  it('places a parcel waiting for its vehicle in the town its wording names', () => {
+    const waiting = 'Seu pedido já está na área de transporte em Cidade Exemplo - SP aguardando veículo, aguarde novas atualizações.';
+    const at = (description: string, over: Row = {}) => parseSpxBr(changed('in-transit', (tracking) => {
+      Object.assign(tracking.records[0]!, { tracking_code: 'A103', description, reason_desc: '', current_location: null, ...over });
+    }), IN_TRANSIT).events![0]!;
+    // The wording keeps its town, so a stored row differs by its place alone.
+    expect(at(waiting)).toMatchObject({ description: waiting, location: 'Cidade Exemplo - SP', stage: 'in_transit' });
+    expect(sameInstantIdentityPolicy('spx-br', { supportsScanMatching: true })?.matches?.(
+      { stage: 'in_transit', description: waiting, location: 'Cidade Exemplo - SP', providerCode: 'A103' },
+      { stage: 'in_transit', description: waiting, location: '', providerCode: 'A103' })).toBe(true);
+    // The reply's own place stands, and the next centre's town is not where the parcel is.
+    expect(at(waiting, { current_location: { location_name: 'Vila Amostra - RJ' } })).toMatchObject({ location: 'Vila Amostra - RJ' });
+    expect(at('Seu pedido está a caminho do próximo centro logístico em Cidade Exemplo - SP')).not.toHaveProperty('location');
+  });
+
   it('says what customs found, and reads its release as transit', () => {
     const at = (reason_desc: string, over: Record<string, unknown> = {}) => parseSpxBr(changed('in-transit', (tracking) => {
       Object.assign(tracking.records[0]!, { tracking_code: 'F380', description: 'Pedido em inspeção na alfândega de importação',

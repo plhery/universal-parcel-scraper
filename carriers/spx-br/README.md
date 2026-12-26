@@ -78,6 +78,9 @@ label's first fifteen characters.
   a person's. The town a posting's wording names after it ("Pedido postado Cidade Exemplo - SP")
   is its place. A row stored without the place, or with the town in its wording, keeps its row.
   Facility addresses are not kept.
+- A parcel in a centre's transport area waiting for its vehicle (A103) names the town in the middle of
+  its wording. That town is its place when the reply gives none, and stays in the wording. The town of a
+  parcel on its way to the next centre is not read as its place.
 - Some facility wordings name their centre, origin or port after a colon ("Seu pedido saiu do
   centro logístico: Cidade Exemplo - SP"). The name leaves the wording, so it reads the same from
   town to town, and is the scan's place when the reply gives none: a departure from a logistics

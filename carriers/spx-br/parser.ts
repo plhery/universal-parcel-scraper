@@ -53,6 +53,10 @@ export function spxBrPostedText(wording: string): { description: string; locatio
   return match ? { description: match[1]!, location: match[2]! } : { description: wording, location: '' };
 }
 
+// A parcel waiting at a centre for its vehicle names the centre's town in the middle of its wording, which keeps it:
+// "… na área de transporte em Cidade Exemplo - SP aguardando veículo, …". The town of "a caminho do … em …" is the next one's.
+const WAITS_IN = /\bna [áa]rea de transporte em\s+(\S.*?\s-\s[A-Z]{2})\s+aguardando ve[íi]culo\b/i;
+
 /** A number for SPX Brazil's tracker; anything else is not one it issues. */
 export function normalizeSpxBrNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -167,7 +171,7 @@ function projectRow(row: Record<string, unknown>): Scan | null {
   // The reply's place stands; a place named only in the wording stands in for it.
   const named = facility || code === AT_AGENCY ? spxBrPlacedText(description) : spxBrPostedText(description);
   const place = code !== AT_AGENCY && isRecord(row.current_location) ? row.current_location : null;
-  const location = (place ? clean(text(place, 'location_name'), 120) : '') || clean(named.location, 120);
+  const location = (place ? clean(text(place, 'location_name'), 120) : '') || clean(named.location || WAITS_IN.exec(description)?.[1], 120);
   const point = facility && place && location ? eventPoint(place.lat, place.lng) : null;
   const staged = spxBrStage(code, spxBrStageWording(named.description));
   const lineSigner = staged?.stage === 'delivered' ? spxBrSigner(named.description) : '';
