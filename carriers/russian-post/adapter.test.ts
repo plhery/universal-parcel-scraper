@@ -212,6 +212,18 @@ describe('Russian Post anonymous tracking', () => {
     for (const code of ['8.24', '8.25']) expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Delivery receipt' }), code).toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it('keeps an item a courier will bring on its way, with its delivery slot no movement', () => {
+    const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', trackingHistoryItemList: [
+      row(53, 1, 'Назначен интервал доставки при поступлении в место вручения', '2026-03-10T09:41:00.000+03:00'),
+      row(8, 2, 'Delivered to the courier', '2026-03-10T09:40:00.000+03:00')] });
+    expect(parseRussianPost(body, NUMBER)).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', events: [
+      { description: 'Delivery slot set on arrival at the place of delivery', provider_code: '53.1', stage: 'in_transit', stage_source: 'none' },
+      { description: 'Delivered to the courier', provider_code: '8.2', stage: 'in_transit', stage_source: 'carrier_map' }] });
+    const answer = (providerCode: string, description: string) => statusMapAnswer({ carrier: 'russian-post', providerCode, description });
+    expect(answer('8.2', 'Available for pickup at the Post Office')).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    for (const code of ['53.1', '53.2', '53.3', '54.1', '54.2', '55.1', '55.6']) expect(answer(code, 'Интервал доставки'), code).toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it('reads the delivery to the addressee (2.1) as the delivery, with the leg before it', () => {
     const body = fixture();
     body[0]!.trackingItem.trackingHistoryItemList = [row(2, 1, 'Delivered to the addressee'), row(8, 18, 'Forwarded to the postman', '2026-03-12T09:41:17.000+07:00')];

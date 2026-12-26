@@ -96,8 +96,14 @@ const NEUTRAL: ReadonlyMap<string, string> = new Map([
   ...['8.36', '8.37', '8.38', '8.61', '8.66', '8.67'].map(code => [code, 'A request about the return, the storage term or the hand-over, not a movement: it keeps the stage of the scan before it.'] as const),
   ...['35.1', '35.2', '35.3', '35.4', '35.5', '35.6', '35.7', '35.8', '35.9'].map(code => [code, 'No courier will bring the item, not a movement: it keeps the stage of the scan before it.'] as const),
   ['44.7', 'A barcode the acceptance had scanned already, not a movement: it keeps the stage of the scan before it.'],
+  ...['53.1', '53.2', '53.3', '54.1', '54.2', '55.1', '55.2', '55.3', '55.4', '55.5', '55.6'].map(code => [code,
+    'A delivery slot booked, moved or given up, not a movement: it keeps the stage of the scan before it.'] as const),
   ...['26.1', '26.2'].map(code => [code, 'The operation before it cancelled, without saying where the item is: it keeps the stage of the scan before it.'] as const),
 ]);
+
+// 8.2, "Прибыло в место вручения", is the arrival at the place of delivery. For an item a courier brings, the page
+// labels it "Delivered to the courier", before "Awaiting courier delivery": nobody collects it there.
+const FOR_THE_COURIER = /^delivered to the courier$/i;
 
 /** Whether an operation is no movement and keeps the stage of the scan before it. */
 export const russianPostKeepsStage = (code: string): boolean => NEUTRAL.has(code);
@@ -109,22 +115,22 @@ export const russianPostKeepsStage = (code: string): boolean => NEUTRAL.has(code
  * by customs in China"), whatever its attribute. One of type 44, "Отказ в приеме", is the post refusing to
  * take the item from its sender, for a reason its attribute gives.
  */
-const codeStage = (code: string): Stage | undefined =>
-  code.startsWith('3.') ? 'exception' : code.startsWith('1.') ? 'accepted' : code.startsWith('24.') ? 'customs'
+const codeStage = (code: string, wording = ''): Stage | undefined =>
+  code === '8.2' && FOR_THE_COURIER.test(wording) ? 'in_transit' : code.startsWith('3.') ? 'exception' : code.startsWith('1.') ? 'accepted' : code.startsWith('24.') ? 'customs'
     : code.startsWith('44.') && !NEUTRAL.has(code) ? 'exception' : CODES.get(code);
 
 /** A return operation starts the return leg; a later delivery completes that leg. */
 export function russianPostStage(code: string, wording: string, returnLeg = false): ClassifiedWording | null {
   if (DELIVERY.has(code)) return { stage: returnLeg ? 'returned' : 'delivered', source: 'carrier_map' };
   if (NEUTRAL.has(code)) return null;
-  const stage = codeStage(code);
+  const stage = codeStage(code, wording);
   if (stage) return { stage, source: 'carrier_map' };
   const staged = classifyWording(wording, 'in_transit');
   return staged.source === 'none' ? null : staged;
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: code => codeStage(code ?? ''),
+  stage: (code, wording) => codeStage(code ?? '', wording),
   gaps: [...[...DELIVERY].map(code => ({ code, note: 'Delivery completes the forward or return leg; the adapter reads it with the preceding return operation.' })),
     ...[...NEUTRAL].map(([code, note]) => ({ code, note }))],
 };

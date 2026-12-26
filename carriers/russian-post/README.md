@@ -48,10 +48,14 @@ attempted delivery a post abroad logs in the delivery's own minute.
 "Available for pickup at the Post Office" (8.2) is the item's arrival at the place of delivery. At a
 Russian post office the item then waits for its addressee. Abroad it is the destination post's
 delivery office receiving the item before its round, so the item is still on its way; only after
-an attempted delivery does it wait there.
+an attempted delivery does it wait there. The same operation labelled "Delivered to the courier" is
+an item a courier will bring, which nobody collects.
 
-The English feed gives some acceptance attributes, the simplified pre-filled and prepaid ones,
-in Russian. Their entries in `statuses.json` give the English the adapter shows instead, and a row
+A delivery slot booked, moved or given up (types 53 to 55) moves nothing and keeps the stage of the
+scan before it.
+
+The English feed gives some labels in Russian, such as the simplified pre-filled and prepaid
+acceptances and a delivery slot. Their entries in `statuses.json` give the English the adapter shows instead, and a row
 stored with the Russian label is taken over by the English one at the same instant and place.
 
 While an item waits at a post office, `lastDayInOps` is its pickup deadline: the last day itself.
