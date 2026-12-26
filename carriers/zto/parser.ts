@@ -3,7 +3,8 @@ import { isZtoTrackingNumber } from '../../core/detection/zto.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { roundCourierFields, sinceLastRound } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { shownZtoText, type ShownZtoText } from './relayed.js';
@@ -19,6 +20,8 @@ export function normalizeZtoNumber(raw: string): string {
   if (!isZtoTrackingNumber(number)) throw new InvalidInputError(PROVIDER, 'ZTO requires a domestic waybill');
   return number;
 }
+
+const FOR_RECIPIENT: ReadonlySet<string> = new Set<Stage>(['out_for_delivery', 'ready_for_pickup', 'delivered']);
 
 function text(value: unknown, max: number): string {
   if (value === null || value === undefined) return '';
@@ -73,8 +76,13 @@ export function parseZto(payload: unknown, raw: string, chinese = false): Carrie
     return event;
   });
   events.sort((a, b) => b.time!.localeCompare(a.time!));
+  // 已退回 starts the way back. The scans after it are the return, whose signature is the sender's, unless a branch other than
+  // the one that took the parcel in has it for the recipient.
+  const tookIn = [...events].reverse().find((event) => event.provider_code === 'RECEIVED')?.location;
+  readAnnouncedReturn(events, { starts: (event) => event.provider_code === 'RETURNED',
+    toRecipient: (event) => Boolean(tookIn && event.location && event.location !== tookIn) && FOR_RECIPIENT.has(event.stage ?? '') });
   const newest = events[0]!;
-  const current = ztoStage(newest.provider_code ?? '', newest.description!);
+  const current = newest.stage ? { stage: newest.stage as Stage, source: newest.stage_source! } : null;
   // A parcel that moves on or goes out again leaves its point, and a signature before that is an earlier leg's.
   // The newest sentence since then at a stage that names someone or a point.
   const told = (stage: string, key: 'signedBy' | 'pickupPoint') => sinceLastRound(events).filter((event) => event.stage === stage)

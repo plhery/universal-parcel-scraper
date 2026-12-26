@@ -75,6 +75,30 @@ describe('ZTO', () => {
     expect(later).toMatchObject({ current_stage: 'delivered' });
     expect(later).not.toHaveProperty('signed_by');
   });
+  it('reads the scans after a return as the way back, whose signature at the first branch is the sender\'s', () => {
+    const scans = (...rows: [code: string, label: string, place: string, sentence?: string][]) => {
+      const told = found();
+      told.result.items[0]!.traces = rows.map(([traceTypeCode, traceTypeDesc, traceSiteName, traceDescText = 'PRIVATE'], hour) => ({
+        traceTime: Date.UTC(2031, 3, 17, hour), traceTypeCode, traceTypeDesc, traceSiteName, traceDescText })).reverse();
+      return parseZto(told, number);
+    };
+    const out: [string, string, string][] = [['RECEIVED', '已揽收', 'First branch'], ['TRANSITING', '运输中', 'Example hub'], ['RETURNED', '已退回', 'Example hub']];
+    const stages = (result: ReturnType<typeof scans>) => result.events!.map((event) => [event.stage, event.return_state]);
+    const under = ['exception', 'under_way'];
+    const back = scans(...out, ['TRANSITING', '运输中', 'Example hub'], ['TRANSITING', '运输中', 'First hub']);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(stages(back).slice(0, 3)).toEqual([under, under, ['exception', undefined]]);
+    const home = scans(...out, ['TRANSITING', '运输中', 'First hub'], ['DISPATCHING', '派件中', 'First branch'], ['SIGNED', '已签收', 'First branch', '您的快件已送达。签收人：示例寄件人']);
+    expect(home).toMatchObject({ current_stage: 'returned' });
+    expect(home).not.toHaveProperty('signed_by');
+    expect(stages(home).slice(0, 3)).toEqual([['returned', undefined], under, under]);
+    // Another branch's round and signature are the recipient's, at once or after a hub.
+    for (const way of [[], [['TRANSITING', '运输中', 'First hub']]] as [string, string, string][][]) {
+      const again = scans(...out, ...way, ['DISPATCHING', '派件中', 'Last branch'], ['SIGNED', '已签收', 'Last branch']);
+      expect(again).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+      expect(stages(again).slice(0, 2)).toEqual([['delivered', undefined], ['out_for_delivery', undefined]]);
+    }
+  });
   it('preserves epoch clocks and allows provider completion', () => {
     const result = parseZto(found(), number);
     expect(result).toMatchObject({ current_stage: 'delivered', history_truncated: true,

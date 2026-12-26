@@ -31,6 +31,8 @@ The signer and the station end once the parcel moves on or goes out again.
 A signature whose sentence says that a transit warehouse puts a new waybill on the parcel and sends it
 on ("将由中转仓换单发往目的地") is in transit under that wording: ZTO's part is over, the parcel's trip is not.
 A warehouse that signs without that clause is the parcel's address, and the parcel is delivered there.
+A parcel sent back (`已退回`) is on its way to the sender from there, and signed for at the branch that
+took it in it is returned; a round, a wait or a signature at another branch is the recipient's again.
 A parcel from abroad opens with its forwarder's rows, which have a time and a sentence but no type,
 label or site: the sentence is the scan, at the country its brackets open with.
 
