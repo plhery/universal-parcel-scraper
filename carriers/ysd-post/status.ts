@@ -25,14 +25,13 @@ export function ysdPostStage(_code: string | null, wording: string): Stage | und
     ?? straightshipMappedStage(wording);
 }
 
-// YanWen's row naming the last-mile carrier's number for the parcel, after its own site and telephone, hours after the
-// origin facility's arrival: "YWE/ WWW.YANWENEXPRESS.COM , TEL:… / LAST MILE TRACKING NUMBER:…".
-// iMile words the same record after its own site's tracking page: "IMILE/ HTTPS://WWW.IMILE.COM/… , TEL:… / LAST MILE TRACKING NUMBER:…",
-// and SpeedX after its site, for a parcel to the United States: "SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:… / LAST MILE TRACKING NUMBER:…".
-const PARTNER_NUMBER = /^(?:ywe\/ www\.yanwenexpress\.com|imile\/ https:\/\/www\.imile\.com\/[a-z0-9/._-]{0,100}|speedx\(us\)\/ https:\/\/speedx\.io) , tel:[^/]{1,30}\/ last mile tracking number: ?([a-z0-9]{6,40})$/i;
+// A partner's row naming the last-mile carrier's number for the parcel, after the partner's own site and telephone, hours
+// after the origin facility's arrival, whichever partner it is: "YWE/ WWW.YANWENEXPRESS.COM , TEL:… / LAST MILE TRACKING
+// NUMBER:…", "SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:… / LAST MILE TRACKING NUMBER:…".
+const PARTNER_NUMBER = /^[^/]{2,40}\/ (?:https?:\/\/|www\.)[^\s,]{3,120} , tel:[^/]{1,30}\/ last mile tracking number: ?([a-z0-9]{6,40})$/i;
 // The line's own record names no carrier.
 const LINE_NUMBER = /^last mile, tracking number ?[a-z0-9]{6,40}$/;
-const LAST_MILE_NUMBER_NOTE = "YanWen's, iMile's, SpeedX's or the line's own record of the last-mile carrier's number for the parcel: data, not a movement, so the "
+const LAST_MILE_NUMBER_NOTE = "A partner's or the line's own record of the last-mile carrier's number for the parcel: data, not a movement, so the "
   + 'parcel keeps the stage of the scan before it.';
 
 /** Whether a row, by its `normalizeStatusWording` wording, is a record that keeps the stage of the scan before it. */

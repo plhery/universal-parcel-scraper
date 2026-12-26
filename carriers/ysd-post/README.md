@@ -40,10 +40,10 @@ reads as [GZYL's README](../gzyl/README.md) describes. The site's own tracking b
   own rule claims whole, so the result names the carrier with it. On the line to Germany it is
   iMile's, in a layout other carriers share, so the result names iMile only on a record with one of
   iMile's rows. The Canadian network is not named.
-- YanWen, iMile and SpeedX write the last-mile number after their own site and telephone. Such a
-  row reads "Last mile, tracking number …", as the line's own does, and keeps the stage of the
-  scan before it. [identity.ts](identity.ts) matches it to a row stored with the site and
-  telephone.
+- A partner such as YanWen, iMile or SpeedX writes the last-mile number after its own site and
+  telephone. Such a row reads "Last mile, tracking number …" for any partner, as the line's own
+  does, and keeps the stage of the scan before it. [identity.ts](identity.ts) matches it to a row
+  stored with the site and telephone.
 - [status.ts](status.ts) maps the line's own English rows and the Canadian network's, such as
   "Out of Delivery". Straightship's rows, town and province in brackets included, go through
   [Straightship's map](../straightship/status.ts), except its record of the shipper's data and

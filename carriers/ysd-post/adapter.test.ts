@@ -118,7 +118,9 @@ describe('YSD Post tracking adapter', () => {
   it('shows a partner’s record of the last-mile number in the line’s own words, without its site and telephone', () => {
     const records = [['YWE/ WWW.YANWENEXPRESS.COM , TEL:+1 (000) 000-0000 / LAST MILE TRACKING NUMBER:YWE000000001', 'YWE000000001'],
       ['IMILE/ HTTPS://WWW.IMILE.COM/CN-ZH/EXAMPLE/TRACKING , TEL:+00 000000000 / LAST MILE TRACKING NUMBER:3000000000001', '3000000000001'],
-      ['SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:+0-000-000-0000 / LAST MILE TRACKING NUMBER:SPXABC000000000001', 'SPXABC000000000001']] as const;
+      ['SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:+0-000-000-0000 / LAST MILE TRACKING NUMBER:SPXABC000000000001', 'SPXABC000000000001'],
+      // A partner no row has named yet.
+      ['EXAMPLE POST(CA)/ WWW.EXAMPLE.COM/TRACK?LANG=EN , TEL:000 / LAST MILE TRACKING NUMBER:EXA000000001', 'EXA000000001']] as const;
     for (const [content, number] of records) {
       const payload = fixture('track');
       const record = payload[0].data[0];
@@ -217,15 +219,17 @@ describe('YSD Post tracking adapter', () => {
       ['Delivery Not Completed', 'failed_attempt'], ['Package is being returned to shipper', 'exception']] as const) {
       expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
-    // YanWen's, iMile's and SpeedX's records of the last-mile number keep the stage of the scan before them, whatever number they name.
+    // A partner's record of the last-mile number keeps the stage of the scan before it, whatever partner and number it names.
     for (const record of ['YWE/ WWW.YANWENEXPRESS.COM , TEL:+1 (000) 000-/ LAST MILE TRACKING NUMBER:YWE000000000',
       'IMILE/ HTTPS://WWW.IMILE.COM/CN-ZH/EXAMPLE/TRACKING , TEL:+00 000000000/ LAST MILE TRACKING NUMBER:6000000000000',
-      'SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:+0-000-000-/ LAST MILE TRACKING NUMBER:SPXEX000000000', 'Last mile, tracking number 000000000000']) {
+      'SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:+0-000-000-/ LAST MILE TRACKING NUMBER:SPXEX000000000',
+      'EXAMPLE POST/ HTTP://EXAMPLE.COM , TEL:000/ LAST MILE TRACKING NUMBER:EXA000000001', 'Last mile, tracking number 000000000000']) {
       expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description: record }), record)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
       expect(YSD_POST.notice?.(null, normalizeStatusWording(record)), record).toBe(true);
     }
     expect(YSD_POST.notice?.(null, normalizeStatusWording('IMILE/ HTTPS://WWW.IMILE.COM/CN-ZH/EXAMPLE , TEL:+00 0/ DELIVERED'))).toBe(false);
+    expect(YSD_POST.notice?.(null, normalizeStatusWording('Delivered/ last mile tracking number:EXA000000001'))).toBe(false);
     expect(YSD_POST.notice?.(null, normalizeStatusWording('Shipping Order Created.'))).toBe(false);
   });
 
