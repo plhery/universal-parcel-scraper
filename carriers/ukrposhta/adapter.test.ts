@@ -233,7 +233,7 @@ describe('Ukrposhta status API projection', () => {
     expect(result.events!.map(event => [event.description, event.location, event.stage])).toEqual([
       ['Return: Departed from the Logistics Center (Wrong address)', 'Example facility, EXAMPLE COUNTRY', 'exception'],
       ['Returned to Sender (Due to Recipient\'s Refusal)', 'Example facility, UKRAINE', 'exception'],
-      ['Created online. Waiting acceptance', 'Example facility, UKRAINE, 01001', 'registered'],
+      ['Created online. Waiting acceptance', 'Example facility, 01001, UKRAINE', 'registered'],
     ]);
     expect(result.last_status_text).toBe('Return: Departed from the Logistics Center (Wrong address)');
     // A return goes elsewhere than the portal's destination.

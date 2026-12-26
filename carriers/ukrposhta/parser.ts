@@ -172,7 +172,7 @@ function project(rows: ScanRow[], number: string): CarrierResult {
     const postcode = officeOf(row) ? row.postcode : '';
     events[index] = {
       description: wordingOf(row), provider_code: row.code,
-      ...(placed ? { location: [site, row.country, postcode].filter(Boolean).join(', ') } : {}),
+      ...(placed ? { location: [site, postcode, row.country].filter(Boolean).join(', ') } : {}),
       ...(time ? { time, ...(sender ? { time_zone: sender, time_zone_basis: 'carrier' } : {}) }
         : local ? { local_time: local } : row.date ? { provider_time_text: row.date } : {}),
       ...(classified ? { stage: classified.stage } : {}), ...(returnLeg ? { provider_leg: 'return' } : {}),

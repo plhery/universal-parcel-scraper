@@ -51,7 +51,7 @@ country, are dated on that country's clock when it keeps one, and name no place:
 post can handle the parcel elsewhere, as Omniva does in Budapest. The status
 API names an office of exchange, and an airport or another post's scan abroad,
 `TERMINAL`; that is a kind of facility, so the place is the row's country. A post
-office in Ukraine ends with its postcode. The reason a row gives for its scan stands
+office in Ukraine has its postcode before the country. The reason a row gives for its scan stands
 in brackets after the scan's words, unless they already say it. The portal also
 names the town a parcel goes to, which is the receiver's address; a return names
 none. Its `RDDDATE` may be an expected day: the page does not show it, so a parcel on its way names it as
