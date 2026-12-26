@@ -55,8 +55,11 @@ dictionary, `minu.omniva.ee/api/dictionary/TASK_EVENT_REASON_CODE/en`, has it. T
 address at a scan, internal workstation codes and the other parameters, such as the notification
 channel, are not read. The street and postcode a courier item is delivered to, its chosen delivery
 location or else the address of the courier's visit, are read as the recipient's address. The pickup point is the parcel machine or post office an item waits at, or was collected
-from, else the recipient's chosen one while it waits. A reply without scans is read from the item's
-state as a summary.
+from, else the recipient's chosen one while it waits. While it waits, its street and town come from
+Omniva's public list of its parcel machines and post offices, `www.omniva.ee/locations.json`, by the
+site's postcode, which no two of them share, and the first word of its name. The list is kept for a
+day, recognition does not read it, and without it the point keeps its name and postcode. A reply
+without scans is read from the item's state as a summary.
 
 ## Limitations
 

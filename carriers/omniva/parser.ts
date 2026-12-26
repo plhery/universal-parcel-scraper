@@ -86,6 +86,32 @@ function placeOf(value: unknown): Place | null {
 /** The site an item waits at: its name, then its postcode. */
 const pointOf = (place: Place | null | undefined) => place ? [place.name, place.zip].filter(Boolean).join('\n') : '';
 
+/** The addresses in Omniva's public list of its parcel machines and post offices, by postcode, which no two of them share. */
+export function parseOmnivaPoints(payload: unknown): Map<string, { word: string; address: string }> {
+  if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, 'Omniva returned an unusable list of points');
+  const points = new Map<string, { word: string; address: string }>();
+  for (const row of payload.slice(0, 10_000)) {
+    if (!isRecord(row)) continue;
+    const [zip, name, county, parish, place, street, house, number, flat] = ['ZIP', 'NAME', 'A1_NAME', 'A2_NAME', 'A3_NAME', 'A5_NAME', 'A6_NAME',
+      'A7_NAME', 'A8_NAME'].map(field => clean(row[field], 160));
+    // Estonia's list gives a town's district where the others give the town.
+    const town = place && !/\blinnaosa$/.test(place) ? place : parish || place || county;
+    if (!zip || !name || !town) continue;
+    const line = street ? [street, [number, flat].filter(Boolean).join('-')].filter(Boolean).join(' ') : house;
+    points.set(zip, { word: firstWord(name), address: [line, `${zip} ${town}`].filter(Boolean).join('\n') });
+  }
+  return points;
+}
+
+const firstWord = (name: string) => (name.split(/\s/, 1)[0] ?? '').toLowerCase();
+
+/** The site an item waits at with its street and town, when the list's entry for its postcode carries its name, whose last words each language has its own way. */
+export function omnivaPointAddress(points: ReturnType<typeof parseOmnivaPoints>, point: string): string | null {
+  const [name = '', zip = ''] = point.split('\n');
+  const listed = points.get(zip);
+  return listed && listed.word === firstWord(name) ? `${name}\n${listed.address}` : null;
+}
+
 interface Scan {
   readonly event: CarrierEvent; readonly at: number; readonly code: string; readonly place: Place | null; readonly index: number;
   /** The customer's address the scan was made at. */

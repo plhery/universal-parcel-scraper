@@ -185,6 +185,32 @@ describe('Omniva tracking adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('gives the site an item waits at its street from the public list of points, and stands without it', async () => {
+    const waiting = JSON.stringify(edited('collected', payload => { payload.events = []; payload.currentStateCode = 'READY_FOR_PICKUP'; }));
+    const row = (values: Record<string, string>) => ({ ZIP: '10001', NAME: 'Example Centre pakiautomaat', A1_NAME: 'Näidis maakond',
+      A2_NAME: 'Näidislinn', A3_NAME: '', A5_NAME: 'Näidise tn', A6_NAME: '', A7_NAME: '12', A8_NAME: '', ...values });
+    const served = (list: () => Response) => vi.fn<typeof fetch>(async url => String(url) === 'https://www.omniva.ee/locations.json' ? list() : reply(waiting));
+    const listing = (...values: Record<string, string>[]) => served(() => reply(JSON.stringify(values.map(row))));
+    const fetcher = listing({ ZIP: '10002', A7_NAME: '14' }, {});
+    const instance = carrier(fetcher);
+    await expect(instance.track({ number: COLLECTED })).resolves
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Centre parcel machine\nNäidise tn 12\n10001 Näidislinn' });
+    // The list is in hand for the next check, and recognition does not need it.
+    await instance.track({ number: COLLECTED });
+    await instance.recognize!(COLLECTED);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    for (const [values, address] of [
+      [{ A3_NAME: 'Näidise linnaosa' }, 'Näidise tn 12\n10001 Näidislinn'], [{ A3_NAME: 'Näidisküla', A8_NAME: '3' }, 'Näidise tn 12-3\n10001 Näidisküla'],
+      [{ A5_NAME: '', A6_NAME: 'Näidise kauplus', A7_NAME: '' }, 'Näidise kauplus\n10001 Näidislinn'], [{ A5_NAME: '', A7_NAME: '', A2_NAME: '' }, '10001 Näidis maakond'],
+    ] as const) {
+      await expect(carrier(listing(values)).track({ number: COLLECTED })).resolves.toMatchObject({ pickup_point: `Example Centre parcel machine\n${address}` });
+    }
+    // Another site's postcode, another name at it, and a list that is down or no list leave the site as the reply names it.
+    for (const other of [listing({ ZIP: '10002' }), listing({ NAME: 'Other Centre pakiautomaat' }), served(() => reply('', 503)), served(() => reply('{}'))]) {
+      await expect(carrier(other).track({ number: COLLECTED })).resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Centre parcel machine\n10001' });
+    }
+  });
+
   it('keeps new and uncertain codes visible without a stage, and falls back to the item’s state', () => {
     const result = parseOmniva(edited('customs', payload => {
       payload.events.push({ eventCode: 'TRT_SHIPMENT_EDF', eventName: 'Shipment is on hold at the delivery depot', eventDate: '2026-03-06T08:00:00Z' },

@@ -3,20 +3,43 @@ import { ChallengeError, SchemaError, TransportError, UpstreamHttpError } from '
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { normalizeOmnivaNumber, OMNIVA_MAX_BYTES, parseOmniva, PROVIDER } from './parser.js';
+import { normalizeOmnivaNumber, OMNIVA_MAX_BYTES, omnivaPointAddress, parseOmniva, parseOmnivaPoints, PROVIDER } from './parser.js';
 
 // The guest lookup of Omniva's app. The web trackers' own API wants a
 // Turnstile token; this one answers without a key, cookie or token.
 export const OMNIVA_ENDPOINT = 'https://mobile-be.omniva.ee/api/v2/shipment/trackSingleShipment/';
+// Omniva's public list of its parcel machines and post offices, about 900 kB.
+export const OMNIVA_POINTS = 'https://www.omniva.ee/locations.json';
+const POINTS_MAX_BYTES = 4_000_000;
+const BUDGET_MS = 15_000;
 // A Cloudflare challenge, or the application gateway's own 403 page.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|403 Forbidden)|cf-chl-|challenge-platform|cf-turnstile|Application-Gateway/i;
 
 export class OmnivaTracker {
+  private readonly points = new PointDirectory(async ({ signal, timeoutMs }) => {
+    const { bytes } = await fetchBounded(OMNIVA_POINTS, { signal,
+      headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } },
+    { provider: PROVIDER, timeoutMs, maxBytes: POINTS_MAX_BYTES, fetcher: this.options.fetcher });
+    return parseOmnivaPoints(parseJsonBytes(bytes, PROVIDER));
+  });
+
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const budgetMs = context.budgetMs ?? BUDGET_MS;
+    const startedAt = performance.now();
+    const result = await this.history(raw, { ...context, budgetMs });
+    return withPointAddress(result, { leftMs: budgetMs - (performance.now() - startedAt), signal: context.signal }, async (point, request) => {
+      const points = await this.points.read(request);
+      return points ? omnivaPointAddress(points, point) : null;
+    });
+  }
+
+  /** The item's own answer, without the list of points. */
+  async history(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeOmnivaNumber(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       let bytes: Uint8Array;
@@ -41,7 +64,7 @@ export class OmnivaTracker {
     };
     // A request that fails to reach Omniva, or hangs, gets one more try: the
     // first gets half of the budget, so the retry fits in the rest.
-    return runSteps({ carrier: 'omniva', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    return runSteps({ carrier: 'omniva', budgetMs: context.budgetMs ?? BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
@@ -54,7 +77,7 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'omniva', recordsSteps: true, steps: ['direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.history(number, context),
       () => accepted(() => normalizeOmnivaNumber(number))),
   };
 };
