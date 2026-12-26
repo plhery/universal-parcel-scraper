@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -5,7 +6,7 @@ import { HANDOVER_WORDS } from '../../core/status/handover.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { pantosStage } from './status.js';
+import { pantosStage, pantosWording } from './status.js';
 
 export const PROVIDER = 'LX Pantos';
 export const PANTOS_MAX_BYTES = 256_000;
@@ -17,6 +18,8 @@ export const PANTOS_DETAIL_URL = `${ACTION}.retreiveTrackingListDtl`;
 export const PANTOS_PAGE = 'https://www.epantos.com/ecp/web/pr/dt/popup/dlvChaseInqPopup.do?locale=en';
 const CHALLENGE_PAGE = /<title>\s*(?:Just a moment|Attention Required)|_cf_chl_opt|captcha|access denied|request rejected/i;
 const CLOCK = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/;
+// "Label Created", which no scan comes before.
+const LABEL = 'CRT';
 // "Destination Out for delivery": the parcel leaves for the courier that delivers it, whose round comes a day or more later.
 const HANDED_OVER = 'FST';
 const MAX_ROWS = 30;
@@ -98,6 +101,16 @@ export function pantosDetailRequest(shipment: PantosShipment): Record<string, st
   };
 }
 
+/** The newest scan, which the search gives with the shipment, as the history writes it; none when its code or clock is unreadable. */
+function newestScan({ hblNo, row }: PantosShipment): Record<string, unknown>[] {
+  const code = text(row.evntCd, 12), wording = pantosWording(code);
+  const at = DateTime.fromFormat(text(row.currEvntDt), 'LLL d, yyyy HH:mm', { zone: 'UTC', locale: 'en-US' });
+  return wording && at.isValid ? [{ hblNo, evntCd: code, evntDesc: wording, eventDt: at.toFormat('yyyyMMddHHmm'), evntLocNm: row.engLocNm }] : [];
+}
+
+/** Whether the search tells the whole history: the parcel has a label and no other scan. */
+export const pantosLabelOnly = (shipment: PantosShipment): boolean => shipment.row.evntCd === LABEL && newestScan(shipment).length > 0;
+
 /** A `YYYYMMDDHHMM` clock as a wall clock. */
 function clock(value: unknown): string {
   const match = typeof value === 'string' ? CLOCK.exec(value) : null;
@@ -112,11 +125,12 @@ interface Scan { index: number; event: CarrierEvent & { local_time: string }; cl
 
 /**
  * The shipment's scans, each on the wall clock of the country it names, newest first. The search's
- * row gives the recipient's romanized name, the destination and the courier that delivers it.
+ * row gives the recipient's romanized name, the destination and the courier that delivers it, and
+ * its newest scan stands in for a history without any.
  */
 export function parsePantos(shipment: PantosShipment, detail: unknown): CarrierResult {
   if (!Array.isArray(detail) || detail.length > MAX_SCANS) throw unreadable('history');
-  const scans: Scan[] = detail.map((row, index) => {
+  const scans: Scan[] = (detail.length ? detail : newestScan(shipment)).map((row: unknown, index) => {
     if (!isRecord(row)) throw unreadable('scan');
     if (text(row.hblNo) !== shipment.hblNo) throw new SchemaError(PROVIDER, `${PROVIDER} answered for another number`);
     const code = text(row.evntCd, 12);

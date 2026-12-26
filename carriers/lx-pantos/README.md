@@ -10,6 +10,10 @@ login. It posts the number to `/eCommerce/action/portal.TrackingPopup.retreiveTr
 the shipment the number names, then posts that shipment's house bill, master bill and business type
 to `retreiveTrackingListDtl` for its scans.
 
+The search already gives a shipment's newest scan. When that is "Label Created", nothing came before
+it, so the adapter reads the parcel from the search alone: the tracker can take the whole deadline to
+answer that such a parcel's history is empty. Any other empty history is read as that newest scan too.
+
 The scans carry the wall clock of the country they name, without a zone, so they stay local clocks.
 The search's row adds the recipient's romanized name, the destination country and the Korean courier
 that delivers the parcel. That courier and its number are handed on only when the courier's own rules

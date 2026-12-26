@@ -5,7 +5,7 @@ import { ChallengeError, InvalidInputError, NotFoundError, SchemaError } from '.
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { evriStatus } from './status.js';
+import { asksForDuties, evriStatus } from './status.js';
 
 export const PROVIDER = 'Evri International';
 
@@ -162,7 +162,8 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
     seen.add(key);
     const status = evriStatus(description);
     const note = courierComment(comment, description, status?.stage);
-    events.push({ local_time: time, description: note ? `${description} (${note})` : description, ...(location ? { location } : {}), ...(status ? { stage: status.stage } : {}) });
+    events.push({ local_time: time, description: note ? `${description} (${note})` : description, ...(location ? { location } : {}), ...(status ? { stage: status.stage } : {}),
+      ...(asksForDuties(description) ? { recipient_action: 'duties' as const } : {}) });
   }
   // Already newest-first on the portal. Do not sort local clocks across legs.
   const latest = events[0]!;

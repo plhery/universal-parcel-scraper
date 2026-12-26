@@ -21,6 +21,16 @@ it('reads export clearance complete as transit', () => {
 });
 
 describe('Evri International parser', () => {
+  it('asks the recipient for the duties Evri waits for, until they are paid', () => {
+    const waiting = parse(html.replace('<td>Customs cleared</td>', '<td>Payment Reminder</td>').replace('<td>In customs</td>', '<td>Payment Requested</td>'), NUMBER);
+    for (const [index, description] of [[2, 'Payment Reminder'], [3, 'Payment Requested']] as const) {
+      expect(waiting.events![index]).toMatchObject({ description, stage: 'customs', recipient_action: 'duties' });
+    }
+    const paid = parse(html.replace('<td>Customs cleared</td>', '<td>Payment Receipt</td>'), NUMBER);
+    expect(paid.events![2]).toMatchObject({ description: 'Payment Receipt', stage: 'in_transit' });
+    expect(paid.events!.some((event) => event.recipient_action)).toBe(false);
+  });
+
   it('binds the shipment identity independently of the partner-alias form field', () => {
     const result = parse(html, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',

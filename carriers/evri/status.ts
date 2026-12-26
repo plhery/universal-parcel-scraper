@@ -14,6 +14,7 @@ const STATUSES: Record<string, ClassifiedStatus> = {
   'in customs': { status: 'in_transit', stage: 'customs' },
   // The recipient's duty asked for before the parcel leaves ("Payment requested at LHR"), then paid ("Duty paid at LHR").
   'payment requested': { status: 'in_transit', stage: 'customs' },
+  'payment reminder': { status: 'in_transit', stage: 'customs' },
   'payment receipt': { status: 'in_transit', stage: 'in_transit' },
   'customs cleared': { status: 'in_transit', stage: 'in_transit' },
   'export customs clearance complete': { status: 'in_transit', stage: 'in_transit' },
@@ -39,6 +40,9 @@ export function evriStatus(wording: string): ClassifiedStatus | undefined {
   const key = wording.trim().toLowerCase();
   return Object.hasOwn(STATUSES, key) ? STATUSES[key] : undefined;
 }
+
+/** Whether a scan asks the recipient for the import duties, which Evri collects before the parcel leaves. */
+export const asksForDuties = (wording: string): boolean => /^payment (?:requested|reminder)$/i.test(wording.trim());
 
 /** What the map says about one scan: Evri's labels carry no code, and the courier's comment can follow in brackets. */
 export const statusMap: CarrierStatusMap = {

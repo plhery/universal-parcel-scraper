@@ -4,7 +4,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { normalizePantosNumber, PANTOS_DETAIL_URL, PANTOS_LIST_URL, PANTOS_MAX_BYTES, PANTOS_PAGE, pantosBody, pantosDetailRequest,
-  pantosShipment, parsePantos, PROVIDER } from './parser.js';
+  pantosLabelOnly, pantosShipment, parsePantos, PROVIDER } from './parser.js';
 
 export class PantosTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
@@ -27,7 +27,8 @@ export class PantosTracker {
         return pantosBody(decodeText(bytes));
       };
       const shipment = pantosShipment(await post(PANTOS_LIST_URL, { quickNo: number, locale: 'en' }), number);
-      return parsePantos(shipment, await post(PANTOS_DETAIL_URL, pantosDetailRequest(shipment)));
+      // For a parcel with a label alone the history can take the whole deadline to come back empty.
+      return parsePantos(shipment, pantosLabelOnly(shipment) ? [] : await post(PANTOS_DETAIL_URL, pantosDetailRequest(shipment)));
     } }]);
   }
 }

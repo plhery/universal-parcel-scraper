@@ -132,8 +132,28 @@ describe('LX Pantos tracker', () => {
     expect(() => pantosShipment(listed(), 'PJP000000001')).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('reads a listed shipment without scans as listed without history', () => {
-    expect(() => parsePantos(shipment(), [])).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+  it('reads a parcel with a label alone from the search, without asking for its history', async () => {
+    const list = fixture('list.json');
+    Object.assign(list.body.list[0], { evntCd: 'CRT', currEvntCont1: undefined, currEvntDt: 'Apr 07, 2026 09:05' });
+    const fetcher = replying(list);
+    const result = await new PantosTracker({ fetcher }).fetch(NUMBER);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Label Created', last_update_local: '2026-04-07T09:05:00',
+      destination_country: 'KR' });
+    expect(result.events).toEqual([{ local_time: '2026-04-07T09:05:00', description: 'Label Created', provider_code: 'CRT',
+      location: 'KOREA, REPUBLIC OF', stage: 'registered', stage_source: 'carrier_map' }]);
+  });
+
+  it('gives the search\'s newest scan, as the history writes it, for a history without any', () => {
+    expect(parsePantos(shipment(), []).events).toEqual([parsePantos(shipment(), scans()).events![0]]);
+  });
+
+  it('reads a listed shipment without a readable scan as listed without history', () => {
+    for (const newest of [{ evntCd: 'NEW' }, { currEvntDt: 'soon' }, { evntCd: undefined }]) {
+      const list = listed();
+      Object.assign(list.list[0], newest);
+      expect(() => parsePantos(pantosShipment(list, NUMBER), []), JSON.stringify(newest)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+    }
   });
 
   it('rejects scans for another shipment or with unreadable clocks', () => {
