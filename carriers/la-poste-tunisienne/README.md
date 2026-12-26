@@ -37,8 +37,9 @@ keep no stage.
 
 The tracking host requires Tunisian egress: from elsewhere the connection times out. Consumers
 outside Tunisia supply an appropriately routed `fetcher` through the adapter environment; proxy
-credentials stay with the consumer. A request on such a route can take most of twenty seconds,
-so the default budget is thirty.
+credentials stay with the consumer. The host holds each new connection for some sixteen seconds
+before its first answer and then serves every page on that connection at once, so the default budget
+is thirty seconds. A recognition budget shorter than the wait never gets an answer.
 
 ## Numbers
 
