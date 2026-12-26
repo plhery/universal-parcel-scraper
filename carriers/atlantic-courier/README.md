@@ -42,7 +42,8 @@ scans its tracker relays. Tracked through the lookup its tracking page makes.
 ## Limitations
 
 - No estimate, weight, service, origin, sender or proof of delivery. A partner's relayed
-  `Estimated delivery` line stays a row without a stage.
+  `Estimated delivery` line, and the departure, arrival, connection or clearance either only
+  expects, stay rows without a stage.
 - A number reaches the adapter when it is filed under Atlantic or opened from its link: no rule
   claims its numbers, so preflight does not ask it.
 

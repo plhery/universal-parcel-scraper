@@ -57,7 +57,7 @@ describe('Atlantic International Express tracking adapter', () => {
       ['2026-10-07T17:44:00', 'Sample Gateway', 'In Transit to Destination', 'in_transit'],
       ['2026-10-07T17:41:00', 'Sample Gateway', 'Released From Customs', 'in_transit'],
       ['2026-10-07T09:00:00', 'NEW ZEALAND : NZ', 'UNDER CUSTOM PROCESS', 'customs'],
-      ['2026-10-05T11:49:00', 'Sample Gateway', 'Expected Flight Arrival', 'in_transit'],
+      ['2026-10-05T11:49:00', 'Sample Gateway', 'Expected Flight Arrival', null],
       ['2026-10-03T20:21:00+05:30', 'Mumbai', 'Shipment Finalised', 'in_transit'],
       ['2026-10-03T17:20:00+05:30', 'MUMBAI', 'HANDED OVER TO AIRLINE', 'in_transit'],
       ['2026-10-03T16:40:00+05:30', 'MUMBAI', 'ARRIVED AT EXPORT TERMINAL', 'in_transit'],
@@ -80,12 +80,12 @@ describe('Atlantic International Express tracking adapter', () => {
 
   it('follows the newest staged scan of a shipment held in India, and stages Atlantic’s first receipt as its acceptance', () => {
     const result = parseAtlanticCourier(page('in-transit'), NUMBER);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map',
       last_status_text: 'EXPECTED DEPARTURE 17/10/2026', last_update: null, last_update_local: '2026-10-16T11:20:00',
       destination_country: 'SE' });
     expect(rows(result)).toEqual([
       // Delhi alone could be Canada’s or the United States’, so it keeps its wall clock.
-      ['2026-10-16T11:20:00', 'DELHI', 'EXPECTED DEPARTURE 17/10/2026', 'in_transit'],
+      ['2026-10-16T11:20:00', 'DELHI', 'EXPECTED DEPARTURE 17/10/2026', null],
       ['2026-10-14T18:05:00', 'DELHI', 'SHIPMENT OFFLOA D BY DELHI CUSTOM', 'customs'],
       ['2026-10-13T14:45:00', 'DELHI', 'This shipment has been hold up due to medicine paperwork', 'exception'],
       ['2026-10-12T09:30:00', 'DELHI', 'UNDER CUSTOM PROCESS', 'customs'],
@@ -307,6 +307,9 @@ describe('Atlantic International Express status vocabulary', () => {
     expect(statusMap.stage('7', 'proof of delivery')).toBeUndefined();
     for (const wording of ['constructor', 'toString', 'Released From Customs', 'SHIPMENT SENT TO ']) {
       expect(statusMap.stage(null, wording.toLowerCase()), wording).toBeUndefined();
+    }
+    for (const description of ['EXPECTED DEPARTURE 17/10/2026', 'Expected Arrival 31.07.2026', 'EXPECTED CUSTOM CLEARANCE TODAY', 'Expected Flight Arrival']) {
+      expect(statusMapAnswer({ carrier: 'atlantic-courier', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     }
     expect(statusMapAnswer({ carrier: 'atlantic-courier', description: 'Atlantic Label Created' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });

@@ -18,7 +18,6 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment finalised', 'in_transit'],
   ['sent to destination', 'in_transit'],
   ['awaiting connection', 'in_transit'],
-  ['expected connection today', 'in_transit'],
   ['under custom process', 'customs'],
   ['shipment hold as per shipper', 'exception'],
   ['hold for payment', 'exception'],
@@ -31,6 +30,9 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^shipment offloa ?d(?:ed)? by .*\bcustoms?$/, 'customs'],
   [/^this shipment has been hold up\b/, 'exception'],
 ];
+// The departure, arrival, connection or clearance Atlantic or its partner expects, with its day or "TODAY": still to come.
+const FORECAST = /^expected (?:departure|(?:flight )?arrival|connection|customs? clearance)\b/;
+const FORECAST_NOTE = 'The departure, arrival, connection or clearance expected: a forecast, so it keeps the stage of the scan before it.';
 // Atlantic's receipt of the shipment, at the branch that books it and again at each hub.
 const RECEIPT = 'shipment received';
 
@@ -52,6 +54,7 @@ export function isAtlanticCourierReceipt(wording: string): boolean {
 export function atlanticCourierStage(wording: string): ClassifiedWording | null {
   const mapped = atlanticCourierMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (FORECAST.test(normalizeStatusWording(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -64,4 +67,5 @@ export function atlanticCourierStage(wording: string): ClassifiedWording | null 
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : atlanticCourierMappedStage(wording)),
   gaps: [],
+  gapNote: (_code, wording) => (FORECAST.test(wording) ? FORECAST_NOTE : undefined),
 };
