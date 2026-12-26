@@ -16,7 +16,8 @@ user agent. The search result's indexes must select exactly one matching package
 Ambiguous matches remain inconclusive. Purolator answers NOT FOUND both for numbers it never
 issued and for PINs whose history it no longer keeps, so that reply stays inconclusive with the
 reason `portal_not_found`, which tells it from an outage. AWS WAF can require an image
-challenge; that failure is reported for routing fallback.
+challenge; that failure is reported for routing fallback. It asks for one the more a parcel is looked up, and rarely
+again an hour later. So the catalog asks for a parcel at most every three hours, and an hour after a failure.
 
 ## Notes
 

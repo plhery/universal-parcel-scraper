@@ -21,6 +21,10 @@
     "localClocks": true,
     "recognition": {
       "rank": 560
+    },
+    "refresh": {
+      "minMinutes": 180,
+      "afterFailureMinutes": 60
     }
   },
   "capabilities": [

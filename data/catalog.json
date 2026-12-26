@@ -4440,6 +4440,10 @@
       "mode": "automatic",
       "adapter": "purolator",
       "recognitionRank": 560,
+      "refresh": {
+        "minMinutes": 180,
+        "afterFailureMinutes": 60
+      },
       "localClocks": true
     },
     "canaryUrl": "https://www.purolator.com/en/shipping/tracker",
