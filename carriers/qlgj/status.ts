@@ -1,5 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
+import { TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -12,17 +13,18 @@ const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is |expected fligh
 const FLIGHT_DATE = /^(expected flight date is )\d{1,2}-\d{1,2}\.?$/;
 // The airport's receipt names the day its flight leaves, in both halves: "快件抵达机场，预计16号航班飞（The parcel has arrived at the
 // airport and is currently being loaded onto a flight; it is scheduled to depart on 16 ）". The day becomes an ellipsis.
-const AT_AIRPORT = /^(快件抵达机场，预计)\d{1,2}(号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on )\d{1,2}( ?）)$/;
+const AT_AIRPORT = new RegExp(String.raw`^(快件抵达机场，预计)(?:${TYPED_DAY}|\d{1,2})(号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on )(?:${TYPED_DAY}|\d{1,2})( ?）)$`);
 // The flight's landing names the airport: "Arrived at Sample Airport". The name becomes an ellipsis.
 const AIRPORT = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
 // USPS's rows on the American last mile can add its sentence naming the facility, the day and the time after an arrow:
 // "Departed USPS Facility -> Your item departed our USPS facility in …". The sentence becomes an ellipsis.
 const USPS_SENTENCE = /^([a-z][a-z ]{2,60} usps facility -> )your item .+$/;
 
-// Its notes in Chinese name the booked flight's day by month and day: "预计12.18日起飞". The day becomes an ellipsis.
-const FLIGHT_DAY_ZH = /^(预计)\d{1,2}\.\d{1,2}(日起飞)$/u;
+// Its notes in Chinese name the booked flight's day by month and day, in whatever layout its staff type it: "预计12.18日起飞".
+// The day becomes an ellipsis.
+const FLIGHT_DAY_ZH = new RegExp(String.raw`^(预计)(?:${TYPED_DAY}|\d{1,2}日)号?(起飞)$`, 'u');
 // The flight the parcel is loaded for, with the day of the month it is expected to leave on: "已配载航班预计16号起飞".
-const LOADED_FLIGHT = /^(已配载航班预计)\d{1,2}(号起飞)$/u;
+const LOADED_FLIGHT = new RegExp(String.raw`^(已配载航班预计)(?:${TYPED_DAY}|\d{1,2})号?(起飞)$`, 'u');
 // China Post's labels on its leg name a place or an office in 【】: "邮件到达处理中心【东莞市】". The name becomes an ellipsis.
 const BRACKETED = /【[^【】]+】/g;
 // The tracker's echo of a row after it, the same Chinese again: "包裹已经起飞(中文:包裹已经起飞)". The row before it counts.
@@ -32,7 +34,7 @@ const ECHOED = /^(.+?)\s*[(（]中文[:：][^()（）]*[)）]$/u;
 const GOFO_DELIVERED = /^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/;
 
 const key = (wording: string): string => wording.replace(ECHOED, '$1').replace(GOFO_DELIVERED, 'delivered, …. for delivery issues & tracking support, contact gofo at …').replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
-  .replace(FLIGHT_DAY_ZH, '$1…$2').replace(LOADED_FLIGHT, '$1…$2').replace(AIRPORT, '$1…$2').replace(AT_AIRPORT, '$1…$2…$3').replace(USPS_SENTENCE, '$1…').replace(BRACKETED, '【…】');
+  .replace(FLIGHT_DAY_ZH, '$1…日$2').replace(LOADED_FLIGHT, '$1…号$2').replace(AIRPORT, '$1…$2').replace(AT_AIRPORT, '$1…$2…$3').replace(USPS_SENTENCE, '$1…').replace(BRACKETED, '【…】');
 
 /** The stage Qilin's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
 export function qlgjStage(_code: string | null, wording: string): Stage | undefined {

@@ -271,6 +271,13 @@ describe('Qilin International tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     }
+    // The staff type the day in another layout from one week to the next: each row reads alike in all of them.
+    for (const day of ['12.23', '12/23', '12-23', '12月23', '2026-12-23']) {
+      expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description: `预计${day}日起飞(中文:预计${day}日起飞)` }), day).toMatchObject({ kind: 'intentional_gap' });
+      for (const description of [`已配载航班预计${day}号起飞`, `快件抵达机场，预计${day}号航班飞（The parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on 23 ）`]) {
+        expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      }
+    }
     expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description: 'Expected flight date is 3-05.' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/by month and day in figures/) });
     // GOFO's delivery names where it left the parcel, and its support number, which the line cuts short.
