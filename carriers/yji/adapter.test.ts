@@ -84,9 +84,12 @@ describe('YJI tracking adapter', () => {
   });
 
   it('maps every wording it lists, and the app reads the map', () => {
-    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     expect(statusMap.stage(null, normalizeStatusWording('CHINA, YIWU, ARRIVAL AT OUTWARD OFFICE OF EXCHANGE'))).toBe('accepted');
     expect(statusMap.stage(null, normalizeStatusWording('已送达,放在后门处。'))).toBe('delivered');
+    // The sailing expected keeps the stage before it, whatever its days; the sailing itself is a scan.
+    expect(statusMapAnswer({ carrier: 'yji', description: '【CN】您的订单预计12月18日开船，1月5日到港，船名航次：EXAMPLE VESSEL/001E' })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    expect(statusMapAnswer({ carrier: 'yji', description: '【CN】您的订单已开船，船期预计1.5到港' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'yji', providerCode: 'SHIPMENT', description: '货物离开操作中心' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(carrier.portal.url).toBe('http://yanjin-gj.com:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');

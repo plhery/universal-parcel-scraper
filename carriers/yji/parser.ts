@@ -2,7 +2,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { usStateTimeZone } from '../../core/time/index.js';
 import { dateWallClocks } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
-import { yjiStage } from './status.js';
+import { isYjiNotice, yjiStage } from './status.js';
 
 export const PROVIDER = 'YJI';
 export const YJI_ORIGIN = 'http://yanjin-gj.com:8082';
@@ -23,7 +23,7 @@ export function splitYjiRow(content: string, location: string): { content: strin
  * the forwarder's own rows and notes are on the platform's Beijing clock.
  */
 export const YJI: HualeiTenant = {
-  carrier: 'yji', provider: PROVIDER, origin: YJI_ORIGIN, stage: yjiStage, split: splitYjiRow,
+  carrier: 'yji', provider: PROVIDER, origin: YJI_ORIGIN, stage: yjiStage, notice: isYjiNotice, split: splitYjiRow,
   clock: ({ location }) => (US_PLACE.test(location.trim()) ? 'wall' : 'platform'),
 };
 
