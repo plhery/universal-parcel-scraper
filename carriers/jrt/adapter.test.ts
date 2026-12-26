@@ -1030,6 +1030,15 @@ describe('JRT tracking adapter', () => {
       expect(jrtEnglish(null, normalizeStatusWording(description)), description).toBeUndefined();
     }
     expect(answer('哈萨克斯坦')).not.toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // So does a row naming only the region of Russia or Belarus, whatever region; one the map lists keeps its English name.
+    for (const [description, english] of [['俄罗斯样例州', undefined], ['俄罗斯样例共和国', undefined], ['白俄罗斯样例州', undefined],
+      ['俄罗斯莫斯科州', 'Moscow region, Russia'], ['白俄罗斯维捷布斯克州', 'Vitebsk region, Belarus']] as const) {
+      expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(jrtEnglish(null, normalizeStatusWording(description)), description).toBe(english);
+    }
+    for (const description of ['俄罗斯', '俄罗斯海关清关州', '俄罗斯样例州已签收']) {
+      expect(answer(description), description).not.toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     // The destination's customs release reads alike whatever day it expects the hand-over to the warehouse.
     // InPost's steps on the line into Poland, each its label then its sentence.
     for (const [description, stage] of [

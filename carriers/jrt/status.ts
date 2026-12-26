@@ -82,6 +82,10 @@ const ENTERED_EU = /^(已入欧盟[，,] ?)[\u3400-\u9fff]{1,16}$/;
 const BORDER_QUEUE = /^拉脱维亚边境[，,] ?排队待进入欧盟(?:[，,] ?目前排(\d{1,5})号)?(?:[，,] ?(因国外圣诞节假期))?(?:[，,] ?预计需排队(\d{1,2})(?:-{1,2}(\d{1,2}))?天)?$/;
 // Before that, a row can name only the town in Kazakhstan the parcel has reached, after the country: "哈萨克斯坦<town>".
 const KAZAKH_TOWN = /^(哈萨克斯坦)[\u3400-\u9fff]{2,8}$/;
+// After Kazakhstan, a row can name only the region of Russia, then of Belarus, the parcel has reached: "俄罗斯<region>州". The
+// map lists some with their English name; any other is shown as written. A row that tells of customs or a border names no region.
+const ROAD_REGION = /^(白?俄罗斯)(?!.*(?:海关|清关|边境))[\u3400-\u9fff]{1,12}(?:州|洲|区|共和国)$/;
+const LISTED = new Set(statuses.entries.map(({ wording }) => wording));
 // The delivering network's station that has the parcel, named in brackets: "Delivery, Your order has arrived at 【…】".
 const STATION_ARRIVAL = /^(delivery, your order has arrived at ?【)[^【】]{1,40}(】)$/;
 
@@ -102,7 +106,7 @@ export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).repl
   .replace(FLIGHT_DATES, '$1…$2…').replace(DEPARTURE_DATE, '$1…').replace(SCHEDULED_DEPARTURE, '$1…').replace(LANDING_DATE, '$1… land').replace(BOOKED_FLIGHT, '…$1').replace(ESTIMATED_DAY, '$1…')
   .replace(PORT_FLIGHT_DAY, '货物到达口岸，预计…号航班起飞').replace(EXPECTED_FLIGHT_DAY, '$1…$2飞').replace(AIRLINE_FLIGHT_DAY, '$1…$2')
   .replace(SCHEDULED_FLIGHT, '$1…$2…').replace(LOADED_FLIGHT, '$1…月…日,$2…').replace(EXPECTED_FLIGHT, '$1…').replace(HANDED_TO_COURIER, '$1…').replace(NEW_ADDRESS, '$1…').replace(DELIVERY_WINDOW, '$1…').replace(SPANISH_FLIGHT, '$1…$2…').replace(FLIGHT_EN_ROUTE, '$1…')
-  .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(ENTERED_EU, '已入欧盟，…').replace(BORDER_QUEUE, '拉脱维亚边境，排队待进入欧盟，…').replace(KAZAKH_TOWN, '$1…').replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…').replace(CANCELLED_FLIGHT, '$1…$2…$3')
+  .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(ENTERED_EU, '已入欧盟，…').replace(BORDER_QUEUE, '拉脱维亚边境，排队待进入欧盟，…').replace(KAZAKH_TOWN, '$1…').replace(ROAD_REGION, (row, country: string) => (LISTED.has(row) ? row : `${country}…`)).replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…').replace(CANCELLED_FLIGHT, '$1…$2…$3')
   .replace(ETD_FLIGHT, '预计配载…航班（estimated flight departure time (etd:…)').replace(ETD_ENGLISH, '$1…$2').replace(RELEASED_HANDOVER_DAY, '已清关放行，预计…号交仓')
   .replace(GOFO_SUPPORT, '$1 …');
 

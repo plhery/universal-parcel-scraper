@@ -2113,6 +2113,22 @@
       "note": "On JRT's road line to Europe, days after the exit from China: a row naming only the town in Kazakhstan the parcel has reached, after the country, in Chinese; its pattern covers any town, shown as written."
     },
     {
+      "wording": "俄罗斯…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-17",
+      "note": "On JRT's road line to Europe, after Kazakhstan: a row naming only the region of Russia the parcel has reached; its pattern covers any region the map does not list by name, shown as written."
+    },
+    {
+      "wording": "白俄罗斯…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-27",
+      "note": "On the same line, after Russia: the region of Belarus the parcel has reached, read the same way."
+    },
+    {
       "wording": "Shipment Announced",
       "language": "en",
       "stage": "registered",
