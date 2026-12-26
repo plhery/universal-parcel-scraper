@@ -1,7 +1,7 @@
 /* global Bun */
 // Run with Bun inside the same pinned image as the primary TRAWL service.
 import { BrowserPool } from '../../../browser/src/pool.ts';
-import { FEDEX_PACE_AFTER, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
+import { FEDEX_PACE_AFTER, FEDEX_STUCK_AFTER, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
 import { keepFedExSpares, replacedRefusals, warmFedExSession } from './fedex-warmup.mjs';
 import { GatewayRotation, LeaseKeeper, WaitHistogram, containerMemory, createFedExResidentialProxy, retryGateways, retryPoolSize,
   retryRoute } from './fedex-residential-proxy.mjs';
@@ -41,6 +41,8 @@ const pool = new BrowserPool({ poolSize, recycleAfterTemporaryContexts: 0, conte
 const sessions = fedexSessions;
 // After a run of new sessions refused, new ones are paced (fedex-session.mjs).
 sessions.pace(FEDEX_PACE_AFTER);
+// A browser whose pages no longer load is replaced.
+sessions.replaceStuck(FEDEX_STUCK_AFTER);
 // Each new context's first lookup scores its gateway: one the edge keeps refusing sits out a while (GatewayRotation).
 // The gateway is named by its position, from 1, never by its address or login.
 sessions.scoreGateways(({ gateway, accepted }) => {

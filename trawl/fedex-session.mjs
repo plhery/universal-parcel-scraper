@@ -107,6 +107,10 @@ export const FEDEX_NEW_PAGE_MS = 15_000;
 export const FEDEX_PACE_AFTER = 6;
 export const FEDEX_PACE_MS = 30_000;
 export const FEDEX_PACE_MAX_MS = 30 * 60_000;
+// FedEx's page sometimes loops for ever in its browser's page process, which every later page of that browser shares:
+// none of them loads, through any gateway, while the other browser's do. Only a new browser ends it. Slow gateways gave
+// runs of five such pages that ended by themselves.
+export const FEDEX_STUCK_AFTER = 6;
 const gatewayPosition = value => Number.isSafeInteger(value) && value >= 1 && value <= 1024 ? value : undefined;
 // The session's gateway for a report, where one is known: by its position, never its address or login.
 const named = session => session.gateway === undefined ? {} : { gateway: session.gateway };
@@ -128,7 +132,8 @@ export class FedExSessions {
     holdMaxLookups = FEDEX_HOLD_MAX_LOOKUPS, holdMaxAgeMs = FEDEX_HOLD_MAX_AGE_MS,
     holdMaxMemoryShare = FEDEX_HOLD_MAX_MEMORY_SHARE, spareMaxMemoryShare = FEDEX_SPARE_MAX_MEMORY_SHARE,
     onHold = reportHold, onSession = reportSession,
-    paceAfter = Infinity, paceMs = FEDEX_PACE_MS, paceMaxMs = FEDEX_PACE_MAX_MS, onGatewayScore = () => {} } = {}) {
+    paceAfter = Infinity, paceMs = FEDEX_PACE_MS, paceMaxMs = FEDEX_PACE_MAX_MS, onGatewayScore = () => {},
+    stuckAfter = Infinity } = {}) {
     this.idleMs = idleMs;
     this.maxAgeMs = maxAgeMs;
     this.closeMs = closeMs;
@@ -148,10 +153,15 @@ export class FedExSessions {
     this.paceMaxMs = paceMaxMs;
     // Off unless the caller scores its gateways, as the retry worker does (`scoreGateways`).
     this.onGatewayScore = onGatewayScore;
+    // Off unless the caller has browsers of its own for FedEx, as the retry worker does (`replaceStuck`).
+    this.stuckAfter = stuckAfter;
   }
 
   /** Paces new sessions after `after` in a row ended unaccepted; Infinity turns it off. */
   pace(after) { this.paceAfter = Number.isSafeInteger(after) && after > 0 ? after : Infinity; }
+
+  /** Asks for a new browser once `after` lookups in a row could not load the page in one; Infinity turns it off. */
+  replaceStuck(after) { this.stuckAfter = Number.isSafeInteger(after) && after > 0 ? after : Infinity; }
 
   /** The new contexts, across browsers, that ended without an accepted lookup since one was last accepted. */
   get unaccepted() { return this.#unaccepted; }
@@ -341,7 +351,8 @@ export class FedExSessions {
       return { ...failure('FedEx new sessions are paced'), paced: true };
     }
     const previous = this.#activity.get(browser);
-    const activity = { at: started, lookups: (previous?.lookups ?? 0) + 1, successAt: previous?.successAt };
+    const activity = { at: started, lookups: (previous?.lookups ?? 0) + 1, successAt: previous?.successAt,
+      unloaded: previous?.unloaded ?? 0 };
     this.#activity.set(browser, activity);
     if (session && (Date.now() - session.created >= this.maxAgeMs || session.page.isClosed())) {
       await this.#discard(browser, session, handle.requestBrowserReplacement,
@@ -420,8 +431,13 @@ export class FedExSessions {
       // Selector and navigation errors can include the number; do not include
       // those raw messages in shared browser-service diagnostics.
       await this.#discard(browser, session, handle.requestBrowserReplacement, 'lookup_failed');
+      if (marks.pageMs === undefined && ++activity.unloaded >= this.stuckAfter) {
+        activity.unloaded = 0;
+        handle.requestBrowserReplacement?.('FedEx page no longer loads');
+      }
       return failure('FedEx browser session could not complete tracking');
     } finally {
+      if (marks.pageMs !== undefined) activity.unloaded = 0;
       session.busy = false;
       if (session.verified && !session.disposed) this.#retain(browser, session, handle.requestBrowserReplacement);
     }

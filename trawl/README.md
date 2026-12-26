@@ -675,7 +675,9 @@ the adapter does not retry; kept sessions still serve. The first acceptance ends
 `FEDEX_WARMUP_PEER` serves goes on from that one's run, unless it holds an accepted session; one
 started alone, as after a crash, begins at none.
 A new session's page gets fifteen seconds to load and a kept one's twenty-five: past that the
-lookup fails, and the adapter's next step answers it.
+lookup fails, and the adapter's next step answers it. FedEx's page can loop for ever in its browser's
+page process, and then no page of that browser loads: after `FEDEX_STUCK_AFTER` (six) such lookups in
+a row the worker replaces the browser. The pacing goes on as it was.
 The `fedex.session` warning of a paced new session counts the lookups turned away before it, and
 `fedex_retry_requests_total` counts them as `paced`.
 

@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { FEDEX_HOLD_MAX_AGE_MS, FEDEX_HOLD_MAX_LOOKUPS, FEDEX_HOLD_MAX_MEMORY_SHARE, FEDEX_SESSION_IDLE_MS,
-  FEDEX_NEW_PAGE_MS, FEDEX_PACE_AFTER, FEDEX_PAGE_MS, FEDEX_SESSION_MAX_AGE_MS, FedExSessions, fedexBrowserPool, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
+  FEDEX_NEW_PAGE_MS, FEDEX_PACE_AFTER, FEDEX_PAGE_MS, FEDEX_SESSION_MAX_AGE_MS, FEDEX_STUCK_AFTER, FedExSessions, fedexBrowserPool, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
 
 const API = 'https://api.fedex.com/track/v2/shipments';
 const NUMBER = '999999999999';
@@ -568,6 +568,24 @@ test('failed cleanup requests browser replacement instead of waiting indefinitel
   assert.equal(result.capturedResponses[0].status, 403);
   assert.deepEqual(f.replacements, ['FedEx session cleanup failed']);
   await f.close();
+});
+
+test('a browser in which six lookups in a row could not load the page is replaced, once', async () => {
+  let stuck = true;
+  const f = fixture([], { navigationGate: { then: (loaded, failed) => stuck ? failed(new Error('Timeout 15000ms exceeded')) : loaded() } });
+  const times = async count => { for (let index = 0; index < count; index++) await f.run(); };
+  await times(FEDEX_STUCK_AFTER);
+  assert.deepEqual(f.replacements, [], 'a pool shared with other carriers keeps its browser');
+  f.sessions.replaceStuck(FEDEX_STUCK_AFTER);
+  stuck = false;
+  await times(1);
+  stuck = true;
+  await times(FEDEX_STUCK_AFTER - 1);
+  assert.deepEqual(f.replacements, [], 'a page that loaded starts the count again');
+  await times(1);
+  assert.deepEqual(f.replacements, ['FedEx page no longer loads']);
+  await times(FEDEX_STUCK_AFTER - 1);
+  assert.equal(f.replacements.length, 1);
 });
 
 test('a context created after the deadline is closed instead of retained', async () => {
