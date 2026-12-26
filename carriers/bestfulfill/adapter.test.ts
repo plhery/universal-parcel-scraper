@@ -114,6 +114,9 @@ describe('BestFulfill Packet tracking', () => {
     expect(bestfulfillStage('InTransit_CustomsProcessing', 'Synthetic import processing')).toEqual({ stage: 'customs', source: 'carrier_map' });
     expect(bestfulfillStage('Delivered_Other', 'Synthetic scan')?.stage).not.toBe('delivered');
     expect(bestfulfillStage(null, 'Synthetic scan')).toBeNull();
+    // 4PX's rows, copied: the airline refuses the parcel, which leaves again after it is measured.
+    expect(bestfulfillStage(null, 'Hand over to airline failed-Weight difference is too large')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(bestfulfillStage('InTransit_Other', 'Depart from facility to service provider.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
   it('reads a scan the map does not know as unknown, not as a stage', () => {

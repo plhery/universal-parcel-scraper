@@ -1090,6 +1090,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived processing center": ["arrived_facility","en"],
       "customs clearance completed": ["customs_cleared","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
+      "depart from facility to service provider.": ["departed_facility","en"],
       "departed from transit country/region, carrier note: depart from transit country or district": ["departed_transit_country","en"],
       "export released": ["export_customs_cleared","en"],
       "item is being presented to customs.": ["in_customs","en"],
@@ -4600,6 +4601,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "huaya-express": {
     wordings: {
+      "arrival at destination facility": ["arrived_facility","en"],
       "arrived at post office": ["arrived_facility","en"],
       "arrived at the port of origin": ["arrived_origin_airport","en"],
       "arrived at usps facility": ["arrived_facility","en"],
@@ -4609,9 +4611,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "departed usps facility": ["departed_facility","en"],
       "die sendung wurde im briefzentrum bearbeitet.": ["processed_sorting_center","de"],
       "en tránsito internacional. pendiente de recepción en ctt express": ["international_not_received","es"],
+      "in transit to destination facility": ["to_next_facility","en"],
       "our company has receivedtheelectronicinformation of the goods.": ["shipment_data_received","en"],
       "pendiente de recepción en ctt express": ["awaiting_delivery_company","es"],
       "pendiente de recepción en ctt express, ya tenemos todos los detalles de tu envío. te lo entregaremos muy pronto.": ["awaiting_delivery_company","es"],
+      "processing at designated facility": ["processing_at_facility","en"],
       "processing at facility": ["processing_at_facility","en"],
       "shipment data processed": ["shipment_data_received","en"],
       "shipment not yet received or processed": ["awaiting_delivery_company","en"],

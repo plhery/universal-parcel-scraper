@@ -2,11 +2,12 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { countryTimeZone } from '../../core/time/index.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
-import { dateWallClocks } from '../gzyl/gofo-rows.js';
+import { dateWallClocks, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows, isJtMexicoRow } from '../gzyl/jt-mexico-rows.js';
 import { hualeiUspsWallClock } from '../gzyl/usps-rows.js';
 import { huayaAnnouncementZone, huayaStage, huayaUsStateZone, isHuayaCttExpressNotice, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaGofoRow,
-  isHuayaItalianRow, isHuayaLastMileEnd, isHuayaNotice, isHuayaPostnlRow, isHuayaUkRow, isHuayaUsRow } from './status.js';
+  isHuayaItalianRow, isHuayaLastMileEnd, isHuayaNotice, isHuayaPostnlRow, isHuayaUkRow, isHuayaUsRow,
+  isHuayaUsTownScan } from './status.js';
 
 export const PROVIDER = 'Huaya Express';
 export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
@@ -18,9 +19,12 @@ function huayaClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'w
   const announced = huayaAnnouncementZone(content);
   if (announced) return { zone: announced, basis: 'carrier' };
   if (isHuayaPostnlRow(content, location)) return { zone: 'Europe/Amsterdam', basis: 'carrier' };
-  return hualeiUspsWallClock(row, rows, () => true) ?? (isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
+  const usps = hualeiUspsWallClock(row, rows, () => true);
+  if (usps) return usps;
+  if (isHuayaUsTownScan(content, location)) return writtenBeforeUsScan(row.clock, row.written) ? 'platform' : 'wall';
+  return isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
     || isHuayaDestinationRow(content, location) || isHuayaItalianRow(content, location) || isHuayaUkRow(content, location)
-    || isHuayaGofoRow(content, location) || isHuayaLastMileEnd(content, location) ? 'wall' : 'platform');
+    || isHuayaGofoRow(content, location) || isHuayaLastMileEnd(content, location) ? 'wall' : 'platform';
 }
 
 export const HUAYA: HualeiTenant = {

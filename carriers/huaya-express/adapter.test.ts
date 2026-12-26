@@ -233,6 +233,20 @@ describe('Huaya Express tracking adapter', () => {
     expect(dateLocalClocks('huaya-express', parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-05T00:00:00Z'))!).events![0])
       .toMatchObject({ time: '2026-12-04T09:33:56-06:00', time_zone: 'America/Chicago' });
     record.trackDetails.shift();
+    // SpeedX names the town and its ZIP code before its words too, on the town's clock; the label there is on the platform's,
+    // and so is a row written too soon after its digits for an American scan.
+    const speedx = (written: string, words: string) => {
+      record.trackDetails.unshift(row('2026-12-04 05:12:34', written, `HOUSTON, TX 77032, ${words}`, 'HOUSTON, TX 77032'));
+      const { events } = dateLocalClocks('huaya-express', parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-05T00:00:00Z'))!);
+      record.trackDetails.shift();
+      const { time, stage, location } = events!.find(({ description }) => description === words)!;
+      return [time, stage, location];
+    };
+    for (const words of ['Processing at Origin Facility', 'In transit to destination facility', 'Arrival at Destination Facility', 'Processing at Designated Facility']) {
+      expect(speedx('2026-12-04 22:43:08', words), words).toEqual(['2026-12-04T05:12:34-06:00', 'in_transit', 'HOUSTON, TX, 77032']);
+      expect(speedx('2026-12-04 06:43:03', words)[0], words).toBe('2026-12-04T05:12:34+08:00');
+    }
+    expect(speedx('2026-12-04 22:43:08', 'Shipping Label Created')[0]).toBe('2026-12-04T05:12:34+08:00');
     // The round ends in the partner's delivery, in the recipient's town.
     record.trackDetails.unshift(row('2026-12-04 11:59:21', '2026-12-05 02:43:10', 'Delivered', 'US, EDISON, Delivery Location'));
     const delivered = dateLocalClocks('huaya-express', parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-04T20:00:00Z'))!);

@@ -104,6 +104,15 @@ export const isHuayaDhlGermanRow = (wording: string): boolean => DHL_GERMAN_ROW.
 const US_PLACE = /^\s*US\s*,(?!\s*SYSTEM\s*,)[^,]*[A-Z][^,]*,/i;
 // Another US partner's rows name the state alone: "US, IL", under its facility's code in the wording ("Parcel received by ORD01.").
 const US_STATE = /^\s*US\s*,\s*([A-Z]{2})\s*$/;
+// SpeedX's rows name the town, its state's code and its ZIP code: "Example Town, IL 60000".
+const US_TOWN_ZIP = /^[^,]+,\s*([A-Z]{2}),?\s*\d{5}(?:-\d{4})?$/;
+const US_LABEL = /\bshipping (?:label|order) created\b/i;
+/**
+ * Whether a row is a scan at a town of the United States with its ZIP code, as SpeedX's are, on the town's wall clock. The label
+ * at such a place is made as the parcel is received in China, on the platform's clock, and stays on it.
+ */
+export const isHuayaUsTownScan = (content: string, place: string): boolean =>
+  usStateTimeZone(US_TOWN_ZIP.exec(place.trim())?.[1]) !== null && !US_LABEL.test(content);
 /** The zone of a row placed at a state of the United States alone, null for another place. */
 export const huayaUsStateZone = (place: string): string | null => usStateTimeZone(US_STATE.exec(place)?.[1]);
 /** Whether a row is a US delivery partner's, at a town or a state of the United States, on that place's wall clock. */

@@ -49,7 +49,9 @@ browser is needed.
   facility ("US, BENSENVILLE, ORD HUB") and come on that town's wall clock: each is written at the
   platform's next 4-hourly poll after its American time, where Beijing time would put the round
   on the evening before. They keep their wall clocks, which the town dates. Another partner's rows name
-  the state alone ("US, IL"), whose zone dates them.
+  the state alone ("US, IL"), whose zone dates them. SpeedX's name the town and its ZIP code
+  ("Example Town, IL 60000") and are on its clock by the same poll; the label at such a place is made
+  as the parcel is received in China and stays on Beijing's.
 - USPS's rows on that line keep the wall clock of the facility they name, the one USPS's sentence
   states ("on December 3, 2026 at 8:18 pm"); a facility named without its state ("SOUTH HOUSTON PROCESSING
   CENTER") is on its town's clock, and a move between two facilities, without a place, or a town of a
