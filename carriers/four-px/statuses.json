@@ -710,6 +710,11 @@
     {"code": "FPX_O_DW", "wording": "Shipment picked", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "picked_up"},
     {"code": "FPX_D_AAD", "wording": "Delivered to warehouse, waiting to be scanned", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"},
     {"code": "FPX_M_IT", "wording": "Handed over to the trucking company, waiting for transport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_carrier"},
-    {"code": "FPX_O_NM", "wording": "COURIER DISPATCH INFORMATION RECEIVED（收到提货通知）", "language": "en+zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_terminal_pickup"}
+    {"code": "FPX_O_NM", "wording": "COURIER DISPATCH INFORMATION RECEIVED（收到提货通知）", "language": "en+zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_terminal_pickup"},
+    {"wording": "Package is received by j&t", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "J&T Malaysia taking the parcel over for the last mile, relayed without a code after the import clearance: a hand-over, not the parcel's acceptance."},
+    {"wording": "Package is arrived to transit center …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility", "note": "J&T Malaysia's scan relayed without a code, the centre's name at the end."},
+    {"wording": "Package is departing from transit center …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"wording": "Package is arrived to drop point …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility", "note": "J&T Malaysia's own branch, which sends its couriers out: the parcel does not wait there for its recipient."},
+    {"wording": "Package is departing from drop point …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"}
   ]
 }

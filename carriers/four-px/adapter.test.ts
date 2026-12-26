@@ -693,6 +693,11 @@ describe('4PX result projection', () => {
     expect(statusMap.stage('FPX_O_IRD', 'picked up by shipping partner')).toBe('in_transit');
     expect(statusMap.stage('FPX_O_IRD', 'synthetic partner step')).toBeUndefined();
     expect(statusMap.stage(null, 'goods have been loaded')).toBe('in_transit');
+    // J&T Malaysia's scans, with the centre or the branch they name.
+    expect(statusMap.stage(null, 'package is received by j&t')).toBe('in_transit');
+    expect(statusMap.stage(null, 'package is arrived to transit center sample_gateway')).toBe('in_transit');
+    expect(statusMap.stage(null, 'package is departing from drop point sample 100')).toBe('in_transit');
+    expect(statusMap.stage(null, 'package is arrived to drop point')).toBeUndefined();
     expect(statusMap.stage(null, 'shipment info received')).toBe('registered');
     expect(statusMap.stage(null, 'export customs clearance started')).toBe('in_transit');
     expect(statusMap.stage(null, '货物电子信息已经收到')).toBe('registered');

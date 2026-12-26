@@ -884,6 +884,7 @@ describe('classifyWording', () => {
       // GOFO's scans in Spanish, as a provider relays them beside the English ones.
       ['Etiqueta de envío creada', 'registered'],
       ['Cargado en el vehículo', 'in_transit'],
+      ['Em espera - O envio encontra-se em espera.', 'in_transit'],
       ['En camino para entrega', 'out_for_delivery'],
       ['Cargado en el vehículo de reparto', 'out_for_delivery'],
       // J&T Mexico's courier collecting the parcel and on the round, as a provider relays them.

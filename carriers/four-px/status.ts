@@ -256,7 +256,11 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   ['votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit'],
   // USPS's departure, relayed without a code.
   ['departed usps facility', 'in_transit'],
+  // J&T Malaysia taking the parcel over for the last mile: a hand-over, not its acceptance.
+  ['package is received by j&t', 'in_transit'],
 ]);
+// J&T Malaysia's transfers, each naming its centre or its own branch, the "drop point" its couriers leave from.
+const JT_TRANSFER = /^package is (?:arrived to|departing from) (?:transit center|drop point) \S.{0,60}$/;
 
 // A partner's systems holding the shipment's data before the parcel reaches it, relayed without a code:
 // "Shipment received in … systems (not arrive in …)". A pre-advice before the pickup; when 4PX hands the
@@ -267,7 +271,7 @@ const FAILED_ATTEMPT = /^your shipment delivery attempt failed \[[^\]]+\]$/;
 // On a line China Post flies, its rows come in Chinese and mostly without a code: they read as China Post's own map
 // reads them, the exchange office sending the item back ("【…】退回") as a problem.
 const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording)
-  ?? (PRE_ADVICE.test(wording) ? 'registered' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : chinaPostRelayedStage(wording));
+  ?? (PRE_ADVICE.test(wording) ? 'registered' : JT_TRANSFER.test(wording) ? 'in_transit' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : chinaPostRelayedStage(wording));
 // iMile's rows after its station's name, "【Sample Station】": the parcel back at the station after a run, as iMile's own
 // map reads it (`readImileStationReturns` settles it against the row before), and its driver being given the parcel the
 // evening before the round, or a hub sending it on.
