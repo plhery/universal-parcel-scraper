@@ -164,8 +164,10 @@ that USPS's page does not find.
   as USPS tracking. It becomes `delivery_tracking_number` with `delivery_carrier` `usps` only
   when it reads as a USPS package number; a routing barcode keeps the package number after
   its ZIP code. `LX`, `YH` and `YC` are the hand-off, the post office's receipt and its
-  delivery. A parcel UPS upgraded ("We have upgraded the package as requested") goes to the
-  door with UPS, which still names the USPS number: it is not handed off.
+  delivery. UPS takes some of these parcels to the door itself and goes on naming the USPS
+  number: one it upgraded ("We have upgraded the package as requested"), or, without one of
+  those three codes, one it announces for its own round (`2U`, `OT`) or delivered. USPS is not
+  named for them.
 - Prose arrives HTML-escaped (`We&#39;re`, `&#174;`) and is decoded.
 - Scans are worded in the reader's language for a reader of German or French. The Track API
   words them for its `locale` (`de_DE`, `fr_FR`); the adapter asks in English, which the map

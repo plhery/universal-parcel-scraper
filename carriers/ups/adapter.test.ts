@@ -1105,6 +1105,23 @@ describe('UPS structured response', () => {
     expect(kept).not.toHaveProperty('delivery_tracking_number');
   });
 
+  it('names no USPS leg for a parcel UPS takes to the door itself', () => {
+    const named = (...scans: [code: string, words: string][]) => parseUPSTrackingResponse(withScans(
+      scans.map(([code, words], index) => scan(code, words, `2026080${6 - index} 09:00:00`, 'EXAMPLE CITY, MD, US')),
+      { additionalInformation: { serviceInformation: { serviceName: 'UPS Ground Saver&#174;' }, postalServiceTrackingID: POSTAL_PIC } },
+    ), TRACKING_NUMBER, TODAY).delivery_carrier;
+    const early: [string, string] = ['2U', 'UPS will be in your area and will deliver your package a day early.'];
+    const arrived: [string, string] = ['AR', 'Arrived at Facility'];
+    expect(named(early, arrived)).toBeUndefined();
+    expect(named(['OT', 'Out For Delivery Today'], arrived)).toBeUndefined();
+    expect(named(['KB', 'DELIVERED'], ['OF', 'Out For Delivery'], arrived)).toBeUndefined();
+    // Until UPS shows who brings it, and once the post office has it, USPS is named.
+    expect(named(arrived)).toBe('usps');
+    expect(named(['OF', 'Out For Delivery'], arrived)).toBe('usps');
+    expect(named(['LX', 'Package transferred to post office'], early, arrived)).toBe('usps');
+    expect(named(['YC', 'Package delivered by local post office'], ['OF', 'Out For Delivery'], arrived)).toBe('usps');
+  });
+
   it('produces every capability carrier.json declares', () => {
     const result = parseUPSTrackingResponse(fixture(), TRACKING_NUMBER, TODAY);
     // `import_charges` comes with the Track API's answer (api.test.ts).
@@ -1123,8 +1140,7 @@ describe('UPS structured response', () => {
     const served = fixture();
     Object.assign((served.trackDetails as Record<string, unknown>[])[0]!, { additionalInformation: { serviceInformation: { serviceName: 'UPS Ground' } } });
     expect(parseUPSTrackingResponse(served, TRACKING_NUMBER, TODAY).service_name).toBe('UPS Ground');
-    const handed = fixture();
-    Object.assign((handed.trackDetails as Record<string, unknown>[])[0]!, { additionalInformation: { postalServiceTrackingID: POSTAL_PIC } });
+    const handed = withScans([scan('LX', 'Package transferred to post office', '20260803 22:05:00')], { additionalInformation: { postalServiceTrackingID: POSTAL_PIC } });
     expect(parseUPSTrackingResponse(handed, TRACKING_NUMBER, TODAY))
       .toMatchObject({ delivery_carrier: 'usps', delivery_tracking_number: POSTAL_PIC });
   });

@@ -517,11 +517,15 @@ describe('UPS API reply', () => {
   });
 
   it('names the USPS number of a parcel handed to the post office, and nothing that is not one', () => {
-    const handed = (alternate: Item[]) => parseUPSApiResponse(apiFixture((item) => { item.alternateTrackingNumber = alternate; }), TRACKING_NUMBER);
+    const handed = (alternate: Item[], code = 'LX') => parseUPSApiResponse(apiFixture((item) => {
+      item.alternateTrackingNumber = alternate;
+      (item.activity as Item[]).push(activity(code, 'Package transferred to post office'));
+    }), TRACKING_NUMBER);
     expect(handed([{ type: 'USPS_PIC', number: POSTAL_PIC }])).toMatchObject({ delivery_carrier: 'usps', delivery_tracking_number: POSTAL_PIC });
     expect(handed([{ type: 'USPS_PIC', number: 'PRIVATE-NOT-A-PIC' }]).delivery_tracking_number).toBeUndefined();
     expect(handed([{ number: '1Z999AA10123456793' }]).delivery_carrier).toBeUndefined();
-    // Nor once UPS upgraded the parcel: it carries it to the door.
+    // Nor on UPS's own round, without a hand-over to the post office, or once UPS upgraded the parcel.
+    expect(handed([{ type: 'USPS_PIC', number: POSTAL_PIC }], 'DS').delivery_carrier).toBeUndefined();
     const upgraded = parseUPSApiResponse(apiFixture((item) => {
       item.alternateTrackingNumber = [{ type: 'USPS_PIC', number: POSTAL_PIC }];
       (item.activity as Item[]).push(activity('ZC', 'We have upgraded the package as requested by the receiver.'));

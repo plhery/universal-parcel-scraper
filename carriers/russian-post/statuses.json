@@ -230,6 +230,16 @@
       "note": "Label the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) gives this operation; the tracking page's English wording was not seen. Released by customs."
     },
     {
+      "code": "14.1",
+      "wording": "Released by custom house and handed over to delivery",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The same words for a parcel leaving Russia and for one that arrives, so its text names neither import nor export.",
+      "template": "customs_cleared"
+    },
+    {
       "code": "33.1",
       "wording": "Released from Russia",
       "stage": "in_transit",
