@@ -335,12 +335,13 @@ describe('evidence-backed tracking formats', () => {
   });
 
   it('takes a number without a digit only as unbroken letters a carrier claims, entered whole', () => {
-    for (const input of ['AALZJR', 'aalzjr', ' ABCDEF ']) expect(validTrackingNumber(input)).toBe(true);
-    // No carrier issues seven letters, and twelve are outside what a rule may claim.
-    for (const input of ['ABCDE', 'ABCDEFG', 'ABCDEFGHIJ', 'CONFIRMATION', 'AAL ZJR', 'AAL-ZJR', 'thank you', 'ÀBCDEF']) expect(validTrackingNumber(input)).toBe(false);
+    for (const input of ['AALZJR', 'aalzjr', ' ABCDEF ', 'PPTESTTESTTES', 'PPtestTESTtes']) expect(validTrackingNumber(input)).toBe(true);
+    // No carrier issues seven letters. More than ten need capitals and a rule that names one carrier.
+    for (const input of ['psychologists', 'Psychologists', 'PPTESTTESTTEST', 'PPTEST TESTTES', 'ABCDE', 'ABCDEFG', 'ABCDEFGHIJ', 'CONFIRMATION', 'AAL ZJR', 'AAL-ZJR', 'thank you', 'ÀBCDEF']) expect(validTrackingNumber(input)).toBe(false);
     expect(detectCarrierMatch('CONFIRMATION').confidence).toBe('none');
     expect(parseTrackingInput('bonjour').source).toBe('none');
     expect(parseTrackingInput('aalzjr')).toMatchObject({ trackingNumber: 'aalzjr', carrier: 'unknown', confidence: 'low', candidates: ['gls-de', 'gls-ch'], source: 'number' });
+    expect(parseTrackingInput('PPTestTestTes')).toMatchObject({ trackingNumber: 'PPTestTestTes', carrier: 'shippit', confidence: 'high', source: 'number' });
     // A word after a tracking label, or anywhere in a message, is not a number.
     expect(parseTrackingInput('Tracking number: PENDING').source).toBe('none');
     expect(parseTrackingInput('Your parcel AALZJR is on its way').source).toBe('none');

@@ -21,13 +21,13 @@ interface Check extends PageLink { name: string; carrier: CarrierId; phone?: boo
  */
 const checks: Check[] = [];
 const phoned = new Set<CarrierId>();
-for (const { carrier, provider, number, forwarding, route } of trackingLinkCases) {
+for (const { carrier, provider, number, forwarding, route, shipmentNotFound: absence } of trackingLinkCases) {
   const [link] = parcelTrackingLinks({ carrier, trackingNumber: number, trackingProvider: provider });
   if (!link) continue;
   const name = carrier + (provider ? '/' + provider : '');
   const carried = forwarding === undefined ? number : undefined;
   const english = localizedCarrierUrl(carrier, link.url, 'en');
-  if (!phoned.has(carrier)) checks.push({ name, carrier, url: english, number: carried, tracker: route, phone: true });
+  if (!phoned.has(carrier)) checks.push({ name, carrier, url: english, number: carried, tracker: route, absence, phone: true });
   phoned.add(carrier);
   if (provider || uncheckedPageLanguages[carrier] || !('pageLanguages' in CARRIER_CATALOG[carrier])) continue;
   for (const locale of ['de', 'fr', 'it', 'es', 'pt', 'pl']) {

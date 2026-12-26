@@ -2478,6 +2478,7 @@ import { adapter as shipentegra } from '../carriers/shipentegra/adapter.js';
 import { adapter as shipgce } from '../carriers/shipgce/adapter.js';
 import { adapter as shipglobalIn } from '../carriers/shipglobal-in/adapter.js';
 import { adapter as shipglobalUs } from '../carriers/shipglobal-us/adapter.js';
+import { adapter as shippit } from '../carriers/shippit/adapter.js';
 import { adapter as shiprocket } from '../carriers/shiprocket/adapter.js';
 import { adapter as shipter } from '../carriers/shipter/adapter.js';
 import { adapter as shipwaysIn } from '../carriers/shipways-in/adapter.js';
@@ -5825,6 +5826,7 @@ export const REGISTRY: RegistryDefinition = {
     "shipgce": shipgce,
     "shipglobal-in": shipglobalIn,
     "shipglobal-us": shipglobalUs,
+    "shippit": shippit,
     "shiprocket": shiprocket,
     "shipter": shipter,
     "shipways-in": shipwaysIn,
@@ -10790,6 +10792,7 @@ export const REGISTRY: RegistryDefinition = {
     "shiplowcost": "universal",
     "shippie": "universal",
     "shippify": "universal",
+    "shippit": "shippit",
     "shiprocket": "shiprocket",
     "shipshopus": "universal",
     "shipter": "shipter",

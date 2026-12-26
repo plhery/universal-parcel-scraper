@@ -2706,6 +2706,11 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'dealersend', number: 'DSLAF9000000001YQ',
     route: /^https:\/\/dealer-send\.com\/en-US\/track-my-shipment\?trackingNumber=DSLAF9000000001YQ$/,
     marker: /Track My Shipment/ },
+  // An unknown number gets Shippit's own HTTP 404 page, which leaves the number out.
+  { carrier: 'shippit', number: 'PPTEST0000000',
+    route: /^https:\/\/app\.shippit\.com\/tracking\/PPTEST0000000$/,
+    marker: /Package not available/, shipmentNotFound: { status: 404, marker: /The package you are looking for is not available/ },
+    forwarding: { notFound: /The package you are looking for is not available/ } },
   // The page fills its form with the reference and looks it up on load.
   { carrier: 'sendle', number: 'QSS990000001',
     route: /^https:\/\/www\.sendle\.com\/tracking\?ref=QSS990000001$/,

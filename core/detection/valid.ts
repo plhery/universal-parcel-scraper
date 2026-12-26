@@ -21,15 +21,21 @@ function hasTrackingShape(normalized: string): boolean {
 
 /**
  * Shape gate for a number entered whole or carried by a carrier's link. A number
- * normally holds a digit. Without one it must be six to ten unbroken letters
- * that a carrier's detection rule claims, as GLS issues six-letter Track IDs:
- * a word no carrier uses is not a number, and neither is a short phrase.
+ * normally holds a digit. Without one it must be unbroken letters, six at least,
+ * that a carrier's detection rule claims: a word no carrier uses is not a number,
+ * and neither is a short phrase. Any rule may claim up to ten, as GLS issues
+ * six-letter Track IDs. More need capitals and a rule that names one carrier, as
+ * Shippit's thirteen characters often hold no digit: "psychologists" fits the shape
+ * of Bulgarian Posts' numbers.
  */
 export function validTrackingNumber(raw: string): boolean {
   const normalized = normalizeTrackingNumber(raw);
   if (!hasTrackingShape(normalized)) return false;
-  return /\d/.test(normalized)
-    || (/^[A-Za-z]{6,10}$/.test(raw.trim()) && detectCarrierMatch(normalized).confidence !== 'none');
+  if (/\d/.test(normalized)) return true;
+  const letters = raw.trim();
+  if (!/^[A-Za-z]{6,}$/.test(letters)) return false;
+  const { confidence } = detectCarrierMatch(normalized);
+  return letters.length <= 10 ? confidence !== 'none' : confidence === 'high' && /[A-Z].*[A-Z]/.test(letters);
 }
 
 /** The stricter gate for a number pulled out of pasted prose, where a word is not a number. */

@@ -1,0 +1,176 @@
+{
+  "carrier": "shippit",
+  "records": [
+    {
+      "number": "PP3L5PVTE8TB5",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260709053356/https://app.shippit.com/tracking/PP3l5pVTE8Tb5",
+        "date": "2026-07-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "An Australia Post parcel collected from a post office. Shippit’s tracker answers it with its history."
+    },
+    {
+      "number": "PPFYQPOVJXYKT",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261215024159/https://app.shippit.com/tracking/ppfyqpovjxykt",
+        "date": "2026-12-15",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "An Aramex parcel waiting at a collection point. Shippit’s tracker answers it with its history."
+    },
+    {
+      "number": "PPSGIO72LTOAG",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260115004428/https://app.shippit.com/tracking/PPsgIo72ltoAg",
+        "date": "2026-01-15",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "An order of two CouriersPlease parcels. Shippit’s tracker answers it with its history."
+    },
+    {
+      "number": "PPXVLKJO638GM",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250922211336/https://app.shippit.com/tracking/ppxvlkjo638gm",
+        "date": "2025-09-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "An order of seven parcels that went back to the shop. Shippit’s tracker answers it with its history."
+    },
+    {
+      "number": "PPYKKEROF1Q4D",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20251117024530/https://app.shippit.com/tracking/ppykkerof1q4d",
+        "date": "2025-11-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "An NZ Post parcel. Shippit’s tracker answers it with its history."
+    },
+    {
+      "number": "PPMMBLFAMQAY1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240627092255/https://app.shippit.com/tracking/ppmmblfamqay1",
+        "date": "2024-06-27",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "A Singapore Post parcel. Shippit’s tracker answers it with its history."
+    },
+    {
+      "number": "PPU5VVYNCQY09",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240402073753/https://app.shippit.com/tracking/ppu5vvyncqy09",
+        "date": "2024-04-02",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "A Teleport parcel in Singapore. Shippit’s tracker answers it with its history."
+    },
+    {
+      "number": "PPYDFFOXTKOH3",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260309075620/https://app.shippit.com/tracking/ppydffoxtkoh3",
+        "date": "2026-03-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "A Hunter Express parcel. Shippit’s tracker answers it with its history."
+    },
+    {
+      "number": "PPZURFVGKIFIJ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250507042535/https://app.shippit.com/tracking/PPzuRFvGKIFIj",
+        "date": "2025-05-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shippit",
+        "confidence": "high"
+      },
+      "note": "An Australia Post parcel; the number has no digit. Shippit’s tracker answers it with its history."
+    }
+  ]
+}

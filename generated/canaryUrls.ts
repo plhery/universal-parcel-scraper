@@ -3113,6 +3113,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"shipglobal-us":"https://shipglobal.us/"',
   '"shiplowcost":"https://www.shiplowcost.com/"',
   '"shippify":"https://www.shippify.co/"',
+  '"shippit":"https://www.shippit.com/track-your-package"',
   '"shiprocket":"https://shiprocket.co/tracking"',
   '"shipshopus":"https://shipshopus.com/"',
   '"shipter":"https://www.shipter.kr/"',

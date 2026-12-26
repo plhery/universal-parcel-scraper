@@ -47,6 +47,14 @@ describe('what a reader finds behind a carrier link', () => {
     expect(pageLinkVerdict(link, page(other, 'ZZ000000000ZZ', 404))).toBe('missing');
   });
 
+  it('takes a tracker\'s own page for an unknown number under a missing page\'s status', () => {
+    const link = { url: TRACK, number: 'ZZ000000000ZZ', absence: { status: 404 as const, marker: /holds no such parcel/ } };
+    expect(pageLinkVerdict(link, page(TRACK, 'The carrier holds no such parcel: ZZ000000000ZZ', 404))).toBe('answers');
+    expect(pageLinkVerdict(link, page(TRACK, 'The carrier holds no such parcel', 404))).toBe('lost');
+    expect(pageLinkVerdict(link, page(TRACK, 'Page not found', 404))).toBe('missing');
+    expect(pageLinkVerdict(link, page(TRACK, 'The carrier holds no such parcel', 410))).toBe('missing');
+  });
+
   it('keeps a bot check apart from a dead page', () => {
     expect(pageLinkVerdict({ url: TRACK }, page(TRACK, 'Please slide to verify'))).toBe('blocked');
     expect(pageLinkVerdict({ url: TRACK }, page(TRACK, 'Access denied', 403))).toBe('blocked');

@@ -126507,6 +126507,43 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "shippit": {
+    "displayName": "Shippit",
+    "color": "#6322e5",
+    "aliases": [
+      "Shippit Pty Ltd"
+    ],
+    "countries": [
+      "AU",
+      "NZ",
+      "SG"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Sydney",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shippit",
+      "recognitionRank": 797
+    },
+    "canaryUrl": "https://www.shippit.com/track-your-package",
+    "trackingUrlTemplate": "https://app.shippit.com/tracking/{trackingNumber}",
+    "trackingSearchUrl": "https://www.shippit.com/track-your-package",
+    "helpUrl": "https://packagehelp.shippit.com/en/",
+    "linkRules": [
+      {
+        "domains": [
+          "app.shippit.com"
+        ],
+        "path": "^/track(?:ing)?/([A-Za-z0-9]{13})(?:-\\d{1,3})?/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^PP(?!\\d{9})[A-Z0-9]{11}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "shiprocket": {
     "displayName": "Shiprocket",
     "color": "#735ae5",

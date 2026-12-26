@@ -268,8 +268,9 @@ the `datacenter` pool.
 
 `createTracker()` validates the input, its optional fields before recognition asks any
 carrier. A number is four to forty letters and digits and normally holds a digit. Without
-one it must be six to ten unbroken letters that a carrier's detection rule claims, as on a GLS notification card. Such a number is never read out of
-pasted text, and the universal providers refuse it. Detection and recognition read the number
+one it must be unbroken letters, at least six, that a carrier's detection rule claims: up to ten for
+any rule, as on a GLS notification card, more only in capitals and for one that names a single
+carrier, as Shippit's does. Such a number is never read out of pasted text, and the universal providers refuse it. Detection and recognition read the number
 as typed, so a separator a rule needs, such as the dash in a PostLogistics reference, still
 counts; adapters and providers get the normalized number. Normalization reads a letter O in an
 S10 serial as a zero when the check digit then holds, since the serial holds only digits. It

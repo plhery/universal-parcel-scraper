@@ -1,0 +1,260 @@
+{
+  "carrier": "shippit",
+  "entries": [
+    {
+      "code": "order_placed",
+      "wording": "Order placed",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "despatch_in_progress",
+      "wording": "Packing order",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "ready_for_pickup",
+      "wording": "Booked with carrier",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The parcel is ready for the courier to pick up from the shop, not for its recipient."
+    },
+    {
+      "code": "awaiting_drop_off",
+      "wording": "Awaiting dropoff",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "A return its sender has yet to hand in."
+    },
+    {
+      "code": "pickup_failed",
+      "wording": "Pickup failed",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "The courier did not collect the parcel from the shop."
+    },
+    {
+      "code": "in_transit",
+      "wording": "On its way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "with_customs",
+      "wording": "With customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "customs_on_hold",
+      "wording": "Held by customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "customs_awaiting_payment",
+      "wording": "Customs awaiting payment",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "customs_failed",
+      "wording": "Customs failed",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "with_driver",
+      "wording": "With driver",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "delivery_attempted",
+      "wording": "Delivery attempted",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "delivery_failed",
+      "wording": "Delivery failed",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "insufficient_address",
+      "wording": "Unable to deliver",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "The page draws it as a delivery that failed for its address."
+    },
+    {
+      "code": "awaiting_collection",
+      "wording": "Awaiting collection",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "await_collection",
+      "wording": "Await Collection",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "partially_completed",
+      "wording": "Partially Completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Some parcels of the order are delivered, not all."
+    },
+    {
+      "code": "parcel_completed",
+      "wording": "Parcel Completed",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "Shippit's JSON service lists it beside `completed`, at the same clock; the page leaves it out."
+    },
+    {
+      "code": "completed",
+      "wording": "Delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "returned_to_sender",
+      "wording": "Returned to sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "return_requested",
+      "wording": "Return requested",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "return_booked",
+      "wording": "Return booked",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "return_booking_failed",
+      "wording": "Return booking failed",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "cancelled",
+      "wording": "Order cancelled",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "invalidated",
+      "wording": "Invalidated",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "lost",
+      "wording": "Reported lost",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "damaged",
+      "wording": "Package damaged",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle"
+    },
+    {
+      "code": "processing",
+      "wording": "Processing",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "bundle",
+      "note": "The page does not say who processes what; the parcel keeps the stage it had."
+    },
+    {
+      "code": "untrackable",
+      "wording": "Package untrackable",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "bundle",
+      "note": "Shippit cannot read the courier's tracking; the parcel keeps the stage it had."
+    },
+    {
+      "wording": "Picked up from Sender",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "A courier's words under `in_transit`: it has the parcel from the shop."
+    },
+    {
+      "wording": "Picked up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel has been picked up.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Your parcel has been picked up by one of our couriers.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Lodged by Sender",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Received by Australia Post",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Booked for delivery",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "Ship24's words for `ready_for_pickup`: the parcel waits for the courier at the shop."
+    }
+  ]
+}

@@ -16,6 +16,8 @@ export interface PageLink {
   locale?: string;
   /** The address the link's English page ends on, for a tracker that stands on the front page or another site. */
   tracker?: RegExp;
+  /** How the tracker says it holds no such parcel, where it answers so under a missing page's status. */
+  absence?: { status: 404 | 410; marker: RegExp };
 }
 
 /** Links whose language only a parcel the carrier knows can show, and why. */
@@ -57,7 +59,8 @@ export function landedHome(url: string, landed: string): boolean {
 
 /** What a reader who opened `link` found. */
 export function pageLinkVerdict(link: PageLink, page: HelpPageSnapshot, sight: PageLinkSight = {}): PageLinkVerdict {
-  const verdict = helpPageVerdict(link.url, page);
+  const absent = !('error' in page) && link.absence?.status === page.status && link.absence.marker.test(page.text);
+  const verdict = helpPageVerdict(link.url, absent ? { ...page, status: 200 } : page);
   if ('error' in page || verdict === 'blocked') return verdict;
   if (CHALLENGE.test(`${page.title}\n${page.text.slice(0, 2000)}`)) return 'blocked';
   const english = page.url.replace(/^(https?:\/\/[^/]+)\/[a-z]{2}(?=[/?#]|$)/i, '$1/en');

@@ -1,0 +1,113 @@
+{
+  "id": "shippit",
+  "displayName": "Shippit",
+  "aliases": [
+    "Shippit Pty Ltd"
+  ],
+  "region": {
+    "countries": [
+      "AU",
+      "NZ",
+      "SG"
+    ]
+  },
+  "brand": {
+    "color": "#6322e5"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "shippit",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 797
+    }
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "offset_timestamps",
+    "delivered_at",
+    "sender_name",
+    "service_name",
+    "receiver_address",
+    "destination_country",
+    "eta",
+    "eta_window",
+    "pickup_point",
+    "delivery_note",
+    "delivery_carrier",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://app.shippit.com/tracking/{trackingNumber}",
+    "searchUrl": "https://www.shippit.com/track-your-package",
+    "helpUrl": "https://packagehelp.shippit.com/en/",
+    "canaryUrl": "https://www.shippit.com/track-your-package",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "sender_name",
+      "service_name",
+      "recipient_address",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "eta",
+      "eta_window",
+      "pickup_point",
+      "delivery_note",
+      "parcel_count",
+      "order_reference",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "sender_name",
+      "service_name",
+      "recipient_address",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "eta",
+      "eta_window",
+      "pickup_point",
+      "delivery_note",
+      "offset_timestamps",
+      "delivered_at"
+    ],
+    "discarded": [
+      "parcel_count",
+      "order_reference",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "recipient_name",
+      "signatory"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "app.shippit.com"
+      ],
+      "path": "^/track(?:ing)?/([A-Za-z0-9]{13})(?:-\\d{1,3})?/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "shippit-1",
+      "pattern": "^PP(?!\\d{9})[A-Z0-9]{11}$",
+      "confidence": "high"
+    }
+  ]
+}

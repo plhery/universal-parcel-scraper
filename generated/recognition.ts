@@ -575,6 +575,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "shipentegra": 833,
   "shipglobal-in": 758,
   "shipglobal-us": 83,
+  "shippit": 797,
   "shiprocket": 592,
   "shipter": 727,
   "shouwu": 63,
