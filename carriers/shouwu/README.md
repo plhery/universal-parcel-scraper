@@ -64,7 +64,8 @@ numbers `shouwu-1` offers.
   the parcel, say neither that it waits for collection nor that another round follows, so they
   name no stage. The flight booked for the parcel ("Estimated time of take-off", "Scheduled
   flights", or Shouwu's own row naming the flight's day) is a forecast written before it flies, a
-  notice on the stage of the scan before it.
+  notice on the stage of the scan before it. After a round the line goes on writing that it is open, in
+  one fixed order and for days: those rows are notices on that round, which keeps its own day.
 - After a row that sends the parcel back, a move or a round is the way back, an exception. A
   delivery after it, as DHL's "Shipment sent directly from parcel
   center to business customer" after its "Shipment will be returned to origin", is the return

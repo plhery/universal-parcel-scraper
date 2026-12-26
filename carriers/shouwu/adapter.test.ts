@@ -428,6 +428,26 @@ describe('Shouwu International HTTP adapter', () => {
     expect(read).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Estimated time of take-off' });
   });
 
+  it('reads a round told again on the days after it as a notice on that round, and a round after another scan as a new one', () => {
+    const line = 'Shipment is out for delivery | ';
+    const read = parseShouwu(changed((rows, order) => {
+      order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';
+      rows.splice(0, rows.length,
+        trace(1777953317, `${line}The delivery round is still open.`, 'FR'),
+        trace(1777873441, `${line}The courier has the shipment for delivery.`, 'FR'),
+        trace(1777780629, 'The shipment could not be delivered today.', 'FR'),
+        trace(1777692113, `${line}The parcel is still out with the courier.`, 'FR'),
+        trace(1777617847, `${line}The shipment is on the delivery route.`, 'FR'),
+        trace(1777549259, `${line}The out-for-delivery scan is on record.`, 'FR'),
+        trace(1777463731, 'Package arrived at destination country', 'FR'));
+    }), DELIVERED);
+    // The first is the round itself, though it opens with none of the line's own words for it.
+    expect(read.events?.map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
+      ['out_for_delivery', 'none'], ['out_for_delivery', 'carrier_map'], ['failed_attempt', 'carrier_map'],
+      ['out_for_delivery', 'none'], ['out_for_delivery', 'none'], ['out_for_delivery', 'carrier_map'], ['in_transit', 'carrier_map']]);
+    expect(read).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
+  });
+
   it("reads the flight's planned landing after its departure as a notice on the departure's stage", () => {
     const read = parseShouwu(changed((rows, order) => {
       order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';

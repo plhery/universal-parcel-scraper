@@ -79,6 +79,11 @@ const TIMER_ORIGIN = 'sz';
 // The timer's job runs every ten minutes, so it writes a row within that of its clock.
 const TIMER_SLACK_S = 900;
 const MAX_ENTRIES = 20;
+// What the line goes on writing about a round it has told, in one fixed order, at any hour and for days after it.
+const ROUND_TOLD_AGAIN = new RegExp(String.raw`^(?:the shipment has been loaded onto the delivery vehicle|shipment is out for delivery) \| (?:${[
+  'the out-for-delivery scan is on record', 'the shipment is on the delivery route', 'the courier is heading to the delivery address',
+  'delivery to the recipient address is in progress', 'the parcel is still out with the courier', 'the shipment has not been signed for',
+  'the delivery round is still open'].join('|')})\.?$`, 'i');
 // The round Shouwu adds once its last mile has delivered, two hours before the delivery to the second.
 const ADDED_ROUND = 'shipment is out for delivery';
 const ADDED_ROUND_S = 2 * 3600;
@@ -481,10 +486,11 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   const moved = oldestFirst.findIndex((event) => event.stage && event.stage !== 'registered');
   const first = moved > 0 && oldestFirst.slice(0, moved).some((event) => event.stage === 'registered') ? oldestFirst[moved] : undefined;
   if ((first?.description === FIRST_FACILITY || first?.description === PICKED_UP) && first.stage === 'in_transit') Object.assign(first, { stage: 'accepted', stage_source: 'carrier_map' });
-  // The flight booked and its planned landing are forecasts, notices on the stage of the staged scan before them.
+  // The flight booked and its planned landing are forecasts, notices on the stage of the staged scan before them. So is a
+  // round told again: no new round, whatever its day.
   let before: string | undefined;
   for (const event of oldestFirst) {
-    if (isShouwuFlightForecast(event.description!)) {
+    if (isShouwuFlightForecast(event.description!) || (before === 'out_for_delivery' && ROUND_TOLD_AGAIN.test(event.description!))) {
       if (before) Object.assign(event, { stage: before, stage_source: 'none' });
     } else if (event.stage) before = event.stage;
   }
