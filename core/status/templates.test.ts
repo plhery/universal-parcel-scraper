@@ -457,6 +457,23 @@ describe('scan templates', () => {
     });
   });
 
+  it('reads the common scans of a parcel on its way, a day, a town or a number in the wording aside', () => {
+    const id = (carrier: string, description: string, stage = 'in_transit') => scanTemplate(carrier, { description, stage })?.id;
+    expect(id('starintlship', 'Shipment accepted by carrier', 'accepted')).toBe('received_by_carrier');
+    expect(id('starintlship', 'Departure from Hong Kong international airport')).toBe('flight_departed');
+    expect(id('juxi-express', 'Estimated flight departure: 12th.')).toBe('flight_booked');
+    expect(id('juxi-express', 'Delay at transit airport, estimated departure on 14 Jan.')).toBe('flight_delayed');
+    expect(id('jrt', 'The flight has departed and is expected to land on 1.14')).toBe('flight_departed');
+    expect(id('jrt', 'At the Latvian border, queuing to enter the European Union, number 7 in the queue')).toBe('arrived_border');
+    expect(id('fsqh', 'Flight departed, expected to land on 1.14')).toBe('flight_departed');
+    expect(id('mrw', 'Concertada próxima entrega')).toBe('delivery_scheduled');
+    expect(id('spx-br', 'Seu pedido está em processamento logístico')).toBe('processing_at_facility');
+    // As results show the letters the service writes as symbols.
+    expect(id('posta-north-macedonia', plainWords('Pratkata e stavena vo vre}a (Izlez)'))).toBe('packed_for_transport');
+    // The carrier, not the recipient, collects this one.
+    expect(id('melhor-envio', 'Pacote aguardando retirada pela transportadora')).toBeUndefined();
+  });
+
   it('gives every shared wording to a carrier with no record of its own', () => {
     for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });

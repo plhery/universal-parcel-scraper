@@ -1721,7 +1721,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The line's trunk leg leaving, between its own hubs."
+      "note": "The line's trunk leg leaving, between its own hubs.",
+      "template": "departed_facility"
     },
     {
       "wording": "Mainline dispatch arrival",
@@ -1729,7 +1730,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The line's trunk leg arriving, between its own hubs."
+      "note": "The line's trunk leg arriving, between its own hubs.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Next stop destination airport",
@@ -1827,7 +1829,7 @@
     {"wording": "In Transit, Arriving On Time", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "USPS's status while the parcel moves between its facilities on schedule, at the minute of its \"In Transit to Next Facility\".", "template": "on_the_way"},
     {"wording": "Processing at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "USPS sorting the parcel at a facility after its arrival there, before the delivering post office."},
     {"wording": "The preferred day delivery on … was ordered by Recipient..", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "DHL's note that the recipient booked a delivery day, the day read as an ellipsis, as Shouwu relays it after DHL's parcel centre: a wish, not a movement, so the parcel keeps the stage of the scan before it."},
-    {"wording": "The goods have been handed over to the carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The line handing the parcel to the delivery carrier after the import clearance, before its transit to the destination facility: on the way."},
+    {"wording": "The goods have been handed over to the carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The line handing the parcel to the delivery carrier after the import clearance, before its transit to the destination facility: on the way.", "template": "handed_to_carrier"},
     {"wording": "Departed from the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel leaving the airport in China, between the line's sort facility and the international flight: on the way."},
     {"wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The destination's customs releasing the parcel, two days after the flight took off: it moves on.", "template": "customs_cleared"},
     {"wording": "Warehouse scanned and submitted", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The warehouse in the destination country scanning the parcel in and handing it on, hours after the import release: on the way, not delivered."},
@@ -1940,7 +1942,7 @@
     {"wording": "预计12-19号的航班，具体以实际起飞为准", "language": "zh", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The flight booked, by its month and day, with a note that the actual take-off counts: a forecast like \"预计23号的航班\"."},
     {"wording": "已提货", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Collected at the destination airport, before the import clearance."},
     {"wording": "进口清关中 Under Clearance", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Import clearance at the destination, after the flight arrived.", "template": "import_customs_started"},
-    {"wording": "已交仓，待提取上网", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Handed to the delivering partner's depot after the import release, waiting for its collection and first scan."},
+    {"wording": "已交仓，待提取上网", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Handed to the delivering partner's depot after the import release, waiting for its collection and first scan.", "template": "handed_to_local_carrier"},
     {"wording": "The international shipment has been processed in the parcel center of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from DHL in Germany, which takes the parcel on to its destination.", "template": "processed_sorting_center"},
     {"wording": "The international shipment has been processed in the export parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from DHL in Germany, which takes the parcel on to its destination.", "template": "processed_sorting_center"},
     {"wording": "The shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from DHL in Germany, which takes the parcel on to its destination.", "template": "to_destination_country"},
@@ -1950,7 +1952,7 @@
     {"wording": "Votre colis a été déposé par lexpéditeur chez notre partenaire postal dans son pays dorigine.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from La Poste without its apostrophes: DHL in Germany has the parcel, which flew there from China."},
     {"wording": "Import customs cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The destination's import clearance done, after the customs agent collected the parcel.", "template": "import_customs_cleared"},
     {"wording": "The customs clearance agent has collected the parcel.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "After the flight's arrival and days before the release: the clearance agent taking the parcel for its import clearance, as CJ Packet's and JS Express's maps read it."},
-    {"wording": "转运", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Transferred: the partner carrying the parcel between Germany's export parcel center and the destination's import center."},
+    {"wording": "转运", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Transferred: the partner carrying the parcel between Germany's export parcel center and the destination's import center.", "template": "on_the_way"},
     {"wording": "Votre colis est prêt à quitter le territoire étranger. Il va être remis au transporteur pour son acheminement vers la France.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from La Poste.", "template": "ready_for_transport"},
     {"wording": "Shipment received by Sort Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The sort in China, the first scan after the order data. The words name no facility, so a later one reads the same.", "template": "arrived_sorting_center"},
     {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "JS Express's warehouse taking the parcel from the line, minutes before its inbound scan, as in JS Express's own map.", "template": "picked_up"},

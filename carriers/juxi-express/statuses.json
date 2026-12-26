@@ -8,6 +8,8 @@
     {"wording": "In transit to the destination hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "to_next_facility"},
     {"wording": "Customs released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "customs_cleared"},
     {"wording": "The flight's air waybill has been received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "flight_documents_received"},
+    {"wording": "Estimated flight departure: ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The day the flight is booked for is read as an ellipsis.", "template": "flight_booked"},
+    {"wording": "Delay at transit airport, estimated departure on …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "Held at the airport between two flights; the new day is read as an ellipsis.", "template": "flight_delayed"},
     {"wording": "Master Airway Bill Number Received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "flight_documents_received"},
     {"wording": "Airport shipment pickup", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "collected_from_terminal"},
     {"wording": "Warehouse scanning bagging", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},

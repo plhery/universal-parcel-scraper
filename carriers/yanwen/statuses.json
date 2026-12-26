@@ -3112,7 +3112,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Swiss Post, relayed: the item in Switzerland."
+      "note": "Swiss Post, relayed: the item in Switzerland.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Completion of customs clearance process",
@@ -3276,7 +3277,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "A last mile in the United States taking the parcel in at the next site."
+      "note": "A last mile in the United States taking the parcel in at the next site.",
+      "template": "arrived_facility"
     },
     {
       "wording": "facility.arrived",

@@ -52,7 +52,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "快件抵达国际机场: handed to the airline."
+      "note": "快件抵达国际机场: handed to the airline.",
+      "template": "arrived_origin_airport"
     },
     {
       "code": "HBQF",

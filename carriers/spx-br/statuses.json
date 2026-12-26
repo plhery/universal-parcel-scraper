@@ -384,6 +384,16 @@
       "confirmedBy": "live"
     },
     {
+      "code": "A103",
+      "wording": "Seu pedido está em processamento logístico",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The same row as results show it, its place read apart.",
+      "template": "processing_at_facility"
+    },
+    {
       "code": "F596",
       "wording": "Pedido embalado no hub",
       "language": "pt",

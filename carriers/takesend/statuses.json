@@ -209,7 +209,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The airline taking the parcel in for its flight (航司收货), at the departure airport's code."
+      "note": "The airline taking the parcel in for its flight (航司收货), at the departure airport's code.",
+      "template": "handed_to_airline"
     },
     {
       "wording": "Flight Departed（航班飞离）",
@@ -333,8 +334,8 @@
     {"wording": "Arrived processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A processing centre on the way taking the parcel in: not the first handover.", "template": "arrived_facility"},
     {"wording": "Parcel outbound from transit facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel leaving a transit facility for its next leg."},
     {"wording": "已下单", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The forwarder's order with the sea-freight line, written after the distribution centre took the parcel in: it moves nothing, so the parcel keeps the stage of the scan before it."},
-    {"wording": "深圳集散中心 已收货 , *,CN", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sea-freight line's Shenzhen hub receiving the parcel after the distribution centre sent it on."},
-    {"wording": "格物深圳集散中心 已发出", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The same hub sending the parcel on to the port."},
+    {"wording": "深圳集散中心 已收货 , *,CN", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The sea-freight line's Shenzhen hub receiving the parcel after the distribution centre sent it on.", "template": "arrived_facility"},
+    {"wording": "格物深圳集散中心 已发出", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The same hub sending the parcel on to the port.", "template": "departed_facility"},
     {"wording": "已装柜，报关中 预计…开船，…到港，具体以实际开船为准", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Loaded into the container, the export declaration under way, with the forecast sailing and arrival days read as ellipses."},
     {"wording": "报关已放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The export declaration released, before the sailing.", "template": "export_customs_cleared"},
     {"wording": "由于大船晚靠，官网更新预计…开船，预计…到港，具体以实际到港为准", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A new sailing and arrival forecast after the vessel berthed late: it moves nothing, so the parcel keeps the stage of the scan before it."},

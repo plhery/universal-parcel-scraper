@@ -790,7 +790,17 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "In the air; the landing day, month.day, is read as an ellipsis."
+      "note": "In the air; the landing day, month.day, is read as an ellipsis.",
+      "template": "flight_departed"
+    },
+    {
+      "wording": "The flight has departed and is expected to land on …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The same row as results word it.",
+      "template": "flight_departed"
     },
     {
       "wording": "Sorry, the second flight has been delayed and is expected to … land",
@@ -1368,7 +1378,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
-      "note": "The border exit on JRT's road line to Europe, naming the first town after it."
+      "note": "The border exit on JRT's road line to Europe, naming the first town after it.",
+      "template": "departed_origin_country"
     },
     {
       "wording": "哈俄边境，待办理手续进入俄罗斯",
@@ -1377,7 +1388,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "The crossing into Russia on JRT's road line to Europe, two days after the exit from China through Almaty: a transit country's border, not the destination's customs."
+      "note": "The crossing into Russia on JRT's road line to Europe, two days after the exit from China through Almaty: a transit country's border, not the destination's customs.",
+      "template": "arrived_border"
     },
     {
       "wording": "Shipping Label Created",
@@ -1937,7 +1949,8 @@
       "english": "At the Latvian border, completing the entry formalities",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The crossing into the European Union on JRT's road line to Europe, after Belarus: the border's formalities on the way, as at the Kazakhstan–Russia border."
+      "note": "The crossing into the European Union on JRT's road line to Europe, after Belarus: the border's formalities on the way, as at the Kazakhstan–Russia border.",
+      "template": "arrived_border"
     },
     {
       "wording": "拉脱维亚边境排队中，车辆较多拥堵",
@@ -1946,7 +1959,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The truck waiting to cross into the European Union on the road line to Europe: a delay on the way."
+      "note": "The truck waiting to cross into the European Union on the road line to Europe: a delay on the way.",
+      "template": "arrived_border"
     },
     {
       "wording": "拉脱维亚边境，排队待进入欧盟，…",
@@ -1955,7 +1969,17 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
-      "note": "The same queue, naming the truck's number in it, the holidays abroad and the days it expects to wait: a delay on the way. The adapter's English names them."
+      "note": "The same queue, naming the truck's number in it, the holidays abroad and the days it expects to wait: a delay on the way. The adapter's English names them.",
+      "template": "arrived_border"
+    },
+    {
+      "wording": "At the Latvian border, queuing to enter the European Union…",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The same queue in the adapter's English, with the truck's number in it and the days it expects to wait.",
+      "template": "arrived_border"
     },
     {
       "wording": "Parcel in domestic transit",
