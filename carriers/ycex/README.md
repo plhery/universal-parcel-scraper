@@ -24,8 +24,9 @@ is needed.
   platform's own rows are on its Beijing clock.
 - DHL's number is in no field and no row, so the parcel is not handed on.
 - Rows in Chinese and English are kept as written. Rows in Chinese alone are shown in English; the
-  flight rows name a day of the month, which the map reads as an ellipsis and the English gives as
-  an ordinal.
+  flight rows name a day, which the map reads as an ellipsis. The English gives a day of the month
+  as an ordinal, and a month and a day as they are typed. A late flight's new day alone keeps the
+  stage before it.
 - The record's product name is the service name and its destination the destination country.
 
 ## Limitations

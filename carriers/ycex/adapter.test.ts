@@ -118,8 +118,8 @@ describe('YCEX tracking adapter', () => {
 
   it('maps every wording it lists, and a flight row of any day in either language, whatever the kind code', () => {
     for (const entry of statuses.entries) {
-      expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
-      if (entry.english) expect(statusMap.stage(null, normalizeStatusWording(entry.english)), entry.english).toBe(entry.stage);
+      expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
+      if (entry.english) expect(statusMap.stage(null, normalizeStatusWording(entry.english)), entry.english).toBe(entry.stage ?? undefined);
     }
     expect(ycexEnglish(null, '航班起飞，预计1号落地')).toBe('Flight departed, expected to land on the 1st');
     expect(ycexEnglish(null, '货物已交机场，预计22号的航班')).toBe('Handed to the airport, booked on the flight of the 22nd');
@@ -127,6 +127,13 @@ describe('YCEX tracking adapter', () => {
     expect(ycexEnglish(null, '航班延误，预计23号落地')).toBe('Flight delayed, expected to land on the 23rd');
     expect(statusMapAnswer({ carrier: 'ycex', description: 'Flight departed, expected to land on the 21st' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'ycex', description: '航班起飞，预计30号落地' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The day as month and day, and a late flight's new day, which tells nothing that has happened.
+    expect(ycexEnglish(null, '航班起飞，预计12.7号落地')).toBe('Flight departed, expected to land on 12.7');
+    expect(ycexEnglish(null, '货物已交机场，预计12月5日的航班')).toBe('Handed to the airport, booked on the flight of 12月5日');
+    expect(statusMapAnswer({ carrier: 'ycex', description: 'Flight departed, expected to land on 12.7' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    for (const description of ['航班延误，预计7号落地', '航班延误，预计12.7号落地', 'Flight delayed, expected to land on the 7th', 'Flight delayed, expected to land on 12.7']) {
+      expect(statusMapAnswer({ carrier: 'ycex', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
     expect(statusMapAnswer({ carrier: 'ycex', description: 'The shipment has been loaded onto the delivery vehicle' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
