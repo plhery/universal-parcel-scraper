@@ -241,6 +241,17 @@ describe('dateLocalClocks', () => {
     expect(events.map((event) => [event.time, event.time_zone_basis])).toEqual([['2026-01-10T09:00:00-08:00', 'neighbour'], ['2026-01-09T09:00:00-08:00', 'place']]);
   });
 
+  it("dates iMile's scans at a centre in a Brazilian state on Brasília's clock, which its tracker writes all of them on", () => {
+    const events = (carrier: string): CarrierEvent[] => dateLocalClocks(carrier, { status: 'in_transit', destination_country: 'BR', events: [
+      { local_time: '2026-12-18T20:41:37', description: 'Your order has arrived at DC-AM4 warehouse.', location: 'DC-AM4', stage: 'in_transit' },
+      { local_time: '2026-12-18T09:13:52', description: 'Picked up', location: 'Manaus, AM', stage: 'in_transit' },
+    ] }).events!;
+    expect(events('imile').map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-12-18T20:41:37-03:00', 'America/Sao_Paulo', 'carrier'], ['2026-12-18T09:13:52-03:00', 'America/Sao_Paulo', 'carrier'],
+    ]);
+    expect(events('jadlog')[1]).toMatchObject({ time: '2026-12-18T09:13:52-04:00', time_zone: 'America/Manaus' });
+  });
+
   it('dates USPS\'s bare "JAMAICA", its international centre at JFK, and the place-less scan after it on New York\'s clock', () => {
     // A parcel sent back from Spain: USPS's rows abroad name the country, its own the centre in Jamaica, New York.
     const events = (destination_country: string): CarrierEvent[] => dateLocalClocks('usps', { status: 'in_transit', destination_country, events: [

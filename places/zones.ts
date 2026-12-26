@@ -414,3 +414,14 @@ const GLS_GATEWAY = /^[A-Z]{2} [A-Z]{3} gateway(?: [a-z]+)?$/;
 export function glsGatewayZone(location: string): string | null {
   return GLS_GATEWAY.test(location.trim()) ? 'Europe/Berlin' : null;
 }
+
+// The carriers that write every scan in a country of several clocks on one of them, whatever its place keeps.
+const CARRIER_COUNTRY_CLOCKS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  // carriers/imile/clock.ts says what shows it.
+  imile: { NZ: 'Pacific/Auckland', AU: 'Australia/Sydney', MX: 'America/Mexico_City', BR: 'America/Sao_Paulo' },
+};
+
+/** The one clock a carrier writes its scans on in a country of several, or null where it keeps each place's, or none is known. */
+export function carrierCountryClock(carrier: string, country: string): string | null {
+  return CARRIER_COUNTRY_CLOCKS[carrier]?.[country] ?? null;
+}

@@ -11,7 +11,7 @@ import { EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../core/time/index.js'
 import hubs from './hubs.json' with { type: 'json' };
 import { airportTimeZone, placesForEvents, placeTimeZone, type EventPlace } from './index.js';
 import { nameKey } from './names.mjs';
-import { glsGatewayZone, hasSeveralClocks, keepsZone, mainZone } from './zones.js';
+import { carrierCountryClock, glsGatewayZone, hasSeveralClocks, keepsZone, mainZone } from './zones.js';
 
 /**
  * How a deduced zone was chosen: the scan's own place; the place of a scan
@@ -177,8 +177,8 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     && IANAZone.isValidZone(text(event.time_zone)) ? text(event.time_zone) : null;
   // A scan's own zone: the one its carrier read from its place, which dates it already, else its place's, or an airport's
   // its code alone names. Read apart from its carrier, GOFO's hub in Vernon, California, was Vernon in British Columbia.
-  // GLS's gateway abroad is on GLS's clock, not its town's.
-  const gateways = scans.map((event) => glsGatewayZone(text(event.location)));
+  // GLS's gateway abroad is on GLS's clock, not its town's, and iMile's centre in Manaus on Brasília's.
+  const gateways = scans.map((event, at) => glsGatewayZone(text(event.location)) ?? carrierCountryClock(carrier, places[at]?.country ?? ''));
   const own = places.map((place, at) => gateways[at] ?? stated(scans[at]!) ?? countrySiteZone(carrier, text(scans[at]!.location))
     ?? (place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location))));
   // A registration in a country where the carrier does not work, the parcel's destination when it is known, is the
