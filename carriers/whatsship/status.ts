@@ -94,8 +94,9 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['[…] express transfer, please wait patiently', 'in_transit'],
   // Its bare move on, numbered 208, at the minute of its arrival at the next site.
   ['in transit', 'in_transit'],
-  // Its customs declaration under way, numbered G34.
+  // Its customs declaration under way, numbered G34, and its clearance, numbered 605, at the airport in brackets.
   ['customs declaration begins', 'customs'],
+  ['[…] customs clearance is in progress, please wait patiently', 'customs'],
   // Its delivery round, numbered 204, the destination country's code in brackets ("[GB] on Delivery"), and the
   // recipient's signature, numbered 80, hours after a round: the delivery.
   ['[…] on delivery', 'out_for_delivery'],

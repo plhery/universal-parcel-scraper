@@ -451,8 +451,20 @@
       "code": "S8",
       "wording": "Delivery from the FAN Courier office",
       "language": "en",
+      "stage": "ready_for_pickup",
       "confirmedBy": "official-doc",
-      "note": "Not seen live: whether the parcel waits at the office or was handed over there is not settled, so it has no stage."
+      "note": "The name in FAN Courier's API documentation, which describes the delivery at an office as the recipient picking the parcel up there.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "S8",
+      "wording": "Pick up from local FAN Courier",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The tracker's words for the same code, after the parcel was unloaded in the destination's warehouse.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "S38",

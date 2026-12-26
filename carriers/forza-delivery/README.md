@@ -41,14 +41,14 @@ Tracked through the lookup its tracking page makes.
   UTC clock, and the tracker's summary method gives the same digits without a zone. They are
   wall clocks to the second. The countries share UTC−06:00, but a milestone names no office or
   country, so the clocks stay `local_time`.
-- A milestone's `stageId` stages it through [status.ts](status.ts), a validated incident (50) by
-  the reason its title gives after a dash; an id or reason the map does not know goes to the
-  shared wording rules. A parcel is first in Forza's hands with its collection (2), a count of the
-  stock (10), a receipt at one of its counters, the Express Centers (21), or a sender's drop box
-  (51), whichever comes first; a later one is movement, but for a drop box's after a move, which
-  says nothing. The cash on delivery paid out (25) moves nothing. Its description is the page's
-  title, then its description when that says more than the title again. Incidents (`stageId` 45) put their classification first, as the page does,
-  and are staged by that wording.
+- A milestone's `stageId` stages it through [status.ts](status.ts), an incident on the round (45)
+  and a validated one (50) by the reason their title gives after a dash or a colon; an id or
+  reason the map does not know goes to the shared wording rules. A parcel is first in Forza's
+  hands with its collection (2), a count of the stock (10), a receipt at one of its counters, the
+  Express Centers (21), or a sender's drop box (51), whichever comes first; a later one is
+  movement, but for a drop box's after a move, which says nothing. The cash on delivery paid out
+  (25) moves nothing. Its description is the page's title, then its description when that says
+  more than the title again. Incidents (45) put their classification first, as the page does.
 - Descriptions stay as Forza writes them. A clause naming who took the parcel gives
   `signed_by`, and the scan is staged without it. The recipient's name and address come from the
   order's `destiny`. The order's `customer` is `sender_name`: Forza's client, whose own order

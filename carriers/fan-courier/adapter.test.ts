@@ -166,8 +166,9 @@ describe('FAN Courier events', () => {
     expect(statusMap.stage('C1', 'shipment taken over for delivery')).toBe('out_for_delivery');
     expect(statusMap.stage('S43', 'retur')).toBe('exception');
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
-    for (const code of ['S8', 'S38', 'S49']) expect(statusMap.stage(code, 'any wording')).toBeUndefined();
+    for (const code of ['S38', 'S49']) expect(statusMap.stage(code, 'any wording')).toBeUndefined();
     expect(statusMap.stage('S46', 'shed delivery point')).toBe('ready_for_pickup');
+    expect(statusMap.stage('S8', 'pick up from local fan courier')).toBe('ready_for_pickup');
     const statuses = JSON.parse(readFileSync(new URL('./statuses.json', import.meta.url), 'utf8')).entries as { code: string; stage?: string }[];
     for (const entry of statuses) expect(fanCourierStage(entry.code), entry.code).toBe(entry.stage);
   });

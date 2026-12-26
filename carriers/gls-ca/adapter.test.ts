@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseGlsCanada } from './parser.js';
+import { statusMap } from './status.js';
 import delivered from './fixtures/delivered.json' with { type: 'json' };
 
 const text = (filename: string) => readFileSync(new URL(`./fixtures/${filename}.json`, import.meta.url), 'utf8');
@@ -22,6 +23,11 @@ describe('GLS Canada guest tracking', () => {
       ['69D', 'delivered'], ['68', 'out_for_delivery'], ['34', 'in_transit'], ['33', 'in_transit'], ['NU', 'registered'],
     ]);
     expect(result.events?.[0]).toMatchObject({ location: 'Toronto', local_time: '2026-10-13T15:21:01' });
+  });
+
+  it('reads the pickup, a notice left at the door and a signed delivery by their codes', () => {
+    expect([statusMap.stage('90', 'any wording'), statusMap.stage('64', 'any wording'), statusMap.stage('OK', 'any wording')])
+      .toEqual(['accepted', 'failed_attempt', 'delivered']);
   });
 
   it('keeps no weight or sides without the units they are in, and the town without its province', () => {

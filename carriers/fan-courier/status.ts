@@ -33,6 +33,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Handed over on a delivery point, which FAN's documentation names for its FANbox lockers,
   // PayPoints and offices: the parcel waits there, and its collection is the delivery.
   ['S46', 'ready_for_pickup'],
+  // For collection at FAN's office, the delivery its documentation offers a recipient who wants to pick the parcel up
+  // there: told once the parcel is at the destination's warehouse.
+  ['S8', 'ready_for_pickup'],
   ['S2', 'delivered'],
   // A round that ended without a delivery: the recipient was notified or
   // could not be reached, the address was wrong or incomplete, or a later
@@ -54,7 +57,7 @@ export function fanCourierStage(code: string): Stage | undefined {
 
 /**
  * What the map says about one scan. Every scan carries its code, so wording
- * alone gets nothing. Codes whose meaning no source settles (S8, S38, S49)
+ * alone gets nothing. Codes whose meaning no source settles (S38, S49)
  * stay unknown, open for review.
  */
 export const statusMap: CarrierStatusMap = {

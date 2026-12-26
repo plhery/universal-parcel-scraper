@@ -390,6 +390,11 @@ describe('Forza Delivery status vocabulary', () => {
       expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: '50', description }), description).toEqual({ kind: 'mapped', stage: 'exception' });
       expect(forzaStage('50', description), description).toEqual({ stage: 'exception', source: 'carrier_map' });
     }
+    // The recipient's wish for another day, as the round's failed attempt and as the incident validated beside it.
+    const wish = 'Destinatario solicita otra fecha de entrega';
+    for (const [code, description] of [['45', `Incidencia en ruta: Intento de entrega fallida - ${wish}`], ['50', `Incidencia Validada: ${wish}`]] as const) {
+      expect(forzaStage(code, description), description).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    }
     // Another reason of the code, and the reason under another code, stay unread by the map.
     expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: '50', description: 'Incidencia Validada - Sample reason' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: '99', description: reason })).toEqual({ kind: 'unknown' });

@@ -176,6 +176,7 @@
     {"code": "InTransit_Other", "wording": "Shipment is in transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"code": "InTransit_Other", "wording": "Flight departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"code": "InTransit_Other", "wording": "The country of origin commences customs declaration.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The export declaration in the country of origin, before the flight: the parcel is not held for import."},
+    {"code": "InTransit_Other", "wording": "Customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "WanbExpress's export declaration done in China, after its sorting centre sent the parcel on and before the flight.", "template": "export_customs_cleared"},
     {"code": "InTransit_Other", "wording": "Clearence processing completed - Export", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The export clearance done, in the tracker's spelling."},
     {"code": "InTransit_Other", "wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"code": "InTransit_Other", "wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14"},

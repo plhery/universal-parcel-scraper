@@ -4,7 +4,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 /**
  * The stage ids of Forza's milestones, the page's code for each scan. Only
  * ids seen in replies are mapped; another id falls to the wording rules, as
- * do the incidents (45), whose wording is their classification.
+ * does an incident whose wording is not one seen.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['15', 'registered'], // Generado: the guía was created.
@@ -35,19 +35,25 @@ export function forzaTakenIn(code: string, older: readonly string[]): Stage | nu
   return older.some((other) => TAKEN_IN.has(other) || MOVED.has(other)) ? 'in_transit' : 'accepted';
 }
 
-// A validated incident (50) gives its reason after the title's dash, and again as its description: only the reasons seen
-// are mapped.
-const VALIDATED_INCIDENT = '50';
-const INCIDENT_REASONS: ReadonlyArray<readonly [RegExp, Stage]> = [
-  // The delivery address's data is wrong, reported after the round: the parcel waits until the address is put right.
-  [/^incidencia validada - datos de dirección de entrega incorrectos(?::|$)/, 'exception'],
-];
+// An incident on the round (45) and a validated one (50) give their reason after the title's dash or colon, and at times
+// again as the description: only those seen are mapped.
+const INCIDENTS: ReadonlyMap<string, ReadonlyArray<readonly [RegExp, Stage]>> = new Map([
+  // The round's failed attempt, whatever its reason.
+  ['45', [[/^incidencia en ruta: intento de entrega fallida(?: -|:|$)/, 'failed_attempt']]],
+  ['50', [
+    // The delivery address's data is wrong, reported after the round: the parcel waits until the address is put right.
+    [/^incidencia validada - datos de dirección de entrega incorrectos(?::|$)/, 'exception'],
+    // The recipient asked for another day, in the minute of the attempt it explains: the next round follows.
+    [/^incidencia validada(?: -|:) destinatario solicita otra fecha de entrega(?::|$)/, 'failed_attempt'],
+  ]],
+]);
 
-/** The stage Forza's stage ids give a scan, and a validated incident's reason. */
+/** The stage Forza's stage ids give a scan, and an incident's reason. */
 export function forzaMappedStage(code: string, wording = ''): Stage | undefined {
-  if (code !== VALIDATED_INCIDENT) return CODES.get(code);
+  const incidents = INCIDENTS.get(code);
+  if (!incidents) return CODES.get(code);
   const reason = normalizeStatusWording(wording);
-  return INCIDENT_REASONS.find(([pattern]) => pattern.test(reason))?.[1];
+  return incidents.find(([pattern]) => pattern.test(reason))?.[1];
 }
 
 /** A scan's stage: its stage id, else the shared wording rules, else nothing, which keeps it visible for review. */

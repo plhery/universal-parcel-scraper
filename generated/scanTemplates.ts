@@ -1089,6 +1089,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived in transit country/region, carrier note: arrive at transit country or district.": ["arrived_transit_country","en"],
       "arrived processing center": ["arrived_facility","en"],
       "customs clearance completed": ["customs_cleared","en"],
+      "customs declaration completed": ["export_customs_cleared","en"],
       "departed from transit country/region, carrier note: depart from transit country or district": ["departed_transit_country","en"],
       "export released": ["export_customs_cleared","en"],
       "item is being presented to customs.": ["in_customs","en"],
@@ -2637,6 +2638,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物离开操作中心": ["departed_facility","zh"],
       "货物移交航司shipment handover to airline": ["handed_to_airline","zh"],
       "通关放行；after customs clearance": ["customs_cleared","zh"],
+      "飞机到达进港": ["flight_landed","zh"],
+      "飞机进港": ["flight_landed","zh"],
     },
   },
   "dingfeng-shiji": {
@@ -3398,7 +3401,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "fan-courier": {
     wordings: {
+      "delivery from the fan courier office": ["ready_for_pickup","en"],
       "delivery in process": ["out_for_delivery","en"],
+      "pick up from local fan courier": ["ready_for_pickup","en"],
       "shipment picked up": ["picked_up","en"],
       "shipment taken over for delivery": ["out_for_delivery","en"],
     },
@@ -3607,6 +3612,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "en inventario": ["processing_at_facility","es"],
       "en ruta": ["out_for_delivery","es"],
       "generado": ["label_created","es"],
+      "incidencia en ruta: intento de entrega fallida - destinatario solicita otra fecha de entrega": ["delivery_failed","es"],
+      "incidencia validada: destinatario solicita otra fecha de entrega": ["delivery_day_change_requested","es"],
       "solicitado": ["awaiting_carrier_pickup","es"],
     },
   },
@@ -3867,6 +3874,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "die paketdaten wurden im gls it-system erfasst; das paket wurde noch nicht an gls übergeben.": ["awaiting_delivery_company","de"],
     },
   },
+  "gls-ca": {
+    wordings: {
+      "sorry, we missed you! we left a notice card at your location. contact us to schedule a second delivery or arrange a pickup at our terminal.": ["notice_left","en"],
+      "we picked up your shipment!": ["picked_up","en"],
+      "your shipment was delivered and we received a signature.": ["delivered","en"],
+    },
+  },
   "gls-ch": {
     wordings: {
       "a encomenda chegou ao armazém central e foi classificado manualmente.": ["processed_sorting_center","pt"],
@@ -4079,6 +4093,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "gls-sk": {
     wordings: {
       "dorucené": ["delivered","sk"],
+    },
+  },
+  "go-express": {
+    wordings: {
+      "eingang station": ["arrived_facility","de"],
+      "receiving station": ["arrived_facility","en"],
     },
   },
   "go21": {
@@ -6616,6 +6636,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "na dostavnom vozilu": ["out_for_delivery","sr"],
       "poslat kuriru nalog za prikupljanje": ["awaiting_carrier_pickup","sr"],
       "preuzeta od pošiljaoca": ["picked_up","sr"],
+      "rezervisana za paketomat": ["to_pickup_point","sr"],
       "u distributivnom centru dostave": ["arrived_delivery_depot","sr"],
       "uručena pošiljka": ["delivered","sr"],
     },
@@ -10536,6 +10557,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "whatsship": {
+    codes: {
+      "605": ["in_customs","en"],
+    },
     wordings: {
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
       "arrived at local carrier": ["handed_to_local_carrier","en"],
@@ -10562,6 +10586,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the parcel is expected to be delivered during the day.": ["out_for_delivery_today","en"],
       "the shipment has cleared customs and is en route to the airport": ["to_airport","en"],
       "under clearance": ["in_customs","en"],
+    },
+    patterns: {
+      "\\[.+\\] customs clearance is in progress, please wait patiently": ["in_customs","en"],
     },
   },
   "whistl": {
@@ -12416,6 +12443,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivery failed: recipient absent": ["recipient_absent","en"],
   "delivery failed: recipient address unknown/incorrect": ["wrong_address","en"],
   "delivery failed: recipient not at home": ["recipient_absent","en"],
+  "delivery from the fan courier office": ["ready_for_pickup","en"],
   "delivery has been attempted": ["delivery_failed","en"],
   "delivery has been scheduled with the carrier": ["delivery_scheduled","en"],
   "delivery in last mile facilities": ["arrived_delivery_depot","en"],
@@ -12780,6 +12808,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "echec de livraison suite à l'absence du destinataire": ["recipient_absent","fr"],
   "einfuhrverzollung hat begonnen": ["import_customs_started","de"],
   "einfuhrverzollung ist abgeschlossen": ["import_customs_cleared","de"],
+  "eingang station": ["arrived_facility","de"],
   "eingelagert im mypost24-automaten": ["ready_at_locker","de"],
   "el avión ha despegado": ["flight_departed","es"],
   "el destinatario ha recogido el paquete": ["collected_by_recipient","es"],
@@ -13326,6 +13355,8 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "incidencia en el reparto": ["delivery_problem","es"],
   "incidencia en el reparto: envío demorado por festivo local": ["delayed","es"],
   "incidencia en el reparto: no pudimos contactar contigo": ["delivery_failed","es"],
+  "incidencia en ruta: intento de entrega fallida - destinatario solicita otra fecha de entrega": ["delivery_failed","es"],
+  "incidencia validada: destinatario solicita otra fecha de entrega": ["delivery_day_change_requested","es"],
   "incident de livraison": ["delivery_problem","fr"],
   "incoming scan at facility": ["arrived_facility","en"],
   "incomplete or missing documentation must be obtained for clearance": ["customs_documents_missing","en"],
@@ -14287,6 +14318,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "physical delivery scheduled": ["out_for_delivery","en"],
   "pick up at shipper's warehouse": ["picked_up","en"],
   "pick up by local carrier at destination port": ["handed_to_local_carrier","en"],
+  "pick up from local fan courier": ["ready_for_pickup","en"],
   "pick up order assigned.: partner for seller pickup of your order is assigned": ["awaiting_carrier_pickup","en"],
   "pick up request received": ["awaiting_carrier_pickup","en"],
   "pick up start": ["awaiting_carrier_pickup","en"],
@@ -14579,6 +14611,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "receiver notified": ["recipient_notified","en"],
   "receiver refused delivery": ["delivery_refused","en"],
   "receiving scan": ["received_by_carrier","en"],
+  "receiving station": ["arrived_facility","en"],
   "recepción correo de destino: centro de clasificación": ["arrived_sorting_center","es"],
   "recepción correo de destino: entregado a distribuidor": ["handed_to_local_carrier","es"],
   "recepción correo de destino: recibido por distribuidor": ["handed_to_local_carrier","es"],
@@ -14683,6 +14716,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "returned to shipper": ["returning_to_sender","en"],
   "returned to the sender": ["returned_to_sender","en"],
   "returns have begun": ["returning_to_sender","en"],
+  "rezervisana za paketomat": ["to_pickup_point","sr"],
   "rfid confirmed pickup": ["picked_up","en"],
   "ricevuto dalla società di consegna locale": ["handed_to_local_carrier","it"],
   "ricevuto dalla società di logistica": ["received_by_carrier","it"],
@@ -15049,6 +15083,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "sms sent to consignee": ["recipient_notified","en"],
   "sono in corso delle verifiche, la spedizione al momento non può essere consegnata": ["on_hold","it"],
   "sono in corso verifiche presso il centro di lavorazione internazionale per lo svincolo della spedizione": ["in_customs","it"],
+  "sorry, we missed you! we left a notice card at your location. contact us to schedule a second delivery or arrange a pickup at our terminal": ["notice_left","en"],
   "sorted": ["processed_sorting_center","en"],
   "sorted and ready to leave": ["processed_sorting_center","en"],
   "sorted at delivery location": ["processed_sorting_center","en"],
@@ -15771,6 +15806,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "we have your parcel and it's on its way to our depot": ["to_next_facility","en"],
   "we have your parcel and it's on its way to you": ["on_the_way","en"],
   "we missed each other, new attempt on the next delivery day": ["absent_next_day","en"],
+  "we picked up your shipment": ["picked_up","en"],
   "we received a request from the receiver to reschedule the delivery": ["delivery_day_change_requested","en"],
   "we received the proof of delivery": ["delivered","en"],
   "we received your delivery instructions": ["delivery_preference_set","en"],
@@ -15999,6 +16035,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "your shipment is out for delivery": ["out_for_delivery","en"],
   "your shipment is ready for pick-up": ["ready_for_pickup","en"],
   "your shipment is under the customs clearance process": ["in_customs","en"],
+  "your shipment was delivered and we received a signature": ["delivered","en"],
   "your shipment will be delivered by our logistics partner ctt": ["partner_delivers","en"],
   "your shipment will be returned to its origin": ["returning_to_sender","en"],
   "your shipment will shortly be handed over to the swiss post": ["shipment_info_received","en"],
@@ -16562,6 +16599,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "配達完了": ["delivered","ja"],
   "预报订单信息已收到": ["shipment_info_received","zh"],
   "预计号航班飞": ["flight_booked","zh"],
+  "飞机到达进港": ["flight_landed","zh"],
   "飞机进港": ["flight_landed","zh"],
   "飞机进港，飞机进港（到达中转地）": ["arrived_transit_airport","zh"],
   "首段运输 日本海关【清关完成】您的包裹已获得放行，等待装载起飞": ["export_customs_cleared","zh"],

@@ -35,6 +35,34 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live"
+    },
+    {
+      "code": "90",
+      "wording": "We picked up your shipment!",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "picked_up"
+    },
+    {
+      "code": "64",
+      "wording": "Sorry, we missed you! We left a notice card at your location. Contact us to schedule a second delivery or arrange a pickup at our terminal.",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The round found nobody and left a notice; the parcel goes back to the terminal until the recipient books a second delivery or collects it there.",
+      "template": "notice_left"
+    },
+    {
+      "code": "OK",
+      "wording": "Your shipment was delivered and we received a signature.",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "delivered"
     }
   ]
 }

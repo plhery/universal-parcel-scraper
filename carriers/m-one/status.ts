@@ -17,6 +17,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['ST11', 'in_transit'], // Redirected.
   ['ST15', 'ready_for_pickup'], // Waiting in a parcel locker.
   ['ST20', 'registered'], // The pickup order sent to a courier, before the collection.
+  ['ST32', 'in_transit'], // Reserved for a parcel locker, before a courier takes it there.
   ['ST33', 'out_for_delivery'], // Taken out for a parcel locker.
   ['ST35', 'failed_attempt'], // A delivery attempt; the recipient was left a notice.
   // The recipient will collect the parcel, which stays at the depot for them.

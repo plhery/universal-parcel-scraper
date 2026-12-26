@@ -366,6 +366,16 @@
       "note": "The feed numbered G26 and 950: the parcel's customs declaration under way."
     },
     {
+      "code": "605",
+      "wording": "[…] Customs Clearance Is in Progress, Please Wait Patiently",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The same feed: the clearance under way at the airport the row names in brackets, China's before the flight.",
+      "template": "in_customs"
+    },
+    {
       "code": "204",
       "wording": "[…] on Delivery",
       "language": "en",

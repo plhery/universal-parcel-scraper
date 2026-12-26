@@ -236,7 +236,7 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/完成分拣/, 'in_transit'],
   [/^揽投配发$/, 'in_transit'],
   [/^航空公司(?:接收|启运)$/, 'in_transit'],
-  [/^飞机到达进港$/, 'in_transit'],
+  [/^飞机(?:到达)?进港$/, 'in_transit'],
   [/^已交承运商运输$/, 'in_transit'],
   [/已出口直封$/, 'in_transit'],
   [/^出口海关\/放行$/, 'in_transit'],
