@@ -185,6 +185,10 @@ describe('FedEx status vocabulary', () => {
       ['Returning package to shipper — Shipment refused by recipient', 'exception', 'under_way'],
     ]);
     expect(back.events![2]!.return_state).toBeUndefined();
+    // The label of a number the reply leaves out is no reason.
+    const told = (details: string) => parseFedExTrackingResponse({ output: { packages: [{ ...shipment, scanEventList: [scan('20', 'RS', 'Returning package to shipper', details), ...earlier] }] } }, IN_TRANSIT_NUMBER).events![0]!.description;
+    expect(told('Return tracking number')).toBe('Returning package to shipper');
+    expect(told('Return tracking number 000000000000')).toBe('Returning package to shipper — Return tracking number 000000000000');
     shipment.scanEventList.unshift(scan('22', 'DL', 'Delivered'));
     Object.assign(shipment, { keyStatus: 'Delivered', keyStatusCD: 'DL' });
     const home = parseFedExTrackingResponse(payload, IN_TRANSIT_NUMBER);

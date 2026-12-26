@@ -281,8 +281,11 @@ function apiPlace(value: unknown): string {
   return city && [city, region, cleanScalar(value.postalCode, 16)].filter(Boolean).join(', ');
 }
 
+// The page's label before the number a parcel goes back under, which the reply leaves out.
+const LABEL_ALONE = /^return tracking number\s*:?$/i;
+
 function scanDescription(status: string, details: string): string {
-  if (details && !status.toLocaleLowerCase('en-US').includes(details.toLocaleLowerCase('en-US'))) {
+  if (details && !LABEL_ALONE.test(details) && !status.toLocaleLowerCase('en-US').includes(details.toLocaleLowerCase('en-US'))) {
     return clean(`${status} — ${details}`);
   }
   return status;
