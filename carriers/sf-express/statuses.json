@@ -693,6 +693,15 @@
       "note": "Official routes opCode 77 with this remark, between two distribution centres before the flight: the parcel is on its way, slower over public holidays."
     },
     {
+      "code": "77",
+      "wording": "Export or import needed information still waiting to be provided or checked,Please wait patiently.",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "Official routes opCode 77 with this remark, at SF's centre in Hong Kong after the parcel crossed from the mainland: the papers its customs clearance needs are missing or being checked."
+    },
+    {
       "code": "33",
       "wording": "The receiver could not be reached. We're trying to contact the receiver for delivery again.",
       "stage": "failed_attempt",

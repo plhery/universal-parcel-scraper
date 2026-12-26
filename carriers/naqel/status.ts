@@ -27,6 +27,7 @@ const SCANS: Readonly<Record<string, Stage>> = {
   'Delivery attempted – Consignee moved to new and known address': 'failed_attempt',
   // Back at the delivery station after a failed attempt, not a return to the sender.
   'Shipment Returned to Warehouse': 'in_transit',
+  'Shipment Returned to Naqel Facility': 'in_transit',
   'Delivered': 'delivered',
   // The former page's delivery, once the signer's name after it is removed.
   'Shipment Delivered': 'delivered',

@@ -6380,6 +6380,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "naqel": {
     wordings: {
       "delivery attempted – consignee moved to new and known address": ["delivery_failed","en"],
+      "shipment returned to naqel facility": ["returned_to_depot","en"],
     },
   },
   "neighbour-express": {
@@ -9782,6 +9783,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "completion of customs clearance process": ["customs_cleared","en"],
       "customs clearance completed": ["customs_cleared","en"],
       "customs cleared": ["customs_cleared","en"],
+      "delivered by airline": ["flight_landed","en"],
       "delivery may be delayed": ["delivery_may_be_delayed","en"],
       "depart hub": ["departed_facility","en"],
       "departed from origin": ["departed_origin_country","en"],
@@ -11151,6 +11153,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivered (with signature)": ["delivered","en"],
   "delivered and signed": ["delivered","en"],
   "delivered at the address": ["delivered","en"],
+  "delivered by airline": ["flight_landed","en"],
   "delivered by driver to dpd pickup parcelshop/ station": ["ready_for_pickup","en"],
   "delivered by hand to recipient": ["delivered_to_recipient","en"],
   "delivered by mailbox": ["delivered_mailbox","en"],
@@ -13534,6 +13537,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "shipment registered": ["shipment_info_received","en"],
   "shipment released by customs": ["customs_cleared","en"],
   "shipment requires customs clearance": ["in_customs","en"],
+  "shipment returned to naqel facility": ["returned_to_depot","en"],
   "shipment scheduled for delivery next business day": ["delivery_next_working_day","en"],
   "shipment sorted in country of destination": ["processed_sorting_center","en"],
   "shipment sorted in sorting centre": ["processed_sorting_center","en"],

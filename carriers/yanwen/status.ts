@@ -183,6 +183,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Depart from facility to service provider', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at the International airport', { status: 'in_transit', stage: 'in_transit' }],
   ['Airport shipment pickup', { status: 'in_transit', stage: 'in_transit' }],
+  // The cargo given up after the flight, not the parcel's delivery.
+  ['Delivered by airline', { status: 'in_transit', stage: 'in_transit' }],
   ['begin cleance', { status: 'in_transit', stage: 'customs' }],
   ['Customs clearance started', { status: 'in_transit', stage: 'customs' }],
   ['Customs Clearance Completed', { status: 'in_transit', stage: 'in_transit' }],

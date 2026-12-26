@@ -1825,6 +1825,15 @@
       "template": "collected_from_terminal"
     },
     {
+      "wording": "Delivered by airline",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "note": "The airline giving up the shipment at the destination, hours after the flight and under the milestone icon LH30: a hand-over on the way, never the parcel's delivery.",
+      "template": "flight_landed"
+    },
+    {
       "wording": "begin cleance",
       "language": "en",
       "stage": "customs",

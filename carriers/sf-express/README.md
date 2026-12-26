@@ -51,7 +51,8 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   as a delivery that did not succeed. The list also settles the codes the frontend leaves out. `8000` with another
   reason stays unclassified. Code `99` is read by its remark: "being returned" is the way back to the sender and
   "being forwarded" a parcel sent on, and its other remarks stay unclassified. So is `77`: a parcel "queuing up for
-  flight resources", or slowed by public holidays, is on its way. So is `517`: the return the customer asked for,
+  flight resources", or slowed by public holidays, is on its way, and one whose export or import information is still
+  "waiting to be provided or checked" is at customs. So is `517`: the return the customer asked for,
   accepted, is an exception, since scans can still follow before SF turns the parcel back. After either, a move or a
   round is the way back, an exception, and a delivery the parcel returned, whatever the summary says; the recipient's
   request to send it on to another address, accepted the same way, is a parcel on its way. Code `125` is a parcel

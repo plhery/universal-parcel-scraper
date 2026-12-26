@@ -10,7 +10,7 @@ import { onReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { SF_CUSTOMS_CODES, SF_FLIGHT_CODES, sfExpressEventStatus, sfExpressReturnStarts, sfExpressSummaryStatus } from './status.js';
+import { SF_FLIGHT_CODES, sfExpressEventStatus, sfExpressReturnStarts, sfExpressSummaryStatus } from './status.js';
 
 const PROVIDER = 'SF Express';
 const MAX_EVENTS = 100;
@@ -305,7 +305,7 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   let firstFlight = -1;
   scans.forEach((scan, index) => { if (SF_FLIGHT_CODES.has(scan.event.provider_code!)) firstFlight = index; });
   scans.forEach((scan, index) => {
-    if (firstFlight < 0 || index <= firstFlight || !SF_CUSTOMS_CODES.has(scan.event.provider_code!)) return;
+    if (firstFlight < 0 || index <= firstFlight || scan.status?.stage !== 'customs') return;
     scan.status = { stage: 'in_transit', status: 'in_transit' };
     scan.event.stage = 'in_transit';
   });

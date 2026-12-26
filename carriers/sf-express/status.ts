@@ -79,8 +79,6 @@ const CODES = new Map<string, ClassifiedStatus>([
     .map((code) => [code, TRANSIT] as const),
 ]);
 
-/** The codes that say a shipment is under customs clearance, at origin or at destination alike. */
-export const SF_CUSTOMS_CODES: ReadonlySet<string> = new Set(['605', '15', '16', '18', '612', '17', '604', '614', '619', '620', '621', '623']);
 /** The codes of a flight: taken off, at a stopover, or departed from or arrived at a transit place. */
 export const SF_FLIGHT_CODES: ReadonlySet<string> = new Set(['105', '115', '116', '10', '11', '1105', '1106']);
 
@@ -99,6 +97,8 @@ const FLIGHT_QUEUE = /^The shipment is queuing up for flight resources\b/i;
 const FLIGHT_WAITS: readonly RegExp[] = [FLIGHT_QUEUE,
   /^Due to the public holidays, reference transit time of your parcel is expected to be increased\b/i,
   /^Affected by airline allocation resource, the (?:reference )?transit time will be increased\b/i];
+// Code 77 also says that the papers the export or import needs are still missing or being checked: the parcel waits for customs.
+const CUSTOMS_PAPERS = /^Export or import needed information still waiting to be provided or checked\b/i;
 
 // Code 517 is read by its remark: the return the customer asked for, accepted, which SF arranges at its
 // current or next hub. Scans may still follow before the parcel turns back. The recipient's request to send
@@ -138,6 +138,7 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
       ?? (reason ? { stage: 'failed_attempt', status: 'exception' } : undefined);
   }
   if (code === '99') return NOTICES.find(([wording]) => wording.test(remark.trim()))?.[1];
+  if (code === '77' && CUSTOMS_PAPERS.test(remark.trim())) return { stage: 'customs', status: 'in_transit' };
   if (code === '77' || code === '72') return FLIGHT_WAITS.some((wording) => wording.test(remark.trim())) ? TRANSIT : undefined;
   if (code === '517') return REQUESTS.find(([wording]) => wording.test(remark.trim()))?.[1];
   if (code === '657') return CVS_REMARK.test(remark.trim()) ? LOCKER : undefined;

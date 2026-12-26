@@ -220,6 +220,8 @@ describe('SF Express public route parsing', () => {
     // The shipment given up ends the delivery.
     expect(sfExpressEventStatus('33', '', 'The shipment has been abandoned')).toEqual({ stage: 'exception', status: 'exception' });
     expect(sfExpressEventStatus('77', '', 'Status updated')).toBeUndefined();
+    // Papers the export or import still needs keep the parcel at customs.
+    expect(sfExpressEventStatus('77', '', 'Export or import needed information still waiting to be provided or checked,Please wait patiently.')?.stage).toBe('customs');
     // Code 70 with a reason it does not know is read by its remark.
     for (const remark of [
       'The shipment has arrived at the warehouse and is waiting for inspection and acceptance. Please wait patiently.',
@@ -523,11 +525,12 @@ describe('SF Express public route parsing', () => {
     value.result[0]!.routes = [
       scan('2026-01-04 12:00:00', '950', 'The shipment has been collected by SF Express'),
       scan('2026-01-05 11:38:36', '605', 'Under customs clearance, please wait patiently.'),
+      scan('2026-01-05 12:10:00', '77', 'Export or import needed information still waiting to be provided or checked,Please wait patiently.'),
       scan('2026-01-05 19:44:00', '105', 'The package is on a flight and has already taken off.'),
       scan('2026-01-07 09:00:00', '605', 'Under customs clearance, please wait patiently.'),
     ];
     expect(parse(value, NUMBER).events!.map((event) => [event.provider_code, event.stage])).toEqual([
-      ['605', 'customs'], ['105', 'in_transit'], ['605', 'in_transit'], ['950', 'accepted']]);
+      ['605', 'customs'], ['105', 'in_transit'], ['77', 'in_transit'], ['605', 'in_transit'], ['950', 'accepted']]);
     // Without a later flight, a clearance may be an import by road: it stays customs.
     value.result[0]!.routes = value.result[0]!.routes.slice(0, 2);
     Object.assign(value.result[0]!, { expressState: '99', signed: false });
