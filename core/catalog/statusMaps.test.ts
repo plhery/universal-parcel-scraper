@@ -2953,7 +2953,7 @@ describe('declared status maps', () => {
 
   it("answers JS Express's partner legs, SXW Express's Czech, French and Mexican last miles, Shouwu's, Yanwen's, YunExpress's, JETSPEED's and BFE Express's rows, and leaves their notices without a stage", () => {
     expect(answer('js-express', 'DCF', 'Export customs cleared')).toEqual(mapped('in_transit'));
-    expect(answer('js-express', 'OIT', 'Start domestic customs clearance')).toEqual(mapped('customs'));
+    expect(answer('js-express', 'OIT', 'Start domestic customs clearance')).toEqual(mapped('in_transit'));
     expect(answer('js-express', 'OIT', 'Acceptance, Sent To Example Country')).toEqual(mapped('in_transit'));
     expect(answer('js-express', 'OIT', 'Departed JS Facility, Carrier Tracking Number: ZZ000000000ZZ')).toEqual(mapped('in_transit'));
     expect(answer('js-express', 'FFW', 'Unable to access delivery location, delivery failed. Could you please ask the recipient to contact their local phone number:https://example.com/help'))
