@@ -644,6 +644,30 @@ describe('Huaya Express tracking adapter', () => {
         .toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: '航班起飞，预计航班落地时间(12-9)' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // Another English of the same Chinese reads the same, and the map answers the English half results show.
+    const answer = (description: string) => statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description });
+    for (const description of ['航班起飞，预计18号落地The plane is on its way and lands on the 18th', 'The flight has departed and is expected to land on the 21st.',
+      'The flight has departed, expected to land on the 11th', 'The goods are booked on a flight expected on the 21st']) expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(answer('The flight will be delayed and is expected to land on the 20th.')).toMatchObject({ kind: 'intentional_gap' });
+    expect(answer('二程延误，预计20号落地The second flight is late')).toMatchObject({ kind: 'intentional_gap' });
+  });
+
+  it("leaves out the platform's own copy of DHL's notice, on its own clock beside DHL's row of the same minute", () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const notice = 'The instruction data for this shipment have been provided by the sender to DHL electronically';
+    const read = (rows: readonly (readonly [string, string, string])[]) => {
+      record.consigneeCountry = 'DE';
+      record.trackDetails = rows.map(([date, content, place]) => ({ ...template, track_date: date, track_createdate: '2026-12-10 10:00:00', track_content: content, track_location: place, track_kind: '' }));
+      return parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-24T00:00:00Z'))!.events!.map(({ time, location, description }) => [time, location, description === notice]);
+    };
+    const receipt = ['2026-12-08 00:33:56', '到达收货点', '广州'] as const;
+    const received = ['2026-12-08T00:33:56+08:00', '广州', false];
+    const dhl = ['2026-12-08T05:06:47+01:00', 'DE', true];
+    expect(read([['2026-12-08 12:06:00', notice, ''], ['2026-12-08 05:06:47', notice, 'DE'], receipt])).toEqual([dhl, received]);
+    // Alone, or at another minute, a notice without a place is DHL's on its German clock.
+    expect(read([['2026-12-08 12:09:00', notice, ''], ['2026-12-08 05:06:47', notice, 'DE'], receipt])).toEqual([['2026-12-08T12:09:00+01:00', undefined, true], dhl, received]);
   });
 
   it('holds back a row dated after the lookup', () => {

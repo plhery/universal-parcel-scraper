@@ -34,12 +34,14 @@ browser is needed.
   it comes. They stay planned steps, never scans, even once that clock has passed.
 - On the line into Germany the tracker writes its own steps in Chinese, from the airport to the
   hand-over to DHL's warehouse ("已交仓"), and then copies DHL's English sentences. A flight row
-  names the day it is due to land, which the map reads as an ellipsis.
+  names the day it is due to land, which the map reads as an ellipsis. Another line adds an English
+  sentence to each Chinese one, in words that change from one parcel to the next: the Chinese decides.
 - DHL's sentences come on DHL's wall clock, as [JRT's](../jrt/README.md) do on the same platform:
   each is written at the platform's next 4-hourly poll after its German time, where Beijing time
   would put it seven to ten hours later. Without a town, DHL's rows from Germany before the parcel
   leaves (the sender's data, the announcement, the parcel centre of origin) are read on DHL's
-  German clock and the others on the destination's.
+  German clock and the others on the destination's. The platform can add its own copy of the sender's
+  data without a place, on Beijing's clock: it is left out beside DHL's row of the same minute.
 - DHL's "The shipment is returned to the sender" row starts the way back, an exception, as is a move
   after it. DHL's delivery "from the parcel center to the business customer" is then the return
   delivered to the sender, and reads as returned.

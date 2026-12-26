@@ -1,4 +1,4 @@
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { countryTimeZone } from '../../core/time/index.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
@@ -74,14 +74,27 @@ const datePlacelessRows = (result: CarrierResult): CarrierResult => {
  * J&T's clock in Mexico, the Italian last mile's on Italy's, the British last mile's on the UK's, and GOFO's and the
  * delivering carrier's pickup and delivery without a place on the destination's.
  */
-export const dateHuayaPartnerRows = (result: CarrierResult): CarrierResult =>
+const dateHuayaPartnerRows = (result: CarrierResult): CarrierResult =>
   datePlacelessRows(dateUsStateRows(dateGofoRows(dateUkRows(dateItalianRows(dateJtMexicoRows(dateDhlRows(result, { isRow: isHuayaDhlRow,
     isGermanRow: isHuayaDhlGermanRow })))))));
+
+// The platform can add its own copy of a DHL row that names a country: without a place, on its Beijing clock to the minute.
+/** The result without such a copy, told by a DHL row of the same words at the same minute of Beijing's clock. */
+function withoutDhlCopies(result: CarrierResult): CarrierResult {
+  const minute = (clock: string | undefined) => Math.floor(Date.parse(clock ?? '') / 60_000);
+  const copied = (event: CarrierEvent, all: readonly CarrierEvent[]) => !event.location && !!event.local_time && isHuayaDhlRow(event.description ?? '')
+    && all.some((other) => other.location && other.description === event.description && minute(other.time) === minute(`${event.local_time!.slice(0, 19)}+08:00`));
+  const events = result.events?.filter((event, _index, all) => !copied(event, all));
+  return events && events.length < result.events!.length ? { ...result, events } : result;
+}
+
+/** The result with its partners' rows on their clocks, each once. */
+export const readHuayaRows = (result: CarrierResult): CarrierResult => withoutDhlCopies(dateHuayaPartnerRows(result));
 
 /** The track interface's reply, or null when it holds no row for the number. */
 export function parseHuayaTrack(payload: unknown, number: string, readAt?: number): CarrierResult | null {
   const result = parseHualeiTrack(payload, number, HUAYA, readAt);
-  return result && dateHuayaPartnerRows(result);
+  return result && readHuayaRows(result);
 }
 export const parseHuayaPage = (html: string, number: string, readAt?: number): CarrierResult =>
-  dateHuayaPartnerRows(parseHualeiPage(html, number, HUAYA, readAt));
+  readHuayaRows(parseHualeiPage(html, number, HUAYA, readAt));

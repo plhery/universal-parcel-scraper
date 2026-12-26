@@ -1,13 +1,13 @@
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { HualeiTracker } from '../gzyl/hualei.js';
-import { dateHuayaPartnerRows, HUAYA } from './parser.js';
+import { readHuayaRows, HUAYA } from './parser.js';
 
 export class HuayaTracker extends HualeiTracker {
   constructor(options: ConstructorParameters<typeof HualeiTracker>[1] = {}) { super(HUAYA, options); }
 
   override async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
-    return dateHuayaPartnerRows(await super.fetch(raw, context));
+    return readHuayaRows(await super.fetch(raw, context));
   }
 }
 

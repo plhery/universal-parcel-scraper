@@ -1,5 +1,7 @@
 import type { Stage } from '../../core/status/index.js';
 import { countryCode, usStateTimeZone } from '../../core/time/index.js';
+import { englishHalf } from '../../core/status/english.js';
+import { respelled } from '../../core/status/spelling.js';
 import { TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
@@ -46,23 +48,42 @@ export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).re
   .replace(GOFO_FR_DELIVERED, 'delivered by …, pin: …, door no: …. if you have any questions, please contact gofo fr（www.gofo.com/fr）')
   .replace(GREEK_STATION, '… station ').replace(ACCENTED, '?').replace(GREEK_ACCENTED, ' ');
 
-const WORDINGS = new Map<string, Stage>(ENTRIES.flatMap((entry) => (entry.stage
-  ? [[huayaScanKey(normalizeStatusWording(entry.wording)), entry.stage as Stage] as const] : [])));
-const NOTICES = new Map<string, string>(ENTRIES.flatMap((entry) => (entry.stage || !entry.note
-  ? [] : [[huayaScanKey(normalizeStatusWording(entry.wording)), entry.note] as const])));
+// The line writes its steps in Chinese, then in an English that changes from one parcel to the next: "航班起飞，预计18号落地The
+// flight has taken off and is expected to land on the 18th.", "… has departed, expected to land at 18". The Chinese decides.
+const CHINESE_FIRST = /^([^a-z]*\p{Script=Han}[^a-z]*)[a-z][^\p{Script=Han}]*$/u;
+/** The keys an entry's wording is found under: whole, by its Chinese half, and by its English half as results show it. */
+const entryKeys = (wording: string): string[] => {
+  const key = huayaScanKey(normalizeStatusWording(wording));
+  const english = englishHalf(wording);
+  return [CHINESE_FIRST.exec(key)?.[1], ...(english ? [english, respelled(english)].map((half) => huayaScanKey(normalizeStatusWording(half))) : [])]
+    .filter((half) => half !== undefined);
+};
+// An entry's own wording comes before the half of another.
+const wordingMap = <T>(of: (entry: (typeof ENTRIES)[number]) => T | undefined): Map<string, T> => {
+  const pairs = ENTRIES.flatMap((entry) => { const value = of(entry); return value === undefined ? [] : [[entry.wording, value] as const]; });
+  return new Map([...pairs.flatMap(([wording, value]) => entryKeys(wording).map((key) => [key, value] as const)),
+    ...pairs.map(([wording, value]) => [huayaScanKey(normalizeStatusWording(wording)), value] as const)]);
+};
+const WORDINGS = wordingMap((entry) => entry.stage as Stage | undefined);
+const NOTICES = wordingMap((entry) => (entry.stage ? undefined : entry.note));
+/** What a map says of a row, by its `normalizeStatusWording` wording: whole, else by its Chinese half. */
+const listed = <T>(map: ReadonlyMap<string, T>, wording: string): T | undefined => {
+  const key = huayaScanKey(wording);
+  return map.get(key) ?? map.get(CHINESE_FIRST.exec(key)?.[1] ?? '');
+};
 
 /**
  * Whether a row, by its `normalizeStatusWording` wording, is a notice the map lists without a stage, such as a
  * line's record of the delivering carrier's reference: it moves nothing, so it keeps the stage of the scan before it.
  */
-export const isHuayaNotice = (wording: string): boolean => NOTICES.has(huayaScanKey(wording)) || inpostRelayedStage(wording) === null;
+export const isHuayaNotice = (wording: string): boolean => listed(NOTICES, wording) !== undefined || inpostRelayedStage(wording) === null;
 
 /**
  * The stage Huaya Express's map gives a row, by its `normalizeStatusWording` wording, or InPost's for a row copied from InPost.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function huayaStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(huayaScanKey(wording)) ?? inpostRelayedStage(wording) ?? undefined;
+  return listed(WORDINGS, wording) ?? inpostRelayedStage(wording) ?? undefined;
 }
 
 // DHL's sentences the tracker copies on the line into Germany, on DHL's wall clock where it scanned the parcel.
@@ -162,4 +183,4 @@ const ANNOUNCEMENTS: ReadonlyMap<string, string> = new Map([['shipment created, 
 /** The clock of a delivering carrier's announcement of the parcel, which names no place the parcel has been; undefined for any other row. */
 export const huayaAnnouncementZone = (content: string): string | undefined => ANNOUNCEMENTS.get(normalizeStatusWording(content));
 
-export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => NOTICES.get(huayaScanKey(wording)) ?? (inpostRelayedStage(wording) === null ? INPOST_NOTICE : undefined) };
+export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => listed(NOTICES, wording) ?? (inpostRelayedStage(wording) === null ? INPOST_NOTICE : undefined) };
