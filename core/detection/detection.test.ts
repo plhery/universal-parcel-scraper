@@ -517,6 +517,15 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a 1 typed for the letter I of an Evri barcode\'s service code IAA when its check digit asks for it', () => {
+    expect(normalizeTrackingNumber('h001 aa28 3788 5851')).toBe('H00IAA2837885851');
+    expect(detectCarrierMatch('H001AA2837885851')).toEqual(detectCarrierMatch('H00IAA2837885851'));
+    // A barcode whose check digit holds as typed, or fails with the letter too, stays as typed; so does a 1 in another service's code.
+    for (const typed of ['H001AA2837885852', 'H001AA2837885858', 'H001HA2837885851', 'H001AA283788585']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed for an S10 number’s second letter as the letter O its check digit asks for', () => {
     expect(normalizeTrackingNumber('r0 000 000 005 at')).toBe('RO000000005AT');
     expect(detectCarrierMatch('R0000000005AT')).toEqual(detectCarrierMatch('RO000000005AT'));

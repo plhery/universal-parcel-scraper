@@ -115,7 +115,9 @@ function slipRead(number: string): string | undefined {
  * as a letter: no carrier issues C, a letter O, HHA and ten digits, and Evri's tracker knows the
  * number with the zeros. Its H and T barcodes carry a digit in their second place, a zero in every public number, and
  * ten digits at their end, so a letter O in either place is a zero typed as a letter when Evri's check digit fails as typed
- * and holds with the zero: no carrier issues such a number with the letter, and Evri's tracker knows it with the zero. JiaYou's references, JY or GV and two digits, go on with CAA0, a letter and nine digits,
+ * and holds with the zero: no carrier issues such a number with the letter, and Evri's tracker knows it with the zero. The service
+ * code IAA in them is easily read off a label as 1AA, which no known Evri barcode holds, so that 1 is the letter I when the check digit
+ * fails as typed and holds with the letter: Evri's tracker knows the number with it. JiaYou's references, JY or GV and two digits, go on with CAA0, a letter and nine digits,
  * so a letter O after CAA is that zero: no carrier issues them with CAAO, and JiaYou's tracker
  * knows the number with the zero. OMGO's waybills hold the letter O after OMG and thirteen digits after it, so a zero
  * there is that letter typed as a digit: no carrier issues OMG and fourteen digits, and OMGO's
@@ -224,6 +226,11 @@ export function normalizeTrackingNumber(raw: string): string {
   if (evriParcel && (evriParcel[2]! + evriParcel[4]!).includes('O') && !CHECKSUMS.evri(value)) {
     const zero = `${evriParcel[1]}${evriParcel[2]!.replace('O', '0')}${evriParcel[3]}${evriParcel[4]!.replace(/O/g, '0')}`;
     if (CHECKSUMS.evri(zero)) return zero;
+  }
+  const evriService = /^([HT]\d{2})1(AA\d{10})$/.exec(value);
+  if (evriService && !CHECKSUMS.evri(value)) {
+    const lettered = `${evriService[1]}I${evriService[2]}`;
+    if (CHECKSUMS.evri(lettered)) return lettered;
   }
   const jiayou = /^((?:JY|GV)\d{2}CAA)O([A-Z]\d{9})$/.exec(value);
   if (jiayou) return `${jiayou[1]}0${jiayou[2]}`;

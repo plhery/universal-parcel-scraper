@@ -13,7 +13,8 @@ appear only on Evri UK's own tracking links, so detection offers them to Evri
 UK alone. Recognition asks both services about lettered barcodes, and a barcode
 both know is left for the reader to choose. A letter O typed in a barcode's second place or
 among its last ten digits, where Evri's barcodes carry digits, reads as the zero
-when the last digit fails as typed and matches with the zero.
+when the last digit fails as typed and matches with the zero. A 1 typed for the letter I of the
+service code `IAA` reads as that letter on the same condition.
 
 ## Retrieval
 
