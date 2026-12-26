@@ -9,8 +9,8 @@
  * the wordings seen on its tracker.
  *
  * The host's firewall answers HTTP 406 to a client that names itself, and HTTP 500 to some, so the
- * request carries a browser's User-Agent. The page asks for a reCAPTCHA checkbox before each
- * search, and the host refuses a search without its token with HTTP 400 `recaptcha_failed`.
+ * request carries a browser's User-Agent. While the platform has its page ask for a reCAPTCHA
+ * checkbox, the host refuses a search without its token with HTTP 400 `recaptcha_failed`.
  */
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';

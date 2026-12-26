@@ -13,10 +13,10 @@ reads `encar.multitrack.trackingpremium.us`:
 
 The request carries a browser's User-Agent: the host's firewall refuses a client that names itself.
 The reply repeats the guide number and is kept only for that guide. The platform's empty reference
-with no movements is the only not-found; HTTP 403 or 406 or a block page is a refusal. The page
-asks for a reCAPTCHA checkbox before each search, and the host answers a search without its token
-with HTTP 400 `recaptcha_failed`, which the adapter reports as a challenge: no guide can be read
-until that check is passed.
+with no movements is the only not-found; HTTP 403 or 406 or a block page is a refusal. While the
+platform has its page ask for a reCAPTCHA checkbox, the host answers a search without its token with
+HTTP 400 `recaptcha_failed`, which the adapter reports as a challenge; otherwise it answers every
+search.
 
 ## Notes
 
