@@ -47,6 +47,24 @@ describe('JD domestic history', () => {
     expect(parseJdDomestic(data, NUMBER).events?.map(e => e.description)).toEqual(['Newest', 'Older']);
   });
 
+  it('puts a centre\'s departure above its arrival of the same minute, whichever JD lists first', () => {
+    const data = history();
+    const arrived = { operateMessage: '您的快件已到达【样本分拣中心】', createTime: '2026-04-02 10:20:00', state: '10032' };
+    const left = { operateMessage: '您的快件已离开【样本分拣中心】，正在发往下一站【示例站】的路上', createTime: '2026-04-02 10:20:00', state: '10054' };
+    const elsewhere = { ...arrived, operateMessage: '您的快件已到达【示例站】' };
+    const shown = (...rows: object[]) => {
+      data.obj[0]!.traceAllVoList[0]!.traceVoList = rows as never;
+      const result = parseJdDomestic(data, NUMBER);
+      expect(result.last_status_text).toBe(result.events![0]!.description);
+      return result.events!.map(event => event.provider_code + event.location!);
+    };
+    expect(shown(arrived, left)).toEqual(['10054样本分拣中心', '10032样本分拣中心']);
+    expect(shown(left, arrived)).toEqual(['10054样本分拣中心', '10032样本分拣中心']);
+    // Another centre's arrival and another minute's keep JD's order.
+    expect(shown(elsewhere, left)).toEqual(['10032示例站', '10054样本分拣中心']);
+    expect(shown({ ...arrived, createTime: '2026-04-02 10:21:00' }, left)).toEqual(['10032样本分拣中心', '10054样本分拣中心']);
+  });
+
   it('does not turn an older courier-first row into the group\'s current delivered status', () => {
     const data = history();
     data.obj[0]!.traceAllVoList[0]!.traceVoList[1]!.operateMessage = '配送员示例正在为您派送，联系电话10000000000';

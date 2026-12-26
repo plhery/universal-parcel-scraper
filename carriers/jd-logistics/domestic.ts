@@ -69,6 +69,18 @@ function clock(row: Record<string, unknown>): { time?: string; local_time?: stri
   throw new SchemaError(PROVIDER, 'JD domestic history has an invalid scan clock');
 }
 
+const CENTRE_SCAN = /已(到达|离开)【([^】]+)】/;
+/** JD dates scans to the minute and can list a centre's departure before its arrival there: of the two, the departure is newer. */
+function leavesAfterArriving(newestFirst: CarrierEvent[]) {
+  for (let at = 1; at < newestFirst.length; at++) {
+    const above = newestFirst[at - 1]!, below = newestFirst[at]!;
+    const [, first, centre] = CENTRE_SCAN.exec(above.description!) ?? [], [, second, same] = CENTRE_SCAN.exec(below.description!) ?? [];
+    if (first === '到达' && second === '离开' && centre === same && above.time === below.time && above.local_time === below.local_time) {
+      newestFirst.splice(at - 1, 2, below, above);
+    }
+  }
+}
+
 export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
   const number = normalizeJdNumber(raw);
   // The older searches list the waybills as `obj`, the newer one as `obj.trackData` and without `exists`.
@@ -125,6 +137,7 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
   // mainland China's single clock, so wall clocks without an offset sort as they are.
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   else if (events.every(event => event.local_time)) events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
+  leavesAfterArriving(events);
   const seen = new Set<string>();
   const unique = events.filter(event => { const key = JSON.stringify(event); if (seen.has(key)) return false; seen.add(key); return true; });
   const kept = unique.slice(0, 100), latest = kept.find(event => event.stage || !contacts.has(event)) ?? kept[0]!;
