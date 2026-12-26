@@ -20,6 +20,13 @@ for other tenants. That tracker has answered HTTP 502 from its nginx front to ev
 no connection at all from Europe, the Americas or Asia outside mainland China, Hong Kong included,
 so no found reply has been seen to build on.
 
+## The script
+
+The copies universal providers relay are a script, not scans: on every parcel, whatever its country, each step stands
+two days after the one before it, within Beijing's office hours and at no other parcel's time, down to a delivery
+round and a delivery. No delivering carrier is named and no number of one is given. So only the order's registration
+is kept ([`providers/shared/scripts.ts`](../../providers/shared/scripts.ts)).
+
 ## Clocks
 
 17TRACK gives the rows wall clocks with no zone of their own and labels them `+08:00`, and they

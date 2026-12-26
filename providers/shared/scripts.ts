@@ -13,9 +13,10 @@ import { plannedDelivery } from '../../core/result/written.js';
 
 /**
  * The carriers whose whole history but the order's registration is a script: the ones whose tracker writes it at once
- * (`ONE_BATCH_SCRIPTS`) and the ones on CTTYEX's system (`TRACKING_BY_NOS_SCRIPTS`).
+ * (`ONE_BATCH_SCRIPTS`), the ones on CTTYEX's system (`TRACKING_BY_NOS_SCRIPTS`), and StarinTlship, whose steps stand two
+ * days apart on every parcel, whatever its country, each in China's office hours and none at the time of another parcel's.
  */
-const SCRIPTS: ReadonlySet<string> = new Set([...ONE_BATCH_SCRIPTS, ...TRACKING_BY_NOS_SCRIPTS]);
+const SCRIPTS: ReadonlySet<string> = new Set([...ONE_BATCH_SCRIPTS, ...TRACKING_BY_NOS_SCRIPTS, 'starintlship']);
 
 /**
  * The carriers whose clocks alone tell the rows a program wrote from the others: AnserX's computed steps and the hand-over

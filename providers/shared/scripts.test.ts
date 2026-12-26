@@ -97,8 +97,8 @@ describe('provider copies of a one-batch script', () => {
     expect(withoutScriptCopies(line, '17TRACK').events).toHaveLength(2);
   });
 
-  it('keeps only the order’s registration of the carriers on CTTYEX’s system', () => {
-    for (const name of ['CTTYEX', 'LinHan', 'ZHECHENG', 'DDGYL', 'Jifan', 'JIAYANG', 'CSJWL']) {
+  it('keeps only the order’s registration of the carriers on CTTYEX’s system and of StarinTlship', () => {
+    for (const name of ['CTTYEX', 'LinHan', 'ZHECHENG', 'DDGYL', 'Jifan', 'JIAYANG', 'CSJWL', 'StarinTlship']) {
       expect(carrierIdFromName(name), name).toBeTruthy();
       const copy = relayed({ reported_carriers: [name], events: relayed().events!.map((event) => ({ ...event, reporting_carrier: name })) });
       expect(withoutScriptCopies(copy, '17TRACK').events!.map((event) => event.stage), name).toEqual(['registered']);
