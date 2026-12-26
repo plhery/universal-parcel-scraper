@@ -26,7 +26,7 @@ describe('a wording that says the parcel goes back', () => {
     'Het pakket gaat terug naar de verzender', 'Przesyłka wraca do nadawcy', 'Zásilka se vrací odesílateli', 'Paketet skickas tillbaka till avsändaren',
     'Επιστροφή στον αποστολέα', 'Gönderi İade Sürecinde', '未能妥投，正在退回寄件人', '退回中', '派送失敗:由自提點退件', '国外退件', '国内退件', '差出人に返送',
     // Started, on its way or entered in a return flow, in the words of single carriers.
-    'Package has entered the return flow', 'Shipment in return cycle', 'Returning order', 'In Route to Return', 'Return ready to collect',
+    'Package has entered the return flow', 'Shipment in return cycle', 'Returning order', 'In Route to Return', 'Return ready to collect', 'Domestic return',
     'Package has been confirmed to be returned', 'Retour en cours', 'IN RESTITUZIONE', 'Rientro al mittente', 'Devolução iniciada',
     'O pacote retornará para o remetente', 'Envío en despacho al remitente', 'Devolución en Bodega', 'Przesyłka jest zwracana do wysyłającego',
     'Retur către expeditor', 'Pošiljka se vraća pošiljaocu', 'A csomag vissza lett küldve a feladónak.', 'İade edilmek üzere yolda',

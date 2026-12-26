@@ -63,6 +63,13 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['export released', 'in_transit'],
   ['the shipment has cleared customs and is en route to the airport', 'in_transit'],
   ['flight departed', 'in_transit'],
+  // Then its import clearance, under way and done, and GOFO's scans in the United States, copied: the hub's arrival, the
+  // loading for the next site and the hub's departure.
+  ['under clearance', 'customs'],
+  ['destination country customs clearance completed', 'in_transit'],
+  ['arrived at gofo regional hub', 'in_transit'],
+  ['loaded on vehicle', 'in_transit'],
+  ['departed gofo regional hub', 'in_transit'],
   // The order rows of a feed numbered G26 and 950: the order's data, then the courier's collection from the sender.
   ['order information has been received.', 'registered'],
   ['quick pick-up', 'accepted'],

@@ -67,6 +67,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^customs clearance pending: required paperwork not received\.?$/, 'customs'],
   // The same hold worded as a clearance issue, the documents customs asked for incomplete.
   [/^clearance issue: documents required by customs are incomplete\.?$/, 'customs'],
+  // The same hold in another template's words.
+  [/^held at customs: shipment documentation is incomplete\.?$/, 'customs'],
   // The UK last mile's round, with its town, postcode and county, then the country, after the words.
   [/^out for delivery in [^,]{1,60}(?:,[^,]{1,60}){1,3}\.?$/, 'out_for_delivery'],
   // A line within the United States writes the same order data after the town, state, postcode and country.

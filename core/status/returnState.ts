@@ -58,6 +58,8 @@ const ENGLISH: Wordings = {
     String.raw`\b(?:is|was|been|being) sent back\b|\S sent back$|^return (?:marked|shipment reached)\b`,
     String.raw`\brto (?:initiated|in transit|started|out for delivery|undelivered|ofd|handover)\b|\bfor rto\b|\bmarked (?:as )?rto\b`,
     String.raw`\bin return cycle\b|\bentered the return flow\b|^returning order\b|\bin route to return\b|\b(?:registered|confirmed) to be returned\b|\breturn ready to collect\b|^returned and arrived at\b`,
+    // A Chinese forwarder's parcel sent back before it left the country, in English ("国内退件").
+    '^domestic return$',
   ],
   unless: [
     String.raw`\b(?:if|unless|otherwise|in case|until|to avoid|to prevent|on expiry|after which|then (?:it |the \w+ )?(?:will|is))\b|\b(?:return\w*|sent back)\b.* after \d+ (?:\w+ )?(?:days?|hours?|weeks?)\b`,

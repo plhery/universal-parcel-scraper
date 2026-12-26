@@ -472,9 +472,11 @@ describe('WhatsShip public order-reference parser', () => {
 
   it("reads a partner feed's way from its facility through the export release to the flight as in transit", () => {
     for (const description of ['Shipment departed from facility', 'Shipment packed and sent to next destination', 'The shipment is in domestic transit',
+      'Destination country customs clearance completed', 'Arrived at GOFO Regional Hub', 'Loaded on Vehicle', 'Departed GOFO Regional Hub',
       'Export Released', 'The shipment has cleared customs and is en route to the airport', 'Flight Departed']) {
       expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Under Clearance' })).toEqual({ kind: 'mapped', stage: 'customs' });
   });
 
   it("reads the numbered feed's rounds as out for delivery and the signature after them as the delivery", () => {

@@ -306,6 +306,15 @@
       "note": "The UK last mile's round, named by its town, postcode and county, then the country."
     },
     {
+      "wording": "Held at customs: shipment documentation is incomplete.",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The same hold in another template's words, after the parcel waited for its inspection: held in customs.",
+      "template": "customs_documents_missing"
+    },
+    {
       "wording": "About to be sent to the [France] warehouse",
       "stage": "in_transit",
       "language": "en",

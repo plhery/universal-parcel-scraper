@@ -6,6 +6,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { readLateRegistrations } from '../../core/result/registration.js';
+import { wordedReturnState } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, ShengaoTracker } from './adapter.js';
@@ -216,6 +217,21 @@ describe('SHENGAO tracking adapter', () => {
     for (const description of ['Flight ETD Mar? 8.', 'Flight ETA Apr 23.', '预计3.8日起飞', '预计11.23日起飞']) {
       expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     }
+  });
+
+  it('reads a parcel sent back within China as on its way back to the sender', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const rows: Array<[string, string, string]> = [['2026-03-08 21:15:00', 'Domestic return', ''], ['2026-03-03 11:00:00', '货物离开操作中心', 'SHIPMENT'],
+      ['2026-03-02 22:00:00', '到达收货点', 'ARRIVAL']];
+    record.trackDetails = rows.map(([date, content, kind], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_content: content, track_kind: kind, track_location: kind ? '深圳' : '' }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
+    const result = parseShengaoTrack(payload, NUMBER, READ_AT)!;
+    expect(result.current_stage).toBe('exception');
+    expect(result.events!.map(({ stage, description }) => [stage, wordedReturnState(description)])).toEqual([
+      ['exception', 'under_way'], ['in_transit', undefined], ['accepted', undefined]]);
   });
 
   it("keeps a parcel delivered when Royal Mail's record of its data comes after the delivery", () => {
