@@ -1057,6 +1057,11 @@ describe('locatePlace', () => {
     expect(place('BA - BARI')).toMatchObject({ precision: 'city', country: 'IT', name: 'Bari' });
     expect(locatePlace('BA - BARI', { carriers: ['mondial-relay'] })).toMatchObject({ precision: 'city', country: 'IT', name: 'Bari' });
     expect(place('Bari, Somalia')).toMatchObject({ precision: 'country', country: 'SO' });
+    // Nor is a post office's town, with its state after it, in a region abroad that nothing puts the parcel in: Rio Grande in
+    // Rio Grande do Sul is not Río Grande in Puerto Rico, nor Alexandria in Louisiana Egypt's.
+    expect(place('Agência dos Correios, RIO GRANDE - RS', ['BR'])).toMatchObject({ precision: 'city', country: 'BR', name: 'Rio Grande' });
+    expect(place('Agência dos Correios, Santa Isabel, SP', ['BR'])).toMatchObject({ precision: 'city', country: 'BR', name: 'Santa Isabel' });
+    expect(place('Post Office, ALEXANDRIA, LA', ['US'])).toMatchObject({ precision: 'city', country: 'US', name: 'Alexandria' });
     expectPlace('Frankfurt (Oder)', { country: 'DE', name: 'Frankfurt (Oder)', latitude: 52.35, longitude: 14.55 });
     // Or whose name joins what the brackets hold, however small and whatever else either part names.
     expectPlace('NEUSTADT (HOLSTEIN), DE', { country: 'DE', name: 'Neustadt in Holstein', latitude: 54.11, longitude: 10.82 });

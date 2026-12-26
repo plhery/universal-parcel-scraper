@@ -1476,7 +1476,11 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           && !own.some((region) => region.country === trailing && region.country !== place.country && context.includes(region.country))
           && fieldTokens[0]!.every((token) => (token.start >= phrase.start && token.end <= phrase.end) || FACILITY_WORDS.has(token.key)
             || /^\d+$/.test(token.key) || admin.includes(token.key.toUpperCase()));
-        if (named.length && !inside(named) && !withState && !(fieldIndex === 0 && namesake(named))
+        // So does one after a facility's words, where the parcel is, over a region abroad that nothing puts it in: Correios's
+        // "Agência dos Correios, RIO GRANDE - RS" is a town in Rio Grande do Sul, not Río Grande in Puerto Rico.
+        const stateHere = fieldIndex > 0 && !country && adminMatch && !longer.length && hinted.includes(place.country)
+          && !named.some((region) => hinted.includes(region.country));
+        if (named.length && !inside(named) && !withState && !stateHere && !(fieldIndex === 0 && namesake(named))
           && !(unbacked && place.thousands >= NAMESAKE_THOUSANDS)) continue;
         // Nor is a town outside the province the text states: SF Express's "CN Guangdong Province Shengli Industrial
         // Park" is not in Shengli, in Shandong.
