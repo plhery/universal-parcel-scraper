@@ -4,10 +4,11 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { depponStage, statusMap } from './status.js';
+import { depponStage, goesBackRenumbered, startsDepponReturn, statusMap } from './status.js';
 
 export const PROVIDER = 'Deppon';
 export const DEPPON_MAX_BYTES = 1_000_000;
@@ -126,12 +127,17 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
     const classified = depponStage(code, stageWords(description));
     const location = site(row, description);
     return [{ ...clock(row.operateTime), description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
-      ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) }];
+      ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}),
+      ...(goesBackRenumbered(code, description) ? { return_state: 'under_way' as const } : {}) }];
   });
   // A forecast alone is a waybill Deppon knows without a scan yet.
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, forecast ? { reason: 'listed' } : undefined);
   // queryNewTrack lists newest first. Its equal clocks retain the server's order.
   const newest = events[0]!;
+  // The scans after a refused parcel is sent back are the way back. The sender's signature has a type of its own, so
+  // the recipient's shows that the parcel reached them after all.
+  const goingBack = readAnnouncedReturn(events, { starts: event => startsDepponReturn(event.provider_code, event.description!),
+    toRecipient: event => event.stage === 'delivered' });
   // A newest scan without a stage leaves the parcel where its last staged one had it.
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
@@ -145,7 +151,7 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     // The tracker keeps its forecast on a cancelled order.
-    expected_delivery: forecast && !['delivered', 'returned'].includes(stage ?? '') && newest.provider_code !== 'ORDER_CANCEL'
+    expected_delivery: forecast && !goingBack && !['delivered', 'returned'].includes(stage ?? '') && newest.provider_code !== 'ORDER_CANCEL'
       ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
     ...handoff(events.map(event => event.description!), number),
     ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),

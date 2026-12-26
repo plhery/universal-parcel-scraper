@@ -945,6 +945,15 @@
       "note": "On the way to Hong Kong, before the crossing and the flight."
     },
     {
+      "wording": "货物到达香港",
+      "language": "zh",
+      "english": "Goods arrived in Hong Kong",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "In Hong Kong after their dispatch there, before the flight is booked."
+    },
+    {
       "wording": "货物发往…",
       "language": "zh",
       "stage": "in_transit",

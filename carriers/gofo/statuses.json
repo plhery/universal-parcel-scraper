@@ -145,7 +145,7 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
-      "note": "The return booked at the station, hours after code 602: the parcel sets off for the sender.",
+      "note": "The return booked at the station, after code 602: the parcel sets off for the sender.",
       "template": "returning_to_sender"
     },
     {

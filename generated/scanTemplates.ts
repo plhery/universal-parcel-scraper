@@ -2216,6 +2216,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "deppon": {
+    codes: {
+      "BACK_SIGNED": ["returned_to_sender","zh"],
+    },
     wordings: {
       "已签收": ["delivered","zh"],
       "您的订单已被收件员揽收": ["picked_up","zh"],

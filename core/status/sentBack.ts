@@ -11,7 +11,7 @@ import { wordingStage } from './wording.js';
 /** The return ends at its start: under a new number, out of the carrier's own network, or without another word. */
 const NEVER_SAY: readonly string[] = [
   '17feia', 'aks-express', 'anteraja', 'arrow-xl', 'asap-couriers', 'bluecare-express', 'bombino', 'burd-delivery',
-  'bussgods', 'citymail', 'correo-argentino', 'cse-russia', 'ctl-group-pl', 'deppon', 'dpd-pl', 'fedex-pl',
+  'bussgods', 'citymail', 'correo-argentino', 'cse-russia', 'ctl-group-pl', 'dpd-pl', 'fedex-pl',
   'flash-express', 'gls-it', 'gobolt', 'greenway-vn', 'gs-postbox', 'hr-parcel', 'icl-express', 'interrapidisimo',
   'jne', 'kimigo', 'messenger-cz', 'mng-kargo', 'ncs-courier', 'pack-man', 'pathao-courier', 'precision-deliveries',
   'qianxiang-box', 'runbail', 'sendle', 'speedex', 'steadfast', 'the-human-express', 'tirupati-courier', 'wooliiporter',

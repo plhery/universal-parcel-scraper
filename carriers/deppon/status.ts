@@ -22,6 +22,8 @@ const CODES = new Map<string, Stage>([
   ['CC_IM_IN_PROGRESS', 'customs'], ['IMPORT_CLEARANCE', 'customs'], ['EXPORT_CLEARANCE', 'customs'], ['CUSTOMS_INSPECTION', 'customs'], ['ARRIVAL_CLEARANCE', 'customs'],
   ['SENT_SCAN', 'out_for_delivery'], ['MANAGER_ASSIGN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['ADVANCE_NOTICE', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'], ['LDP_TRACK_DELIVER', 'out_for_delivery'],
   ['SIGN', 'delivered'], ['SIGNED', 'delivered'], ['STA_SIGN', 'delivered'], ['ALREADY_SIGN', 'delivered'], ['CONFIRM_SIGNED', 'delivered'],
+  // The sender's signature for a parcel that came back, in the words of the recipient's.
+  ['BACK_SIGNED', 'returned'],
   ['ALREADY_CANCELLED', 'exception'], ['ORDER_CANCEL', 'exception'],
 ]);
 
@@ -52,16 +54,25 @@ const ROUND_ENDS: ReadonlyArray<readonly [RegExp, Stage]> = [
 ];
 
 // OPERATETRACK is a branch's own notice: the parcel sent on to the branch that now serves the address, or sent back
-// under a new waybill, which ends this one ("此单换新单号退回新网点中…新单号为：…"), also after a signature.
+// under a new waybill ("此单换新单号退回新网点中…新单号为：…"), also after a signature: this one ends there, before the
+// sender has the parcel.
+const NEW_WAYBILL_BACK = /^此单换新单号退回/u;
 const BRANCH_NOTICES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^此单转寄/u, 'in_transit'],
-  [/^此单换新单号退回/u, 'returned'],
+  [NEW_WAYBILL_BACK, 'exception'],
 ];
 
-// FAILED is a parcel its recipient refused at the door and Deppon says it sends back ("客户拒签，货物退回中"). Beside a
-// branch's notice of the same second that the parcel is sent on (此单转寄) it can close the first address alone, so the
-// scans after it are not read as the way back.
+/** Whether a scan says that the parcel goes back to its sender under a new waybill, which no shared wording reads. */
+export const goesBackRenumbered = (code: string, wording: string): boolean => code === 'OPERATETRACK' && NEW_WAYBILL_BACK.test(wording.trim());
+
+// FAILED is a parcel its recipient refused at the door and Deppon says it sends back ("客户拒签，货物退回中"), also beside a
+// branch's notice of the same second that the parcel is sent on (此单转寄): the scans after it are the way back.
 const REFUSED: ReadonlyArray<readonly [RegExp, Stage]> = [[/^客户拒签/u, 'exception']];
+const SENT_BACK = /^客户拒签[，,]货物退回中/u;
+
+/** Whether a scan starts the way back to the sender, by its operation type, or by its words where a provider keeps no type. */
+export const startsDepponReturn = (code: string | null | undefined, wording: string): boolean =>
+  (!code || code === 'FAILED') && SENT_BACK.test(wording.trim());
 
 // LDP_TRACK_DELIVER also carries the end of the partner's round without a delivery ("派送,【Delivery attempt was
 // unsuccessful 派送失败】…").
@@ -112,4 +123,9 @@ export function depponRelayedStage(wording: string): Stage | undefined {
   return RELAYED.find(([pattern]) => pattern.test(value))?.[1];
 }
 
-export const statusMap: CarrierStatusMap = { stage: (code, wording) => code ? mapped(code, wording) : undefined, gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (code, wording) => code ? mapped(code, wording) : undefined,
+  gaps: [],
+  returnTrip: "Once a refused parcel is sent back, Deppon words the hubs, the round and the signature on the way to the sender as on any trip.",
+  startsReturn: startsDepponReturn,
+};

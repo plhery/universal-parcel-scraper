@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DEPPON_TRACKING_API, DepponTracker, normalizeDepponNumber, parseDeppon } from './adapter.js';
 import { depponPuzzleOffset } from './challenge.js';
+import { withReturnStates } from '../../core/status/returnState.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { depponStage, statusMap } from './status.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 
@@ -188,11 +190,30 @@ describe('Deppon history', () => {
     expect(read(track('2026-03-12 09:00:00', 'ERROR', '收方客户拒收：其他,快递员:示例'), arrival)).toMatchObject({ current_stage: 'exception' });
     const refused = [track('2026-03-12 09:00:00', 'FAILED', '客户拒签，货物退回中'), track('2026-03-12 09:00:00', 'OPERATETRACK', '此单转寄最新网点中，请耐心等待'), arrival];
     expect(read(...refused)).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map' });
-    // The branch sends it on: a scan after it says no more than that the parcel moves.
-    expect(read(track('2026-03-12 20:00:00', 'DEPARTURE', '离开示例经营分部，下一部门示例转运场'), ...refused)).toMatchObject({ current_stage: 'in_transit' });
+    // The scans after it are the way back, the round to the sender included, and the sender's signature ends it.
+    const back = [track('2026-03-14 09:00:00', 'SENT_SCAN', '快件交给示例，今日将为您派送'), track('2026-03-12 20:00:00', 'DEPARTURE', '离开示例经营分部，下一部门示例转运场'), ...refused]
+      .map((row, index) => ({ ...row, orgName: index ? '示例经营分部' : '样本经营分部' }));
+    expect(read(estimate, ...back)).toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    expect(withReturnStates(read(...back)).events!.map(({ stage, return_state }) => [stage, return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way'], ['exception', 'under_way'], ['in_transit', undefined], ['in_transit', undefined]]);
+    const signature = '正常签收，此件已由本人签收，如有疑问可优先联系小哥';
+    const returned = read(track('2026-03-14 10:00:00', 'BACK_SIGNED', signature), ...back);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(returned).not.toHaveProperty('signed_by');
+    const text = (providerCode: string, stage: string) => scanTemplate('deppon', { providerCode, description: signature, stage })?.id;
+    expect([text('BACK_SIGNED', 'returned'), text('SIGNED', 'delivered'), text('', 'delivered')])
+      .toEqual(['returned_to_sender', 'delivered_to_recipient', 'delivered_to_recipient']);
+    // A recipient's signature, under its own type, and a round from the same branch are deliveries after all.
+    const taken = read(track('2026-03-14 10:00:00', 'SIGNED', signature), ...back);
+    expect(taken).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: '本人' });
+    expect(taken.events![1]).toMatchObject({ provider_code: 'SENT_SCAN', stage: 'out_for_delivery' });
+    expect(statusMap.startsReturn!(null, '客户拒签，货物退回中')).toBe(true);
+    expect(statusMap.startsReturn!('ERROR', '收方客户拒收：其他')).toBe(false);
     expect(read(track('2026-03-12 09:00:00', 'ERROR', '暂未联系上客户（电话无人接听）,快递员:示例'), arrival)).toMatchObject({ current_stage: 'failed_attempt' });
-    expect(read(track('2026-03-13 09:00:00', 'OPERATETRACK', '此单换新单号退回新网点中，请耐心等待。新单号为：DPK000000000002'),
-      track('2026-03-12 09:00:00', 'SIGNED', '正常签收'), arrival)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    const renumbered = read(track('2026-03-13 09:00:00', 'OPERATETRACK', '此单换新单号退回新网点中，请耐心等待。新单号为：DPK000000000002'),
+      track('2026-03-12 09:00:00', 'SIGNED', '正常签收'), arrival);
+    expect(renumbered).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(withReturnStates(renumbered).events![0]).toMatchObject({ return_state: 'under_way' });
     expect(read(track('2026-03-12 09:00:00', 'NEW_TYPE', '新状态'), arrival)).toMatchObject({ current_stage: 'in_transit', last_status_text: '新状态' });
   });
 
