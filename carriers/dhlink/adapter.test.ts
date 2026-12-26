@@ -1111,7 +1111,7 @@ describe('DHLink status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'dhlink', providerCode: null, description: 'Stocktaking delay' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
     // The day the flight is expected to leave, any day, is a forecast: the parcel keeps its stage.
-    for (const description of ['Estimated flight departure: 11th.', 'Estimated flight departure: 2nd.']) {
+    for (const description of ['Estimated flight departure: 11th.', 'Estimated flight departure: 2nd.', '航班延误，预计9号航班', '航班延误,预计12.19号航班']) {
       expect(statusMapAnswer({ carrier: 'dhlink', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
       expect(dhlinkStage('', '', description)).toBeNull();

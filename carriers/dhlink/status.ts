@@ -269,9 +269,6 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^航班已配载$/, 'in_transit'],
   [/^进仓时间[:：]/, 'in_transit'],
   [/^通关放行[;；]/, 'in_transit'],
-  // The flight delayed after the hand-over to the airline, with the day the next one is expected ("航班延误，预计9号航班"):
-  // the parcel waits for it, still on its way.
-  [/^航班延误[,，]预计\d{1,2}号航班$/, 'in_transit'],
   [/^航班起飞[,，]/, 'in_transit'],
   [/^航班已落地[;；]/, 'in_transit'],
   [/^拆板提货中[;；]/, 'in_transit'],
@@ -369,9 +366,9 @@ export const FLIGHT_BOOKED = /^预计配载航班(?:\d{1,2}月\d{1,2}日|时间[
 
 // The airline announces a later departure without reporting a new movement.
 const FLIGHT_DELAY_NOTICE = /^flight delayed\. estimated departure:\s*\S/;
-// The day DHLink expects the flight to leave ("Estimated flight departure: 11th."), written after the hand-over to the
-// airline: a forecast, not a movement.
-const FLIGHT_ESTIMATE = /^estimated flight departure:\s*\S/;
+// The day DHLink expects the flight to leave ("Estimated flight departure: 11th.") or, once it is late, the next one
+// ("航班延误，预计9号航班"), written after the hand-over to the airline: a forecast, not a movement.
+const FLIGHT_ESTIMATE = /^(?:estimated flight departure:\s*\S|航班延误[,，]预计[^,，]{1,12}航班$)/;
 
 /**
  * A row's stage: its node, by code then by name, DHLink's map of the wording,
