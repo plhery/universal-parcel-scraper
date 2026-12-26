@@ -1644,6 +1644,18 @@
     ]
   },
   {
+    "input": "00100001999999920261120101010",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "paack",
+      "seur"
+    ],
+    "asked": [
+      "seur"
+    ]
+  },
+  {
     "input": "00100909086360120251130131718",
     "carrier": "unknown",
     "confidence": "low",

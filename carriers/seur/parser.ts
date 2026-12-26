@@ -7,8 +7,8 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { classifySeurStatus, isSeurDelay, isSeurPickupNotice } from './status.js';
 
-/** El Corte Inglés's order number: 00100909, seven digits and the order's date and time. */
-const EL_CORTE_INGLES = /^00100909\d{7}20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[0-5]\d$/;
+/** El Corte Inglés's order number: 0010, eleven digits and the order's date and time. */
+const EL_CORTE_INGLES = /^0010\d{11}20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[0-5]\d$/;
 
 export function normalizeSeurNumber(raw: string): string {
   const number = raw.replace(/\s/g, '').toUpperCase();

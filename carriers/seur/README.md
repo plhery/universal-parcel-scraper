@@ -58,7 +58,7 @@ SEUR. APC Overnight's rule takes the same length with the month before the day,
 so both are suggested when the day is twelve or less.
 
 El Corte Inglés hands its orders to SEUR or to Paack under the same twenty-nine-digit order
-number: `00100909`, seven digits and the order's date and time. SEUR's lookup finds the orders
+number: `0010`, eleven digits and the order's date and time. SEUR's lookup finds the orders
 SEUR delivers by it, and answers the others as unknown. El Corte Inglés issues the number, so
 `seur-6` and Paack's rule only suggest the two carriers, and recognition asks SEUR, which needs
 no postcode.

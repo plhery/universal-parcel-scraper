@@ -325,11 +325,11 @@ describe('SEUR simplified anonymous tracking', () => {
   });
 
   it('finds an El Corte Inglés order SEUR delivers by its dated twenty-nine-digit number, and asks recognition about it', async () => {
-    // Synthetic: El Corte Inglés's prefix, seven digits and an order time, and SEUR's own number.
+    // Synthetic: El Corte Inglés's prefix, eleven digits and an order time, and SEUR's own number.
     const order = '00100909000000120261120101010';
     expect(normalizeSeurNumber(order)).toBe(order);
     expect(normalizeSeurRecognitionNumber(order)).toBe(order);
-    for (const other of ['00100909000000120261320101010', '00100908000000120261120101010', '0010090900000012026112010101']) {
+    for (const other of ['00100909000000120261320101010', '00110909000000120261120101010', '0010090900000012026112010101']) {
       expect(() => normalizeSeurNumber(other), other).toThrow(InvalidInputError);
     }
     const body = { ...copy(), identificador_busqueda: order, clave_envio: '990000000000000000002' };

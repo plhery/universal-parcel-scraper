@@ -76,6 +76,22 @@
       "note": "A complaint to Paack quotes it as an El Corte Inglés order Paack was to deliver; the number ends with the order's date and time."
     },
     {
+      "number": "00100001999999920261120101010",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-26",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "paack",
+          "seur"
+        ]
+      },
+      "note": "Made-up number in the shape of an El Corte Inglés order the app tracked, which Paack's page answered with the delivery postcode: 0010, four digits other than the 0909 of the public ones, seven digits and the order's date and time."
+    },
+    {
       "number": "437650784",
       "role": "shipment",
       "evidence": "public_shipment_report",
