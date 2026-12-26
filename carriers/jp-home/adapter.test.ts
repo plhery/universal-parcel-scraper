@@ -126,6 +126,10 @@ describe('JP HOME replies', () => {
     expect(done.events?.map(({ stage }) => stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit']);
     // Its code alone does not deliver an order the service still has open.
     expect(parse({ events: [HANDED] }).events?.[0]?.stage).toBeUndefined();
+    // Another scan of the family before the hand-over, as of a planned delivery, is no second one.
+    const twice = parse({ status: 1, events: [event('2026-12-04T16:20:00', 'LIVPRV', 'Livraison planifiée'), HANDED, RECEIVED] });
+    expect(twice.events?.map(({ stage }) => stage)).toEqual(['delivered', undefined, 'in_transit']);
+    expect(twice.delivered_at).toBe('2026-12-05T10:31:00+01:00');
   });
 
   it('reads a cancellation, an issue, a notice left and a refusal as the page does', () => {

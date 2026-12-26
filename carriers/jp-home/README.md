@@ -23,7 +23,8 @@ Luxembourg. It took over Agediss, AB Home and VIR by JP. [Tamdis](../tamdis/READ
 - The reply is read as the page's own script (`view.js` of its `jph-delivery-tracking` plugin) reads it. The script
   tells an order's stage from its marks and status, and a scan's from the family its code opens with or holds. It
   shows no list of the codes, so a scan outside those families keeps its wording without a stage.
-- A scan with a delivery's code is a delivery only when the order's own status says it is done.
+- A scan with a delivery's code is a delivery only when the order's own status says it is done, and then
+  only the newest of them.
 - An order can be a collection, whose end is the goods taken over, not delivered.
 - The appointment is the estimate until the order is delivered or stopped. A time without an offset is on the clock
   France, Belgium and Luxembourg share.

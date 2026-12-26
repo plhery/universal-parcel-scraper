@@ -88,13 +88,17 @@ function scansOf(tracking: JsonObject, delivered: boolean, collected: boolean): 
     if ((!label && !code) || row.date === null || row.date === '' || row.date === undefined || isEmptyDate(row.date)) return;
     const time = isoTime(row.date, ZONE);
     if (!time) throw new SchemaError(PROVIDER, 'JP HOME answered an event without a readable date');
-    const read = isDelivery(code) && delivered ? 'delivered' : jpHomeStage(code);
+    const read = jpHomeStage(code);
     // At a collection the lorry comes for the goods, not with them.
     const stage = collected && read === 'out_for_delivery' ? undefined : read;
     scans.push({ code, at: time.timestamp, index, event: { time: time.iso, description: label || code,
       ...(code ? { provider_code: code } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } });
   });
-  return scans.sort((a, b) => b.at - a.at || a.index - b.index);
+  scans.sort((a, b) => b.at - a.at || a.index - b.index);
+  // An order is delivered once, so an older scan of the family, as of a planned delivery, stays without a stage.
+  const handed = delivered ? scans.find(({ code }) => isDelivery(code)) : undefined;
+  if (handed) Object.assign(handed.event, { stage: 'delivered', stage_source: 'carrier_map' });
+  return scans;
 }
 
 /** The order's stage, in the order the page tests for it: cancelled, an issue, a notice left, then the order's own status and steps. */
