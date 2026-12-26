@@ -1,5 +1,7 @@
 import type { Stage } from '../../generated/catalog.js';
 import type { CarrierStatus } from '../result/index.js';
+import { stepBeforeForecast, transportForecast } from './forecast.js';
+import { normalizeStatusWording } from './statusMap.js';
 
 /** Where an English return goes back to. */
 const ORIGIN = String.raw`(?:the |its |their )?(?:sender|shipper|origin)\b`;
@@ -642,7 +644,7 @@ const ZH_FREIGHT: ReadonlyArray<readonly [RegExp, Stage]> = ([
   ['已?(?:到港|离港|开船|靠港|卸船|装船|装柜|提柜|拆柜|卸柜|启运)|待提柜', 'in_transit'],
   // Out of a warehouse, on to the next one.
   ['已?(?:出仓|出库|出货)|(?:已|正在|准备)?转运中?|在途|途中|国际运输环节中|(?:到达|抵达|离开)(?:转运中心|设施)|抵达(?:目的港|目的地机场)', 'in_transit'],
-  ['已清关|报关已放行|出口放行|出口申报完成|出口报关完成', 'in_transit'],
+  ['已清关|已?清关放行|报关已放行|出口放行|出口申报完成|出口报关完成|(?:货物)?已交机场', 'in_transit'],
   ['(?:开始|等待|进口)?清关|清关延误|(?:待|等待)?查验中?', 'customs'],
   ['派件|货物正在派送中', 'out_for_delivery'],
   ['派送完成', 'delivered'],
@@ -681,8 +683,11 @@ const SAGAWA_LABELS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
 export function trackingLanguageStage(description: string): Stage | undefined {
   const sagawa = SAGAWA_LABELS.get(description.trim().normalize('NFC'));
   if (sagawa) return sagawa;
+  // The day a flight or a ship is expected moves nothing, and a freight scan that names it is that scan.
+  const wording = normalizeStatusWording(description);
+  if (transportForecast(wording)) return undefined;
   const text = comparable(description);
-  const freight = chineseFreightStage(text);
+  const freight = chineseFreightStage(comparable(stepBeforeForecast(wording) ?? description));
   if (freight) return freight;
 
   if (/^(?:(?:ihr |das )?(?:paket|sendung) )?wird (?:gerade )?zugestellt$/.test(text)) return 'out_for_delivery';

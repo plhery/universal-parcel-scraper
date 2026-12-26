@@ -1,7 +1,9 @@
 /** A carrier's words as plain text: some feeds hand on the HTML their web page shows, tags and entities included. */
 import { englishHalf } from '../status/english.js';
+import { transportForecast } from '../status/forecast.js';
 import { trackingLanguageStage } from '../status/language.js';
 import { respelled } from '../status/spelling.js';
+import { normalizeStatusWording } from '../status/statusMap.js';
 import { isRecord } from '../types.js';
 import { statusKeyWords } from './statusKeys.js';
 
@@ -223,13 +225,16 @@ const PLACE_AGAIN = /^(.*[^\s:：])\s*\[\s*([^[\]]+?)\s*\]$/su;
 const DASHED_PLACE = /(?<=[^\s-])----(?=[^\s-])[^:：]+$/;
 const LEADS_TO_PLACE = /(?<!\p{L})(?:at|by|from|in|near|to|a|al|de|da|do|em|en|na|no|para|à|vers)$/iu;
 
-/** The half of a row in Latin letters that a line words in Chinese too, when it says the scan's stage by itself. */
+/**
+ * The half of a row in Latin letters that a line words in Chinese too, when it says the scan's stage by itself, or nothing
+ * but the day a flight or a ship is expected, which has none (`transportForecast`).
+ */
 function englishAlone(words: string, stage: string | null | undefined): string | undefined {
   const half = words.length <= 1_000 && CHINESE_STEP.test(words) && !NAMES_NUMBER.test(words) ? englishHalf(words) ?? CHINESE_AFTER.exec(words)?.[1] : undefined;
   // After Chinese, words in small letters: a ship's name in capitals is no translation.
   if (!half || !(/\p{Ll}{3}/u.test(half) || /^[A-Z]/.test(words))) return undefined;
   const shown = plainWords(half);
-  return trackingLanguageStage(shown) === (stage || undefined) ? shown : undefined;
+  return trackingLanguageStage(shown) === (stage || undefined) || transportForecast(normalizeStatusWording(shown)) ? shown : undefined;
 }
 
 /**

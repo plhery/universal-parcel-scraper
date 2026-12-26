@@ -30,6 +30,8 @@ describe('leadingScan', () => {
       expect(movesNothing(notice, map), notice.description).toBe(true);
       expect(leadingScan([notice, delivered], map), notice.description).toBe(delivered);
     }
+    // The day a flight is expected, in whatever layout a line writes it, is one too.
+    for (const forecast of ['预计1/6号起飞', 'Flight ETD Jan 6']) expect(leadingScan([scan('2026-01-05T09:00:00Z', forecast), delivered], { stage: () => undefined, gaps: [] })).toBe(delivered);
     // Canada Post's delivery photo, which forwarders relay, is such a notice in every map.
     expect(leadingScan([scan('2026-01-04T15:00:00Z', 'Photo available'), delivered], { stage: () => undefined, gaps: [] })).toBe(delivered);
   });

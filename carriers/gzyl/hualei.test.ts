@@ -456,6 +456,17 @@ describe('Hualei track interface', () => {
     expect(read('1', 'Example Town')[0]).toMatchObject({ description: 'Example Town' });
   });
 
+  it('keeps the stage of the scan before the day a flight is expected, whatever layout the staff wrote it in', () => {
+    const read = (content: string) => parseHualeiTrack(edited((record) => {
+      record.trackDetails.unshift(row('2026-03-06 09:00:00', content), row('2026-03-06 08:00:00', 'Goods leave the operation center'));
+    }), NUMBER, GZYL, READ_AT)!;
+    for (const content of ['预计3.8日起飞', '预计3/8号航班', '预计2026-03-08起飞', 'Flight ETD March 8', 'The flight is expected to depart on 3/8 and land on 3/9']) {
+      expect(read(content).events![0], content).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
+      expect(read(content), content).toMatchObject({ current_stage: 'in_transit' });
+    }
+    expect(read('航班起飞，预计3/8号落地').events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'wording:language' });
+  });
+
   it('keeps no place where the tracker prints a word for none', () => {
     expect(['SYSTEM', 'US, SYSTEM, SYSTEM', 'Delivery Location', '海关', 'Linehaul Agent', 'LINEHAUL AGENT'].map((place) => hualeiPlace(place)))
       .toEqual(['', '', '', '', '', '']);

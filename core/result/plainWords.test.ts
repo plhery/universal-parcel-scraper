@@ -256,6 +256,8 @@ describe('the words of a scan beside its stage and its place', () => {
     ['in_transit', '航班已起飞（The flight has taken off）', 'The flight has taken off'],
     ['in_transit', '目的国清关完成 (Customs clearance in the destination country has been completed )', 'Customs clearance in the destination country has been completed'],
     ['in_transit', '预计配载01-02航班（Estimated flight departure time (ETD:January 2)', 'Estimated flight departure time (ETD:January 2)'],
+    // A forecast has the stage of the scan before it, whatever that is.
+    ['accepted', '预计配载01-02航班（Estimated flight departure time (ETD:January 2)', 'Estimated flight departure time (ETD:January 2)'],
     ['in_transit', 'Flight dispatched（航班已飞）', 'Flight dispatched'],
     ['customs', '清关中（Customs clearance is underway）', 'Customs clearance is underway'],
     ['in_transit', '货物已交UPS/USPS,The goods have been delivered to UPS/USPS', 'The goods have been delivered to UPS/USPS'],

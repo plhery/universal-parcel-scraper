@@ -854,7 +854,11 @@ map does not know: one new code does not blank the parcel, and that scan keeps n
 its wording stays open for review ([unstaged.ts](core/result/unstaged.ts)). An adapter that
 reads the stage from its own scans and lets a newer scan without a stage undo a delivery or a
 return takes it with `leadingScan()`: a notice its map says moves nothing, mapped to `pending`
-or left without a stage on purpose, is passed over, so a delivery stands under it.
+or left without a stage on purpose, is passed over, so a delivery stands under it. The day a
+flight or a ship is expected ("预计12.18日起飞", "Flight ETD Dec 18.") is such a notice at every
+line out of China and from the universal providers, in whatever layout their staff typed the
+day, unless the line's own map says otherwise; after a step ("航班起飞，预计18号落地"), the row
+is that step ([forecast.ts](core/status/forecast.ts)).
 
 A registration (a label created, data received, a pre-advice) dated after a scan that moved
 the parcel is no step back: a partner's label or a line's order row is often written once the

@@ -21,6 +21,7 @@ import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/resul
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { transportForecast } from '../../core/status/forecast.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { wordedReturnState } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -539,6 +540,11 @@ function stageOf(tenant: HualeiTenant, code: string, description: string): { sta
   return worded.source === 'none' ? undefined : { stage: worded.stage, source: worded.source };
 }
 
+/** Whether a row moves nothing: one of the tenant's notices, or the day a flight or a ship is expected in a layout its map doesn't list. */
+function isNotice(tenant: HualeiTenant, code: string | null, wording: string): boolean {
+  return tenant.notice?.(code, wording) === true || (transportForecast(wording) && !tenant.stage(code, wording));
+}
+
 /** A row kept as a scan. `clock` is its clock as rows are compared, `zone` the one the tenant knows it is on, and `placed` whether it is on the platform's or states its offset. */
 interface KeptRow {
   readonly clock: string; readonly zone?: string; readonly placed: boolean; readonly index: number; readonly event: CarrierEvent;
@@ -609,7 +615,7 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
     const written = hualeiWording(parts.content, parts.location, tenant);
     const wording = /^[\d\s.,;:。-]*$/.test(written) ? '' : written;
     const description = wording || place;
-    const notice = description !== '' && tenant.notice?.(row.code || null, normalizeStatusWording(description)) === true;
+    const notice = description !== '' && isNotice(tenant, row.code || null, normalizeStatusWording(description));
     const shownPlace = linePaketPlace(parts.content, hualeiShownPlace(parts.location, tenant));
     return { wording, description, location: wording ? place : '', notice,
       shown: { description: wording ? hualeiShownWording(parts.content, parts.location, tenant) : shownPlace, location: wording ? shownPlace : '' },

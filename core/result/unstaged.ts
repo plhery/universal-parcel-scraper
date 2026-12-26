@@ -1,5 +1,6 @@
 import { STAGES, type Stage } from '#catalog';
 import { languageStageStatus, trackingLanguageStage } from '../status/index.js';
+import { transportForecast } from '../status/forecast.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { listsNewestFirst, scanTime } from './order.js';
@@ -33,12 +34,13 @@ const RELAYED_PHOTO = 'photo available';
 
 /**
  * Whether a carrier's map says a scan moves nothing: it maps it as pending, or leaves it without a
- * stage on purpose (`statusGapNote`), as a notice that keeps the stage of the scan before it.
+ * stage on purpose (`statusGapNote`), as a notice that keeps the stage of the scan before it. The day a flight or a
+ * ship is expected moves nothing at any carrier (`transportForecast`).
  */
 export function movesNothing(event: CarrierEvent, map: CarrierStatusMap): boolean {
   if (event.stage) return event.stage === 'pending';
   const wording = normalizeStatusWording(event.description ?? '');
-  return wording === RELAYED_PHOTO || wording !== '' && statusGapNote(map, event.provider_code ?? null, wording) !== undefined;
+  return wording === RELAYED_PHOTO || wording !== '' && (statusGapNote(map, event.provider_code ?? null, wording) !== undefined || transportForecast(wording));
 }
 
 /**

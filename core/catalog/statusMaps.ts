@@ -1850,6 +1850,7 @@ import { statusMap as cathayCargo } from '../../carriers/cathay-cargo/status.js'
 import { statusMap as gulfAirCargo } from '../../carriers/gulf-air-cargo/status.js';
 import { statusMap as saudiaCargo } from '../../carriers/saudia-cargo/status.js';
 import { statusMap as unitedAirlinesCargo } from '../../carriers/united-airlines-cargo/status.js';
+import { TRANSPORT_FORECAST, transportForecast } from '../status/forecast.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 
@@ -2845,6 +2846,16 @@ export type StatusMapAnswer =
 
 const UNKNOWN: StatusMapAnswer = { kind: 'unknown' };
 
+/**
+ * Whether a carrier's rows can announce a flight or a ship in a layout its map doesn't list: the lines out of China, whose
+ * staff type them, and the universal providers that relay them. The last miles abroad don't, so of a parcel's carriers
+ * the line is the one that knows such a row.
+ */
+function announcesTransport(carrier: string): boolean {
+  return carrier === UNIVERSAL_CARRIER || (Object.hasOwn(CARRIER_DEFINITIONS, carrier)
+    && CARRIER_DEFINITIONS[carrier as CarrierId].countries?.some((country) => country === 'CN' || country === 'HK') === true);
+}
+
 function carrierStatusMap(carrier: string): CarrierStatusMap | undefined {
   if (carrier === UNIVERSAL_CARRIER) return universal;
   const adapter = Object.hasOwn(CARRIER_DEFINITIONS, carrier)
@@ -2858,7 +2869,8 @@ function carrierStatusMap(carrier: string): CarrierStatusMap | undefined {
  * its observations: carrier, provider code and `normalizeStatusWording`
  * wording. A gap without a code covers only wording that came without one; a
  * gap without wording covers every wording of its code; the map's `gapNote`
- * names the gaps it cannot list. A scan a universal provider relayed is
+ * names the gaps it cannot list, and the day a flight or a ship is expected
+ * is one at any line out of China. A scan a universal provider relayed is
  * `mapped` with the stage the providers' reading gives it, as the sync does,
  * and `unknown` when neither its code nor a rule stages it.
  */
@@ -2891,10 +2903,11 @@ export function returnTripOf(carrier: string): { starts: (description: string) =
 export function statusMapAnswer(observed: ObservedStatus): StatusMapAnswer {
   const map = carrierStatusMap(observed.carrier);
   const wording = normalizeStatusWording(observed.description);
-  if (!map || !wording) return UNKNOWN;
+  if (!wording) return UNKNOWN;
   const code = observed.providerCode || null;
-  const stage = map.stage(code, wording);
+  const stage = map?.stage(code, wording);
   if (stage) return { kind: 'mapped', stage };
-  const note = statusGapNote(map, code, wording);
+  const note = (map && statusGapNote(map, code, wording))
+    ?? (announcesTransport(observed.carrier) && transportForecast(wording) ? TRANSPORT_FORECAST : undefined);
   return note ? { kind: 'intentional_gap', note } : UNKNOWN;
 }
