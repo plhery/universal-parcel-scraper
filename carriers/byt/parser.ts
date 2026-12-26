@@ -69,6 +69,20 @@ function usOffset(row: HualeiRow): string | undefined {
 }
 
 /**
+ * The clock of a USPS row at a row's second: its state's, or, when its place ends in an offset without a state read apart
+ * (a post office's address, "TOWN, ST -05:00"), that offset on the zone of the last state a row confirmed by then.
+ */
+function neighbourClock(row: HualeiRow, rows: readonly HualeiRow[], confirmed: ReadonlyMap<HualeiRow, { offset: string; zone: string }>): { offset: string; zone: string } | undefined {
+  const beside = rows.filter((other) => other !== row && other.clock === row.clock);
+  const stated = beside.map((other) => confirmed.get(other)).find(Boolean);
+  if (stated) return stated;
+  const offset = beside.map(usOffset).find(Boolean);
+  const zone = offset && [...confirmed].filter(([other]) => other.clock <= row.clock).sort(([one], [two]) => two.clock.localeCompare(one.clock))
+    .map(([, clock]) => clock.zone).find((own) => keeps(row.clock, offset, own));
+  return offset && zone ? { offset, zone } : undefined;
+}
+
+/**
  * The clocks of a record's US leg, which starts at the earliest wall clock of a USPS row a state confirms
  * (`statedClock`). Before it, USPS's rows under "-05:00" are China's ("CITY, CHINA-05:00", "US-05:00" on the origin
  * post's notice) at Beijing's wall clock, and keep the platform's reading with BYT's own. On it, every row is read
@@ -90,7 +104,7 @@ function usLegClocks(rows: readonly HualeiRow[]): ReadonlyMap<HualeiRow, HualeiO
   for (const row of start === undefined ? [] : rows) {
     if (row.clock < start! || (!row.content.trim() && !row.location.trim())) continue;
     const offset = confirmed.get(row)?.offset ?? usOffset(row);
-    const twin = offset ? undefined : [...confirmed].find(([other]) => other.clock === row.clock)?.[1];
+    const twin = offset ? undefined : neighbourClock(row, rows, confirmed);
     if (!offset && !twin) {
       clocks.clear();
       break;

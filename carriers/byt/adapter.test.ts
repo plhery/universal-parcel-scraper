@@ -379,6 +379,18 @@ describe('BYT tracking adapter', () => {
     expect(newestFirst(events!)).toBe(true);
   });
 
+  it('reads BYT\'s own row beside a delivery or a post office whose place USPS\'s row writes out, on the last state\'s zone', () => {
+    const { events } = parseRows([['[United States] has been delivered', '2026-03-09 14:42:00', 'US+08:00'],
+      ['Delivered, Front Door/Porch', '2026-03-09 14:42:00', 'EXAMPLETOWN, IL -05:00'],
+      ['Arriving at overseas self pickup point', '2026-03-09 11:28:00', ''],
+      ['Available for Pickup', '2026-03-09 11:28:00', 'EXAMPLETOWN 1 EXAMPLE ST EXAMPLETOWN IL 60000-9998 Mon-Fri 9:00 AM-4:00 PM-05:00'],
+      ...MIXED_ROWS]);
+    expect(events!.slice(0, 4).map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-03-09T14:42:00-05:00', 'America/Chicago', 'neighbour'], ['2026-03-09T14:42:00-05:00', undefined, undefined],
+      ['2026-03-09T11:28:00-05:00', 'America/Chicago', 'neighbour'], ['2026-03-09T11:28:00-05:00', undefined, undefined]]);
+    expect(events![4]).toMatchObject({ description: 'In Transit to Next Facility', time: '2026-03-09T05:50:00-05:00' });
+  });
+
   it('leaves the whole record on Beijing time when a row of the US leg cannot be placed', () => {
     // BYT's own row on the leg with no offset and no USPS row at its second.
     const { events } = parseRows([...MIXED_ROWS.slice(0, 2), ['Package arrived at destination country', '2026-03-09 01:00:00', ''],
