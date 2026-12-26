@@ -7,8 +7,11 @@ import { keptFiles } from './kept-files.mjs';
 //   {"exits": {"one": "http://host:port", "two": "http://host:port"}, "hosts": {"tracking.example.com": ["one", "two"]}}
 // A request that names a proxy or a session keeps its own.
 
-/** How long an exit rests for a site that turned it away, and for one that left it without an answer several times in a row. */
-const REFUSED_MS = 10 * 60_000, SILENT_MS = 30 * 60_000, SILENT_READS = 3;
+/**
+ * How long an exit rests for a site that turned it away, and for one that left it without an answer several times in a
+ * row. Each rest without an answer since the last one is twice as long, so the exit a site lets through ends up asked first.
+ */
+const REFUSED_MS = 10 * 60_000, SILENT_MS = 30 * 60_000, SILENT_READS = 3, LONGEST_MS = 6 * 3600_000;
 /** A second exit is only worth trying in the same read with this much of its time left. */
 const RETRY_MS = 15_000;
 /** An error this early, with nothing read, is the exit's unless the browser itself closed: the helpers put their own words over the browser's. */
@@ -62,7 +65,7 @@ export function exitOutcome(result, expects) {
  */
 class SiteExits {
   constructor(host, exits, { now, report }) {
-    Object.assign(this, { host, now, report, exits: exits.map(exit => ({ ...exit, restsUntil: 0, silent: 0 })) });
+    Object.assign(this, { host, now, report, exits: exits.map(exit => ({ ...exit, restsUntil: 0, restedAt: 0, silent: 0, rests: 0 })) });
   }
   get size() { return this.exits.length; }
   find(url) { return this.exits.find(exit => exit.url === url); }
@@ -73,9 +76,16 @@ class SiteExits {
   }
   /** The exit a stored session was made through, unless it rests: the session then gives way to a fresh page elsewhere. */
   resolve(id) { return this.exits.find(exit => exit.id === id && exit.restsUntil <= this.now())?.url; }
-  markBad(url) { this.rest(this.find(url), REFUSED_MS); }
-  rest(exit, ms) {
-    if (exit) Object.assign(exit, { restsUntil: Math.max(exit.restsUntil, this.now() + ms), silent: 0 });
+  /** The orchestrator's word for an exit it moves on from: most of them rest already, by the outcome noted. */
+  markBad(url) {
+    const exit = this.find(url);
+    if (exit && exit.restsUntil <= this.now()) this.rest(exit, REFUSED_MS);
+  }
+  /** Reads that ran side by side count as one: a rest that began during this read is not made longer by it. */
+  rest(exit, ms, took = 0) {
+    const now = this.now();
+    if (now - took < exit.restedAt) return;
+    Object.assign(exit, { restedAt: now, restsUntil: now + Math.min(ms * 2 ** exit.rests, LONGEST_MS), silent: 0, rests: exit.rests + 1 });
   }
   /** Whether another exit should take over this read. */
   retries(result, expects, remaining) {
@@ -86,9 +96,9 @@ class SiteExits {
     const exit = this.find(url);
     if (!exit) return;
     const outcome = exitOutcome(result, expects);
-    if (OUTCOMES.has(outcome)) this.rest(exit, REFUSED_MS);
-    else if (outcome === 'answered') exit.silent = 0;
-    else if (++exit.silent >= SILENT_READS) this.rest(exit, SILENT_MS);
+    if (OUTCOMES.has(outcome)) this.rest(exit, REFUSED_MS, result.durationMs);
+    else if (outcome === 'answered') Object.assign(exit, { restsUntil: 0, silent: 0, rests: 0 });
+    else if (++exit.silent >= SILENT_READS) this.rest(exit, SILENT_MS, result.durationMs);
     const status = result.capturedResponses?.at(-1)?.status ?? result.statusCode;
     this.report({ host: this.host, exit: exit.name, tier: result.tier, outcome, durationMs: result.durationMs,
       status: Number.isInteger(status) && status > 0 ? status : undefined });

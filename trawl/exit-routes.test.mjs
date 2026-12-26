@@ -97,6 +97,24 @@ test('an exit rests after three reads in a row without an answer', () => {
   assert.equal(site.next(), ONE);
 });
 
+test('an exit that keeps failing rests twice as long each time, until it answers', () => {
+  const { clock, routes } = setup();
+  const site = routes.forRequest({}, 'tracking.example.com');
+  const rests = () => { let minutes = 0; for (const from = clock.now; site.next() === TWO; minutes++) clock.now = from + (minutes + 1) * 60_000; return minutes; };
+  site.note(ONE, refused, true);
+  // Reads that ran beside the refused one say nothing new.
+  site.note(ONE, refused, true); site.markBad(ONE);
+  assert.equal(rests(), 10);
+  site.note(ONE, refused, true);
+  assert.equal(rests(), 20);
+  for (let spell = 0; spell < 6; spell++) { site.note(ONE, refused, true); assert.ok(rests() <= 360); }
+  site.note(ONE, refused, true);
+  assert.equal(rests(), 360);
+  site.note(ONE, answered, true);
+  site.note(ONE, refused, true); clock.now += 1000; site.note(ONE, answered, true);
+  assert.equal(site.next(), ONE);
+});
+
 test('a helper\'s own context opens through the exit, with the options it asks for', async () => {
   const opened = [];
   class Browser {

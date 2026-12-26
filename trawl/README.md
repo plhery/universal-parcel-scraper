@@ -550,6 +550,7 @@ their own:
 A host's pages, its helper's included, take the first exit in its list that is not resting. One the
 site turns away, or that cannot be reached, rests ten minutes for that host, and the next takes over in
 the same read when 15 seconds are left; three reads in a row without an answer rest it half an hour.
+Each further rest is twice as long, up to six hours, until the exit answers again.
 A request that names a proxy or a session keeps its own, and every other host leaves from the
 service's address. Each read logs one `exit.read` warning with the host, the exit's name and the
 outcome (`answered`, `unanswered`, `refused` or `unreachable`), never the proxy's address. These pages'
