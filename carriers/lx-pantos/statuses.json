@@ -30,7 +30,8 @@
     { "code": "DWHO", "wording": "Destination Warehouse Out Complete", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "code": "DOFF", "wording": "Destination Local Office", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
     { "code": "DCCC", "wording": "Destination Customs Clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "template": "import_customs_started" },
-    { "code": "FST", "wording": "Destination Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery" },
+    { "code": "FST", "wording": "Destination Out for delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel leaving for the courier that delivers it, an hour after its import customs at times and before the airline releases it: the courier's round comes a day or more later.", "template": "handed_to_local_carrier" },
+    { "code": "FST", "wording": "Handed over to the delivery carrier", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "The adapter's words for \"Destination Out for delivery\".", "template": "handed_to_local_carrier" },
     { "code": "DLI", "wording": "Destination Delivery", "stage": "delivered", "language": "en", "confirmedBy": "live", "template": "delivered" }
   ]
 }

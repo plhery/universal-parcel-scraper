@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -47,7 +48,7 @@ describe('LX Pantos tracker', () => {
       receiver_name: 'NAWONSEOK', destination_country: 'KR', delivery_carrier: 'korea-post', delivery_tracking_number: '6094373183564' });
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-04-30T11:35:00', 'DLI', 'delivered', 'KOREA, REPUBLIC OF'],
-      ['2026-04-29T16:11:00', 'FST', 'out_for_delivery', null],
+      ['2026-04-29T16:11:00', 'FST', 'in_transit', null],
       ['2026-04-29T14:50:00', 'DCCC', 'customs', 'KOREA, REPUBLIC OF'],
       ['2026-04-29T14:50:00', 'DWHO', 'in_transit', 'KOREA, REPUBLIC OF'],
       ['2026-04-29T14:50:00', 'DWHI', 'in_transit', 'KOREA, REPUBLIC OF'],
@@ -58,6 +59,9 @@ describe('LX Pantos tracker', () => {
       ['2026-04-27T13:22:00', 'CRT', 'registered', 'JAPAN'],
     ]);
     expect(result.events!.every(event => event.time === undefined)).toBe(true);
+    // The tracker's "out for delivery" is the hand-over to the courier, a day before its delivery here.
+    expect(result.events![1]).toMatchObject({ description: 'Handed over to the delivery carrier', original_description: 'Destination Out for delivery' });
+    expect(statusMapAnswer({ carrier: 'lx-pantos', providerCode: 'FST', description: 'Destination Out for delivery' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
   it('gives the consignee to the parcel\'s owner alone', () => {

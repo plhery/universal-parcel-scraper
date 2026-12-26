@@ -15,6 +15,9 @@ The search's row adds the recipient's romanized name, the destination country an
 that delivers the parcel. That courier and its number are handed on only when the courier's own rules
 offer the number.
 
+The tracker's "Destination Out for delivery" is the parcel leaving for that courier, whose own round comes a
+day or more later, so it reads as handed over and in transit.
+
 ## Numbers
 
 The search takes a house bill, the delivering courier's number or a master bill, up to 30 at once.

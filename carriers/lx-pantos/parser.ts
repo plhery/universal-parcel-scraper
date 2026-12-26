@@ -1,6 +1,7 @@
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { HANDOVER_WORDS } from '../../core/status/handover.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -16,6 +17,8 @@ export const PANTOS_DETAIL_URL = `${ACTION}.retreiveTrackingListDtl`;
 export const PANTOS_PAGE = 'https://www.epantos.com/ecp/web/pr/dt/popup/dlvChaseInqPopup.do?locale=en';
 const CHALLENGE_PAGE = /<title>\s*(?:Just a moment|Attention Required)|_cf_chl_opt|captcha|access denied|request rejected/i;
 const CLOCK = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/;
+// "Destination Out for delivery": the parcel leaves for the courier that delivers it, whose round comes a day or more later.
+const HANDED_OVER = 'FST';
 const MAX_ROWS = 30;
 const MAX_SCANS = 200;
 // The page's courier codes for the Korean carrier that delivers the parcel under its own number.
@@ -123,7 +126,7 @@ export function parsePantos(shipment: PantosShipment, detail: unknown): CarrierR
     const classified = pantosStage(code, wording);
     return { index, classified, event: {
       local_time: clock(row.eventDt),
-      description: wording,
+      ...(code === HANDED_OVER ? { description: HANDOVER_WORDS, original_description: wording } : { description: wording }),
       provider_code: code,
       ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}),
