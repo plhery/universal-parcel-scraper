@@ -37,6 +37,12 @@ describe('Emile status vocabulary', () => {
     ]);
   });
 
+  it('keeps the stage before a clearance only forecast', async () => {
+    const result = await track(['CUSTOMS CLEARANCE FORECAST', 'PICKED UP']);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events.map((event) => [event.description, event.stage])).toEqual([['CUSTOMS CLEARANCE FORECAST', 'pending'], ['PICKED UP', 'in_transit']]);
+  });
+
   it('reads a new delivery round, a destroyed parcel and a notice to the sender as Emile files them', async () => {
     expect(await track(['RE-DELIVERY ATTEMPT', 'OUT FOR DELIVERY'])).toMatchObject({ current_stage: 'out_for_delivery' });
     expect(await track(['ORDER DESTROYED', 'ARRIVE TRANSITHUB'])).toMatchObject({ current_stage: 'exception' });

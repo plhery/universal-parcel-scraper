@@ -19,9 +19,9 @@
     {
       "wording": "CUSTOMS CLEARANCE FORECAST",
       "language": "en",
-      "stage": "customs",
+      "stage": null,
       "confirmedBy": "bundle",
-      "note": "A clearance still to come."
+      "note": "A clearance still to come. A forecast: it keeps the stage of the scan before it."
     },
     {
       "wording": "NOTIFICATION OF ARRIVAL",
