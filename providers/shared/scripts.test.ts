@@ -89,12 +89,15 @@ describe('provider copies of a one-batch script', () => {
   it('sets aside the plan TipTop’s tracker writes for a parcel to Europe, and keeps its scans', () => {
     const row = (day: string, description: string, stage: string) => ({ time: `2026-03-${day}T10:00:00+08:00`, description, stage, stage_source: 'carrier_map' });
     const copy = relayed({ reported_carriers: ['TipTop'], discovered_carrier: 'tiptop', events: [row('29', 'Delivery', 'delivered'), row('27', 'Item out for delivery', 'out_for_delivery'),
-      row('14', 'Arrive at the destination country', 'in_transit'), row('04', 'Shipment departed from facility', 'in_transit'), row('02', 'Shipment information received', 'registered')] as CarrierResult['events'] });
-    expect(withoutScriptCopies(copy, '17TRACK')).toMatchObject({ last_status_text: 'Shipment departed from facility', events: [{ stage: 'in_transit' }, { stage: 'registered' }] });
-    // The carrier of a parcel to the United States words its steps otherwise.
+      row('14', 'Arrive at the destination country', 'in_transit'), { ...row('04', 'Shipment departed from facility', 'in_transit'), time: '2026-03-04T14:27:50+08:00' },
+      row('03', 'The package has arrived at the warehouse and scanning is complete', 'accepted'), row('02', 'Shipment information received', 'registered')] as CarrierResult['events'] });
+    expect(withoutScriptCopies(copy, '17TRACK')).toMatchObject({ last_status_text: 'The package has arrived at the warehouse and scanning is complete',
+      events: [{ stage: 'accepted' }, { stage: 'registered' }] });
+    // The carrier of a parcel to the United States words its steps otherwise, and the parcel leaves the warehouse as it arrives.
     const line = relayed({ reported_carriers: ['TipTop'], discovered_carrier: 'tiptop', events: [row('29', 'Delivered, In/At Mailbox', 'delivered'),
-      row('24', 'Custom clearance completed', 'in_transit')] as CarrierResult['events'] });
-    expect(withoutScriptCopies(line, '17TRACK').events).toHaveLength(2);
+      row('24', 'Custom clearance completed', 'in_transit'), row('03', 'Shipment departed from facility', 'in_transit'),
+      row('03', 'The package has arrived at the warehouse and scanning is complete', 'accepted')] as CarrierResult['events'] });
+    expect(withoutScriptCopies(line, '17TRACK').events).toHaveLength(4);
   });
 
   it('keeps only the order’s registration of the carriers on CTTYEX’s system and of StarinTlship', () => {

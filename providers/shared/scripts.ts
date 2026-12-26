@@ -2,7 +2,7 @@ import { computedRows } from '../../carriers/anserx/plan.js';
 import { TRACKING_BY_NOS_SCRIPTS } from '../../carriers/cttyex/script.js';
 import { ONE_BATCH_SCRIPTS } from '../../carriers/gzyl/script.js';
 import { shouwuTimerRow } from '../../carriers/shouwu/status.js';
-import { templateRow as tipTopTemplateRow } from '../../carriers/tiptop/status.js';
+import { plannedDeparture, templateRow as tipTopTemplateRow } from '../../carriers/tiptop/status.js';
 import { timedDelivery } from '../../carriers/topyou/status.js';
 import { templateRow as xylShipsTemplateRow } from '../../carriers/xyl-ships/status.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
@@ -19,11 +19,11 @@ import { plannedDelivery } from '../../core/result/written.js';
 const SCRIPTS: ReadonlySet<string> = new Set([...ONE_BATCH_SCRIPTS, ...TRACKING_BY_NOS_SCRIPTS, 'starintlship']);
 
 /**
- * The carriers whose clocks alone tell the rows a program wrote from the others: AnserX's computed steps and the hand-over
- * and delivery of TopYou's timer. Each picks them from the carrier's rows of an answer.
+ * The carriers whose clocks alone tell the rows a program wrote from the others: AnserX's computed steps, the hand-over
+ * and delivery of TopYou's timer, and the warehouse's departure in TipTop's plan. Each picks them from the carrier's rows of an answer.
  */
 const CLOCKED_ROWS: ReadonlyMap<string, (events: readonly CarrierEvent[]) => readonly CarrierEvent[]> = new Map([
-  ['anserx', computedRows], ['topyou', timedDelivery]]);
+  ['anserx', computedRows], ['tiptop', plannedDeparture], ['topyou', timedDelivery]]);
 
 /**
  * The carriers whose tracker writes the delivery round and the delivery from the route's plan, each at its planned time,

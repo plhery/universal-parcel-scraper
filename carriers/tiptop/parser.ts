@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
-import { templateRow, tipTopStage } from './status.js';
+import { plannedDeparture, templateRow, tipTopStage } from './status.js';
 
 export const PROVIDER = 'TipTop';
 export const CARRIER = 'tiptop';
@@ -51,13 +51,14 @@ function placed(row: unknown): unknown {
  * The reply of the tracker's `Service.ashx` lookup for one number: `data` holds an entry per number, with the rows
  * newest first. Only the entry whose `server_hawbcode` is the whole number asked is read; the shop's order reference,
  * the next forwarder's number and the state the tracker sums the parcel up in never are. The rows the tracker writes
- * from a plan (`templateRow`) stay as `planned_events` whatever their clocks: the parcel's scans are the others.
+ * from a plan (`templateRow`, `plannedDeparture`) stay as `planned_events` whatever their clocks: the parcel's scans are the others.
  */
 export function parseTipTop(payload: unknown, raw: string): CarrierResult {
   const number = normalizeTipTopNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
   const listed = rtb56Scans(rows.map(placed), PROVIDER, tipTopStage, { offsets: statesItsOffset });
-  const held = listed.filter((event) => templateRow(event.description!));
+  const departure = plannedDeparture(listed);
+  const held = listed.filter((event) => templateRow(event.description!) || departure.includes(event));
   const events = listed.filter((event) => !held.includes(event));
   const ahead = held.length ? { written_ahead: [...new Set(held.map((event) => (event.time ?? event.local_time)!))],
     planned_events: plannedEvents(held.map(plannedEvent)) } : null;

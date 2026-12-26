@@ -27,22 +27,23 @@ sends new customers to the tenant's registration page.
 
 ## The plan of a parcel to Europe
 
-For a parcel to Europe the tracker shows the registration, the warehouse's arrival and departure,
-then a plan: every later step, up to the round and the delivery, follows the one before at a set
-interval, and parcels to different countries get the same step in the same minute. The rows'
+For a parcel to Europe the tracker shows the registration and the warehouse's arrival, then a plan:
+every later step, up to the round and the delivery, follows the one before at a set interval, and
+parcels to different countries get the same step in the same minute. The plan's first step is the
+warehouse's departure, always 28 to 29 hours after the arrival, late in the evening too. The rows'
 serial numbers follow the order they are written in, and those of a parcel's last steps come before
 the registrations of parcels handed in weeks ahead of their clocks. The tracker shows each row once
 its clock has come. No row names the delivering network, and readers answered that a parcel it
 showed delivered had not come.
 
 None of the plan is a scan, the rows whose clocks have passed included. The adapter knows them by
-their wording and holds every one back as written ahead (`written_ahead`, `planned_events`), so such
-a parcel stays at the warehouse's departure. Providers' copies of the plan are set aside too. The
+their wording, and the departure by its interval, and holds every one back as written ahead
+(`written_ahead`, `planned_events`), so such a parcel stays at the warehouse's arrival. Providers' copies of the plan are set aside too. The
 state the tracker sums a parcel up in, "Case Close" for one still on its round, follows the plan and
 is not read.
 
-A parcel to the United States has other rows, which its carriers write: they are scans and are read
-whole.
+A parcel to the United States leaves the warehouse minutes after its arrival and then has other
+rows, which its carriers write: they are scans and are read whole.
 
 ## Notes
 
@@ -60,7 +61,7 @@ whole.
 ## Limitations
 
 No ETA, weight or service. The tracker names no delivering network for a parcel to Europe, so
-nothing after the warehouse is known there.
+nothing after its arrival at the warehouse is known.
 
 ## Numbers
 

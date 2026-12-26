@@ -1,3 +1,4 @@
+import type { CarrierEvent } from '../../core/result/index.js';
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -7,7 +8,7 @@ const ENTRIES: readonly Entry[] = statuses.entries;
 
 /**
  * The rows the tracker writes for a parcel to Europe from a plan, weeks ahead of their clocks, from the first stop after
- * the warehouse to the delivery: the last of them carry lower row ids than parcels registered long before their clocks.
+ * the warehouse's departure to the delivery: the last of them carry lower row ids than parcels registered long before their clocks.
  * None is a scan, those whose clocks have passed included. A parcel to the United States gets other words, its carriers'.
  */
 const TEMPLATE_ROWS = new Set([
@@ -20,8 +21,25 @@ const TEMPLATE_ROWS = new Set([
   'Transfer to the next station', 'Item out for delivery', 'Delivery',
 ].map(normalizeStatusWording));
 
-/** Whether a row is one the tracker writes from its plan. */
+/** Whether a row is one the tracker writes from its plan, by its wording. */
 export const templateRow = (wording: string): boolean => TEMPLATE_ROWS.has(normalizeStatusWording(wording));
+
+const ARRIVED = normalizeStatusWording('The package has arrived at the warehouse and scanning is complete');
+const DEPARTED = normalizeStatusWording('Shipment departed from facility');
+const HOUR_MS = 3_600_000;
+
+/**
+ * The warehouse's departure when it is the plan's first step, which only its clock tells: every parcel to Europe leaves
+ * 28 to 29 hours after it arrived, late in the evening too, as the plan's next steps keep to an hour or so of theirs. A
+ * parcel to the United States leaves within minutes of its arrival.
+ */
+export function plannedDeparture<T extends CarrierEvent>(events: readonly T[]): T[] {
+  const clocks = (wording: string) => events.filter((event) => normalizeStatusWording(event.description ?? '') === wording)
+    .map((event) => ({ event, at: Date.parse(event.time ?? '') }));
+  const arrivals = clocks(ARRIVED);
+  return clocks(DEPARTED).filter(({ at }) => arrivals.some((arrival) => at - arrival.at >= 28 * HOUR_MS && at - arrival.at < 29 * HOUR_MS))
+    .map(({ event }) => event);
+}
 
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 // The place a Chinese row names among its words: "快件到达处理中心【SH】".

@@ -92,20 +92,27 @@ describe('TipTop HTTP adapter', () => {
       time_zone: 'America/Chicago', time_zone_basis: 'place' });
   });
 
-  it('holds the plan of a parcel to Europe back whatever its clocks, and leaves the parcel at the warehouse’s departure', () => {
+  it('holds the plan of a parcel to Europe back whatever its clocks, and leaves the parcel at the warehouse’s arrival', () => {
     const result = parseTipTop(fixture('planned'), PLANNED);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment departed from facility',
-      last_update: '2026-03-04T15:12:30+08:00', destination_country: 'PL' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted',
+      last_status_text: 'The package has arrived at the warehouse and scanning is complete', last_update: '2026-03-03T10:41:20+08:00', destination_country: 'PL' });
     expect(result.events!.map((event) => [event.time, event.location, event.description, event.stage])).toEqual([
-      ['2026-03-04T15:12:30+08:00', 'YIWU', 'Shipment departed from facility', 'in_transit'],
       ['2026-03-03T10:41:20+08:00', 'YIWU', 'The package has arrived at the warehouse and scanning is complete', 'accepted'],
       ['2026-03-02T15:20:10+08:00', undefined, 'Shipment information received', 'registered'],
     ]);
-    expect(result.written_ahead).toHaveLength(13);
+    expect(result.written_ahead).toHaveLength(14);
     const planned = result.planned_events as { description: string }[];
-    expect(planned).toHaveLength(13);
-    expect(planned.at(0)).toMatchObject({ description: 'Arrive at the next stop' });
+    expect(planned).toHaveLength(14);
+    expect(planned.at(0)).toMatchObject({ time: '2026-03-04T15:12:30+08:00', description: 'Shipment departed from facility' });
     expect(planned.at(-1)).toMatchObject({ time: '2026-04-09T11:35:00+08:00', description: 'Delivery', stage: 'delivered' });
+  });
+
+  it('keeps a departure from the warehouse at another interval than the plan’s as a scan', () => {
+    for (const [clock, kept] of [['2026-03-03 10:43:48', true], ['2026-03-04 14:41:19', true], ['2026-03-04 14:41:20', false], ['2026-03-04 15:41:20', true]] as const) {
+      const moved = parseTipTop(changed((item) => { item.details.find((row) => row.track_code === 'DF')!.track_occur_date = clock; }), PLANNED);
+      expect(moved.current_stage, clock).toBe(kept ? 'in_transit' : 'accepted');
+      expect(moved.planned_events, clock).toHaveLength(kept ? 13 : 14);
+    }
   });
 
   it('reads a parcel with nothing but planned rows as no history, with the plan', () => {
