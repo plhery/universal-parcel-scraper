@@ -396,6 +396,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^BR\\d{9}MG$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^ECSC00AARO\\d{8}$",
         "confidence": "low"
       },

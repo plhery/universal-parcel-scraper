@@ -11160,6 +11160,14 @@
     "reason": "Meest registers these waybills for delivery in Ukraine, and Cainiao's tracker follows them from its sorting center in China, often before Meest has them. Both rules are low confidence and only suggest the carriers; once both know a number it is filed under AliExpress, which hands the parcel on to Meest in Ukraine."
   },
   {
+    "shape": "BR, nine digits and MG",
+    "carriers": [
+      "aliexpress",
+      "morning-global"
+    ],
+    "reason": "Morning Global carries these parcels abroad, and Cainiao's tracker follows them from its warehouse in China to their delivery, often before Morning Global has them. Both rules are low confidence and only suggest the carriers; once both know a number it is filed under AliExpress, which holds the same scans and the earlier ones."
+  },
+  {
     "shape": "GFUS followed by fourteen digits",
     "carriers": [
       "aliexpress",

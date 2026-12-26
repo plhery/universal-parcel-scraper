@@ -61,9 +61,10 @@ two-letter code and two digits, which the older tracker page shows and the curre
 answers; a low-confidence rule offers Morning Global for it, and recognition asks it. The
 current tracker shows `BR` or `BS`, nine digits and `MG`: the UPU S10 form with Madagascar's code,
 which Morning Global's waybills fail on the check digit. A low-confidence rule offers Morning Global for
-that layout, and recognition asks it. A number of that form that passes the check is detected as
-postal, and recognition asks Morning Global about it too. Under Morning Global it stays its
-waybill: no destination post is asked about it.
+that layout, and recognition asks it. For `BR` it offers and asks AliExpress too: Cainiao's tracker
+shows the same scans and the earlier ones from its warehouse. A number of that form that passes the
+check is detected as postal, and recognition asks Morning Global about it too. Under Morning Global
+it stays its waybill: no destination post is asked about it.
 The adapter sends eight to forty letters and digits. The samples and their sources are in
 [`numbers.json`](numbers.json).
 

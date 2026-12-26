@@ -256,6 +256,11 @@
       "confidence": "low"
     },
     {
+      "id": "aliexpress-br-mg",
+      "pattern": "^BR\\d{9}MG$",
+      "confidence": "low"
+    },
+    {
       "id": "aliexpress-ecsc-aaro",
       "pattern": "^ECSC00AARO\\d{8}$",
       "confidence": "low"

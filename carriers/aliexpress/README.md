@@ -60,7 +60,9 @@ China. So is `ZB`, three digits, `LGG` and ten digits: Cainiao's tracker followe
 China through import customs to delivery while 17TRACK had no history for them. So is `MGR`, two
 letters, ten digits and `YQ`, beside Meest: Cainiao's tracker followed such a waybill from its
 sorting center in China as Meest registered it for delivery in Ukraine, so the answer hands the
-parcel on to Meest there. Sixteen digits opening with `694788` are suggested too: Cainiao's tracker
+parcel on to Meest there. So is `BR`, nine digits and `MG`, beside Morning Global: Cainiao's tracker
+follows such a waybill from its warehouse in China, before Morning Global has it, to its delivery
+abroad. Sixteen digits opening with `694788` are suggested too: Cainiao's tracker
 followed such numbers from its warehouse in China to Pakistan and the United States. So are
 Ecoscooting's 18-digit labels for Las Palmas, from `35`: Ecoscooting lists them without scans while
 Cainiao's tracker holds the parcel. The rules are in [`carrier.json`](carrier.json) and their

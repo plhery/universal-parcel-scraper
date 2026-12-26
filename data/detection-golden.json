@@ -108276,10 +108276,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "aliexpress",
       "morning-global"
     ],
     "asked": [
-      "morning-global"
+      "morning-global",
+      "aliexpress"
     ]
   },
   {
@@ -108287,10 +108289,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "aliexpress",
       "morning-global"
     ],
     "asked": [
-      "morning-global"
+      "morning-global",
+      "aliexpress"
     ]
   },
   {
@@ -108331,6 +108335,19 @@
     "confidence": "high",
     "candidates": [
       "spx-br"
+    ]
+  },
+  {
+    "input": "BR999999980MG",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "aliexpress",
+      "morning-global"
+    ],
+    "asked": [
+      "morning-global",
+      "aliexpress"
     ]
   },
   {
