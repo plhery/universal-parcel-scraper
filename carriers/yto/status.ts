@@ -74,11 +74,14 @@ export function ytoCodeLabel(code: string, signType?: unknown): string | undefin
 /** The wording of a warehouse checking in a parcel addressed to it, which YTO files under its locker and station code. */
 export const YTO_AT_WAREHOUSE = "At the recipient's warehouse, being checked in";
 
+/** The wording of a parcel brought to a transit warehouse that sends it on, which YTO files under that code too. */
+export const YTO_AT_TRANSIT_WAREHOUSE = 'At the transit warehouse, which sends it on under a new number';
+
 /**
- * A forwarder's warehouse done with that check-in, which YTO files under the code and label of a signature: the clause of
- * its description that says the warehouse sends the parcel on to its destination under another waybill, and its wording.
+ * A forwarder's warehouse done with that check-in, or a transit one, which YTO files under the code and label of a signature: the
+ * clauses of its description that say the warehouse sends the parcel on to its destination under another waybill, and its wording.
  */
-export const YTO_SENT_ON_CLAUSE = '已验收成功，将由集运仓换单发往目的地';
+export const YTO_SENT_ON_CLAUSES = ['已验收成功，将由集运仓换单发往目的地', '已验收成功，将由中转仓换单发往目的地'] as const;
 export const YTO_SENT_ON = 'Accepted at the forwarding warehouse, which sends it on under a new number';
 
 /** The wording of a signature on the way back: the sender took the parcel. */
@@ -96,7 +99,7 @@ export const YTO_SIGNED_BACK = /(?:收件人|签收人)\s*[:：]\s*退回(?:[，
  */
 const LAST_SENTENCE = /^(?:您的)?快件已(?:领取(?:$|[，,。])|投递(?:$|。|[，,](?!收件人[^。]*领取)))/u;
 
-const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, YTO_SENT_ON_CLAUSE].map(normalizeStatusWording));
+const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, ...YTO_SENT_ON_CLAUSES].map(normalizeStatusWording));
 
 /**
  * What the map says about one scan by its operation code, where a signature
@@ -146,7 +149,8 @@ const SCANS: ReadonlyArray<readonly [chinese: string | null, english: string | n
   ['签收成功', null, 'delivered', 'Delivered'],
   // 17TRACK's copy of a warehouse's check-in, which it files as available for pickup.
   ['您的包裹即将到达商家仓库，正在验收中', null, 'in_transit', YTO_AT_WAREHOUSE],
-  [YTO_SENT_ON_CLAUSE, null, 'in_transit', YTO_SENT_ON],
+  [YTO_SENT_ON_CLAUSES[0], null, 'in_transit', YTO_SENT_ON],
+  [YTO_SENT_ON_CLAUSES[1], null, 'in_transit', YTO_SENT_ON],
 ];
 
 function key(label: string): string {

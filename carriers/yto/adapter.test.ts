@@ -244,9 +244,35 @@ describe('YTO domestic parser', () => {
       expect(policy.matches!(row(read.last_status_text!, '751'), row('Delivered'))).toBe(false);
       expect(policy.matches!(row(read.last_status_text!), row('In a parcel locker or pickup station', '751'))).toBe(false);
     }
+    // A marketplace's transit warehouse does the same under its own name.
+    scan.description = '您的包裹【示例中转仓】已验收成功，将由中转仓换单发往目的地。如遇物流问题，请联系快递员:13000000000';
+    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: wording });
+    const transit = '已验收成功，将由中转仓换单发往目的地';
+    expect(parseYto(value, NUMBER, true)).toMatchObject({ current_stage: 'in_transit', last_status_text: transit });
+    expect(statusMapAnswer({ carrier: 'yto', providerCode: '745', description: transit })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    for (const stored of ['Delivered', 'PDA正常签收扫描']) expect(policy.matches!(row(transit), row(stored)), stored).toBe(true);
     // On the way back, whoever signs is the sender.
     scan.ioTypeName = '退回一次';
     expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
+  it('reads the parcel brought to a transit warehouse that sends it on as no pickup', () => {
+    const value = fixture();
+    const scan = value[0].waybillProcessInfo[0];
+    Object.assign(scan, { opCode: '751', opName: '入柜|入库', description: '您的包裹已送达【示例中转仓】，将由中转仓换单发往目的地，如有疑问请联系13000000000' });
+    const wording = 'At the transit warehouse, which sends it on under a new number';
+    const result = parseYto(value, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: wording });
+    expect(result).not.toHaveProperty('pickup_point');
+    expect(result.events?.[0]).toMatchObject({ provider_code: '751', stage: 'in_transit', original_description: scan.description });
+    expect(parseYto(value, NUMBER, true)).toMatchObject({ current_stage: 'in_transit', last_status_text: '入柜|入库' });
+    // It takes over the locker row it was stored as.
+    const policy = sameInstantIdentityPolicy('yto', { supportsScanMatching: true })!;
+    const row = (description: string) => ({ description, location: '', providerCode: '751', stage: 'in_transit' });
+    expect(policy.matches!(row(wording), row('In a parcel locker or pickup station'))).toBe(true);
+    // A warehouse that does not say it sends the parcel on leaves the code its meaning.
+    scan.description = '您的包裹已送达【示例中转仓】，如有疑问请联系13000000000';
+    expect(parseYto(value, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup' });
   });
 
   it("reads YTO's sentence as 17TRACK relays it, whole or without the courier", () => {

@@ -1,10 +1,11 @@
 import type { SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { translatedScanPolicy } from '../../core/status/english.js';
-import { YTO_AT_WAREHOUSE, YTO_SENT_ON, YTO_SENT_ON_CLAUSE, ytoScan } from './status.js';
+import { YTO_AT_TRANSIT_WAREHOUSE, YTO_AT_WAREHOUSE, YTO_SENT_ON, YTO_SENT_ON_CLAUSES, ytoScan } from './status.js';
 
 const labels = translatedScanPolicy('yto', (wording) => ytoScan(wording)?.wording);
 /** The label a warehouse's scan was stored with before the adapter told it from a locker's and from a recipient's signature. */
-const STORED_AS = new Map([[YTO_AT_WAREHOUSE, 'In a parcel locker or pickup station'], [YTO_SENT_ON, 'Delivered'], [YTO_SENT_ON_CLAUSE, 'PDA正常签收扫描']]);
+const STORED_AS = new Map<string, string>([[YTO_AT_WAREHOUSE, 'In a parcel locker or pickup station'], [YTO_AT_TRANSIT_WAREHOUSE, 'In a parcel locker or pickup station'],
+  [YTO_SENT_ON, 'Delivered'], ...YTO_SENT_ON_CLAUSES.map((clause) => [clause, 'PDA正常签收扫描'] as const)]);
 /** A round's label without the courier after it in brackets, and a warehouse's scan under the label it was stored with. */
 const label = (scan: SameInstantScan): SameInstantScan => ({ ...scan,
   description: STORED_AS.get(scan.description) ?? scan.description.replace(/ \([^()]*\)$/u, '') });

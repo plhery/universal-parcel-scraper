@@ -180,6 +180,24 @@
       "code": "745"
     },
     {
+      "wording": "已验收成功，将由中转仓换单发往目的地",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The same clause of a marketplace's transit warehouse, in the same English.",
+      "code": "745"
+    },
+    {
+      "wording": "At the transit warehouse, which sends it on under a new number",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The adapter's wording of a parcel brought to that warehouse, under the locker and station code.",
+      "code": "751"
+    },
+    {
       "wording": "冬运会安检",
       "code": "996",
       "language": "zh",
@@ -369,6 +387,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_facility"
+    },
+    {
+      "wording": "您的包裹已到达【…】，仓库正在验收中…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "您的包裹已到达【…】,仓库正在验收中…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "您的包裹已送达【…】，将由中转仓换单发往目的地…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "您的包裹【…】已验收成功，将由集运仓换单发往目的地…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "template": "handed_to_carrier"
+    },
+    {
+      "wording": "您的包裹【…】已验收成功，将由中转仓换单发往目的地…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "您的快件在【…】已揽收",

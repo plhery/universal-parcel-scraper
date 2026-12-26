@@ -69,9 +69,18 @@ export function ytoAtWarehouse(description: string): boolean {
   return /仓库\s*(?:正在)?验收/u.test(description);
 }
 
-/** A forwarder's warehouse done with that check-in, "您的包裹【<warehouse>】已验收成功，将由集运仓换单发往目的地": it relabels the parcel and sends it on. */
-export function ytoSentOn(description: string): boolean {
-  return /已验收成功[，,]\s*将由集运仓换单发往目的地/u.test(description);
+/**
+ * A forwarder's warehouse done with that check-in, "您的包裹【<warehouse>】已验收成功，将由集运仓换单发往目的地", or a transit warehouse
+ * of a marketplace ("中转仓"): it relabels the parcel and sends it on. Empty for any other sentence, else its clause that says so.
+ */
+export function ytoSentOnClause(description: string): string {
+  const warehouse = /已验收成功[，,]\s*将由(集运仓|中转仓)换单发往目的地/u.exec(description)?.[1];
+  return warehouse ? `已验收成功，将由${warehouse}换单发往目的地` : '';
+}
+
+/** A parcel brought to such a transit warehouse, "您的包裹已送达【<warehouse>】，将由中转仓换单发往目的地": nobody has to fetch it either. */
+export function ytoAtTransitWarehouse(description: string): boolean {
+  return /已送达【[^【】]{1,100}】[，,]\s*将由中转仓换单发往目的地/u.test(description);
 }
 
 // An overseas centre's scan names the centre before its label: "<centre>,已收入".

@@ -67,7 +67,7 @@ const JOURNEY = new RegExp([
   '^arriv(?:al|ed) at (?:the )?processing cent(?:er|re)\\.?$', '^境外进口海关放行$', '^your shipment is on its way to dhl servicepoint\\.?$',
   '^shipment ready to be delivered on the next working day\\.?$', '^arrived at (?:post|(?:the )?delivery) office\\.?$',
   '^processing at delivery post office\\.?$', '^receive item at delivery office \\(inb\\)$', '^您的包裹即将到达商家仓库[，,]正在验收中$',
-  '^您的包裹已到达【[^【】]{1,100}】[，,]仓库正在验收中(?:[，,。]|$)', '^您的包裹【[^【】]{1,100}】已验收成功[，,]将由集运仓换单发往目的地(?:[，,。]|$)',
+  '^您的包裹已到达【[^【】]{1,100}】[，,]仓库正在验收中(?:[，,。]|$)', '^您的包裹【[^【】]{1,100}】已验收成功[，,]将由(?:集运|中转)仓换单发往目的地(?:[，,。]|$)',
   '^您的包裹已送达【[^【】]{1,100}】[，,]将由中转仓换单发往目的地(?:[，,。]|$)'].join('|'), 'i');
 /** The stages 17TRACK's main status carries over to the legs that follow. */
 const CARRIED_OVER: ReadonlySet<Stage> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
