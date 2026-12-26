@@ -1,4 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { chinaPostDestinationStage, chinaPostRelayedStage } from '../china-post/status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -12,9 +13,9 @@ const ENTRIES: readonly Entry[] = statuses.entries;
  */
 const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entry.code && entry.stage)
   .map((entry) => [entry.code!, entry.stage as Stage]));
-// A sea-freight line's rows give the sailing's and the arrival's days as month/day, and an air line's its flight's as
-// month.day before 航班: the map keys them with an ellipsis.
-const LINE_DAY = /\d{1,2}\/\d{1,2}|\d{1,2}\.\d{1,2}(?=号?航班)/g;
+// A sea-freight line's rows give the sailing's, the arrival's and the container's days as month/day, and an air line's its
+// flight's as month.day, or in another layout before the same words: the map keys them with an ellipsis.
+const LINE_DAY = new RegExp(String.raw`\d{1,2}\/\d{1,2}|(?<![\d./-])${TYPED_DAY}(?=号?(?:航班|已?开船|到港|提柜))`, 'g');
 // An air line's rows name the airport by its code: "shipment in transit to HK airport", "shipment arrived in LHR（航班已落地）".
 const AIRPORT = /^(shipment in transit to |shipment arrived in )[a-z]{2,4}(?= airport$|（航班已落地）$)/;
 // The partner's processing centre before the flight, its place in brackets or after the step: "Parcel received in
