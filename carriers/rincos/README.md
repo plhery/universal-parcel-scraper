@@ -17,7 +17,8 @@ France. There the page names the forwarder, B2C Europe, beside Colis Privé's ow
 and ten digits, so the partner is Colis Privé when the history holds its sentences. Colis Privé opens
 that number only with the recipient's postcode, which Rincos does not give. The shipper and
 the consignee are the result's `sender_name` and `receiver_name`, and an origin row's remark follows its words in brackets. So does the
-sentence some couriers abroad put in the Location column. Order and print details are omitted.
+sentence some couriers abroad put in the Location column. When Colis Privé's sentence tells a round, a delivery, a
+missed delivery or the way back, it gives the stage, whatever label Rincos files it under. Order and print details are omitted.
 
 Origin and destination rows keep their local wall clocks and the portal's order within each
 leg, and an offset if the carrier supplies one. The rows of the forwarder that flies the parcel,

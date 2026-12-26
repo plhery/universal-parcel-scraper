@@ -44,6 +44,9 @@
     {"wording": "In Transit (Votre colis est arrivé sur notre agence régionale de distribution.)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
     {"wording": "In Transit (Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
     {"wording": "In Transit (Colis reçu par le distributeur)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Colis Privé's driver receiving the parcel before the round, which follows as a scan of its own."},
-    {"wording": "In Transit (Notification Colis MET : email)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Colis Privé's email to the recipient, under Rincos's general transit label."}
+    {"wording": "In Transit (Notification Colis MET : email)", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Colis Privé's email to the recipient, under Rincos's general transit label."},
+    {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "Rincos's label for the courier's round.", "template": "out_for_delivery"},
+    {"wording": "Out for Delivery (Votre colis est en cours de distribution par le livreur)", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "Colis Privé's round, in its own sentence.", "template": "out_for_delivery"},
+    {"wording": "Delivered (Votre colis a été livré en boîte aux lettres)", "language": "fr", "stage": "delivered", "confirmedBy": "source", "firstSeen": "2026-12-26", "note": "Colis Privé's own sentence for a delivery, under Rincos's label.", "template": "delivered_mailbox"}
   ]
 }

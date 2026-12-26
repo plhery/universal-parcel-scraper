@@ -192,6 +192,18 @@ describe('Rincos rendered history', () => {
     expect(events[3]).not.toHaveProperty('time');
   });
 
+  it("reads the outcome Colis Privé's sentence tells, whatever label it stands under", () => {
+    const read = (label: string, sentence: string) => parseRincos(edit(page => {
+      const cells = page('.type_list1 tbody tr').eq(2).children('td');
+      cells.eq(1).text(label); cells.eq(2).text(sentence);
+    }), NUMBER).events!.find(({ description }) => description!.endsWith(`(${sentence})`));
+    expect(read('Out for Delivery', 'Votre colis est en cours de distribution par le livreur')).toMatchObject({ stage: 'out_for_delivery', stage_source: 'carrier_map' });
+    expect(read('Delivered', 'Votre colis a été livré en boîte aux lettres')).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
+    expect(read('In Transit', 'Nous avons tenté de livrer votre colis.')).toMatchObject({ stage: 'failed_attempt', stage_source: 'carrier_map' });
+    // A movement keeps the label's stage.
+    expect(read('In Transit', 'Votre colis est pris en charge par le transporteur.')).toMatchObject({ stage: 'in_transit' });
+  });
+
   it('rejects a changed layout, malformed row, extra panel or excessive response', () => {
     for (const html of ['', '<html><body>Unavailable</body></html>', fixture().replace('<th>Remark</th>', '<th>Details</th>'),
       edit(page => { page('.type_list1 tr').last().children('td').last().remove(); }),

@@ -1351,6 +1351,12 @@ describe('Shouwu International status vocabulary', () => {
     expect(shouwuStage('Flight departed, package in transit')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
+  it("reads WanbExpress's sorting centres in China, whatever their town, as transit", () => {
+    for (const wording of ['Parcel received at Shenzhen Sorting Centre.', 'Parcel processed at Guangzhou Sorting Centre', 'Parcel departure in Yiwu Sorting Centre.', 'Parcel departure in Sorting Centre.']) {
+      expect(shouwuStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
+  });
+
   it('reads the order data and the booked delivery as registered, and the postal line through the offices of exchange as transit', () => {
     expect(shouwuStage('运单电子信息已收到')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(shouwuStage('The booking of the delivery is completed.')).toEqual({ stage: 'registered', source: 'carrier_map' });

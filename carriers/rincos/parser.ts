@@ -126,8 +126,9 @@ export function parseRincos(html: string, raw: string): CarrierResult {
         ? { ...read, time: firstOccurrence(DateTime.fromISO(read.local_time, { zone })).toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: 'carrier' as const }
         : read;
       const remark = clean(cells.eq(3).text(), 500) || sentence;
-      const staged = rincosStage(description);
-      target.push({ ...at, description: remark && remark !== description ? `${description} (${remark})` : description, ...(location ? { location } : {}),
+      const shown = remark && remark !== description ? `${description} (${remark})` : description;
+      const staged = rincosStage(description, shown);
+      target.push({ ...at, description: shown, ...(location ? { location } : {}),
         ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
     }
   }

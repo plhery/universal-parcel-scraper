@@ -99,6 +99,9 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // The partner's sort and departure in China after its collection, naming the facility's town.
   [/^arrived at sort facility [a-z][a-z .-]{1,60}$/, 'in_transit'],
   [/^departed facility in [a-z][a-z .-]{1,60}$/, 'in_transit'],
+  // WanbExpress's sorting centre in China, named by its town, taking the parcel in after its collection, sorting it and
+  // sending it on: "Parcel departure in Shenzhen Sorting Centre.".
+  [/^parcel (?:received at|processed at|departure in) (?:(?:[a-z]{2,20}|…) )?sorting centre\.?$/, 'in_transit'],
   // The partner's hub in China named by a two-letter code ("Arrived at XX CENTER"), and a terminal abroad by its number.
   [/^arrived at [a-z]{2} center$/, 'in_transit'],
   [/^the package has arrived at terminal \(t\d{1,2}\)\.?$/, 'in_transit'],

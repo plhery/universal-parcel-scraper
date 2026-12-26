@@ -197,8 +197,8 @@ describe('Paack status vocabulary', () => {
     // A step the page shows nothing for keeps the stage before it, on purpose.
     expect(statusMap.stage('SI014', 'shipment update')).toBeUndefined();
     expect(statusGapNote(statusMap, 'SI014', 'shipment update')).toMatch(/keeps the stage/);
-    // So do the steps beside Paack's first scan at origin, just after a delivery issue and after a new attempt's courier.
-    for (const code of ['SP031', 'SP036', 'SP043']) expect(statusGapNote(statusMap, code, 'shipment update'), code).toMatch(/keeps the stage/);
+    // So do the steps beside Paack's first scan at origin, just after a delivery issue, after a new attempt's courier and before a round.
+    for (const code of ['SP029', 'SP031', 'SP036', 'SP043']) expect(statusGapNote(statusMap, code, 'shipment update'), code).toMatch(/keeps the stage/);
     expect(statusGapNote(statusMap, 'SI015', 'shipment update')).toBeUndefined();
     expect(classifyPaackEvent({ id: 'SA015', label: 'additionalDeliveryAttemptScheduled' }))
       .toEqual({ status: 'exception', stage: 'failed_attempt', description: 'New delivery attempt scheduled' });
