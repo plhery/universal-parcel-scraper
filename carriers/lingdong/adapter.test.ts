@@ -249,6 +249,21 @@ describe('Lingdong International tracking adapter', () => {
     expect(scan).toMatchObject({ time: '2026-03-05T13:34:09+08:00', written_at: '2026-03-05T16:53:11+08:00', stage: 'in_transit' });
   });
 
+  it('reads GOFO’s delivery in France by its map, with the note and the contact line results leave out', () => {
+    const contact = 'If you have any questions, please contact GOFO FR（www.gofo.com/fr）';
+    for (const wording of ['Delivered by Mailbox.', `Delivered by Mailbox. ${contact}`, `Delivered by Mailbox, PIN: No, Door NO: -. ${contact}`]) {
+      const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+      const details = payload[0]!.data[0]!.trackDetails;
+      details.unshift({ ...details[0]!, track_content: wording, track_kind: '', track_location: 'Example Town',
+        track_date: '2026-03-06 15:10:20', track_createdate: '2026-03-06 23:40:00' });
+      const result = parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-07T00:00:00Z'))!;
+      expect(result.current_stage, wording).toBe('delivered');
+      expect(result.events![0], wording).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
+    }
+    // A delivery the map does not list keeps to the shared rules.
+    expect(statusMap.stage(null, `Delivered by Sample Robot, PIN: No, Door NO: -. ${contact}`)).toBeUndefined();
+  });
+
   it('reads GOFO’s scans on the line into the United States on GOFO’s clocks, as JRT’s tracker does', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;

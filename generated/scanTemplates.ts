@@ -1089,6 +1089,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "item is ready for departure.": ["awaiting_flight","en"],
       "item outbound in sorting center.": ["departed_sorting_center","en"],
       "leaving transit country/region, carrier note: parcel outbound from transit facility": ["departed_facility","en"],
+      "parcel data received": ["shipment_info_received","en"],
       "received by local delivery company, carrier note: received by local delivery company": ["handed_to_local_carrier","en"],
       "shipment information received": ["shipment_info_received","en"],
       "shipment information received.": ["shipment_info_received","en"],
@@ -1098,6 +1099,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
     patterns: {
       "out for delivery, carrier note: out for delivery location: .+": ["out_for_delivery","en"],
+      "parcel departure in .+ sorting centre\\.": ["departed_sorting_center","en"],
+      "parcel received at .+ sorting centre\\.": ["received_by_carrier","en"],
     },
   },
   "bfe-express": {

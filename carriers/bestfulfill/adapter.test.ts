@@ -166,6 +166,12 @@ describe('BestFulfill Packet status map', () => {
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
 
+  it('reads WanbExpress’s sorting centre by its step, whatever the city, though all are filed as a pickup', () => {
+    const steps = ['Parcel received at Sample City Sorting Centre.', 'Parcel processed at Sample City Sorting Centre.', 'Parcel departure in Sample City Sorting Centre.'];
+    expect(steps.map((wording) => bestfulfillStage('InTransit_PickedUp', wording)?.stage)).toEqual(['accepted', 'in_transit', 'in_transit']);
+    expect(bestfulfillStage(null, 'Parcel Data Received')).toEqual({ stage: 'registered', source: 'carrier_map' });
+  });
+
   it('reads the last mile it files under an out-for-delivery sub-status by its wording', () => {
     const scan = (time: string, content: string, status: string, location = '') => ({ time, location, content, status });
     const reply = { ...fixture(), events: [

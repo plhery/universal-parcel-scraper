@@ -5,7 +5,9 @@ import statuses from './statuses.json' with { type: 'json' };
 
 // The office a round leaves from, which the delivering carrier's note names after its words: the map keys it as an ellipsis.
 const ROUND_OFFICE = /^(out for delivery, carrier note: out for delivery location: )\S.*$/;
-const key = (code: string | null, wording: string) => JSON.stringify([code, wording.replace(ROUND_OFFICE, '$1…')]);
+// The city of WanbExpress's sorting centre in China, on a parcel it carries: "Parcel processed at … Sorting Centre.".
+const SORTING_CITY = /^(parcel (?:received at|processed at|departure in) )\S.{0,40}?( sorting centre\.)$/;
+const key = (code: string | null, wording: string) => JSON.stringify([code, wording.replace(ROUND_OFFICE, '$1…').replace(SORTING_CITY, '$1…$2')]);
 const ENTRIES = statuses.entries as readonly { code?: string; wording: string; stage?: string; note?: string }[];
 // The rows seen, by their sub-status and `normalizeStatusWording` wording.
 const ROWS = new Map<string, Stage>(ENTRIES.filter((entry) => entry.stage)
