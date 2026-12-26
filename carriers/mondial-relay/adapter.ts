@@ -19,6 +19,7 @@ import { isRecord, type JsonObject } from '../../core/types.js';
 import { MondialRelayAppClient } from './app.js';
 import { pickupDeadline } from './deadline.js';
 import { inpostSpainTrackingUrl, isInpostSpainNumber, readInpostSpain } from './inpostSpain.js';
+import { relayHours } from './hours.js';
 import { MONDIAL_RELAY_LANGUAGES, mondialRelayWorded } from './language.js';
 import { mayHaveInpostLastMile, readInpostHub, withInpostLastMile } from './lastMile.js';
 import {
@@ -88,8 +89,9 @@ interface ParsedEvent {
   event: CarrierEvent;
   classified: ClassifiedStatus;
   timestamp: number;
-  /** The relay or locker the scan names, as a pickup point. */
+  /** The relay or locker the scan names, as a pickup point, and its record. */
   relay: string;
+  relayDetail: unknown;
   /** The network the scan links to, when another one made it. */
   partner: Partner | null;
 }
@@ -280,8 +282,8 @@ function keptEstimate(known: KnownEstimate | undefined, result: CarrierResult, n
 
 /**
  * A relay or locker record, `DetailPointRelais`: its name, then its street and
- * town on their own lines when it gives them. Its contacts, opening hours,
- * services and coordinates are not read.
+ * town on their own lines when it gives them. Its contacts, services and
+ * coordinates are not read; its opening hours are in `relayHours`.
  */
 function relayPoint(detail: unknown): string {
   if (!isRecord(detail) || !isRecord(detail.Adresse)) return '';
@@ -343,6 +345,7 @@ function parseEvents(expedition: JsonObject): ParsedEvent[] {
       classified,
       timestamp: time.timestamp,
       relay: relayPoint(rawEvent.DetailPointRelais),
+      relayDetail: rawEvent.DetailPointRelais,
       partner: scanPartner(rawEvent.InformationsPartenaire, cleanScalar(expedition.DeliveryCountryParcel, 8)),
     });
   });
@@ -376,7 +379,7 @@ export function parseMondialRelayTrackingResponse(
   return parseTrackingResponse(payload, normalizeMondialRelayCredential(rawShipment, rawPostcode));
 }
 
-function parseTrackingResponse(payload: unknown, credential: MondialRelayCredential): CarrierResult {
+function parseTrackingResponse(payload: unknown, credential: MondialRelayCredential, readAt = new Date()): CarrierResult {
   if (!isRecord(payload)) throw new SchemaError('Mondial Relay');
   if (!isRecord(payload.Expedition)) {
     const statuses = Array.isArray(payload.status) ? payload.status.filter(isRecord) : [];
@@ -419,7 +422,8 @@ function parseTrackingResponse(payload: unknown, credential: MondialRelayCredent
   // collection scans name a relay too, so only one named among these counts.
   const stay = current?.stage === 'ready_for_pickup' ? parsedEvents : [];
   const arrived = stay.findIndex((event) => event.event.stage !== 'ready_for_pickup');
-  const pickup = stay.slice(0, arrived < 0 ? undefined : arrived).find((event) => event.relay)?.relay;
+  const pickup = stay.slice(0, arrived < 0 ? undefined : arrived).find((event) => event.relay);
+  const hours = pickup ? relayHours(pickup.relayDetail, readAt) : null;
   const deadline = current?.stage === 'ready_for_pickup' ? pickupDeadline(events) : null;
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const destination = cleanScalar(expedition.DeliveryCountryParcel, 8);
@@ -438,7 +442,8 @@ function parseTrackingResponse(payload: unknown, credential: MondialRelayCredent
     expected_delivery: ['delivered', 'exception'].includes(status) || current?.stage === 'ready_for_pickup'
       ? null
       : expectedDelivery(expedition.EstimatedDeliveryDate),
-    ...(pickup ? { pickup_point: pickup } : {}),
+    ...(pickup ? { pickup_point: pickup.relay } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...(deadline ? { pickup_deadline: deadline } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
@@ -534,7 +539,7 @@ export class MondialRelayTracker {
    * The points the website named for parcels that wait at one, by shipment and the scan before their arrival; empty when
    * it shows the parcel waiting and names none. One it could not tell yet is asked again after `until`.
    */
-  readonly #points = new Map<string, { point: string; facts: WebsiteFacts; until: number }>();
+  readonly #points = new Map<string, { point: Pick<CarrierResult, 'pickup_point' | 'pickup_hours'>; facts: WebsiteFacts; until: number }>();
 
   constructor(options: MondialRelayTrackerOptions = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -623,7 +628,7 @@ export class MondialRelayTracker {
           const waiting = result.current_stage === 'ready_for_pickup' && !result.pickup_point;
           const arrival = `${credential.canonicalShipment || credential.shipment} ${result.events?.find((event) => event.stage !== 'ready_for_pickup')?.time ?? ''}`;
           const known = waiting ? this.#points.get(arrival) : undefined;
-          if (known && known.until > this.#now()) return { ...result, ...known.facts, ...(known.point ? { pickup_point: known.point } : {}) };
+          if (known && known.until > this.#now()) return { ...result, ...known.facts, ...known.point };
           if (!trawl || !(waiting || ON_THE_WAY.has(String(result.current_stage)))) return result;
           // The caller's estimate stands while its day is ahead and the app shows no newer scan.
           const kept = waiting ? null : keptEstimate(context.knownEstimate, result, this.#now());
@@ -641,12 +646,13 @@ export class MondialRelayTracker {
           });
           if (waiting) {
             const shown = website?.current_stage === 'ready_for_pickup';
-            const named = shown ? website.pickup_point ?? '' : '';
+            const point = shown && website.pickup_point
+              ? { pickup_point: website.pickup_point, ...(website.pickup_hours ? { pickup_hours: website.pickup_hours } : {}) } : {};
             this.#points.delete(arrival);
             if (this.#points.size >= MAX_POINTS) this.#points.delete(this.#points.keys().next().value!);
             const facts = websiteFacts(website);
-            this.#points.set(arrival, { point: named, facts, until: shown ? Infinity : this.#now() + POINT_RETRY_MS });
-            return { ...result, ...facts, ...(named ? { pickup_point: named } : {}) };
+            this.#points.set(arrival, { point, facts, until: shown ? Infinity : this.#now() + POINT_RETRY_MS });
+            return { ...result, ...facts, ...point };
           }
           const told = { ...result, ...websiteFacts(website) };
           const latestDay = expectedDelivery(result.last_update ?? result.last_update_local);
@@ -760,7 +766,7 @@ export class MondialRelayTracker {
     credential: MondialRelayCredential,
     trackingSource: string,
   ): CarrierResult {
-    return this.#link(parseTrackingResponse(payload, credential), credential, trackingSource);
+    return this.#link(parseTrackingResponse(payload, credential, new Date(this.#now())), credential, trackingSource);
   }
 
   #link(result: CarrierResult, credential: MondialRelayCredential, trackingSource: string): CarrierResult {

@@ -6,7 +6,7 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { s10CheckDigit } from '../../core/detection/s10CheckDigit.js';
 import { CarrierError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import { isFinalStage } from '../../core/result/final.js';
-import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, ImportCharges, PickupHours } from '../../core/result/index.js';
 import { daysAfterScan } from '../../core/result/waiting.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import type { Stage } from '../../core/status/index.js';
@@ -18,6 +18,7 @@ import { workingDayAfter } from '../../core/time/workingDays.js';
 import { clean, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { EXPORTED_LETTER, LA_POSTE_COUNTRIES, partnerClock } from './clock.js';
+import { pointHours } from './hours.js';
 import { LA_POSTE_LANGUAGES, laPosteWorded } from './language.js';
 import { eventStage, eventStatus, GROUP_STATUSES, RECEIPT_CONFIRMED_GROUP } from './status.js';
 
@@ -52,7 +53,7 @@ import { eventStage, eventStatus, GROUP_STATUSES, RECEIPT_CONFIRMED_GROUP } from
 //   hung, and a new one answers.
 // - The tracking page links the point holding a parcel to La Poste's locator,
 //   `localiser.laposte.fr/{idPoint}`, which redirects to the point's page. That
-//   page carries the point's record, address included, as JSON in
+//   page carries the point's record, address and hours included, as JSON in
 //   `Yext["profile"]`; `meta.id` repeats the point's id.
 // - The feed gives an import's duties as one amount, La Poste's own fee included
 //   (`customTax`), and says whether they are paid (`customPaid`). What they are
@@ -69,8 +70,10 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const HUNG_AFTER_MS = 4_000;
 /** What the locator and the duties add to an answer: both reply within a fraction of a second. */
 const EXTRA_TIMEOUT_MS = 3_000;
-/** Points whose address a tracker remembers: a waiting parcel is looked up again and again. */
+/** Points a tracker remembers: a waiting parcel is looked up again and again. */
 const MAX_REMEMBERED_POINTS = 500;
+/** How long a point's page serves: its address does not change, its hours can. */
+const POINT_KEPT_MS = 12 * 3_600_000;
 const MAX_RESPONSE_BYTES = 2_000_000;
 const MAX_EVENTS_TO_RETURN = 100;
 /** The provider's "unknown shipment" return code. */
@@ -351,27 +354,28 @@ export function laPosteTrackingApiUrl(trackingNumber: string): string {
   return url.toString();
 }
 
-/**
- * The street and town of the point a locator page describes, a line each, if it is the
- * requested one. Its phone, opening hours, services and coordinates are not read.
- */
-function pointAddress(html: string, id: string): string {
+/** What a locator page says of a point: its street and town, a line each, and its hours when it gives them. */
+interface LocatedPoint { address: string; hours: PickupHours | null }
+
+/** The point a locator page describes, if it is the requested one. Its phone, services and coordinates are not read. */
+function locatedPoint(html: string, id: string, readAt: Date): LocatedPoint | undefined {
   const marker = 'Yext["profile"] = ';
   const start = html.indexOf(marker);
   const end = start < 0 ? -1 : html.indexOf('; return Yext;', start);
-  if (end < 0) return '';
+  if (end < 0) return undefined;
   let profile: unknown;
   try {
     profile = JSON.parse(html.slice(start + marker.length, end));
   } catch {
-    return '';
+    return undefined;
   }
-  if (!isRecord(profile) || !isRecord(profile.meta) || clean(profile.meta.id, 40) !== id || !isRecord(profile.address)) return '';
+  if (!isRecord(profile) || !isRecord(profile.meta) || clean(profile.meta.id, 40) !== id || !isRecord(profile.address)) return undefined;
   const street = clean(profile.address.line1, 120);
   const city = clean(profile.address.city, 80);
-  if (!street || !city) return '';
+  if (!street || !city) return undefined;
   // The second line names the building or the shopping centre the point is in.
-  return `${[street, clean(profile.address.line2, 120)].filter(Boolean).join(', ')}\n${[clean(profile.address.postalCode, 16), city].filter(Boolean).join(' ')}`;
+  const address = `${[street, clean(profile.address.line2, 120)].filter(Boolean).join(', ')}\n${[clean(profile.address.postalCode, 16), city].filter(Boolean).join(' ')}`;
+  return { address, hours: pointHours(profile, readAt) };
 }
 
 export function parseLaPosteTrackingResponse(
@@ -600,8 +604,8 @@ export class LaPosteTracker {
   private readonly fetcher?: typeof fetch;
   private readonly recorder?: StepRecorder;
   private readonly userAgent: string;
-  /** The locator's page for a point is large and its address does not change. */
-  private readonly addresses = new Map<string, string>();
+  /** The locator's page for a point is large, so one read serves for half a day. */
+  private readonly points = new Map<string, LocatedPoint & { until: number }>();
 
   constructor(options: LaPosteTrackerOptions = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -644,11 +648,14 @@ export class LaPosteTracker {
       // The feed names the point holding the parcel without its address, which the locator adds, and an import's duties
       // without what they are made of, which the page where they are paid lists.
       const left = deadline - performance.now();
-      const [address, duties] = await Promise.all([
-        point ? this.pointAddress(point, signal, left) : '',
+      const [located, duties] = await Promise.all([
+        point ? this.locatedPoint(point, signal, left) : undefined,
         owed ? this.owedDuties(normalized, page, signal, left) : undefined,
       ]);
-      if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
+      if (located) {
+        result.pickup_point = `${result.pickup_point}\n${located.address}`;
+        if (located.hours) result.pickup_hours = located.hours;
+      }
       // The feed names an import's destination, unless it repeats the country the parcel came from.
       return { ...result, ...duties, ...(result.destination_country ? { destination_country: result.destination_country } : {}) };
     };
@@ -686,15 +693,15 @@ export class LaPosteTracker {
   }
 
   /**
-   * The point's street and town, or nothing: the parcel is found, and its pickup point keeps its
-   * name without them. The request gets at most half of what is left, so the result still has
-   * time to return.
+   * The point's street, town and hours, or nothing: the parcel is found, and its pickup point keeps
+   * its name without them. The request gets at most half of what is left, so the result still has
+   * time to return. When it fails, the page read before serves on: its hours say when they were read.
    */
-  private async pointAddress(id: string, signal: AbortSignal, remainingMs: number): Promise<string> {
-    const known = this.addresses.get(id);
-    if (known) return known;
+  private async locatedPoint(id: string, signal: AbortSignal, remainingMs: number): Promise<LocatedPoint | undefined> {
+    const known = this.points.get(id);
+    if (known && known.until > Date.now()) return known;
     const timeoutMs = Math.floor(Math.min(EXTRA_TIMEOUT_MS, remainingMs / 2));
-    if (timeoutMs < 1) return '';
+    if (timeoutMs < 1) return known;
     try {
       const { bytes } = await fetchBounded(`${LOCATOR}/${encodeURIComponent(id)}`, {
         signal,
@@ -707,15 +714,15 @@ export class LaPosteTracker {
         redirect: 'follow',
         fetcher: this.fetcher,
       });
-      const address = pointAddress(decodeText(bytes), id);
-      if (address) {
-        if (this.addresses.size >= MAX_REMEMBERED_POINTS) this.addresses.delete(this.addresses.keys().next().value!);
-        this.addresses.set(id, address);
-      }
-      return address;
+      const located = locatedPoint(decodeText(bytes), id, new Date());
+      if (!located) return known;
+      this.points.delete(id);
+      if (this.points.size >= MAX_REMEMBERED_POINTS) this.points.delete(this.points.keys().next().value!);
+      this.points.set(id, { ...located, until: Date.now() + POINT_KEPT_MS });
+      return located;
     } catch {
       signal.throwIfAborted();
-      return '';
+      return known;
     }
   }
 

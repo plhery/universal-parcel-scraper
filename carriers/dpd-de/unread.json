@@ -22,7 +22,7 @@
   "Body.*.TimeStamp": "The clock of the reply.",
   "Body.*.Version": "The service's version.",
   "Body.*.SessionFullState.UserStatus": "The app's anonymous session.",
-  "Body.getParcelShopByIDResponse.getParcelShopByIDResult.ParcelShop.*": "The shop's contact details, hours, services and position. Its id, name and address are read.",
+  "Body.getParcelShopByIDResponse.getParcelShopByIDResult.ParcelShop.*": "The shop's contact details, services and position. Its id, name, address and hours are read.",
   "Body.*.TrackingData.LabelAddress.Country": "Reads Germany for every parcel, delivered abroad or not.",
   "Body.*.TrackingData.ShipAddress.Country": "Reads Germany for every parcel, delivered abroad or not.",
   "Body.*.TrackingData.LabelAddress.Name": "The recipient's name again: read when the order gives none.",

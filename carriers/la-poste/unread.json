@@ -10,7 +10,6 @@
   "customsFees[].taxes[].*": "What a charge is made of: the charge itself is read.",
   "customsValue.*": "The value declared to customs, for which a result has no field.",
   "geomodifier": "The town in the page's title: the point's name and address are read.",
-  "hours.*": "The post office's opening hours, for which a result has no field.",
   "managementFees.label": "The handling fee written as text, whose value is read.",
   "meta.*": "The language, country and kind of the post office's page.",
   "name": "The brand in the page's title: the point's own name is read.",

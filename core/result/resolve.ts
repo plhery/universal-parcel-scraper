@@ -87,7 +87,10 @@ export function resolveResult(input: unknown): ResolvedResult {
   const stated = resultStage(result);
   const current = back && stated ? stageGoingBack(stated) : stated;
   const resolved: ResolvedResult = { ...result, ...(current ? { current_stage: current } : {}), ...(current !== stated ? { status: 'exception' as const } : {}), events };
-  if (current !== 'ready_for_pickup') delete resolved.pickup_deadline;
+  if (current !== 'ready_for_pickup') {
+    delete resolved.pickup_deadline;
+    delete resolved.pickup_hours;
+  }
   if (isFinalStage(current) || back) endEstimate(resolved);
   return resolved;
 }

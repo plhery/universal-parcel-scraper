@@ -144,7 +144,7 @@ const CARRIER_FACTS = [
   ['expected_delivery', 'expected_delivery_from', 'expected_delivery_withdrawn'], ['delivery_carrier', 'delivery_carrier_source', 'delivery_tracking_number'],
   ['destination_country', 'destination_country_name'], ['canonical_tracking_number'], ['international_tracking_number'],
   ['shipment_number', 'piece_numbers'],
-  ['sender_name'], ['receiver_name'], ['receiver_address'], ['signed_by'], ['courier_name', 'courier_phone'], ['delivery_note'], ['pickup_point'], ['pickup_deadline'], ['pickup_code'], ['delivered_at'], ['weight_kg'], ['dimensions_text'], ['service_name'], ['import_charges'],
+  ['sender_name'], ['receiver_name'], ['receiver_address'], ['signed_by'], ['courier_name', 'courier_phone'], ['delivery_note'], ['pickup_point', 'pickup_hours'], ['pickup_deadline'], ['pickup_code'], ['delivered_at'], ['weight_kg'], ['dimensions_text'], ['service_name'], ['import_charges'],
   ['planned_events'],
 ] as const;
 
@@ -154,7 +154,7 @@ const CARRIER_STATE = ['status', 'current_stage', 'current_stage_source', 'last_
 /**
  * `raw`, the provider's answer as it came, with the carrier's own facts it lacks. An estimate does
  * not outlive a final stage or the start of the way back, a pickup point a door delivery the history shows, a last day to
- * collect the parcel its wait there, nor the code that releases it a final stage. Both answers are compared resolved.
+ * collect the parcel and the point's hours its wait there, nor the code that releases it a final stage. Both answers are compared resolved.
  */
 function withCarrierFacts<T extends CarrierResult>(raw: T, answer: ResolvedResult, direct: ResolvedResult): T {
   const merged: CarrierResult = { ...raw };
@@ -186,6 +186,7 @@ function withCarrierFacts<T extends CarrierResult>(raw: T, answer: ResolvedResul
       for (const field of group) if (direct[field] != null) Object.assign(merged, { [field]: direct[field] });
     }
   }
+  if (stage !== 'ready_for_pickup') delete merged.pickup_hours;
   return merged as T;
 }
 

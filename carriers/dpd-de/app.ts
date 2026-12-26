@@ -361,11 +361,14 @@ export class DpdDeAppClient {
           const scans = await this.#service.call('getTrackingScanList', { SessionToken: session, ParcelNo: number,
             DeliveryZipCode: verified ? postcode : '' }, options.signal, left());
           const { result, shop } = parseDpdDeApp(data, scans, number);
-          // The scans name the shop without its address, which the shop's own record adds.
+          // The scans name the shop without its address and hours, which the shop's own record adds.
           // Without it, the parcel is found all the same and its pickup point keeps the name alone.
           options.stop?.throwIfAborted();
-          const address = shop ? (await this.#service.parcelShop(shop, { signal: options.signal, timeoutMs: left() }))?.address : undefined;
-          if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
+          const point = shop ? await this.#service.parcelShop(shop, { signal: options.signal, timeoutMs: left() }) : undefined;
+          if (point) {
+            result.pickup_point = `${result.pickup_point}\n${point.address}`;
+            if (point.hours) result.pickup_hours = point.hours;
+          }
           if (verified !== undefined) result.dpd_postcode_verified = verified;
           return result;
         } catch (error) {

@@ -26,8 +26,15 @@
           <GeoData><Distance>0</Distance><Longitude>8.1</Longitude><Latitude>50.1</Latitude></GeoData>
           <ShopServiceList><ShopService>PickupByConsignee</ShopService></ShopServiceList>
           <OpeningHoursList>
-            <OpeningHours><WeekDay>Monday</WeekDay><OpenTimeList><OpenTimeType><TimeFrom>07:00</TimeFrom><TimeEnd>23:00</TimeEnd></OpenTimeType></OpenTimeList></OpeningHours>
+            <OpeningHours><WeekDay>Monday</WeekDay><OpenTimeList><OpenTimeType><TimeFrom>07:00</TimeFrom><TimeEnd>12:00</TimeEnd></OpenTimeType><OpenTimeType><TimeFrom>13:00</TimeFrom><TimeEnd>23:00</TimeEnd></OpenTimeType></OpenTimeList></OpeningHours>
+            <OpeningHours><WeekDay>Tuesday</WeekDay><OpenTimeList><OpenTimeType><TimeFrom>07:00</TimeFrom><TimeEnd>23:00</TimeEnd></OpenTimeType><OpenTimeType><TimeFrom>00:00</TimeFrom><TimeEnd>00:00</TimeEnd></OpenTimeType></OpenTimeList></OpeningHours>
+            <OpeningHours><WeekDay>Wednesday</WeekDay><OpenTimeList><OpenTimeType><TimeFrom>07:00</TimeFrom><TimeEnd>23:00</TimeEnd></OpenTimeType><OpenTimeType><TimeFrom>00:00</TimeFrom><TimeEnd>00:00</TimeEnd></OpenTimeType></OpenTimeList></OpeningHours>
+            <OpeningHours><WeekDay>Thursday</WeekDay><OpenTimeList><OpenTimeType><TimeFrom>07:00</TimeFrom><TimeEnd>23:00</TimeEnd></OpenTimeType><OpenTimeType><TimeFrom>00:00</TimeFrom><TimeEnd>00:00</TimeEnd></OpenTimeType></OpenTimeList></OpeningHours>
+            <OpeningHours><WeekDay>Friday</WeekDay><OpenTimeList><OpenTimeType><TimeFrom>07:00</TimeFrom><TimeEnd>23:00</TimeEnd></OpenTimeType><OpenTimeType><TimeFrom>00:00</TimeFrom><TimeEnd>00:00</TimeEnd></OpenTimeType></OpenTimeList></OpeningHours>
+            <OpeningHours><WeekDay>Saturday</WeekDay><OpenTimeList><OpenTimeType><TimeFrom>09:00</TimeFrom><TimeEnd>13:00</TimeEnd></OpenTimeType><OpenTimeType><TimeFrom>00:00</TimeFrom><TimeEnd>00:00</TimeEnd></OpenTimeType></OpenTimeList></OpeningHours>
+            <OpeningHours><WeekDay>Sunday</WeekDay><OpenTimeList><OpenTimeType><TimeFrom>00:00</TimeFrom><TimeEnd>00:00</TimeEnd></OpenTimeType><OpenTimeType><TimeFrom>00:00</TimeFrom><TimeEnd>00:00</TimeEnd></OpenTimeType></OpenTimeList></OpeningHours>
           </OpeningHoursList>
+          <HolidayList><Holiday><HolidayFrom>2026-12-31T00:00:00+01:00</HolidayFrom><HolidayEnd>2027-01-01T00:00:00+01:00</HolidayEnd></Holiday></HolidayList>
           <CustomerNo>SHOP CUSTOMER</CustomerNo>
           <ParcelStation>no_parcelstation</ParcelStation>
           <PUDOID>DE00001</PUDOID>

@@ -250,8 +250,11 @@ whose Pickup shops `getParcelShopByID` also knows.
   town on their own lines. The address comes from `getParcelShopByID` for that
   PUDO id and must name the same one. Without it the name stands alone. With the
   postcode the guest API answers, whose scans carry the same id. The
-  shop's phone, opening hours and coordinates are not read. A delivered parcel
+  shop's phone and coordinates are not read. A delivered parcel
   has none, collected there or not.
+- The same answer gives the shop's opening hours. A weekday has two openings, and one the shop
+  doesn't have reads 00:00 to 00:00. `HolidayList` holds the closures a shop announced, first and last
+  day included; many shops announce none, so a public holiday missing there says nothing.
 - The order's measured length, width and height are in millimetres. A side of
   zero means no measurement, and the shipper's declared size is not read.
 - A scan names DPD's product and its options, "DPD CLASSIC,B2C"; the product alone

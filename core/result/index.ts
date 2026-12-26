@@ -15,6 +15,7 @@ import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../detection/usps.js';
 import { endEstimate, isFinalStage } from './final.js';
 import { deliveredToDoor, isPickupDeadline } from './pickup.js';
+import { pickupHours, type PickupHours } from './pickupHours.js';
 import { courierGone } from './courier.js';
 import { namesEmail, withoutEmail } from './email.js';
 import { tidyNames } from './names.js';
@@ -31,6 +32,7 @@ import { MAX_UNREAD_ESTIMATES, UNREAD_ESTIMATE_FIELD, unreadEstimateValue } from
 import { plannedEvents, type PlannedEvent } from './planned.js';
 import { withPlainWords } from './plainWords.js';
 
+export type { DayHours, PickupHours } from './pickupHours.js';
 export type { PlannedEvent } from './planned.js';
 
 export type CarrierStatus =
@@ -193,6 +195,8 @@ export interface CarrierResult extends JsonObject {
    * (`2026-11-04`) or the moment with its offset. Only while the parcel waits to be collected.
    */
   pickup_deadline?: string | null;
+  /** When that point is open, as the carrier states it for this very point. Only while the parcel waits there. */
+  pickup_hours?: PickupHours | null;
   delivered_at?: string | null;
   weight_kg?: number | null;
   dimensions_text?: string | null;
@@ -424,8 +428,12 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
   for (const flag of ['summary_only', 'history_truncated'] as const) {
     if (typeof normalized[flag] !== 'boolean') delete normalized[flag];
   }
-  if (!isPickupDeadline(normalized.pickup_deadline)
-    || (normalized.current_stage ?? (normalized.status === 'delivered' ? 'delivered' : 'ready_for_pickup')) !== 'ready_for_pickup') delete normalized.pickup_deadline;
+  const waits = (normalized.current_stage ?? (normalized.status === 'delivered' ? 'delivered' : 'ready_for_pickup')) === 'ready_for_pickup';
+  if (!waits || !isPickupDeadline(normalized.pickup_deadline)) delete normalized.pickup_deadline;
+  // A point's hours stand beside the point.
+  const hours = waits && normalized.pickup_point ? pickupHours(normalized.pickup_hours) : null;
+  if (hours) normalized.pickup_hours = hours;
+  else delete normalized.pickup_hours;
   // A withdrawal stands only beside no estimate.
   if (normalized.expected_delivery_withdrawn !== true || normalized.expected_delivery != null) delete normalized.expected_delivery_withdrawn;
   const ahead = normalized.written_ahead;

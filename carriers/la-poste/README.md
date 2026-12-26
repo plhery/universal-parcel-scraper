@@ -55,8 +55,8 @@ While the parcel waits at a post office, relay or locker, the step that read the
 feed then asks La Poste's locator for that point,
 `https://localiser.laposte.fr/{idPoint}`, the page the tracker links to. It gets
 at most three seconds and half of the time left; any failure leaves the point's
-name alone. The page is large and a point's address does not change, so a
-tracker remembers the addresses it has read and asks once per point.
+name alone. The page is large, so a tracker remembers the points it has read and
+asks for one again after half a day, for its hours.
 
 For an import whose duties are still to pay, the same step asks the keyless call behind
 La Poste's payment page, `https://www.laposte.fr/d21/api/v1/customs/{number}`, under the
@@ -196,12 +196,18 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   it, but `removalPoint.idPoint` is the point's id on the locator, whose page
   carries the point's record as JSON in `Yext["profile"]`. When its `meta.id` is
   that id, the record's street (`address.line1`, with the building or shopping centre
-  of `line2` after it) and its postcode and town follow the name on their own lines. The point's phone, opening hours and
+  of `line2` after it) and its postcode and town follow the name on their own lines. The point's phone and
   coordinates are not read. A delivered parcel has none, collected there or not.
   A post office also gives the last day to collect (`endDepositDate`), which
   the feed keeps after the parcel left. A shop or locker gives none: there it is
   the day the notice's delay ends, counted from its scan, 5 days in a locker
   (its name says CONSIGNE) and longer in a shop.
+- The record's `hours` are the point's opening hours (`pickup_hours`). A post office's
+  `normalHours` is not its ordinary week: they are the next seven days, a public holiday or a closure
+  written into its weekday, and `holidayHours` the fortnight after them by date. So they are read as
+  days with a date, the first being a week before `holidayHours` begins. A shop or a locker has no
+  `holidayHours` and its `normalHours` is the ordinary week, which tells no public holiday. A point
+  marked `closed` is shut for a time and gets none.
 - `arrivalCountry` repeats `originCountry` on some international items, inbound
   ones included. Such a pair stands only while every scan stays in that
   country; otherwise a delivery scan's country is the destination. A foreign

@@ -1,9 +1,7 @@
 {
-  "Expedition.Evenements[].DetailPointRelais.Adresse.CodePays": "The relay's country, which its postcode and town already place.",
   "Expedition.Evenements[].DetailPointRelais.Email": "The shop's e-mail address, not the parcel's.",
   "Expedition.Evenements[].DetailPointRelais.Telephone": "The shop's phone; the pickup point is its name and address.",
   "Expedition.Evenements[].DetailPointRelais.Geolocalisation.*": "Where the relay stands on a map; its address is read.",
-  "Expedition.Evenements[].DetailPointRelais.Horaires[].*": "The shop's opening hours, which have no place in a result.",
   "Expedition.Evenements[].DetailPointRelais.InfosComplementaires": "The shop's notes to its visitors, empty in every saved reply.",
   "Expedition.Evenements[].DetailPointRelais.Numero": "The relay's number in Mondial Relay's network.",
   "Expedition.Evenements[].DetailPointRelais.Services[].*": "What the shop also offers, such as printing.",

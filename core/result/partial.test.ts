@@ -37,6 +37,12 @@ describe('partial carrier answers', () => {
     const relayed = { ...history, last_status_text: 'Ready for collection', last_update: arrival.time, events: [arrival, ...history.events] };
     expect(fillPartialAnswer('ups', NUMBER, waits, { ...relayed, current_stage: 'ready_for_pickup' })).toHaveProperty('pickup_deadline', '2026-01-09');
     expect(fillPartialAnswer('ups', NUMBER, waits, { ...relayed, current_stage: 'delivered', status: 'delivered' })).not.toHaveProperty('pickup_deadline');
+    // The point's hours come with the point, to an answer in which the parcel waits and no other point is named.
+    const pickup_hours = { time_zone: 'Europe/Paris', read_at: '2026-01-04T10:00:00Z', days: { '2026-01-05': [['09:00', '12:00'] as [string, string]] } };
+    const opens = { ...summary, current_stage: 'ready_for_pickup', pickup_point: 'Synthetic shop', pickup_hours };
+    expect(fillPartialAnswer('ups', NUMBER, opens, { ...relayed, current_stage: 'ready_for_pickup' })).toMatchObject({ pickup_point: 'Synthetic shop', pickup_hours });
+    expect(fillPartialAnswer('ups', NUMBER, opens, { ...relayed, current_stage: 'ready_for_pickup', pickup_point: 'Another shop' })).not.toHaveProperty('pickup_hours');
+    expect(fillPartialAnswer('ups', NUMBER, opens, { ...relayed, current_stage: 'delivered', status: 'delivered' })).not.toHaveProperty('pickup_hours');
     const coded = { ...summary, pickup_code: 'EXAMPLE1' };
     expect(fillPartialAnswer('ups', NUMBER, coded, relayed)).toHaveProperty('pickup_code', 'EXAMPLE1');
     expect(fillPartialAnswer('ups', NUMBER, coded, { ...relayed, current_stage: 'delivered', status: 'delivered' })).not.toHaveProperty('pickup_code');

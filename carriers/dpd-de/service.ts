@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { AdapterEnvironment } from '../../core/adapter/index.js';
 import { carrierErrorKind, ChallengeError, errorTypeOf, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierResult, DayHours, PickupHours } from '../../core/result/index.js';
+import { dayHours, pickupHours, pointTimeZone } from '../../core/result/pickupHours.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
@@ -91,18 +92,54 @@ export class PostcodeRejected extends Error {}
 /** The service took the session, but confirmed nothing. */
 class Unconfirmed extends IndeterminateError {}
 
-/** A Pickup shop as its own record names it: its name, then its street and its town on a line each. */
-export interface DpdParcelShop { name: string; address: string }
+/** A Pickup shop as its own record names it: its name, then its street and its town on a line each, and its hours if it gives them. */
+export interface DpdParcelShop { name: string; address: string; hours?: PickupHours }
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** The days of one closure that are read, more than any the service has named. */
+const MAX_CLOSED_DAYS = 31;
+
+/** A weekday has two openings, of which one the shop doesn't have reads 00:00 to 00:00. A weekday not listed is unknown. */
+function weekdayHours(list: readonly XmlNode[], weekday: string): DayHours | null {
+  const day = list.filter(node => scalar(node, 'WeekDay', 20) === weekday);
+  if (day.length !== 1) return null;
+  const ranges = children(day[0]!, 'OpenTimeList').flatMap(node => children(node, 'OpenTimeType'))
+    .map(node => [scalar(node, 'TimeFrom', 8), scalar(node, 'TimeEnd', 8)] as const);
+  return ranges.length ? dayHours(ranges.filter(([from, until]) => !(from === '00:00' && until === '00:00'))) : null;
+}
+
+/** The days a shop says it is closed, from the first to the last of each closure. */
+function closedDays(shop: XmlNode): Record<string, DayHours> {
+  const closed: Record<string, DayHours> = {};
+  for (const node of children(shop, 'HolidayList').flatMap(list => children(list, 'Holiday'))) {
+    const [from, until] = ['HolidayFrom', 'HolidayEnd'].map(name => Date.parse(`${scalar(node, name, 40).slice(0, 10)}T00:00:00Z`));
+    for (let day = from!, count = 0; day <= until! && count < MAX_CLOSED_DAYS; day += 86_400_000, count += 1) closed[new Date(day).toISOString().slice(0, 10)] = [];
+  }
+  return closed;
+}
+
+/** A shop's hours, or nothing when its record holds none that can be read: they never cost its address. */
+function shopHours(shop: XmlNode, address: XmlNode, readAt: number): PickupHours | null {
+  try {
+    const list = children(shop, 'OpeningHoursList').flatMap(node => children(node, 'OpeningHours'));
+    return pickupHours({ time_zone: pointTimeZone(scalar(address, 'Country', 8), scalar(address, 'ZipCode', 16)), read_at: new Date(readAt).toISOString(),
+      week: WEEKDAYS.map(weekday => weekdayHours(list, weekday)), days: closedDays(shop) });
+  } catch {
+    return null;
+  }
+}
 
 /** The shop that `getParcelShopByID` returns, if it is the requested one and has a street and a town. */
-function shopOf(result: XmlNode, id: string): DpdParcelShop | undefined {
+function shopOf(result: XmlNode, id: string, readAt: number): DpdParcelShop | undefined {
   const shop = one(result, 'ParcelShop');
   if (scalar(shop, 'PUDOID', 40) !== id) return undefined;
   const address = one(shop, 'ShopAddress');
   const street = scalar(address, 'Street', 120);
   const city = scalar(address, 'City', 80);
   if (!street || !city) return undefined;
+  const hours = shopHours(shop, address, readAt);
   return {
+    ...(hours ? { hours } : {}),
     name: scalar(address, 'Company', 120),
     address: `${[street, scalar(address, 'HouseNo', 20)].filter(Boolean).join(' ')}\n${[scalar(address, 'ZipCode', 16), city].filter(Boolean).join(' ')}`,
   };
@@ -217,7 +254,7 @@ export class DpdAppService {
         const session = await this.session(options.signal, left());
         try {
           return shopOf(await this.call('getParcelShopByID', { SessionToken: session, ParcelShopID: '0', PudoID: id,
-            ParcelShopOnly: 'false' }, options.signal, left()), id);
+            ParcelShopOnly: 'false' }, options.signal, left()), id, this.#now());
         } catch (error) {
           if (!(error instanceof SessionExpired) || attempt) throw error;
           this.expire(session);

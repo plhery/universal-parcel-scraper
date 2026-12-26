@@ -392,6 +392,7 @@ describe('Mondial Relay app step', () => {
       // The app's answer stays, without the website's estimate: the parcel has arrived.
       expect(result).toMatchObject({ current_stage: 'ready_for_pickup', tracking_source: 'mobile-app-response', expected_delivery: null });
       expect(result.pickup_point).toBe(named ? 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY' : undefined);
+      expect(result.pickup_hours?.week?.[5]).toEqual(named ? [['09:00', '18:00']] : undefined);
       expect(browser).toHaveBeenCalledTimes(2);
     }
     // Without the website the app's answer stands.

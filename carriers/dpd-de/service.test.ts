@@ -51,11 +51,28 @@ const SECOND = 'U0VTU0lPTl9TRUNPTkRfT05F';
 describe('DPD app service shop lookup', () => {
   it('reads a shop by its PUDO id, as the app asks for it', async () => {
     const { calls, shops } = service();
-    await expect(shops.parcelShop('CH00001', { signal: new AbortController().signal, timeoutMs: 1_000 })).resolves.toEqual({
+    await expect(shops.parcelShop('CH00001', { signal: new AbortController().signal, timeoutMs: 1_000 })).resolves.toMatchObject({
       name: 'Kiosk Muster', address: 'BEISPIELWEG 1\n0000 BEISPIELDORF',
     });
     expect(calls.map(call => call.operation)).toEqual(['getSessionFullState', 'getParcelShopByID']);
     expect(calls[1]!.body).toContain('<ParcelShopID>0</ParcelShopID><PudoID>CH00001</PudoID><ParcelShopOnly>false</ParcelShopOnly>');
+  });
+
+  it("reads a shop's week, the opening it doesn't have left out, and the days it is closed", async () => {
+    const hours = async (change: (reply: string) => string = (reply) => reply) => {
+      const { shops } = service({ getParcelShopByID: [() => xml(change(fixture('shop')))] });
+      return (await shops.parcelShop('DE00001', { signal: new AbortController().signal, timeoutMs: 1_000 }))!;
+    };
+    const day = [['07:00', '23:00']];
+    expect((await hours()).hours).toEqual({ time_zone: 'Europe/Berlin', read_at: expect.any(String) as string,
+      week: [[['07:00', '12:00'], ['13:00', '23:00']], day, day, day, day, [['09:00', '13:00']], []], days: { '2026-12-31': [], '2027-01-01': [] } });
+    expect((await hours((reply) => reply.replace(/<HolidayList>.*<\/HolidayList>/, '<HolidayList />'))).hours).not.toHaveProperty('days');
+    // A weekday the shop doesn't list, or lists twice, is unknown, and hours that can't be read never cost the address.
+    expect((await hours((reply) => reply.replace('<WeekDay>Tuesday<', '<WeekDay>Monday<'))).hours?.week?.slice(0, 3)).toEqual([null, null, day]);
+    for (const change of [(reply: string) => reply.replace(/<OpeningHoursList>[\s\S]*<\/HolidayList>/, ''),
+      (reply: string) => reply.replace('<WeekDay>Monday</WeekDay>', '<WeekDay><Day>Monday</Day></WeekDay>')]) {
+      expect(await hours(change)).toEqual({ name: 'Kiosk Muster', address: 'Musterstr. 1\n00000 Musterstadt' });
+    }
   });
 
   it('replaces an expired session once, then answers nothing', async () => {

@@ -583,7 +583,8 @@ describe('DPD Germany app projection', () => {
     expect(railAhead.delivered_at).toBeUndefined();
     const shop = waiting.calls.find(call => call.operation === 'getParcelShopByID')!;
     expect(shop.body).toContain('<ParcelShopID>0</ParcelShopID><PudoID>DE00001</PudoID><ParcelShopOnly>false</ParcelShopOnly>');
-    expect(JSON.stringify(await waiting.result)).not.toMatch(/SHOP|07:00|8\.1/);
+    expect(JSON.stringify(await waiting.result)).not.toMatch(/SHOP|8\.1/);
+    expect((await waiting.result).pickup_hours).toMatchObject({ time_zone: 'Europe/Berlin', days: { '2027-01-01': [] } });
     // The recipient's collection, from a station or a shop, is the delivery.
     for (const wording of ['Picked up from DPD Pickup station by consignee.', 'Picked up from Pickup parcelshop by consignee.']) {
       const collected = lookup('HANDOVER_TO_PARCELSHOP', [...atShop,

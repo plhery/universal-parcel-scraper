@@ -101,7 +101,7 @@ function outForDeliveryInstants(steps: readonly JsonObject[]): Set<number> {
 /**
  * The relay or locker the detail names as the parcel's delivery point, as the
  * app shows it: `line1` is its name, the other lines and the town its address.
- * Its opening hours, coordinates and photo are not read.
+ * Its opening hours, whose form no saved reply shows, coordinates and photo are not read.
  */
 function deliveryPoint(detail: JsonObject): string {
   const address = isRecord(detail.deliveryPointModel) ? detail.deliveryPointModel.address : undefined;

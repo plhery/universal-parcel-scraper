@@ -253,8 +253,6 @@ describe('Mondial Relay response normalization', () => {
 
     const serialized = JSON.stringify(result);
     for (const privateValue of [
-      'PRIVATE OPENING',
-      'PRIVATE CLOSING',
       'PRIVATE SERVICE',
       'PRIVATE PHONE',
       'private@example.test',
@@ -618,6 +616,27 @@ describe('Mondial Relay response normalization', () => {
       DetailPointRelais: relay('EXAMPLE LOCKER', '1 EXAMPLE STREET', 'EXAMPLE CITY') };
     expect(parse('Colis livré au destinataire', collected, countdown, droppedOff)).toMatchObject({ current_stage: 'delivered' });
     expect(parse('Colis livré au destinataire', collected, countdown, droppedOff).pickup_point).toBeUndefined();
+  });
+
+  it("reads the week of the relay holding the parcel, on the clock of its place", () => {
+    const day = [['08:30', '12:30'], ['14:00', '19:00']];
+    const parse = (change: (relay: Record<string, unknown>) => void = () => undefined) => {
+      const fixture = syntheticSuccessFixture();
+      const [event] = (fixture.Expedition as { Evenements: { DetailPointRelais: Record<string, unknown> }[] }).Evenements;
+      change(event!.DetailPointRelais);
+      return parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
+    };
+    expect(parse().pickup_hours).toEqual({ time_zone: 'Europe/Paris', read_at: expect.any(String) as string, week: [day, day, day, day, day, [['09:00', '18:00']], []] });
+    const canary = parse((relay) => Object.assign(relay.Adresse as object, { CodePays: 'ES', CodePostal: '35001' }));
+    expect(canary.pickup_hours).toMatchObject({ time_zone: 'Atlantic/Canary' });
+    // A locker's day, from a minute past midnight to a minute before it; a day listed twice or not at all is unknown.
+    const locker = parse((relay) => { relay.Horaires = [1, 2, 2].map((JourSemaine) => ({ HeureOuvertureAM: '00:01:00', HeureFermetureAM: '23:59:00', JourSemaine })); });
+    expect(locker.pickup_hours?.week).toEqual([[['00:00', '24:00']], null, null, null, null, null, null]);
+    for (const Horaires of [undefined, [], 'daily', [1, 2, 3, 4, 5, 6, 0].map((JourSemaine) => ({ JourSemaine }))]) {
+      const result = parse((relay) => { relay.Horaires = Horaires; });
+      expect(result.pickup_point, JSON.stringify(Horaires)).toContain('EXAMPLE RELAY');
+      expect(result, JSON.stringify(Horaires)).not.toHaveProperty('pickup_hours');
+    }
   });
 
   it('counts the last day to collect from the day its newest countdown was written', () => {

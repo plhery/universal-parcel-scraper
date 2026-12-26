@@ -289,7 +289,9 @@ eight-digit shipment number; the brand remains part of the identity.
 - The app names no other network, so a parcel only the app answers for has no delivery carrier. In
   Germany, Hermes delivers Mondial Relay's parcels under a number of its own, sent to the recipient
   by email ([paketda](https://www.paketda.de/wissen/hermes-zustellpartner.html)).
-- A relay's contacts, opening hours and coordinates are never read; the
+- A relay's opening hours come from the website alone, with the point, and tell no public holiday.
+  The app has its own, whose form no saved reply shows.
+- A relay's contacts and coordinates are never read; the
   offline tests assert none reach the result. The app's pickup code is read,
   and so are the recipient's name and postcode on the website.
 

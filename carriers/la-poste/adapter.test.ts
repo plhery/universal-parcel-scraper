@@ -233,7 +233,8 @@ describe('La Poste pickup point address', () => {
     const result = await waiting.result;
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup',
       pickup_point: 'EXEMPLEVILLE BP\n1 RUE EXEMPLE, CENTRE EXEMPLE\n00000 EXEMPLEVILLE' });
-    expect(JSON.stringify(result)).not.toMatch(/PHONE|17:30|48\.1/);
+    expect(result.pickup_hours).toMatchObject({ time_zone: 'Europe/Paris', days: { '2027-01-04': [['09:00', '12:00'], ['14:00', '18:00']], '2027-01-10': [] } });
+    expect(JSON.stringify(result)).not.toMatch(/PHONE|48\.1/);
     const [url, init] = waiting.fetcher.mock.calls[1]!;
     expect(url).toBe('https://localiser.laposte.fr/000001');
     expect(init).toMatchObject({ redirect: 'follow' });
@@ -242,6 +243,29 @@ describe('La Poste pickup point address', () => {
     const collected = lookup(feed(false));
     expect((await collected.result).pickup_point).toBeUndefined();
     expect(collected.fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('reads the page of a point again after half a day, and keeps what it knew when that fails', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-26T09:00:00Z') });
+    try {
+      let shut = false;
+      const { fetcher, tracker, result } = lookup(feed(), () => shut ? new Response('', { status: 503 }) : new Response(LOCATOR_PAGE));
+      const pages = () => fetcher.mock.calls.filter(([url]) => String(url).startsWith('https://localiser.laposte.fr/')).length;
+      expect((await result).pickup_hours).toMatchObject({ read_at: '2026-12-26T09:00:00Z', days: { '2026-12-31': [['09:00', '12:00']], '2027-01-01': [] } });
+      vi.setSystemTime(new Date('2026-12-26T20:00:00Z'));
+      expect((await tracker.fetch(TRACKING_NUMBER)).pickup_hours).toMatchObject({ read_at: '2026-12-26T09:00:00Z' });
+      expect(pages()).toBe(1);
+      vi.setSystemTime(new Date('2026-12-26T22:00:00Z'));
+      expect((await tracker.fetch(TRACKING_NUMBER)).pickup_hours).toMatchObject({ read_at: '2026-12-26T22:00:00Z' });
+      expect(pages()).toBe(2);
+      shut = true;
+      vi.setSystemTime(new Date('2026-12-28T09:00:00Z'));
+      expect(await tracker.fetch(TRACKING_NUMBER)).toMatchObject({ pickup_point: 'EXEMPLEVILLE BP\n1 RUE EXEMPLE, CENTRE EXEMPLE\n00000 EXEMPLEVILLE',
+        pickup_hours: { read_at: '2026-12-26T22:00:00Z' } });
+      expect(pages()).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('remembers the address of a point, and asks again after a failure', async () => {
