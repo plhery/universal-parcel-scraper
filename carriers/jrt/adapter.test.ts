@@ -878,6 +878,15 @@ describe('JRT tracking adapter', () => {
     expect(answer('Sorry, the second flight has been delayed and is expected to 11.12 land')).toEqual(notice);
     expect(answer('报关已放行等待3号航班起飞 Customs released,Awaiting departure on flight of the 3rd')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer('10/22号航班')).toEqual(notice);
+    // The staff type the day in another layout from one week to the next: each row reads alike in all of them.
+    for (const day of ['12.23', '1.3', '12/23', '12-23', '12月23', '2026/12/23', '2026-12-23']) {
+      for (const row of [`预计${day}号航班飞`, `${day}号航班`, `航司官网更新预计${day}航班`, `预计${day}航班/Scheduled flight on December 23rd`,
+        `The flight is expected to depart on ${day} and land on ${day}`, `Sorry, the second flight has been delayed and is expected to ${day} land`,
+        `航班延误，预计${day}号飞出 Flight delayed, estimated departure on Dec 23.`]) expect(answer(row), row).toEqual(notice);
+      for (const row of [`货物到达口岸，预计${day}号航班起飞`, `已清关放行，预计${day}号交仓`, `The flight has departed and is expected to ${day} land`,
+        `货物已交机场,预计${day}号的航班 Goods delivered to airport, scheduled on flight of the 23rd`,
+        `报关已放行等待${day}号航班起飞 Customs released,Awaiting departure on flight of the 23rd`]) expect(answer(row), row).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     // UPS's access point note moves nothing.
     expect(answer('等待递送至 UPS Access Point? 地点。')).toEqual({ kind: 'mapped', stage: 'pending' });
     // iMile's sentence on the line into Italy, relayed after its step label, reads as iMile's own map reads it.

@@ -1,5 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import { englishHalf, statusWordings } from '../../core/status/english.js';
+import { TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { countryCode } from '../../core/time/index.js';
 import { isHualeiUpsRow } from '../gzyl/gofo-rows.js';
@@ -9,13 +10,16 @@ import { INPOST_NOTICE, inpostRelayedStage } from '../inpost/relayed.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
+// A row that names a flight's day, `~` in it for the day as JRT's staff type it: "12.23", "12/23", "12-23", "2026/12/23",
+// "12月23日", and before 号 the day of the month alone. The layout changes from one week to the next.
+const dayRow = (row: string): RegExp => new RegExp(row.replace(/~(?=\(?号)/g, String.raw`(?:${TYPED_DAY}|\d{1,2})`).replaceAll('~', TYPED_DAY));
 // The airport row names the day of the booked flight in both halves.
-const FLIGHT_DAY = /^(货物已交机场,预计)\d{1,2}(号的航班 goods delivered to airport, scheduled on flight of the )\d{1,2}(?:st|nd|rd|th)$/;
+const FLIGHT_DAY = dayRow(String.raw`^(货物已交机场,预计)~(号的航班 goods delivered to airport, scheduled on flight of the )\d{1,2}(?:st|nd|rd|th)$`);
 // Its later wording waits for that flight: "等待23号的航班起飞 … pending departure on the flight on the 23rd.", also without 的.
-const AWAITED_FLIGHT_DAY = /^(货物已交机场,等待)\d{1,2}(号的?航班起飞 goods have been delivered to the airport, pending departure on the flight on the )\d{1,2}(?:st|nd|rd|th)\.?$/;
+const AWAITED_FLIGHT_DAY = dayRow(String.raw`^(货物已交机场,等待)~(号的?航班起飞 goods have been delivered to the airport, pending departure on the flight on the )\d{1,2}(?:st|nd|rd|th)\.?$`);
 
 // So does the export clearance row, in both halves: "等待27号航班起飞 … on flight of the 27th".
-const CLEARED_FLIGHT_DAY = /^(报关已放行等待)\d{1,2}(号航班起飞 customs released,awaiting departure on flight of the )\d{1,2}(?:st|nd|rd|th)$/;
+const CLEARED_FLIGHT_DAY = dayRow(String.raw`^(报关已放行等待)~(号航班起飞 customs released,awaiting departure on flight of the )\d{1,2}(?:st|nd|rd|th)$`);
 
 // The English row of a booked flight names its day, sometimes with a question mark for the space ("November?3"), and
 // so does the row of its departure: "Flight is expected to depart on May 3".
@@ -23,43 +27,43 @@ const TAKE_OFF_DAY = /^(flight is expected to (?:take off|depart) on )[a-z]+[ ?]
 
 // The newer English rows name the flight's days as month.day: "expected to depart on 10.27 and land on 10.27",
 // and so does a delayed connecting flight: "Sorry, the second flight has been delayed and is expected to 11.12 land".
-const FLIGHT_DATES = /^(the flight is expected to depart on )\d{1,2}\.\d{1,2}( and land on )\d{1,2}\.\d{1,2}$/;
+const FLIGHT_DATES = dayRow(String.raw`^(the flight is expected to depart on )~( and land on )~$`);
 // It can name the departure day alone: "The flight is expected to depart on 11.17", or as month-day: "Parcel scheduled for
 // flight departure on 01-02".
-const DEPARTURE_DATE = /^(the flight is expected to depart on )\d{1,2}\.\d{1,2}$/;
-const SCHEDULED_DEPARTURE = /^(parcel scheduled for flight departure on )\d{1,2}-\d{1,2}$/;
+const DEPARTURE_DATE = dayRow(String.raw`^(the flight is expected to depart on )~$`);
+const SCHEDULED_DEPARTURE = dayRow(String.raw`^(parcel scheduled for flight departure on )~$`);
 // The landing day reads the same as `respelled` words it: "… is expected to land on 11.12".
-const LANDING_DATE = /^(the flight has departed and is expected to |sorry, the second flight has been delayed and is expected to )(?:\d{1,2}\.\d{1,2} land|land on \d{1,2}\.\d{1,2})$/;
+const LANDING_DATE = dayRow(String.raw`^(the flight has departed and is expected to |sorry, the second flight has been delayed and is expected to )(?:~ land|land on ~)$`);
 
 // On the line into the United States JRT books the flight by its month and day alone: "10/22号航班".
-const BOOKED_FLIGHT = /^\d{1,2}\/\d{1,2}(号航班)$/;
+const BOOKED_FLIGHT = dayRow(String.raw`^~(号航班)$`);
 // So do its rows at the port of departure, the day with its year, "货物到达口岸，预计2026/11/17号航班起飞",
 // or as month.day, "预计11.11号航班飞", also without its last character, "预计12.1号航班".
-const PORT_FLIGHT_DAY = /^货物到达口岸[，,] ?预计(?:\d{4}\/)?\d{1,2}\/\d{1,2}号航班起飞$/;
-const EXPECTED_FLIGHT_DAY = /^(预计)\d{1,2}[./]\d{1,2}(号航班)飞?$/;
+const PORT_FLIGHT_DAY = dayRow(String.raw`^货物到达口岸[，,] ?预计~号航班起飞$`);
+const EXPECTED_FLIGHT_DAY = dayRow(String.raw`^(预计)~(号航班)飞?$`);
 // The flight's day as the airline's site last gave it: "航司官网更新预计12.21航班".
-const AIRLINE_FLIGHT_DAY = /^(航司官网更新预计)\d{1,2}[./]\d{1,2}(号?航班)$/;
+const AIRLINE_FLIGHT_DAY = dayRow(String.raw`^(航司官网更新预计)~(号?航班)$`);
 
 // The English rows of a booked flight name its departure and arrival days: "Estimated departure is October 23th".
 const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
 
 // The bilingual row of a booked flight names its day in both halves: "预计10.29航班/Flight scheduled for October 29th",
 // or "预计11.21航班/Scheduled flight on November 21st".
-const SCHEDULED_FLIGHT = /^(预计)\d{1,2}\.\d{1,2}(航班\/(?:flight scheduled for|scheduled flight on) )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
+const SCHEDULED_FLIGHT = dayRow(String.raw`^(预计)~(航班\/(?:flight scheduled for|scheduled flight on) )[a-z]+ \d{1,2}(?:st|nd|rd|th)$`);
 // So does the row of the flight the parcel is loaded for, the day as month and day: "预计配载航班11月11日,Expected flight on November 11th".
-const LOADED_FLIGHT = /^(预计配载航班)\d{1,2}月\d{1,2}日[,，] ?(expected flight on )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
+const LOADED_FLIGHT = dayRow(String.raw`^(预计配载航班)~[,，] ?(expected flight on )[a-z]+ \d{1,2}(?:st|nd|rd|th)$`);
 // Its English half also comes alone, the month cut short: "Expected flight on Nov. 20th".
 const EXPECTED_FLIGHT = /^(expected flight on )[a-z]{3,9}\.? ?\d{1,2}(?:st|nd|rd|th)$/;
 // Another wording of it names the day as month-day, then by the month's name, the outer bracket left open:
 // "预计配载11-26航班（Estimated flight departure time (ETD:November 26)".
-const ETD_FLIGHT = /^预计配载\d{1,2}-\d{1,2}航班[（(] ?estimated flight departure time \(etd: ?[a-z]{3,9}\.? ?\d{1,2}(?:st|nd|rd|th)?\)[）)]?$/;
+const ETD_FLIGHT = dayRow(String.raw`^预计配载~航班[（(] ?estimated flight departure time \(etd: ?[a-z]{3,9}\.? ?\d{1,2}(?:st|nd|rd|th)?\)[）)]?$`);
 // Its English half also comes alone, with a space before the bracket closes: "Estimated flight departure time (ETD:December 5 )".
 const ETD_ENGLISH = /^(estimated flight departure time \(etd: ?)[a-z]{3,9}\.? ?\d{1,2}(?:st|nd|rd|th)? ?(\))$/;
 // GOFO's delivery on the line into the United States can carry its support line, which names a phone number:
 // "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at …".
 const GOFO_SUPPORT = /^(delivered, door\/yard\. for delivery issues & tracking support, contact gofo at)(?: .*)?$/;
 // The destination's customs release names the day of the expected hand-over to the warehouse: "已清关放行，预计11/27号交仓".
-const RELEASED_HANDOVER_DAY = /^已清关放行[，,] ?预计(?:\d{4}\/)?\d{1,2}[./]\d{1,2}号交仓$/;
+const RELEASED_HANDOVER_DAY = dayRow(String.raw`^已清关放行[，,] ?预计~号交仓$`);
 // On the line into Canada the hand-over to the delivering courier names it: "Your package has been handed over to the courier Example".
 const HANDED_TO_COURIER = /^(your package has been handed over to the courier )\S.*$/;
 // DHL's record of the recipient's choice of another address names it: "The recipient has selected a new one-time delivery address: …".
@@ -91,11 +95,11 @@ const STATION_ARRIVAL = /^(delivery, your order has arrived at ?【)[^【】]{1,
 
 // A delayed flight names its new day in both halves: "航班延误，预计11/1号飞出 Flight delayed, estimated departure on Nov 1.",
 // sometimes with the month's full stop for the space ("Oct.24.").
-const DELAYED_FLIGHT = /^(航班延误[，,] ?预计)\d{1,2}\/\d{1,2}(号飞出 flight delayed, estimated departure on )[a-z]{3,9}(?:\. ?| )\d{1,2}(?:st|nd|rd|th)?\.?$/;
+const DELAYED_FLIGHT = dayRow(String.raw`^(航班延误[，,] ?预计)~(号飞出 flight delayed, estimated departure on )[a-z]{3,9}(?:\. ?| )\d{1,2}(?:st|nd|rd|th)?\.?$`);
 // A cancelled cargo flight names the day of the one the goods are moved to, month/day, in both halves: "货机故障临时取消，
 // 航班延误至12/7补运，… The cargo flight was temporarily cancelled due to aircraft malfunction. Shipment will be rescheduled
 // for transport on 12/7. …".
-const CANCELLED_FLIGHT = /^(货机故障临时取消，航班延误至)\d{1,2}\/\d{1,2}(补运，给您带来不便，敬请谅解！ ?the cargo flight was temporarily cancelled due to aircraft malfunction\. shipment will be rescheduled for transport on )\d{1,2}\/\d{1,2}(\. we apologize for any inconvenience caused!)$/;
+const CANCELLED_FLIGHT = dayRow(String.raw`^(货机故障临时取消，航班延误至)~(补运，给您带来不便，敬请谅解！ ?the cargo flight was temporarily cancelled due to aircraft malfunction\. shipment will be rescheduled for transport on )~(\. we apologize for any inconvenience caused!)$`);
 
 /** Whether a row is one J&T Express Mexico wrote that the tracker copies, on J&T's clock in Mexico. */
 export const isJrtJtMexicoRow = isJtMexicoRow;
