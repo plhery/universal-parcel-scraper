@@ -41,7 +41,7 @@
     {"code": "77/805", "wording": "Redelivery requested/Consignee request", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "A request from the recipient, such as a locker booked for the parcel."},
     {"code": "81/0", "wording": "The parcel has been picked up by GLS.", "language": "en", "stage": "accepted", "confirmedBy": "portal"},
     {"code": "85/1062", "wording": "Information/ParcelLocker - Parcel size OK", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "Information from a locker."},
-    {"code": "90/100", "wording": "Consignee contacted/preadvice data", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "GLS told the recipient the parcel is on its way."},
+    {"code": "90/100", "wording": "Consignee contacted/preadvice data", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "GLS told the recipient the parcel is on its way.", "template": "recipient_notified"},
     {"code": "3/79", "wording": "The parcel has been forwarded to a GLS partner for delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The partner has the parcel, not its recipient."},
     {"code": "3/131", "wording": "The customs documents have been transferred to the customs agent of the consignee.", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"code": "3/142", "wording": "The parcel has been delivered at a post office.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The post office keeps it for its recipient."},

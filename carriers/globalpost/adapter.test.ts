@@ -564,7 +564,7 @@ describe('GlobalPost numbers', () => {
 
 describe('GlobalPost status vocabulary', () => {
   it('records every wording the map knows with the stage it gives', () => {
-    expect(statuses.entries).toHaveLength(18);
+    expect(statuses.entries).toHaveLength(20);
     for (const entry of statuses.entries) {
       if (!('stage' in entry)) {
         expect(globalpostStage(entry.wording), entry.wording).toBeNull();

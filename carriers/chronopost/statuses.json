@@ -662,7 +662,8 @@
       "firstSeen": "2026-10-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The parcel starts back to the sender. Like other returns under way it stays nonterminal: the return's own scans follow, and a delivery after it is staged returned.",
       "wording": "Colis en retour expéditeur",
-      "language": "fr"
+      "language": "fr",
+      "template": "returning_to_sender"
     },
     {
       "code": "FC",
@@ -860,7 +861,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "The round could not find the address; Chronopost is asking the sender or the recipient."
+      "note": "The round could not find the address; Chronopost is asking the sender or the recipient.",
+      "template": "wrong_address"
     },
     {
       "code": "SM",

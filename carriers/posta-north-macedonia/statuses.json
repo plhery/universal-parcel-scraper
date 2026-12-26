@@ -12,6 +12,8 @@
     {"wording": "Za isporaka na {alter", "stage": "ready_for_pickup", "language": "mk", "confirmedBy": "prior-art", "note": "Kept at the counter for the recipient; an open-source client of the service renders it as За испорака на шалтер.", "template": "ready_for_pickup"},
     {"wording": "Ispora~ana", "stage": "delivered", "language": "mk", "confirmedBy": "live", "note": "Delivered.", "template": "delivered"},
     {"wording": "Ne pobaral", "stage": "exception", "language": "mk", "confirmedBy": "portal", "note": "Not collected by the recipient, on a delivery-office line."},
-    {"wording": "Испорачана", "stage": "delivered", "language": "mk", "confirmedBy": "official-doc", "note": "Delivered; the tracking page shows it for the service note Ispora~ana.", "template": "delivered"}
+    {"wording": "Испорачана", "stage": "delivered", "language": "mk", "confirmedBy": "official-doc", "note": "Delivered; the tracking page shows it for the service note Ispora~ana.", "template": "delivered"},
+    {"wording": "Arrived at international sorting center in country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center"},
+    {"wording": "Departed country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_origin_country"}
   ]
 }

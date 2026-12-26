@@ -862,6 +862,35 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "departed_sorting_center"
+    },
+    {
+      "code": "562",
+      "wording": "需支付税款和/或关税",
+      "english": "Taxes or duties to pay",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "duties_due"
+    },
+    {
+      "code": "542",
+      "wording": "已试投/投递失败",
+      "english": "Delivery attempted, not delivered",
+      "language": "zh",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "delivery_failed"
+    },
+    {
+      "wording": "邮件已搭乘邮航专机由【…】飞往【…】",
+      "english": "Left on a China Post Airlines flight",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "flight_departed"
     }
   ]
 }

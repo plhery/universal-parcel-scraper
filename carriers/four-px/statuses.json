@@ -656,8 +656,8 @@
     {"code": "FPX_C_NZDC", "wording": "Abnormality in the warehouse-internal electricity/charged", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A battery check at the origin warehouse before the parcel goes on."},
     {"code": "FPX_O_IRD", "wording": "Accepted by evri gateway", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Evri taking the parcel in at its gateway: a hand-over, not the parcel's acceptance."},
     {"code": "FPX_O_IRO", "wording": "Collected by evri", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Evri collecting the parcel from the line's partner."},
-    {"code": "FPX_O_IR", "wording": "Grabado", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GLS Spain's record of the parcel's data."},
-    {"code": "FPX_D_SD", "wording": "En plataforma de destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "At the GLS Spain agency that delivers, before the round."},
+    {"code": "FPX_O_IR", "wording": "Grabado", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GLS Spain's record of the parcel's data.", "template": "shipment_info_received"},
+    {"code": "FPX_D_SD", "wording": "En plataforma de destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "At the GLS Spain agency that delivers, before the round.", "template": "arrived_delivery_depot"},
     {"code": "FPX_D_FAD", "wording": "En reparto", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GLS Spain's round."},
     {"code": "FPX_D_FAD", "wording": "Ausente (anotado …) --", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GLS Spain's round that found no one, with the time it was noted."},
     {"wording": "Retener a espera de solucion", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GLS Spain waiting for an answer after a missed delivery: the parcel keeps the stage of the scan before it."},
@@ -715,6 +715,10 @@
     {"wording": "Package is arrived to transit center …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility", "note": "J&T Malaysia's scan relayed without a code, the centre's name at the end."},
     {"wording": "Package is departing from transit center …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
     {"wording": "Package is arrived to drop point …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility", "note": "J&T Malaysia's own branch, which sends its couriers out: the parcel does not wait there for its recipient."},
-    {"wording": "Package is departing from drop point …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"}
+    {"wording": "Package is departing from drop point …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"code": "FPX_O_RR", "wording": "En delegacion destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_delivery_depot"},
+    {"code": "FPX_D_SASPS", "wording": "Entregado en parcelshop gls", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "ready_at_shop"},
+    {"code": "FPX_D_SASPS", "wording": "Recepcionado en ps gls", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "ready_at_shop"},
+    {"code": "FPX_O_RR", "wording": "Recibida informacion", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipment_data_received"}
   ]
 }

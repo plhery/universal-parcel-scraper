@@ -636,7 +636,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad, the evening after a round (Y05): the parcel goes out again the next working day. It names no attempt at the door, so it reads as in transit."
+      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad, the evening after a round (Y05): the parcel goes out again the next working day. It names no attempt at the door, so it reads as in transit.",
+      "template": "delivery_postponed_next_day"
     },
     {
       "code": "J30",
@@ -1126,6 +1127,70 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "arrived_transit_country"
+    },
+    {
+      "wording": "Arrived at inbound gateway facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "AT LOCAL DEPOT LMC. SCANNED IN DELIVERY HUB",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "wording": "Departed from outbound gateway facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "IN TRANSIT. EXIT FROM NIGHT ROUTE - IN TRANSIT",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "INFORMATION. PARCEL RECORDED SUCCESSFULLY",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "OUT FOR DELIVERY. PARCEL IS OUT FOR DELIVERY",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "The shipment is being processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "processing_at_facility"
+    },
+    {
+      "wording": "The shipment was announced electronically",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "shipment_info_received"
     }
   ]
 }

@@ -868,7 +868,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "At the same instant as Swiss Post's arrival at the delivery point, before its delivery scan."
+      "note": "At the same instant as Swiss Post's arrival at the delivery point, before its delivery scan.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Parcel dispatched to be delivered",
@@ -1521,7 +1522,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "Two days after the pickup at the destination port: the partner posting the item at a post office, a handover rather than the parcel's acceptance."
+      "note": "Two days after the pickup at the destination port: the partner posting the item at a post office, a handover rather than the parcel's acceptance.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "International arrival - awaiting clearance",
@@ -1545,7 +1547,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "The destination post's delivery office receiving the item, a minute before the delivery scan."
+      "note": "The destination post's delivery office receiving the item, a minute before the delivery scan.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "LM40",
@@ -1694,7 +1697,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-06",
-      "note": "A destination post's notice that the item waits for collection, after its arrival at the delivery office; the office it names is the scan's place."
+      "note": "A destination post's notice that the item waits for collection, after its arrival at the delivery office; the office it names is the scan's place.",
+      "template": "ready_for_pickup"
     },
     {
       "wording": "In Processing at Local Facility.",
@@ -3335,7 +3339,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "The same last mile stopped by a wrong address on its round."
+      "note": "The same last mile stopped by a wrong address on its round.",
+      "template": "address_incomplete"
     },
     {
       "wording": "Shipment Delayed,Held for Consignee",
@@ -3477,6 +3482,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "note": "After the hand-over to the carrier and its hub's departure: the parcel waits for its next leg."
+    },
+    {
+      "code": "LM40",
+      "wording": "Your shipment has been delivered successfully (Delivery type: MAIL_BOX)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "delivered_mailbox"
     }
   ]
 }

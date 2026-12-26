@@ -1130,6 +1130,40 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "arrived_delivery_depot"
+    },
+    {
+      "wording": "Item picked-up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "picked_up"
+    },
+    {
+      "code": "AARENDDOU/DO2",
+      "wording": "Les formalités import/export de votre envoi sont terminées et il poursuit son acheminement.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "Shipment Information Received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "DISMAD/AG1",
+      "wording": "Votre envoi est disponible en point de retrait.",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "ready_for_pickup"
     }
   ]
 }

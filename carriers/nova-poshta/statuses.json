@@ -88,7 +88,8 @@
       "wording": "Return",
       "stage": "exception",
       "confirmedBy": "live",
-      "note": "Code 102 with the event OrderCargoReturn opens a return to the sender."
+      "note": "Code 102 with the event OrderCargoReturn opens a return to the sender.",
+      "template": "returning_to_sender"
     },
     {
       "code": "104",

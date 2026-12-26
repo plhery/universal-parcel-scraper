@@ -14,6 +14,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Departed Partner Facility', 'in_transit'],
   // GlobalPost's own consolidation facility; a partner's inbound scans can come before it.
   ['Arrived at GlobalPost Facility', 'accepted'],
+  // USPS taking the parcel in from the sender.
+  ['Accepted at USPS Facility', 'accepted'],
+  ['Accepted at USPS Origin Facility', 'accepted'],
   ['Departed GlobalPost Facility', 'in_transit'],
   ['Departed from Origin Country', 'in_transit'],
   ['In Transit', 'in_transit'],

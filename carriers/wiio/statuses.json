@@ -2,11 +2,11 @@
   "carrier": "wiio",
   "entries": [
     {"wording": "Goods information has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The platform's own row when the order's details arrive, written beside the line's \"Shipment information received\"."},
-    {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The courier's pickup from the sender, after the order's electronic notice and before the first sorting centre, as J&T's line words it for js-express too."},
+    {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The courier's pickup from the sender, after the order's electronic notice and before the first sorting centre, as J&T's line words it for js-express too.", "template": "picked_up"},
     {"wording": "Entered the Evri network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Evri takes the parcel in the United Kingdom after customs, for its delivery."},
     {"wording": "Flight delay", "language": "en", "confirmedBy": "live", "unmapped": true, "firstSeen": "2026-10-31", "note": "Between the information rows and the flight out: not a movement, so the row keeps the stage of the one before it."},
     {"wording": "Inbound at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A facility taking the parcel in: the line's sorting centre in China, and after the flight one abroad.", "template": "arrived_facility"},
-    {"wording": "Ready for shipped out", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China, after it sorted the parcel for its departure."},
+    {"wording": "Ready for shipped out", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's sorting centre in China, after it sorted the parcel for its departure.", "template": "ready_for_transport"},
     {"wording": "Outbound from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A facility sending the parcel on: the line's sorting centre in China to the airport, and after the flight one abroad.", "template": "departed_facility"},
     {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "At the airport its flight leaves from.", "template": "arrived_origin_airport"},
     {"wording": "Released from export customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "China's customs releasing the parcel, before the flight."},
@@ -17,6 +17,7 @@
     {"wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The delivery carrier moving the parcel between its centres.", "template": "on_the_way"},
     {"wording": "Shipment in transit. Thanks for your waiting.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same scan in the delivery carrier's words, after its place in brackets, which becomes the row's place.", "template": "on_the_way"},
     {"wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The delivery carrier's round, after its place in brackets.", "template": "out_for_delivery"},
-    {"wording": "Your express has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The delivery, as SF Express's map reads the same words.", "template": "delivered"}
+    {"wording": "Your express has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The delivery, as SF Express's map reads the same words.", "template": "delivered"},
+    {"wording": "【…】Shipment in transit. Thanks for your waiting.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "A row between two sites, after the name of the one before it: the parcel is on its way.", "template": "on_the_way"}
   ]
 }

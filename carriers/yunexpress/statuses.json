@@ -228,7 +228,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The last-mile carrier's regional facility, before its round, as its GOFO wording is read."
+      "note": "The last-mile carrier's regional facility, before its round, as its GOFO wording is read.",
+      "template": "arrived_facility"
     },
     {
       "wording": "At national hub (<hub>)",
@@ -433,7 +434,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "Relayed from the last-mile carrier hours after Delivered to local carrier: its hub abroad sending the parcel on."
+      "note": "Relayed from the last-mile carrier hours after Delivered to local carrier: its hub abroad sending the parcel on.",
+      "template": "departed_facility"
     },
     {
       "wording": "21 - Řádně podaná zásilka - do rozhodné doby",
@@ -962,7 +964,7 @@
       "note": "Relayed from DPD Switzerland at the second of DPD's own PARCEL_OUT_FOR_DELIVERY row, the morning after its arrival at the delivery depot."
     },
     {"wording": "Out of delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "Relayed from Japan Post: its round, the morning after the delivering post office's scan."},
-    {"wording": "Attempt to deliver", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "Relayed from Japan Post the hour after its round, with no delivery: the attempt that found the recipient out, which Japan Post's own English words \"Absence. Attempted delivery.\"."},
+    {"wording": "Attempt to deliver", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "Relayed from Japan Post the hour after its round, with no delivery: the attempt that found the recipient out, which Japan Post's own English words \"Absence. Attempted delivery.\".", "template": "delivery_failed"},
     {"wording": "Redelivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Relayed from Japan Post after two attempts that found the recipient out: the parcel set for another delivery, at the delivering post office and hours later at another one."},
     {
       "wording": "Item is out for delivery",
@@ -1515,8 +1517,8 @@
       "note": "Relayed from USPS: its facilities on the last mile."
     },
     {"wording": "Arrived at Carrier's Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "Received by Last Mile Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "A last-mile partner taking the parcel in after the hand-over to the local carrier."},
-    {"wording": "Delivery station scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The same partner's delivery station scanning the parcel, before its rounds."},
+    {"wording": "Received by Last Mile Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "A last-mile partner taking the parcel in after the hand-over to the local carrier.", "template": "handed_to_local_carrier"},
+    {"wording": "Delivery station scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The same partner's delivery station scanning the parcel, before its rounds.", "template": "arrived_delivery_depot"},
     {"wording": "Votre colis est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Votre Colissimo est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Arrived at Pickup Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
@@ -1689,9 +1691,9 @@
     {"wording": "Inward MC - Handheld Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Royal Mail's scan at its inward mail centre."},
     {"wording": "Outward MC - Handheld Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Royal Mail's scan at its outward mail centre: the last-mile carrier moving the parcel on, not its acceptance."},
     {"wording": "ご不在", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent", "note": "Sagawa Express in Japan, relayed in its own words: its driver found nobody in."},
-    {"wording": "持戻り", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the round's parcel brought back to the office undelivered."},
+    {"wording": "持戻り", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the round's parcel brought back to the office undelivered.", "template": "returned_to_depot"},
     {"wording": "保管中", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: its office keeping the parcel after a round that missed the recipient, until the next one: not a collection.", "template": "held_at_depot"},
-    {"wording": "再配達受付", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the recipient's request for another delivery taken, an hour before the parcel is kept for it and the next round."},
+    {"wording": "再配達受付", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the recipient's request for another delivery taken, an hour before the parcel is kept for it and the next round.", "template": "redelivery_booked"},
     {"wording": "82 - Uložena - adresát nezastižen", "language": "cs", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Czech Post, relayed with its code: nobody was in, and the post office keeps the parcel for its recipient, as Czech Post's own map reads 82."},
     {"wording": "Collected", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A last mile in Sweden, relayed: its truck taking the parcel over from the line."},
     {"wording": "Arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility", "note": "A last mile in Sweden, relayed: a terminal has the parcel."},

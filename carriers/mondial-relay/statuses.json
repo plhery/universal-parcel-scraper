@@ -129,7 +129,7 @@
     { "wording": "Email / Replace relais, sollicitation pour choix d'un relais de replace", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Waits for the customer to choose another relay." },
     { "wording": "Replace Relais / Attente réouverture du Point Relais d'origine", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Held until the relay opens again." },
     { "wording": "Annulation du colis à la demande de l'expéditeur", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
-    { "wording": "Envoi annulé par l'expéditeur", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The app's headline over the label's own scan: the parcel will not come." },
+    { "wording": "Envoi annulé par l'expéditeur", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The app's headline over the label's own scan: the parcel will not come.", "template": "shipment_cancelled" },
     { "wording": "Annulation d'une demande de prise en charge", "language": "fr", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
     { "wording": "Demande de prise en charge", "language": "fr", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The label's order." },
     { "wording": "Départ entrepôt du client", "language": "fr", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The merchant's own scan: Mondial Relay has yet to take the parcel in." },

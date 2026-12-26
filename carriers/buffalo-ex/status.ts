@@ -49,6 +49,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   // A depot taking the parcel back from the courier: no round goes on.
   [new RegExp(`^returned to buffalo warehouse${NAMED}$`, 'u'), 'exception'],
   [/^client received$/u, 'delivered'],
+  // The sender has the parcel back.
+  [/^delivered returned to sender$/u, 'returned'],
 ];
 
 /**

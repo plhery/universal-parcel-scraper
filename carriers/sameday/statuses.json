@@ -301,6 +301,15 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24"
+    },
+    {
+      "code": "1/18",
+      "wording": "The sender did not hand over the parcel.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "collection_failed"
     }
   ]
 }

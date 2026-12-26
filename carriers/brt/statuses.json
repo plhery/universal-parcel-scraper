@@ -138,7 +138,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The partner abroad that delivers the parcel found no one in on its round; another round or the return to the sender follows."
+      "note": "The partner abroad that delivers the parcel found no one in on its round; another round or the return to the sender follows.",
+      "template": "recipient_absent"
     },
     {
       "wording": "TURMOIL",
@@ -853,6 +854,14 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Shipment delivered to BRT",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
       "template": "received_by_carrier"
     }
   ]

@@ -361,6 +361,8 @@ describe('Kazpost tracking adapter', () => {
 describe('Kazpost status vocabulary', () => {
   it('maps every code it recorded to the stage recorded for it, and drops the codes the page hides', () => {
     for (const entry of statuses.entries) {
+      // An entry without a code is a provider's words for a scan, which the shared rules stage.
+      if (!entry.code) continue;
       const wording = 'wording' in entry && entry.wording ? normalizeStatusWording(entry.wording) : 'synthetic wording';
       if ('stage' in entry) {
         expect(kazpostStage(entry.code), entry.code).toBe(entry.stage);

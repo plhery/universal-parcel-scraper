@@ -371,7 +371,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "bpost's round, or a post's abroad, that found nobody home: another one follows."
+      "note": "bpost's round, or a post's abroad, that found nobody home: another one follows.",
+      "template": "recipient_absent"
     },
     {
       "wording": "Your parcel was delivered at a safe place. You can find all delivery details in your mailbox.",

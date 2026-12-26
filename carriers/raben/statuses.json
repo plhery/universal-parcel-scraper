@@ -19,7 +19,7 @@
     {"code": "E10", "wording": "not delivered", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "From the tracking page's own list of statuses."},
     {"code": "E11", "wording": "in progress - advice required", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "From the tracking page's own list of statuses."},
     {"code": "E12", "wording": "not delivered - force majeure/bad road condition", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "From the tracking page's own list of statuses."},
-    {"code": "E13", "wording": "not delivered - consignee not available", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "From the tracking page's own list of statuses."},
+    {"code": "E13", "wording": "not delivered - consignee not available", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "From the tracking page's own list of statuses.", "template": "recipient_absent"},
     {"code": "E14", "wording": "not delivered - delivery refused", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "From the tracking page's own list of statuses."},
     {"code": "E15", "wording": "not delivered - holiday", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "From the tracking page's own list of statuses."},
     {"code": "E16", "wording": "not delivered - long waiting at Sender", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "From the tracking page's own list of statuses."},

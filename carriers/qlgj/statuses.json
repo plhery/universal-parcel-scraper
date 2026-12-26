@@ -823,7 +823,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "China's export declaration under way, a routine step before the flight, not a hold."
+      "note": "China's export declaration under way, a routine step before the flight, not a hold.",
+      "template": "export_customs_started"
     },
     {
       "wording": "已配载航班预计…号起飞",
@@ -1032,6 +1033,22 @@
       "firstSeen": "2026-12-24",
       "note": "InPost's notice in Poland that the sender announced the parcel, relayed after the Shenzhen sorting centre received it: the last mile's data, so the parcel keeps the stage of the scan before it.",
       "template": "awaiting_delivery_company"
+    },
+    {
+      "wording": "The customs clearance has been completed and is awaiting delivery to the service provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "The goods have been delivered to the service provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "handed_to_carrier"
     }
   ]
 }

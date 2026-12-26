@@ -9,7 +9,7 @@
     { "wording": "Automatic parcel sorting", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11", "template": "processed_sorting_center" },
     { "wording": "Redirected to", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Written at the same minute as a round that found nobody home: the parcel sent on elsewhere, which the row leaves unnamed. A warehouse's scan follows." },
     { "wording": "With courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-11", "template": "out_for_delivery" },
-    { "wording": "Consignee not home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The round found nobody home, hours after the courier had the parcel; \"Redirected to\" follows in the same minute." },
+    { "wording": "Consignee not home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The round found nobody home, hours after the courier had the parcel; \"Redirected to\" follows in the same minute.", "template": "recipient_absent" },
     { "wording": "Redirected to Example Point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "During the courier's round, the parcel sent to the pickup point named, where it waits hours later. The map matches the wording's beginning." },
     { "wording": "Awaiting consignee collection from Example Point", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The parcel waits at the pickup point named for the recipient. The map matches the wording's beginning." },
     { "wording": "Expired in delivery location", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Nobody collected the parcel from its pickup point in time: a courier takes it back to a warehouse and a return to the sender follows." },
@@ -18,6 +18,7 @@
     { "wording": "New", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Summary status, kept after the first scan; it speaks only for a parcel without scans." },
     { "wording": "Creat", "language": "ro", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Summary status, the Romanian wording of New." },
     { "wording": "In warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "Summary status of a parcel in a warehouse." },
-    {"wording": "Received in warehouse … […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
+    {"wording": "Received in warehouse … […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"wording": "Redirected", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "rerouted"}
   ]
 }

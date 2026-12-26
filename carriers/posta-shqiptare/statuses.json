@@ -7,15 +7,16 @@
     {"wording": "U pranua objekt nga jashte / Receive item from abroad (EDI-received)", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Albania's office of exchange received an item from abroad, at its site in Tirana.", "template": "arrived_destination_country"},
     {"wording": "Objekti u fut ne thes dhe u dergua jashte", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "Put in a bag and sent abroad: the evening of the posting, after the outward office of exchange received the item and as UPU's tracker has it leave the country.", "template": "departed_origin_country"},
     {"wording": "Regjistrimi i informacionit doganor te objektit", "stage": "customs", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: presented to customs or held there (UPU EDB and EME)."},
-    {"wording": "Objekti u dergua ne zyren destinacion", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: sent on from its office of exchange (UPU EMF)."},
-    {"wording": "Objekti u pranua ne zyren e shperndarjes", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: the delivery office received the item (UPU EMG)."},
-    {"wording": "Tentative e pasuksesshme ne shperndarjen e objektit", "stage": "failed_attempt", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: an unsuccessful delivery (UPU EMH); a delivery can follow."},
+    {"wording": "Objekti u dergua ne zyren destinacion", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: sent on from its office of exchange (UPU EMF).", "template": "to_next_facility"},
+    {"wording": "Objekti u pranua ne zyren e shperndarjes", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: the delivery office received the item (UPU EMG).", "template": "arrived_delivery_depot"},
+    {"wording": "Tentative e pasuksesshme ne shperndarjen e objektit", "stage": "failed_attempt", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: an unsuccessful delivery (UPU EMH); a delivery can follow.", "template": "delivery_failed"},
     {"wording": "Ne pritje per dorezim / Waiting to be delivered", "stage": null, "language": "sq", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Waiting at the delivery office to be handed over, minutes after a missed delivery there. It says neither a new round nor a collection, so the item keeps the stage of the scan before it."},
     {"wording": "Objekti u dorezua", "stage": "delivered", "language": "sq", "confirmedBy": "live", "note": "Relayed from the foreign post: the final delivery (UPU EMI)."},
     {"wording": "Nisur nga origjina", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "A courier's scan on an EMS item it carried abroad: it left Albania."},
     {"wording": "Mbajtur ne dogane", "stage": "customs", "language": "sq", "confirmedBy": "live", "note": "A courier's scan: held at customs in the destination country."},
     {"wording": "Mbërritur në qendrën e shpërndarjes", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "A courier's scan: arrived at its delivery centre."},
     {"wording": "Marrë nga korrieri", "stage": "in_transit", "language": "sq", "confirmedBy": "live", "note": "A courier's scan, seen between the arrival at the delivery centre and the delivery; it does not say the item went out for delivery."},
-    {"wording": "Dorëzuar", "stage": "delivered", "language": "sq", "confirmedBy": "live", "note": "A courier's delivery."}
+    {"wording": "Dorëzuar", "stage": "delivered", "language": "sq", "confirmedBy": "live", "note": "A courier's delivery."},
+    {"wording": "Objekti u pranua ne zyren e shkembimit / Receive item at office of exchange (outbound)", "language": "sq", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"}
   ]
 }

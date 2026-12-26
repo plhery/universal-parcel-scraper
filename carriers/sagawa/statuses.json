@@ -7,7 +7,8 @@
       "language": "ja",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "State code and message of the official app's widget reply: on the way to the delivery office."
+      "note": "State code and message of the official app's widget reply: on the way to the delivery office.",
+      "template": "to_next_facility"
     },
     {
       "code": "0051",
@@ -171,6 +172,22 @@
       "firstSeen": "2026-12-26",
       "note": "The delivery office taking a request for another delivery day or time, which can come before the parcel has reached it: not a movement, and the parcel is still on its way.",
       "template": "delivery_day_change_requested"
+    },
+    {
+      "wording": "【集荷】 出荷人様よりお荷物をお預かり致しました。",
+      "language": "ja",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "picked_up"
+    },
+    {
+      "wording": "【配達中】 配達にお伺いする予定です。",
+      "language": "ja",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "out_for_delivery"
     }
   ]
 }

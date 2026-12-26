@@ -17,7 +17,7 @@
     {"code": "FSC", "wording": "FUEL SURCHARGE", "language": "en", "confirmedBy": "live", "note": "A surcharge recorded against the shipment, not a parcel movement."},
     {"code": "MNF", "wording": "SHIPPED", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Manifested for export from Miami.", "template": "shipped"},
     {"code": "FDP", "wording": "FLIGHT DEPARTED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "flight_departed"},
-    {"code": "ATT", "wording": "ARRIVED IN TRANSIT COUNTRY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A stop between flights."},
+    {"code": "ATT", "wording": "ARRIVED IN TRANSIT COUNTRY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A stop between flights.", "template": "arrived_transit_country"},
     {"code": "ATC", "wording": "ARRIVED IN COUNTRY", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "template": "arrived_destination_country"},
     {"code": "DTP", "wording": "DELIVERED FROM AIRLINE TO OPERATOR", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed from the airline to the ground operator at the destination airport, not to the recipient.", "template": "handed_to_carrier"},
     {"code": "PCN", "wording": "PRE CUSTOMS ENTRY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The destination's customs declaration, lodged while the parcel is still at the Miami hub, before its flight. Customs take the parcel with CUSTOMS ENTRY after it lands.", "template": "customs_data_sent"},

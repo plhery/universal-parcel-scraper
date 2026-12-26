@@ -7,7 +7,7 @@
     {"code": "F001", "wording": "Lấy hàng không thành công vì người gửi chưa chuẩn bị hàng", "stage": "registered", "language": "vi", "confirmedBy": "portal", "note": "A failed pickup leaves the parcel with its sender."},
     {"code": "F001", "wording": "Lấy hàng không thành công", "stage": "registered", "language": "vi", "confirmedBy": "live", "note": "A failed pickup leaves the parcel with its sender."},
     {"code": "F098", "wording": "Người gửi đã gửi hàng tại bưu cục", "stage": "accepted", "language": "vi", "confirmedBy": "live", "note": "Followed by the drop-off point."},
-    {"code": "F100", "wording": "Đơn vị vận chuyển lấy hàng thành công", "stage": "accepted", "language": "vi", "confirmedBy": "live"},
+    {"code": "F100", "wording": "Đơn vị vận chuyển lấy hàng thành công", "stage": "accepted", "language": "vi", "confirmedBy": "live", "template": "picked_up"},
     {"code": "F440", "wording": "Đơn hàng đã đến kho", "stage": "in_transit", "language": "vi", "confirmedBy": "live", "note": "Followed by the hub, sometimes left blank.", "template": "arrived_facility"},
     {"code": "F441", "wording": "Đơn hàng đã lên xe trung chuyển", "stage": "in_transit", "language": "vi", "confirmedBy": "live", "note": "Hidden on the public page."},
     {"code": "F445", "wording": "Đơn hàng đã được phân loại và sẵn sàng trung chuyển đến điểm kế tiếp", "stage": "in_transit", "language": "vi", "confirmedBy": "live", "note": "Hidden on the public page."},

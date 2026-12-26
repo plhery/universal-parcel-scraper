@@ -123,7 +123,7 @@ describe('scan templates', () => {
     expect(told('ctt-express', 'Incidencia en el reparto', '1600')).toBe('delivery_problem');
     expect(told('js-express', 'Incidencia en el reparto', 'DDE')).toBe('delivery_problem');
     expect(told('evri', 'Delivery Exception')).toBe('delivery_problem');
-    expect(told('ctt-express', 'Incidencia en el reparto: Dirección incorrecta', '1600')).toBeUndefined();
+    expect(told('ctt-express', 'Incidencia en el reparto: Dirección incorrecta', '1600')).toBe('address_incomplete');
     // China Post's web preview says so of a delivery that failed.
     expect(told('china-post', '派送异常')).toBe('delivery_failed');
   });

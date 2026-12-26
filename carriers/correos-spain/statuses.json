@@ -122,6 +122,10 @@
     {"code": "B030000V", "wording": "In the exchange office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility"},
     {"code": "HI10002V", "wording": "Shipment collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
     {"code": "C010000V", "wording": "Salida de oficina de cambio", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
-    {"code": "P260000V", "wording": "Entrada en centro de tratamiento", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"}
+    {"code": "P260000V", "wording": "Entrada en centro de tratamiento", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
+    {"code": "D050000V", "wording": "Arrival at the exchange office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"},
+    {"wording": "Delivered. Shipment delivered to recipient or authorized representative", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered"},
+    {"wording": "Out for delivery. Shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "out_for_delivery"},
+    {"wording": "Registration in the distribution unit. The shipment has entered the unit responsible for its delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_delivery_depot"}
   ]
 }

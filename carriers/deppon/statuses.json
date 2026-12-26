@@ -61,6 +61,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "on_the_way"
+    },
+    {
+      "code": "DEPARTURE",
+      "wording": "货物从<town>出发",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "departed_facility"
+    },
+    {
+      "code": "ARRIVAL",
+      "wording": "到达…集散站",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_facility"
     }
   ]
 }

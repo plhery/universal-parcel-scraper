@@ -94,6 +94,8 @@
     {"code": "IN_TRANSIT", "wording": "Dropped off at a UPS Access Point by Customer", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same scan in other words."},
     {"code": "IN_TRANSIT", "wording": "The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Right after the drop-off. UPS writes it again when an uncollected parcel goes back: after a transit scan the adapter reads it as transit."},
     {"code": "IN_TRANSIT", "wording": "Admitido", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Correos took the parcel in, right after the label."},
-    {"code": "IN_TRANSIT", "wording": "TRANSITO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"}
+    {"code": "IN_TRANSIT", "wording": "TRANSITO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"},
+    {"code": "READY_FOR_COLLECTION", "wording": "LA SPEDIZIONE E' STATA RITIRATA PRESSO IL MITTENTE", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "picked_up"},
+    {"code": "IN_TRANSIT", "wording": "We Have Your Package", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "in_carrier_network"}
   ]
 }

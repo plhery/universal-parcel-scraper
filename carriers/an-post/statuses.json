@@ -90,7 +90,8 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "note": "The wording names the post office the item is in. Live, post office ones came after a delivery to that office and before the collection there, with a delivery record; the app files code 52 under sorting, so other wording stays in transit."
+      "note": "The wording names the post office the item is in. Live, post office ones came after a delivery to that office and before the collection there, with a delivery record; the app files code 52 under sorting, so other wording stays in transit.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "16",

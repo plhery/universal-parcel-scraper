@@ -1449,7 +1449,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "Copied from InPost on the line into Poland: the recipient sent the courier parcel to a parcel machine, where it has not arrived yet."
+      "note": "Copied from InPost on the line into Poland: the recipient sent the courier parcel to a parcel machine, where it has not arrived yet.",
+      "template": "redirected_to_locker"
     },
     {
       "wording": "Prepared by the Sender., The parcel will soon be handed over to us to reach you as quickly as possible.",

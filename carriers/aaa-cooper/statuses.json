@@ -8,6 +8,10 @@
     {"wording": "Shipment Out For Delivery To Consignee In ORLANDO, FL", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "A tracing row. The wording ends with the delivery place."},
     {"wording": "Delivered To Consignee In ORLANDO, FL", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A tracing row. The wording ends with the delivery place; some rows write \"in\" in lower case."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The page's status field once the freight is delivered."},
-    {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The page's status field while the freight is out for delivery. Seen in an archived capture of AAA Cooper's PRO tracking page."}
+    {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The page's status field while the freight is out for delivery. Seen in an archived capture of AAA Cooper's PRO tracking page."},
+    {"wording": "Shipment picked up from shipper in <town>", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "picked_up"},
+    {"wording": "Shipment departed <town> Service Center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"wording": "Shipment arrived at <town> Service Center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"},
+    {"wording": "Shipment arrived at destination Service Center <town>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_delivery_depot"}
   ]
 }

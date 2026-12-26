@@ -191,7 +191,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-10",
-      "note": "Exact GlobalEco international event label."
+      "note": "Exact GlobalEco international event label.",
+      "template": "ready_for_pickup"
     },
     {
       "wording": "Scheduled For Delivery",

@@ -135,7 +135,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "The depot comes in the place field."
+      "note": "The depot comes in the place field.",
+      "template": "arrived_facility"
     },
     {
       "code": "Home/10",

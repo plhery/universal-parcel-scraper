@@ -48,7 +48,7 @@
     {"code": "destinationCountry", "wording": "Received not assigned", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "destinationCountry", "wording": "Package is being processed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "destinationCountry", "wording": "Package left the international sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
-    {"code": "destinationCountry", "wording": "Package left the sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
+    {"code": "destinationCountry", "wording": "Package left the sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "template": "departed_sorting_center"},
     {"code": "issuingPoint", "wording": "It's here! Your package arrived at the store and is ready for pickup", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "5Post's store holds the parcel."},
     {"code": "issuingPoint", "wording": "Package arrived at delivery location", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Russian Post's office holds the parcel."},
     {"code": "issuingPoint", "wording": "Package out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "A courier's round, under the code of the point that hands the parcel over."},

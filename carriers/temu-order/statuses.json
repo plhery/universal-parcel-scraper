@@ -7,7 +7,7 @@
     {"code": "In Delivery", "stage": "in_transit", "confirmedBy": "live", "note": "The delivery carrier's scans at its sites and on the way between them, before the round."},
     {"code": "Out for Delivery", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"code": "Delivered", "stage": "delivered", "confirmedBy": "live", "note": "The delivery carrier's delivery, in its words, which can say where it left the parcel."},
-    {"code": "In Transit", "wording": "Package arrived at airport, awaiting flight", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "Package arrived at airport, awaiting flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "awaiting_flight"},
     {"code": "In Transit", "wording": "Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "Package arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "Picked up by customs clearance company", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The broker collects the parcel from the airport for its import clearance."},

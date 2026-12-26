@@ -10,6 +10,8 @@
     {"code": "01", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at a hub, routed and weighed."},
     {"code": "03", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at the delivering depot."},
     {"code": "04", "stage": "out_for_delivery", "confirmedBy": "live", "note": "GLS Online: on the delivery list, with the round's window."},
-    {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."}
+    {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."},
+    {"code": "04", "wording": "In masina spre livrare", "language": "ro", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "out_for_delivery"},
+    {"code": "05", "wording": "Livrat", "language": "ro", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered"}
   ]
 }

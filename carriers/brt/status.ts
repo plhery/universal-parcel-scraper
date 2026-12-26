@@ -6,6 +6,7 @@ import { statusMap as dpd } from '../dpd/status.js';
 const labels: Record<string, ClassifiedStatus> = {
   'SHIPPING INFO SENT TO BRT': { status: 'pending', stage: 'registered' },
   COLLECTED: { status: 'in_transit', stage: 'accepted' },
+  'SHIPMENT DELIVERED TO BRT': { status: 'in_transit', stage: 'accepted' },
   DEPARTED: { status: 'in_transit', stage: 'in_transit' },
   'ARRIVED AT DEPOT': { status: 'in_transit', stage: 'in_transit' },
   'FOR DELIVERY': { status: 'out_for_delivery', stage: 'out_for_delivery' },

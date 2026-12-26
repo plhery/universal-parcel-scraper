@@ -480,7 +480,8 @@
       "language": "en",
       "stage": null,
       "confirmedBy": "live",
-      "note": "A partner's note, relayed without a code at the minute of a failed attempt and before the parcel goes to a pickup point, that the recipient changed the delivery address: not a scan, so the attempt keeps the stage."
+      "note": "A partner's note, relayed without a code at the minute of a failed attempt and before the parcel goes to a pickup point, that the recipient changed the delivery address: not a scan, so the attempt keeps the stage.",
+      "template": "delivery_address_changed"
     },
     {
       "wording": "Your parcel will soon be handed over to us! It is being prepared by the sender.",
@@ -1707,6 +1708,33 @@
       "firstSeen": "2026-12-26",
       "note": "USPS's delivering post office takes the parcel in before the round; USPS's own row of the minute reads \"Arrived at Hub\". Nothing waits for the recipient yet, whatever the code.",
       "template": "arrived_facility"
+    },
+    {
+      "code": "LastMileOutForDelivery",
+      "wording": "En reparto. Tu envío está en reparto, se entregará en el día de hoy.",
+      "language": "es",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "out_for_delivery_today"
+    },
+    {
+      "code": "LastMileOutForDelivery",
+      "wording": "Out for delivery with our courier",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "LastMileDeliveryTried",
+      "wording": "Reparto fallido. Lo sentimos. No hemos podido realizar la entrega de tu envío.",
+      "language": "es",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "delivery_failed"
     }
   ]
 }

@@ -49,7 +49,8 @@ describe('Correios parser', () => {
     // Posted after its customs declaration: an import's hand-over abroad.
     expect(result.events?.[5]!.stage).toBe('in_transit');
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
-    for (const row of statuses.entries) expect((row.code ? classifyCorreiosStatus(row.code) : classifyCorreiosWording(row.wording))?.stage, row.wording).toBe(row.stage);
+    // Beside Correios's own, the entries hold copies in a provider's English or German, which the shared rules stage.
+    for (const row of statuses.entries) if (row.code || row.language === 'pt') expect((row.code ? classifyCorreiosStatus(row.code) : classifyCorreiosWording(row.wording))?.stage, row.wording).toBe(row.stage);
     expect(classifyCorreiosStatus('BDE/97')).toBeUndefined();
   });
 

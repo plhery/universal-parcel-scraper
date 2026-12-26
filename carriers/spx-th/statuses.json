@@ -4,7 +4,7 @@
     {"code": "A000", "wording": "SLSTN has been created, sending request to logistic partners", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Hidden on the public page."},
     {"code": "F000", "wording": "ผู้ส่งกำลังเตรียมพัสดุ", "stage": "registered", "language": "th", "confirmedBy": "live", "template": "sender_preparing"},
     {"code": "F000", "wording": "[ประเทศจีน] ผู้ส่งกำลังเตรียมพัสดุ", "stage": "registered", "language": "th", "confirmedBy": "portal", "note": "[ประเทศจีน] (China) marks a cross-border parcel."},
-    {"code": "F000", "wording": "คลังสินค้าได้รับคำสั่งซื้อของคุณแล้ว และกำลังอยู่ระหว่างการเตรียมจัดส่ง", "stage": "registered", "language": "th", "confirmedBy": "live"},
+    {"code": "F000", "wording": "คลังสินค้าได้รับคำสั่งซื้อของคุณแล้ว และกำลังอยู่ระหว่างการเตรียมจัดส่ง", "stage": "registered", "language": "th", "confirmedBy": "live", "template": "sender_preparing"},
     {"code": "F004", "wording": "คนขับกำลังเข้ารับพัสดุของคุณ", "stage": "registered", "language": "th", "confirmedBy": "live", "template": "awaiting_carrier_pickup"},
     {"code": "F001", "wording": "บริษัทขนส่งทำการเข้ารับพัสดุไม่สำเร็จ", "stage": "registered", "language": "th", "confirmedBy": "live", "note": "Followed by the reason after a colon. A failed pickup leaves the parcel with its seller."},
     {"code": "F098", "wording": "พัสดุถูกส่งมอบให้บริษัทขนส่งเรียบร้อยแล้ว", "stage": "accepted", "language": "th", "confirmedBy": "live", "note": "Followed by the drop-off point after a colon."},

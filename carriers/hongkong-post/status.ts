@@ -28,6 +28,11 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   ['released from customs / despatched from processing centre (inward office of exchange)', { status: 'in_transit', stage: 'in_transit' }],
   // The destination's delivering office taking the item in, before its round.
   ['arrived at delivery office', { status: 'in_transit', stage: 'in_transit' }],
+  // The destination's office of exchange and its customs, which hold the item for a while on its way in.
+  ['held at destination import office', { status: 'in_transit', stage: 'in_transit' }],
+  ['departed from destination import office', { status: 'in_transit', stage: 'in_transit' }],
+  ['presented to import customs', { status: 'in_transit', stage: 'customs' }],
+  ['held for customs inspection', { status: 'in_transit', stage: 'customs' }],
   ['delivery incomplete', { status: 'exception', stage: 'failed_attempt' }],
   ['delivered', { status: 'delivered', stage: 'delivered' }],
 ]);

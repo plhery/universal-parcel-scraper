@@ -1,10 +1,10 @@
 {
   "carrier": "go-express",
   "entries": [
-    {"wording": "loading hub line", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Loaded onto the overnight hub line where the shipment leaves a station or a hub."},
+    {"wording": "loading hub line", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Loaded onto the overnight hub line where the shipment leaves a station or a hub.", "template": "loaded_on_vehicle"},
     {"wording": "unloading hub line", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Unloaded from the hub line at a hub or at the delivering station."},
     {"wording": "loading delivery trip", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Loaded onto the courier's delivery tour."},
-    {"wording": "delivery consignee", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Delivered to the recipient. The page can list the delivery twice at the same minute; the adapter keeps it once."},
+    {"wording": "delivery consignee", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Delivered to the recipient. The page can list the delivery twice at the same minute; the adapter keeps it once.", "template": "delivered"},
     {"wording": "picked up - shipment picked up", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The English of \"Abgeholt - Sendung übernommen\": collected from the sender."},
     {"wording": "receiving station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The English of \"Eingang Station\": the shipment entered the station, in the minute the station recorded it.", "template": "arrived_facility"},
     {"wording": "Alternative delivery - Shipment delivered to a different delivery place.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "Handed over at another place than the address, beside \"delivery consignee\" in the same minute. No text says so in other languages."},

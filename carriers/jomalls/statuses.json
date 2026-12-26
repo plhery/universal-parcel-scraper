@@ -12,7 +12,7 @@
     {"wording": "Departured from SFC warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
     {"wording": "Shipment started the customs clearance process at origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "export_customs_started", "note": "Export clearance, after the departure from SFC's warehouse: a routine step before the flight, not a hold."},
     {"wording": "In transit to the international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_airport"},
-    {"wording": "Cargo have been handed over to line-haul", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26"},
+    {"wording": "Cargo have been handed over to line-haul", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "handed_to_carrier"},
     {"wording": "Arrive SFC warehouse in processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"},
     {"wording": "CHINA, Arrive at international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_origin_airport"},
     {"wording": "CHINA, Flight departure from international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_departed"},

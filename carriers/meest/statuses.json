@@ -84,7 +84,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "departed_facility"
     },
     {
       "code": "505",
@@ -246,7 +247,8 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "ready_for_pickup"
     },
     {
       "code": "1220",
@@ -684,6 +686,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "departed_origin_country"
+    },
+    {
+      "code": "404",
+      "wording": "Batch of parcels Arrived at transit hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_facility"
     }
   ]
 }

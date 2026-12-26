@@ -92,6 +92,7 @@
     {"code": "POSTED", "wording": "Seu pacote está em movimentação", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Between the courier's units; the tracker files it under POSTED or MOVEMENT.", "template": "on_the_way"},
     {"code": "POSTING", "wording": "Seu pacote está indo para o Centro de distribuição", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "On the way from the drop-off point to the platform's distribution centre, where the courier collects it.", "template": "to_processing_center"},
     {"code": "POSTING", "wording": "Seu pacote entrou no Centro de Distribuição", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "At the platform's distribution centre.", "template": "arrived_facility"},
-    {"code": "POSTING", "wording": "Pacote aguardando retirada pela transportadora", "stage": null, "language": "pt", "confirmedBy": "live", "note": "The parcel waits for the courier to collect it, not for its recipient; it keeps the stage it had."}
+    {"code": "POSTING", "wording": "Pacote aguardando retirada pela transportadora", "stage": null, "language": "pt", "confirmedBy": "live", "note": "The parcel waits for the courier to collect it, not for its recipient; it keeps the stage it had."},
+    {"code": "POSTED", "wording": "Seu pacote foi conferido pela transportadora", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "checked_by_carrier"}
   ]
 }

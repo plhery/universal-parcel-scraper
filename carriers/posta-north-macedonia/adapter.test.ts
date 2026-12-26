@@ -247,7 +247,9 @@ describe('Pošta na Severna Makedonija tracking adapter', () => {
 
 describe('Pošta na Severna Makedonija status vocabulary', () => {
   it('records every note the map knows with the stage it gives', () => {
-    for (const entry of statuses.entries as { wording: string; stage: string }[]) {
+    for (const entry of statuses.entries as { wording: string; language: string; stage: string }[]) {
+      // An aggregator's own English, which the shared rules stage.
+      if (entry.language === 'en') continue;
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     }
     expect(statusMapAnswer({ carrier: 'posta-north-macedonia', providerCode: null, description: 'pratkata e stavena vo vre}a(izlez)' }))

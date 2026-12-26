@@ -244,6 +244,10 @@
     { "code": "PAR/21", "wording": "Encaminhado para fiscalização aduaneira", "language": "pt", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
     { "code": "PAR/24", "wording": "Devolução autorizada pela Receita Federal", "language": "pt", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "returning_to_sender" },
     { "code": "PAR/25", "wording": "Faltam informações. Sua ação é necessária", "language": "pt", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "customs_documents_missing" },
-    {"code": "PAR/15", "wording": "Objeto recebido", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
+    {"code": "PAR/15", "wording": "Objeto recebido", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"wording": "Arrived at the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"},
+    {"wording": "Das Flugzeug ist am Flughafen gelandet", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_landed"},
+    {"wording": "Die Sendung wurde auf ein Flugzeug gebucht", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_booked"},
+    {"wording": "Processing at the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "at_sorting_center"}
   ]
 }

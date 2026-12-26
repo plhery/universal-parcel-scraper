@@ -41,6 +41,16 @@
     {"code": "P-9", "wording": "Shipped to …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_destination_country"},
     {"code": "P-1", "wording": "Transfer to … Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
     {"wording": "Product sorting is completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "As a tracking provider relays it.", "template": "processed_sorting_center"},
-    {"code": "P-8", "wording": "Arrived at Dubai Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
+    {"code": "P-8", "wording": "Arrived at Dubai Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"},
+    {"wording": "In transit to destination country. Flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_destination_country"},
+    {"wording": "In transit to destination country. In transit to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_airport"},
+    {"wording": "In transit to destination country. Transshipment - Transfer", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_destination_country"},
+    {"wording": "In transit to the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_airport"},
+    {"wording": "Inbound in sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center"},
+    {"wording": "Leave the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"wording": "Origin warehouse. Dispatched", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"wording": "Origin warehouse. Processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "processing_at_facility"},
+    {"wording": "Origin warehouse. Received at Origin Warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "received_by_carrier"},
+    {"wording": "Received at Origin Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"}
   ]
 }

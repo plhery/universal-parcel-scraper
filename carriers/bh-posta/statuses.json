@@ -92,13 +92,15 @@
       "wording": "Prijem pošiljke u pošti",
       "stage": "accepted",
       "language": "bs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Otprema pošiljke",
       "stage": "in_transit",
       "language": "bs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "Prispijeće pošiljke Brza pošta od Pošta Srpske",
@@ -110,7 +112,8 @@
       "wording": "Prispijeće pošiljke",
       "stage": "in_transit",
       "language": "bs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "Na dostavi",

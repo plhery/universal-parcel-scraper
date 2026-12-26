@@ -11,7 +11,7 @@
     { "code": "1600", "wording": "Incidencia en el reparto: No pudimos contactar contigo", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "template": "delivery_failed" },
     { "code": "1600", "wording": "Incidencia en el reparto: Envío programado para nuevo reparto", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "The delivery is put off to a new round, as 2400 says it." },
     { "code": "1600", "wording": "Incidencia en el reparto: Envío demorado por festivo local", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "A local holiday puts the delivery off: the new round (2400) follows by itself.", "template": "delayed" },
-    { "code": "1600", "wording": "Incidencia en el reparto: Dirección incorrecta", "language": "es", "stage": "exception", "confirmedBy": "live" },
+    { "code": "1600", "wording": "Incidencia en el reparto: Dirección incorrecta", "language": "es", "stage": "exception", "confirmedBy": "live", "template": "address_incomplete" },
     { "code": "1600", "wording": "Incidencia en el reparto: Has rechazado el envío", "language": "es", "stage": "exception", "confirmedBy": "live" },
     { "code": "1700", "wording": "Almacenado temporalmente", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "Held at the depot after a failed delivery, until a new round or a return.", "template": "on_hold" },
     { "code": "2400", "wording": "Nuevo reparto", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "A new round planned while the parcel waits at the depot; the round (1500) follows an hour or more later.", "template": "delivery_scheduled" },
@@ -22,6 +22,11 @@
     { "code": "2100", "wording": "El envío fue entregado correctamente", "language": "es", "stage": "delivered", "confirmedBy": "portal", "template": "delivered" },
     { "code": "2110", "wording": "El envío fue entregado correctamente", "language": "es", "stage": "delivered", "confirmedBy": "portal" },
     { "code": "0020", "wording": "Pendiente de depositar en Punto Collectt Express", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The sender is to leave the parcel at a point." },
-    { "code": "0030", "wording": "Depositado en Punto Collectt Express", "language": "es", "stage": "accepted", "confirmedBy": "live", "note": "The sender left the parcel at a point; a courier collects it there (0500).", "template": "dropped_off_shop" }
+    { "code": "0030", "wording": "Depositado en Punto Collectt Express", "language": "es", "stage": "accepted", "confirmedBy": "live", "note": "The sender left the parcel at a point; a courier collects it there (0500).", "template": "dropped_off_shop" },
+    { "wording": "Awaiting receipt at CTT Express", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "awaiting_delivery_company" },
+    { "wording": "Inbound in sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center" },
+    { "wording": "Left destination country/region sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_sorting_center" },
+    { "wording": "Picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "picked_up" },
+    { "wording": "Shipped", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipped" }
   ]
 }

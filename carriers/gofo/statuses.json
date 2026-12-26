@@ -298,6 +298,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered_reception"
+    },
+    {
+      "code": "206",
+      "wording": "Delivery Exception, Incorrect/Insufficient Address.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "wrong_address"
+    },
+    {
+      "code": "601",
+      "wording": "Refused by the Recipient, Hold for Instructions Requested.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "delivery_refused"
     }
   ]
 }

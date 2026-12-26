@@ -2481,7 +2481,8 @@
       "stage": "returned",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "The return delivered to the seller."
+      "note": "The return delivered to the seller.",
+      "template": "returned_to_sender"
     },
     {
       "code": "RT_LH_HO",
@@ -2490,7 +2491,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-18",
-      "note": "The way back from the departure hub after \"Airline handover problem at departure transport hub\": not transit toward the recipient."
+      "note": "The way back from the departure hub after \"Airline handover problem at departure transport hub\": not transit toward the recipient.",
+      "template": "returning_to_sender"
     },
     {
       "code": "RT_WH_HO_OUT",
@@ -2499,7 +2501,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-18",
-      "note": "The same return leaving the warehouse."
+      "note": "The same return leaving the warehouse.",
+      "template": "returning_to_sender"
     },
     {
       "code": "SC_HO_OUT_SUCCESS",
@@ -2910,7 +2913,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "The pickup point kept the parcel past its collection time: it goes back unless someone acts."
+      "note": "The pickup point kept the parcel past its collection time: it goes back unless someone acts.",
+      "template": "pickup_deadline_passed"
     },
     {
       "code": "GTMS_DEL_FAILURE",
@@ -3100,6 +3104,32 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "phone_number_wrong"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Delivery attempt unsuccessful. Recipient refused delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "delivery_refused"
+    },
+    {
+      "code": "GTMS_ORDER_INFO_UPDATE",
+      "wording": "Delivery details updated. Recipient information updated",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The recipient's details changed, which moves no parcel: it keeps the stage of the scan before it.",
+      "template": "shipment_data_updated"
+    },
+    {
+      "wording": "Regulatory Warehouse Inbound",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "customs_warehouse"
     }
   ]
 }

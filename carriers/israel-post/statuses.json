@@ -318,6 +318,33 @@
       "firstSeen": "2026-12-21",
       "note": "The item starting its export clearance, before it leaves Israel.",
       "template": "export_customs_started"
+    },
+    {
+      "code": "4",
+      "wording": "הגיע ליחידה לשם מסירתו לנמען",
+      "language": "he",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "3",
+      "wording": "מועבר להמשך מיון",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "5",
+      "wording": "נמסר ליעדו",
+      "language": "he",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "delivered"
     }
   ]
 }

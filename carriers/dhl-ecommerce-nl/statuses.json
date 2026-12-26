@@ -99,7 +99,7 @@
     {"code": "EXPECTED_RETURN_DELIVERED_AT_SHIPPER_CALCULATED", "wording": "Returned to the sender", "language": "en", "stage": "returned", "confirmedBy": "bundle", "template": "returned_to_sender"},
     {"code": "FACILITY_CHECK_IN", "wording": "Arrived at the international sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "FACILITY_CHECK_OUT", "wording": "Ready for departure from the international sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
-    {"code": "FAILED_TO_DELIVER_REDELIVER", "wording": "Delivery delayed, new delivery attempt on next delivery day", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},
+    {"code": "FAILED_TO_DELIVER_REDELIVER", "wording": "Delivery delayed, new delivery attempt on next delivery day", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "template": "delivery_failed_next_day"},
     {"code": "FORCE_MAJEURE", "wording": "Delivery interrupted, delivery date changed", "language": "en", "stage": "exception", "confirmedBy": "live"},
     {"code": "FORWARDED_TO_DIFFERENT_ADDRESS", "wording": "Will be forwarded to another address", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "FORWARD_DESTINATION", "wording": "Forwarded to the CityHub", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},

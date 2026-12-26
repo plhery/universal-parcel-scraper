@@ -930,6 +930,14 @@
       "firstSeen": "2026-12-26",
       "note": "The return's label data, before it is dropped off.",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Received at depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_facility"
     }
   ]
 }

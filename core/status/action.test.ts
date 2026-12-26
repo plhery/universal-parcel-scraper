@@ -104,6 +104,7 @@ describe('recipient actions', () => {
       'aramex documents: Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required',
       'aramex duties: The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer',
       'buffalo-ex duties: Customs VAT and duty can be paid now, please pay in time',
+      'china-post duties: 需支付税款和/或关税',
       'chronopost-ma duties: Envoi mis à disposition (envois mis à disposition, prévoir règlement taxes douanières)',
       'correios-br tax_id: Necessidade de informar CPF/CNPJ do destinatário',
       'correios-br documents: Necessidade de apresentar documentação ou complementar informação',

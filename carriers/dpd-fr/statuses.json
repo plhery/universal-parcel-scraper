@@ -689,7 +689,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "failed_to_pickup_point"
     },
     {
       "wording": "Your parcel is available in a Pickup parcelshop, and we have informed the consignee by SMS/e-mail",
@@ -1005,6 +1006,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "received_by_carrier"
+    },
+    {
+      "wording": "Le destinataire était absent lors du passage de notre livreur, nous avons déposé votre colis en point Pickup",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "failed_to_pickup_point"
+    },
+    {
+      "wording": "Your parcel is ready to be transported to the next branch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "ready_for_transport"
     }
   ]
 }

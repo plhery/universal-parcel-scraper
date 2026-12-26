@@ -1154,9 +1154,11 @@ describe('Cainiao projection', () => {
 
   it('files every recorded code under the stage statuses.json gives it', () => {
     const recorded = JSON.parse(readFileSync(path.join(folder, 'statuses.json'), 'utf8')) as {
-      entries: Array<{ code: string; wording?: string; stage?: string }>;
+      entries: Array<{ code?: string; wording?: string; stage?: string }>;
     };
     for (const entry of recorded.entries) {
+      // Without a code, the words of a line behind AliExpress, which the shared rules stage.
+      if (!entry.code) continue;
       if (!entry.stage) {
         expect(CAINIAO_NOTICE_ACTIONS.has(entry.code), entry.code).toBe(true);
         expect(statusMapAnswer({ carrier: 'aliexpress', providerCode: entry.code, description: entry.wording ?? '' }).kind, entry.code).toBe('intentional_gap');

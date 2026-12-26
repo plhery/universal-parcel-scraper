@@ -77,6 +77,31 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "processing_at_facility"
+    },
+    {
+      "wording": "Parcel on its way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Parcel picked up by DPD driver",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "picked_up"
+    },
+    {
+      "code": "SPX",
+      "wording": "Your parcel is on our premises, it will soon be on its way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_facility"
     }
   ]
 }

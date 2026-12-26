@@ -19,6 +19,7 @@
     { "wording": "ENTREGADO", "language": "es", "stage": "delivered", "confirmedBy": "live" },
     {"wording": "CADUCADO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "TIPSA's own record closing a round that ended without a result: written by its system between two rounds, no word of the recipient."},
     {"wording": "LECTURA EN AGENCIA DESTINO …", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
-    {"wording": "LECTURA EN HUB …", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "at_sorting_center"}
+    {"wording": "LECTURA EN HUB …", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "at_sorting_center"},
+    {"wording": "DEVUELTO", "language": "es", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "returned_to_sender"}
   ]
 }

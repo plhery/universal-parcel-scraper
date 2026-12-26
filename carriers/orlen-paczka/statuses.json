@@ -434,6 +434,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "arrived_sorting_center"
+    },
+    {
+      "code": "653",
+      "wording": "Twoja paczka znajduje się w sortowni <town>",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "at_sorting_center"
     }
   ]
 }

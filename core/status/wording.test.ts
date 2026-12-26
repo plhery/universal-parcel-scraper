@@ -1973,6 +1973,9 @@ it.each([
   ['DELIVERED_TO_LOCKER', 'ready_for_pickup'], ['DELIVERED_AT_ACCESSPOINT', 'ready_for_pickup'],
   ['We have delivered the shipment to the pick-up point', 'ready_for_pickup'],
   ['Parcel was delivered by courier to pickup point.', 'ready_for_pickup'], ['Spedizione consegnata al parcel shop', 'ready_for_pickup'],
+  ['Spedizione consegnata al parcel box', 'ready_for_pickup'], ['Spedizione consegnata al parcel box e ritirata dal destinatario', 'delivered'],
+  ['Envío entregado en el ParcelBox', 'ready_for_pickup'], ['A encomenda foi entregue numa Parcel Box.', 'ready_for_pickup'],
+  ['Volume entregue ao destinatário em ParcelShop.', 'delivered'],
   ['Das Paket wurde im GLS PaketShop zugestellt (siehe PaketShop-Anzeige).', 'ready_for_pickup'],
   ['ENTREGADO EN PUNTO CONCERTADO', 'ready_for_pickup'], ['Entregue em ponto de conveniência', 'ready_for_pickup'],
   // A delivery that did not happen, or has not yet.

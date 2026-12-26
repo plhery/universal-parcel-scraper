@@ -33,7 +33,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "The round did not deliver and the recipient asked for another day; GOFO's English copy of the same scan reads it as a failed delivery."
+      "note": "The round did not deliver and the recipient asked for another day; GOFO's English copy of the same scan reads it as a failed delivery.",
+      "template": "delivery_day_change_requested"
     },
     {
       "code": "208",
@@ -193,6 +194,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "contact_details_wrong"
+    },
+    {
+      "code": "204",
+      "wording": "Votre colis a été renvoyé au centre de tri",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "returned_to_depot"
     }
   ]
 }

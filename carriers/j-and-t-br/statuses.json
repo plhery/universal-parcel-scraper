@@ -401,6 +401,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "returning_to_sender"
+    },
+    {
+      "code": "110",
+      "wording": "Pedidos problemáticos na entrega",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "delivery_problem"
     }
   ]
 }

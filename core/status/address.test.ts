@@ -76,6 +76,7 @@ describe('wrong addresses', () => {
       "Consegna non andata a buon fine perché l'indirizzo del destinatario risulta errato o incompleto. Contatta assistenza",
       "Couldn't deliver your parcel due to incorrect address",
       'Delivery Exception, Incorrect/Insufficient Address',
+      'Delivery Exception, Incorrect/Insufficient Address.',
       'Delivery Failed - Address Could Not Be Located.',
       'Delivery Failed - Incorrect Address.',
       'Delivery Failed: Recipient address unknown/incorrect',

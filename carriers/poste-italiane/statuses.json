@@ -2,7 +2,7 @@
   "carrier": "poste-italiane",
   "entries": [
     { "wording": "la spedizione è stata presa in carico presso il Punto Poste", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "Prefix match, checked before the shorter prefix: a drop-off at a Punto Poste. After a pickup notice the adapter reads it as an exception: the courier taking back a parcel left uncollected there.", "template": "dropped_off_shop" },
-    { "wording": "la spedizione è stata presa in carico da un nostro operatore…", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-02", "note": "Prefix match, checked before the shorter prefix: taken in at a post office counter or from the sender's home." },
+    { "wording": "la spedizione è stata presa in carico da un nostro operatore…", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-02", "note": "Prefix match, checked before the shorter prefix: taken in at a post office counter or from the sender's home.", "template": "received_by_carrier" },
     { "wording": "la spedizione è stata presa in carico…", "language": "it", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Prefix match, after the Punto Poste and operator prefixes: the bare line names no intake." },
     { "wording": "da un nostro operatore presso…", "language": "it", "stage": "accepted", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "Prefix match: the operator's intake on its own line." },
     { "wording": "Presa in carico da un nostro operatore…", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-25", "note": "Prefix match: registered mail's intake, the box 2 fragment after the official page's label for that box. On an S10 number issued abroad it is the receipt from the sending post, which the adapter reads as transit." },
@@ -62,6 +62,7 @@
     { "wording": "la spedizione è stata presa in carico da un nostro operatore presso l'Ufficio Postale", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier" },
     { "wording": "la spedizione è stata presa in carico da un nostro operatore presso il domicilio del mittente", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up" },
     { "wording": "la spedizione è stata presa in carico presso il Punto Poste-Locker", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_locker" },
-    {"wording": "la spedizione è in transito presso il Centro di lavorazione Internazionale", "stage": "in_transit", "language": "it", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"}
+    {"wording": "la spedizione è in transito presso il Centro di lavorazione Internazionale", "stage": "in_transit", "language": "it", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
+    {"wording": "Scanned to vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "loaded_on_vehicle"}
   ]
 }

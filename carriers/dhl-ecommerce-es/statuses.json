@@ -46,6 +46,7 @@
     {"code": "ZZZ", "wording": "In transit in …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"},
     {"wording": "Your shipment will be delivered by our logistics partner CTT. You can check the delivery status here…", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"wording": "Picked up <town>", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "picked_up"},
-    {"wording": "Departed from <town>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"}
+    {"wording": "Departed from <town>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
+    {"wording": "Der Empfänger hat Änderungen in der Zustellung beauftragt", "language": "de", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivery_preference_set"}
   ]
 }

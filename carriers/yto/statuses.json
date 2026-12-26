@@ -274,12 +274,14 @@
     },
     {
       "wording": "已收入",
+      "english": "Received at a sorting centre",
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
       "note": "An overseas centre receiving a YTO Global waybill, sent without a label and written after the centre's name; stored as \"Received at a sorting centre\".",
-      "code": "DEBUS"
+      "code": "DEBUS",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "派送扫描",

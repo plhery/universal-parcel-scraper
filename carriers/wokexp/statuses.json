@@ -1,7 +1,7 @@
 {
   "carrier": "wokexp",
   "entries": [
-    {"wording": "Shipment received and processed at original facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The warehouse's receipt in China, written once by the line and once by the warehouse (`ARRIVAL`)."},
+    {"wording": "Shipment received and processed at original facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The warehouse's receipt in China, written once by the line and once by the warehouse (`ARRIVAL`).", "template": "received_by_carrier"},
     {"wording": "shipment packed and ready for outbond", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Packed in China for the line; the tracker writes outbound as outbond."},
     {"wording": "Departure from the original facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "In China."},
     {"wording": "Export customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance in China."},
@@ -16,7 +16,7 @@
     {"wording": "Consegnata, la spedizione è stata consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live", "note": "Poste Italiane's delivery, copied, placed at its delivery office."},
     {"wording": "Arrive in the next hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "The electronic information of the goods has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The order's data, before the line has the parcel."},
-    {"wording": "Shipment arrived at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A facility in China, an hour after the warehouse's receipt."},
+    {"wording": "Shipment arrived at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A facility in China, an hour after the warehouse's receipt.", "template": "arrived_facility"},
     {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same facility sends the parcel on."},
     {"wording": "Shipment in transit-To the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Handed to the airline in China."},
     {"wording": "Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The flight leaves China."},

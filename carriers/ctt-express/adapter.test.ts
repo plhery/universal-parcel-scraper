@@ -36,7 +36,8 @@ describe('CTT Express direct tracking', () => {
     expect(result.events?.[3]).toMatchObject({ description: 'Incidencia en el reparto (Destinatario ausente)', provider_code: '1600' });
     expect(result.receiver_address).toBe('CALLE EJEMPLO 1, Destination Example');
     expect(result.receiver_name).toBeUndefined();
-    for (const row of statuses.entries) expect(classifyCttExpressStatus(row.code, '', row.wording)?.stage, row.wording).toBe(row.stage);
+    // CTT Express's own scans carry a code; the entries without one are a provider's words, which the shared rules stage.
+    for (const row of statuses.entries) if (row.code) expect(classifyCttExpressStatus(row.code, '', row.wording)?.stage, row.wording).toBe(row.stage);
     expect(classifyCttExpressStatus('constructor')).toBeUndefined();
   });
 

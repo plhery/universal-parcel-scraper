@@ -525,7 +525,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A driver collecting the parcel from a pickup point, on its way."
+      "note": "A driver collecting the parcel from a pickup point, on its way.",
+      "template": "collected_from_shop"
     },
     {
       "wording": "Out for delivery. (Return to sender)",
@@ -1136,6 +1137,41 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "wrong_address"
+    },
+    {
+      "wording": "Durch Versender an Pickup Paketshop übergeben",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "dropped_off_shop"
+    },
+    {
+      "code": "DLW",
+      "wording": "Your parcel is at our delivery depot, it will soon be on its way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "SPX",
+      "wording": "Your parcel is on our premises, it will soon be on its way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "HUO",
+      "wording": "Your parcel left our hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "departed_facility"
     }
   ]
 }

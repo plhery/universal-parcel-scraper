@@ -2350,6 +2350,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "received_by_carrier"
+    },
+    {
+      "wording": "The shipment has arrived in the destination country and is being processed by the receiving postal operator.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "The shipment has been processed and has left the OPC",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "The shipment was registered electronically",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "shipment_info_received"
     }
   ]
 }
