@@ -12,7 +12,7 @@ import { parseHualeiTrack } from '../gzyl/hualei.js';
 import { adapter, FsqhTracker } from './adapter.js';
 import carrier from './carrier.json' with { type: 'json' };
 import { FSQH, FSQH_ORIGIN } from './parser.js';
-import { fsqhEnglish, fsqhStage, statusMap } from './status.js';
+import { fsqhEnglish, fsqhStage, isFsqhNotice, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // The synthetic sample in numbers.json, which `track.json` answers; `gb-line.json` answers another made-up number.
@@ -354,11 +354,20 @@ describe('Foshan Qianhe tracking adapter', () => {
   it('reads the Chinese rows of the line to Britain in English, the booked flight with its day', () => {
     const read = (wording: string) => [fsqhStage(null, normalizeStatusWording(wording)), fsqhEnglish(null, normalizeStatusWording(wording))];
     expect(read('Shipment Announced')[0]).toBe('registered');
-    for (const day of ['2026-12-11', '2027-1-3']) {
-      expect(read(`预计安排${day} 航班`)).toEqual(['in_transit', `Booked on the flight of ${day}`]);
+    // The booked flight is a forecast, in whatever layout its day is typed: it keeps the stage of the scan before it.
+    for (const day of ['2026-12-11', '2027-1-3', '1.3', '1/3']) {
+      for (const row of [`预计安排${day} 航班`, `预计安排${day}航班`, `预计配载${day}航班`]) {
+        expect(read(row), row).toEqual([undefined, `Booked on the flight of ${day}`]);
+        expect(isFsqhNotice(normalizeStatusWording(row)), row).toBe(true);
+      }
     }
-    expect(read('预计安排2026-12-11航班')).toEqual(['in_transit', 'Booked on the flight of 2026-12-11']);
-    expect(read('预计配载2月28日航班')).toEqual(['in_transit', 'Booked on the flight of 2-28']);
+    expect(read('预计配载2月28日航班')).toEqual([undefined, 'Booked on the flight of 2-28']);
+    // Beside a step, the day stands in any layout too.
+    for (const day of ['1-3', '1/3', '1.3', '1月3日']) {
+      expect(read(`航班起飞，预计航班落地时间(${day})`), day).toEqual(['in_transit', `Flight departed, expected to land on ${day}`]);
+      expect(read(`通关放行，预计到港时间：${day}；Customs clearance, estimated arrival time：${day}`)[0], day).toBe('in_transit');
+      expect(read(`已到港，安排航司提货中，预计配载航班：${day}；Arrived HK，flight schedule:${day}`)[0], day).toBe('in_transit');
+    }
     expect(read('航班启运')).toEqual(['in_transit', 'Flight departed']);
     expect(read('航班抵达，清关中')).toEqual(['customs', 'Flight arrived, customs clearance in progress']);
     expect(read('清关完成，待交仓')).toEqual(['in_transit', 'Customs clearance completed, awaiting handover to the warehouse']);

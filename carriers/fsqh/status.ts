@@ -1,5 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import { englishHalf, englishHalves, statusWordings } from '../../core/status/english.js';
+import { TYPED_DAY } from '../../core/status/forecast.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -10,11 +11,10 @@ const WORDINGS = statusWordings([...englishHalves(statuses.entries), ...statuses
 // full-width brackets, each listed apart.
 const AIRPORT = /^(arrived at us )[a-z]{2} .{1,80}( airport)$/;
 const WAREHOUSE = /^(your item arrived at us )[a-z]{2} .{1,80}( warehouse)$/;
-const FLIGHT = /^(航班起飞，预计航班落地时间)(?:\((\d{1,2}\.\d{1,2})\)|（(\d{1,2}\.\d{1,2})）)$/;
-// The line to Britain books the parcel on a flight by its day: "预计安排2026-12-11 航班".
-const PLANNED = /^预计安排((?:\d{4}-)?\d{1,2}-\d{1,2}) ?航班$/;
-// Another line names it as month and day: "预计配载2月28日航班".
-const LOADED = /^预计配载(\d{1,2})月(\d{1,2})日 ?航班$/;
+const FLIGHT = new RegExp(String.raw`^(航班起飞，预计航班落地时间)(?:\((${TYPED_DAY})\)|（(${TYPED_DAY})）)$`);
+// The line to Britain books the parcel on a flight by its day, "预计安排2026-12-11 航班", and another line as month and day,
+// "预计配载2月28日航班". Their staff type the day, so any layout of it reads the same.
+const PLANNED = new RegExp(String.raw`^(预计安排|预计配载)(${TYPED_DAY}) ?航班$`);
 // The air agent's English flight rows name their day too: "Flight ETD Nov 24.", "The flight has departed Nov 24.", or with
 // a question mark after the month, as Lingdong's copies of them show ("Flight ETD Dec? 10.").
 const FLIGHT_DAY = /^(flight et[ad]|the flight has departed) [a-z]{3,9}[.?？]? ?\d{1,2}\.?$/;
@@ -35,7 +35,7 @@ const GOFO_DELIVERY = /^(delivered by [a-z][a-z ]{1,40})(?:, pin: .+|\.)$/;
 
 // The bilingual rows of the line through Hong Kong name the days of its plan, "2026-11-29" or "12-2":
 // "已到港，安排航司提货中，预计配载航班：12-2；Arrived HK，flight schedule:12-2".
-const PLAN_DAY = /(?<![\d-])(?:\d{4}-)?\d{1,2}-\d{1,2}(?![\d-])/g;
+const PLAN_DAY = new RegExp(String.raw`(?<![\d./-])${TYPED_DAY}(?![\d./-])`, 'g');
 
 // A US partner's order opens with its town in brackets: "[…] Shipping Order Created.".
 const TOWN = /^\[[^\]]{1,60}\](?= shipping order created\.$)/;
@@ -45,7 +45,7 @@ const listed = (key: string): boolean => WORDINGS.stage(key) !== undefined || WO
 export const fsqhKey = (wording: string): string => {
   const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2')
     .replace(FLIGHT, (_row, flight: string, halfWidth?: string) => (halfWidth ? `${flight}(…)` : `${flight}（…）`)).replace(FLIGHT_DAY, '$1 …')
-    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(PLANNED, '预计安排… 航班').replace(LOADED, '预计配载…航班').replace(FACILITY, '$1 …').replace(TOWN, '[…]').replace(USPS_SENTENCE, '$1')
+    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(PLANNED, (_row, booked: string) => `${booked}…${booked === '预计安排' ? ' ' : ''}航班`).replace(FACILITY, '$1 …').replace(TOWN, '[…]').replace(USPS_SENTENCE, '$1')
     .replace(GOFO_DELIVERY, '$1, pin: …');
   if (listed(key)) return key;
   const planned = key.replace(PLAN_DAY, '…');
@@ -62,8 +62,7 @@ export function fsqhEnglish(_code: string | null, wording: string, shown: string
   const flight = FLIGHT.exec(wording);
   const day = flight?.[2] ?? flight?.[3];
   if (day) return `Flight departed, expected to land on ${day}`;
-  const loaded = LOADED.exec(wording);
-  const planned = loaded ? `${loaded[1]}-${loaded[2]}` : PLANNED.exec(wording)?.[1];
+  const planned = PLANNED.exec(wording)?.[2]?.replace(/[年月]/g, '-').replace('日', '');
   return planned ? `Booked on the flight of ${planned}` : WORDINGS.english(fsqhKey(wording)) ?? englishHalf(shown);
 }
 
