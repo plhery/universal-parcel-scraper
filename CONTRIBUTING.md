@@ -75,6 +75,11 @@ browser both find it dead or sent to another site; one behind a bot wall is aske
 failed Mondays in a row. The Mondays' look at the carriers' front doors also reads the start of a
 page: a server's error page or a stranger's page on a lapsed domain fails, whatever its HTTP status.
 
+Mondays also open each tracking page in each language of `portal.languages`, and once a month
+[carrier-phone-links.yml](.github/workflows/carrier-phone-links.yml) opens one tracking page of each
+carrier at phone size, at night and without a second try. The issue lists what fails there, and
+nothing more: no comment, and the run stays green.
+
 The issue is the list of what is left to do; the run's colour says whether something calls for
 someone today. It is red the day a check starts to need a look, again when a check has waited a week
 for one, and whenever a job broke. It is green while the issue's checks were all asked about in the

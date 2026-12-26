@@ -266,9 +266,43 @@ jobs:
           echo "status=$status" >>"$GITHUB_OUTPUT"
           if [ "$GITHUB_REF" != refs/heads/main ]; then exit "$status"; fi
 
+  page-links:
+    name: Carrier links in the reader's language
+    # The same tracking pages as each language of a carrier's catalog entry
+    # opens them. A weekly look, listed in the issue and nothing more: whatever
+    # happens here leaves the run green.
+    needs: gate
+    if: ${{ needs.gate.outputs.run == 'true' && needs.gate.outputs.weekly == 'true' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      failures: ${{ steps.languages.outputs.failures }}
+      status: ${{ steps.languages.outputs.status }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - name: Open each tracking page in each of its languages
+        id: languages
+        env:
+          CANARY_SUMMARY_TITLE: Carrier links in the reader's language
+        # No retry: the issue asks for a look at a page that fails two weeks
+        # in a row.
+        run: |
+          # The report job judges the run from the canary issue's record.
+          status=0
+          npm run test:page-links -- -t 'carrier links in another language' --maxConcurrency 6 || status=$?
+          echo "status=$status" >>"$GITHUB_OUTPUT"
+
   report:
     name: Track failures in an issue
-    needs: [gate, probe, adapters, tracking-links, search-pages, help-pages]
+    needs: [gate, probe, adapters, tracking-links, search-pages, help-pages, page-links]
     # A skipped slot says nothing about carrier health.
     if: ${{ always() && github.ref == 'refs/heads/main' && needs.gate.outputs.run == 'true' }}
     runs-on: ubuntu-latest

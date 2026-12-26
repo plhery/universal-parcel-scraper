@@ -15,17 +15,20 @@ const READS = 6;
 interface Check extends PageLink { name: string; carrier: CarrierId; phone?: boolean }
 
 /**
- * What the other link checks leave out: the tracking page in each language the catalog names besides English, every
- * tracking link on a phone, and help pages that now open their site's front page.
+ * What the other link checks leave out: the tracking page in each language the catalog names besides English, one
+ * tracking link of each carrier on a phone, and help pages that now open their site's front page. The carrier-canary
+ * workflow opens the languages weekly and carrier-phone-links the phone pages monthly, each by its group's title.
  */
 const checks: Check[] = [];
+const phoned = new Set<CarrierId>();
 for (const { carrier, provider, number, forwarding, route } of trackingLinkCases) {
   const [link] = parcelTrackingLinks({ carrier, trackingNumber: number, trackingProvider: provider });
   if (!link) continue;
   const name = carrier + (provider ? '/' + provider : '');
   const carried = forwarding === undefined ? number : undefined;
   const english = localizedCarrierUrl(carrier, link.url, 'en');
-  checks.push({ name: `${name} on a phone`, carrier, url: english, number: carried, tracker: route, phone: true });
+  if (!phoned.has(carrier)) checks.push({ name, carrier, url: english, number: carried, tracker: route, phone: true });
+  phoned.add(carrier);
   if (provider || uncheckedPageLanguages[carrier] || !('pageLanguages' in CARRIER_CATALOG[carrier])) continue;
   for (const locale of ['de', 'fr', 'it', 'es', 'pt', 'pl']) {
     const url = localizedCarrierUrl(carrier, link.url, locale);
@@ -41,14 +44,20 @@ const REASONS: Partial<Record<PageLinkVerdict, string>> = {
   missing: 'opens a missing page', moved: 'leads to another site', gone: 'has a host that no longer resolves', down: 'got no answer',
 };
 
-describe('carrier links as a reader opens them', () => {
+const groups: [title: string, checks: Check[]][] = [
+  ['carrier links in another language', checks.filter(check => check.locale)],
+  ['carrier links on a phone', checks.filter(check => check.phone)],
+  ['carrier help pages that open the front page', checks.filter(check => !check.locale && !check.phone)],
+];
+
+describe.each(groups)('%s', (_title, group) => {
   let browser: Browser;
   beforeAll(async () => {
     browser = await chromium.launch({ executablePath: process.env.TRACKING_CHROMIUM_PATH || chromium.executablePath(), headless: true });
   });
   afterAll(async () => { await browser?.close(); });
 
-  it.for(checks)('$name', { timeout: 2 * REQUEST_TIMEOUT_MS + READS * 5000, concurrent: true }, async (check, context) => {
+  it.for(group)('$name', { timeout: 2 * REQUEST_TIMEOUT_MS + READS * 5000, concurrent: true }, async (check, context) => {
     const system = check.phone ? 'Linux; Android 10; K' : process.platform === 'darwin' ? 'Macintosh; Intel Mac OS X 10_15_7' : 'X11; Linux x86_64';
     const session = await browser.newContext({
       locale: check.locale ?? 'en-US',
@@ -95,7 +104,7 @@ describe('carrier links as a reader opens them', () => {
     if (verdict === 'blocked') context.skip('Carrier bot protection: the page remains unverified');
     if (verdict === 'answers') return;
     // The weekly check of the help pages reports the other faults.
-    if (check.name.endsWith(' help page') && !('url' in seen && landedHome(check.url, seen.url))) return;
+    if (!check.phone && !check.locale && !('url' in seen && landedHome(check.url, seen.url))) return;
     throw new Error(`The link ${REASONS[verdict] ?? verdict} (${'error' in seen ? seen.error : `HTTP ${seen.status} at ${new URL(seen.url).origin}${new URL(seen.url).pathname}`})`);
   });
 });

@@ -21,8 +21,9 @@ import { pathToFileURL } from 'node:url';
 // the run's colour says whether something calls for someone today: a check that
 // started to need a look, one nobody dealt with for a week, or a job that broke.
 // With thousands of checks some always wait for a look, and a run that stays red
-// for them hid a job that ran out of time twelve days in a row. Runs in the
-// report job with no dependencies installed.
+// for them hid a job that ran out of time twelve days in a row. The quiet jobs
+// below are only listed: whoever works through the issue finds them there. Runs
+// in the report job with no dependencies installed.
 
 /** Canary jobs, by their key in the workflow, with their names. */
 export const JOBS = {
@@ -31,21 +32,28 @@ export const JOBS = {
   'tracking-links': 'Rendered UI tracking links',
   'search-pages': 'Carrier search pages at phone size',
   'help-pages': 'Carrier help pages',
+  'page-links': 'Carrier links in the reader\'s language',
+  'phone-links': 'Carrier links on a phone',
 };
+/**
+ * Jobs whose failures only stand in the issue's body: they send no comment, neither open nor hold open the issue, and never
+ * turn a run red. A page in the wrong language or cramped on a phone can wait for the next look at the list.
+ */
+export const QUIET = new Set(['page-links', 'phone-links']);
 export const TITLE = 'Daily carrier canary failures';
 /** A carrier down this many days is asked about: keep checking it or not. */
 export const LONG_DOWN_DAYS = 14;
 /** Days in a row a daily check fails before it needs a look: over half of those that fail two days pass on the third. */
-const LOOK_DAYS = { default: 3, probe: 2, 'search-pages': 2, 'help-pages': 2 };
+const LOOK_DAYS = { default: 3, probe: 2, 'search-pages': 2, 'help-pages': 2, 'page-links': 2, 'phone-links': 1 };
 /** A check that waits this many days for its look turns the run red again. */
 export const OVERDUE_DAYS = 7;
-// A help page is checked once a week, so two runs in a row without an answer ask too.
-const LONG_DOWN = { 'help-pages': 7 };
+// Help pages and languages are checked once a week and phone pages once a month, so two runs in a row without an answer ask too.
+const LONG_DOWN = { 'help-pages': 7, 'page-links': 7, 'phone-links': 28 };
 // More failures than this in one job is the runner's network, not the carriers.
 // Thousands of tracking links, search pages and help pages always count more
 // broken pages than the adapters count failing lookups. Quarantined checks fail
 // every day, so they do not count.
-const MASS_FAILURE = { default: 80, 'tracking-links': 250, 'search-pages': 250, 'help-pages': 250 };
+const MASS_FAILURE = { default: 80, 'tracking-links': 250, 'search-pages': 250, 'help-pages': 250, 'phone-links': 250 };
 // GitHub refuses an issue body over 65,536 characters.
 const BODY_LIMIT = 65_000;
 const STATE = /<!-- canary-state\n([\s\S]*?)\n-->/;
@@ -123,7 +131,9 @@ export function nextState(previous, needs, today, timedOut = new Set(), quaranti
     const failures = parseFailures(outputs?.failures);
     const counted = failures.filter(({ check }) => !quarantine[job]?.[check] && !region[job]?.[check]).length;
     // On main a job's checks leave it green, and the exit status of its checks says whether they failed.
-    const failed = result === 'failure' || (outputs?.status ?? '0') !== '0';
+    // A quiet job may fail without failing its run, so it counts as done only when it left that status.
+    const status = outputs?.status || (QUIET.has(job) && result === 'success' ? 'none' : '0');
+    const failed = result === 'failure' || status !== '0';
     let jobFailure;
     if (result === 'cancelled' && timedOut.has(job)) jobFailure = 'Ran out of time before reporting checks; see the run log.';
     else if (failed && !failures.length) jobFailure = 'Failed before reporting checks; see the run log.';
@@ -192,8 +202,8 @@ export function sections(state, today, quarantine = {}, region = {}) {
 }
 
 const HEADINGS = {
-  look: ['Needs a look', 'Failed three days in a row, or in two weekly runs in a row, on a page or service that answers: the carrier changed something, or the code did.'],
-  longDown: ['Carrier down for two weeks', `No answer, or server errors, for ${LONG_DOWN_DAYS} days or more, or in two weekly runs in a row for a help page: decide whether to keep checking it, or linking it.`],
+  look: ['Needs a look', 'Failed three days in a row, in two weekly runs in a row or in the monthly one, on a page or service that answers: the carrier changed something, or the code did.'],
+  longDown: ['Carrier down for two weeks', `No answer, or server errors, for ${LONG_DOWN_DAYS} days or more, or in two runs in a row for a help page, a language or a phone page: decide whether to keep checking it, or linking it.`],
   down: ['Carrier down', 'No answer, or server errors, for less than two weeks so far.'],
   recent: ['Failed lately', 'Failed on one or two days so far, or in one weekly run: most of these pass again by themselves.'],
   region: ['No answer from the runner only', 'No answer from GitHub\'s runners, while the page answers elsewhere, as scripts/canary-region.json lists: still checked, they need no look.'],
@@ -208,7 +218,7 @@ const HEADINGS = {
  */
 export function verdict(state, today, quarantine = {}, region = {}) {
   const { look, longDown, down, recent } = sections(state, today, quarantine, region);
-  const run = [...look, ...longDown, ...down, ...recent].filter(item => item.last === today);
+  const run = [...look, ...longDown, ...down, ...recent].filter(item => item.last === today && !QUIET.has(item.job));
   const lists = Object.entries(state.asked).filter(([key]) => key.startsWith(`${LISTS}\n`))
     .map(([key, asked]) => ({ key, job: LISTS, check: 'The set-aside checks', asked, last: today }));
   run.push(...lists);
@@ -319,7 +329,7 @@ export function plan({ issue, needs, today, runUrl, timedOut, quarantine = {}, r
   state.asked = Object.fromEntries([...look.map(({ key }) => key), ...longDown.map(({ key }) => key), ...lists ? [lists] : []]
     .map(key => [key, known[key] ?? today]));
   const groups = sections(state, today, quarantine, region);
-  const actionable = [...groups.look, ...groups.longDown];
+  const actionable = [...groups.look, ...groups.longDown].filter(item => !QUIET.has(item.job));
   const fresh = actionable.filter(item => !known[item.key]);
   const listsFresh = lists && !known[lists];
   const waits = actionable.length || lists;

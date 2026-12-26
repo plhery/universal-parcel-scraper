@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
-import { JOBS, carrierDown, clearedQuarantine, countLine, main, nextState, parseFailures, plan as planRun, readLookAgain, readQuarantine, readState, renderBody, sections, tally, verdict } from './canary-issue.mjs';
+import { JOBS, QUIET, carrierDown, clearedQuarantine, countLine, main, nextState, parseFailures, plan as planRun, readLookAgain, readQuarantine, readState, renderBody, sections, tally, verdict } from './canary-issue.mjs';
 
 const runUrl = 'https://github.com/example/carriers/actions/runs/100';
 const link = check => `UI tracking links (rendered public pages) > ${check} opens a tracking page`;
@@ -352,6 +353,62 @@ test('is red every day a job breaks', () => {
     body = actions[0].body;
     assert.deepEqual(verdict(state, today).red.map(item => [item.job, item.check]), [['tracking-links', 'The job']]);
   }
+});
+
+test('only lists the failures of a quiet job: no comment, no red run, no issue opened or held open for them', () => {
+  const language = 'carrier links in another language > seur in fr';
+  const wrong = 'Error: The link opens in another language (HTTP 200 at https://example.com/en/track)';
+  const failed = failures => ({ result: 'success', outputs: { status: '1', failures: lines(failures) } });
+  let body = '';
+  const run = (state, today, needs) => {
+    const planned = planRun({ issue: { number: '12', state, body }, needs, today, runUrl });
+    body = planned.actions[0].body;
+    notRed(verdict(planned.state, today));
+    assert.deepEqual(verdict(planned.state, today).waiting, []);
+    return planned.actions.map(action => action.type);
+  };
+  const languages = () => needsWith({ 'page-links': failed([[language, wrong]]) });
+  assert.deepEqual(run('CLOSED', '2027-01-04', languages()), ['edit']);
+  assert.match(body, /Failed lately/);
+  assert.deepEqual(run('CLOSED', '2027-01-11', languages()), ['edit']);
+  assert.match(body, /### Needs a look[\s\S]*seur in fr/);
+  assert.deepEqual(run('OPEN', '2027-01-18', languages()), ['edit', 'close']);
+  // A phone page is opened once a month, by a workflow of its own: one failure asks for a look, and the others' record stays.
+  const phone = 'carrier links on a phone > ups';
+  assert.deepEqual(run('OPEN', '2027-02-01', { 'phone-links': failed([[phone, wrong]]) }), ['edit', 'close']);
+  assert.match(body, /### Needs a look[\s\S]*seur in fr[\s\S]*on a phone > ups/);
+  // The day another check asks for a look, the comment names that one alone.
+  for (const today of ['2027-02-02', '2027-02-03']) run('OPEN', today, linksFailing([link('seur'), changed]));
+  const { state, actions } = planRun({ issue: { number: '12', state: 'OPEN', body }, needs: linksFailing([link('seur'), changed]), today: '2027-02-04', runUrl });
+  assert.deepEqual(actions.map(action => action.type), ['edit', 'comment']);
+  assert.doesNotMatch(actions[1].body, /carrier links/);
+  assert.deepEqual(verdict(state, '2027-02-04').red.map(item => item.job), ['tracking-links']);
+});
+
+test('lists a quiet job that broke before it left a status, whatever its result says, without turning the run red', () => {
+  for (const job of QUIET) {
+    for (const broken of [{ result: 'success' }, { result: 'success', outputs: {} }, { result: 'success', outputs: { status: '' } }, { result: 'failure', outputs: {} }]) {
+      const state = nextState(empty, needsWith({ [job]: broken }), '2027-01-04');
+      assert.deepEqual(Object.keys(state.checks[job]), ['The job']);
+      notRed(verdict(state, '2027-01-04'));
+    }
+    assert.deepEqual(nextState(empty, needsWith({ [job]: { result: 'success', outputs: { status: '0' } } }), '2027-01-04').checks, {});
+    assert.deepEqual(nextState(empty, needsWith({ [job]: { result: 'skipped', outputs: {} } }), '2027-01-04').checks, {});
+  }
+});
+
+test('names each job as its workflow does, and hands every one of them to the issue', () => {
+  const workflow = name => fs.readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
+  const daily = workflow('carrier-canary');
+  const monthly = workflow('carrier-phone-links');
+  for (const [job, name] of Object.entries(JOBS)) {
+    const file = job === 'phone-links' ? monthly : daily;
+    assert.ok(file.includes(`\n  ${job}:\n    name: ${name}\n`), job);
+    assert.equal(new RegExp(`\\n {2}${job}:\\n(?: {4}.*\\n)*? {4}continue-on-error: true\\n`).test(file), QUIET.has(job), job);
+  }
+  assert.deepEqual(/\n {4}needs: \[gate, ([^\]]+)\]/.exec(daily)[1].split(', '), Object.keys(JOBS).filter(job => job !== 'phone-links'));
+  assert.match(monthly, /\n {2}report:[\s\S]*\n {4}needs: phone-links\n/);
+  assert.doesNotMatch(monthly, /--retry/);
 });
 
 test('takes what an older record had asked about as known since its last failure', () => {

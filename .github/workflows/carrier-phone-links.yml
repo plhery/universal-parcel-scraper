@@ -1,0 +1,95 @@
+name: Carrier links on a phone
+
+on:
+  schedule:
+    # Once a month, at night in Europe, where most of these carriers are.
+    # GitHub starts scheduled runs hours late, so the slot is in the evening
+    # and a start before 22:00 UTC waits for it.
+    - cron: '17 18 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  night:
+    name: Wait for the night
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Wait until 22:00 UTC
+        run: |
+          left=$(( $(date -u -d '22:00' +%s) - $(date -u +%s) ))
+          if [ "$left" -gt 0 ] && [ "$left" -lt 14000 ]; then sleep "$left"; fi
+
+  phone-links:
+    name: Carrier links on a phone
+    needs: night
+    # One page of each carrier, once: no retry and no second look. The issue
+    # lists what fails and nothing more, so whatever happens here leaves the
+    # run green.
+    if: ${{ always() }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      failures: ${{ steps.phone.outputs.failures }}
+      status: ${{ steps.phone.outputs.status }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - name: Open one tracking page of each carrier at phone size
+        id: phone
+        env:
+          CANARY_SUMMARY_TITLE: Carrier links on a phone
+        run: |
+          # The report job judges the run from the canary issue's record.
+          status=0
+          npm run test:page-links -- -t 'carrier links on a phone' --maxConcurrency 6 || status=$?
+          echo "status=$status" >>"$GITHUB_OUTPUT"
+
+  report:
+    name: Track failures in an issue
+    needs: phone-links
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The daily canary writes to the same issue.
+    concurrency:
+      group: carrier-canaries
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      issues: write
+    steps:
+      # The script and its lists alone: it has no dependencies.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            scripts/canary-issue.mjs
+            scripts/canary-quarantine.json
+            scripts/canary-region.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 26
+      # Only this job's checks change in the issue: the script keeps the record
+      # of every job the run does not hold.
+      - name: Update the canary issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEEDS: ${{ toJSON(needs) }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/canary-issue.mjs
