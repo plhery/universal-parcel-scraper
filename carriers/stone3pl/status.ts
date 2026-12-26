@@ -21,13 +21,11 @@ const TOWN = String.raw`(?:…|[a-z][a-z .'-]{0,40})`;
 
 // A sea freight line's scans that carry a count, a date, a bag or a vessel; the map lists each with "…" for it. The
 // waybill made before the warehouse scans the parcel in, with the pieces scanned so far ("[0/1]"), is the order; the
-// loading, sailing and arrival forecasts and the bag and vessel named are the way there.
+// bag and the vessel named are the way there.
 const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^the waybill has been established and is waiting for scanning upon receipt \[(?:…|\d+\/\d+)\]$/, 'registered'],
   [/^shipment packing, bag number: \S.*$/, 'in_transit'],
-  [/^expected container loading from (?:…|\d{1,2}-\d{1,2})(?:, vessel name and voyage: \S.*)?$/, 'in_transit'],
   [/^container stuffing completed\.{1,2} vessel: \S.*$/, 'in_transit'],
-  [/^expected (?:departure time|arrival time at destination country): \S.*$/, 'in_transit'],
   [/^ship name and voyage: \S.*$/, 'in_transit'],
   // The destination's customs holding the shipment, the border agency named in brackets.
   [/^customs held \[[^\]]*\]$/, 'customs'],
@@ -44,6 +42,10 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Its round, the hub before the row: "HUB Die Sendung von 【HUB】 in 【TOWN】 ist unterwegs zur Zustellung…".
   [/^(?:[^【】]{1,40} )?die sendung von ?【[^】]*】 ?in ?【[^】]*】 ?ist unterwegs zur zustellung\b/, 'out_for_delivery'],
 ];
+
+// The days the line expects the container loaded, the vessel gone and the vessel there, in any layout.
+const FORECAST = /^expected (?:container loading from|departure time:|arrival time at destination country:) \S.*$/;
+const FORECAST_NOTE = 'The day the line expects the container loaded, or the vessel to leave or arrive: a forecast, so it keeps the stage of the scan before it.';
 
 // The place some scans name before their wording: "PLACE, Arrived at origin facility", or DHL eCommerce's town, state and
 // country in the United States: "TOWN, ST, US PROCESSED".
@@ -67,6 +69,7 @@ export function stone3plScanStage(text: string): ClassifiedWording | null {
   const wording = stone3plUnsigned(text);
   const mapped = stone3plStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (FORECAST.test(normalizeStatusWording(wording))) return null;
   const classified = classifyWording(wording, 'in_transit');
   return classified.source === 'none' ? null : classified;
 }
@@ -76,4 +79,5 @@ export function stone3plScanStage(text: string): ClassifiedWording | null {
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => stone3plStage(stone3plUnsigned(wording)),
   gaps: [],
+  gapNote: (_code, wording) => (FORECAST.test(wording) ? FORECAST_NOTE : undefined),
 };

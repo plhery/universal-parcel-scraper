@@ -44,6 +44,19 @@ describe('Stone3PL', () => {
       stage_source: 'wording:language', local_time: '2030-01-22T12:30:00' });
   });
 
+  it('keeps the stage before the day the container, the vessel or its arrival is expected', () => {
+    const wordings = ['Expected container loading from 01-23', 'Expected container loading from 1/23, vessel name and voyage: EXAMPLE VESSEL 001S',
+      'Expected departure time: 2030-01-24', 'Expected arrival time at destination country: Feb 6'];
+    for (const text of wordings) {
+      const result = parseStone3pl(changed(row => { (row.track_info as Row[]).unshift({ ...(row.track_info as Row[])[0]!, t_time: '2030-01-21 09:10:00', text }); }), NUMBER);
+      expect(result, text).toMatchObject({ current_stage: 'in_transit', last_status_text: 'facility - Outbound' });
+      expect(result.events![0], text).toMatchObject({ description: text });
+      expect(result.events![0], text).not.toHaveProperty('stage', 'in_transit');
+      expect(statusMapAnswer({ carrier: 'stone3pl', description: text }), text)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
+  });
+
   it('uses no-information front_status rather than raw status 1 or lookup-time dates', async () => {
     const value = fixture('not-found');
     expect(() => parseStone3pl(value, MISSING)).toThrow(expect.objectContaining({ kind: 'not_found' }));
