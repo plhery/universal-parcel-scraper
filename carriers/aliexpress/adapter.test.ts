@@ -7,7 +7,7 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult, type CarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
+import { keepAdapterHolds, resetAdapterHolds, type AdapterHold, type AdapterHoldStore } from '../../core/runner/holds.js';
 import { adapter, CAINIAO_READS, CAINIAO_WINDOW_MS, CainiaoTracker, fetchCainiao, parseCainiaoTrackingResponse, SLIDER_PAUSE_MS } from './adapter.js';
 import { CAINIAO_SENTENCES } from './language.js';
 import { CAINIAO_ACTION_STATUS, CAINIAO_NOTICE_ACTIONS, CAINIAO_STATUS, cainiaoActionStage, cainiaoStageByStatus, statusMap } from './status.js';
@@ -268,7 +268,8 @@ describe('Cainiao wrong-number handling', () => {
       now += 1_000;
       await after.fetch(CAINIAO_WRONG_NUMBER);
       await keepAdapterHolds({ ...store, load: async () => last });
-      await expect(after.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CAINIAO_WINDOW_MS - 5_000 });
+      // Two reads fewer go out in the first window after the taking up: four of the last six leave it first.
+      await expect(after.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CAINIAO_WINDOW_MS - 3_000 });
       expect(fetcher).toHaveBeenCalledTimes(1);
       now += CAINIAO_WINDOW_MS;
       fetcher.mockImplementation(async () => sliderResponse());
@@ -281,6 +282,50 @@ describe('Cainiao wrong-number handling', () => {
       expect(third).not.toHaveBeenCalled();
       now += SLIDER_PAUSE_MS - 60_000;
       await expect(new CainiaoTracker({ fetcher: third }).fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
+    } finally {
+      resetAdapterHolds();
+    }
+  });
+
+  it('leaves two reads of a window to the process before it for the first window after the handover', async () => {
+    let now = Date.parse('2026-01-05T08:00:00Z');
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const fetcher = vi.fn<typeof fetch>(async () => jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] }));
+    const tracker = new CainiaoTracker({ fetcher });
+    const read = async (times: number) => {
+      for (let index = 0; index < times; index += 1) {
+        now += 1_000;
+        await tracker.fetch(CAINIAO_WRONG_NUMBER);
+      }
+    };
+    try {
+      await keepAdapterHolds({ load: async () => [{ key: 'cainiao-pace/global.cainiao.com', until: now + 60_000,
+        value: { pause: 0, sent: [now - 10_000] } }], save: async () => {} });
+      await read(CAINIAO_READS - 3);
+      await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CAINIAO_WINDOW_MS - 13_000 });
+      // The window after it is whole again.
+      now += CAINIAO_WINDOW_MS;
+      await read(CAINIAO_READS);
+      await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CAINIAO_WINDOW_MS - 5_000 });
+      expect(fetcher).toHaveBeenCalledTimes(2 * CAINIAO_READS - 3);
+    } finally {
+      resetAdapterHolds();
+    }
+  });
+
+  it('keeps the saved pause when a number is only checked, through a transport that sends nothing', async () => {
+    const now = Date.parse('2026-01-05T08:00:00Z');
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const save = vi.fn<AdapterHoldStore['save']>(async () => {});
+    try {
+      await keepAdapterHolds({ load: async () => [], save });
+      const slider = adapter({ fetcher: async () => sliderResponse(), recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+      await expect(slider.track({ number: CAINIAO_WRONG_NUMBER })).rejects.toMatchObject({ kind: 'challenge' });
+      const paused = save.mock.calls.length;
+      expect(save.mock.calls.at(-1)![0]).toMatchObject({ key: 'cainiao-pace/global.cainiao.com', value: { pause: now + SLIDER_PAUSE_MS } });
+      const offline = adapter({ fetcher: async () => { throw new TypeError('sends nothing'); }, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+      await expect(offline.track({ number: CAINIAO_WRONG_NUMBER }, { budgetMs: 1 })).rejects.toThrow();
+      expect(save).toHaveBeenCalledTimes(paused);
     } finally {
       resetAdapterHolds();
     }
