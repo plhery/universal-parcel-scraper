@@ -139,7 +139,8 @@ which takes HTTPS only, lists the carrier instead of probing it.
 - GZYL leaves a row's place empty and writes the town after some wordings, as in "Leaving the
   sorting center" followed by the town, a postcode sometimes before it. The adapter reads that
   town and the postcode as the place, so a wording reads the same for every town. A row can also name its city after the wording, in brackets,
-  China Post's full-width ones included; the status map reads the wording without it, and the row keeps it as written.
+  China Post's full-width ones included. After an English wording the city becomes the place; a Chinese one keeps it
+  as written, and the status map reads it without the city.
 - A record that names its channel and the channel's transfer number hands the parcel over when
   the channel label is in the platform's table, the delivery carrier's own detection offers the
   number and it serves the destination. The table holds Swiss Post's labels, the destination of

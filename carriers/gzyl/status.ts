@@ -6,11 +6,13 @@ import { hualeiScanText } from './text.js';
 const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
 /** Wordings GZYL writes a town after, leaving the row's own place empty. */
-export const PLACED_WORDINGS: readonly string[] = ['Arrival sorting, distribution center', 'Leaving the sorting center', 'Package is on the way', 'Delivered'];
+export const PLACED_WORDINGS: readonly string[] = ['Arrival sorting, distribution center', 'Leaving the sorting center', 'Package is on the way',
+  'Arrive at the mail processing center', 'Arrival Mail Processing Center', 'Out for Delivery', 'Delivered'];
 const PLACED = PLACED_WORDINGS.map((wording) => `${normalizeStatusWording(wording)} `);
-// A town: a letter, then letters, digits, spaces, dots, apostrophes, hyphens or the question
-// marks GZYL writes for letters it lost, but not a phrase such as "to the neighbour" that goes on the wording.
-export const TOWN = /^(?!(?:to|at|in|on|by|with|from|for)\b)\p{L}[\p{L}\p{N} .'?-]*$/iu;
+// A town, with the region it can name beside it, in brackets or after a comma or a slash: a letter or the
+// question mark GZYL writes for one it lost, then letters, digits, spaces, dots, apostrophes and hyphens, but
+// not a phrase such as "to the neighbour" or "successfully" that goes on the wording.
+export const TOWN = /^(?!(?:to|at|in|on|by|with|from|for|and|the|back|again|successfully|today|tomorrow)\b)[\p{L}?][\p{L}\p{N} .,'?()/-]*$/iu;
 // The city some rows name after the wording, in brackets: "[Los Angeles]", or in China Post's
 // full-width ones without a space: "【广州市】".
 const PLACE_TAIL = /(?: \[[^\]]+\]|【[^【】]+】)$/u;

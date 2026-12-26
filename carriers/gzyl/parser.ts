@@ -6,24 +6,36 @@ import { hualeiScanText, hualeiShownPlace, hualeiWholeText } from './text.js';
 export const PROVIDER = 'GZYL';
 export const GZYL_ORIGIN = 'http://134.175.243.207:8082';
 
+// The city a row names in brackets after its wording, square or full-width: "… is ready to be sent [Los Angeles]",
+// "Departure【LA International Airport】". A Chinese wording keeps its own, by which GZYL's map tells it.
+const BRACKETED = /^([^\p{Script=Han}]*[^\p{Script=Han}\s]) ?(?:\[([^[\]]*\p{L}[^[\]]*)\]|【([^【】]*\p{L}[^【】]*)】)$/u;
+
 /**
- * GZYL writes the town of a sorting centre, or of the parcel's way, after some
- * wordings ("Leaving the sorting center Town") and leaves the row's place
- * empty. The town becomes the place, so a wording reads the same for every
- * town; other rows stay whole. A postcode beside the town, before it as in
- * "Delivered 00000 Town" or after it, is a part of the place of its own.
+ * A row's wording without the town a script of this platform writes after it, which becomes its place, so a
+ * wording reads the same for every town; other rows stay whole. A postcode beside the town, before it as in
+ * "Delivered 00000 Town" or after it, is a part of the place of its own. A town of nothing but question
+ * marks, letters the platform lost, is left out.
+ */
+export function splitPlacedRow(wordings: readonly string[], content: string, location: string): { content: string; location: string } {
+  const text = hualeiScanText(content);
+  const own = location.trim();
+  const wording = wordings.find((known) => `${text.toLowerCase()} `.startsWith(`${known.toLowerCase()} `));
+  if (!wording) return { content, location };
+  const town = text.slice(wording.length).replace(/^[\s-]+|[\s-]+$/g, '');
+  if (town && !TOWN.test(town)) return { content, location };
+  const named = hualeiShownPlace(hualeiWholeText(content).slice(wording.length)) || town;
+  const place = (/\p{L}/u.test(named) ? named : named.replace(/\?/g, '')).replace(/^[\s-]+|[\s-]+$/g, '');
+  return { content: text.slice(0, wording.length), location: own && own.toLowerCase() !== town.toLowerCase() ? [place, own].filter(Boolean).join(', ') : place };
+}
+
+/**
+ * GZYL writes the town of a sorting centre, or of the parcel's way, after some wordings ("Leaving the
+ * sorting center Town"), and the city of a processing centre in brackets after others, and leaves the
+ * row's place empty: the town or city is the place.
  */
 export function splitGzylRow(content: string, location: string): { content: string; location: string } {
-  const text = hualeiScanText(content);
-  for (const wording of PLACED_WORDINGS) {
-    if (text.slice(0, wording.length + 1).toLowerCase() !== `${wording.toLowerCase()} `) continue;
-    const town = text.slice(wording.length + 1);
-    if (!TOWN.test(town)) break;
-    const own = location.trim();
-    const place = hualeiShownPlace(hualeiWholeText(content).slice(wording.length)) || town;
-    return { content: text.slice(0, wording.length), location: own && own.toLowerCase() !== town.toLowerCase() ? `${place}, ${own}` : place };
-  }
-  return { content, location };
+  const bracketed = location.trim() ? null : BRACKETED.exec(hualeiWholeText(content));
+  return bracketed ? { content: bracketed[1]!, location: (bracketed[2] ?? bracketed[3]!).trim() } : splitPlacedRow(PLACED_WORDINGS, content, location);
 }
 
 /**

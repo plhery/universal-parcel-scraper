@@ -28,3 +28,9 @@ export function uspsPostOffice(place: string): PostOffice | null {
   const rest = `${other[2]}, ${other[3]} ${other[4]}`;
   return { location: rest, point: `${other[1]} Post Office\n${rest}` };
 }
+
+// What USPS writes between the city and the country of an office of exchange in Japan: "TOKYO INT V BAG 9, JAPAN".
+const MAIL_BAG = / INT V BAG \d+(?=,|$)/;
+
+/** A scan's place as USPS writes it, without the number of a mail bag: "TOKYO, JAPAN". */
+export const uspsPlace = (place: string): string => place.replace(MAIL_BAG, '');

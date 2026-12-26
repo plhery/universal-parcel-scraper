@@ -108,6 +108,12 @@
     {"wording": "The parcel has left the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_sorting_center"},
     {"wording": "The parcel was handed over to GLS", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"},
     {"wording": "The parcel is stored in the parcel center to be delivered at a new delivery date.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "held_at_depot"},
-    {"wording": "The parcel could not be delivered as the recipient refused acceptance.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_refused"}
+    {"wording": "The parcel could not be delivered as the recipient refused acceptance.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_refused"},
+    {"wording": "The parcel is on its way to the final parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_next_facility", "note": "The text of the progress step, the only row while the parcel has no scan."},
+    {"wording": "Das Paket ist unterwegs zum Ziel-Paketzentrum.", "language": "de", "english": "The parcel is on its way to the final parcel center.", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The German, for a reader of German.", "template": "to_next_facility"},
+    {"wording": "El paquete está en camino hacia el centro final de paquetes.", "language": "es", "english": "The parcel is on its way to the final parcel center.", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The Spanish, for a reader of Spanish.", "template": "to_next_facility"},
+    {"wording": "Paczka w drodze do filii doreczajacej", "language": "pl", "english": "The parcel is on its way to the final parcel center.", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The Polish, for a reader of Polish.", "template": "to_next_facility"},
+    {"wording": "Spedizione in transito.", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The Italian, for a reader of Italian.", "template": "on_the_way"},
+    {"wording": "A encomenda encontra-se em trânsito.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The Portuguese, for a reader of Portuguese.", "template": "on_the_way"}
   ]
 }

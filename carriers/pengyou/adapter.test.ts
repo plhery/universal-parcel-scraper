@@ -157,6 +157,12 @@ describe('Pengyou tracking adapter', () => {
       expect(splitPengyouRow(content, ''), content).toEqual({ content, location: '' });
     }
     expect(splitPengyouRow('Delivered Sample Town', 'Sample City')).toEqual({ content: 'Delivered Sample Town', location: 'Sample City' });
+    // The two rows before the delivery name the town too.
+    for (const wording of ['Arrival Mail Processing Center', 'Out for Delivery']) {
+      expect(splitPengyouRow(`${wording} Sample Town 00000`, ''), wording).toEqual({ content: wording, location: 'Sample Town, 00000' });
+      expect(splitPengyouRow(wording, ''), wording).toEqual({ content: wording, location: '' });
+    }
+    expect(splitPengyouRow('Out for Delivery today', '')).toEqual({ content: 'Out for Delivery today', location: '' });
     // The Hong Kong script's rows, the last with the city in full-width brackets.
     for (const [content, wording, stage] of [
       ['Express delivery arrives at the processing center [Sample City]', 'Express delivery arrives at the processing center', 'accepted'],

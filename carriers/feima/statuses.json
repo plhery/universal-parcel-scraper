@@ -3,6 +3,18 @@
   "entries": [
     {"wording": "Shipping by courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The tracker's last row at the destination before any delivery: the parcel goes on with a courier, whom the tracker names neither with its number. It does not say the parcel is out for delivery.", "template": "handed_to_local_carrier"},
     {"wording": "Shipment picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The first scan, in the United States, days before the processing there.", "template": "picked_up"},
-    {"wording": "Processed at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The processing after the pick-up, in the city the row names, read as \"…\": the parcel is on its way.", "template": "processed_by_carrier"}
+    {"wording": "Processed at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The processing after the pick-up, in the city the row names, read as \"…\": the parcel is on its way.", "template": "processed_by_carrier"},
+    {"wording": "Shipment has departed from a facility <place>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility", "note": "DHL's wording without its name, the city or country after it."},
+    {"wording": "Clearance processing complete at <place>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "customs_cleared", "note": "DHL's clearance, the place after it."},
+    {"wording": "<address>，Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered", "note": "The delivery, the recipient's address before the word."},
+    {"wording": "<address>，Delivered..", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered", "note": "The delivery, the same row with the full stops some addresses end with."},
+    {"wording": "Package Sent to Distribution Center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_next_facility"},
+    {"wording": "Package is being processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "processing_at_facility"},
+    {"wording": "Package Passed Security Check", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "security_check"},
+    {"wording": "Package On Hold", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "on_hold"},
+    {"wording": "Package Processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "processed_by_carrier"},
+    {"wording": "Package Sorting", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "at_sorting_center"},
+    {"wording": "Package has departed from a facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"wording": "Package Arrived at Transit Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"}
   ]
 }

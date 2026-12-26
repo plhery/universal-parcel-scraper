@@ -330,7 +330,7 @@ describe('JETSPEED tracking adapter', () => {
 
   it('maps every row it has written, and the app reads the map', () => {
     for (const { wording, stage } of statuses.entries) {
-      const row = wording.replace(/<[a-z]+>/g, 'Example');
+      const row = wording.replace(/<postcode>/g, '00000').replace(/<[a-z]+>/g, 'Example');
       expect(statusMap.stage(null, normalizeStatusWording(row)), row).toBe(stage);
     }
     expect(statusMapAnswer({ carrier: 'jetspeed', providerCode: null, description: 'Origin processing completed [Example].' }))

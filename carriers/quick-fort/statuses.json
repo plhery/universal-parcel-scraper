@@ -89,6 +89,10 @@
     {"wording": "Origin processing completed […].", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processed_sorting_center"},
     {"wording": "Parcel departed the processing facility ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"wording": "Parcel received at the processing facility ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
-    {"wording": "Parcel sorted and ready for international dispatch ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_for_transport"}
+    {"wording": "Parcel sorted and ready for international dispatch ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_for_transport"},
+    {"wording": "<town>,<postcode> Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "out_for_delivery", "note": "The plan's round, its place left in the words."},
+    {"wording": "<town>,<country>,<postcode>,Delivered <address>", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered", "note": "The plan's delivery, its place and address left in the words."},
+    {"wording": "Out for delivery in <town>,<postcode>,<country>", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "out_for_delivery", "note": "The same round in the other template's words."},
+    {"wording": "Delivered <address>", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered", "note": "The plan's delivery with the recipient's street after the word."}
   ]
 }

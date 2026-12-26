@@ -17,7 +17,7 @@
     {"wording": "Das Paket wurde erfolgreich zugestellt.", "stage": "delivered", "language": "de", "confirmedBy": "portal"},
     {"wording": "Daten übermittelt", "stage": "registered", "language": "de", "confirmedBy": "portal", "note": "The tracking page's headline status, not a scan."},
     {"wording": "Unterwegs", "stage": "in_transit", "language": "de", "confirmedBy": "portal", "note": "The tracking page's headline status and progress step, not a scan."},
-    {"wording": "Das Paket ist unterwegs zum Ziel-Paketzentrum.", "stage": "in_transit", "language": "de", "confirmedBy": "portal", "note": "The text of the progress step, not a scan."},
+    {"wording": "Das Paket ist unterwegs zum Ziel-Paketzentrum.", "stage": "in_transit", "language": "de", "confirmedBy": "portal", "template": "to_next_facility", "note": "The text of the progress step, not a scan."},
     {"wording": "Eingelagert", "stage": "failed_attempt", "language": "de", "confirmedBy": "portal", "note": "Headline status of a parcel stored at the depot after a missed delivery, not a scan."},
     {"wording": "Das Paket konnte nicht zugestellt werden. Es befindet sich wieder im Ziel-Paketzentrum.", "stage": "failed_attempt", "language": "de", "confirmedBy": "portal", "note": "The text of the progress step for a stored parcel, not a scan."},
     {"wording": "Nicht zugestellt", "stage": "failed_attempt", "language": "de", "confirmedBy": "portal", "note": "A progress step, not a scan."},

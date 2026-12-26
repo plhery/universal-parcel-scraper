@@ -1,5 +1,5 @@
 import type { SameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
-import { uspsPostOffice } from './postOffice.js';
+import { uspsPlace, uspsPostOffice } from './postOffice.js';
 
 /**
  * A scan's wording without what USPS rewrites as the parcel moves on: the
@@ -28,10 +28,10 @@ const city = (location: string): string => location.split(',')[0]!.replace(/\s+/
 
 /**
  * One place, or one of the two without its ZIP: "WASHINGTON, DC" and "WASHINGTON, DC 20212". A row stored with the
- * post office's address and hours as its place is at the office's town.
+ * post office's address and hours as its place is at the office's town, and one with a mail bag's number at its city.
  */
 function samePlace(incoming: string, stored: string): boolean {
-  const [shown, saved] = [incoming, stored].map(place => uspsPostOffice(place.trim())?.location ?? place.trim()) as [string, string];
+  const [shown, saved] = [incoming, stored].map(place => uspsPostOffice(place.trim())?.location ?? uspsPlace(place.trim())) as [string, string];
   const withoutZip = (place: string) => place.replace(/ \d{5}(?:-\d{4})?(?=,|$)/, '');
   return shown === saved || withoutZip(shown) === saved || shown === withoutZip(saved);
 }

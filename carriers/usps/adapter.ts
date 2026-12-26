@@ -17,7 +17,7 @@ import { DailyShare } from '../../core/transport/dailyShare.js';
 import { clean, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { readUspsPage, USPS_OUTAGE_URL } from './browser.js';
 import { STATE_PATTERN, uspsPartnerZone, uspsRowZone, uspsScanZone } from './clock.js';
-import { uspsPostOffice } from './postOffice.js';
+import { uspsPlace, uspsPostOffice } from './postOffice.js';
 import { isUspsOfficeHold, isUspsRedeliveryReminder, statusForStage, uspsStage, uspsStartsReturn, uspsStatus } from './status.js';
 
 /**
@@ -534,7 +534,7 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
       partnerZone,
       clean($(row).find('.tb-status-detail').first().text(), 500),
       clean($(row).find('.tb-date').first().text(), 100),
-      office?.location ?? place,
+      office?.location ?? uspsPlace(place),
       readAt,
     );
     if (office && parsed?.stage === 'ready_for_pickup') pickup ??= office.point;

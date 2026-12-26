@@ -846,6 +846,9 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "shipment_info_received"
-    }
+    },
+    {"wording": "<town>,<postcode> Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "out_for_delivery", "note": "The plan's round, its place left in the words."},
+    {"wording": "<town>,<country>,<postcode>,Delivered <address>", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered", "note": "The plan's delivery, its place and address left in the words."},
+    {"wording": "Out for delivery in <town>,<postcode>,<country>", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "out_for_delivery", "note": "The same round in the other template's words."}
   ]
 }

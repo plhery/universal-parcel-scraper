@@ -129,7 +129,22 @@ describe('GZYL tracking adapter', () => {
     expect(splitGzylRow('Goods leave the operation center', '')).toEqual({ content: 'Goods leave the operation center', location: '' });
     expect(splitGzylRow('Delivered Sampletown', '')).toEqual({ content: 'Delivered', location: 'Sampletown' });
     expect(splitGzylRow('Delivered Sample ?own 00-000', '')).toEqual({ content: 'Delivered', location: 'Sample ?own, 00-000' });
-    expect(splitGzylRow('Delivered to the neighbour', '')).toEqual({ content: 'Delivered to the neighbour', location: '' });
+    // The town's region beside it, a letter GBK lost, hyphens around it, a postcode alone, and a town of lost letters alone.
+    for (const [content, wording, location] of [
+      ['Arrival Mail Processing Center Sampletown (Example Region)', 'Arrival Mail Processing Center', 'Sampletown (Example Region)'],
+      ['Out for Delivery ?ampletown', 'Out for Delivery', '?ampletown'], ['Out for Delivery - SAMPLETOWN -', 'Out for Delivery', 'SAMPLETOWN'],
+      ['Out for Delivery 00-000', 'Out for Delivery', '00-000'], ['Arrive at the mail processing center ???', 'Arrive at the mail processing center', ''],
+      ['Out for Delivery', 'Out for Delivery', '']] as const) {
+      expect(splitGzylRow(content, ''), content).toEqual({ content: wording, location });
+    }
+    for (const content of ['Delivered to the neighbour', 'Delivered back to sender', 'Delivered successfully', 'Out for Delivery today']) {
+      expect(splitGzylRow(content, ''), content).toEqual({ content, location: '' });
+    }
+    // The city in brackets after an English wording, unless the row has a place; a Chinese wording keeps it.
+    expect(splitGzylRow('Departure【Sample International Airport】', '')).toEqual({ content: 'Departure', location: 'Sample International Airport' });
+    expect(splitGzylRow('Parcel leaves processing center [Sample City]', '')).toEqual({ content: 'Parcel leaves processing center', location: 'Sample City' });
+    expect(splitGzylRow('Departure [Sample City]', 'Sampletown')).toEqual({ content: 'Departure [Sample City]', location: 'Sampletown' });
+    expect(splitGzylRow('启运【Sample City】', '')).toEqual({ content: '启运【Sample City】', location: '' });
 
     const reply = structuredClone(fixture('track')) as [{ data: [{ trackDetails: Record<string, string>[] }] }];
     const details = reply[0].data[0].trackDetails;

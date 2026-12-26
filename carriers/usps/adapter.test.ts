@@ -175,6 +175,10 @@ describe('USPS stored scans', () => {
     const office = waits('EXAMPLE CITY 12 E EXAMPLE ST EXAMPLE CITY CA 90001-9998 Mon-Fri 9:00 AM-4:30 PMSat 10:00 AM-11:30 AM');
     expect(matches(waits('EXAMPLE CITY, CA 90001'), office)).toBe(true);
     expect(matches(waits('OTHER CITY, CA 90001'), office)).toBe(false);
+    // So was the number of a mail bag abroad.
+    const abroad = (location: string) => scan('Processed Through Facility', location, 'in_transit');
+    expect(matches(abroad('TOKYO, JAPAN'), abroad('TOKYO INT V BAG 9, JAPAN'))).toBe(true);
+    expect(matches(abroad('OSAKA, JAPAN'), abroad('TOKYO INT V BAG 9, JAPAN'))).toBe(false);
   });
 });
 
@@ -246,6 +250,8 @@ describe('USPS rendered page', () => {
     for (const place of ['SAMPLE CITY, CA 90001', 'LOS ANGELES CA DISTRIBUTION CENTER', 'NETHERLANDS', 'SAMPLE CITY 90001']) {
       expect(read('In Transit', step('Arrived at Facility', place, 'March 13, 2025 9:58 AM')).events![0]!.location).toBe(place);
     }
+    // But for a mail bag's number.
+    expect(read('In Transit', step('Processed Through Facility', 'TOKYO INT V BAG 9, JAPAN', 'March 13, 2025 9:58 AM')).events![0]!.location).toBe('TOKYO, JAPAN');
   });
 
   it('reads the scans after a return started as the trip back to the sender', () => {

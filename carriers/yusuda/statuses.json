@@ -3,6 +3,9 @@
   "entries": [
     {"wording": "启运【<airport>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_departed"},
     {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The airport the flight lands at.", "template": "arrived_destination_airport"},
-    {"wording": "Arriveat Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same row, without its space.", "template": "arrived_destination_airport"}
+    {"wording": "Arriveat Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same row, without its space.", "template": "arrived_destination_airport"},
+    {"wording": "Los Angeles Processing Center has received it", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility", "note": "The script from Los Angeles, the city in brackets; GZYL's map reads it."},
+    {"wording": "Express delivery arrives at the processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility", "note": "The Los Angeles script's second processing centre, its city in brackets, before the flight."},
+    {"wording": "Departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_departed", "note": "The same script's flight leaving, its airport in full-width brackets."}
   ]
 }

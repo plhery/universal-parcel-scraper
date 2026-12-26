@@ -216,9 +216,17 @@ describe('scan templates', () => {
         ['发往航站楼中 已排航班', 'to_airport'], ['已到达目的国 拆板中', 'arrived_destination_country'], ['拆板完成 清关中', 'import_customs_started']],
       jcex: [['Released by customs at origin', 'export_customs_cleared'], ['Started the customs clearance process at destination', 'import_customs_started'],
         ['Clearance processing completed at destination', 'import_customs_cleared'], ['In transit to local Post Office', 'to_delivery_company']],
-      feima: [['Shipping by courier', 'handed_to_local_carrier']],
+      feima: [['Shipping by courier', 'handed_to_local_carrier'], ['Package Arrived at Transit Hub', 'arrived_facility'], ['1 Sample Street，Delivered', 'delivered']],
+      pengyou: [['Parcel leaves processing center', 'departed_facility'], ['Airline received', 'handed_to_airline'], ['Departure', 'flight_departed'],
+        ['Arrive at Airport', 'arrived_destination_airport']],
+      gzyl: [['Arrive at the mail processing center', 'arrived_sorting_center'], ['Out for Delivery', 'out_for_delivery'], ['Departure', 'flight_departed']],
+      'xyl-ships': [['Hand over to transportation company', 'handed_to_carrier'], ['Arriving at the local sorting warehouse', 'arrived_sorting_center']],
+      mayiyinfu: [['已排航班', 'flight_booked']],
+      'quick-fort': [['Sampletown,00000 Out for Delivery', 'out_for_delivery'], ['Out for delivery in Sampletown,00000,EX', 'out_for_delivery'],
+        ['Sampletown,EX,00000,Delivered 1 SAMPLE ST', 'delivered']],
     })) for (const [description, id] of steps) expect(scanTemplate(carrier, { description: description! })?.id, `${carrier}: ${description}`).toBe(id);
     expect(scanTemplate('hywl', { providerCode: 'Out for Delivery', description: 'Dispatching' })?.id).toBe('out_for_delivery');
+    expect(scanTemplate('hywl', { providerCode: 'Out for Delivery', description: 'Dispatching [Sampletown]' })?.id).toBe('out_for_delivery');
     // A terminal can be a parcel hub, and a courier the way an order is sent.
     expect(scanTemplate('not-a-carrier', { description: 'Arriving at the terminal' })).toBeUndefined();
     expect(scanTemplate('not-a-carrier', { description: 'Shipping by courier' })).toBeUndefined();
@@ -400,6 +408,10 @@ describe('scan templates', () => {
   });
 
   it("reads GLS's departure from a parcel center alike in every country, and where another service relays it", () => {
+    // The progress step's text, a parcel's only row before its first scan.
+    for (const carrier of ['gls-de', 'gls-at', 'gls-hu']) {
+      expect(scanTemplate(carrier, { description: 'The parcel is on its way to the final parcel center.' }), carrier).toEqual({ id: 'to_next_facility', language: 'en' });
+    }
     for (const carrier of ['gls-de', 'gls-ch', 'gls-nl', 'gls-it', 'epost-global', 'globalpost']) {
       expect(scanTemplate(carrier, { description: 'The parcel has left the parcel center.' }), carrier).toEqual({ id: 'departed_sorting_center', language: 'en' });
     }

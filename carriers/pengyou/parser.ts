@@ -1,5 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
+import { splitPlacedRow } from '../gzyl/parser.js';
 import { TOWN } from '../gzyl/status.js';
 import { pengyouStage } from './status.js';
 
@@ -11,13 +12,15 @@ export const PENGYOU_ORIGIN = 'http://120.77.149.241:8082';
 // "Handed over to the carrier for transportation【Hong Kong】".
 const PLACED = /^(.*\S) ?(?:\[([^[\]]*\p{L}[^[\]]*)\]|【([^【】]*\p{L}[^【】]*)】)$/u;
 const DELIVERED = /^(delivered) (\p{L}.*)$/iu;
+// The two rows before the delivery, written with that town too.
+const PLACED_WORDINGS = ['Arrival Mail Processing Center', 'Out for Delivery'];
 // The postal code a delivery's town can end with, after a space or glued on: Canada's "A1A 1A1",
 // the United Kingdom's "AA1A 1AA", a United States ZIP code, and four to six digits elsewhere.
 const POSTCODE = /[,\s]*([A-Z]\d[A-Z] ?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|\d{5}-\d{4}|\d{4,6})$/iu;
 
 /**
  * Pengyou writes a row's city after its wording, in brackets, and the town of a
- * last-mile delivery after its wording, and leaves the row's place empty. The
+ * last-mile delivery and of the two rows before it after their wording, and leaves the row's place empty. The
  * city or town becomes the place, the recipient's postal code as a part of its
  * own after the town, so a delivery reads the same for every town. A town with
  * a digit besides its postal code stays in the wording.
@@ -26,8 +29,9 @@ export function splitPengyouRow(content: string, location: string): { content: s
   const text = content.trim().split(/\s+/).join(' ');
   const placed = PLACED.exec(text);
   if (placed && !location.trim()) return { content: placed[1]!, location: (placed[2] ?? placed[3]!).trim() };
+  if (location.trim()) return { content, location };
   const match = DELIVERED.exec(text);
-  if (!match || location.trim()) return { content, location };
+  if (!match) return splitPlacedRow(PLACED_WORDINGS, content, location);
   const town = match[2]!.replace(POSTCODE, '').trim();
   if (!/^\p{Lu}/u.test(town) || /^(?:back|again|successfully)\b/i.test(town) || /\d/.test(town) || !TOWN.test(town)) return { content, location };
   return { content: match[1]!, location: [town, POSTCODE.exec(match[2]!)?.[1]].filter(Boolean).join(', ') };

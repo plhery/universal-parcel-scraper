@@ -36,9 +36,10 @@ is needed. The site itself sends visitors to 17TRACK, which files these parcels 
 - The record's product name is the service name.
 - A row can name its city after its wording, in square or full-width brackets ("[Shenzhen City]",
   "【Hong Kong】"), and leave its place empty. The city becomes the place.
-- A delivery names its town after the wording, unbracketed, sometimes with a state or province
-  and the recipient's postal code, and leaves the row's place empty. The town becomes the place,
-  with the postal code after it as a part of its own.
+- A delivery, and the arrival at the mail processing centre and the round before it, name the town
+  after the wording, unbracketed, sometimes with a state or province and the recipient's postal
+  code, and leave the row's place empty. The town becomes the place, with the postal code after it
+  as a part of its own.
 
 ## Limitations
 

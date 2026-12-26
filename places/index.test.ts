@@ -410,11 +410,17 @@ describe('locatePlace', () => {
     expect(place('KINGS LANGLEY', ['GB'])).toMatchObject({ country: 'GB', name: 'Kings Langley', latitude: 51.714 });
     // Sites in small towns, on parcels of any country, and those a carrier names by its own code for a town.
     for (const [location, carrier, country, name] of [['Compans', 'aliexpress', 'FR', 'Compans'], ['GRÂCE-HOLLOGNE', 'js-express', 'BE', 'Grâce-Hollogne'],
-      ['Longwan District', 'aliexpress', 'CN', 'Longwan District'], ['HUB BUH', 'fan-courier', 'RO', 'București'], ['Shopee YW', 'spx-br', 'CN', 'Yiwu'],
+      ['HUB BUH', 'fan-courier', 'RO', 'București'], ['Shopee YW', 'spx-br', 'CN', 'Yiwu'],
       ['DGM', 'mailamericas', 'CN', 'Dongguan'], ['BRØNDBY TERMINAL', 'postnord', 'DK', 'Brøndby'], ['Logistikzentrum Vorarlberg', 'austrian-post', 'AT', 'Wolfurt'],
       ['Centro operacional Devesas', 'ctt', 'PT', 'Vila Nova de Gaia'], ['CN Guangdong Province Yanbu Distribution Center', 'sf-express', 'CN', 'Foshan'],
       ['Altens DO', 'huaya-express', 'GB', 'Aberdeen'], ['东城立新', 'zto', 'CN', 'Dongguan'], ['里昂', 'aliexpress', 'FR', 'Lyon']] as const) {
       expect(locatePlace(location, { carriers: [carrier] }), location).toMatchObject({ precision: 'city', country, name });
+    }
+    // A depot or district at its town's name, whatever number the carrier writes after it.
+    for (const [location, carrier, country, name, site] of [['Centre de tri DPD de St Rambert (126)', 'dpd-fr', 'FR', "Saint-Rambert-d'Albon", 'Centre de tri DPD de St Rambert'],
+      ['Sunter DC', 'spx-id', 'ID', 'Jakarta', 'Sunter'], ['Pandan Sorting Center', 'spx-sg', 'SG', 'Singapore', 'Pandan'],
+      ['Longwan District', 'aliexpress', 'CN', 'Wenzhou', 'Longwan District']] as const) {
+      expect(locatePlace(location, { carriers: [carrier] }), location).toMatchObject({ precision: 'city', country, name, site });
     }
     for (const code of ['HUB BUH', 'DGM']) expect(place(code), code).toBeNull();
     // Two letters that are the carrier's own for a city.

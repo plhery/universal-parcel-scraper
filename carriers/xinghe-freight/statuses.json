@@ -9,6 +9,9 @@
     {"wording": "邮件离开处理中心【Sampletown】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "China Post's departure from its processing centre, the city in brackets; GZYL's map reads the wording without it."},
     {"wording": "出口海关/放行【Sampletown】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "China Post's export clearance released, the city in brackets."},
     {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "template": "arrived_destination_airport"},
-    {"wording": "启运【<airport>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The flight's departure.", "template": "flight_departed"}
+    {"wording": "启运【<airport>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The flight's departure.", "template": "flight_departed"},
+    {"wording": "Los Angeles Processing Center has received it", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility", "note": "The script from Los Angeles, the city in brackets; GZYL's map reads it."},
+    {"wording": "Express delivery arrives at the processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility", "note": "The Los Angeles script's second processing centre, its city in brackets, before the flight."},
+    {"wording": "Departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_departed", "note": "The same script's flight leaving, its airport in full-width brackets."}
   ]
 }
