@@ -1805,6 +1805,86 @@
         "uk": "Адреса доставки неповна або неправильна"
       }
     },
+    "day_to_arrange": {
+      "stage": null,
+      "text": {
+        "en": "The recipient needs to arrange a day with the carrier",
+        "de": "Der Empfänger muss mit dem Paketdienst einen Termin vereinbaren",
+        "fr": "Le destinataire doit prendre rendez-vous avec le transporteur",
+        "it": "Il destinatario deve concordare un giorno con il corriere",
+        "es": "El destinatario debe acordar un día con el transportista",
+        "pt": "O destinatário tem de combinar um dia com a transportadora",
+        "pt-br": "O destinatário precisa combinar um dia com a transportadora",
+        "pl": "Adresat musi ustalić termin z przewoźnikiem",
+        "ru": "Получателю нужно согласовать дату со службой доставки",
+        "zh": "收件人需与承运商约定日期",
+        "uk": "Отримувачу потрібно узгодити дату зі службою доставки"
+      }
+    },
+    "recipient_absent_rebook": {
+      "stage": "failed_attempt",
+      "text": {
+        "en": "Recipient absent: a new delivery has to be booked",
+        "de": "Empfänger nicht angetroffen: erneute Zustellung muss beauftragt werden",
+        "fr": "Destinataire absent : une nouvelle livraison doit être programmée",
+        "it": "Destinatario assente: occorre prenotare una nuova consegna",
+        "es": "Destinatario ausente: hay que programar una nueva entrega",
+        "pt": "Destinatário ausente: é preciso marcar uma nova entrega",
+        "pt-br": "Destinatário ausente: é preciso agendar uma nova entrega",
+        "pl": "Adresat nieobecny: trzeba zlecić ponowne doręczenie",
+        "ru": "Получателя не было на месте: нужно заказать повторную доставку",
+        "zh": "收件人不在：需重新预约派送",
+        "uk": "Отримувача не було на місці: потрібно замовити повторну доставку"
+      }
+    },
+    "contact_details_to_correct": {
+      "stage": "failed_attempt",
+      "text": {
+        "en": "Not delivered: contact details need correcting, see the carrier’s email",
+        "de": "Nicht zugestellt: Kontaktdaten bitte korrigieren, siehe E-Mail des Paketdienstes",
+        "fr": "Non livré : coordonnées à corriger, voir l’e-mail du transporteur",
+        "it": "Non consegnato: dati di contatto da correggere, vedere l’e-mail del corriere",
+        "es": "No entregado: hay que corregir los datos de contacto, ver el e-mail del transportista",
+        "pt": "Não entregue: é preciso corrigir os contactos, ver o e-mail da transportadora",
+        "pt-br": "Não entregue: é preciso corrigir os dados de contato, ver o e-mail da transportadora",
+        "pl": "Niedoręczona: trzeba poprawić dane kontaktowe, szczegóły w e-mailu od przewoźnika",
+        "ru": "Не доставлена: нужно исправить контактные данные, см. электронное письмо от службы доставки",
+        "zh": "派送未成功：需更正联系方式，请查看承运商的电子邮件",
+        "uk": "Не доставлена: потрібно виправити контактні дані, див. електронний лист від служби доставки"
+      }
+    },
+    "contact_details_wrong": {
+      "stage": null,
+      "text": {
+        "en": "Not delivered: the recipient’s contact details are wrong",
+        "de": "Nicht zugestellt: Kontaktdaten des Empfängers falsch",
+        "fr": "Non livré : coordonnées du destinataire erronées",
+        "it": "Non consegnato: dati di contatto del destinatario errati",
+        "es": "No entregado: datos de contacto del destinatario incorrectos",
+        "pt": "Não entregue: contactos do destinatário incorretos",
+        "pt-br": "Não entregue: dados de contato do destinatário incorretos",
+        "pl": "Niedoręczona: błędne dane kontaktowe adresata",
+        "ru": "Не доставлена: неверные контактные данные получателя",
+        "zh": "派送未成功：收件人联系方式有误",
+        "uk": "Не доставлена: неправильні контактні дані отримувача"
+      }
+    },
+    "phone_number_wrong": {
+      "stage": "failed_attempt",
+      "text": {
+        "en": "Not delivered: the recipient’s phone number is wrong",
+        "de": "Nicht zugestellt: Telefonnummer des Empfängers falsch",
+        "fr": "Non livré : numéro de téléphone du destinataire erroné",
+        "it": "Non consegnato: numero di telefono del destinatario errato",
+        "es": "No entregado: número de teléfono del destinatario incorrecto",
+        "pt": "Não entregue: número de telefone do destinatário incorreto",
+        "pt-br": "Não entregue: telefone do destinatário incorreto",
+        "pl": "Niedoręczona: błędny numer telefonu adresata",
+        "ru": "Не доставлена: неверный номер телефона получателя",
+        "zh": "派送未成功：收件人电话号码有误",
+        "uk": "Не доставлена: неправильний номер телефону отримувача"
+      }
+    },
     "ready_for_pickup": {
       "stage": "ready_for_pickup",
       "text": {

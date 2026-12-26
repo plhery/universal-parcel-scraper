@@ -497,6 +497,8 @@
     {"wording": "In transit. It has arrived at the operational center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"},
     {"wording": "【<hub>】Delivered, Receiver Type:【Self】.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered_to_recipient"},
     {"wording": "【<hub>】Delivered, Receiver Type:【neighbors】.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered_neighbor"},
-    {"wording": "【<hub>】Delivered, Receiver Type:【Reception】.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered_reception"}
+    {"wording": "【<hub>】Delivered, Receiver Type:【Reception】.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered_reception"},
+    {"code": "DDF", "wording": "Delivery failed, type: Incorrect contact information. Please check the email from GOFO to update your contact details. If you have any questions, please contact GOFO at …", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "contact_details_to_correct"},
+    {"code": "DDF", "wording": "Your package has been back to the sorting center, type: Incorrect contact information. Please check the email from GOFO to update your contact details. If you have any questions, please contact GOFO at …", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "GOFO's parcel back from a round that failed on the recipient's contact details, with its request to correct them. Its web address is read as an ellipsis.", "template": "contact_details_to_correct"}
   ]
 }

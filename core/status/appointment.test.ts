@@ -57,6 +57,7 @@ describe('delivery days to book', () => {
       'Reminder to Schedule Redelivery of your item',
       "Spedizione non in consegna. Il destinatario puo' prenotare la riconsegna tramite link presente in email / sms ricevuto",
       "Votre colis n'a pas pu être livré, car le destinataire était absent : reprogrammez votre livraison maintenant",
+      "Votre livraison est en attente d'une prise de rendez-vous : reprogrammez votre livraison maintenant",
     ]);
   });
 });

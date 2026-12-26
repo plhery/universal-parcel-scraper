@@ -119,7 +119,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Held at the depot after a failed attempt until the recipient books a redelivery through the link."
+      "note": "Held at the depot after a failed attempt until the recipient books a redelivery through the link.",
+      "template": "day_to_arrange"
     },
     {
       "wording": "The parcel was handed over to GLS.",
@@ -354,7 +355,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "The Italian version of the hold until the recipient books a redelivery."
+      "note": "The Italian version of the hold until the recipient books a redelivery.",
+      "template": "day_to_arrange"
     },
     {
       "wording": "Consegna prenotata il <date>",

@@ -3091,6 +3091,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "wrong_address"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Delivery attempt unsuccessful.Contact phone number is incorrect",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "phone_number_wrong"
     }
   ]
 }

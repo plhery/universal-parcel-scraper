@@ -38,6 +38,7 @@
     {"code": "OTHER", "wording": "The shipment item will be delivered according to arrangement with the recipient.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_scheduled"},
     {"code": "EN_ROUTE", "wording": "The transport of the shipment item has started in the country of the sender.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"},
     {"code": "DELAYED", "wording": "Delayed operation.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delayed"},
-    {"code": "OTHER", "wording": "Delivery option made by receiver.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_preference_set"}
+    {"code": "OTHER", "wording": "Delivery option made by receiver.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_preference_set"},
+    {"code": "DELIVERY_IMPOSSIBLE", "wording": "We have tried to deliver a +… kg shipment item to you. Please contact us to agree on a date for collection.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "A heavy item no service point takes: no other round comes until the recipient has agreed on a day. The number is the weight class.", "template": "day_to_arrange"}
   ]
 }
