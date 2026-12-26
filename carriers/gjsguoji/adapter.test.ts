@@ -147,6 +147,9 @@ describe('GJS Express', () => {
     expect(gjsStage('[东京][中通国际]进行处理:订单已操作出库')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(gjsStage('[中国]进行处理，快件已开始清关')).toEqual({ stage: 'customs', source: 'carrier_map' });
     expect(statusMap.stage(null, '快件已被代收')).toBe('ready_for_pickup');
+    // The shop and the warehouse in Japan, whatever name they have.
+    for (const shop of ['光捷速运', '样例速运']) expect(statusMap.stage(null, `日本${shop} 快件门店已经揽收`), shop).toBe('accepted');
+    for (const warehouse of ['东京仓', '样例仓']) expect(statusMap.stage(null, `日本${warehouse} 快件仓库已经揽收`), warehouse).toBe('in_transit');
     expect(statusMap.gaps).toEqual([]);
   });
 });
