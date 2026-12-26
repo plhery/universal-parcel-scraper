@@ -153,6 +153,8 @@ const ADMIN_CODES: Record<string, Record<string, string>> = {
     QT: '22', QR: '23', SL: '24', SI: '25', SO: '26', TB: '27', TM: '28', TL: '29', VE: '30', YU: '31', ZA: '32',
   },
 };
+/** Names of a region its row in places.tsv leaves out: Mexico City has been one of its country's states by this name since 2016. */
+const REGION_NAMES: Partial<Record<string, string[]>> = { 'MX.09': ['ciudad de mexico', 'cdmx'] };
 // An Australian state of three letters at the end of a field, after a town or alone, before a postcode at most.
 const AUSTRALIAN_STATE = /(?:^|\s)(ACT|NSW|QLD|TAS|VIC|Act|Nsw|Qld|Tas|Vic)(?:\s+\d{4})?$/;
 // A place nothing else confirms has to be a known town, not a hamlet with the same name.
@@ -328,9 +330,10 @@ function gazetteer(): Gazetteer {
       const [, country, name, longitude, latitude] = fields as [string, string, string, ...string[]];
       data.countries.set(country, { name, latitude: Number(latitude), longitude: Number(longitude) });
     } else if (fields[0] === 'R') {
-      const [, country, admin1, keys] = fields as [string, string, string, string];
-      data.regionNames.set(`${country}.${admin1}`, keys.split(','));
-      for (const key of keys.split(',')) data.regions.set(key, [...data.regions.get(key) ?? [], { country, admin1 }]);
+      const [, country, admin1, names] = fields as [string, string, string, string];
+      const keys = [...names.split(','), ...REGION_NAMES[`${country}.${admin1}`] ?? []];
+      data.regionNames.set(`${country}.${admin1}`, keys);
+      for (const key of keys) data.regions.set(key, [...data.regions.get(key) ?? [], { country, admin1 }]);
     } else if (fields[0] === 'A') {
       const [, code, country, latitude, longitude, name, town] = fields as [string, string, string, string, string, string, string];
       data.airports.set(code, { code, country, latitude: Number(latitude), longitude: Number(longitude), name, town });

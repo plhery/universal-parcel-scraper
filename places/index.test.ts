@@ -1035,6 +1035,10 @@ describe('locatePlace', () => {
     // By its local name too, as its country's GeoNames dump gives it.
     expect(place('Catalunya', ['FR'])).toMatchObject({ precision: 'country', country: 'ES' });
     expect(place('Lombardia')).toMatchObject({ precision: 'country', country: 'IT' });
+    // Mexico City by its name of today: a borough of it is no town of the State of Mexico.
+    expect(place('Benito Juárez, Ciudad de México', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.373, longitude: -99.156 });
+    expect(place('Benito Juárez, CDMX', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.373, longitude: -99.156 });
+    expect(place('Ciudad de México', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.428, longitude: -99.128 });
     // By its old name too, in whichever country the parcel is.
     expect(place('Distrito Federal', ['MX'])).toMatchObject({ precision: 'country', country: 'MX' });
     expect(place('Distrito Federal', ['BR'])).toMatchObject({ precision: 'country', country: 'BR' });
