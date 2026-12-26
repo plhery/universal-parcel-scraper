@@ -3034,10 +3034,11 @@ describe('declared status maps', () => {
       .toEqual(mapped('in_transit'));
     expect(answer('mayiyinfu', null, '货物已抵达机场，等待安排航班中The goods have arrived at the airport and are awaiting the arrangement of flights.'))
       .toEqual(mapped('in_transit'));
-    for (const wording of ['Exit customs clearance complete', 'Domestic customs clearance completed', 'Cargo handed over to the airline',
-      'Estimated departure is December 3th', 'Estimated arrival date is January 21st', 'The flight has taken off']) {
+    for (const wording of ['Exit customs clearance complete', 'Domestic customs clearance completed', 'Cargo handed over to the airline', 'The flight has taken off']) {
       expect(answer('mayiyinfu', null, wording), wording).toEqual(mapped('in_transit'));
     }
+    // The days the booked flight should leave and land are forecasts.
+    for (const wording of ['Estimated departure is December 3th', 'Estimated arrival date is January 21st']) expect(answer('mayiyinfu', null, wording), wording).toEqual(gap);
     expect(answer('pwb', null, 'In transito, La spedizione è in transito')).toEqual(mapped('in_transit'));
     expect(answer('sptexp', null, 'Your item customs clearance completed')).toEqual(mapped('in_transit'));
     expect(answer('sptexp', null, 'Your item arrived at US ZZ Example City warehouse')).toEqual(mapped('in_transit'));

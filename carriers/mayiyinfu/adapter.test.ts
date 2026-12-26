@@ -200,7 +200,7 @@ describe('Mayi Yinfu tracking adapter', () => {
   });
 
   it('maps every wording it lists, the steps whatever follows them, and the app reads the map', () => {
-    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     const answer = (description: string) => statusMapAnswer({ carrier: 'mayiyinfu', providerCode: null, description });
     expect(answer('货物已交机场，预计21号的航班The goods have been delivered to the airport. The flight is scheduled for the 21st.')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer('The shipment has arrived in the destination country/destination area. (Homepage / online shipment tracking: https://example.test/?id=1)'))
@@ -214,6 +214,9 @@ describe('Mayi Yinfu tracking adapter', () => {
     const forecast = '预计合成航班时间：12-04；estimated loading flight time:12-04';
     expect(statusMap.stage(null, normalizeStatusWording(forecast))).toBeUndefined();
     expect(answer(forecast)).toMatchObject({ kind: 'intentional_gap' });
+    for (const estimate of ['Estimated departure is December 3th', 'Estimated departure is 12.3', 'Estimated arrival date is Dec 5']) {
+      expect(answer(estimate), estimate).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
     // China Post's scans, relayed in Chinese when the parcel goes by post, read as China Post's map reads them.
     expect(answer('中国邮政已收取邮件')).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(answer('邮件已在【示例集散点】完成分拣，准备发出')).toEqual({ kind: 'mapped', stage: 'in_transit' });
@@ -231,6 +234,10 @@ describe('Mayi Yinfu tracking adapter', () => {
     expect(english('邮件到达【示例处理中心】')).toBe('Arrival');
     expect(english('送交出口海关')).toBe('Presented to export customs');
     expect(english('航空公司启运')).toBe('Airline departure');
+    // A flight row shows its step, without the day it expects, whatever layout the day is typed in.
+    for (const day of ['6号', '12/6号', '12.6号', '12月6日', '12-6']) {
+      expect(english(`货物已交机场，预计${day}的航班The goods have been delivered to the airport. The flight is scheduled for the 6th.`), day).toBe('The goods have been delivered to the airport');
+    }
     // Mayi Yinfu's own rows, which its map reads, keep their words and their templates.
     expect(english('已入库,到达收货点')).toBeUndefined();
     expect(english('货物电子信息已经收到')).toBeUndefined();
