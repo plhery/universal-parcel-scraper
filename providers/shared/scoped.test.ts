@@ -295,6 +295,13 @@ describe('carrier-scoped wording', () => {
     expect(classifyEvent(wording)).toMatchObject({ stage: 'pending', stage_source: 'none' });
   });
 
+  it("reads Correios's collection from the sender, relayed without its code, as Correios's map reads it", () => {
+    expect(statusMapAnswer({ carrier: 'correios-br', providerCode: 'CO/01', description: 'Objeto coletado' })).toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(scopedWordingStage('Objeto coletado', { carrier: 'correios-br', provider: 'Ship24' })).toBe('accepted');
+    // Anjun words the last mile's receipt the same way.
+    expect(scopedWordingStage('Objeto coletado', { carrier: 'anjun', provider: 'Ship24' })).toBeUndefined();
+  });
+
   it("reads Loggi's titles as 17TRACK copies them the way Loggi's own map reads its page", () => {
     const titles = [['Entregue', 'Delivered_Other', '07-17'], ['Em rota', 'InTransit_Other', '07-17'], ['Imprevisto na entrega', 'InTransit_Other', '07-16'],
       ['Medido e pesado', 'InTransit_Other', '07-16'], ['Coletado', 'InTransit_Other', '07-15']] as const;
