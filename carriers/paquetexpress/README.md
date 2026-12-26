@@ -33,9 +33,14 @@ PostLogistics among them, so `paquetexpress-2` only suggests Paquetexpress for a
 recognition asks it about one only for a parcel looked up from Mexico or when a provider names
 it (`servedCountryLookupsOnly`): codes looked up elsewhere have been other carriers'. A guía is
 the issuing branch's code, three letters and two digits as the service names its branches, then
-two letters and a sequence. `paquetexpress-1` offers Paquetexpress for a guía at low confidence, so preflight asks
-recognition, from any country. The rule takes the five to seven digits seen in sequences, the
-adapter four to nine. Other shapes are invalid without a request.
+the series, two or three letters, and a sequence. `paquetexpress-1` offers Paquetexpress for a guía
+at low confidence, so preflight asks recognition, from any country. The rule takes the sequences
+seen, five to seven digits after two letters and six after three; the adapter takes four to nine
+after either. Other shapes are invalid without a request.
+
+A parcel's label prints its guía with six more digits, the parcel's place on the guía and the
+number of its parcels. The adapter asks the service for the guía in it and names that as the
+canonical number. The rule takes such a label only for a series of three letters, the one kind seen.
 
 The service also matches shippers' references and answers with the parcels they belong to. Rows
 count only when their tracking code, or their guía, is the number asked; any other parcel is

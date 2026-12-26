@@ -33376,6 +33376,30 @@
     ]
   },
   {
+    "input": "191246965574",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd-fr",
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sending"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
     "input": "191259052138",
     "carrier": "unknown",
     "confidence": "low",
@@ -132446,6 +132470,17 @@
     "candidates": []
   },
   {
+    "input": "MTY01WE5940906",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "paquetexpress"
+    ],
+    "asked": [
+      "paquetexpress"
+    ]
+  },
+  {
     "input": "MTY01WW3809008",
     "carrier": "unknown",
     "confidence": "low",
@@ -145998,6 +146033,28 @@
     "confidence": "high",
     "candidates": [
       "sunyou"
+    ]
+  },
+  {
+    "input": "SYN01WWA100002",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "paquetexpress"
+    ],
+    "asked": [
+      "paquetexpress"
+    ]
+  },
+  {
+    "input": "SYN01WWA100002001002",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "paquetexpress"
+    ],
+    "asked": [
+      "paquetexpress"
     ]
   },
   {

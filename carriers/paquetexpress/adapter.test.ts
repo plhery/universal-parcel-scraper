@@ -265,6 +265,20 @@ describe('Paquetexpress tracking adapter', () => {
     }
   });
 
+  it('asks for the guía a parcel\'s label opens with, and names it as the canonical number', async () => {
+    for (const label of [`${GUIA}001002`, 'syn01we100002 002002']) {
+      expect(normalizePaquetexpressNumber(label), label).toBe(GUIA);
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('two-parcels')));
+      const result = await carrier(fetcher).track({ number: label });
+      expect(fetcher.mock.calls.map(([url]) => String(url)), label).toEqual([paquetexpressTrackingUrl(GUIA)]);
+      expect(result, label).toMatchObject({ shipment_number: GUIA, canonical_tracking_number: GUIA, piece_numbers: [PARCEL_A, PARCEL_B] });
+    }
+    // The third of two parcels, or no place at all, is not a label.
+    for (const number of [`${GUIA}003002`, `${GUIA}000002`, `${GUIA}123456`]) {
+      expect(() => normalizePaquetexpressNumber(number), number).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
+  });
+
   it('reads an empty list as not found and a refused token as inconclusive', () => {
     expect(() => parsePaquetexpress([], ABSENT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parsePaquetexpress(ACCESS_ERROR, ABSENT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -290,10 +304,11 @@ describe('Paquetexpress tracking adapter', () => {
   it('takes tracking codes and guías only, without a request', async () => {
     expect(normalizePaquetexpressNumber(' 9990 0000 0012 ')).toBe(DELIVERED);
     expect(normalizePaquetexpressNumber('syn01we100002')).toBe(GUIA);
+    expect(normalizePaquetexpressNumber('syn01wwa100002')).toBe('SYN01WWA100002');
     const fetcher = vi.fn<typeof fetch>();
     // References, two numbers joined, and numbers of other shapes.
     for (const number of ['Orden 0001', 'PEDIDO1234', '123456789', '123456789012345', `${DELIVERED}/${PICKUP}`,
-      `${DELIVERED}-${PARCEL_A}`, 'SYN1WE100002', 'SYN01WE123', 'SYN01W1000020', '', '9'.repeat(70)]) {
+      `${DELIVERED}-${PARCEL_A}`, 'SYN1WE100002', 'SYN01WE123', 'SYN01W1000020', 'SYN01WWAB100002', '', '9'.repeat(70)]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }
@@ -359,7 +374,7 @@ describe('Paquetexpress tracking adapter', () => {
   });
 
   it('asks Paquetexpress about a guía from any country, and about a tracking code only from Mexico', async () => {
-    for (const number of [GUIA, 'syn01we10002', 'SYN01WE1000002']) {
+    for (const number of [GUIA, 'syn01we10002', 'SYN01WE1000002', 'SYN01WWA100002', 'SYN01WWA100002001002']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ confidence: 'low', candidates: expect.arrayContaining(['paquetexpress']) });
       for (const countryHint of [undefined, 'MX', 'US']) {
         expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).toContain('paquetexpress');
@@ -375,8 +390,10 @@ describe('Paquetexpress tracking adapter', () => {
         expect(recognitionCandidates(number, { countryHint }).map(({ carrier }) => carrier), `${number} ${countryHint}`).not.toContain('paquetexpress');
       }
     }
-    // Ten or fourteen digits, eleven outside the 01 series, and a guía's sequence of four or eight digits, are not offered.
-    for (const number of ['1234567890', PICKUP, '12345678901', '12345678901234', 'SYN01WE1000', 'SYN01WE10000002', 'SYN1WE100002']) {
+    // Ten or fourteen digits, eleven outside the 01 series, and a guía's sequence of four or eight digits (after three
+    // letters, five or seven), are not offered.
+    for (const number of ['1234567890', PICKUP, '12345678901', '12345678901234', 'SYN01WE1000', 'SYN01WE10000002', 'SYN1WE100002',
+      'SYN01WWA10002', 'SYN01WWA1000002', 'SYN01WWA100002123456']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('paquetexpress');
       expect(recognitionAskedCarriers(number, { countryHint: 'MX' }), number).not.toContain('paquetexpress');
     }

@@ -12,13 +12,17 @@ export const PROVIDER = 'Paquetexpress';
 // A parcel's history takes a few kilobytes.
 export const PAQUETEXPRESS_MAX_BYTES = 1_000_000;
 // Tracking codes are eleven to thirteen digits, with a digit of margin either
-// way; a guía is the branch that issued it, two letters and its sequence. The tracker also takes
-// shippers' references, which the adapter does not look up.
+// way; a guía is the branch that issued it, two or three letters and its
+// sequence. The tracker also takes shippers' references, which the adapter
+// does not look up.
 const TRACKING = /^\d{10,14}$/;
-const GUIA = /^[A-Z]{3}\d{2}[A-Z]{2}\d{4,9}$/;
+const GUIA = /^[A-Z]{3}\d{2}[A-Z]{2,3}\d{4,9}$/;
+// A parcel's label adds the parcel's place on its guía, three digits each: the
+// first of two is 001002.
+const LABEL = /^([A-Z]{3}\d{2}[A-Z]{2,3}\d{5,7})(00[1-9])(00[1-9])$/;
 // A branch: its town's three letters and its number there.
 const BRANCH = /^[A-Z]{3}\d{2}$/;
-const GUIA_PARTS = /^([A-Z]{3}\d{2}[A-Z]{2})0*(\d+)$/;
+const GUIA_PARTS = /^([A-Z]{3}\d{2}[A-Z]{2,3})0*(\d+)$/;
 // The clock the backend keeps scans on: central Mexico's wall clock, which it
 // now turns into `fechahora` at a fixed six hours behind UTC.
 const STORED = FixedOffsetZone.instance(-360);
@@ -42,9 +46,11 @@ const MAX_EVENTS = 100;
 // parcel delivered or waiting at its branch has no estimate left.
 const ESTIMATED: ReadonlySet<Stage> = new Set(['registered', 'accepted', 'in_transit']);
 
-/** A tracking code or guía the service can look up; anything else is not one the adapter can track. */
+/** A tracking code or guía the service can look up, a label's as its guía; anything else is not one the adapter can track. */
 export function normalizePaquetexpressNumber(raw: string): string {
-  const number = raw.length <= 64 ? normalizeTrackingNumber(raw.trim()) : '';
+  const typed = raw.length <= 64 ? normalizeTrackingNumber(raw.trim()) : '';
+  const [, guia, piece, pieces] = LABEL.exec(typed) ?? [];
+  const number = guia && piece! <= pieces! ? guia : typed;
   if (!TRACKING.test(number) && !GUIA.test(number)) {
     throw new InvalidInputError(PROVIDER, 'Paquetexpress tracks its tracking codes and guías');
   }
@@ -241,7 +247,7 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
   const rows = ownRows(payload, number);
   // The number is another shipment's reference.
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'Paquetexpress answered with a shipment the number does not identify');
-  // The guía as the service writes it, when the number asked carried a leading zero in its sequence.
+  // The guía as the service writes it, when the number asked was a label's or carried a leading zero in its sequence.
   const stored = byCode ? number : text(rows[0]!, 'guia', 40).toUpperCase();
 
   // The parcels of one guía can repeat the rows they share; identical rows are kept once.
@@ -297,7 +303,7 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
     ...(shop ? { sender_name: shop } : {}),
     ...(service ? { service_name: service } : {}),
     ...shipment(rows, byCode),
-    ...(stored !== number ? { canonical_tracking_number: stored } : {}),
+    ...(stored !== normalizeTrackingNumber(raw.trim()) ? { canonical_tracking_number: stored } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
