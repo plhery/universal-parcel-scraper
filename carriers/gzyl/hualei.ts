@@ -396,7 +396,7 @@ export interface HualeiRow {
  * Beijing's: the row's clock put back on `misread.as` gives the partner's, and the instant is shown on `zone`.
  */
 export interface HualeiZoneClock {
-  readonly zone: string; readonly basis: 'destination' | 'carrier'; readonly misread?: { readonly zone: string; readonly as: string };
+  readonly zone: string; readonly basis: 'destination' | 'carrier' | 'place'; readonly misread?: { readonly zone: string; readonly as: string };
 }
 
 /**

@@ -33,12 +33,14 @@ const CARRIER_REFERENCE = /^carrier tracking number: ?(?:…|[^\s,;]{6,40})$/;
 // GOFO's delivery in France, with where it left the parcel, its PIN and the door: "Delivered by Mailbox, PIN: No, Door NO: -. …",
 // or without them and its contact line, as results show it: "Delivered by Mailbox.".
 const GOFO_FR_DELIVERED = /^delivered by (?:[^,;]{1,60}, pin: ?[^,;]{1,20}, door no: ?[^;]{1,40}\. if you have any questions, please contact gofo fr\b.*|(?:mailbox|hand to recipient)\.)$/;
+// USPS's round with the hour or the window it is expected in: "Out for Delivery, Expected Delivery by 9:00pm".
+const PROMISED_ROUND = /^(out for delivery, expected delivery )(?:by|between \d{1,2}:\d{2} ?[ap]m and) \d{1,2}:\d{2} ?[ap]m$/;
 
 /**
  * The key a row's `normalizeStatusWording` wording is mapped under: the flight's landing or booked day becomes an ellipsis,
  * J&T Express Mexico's towns, sites, courier and phone too, the Greek courier's station, a US partner's facility
- * code, a line's destination country, its carrier's reference and where GOFO left the parcel too, and an accented Latin letter the "?" the page
- * can write in its place, an accented Greek one the space, so either spelling finds the row.
+ * code, a line's destination country, its carrier's reference, where GOFO left the parcel and the hours USPS promises too, and an
+ * accented Latin letter the "?" the page can write in its place, an accented Greek one the space, so either spelling finds the row.
  */
 export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).replace(LANDING_DAY, '$1…$2')
   .replace(BOOKED_DAY_ZH, '$1…号').replace(BOOKED_DAY_EN, '$1…')
@@ -46,6 +48,7 @@ export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).re
   .replace(SENT_TO, (_row, kind: string) => `${kind === 'pre-shipment info' ? kind : 'acceptance,'} sent to …`)
   .replace(CARRIER_REFERENCE, 'carrier tracking number: …')
   .replace(GOFO_FR_DELIVERED, 'delivered by …, pin: …, door no: …. if you have any questions, please contact gofo fr（www.gofo.com/fr）')
+  .replace(PROMISED_ROUND, '$1…')
   .replace(GREEK_STATION, '… station ').replace(ACCENTED, '?').replace(GREEK_ACCENTED, ' ');
 
 // The line writes its steps in Chinese, then in an English that changes from one parcel to the next: "航班起飞，预计18号落地The

@@ -51,8 +51,9 @@ browser is needed.
   on the evening before. They keep their wall clocks, which the town dates. Another partner's rows name
   the state alone ("US, IL"), whose zone dates them.
 - USPS's rows on that line keep the wall clock of the facility they name, the one USPS's sentence
-  states ("on December 3, 2026 at 8:18 pm"); a move between two facilities, without a place, takes the
-  clock of the facility before it ([usps-rows.ts](../gzyl/usps-rows.ts)).
+  states ("on December 3, 2026 at 8:18 pm"); a facility named without its state ("SOUTH HOUSTON PROCESSING
+  CENTER") is on its town's clock, and a move between two facilities, without a place, or a town of a
+  name several states have on that of the facility before it ([usps-rows.ts](../gzyl/usps-rows.ts)).
 - On the line into Mexico the tracker copies J&T Express Mexico's rows in Spanish, the town and the
   site in brackets, as [JRT's](../jrt/README.md) do on the same platform: they come on J&T's clock
   in Mexico City, the one its own tracker answers on, and are written in a batch the next afternoon

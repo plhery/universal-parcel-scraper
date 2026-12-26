@@ -264,6 +264,20 @@ describe('Huaya Express tracking adapter', () => {
       ['2026-12-02T21:05:00-05:00', 'America/New_York', 'carrier'],
       ['2026-12-01T10:00:00+08:00', undefined, undefined],
     ]);
+    // A facility named without its state is on its town's clock, or where several states have the town on that of the one
+    // before it. The line's own row at a centre in China is not.
+    record.trackDetails[4]!.track_location = 'SAMPLE DISTRIBUTION CENTER';
+    for (const [location, time, ...clock] of [
+      ['SOUTH HOUSTON PROCESSING CENTER', '2026-12-03T20:18:00-06:00', 'America/Chicago', 'place'],
+      ['SPRINGFIELD DISTRIBUTION CENTER', '2026-12-03T20:18:00-05:00', 'America/New_York', 'carrier'],
+    ] as const) {
+      record.trackDetails[2]!.track_location = location;
+      expect(read().slice(2), location).toEqual([
+        [time, ...clock],
+        ['2026-12-02T21:05:00-05:00', 'America/New_York', 'carrier'],
+        ['2026-12-01T10:00:00+08:00', undefined, undefined],
+      ]);
+    }
     // On a record that never names USPS the same words can be another carrier's.
     record.trackDetails.splice(2, 2);
     expect(read()[1]).toEqual(['2026-12-03T23:40:00+08:00', undefined, undefined]);
@@ -700,6 +714,10 @@ describe('Huaya Express tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: 'Parcel received by ORD.' })).toEqual({ kind: 'unknown' });
+    // USPS's round, whatever hour or window it promises.
+    for (const description of ['Out for Delivery, Expected Delivery by 9:00pm', 'Out for Delivery, Expected Delivery Between 10:15am and 2:15pm']) {
+      expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    }
     // InPost's row on the line into Poland, its label then its sentence, between its hubs.
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null,
       description: 'On the road., Your parcel is on its way to the next intermediate hub.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });

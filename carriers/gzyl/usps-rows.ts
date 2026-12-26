@@ -3,7 +3,8 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { uspsScanZone } from '../usps/clock.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { USPS_FACILITY_KIND, uspsScanZone } from '../usps/clock.js';
 import type { HualeiRow, HualeiZoneClock } from './hualei.js';
 
 // The rows a tracker of the Hualei platform copies from USPS. USPS gives each scan on its facility's wall clock. Some of
@@ -22,6 +23,9 @@ export const isEchoedRow = (wording: string | undefined): boolean => ECHO.test(w
 // USPS's move between two facilities, listed without a place or at "US" alone: by itself, or as the sentence after the
 // status USPS gives the parcel's schedule ("In Transit, Arriving On Time -> … currently in transit to the next facility.").
 const BETWEEN_FACILITIES = /^in transit to next facility\b|^in transit\b.* -> your (?:item|package)\b.*\bin transit to the next facility\b/is;
+
+// A USPS facility, which its scans mostly name with its state, and some without it: "SOUTH HOUSTON PROCESSING CENTER".
+const FACILITY = new RegExp(String.raw`\s${USPS_FACILITY_KIND}$`);
 
 // The zone some writes take for every facility, and the one others take for all of a state that keeps two clocks.
 const EASTERN = 'America/New_York';
@@ -80,9 +84,10 @@ const ZIP = /\b\d{5}(?:-\d{4})?$/;
 const withoutCountry = (place: string | undefined): string => (place ?? '').trim().replace(/(?:^|,\s*)US$/, '');
 
 /**
- * The clock of a USPS scan whose digits the platform wrote unread, as `unread` tells such rows: its place's zone, and for
- * a move between two facilities that of the facility's scan before it, or else after it. Null for another row, and on a
- * record that never names USPS, whose words other carriers share.
+ * The clock of a USPS scan whose digits the platform wrote unread, as `unread` tells such rows: its place's zone, where a
+ * facility is named without its state that of its town, and for a move between two facilities, or a town of a name several
+ * states have, that of the facility's scan before it, or else after it. Null for another row, and on a record that never
+ * names USPS, whose words other carriers share.
  */
 export function hualeiUspsWallClock(row: HualeiRow, rows: readonly HualeiRow[], unread: (row: HualeiRow) => boolean): HualeiZoneClock | null {
   if (!unread(row) || !rows.some(({ content }) => namesUsps(content))) return null;
@@ -91,7 +96,11 @@ export function hualeiUspsWallClock(row: HualeiRow, rows: readonly HualeiRow[], 
     return zone ? { zone, basis: 'carrier' } : null;
   };
   const place = withoutCountry(row.location);
-  if (place || !BETWEEN_FACILITIES.test(row.content.trim())) return at(place);
+  const named = at(place);
+  if (named || !(place ? namesUsps(row.content) && FACILITY.test(place) : BETWEEN_FACILITIES.test(row.content.trim()))) return named;
+  const town = place ? locatePlace(place, { countries: ['US'], carriers: ['usps'] }) : null;
+  const zone = town?.country === 'US' && town.precision === 'city' ? placeTimeZone(town) : null;
+  if (zone) return { zone, basis: 'place' };
   const placed = rows.filter((other) => unread(other) && at(withoutCountry(other.location))).sort((left, right) => (left.clock < right.clock ? -1 : 1));
   const beside = placed.filter((other) => other.clock <= row.clock).at(-1) ?? placed[0];
   return beside ? at(withoutCountry(beside.location)) : null;

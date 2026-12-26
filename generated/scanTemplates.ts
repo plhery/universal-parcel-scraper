@@ -4597,10 +4597,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "huaya-express": {
     wordings: {
+      "arrived at post office": ["arrived_facility","en"],
       "arrived at the port of origin": ["arrived_origin_airport","en"],
       "arrived at usps facility": ["arrived_facility","en"],
       "arrived at warehouse": ["arrived_facility","en"],
       "clearance has been completed and it is awaiting transfer.": ["customs_cleared","en"],
+      "delivered, front door/porch": ["delivered_door","en"],
       "departed usps facility": ["departed_facility","en"],
       "die sendung wurde im briefzentrum bearbeitet.": ["processed_sorting_center","de"],
       "en tránsito internacional. pendiente de recepción en ctt express": ["international_not_received","es"],
@@ -4641,6 +4643,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
     patterns: {
       "【.+】tu envío ha salido de【.+】con destino a【.+】": ["departed_facility","es"],
+      "out for delivery, expected delivery .+": ["out_for_delivery","en"],
       "【.+】tu envío ha llegado a【.+】": ["arrived_facility","es"],
       "pre-shipment info sent to .+": ["shipment_info_received","en"],
     },
