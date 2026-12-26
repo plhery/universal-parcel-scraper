@@ -104,9 +104,11 @@ how a consumer learns that DHL holds one behind a postcode.
   number its basic letter tracking takes. It shows at most two letter-centre scans.
   Its last character is a CRC-4 check over the other nineteen, as the
   [DV-Freimachung specification](https://www.deutschepost.de/dam/jcr:41a5bcd7-24e1-4752-94da-2e6c1f934aea/dp-datamatrixcode-dv-freimachung_1.5.4.pdf)
-  (6.2) defines it. This endpoint answers them, so an ID of `A0` and eighteen
-  hexadecimal characters whose check holds is DHL's; no other carrier issues the
-  shape. Other order marks are not claimed.
+  (6.2) defines it. This endpoint answers them, so an ID of `A0`, `A4` or `A5` and
+  eighteen hexadecimal characters whose check holds is DHL's; no other carrier issues
+  the shape. DHL's tracking page itself reads `A4` and `A5` as stamps with a Matrixcode.
+  Other order marks are not claimed: the endpoint answers those of business mail,
+  which open with `0`, as no DHL shipment.
 - `0034043…` numbers are SSCCs. DHL Paket issues its own under GS1 company
   prefixes from `4043383` up, where its numbers fall. Manufacturers hold
   prefixes below and among them for their own SSCCs. A number under a prefix

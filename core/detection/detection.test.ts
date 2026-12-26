@@ -377,13 +377,15 @@ describe('Latvian S10 items', () => {
 });
 
 describe('Deutsche Post Frankier-IDs', () => {
-  it.each(['A0999999986ABCDEF01F', 'A000000000000000000A'])('names DHL, whose letter tracking answers %s', (number) => {
+  it.each(['A0999999986ABCDEF01F', 'A000000000000000000A', 'A4999999986ABCDEF014', 'A5999999986ABCDEF012'])('names DHL, whose letter tracking answers %s', (number) => {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'dhl', confidence: 'high', candidates: ['dhl'] });
     expect(detectCarrierMatch(number.toLowerCase())).toMatchObject({ carrier: 'dhl', confidence: 'high' });
   });
 
   it('names nobody for a failed check character, another order mark or a number without letters', () => {
-    for (const number of ['A0999999986ABCDEF010', 'A0999999986ABCDEF01G', 'B0999999986ABCDEF01F', 'A0999999986ABCDEF01', '00123456789012345670']) {
+    for (const number of ['A0999999986ABCDEF010', 'A0999999986ABCDEF01G', 'B0999999986ABCDEF01F', 'A0999999986ABCDEF01', '00123456789012345670',
+      // Order marks whose check holds: business mail's, and two the endpoint was not seen to answer.
+      '01999999986ABCDEF01B', 'A1999999986ABCDEF019', 'A3999999986ABCDEF015']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('dhl');
     }
     expect(checksumFailures('A0999999986ABCDEF010')).toContainEqual(expect.objectContaining({ carrier: 'dhl', rule: 'dhl-15' }));

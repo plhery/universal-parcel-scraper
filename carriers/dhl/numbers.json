@@ -593,6 +593,30 @@
       "note": "Made-up Frankier-ID: A0, seventeen hexadecimal characters and the CRC-4 check character of Deutsche Post's DV-Freimachung specification. Its serial sits far beyond the range in use."
     },
     {
+      "number": "A4999999986ABCDEF014",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-26",
+      "expect": {
+        "carrier": "dhl",
+        "confidence": "high"
+      },
+      "note": "Made-up Frankier-ID of a stamp with a Matrixcode: A4, seventeen hexadecimal characters and the CRC-4 check character. DHL's tracker answered such an ID with its letter-centre scans. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "A5999999986ABCDEF012",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-26",
+      "expect": {
+        "carrier": "dhl",
+        "confidence": "high"
+      },
+      "note": "Made-up Frankier-ID opening with A5, which DHL's tracking page reads as a stamp with a Matrixcode, as it does A4. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "UL999999987DE",
       "role": "shipment",
       "evidence": "synthetic",

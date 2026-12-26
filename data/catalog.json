@@ -913,7 +913,7 @@
         "checksum": "s10"
       },
       {
-        "pattern": "^A0[0-9A-F]{18}$",
+        "pattern": "^A[045][0-9A-F]{18}$",
         "confidence": "high",
         "checksum": "frankier-id"
       },

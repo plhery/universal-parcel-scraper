@@ -104227,6 +104227,22 @@
     ]
   },
   {
+    "input": "A4999999986ABCDEF014",
+    "carrier": "dhl",
+    "confidence": "high",
+    "candidates": [
+      "dhl"
+    ]
+  },
+  {
+    "input": "A5999999986ABCDEF012",
+    "carrier": "dhl",
+    "confidence": "high",
+    "candidates": [
+      "dhl"
+    ]
+  },
+  {
     "input": "A7C62QP689986",
     "carrier": "unknown",
     "confidence": "low",
