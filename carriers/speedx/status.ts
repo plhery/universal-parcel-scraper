@@ -81,18 +81,21 @@ export function speedxStatus(code: string, category = ''): ClassifiedStatus | un
   return CODES.get(code) ?? CATEGORIES.get(category);
 }
 
-// A delivery names where the parcel was left after its full stop: "Delivered. Position: Front Door".
-const POSITION = /^delivered\. position: \S[^.]{0,59}$/;
+// A delivery names where the parcel was left after its full stop: "Delivered. Position: Front Door". The drop at a
+// parcelshop names a place at the shop the same way: "Delivered to PUDO. Position: Lobby".
+const POSITION = /^delivered( to pudo)?\. position: \S[^.]{0,59}$/;
 const WORDINGS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly { wording?: string; stage?: string }[])
   .filter((entry) => entry.wording && entry.stage).map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
 
 /**
  * The stage SpeedX's wording gives a scan a forwarder relays without SpeedX's event code, whatever
- * place a delivery names; undefined for wording SpeedX's tracker has not shown.
+ * place a delivery or a drop at a parcelshop names; undefined for wording SpeedX's tracker has not shown.
  */
 export function speedxRelayedStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
-  return POSITION.test(normalized) ? 'delivered' : WORDINGS.get(normalized);
+  const placed = POSITION.exec(normalized);
+  if (placed) return placed[1] ? 'ready_for_pickup' : 'delivered';
+  return WORDINGS.get(normalized);
 }
 
 /**

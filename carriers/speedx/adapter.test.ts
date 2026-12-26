@@ -10,7 +10,7 @@ import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { SpeedxTracker, adapter } from './adapter.js';
 import { normalizeSpeedxNumber, parseSpeedx } from './parser.js';
-import { speedxStatus } from './status.js';
+import { speedxRelayedStage, speedxStatus } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = 'SPXAAA000000000000000001';
@@ -151,9 +151,9 @@ describe('SpeedX tracking page', () => {
   });
 
   it('reads the drop at a parcelshop before the shop\'s waiting scan as a notice on the round', () => {
-    const shop = (drop: boolean, waiting: boolean) => parse(withData((_data, events) => {
+    const shop = (drop: boolean, waiting: boolean, note: string | null = null) => parse(withData((_data, events) => {
       const last = Object.assign(events[0]!, { eventCode: '57701', category: 'LAST_MILE_DELIVERED', eventDescription: 'Waiting for collection from Parcelshop', eventSupplementalInfo: null });
-      const dropped = { ...last, eventId: 'c0000000000000000000000000000001', eventCode: '57204', eventDescription: 'Delivered to PUDO', ts: '2026-03-19T19:56:05.000Z' };
+      const dropped = { ...last, eventId: 'c0000000000000000000000000000001', eventCode: '57204', eventDescription: 'Delivered to PUDO', eventSupplementalInfo: note, ts: '2026-03-19T19:56:05.000Z' };
       if (!waiting) events.shift();
       if (drop) events.splice(waiting ? 1 : 0, 0, dropped);
     }));
@@ -173,6 +173,18 @@ describe('SpeedX tracking page', () => {
     const alone = shop(true, false);
     expect(alone.events?.[0]).toMatchObject({ provider_code: '57204', stage: 'ready_for_pickup', stage_source: 'carrier_map' });
     expect(alone.current_stage).toBe('ready_for_pickup');
+    // Whatever place at the shop its note names, known or not, the drop is the same scan, on the round or alone.
+    for (const position of ['Lobby', 'Front door', 'Side gate 3']) {
+      const placed = shop(true, true, `Position: ${position}`);
+      expect(placed.events?.[1]).toEqual(both.events?.[1]);
+      expect(placed).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+      expect(shop(true, false, `Position: ${position}`)).toEqual(alone);
+      // A forwarder relays it without the code.
+      expect(speedxRelayedStage(`Delivered to PUDO. Position: ${position}`)).toBe('ready_for_pickup');
+      expect(speedxRelayedStage(`Delivered. Position: ${position}`)).toBe('delivered');
+    }
+    // A note that names no position stays.
+    expect(shop(true, true, 'Shop closed at noon').events?.[1]?.description).toBe('Delivered to PUDO. Shop closed at noon');
   });
 
   it('keeps a delivery entered after the nightly delay note written on it', () => {

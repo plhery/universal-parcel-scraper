@@ -8795,14 +8795,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "speedx": {
+    codes: {
+      "57204": ["at_parcel_shop","en"],
+    },
     wordings: {
       "arrival at destination facility": ["arrived_facility","en"],
       "arrived at origin facility": ["arrived_facility","en"],
       "arrived at speedx facility": ["arrived_facility","en"],
       "delay in transit": ["delayed","en"],
-      "delivered to pudo. position: front door": ["ready_at_shop","en"],
-      "delivered to pudo. position: lobby": ["ready_at_shop","en"],
-      "delivered to pudo. position: receptionist": ["ready_at_shop","en"],
+      "delivered to pudo": ["at_parcel_shop","en"],
       "delivered. position: front door": ["delivered_door","en"],
       "delivered. position: mailroom": ["delivered_reception","en"],
       "delivered. position: meet customer": ["delivered_to_recipient","en"],
@@ -8822,6 +8823,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "self picked up from parcelshop": ["collected_by_recipient","en"],
       "shipping label created": ["label_created","en"],
       "waiting for collection from parcelshop": ["ready_at_shop","en"],
+    },
+    patterns: {
+      "delivered to pudo\\. position: .+": ["at_parcel_shop","en"],
     },
   },
   "speedy": {
@@ -11903,9 +11907,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivered to letterbox": ["delivered_mailbox","en"],
   "delivered to local carrier": ["handed_to_local_carrier","en"],
   "delivered to pudo": ["at_parcel_shop","en"],
-  "delivered to pudo. position: front door": ["ready_at_shop","en"],
-  "delivered to pudo. position: lobby": ["ready_at_shop","en"],
-  "delivered to pudo. position: receptionist": ["ready_at_shop","en"],
   "delivered to recipient": ["delivered","en"],
   "delivered to recipient's front door": ["delivered_door","en"],
   "delivered to safe place": ["delivered_safe_place","en"],

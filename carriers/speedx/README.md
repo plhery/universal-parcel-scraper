@@ -52,7 +52,8 @@ the same shop. The request holds the position and never the number, and the hist
   made in another town, or the first scan after the label stands in one, the label has no place, as the parcel didn't start there. At a parcelshop, Delivered to PUDO and Waiting for
   collection are the parcel ready for the recipient, Self picked up its collection, and Parcel expired in
   Parcelshop a hold that ran out uncollected, an exception before the return to the shipper. The drop comes
-  minutes before the shop's scan, so with that scan after it, the drop is a notice on the round. Ship24 relays the
+  minutes before the shop's scan, so with that scan after it, the drop is a notice on the round. Its note names a
+  position too, but the driver's at the shop, so it is left out and every drop reads the same. Ship24 relays the
   drop without its code and files it under its delivered code; its wording reads as the map reads the code. After the return to the
   shipper, SpeedX books the collection from the shop under the shipper's pickup code, so a pickup, move or delivery
   after it is the return under way and reads as returned. Other codes stay unmapped

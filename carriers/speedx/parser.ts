@@ -142,6 +142,10 @@ interface Scan { event: CarrierEvent & { time: string; description: string }; ti
 // Where a delivery's note says the parcel was left, "Position: Front door". "Meet customer" is the recipient in person.
 const LEFT_AT = /^Position:\s*(?!\s|Meet customer\b)(.+)$/i;
 
+// The drop at a parcelshop (57204) carries the same note, for where the driver stood at the shop: no place of the parcel
+// for its recipient, who asks the shop, and each new one would make another wording of one scan.
+const AT_THE_SHOP = /^Position:/i;
+
 // The stages a scan of the trip back to the shipper would otherwise take.
 const RETURN_TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
 
@@ -164,7 +168,8 @@ function projectScan(row: unknown): { id: string; scan: Scan } {
   // where the parcel was left.
   const delivered = status?.stage === 'delivered';
   const wording = field(row, 'eventDescription');
-  const note = field(row, 'eventSupplementalInfo');
+  const supplement = field(row, 'eventSupplementalInfo');
+  const note = code === '57204' && AT_THE_SHOP.test(supplement) ? '' : supplement;
   const description = wording ? [wording, note].filter(Boolean).join('. ') : field(row, 'description') || (delivered ? 'Delivered' : '');
   if (!description) throw new SchemaError(PROVIDER, 'SpeedX returned a scan without wording');
   // The town of the scan. Postcodes and references are never read, and coordinates only at a parcelshop
