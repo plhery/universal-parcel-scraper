@@ -48,8 +48,9 @@
       "wording": "预计清关",
       "language": "zh",
       "english": "Import clearance expected",
-      "stage": "customs",
-      "confirmedBy": "live"
+      "stage": null,
+      "confirmedBy": "live",
+      "note": "The day the import clearance is expected, written while the truck is on its way. A forecast: it keeps the stage of the scan before it."
     },
     {
       "code": "进口放行",

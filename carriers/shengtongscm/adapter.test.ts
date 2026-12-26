@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, shengtongLookupUrl, ShengtongTracker } from './adapter.js';
@@ -43,7 +44,7 @@ describe('Shengtong International tracking lookup', () => {
         scan('2026-10-29T11:45:55', '签收', 'delivered', '金边仓'),
         scan('2026-10-23T08:52:36', '到柜', 'in_transit', '金边仓'),
         scan('2026-10-22T22:48:00', '进口放行', 'in_transit', '柬埔寨口岸'),
-        scan('2026-10-22', '预计清关', 'customs', '柬埔寨'),
+        { local_time: '2026-10-22', description: '预计清关', location: '柬埔寨', provider_code: '预计清关' },
         scan('2026-10-21', '运输中', 'in_transit', '越南'),
         scan('2026-10-20', '出口放行', 'in_transit', '中国口岸'),
         scan('2026-10-18', '出口报关', 'customs', '中国口岸'),
@@ -116,12 +117,18 @@ describe('Shengtong International tracking lookup', () => {
     expect(adapter({ fetcher, recorder: NOOP_RECORDER } as never)).toMatchObject({ id: 'shengtongscm', steps: ['direct', 'retry'], recordsSteps: true });
   });
 
+  it('keeps the stage before the clearance a scan only announces', () => {
+    const result = parseShengtong([row('2026/10/21 9:00:00', '运输中', '越南'), row('2026/10/22 9:00:00', '预计清关', '柬埔寨')], NUMBER);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'shengtongscm', providerCode: '预计清关', description: '预计清关' })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+  });
+
   it('offers Shengtong for no number shape', () => {
     for (const record of numbers.records) expect(detectCarrierMatch(record.number).candidates).not.toContain('shengtongscm');
   });
 
   it('maps each scan type in statuses.json, else by the shared wording rules', () => {
-    for (const entry of statuses.entries) expect(statusMap.stage(entry.code, entry.wording), entry.code).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(entry.code, entry.wording), entry.code).toBe(entry.stage ?? undefined);
     expect(statusMap.stage('新状态', '新状态')).toBeUndefined();
     expect(statusMap.stage(null, '签收')).toBeUndefined();
     expect(shengtongStage('已签收')).toMatchObject({ stage: 'delivered' });
