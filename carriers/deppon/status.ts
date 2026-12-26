@@ -41,11 +41,12 @@ const PENDING_CLEARANCE = /清关中|pending clearance/iu;
 
 // ERROR is a round that ends without a delivery. One put off to a time agreed with the recipient
 // ("已与客户预约，更改收派时间：…") is no attempt at the door: the parcel waits for the new round.
-// The other rounds it ends name their reason before the courier: refused, nobody reached by phone, or a recipient who
-// wants the shipment's parcels together.
+// The other rounds it ends name their reason before the courier: refused, nobody reached by phone, a recipient who
+// wants the shipment's parcels together, or one who will say when to deliver.
 const ROUND_ENDS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^已与客户预约[,，]更改收派时间/u, 'in_transit'],
   [/^客户要求快件到齐后再派送/u, 'in_transit'],
+  [/^等客户通知送货/u, 'in_transit'],
   [/^暂未联系上客户/u, 'failed_attempt'],
   [/^收方客户拒收/u, 'exception'],
 ];
