@@ -3,6 +3,7 @@ import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { destinationRelay, europeanAbroad, partnerPlace, ROYAL_MAIL_HOME, royalMailLabelsPartners, royalMailPartnerCountry, royalMailPartnerWall, royalMailRelayClock } from './clock.js';
@@ -202,6 +203,11 @@ function expectedDelivery(value: unknown): Pick<CarrierResult, 'expected_deliver
   const end = clock(value.endOfEstimatedWindow);
   return start && end && Date.parse(start) < Date.parse(end) && !start.includes('T00:00')
     ? { expected_delivery_from: start, expected_delivery: end } : { expected_delivery: day };
+}
+
+/** The summary's longer sentence, with what Royal Mail does next, without its page's Markdown and line breaks. */
+function summaryLine(value: unknown): string {
+  return typeof value !== 'string' ? '' : clean(value.replace(/<[^<>]*>/g, ' ').replace(/\[([^[\]]+)\]\([^()\s]*\)/g, '$1').replace(/\*\*/g, ''), 600);
 }
 
 const hasCode = (errors: readonly unknown[], code: string) => errors.some(error => isRecord(error)
@@ -438,6 +444,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
     status: stage ? statusForStage(stage) : 'unknown',
     ...(stage ? { current_stage: stage } : {}),
     last_status_text: delivered ? sentence(statusText, '') : statusText,
+    ...waitingReason(stage, summaryLine(summary.summaryLine)),
     last_update: lastClock ? lastTime : lastTime || trimmed[0]?.time || null,
     ...(lastLocal ? { last_update_local: lastLocal } : {}),
     expected_delivery: estimate?.expected_delivery ?? null,

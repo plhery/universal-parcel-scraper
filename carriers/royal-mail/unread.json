@@ -18,6 +18,6 @@
   "*summary.productDescription": "What the service promises, whose name is read.",
   "*summary.productId": "The code of the service, whose name is read.",
   "*summary.statusHelpText": "General advice on the status, with a link to Royal Mail's help.",
-  "*summary.summaryLine": "The status in a longer sentence, with what Royal Mail does next; its short form is read.",
+  "*summary.summaryLine": "The status in a longer sentence, which is read while the item waits; on its way it tells what the scans do.",
   "*summary.uniqueItemId": "Royal Mail's inner number of the item."
 }

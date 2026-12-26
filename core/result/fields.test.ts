@@ -94,6 +94,27 @@ describe('names and addresses', () => {
   });
 });
 
+describe('why a parcel waits, who signs and who brings it to the carrier', () => {
+  const waiting_reason = 'The address is incomplete. We will try to find it.';
+  it('keeps the reason only on a problem, at customs or after a missed delivery', () => {
+    for (const current_stage of ['exception', 'customs', 'failed_attempt']) {
+      expect(normalizeCarrierResult({ status: 'exception', current_stage, waiting_reason }).waiting_reason).toBe(waiting_reason);
+    }
+    for (const current_stage of ['in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'returned', undefined]) {
+      expect(normalizeCarrierResult({ status: 'in_transit', ...(current_stage ? { current_stage } : {}), waiting_reason })).not.toHaveProperty('waiting_reason');
+    }
+    expect(normalizeCarrierResult({ status: 'exception', current_stage: 'exception', waiting_reason: ' ' })).not.toHaveProperty('waiting_reason');
+    expect(() => normalizeCarrierResult({ status: 'exception', current_stage: 'exception', waiting_reason: 7 })).toThrow('waiting reason');
+  });
+
+  it('keeps a signature only as true and a partner only as a name', () => {
+    expect(normalizeCarrierResult({ signature_required: true, shipping_partner: 'EXAMPLE LOGISTICS' }))
+      .toMatchObject({ signature_required: true, shipping_partner: 'EXAMPLE LOGISTICS' });
+    for (const value of [false, 'yes', 1, null]) expect(normalizeCarrierResult({ signature_required: value })).not.toHaveProperty('signature_required');
+    for (const value of ['', 'e', 7, 'x'.repeat(81)]) expect(normalizeCarrierResult({ shipping_partner: value })).not.toHaveProperty('shipping_partner');
+  });
+});
+
 describe('the import charges', () => {
   it('keeps the charges a carrier lists, without the members that are not valid', () => {
     const import_charges = { currency: 'EUR', customs: 12.34, carrier_fee: 21, carrier_fee_online: 18, paid: true, status_code: 'PAID' };

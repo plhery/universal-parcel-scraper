@@ -210,6 +210,11 @@ describe('USPS rendered page', () => {
     const alone = parseUSPSTrackingHtml(page.replace(scan('Departed Shipping Partner Facility', 'March 12, 2025 12:24 PM'), ''), DELIVERED_NUMBER);
     expect(alone.current_stage).toBe('accepted');
     expect(alone.events?.map(event => event.stage)).toEqual(['accepted', 'accepted']);
+    // Below its date, the partner's row names it.
+    expect(result.shipping_partner).toBeUndefined();
+    const named = parseUSPSTrackingHtml(page.replace('March 12, 2025 12:24 PM</p>', 'March 12, 2025 12:24 PM<br> Shipping Partner: EXAMPLE LOGISTICS</p>'), DELIVERED_NUMBER);
+    expect(named.shipping_partner).toBe('EXAMPLE LOGISTICS');
+    expect(named.events).toEqual(result.events);
   });
 
   it('reads the post office an item waits at as its pickup point, and its scan at the office’s town', () => {

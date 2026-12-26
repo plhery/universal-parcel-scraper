@@ -477,6 +477,25 @@ describe('Royal Mail structured response', () => {
     expect(royalMailStage('Item returned to sender')).toBe('returned');
   });
 
+  it('gives the summary\'s sentence as the reason an item waits, at customs, on a problem or after a missed delivery', () => {
+    const read = (status: string, code: string, name: string, summaryLine: unknown) => parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: IN_TRANSIT_NUMBER, summary: { statusCategory: 'Pending', statusDescription: `**${status}**`, summaryLine },
+      events: [{ eventCode: code, eventName: `**${name}**`, eventDateTime: '2026-01-20T08:20:30+00:00', locationName: 'Example MC' }],
+    } }, IN_TRANSIT_NUMBER);
+    const address = read('Incorrect address', 'EVKAI', "Couldn't deliver your parcel due to incorrect address",
+      "We couldn't deliver your parcel on **20-01-2026** as the address provided was either incorrect, incomplete or does not exist.<br><br>\n"
+      + "We'll do our best to locate the correct address. If we can't, we'll attempt to return your parcel to the sender.");
+    expect(address.current_stage).toBe('failed_attempt');
+    expect(address.waiting_reason).toBe("We couldn't deliver your parcel on 20-01-2026 as the address provided was either incorrect, incomplete or does not "
+      + "exist. We'll do our best to locate the correct address. If we can't, we'll attempt to return your parcel to the sender.");
+    const customs = read('In customs', 'EVNSF', 'Held as Customs fee to pay', 'There is a fee to pay.  [See how to pay](https://www.royalmail.com/fee) before we can deliver.');
+    expect([customs.current_stage, customs.waiting_reason]).toEqual(['customs', 'There is a fee to pay. See how to pay before we can deliver.']);
+    for (const line of ['', null, 7]) expect(read('In customs', 'EVNSF', 'Held as Customs fee to pay', line).waiting_reason).toBeUndefined();
+    // On its way, the sentence tells nothing its scans don't.
+    expect(parseRoyalMailTrackingResponse(IN_TRANSIT, IN_TRANSIT_NUMBER).waiting_reason).toBeUndefined();
+    expect(parseRoyalMailTrackingResponse(INTERNATIONAL.summary, 'SG999999997GB')).not.toHaveProperty('waiting_reason');
+  });
+
   it('reads a Customer Service Point’s collection as the delivery when the summary calls the item collected on it', () => {
     const events = [
       { eventCode: 'EVNSC', eventName: '**Collected and Signed at Your Customer Service Point**', eventDateTime: '2026-01-20T16:44:56+00:00', locationName: 'Example CSP' },

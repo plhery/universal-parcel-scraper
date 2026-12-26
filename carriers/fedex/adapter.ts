@@ -7,6 +7,7 @@ import { DateTime } from 'luxon';
 import { recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { fillPartialAnswer } from '../../core/result/partial.js';
 import { withoutShortenedScans } from '../../core/result/repeats.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { fedexGroundEconomyUspsNumber, fedexTrackedNumber } from '../../core/detection/fedex.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
@@ -63,7 +64,8 @@ import { fedexDateRequest, fedexScanStage, fedexStage, fedexStartsReturn, fedexS
  * `date`/`time`/`gmtOffset`/`scanLocation`/`status`/`statusCD`/`scanDetails`,
  * the hold location's `halCmpnyName`/`halAddress`, the delivery window's
  * `estDelTimeWindow` `estDelTmWindowStart`/`estDelTmWindowEnd`, and the "shipment facts"
- * `serviceDesc`, `pkgKgsWgt`/`totalKgsWgt`, `totalPieces`, `dimensions`, `delToDesc`, `driverName` and `shipperCmpnyName`).
+ * `serviceDesc`, `pkgKgsWgt`/`totalKgsWgt`, `totalPieces`, `dimensions`, `delToDesc`, `driverName` and `shipperCmpnyName`),
+ * and a delay's `exceptionReason` and `exceptionAction`.
  */
 const TRACKING_BASE = 'https://www.fedex.com/fedextrack/';
 const TRACK_API = 'https://api.fedex.com/track/v2/shipments';
@@ -523,6 +525,10 @@ interface FedExShipment {
   statusText: string;
   statusCode: string;
   statusDetails: string;
+  /** Why the shipment is delayed and what somebody has to do about it, in FedEx's two sentences. */
+  delay: string;
+  /** Whether FedEx hands it over against a signature at the address only. */
+  signature: boolean;
   estimate: Estimate;
   deliveredAt: unknown;
   /** FedEx's clock of the shipment's newest scan, which it can give without listing the scan. */
@@ -683,6 +689,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     // FedEx's own codes and terms decide it, as they decide its scans.
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: statusText,
+    ...waitingReason(stage, shipment.delay),
     last_update: newest?.time || summaryUpdate,
     // A newest scan dated by its day alone has no instant, only that day.
     ...(!newest?.time && typeof newest?.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
@@ -698,6 +705,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     ...(delivered && shipment.handedAt ? { delivery_note: shipment.handedAt } : {}),
     ...(stage === 'out_for_delivery' && shipment.courier ? { courier_name: shipment.courier } : {}),
     ...(shipment.sender ? { sender_name: shipment.sender } : {}),
+    ...(shipment.signature ? { signature_required: true } : {}),
     ...(shipment.service ? { service_name: shipment.service } : {}),
     ...(shipment.weightKg ? { weight_kg: shipment.weightKg } : {}),
     ...(shipment.dimensions ? { dimensions_text: shipment.dimensions } : {}),
@@ -712,6 +720,14 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
 function handedAt(value: unknown): string {
   const place = clean(value, 120);
   return /^other$/i.test(place) ? '' : place;
+}
+
+// FedEx's other signature service, "Indirect Signature Required", also takes a neighbour's or a signed door tag.
+const SIGNED_AT_THE_ADDRESS = /^(?:direct|adult) signature required$/i;
+
+/** Whether the services booked for a shipment name a signature that somebody at the address has to give. */
+function signedForAtTheAddress(services: unknown): boolean {
+  return Array.isArray(services) && services.some((service) => SIGNED_AT_THE_ADDRESS.test(clean(service, 80)));
 }
 
 function kilograms(value: unknown, factor = 1): number | null {
@@ -796,6 +812,8 @@ export function parseFedExTrackingResponse(payload: unknown, trackingNumber: str
     statusText: keyStatus,
     statusCode: keyStatusCD,
     statusDetails,
+    delay: [shipment.exceptionReason, shipment.exceptionAction].map((part) => clean(part, 300)).filter(Boolean).join(' '),
+    signature: signedForAtTheAddress(shipment.specialHandlingServicesList),
     estimate: pageEstimate(shipment),
     deliveredAt: shipment.actDeliveryDt,
     lastScanAt: shipment.lastScanDateTime,
@@ -915,6 +933,10 @@ export function parseFedExApiResponse(payload: unknown, trackingNumber: string, 
     statusText,
     statusCode,
     statusDetails: reasons.join(' '),
+    // The API's reason is the scan's, and what it says to do is written for the shipper's own systems.
+    delay: '',
+    signature: signedForAtTheAddress(Array.isArray(result.specialHandlings)
+      ? result.specialHandlings.filter(isRecord).map((service) => service.description) : undefined),
     estimate: apiEstimate(result),
     deliveredAt: apiDate(result, 'ACTUAL_DELIVERY'),
     holdLocation: holdLocation(isRecord(held.contact) ? held.contact.companyName : undefined, held.address, false),

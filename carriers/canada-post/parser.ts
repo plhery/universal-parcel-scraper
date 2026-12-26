@@ -7,7 +7,7 @@ import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime, usZipState } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
 import { keepsZone, otherRegionZones, regionZone } from '../../places/zones.js';
@@ -446,6 +446,9 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   const signer = current === 'delivered' || current === 'returned'
     ? payload.events.filter(isRecord).map(raw => person(raw.signatureNm)).find(Boolean) : undefined;
   const shipTo = isRecord(payload.shipToAddr) ? payload.shipToAddr : {};
+  // What the sender booked: a signature, given at the post office when the parcel goes straight there.
+  const booked = new Set(Array.isArray(payload.deliveryOptions) ? payload.deliveryOptions.filter(isRecord).map(option => cleanScalar(option.cd, 40)) : []);
+  const signature = booked.has('SignatureOption') && !booked.has('DeliverToPo');
   const destination = destinationCountry(payload, rows);
   const waiting = rows.find(row => row.event.stage === 'ready_for_pickup');
   // The office of the current wait: a parcel sent on from it, or out on another round, left it.
@@ -463,5 +466,5 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     ...(service ? { service_name: service } : {}), ...(destination ? { destination_country: destination } : {}),
     ...(office ? { pickup_point: office } : {}), ...collectByDay(current ?? undefined, lastDay(waiting)),
     ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
-    ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };
+    ...(signer ? { signed_by: signer } : {}), ...(signature ? { signature_required: true } : {}), events: events.slice(0, 100) };
 }

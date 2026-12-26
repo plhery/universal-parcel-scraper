@@ -677,6 +677,33 @@ describe('FedEx structured response', () => {
     expect(read(deliveredFixture(), DELIVERED_NUMBER)).not.toHaveProperty('courier_name');
   });
 
+  it('tells what the shipper or importer has to do while the parcel waits, and only its owner', () => {
+    const read = (fixture: unknown, number: string) => {
+      Object.assign((fixture as { output: { packages: Record<string, unknown>[] } }).output.packages[0]!, {
+        exceptionReason: 'A confirmation of the value of goods is required.', exceptionAction: 'Shipper or Importer must confirm or verify value of goods.' });
+      return parseFedExTrackingResponse(fixture, number);
+    };
+    const waits = inTransitFixture() as { output: { packages: Record<string, unknown>[] } };
+    Object.assign(waits.output.packages[0]!, { keyStatus: 'Clearance delay', keyStatusCD: 'CD', statusWithDetails: 'Clearance delay - Import' });
+    const held = read(waits, IN_TRANSIT_NUMBER);
+    expect(held).toMatchObject({ current_stage: 'customs',
+      waiting_reason: 'A confirmation of the value of goods is required. Shipper or Importer must confirm or verify value of goods.' });
+    expect(viewerText(held)).not.toContain('Importer must');
+    expect(read(inTransitFixture(), IN_TRANSIT_NUMBER)).not.toHaveProperty('waiting_reason');
+    expect(read(deliveredFixture(), DELIVERED_NUMBER)).not.toHaveProperty('waiting_reason');
+  });
+
+  it('tells that somebody at the address has to sign', () => {
+    const read = (...services: string[]) => {
+      const fixture = inTransitFixture() as { output: { packages: Record<string, unknown>[] } };
+      Object.assign(fixture.output.packages[0]!, { specialHandlingServicesList: services });
+      return parseFedExTrackingResponse(fixture, IN_TRANSIT_NUMBER).signature_required;
+    };
+    expect(read('Deliver Weekday', 'Direct Signature Required')).toBe(true);
+    expect(read('Adult Signature Required')).toBe(true);
+    for (const service of ['Indirect Signature Required', 'No Signature Required', 'Deliver Weekday']) expect(read(service), service).toBeUndefined();
+  });
+
   it('keeps phone numbers and the service code out of the result', () => {
     const serialized = JSON.stringify(parseFedExTrackingResponse(deliveredFixture(), DELIVERED_NUMBER));
     for (const value of ['PRIVATE PHONE', 'receivedByNm', 'shipperCmpnyName', 'recipientPhoneNbr', 'INTERNATIONAL_PRIORITY']) {

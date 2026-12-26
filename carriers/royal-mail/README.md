@@ -156,6 +156,8 @@ errors and confirmed answers. An unavailable browser fails fast.
   that delivered, so it gives no signer. The page names who signed, and shows the photo and the
   place on a map, only for the recipient's postcode; none of it is asked for. Issued credentials
   are not read.
+- The summary's longer sentence (`summaryLine`) says why an item waits and what Royal Mail does next: at customs, on a
+  problem and after a missed delivery it is the `waiting_reason`. At any other stage it repeats the scans.
 - "Pending" is also the category of an item at customs abroad, one whose address the round could
   not reach and one readied for another round. Its own words, or else its newest scan, then give
   the stage.

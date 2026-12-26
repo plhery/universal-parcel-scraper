@@ -230,6 +230,8 @@ export function uspsTrackingUrl(trackingNumber: string): string {
 
 const MONTHS = '(January|February|March|April|May|June|July|August|September|October|November|December)';
 const DATE_PATTERN = new RegExp(`${MONTHS}\\s+\\d{1,2},?\\s+\\d{4}`, 'i');
+/** Who has the item before USPS does: "December 3, 2026, 9:58 am Shipping Partner: EXAMPLE LOGISTICS". */
+const SHIPPING_PARTNER = /\bshipping partner:\s*(\S.{0,78}\S)$/i;
 const TIME_PATTERN = /\d{1,2}:\d{2}(?::\d{2})?\s*[ap]\.?m\.?/i;
 // Incoming international mail shows this undated from the origin post's electronic notice
 // until USPS scans the item, past the origin post's later scans abroad and sometimes after
@@ -515,6 +517,7 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   const partnerZone = (description: string) => uspsPartnerZone(number, description, wordings);
   const timeline: CarrierEvent[] = [];
   let pickup: string | undefined;
+  let partner: string | undefined;
   $('.current-tracking-status-wrapper .tb-step').each((_, row) => {
     const place = clean($(row).find('.tb-location').first().text(), 250);
     const office = uspsPostOffice(place);
@@ -526,6 +529,8 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
       readAt,
     );
     if (office && parsed?.stage === 'ready_for_pickup') pickup ??= office.point;
+    // Below its date, a row from before USPS has the item names who has it.
+    partner ??= SHIPPING_PARTNER.exec(clean($(row).find('.tb-date').first().text(), 200))?.[1];
     if (parsed) timeline.push(parsed);
   });
   const rows: ParsedRow[] = [];
@@ -568,6 +573,7 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(pickup && collected ? { pickup_point: pickup } : {}),
+    ...(partner ? { shipping_partner: partner } : {}),
     // The banner can keep the day first expected: no delivery is to come for an item that waits at its office or goes back.
     expected_delivery: delivered || waits || events[0]?.provider_leg === 'return' ? null : estimateOf(expectedDelivery(`${estimateArea} ${banner}`)
       ?? (BETWEEN_SCANS.test(statusText) ? null : bannerEstimate(estimate)), roundEstimate(events[0])),

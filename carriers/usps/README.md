@@ -239,7 +239,8 @@ Parsing, in order:
   The partner's own scans are `accepted` for its pickup and `in_transit` for its facilities'
   arrivals and departures, also when USPS adds ", USPS Awaiting Item": that only says USPS has
   not received the item yet, so they are no label, and their clock is the place's, or Eastern
-  time for UPS's on a Ground Saver parcel.
+  time for UPS's on a Ground Saver parcel. Below their date these rows name the partner, the result's
+  `shipping_partner`.
 - A partner bringing a line's parcels from abroad writes its pickup, arrival and departure as
   the line books the parcel, at set intervals, while the parcel is still at its origin; its real
   arrival at the same town's facility follows the flight. Those rows are `registered` pre-advice

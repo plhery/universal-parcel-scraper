@@ -82,6 +82,14 @@ describe('Canada Post native history', () => {
       last_update: '2026-03-15T22:41:00-05:00', expected_delivery: '2026-03-20' });
   });
 
+  it('tells that somebody has to sign, unless the parcel goes straight to a post office', () => {
+    const booked = (...codes: string[]) => { const p = moving(); p.deliveryOptions = codes.map(cd => ({ cd, compliance: 'NotYetDelivered', descEn: 'PRIVATE OPTION' })); return parse(p, MOVING_NUMBER).signature_required; };
+    expect(booked('SignatureOption')).toBe(true);
+    expect(booked('SignatureOption', 'DeliverToPo')).toBeUndefined();
+    expect(booked('DoNotSafeDrop')).toBeUndefined();
+    expect(booked()).toBeUndefined();
+  });
+
   it('projects every declared capability without delivery options, street lines or photos', () => {
     const meta = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(meta.capabilities).toEqual(['history', 'location', 'eta', 'delivered_at', 'sender_name', 'service_name',

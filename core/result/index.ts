@@ -27,6 +27,7 @@ import { isRecipientAction, recipientAction, type RecipientAction } from '../sta
 import { hiddenByFieldAlone } from '../status/private.js';
 import { isReturnState, type ReturnState } from '../status/returnState.js';
 import { withTieOrder } from './order.js';
+import { waitingReason } from './waitingReason.js';
 import { isEmptyDate, windowOpens, writtenWindow } from './window.js';
 import { MAX_UNREAD_ESTIMATES, UNREAD_ESTIMATE_FIELD, unreadEstimateValue } from './unread.js';
 import { plannedEvents, type PlannedEvent } from './planned.js';
@@ -146,6 +147,12 @@ export interface CarrierResult extends JsonObject {
   provider_code?: string;
   /** Whether the parcel goes back to its sender (`CarrierEvent.return_state`), when a summary has no scan to carry it. */
   return_state?: ReturnState;
+  /**
+   * Why the parcel waits and what happens next, in the sentence the carrier gives beside its scans: "The address is
+   * incomplete. We'll try to find it. If we can't, it goes back to the sender." Only on a problem, at customs or after
+   * a missed delivery. It can name the recipient or their address: a host shows it to the parcel's owner only.
+   */
+  waiting_reason?: string | null;
   last_update?: string | null;
   expected_delivery?: string | null;
   expected_delivery_from?: string | null;
@@ -198,10 +205,14 @@ export interface CarrierResult extends JsonObject {
   /** When that point is open, as the carrier states it for this very point. Only while the parcel waits there. */
   pickup_hours?: PickupHours | null;
   delivered_at?: string | null;
+  /** The carrier hands the parcel over against a signature only: somebody has to be there. Only `true`; absent says nothing. */
+  signature_required?: true;
   weight_kg?: number | null;
   dimensions_text?: string | null;
   /** The carrier's own name for the shipping service the parcel travels under, as its page shows it. */
   service_name?: string;
+  /** The company that brings the parcel to the carrier, as the carrier names it: USPS's "Shipping Partner". */
+  shipping_partner?: string;
   /** The duties, taxes and fees the carrier lists for importing the parcel. */
   import_charges?: ImportCharges;
   /** A declared delivery partner, still subject to direct identity/progress confirmation. */
@@ -275,6 +286,7 @@ const OPTIONAL_TEXT_FIELDS = [
   'current_stage_source',
   'last_status_text',
   'provider_code',
+  'waiting_reason',
   'last_update',
   'expected_delivery',
   'expected_delivery_from',
@@ -385,6 +397,12 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
   if (typeof normalized.service_name !== 'string' || !/\S.*\S/.test(normalized.service_name) || normalized.service_name.length > 80) {
     delete normalized.service_name;
   }
+  if (typeof normalized.shipping_partner !== 'string' || !/\S.*\S/.test(normalized.shipping_partner) || normalized.shipping_partner.length > 80) {
+    delete normalized.shipping_partner;
+  }
+  if (normalized.signature_required !== true) delete normalized.signature_required;
+  // The sentence of a wait that is over says nothing.
+  if (!waitingReason(normalized.current_stage, normalized.waiting_reason).waiting_reason) delete normalized.waiting_reason;
   const charges = importCharges(normalized.import_charges);
   if (charges) normalized.import_charges = charges;
   else delete normalized.import_charges;

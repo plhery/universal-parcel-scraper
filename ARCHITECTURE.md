@@ -493,6 +493,10 @@ field: a host shows such a scan only to the owner.
 `holdsCollectionCode` finds the codes alone. `withoutChineseMobiles` takes a courier's phone out
 of the words those people read. `scanWords` gives a stored scan's words, beside its stage and its
 place, as a result would show them now: it changes nothing in words it has read once.
+`waiting_reason` is the sentence some carriers give beside the scans of a parcel with a problem, at
+customs or missed at the door: why it waits and what the carrier, the sender or the recipient does
+next. It ends with that stage, stays in the carrier's words and can name an address, so a host shows
+it to the parcel's owner only.
 An adapter drops none of these because they are personal: the person who reads them is the one
 waiting for the parcel, and who took it, where it was left, the courier's name and phone, a
 delivery note or the delivery's postcode answer "where is it?" when a parcel says Delivered and
