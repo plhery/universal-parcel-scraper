@@ -132,9 +132,11 @@ import { namesEmail, withoutEmail } from '../result/email.js';
 import { plainWords, scanWords } from '../result/plainWords.js';
 import { isJAndTGermanySite } from '../result/jAndTSites.js';
 import { shownPlace } from '../result/noPlace.js';
+import { stepInPlace } from '../result/stepPlace.js';
 import { sameImileSentence } from '../result/repeats.js';
 import { sameUspsRound, sameUspsTransit } from '../result/round.js';
 import { uspsLabelled } from '../result/uspsSentence.js';
+import { countryCode } from '../time/zones.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import type { CarrierDefinition } from './types.js';
 
@@ -262,12 +264,23 @@ function namesSite(incoming: SameInstantScan, stored: SameInstantScan): boolean 
 }
 
 /**
+ * Whether a scan is the row stored with a step where its place belongs ("Shipment Received in Depot"): in the row's words or the
+ * step's, now without a place or in a country.
+ */
+function tellsStepInPlace(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const held = stepInPlace(stored.location);
+  return held !== undefined && (!incoming.location.trim() || Boolean(countryCode(incoming.location))) && [stored.description, held.step]
+    .some((description) => sameScan({ ...incoming, location: stored.location }, { ...stored, description }));
+}
+
+/**
  * Results drop the HTML and the e-mail addresses scan words and places hold, a place such as "null", and the sentence
  * after a copied USPS scan's label. A scan takes over the row an earlier release stored with one when it
  * has the row's wording and place without it, or as its source's policy would match the row without it. A copied
  * USPS round takes over the row stored with another delivery promised, or with none, and a copied USPS transit step the
  * row stored with another forecast, or with none. A copy of iMile's sentence takes over the row stored under another heading,
- * and a scan in the town of an office of exchange or of a J&T Express Germany site the row stored with its code.
+ * and a scan in the town of an office of exchange or of a J&T Express Germany site the row stored with its code, and a scan
+ * whose step an earlier release stored as its place that row.
  */
 function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   const matches = policy?.matches;
@@ -276,7 +289,7 @@ function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstan
     ...policy,
     matches: (incoming, stored) => {
       const sameStep = (row: SameInstantScan) => sameUspsRound(incoming, row) || sameUspsTransit(incoming, row)
-        || sameImileSentence(incoming, row) || namesOffice(incoming, row) || namesSite(incoming, row);
+        || sameImileSentence(incoming, row) || namesOffice(incoming, row) || namesSite(incoming, row) || tellsStepInPlace(incoming, row);
       if (matches(incoming, stored) || sameStep(stored)) return true;
       const read = asResultsRead(stored, incoming.stage);
       return read !== undefined && (sameScan(incoming, read) || sameStep(read) || matches(incoming, read));

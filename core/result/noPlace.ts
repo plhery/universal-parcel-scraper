@@ -1,6 +1,7 @@
 import { alpha3Country } from '../../places/alpha3.js';
 import { CHINESE_CITY_CODES } from '../../places/chineseCityCodes.js';
 import { countryCode } from '../time/zones.js';
+import { countryOfStep, stepInPlace } from './stepPlace.js';
 
 // What a carrier's system writes where a scan has no place, in the wording four-px, Shouwu and Takesend relay, and
 // the data centers of UniUni and Neighbour Express, where a shipper's notice is booked, an empty field's zero, and a
@@ -124,9 +125,12 @@ export function warehouseCode(place: string, words: string): boolean {
 
 /**
  * A scan's place as it is shown, or undefined when it names none: joined from parts, it keeps the parts it has (",,,CA" is
- * "CA") without the labels and site codes that name no place, and a country once.
+ * "CA") without the labels and site codes that name no place, and a country once. Of a step told there instead, the
+ * country it names (`stepInPlace`).
  */
 export function shownPlace(location: string): string | undefined {
+  const step = stepInPlace(location);
+  if (step) return countryOfStep(step);
   const whole = (officePlace(location) ?? location).replace(PARTNER_FACILITY, '$1').replace(CUT_EMS, '$1')
     .replace(BRITISH_CENTRE, (_, town: string) => `${capitalized(town)}, GB`).replace(COUNTRY_AHEAD, '$2, $1')
     .replace(COUNTRY_REMAINDER, '').replace(BRACKETED_COUNTRY, '').replace(CNE_COUNTRY, '')

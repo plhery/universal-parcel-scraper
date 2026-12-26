@@ -1520,6 +1520,22 @@ describe('same-instant identity policies', () => {
     }
   });
 
+  it('lets a scan take over the row stored with its step as its place, in the row\'s words or the step\'s', () => {
+    for (const source of ['china-post', 'yanwen', 'unknown']) {
+      const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true })!;
+      const stored = { stage: 'in_transit', description: 'Arrival', location: 'Arrived 澳大利亚 Import declaration in progress', providerCode: 'A1' };
+      const incoming = { ...stored, location: 'US' };
+      expect(policy.matches!(incoming, stored), source).toBe(true);
+      expect(policy.matches!({ ...incoming, description: 'Import declaration in progress' }, stored), source).toBe(true);
+      expect(policy.matches!({ ...incoming, location: '' }, stored), source).toBe(true);
+      expect(policy.matches!({ ...incoming, location: 'Australia' }, stored), source).toBe(true);
+      expect(policy.matches!({ ...incoming, location: 'Sample Town' }, stored), source).toBe(false);
+      expect(policy.matches!({ ...incoming, description: 'Departure' }, stored), source).toBe(false);
+      expect(policy.matches!({ ...incoming, providerCode: 'B2' }, stored), source).toBe(false);
+      expect(policy.matches!(incoming, { ...stored, location: 'Example Town' }), source).toBe(false);
+    }
+  });
+
   it('lets a scan in the town of a J&T Express Germany site, or without a place, take over the row stored with the site\'s code', () => {
     for (const source of ['js-express', 'ydh', 'prd', 'shouwu']) {
       const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true })!;

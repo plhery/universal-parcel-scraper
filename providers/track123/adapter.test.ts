@@ -288,6 +288,13 @@ describe('Track123 public courier history', () => {
         eventDetail: '境外进口海关批准，需支付税款和/或关税', address: '' }] }] } };
     expect(parseTrack123Response(approved, NUMBER, 'china-post', Date.parse('2026-02-01T00:00:00Z')).events).toMatchObject([
       { description: 'Approved by import customs abroad, taxes or duties to pay', stage: 'customs' }]);
+    // A step where the place belongs is the row's where its label says no more than that the item arrived.
+    const depot = { code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: 'china-post', localProviderEnName: 'China Post',
+      querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [{ trackingNo: NUMBER, eventTime: '2026-01-07 09:00:00', timezone: '+08:00',
+        eventDetail: '抵达【Shipment Received in Depot】', address: 'Shipment Received in Depot' }] }] } };
+    const [received] = parseTrack123Response(depot, NUMBER, 'china-post', Date.parse('2026-02-01T00:00:00Z')).events!;
+    expect(received).toMatchObject({ description: 'Shipment Received in Depot', stage: 'in_transit' });
+    expect(received).not.toHaveProperty('location');
     // Another courier's rows in the same words keep them.
     expect(read('fedex').map(([description]) => description)).toEqual(
       ['货物电子信息已经收到', '启运【香港】', '送交出口海关', '邮件离开【示例中心】，正在发往下一站', '中国邮政已收取邮件']);

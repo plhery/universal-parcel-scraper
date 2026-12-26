@@ -686,7 +686,7 @@ describe('17TRACK result parsing', () => {
     expect(located('Arrival at Example Land Airport')).toBe('Example Land');
     // "Destination country", given an arrival in place of a country's code, names no place.
     for (const status of ['Departure from Airport', 'Arrival at Destination Airport', 'Export Customs Clearance Completed',
-      'Out For Delivery', 'In Transit', '99999 DELIVERED', '9999 PA DELIVERED', 'Delivered【99/999】', 'Departure from Processing Center【Example Ci',
+      'Out For Delivery', 'In Transit', '99999 DELIVERED', '99999-9999 DELIVERED', '9999 PA DELIVERED', 'Delivered【99/999】', 'Departure from Processing Center【Example Ci',
       '目的国', 'Arrival at【目的国】', '--', 'ONLINE']) {
       expect(located(status), status).toBeUndefined();
     }
@@ -722,6 +722,11 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ description: 'Departure from processing center', location: 'FR' });
     expect(shown('InTransit_Other', '邮件离开处理中心【ZZ Departure from Proc】', 'Departure from Processing Center【99/999】'))
       .not.toHaveProperty('location');
+    // A step where the place belongs is the row's where its label says no more than that the item arrived.
+    expect(shown('InTransit_Other', '抵达【US】', 'Arrived 澳大利亚 Import declaration in progress'))
+      .toMatchObject({ description: 'Import declaration in progress', location: 'US', stage: 'customs' });
+    expect(shown('InTransit_CustomsReleased', '目的国清关完成【澳大利亚 Customs Clearance Completed】', '澳大利亚 Customs Clearance Completed'))
+      .toMatchObject({ description: 'Import customs clearance completed', location: 'Australia', stage: 'in_transit' });
     // A label without known English keeps China Post's wording.
     expect(shown('InTransit_Other', '邮件运输中')).toMatchObject({ description: '邮件运输中', stage: 'in_transit' });
     // Another carrier's leg keeps its own wording.

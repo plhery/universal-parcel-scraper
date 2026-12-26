@@ -236,6 +236,13 @@ describe('places', () => {
     expect(events.map((event) => event.location ?? null)).toEqual([...Array<null>(12).fill(null), 'Null Town', '4', 'B-1', 'System Street']);
   });
 
+  it("give a step told in a place's stead no place but the country it names", () => {
+    const places = ['customs', 'Shipment Received in Depot', 'The shipment has been processed in the parcel center of or', 'Arrived 澳大利亚 Import declaration in progress',
+      '澳大利亚 Customs Clearance Completed', 'Example Customs', '澳大利亚 悉尼'];
+    const events = normalizeCarrierResult({ status: 'in_transit', events: places.map((location) => ({ time: '2026-01-02T10:00:00Z', description: 'In transport', location })) }).events!;
+    expect(events.map((event) => event.location ?? null)).toEqual([null, null, null, 'Australia', 'Australia', 'Example Customs', '澳大利亚 悉尼']);
+  });
+
   it("drop a line's own code for its warehouse, where it takes a parcel in, and keep the country and the towns", () => {
     const shown = (location: string, description: string, original_description?: string) => normalizeCarrierResult({ status: 'in_transit',
       events: [{ time: '2026-01-02T10:00:00Z', description, original_description, location }] }).events![0]!.location ?? null;

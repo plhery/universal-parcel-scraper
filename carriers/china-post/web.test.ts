@@ -60,6 +60,11 @@ describe('China Post public web preview', () => {
     ['O_037', '到达境外目的地', 'AIR', 'AIR，到达目的地【AIR】', undefined],
     ['O_043', '清关中', 'customs', 'customs，进口清关中【US customs】', 'United States'],
     ['O_037', '到达境外目的地', 'FR', 'FR，到达目的地【FR FR】', 'France'],
+    // A step where the place belongs: the country the text names, else the step's where the recipient's is no other.
+    ['O_037', '到达境外目的地', 'Arrived 英国 Import declaration in progress', 'Arrived 英国 Import declaration in progress，抵达【GB】', 'United Kingdom'],
+    ['O_043', '清关中', '英国 Customs Clearance Completed', '英国 Customs Clearance Completed，目的国清关完成【英国 Customs Clearance Completed】', 'United Kingdom'],
+    ['O_043', '清关中', '澳大利亚 Customs Clearance Completed', '澳大利亚 Customs Clearance Completed，目的国清关完成【澳大利亚 Customs Clearance Completed】', undefined],
+    ['O_008', '到达境外目的地', 'Shipment Received in Depot', 'Shipment Received in Depot，抵达【Shipment Received in Depot】', undefined],
     ['305', '运送中', '深圳市', '深圳市，邮件离开【示例营业部】，正在发往【示例中心】', '深圳市'],
     // Without its city, never the courier's name for a place.
     ['305', '运送中', '', '邮件离开【日本】，正在发往【示例中心】', 'Japan'],

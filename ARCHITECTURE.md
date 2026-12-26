@@ -514,8 +514,8 @@ is "Delivered"). A status key several systems send for words ("HEAD_SIGN") is re
 ([statusKeys.ts](core/result/statusKeys.ts)). Words carriers' systems misspell are spelt right, and an airport's or a
 line's jargon is said plainly ([spelling.ts](core/status/spelling.ts)); the status maps read the words as shown, so
 both spellings have one stage. A place is a town or a site with its country named once
-([noPlace.ts](core/result/noPlace.ts)): a line's own site code ahead of the town, a label or a
-company's name goes, or the scan has no place. These rules know wordings, not carriers, so that every
+([noPlace.ts](core/result/noPlace.ts)): a line's own site code ahead of the town, a label, a step told
+there or a company's name goes, or the scan has no place. These rules know wordings, not carriers, so that every
 line and provider that copies one reads the same, and a scan takes over the row stored before a rule.
 Result normalization drops an e-mail address from scan words, places and `last_status_text`,
 with the "to" or brackets around it: it says nothing about the parcel, and a scan's words go

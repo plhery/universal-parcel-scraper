@@ -63,8 +63,8 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
     const description = chinaPostReturning(scan.code, label) ? label : chinaPostPreviewLabel(scan.code, text) ?? label;
     const stage = chinaPostStatus(scan.code, description)?.stage;
     labels.push(description);
-    const location = chinaPostPreviewPlace(city, text, stage === 'delivered' || stage === 'out_for_delivery');
     destination ??= chinaPostPreviewDestination(receiver);
+    const location = chinaPostPreviewPlace(city, text, stage === 'delivered' || stage === 'out_for_delivery', destination);
     // The preview dates the destination post's scans on China's clock too: on its own,
     // a delivery or a round out for delivery would fall after the preview showed it.
     // Midnight sharp is a line's day without an hour.

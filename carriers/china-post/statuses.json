@@ -683,6 +683,25 @@
       "template": "in_customs"
     },
     {
+      "wording": "邮件到达始发地海关【…】，等待清关",
+      "language": "zh",
+      "english": "Arrived at origin customs, awaiting clearance",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "At the origin's customs before the export clearance, as Track123 and 17TRACK relay the scan, with the country or the city in 【】, or without them. The English is a plain rendering.",
+      "template": "export_customs"
+    },
+    {
+      "wording": "Import declaration in progress",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The step the delivering carrier writes in the place of an arrival (抵达), which says no more itself: the item landed and is being declared.",
+      "template": "import_customs_started"
+    },
+    {
       "wording": "寄达地海关允许进口",
       "language": "zh",
       "english": "Import allowed by destination customs",

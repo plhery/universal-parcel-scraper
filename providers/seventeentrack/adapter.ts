@@ -26,7 +26,7 @@ import { airportTimeZone, dateLocalClocks, locatePlace, placeTimeZone, type Zone
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import { mainZone } from '../../places/zones.js';
-import { chinaPostDestinationRows, chinaPostEnglish, chinaPostLabelPlace, chinaPostLandings } from '../../carriers/china-post/status.js';
+import { chinaPostDestinationRows, chinaPostLandings, chinaPostRelayedRow } from '../../carriers/china-post/status.js';
 import { chronopostOfficeLabel } from './chronopost.js';
 import { agencyIntake, agencyZone, cttSiteZone } from '../../carriers/ctt/clock.js';
 import { argentinaInwardZone } from '../../carriers/correo-argentino/clock.js';
@@ -1513,13 +1513,15 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       if (!parsed || jsContradicted[index] || (reported.key === DHL_ECOMMERCE_US && !parsed.location && DHL_ECOMMERCE_EN_ROUTE.test(parsed.description ?? ''))) continue;
       // China Post words its labels in Chinese only, on its own leg and on a forwarder's that relays them: they
       // show in English where it is known, staged as the Chinese was, with the place left to the location, or
-      // taken from the label's 【】 where none is given.
-      const label = parsed.description;
-      const english = CHINA_POST_LABELS.has(reported.key) && label ? chinaPostEnglish(label) : undefined;
+      // taken from the label's 【】 where none is given or the location tells a step.
+      const english = CHINA_POST_LABELS.has(reported.key) && parsed.description
+        ? chinaPostRelayedRow(parsed.description, parsed.location ?? '', recipientCountry(shipment)) : undefined;
       if (english) {
-        const named = parsed.location ? '' : place(chinaPostLabelPlace(label ?? '') ?? '');
-        parsed.description = english;
+        const named = place(english.place);
+        parsed.description = english.description;
+        if (english.stage) parsed.stage = english.stage;
         if (named) parsed.location = named;
+        else delete parsed.location;
       }
       // The place such a leg writes after its wording is the location where 17TRACK gives none.
       const trailing = !english && !parsed.location && BRACKETED_PLACES.has(reported.key) ? trailingPlace(parsed.description ?? '') : undefined;

@@ -1,6 +1,7 @@
 import { locatePlace } from '../../places/index.js';
 import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { stepInPlace } from '../../core/result/stepPlace.js';
 import { chinaPostCountry, chinaPostPlace } from './status.js';
 
 // What a delivery's text gives between 【】 or after the label: "您的快件已代收【示例站签收】", "已签收【本人】",
@@ -68,20 +69,23 @@ const CLOSING = /【(?:([A-Z]{2})(?=[\s】]))?\s*(.*?)】?$/u;
 /**
  * The place of one guest preview scan, from its place and its text ("Example Town DO，已妥投【GB Example County 】"):
  * the town or office, or the postcode of a delivery that gives it alone, then the country. The text's region is the
- * recipient's: a round's or delivery's depot no gazetteer knows ("IZT-Example.DS") or a postcode takes it too.
+ * recipient's: a round's or delivery's depot no gazetteer knows ("IZT-Example.DS") or a postcode takes it too. A country a
+ * step names in the place's stead ("澳大利亚 Customs Clearance Completed") is it unless the recipient's, `destination`, is another.
  */
-export function chinaPostPreviewPlace(city: string, text: string, delivering: boolean): string | undefined {
+export function chinaPostPreviewPlace(city: string, text: string, delivering: boolean, destination?: string): string | undefined {
   const closing = CLOSING.exec(text.startsWith(city) ? text.slice(city.length) : text);
   const country = closing?.[1];
   const words = EVENT_PLACE.exec(city);
-  let place = (words ? words[1] ?? '' : BEFORE_DELIVERED.exec(city)?.[1] ?? city).trim();
+  const step = stepInPlace(city);
+  let place = step ? '' : (words ? words[1] ?? '' : BEFORE_DELIVERED.exec(city)?.[1] ?? city).trim();
   // "启运【香港】": the place is after the label alone, in the first brackets of a line that goes on ("离开【…】，正在发往【…】"), never in the courier's.
   if (!place && !country) place = closing?.[2]?.split('】')[0]!.trim() ?? '';
   if (/[电電][话話]/.test(place)) place = '';
   // A country's code is its place whole, not one more place in it: "FR，…【FR FR】".
-  if (EVENT_PLACE.test(place) || NO_PLACE.test(place) || (country && place.toUpperCase() === country)) place = '';
+  if (EVENT_PLACE.test(place) || NO_PLACE.test(place) || stepInPlace(place) || (country && place.toUpperCase() === country)) place = '';
   if (country === 'GB') place = place.replace(GB_POSTCODE, (postcode) => postcode.toUpperCase());
-  if (!place) return country && REGION_NAMES.of(country);
+  const named = country ?? (destination && step?.country !== destination ? undefined : step?.country);
+  if (!place) return named && REGION_NAMES.of(named);
   if (!country) return chinaPostPlace(place);
   // "EXAMPLE TOWN, TX 99999" is whole.
   if (/, [A-Z]{2} \d{5}(?:-\d{4})?$/.test(place)) return place;

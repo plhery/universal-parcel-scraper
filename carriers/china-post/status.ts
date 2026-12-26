@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { statusWordings, type WordedStatus } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryOfStep, stepInPlace } from '../../core/result/stepPlace.js';
 import { countryCode } from '../../core/time/index.js';
 import { mainZone } from '../../places/zones.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -215,6 +216,9 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   // The destination's customs, by its country and airport, as Track123 and 17TRACK relay the scan.
   ['邮件到达…海关…，等待清关', 'Arrived at customs, awaiting clearance'],
   ['邮件到达…海关，等待清关', 'Arrived at customs, awaiting clearance'],
+  // The export clearance, with the country, the city or no place in 【】.
+  ['邮件到达始发地海关…，等待清关', 'Arrived at origin customs, awaiting clearance'],
+  ['邮件到达始发地海关，等待清关', 'Arrived at origin customs, awaiting clearance'],
   ['您的邮件正途经…', 'Passing through'],
   ['…已出口直封', 'Closed into an export dispatch'],
   ['已交承运商运输', 'Handed to the carrier for transport'],
@@ -328,6 +332,10 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   // At the destination's customs, before the clearance, as Track123 and 17TRACK relay it with the country and the airport:
   // no arrival at an office.
   [/^(?:邮件|快件)到达【[^【】]+】海关(?:【[^【】]*】)?[，,]\s*等待清关$/u, 'customs'],
+  // At the origin's, before the export clearance.
+  [/^(?:邮件|快件)到达始发地海关(?:【[^【】]*】)?[，,]\s*等待清关$/u, 'customs'],
+  // Where the place belongs in an arrival's row (`chinaPostRelayedRow`).
+  [/^Import declaration in progress$/u, 'customs'],
   [/^(?:邮件|快件)(?:到达|离开)(?:$|[【，])/u, 'in_transit'],
   // Track123 words a domestic parcel's sorting at the collecting office with 快件 ("快件已在【…】完成分拣，准备发出").
   [/^(?:邮件|快件)已在【[^【】]+】完成分拣，准备发出$/u, 'in_transit'],
@@ -490,13 +498,34 @@ export function chinaPostDestinationStage(wording: string): Stage | undefined {
  * The name a label gives in its only 【】, "启运【香港】", which its English
  * leaves out, or the country code a partner's scan abroad gives before its
  * English cut short, "【ZZ Arriyal at Processin】"; undefined when it brackets
- * anything else.
+ * anything else, a step included ("【Shipment Received in Depot】").
  */
 export function chinaPostLabelPlace(wording: string): string | undefined {
   const named = /^[^【】]*【([^【】]+)】[^【】]*$/u.exec(wording.trim())?.[1]?.trim();
   const abroad = named && /^([A-Z]{2}) \p{L}/u.exec(named)?.[1];
   if (abroad) return isCountry(abroad) ? abroad : undefined;
-  return named && /^\p{L}[\p{L}\p{M} .'·-]{0,39}$/u.test(named) ? named : undefined;
+  return named && /^\p{L}[\p{L}\p{M} .'·-]{0,39}$/u.test(named) && !stepInPlace(named) ? named : undefined;
+}
+
+// Labels that say no more than that the item moved, in English.
+const BARE_LABELS: ReadonlySet<string> = new Set(['Arrival', 'In transit']);
+
+/**
+ * A label's row as a provider relays it, `location` its place there and `destination` the recipient's country where the provider
+ * names it: the label's English, and the place, or the one the label's 【】 gives where the row has none. The delivering carrier
+ * can put its step where the place belongs ("Shipment Received in Depot", "Arrived 澳大利亚 Import declaration in progress"): the
+ * step says what a bare label leaves out, with its stage where the map has one, and the country in it is the place unless the
+ * recipient's is another. Undefined for a wording without English.
+ */
+export function chinaPostRelayedRow(label: string, location: string, destination?: string | null): { description: string; place: string; stage?: Stage } | undefined {
+  const english = chinaPostEnglish(label);
+  if (!english) return undefined;
+  const step = stepInPlace(location);
+  const place = (step ? '' : location) || chinaPostLabelPlace(label)
+    || (step && (!destination || step.country === destination) ? countryOfStep(step) : undefined) || '';
+  if (!step || !BARE_LABELS.has(english)) return { description: english, place };
+  const stage = chinaPostRelayedStage(step.step);
+  return { description: step.step, place, ...(stage ? { stage } : {}) };
 }
 
 // The notice of the day the item is to be delivered (705), "邮件于…月…日投递", logged the day before that delivery.

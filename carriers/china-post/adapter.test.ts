@@ -12,7 +12,7 @@ import { TrawlClient } from '../../core/transport/index.js';
 import { REGISTRY } from '../../generated/registry.js';
 import { adapter } from './adapter.js';
 import { CHINA_POST_APP_API, CHINA_POST_CHECK_PATH, CHINA_POST_TRACE_PATH } from './app.js';
-import { chinaPostCodeStatus, chinaPostEnglish, chinaPostRelayedStage, chinaPostStateStatus, statusMap } from './status.js';
+import { chinaPostCodeStatus, chinaPostEnglish, chinaPostRelayedRow, chinaPostRelayedStage, chinaPostStateStatus, statusMap } from './status.js';
 import { CHINA_POST_WEB_FLAG, CHINA_POST_WEB_TRACE } from './web.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -331,6 +331,26 @@ describe('China Post adapter', () => {
     }
     expect(statusMapAnswer({ carrier: 'china-post', providerCode: null, description: 'Arrived at customs, awaiting clearance' })).toMatchObject({ stage: 'customs' });
     expect(chinaPostRelayedStage('邮件到达【法国】，准备发往【示例】')).toBe('in_transit');
+  });
+
+  it("reads an arrival at the origin's customs as waiting for the export clearance", () => {
+    for (const wording of ['邮件到达始发地海关【CN】，等待清关', '快件到达始发地海关【示例市】，等待清关', '邮件到达始发地海关，等待清关']) {
+      expect([chinaPostEnglish(wording), chinaPostRelayedStage(wording)], wording).toEqual(['Arrived at origin customs, awaiting clearance', 'customs']);
+    }
+    expect(scanTemplate('china-post', { description: 'Arrived at origin customs, awaiting clearance', stage: 'customs' })?.id).toBe('export_customs');
+  });
+
+  it("takes a relayed row's step from its place where the label says less, and the country in it unless the recipient's is another", () => {
+    const [arriving, cleared] = ['Arrived 澳大利亚 Import declaration in progress', '澳大利亚 Customs Clearance Completed'];
+    const declared = { description: 'Import declaration in progress', stage: 'customs' };
+    expect(chinaPostRelayedRow('抵达【US】', arriving, 'US')).toEqual({ ...declared, place: 'US' });
+    expect(chinaPostRelayedRow('抵达', arriving)).toEqual({ ...declared, place: 'Australia' });
+    const released = { description: 'Import customs clearance completed' };
+    expect(chinaPostRelayedRow(`目的国清关完成【${cleared}】`, cleared, 'AU')).toEqual({ ...released, place: 'Australia' });
+    expect(chinaPostRelayedRow(`目的国清关完成【${cleared}】`, cleared, 'US')).toEqual({ ...released, place: '' });
+    expect(chinaPostRelayedRow('抵达【Shipment Received in Depot】', 'Shipment Received in Depot', 'GB')).toEqual({ description: 'Shipment Received in Depot', place: '' });
+    expect(chinaPostRelayedRow('抵达【US】', 'Example Town', 'US')).toEqual({ description: 'Arrival', place: 'Example Town' });
+    expect(chinaPostRelayedRow('邮件运输中', 'customs', 'US')).toBeUndefined();
   });
 
   it('leaves the notice of the delivery day without a stage, by its code and dated wording only', () => {

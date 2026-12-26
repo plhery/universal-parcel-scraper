@@ -151,7 +151,10 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   British postcode alone is there. A number alone, as UPU posting scans relay the sender's
   postcode, becomes the country its code names or no place. A place loses a country given twice, the destination's country a line
   appends to its warehouse in China ("Shanghai, United States"), and the town and ZIP code
-  China Post's feed adds after a US facility's town and state.
+  China Post's feed adds after a US facility's town and state. A step told in the place's stead, as delivering
+  carriers do in that feed ("Shipment Received in Depot"), is none ([stepPlace.ts](../core/result/stepPlace.ts)): the
+  country it names is ("澳大利亚 Customs Clearance Completed"), unless the recipient's is another. It becomes the wording of a
+  China Post row whose label says no more than "Arrival" or "In transit".
 - One wording-to-stage vocabulary serves all providers. Unmatched wording stays
   `pending` and never inherits the shipment's stage. A China Post scan a forwarder relays
   after its town and postcode ("示例市 100000, 中国邮政已收取邮件") reads as its wording does. GLS's "The parcel has reached the

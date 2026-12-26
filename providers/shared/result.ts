@@ -136,7 +136,7 @@ const COUNTRY_LABEL = /^(?:country|pa[ií]s)\s*[,:-]\s*/i;
 // China Post's feed, which providers relay, can give a scan's status where its place belongs,
 // at times with the place after it in 【】, or the delivery's postcode before it: "Departure from【Example】",
 // "Out For Delivery", "99999 DELIVERED", "ZZ9 9ZZ DELIVERED". The feed cuts long values, and an unclosed 【 holds a cut name.
-const STATUS_PLACE = /^(?:arri[vy]al at|departure from|dispatching|received by carrier|in transit|out for delivery|(?:(?:export|import) )?customs clearance completed|(?:\d[\d ]*(?:[A-Z]{2} )?)?delivered)(?: (?:destination )?airport| processing cent(?:er|re))?\s*(?:【(?:([^【】]*)】.*|[^【】]*))?$/i;
+const STATUS_PLACE = /^(?:arri[vy]al at|departure from|dispatching|received by carrier|in transit|out for delivery|(?:(?:export|import) )?customs clearance completed|(?:\d[\d ]*(?:-\d{4} )?(?:[A-Z]{2} )?)?delivered)(?: (?:destination )?airport| processing cent(?:er|re))?\s*(?:【(?:([^【】]*)】.*|[^【】]*))?$/i;
 // The same feed's arrival given with its country's airport, "Arrival at Example Airport".
 const AIRPORT_PLACE = /^(?:arri[vy]al at|departure from) (\p{L}[\p{L} .'-]{1,60}?) airport$/iu;
 // The same feed's delivery at a British postcode, "ZZ9 9ZZ DELIVERED".

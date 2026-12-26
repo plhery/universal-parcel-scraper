@@ -209,8 +209,10 @@ in the country, which is one scan of its own (O_037).
   once the parcel moves on or goes back;
 - each preview scan's place. Lines word it their own way: a town or an office ("Example Town DO"),
   one in brackets after the event ("Delivered【Example Town】"), or the postcode of the delivery
-  ("SW1A 1AA DELIVERED"). A place that only repeats the event, or is "AIR" or "customs",
-  leaves the country the text names, and a country's code beside itself shows the country once.
+  ("SW1A 1AA DELIVERED"). A place that only repeats the event or tells a step, or is "AIR" or "customs",
+  leaves the country the text names, and a country's code beside itself shows the country once. A country
+  in such a step ("澳大利亚 Customs Clearance Completed") is the place where the text names none, unless the
+  recipient's is another.
 
 The app masks the recipient's town in the item's record, but each scan abroad holds it beside its own
 place (`arrivalCity`), with the region written right before it without a space. It is the
