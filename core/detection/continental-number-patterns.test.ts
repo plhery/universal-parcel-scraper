@@ -289,7 +289,7 @@ describe('DHL piece identifiers', () => {
     expect(detectCarrierMatch('JD00001234567890123456')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhl-express'] });
     expect(detectCarrierMatch('JD00011234567890123456').candidates).toEqual(['dhl-express']);
     // The Dutch and Iberian parcel networks' plates typed without their J, and other lengths, are not offered.
-    for (const number of ['JD00009012345678901234', 'JD00006112345678901234', 'JD0000123456789012345', 'JD000012345678901234567']) {
+    for (const number of ['JD00009012345678901234', 'JD00006112345678901234', 'JD00006212345678901234', 'JD0000123456789012345', 'JD000012345678901234567']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhl-express');
     }
     expect(detectCarrierMatch('JJD00001234567890123456')).toMatchObject({ carrier: 'dhl', confidence: 'high' });
@@ -317,7 +317,7 @@ describe('DHL piece identifiers', () => {
   it('gives a JJD plate to the network that issued it, and every other plate to DHL Paket', () => {
     const issued: Record<string, readonly string[]> = {
       'dhl-ecommerce-nl': ['JJD00009005912345678901', 'JJD000090254000012345678', 'JJD0000900601234567890123'],
-      'dhl-ecommerce-es': ['JJD00006112345678901234', 'JJD00006412345678901234', 'JJD00026812345678901234', 'JJD00026912345678901234', 'JJD00036812345678901234'],
+      'dhl-ecommerce-es': ['JJD00006112345678901234', 'JJD00006212345678901234', 'JJD00006412345678901234', 'JJD00026812345678901234', 'JJD00026912345678901234', 'JJD00036812345678901234'],
       'dhl-express': ['JJD014600012345678901'],
       dhl: ['JJD149020123456789012345', 'JJD149150012345678901', 'JJD000390012345678901', 'JJD000030123456789012345678',
         'JJD123456789012345678', 'JJD12345678'],
@@ -329,7 +329,7 @@ describe('DHL piece identifiers', () => {
     }
     // Another issuer, or another length, is DHL Paket's.
     for (const number of ['JJD000091254000012345678', 'JJD0000902540001234567', 'JJD00009025400001234567890',
-      'JJD00006212345678901234', 'JJD00006512345678901234', 'JJD00026712345678901234', 'JJD00036912345678901234', 'JJD0000611234567890123',
+      'JJD00006312345678901234', 'JJD00006512345678901234', 'JJD00026712345678901234', 'JJD00036912345678901234', 'JJD0000611234567890123',
       'JJD000268123456789012345', 'JJD012959123456789012']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'dhl', confidence: 'high', candidates: ['dhl'] });
     }

@@ -80,8 +80,8 @@ the gateway behind its customer tracking page. German DHL Paket is
   Recognition asks it about them for a lookup from Spain or Portugal once the
   other carriers miss them (`servedCountryLookupsOnly`, `lastResort`), and for
   any other only when a provider names DHL eCommerce Spain.
-- `JJD` licence plates whose digits after `JJD` start with `000061`, `000064`,
-  `000268`, `000269` or `000368`, with fourteen more, are issued by this network. DHL
+- `JJD` licence plates whose digits after `JJD` start with `000061`, `000062`,
+  `000064`, `000268`, `000269` or `000368`, with fourteen more, are issued by this network. DHL
   Paket's tracker holds no record of them, so detection selects this carrier.
   Twelve and twenty-two digits, other `JJD` plates and S10 numbers are accepted
   when the carrier is named and claimed by no rule here. DHL Paket's `C…DE` parcels to Spain
