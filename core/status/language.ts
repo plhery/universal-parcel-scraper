@@ -955,8 +955,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (CYRILLIC_DATA_RECEIVED.test(text)) return 'registered';
   // The same in Spanish and Portuguese, and DHL's Spanish "Datos del envío recibidos" as Track123 relays it.
   if (/\b(?:datos|informacion|dados|informacao|informacoes) (?:del envio |do envio |da encomenda )?(?:entregad[oa]s?|entregues?)\b|^datos del envio recibidos$/.test(text)) return 'registered';
-  // Left for the carrier to admit, not admitted yet: Correos's "Depositado para
-  // admisión", a parcel the sender dropped in a CityPaq locker.
+  // Left with the carrier by the sender, as any drop-off: Correos's "Depositado para admisión", a parcel in a CityPaq
+  // locker or at a point, which its office admits later. The wait for an admission alone is the sender's data.
+  if (/\b(?:depositad[oa]|entregad[oa]|dejad[oa])\b(?: [\w']+){0,8}? para (?:su )?admision\b|\b(?:deposited|dropped off)\b(?: [\w']+){0,8}? for (?:admission|acceptance)\b/.test(text)
+    && !/\b(?:no|not|pendiente|pending)\b/.test(text)) return 'accepted';
   if (/\bpara (?:su )?(?:admision|admissao)\b|\b(?:deposited|dropped off)\b(?: [\w']+){0,8}? for (?:admission|acceptance)\b/.test(text)) return 'registered';
   // The sender's label made, the parcel not handed over yet: Allegro One's "Przesyłka została przygotowana przez nadawcę"
   // as providers translate it.
@@ -1052,8 +1054,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // translate them, "Waiting for entry at CTT" and "Awaiting receipt at CTT Express".
   if (/\bpendiente de (?:entregar|entrega|recepcion|admision|recibir) (?:a|al|en|por) (?:la |el )?(?:agencia|transportista|operador|correos|seur|mrw|nacex|tipsa|ctt|gls|dhl|dpd|ups|fedex|envialia|zeleris|paack|inpost|celeritas)\b|\bpendiente de (?:recepcion|admision)\b|\bpendiente de entrada en (?:la )?red\b|\baguarda entrada\b|\bpendente de (?:rececao|recepcao|entrada)\b|\b(?:waiting|awaiting) (?:for )?(?:entry|receipt) at (?:the )?ctt\b/.test(text)) return 'registered';
   if (/or awaiting processing|ou en attente de traitement|oder wartet auf.*bearbeitung|o in attesa di elaborazione/.test(text)) return 'registered';
-  // USPS's "Shipment Received, Package Acceptance Pending": the item reached USPS before its acceptance scan, as USPS's map reads it.
-  if (/^shipment received,? package acceptance pending\b/.test(text)) return 'registered';
+  // USPS's "Shipment Received, Package Acceptance Pending": USPS has the item before its acceptance scan, as USPS's map reads it.
+  if (/^shipment received,? package acceptance pending\b/.test(text)) return 'accepted';
   // Its receipt of an item at a counter or a self-service kiosk, whose sentence calls it electronic: USPS has the item, as its map reads it.
   // "USPS in possession of item" is left unread: under a forwarder's scans it is a hand-over on the way.
   if (/^usps electronic receipt of item for mailing\b/.test(text)) return 'accepted';

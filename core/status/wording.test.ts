@@ -1208,15 +1208,16 @@ describe('classifyWording', () => {
       // DPD's notice of the sender's parcel data, unlike the parcel handed to it.
       ['Parcelinfo handed to DPD', 'registered'],
       ['Parcel handed to DPD', 'accepted'],
-      // Correos: left for admission, pre-registered, admitted.
-      ['depositado para admisión. envío depositado por remitente en taquilla citypaq para admisión por correos', 'registered'],
-      ['Entregado en CityPaq para admisión', 'registered'],
+      // Correos: left by the sender in a locker or at a point, still to be left there, pre-registered, admitted.
+      ['depositado para admisión. envío depositado por remitente en taquilla citypaq para admisión por correos', 'accepted'],
+      ['Entregado en CityPaq para admisión', 'accepted'], ['Dropped off by the sender for admission', 'accepted'],
+      ['Pendiente de ser depositado para admisión', 'registered'],
       ['pre-registered. shipment pre-registered in the postal correos spain system, pending acceptance', 'registered'],
       ['Prerregistrado', 'registered'],
       ['admitido.. el envío ha tenido admisión en origen.', 'accepted'],
       ['ADMITIDO EN OFICINA DE CORREOS', 'accepted'], ['Admisión país de origen', 'accepted'],
       // USPS before its acceptance scan, and CTT's acceptance.
-      ['Shipment Received, Package Acceptance Pending, ZIP Code 10001', 'registered'],
+      ['Shipment Received, Package Acceptance Pending, ZIP Code 10001', 'accepted'],
       ['USPS electronic receipt of item for mailing', 'accepted'],
       ['USPS electronic receipt of item for mailing -> USPS electronic data indicates receipt of your package at our Self-Service Kiosk', 'accepted'],
       ['Aceite', 'accepted'],

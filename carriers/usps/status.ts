@@ -87,6 +87,8 @@ const IN_TRANSIT_TERMS = [
  * to its recovery center, which reaches nobody without a new step.
  */
 const OFFICIAL_LABELS: ReadonlyArray<readonly [RegExp, Stage]> = [
+  // USPS has the shipment this item came in and has not scanned the item itself yet: it has left its sender.
+  [/^shipment received,? package acceptance pending\b/, 'accepted'],
   [/^out for redelivery\b/, 'out_for_delivery'],
   // The office preparing the next round, and the recipient's request for one. The round that ends in a new day says
   // "Redelivery Scheduled for Next Business Day".

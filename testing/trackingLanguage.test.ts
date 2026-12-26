@@ -283,7 +283,7 @@ describe('universal provider rules and the shared reading', () => {
       ['Order details received', 'registered'],
       ['Shipment is out with courier for delivery', 'out_for_delivery'],
       ['Shipment created', 'registered'],
-      ['Depositado para admisión. Envío depositado por remitente en taquilla CityPaq para admisión por Correos', 'registered'],
+      ['Depositado para admisión. Envío depositado por remitente en taquilla CityPaq para admisión por Correos', 'accepted'],
       ['Admitido.. El envío ha tenido admisión en origen.', 'accepted'],
       ['İptal Edildi', 'exception'],
       ['Pre-registered. Shipment pre-registered in the postal Correos Spain system, pending acceptance', 'registered'],

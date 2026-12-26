@@ -1955,6 +1955,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivery attempt. absent.": ["recipient_absent","en"],
       "delivery has been attempted": ["delivery_failed","en"],
       "delivery was not possible due to force majeure or extraordinary circumstances: there will be another attempt to deliver it on the next working day": ["delivery_failed_next_day","en"],
+      "depositado para admisión": ["acceptance_pending","es"],
       "destinatario ausente, se procederá a nuevo intento": ["recipient_absent","es"],
       "en aduana de origen": ["export_customs","es"],
       "en oficina de cambio": ["processing_at_facility","es"],
@@ -2373,6 +2374,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "dhl-ecommerce-pl": {
     wordings: {
+      "przesyłka nadana w punkcie dhl pop oczekuje na odbiór przez kuriera dhl.": ["acceptance_pending","pl"],
       "przesyłka przekazana kurierowi do doręczenia.": ["out_for_delivery","pl"],
       "przesyłka została odebrana z punktu dhl pop. dziękujemy!": ["collected_by_recipient","pl"],
       "the shipment is handled in sorting center": ["processed_sorting_center","en"],
@@ -11876,6 +11878,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "depó beérkezés": ["arrived_delivery_depot","hu"],
   "depó tranzit": ["on_the_way","hu"],
   "depositado en punto collectt express": ["dropped_off_shop","es"],
+  "depositado para admisión": ["acceptance_pending","es"],
   "depositado pelo cliente/expedidor": ["received_by_carrier","pt"],
   "deposited in the mypost24 machine": ["ready_at_locker","en"],
   "der empfänger hat die sendung in der filiale abgeholt": ["collected_by_recipient","de"],
@@ -13585,6 +13588,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "przesyłka doręczona": ["delivered","pl"],
   "przesyłka doręczona do odbiorcy": ["delivered_to_recipient","pl"],
   "przesyłka może zostać doręczona z opóźnieniem": ["delivery_may_be_delayed","pl"],
+  "przesyłka nadana w punkcie dhl pop oczekuje na odbiór przez kuriera dhl": ["acceptance_pending","pl"],
   "przesyłka oczekuje na odbiór": ["ready_for_pickup","pl"],
   "przesyłka oczekuje na odbiór - zbliża się termin odbioru paczki": ["pickup_ending","pl"],
   "przesyłka odebrana przez kuriera": ["picked_up","pl"],

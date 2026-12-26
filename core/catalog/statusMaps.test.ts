@@ -1856,7 +1856,7 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Processed at EXAMPLE CITY - FRANCE')).toEqual(mapped('in_transit'));
     expect(answer('unknown', null, 'Shipment information received')).toEqual(mapped('registered'));
     // USPS's scan before its acceptance, and CTT's acceptance, as a provider relays them.
-    expect(answer('unknown', null, 'Shipment Received, Package Acceptance Pending, ZIP Code 10001')).toEqual(mapped('registered'));
+    expect(answer('unknown', null, 'Shipment Received, Package Acceptance Pending, ZIP Code 10001')).toEqual(mapped('accepted'));
     expect(answer('unknown', null, 'Aceite. O envio foi aceite. O processo de envio foi iniciado.')).toEqual(mapped('accepted'));
     expect(answer('unknown', null, 'Clearance processing complete at EXAMPLE GATEWAY - USA')).toEqual(mapped('in_transit'));
     // China Post's hand-over to the carrier that flies the item abroad, in Chinese and in 17TRACK's English, and iMile's
@@ -3108,7 +3108,7 @@ describe('declared status maps', () => {
       ['seur', 'LI577', 'EN BREVE PODRÁS RECOGER TU ENVÍO. RECIBIRÁS UNA NOTIFICACIÓN CON LOS DETALLES', 'in_transit'],
       ['seur', 'LI507', 'EL ENVÍO NO SE HA ENTREGADO PORQUE LA DIRECCIÓN DE ENTREGA ESTÁ INCOMPLETA.', 'failed_attempt'],
       ['ukrposhta', '31300', "Redirected to Branch at Recipient's Request", 'in_transit'],
-      ['correos-spain', 'ZPUDO00V', 'Depositado para admisión', 'registered'],
+      ['correos-spain', 'ZPUDO00V', 'Depositado para admisión', 'accepted'],
       ['chronopost', 'N', 'Colis refusé par le destinataire en point de retrait', 'exception'],
       ['brt', null, 'RE-ROUTED', 'in_transit'],
       ['spx-br', 'SOC_Pickup_Onhold', 'Coleta do pacote em espera. Motivo:[Motivo sintético]', 'registered'],

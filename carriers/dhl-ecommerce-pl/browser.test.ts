@@ -148,6 +148,11 @@ describe('DHL Poland browser history', () => {
     // Its recipient collects the parcel there.
     payload.events[0]!.description = 'Shipment collected from DHL Parcelstation. . Thank you!';
     expect(parseDhlPolandHistory(payload, WAYBILL).events?.[0]).toMatchObject({ stage: 'delivered' });
+    // Its sender left one there: DHL has it. One the courier has yet to fetch from the sender is still announced.
+    payload.events[0]!.description = 'Przesyłka nadana w Punkcie DHL POP oczekuje na odbiór przez kuriera DHL.';
+    expect(parseDhlPolandHistory(payload, WAYBILL).events?.[0]).toMatchObject({ stage: 'accepted' });
+    payload.events[0]!.description = 'Shipment sent in DHL is waiting for courier pick-up';
+    expect(parseDhlPolandHistory(payload, WAYBILL).events?.[0]).toMatchObject({ stage: 'registered' });
   });
   it('files a notice that moves nothing as pending and keeps unknown wording without guessing a stage', () => {
     const payload = history(); payload.events[0]!.description = 'The recipient was informed about the date of delivery.';

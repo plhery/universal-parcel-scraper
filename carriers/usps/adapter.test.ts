@@ -131,6 +131,8 @@ describe('USPS status vocabulary', () => {
     expect(uspsStage('Accepted at USPS Origin Facility')).toBe('accepted');
     expect(uspsStage('Acceptance')).toBe('accepted');
     expect(uspsStage('Acceptance Pending')).toBe('registered');
+    // USPS has the shipment the item came in, and has not scanned the item itself yet.
+    expect(uspsStage('Shipment Received, Package Acceptance Pending')).toBe('accepted');
     // A shipping partner holds the item before USPS does: its pickup accepts it and its facilities move it.
     // "USPS Awaiting Item" does not make those scans a label, as it does a label's.
     expect(uspsStage('Departed Shipping Partner Facility')).toBe('in_transit');
