@@ -87,7 +87,8 @@
       "language": "es",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "A parcel leaving Chile, as a universal provider relays it without the portal code."
+      "note": "A parcel leaving Chile, as a universal provider relays it without the portal code.",
+      "template": "import_customs_started"
     },
     {
       "wording": "RECIBIDO EN PLANTA ORIGEN",

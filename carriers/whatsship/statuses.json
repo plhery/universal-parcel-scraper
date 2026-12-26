@@ -97,7 +97,8 @@
       "wording": "In clearance processing - Import",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "import_customs_started"
     },
     {
       "code": "CUSTOMS_COMPLETE",
@@ -245,7 +246,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
-      "note": "The code-less partner feed's import clearance starting after the landing."
+      "note": "The code-less partner feed's import clearance starting after the landing.",
+      "template": "import_customs_started"
     },
     {
       "wording": "Customs clearance in progress",
@@ -261,7 +263,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
-      "note": "The same feed's clearance done: the parcel goes on to the courier that delivers."
+      "note": "The same feed's clearance done: the parcel goes on to the courier that delivers.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Sent to next destination",

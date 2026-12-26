@@ -50,7 +50,7 @@
     {"code": "RDA", "wording": "Your shipment has arrived at the destination airport/gateway", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "RCF", "wording": "Your shipment has been received from the incoming flight for further processing", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "TOC", "wording": "Transfer of Custody", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
-    {"code": "ECC", "wording": "Export clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "ECC", "wording": "Export clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "template": "export_customs_cleared"},
     {"code": "IPC", "wording": "Import pre-clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "CSC", "wording": "Customs Screening Complete", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "SHXOKRL", "wording": "Shipment OK for release", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},

@@ -200,7 +200,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "fixture",
-      "firstSeen": "2026-10-04"
+      "firstSeen": "2026-10-04",
+      "template": "customs_cleared"
     },
     {
       "code": "MLH",

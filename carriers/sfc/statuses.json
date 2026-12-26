@@ -133,7 +133,8 @@
       "wording": "Start import customs clearance",
       "stage": "customs",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "import_customs_started"
     },
     {
       "wording": "Collected from airport terminal",
@@ -152,7 +153,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "SFC repeats the wording in brackets after it."
+      "note": "SFC repeats the wording in brackets after it.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Shipment handed over to local ground transport for delivery hub transfer",

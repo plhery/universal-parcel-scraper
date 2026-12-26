@@ -8,6 +8,7 @@
     {"wording": "Customs is preparing to release", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "in_customs"},
     {"wording": "Item is being presented to customs.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "in_customs"},
     {"wording": "Arrived at the designated destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_destination_country"},
-    {"wording": "Your package has been sorted.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processed_sorting_center"}
+    {"wording": "Your package has been sorted.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processed_sorting_center"},
+    {"wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "customs_cleared"}
   ]
 }

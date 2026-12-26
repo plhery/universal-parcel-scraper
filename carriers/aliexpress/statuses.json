@@ -1518,6 +1518,24 @@
       "template": "customs_delayed"
     },
     {
+      "code": "CC_IM_EXCEPTION",
+      "wording": "Import customs clearance delay. We're inspecting your order",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "customs_delayed"
+    },
+    {
+      "code": "CC_IM_EXCEPTION",
+      "wording": "Import customs clearance delay.We're inspecting your order",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "customs_delayed"
+    },
+    {
       "code": "GTMS_ACCEPT",
       "wording": "Received by local delivery company",
       "language": "en",

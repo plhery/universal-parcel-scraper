@@ -5,7 +5,7 @@
     {"code": "P-58", "wording": "Shipment Created", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The same intake code, worded so after a collection was booked or the posting was recorded, before the hub: the item taken in, not a label."},
     {"code": "P-1", "wording": "Shipped to", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The next office follows the wording, such as the sorting centre."},
     {"code": "P-61", "wording": "Shipment under Processing", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "P-139", "wording": "Item presented to export Customs/Security", "stage": "customs", "language": "en", "confirmedBy": "live", "template": "in_customs"},
+    {"code": "P-139", "wording": "Item presented to export Customs/Security", "stage": "customs", "language": "en", "confirmedBy": "live", "template": "export_customs"},
     {"code": "P-141", "wording": "Item returned from export Customs/Security", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Cleared by export customs or security.", "template": "back_from_customs"},
     {"code": "P-9", "wording": "Shipped to", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Dispatched abroad; the destination city follows the wording."},
     {"code": "P-145", "wording": "Import terminated", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The destination stopped the import. Later scans can still follow."},

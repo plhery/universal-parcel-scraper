@@ -201,7 +201,7 @@
       "note": "The parcel handed to the airline for its flight."
     },
     {"wording": "Arrived at destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Custom clearance in process - import", "stage": "customs", "language": "en", "confirmedBy": "live"},
+    {"wording": "Custom clearance in process - import", "stage": "customs", "language": "en", "confirmedBy": "live", "template": "import_customs_started"},
     {"wording": "Customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "customs_cleared"},
     {"wording": "Next stop destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {

@@ -90,7 +90,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Import clearance at the destination port, before its release."
+      "note": "Import clearance at the destination port, before its release.",
+      "template": "import_customs_started"
     },
     {
       "wording": "Import customs inspection",
@@ -695,7 +696,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
-      "note": "The import declaration lodged after the arrival at the destination port, before the import release."
+      "note": "The import declaration lodged after the arrival at the destination port, before the import release.",
+      "template": "import_customs_started"
     },
     {
       "wording": "customs.cleared",
@@ -703,7 +705,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "The import clearance, minutes after customs.declared and before the batch handover: released, no longer held in customs."
+      "note": "The import clearance, minutes after customs.declared and before the batch handover: released, no longer held in customs.",
+      "template": "customs_cleared"
     },
     {
       "wording": "lastmile.released",
@@ -1835,7 +1838,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The same row as results show it."
+      "note": "The same row as results show it.",
+      "template": "in_customs"
     },
     {
       "wording": "Customs Clearance Completed",
@@ -2120,7 +2124,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-14",
-      "note": "The destination's bonded warehouse taking the parcel in, a day after the arrival at the destination port and before the release from customs."
+      "note": "The destination's bonded warehouse taking the parcel in, a day after the arrival at the destination port and before the release from customs.",
+      "template": "customs_warehouse"
     },
     {
       "wording": "Customs cleared",
@@ -2415,7 +2420,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "Declared for export: a forwarder's routine step after Yanwen's batch delivery to it, before the hand-over and the flight, not a hold."
+      "note": "Declared for export: a forwarder's routine step after Yanwen's batch delivery to it, before the hand-over and the flight, not a hold.",
+      "template": "export_customs_started"
     },
     {
       "wording": "交接完成",
@@ -2853,7 +2859,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The customs release."
+      "note": "The customs release.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Shipment has left the transit hub and is moving forward",
@@ -2870,7 +2877,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The import clearance."
+      "note": "The import clearance.",
+      "template": "in_customs"
     },
     {
       "wording": "Early Bird has received your package.",
@@ -3022,7 +3030,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Canada Post's row, as its own map reads it."
+      "note": "Canada Post's row, as its own map reads it.",
+      "template": "in_customs"
     },
     {
       "wording": "Detained by local customs for inspection",
@@ -3030,7 +3039,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "The destination's customs keeping the parcel to look at it: a step of the clearance, not a refusal."
+      "note": "The destination's customs keeping the parcel to look at it: a step of the clearance, not a refusal.",
+      "template": "customs_inspection"
     },
     {
       "wording": "Customs cleared in NZ",

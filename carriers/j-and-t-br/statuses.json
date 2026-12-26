@@ -184,7 +184,8 @@
       "stage": "customs",
       "language": "pt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-17"
+      "firstSeen": "2026-12-17",
+      "template": "import_customs_started"
     },
     {
       "code": "608",

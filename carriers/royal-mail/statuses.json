@@ -70,6 +70,33 @@
       "note": "Adapter result status: in_transit."
     },
     {
+      "code": "EVNSF",
+      "wording": "Held as Customs fee to pay",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "duties_due"
+    },
+    {
+      "code": "EVNCF",
+      "wording": "Held as Customs fee to pay",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "duties_due"
+    },
+    {
+      "code": "CCCPD",
+      "wording": "Customs Charge Paid (in GBP)",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "duties_paid"
+    },
+    {
       "wording": "Delivery attempted",
       "language": "en",
       "stage": "failed_attempt",

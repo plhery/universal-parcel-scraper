@@ -22,14 +22,16 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-21"
+      "firstSeen": "2026-09-21",
+      "template": "export_customs"
     },
     {
       "wording": "Released from export customs and security",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-21"
+      "firstSeen": "2026-09-21",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "Departed from export office",
@@ -44,7 +46,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-21"
+      "firstSeen": "2026-09-21",
+      "template": "customs_inspection"
     },
     {
       "wording": "Arrived at destination import office",

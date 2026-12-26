@@ -27,7 +27,7 @@
     {"code": "64", "wording": "Arrived at facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "02", "wording": "Customs inspection in progress.", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "customs_inspection"},
     {"code": "227", "wording": "Customs inspection in progress.", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "customs_inspection"},
-    {"code": "03", "wording": "Cleared customs.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup. Released by customs, the parcel moves on."},
+    {"code": "03", "wording": "Cleared customs.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup. Released by customs, the parcel moves on.", "template": "customs_cleared"},
     {"code": "08", "wording": "Out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "17", "wording": "Order is ready for pickup at a collection point.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "11", "wording": "Delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},

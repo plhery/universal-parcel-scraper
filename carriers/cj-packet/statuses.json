@@ -70,7 +70,7 @@
     {"wording": "EXPECTED DELIVERY DATE UPDATED", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A new delivery estimate from the destination courier; it moves nothing."},
     {"wording": "Delivered to local carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The forwarder handing the parcel to the destination courier."},
     {"wording": "ITEM WAS RELEASED BY CUSTOMS AND IS NOW WITH CANADA POST FOR PROCESSING", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "In clearance processing - Import", "stage": "customs", "language": "en", "confirmedBy": "live"},
+    {"wording": "In clearance processing - Import", "stage": "customs", "language": "en", "confirmedBy": "live", "template": "import_customs_started"},
     {"wording": "International flight has arrived", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "International flight has departed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Arrived at the origin international airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

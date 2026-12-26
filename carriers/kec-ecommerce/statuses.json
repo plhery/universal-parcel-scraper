@@ -48,7 +48,8 @@
       "wording": "In clearance processing - Import",
       "stage": "customs",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "import_customs_started"
     },
     {
       "code": "import_customs_clearance_success",
@@ -118,7 +119,8 @@
       "wording": "Import customs clearance in progress",
       "stage": "customs",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "import_customs_started"
     },
     {
       "code": "import_customs_clearance_success",

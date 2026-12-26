@@ -15,8 +15,9 @@
     {"wording": "Receive Express item from customer", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The acceptance of an express item."},
     {"wording": "Received Express item at Office of Exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "An office of exchange receiving it."},
     {"wording": "Send Express item abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its departure abroad."},
-    {"wording": "Send Express item to customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The item passed to customs."},
-    {"wording": "Retured Express item from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Back from customs, as Haypost spells it: the journey goes on."},
+    {"wording": "Send Express item to customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The item passed to customs.", "template": "in_customs"},
+    {"wording": "Record item customs information (Inb): Retention reason : Retained by border agency/security for unspecified reason", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "in_customs"},
+    {"wording": "Retured Express item from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Back from customs, as Haypost spells it: the journey goes on.", "template": "back_from_customs"},
     {"wording": "Receive item from customer (Otb)", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"},
     {"wording": "Return item from customs (Otb)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "export_customs_cleared"}
   ]

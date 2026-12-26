@@ -20,7 +20,7 @@
     {"wording": "Arrived at the origin international airport", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "International flight has departed", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "International flight has arrived", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
-    {"wording": "In clearance processing - Import", "stage": "customs", "language": "en", "confirmedBy": "portal"},
+    {"wording": "In clearance processing - Import", "stage": "customs", "language": "en", "confirmedBy": "portal", "template": "import_customs_started"},
     {"wording": "Clearance processing completed - Import", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "Delivered to local carrier", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Handed to the destination's delivering carrier, whose number is the item's tracking number."},
     {"wording": "The shipment has been handed in at terminal and forwarded.", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The delivering post's scan, relayed under the item's tracking number."},

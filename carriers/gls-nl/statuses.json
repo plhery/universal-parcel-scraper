@@ -60,7 +60,7 @@
     {"code": "12/83", "wording": "The parcel is stored in the GLS parcel center. The consignee has agreed to collect the goods himself.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"code": "13/0", "wording": "The customs documents are being prepared.", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"code": "14/908", "wording": "Customs clearance is delayed.", "language": "en", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "customs_delayed"},
-    {"code": "15/0", "wording": "The parcel was released by customs.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"code": "15/0", "wording": "The parcel was released by customs.", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "template": "customs_cleared"},
     {"code": "16/0", "wording": "The parcel label for the pickup has been produced.", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"code": "18/41", "wording": "The parcel has not been picked up as the customer is on holidays.", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "A collection that did not happen: GLS never had the parcel."},
     {"code": "19/40", "wording": "The parcel could not be picked up as the customer was absent.", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "A collection that did not happen: GLS never had the parcel."},

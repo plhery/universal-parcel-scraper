@@ -166,7 +166,8 @@
       "wording": "Your goods have arrived in Canada waiting for customs clearance",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "wording": "Your parcel has arrived at the destination airport",
@@ -322,7 +323,7 @@
       "confirmedBy": "live",
       "note": "The parcel is back at JiaYou's warehouse abroad."
     },
-    {"wording": "Your parcel has been presented to Canada Border for customs review", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel presented to the Canada Border Services Agency on arrival, before its release."},
+    {"wording": "Your parcel has been presented to Canada Border for customs review", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel presented to the Canada Border Services Agency on arrival, before its release.", "template": "in_customs"},
     {"wording": "Left from departure country/region", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight leaving the country of origin, half an hour after the booked flight's notices."},
     {"wording": "Arrived at linehual office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "\"Linehual\" as JiaYou spells line-haul: the line-haul office reached after the flight left, before the arrival at the destination airport."},
     {"wording": "Item was released by Customs and is now with Canada Post for processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: customs released the parcel to Canada Post after JiaYou collected it from the airline, as the row naming the delivery company reads."},

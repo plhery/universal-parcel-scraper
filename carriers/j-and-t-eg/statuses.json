@@ -13,7 +13,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "prior-art",
-      "note": "An import's scan at the gateway branch. J&T Express Middle East's label on the same platform."
+      "note": "An import's scan at the gateway branch. J&T Express Middle East's label on the same platform.",
+      "template": "in_customs"
     },
     {
       "wording": "Customs Clearance",

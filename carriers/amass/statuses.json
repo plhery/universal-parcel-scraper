@@ -12,7 +12,7 @@
     {"wording": "Goods Received in Warehouse", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The cargo entered AMASS's warehouse at origin."},
     {"wording": "Container Loading Completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The cargo was packed into its container."},
     {"wording": "Release declaration form", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export customs released the declaration."},
-    {"wording": "Released By Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export customs released the cargo."},
+    {"wording": "Released By Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export customs released the cargo.", "template": "customs_cleared"},
     {"wording": "Container Transferred to Port Completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The container reached the port of loading."},
     {"wording": "Loaded On Vessel", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The container was loaded on the vessel."},
     {"wording": "Vessel Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The vessel left the port of loading."},

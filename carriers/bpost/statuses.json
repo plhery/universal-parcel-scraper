@@ -298,7 +298,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
-      "note": "Mail from abroad at the international depot, before customs."
+      "note": "Mail from abroad at the international depot, before customs.",
+      "template": "customs_preparing"
     },
     {
       "wording": "No extra costs",

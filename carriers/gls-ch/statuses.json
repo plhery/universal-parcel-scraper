@@ -19,7 +19,7 @@
     { "wording": "The parcel has not been handed over to GLS.", "language": "en", "stage": "registered", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Wording rule, checked before the handover to GLS: GLS knows of the parcel but does not have it." },
     { "wording": "The parcel was handed over to GLS.", "language": "en", "stage": "accepted", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Wording rule for rows with no status code." },
     { "wording": "The parcel data was entered into the GLS IT system…", "language": "en", "stage": "registered", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Wording rule; contains 'not yet handed over to GLS' and must not read as a handoff." },
-    { "wording": "The parcel was released by customs.", "language": "en", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Release is completion, not active clearance." },
+    { "wording": "The parcel was released by customs.", "language": "en", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Release is completion, not active clearance.", "template": "customs_cleared" },
     { "wording": "The parcel has not been released by customs.", "language": "en", "stage": "customs", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Negated release stays in customs." },
     { "wording": "Customs Consignment via Customs Portal", "language": "en", "stage": "customs", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "" },
     { "wording": "The parcel has reached / left the parcel center; depot", "language": "en", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-08-30", "note": "Wording rule." },

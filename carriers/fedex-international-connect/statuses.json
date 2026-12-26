@@ -31,7 +31,7 @@
     {"code": "249", "wording": "DEPARTED TO DESTINATION COUNTRY", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "262", "wording": "HUB DEPARTURE", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "265", "wording": "DEPOT SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
-    {"code": "432", "wording": "RECEIVED INTO CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "portal"},
+    {"code": "432", "wording": "RECEIVED INTO CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "portal", "template": "in_customs"},
     {"code": "433", "wording": "CUSTOMS CLEARED", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "template": "customs_cleared"},
     {"code": "246", "wording": "International Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "FedEx's international hub."},
     {"code": "218", "wording": "EXPECTED FROM …", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"}

@@ -41,6 +41,7 @@ describe('recipient actions', () => {
     for (const wording of [
       'Customs requires additional information or documents for clearance. Awaiting information from the customer.',
       'Import documents are missing. The recipient will be contacted.',
+      'Communication with the addressee about the consignment being deposited in interim warehouse - asked to prove the value of the goods.',
       'da verifiche presso il Centro di lavorazione Internazionale la documentazione per lo svincolo risulta incompleta. Sarà contattato il destinatario',
     ]) expect(recipientAction(wording), wording).toBe('documents');
     expect(recipientAction("Clearance delay - Import — Shipment requires the importer's registration/identification number for clearance. (Examples include EIN, SSN, VAT, GST, RFC, RUT, RUC, NIT, CUIT, RIF, etc.)"))
@@ -114,6 +115,7 @@ describe('recipient actions', () => {
       'dpd-uk duties: The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver',
       'epost-global duties: Duty &/or tax fees requested',
       'israel-post duties: פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.',
+      'jcex documents: Communication with the addressee about the consignment being deposited in interim warehouse - asked to prove the value of the goods.',
       'kazpost duties: Customs payment required',
       'la-poste duties: Les formalités d’importation de votre envoi sont terminées et il sera livré contre paiement de droits et taxes de douane.',
       'la-poste duties: Les formalités d’importation de votre colis sont terminées et il sera livré contre paiement de droits et taxes de douane.',
@@ -123,13 +125,17 @@ describe('recipient actions', () => {
       'omniva duties: Shipment customs payment req reminder',
       'omniva duties: A notification of additional payment for customs declaration has been sent',
       'omniva duties: Reminder of additional payment for a customs declaration',
+      'poste-italiane documents: da verifiche presso il Centro di lavorazione Internazionale la documentazione per lo svincolo risulta incompleta. Sarà contattato il destinatario',
       "posti duties: Declare the item and pay Posti's handling fee within 20 days of arrival.",
       "posti duties: Remember to clear customs and pay Posti's processing fee. If some of the customs information is still missing from Customs, customs clearance will only be possible after it is completed. The shipment will be released from the warehouse once customs clearance has been completed.",
       'postnord duties: Import Charge sent to recipient.',
+      'royal-mail duties: Held as Customs fee to pay',
+      'royal-mail duties: Held as Customs fee to pay',
       'runbail duties: Liberado sem tributação. Aguardando pagamento do despacho postal',
       'runbail duties: Aguardando pagamento do despacho postal',
       'saudi-post documents: Waiting for shipment documents from the customer',
       'saudi-post duties: Waiting for customs payment',
+      'shengao duties: 境外进口海关留存待验(等待缴费)',
       'smsa-express duties: Shipment On Hold At Customs - Waiting To Complete Payment To Customs',
       'smsa-express documents: Delivery on Hold - Waiting Customs Info/Invoice Completion',
       'speedpak duties: On hold awaiting for payment of shipment related fees',

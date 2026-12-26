@@ -98,6 +98,10 @@ const LATE_RECEIPT_S = 86_400;
 const PARTNER_PICKUP = 'picked up by shipping partner';
 const TIMED_PICKUP_S = 44_280;
 const FIRST_FACILITY = 'Shipment arrived at a carrier facility';
+// Its agent can file the import clearance under China's code, after the flight landed in the destination and before that
+// country's customs release the parcel.
+const LANDED = 'The flight has arrived.';
+const CLEARANCE = 'Customs clearance in progress';
 // FedEx's collection at Shouwu's depot abroad, or the line's own from the sender when nothing moved the parcel before.
 const PICKED_UP = 'Picked up';
 /**
@@ -466,6 +470,10 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     if (ordered !== undefined && event.description?.toLowerCase() === PARTNER_PICKUP && Math.abs(timestamp - ordered - TIMED_PICKUP_S) <= 1) {
       Object.assign(event, { stage: 'registered', stage_source: 'carrier_map' });
     }
+  }
+  const landing = destination ? scans.find(({ event }) => event.description === LANDED && event.location === destination) : undefined;
+  for (const { event, timestamp } of scans) {
+    if (landing && event.description === CLEARANCE && event.location === 'CN' && timestamp > landing.timestamp) event.location = destination;
   }
   // Without a receipt that moved it, the first arrival at a carrier facility right after the order data is the
   // acceptance, and so is a first pickup.

@@ -334,7 +334,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "The item handed to customs."
+      "note": "The item handed to customs.",
+      "template": "in_customs"
     },
     {
       "code": "0802",
@@ -342,7 +343,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "The item handed to customs, as 0800."
+      "note": "The item handed to customs, as 0800.",
+      "template": "in_customs"
     },
     {
       "code": "0909",

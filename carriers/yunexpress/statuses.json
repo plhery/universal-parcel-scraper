@@ -366,7 +366,8 @@
       "stage": "customs",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "import_customs_started"
     },
     {
       "wording": "Arrived at the warehouse of Customs Broker",
@@ -1327,7 +1328,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "note": "Relayed from China Post: held by import customs abroad for inspection, waiting to be passed to the border or security agency."
+      "note": "Relayed from China Post: held by import customs abroad for inspection, waiting to be passed to the border or security agency.",
+      "template": "customs_inspection"
     },
     {
       "wording": "寄达地海关允许进口",
@@ -1556,10 +1558,10 @@
     {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The postal feed's row for a parcel Canada Post delivers, in capitals: the flight taking the item on, an hour after the export clearance."},
     {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The same feed's landing in Canada, at the minute of YunExpress's own flight arrival."},
     {"wording": "COLLECTED FROM AIRPORT TERMINAL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The same feed's collection at the airport, at the minute of YunExpress's own cargo terminal row."},
-    {"wording": "ITEM HAS BEEN PRESENTED TO CANADA BORDER SERVICES AGENCY FOR CUSTOMS REVIEW.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post: the item presented to Canada's customs, as Canada Post's own map reads it."},
-    {"wording": "DETAINED BY LOCAL CUSTOMS FOR INSPECTION", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The feed's row for the same customs review, hours after the presentation and before the release."},
+    {"wording": "ITEM HAS BEEN PRESENTED TO CANADA BORDER SERVICES AGENCY FOR CUSTOMS REVIEW.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post: the item presented to Canada's customs, as Canada Post's own map reads it.", "template": "in_customs"},
+    {"wording": "DETAINED BY LOCAL CUSTOMS FOR INSPECTION", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The feed's row for the same customs review, hours after the presentation and before the release.", "template": "customs_inspection"},
     {"wording": "ITEM WAS RELEASED BY CUSTOMS AND IS NOW WITH CANADA POST FOR PROCESSING", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post: customs released the item to it."},
-    {"wording": "POST CUSTOMS EXAMINATION - GOODS RELEASED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The feed's row for that release, written hours after Canada Post's: past customs, not held there."},
+    {"wording": "POST CUSTOMS EXAMINATION - GOODS RELEASED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The feed's row for that release, written hours after Canada Post's: past customs, not held there.", "template": "customs_cleared"},
     {"wording": "ITEM PROCESSED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post after the release: its processing at a facility."},
     {"wording": "ITEM IN TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post: the item between its facilities."},
     {"wording": "ITEM DEPARTED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post: a departure from one of its facilities."},
@@ -1648,7 +1650,7 @@
     {"wording": "Your parcel arrived at our depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Relayed from the last mile in Estonia hours after Delivered to local carrier: its depot taking the parcel in."},
     {"wording": "Your parcel arrived at our delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same last mile's depot that delivers the parcel, two hours after its first depot."},
     {"wording": "Release to be returned", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Customs releasing the parcel to go back: the return starts."},
-    {"wording": "Customs inspection - Export", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export inspection."},
+    {"wording": "Customs inspection - Export", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export inspection.", "template": "customs_inspection"},
     {"wording": "Arrived at Carrier Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A regional hub of the last mile.", "template": "arrived_facility"},
     {"wording": "Arrivé au hub régional du transporteur", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same hub in French."},
     {"wording": "The shipment item is under transportation.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "PostNord's row, as its own map reads it."},
@@ -1667,7 +1669,7 @@
     {"wording": "NOA received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The airline's notice of arrival, between the landing and the start of the import customs."},
     {"wording": "Your parcel has been delivered to the retrieval point, it will soon be available for collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD's drop at a pickup point in the Baltics, as DPD's own map reads it."},
     {"wording": "Your parcel is available at the retrieval point", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD's parcel waiting at the pickup point for its recipient."},
-    {"wording": "Your parcel has cleared customs.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Relayed from Aramex New Zealand: its longer copy of its own 'Cleared by customs'."},
+    {"wording": "Your parcel has cleared customs.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Relayed from Aramex New Zealand: its longer copy of its own 'Cleared by customs'.", "template": "customs_cleared"},
     {"wording": "International inbound accepted", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Aramex New Zealand taking the parcel in after the flight and the customs release, beside its own 'Arrived in destination country': not the acceptance."},
     {"wording": "Your parcel is currently in transit between our … and … depots.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Aramex New Zealand's line haul between two of its depots, named by town or code; its pattern covers any two."},
     {"wording": "On Board - The parcel is on board the courier vehicle", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Aramex New Zealand's longer copy of 'Onboard for delivery', as SXW Express relays it."},

@@ -160,7 +160,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "customs_cleared"
     },
     {
       "code": "2232",

@@ -221,7 +221,8 @@
       "wording": "Pedido está na alfândega de importação",
       "language": "pt",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "code": "F370",

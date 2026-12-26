@@ -74,7 +74,8 @@
       "language": "es",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "Customs letting the parcel out in the transit country on the way to Colombia, on that country's clock, the day after the flight from China and days before the onward flight."
+      "note": "Customs letting the parcel out in the transit country on the way to Colombia, on that country's clock, the day after the flight from China and days before the onward flight.",
+      "template": "customs_cleared"
     },
     {
       "code": "CD01",
@@ -102,7 +103,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "Customs letting the parcel go, in J&T Express Brazil's words under the clearance's code."
+      "note": "Customs letting the parcel go, in J&T Express Brazil's words under the clearance's code.",
+      "template": "customs_cleared"
     },
     {
       "code": "CD02",

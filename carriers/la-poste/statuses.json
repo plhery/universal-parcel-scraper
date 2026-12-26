@@ -729,6 +729,24 @@
       "template": "in_customs"
     },
     {
+      "code": "AARIDOU/DO1",
+      "wording": "Les formalités import/export sont en cours sur votre colis.",
+      "language": "fr",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "in_customs"
+    },
+    {
+      "code": "ACHDOU/PC1",
+      "wording": "Les formalités d’importation sont en cours sur votre colis.",
+      "language": "fr",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "in_customs"
+    },
+    {
       "wording": "Votre colissimo est pris en charge",
       "language": "fr",
       "stage": "accepted",
@@ -834,7 +852,8 @@
       "language": "fr",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "duties_due"
     },
     {
       "code": "AARTAXDOU/DO2",
@@ -842,7 +861,8 @@
       "language": "fr",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "duties_due"
     },
     {
       "code": "ACHIECA/ET1",

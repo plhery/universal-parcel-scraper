@@ -203,7 +203,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-11",
-      "note": "The item presented to the border agency for assessment, after Medsafe's assessment and its presentation for clearance: still held at the border."
+      "note": "The item presented to the border agency for assessment, after Medsafe's assessment and its presentation for clearance: still held at the border.",
+      "template": "in_customs"
     },
     {
       "code": "5017",

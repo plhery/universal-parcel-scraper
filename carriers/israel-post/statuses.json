@@ -43,7 +43,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Category \"in sorting\" (בתהליך מיון), worded as a wait for the customs release."
+      "note": "Category \"in sorting\" (בתהליך מיון), worded as a wait for the customs release.",
+      "template": "in_customs"
     },
     {
       "code": "3",
@@ -61,7 +62,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same: in the customs release, a customs declaration missing."
+      "note": "Same: in the customs release, a customs declaration missing.",
+      "template": "customs_documents_missing"
     },
     {
       "code": "3",
@@ -70,7 +72,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same: released by customs, duties to pay, on its way to the delivery point."
+      "note": "Same: released by customs, duties to pay, on its way to the delivery point.",
+      "template": "duties_due"
     },
     {
       "code": "4",
@@ -275,7 +278,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Category \"released from customs supervision\" (המשלוח שוחרר מפיקוח המכס), passed on."
+      "note": "Category \"released from customs supervision\" (המשלוח שוחרר מפיקוח המכס), passed on.",
+      "template": "customs_cleared"
     },
     {
       "code": "14",

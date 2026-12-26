@@ -11,7 +11,7 @@
     {"wording": "Arrive at Airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Customs clearanceisin progress", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance at the destination, spelt so."},
     {"wording": "The import customs keep it for inspection", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Customs at the destination hold the parcel to inspect it; clearance followed."},
-    {"wording": "Customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "customs_cleared"},
     {"wording": "Arrival Mail Processing Center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The delivering network's scan, followed by its town and ZIP Code."},
     {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The delivering network's scan, followed by its town and ZIP Code."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivering network's scan, followed by its town and ZIP Code past two spaces."},

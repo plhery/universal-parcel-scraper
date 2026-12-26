@@ -308,7 +308,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "An item from abroad is in the customs process."
+      "note": "An item from abroad is in the customs process.",
+      "template": "in_customs"
     },
     {
       "code": "CUS",
@@ -317,7 +318,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "Customs cleared the item, which goes on to its delivery."
+      "note": "Customs cleared the item, which goes on to its delivery.",
+      "template": "customs_cleared"
     },
     {
       "code": "LAG",

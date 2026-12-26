@@ -330,6 +330,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "departed_facility"
+    },
+    {
+      "wording": "Handed over for import customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "import_customs_started"
+    },
+    {
+      "wording": "Customs clearance: Released by customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "customs_cleared"
     }
   ]
 }

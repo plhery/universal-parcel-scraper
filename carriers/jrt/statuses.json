@@ -358,7 +358,25 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "Cleared for export, waiting for the flight whose day both halves name (\"等待27号航班\", \"of the 27th\"); the map reads each day as an ellipsis."
+      "note": "Cleared for export, waiting for the flight whose day both halves name (\"等待27号航班\", \"of the 27th\"); the map reads each day as an ellipsis.",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Customs released,Awaiting departure on flight of the …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Customs released, Awaiting departure on flight of the …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The English half as another row writes it, with a space.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "航班起飞，以实际抵达为准 Flight departure subject to actual arrival time",
@@ -390,7 +408,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-17",
-      "note": "Collected from the airport; import clearance is under way."
+      "note": "Collected from the airport; import clearance is under way.",
+      "template": "in_customs"
     },
     {
       "wording": "The goods have been picked up and are currently undergoing customs clearance",
@@ -686,7 +705,8 @@
       "wording": "Customs clearance of the cargo is in progress",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "wording": "Customs inspection, waiting for release",
@@ -694,7 +714,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-14",
-      "note": "The destination's customs inspecting the goods, days after the clearance started: the parcel waits in customs for its release."
+      "note": "The destination's customs inspecting the goods, days after the clearance started: the parcel waits in customs for its release.",
+      "template": "customs_inspection"
     },
     {
       "wording": "Customs clearance completed",
@@ -1020,7 +1041,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "Cleared at the airport of arrival and on its way to the hand-over in Germany."
+      "note": "Cleared at the airport of arrival and on its way to the hand-over in Germany.",
+      "template": "customs_cleared"
     },
     {
       "wording": "抵达德国，已交服务商",
@@ -1977,7 +1999,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Released by import customs, before the hand-over to the delivering carrier's warehouse."
+      "note": "Released by import customs, before the hand-over to the delivering carrier's warehouse.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Parcel handed over to warehouse, awaiting pickup & delivery",

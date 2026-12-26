@@ -163,7 +163,7 @@
     {"code": "carrier-booking-rejection", "wording": "Carrier booking rejection", "language": "en", "confirmedBy": "bundle", "note": "Kuehne+Nagel’s own booking with the airline or shipping line."},
     {"code": "carrier-booking-submission", "wording": "Carrier booking submission", "language": "en", "confirmedBy": "bundle", "note": "Kuehne+Nagel’s own booking with the airline or shipping line."},
     {"code": "customs-billing-invoice-available", "wording": "Customs billing invoice available", "language": "en", "confirmedBy": "bundle", "note": "A document, filing or notice: it moves nothing."},
-    {"code": "customs-clearance-complete", "wording": "Customs entry release", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Customs released the shipment, which goes on. Seen in an archived reply of the tracking service."},
+    {"code": "customs-clearance-complete", "wording": "Customs entry release", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Customs released the shipment, which goes on. Seen in an archived reply of the tracking service.", "template": "customs_cleared"},
     {"code": "customs-clearance-start", "wording": "Customs entry start", "language": "en", "stage": "customs", "confirmedBy": "portal", "note": "Seen in an archived reply of the tracking service.", "template": "in_customs"},
     {"code": "customs-delivery-agent-notification", "wording": "Customs delivery agent notification", "language": "en", "confirmedBy": "bundle", "note": "A document, filing or notice: it moves nothing."},
     {"code": "customs-duties-payment", "wording": "Customs duties payment", "language": "en", "stage": "customs", "confirmedBy": "bundle"},

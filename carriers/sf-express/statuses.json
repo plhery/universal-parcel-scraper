@@ -406,6 +406,15 @@
       "note": "Official routes opCode; the remark says customs require an inspection and asks the recipient to wait, after the arrival at the destination's service station and before code 14's clearance completed."
     },
     {
+      "code": "15",
+      "wording": "Customs requires inspection, please wait patiently",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "customs_inspection"
+    },
+    {
       "code": "16",
       "stage": "customs",
       "confirmedBy": "live",

@@ -31,7 +31,7 @@
     {"code": "BROKER_RELEASED", "wording": "Cleared by the broker and released at customs", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "CALAMITY_SYSTEM_INTERVENTION_DELIVERY_AT_PARCELSHOP", "wording": "We deliver your shipment at a DHL ServicePoint.", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "CLEARANCE_DELAY", "wording": "Delayed during clearance at customs", "language": "en", "stage": "customs", "confirmedBy": "bundle"},
-    {"code": "CLEARANCE_RELEASE", "wording": "Released by customs", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "CLEARANCE_RELEASE", "wording": "Released by customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "customs_cleared"},
     {"code": "CLOSED", "wording": "Recipient is closed", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle"},
     {"code": "CLOSED_AWAITING_COLLECTION", "wording": "We missed each other, ready for collection at sorting center on next delivery day", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "bundle"},
     {"code": "CLOSED_ON_ARRIVAL", "wording": "Recipient is not present", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle"},

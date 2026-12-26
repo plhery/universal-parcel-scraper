@@ -59,7 +59,17 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "note": "The destination's customs agent taking the parcel in, hours after the flight's arrival and before CustomsCleared."
+      "note": "The destination's customs agent taking the parcel in, hours after the flight's arrival and before CustomsCleared.",
+      "template": "in_customs"
+    },
+    {
+      "code": "InCustomsArrival",
+      "wording": "Custom clearance start",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "import_customs_started"
     },
     {
       "code": "InCustomsCleared",
@@ -78,7 +88,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "The origin's export inspection, after the line-haul agent's customs declaration and before its departure and the flight; the destination's customs comes later, uncoded as \"Arrive dest customs\"."
+      "note": "The origin's export inspection, after the line-haul agent's customs declaration and before its departure and the flight; the destination's customs comes later, uncoded as \"Arrive dest customs\".",
+      "template": "customs_inspection"
     },
     {
       "code": "LinehaulAgencyDeparture",
@@ -678,7 +689,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "The destination's customs taking the parcel in, without a code, an hour before the line coded CustomsCleared."
+      "note": "The destination's customs taking the parcel in, without a code, an hour before the line coded CustomsCleared.",
+      "template": "in_customs"
     },
     {
       "wording": "The freight station has issued a pick-up notice",

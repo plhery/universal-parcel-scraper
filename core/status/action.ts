@@ -47,6 +47,8 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   [/^import charge sent to recipient$/, 'duties'],
   [/^import documents are missing\. the recipient will be contacted$/, 'documents'],
   [/^da verifiche presso il centro di lavorazione internazionale la documentazione per lo svincolo risulta incompleta\. sara contattato il destinatario$/, 'documents'],
+  // Česká pošta, which keeps an import in its warehouse and has asked the addressee what the goods are worth, as JCEX relays it.
+  [/^communication with the addressee about the consignment being deposited in interim warehouse - asked to prove the value of the goods$/, 'documents'],
   // FedEx's clearance delay (CD), alone or after the status it details.
   [/^(?:clearance delay - import — )?shipment requires the importer's registration\/identification number for clearance(?:\. \(examples include [^)]*\))?$/, 'tax_id'],
   // Speedaf, for a customer who has not paid the tax.

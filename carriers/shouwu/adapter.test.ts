@@ -1016,6 +1016,19 @@ describe('Shouwu International stored scans', () => {
     }
   });
 
+  it('puts the clearance after the landing in the country the flight landed in, whatever code its agent files it under', () => {
+    const read = (...rows: Row[]) => parseShouwu(changed((traces, order) => {
+      order.countryCodeTwo = 'US';
+      traces.splice(0, traces.length, ...rows);
+    }), DELIVERED).events!.map(({ location, description }) => [location, description]);
+    const [cleared, landed, clearance] = ['Customs cleared to the airport.', 'The flight has arrived.', 'Customs clearance in progress'];
+    expect(read(trace(1_776_100_000, clearance, 'CN'), trace(1_776_050_000, landed, 'US'), trace(1_775_900_000, cleared, 'CN')))
+      .toEqual([['US', clearance], ['US', landed], ['CN', cleared]]);
+    // Before a landing, or without one, it is the origin's.
+    expect(read(trace(1_776_100_000, landed, 'US'), trace(1_776_050_000, clearance, 'CN'))).toEqual([['US', landed], ['CN', clearance]]);
+    expect(read(trace(1_776_050_000, clearance, 'CN'))).toEqual([['CN', clearance]]);
+  });
+
   it("leaves out the recipient's town an agent files its rows under, the flight's take-off and landing included", () => {
     const read = (...rows: Row[]) => parseShouwu(changed((traces) => {
       traces.splice(0, traces.length, ...rows);

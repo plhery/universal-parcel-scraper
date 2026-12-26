@@ -524,7 +524,7 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
-      "template": "in_customs"
+      "template": "export_customs"
     },
     {
       "wording": "派件异常",
@@ -651,7 +651,7 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "in_customs"
+      "template": "export_customs"
     },
     {
       "wording": "中国邮政已收取邮件",
