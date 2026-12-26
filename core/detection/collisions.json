@@ -1554,6 +1554,15 @@
     "reason": "Yodel, InPost's UK network, prints JJD licence plates of this length, and DHL's networks use the same prefix. Neither has a check, so both stay suggestions."
   },
   {
+    "shape": "JJD00022 followed by eleven digits",
+    "carriers": [
+      "inpost",
+      "aliexpress",
+      "dhl"
+    ],
+    "reason": "InPost's UK network prints these plates, and Cainiao's tracker follows AliExpress's parcels to the United Kingdom under them from its warehouse in China, while InPost knows them by their creation alone. InPost stays first; once both know a number it is filed under AliExpress, which hands the parcel on to InPost. DHL's networks use the same prefix."
+  },
+  {
     "shape": "JJD000090 and fourteen to sixteen digits",
     "carriers": [
       "dhl",

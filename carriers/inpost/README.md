@@ -99,7 +99,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 - `JJD`/`JD` + 16 digits and bare 24-digit numbers are low confidence: `JJD` collides with
   DHL and needs a domain hint or an explicit pick. `JJD` and sixteen digits is the plate
   Yodel, InPost's UK network, prints, and no DHL sample has that length, so `inpost-2` puts
-  InPost first for it, with DHL beside it.
+  InPost first for it, with DHL beside it, and [AliExpress](../aliexpress/README.md) for `JJD00022`, the
+  plates seen in use: Cainiao's tracker follows AliExpress's parcels to the United Kingdom under them from China on.
 - bpost, Ciblex, Austrian Post, Express One and Iran Post print 24 digits too. Express One's
   can open with 60, as InPost's do, and Iran Post's leading digits vary, so a bare 24-digit
   number stays low confidence. Detection lists InPost first, ahead of the country hint, for the

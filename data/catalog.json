@@ -400,6 +400,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^JJD00022\\d{11}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^ECSC00AARO\\d{8}$",
         "confidence": "low"
       },

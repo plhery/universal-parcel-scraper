@@ -62,7 +62,9 @@ letters, ten digits and `YQ`, beside Meest: Cainiao's tracker followed such a wa
 sorting center in China as Meest registered it for delivery in Ukraine, so the answer hands the
 parcel on to Meest there. So is `BR`, nine digits and `MG`, beside Morning Global: Cainiao's tracker
 follows such a waybill from its warehouse in China, before Morning Global has it, to its delivery
-abroad. Sixteen digits opening with `694788` are suggested too: Cainiao's tracker
+abroad. So is `JJD00022` and eleven digits, the plate of InPost's UK network, after InPost: Cainiao's
+tracker follows such a parcel from the warehouse in China while InPost knows it by its creation alone.
+Sixteen digits opening with `694788` are suggested too: Cainiao's tracker
 followed such numbers from its warehouse in China to Pakistan and the United States. So are
 Ecoscooting's 18-digit labels for Las Palmas, from `35`: Ecoscooting lists them without scans while
 Cainiao's tracker holds the parcel. The rules are in [`carrier.json`](carrier.json) and their

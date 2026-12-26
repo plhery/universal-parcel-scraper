@@ -333,8 +333,9 @@ describe('DHL piece identifiers', () => {
       'JJD000268123456789012345', 'JJD012959123456789012']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'dhl', confidence: 'high', candidates: ['dhl'] });
     }
-    // Yodel's length only suggests DHL after InPost.
-    expect(detectCarrierMatch('JJD0002231234567890')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['inpost', 'dhl'] });
+    // Yodel's length only suggests DHL after InPost, and AliExpress for the plates of the parcels Cainiao sends to Britain.
+    expect(detectCarrierMatch('JJD0002231234567890')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['inpost', 'aliexpress', 'dhl'], preferred: ['inpost'] });
+    expect(detectCarrierMatch('JJD0012231234567890')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['inpost', 'dhl'] });
   });
 });
 

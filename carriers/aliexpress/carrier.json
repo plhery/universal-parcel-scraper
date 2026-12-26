@@ -261,6 +261,11 @@
       "confidence": "low"
     },
     {
+      "id": "aliexpress-inpost-uk",
+      "pattern": "^JJD00022\\d{11}$",
+      "confidence": "low"
+    },
+    {
       "id": "aliexpress-ecsc-aaro",
       "pattern": "^ECSC00AARO\\d{8}$",
       "confidence": "low"

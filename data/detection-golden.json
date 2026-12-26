@@ -125134,13 +125134,15 @@
     "confidence": "low",
     "candidates": [
       "inpost",
+      "aliexpress",
       "dhl"
     ],
     "preferred": [
       "inpost"
     ],
     "asked": [
-      "inpost"
+      "inpost",
+      "aliexpress"
     ]
   },
   {
@@ -125149,13 +125151,15 @@
     "confidence": "low",
     "candidates": [
       "inpost",
+      "aliexpress",
       "dhl"
     ],
     "preferred": [
       "inpost"
     ],
     "asked": [
-      "inpost"
+      "inpost",
+      "aliexpress"
     ]
   },
   {
@@ -125164,13 +125168,15 @@
     "confidence": "low",
     "candidates": [
       "inpost",
+      "aliexpress",
       "dhl"
     ],
     "preferred": [
       "inpost"
     ],
     "asked": [
-      "inpost"
+      "inpost",
+      "aliexpress"
     ]
   },
   {
@@ -125179,13 +125185,15 @@
     "confidence": "low",
     "candidates": [
       "inpost",
+      "aliexpress",
       "dhl"
     ],
     "preferred": [
       "inpost"
     ],
     "asked": [
-      "inpost"
+      "inpost",
+      "aliexpress"
     ]
   },
   {
@@ -125194,13 +125202,15 @@
     "confidence": "low",
     "candidates": [
       "inpost",
+      "aliexpress",
       "dhl"
     ],
     "preferred": [
       "inpost"
     ],
     "asked": [
-      "inpost"
+      "inpost",
+      "aliexpress"
     ]
   },
   {
@@ -125209,13 +125219,15 @@
     "confidence": "low",
     "candidates": [
       "inpost",
+      "aliexpress",
       "dhl"
     ],
     "preferred": [
       "inpost"
     ],
     "asked": [
-      "inpost"
+      "inpost",
+      "aliexpress"
     ]
   },
   {
@@ -125224,13 +125236,32 @@
     "confidence": "low",
     "candidates": [
       "inpost",
+      "aliexpress",
       "dhl"
     ],
     "preferred": [
       "inpost"
     ],
     "asked": [
+      "inpost",
+      "aliexpress"
+    ]
+  },
+  {
+    "input": "JJD0002299999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "inpost",
+      "aliexpress",
+      "dhl"
+    ],
+    "preferred": [
       "inpost"
+    ],
+    "asked": [
+      "inpost",
+      "aliexpress"
     ]
   },
   {

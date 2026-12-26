@@ -22,6 +22,7 @@
         "confidence": "low",
         "candidates": [
           "inpost",
+          "aliexpress",
           "dhl"
         ]
       },
@@ -68,6 +69,7 @@
         "confidence": "low",
         "candidates": [
           "inpost",
+          "aliexpress",
           "dhl"
         ]
       },
