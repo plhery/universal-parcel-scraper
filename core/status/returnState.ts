@@ -139,9 +139,10 @@ const OTHER_LANGUAGES: Wordings[] = [
     ],
     unless: [String.raw`\b(?:aksi|halinde|durumunda|neu|jika|apabila|kalau|dapat di ?kembalikan|belum di ?kembalikan)\b`],
   },
-  { // Chinese and Japanese.
+  { // Chinese and Japanese. China Post's centre or exchange office sending an item back ("【…】退回") deals with it before
+    // it is dispatched again: no way back to the sender, which 退回寄件人 tells.
     says: [
-      String.raw`(?:正在|开始|開始|已[经經]?|被|海关)(?:退回|退件|退运|返回)|】退回|(?:退件|退回)中|退件(?:扫描|掃描)|(?:代理|国外|国内|由自提[点點])退件|退回(?:件扫描|寄件人|发件人|發件人|商家|卖家)|返回商[戶户]|発送元へ返送(?!済)|返送中|返品|差出人(?:に|へ)返(?:送|還|却)`,
+      String.raw`(?:正在|开始|開始|已[经經]?|被|海关)(?:退回|退件|退运|返回)|(?:退件|退回)中|退件(?:扫描|掃描)|(?:代理|国外|国内|由自提[点點])退件|退回(?:件扫描|寄件人|发件人|發件人|商家|卖家)|返回商[戶户]|発送元へ返送(?!済)|返送中|返品|差出人(?:に|へ)返(?:送|還|却)`,
       // JD's parcel that its sender calls back.
       '应寄件人的?要求[，,] ?快件将退回',
     ],

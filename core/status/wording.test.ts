@@ -1829,7 +1829,7 @@ describe('classifyWording', () => {
     // A centre sending the item back, a return under way, a note about after the signature, an abnormal
     // signature, a parcel waiting for a courier, a courier's pickup from the sender and cash on delivery
     // are no final scan.
-    for (const wording of ['【示例市处理中心】退回', '退回中']) expect(classifyWording(wording, 'pending').stage, wording).toBe('exception');
+    for (const wording of ['【示例市处理中心】退回', '【示例市处理中心】退回，备注：安检退回', '退回中']) expect(classifyWording(wording, 'pending').stage, wording).toBe('exception');
     for (const wording of ['签收后第一时间开箱', 'PDA异常签收扫描',
       '待签收', '待取件', '已出库待取件', '待确认收货', '未确认收货', '请确认收货', '京东快件已取件', '已下单，待取件', '代收货款', '如需退回请联系派件员',
       '範例中心國際快捷股, 到達出口互換局, 後續處理方式:退回', '签收人：示例', '开始长途运输前请确认地址', 'Landed in 3 days?',

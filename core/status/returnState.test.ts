@@ -62,6 +62,8 @@ describe('a wording that says the parcel goes back', () => {
     // Back in the carrier's own hands.
     'Returned to depot', 'Parcel returned to the sorting facility', 'Colis retourné en agence', '退回仓库', 'In route to origin facility',
     'Return', 'DEVOLUÇÃO RECEBIDA NO CD', '退回，备注:安检退回',
+    // China Post's centre or exchange office sending an item back before it is dispatched again.
+    '【示例国际邮件互换局】退回', '【示例市处理中心】退回，备注:安检退回',
     // AliExpress's parcel back at the last mile's own site, for another round.
     'Returned due to reasons such as (misplaced to the wrong site, damaged, undeliverable, etc.)',
     // Said of a return that is over, or of the customer's.

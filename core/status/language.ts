@@ -570,6 +570,9 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Sent back by the pickup point nobody collected the parcel from, after the failed delivery Jumppoint's
   // map words as "派送失敗:由自提點退件".
   [new RegExp(String.raw`${ZH_LEAD}(?:(?:派送|投[递遞]|配送)失[败敗] ?[:：，,]? ?)?由自提[点點]退件${ZH_END}`), 'exception'],
+  // A centre or exchange office sending an item back to be dealt with before it is dispatched again, as China Post's map
+  // reads it: a problem, not the way back to the sender.
+  [/^【[^【】]{1,80}】退回(?:[，,] ?备注 ?[:：].+)?$/, 'exception'],
   // Stopped on its way at the sender's request and going back, as a provider relays JD's "您的快件已拦截成功，正在退回寄件人".
   [new RegExp(String.raw`${ZH_LEAD}已?[拦攔]截成功[，,] ?正在退回${ZH_RETURN_TARGET}${ZH_END}`), 'exception'],
   // JD's new round agreed with the recipient after a missed one or before the first ("已与收件人约定新的派送时间（…），待再次派送"),
