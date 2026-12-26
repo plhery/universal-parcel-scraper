@@ -12,8 +12,8 @@ export const PROVIDER = 'YWD';
 export const CARRIER = 'ywd';
 export const YWD_MAX_BYTES = RTB56_MAX_BYTES;
 // YT, digits and YT; the public waybill has fourteen digits, the first four its year. Its other
-// waybills are YWD, twelve digits and HQ.
-const NUMBER = /^(?:YT\d{10,16}YT|YWD\d{12}HQ)$/;
+// waybills are YWD, twelve digits and HQ, and DW, twelve digits and CN.
+const NUMBER = /^(?:YT\d{10,16}YT|YWD\d{12}HQ|DW\d{12}CN)$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
 // The row that gives the delivering network's number when the reply's own field stays empty.
 const LAST_MILE = /^last mile tracking number: ?([a-z0-9]{6,40})$/i;
@@ -23,7 +23,7 @@ const PARTNERS: ReadonlySet<string> = new Set(['swiftx']);
 /** A YWD waybill, without spaces or hyphens. Anything else is not a number it issues. */
 export function normalizeYwdNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'YWD waybills are YT, digits and YT, or YWD, twelve digits and HQ');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'YWD waybills are YT, digits and YT, or twelve digits between YWD and HQ or DW and CN');
   return number;
 }
 

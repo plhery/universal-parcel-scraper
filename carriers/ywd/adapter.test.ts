@@ -128,8 +128,10 @@ describe('YWD tracking lookup', () => {
   it('accepts the waybill shape only, without a request', async () => {
     expect(normalizeYwdNumber('yt20260000014144yt')).toBe(NUMBER);
     expect(normalizeYwdNumber('ywd 2099 9999 9999 hq')).toBe('YWD209999999999HQ');
+    expect(normalizeYwdNumber('dw 9900 0000 0012 cn')).toBe('DW990000000012CN');
     for (const number of ['YT2632100702521642', 'YT123456789YT', 'YT20260000014144', 'YX20260000014144YT', 'YT2026000001414AYT', 'LA123456789CN',
-      'YWD20999999999HQ', 'YWD2099999999999HQ', 'YWD209999999999H', 'YWX209999999999HQ']) {
+      'YWD20999999999HQ', 'YWD2099999999999HQ', 'YWD209999999999H', 'YWX209999999999HQ',
+      'DW99000000012CN', 'DW9900000000012CN', 'DW990000000012HQ', 'DW123456789CN']) {
       expect(() => normalizeYwdNumber(number)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     const fetcher = vi.fn<typeof fetch>();
@@ -154,6 +156,13 @@ describe('YWD tracking lookup', () => {
   it('claims YWD, twelve digits and HQ whole as YWD’s, and nothing shorter or longer', () => {
     expect(detectCarrierMatch('YWD209999999999HQ')).toMatchObject({ carrier: 'ywd', confidence: 'high', candidates: ['ywd'] });
     for (const number of ['YWD20999999999HQ', 'YWD2099999999999HQ', 'YWD209999999999H', 'XYWD209999999999HQ', 'YWD209999999999HQX']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('ywd');
+    }
+  });
+
+  it('offers YWD for DW, twelve digits and CN, for its tracker to decide', () => {
+    expect(detectCarrierMatch('DW990000000012CN')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['ywd'] });
+    for (const number of ['DW99000000012CN', 'DW9900000000012CN', 'XDW990000000012CN', 'DW990000000012CNX', 'DW123456789CN']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('ywd');
     }
   });

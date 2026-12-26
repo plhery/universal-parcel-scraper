@@ -170,6 +170,21 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. YWD's own tracker answers it with 28 scans on its way, past customs."
+    },
+    {
+      "number": "DW990000000012CN",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-26",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ywd"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked, which a universal provider reported from the carrier it names ESM and YWD's tracker answered: DW, twelve digits and CN."
     }
   ]
 }

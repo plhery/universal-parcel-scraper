@@ -87,6 +87,11 @@
       "id": "ywd-2",
       "pattern": "^YWD\\d{12}HQ$",
       "confidence": "high"
+    },
+    {
+      "id": "ywd-3",
+      "pattern": "^DW\\d{12}CN$",
+      "confidence": "low"
     }
   ]
 }

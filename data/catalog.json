@@ -163414,6 +163414,10 @@
       {
         "pattern": "^YWD\\d{12}HQ$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^DW\\d{12}CN$",
+        "confidence": "low"
       }
     ]
   },
