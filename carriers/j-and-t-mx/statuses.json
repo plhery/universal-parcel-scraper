@@ -16,6 +16,7 @@
     {"wording": "派件中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "\"En ruta de entrega\" in a Chinese reply: the round, with the courier in the sentence after it."},
     {"wording": "En tránsito (Tu envío ha salido de【…】con destino a【…】)", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"wording": "已签收", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered", "note": "\"Entregado\" in a Chinese reply: the delivery, with who signed in the sentence after it."},
+    {"code": "En tránsito", "wording": "Tu envío ha salido de … con destino a …", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
     {"code": "En tránsito", "wording": "Tu envío ha llegado a …", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"wording": "Recolectado (¡Recolección exitosa!. …)", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
     {"wording": "Entregado (¡Envío entregado! …)", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},

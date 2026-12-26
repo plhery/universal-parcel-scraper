@@ -348,6 +348,25 @@
       "template": "delivery_failed"
     },
     {
+      "code": "210",
+      "wording": "Sua remessa foi enviada para …, operador ….",
+      "language": "pt",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The parcel handed in at the YoYi! point it names, minutes or hours before J&T's courier collects it there (10).",
+      "template": "dropped_off_shop"
+    },
+    {
+      "code": "210",
+      "wording": "Sua remessa foi enviada para【…】, operador 【…】.",
+      "language": "pt",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "dropped_off_shop"
+    },
+    {
       "code": "100",
       "wording": "O pacote foi assinado! O signatário é […], …",
       "language": "pt",

@@ -143,6 +143,15 @@
       "template": "shipment_info_received"
     },
     {
+      "code": "IR",
+      "wording": "Shipment information received",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "template": "shipment_info_received"
+    },
+    {
       "wording": "Shipping Label Created",
       "stage": "registered",
       "language": "en",

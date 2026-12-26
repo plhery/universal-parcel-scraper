@@ -165,6 +165,7 @@
     {"code": "Exception_Lost", "wording": "The malfunction resulted in the Parcel lost of the order", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "lost"},
     {"code": "InTransit_Other", "wording": "Shipment scan …; Long distance transportation will begin soon", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_for_transport"},
     {"code": "InTransit_CustomsProcessing", "wording": "Customs Processing", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "in_customs"},
+    {"code": "InTransit_Other", "wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"},
     {"code": "InTransit_Other", "wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
     {"code": "InTransit_Other", "wording": "… , 邮件离开【…】,正在发往【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"code": "InTransit_Arrival", "wording": "航班抵达【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_landed"},

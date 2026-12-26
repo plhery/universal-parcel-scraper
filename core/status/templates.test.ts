@@ -467,6 +467,11 @@ describe('scan templates', () => {
     expect(id('jrt', 'At the Latvian border, queuing to enter the European Union, number 7 in the queue')).toBe('arrived_border');
     expect(id('fsqh', 'Flight departed, expected to land on 1.14')).toBe('flight_departed');
     expect(id('mrw', 'Concertada próxima entrega')).toBe('delivery_scheduled');
+    expect(id('j-and-t-mx', 'Tu envío ha salido de Ejemplo.SC con destino a EXE-Ejemplo.pdv')).toBe('departed_facility');
+    expect(id('17feia', 'Arrived at EU border, queuing for entry; estimated entry on: 2026-01-14 09:30:00')).toBe('arrived_border');
+    expect(id('j-and-t-br', 'Sua remessa foi enviada para YoYi! DF EXEMPLO 001, operador A****Z.', 'accepted')).toBe('dropped_off_shop');
+    expect(id('j-and-t-br', 'Sua remessa foi enviada para【YoYi! DF EXEMPLO 001】, operador 【A****Z】.', 'accepted')).toBe('dropped_off_shop');
+    expect(id('imile', 'Seu pedido foi recebido em Drop EXE 01.', 'accepted')).toBe('received_by_carrier');
     expect(id('spx-br', 'Seu pedido está em processamento logístico')).toBe('processing_at_facility');
     // As results show the letters the service writes as symbols.
     expect(id('posta-north-macedonia', plainWords('Pratkata e stavena vo vre}a (Izlez)'))).toBe('packed_for_transport');

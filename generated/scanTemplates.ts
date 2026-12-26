@@ -194,6 +194,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   readonly patterns?: Readonly<Record<string, ScanTemplateKey>>;
 }>> = {
   "17feia": {
+    codes: {
+      "卡车到达欧盟边境，排队入欧中，预计入欧时间": ["arrived_border","en"],
+      "国内运输中，预计到达出境口岸时间": ["on_the_way","en"],
+    },
     wordings: {
       "arrived at exit port.": ["arrived_border","en"],
       "arrived in belarus": ["arrived_transit_country","en"],
@@ -222,6 +226,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "truck has departed the country.": ["departed_origin_country","en"],
       "warehouse receipt.": ["received_by_carrier","en"],
       "your parcel has arrived at our depot": ["arrived_facility","en"],
+    },
+    patterns: {
+      "domestic transit in progress; estimated arrival at exit port on: .+": ["on_the_way","en"],
+      "arrived at eu border, queuing for entry; estimated entry on: .+": ["arrived_border","en"],
     },
   },
   "360lion": {
@@ -1080,6 +1088,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "se ha recibido el paquete.": ["arrived_facility","es"],
       "transport to next facility": ["to_next_facility","en"],
       "turned over to last mile facility": ["handed_to_local_carrier","en"],
+    },
+    patterns: {
+      ".+, en embarque": ["preparing_transport","es"],
     },
   },
   "bincheng-international": {
@@ -4620,6 +4631,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "seu pedido chegou ao armazém .+\\.": ["arrived_facility","pt"],
       "your package was received by .+\\.": ["delivered","en"],
       "seu pacote foi recebido por .+\\.": ["delivered","pt"],
+      "seu pedido foi recebido em .+\\.": ["arrived_facility","pt",{"accepted":"received_by_carrier"}],
       "【.+】the flight has taken off\\.": ["flight_departed","en"],
       "seu pedido foi enviado em .+\\.": ["departed_facility","pt"],
       "il tuo ordine è arrivato a .+": ["arrived_facility","it"],
@@ -4780,7 +4792,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "saída da encomenda expressa \\[.+\\] enviada para \\[.+\\]": ["departed_facility","pt"],
       "retorno-\\[.+\\] chegada da encomenda expressa \\[.+\\]": ["returning_to_sender","pt"],
       "saída da encomenda expressa \\[.+\\] enviada para .+": ["departed_facility","pt"],
+      "sua remessa foi enviada para【.+】, operador 【.+】\\.": ["dropped_off_shop","pt"],
       "o pacote foi assinado! o signatário é \\[.+\\], .+": ["delivered","pt"],
+      "sua remessa foi enviada para .+, operador .+\\.": ["dropped_off_shop","pt"],
       "\\[.+\\] seu entregador retirou a encomenda": ["picked_up","pt"],
       "chegada da encomenda expressa \\[.+\\]": ["arrived_facility","pt"],
     },
@@ -4934,6 +4948,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "en tránsito \\(tu envío ha salido de【.+】con destino a【.+】\\)": ["departed_facility","es"],
       "en tránsito \\(tu envío ha salido de .+ con destino a .+\\)": ["departed_facility","es"],
       "recolectado \\(¡recolección exitosa!\\. .+\\)": ["picked_up","es"],
+      "tu envío ha salido de .+ con destino a .+": ["departed_facility","es"],
       "entregado \\(¡envío entregado! .+\\)": ["delivered","es"],
       "tu envío ha llegado a .+\\.sc": ["arrived_sorting_center","es"],
       "en ruta de entrega \\(.+\\)": ["out_for_delivery","es"],
@@ -5033,6 +5048,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at destination airport": ["arrived_destination_airport","en"],
       "arrived at destination port": ["arrived_destination_country","en"],
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
+      "arrived at gofo regional hub": ["arrived_facility","en"],
       "arrived at hkg": ["arrived_origin_airport","en"],
       "arrived at hong kong airport (hkg)": ["arrived_origin_airport","en"],
       "arrived at post office": ["arrived_facility","en"],
@@ -5814,6 +5830,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "item inbound in sorting center.": ["arrived_sorting_center","en"],
       "leave the warehouse": ["departed_facility","en"],
       "master airway bill number received": ["flight_documents_received","en"],
+      "shipment arrived at facility": ["arrived_facility","en"],
       "the flight's air waybill has been received": ["flight_documents_received","en"],
       "the goods have arrived at the destination country's airport": ["arrived_destination_airport","en"],
       "warehouse scanning bagging": ["processing_at_facility","en"],
@@ -8109,6 +8126,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the flight landed": ["flight_landed","en"],
       "the package has left the transfer warehouse for the airport, export customs clearance in progress": ["to_airport","en"],
       "the package is in transit.": ["on_the_way","en"],
+      "the parcel has arrived at the airport and is currently being loaded onto a flight": ["arrived_origin_airport","en"],
       "the shipment arrived in the region of recipient and will be transported to the delivery base in the next step.": ["arrived_delivery_region","en"],
       "the shipment has arrived in the destination country/destination area.": ["arrived_destination_country","en"],
       "the shipment has been loaded onto the delivery vehicle": ["out_for_delivery","en"],
@@ -8157,6 +8175,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "飞机进港": ["flight_landed","zh"],
     },
     patterns: {
+      "快件抵达机场，预计.+号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on .+ ）": ["arrived_origin_airport","zh"],
+      "the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on .+": ["arrived_origin_airport","en"],
       "the flight has departed dec.+\\.": ["flight_departed","en"],
       "邮件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
       "邮件离开【.+】，正在发往【.+】": ["to_next_facility","zh"],
@@ -10393,6 +10413,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at usps regional origin facility": ["arrived_facility","en"],
       "shipment arrived at airport": ["arrived_destination_airport","en"],
       "shipment arrived at facility": ["arrived_facility","en"],
+      "shipment information received": ["shipment_info_received","en"],
       "the goods have been handed over to the final carrier": ["handed_to_local_carrier","en"],
       "交付当地快递": ["handed_to_local_carrier","zh"],
       "入清关行海关监管仓": ["customs_warehouse","zh"],
@@ -14415,6 +14436,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "su paquete ha sido devuelto al depósito de despacho": ["delivery_failed","es"],
   "su paquete ha sido entregado con éxito": ["delivered","es"],
   "su paquete ha sido recogido": ["picked_up","es"],
+  "sua remessa foi enviada para【】, operador【】": ["dropped_off_shop","pt"],
   "şubede araç yükleme": ["loaded_on_vehicle","tr"],
   "successful delivery": ["delivered","en"],
   "successfully delivered": ["delivered","en"],
@@ -15576,6 +15598,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "快件已在完成分拣，准备发出": ["processed_sorting_center","zh"],
   "快件已由兔兔快递员送达代收点暂存": ["ready_at_shop","zh"],
   "快件已经派送并签收": ["delivered","zh"],
+  "快件抵达机场，预计号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on ）": ["arrived_origin_airport","zh"],
   "快件操作完成": ["departed_facility","zh"],
   "快件操作完成 shipment departed from facility": ["departed_facility","zh"],
   "快件正在清关": ["in_customs","zh"],
@@ -15847,6 +15870,7 @@ export const SITE_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = {
   "package is departing from …": ["departed_facility","en"],
   "shipment loaded at …, prepare to send to next station": ["loaded_on_vehicle","en"],
   "shipment loaded at …, prepare to send to …": ["loaded_on_vehicle","en"],
+  "sua remessa foi enviada para …, operador …": ["dropped_off_shop","pt"],
   "the shipment has arrived at …": ["arrived_facility","en"],
   "the shipment has arrived at … and is ready for transportation to …": ["arrived_facility","en"],
   "the shipment has departed from …, has been sent to …": ["departed_facility","en"],
