@@ -25,8 +25,7 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://tms.cosco-eglobal.com/xms/wnos.htm",
-    "canaryUrl": "https://tms.cosco-eglobal.com/xms/wnos.htm",
+    "canaryUrl": "https://tms.cosco-eglobal.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

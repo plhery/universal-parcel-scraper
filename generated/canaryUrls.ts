@@ -839,7 +839,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"correos-panama":"https://operaciones.correospanama.gob.pa/IPSWebTracking/"',
   '"corrida-do-tempo":"https://corridadotempo.pt/seguir-servico"',
   '"corsair-cargo":"https://www.flycorsair.com/fr/information/bagages/transport-de-fret"',
-  '"cosco-shipping-air":"https://tms.cosco-eglobal.com/xms/wnos.htm"',
+  '"cosco-shipping-air":"https://tms.cosco-eglobal.com/"',
   '"cosco-shipping-lines":"https://elines.coscoshipping.com/scct/public/ct"',
   '"coship":"https://www.coship.ca/tracking/"',
   '"cosmart-cargo":"https://fms.yunwuyun.com/routes-ywy.html"',

@@ -10,7 +10,7 @@ No public page shows one of its express waybills or states their layout, so ther
 
 ## Why there is no adapter
 
-Its tracker answers a scripted form post with no CAPTCHA, but no public page shows one of its waybill numbers, so no shipment reply has been seen.
+The public page of its tracker is gone (HTTP 404) and the site opens on its customers' sign-in, so no page takes a number and none is linked. No public page shows one of its waybill numbers either.
 
 ## Testing
 

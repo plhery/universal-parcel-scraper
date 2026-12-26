@@ -899,7 +899,6 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"correos-panama":{"trackingSearchUrl":"https://operaciones.correospanama.gob.pa/IPSWebTracking/","helpUrl":"https://www.correospanama.gob.pa/preguntas-frecuentes/"}',
   '"corrida-do-tempo":{"trackingSearchUrl":"https://corridadotempo.pt/seguir-servico"}',
   '"corsair-cargo":{"helpUrl":"https://www.flycorsair.com/fr/contact"}',
-  '"cosco-shipping-air":{"trackingSearchUrl":"https://tms.cosco-eglobal.com/xms/wnos.htm"}',
   '"cosco-shipping-lines":{"trackingSearchUrl":"https://elines.coscoshipping.com/scct/public/ct","helpUrl":"https://lines.coscoshipping.com/home/Contact/global"}',
   '"coship":{"trackingSearchUrl":"https://www.coship.ca/tracking/","helpUrl":"https://www.coship.ca/contact/"}',
   '"cosmart-cargo":{"trackingSearchUrl":"https://fms.yunwuyun.com/routes-ywy.html?tenantCode=HZT"}',
