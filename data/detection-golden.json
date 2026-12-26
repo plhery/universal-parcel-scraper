@@ -91783,6 +91783,38 @@
     ]
   },
   {
+    "input": "816299999992",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "team-global-express",
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "japan-post",
+      "sf-express",
+      "sto",
+      "zto",
+      "yamato",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sagawa",
+      "sending"
+    ],
+    "preferred": [
+      "team-global-express"
+    ],
+    "asked": [
+      "team-global-express",
+      "japan-post",
+      "brt"
+    ]
+  },
+  {
     "input": "8173505659",
     "carrier": "unknown",
     "confidence": "low",

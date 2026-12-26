@@ -294,6 +294,15 @@ describe('Team Global Express HTTP adapter', () => {
     }
   });
 
+  it('offers Team Global Express first for twelve digits under 8162 whose last digit holds', () => {
+    expect(detectCarrierMatch('816299999992')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['team-global-express'] });
+    for (const countryHint of ['AU', 'CN', undefined]) expect(recognitionAskedCarriers('816299999992', { countryHint })[0], String(countryHint)).toBe('team-global-express');
+    // A wrong last digit, another prefix and a digit more are left alone.
+    for (const number of ['816299999993', '816399999995', '8162999999920']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('team-global-express');
+    }
+  });
+
   it('offers Team Global Express, low, for a consignment under a GO sender prefix', () => {
     for (const number of ['GO1A000001', 'GO9Z999999']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['team-global-express'] });

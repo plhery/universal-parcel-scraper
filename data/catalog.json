@@ -137510,6 +137510,12 @@
         "servedCountriesOnly": true
       },
       {
+        "pattern": "^8162\\d{8}$",
+        "confidence": "low",
+        "checksum": "mod7",
+        "preferred": true
+      },
+      {
         "pattern": "^00\\d9352978\\d{10}$",
         "confidence": "low",
         "checksum": "sscc",

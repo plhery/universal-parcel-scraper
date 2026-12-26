@@ -76,25 +76,28 @@ Zealand through NZ National Networks' Fast Tracker.
 ## Numbers
 
 Team Global Express tracks shipment, consignment and item numbers in MyTeamGE. Numbers seen in
-reviews and archived lookups are thirteen digits, twelve digits, nine digits, or a
-four-character sender prefix and six digits; deliveries for JB Hi-Fi also use other prefixes.
-New Zealand consignments are a four-letter sender prefix and seven digits; their labels print
-five more digits, which are cut before Fast Tracker is asked. All of these are shapes other
-carriers print: other Australian carriers number parcels with four letters and six digits, and the
-digit runs are shared widely. The twelve-digit numbers seen, Keke International's hand-over among them, end in
-the remainder of the first eleven divided by seven, a check digit Sagawa's, Japan Post's and many
-other carriers' numbers carry too. A low-confidence rule offers Team Global Express for the New
-Zealand layout, beside [Post Haste](../post-haste/README.md), whose parcels app readers tracked
-share it, and leaves out a container number's `U`, `J` or `Z` as the fourth letter. Item barcodes
-are SSCCs under Team Global Express's GS1 company prefix `9352978`, as
-[Verified by GS1](https://www.gs1.org/services/verified-by-gs1) lists it: `team-global-express-sscc`
-offers Team Global Express first for them when the check digit holds, ahead of
-[UBI Smart Parcel](../ubi-smart-parcel/README.md), whose tracker answers some of them too. A
-sender prefix of `GO`, a digit and a letter is printed by no other carrier in the catalog, so
+reviews and archived lookups are thirteen digits, twelve digits, nine digits, or a four-character
+sender prefix and six digits; deliveries for JB Hi-Fi also use other prefixes. New Zealand
+consignments are a four-letter sender prefix and seven digits; their labels print five more digits,
+which are cut before Fast Tracker is asked. All of these are shapes other carriers print: other
+Australian carriers number parcels with four letters and six digits, and the digit runs are shared
+widely. The twelve-digit numbers seen, Keke International's hand-over among them, end in the
+remainder of the first eleven divided by seven, a check digit Sagawa's, Japan Post's and many other
+carriers' numbers carry too. Its tracker answers those under `8162` that readers in China follow, so
+`team-global-express-8162` offers Team Global Express first for them when that digit holds. A
+low-confidence rule offers Team Global Express for the New Zealand layout, beside [Post
+Haste](../post-haste/README.md), whose parcels app readers tracked share it, and leaves out a
+container number's `U`, `J` or `Z` as the fourth letter. Item barcodes are SSCCs under Team Global
+Express's GS1 company prefix `9352978`, as [Verified by
+GS1](https://www.gs1.org/services/verified-by-gs1) lists it: `team-global-express-sscc` offers Team
+Global Express first for them when the check digit holds, ahead of [UBI Smart
+Parcel](../ubi-smart-parcel/README.md), whose tracker answers some of them too. A sender prefix of
+`GO`, a digit and a letter is printed by no other carrier in the catalog, so
 `team-global-express-go` offers Team Global Express for it, low, for readers in the countries it
 serves first. Most sender prefixes reviews quote are four letters from `B`, as if given out in
-order, and no other carrier's samples are; `team-global-express-b` offers them the same way. No rule claims the others, so a lookup needs the carrier named. The samples and their
-sources are in [`numbers.json`](numbers.json).
+order, and no other carrier's samples are; `team-global-express-b` offers them the same way. No rule
+claims the others, so a lookup needs the carrier named. The samples and their sources are in
+[`numbers.json`](numbers.json).
 
 ## Links
 

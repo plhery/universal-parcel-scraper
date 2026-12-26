@@ -147,6 +147,13 @@
       "servedCountriesOnly": true
     },
     {
+      "id": "team-global-express-8162",
+      "pattern": "^8162\\d{8}$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "mod7"
+    },
+    {
       "id": "team-global-express-sscc",
       "pattern": "^00\\d9352978\\d{10}$",
       "confidence": "low",

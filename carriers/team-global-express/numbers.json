@@ -642,6 +642,37 @@
         ]
       },
       "note": "A customer review gives this number. Team Global Express's own tracker shows the parcel under way after a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "816299999992",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-26",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "team-global-express",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "Made up, with a valid check digit, in the shape of parcels from China that Team Global Express's own tracker answered. No public page shows a whole number in this shape."
     }
   ]
 }
