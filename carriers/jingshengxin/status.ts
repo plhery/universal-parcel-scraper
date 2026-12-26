@@ -2,7 +2,7 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-interface Entry { readonly wording: string; readonly stage: string | null }
+interface Entry { readonly wording: string; readonly stage: string | null; readonly note?: string }
 const ENTRIES: readonly Entry[] = statuses.entries;
 
 // Rows naming a vessel, port, date or depot, listed with "…" in its place: the sailing's vessel and voyage, the
@@ -29,6 +29,8 @@ export function jingshengxinPlace(wording: string): { location: string; wording:
 const key = (wording: string): string => VARIABLE
   .reduce((text, [pattern, listed]) => text.replace(pattern, listed), normalizeStatusWording(wording));
 
+// The ship's expected arrival, a forecast between the scans: the map lists it without a stage.
+const NOTICES: ReadonlyMap<string, string> = new Map(ENTRIES.filter((entry) => !entry.stage && entry.note).map((entry) => [key(entry.wording), entry.note!]));
 const MAP: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entry.stage)
   .map((entry) => [key(entry.wording), entry.stage as Stage]));
 
@@ -36,6 +38,7 @@ const MAP: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entry.
 export function jingshengxinStage(wording: string): ClassifiedWording | null {
   const stage = MAP.get(key(wording));
   if (stage) return { stage, source: 'carrier_map' };
+  if (NOTICES.has(key(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -43,4 +46,5 @@ export function jingshengxinStage(wording: string): ClassifiedWording | null {
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => MAP.get(key(wording)),
   gaps: [],
+  gapNote: (_code, wording) => NOTICES.get(key(wording)),
 };

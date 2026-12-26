@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
@@ -59,6 +60,19 @@ describe('Jingshengxin International Supply Chain', () => {
     ]);
     expect(jingshengxinPlace('【口岸拆包】Deconsolidation has been done, waiting for despatch')).toBeNull();
     for (const wording of ['【SAMPLETOWN QLD】 【转运中】Transferred', '【转运中】Transferred']) expect(jingshengxinStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+  });
+
+  it('keeps the stage before the day the ship is expected', async () => {
+    const forecast = '【ETA】 Estimate arrive at port SYDNEY on 2026-10-06';
+    const item = ITEM.replace('<li', `${row('2026-12-01 09:30:00', forecast)}<li`);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(LIST))
+      .mockResolvedValueOnce(new Response(item, { status: 200, headers: { 'Content-Type': 'text/html' } }));
+    const result = await adapter(environment(fetcher)).track({ number: SAMPLE });
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events![0]).toMatchObject({ description: forecast });
+    expect(result.events![0]).not.toHaveProperty('stage');
+    expect(statusMapAnswer({ carrier: 'jingshengxin', description: forecast }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
   });
 
   it('searches its own T6 tenant for the whole number, and reads the platform’s empty answer as not found', async () => {
