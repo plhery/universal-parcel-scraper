@@ -47,6 +47,8 @@ function instant(value: unknown, form = INSTANT): { iso: string; timestamp: numb
 
 interface Scan { key: string; timestamp: number; event: CarrierEvent; taker?: string }
 
+// Its own hubs carry their town's name, "The shipment is at SLM HUB Δοκιμή"; "Hub ACS" is another courier's, without a town.
+const SLM_HUB = /^(?:the shipment is at|η αποστολή βρίσκεται στο) slm hub (\S.*)$/iu;
 // "Details: delivered_at_customer Jane Example|$$Location: …". The courier's own sentence there, "Το έδωσα στον πελάτη"
 // ("I gave it to the customer"), names nobody.
 const TAKER = /^\s*Details:\s*delivered_at_[a-z_]+\s+(?!(?:το\s+)?(?:έδωσα|παρέδωσα|άφησα)(?!\p{L}))([^|]+)/iu;
@@ -76,6 +78,8 @@ function projectRow(row: Record<string, unknown>): Scan | null {
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
+  const hub = SLM_HUB.exec(description)?.[1];
+  if (hub) event.location = hub;
   const taker = staged?.stage === 'delivered' && typeof row.notes === 'string' ? clean(TAKER.exec(row.notes)?.[1], 160) : '';
   return { key: JSON.stringify([clock.timestamp, code, description]), timestamp: clock.timestamp, event,
     ...(/\p{L}/u.test(taker) ? { taker } : {}) };

@@ -61,8 +61,14 @@ describe('Skroutz Last Mile HTTP adapter', () => {
       ['2026-05-11T13:20:30+03:00', 'SCANNED', 'in_transit', 'The shipment is at SLM HUB Δοκιμή'],
       ['2026-05-11T11:10:12.105+03:00', 'PICKED_UP', 'accepted', 'We have picked up the shipment from the sender'],
     ]);
-    expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined && event.location === undefined))
-      .toBe(true);
+    expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
+    // Its own hub is named after its town; no other scan says where the parcel is.
+    expect(result.events!.map((event) => event.location ?? null)).toEqual([null, null, null, null, 'Δοκιμή', null, 'Δοκιμή', null]);
+    const at = (description_en: string | null, description_gr: string) => parseSkroutz(changed('delivered', (body) => {
+      Object.assign(body.trackingDetails[0]!, { description_en, description_gr });
+    }), DELIVERED).events!.find((event) => event.description === (description_en ?? description_gr))!;
+    expect(at(null, 'Η αποστολή βρίσκεται στο SLM HUB Δοκιμή')).toMatchObject({ location: 'Δοκιμή' });
+    expect(at('The shipment is at Hub ACS', 'Η αποστολή βρίσκεται στο Hub ACS')).not.toHaveProperty('location');
     expect(result.signed_by).toBe('Sample Recipient');
     expect(parseSkroutz(changed('delivered', (body) => { for (const row of body.trackingDetails) row.notes = null; }), DELIVERED))
       .not.toHaveProperty('signed_by');

@@ -43,8 +43,8 @@ and Cyprus. Tracked through the lookup its tracking page makes.
 
 ## Limitations
 
-- No scan locations other than the hub names in the wording, no weight and no proof of
-  delivery.
+- The town of its own hub, read from the wording, is the only place a scan has. No weight and no
+  proof of delivery.
 - When another courier delivers the parcel, the page names it and links to its tracker. The
   adapter does not follow it.
 
