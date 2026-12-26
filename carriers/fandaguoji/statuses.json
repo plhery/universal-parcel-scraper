@@ -109,8 +109,8 @@
       "wording": "ESTIMATED TIME OF ARRIVAL:…",
       "language": "en",
       "english": "Estimated arrival of the flight",
-      "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "note": "The day and time the flight is expected at the airport named. A forecast: it keeps the stage of the scan before it."
     },
     {
       "wording": "ARRIVAL:…",

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FANDAGUOJI_API, FandaguojiTracker, fandaguojiLookupUrl } from './adapter.js';
@@ -145,6 +146,8 @@ describe('Fardar International tracking lookup', () => {
     expect(fandaguojiStage('快件已在[台北]签收')).toEqual({ stage: 'delivered', source: 'carrier_map' });
     expect(statusMap.stage(null, 'COMPANY STAMP')).toBe('delivered');
     expect(statusMap.stage('1', 'COMPANY STAMP')).toBeUndefined();
-    expect(statusMap.gaps).toEqual([]);
+    const forecast = 'ESTIMATED TIME OF ARRIVAL:ETA IN CGK 06 NOV 13:20';
+    expect(fandaguojiStage(forecast)).toBeNull();
+    expect(statusMapAnswer({ carrier: 'fandaguoji', description: forecast })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
   });
 });
