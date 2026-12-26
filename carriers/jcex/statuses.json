@@ -217,6 +217,8 @@
     {"code": "InTransit_Arrival", "wording": "抵达【US】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_destination_country"},
     {"code": "InTransit_PickedUp", "wording": "站点已收到货件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "received_by_carrier"},
     {"code": "InfoReceived", "wording": "订单信息已发送", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipment_info_received"},
+    {"wording": "Package left the shipper facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"wording": "货件国际运输转运中即将到达目的国", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_destination_country"},
     {"wording": "Departure from the starting port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_origin_country", "note": "The line haul leaving China, its country taken out of the words."},
     {"wording": "Arrived at AIRPORT of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_origin_airport"}
   ]

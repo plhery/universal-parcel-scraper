@@ -140,7 +140,7 @@
     {"code": "INTERVENTION_RECEIVER_REQUESTS_DELIVERY_AT_PARCELSHOP", "wording": "We deliver your shipment at a DHL ServicePoint", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "INTERVENTION_RECEIVER_REQUESTS_DELIVERY_AT_PARCELSTATION", "wording": "We deliver your parcel in a DHL Locker", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "INTERVENTION_RECEIVER_REQUESTS_DELIVERY_AT_PREFERRED_NEIGHBOURS", "wording": "We deliver your parcel to the preferred neighbours", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
-    {"code": "INTERVENTION_RECEIVER_REQUESTS_DELIVERY_AT_SAFEPLACE", "wording": "Delivery appointment for agreed place received", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "INTERVENTION_RECEIVER_REQUESTS_DELIVERY_AT_SAFEPLACE", "wording": "Delivery appointment for agreed place received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "delivery_preference_set"},
     {"code": "INTERVENTION_RECEIVER_REQUESTS_RING_DOORBELL_THEN_SAFEPLACE", "wording": "We have received the delivery request for your preferred location. We will ring the doorbell first", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "INTERVENTION_RECEIVER_REQUEST_DELIVERY_CANCELLED", "wording": "Delivery interrupted, return to sender", "language": "en", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "INTERVENTION_RECEIVER_REQUEST_SP_COLLECTION_CANCELLED", "wording": "Your package will be returned to sender", "language": "en", "stage": "exception", "confirmedBy": "bundle"},

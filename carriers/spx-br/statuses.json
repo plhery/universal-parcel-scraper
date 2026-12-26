@@ -224,7 +224,8 @@
       "language": "pt",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "After the customs release, before the last-mile hub (F599)."
+      "note": "After the customs release, before the last-mile hub (F599).",
+      "template": "to_next_facility"
     },
     {
       "code": "F366",
@@ -810,7 +811,8 @@
       "language": "pt",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "delivery_failed_retry"
     },
     {
       "code": "A106",

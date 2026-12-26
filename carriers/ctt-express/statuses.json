@@ -27,6 +27,7 @@
     { "wording": "Inbound in sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center" },
     { "wording": "Left destination country/region sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_sorting_center" },
     { "wording": "Picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "picked_up" },
-    { "wording": "Shipped", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipped" }
+    { "wording": "Shipped", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipped" },
+    {"wording": "Leaving customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "customs_cleared"}
   ]
 }

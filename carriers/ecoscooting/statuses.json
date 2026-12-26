@@ -222,7 +222,8 @@
       "language": "en",
       "stage": "exception",
       "confirmedBy": "live",
-      "note": "On the way back to the sender: the return under way."
+      "note": "On the way back to the sender: the return under way.",
+      "template": "returning_to_sender"
     },
     {
       "code": "LM_UNREACHABLE_RETURN",

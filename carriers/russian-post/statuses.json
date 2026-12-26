@@ -704,6 +704,7 @@
     {"code": "55.4", "wording": "Нарушен срок сдачи отправителем", "language": "ru", "stage": null, "confirmedBy": "source", "firstSeen": "2026-12-26", "note": "Operation type 55, \"Отказ от бронирования интервала доставки\", in the lapaygroup/RussianPost operation list: the reason the slot was given up, which moves nothing."},
     {"code": "55.5", "wording": "Отмена заявки на доставку клиентом", "language": "ru", "stage": null, "confirmedBy": "source", "firstSeen": "2026-12-26", "note": "Operation type 55, \"Отказ от бронирования интервала доставки\", in the lapaygroup/RussianPost operation list: the reason the slot was given up, which moves nothing."},
     {"code": "55.6", "wording": "Отправление не прибыло в место вручения", "language": "ru", "stage": null, "confirmedBy": "source", "firstSeen": "2026-12-26", "note": "Operation type 55, \"Отказ от бронирования интервала доставки\", in the lapaygroup/RussianPost operation list: the reason the slot was given up, which moves nothing."},
-    {"wording": "Arrived at international sorting center in country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center"}
+    {"wording": "Arrived at international sorting center in country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center"},
+    {"wording": "Awaiting courier delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivery_in_preparation"}
   ]
 }

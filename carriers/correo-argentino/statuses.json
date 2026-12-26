@@ -26,7 +26,7 @@
     {"wording": "Insert item into bag (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Bagged for dispatch abroad, also by Correo Argentino's return office for an item sent back."},
     {"wording": "Send item abroad (EDI-received)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The origin post's dispatch, from the data it sent ahead."},
     {"wording": "Receive item at office of exchange (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Arrived at Argentina's office of exchange."},
-    {"wording": "Record item customs information (Inb)", "stage": "customs", "language": "en", "confirmedBy": "live"},
+    {"wording": "Record item customs information (Inb)", "stage": "customs", "language": "en", "confirmedBy": "live", "template": "in_customs"},
     {"wording": "Send item to customs (Inb)", "stage": "customs", "language": "en", "confirmedBy": "live"},
     {"wording": "Return item from customs (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Customs handed the item back; logged again before each delivery round."},
     {"wording": "Send item to domestic location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

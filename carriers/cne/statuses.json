@@ -700,7 +700,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "CNE's sorting centre in China weighs and measures the parcel again, by hand."
+      "note": "CNE's sorting centre in China weighs and measures the parcel again, by hand.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "DWS re-weighing (auto)",

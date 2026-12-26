@@ -177,7 +177,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "Noted hours before the item's arrival at the office of exchange, which the origin post's relay dates to the same minute as NZ Post's: the item is still on its way. The adapter gives it as a notice (stage source none) without the office as its place."
+      "note": "Noted hours before the item's arrival at the office of exchange, which the origin post's relay dates to the same minute as NZ Post's: the item is still on its way. The adapter gives it as a notice (stage source none) without the office as its place.",
+      "template": "customs_preparing"
     },
     {
       "code": "5208",
@@ -244,7 +245,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Released by the border agency; transit resumes."
+      "note": "Released by the border agency; transit resumes.",
+      "template": "released_by_authority"
     },
     {
       "code": "5041",

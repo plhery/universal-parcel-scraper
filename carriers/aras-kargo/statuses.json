@@ -49,7 +49,8 @@
       "language": "tr",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Movement: unloaded from a vehicle at a branch."
+      "note": "Movement: unloaded from a vehicle at a branch.",
+      "template": "arrived_facility"
     },
     {
       "wording": "AKTARMADA HAT ARACI YÜKLEME",

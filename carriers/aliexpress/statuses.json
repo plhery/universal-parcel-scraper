@@ -2761,7 +2761,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The cargo collected from the ground handler for the import clearance, before the clearance starts."
+      "note": "The cargo collected from the ground handler for the import clearance, before the clearance starts.",
+      "template": "collected_from_terminal"
     },
     {
       "code": "SC_TRANS_INBOUND_FAILURE",

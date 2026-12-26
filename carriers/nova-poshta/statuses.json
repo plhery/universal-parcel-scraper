@@ -106,7 +106,8 @@
       "wording": "The recipient has changed the delivery time",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "A rescheduled delivery, not a movement; the parcel keeps travelling."
+      "note": "A rescheduled delivery, not a movement; the parcel keeps travelling.",
+      "template": "delivery_preference_set"
     },
     {
       "code": "115",

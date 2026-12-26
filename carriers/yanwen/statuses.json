@@ -195,7 +195,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Written in the same second as Processing information input, after the pickup scan."
+      "note": "Written in the same second as Processing information input, after the pickup scan.",
+      "template": "order_confirmed"
     },
     {
       "wording": "Order processed by shipper",
@@ -341,7 +342,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Relayed from UniUni before the parcel leaves China, despite its wording: a notice that keeps the stage before it."
+      "note": "Relayed from UniUni before the parcel leaves China, despite its wording: a notice that keeps the stage before it.",
+      "template": "awaiting_delivery_company"
     },
     {
       "wording": "shipment data generated in NB system",
