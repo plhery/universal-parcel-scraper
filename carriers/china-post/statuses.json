@@ -833,7 +833,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
-      "template": "arrived_facility"
+      "template": "arrived_sorting_center"
     },
     {
       "code": "O_034",
@@ -842,7 +842,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
-      "template": "departed_facility"
+      "template": "departed_sorting_center"
     }
   ]
 }
