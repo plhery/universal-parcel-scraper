@@ -20,10 +20,15 @@ README](../gzyl/README.md) describes.
 
 ## Notes
 
-- The line's own rows come to the second on the platform's Beijing clock and are read on it.
+- The line's own rows come to the second. Up to the flight's departure they are on the platform's
+  Beijing clock and are read on it; after it they carry the local clock of the place abroad and stay
+  `local_time`, as the delivery carrier's own tracker gives the same scans under the same digits.
   The rows it copies from the airline and the delivery carrier come to the minute on their own
-  clocks and stay `local_time`: on Beijing time, a delivery in the United Kingdom at 13:20 would
+  clocks and stay `local_time` too: on Beijing time, a delivery in the United Kingdom at 13:20 would
   fall before six in the morning there.
+- A place in brackets that opens a row (`【Langenhagen,DE】`) goes from its words, and is the row's
+  place when the record gives none. The scan written twice in one second, as "In transit" and as
+  "Shipment in transit. Thanks for your waiting.", counts once.
 - Once the delivery carrier has the parcel, the record's tracking number is that carrier's. It
   is returned as `delivery_tracking_number`, without a delivery carrier: the record names no
   channel.

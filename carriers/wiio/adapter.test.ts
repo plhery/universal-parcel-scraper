@@ -42,7 +42,7 @@ describe('Wiio tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'wiio', recordsSteps: true, steps: ['direct', 'retry'], recognize: expect.any(Function) });
   });
 
-  it('reads its own rows on Beijing time and the airline’s and delivery carrier’s on their wall clocks, with the recipient and who signed, without the shipper', () => {
+  it('reads its own rows on Beijing time up to the flight, and every row after it and the airline’s on their wall clocks, with the recipient and who signed, without the shipper', () => {
     const result = parseWiioTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
@@ -56,7 +56,7 @@ describe('Wiio tracking adapter', () => {
       { at: '2026-03-10T07:06:00', description: 'Out for delivery', location: undefined, stage: 'out_for_delivery' },
       { at: '2026-03-10T01:48:00', description: 'At the customers local depot', location: undefined, stage: 'in_transit' },
       { at: '2026-03-09T21:42:00', description: 'Entered the Evri network', location: undefined, stage: 'in_transit' },
-      { at: '2026-03-08T16:17:25+08:00', description: 'Released from customs', location: 'LHR', stage: 'in_transit' },
+      { at: '2026-03-08T16:17:25', description: 'Released from customs', location: 'LHR', stage: 'in_transit' },
       { at: '2026-03-07T19:21:00', description: 'Shipment arrived at airport', location: 'LHR', stage: 'in_transit' },
       { at: '2026-03-06T16:04:00', description: 'Shipment departed from airport', location: 'PVG', stage: 'in_transit' },
       { at: '2026-03-05T15:09:21+08:00', description: 'Flight delay', location: 'CN', stage: undefined },
@@ -70,6 +70,27 @@ describe('Wiio tracking adapter', () => {
     for (const value of ['Synthetic Shop', 'SYNTHETICREF0001']) {
       expect(text, value).not.toContain(value);
     }
+  });
+
+  it('takes the place that opens a delivery carrier’s row as its place, and one of two rows that say it is in transit', () => {
+    const payload = structuredClone(fixture('track')) as { data: { trackContent: string; trackDate: string; trackDetails: Record<string, string>[] }[] }[];
+    const record = payload[0]!.data[0]!, rows = record.trackDetails;
+    const row = (track_content: string, track_date: string, track_location: string) => ({ ...rows[0]!, track_content, track_date, track_location,
+      track_createdate: '2026-03-10 18:00:00', track_signdate: '', track_signperson: '' });
+    Object.assign(record, { trackContent: 'Your express has been delivered', trackDate: '2026-03-10 11:20:09' });
+    record.trackDetails = [
+      row('Your express has been delivered', '2026-03-10 11:20:09', 'Sample Town'),
+      row('【Sample Town,GB】Out for delivery', '2026-03-10 07:06:12', ''),
+      row('In transit', '2026-03-09 21:42:31', 'Sample Town'),
+      row('【Sample Town,GB】Shipment in transit. Thanks for your waiting.', '2026-03-09 21:42:31', 'Sample Town'),
+      ...rows.slice(4),
+    ];
+    expect(parseWiioTrack(payload, NUMBER, READ_AT)!.events!.slice(0, 4).map(({ time, local_time, description, location, stage }) => ({ at: time ?? local_time, description, location, stage }))).toEqual([
+      { at: '2026-03-10T11:20:09', description: 'Your express has been delivered', location: 'Sample Town', stage: 'delivered' },
+      { at: '2026-03-10T07:06:12', description: 'Out for delivery', location: 'Sample Town, GB', stage: 'out_for_delivery' },
+      { at: '2026-03-09T21:42:31', description: 'In transit', location: 'Sample Town', stage: 'in_transit' },
+      { at: '2026-03-08T16:17:25', description: 'Released from customs', location: 'LHR', stage: 'in_transit' },
+    ]);
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {
