@@ -131,17 +131,22 @@ describe('Meso-global tracking adapter', () => {
 
   it('maps every wording it lists by wording alone, a flight or hand-over row whatever day it names, and the app reads the map', () => {
     for (const entry of statuses.entries) {
-      expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
-      if (entry.english) expect(statusMap.stage(null, normalizeStatusWording(entry.english)), entry.english).toBe(entry.stage);
+      expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
+      if (entry.english) expect(statusMap.stage(null, normalizeStatusWording(entry.english)), entry.english).toBe(entry.stage ?? undefined);
     }
     expect(statusMap.stage(null, '10-31 已交仓 留意官网更新')).toBe('in_transit');
     expect(mesoGlobalEnglish(null, '1-5 已交仓 留意官网更新')).toBe("Handed over to the delivery carrier's depot; watch its website for updates");
     expect(statusMap.stage(null, '11-17 已全部交仓 留意官网更新')).toBe('in_transit');
     expect(mesoGlobalEnglish(null, '1-5 已全部交仓 留意官网更新')).toBe("All handed over to the delivery carrier's depot; watch its website for updates");
-    for (const wording of ['预计10-22飞', '预计1-5飞']) {
-      expect(statusMap.stage(null, wording), wording).toBe('in_transit');
+    // The day the flight is expected keeps the stage before it, in its own words and in the English the adapter shows.
+    for (const wording of ['预计10-22飞', '预计1-5飞', '预计10.22飞', '预计10月22日飞']) {
+      expect(statusMap.stage(null, wording), wording).toBeUndefined();
       expect(mesoGlobalEnglish(null, wording), wording).toBe('Flight booked');
+      for (const description of [wording, 'Flight booked']) {
+        expect(statusMapAnswer({ carrier: 'meso-global', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+      }
     }
+    expect(statusMap.stage(null, '一程已落地 二程预计10.27飞')).toBe('in_transit');
     expect(mesoGlobalEnglish(null, '一程已落地 二程预计10-27飞')).toBe('First flight landed, connecting flight booked');
     expect(statusMap.stage(null, '预计飞机')).toBeUndefined();
     expect(statusMap.stage(null, normalizeStatusWording('The shipment has arrived in the destination country/destination area. '

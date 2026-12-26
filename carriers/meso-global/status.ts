@@ -1,11 +1,12 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
+import { TRANSPORT_FORECAST, TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
-// A flight row names the day it expects the flight as month-day: "预计10-22飞".
-const FLIGHT_DAY = /(预计)\d{1,2}-\d{1,2}(飞)$/u;
+// A flight row names the day it expects the flight, "预计10-22飞", in whatever layout its staff type it.
+const FLIGHT_DAY = new RegExp(String.raw`(预计)${TYPED_DAY}(飞)$`, 'u');
 
 // The depot hand-over row starts with a month-day: "10-31 已交仓 留意官网更新", or "11-17 已全部交仓 留意官网更新"
 // once every parcel of the shipment is there.
@@ -54,4 +55,5 @@ export function mesoGlobalStage(_code: string | null, wording: string): Stage | 
 export const mesoGlobalEnglish = (_code: string | null, wording: string): string | undefined =>
   WORDINGS.english(mesoGlobalScanKey(wording));
 
-export const statusMap: CarrierStatusMap = { stage: mesoGlobalStage, gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: mesoGlobalStage, gaps: [],
+  gapNote: (_code, wording) => (WORDINGS.unstaged(mesoGlobalScanKey(wording)) ? TRANSPORT_FORECAST : undefined) };
