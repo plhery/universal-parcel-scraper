@@ -1,9 +1,10 @@
 /** China's clock, on which YunExpress dates its rows without a place on China's leg. */
 export const YUNEXPRESS_ORIGIN_ZONE = 'Asia/Shanghai';
 
-// Places on China's leg and their clocks: mainland China's, and Hong Kong's, where some parcels leave from.
+// Places on the origin's leg and their clocks: mainland China's, and Hong Kong's and Thailand's, where some parcels leave from.
 const ORIGIN_PLACES: readonly (readonly [RegExp, string])[] = [
   [/(?:^|[\s,])(?:CN|China)$/i, YUNEXPRESS_ORIGIN_ZONE], [/(?:^|[\s,])(?:HK|Hong Kong(?: SAR)?)$/i, 'Asia/Hong_Kong'],
+  [/(?:^|[\s,])(?:TH|Thailand)$/i, 'Asia/Bangkok'],
 ];
 const originZone = (location: string): string | null => ORIGIN_PLACES.find(([place]) => place.test(location))?.[1] ?? null;
 const ARRIVAL = 'international flight has arrived';
@@ -22,7 +23,7 @@ export const YUNEXPRESS_IMPORT_CUSTOMS = /\s-\s?import$|^start customs clear[ae]
 /**
  * The clock of each of YunExpress's rows, newest first, that China's leg holds without a place, up
  * to the flight out: that of its nearest row with a place, the older one first, when that row is in
- * mainland China or Hong Kong; null for the others. A departure stated as the latest scan carries
+ * mainland China, Hong Kong or Thailand; null for the others. A departure stated as the latest scan carries
  * +08:00, and read on the destination's clock the flight would land hours too soon. Its export
  * clearance and flight out from Hong Kong, unplaced, had the digits its own feed dates +08:00.
  * Import customs rows are not China's, and lend no place: a destination that clears the parcel

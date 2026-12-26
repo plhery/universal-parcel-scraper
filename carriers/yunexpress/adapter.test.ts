@@ -557,6 +557,10 @@ describe('YunExpress captured response projection', () => {
     const hongKong = Object.fromEntries([7, 8, 9, 10, 11, 12].map((at) => [at, 'HONG KONG, HK']));
     expect(parse(placing({ ...hongKong, 4: 'ES', 5: '', 6: '' }), NUMBER).events?.[6])
       .toMatchObject({ time: '2026-03-14T13:39:00+08:00', time_zone: 'Asia/Hong_Kong', time_zone_basis: 'neighbour' });
+    // One in Thailand is on Thailand's.
+    const thailand = Object.fromEntries([7, 8, 9, 10, 11, 12].map((at) => [at, 'BANGKOK, TH']));
+    expect(parse(placing({ ...thailand, 4: 'ES', 5: '', 6: '' }), NUMBER).events?.[6])
+      .toMatchObject({ time: '2026-03-14T13:39:00+07:00', time_zone: 'Asia/Bangkok', time_zone_basis: 'neighbour' });
   });
 
   it("leaves a row without a place to the facade when its nearest placed row is abroad or it follows the flight out", () => {
@@ -675,13 +679,14 @@ describe('YunExpress captured response projection', () => {
       rows[5]!.ProcessContent = 'Clearence processing completed - Export';
       return parse(payload, NUMBER).events!.filter(({ description }) => /Export$|departed$/.test(description!));
     };
-    for (const [origin, zone] of [['Mainland China, CN', 'Asia/Shanghai'], ['HONG KONG, HK', 'Asia/Hong_Kong']] as const) {
+    for (const [origin, zone, offset] of [['Mainland China, CN', 'Asia/Shanghai', '+08:00'], ['HONG KONG, HK', 'Asia/Hong_Kong', '+08:00'],
+      ['BANGKOK, TH', 'Asia/Bangkok', '+07:00']] as const) {
       const events = leaving(origin);
       expect(events).toHaveLength(2);
-      for (const event of events) expect(event).toMatchObject({ time: `${event.local_time}+08:00`, time_zone: zone, time_zone_basis: 'neighbour' });
+      for (const event of events) expect(event).toMatchObject({ time: `${event.local_time}${offset}`, time_zone: zone, time_zone_basis: 'neighbour' });
     }
     // Another origin's clock is the facade's to read.
-    for (const event of leaving('BANGKOK, TH')) expect(event.time).toBeUndefined();
+    for (const event of leaving('HANOI, VN')) expect(event.time).toBeUndefined();
   });
 
   it("dates the destination leg on the latest scan's stated offset when none of its rows names a place", () => {
