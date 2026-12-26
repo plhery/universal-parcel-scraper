@@ -140,7 +140,7 @@
     "sharp": "0.35.5",
     "onnxruntime-web": "1.30.0",
     "vitest": "^5.0.5",
-    "vite": "^8.3.5",
+    "vite": "^8.3.8",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "@typescript/native": "npm:typescript@^7.1.2",
     "@types/node": "^26.6.5",
