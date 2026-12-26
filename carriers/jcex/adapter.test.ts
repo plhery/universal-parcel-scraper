@@ -1145,5 +1145,10 @@ describe('JCEX status vocabulary', () => {
       expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description: 'Airline dismantling process' })).toEqual({ kind: 'unknown' });
+    // The flight planned for the cargo, whatever its day's layout, is a forecast.
+    for (const description of ['Estimated 1-3 flights', 'Estimated 1/3 flights', 'Estimated 1.3 flight']) {
+      expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
   });
 });

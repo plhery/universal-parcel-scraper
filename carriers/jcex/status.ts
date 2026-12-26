@@ -12,9 +12,6 @@ const HUB_RECEIPT = /^(深圳集散中心 已收货) *, *[^,]+, *cn$/;
 // process, expected to take {days} days", "Cargo handling in progress with the airline,estimated {days} days".
 const AIRLINE_HANDLING = /^(?:airline dismantling process, expected to take|cargo handling in progress with the airline, ?estimated) \d+ ?[-–] ?\d+ days?$/;
 
-// The flight planned for the cargo, by its month and day: "Estimated 12-8 flights". The cargo waits for it, on its way.
-const PLANNED_FLIGHT = /^(estimated )\d{1,2}-\d{1,2}( flights?)$/;
-
 const ENGLISH = new Map(statuses.entries.flatMap((entry) =>
   ('english' in entry && entry.english ? [[normalizeStatusWording(entry.wording), entry.english] as const] : [])));
 
@@ -29,7 +26,7 @@ const rowsBy = (wordingOf: (wording: string) => string | undefined) => statuses.
 // The rows seen, by their code and `normalizeStatusWording` wording, and by the English shown for them.
 const ROWS = new Map<string, Stage>([...rowsBy(jcexEnglish), ...rowsBy((wording) => wording)]);
 // The rows the map lists without a stage, by their code when they have one: a row with only the label JCEX puts before a
-// row's Chinese, which names nothing, or the ship's schedule, which moves nothing.
+// row's Chinese, which names nothing, or the ship's or the flight's schedule, which moves nothing.
 const GAPS = statuses.entries.flatMap((entry): { code?: string; wording: string; note: string }[] => (entry.stage ? []
   : [{ ...('code' in entry && entry.code ? { code: entry.code } : {}), wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
 const UNSTAGED = new Set(GAPS.map((gap) => key(gap.code ?? null, gap.wording)));
@@ -54,7 +51,7 @@ export function isJcexGap(code: string | null, wording: string): boolean {
  */
 export function jcexStage(code: string | null, wording: string): Stage | undefined {
   if (isJcexGap(code, wording)) return undefined;
-  const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1').replace(PLANNED_FLIGHT, '$1…$2')))
+  const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1')))
     ?? (code ? undefined : ROWS.get(key(null, normalizeStatusWording(chinaPostLabel(wording)))));
   if (seen || !code) return seen ?? (!code && AIRLINE_HANDLING.test(wording) ? 'in_transit' : undefined);
   const mapped = Object.hasOwn(SUB_STAGES, code) ? SUB_STAGES[code] : undefined;
