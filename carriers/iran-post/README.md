@@ -6,15 +6,18 @@ The Islamic Republic of Iran Post Company runs the national post of Iran.
 
 ## Numbers
 
-Domestic parcels carry 24-digit codes, seen in lookups saved from the official tracker. Other
-carriers print 24-digit barcodes too and no published structure sets Iran Post's apart, so no
-rule claims them and detection does not offer Iran Post for them. International items carry
-UPU S10 numbers ending in IR, which generic postal detection handles.
+Domestic parcels carry 24-digit codes, seen in lookups saved from the official tracker. The code
+opens with the five digits of the office that took the parcel, then gives the day in the Iranian
+calendar as two digits of the year and three for the day of the year. A serial number that starts
+with 0 follows, and the last three digits name the service. Other carriers print 24-digit
+barcodes too, and a few of InPost's fit this layout, so the rule offers Iran Post first without
+naming it. Service numbers seen only a few times are left out of the rule. International items
+carry UPU S10 numbers ending in IR, which generic postal detection handles.
 
 ## Why there is no adapter
 
-Its tracker at `tracking.post.ir` does not answer connections from European addresses, and its
-search form asks for an image CAPTCHA.
+Its tracker at `tracking.post.ir` answers connections from Iranian networks only, and its search
+form asks for an image CAPTCHA. It keeps a parcel's history for six months.
 
 ## Links
 

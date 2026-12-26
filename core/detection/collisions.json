@@ -2640,6 +2640,18 @@
     "reason": "Ciblex full label barcodes share the 24-digit space with bpost, InPost and the EURODIS barcodes Austrian Post sends abroad; native recognition must establish the carrier."
   },
   {
+    "shape": "Twenty-four digits: an office, a day in the Iranian calendar and a serial from 0",
+    "carriers": [
+      "austrian-post",
+      "bpost",
+      "ciblex",
+      "inpost",
+      "express-one",
+      "iran-post"
+    ],
+    "reason": "Iran Post's domestic codes hold the day they were given out and end in a service number, inside the 24-digit space these carriers' low rules share. A few InPost barcodes fit the layout by chance, so Iran Post is offered first and the others are still asked."
+  },
+  {
     "shape": "Twenty-four digits starting 158 or 563",
     "carriers": [
       "austrian-post",

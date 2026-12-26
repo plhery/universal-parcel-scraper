@@ -2499,12 +2499,6 @@
     "reason": "IQ Fulfillment tracks each merchant's own order references, in that merchant's layout, so no layout points to IQ Fulfillment."
   },
   {
-    "carrier": "iran-post",
-    "pattern": "^\\d{24}$",
-    "kind": "by_design",
-    "reason": "Iran Post's 24-digit domestic codes share their length with other carriers' barcodes, and no published structure sets them apart."
-  },
-  {
     "carrier": "istore-isend",
     "pattern": "^\\d{12}$",
     "kind": "collision",
