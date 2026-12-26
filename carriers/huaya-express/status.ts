@@ -1,5 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import { countryCode, usStateTimeZone } from '../../core/time/index.js';
+import { TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
 import { INPOST_NOTICE, inpostRelayedStage } from '../inpost/relayed.js';
@@ -8,10 +9,10 @@ import statuses from './statuses.json' with { type: 'json' };
 /** A row the map lists: one without a stage is a notice, and its note says why. */
 export const ENTRIES: readonly { readonly wording: string; readonly stage?: string; readonly note?: string }[] = statuses.entries;
 // The flight row names the day it is due to land: "航班起飞，预计航班落地时间(10.22)".
-const LANDING_DAY = /^(航班起飞[，,] ?预计航班落地时间[(（])\d{1,2}[./]\d{1,2}([)）])$/;
-// The flight rows in Chinese then English name the booked day by its number: "预计11号航班", "The flight is scheduled for
-// the 11th.". The day becomes an ellipsis.
-const BOOKED_DAY_ZH = /(预计)\d{1,2}(号)/gu;
+const LANDING_DAY = new RegExp(String.raw`^(航班起飞[，,] ?预计航班落地时间[(（])${TYPED_DAY}([)）])$`);
+// The flight rows in Chinese then English name the booked day by its number, "预计11号航班", "The flight is scheduled for
+// the 11th.", or with its month, "预计12/11号航班". The day becomes an ellipsis.
+const BOOKED_DAY_ZH = new RegExp(String.raw`(预计)(?:${TYPED_DAY}号?|\d{1,2}[号日])`, 'gu');
 const BOOKED_DAY_EN = /\b(the )\d{1,2}(?:st|nd|rd|th)\b/g;
 // The page writes some accented letters as "?": "Din leverans ?r bokad med Early Bird.".
 const ACCENTED = /[\u00C0-\u024F]/g;
@@ -38,7 +39,7 @@ const GOFO_FR_DELIVERED = /^delivered by (?:[^,;]{1,60}, pin: ?[^,;]{1,20}, door
  * can write in its place, an accented Greek one the space, so either spelling finds the row.
  */
 export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).replace(LANDING_DAY, '$1…$2')
-  .replace(BOOKED_DAY_ZH, '$1…$2').replace(BOOKED_DAY_EN, '$1…')
+  .replace(BOOKED_DAY_ZH, '$1…号').replace(BOOKED_DAY_EN, '$1…')
   .replace(FACILITY_CODE, '$1….')
   .replace(SENT_TO, (_row, kind: string) => `${kind === 'pre-shipment info' ? kind : 'acceptance,'} sent to …`)
   .replace(CARRIER_REFERENCE, 'carrier tracking number: …')

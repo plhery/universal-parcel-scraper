@@ -636,6 +636,14 @@ describe('Huaya Express tracking adapter', () => {
     expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-24T00:00:00Z'))!.events!.map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
       ['customs', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'none'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'],
     ]);
+    // The staff type the day in another layout from one week to the next: each row reads alike in all of them.
+    for (const day of ['9号', '12/9号', '12.9号', '12月9日', '12-9']) {
+      expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: `航班起飞，预计${day}落地The flight has departed, expected to land at 9` }), day)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: `货物已安排航班，预计${day}航班The goods have been arranged on a flight, expected to be Flight 9` }), day)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: '航班起飞，预计航班落地时间(12-9)' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
   it('holds back a row dated after the lookup', () => {
