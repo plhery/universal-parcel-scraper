@@ -11,8 +11,8 @@ const MOVING: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
 // JD's own warehouse holds the goods while it picks and weighs the order.
 const IN_WAREHOUSE: ClassifiedStatus = { status: 'in_transit', stage: 'accepted' };
 
-// Waiting in a parcel locker for the recipient to collect it.
-const AT_LOCKER: ClassifiedStatus = { status: 'out_for_delivery', stage: 'ready_for_pickup' };
+// Waiting in a parcel locker, or at a service point, for the recipient to collect it.
+const WAITING: ClassifiedStatus = { status: 'out_for_delivery', stage: 'ready_for_pickup' };
 
 const CODES = new Map<string, ClassifiedStatus>([
   ['COSH', { status: 'pending', stage: 'registered' }],
@@ -101,8 +101,8 @@ const RELAYED = new Map<string, ClassifiedStatus>([
   ['shipping label created', { status: 'pending', stage: 'registered' }],
   ['loaded on vehicle', MOVING],
   // The courier left the parcel in a locker, which keeps it for the recipient, and the reminder to collect it.
-  ['parcel scanned into locker', AT_LOCKER],
-  ['locker - first reminder sent', AT_LOCKER],
+  ['parcel scanned into locker', WAITING],
+  ['locker - first reminder sent', WAITING],
 ]);
 
 // GOFO's failed round under DMLMEX, its note after it ("Delivery failed Note: …"); the code may carry other exceptions.
@@ -111,11 +111,19 @@ const FAILED_ROUND = /^delivery failed\b/;
 // "[样本市]包裹清关中": a cross-border parcel clearing customs, under the code of every other move.
 const CLEARING = /^\[[^\]]+\]\s*包裹清关中$/u;
 
-/** The status and stage for one scan's relayed wording, or its operation code; undefined when unmapped. */
-export function jdLogisticsStatus(code: string | undefined, wording: string): ClassifiedStatus | undefined {
+// "您的快件已到达【样本服务站】，联系电话：…，请凭取件码及时取件": at the service point that keeps the parcel for its
+// recipient, under that same code.
+const COLLECT = /请凭取件码/u;
+
+/**
+ * The status and stage for one scan's relayed wording, or its operation code; undefined when unmapped.
+ * `sentence` is the whole scan when `wording` leaves out its contacts and what follows them.
+ */
+export function jdLogisticsStatus(code: string | undefined, wording: string, sentence = wording): ClassifiedStatus | undefined {
   const value = wording.trim().toLowerCase();
   return RELAYED.get(value) ?? (code === 'DMLMEX' && FAILED_ROUND.test(value) ? { status: 'exception', stage: 'failed_attempt' } : undefined)
     ?? (code === '200000' && CLEARING.test(value) ? { status: 'in_transit', stage: 'customs' } : undefined)
+    ?? (code === '200000' && COLLECT.test(sentence) ? WAITING : undefined)
     ?? (code ? CODES.get(code) : undefined);
 }
 

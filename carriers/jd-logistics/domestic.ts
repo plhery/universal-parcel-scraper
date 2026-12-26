@@ -108,7 +108,7 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
       // scans, but never present the shortened list as full.
       if (!description) { wordless++; continue; }
       const code = typeof row.state === 'string' || typeof row.state === 'number' ? clean(String(row.state), 40) : '';
-      const mapped = code ? jdLogisticsStatus(code, words) : undefined;
+      const mapped = code ? jdLogisticsStatus(code, words, description) : undefined;
       const classification = classifyWording(words);
       const site = jdDomesticSite(description);
       const event: CarrierEvent = { description, ...time, ...(site ? { location: site } : {}), ...(code ? { provider_code: code } : {}),
@@ -129,7 +129,7 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
   const unique = events.filter(event => { const key = JSON.stringify(event); if (seen.has(key)) return false; seen.add(key); return true; });
   const kept = unique.slice(0, 100), latest = kept.find(event => event.stage || !contacts.has(event)) ?? kept[0]!;
   const words = jdDomesticWording(latest.description);
-  const coded = latest.provider_code ? jdLogisticsStatus(latest.provider_code, words) : undefined;
+  const coded = latest.provider_code ? jdLogisticsStatus(latest.provider_code, words, latest.description) : undefined;
   const classification = classifyWording(words);
   const named = (key: 'signer' | 'receiver' | 'address', from: readonly CarrierEvent[] = kept) => from.map(event => names.get(event)?.[key]).find(Boolean);
   // Who signed before the parcel moved on or went out again signed for an earlier leg.

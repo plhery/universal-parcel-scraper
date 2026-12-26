@@ -380,6 +380,16 @@
     },
     {
       "code": "200000",
+      "wording": "您的快件已到达【…】，联系电话：…，请凭取件码及时取件。…",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-25",
+      "template": "ready_for_pickup",
+      "note": "The service point that keeps the parcel until its recipient comes with the pickup code."
+    },
+    {
+      "code": "200000",
       "wording": "正在长途运输中，当前位于【…】，距离下一站【…】…",
       "language": "zh",
       "stage": "in_transit",

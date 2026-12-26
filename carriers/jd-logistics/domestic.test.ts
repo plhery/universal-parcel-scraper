@@ -73,6 +73,18 @@ describe('JD domestic history', () => {
       '您的快件已到达【京东专线】']) expect(at(elsewhere)).not.toHaveProperty('location');
   });
 
+  it('reads an arrival at a service point that asks for the pickup code as a parcel waiting there', () => {
+    const data = history();
+    data.obj[0]!.traceAllVoList[0]!.traceVoList = [
+      { operateMessage: '您的快件已到达【样本园区服务站】，联系电话：10000000000，请凭取件码及时取件。如您未收到取件码，请联系快递员：示例，联系电话：10000000000',
+        createTime: '2026-04-03 11:32:10', state: '200000' },
+      { operateMessage: '您的快件正在派送中，请您准备签收', createTime: '2026-04-03 08:15:40', state: '11000' },
+    ] as never;
+    const result = parseJdDomestic(data, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
+    expect(result.events![0]).toMatchObject({ provider_code: '200000', stage: 'ready_for_pickup', stage_source: 'carrier_map', location: '样本园区服务站' });
+  });
+
   it('stages Chinese scans by their state, the newest one setting the status, with the courier and a station\'s phone', () => {
     const data = history();
     data.obj[0]!.traceAllVoList[0]!.traceVoList = [
