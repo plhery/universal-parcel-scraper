@@ -5,6 +5,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { adapter } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
@@ -35,6 +36,22 @@ describe('Huiganwu Supply Chain', () => {
     ]);
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ headers: { Cookie: 'JSESSIONID=SYNTHETIC0123456789ABCDEF' } });
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+  });
+
+  it('waits for the tracker’s answer about a waybill it does not have, and asks once more when the first read hangs', async () => {
+    const clock = fakeBudgetClock();
+    const after = (ms: number, reply: () => Response): typeof fetch => (_input, init) => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => resolve(reply()), ms);
+      init?.signal?.addEventListener('abort', () => { clearTimeout(timer); reject(init.signal!.reason); }, { once: true });
+    });
+    const unknown = () => xml(shared('not-found.xml').replaceAll('YHGJWL9999S997', UNKNOWN));
+    const slow = vi.fn<typeof fetch>().mockImplementationOnce(after(1_000, page)).mockImplementationOnce(after(23_000, unknown));
+    await expect(clock.settle(adapter(environment(slow)).track({ number: UNKNOWN }))).rejects.toMatchObject({ kind: 'not_found' });
+    expect(slow).toHaveBeenCalledTimes(2);
+    const hung = vi.fn<typeof fetch>().mockImplementationOnce(after(90_000, page))
+      .mockImplementationOnce(after(1_000, page)).mockImplementationOnce(after(1_000, unknown));
+    await expect(clock.settle(adapter(environment(hung)).track({ number: UNKNOWN }))).rejects.toMatchObject({ kind: 'not_found' });
+    expect(hung).toHaveBeenCalledTimes(3);
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

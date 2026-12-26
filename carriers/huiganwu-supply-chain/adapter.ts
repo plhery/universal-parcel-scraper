@@ -11,6 +11,9 @@ export const ORIGIN = 'http://fjq.kingtrans.net';
 
 export const TENANT: KingtransTenant = { carrier: 'huiganwu-supply-chain', provider: 'Huiganwu Supply Chain', origin: ORIGIN, stage: huiganwuStage, statusMap };
 
+// The tracker answers a waybill it has at once and takes some twenty seconds to say it has none.
+const FIRST_TRY_MS = 30_000;
+
 const normalize = (raw: string): string => normalizeKingtransNumber(raw, TENANT.provider);
 
 class Tracker {
@@ -23,10 +26,10 @@ class Tracker {
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
     const number = normalize(raw);
-    // A lookup that fails to reach the server, or hangs, gets one more try: the first gets half of the budget.
-    return runSteps({ carrier: TENANT.carrier, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    // A lookup that fails to reach the server, or hangs, gets one more try with the time left.
+    return runSteps({ carrier: TENANT.carrier, budgetMs: context.budgetMs ?? 45_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs, FIRST_TRY_MS)) },
       networkRetryStep(({ signal, remainingMs }) => this.read(number, signal, remainingMs)),
     ]);
   }

@@ -12,7 +12,9 @@ shared client in [kingtrans.ts](../yinghui/kingtrans.ts) with this carrier's hos
    account, key, CAPTCHA or browser is needed.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-A track without the partner's number is the tracker's answer for a waybill it does not know.
+A track without the partner's number is the tracker's answer for a waybill it does not know. That answer takes some
+twenty seconds, where a known waybill's comes at once, so the first read gets thirty: a shorter one would call an
+unknown waybill an unreachable tracker.
 
 ## Notes
 
