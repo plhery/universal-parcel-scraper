@@ -197,9 +197,9 @@ describe('Paack status vocabulary', () => {
     // A step the page shows nothing for keeps the stage before it, on purpose.
     expect(statusMap.stage('SI014', 'shipment update')).toBeUndefined();
     expect(statusGapNote(statusMap, 'SI014', 'shipment update')).toMatch(/keeps the stage/);
-    // So do the steps beside Paack's first scan at origin, just after a delivery issue, after a new attempt's courier, before a round and just before a delivery.
-    for (const code of ['SP028', 'SP029', 'SP031', 'SP036', 'SP043']) expect(statusGapNote(statusMap, code, 'shipment update'), code).toMatch(/keeps the stage/);
-    expect(statusGapNote(statusMap, 'SI015', 'shipment update')).toBeUndefined();
+    // So does any step of a delivery on its way: Paack gives those that mean something a label, which stands after the code.
+    for (const code of ['SP028', 'SP031', 'SP043', 'SP099']) expect(statusGapNote(statusMap, code, 'shipment update'), code).toMatch(/keeps the stage/);
+    for (const code of ['SP099-brandNewState', 'SI015', 'SA099']) expect(statusGapNote(statusMap, code, 'shipment update'), code).toBeUndefined();
     expect(classifyPaackEvent({ id: 'SA015', label: 'additionalDeliveryAttemptScheduled' }))
       .toEqual({ status: 'exception', stage: 'failed_attempt', description: 'New delivery attempt scheduled' });
     expect(classifyPaackEvent({ id: 'SA016', label: 'driverAssigned' }))
@@ -807,7 +807,7 @@ describe('Paack history beside the timeline', () => {
       LABEL_POSTCODE,
     );
     expect(result.current_stage).toBe('accepted');
-    expect(result.events?.find((event) => event.description === 'Shipment update')).toEqual({ time: '2024-07-27T16:38:18.000Z', description: 'Shipment update', provider_code: 'SX999' });
+    expect(result.events?.find((event) => event.description === 'Shipment update')).toEqual({ time: '2024-07-27T16:38:18.000Z', description: 'Shipment update', provider_code: 'SX999-brandNewState' });
   });
 
   it('keeps scans of one instant in the carrier’s order', () => {

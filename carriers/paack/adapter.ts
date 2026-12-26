@@ -228,10 +228,14 @@ function pickupPoint(order: JsonObject): string {
   return [name, ...address].join('\n');
 }
 
-/** The identifier of a state the map does not know, kept as the provider code so the next one can be mapped. */
-function unknownStepCode(step: JsonObject): { provider_code?: string } {
+/**
+ * The identifier of a step that is told without a stage, kept as the provider code. A label the map does not know comes
+ * after it ("SP050-newLabel"), so that the step can be mapped and is not taken for one Paack gives no label.
+ */
+function unknownStepCode(step: JsonObject, read: ClassifiedPaackStatus): { provider_code?: string } {
   const id = typeof step.id === 'string' ? step.id.trim() : '';
-  return /^[A-Za-z][\w-]{0,39}$/.test(id) ? { provider_code: id } : {};
+  const label = read.status === 'unknown' && typeof step.label === 'string' ? step.label.replace(/\W+/g, '') : '';
+  return /^[A-Za-z][\w-]{0,39}$/.test(id) ? { provider_code: `${id}${label && `-${label}`}`.slice(0, 40) } : {};
 }
 
 /**
@@ -320,7 +324,7 @@ export function parsePaackTrackingResponse(
       event: {
         time: time.iso,
         description: classified.description,
-        ...(classified.status === 'unknown' ? unknownStepCode(rawEvent) : { stage: classified.stage }),
+        ...(classified.status === 'unknown' ? unknownStepCode(rawEvent, read) : { stage: classified.stage }),
       },
       status: classified.status,
       timestamp: time.timestamp,

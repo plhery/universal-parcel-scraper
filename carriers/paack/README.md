@@ -94,7 +94,7 @@ them, so that shape only suggests Paack as well.
   `SI000`, labelled `logisticIssueOpen`, ends a round that recorded no outcome; the page drops the
   delivery date and slot for it as for a failed step, so it reads as a delivery issue. A known code
   under a label the map does not know reads by its code. Other unknown steps move nothing and keep
-  their code as the provider code.
+  their code, with the label after it, as the provider code.
   `additionalDeliveryAttemptScheduled` follows it and stays a failed attempt, so the stage does
   not fall back to registered while the new attempt waits. Written at the failed attempt's
   instant, it is part of that step and left out. `driverAssigned` reads "Courier assigned", once per
@@ -110,9 +110,9 @@ them, so that shape only suggests Paack as well.
   retailer", as providers relay it: the parcel stays registered.
 - Paack can assign a courier to a parcel it has already delivered, collected at a PaackGo Point
   for instance, while its banner stays on "Delivered" and no run follows. Such a step reads
-  "Shipment update" with its code and moves nothing. So do `SI014`, `SP016`, `SP029` (between the
-  courier assigned and the round), `SP031` (beside the first scan at origin) and `SP043` (just after a delivery issue), history steps with no label that the
-  page shows nothing for. The adapter leaves all of them out, unless the history has nothing else.
+  "Shipment update" with its code and moves nothing. So do `SI014`, `SA015` and any `SP` code that comes with no
+  label, history steps that the page shows nothing for: beside the first scan at origin, between the courier
+  assigned and the round, or beside the delivery. The adapter leaves all of them out, unless the history has nothing else.
 - `activeEvent` decides the overall status when it maps: the banner can be ahead of the
   timeline. It stays on "Out for delivery" after a failed attempt, so a newer problem, failed
   attempt, courier run, drop-off, delivery or return in the history replaces it. Scheduling notes do not.
