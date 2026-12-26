@@ -13,7 +13,7 @@
  */
 import { CHRONOPOST_NOTIFICATION } from '../carriers/chronopost/status.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../core/status/statusMap.js';
-import { chineseStageUnderRound, endCodeOnJourney, failureCodeBeforeLastMile, returnLeg, roundCodeAtPickupPoint, roundCodeOnFailedAttempt, roundCodeOnLineHaul, seaForecastOnRoundCode,
+import { chineseStageUnderRound, endCodeOnJourney, failureCodeBeforeLastMile, movingCodeAtPickupPoint, returnLeg, roundCodeOnFailedAttempt, roundCodeOnLineHaul, seaForecastOnRoundCode,
   subStatusStage, transitCodeBeforeCollection } from './seventeentrack/status.js';
 import { classifyEvent, eventStage, foreignEvent, isMessageRow, LAST_MILE_NUMBER, LOCAL_POST_NUMBER, relayedRowLeftOut, withoutEcho } from './shared/result.js';
 
@@ -214,7 +214,7 @@ export const statusMap: CarrierStatusMap = {
     if (code && roundCodeOnFailedAttempt(code, wording)) return 'failed_attempt';
     const underRound = code ? chineseStageUnderRound(code, wording) : undefined;
     if (underRound) return underRound;
-    if (code && roundCodeAtPickupPoint(code, wording)) return 'ready_for_pickup';
+    if (code && movingCodeAtPickupPoint(code, wording)) return 'ready_for_pickup';
     if (code && transitCodeBeforeCollection(code, wording)) return 'registered';
     if (code && failureCodeBeforeLastMile(code, wording)) return 'exception';
     const worded = eventStage(wording) ?? abroadStage(wording);

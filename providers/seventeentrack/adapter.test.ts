@@ -235,12 +235,14 @@ describe('17TRACK result parsing', () => {
     }
   });
 
-  it("reads the item waiting at Israel Post's unit or in a locker, filed under the round's code, as ready for pickup", () => {
+  it("reads the item waiting at Israel Post's unit or in a locker, filed under the round's code or as transit, as ready for pickup", () => {
     for (const description of ['סניף לדוגמה, לדוגמה - הגיע ליחידה לשם מסירתו לנמען', 'מרכז מסירה לדוגמה (בית עסק) , לדוגמה - נשלח מסרון הגעה ליחידה',
       'Drop at locker/drop at storage']) {
-      expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
-        .toMatchObject({ stage: 'ready_for_pickup', stage_source: 'wording:language' });
-      expect(statusMapAnswer({ carrier: 'unknown', providerCode: 'OutForDelivery_Other', description }), description).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+      for (const code of ['OutForDelivery_Other', 'InTransit_Other', 'InTransit_TransportArrived']) {
+        expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], `${code} ${description}`)
+          .toMatchObject({ stage: 'ready_for_pickup', stage_source: 'wording:language' });
+        expect(statusMapAnswer({ carrier: 'unknown', providerCode: code, description }), `${code} ${description}`).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+      }
     }
   });
 

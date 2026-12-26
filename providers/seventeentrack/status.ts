@@ -152,9 +152,9 @@ export function chineseStageUnderRound(code: string, description = ''): Stage | 
 // has arrived ("… - הגיע ליחידה לשם מסירתו לנמען", "… - נשלח מסרון הגעה ליחידה"), or in the locker or store YTO's courier left it in.
 const LEFT_FOR_PICKUP = / - (?:הגיע ליחידה לשם מסירתו לנמען|נשלח מסרון הגעה ליחידה) ?\.?$|^drop at locker\/drop at storage\.?$/i;
 
-/** Whether a scan filed under the delivery round's code is worded as the item waiting at a pickup point. */
-export function roundCodeAtPickupPoint(code: string, description = ''): boolean {
-  return SUB_STAGES[code] === 'out_for_delivery' && LEFT_FOR_PICKUP.test(description.trim());
+/** Whether a scan filed under the delivery round's code, or as transit, is worded as the item waiting at a pickup point. */
+export function movingCodeAtPickupPoint(code: string, description = ''): boolean {
+  return (SUB_STAGES[code] === 'out_for_delivery' || SUB_STAGES[code] === 'in_transit') && LEFT_FOR_PICKUP.test(description.trim());
 }
 
 /**
