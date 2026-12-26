@@ -1,16 +1,20 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { kingtransWording } from '../yinghui/contacts.js';
 import statuses from './statuses.json' with { type: 'json' };
+
+// The day and time of a flight as the line's staff type them, in Chinese ("3月4日 08:05", "3.4", "3/4") and in English ("Mar.04", "March 4th").
+const ZH_DAY = new RegExp(String.raw`(?<![\d./-])${TYPED_DAY}(?![\d./-])(?: \d{1,2}:\d{2})?`, 'g');
+const EN_DAY = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]{0,6}[ .?]{1,2}\d{1,2}(?:st|nd|rd|th)?(?: \d{1,2}:\d{2})?(?![\d:])/g;
 
 /**
  * A row's key: its `normalizeStatusWording` wording with the flight's days and times, and the airports its legs name,
  * read as ellipses: "货物已抵 … 中转，换乘二程，预计 … 起飞，续飞 …；漏接自动改配 Arrived … transit, …".
  */
 const rowKey = (wording: string): string => normalizeStatusWording(wording)
-  .replace(/\d{1,2}月\d{1,2}日 \d{1,2}:\d{2}/g, '…')
-  .replace(/\b[a-z]{3}\.\d{1,2}(?: \d{1,2}:\d{2})?/g, '…')
-  .replace(/\d{1,2}\.\d{1,2}/g, '…')
+  .replace(EN_DAY, '…')
+  .replace(ZH_DAY, '…')
   .replace(/(?<=(?:飞往|已抵|续飞|en route to|arrived|continuing to|to) )[a-z]{3}\b/g, '…');
 
 interface Entry { readonly wording: string; readonly stage?: string; readonly note?: string }
@@ -35,10 +39,9 @@ export const statusMap: CarrierStatusMap = {
 
 /** A row's stage: the map, else the shared wording rules, else nothing; a notice has none. */
 export function huaweiYinxiangStage(description: string): ClassifiedWording | null {
-  const key = rowKey(description);
-  const mapped = WORDINGS.get(key);
+  const mapped = read(WORDINGS, description);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (NOTICES.has(key)) return null;
+  if (read(NOTICES, description)) return null;
   const worded = classifyWording(description, 'in_transit');
   return worded.source !== 'none' ? worded : null;
 }

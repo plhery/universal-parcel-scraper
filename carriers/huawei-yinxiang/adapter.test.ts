@@ -114,7 +114,13 @@ describe('Huawei Yinxiang tracking lookup', () => {
     }
     expect(huaweiYinxiangStage('货物已抵 XXA 中转，换乘二程，预计 3月4日 08:05 起飞，续飞 XXB；漏接自动改配 Arrived XXA transit, connecting, est. dep Mar.04 08:05 to XXB; auto-rebook if missed.'))
       .toEqual({ stage: 'in_transit', source: 'carrier_map' });
-    expect(huaweiYinxiangStage('航班预计 3.4 起飞 Flight estimated departure on Mar.04')).toBeNull();
+    // The staff type the day in another layout from one week to the next, and can add a phone after it.
+    for (const [zh, en] of [['3.4', 'Mar.04'], ['3/4', 'Mar. 4th'], ['3-4', 'March 4'], ['3月4日', 'March 4th'], ['2026-03-04', 'Mar 4']] as const) {
+      expect(huaweiYinxiangStage(`航班预计 ${zh} 起飞 Flight estimated departure on ${en}`), zh).toBeNull();
+      expect(huaweiYinxiangStage(`航班预计 ${zh} 起飞 Flight estimated departure on ${en}，联系电话13800000000`), zh).toBeNull();
+      expect(huaweiYinxiangStage(`货物已抵 XXA 中转，换乘二程，预计 ${zh} 08:05 起飞，续飞 XXB；漏接自动改配 Arrived XXA transit, connecting, est. dep ${en} 08:05 to XXB; auto-rebook if missed.`), zh)
+        .toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
     expect(huaweiYinxiangStage('Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     expect(huaweiYinxiangStage('Received by Canada Post')).toBeNull();
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
