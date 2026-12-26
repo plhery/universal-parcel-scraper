@@ -35,7 +35,8 @@ class Tracker {
     context.signal?.throwIfAborted();
     const number = normalize(raw);
     // A lookup that fails to reach the server, or hangs, gets one more try: the first gets half of the budget.
-    return runSteps({ carrier: TENANT.carrier, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    // This tenant answers slowly, so the read gets twice the platform's usual budget.
+    return runSteps({ carrier: TENANT.carrier, budgetMs: context.budgetMs ?? 30_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs)) },
       networkRetryStep(({ signal, remainingMs }) => this.read(number, signal, remainingMs)),
