@@ -333,6 +333,16 @@
       "template": "delivered"
     },
     {
+      "wording": "已投至",
+      "language": "zh",
+      "english": "Delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "State label (stateDesc) of the delivery's own code, 704, on a parcel left where the scan's text says: 您的快件已投至【家门口】 (at the front door). The English is a plain rendering.",
+      "template": "delivered"
+    },
+    {
       "wording": "已退回",
       "language": "zh",
       "english": "Returned",

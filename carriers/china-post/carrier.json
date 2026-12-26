@@ -62,7 +62,10 @@
       "coordinates",
       "driver_name",
       "driver_phone",
-      "recipient_address"
+      "recipient_address",
+      "signatory",
+      "delivery_note",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -75,7 +78,10 @@
       "recipient_details",
       "driver_name",
       "driver_phone",
-      "recipient_address"
+      "recipient_address",
+      "signatory",
+      "delivery_note",
+      "pickup_point"
     ],
     "discarded": [
       "sender_details",
@@ -84,7 +90,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "pickup_point",
       "offset_timestamps"
     ]
   },

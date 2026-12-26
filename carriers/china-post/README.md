@@ -202,7 +202,7 @@ centre passed abroad (邮件到达处理中心, 邮件离开处理中心) or a t
 in the country, which is one scan of its own (O_037).
 [details.ts](details.ts) reads more from the texts:
 
-- who took a delivered parcel (`signed_by`: "已代收【…】", "签收人：…");
+- who took a delivered parcel (`signed_by`: "已代收【…】", "签收人：…"), or where it was left (`delivery_note`: "已投至【…】");
 - the courier of the round and their phone, unless the item goes back to its sender. An item numbered `…CN` is
   sent abroad and has a round in China only on its way back, so it names none;
 - the shop, station or locker a parcel waits at (`pickup_point`: "已派送至【…】"), which ends with who took it

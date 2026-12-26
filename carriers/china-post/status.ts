@@ -101,6 +101,8 @@ const STATES: Readonly<Record<string, ClassifiedStatus>> = {
   '等待客户网点取件': { status: 'in_transit', stage: 'ready_for_pickup' },
   '待取件': { status: 'in_transit', stage: 'ready_for_pickup' },
   '已签收': DELIVERED,
+  // Under the delivery's own code (704), left where the text says: "您的快件已投至【家门口】".
+  '已投至': DELIVERED,
   '派件异常': EXCEPTION,
   // The web preview's label for a failed delivery, which the relayed feeds give as 投递失败.
   '派送异常': { status: 'exception', stage: 'failed_attempt' },
@@ -337,6 +339,8 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^境外进口取消(?:[（(][^()（）]*[)）])?$/u, 'exception'],
   // Leaving an office of exchange abroad for China, before China Post has the item, on its way to China.
   [/^离开境外出口互换局(?:[（(][^()（）]*[)）])?$/u, 'in_transit'],
+  // A delivery left where the text says, such as the front door; one with a code to collect it with waits there.
+  [/^您的(?:邮件|快件)已投至【[^【】]+】(?!.*(?:自提|取件|领取))/u, 'delivered'],
   [/^航空公司(?:接收|启运)$/u, 'in_transit'],
   // Track123 can give the landing twice, the second time with where it landed: "飞机进港，飞机进港（到达中转地）".
   [/^飞机进港(?:，飞机进港[（(][^()（）]{1,20}[)）])?$/u, 'in_transit'],

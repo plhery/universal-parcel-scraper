@@ -404,6 +404,11 @@ describe('China Post adapter', () => {
     }
   });
 
+  it('reads a relayed delivery left where its text says, but for one with a code to collect it with', () => {
+    expect(chinaPostRelayedStage('您的快件已投至【家门口】，如有疑问请电联快递员【示例】')).toBe('delivered');
+    expect(chinaPostRelayedStage('您的快件已投至【示例驿站】，请凭取件码领取')).toBeUndefined();
+  });
+
   it("reads the flight's landing relayed in Chinese, given once or twice with where it landed", () => {
     expect(chinaPostRelayedStage('飞机进港')).toBe('in_transit');
     expect(chinaPostRelayedStage('飞机进港，飞机进港（到达中转地）')).toBe('in_transit');
