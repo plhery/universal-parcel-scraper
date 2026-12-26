@@ -14225,6 +14225,14 @@
     "reason": "BYT's tracker answers client numbers of YY and nine digits with its own warehouse scans, and GLS Italy reads any two letters and nine digits as a depot code and parcel number. Both rules are low confidence; recognition asks both."
   },
   {
+    "shape": "YW and nine digits",
+    "carriers": [
+      "gls-it",
+      "yanwen"
+    ],
+    "reason": "Yanwen's last-mile numbers in Canada are YW, eight digits and their S10 check digit, and GLS Italy reads any two letters and nine digits as a depot code and parcel number. Both rules are low confidence; recognition asks both, and Yanwen's page names the number as its parcel's last-mile number."
+  },
+  {
     "shape": "KW, thirteen digits and BR",
     "carriers": [
       "anjun",

@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, parse, YanwenTracker } from './adapter.js';
 import { yanwenTrackingUrl } from './number.js';
@@ -1207,6 +1209,31 @@ describe('Yanwen anonymous form retrieval', () => {
     expect(new Headers(init?.headers).has('Cookie')).toBe(false);
     expect(new Headers(init?.headers).has('Authorization')).toBe(false);
     expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('recognizes a Canadian last-mile number its page names, and leaves other answers open', async () => {
+    const LAST_MILE = 'YW020406084';
+    const $ = load(fixture());
+    $('.ny_cxjg').append(`<input name="wcdhB${NUMBER}" type="hidden" value="${LAST_MILE}">`);
+    $('.cx_top_nr').each((_, element) => { $(element).children('.colFlex').eq(1).html(`${LAST_MILE}<a></a>`); });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response($.html()))
+      .mockResolvedValueOnce(new Response(fixture('not-found').replaceAll(NUMBER, LAST_MILE)))
+      .mockResolvedValueOnce(new Response(fixture()))
+      .mockResolvedValueOnce(new Response('failure', { status: 403 }));
+    const { recognize } = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    await expect(recognize!(LAST_MILE)).resolves.toEqual({ known: true, finished: true, lastActivityAt: '2026-03-05T11:00:00.000Z' });
+    await expect(recognize!(LAST_MILE)).resolves.toEqual({ known: false });
+    await expect(recognize!(LAST_MILE)).rejects.toThrow('different or ambiguous');
+    await expect(recognize!(LAST_MILE)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(recognize!('tracking&nums')).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it('detects its Canadian last-mile numbers by their check digit, and asks its tracker about them alone', () => {
+    expect(detectCarrierMatch('YW020406084')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['yanwen', 'gls-it'] });
+    expect(recognitionAskedCarriers('YW020406084')).toContain('yanwen');
+    expect(detectCarrierMatch('YW020406085').candidates).toEqual(['gls-it']);
+    expect(recognitionAskedCarriers('YW020406085')).not.toContain('yanwen');
   });
 
   it.each([[404, 'transport'], [410, 'transport'], [403, 'challenge'], [429, 'rate_limited']])('classifies HTTP %s without treating it as shipment absence', async (status, kind) => {

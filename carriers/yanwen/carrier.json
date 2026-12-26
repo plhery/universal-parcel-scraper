@@ -21,7 +21,11 @@
     "adapter": "yanwen",
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 554,
+      "pattern": "^YW\\d{9}$"
+    }
   },
   "capabilities": [
     "history",
@@ -97,6 +101,12 @@
       "id": "yanwen-3",
       "pattern": "^YW[A-Z]{3}\\d{12}$",
       "confidence": "high"
+    },
+    {
+      "id": "yanwen-4",
+      "pattern": "^YW\\d{9}$",
+      "confidence": "low",
+      "checksum": "s10-serial"
     }
   ]
 }

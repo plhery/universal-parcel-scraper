@@ -12,7 +12,10 @@ The external link carries the same signature ([number.ts](number.ts)) and opens 
 Without it, as in the catalog's template, the page is the form with the number filled in.
 
 Detection also selects Yanwen for the numbers of its US last-mile service: `YW`,
-a hub code and twelve digits. The tracker answers such a number with its
+a hub code and twelve digits. Its last-mile numbers in Canada, `YW` and nine
+digits, share their shape with [GLS Italy](../gls-it/README.md)'s, so detection
+offers them at low confidence, where the ninth digit is S10's check of the eight
+before it, and recognition asks the tracker. The tracker answers either kind with its
 parcel's page. The adapter accepts that page only when its identity field and
 every summary copy give the number as the parcel's last-mile number, and returns
 the parcel's own number as `canonical_tracking_number`.

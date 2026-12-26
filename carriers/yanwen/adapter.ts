@@ -1,7 +1,7 @@
 
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { brandCarrierIds, carrierIdFromName, carrierIdFromPartner, carrierIdsFromPartnerSite, isAmbiguousBrandName, isKnownCarrierName } from '../../core/catalog/hints.js';
 import { isFreightwaysGlobalLabel } from '../../core/detection/freightwaysGlobal.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -559,5 +559,5 @@ export const adapter: AdapterFactory = (environment) => {
     normalizeYanwenNumber(input.number);
     return runSteps({ carrier: 'yanwen', budgetMs: context.budgetMs ?? 15_000, signal: context.signal, recorder: environment.recorder },
       [{ id: 'direct', run: ({ signal, remainingMs }) => tracker.fetch(input.number, { signal, budgetMs: remainingMs }) }]);
-  } };
+  }, recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeYanwenNumber(number))) };
 };

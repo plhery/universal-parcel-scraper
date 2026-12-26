@@ -736,6 +736,26 @@
         ]
       },
       "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Yanwen's own tracker shows a failed delivery."
+    },
+    {
+      "number": "YW020406084",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-26",
+      "context": {
+        "assessment": "confirmed",
+        "reportedRole": "last_mile_tracking"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "yanwen",
+          "gls-it"
+        ]
+      },
+      "note": "Made-up number in the shape of the last-mile numbers Yanwen gives its parcels in Canada: YW, eight digits and their S10 check digit. Yanwen's tracker answers such a number with its parcel's page."
     }
   ]
 }

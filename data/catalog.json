@@ -6796,7 +6796,9 @@
     "timezone": "UTC",
     "tracking": {
       "mode": "automatic",
-      "adapter": "yanwen"
+      "adapter": "yanwen",
+      "recognitionRank": 554,
+      "recognitionPattern": "^YW\\d{9}$"
     },
     "canaryUrl": "https://track.yw56.com.cn/en/index",
     "trackingUrlTemplate": "https://track.yw56.com.cn/en/querydel?nums={trackingNumber}",
@@ -6825,6 +6827,11 @@
       {
         "pattern": "^YW[A-Z]{3}\\d{12}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^YW\\d{9}$",
+        "confidence": "low",
+        "checksum": "s10-serial"
       }
     ]
   },
