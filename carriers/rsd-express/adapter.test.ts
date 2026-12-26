@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { INTELINK_RELEASE_UNDONE } from '../chiao-international/status.js';
 import { adapter, TENANT } from './adapter.js';
-import { HOLIDAY, statusMap } from './status.js';
+import { BOOKED_FLIGHT, HOLIDAY, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // Made-up numbers: the synthetic order's tracking and reference numbers, and one the platform answers as unknown.
@@ -54,9 +55,11 @@ describe('RSD tracking lookup', () => {
     await expect(adapter({ fetcher: known, recorder: NOOP_RECORDER } as never).recognize!(NUMBER)).resolves.toMatchObject({ known: true });
     const unknown = vi.fn<typeof fetch>().mockResolvedValue(response(raw('not-found')));
     await expect(adapter({ fetcher: unknown, recorder: NOOP_RECORDER } as never).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
-    for (const entry of statuses.entries) expect(statusMap.stage(entry.code, ''), entry.code).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(entry.code, ''), entry.code).toBe(entry.stage ?? undefined);
     expect(statusMap.stage(INTELINK_RELEASE_UNDONE.code, '')).toBeUndefined();
     expect(statusMap.stage(HOLIDAY.code, '')).toBeUndefined();
-    expect(statusMap.gaps).toEqual([INTELINK_RELEASE_UNDONE, HOLIDAY]);
+    expect(statusMap.gaps).toEqual([INTELINK_RELEASE_UNDONE, HOLIDAY, BOOKED_FLIGHT]);
+    // The flight expected is a forecast, whatever its row says.
+    expect(statusMapAnswer({ carrier: 'rsd-express', providerCode: 'YJHB', description: '预计航班 12.18' })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
   });
 });
