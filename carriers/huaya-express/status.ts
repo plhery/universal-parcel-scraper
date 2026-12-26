@@ -155,9 +155,10 @@ export const isHuayaGofoRow = (content: string, place: string): boolean => {
   return GOFO_ROW.test(wording);
 };
 
-// The delivering carrier's announcement of the parcel, copied at the destination's code after the receipt in China: DAO's.
-const ANNOUNCEMENTS = new Set(['shipment created, awaiting registration']);
-/** Whether a row is a delivering carrier's announcement of the parcel, which names no place the parcel has been. */
-export const isHuayaAnnouncement = (content: string): boolean => ANNOUNCEMENTS.has(normalizeStatusWording(content));
+// The delivering carrier's announcement of the parcel, copied at the destination's code after the receipt in China, and its clock: DAO's and An Post's.
+const ANNOUNCEMENTS: ReadonlyMap<string, string> = new Map([['shipment created, awaiting registration', 'Europe/Copenhagen'],
+  ['we have received information about your incoming item from the sender', 'Europe/Dublin']]);
+/** The clock of a delivering carrier's announcement of the parcel, which names no place the parcel has been; undefined for any other row. */
+export const huayaAnnouncementZone = (content: string): string | undefined => ANNOUNCEMENTS.get(normalizeStatusWording(content));
 
 export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => NOTICES.get(huayaScanKey(wording)) ?? (inpostRelayedStage(wording) === null ? INPOST_NOTICE : undefined) };

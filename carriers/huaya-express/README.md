@@ -89,7 +89,9 @@ browser is needed.
   Paris's zone; elsewhere they keep their wall clocks for the place to date.
 - On the line into Denmark the tracker copies DAO's announcement of the parcel ("Shipment created, awaiting
   registration") under "DK" minutes after the receipt in China, as DAO's own tracker words its registration. It
-  moves nothing and names no place, since the parcel is still in China, and keeps DAO's Danish clock.
+  moves nothing and names no place, since the parcel is still in China, and keeps DAO's Danish clock. An Post's
+  ("We have received information about your incoming item from the sender"), copied under "IE" on the line into
+  Ireland, is read the same way.
 - Other scan times are wall clocks without an offset on the platform's Beijing clock and are read
   on it; a row dated after the lookup is held back.
 - 17TRACK names the forwarder GZHY, which is kept as an alias.
