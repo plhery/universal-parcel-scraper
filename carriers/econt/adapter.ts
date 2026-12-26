@@ -2,9 +2,10 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { CarrierError, ChallengeError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
+import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { ECONT_MAX_BYTES, normalizeEcontNumber, parseEcont, PROVIDER } from './parser.js';
+import { ECONT_MAX_BYTES, normalizeEcontNumber, parseEcont, parseEcontOffices, PROVIDER } from './parser.js';
 
 // The tracker on www.econt.com/services/track-shipment/ is a frame that opens a
 // guest session with this implicit grant, then posts the number to the trace service.
@@ -12,10 +13,14 @@ const REDIRECT_URI = 'https://www.econt.com/trace/oauth/process-token.html';
 export const ECONT_AUTHORIZE_URL = `https://www.econt.com/ms-oauth/oauth/authorize?${new URLSearchParams({
   response_type: 'token', client_id: 'prod_trace_page', redirect_uri: REDIRECT_URI })}`;
 export const ECONT_TRACE_URL = 'https://www.econt.com/ms-trace/api/trace/waybill';
+// The list of offices and lockers in Econt's public API, about 2 MB, which answers without an account.
+export const ECONT_OFFICES_URL = 'https://ee.econt.com/services/Nomenclatures/NomenclaturesService.getOffices.json';
+const OFFICES_MAX_BYTES = 8_000_000;
 
 // Guest tokens last an hour; one is renewed this long before it ends.
 const RENEW_MS = 60_000;
 const MAX_LIFETIME_S = 86_400;
+const BUDGET_MS = 15_000;
 
 class EcontSessionExpiredError extends CarrierError {
   constructor() {
@@ -33,12 +38,30 @@ interface Session { token: string; expiresAt: number }
 
 export class EcontTracker {
   private session?: Session;
+  private readonly offices = new PointDirectory(async ({ signal, timeoutMs }) => {
+    const { bytes } = await fetchBounded(ECONT_OFFICES_URL, { method: 'POST', signal,
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
+      body: JSON.stringify({ countryCode: 'BGR' }) },
+    { provider: PROVIDER, timeoutMs, maxBytes: OFFICES_MAX_BYTES, fetcher: this.options.fetcher });
+    return parseEcontOffices(parseJsonBytes(bytes, PROVIDER));
+  });
 
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const budgetMs = context.budgetMs ?? BUDGET_MS;
+    const startedAt = performance.now();
+    const result = await this.history(raw, { ...context, budgetMs });
+    return withPointAddress(result, { leftMs: budgetMs - (performance.now() - startedAt), signal: context.signal }, async (office, request) => {
+      const address = (await this.offices.read(request))?.get(office);
+      return address ? `${office}\n${address}` : null;
+    });
+  }
+
+  /** The shipment's own answer, without the list of offices. */
+  async history(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeEcontNumber(raw);
-    const budgetMs = context.budgetMs ?? 15_000;
+    const budgetMs = context.budgetMs ?? BUDGET_MS;
     if (!Number.isFinite(budgetMs) || budgetMs <= 0) throw new TypeError('Econt budget must be a positive number of milliseconds');
     return runSteps({ carrier: 'econt', budgetMs, signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: step => this.lookup(number, step, false) },
@@ -106,6 +129,6 @@ export class EcontTracker {
 export const adapter: AdapterFactory = environment => {
   const tracker = new EcontTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return { id: 'econt', recordsSteps: true, steps: ['direct', 'refresh'], track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.history(number, context),
       () => accepted(() => normalizeEcontNumber(number))) };
 };

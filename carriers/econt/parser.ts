@@ -97,6 +97,20 @@ function projectScan(row: Record<string, unknown>, code: string): Omit<Scan, 'wa
 /** Scans that put the parcel in Econt's network, after which a courier delivers it. */
 const NETWORK = new Set(['office', 'courier_direction', 'redirect', 'failed_delivery']);
 
+/** The addresses in Econt's public list of its offices and lockers, by name in each of its two languages. */
+export function parseEcontOffices(payload: unknown): Map<string, string> {
+  if (!isRecord(payload) || !Array.isArray(payload.offices)) throw new SchemaError(PROVIDER, 'Econt returned an unusable list of offices');
+  const offices = new Map<string, string>();
+  for (const office of payload.offices.slice(0, 10_000)) {
+    if (!isRecord(office) || !isRecord(office.address)) continue;
+    for (const [name, address] of [[office.name, office.address.fullAddress], [office.nameEn, office.address.fullAddressEn]]) {
+      const [title, street] = [clean(name, 200), clean(address, 200)];
+      if (title && street) offices.set(title, street);
+    }
+  }
+  return offices;
+}
+
 export function parseEcont(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeEcontNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER);

@@ -4,7 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
-import { adapter, ECONT_AUTHORIZE_URL, ECONT_TRACE_URL, EcontTracker } from './adapter.js';
+import { adapter, ECONT_AUTHORIZE_URL, ECONT_OFFICES_URL, ECONT_TRACE_URL, EcontTracker } from './adapter.js';
 import { parseEcont } from './parser.js';
 import { econtScan, econtSummaryStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -205,10 +205,32 @@ describe('Econt HTTP adapter', () => {
     await expect(carrier(econt(() => json(text('not-found')))).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
   });
 
+  it('gives the office a parcel waits at its address from the public list of offices, and stands without it', async () => {
+    const OFFICE = 'Obraztsovo - Primerna';
+    const office = (values: object) => ({ name: 'Образцово - Примерна', nameEn: OFFICE,
+      address: { fullAddress: ' Образцово ул. Примерна №33', fullAddressEn: ' Obraztsovo  ul. Primerna №33' }, ...values });
+    const served = (list: () => Response) => {
+      const trace = econt(() => json(text('ready')));
+      return vi.fn<typeof fetch>(async (url, init) => String(url) === ECONT_OFFICES_URL ? list() : trace(url, init));
+    };
+    const fetcher = served(() => json(JSON.stringify({ offices: [office({ name: 'Образцово', nameEn: 'Obraztsovo', address: null }), office({})] })));
+    const instance = carrier(fetcher);
+    await expect(instance.track({ number: READY })).resolves
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: `${OFFICE}\nObraztsovo ul. Primerna №33` });
+    expect(fetcher.mock.calls.at(-1)).toMatchObject([ECONT_OFFICES_URL, { method: 'POST', body: '{"countryCode":"BGR"}' }]);
+    // The list is in hand for the next check, and recognition does not need it.
+    await instance.track({ number: READY });
+    await instance.recognize!(READY);
+    expect(fetcher.mock.calls.filter(([url]) => String(url) === ECONT_OFFICES_URL)).toHaveLength(1);
+    for (const list of [() => json(JSON.stringify({ offices: [office({ nameEn: 'Obraztsovo' })] })), () => json('{}'), () => json('{}', 503)]) {
+      await expect(carrier(served(list)).track({ number: READY })).resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: OFFICE });
+    }
+  });
+
   it('opens a new session once when the trace service rejects the token', async () => {
-    const fetcher = econt(() => json('{"error":"invalid_token"}', 401), () => json(text('ready')));
+    const fetcher = econt(() => json('{"error":"invalid_token"}', 401), () => json(text('delivered')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn() };
-    await expect(new EcontTracker({ fetcher, recorder }).fetch(READY)).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
+    await expect(new EcontTracker({ fetcher, recorder }).fetch(DELIVERED)).resolves.toMatchObject({ current_stage: 'delivered' });
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([ECONT_AUTHORIZE_URL, ECONT_TRACE_URL, ECONT_AUTHORIZE_URL, ECONT_TRACE_URL]);
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'refresh', outcome: 'ok' }));
     const refused = econt(() => json('{"error":"invalid_token"}', 401));
