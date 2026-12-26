@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -149,12 +150,17 @@ describe('Yinghui International tracking lookup', () => {
 
   it('maps every listed wording, and lists each row by its form', () => {
     for (const entry of statuses.entries) {
-      expect(statusMap.stage(entry.code, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+      expect(statusMap.stage(entry.code, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     }
     expect(yinghuiForm('在HAMBURG (DE)靠泊')).toBe('在…靠泊');
     expect(yinghuiForm('预计2026/01/30 00:00:00离港')).toBe('预计…');
     expect(yinghuiForm('1.30已开船 目前位于宁波附近')).toBe('…已开船…');
     expect(yinghuiForm('尝试DHL投递——地址不详')).toBe('尝试DHL投递——…');
+    // The day the vessel is expected to leave or arrive is a forecast, whatever its layout.
+    for (const description of ['预计2026/01/30 00:00:00离港', '预计2.27到达鹿特丹港口']) {
+      expect(yinghuiStage(description), description).toBeNull();
+      expect(statusMapAnswer({ carrier: 'yinghui', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
     expect(yinghuiStage('货物已到港')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(kingtransWording('已到仓，司机张三，电话13800000000')).toBe('已到仓');
     expect(statusMap.stage(null, '货物已到港，联系电话13800000000')).toBe('in_transit');

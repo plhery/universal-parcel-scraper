@@ -66,9 +66,9 @@
       "wording": "预计…",
       "language": "zh",
       "english": "Expected",
-      "stage": "in_transit",
+      "stage": null,
       "confirmedBy": "live",
-      "note": "A forecast the staff write while the vessel sails: departure or arrival on a date. Listed with the rest as an ellipsis."
+      "note": "The day the staff expect the vessel to leave or arrive, written while it waits or sails. Listed with the rest as an ellipsis. A forecast: it keeps the stage of the scan before it."
     },
     {
       "code": null,

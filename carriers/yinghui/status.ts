@@ -24,18 +24,26 @@ export function yinghuiForm(wording: string): string {
   return wording;
 }
 
-const TEMPLATES: ReadonlyMap<string, Stage> = new Map(statuses.entries
+interface Entry { readonly wording: string; readonly stage: string | null; readonly note?: string }
+const ENTRIES: readonly Entry[] = statuses.entries;
+const TEMPLATES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entry.stage)
   .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+// The day the vessel is expected to leave or arrive: a forecast, listed without a stage.
+const NOTICES: ReadonlyMap<string, string> = new Map(ENTRIES.filter((entry) => !entry.stage && entry.note)
+  .map((entry) => [normalizeStatusWording(entry.wording), entry.note!]));
 
-const mapped = (wording: string): Stage | undefined => TEMPLATES.get(normalizeStatusWording(yinghuiForm(wording)));
+const listed = (wording: string): string => normalizeStatusWording(yinghuiForm(wording));
+const mapped = (wording: string): Stage | undefined => TEMPLATES.get(listed(wording));
 
 // A row can end with a courier's or a recipient's name and phone, which its form leaves out.
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => mapped(wording) ?? mapped(kingtransWording(wording)), gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: (_code, wording) => mapped(wording) ?? mapped(kingtransWording(wording)), gaps: [],
+  gapNote: (_code, wording) => NOTICES.get(listed(wording)) };
 
 /** A row's stage, by its form in `statuses.json`, else by the shared wording rules, or none. */
 export function yinghuiStage(description: string): ClassifiedWording | null {
   const stage = mapped(description);
   if (stage) return { stage, source: 'carrier_map' };
+  if (NOTICES.has(listed(description))) return null;
   const worded = classifyWording(description, 'in_transit');
   return worded.source !== 'none' ? worded : null;
 }
