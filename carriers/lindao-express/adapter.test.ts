@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
 import { LindaoTracker } from './adapter.js';
@@ -42,6 +43,7 @@ describe('Lindao Express guest adapter', () => {
     const dalian = parseLindao(page('dalian.html'), '506542880196');
     expect(dalian.events!.filter(event => event.location).map(event => [event.provider_code, event.location])).toEqual([
       ['空港に到着予定', '成田空港'], ['空港から出発', '大连空港']]);
+    expect(dalian.events!.find(event => event.provider_code === '空港に到着予定')).not.toHaveProperty('stage');
     expect(dalian.delivery_tracking_number).toBe('358972041713');
   });
 
@@ -77,6 +79,8 @@ describe('Lindao Express guest adapter', () => {
     expect(statusMap.stage('配達完了', '')).toBe('delivered');
     expect(statusMap.stage('货物抵达日本清关中/フライト到着（輸入通関手続き中）', '')).toBe('customs');
     expect(statusMap.stage('持戻', '')).toBeUndefined();
+    // The flight due at the airport is a forecast.
+    expect(statusMapAnswer({ carrier: 'lindao-express', providerCode: '空港に到着予定', description: '成田空港に到着予定' })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
     const result = parseLindao(page('delivered.html').replace('15:08:00 配達完了', '15:08:00 持戻'), ORDER);
     expect(result.events![0]).toMatchObject({ provider_code: '持戻', description: '持戻' });
     expect(result.events![0]!.stage).toBeUndefined();

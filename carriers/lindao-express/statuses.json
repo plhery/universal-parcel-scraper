@@ -37,10 +37,10 @@
     {
       "code": "空港に到着予定",
       "wording": "…空港に到着予定",
-      "stage": "in_transit",
+      "stage": null,
       "language": "ja",
       "confirmedBy": "live",
-      "note": "Due at the Japanese airport named."
+      "note": "Due at the Japanese airport named. A forecast: it keeps the stage of the scan before it."
     },
     {
       "code": "货物抵达日本清关中/フライト到着（輸入通関手続き中）",
