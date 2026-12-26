@@ -6,7 +6,7 @@ import type { TrawlScrapeResponse } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { chinaPostHandover, chinaPostPreviewDestination, chinaPostPreviewPlace, sentAbroad } from './details.js';
 import { chinaClock, chinaPostDescription, PROVIDER } from './parser.js';
-import { chinaPostEnglish, chinaPostPreviewLabel, chinaPostStatus } from './status.js';
+import { chinaPostEnglish, chinaPostPreviewLabel, chinaPostReturning, chinaPostStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 export const CHINA_POST_WEB = 'https://www.ems.com.cn/queryList';
@@ -59,7 +59,8 @@ export function parseChinaPostWebPreview(page: TrawlScrapeResponse, number: stri
     const [text, city, receiver] = [scan.text, scan.city, scan.receiver].map(value => typeof value === 'string' ? value.trim() : '') as [string, string, string];
     const label = chinaPostDescription('', scan.state);
     if (!date.isValid || !label) throw new SchemaError(PROVIDER, 'China Post returned an unreadable guest scan');
-    const description = chinaPostPreviewLabel(scan.code, text) ?? label;
+    // A processing centre's scan on the way back to the sender keeps the label that says so.
+    const description = chinaPostReturning(scan.code, label) ? label : chinaPostPreviewLabel(scan.code, text) ?? label;
     const stage = chinaPostStatus(scan.code, description)?.stage;
     labels.push(description);
     const location = chinaPostPreviewPlace(city, text, stage === 'delivered' || stage === 'out_for_delivery');
