@@ -265,6 +265,13 @@ describe('Lingdong International tracking adapter', () => {
     expect(statusMap.stage(null, `Delivered by Sample Robot, PIN: No, Door NO: -. ${contact}`)).toBeUndefined();
   });
 
+  it('reads USPS’s round with the hour or the window it promises by its map', () => {
+    for (const promise of ['by 9:00pm', 'Between 9:00am and 1:00pm']) {
+      expect(statusMap.stage(null, normalizeStatusWording(`Out for Delivery, Expected Delivery ${promise}`)), promise).toBe('out_for_delivery');
+    }
+    expect(statusMap.stage(null, normalizeStatusWording('Out for Delivery, Expected Delivery soon'))).toBeUndefined();
+  });
+
   it('reads GOFO’s scans on the line into the United States on GOFO’s clocks, as JRT’s tracker does', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;

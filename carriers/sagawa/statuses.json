@@ -68,6 +68,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "out_for_delivery"
+    },
+    {
+      "wording": "日時変更受付",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The delivery office taking a request for another delivery day or time, which can come before the parcel has reached it: not a movement, and the parcel is still on its way.",
+      "template": "delivery_day_change_requested"
     }
   ]
 }

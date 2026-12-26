@@ -1585,6 +1585,15 @@
       "note": "Copied from FedEx's in-transit scan (code IT): a contractor carries the parcel between FedEx's facilities, a day before the local station's scan and the delivery run."
     },
     {
+      "wording": "Customs clearance in destination country",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The destination's import clearance under way, after the arrival at its port and before the row that says it is completed.",
+      "template": "in_customs"
+    },
+    {
       "wording": "Customs clearance in destination country completed",
       "language": "en",
       "stage": "in_transit",

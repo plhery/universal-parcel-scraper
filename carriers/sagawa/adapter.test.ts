@@ -73,6 +73,8 @@ describe('Sagawa Express widget reply', () => {
     expect(read('【保管中】 配達営業所（サービスセンター等）にてお荷物をお預かりしております。').current_stage).toBe('in_transit');
     // Sagawa's words the page keeps for a row of its history are left to the shared rules.
     expect(read('【ご不在】')).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: expect.stringMatching(/^wording:/) });
+    // A request for another day, in the history a tracking service relays, leaves the parcel on its way.
+    expect(statusMap.stage(null, '日時変更受付')).toBe('in_transit');
     // The word alone counts, not what the sentence mentions.
     for (const message of ['【お知らせ】 お荷物は配達中です。', '輸送中のお荷物について担当店までご連絡ください。']) expect(read(message).current_stage, message).toBeUndefined();
   });

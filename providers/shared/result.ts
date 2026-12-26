@@ -1081,7 +1081,8 @@ function providerWordingStage(description: string): Stage | undefined {
   // Sagawa's pickup and transfer between its branches, the bare words aggregators relay without the carrier: after the
   // landing for the last leg, as YunExpress's, LJS's and Lindao's maps read the pickup, or after 4PX's operation point
   // in Japan packed the order.
-  if (/^(?:集荷|輸送中)$/u.test(value)) return 'in_transit';
+  // So does the request for another delivery day or time its delivery office took: the parcel is still on its way.
+  if (/^(?:集荷|輸送中|日時変更受付)$/u.test(value)) return 'in_transit';
   // PTT's acceptance at an office and its transfer between offices, the bare Turkish words aggregators relay without
   // the carrier, as PTT's own map reads them.
   if (/^kabul edildi[.!]?$/i.test(value)) return 'accepted';

@@ -3519,6 +3519,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "a-scan: shipment in international transit": ["on_the_way","en"],
       "arrival at destination facility": ["arrived_facility","en"],
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
+      "arrived at warehouse": ["arrived_facility","en"],
       "arrived processing center": ["arrived_facility","en"],
       "barcode scanning": ["received_by_carrier","en"],
       "departed from depot": ["departed_facility","en"],
@@ -5705,6 +5706,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs clearance completed, awaiting shipment": ["customs_cleared","en"],
       "customs clearance completed, pending warehouse handover": ["customs_cleared","en"],
       "customs clearance completed; truck dispatched.": ["customs_cleared","en"],
+      "customs clearance in destination country": ["in_customs","en"],
       "customs clearance of the cargo is in progress": ["in_customs","en"],
       "customs cleared, in transit to germany": ["customs_cleared","en"],
       "customs inspection, waiting for release": ["customs_inspection","en"],
@@ -6515,6 +6517,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物已交服务商【the shipment has been transferred to the logistics partner.】": ["handed_to_local_carrier","zh"],
       "货物已清关完成/import customs clearance complete": ["import_customs_cleared","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+    patterns: {
+      "out for delivery, expected delivery .+": ["out_for_delivery","en"],
     },
   },
   "linhan": {
@@ -8223,6 +8228,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "sagawa": {
     wordings: {
       "【配達完了】 お荷物のお届けが完了致しました。ご利用頂きありがとうございました。": ["delivered","ja"],
+      "日時変更受付": ["delivery_day_change_requested","ja"],
       "配達中": ["out_for_delivery","ja"],
       "集荷": ["picked_up","ja"],
     },
@@ -12113,6 +12119,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "customs clearance handover and handover": ["handed_to_local_carrier","en"],
   "customs clearance has been completed": ["customs_cleared","en"],
   "customs clearance has been released": ["export_customs_cleared","en"],
+  "customs clearance in destination country": ["in_customs","en"],
   "customs clearance in destination country completed": ["import_customs_cleared","en"],
   "customs clearance in process": ["in_customs","en"],
   "customs clearance in progress": ["in_customs","en"],
@@ -16340,6 +16347,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "操作中心处理中": ["processing_at_facility","zh"],
   "收件": ["picked_up","zh"],
   "收方客户拒收：其他,快递员:": ["delivery_refused","zh"],
+  "日時変更受付": ["delivery_day_change_requested","ja"],
   "末公里交接完成 | shipment received in depot": ["arrived_delivery_depot","en"],
   "机场内等待提货，等待清关 waiting for cargo pickup and customs clearance at the airport": ["awaiting_terminal_pickup","zh"],
   "柜机代收": ["ready_at_locker","zh"],

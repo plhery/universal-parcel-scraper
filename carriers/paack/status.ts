@@ -18,8 +18,8 @@
  * delivery attempt can come there as `SA013` or `SA014` with no label, and a
  * round that ended without a delivery as `SI000`, labelled
  * `logisticIssueOpen`, so those codes are matched whole, and by the code alone
- * when a label the map does not know comes with it. `SI014`, `SP016`, `SP029`, `SP031`, `SP036` and `SP043` come with no
- * label either, and the page shows nothing for them: they are gaps.
+ * when a label the map does not know comes with it. `SI014`, `SP016`, `SP028`, `SP029`, `SP031`, `SP036` and `SP043` come
+ * with no label either, and the page shows nothing for them: they are gaps.
  * Each mapped entry supplies the English description we display. A step whose
  * label says why it failed, or where a delivery was left, adds that in brackets,
  * in the words of Paack's own page (`REASONS`).
@@ -310,6 +310,10 @@ export const statusMap: CarrierStatusMap = {
   }, {
     code: 'sp016',
     note: 'A history step the page gives no label or status and keeps off its timeline, after a PaackGo Point was assigned. '
+      + 'It states no movement, so it keeps the stage of the scan before it.',
+  }, {
+    code: 'sp028',
+    note: 'A history step the page gives no label or status and keeps off its timeline, on the round, seconds before the delivery. '
       + 'It states no movement, so it keeps the stage of the scan before it.',
   }, {
     code: 'sp029',

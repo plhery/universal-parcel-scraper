@@ -1083,7 +1083,8 @@ describe('JRT tracking adapter', () => {
     expect(answer('The shipment has arrived in the destination country/destination area.')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer('The shipment has left the import parcel center in the destination country/destination area.')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer('The shipment has been loaded onto the delivery vehicle')).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
-    // The destination's completed clearance lets the parcel go on.
+    // The destination's clearance under way, and completed, which lets the parcel go on.
+    expect(answer('Customs clearance in destination country')).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(answer('Customs clearance in destination country completed')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer('货物已清关完成/Import customs clearance complete')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // The slow pickup at the destination airport is still the wait there for the pickup and the clearance, not a step back.

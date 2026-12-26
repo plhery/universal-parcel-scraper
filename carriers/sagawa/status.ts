@@ -11,6 +11,8 @@ const STATES = new Map<string, Stage>([
 // The words Sagawa's inquiry page gives a waybill's state.
 const WORDS = new Map<string, Stage>([
   ['集荷', 'accepted'], ['輸送中', 'in_transit'], ['配達中', 'out_for_delivery'], ['保管中', 'in_transit'], ['配達完了', 'delivered'],
+  // The office's note of a request for another delivery day or time, in the history a tracking service relays.
+  ['日時変更受付', 'in_transit'],
 ]);
 
 /** The state's word, in brackets before its sentence: 【輸送中】. */

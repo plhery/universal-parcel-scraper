@@ -78,13 +78,17 @@ export function isLingdongArrivalForecast(wording: string): boolean {
 // "Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（…）".
 const GOFO_DELIVERY = /^(delivered by [a-z][a-z ]{1,40}?)(?:, pin: [^,]{1,20}, door no: [^.]{1,40})?\. if you have any questions, please contact gofo\b.*$/;
 
+// USPS's round with the hour or the window it expects to deliver in: "Out for Delivery, Expected Delivery by 9:00pm",
+// "Out for Delivery, Expected Delivery Between 9:00am and 1:00pm".
+const PROMISED_ROUND = /^(out for delivery, expected delivery )(?:by \d{1,2}:\d{2} ?[ap]m|between \d{1,2}:\d{2} ?[ap]m and \d{1,2}:\d{2} ?[ap]m)$/;
+
 // A wording the map lists whole, such as UPS's arrival at a facility, before the town an arrival names, and the airport
 // before the clearance agent's receipt, as an ellipsis.
 function mapped(wording: string): Stage | undefined {
   return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(FLIGHT_DAY, '$1…$2…').replace(FLIGHT_DATE, '$1…$2…$3')
     .replace(ENGLISH_FLIGHT_DAY, '$1…').replace(ENGLISH_FLIGHT_DATE, '$1…$2').replace(AIRPORT_ARRIVAL, '$1…$2')
     .replace(TOWN_ARRIVAL, '$1…').replace(FLIGHT_DEPARTED, '$1…').replace(AGENT_AIRPORT, '…$1').replace(BATCH, '…$1')
-    .replace(GOFO_DELIVERY, '$1.'));
+    .replace(GOFO_DELIVERY, '$1.').replace(PROMISED_ROUND, '$1…'));
 }
 
 // USPS's status followed by its sentence, which names the facility, the day and the time: "Arrived at USPS Facility -> Your

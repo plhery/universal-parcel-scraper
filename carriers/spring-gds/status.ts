@@ -179,6 +179,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // of the parcel: the depot's planning desk keeps it for its next round or a PostNL point. A depot's step that names no
   // problem, in transit, as PostNL's receipt after it.
   ["held by postnl's planning desk", 'in_transit'],
+  // Observation code J31, minutes before that desk holds the parcel: the same wait at the depot.
+  ['held at the sorting channel', 'in_transit'],
   // A new delivery day, the morning after PostNL received the parcel and before any round: a delay, not an attempt.
   ["sorry, delivery time has been updated. we're unable to deliver your parcel today", 'in_transit'],
   // Observation code A65: the delivery moved to another day, before its round.
