@@ -150,12 +150,13 @@ export const huahanUspsRow = (description: string): boolean => USPS_LABEL.test(d
 const CTT_NOTICE = 'pendiente de recepción en ctt express';
 /**
  * The delivering post's record of the sender's data, relayed before the hand-off with no place, at the minute the post
- * gives on its own clock: Canada Post's on Ottawa's and Poczta Polska's on Poland's, where Beijing's put them thirteen and
- * seven hours early.
+ * gives on its own clock: Canada Post's on Ottawa's, Poczta Polska's on Poland's and DAO's on Denmark's, where Beijing's put
+ * them thirteen and seven hours early.
  */
 const POST_NOTICES: Readonly<Record<string, string>> = {
   'electronic information submitted by shipper': 'America/Toronto',
   'electronic item data received': 'Europe/Warsaw',
+  'forsendelse er oprettet, afventer registrering': 'Europe/Copenhagen',
 };
 /**
  * Evri's rows on the line to Britain, relayed without their apostrophes, keep Britain's clock: its notice that it expects

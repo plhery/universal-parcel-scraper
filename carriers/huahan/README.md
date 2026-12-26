@@ -69,9 +69,9 @@ to the destination carrier's scans.
   CNE and JS Express relay CTT Express's statuses on, two hours after its instant all year, would
   put it an hour before the arrival in winter. DHL Paket's rows relayed before the hand-off, which
   name no place, are on Germany's clock: on the Chinese warehouse's they came seven hours before
-  DHL's own rows of the same steps. Canada Post's and Poczta Polska's records of the sender's data
-  (`Electronic information submitted by shipper`, `Electronic item data received`) are on Ottawa's
-  and Poland's. GOFO's label, relayed before the hand-off with no place, is on Los Angeles's: Beijing's put it
+  DHL's own rows of the same steps. Canada Post's, Poczta Polska's and DAO's records of the sender's data
+  (`Electronic information submitted by shipper`, `Electronic item data received`, `Forsendelse er
+  oprettet, afventer registrering`) are on Ottawa's, Poland's and Denmark's. GOFO's label, relayed before the hand-off with no place, is on Los Angeles's: Beijing's put it
   sixteen hours before GOFO's own row. USPS dates its notice of the sender's data by the day alone,
   which HuaHan relays at midnight: the row keeps the day.
 - HuaHan's system writes the start of the import clearance four hours after the flight's arrival, to the

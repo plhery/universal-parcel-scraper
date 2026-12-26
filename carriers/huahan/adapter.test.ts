@@ -435,8 +435,9 @@ describe('HuaHan guest tracking', () => {
   });
 
   it.each([['CA', 'Electronic information submitted by shipper', '-05:00', 'America/Toronto'],
-    ['PL', 'Electronic item data received', '+01:00', 'Europe/Warsaw']])(
-    "reads the %s post's record of the sender's data on the post's clock", (country, notice, offset, zone) => {
+    ['PL', 'Electronic item data received', '+01:00', 'Europe/Warsaw'],
+    ['DK', 'Forsendelse er oprettet, afventer registrering', '+01:00', 'Europe/Copenhagen']])(
+    "reads the %s last mile's record of the sender's data on its own clock", (country, notice, offset, zone) => {
       const relayed = fixture();
       Object.assign(relayed.data[0]!, { Status: 'Departed from origin facility', Local_Carrier: '', Local_Number: '', Country_code: country });
       relayed.data[0]!.Detail = [
