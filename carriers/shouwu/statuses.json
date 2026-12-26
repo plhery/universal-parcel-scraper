@@ -1976,6 +1976,7 @@
     {"wording": "<town>, Sorting Center Inbound, Your shipment has arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"},
     {"wording": "Parcel received at … Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "WanbExpress's sorting centre in China, named by its town, taking the parcel in after the line has collected it. Its pattern covers any town.", "template": "arrived_sorting_center"},
     {"wording": "Parcel processed at … Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same centre sorting the parcel. Its pattern covers any town.", "template": "processed_sorting_center"},
-    {"wording": "Parcel departure in … Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same centre sending the parcel on. Its pattern covers any town.", "template": "departed_sorting_center"}
+    {"wording": "Parcel departure in … Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same centre sending the parcel on. Its pattern covers any town.", "template": "departed_sorting_center"},
+    {"wording": "Shipment is in normal transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The line's word that nothing holds the parcel between two scans.", "template": "on_the_way"}
   ]
 }

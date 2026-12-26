@@ -1069,6 +1069,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // Lietuvos paštas' acceptance (ACCEPTED in its own map) as a provider relays it. The shared rules leave a
   // bare receipt unread, since it names no receiver.
   if (/^parcel received[.!]?$/i.test(value)) return 'accepted';
+  // A China Post parcel's order and its posting (UPU's EMA, which the shared rules read without the spaces), as Ship24
+  // relays them for a parcel AliExpress sends.
+  if (/^parcel registered[.!]?$/i.test(value)) return 'registered';
+  if (/^posting \/ collection[.!]?$/i.test(value)) return 'accepted';
   // China Post's domestic steps as aggregators relay them, with the cities in Latin script or in brackets: the mail flown
   // from one city to another, the mail or parcel passing through one, landed in one and bound for an office, and its
   // forecast to reach one.

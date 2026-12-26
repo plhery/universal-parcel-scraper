@@ -350,6 +350,12 @@ describe('shared provider result', () => {
     expect(classifyEvent('Objeto chegou ao ponto de entrega').stage).toBe('in_transit');
   });
 
+  it("reads the order and the posting of a China Post parcel, as Ship24 relays them", () => {
+    for (const [wording, stage] of [['Parcel registered', 'registered'], ['Posting / Collection', 'accepted'], ['Posting/collection', 'accepted']] as const) {
+      expect(classifyEvent(wording).stage, wording).toBe(stage);
+    }
+  });
+
   it("reads Sagawa's status column behind its arrows and GLS Italy's delivery booked for the next business day, relayed by a provider", () => {
     for (const [wording, stage] of [['↓集荷', 'accepted'], ['集荷', 'in_transit'], ['日時変更受付', 'in_transit'], ['配達完了', 'delivered'], ['↓輸送中', 'in_transit'], ['↓配達中', 'out_for_delivery'], ['⇒配達完了', 'delivered'],
       ['⇒輸送中', 'in_transit'], ['Delivery scheduled for first next business day.', 'in_transit']] as const) {
