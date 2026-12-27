@@ -6432,6 +6432,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "运输中": ["on_the_way","zh"],
     },
   },
+  "lianpaida": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "shipment not yet received or processed": ["awaiting_delivery_company","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
   "lianyu-international": {
     wordings: {
       "customs declaration completed": ["export_customs_cleared","en"],

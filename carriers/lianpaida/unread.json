@@ -1,0 +1,5 @@
+{
+  "[].data[].businessId": "Hualei's internal key of the order.",
+  "[].data[].businessStatusCode": "The order's state, which Hualei sets from rows it writes ahead of their time: only the rows are read.",
+  "[].data[].customer_code": "The sender's account with the line."
+}

@@ -692,6 +692,7 @@ import { statusMap as lingdong } from '../../carriers/lingdong/status.js';
 import { statusMap as linhan } from '../../carriers/linhan/status.js';
 import { statusMap as logixtrack } from '../../carriers/logixtrack/status.js';
 import { statusMap as liuchen } from '../../carriers/liuchen/status.js';
+import { statusMap as lianpaida } from '../../carriers/lianpaida/status.js';
 import { statusMap as lionParcel } from '../../carriers/lion-parcel/status.js';
 import { statusMap as logen } from '../../carriers/logen/status.js';
 import { statusMap as loggi } from '../../carriers/loggi/status.js';
@@ -2078,7 +2079,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'la-poste-burkina-faso': laPosteBurkinaFaso, 'la-poste-senegal': laPosteSenegal, 'laar-courier': laarCourier, labaih,
   'landmark-global': landmarkGlobal, 'last-one-mile-coop': lastOneMileCoop, 'latvijas-pasts': latvijasPasts, 'lbc-express': lbcExpress, 'leda-express': ledaExpress, 'lex-id': lexId, 'lex-my': lexMy, 'leopards-courier': leopardsCourier, lexship, liccardi, 'linear-logistics': linearLogistics,
   'lietuvos-pastas': lietuvosPastas, 'lightning-express': lightningExpress,
-  'lindao-express': lindaoExpress, 'line-clear': lineClear, lingdong, linhan, liuchen, logixtrack, 'lion-parcel': lionParcel, logen, loggi, logisimple, logistiq, logoix, 'loomis-express': loomisExpress,
+  lianpaida, 'lindao-express': lindaoExpress, 'line-clear': lineClear, lingdong, linhan, liuchen, logixtrack, 'lion-parcel': lionParcel, logen, loggi, logisimple, logistiq, logoix, 'loomis-express': loomisExpress,
   'lotte-global': lotteGlobal, 'lx-pantos': lxPantos, 'm-and-p': mAndP, 'm-one': mOne, 'madhur-courier': madhurCourier, 'magic-trans': magicTrans, 'magyar-posta': magyarPosta, mailamericas, 'mailplus-au': mailplusAu, mainfreight,
   'maersk-ecommerce': maerskEcommerce, 'makati-express': makatiExpress, makizto, maltapost, mandae, 'maritime-ontario': maritimeOntario, 'mark-express': markExpress, 'maruti-air': marutiAir, masspack, matkahuolto, 'mauritius-post': mauritiusPost, 'max-pakket': maxPakket, mayiyinfu,
   'mbe-es': mbeEs, 'mbe-hr': mbeHr, 'mbe-it': mbeIt, 'mds-collivery': mdsCollivery, meest, 'meihoo-pegasus': meihooPegasus, 'meso-global': mesoGlobal, 'messenger-cz': messengerCz, 'metropolitan-warehouse': metropolitanWarehouse, mhi, 'micro-express': microExpress,

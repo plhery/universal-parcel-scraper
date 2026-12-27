@@ -6,7 +6,7 @@
  */
 const TERMS: ReadonlyArray<readonly [RegExp, string]> = ([
   // Places a line serves.
-  ['欧美', 'Europe and US'], ['欧洲', 'Europe'], ['全球通', 'Global'], ['全球', 'Global'], ['美国', 'US'], ['英国', 'UK'],
+  ['欧美', 'Europe and US'], ['欧英', 'Europe and UK'], ['欧洲', 'Europe'], ['全球通', 'Global'], ['全球', 'Global'], ['美国', 'US'], ['英国', 'UK'],
   ['西班牙', 'Spain'], ['波兰', 'Poland'], ['墨西哥', 'Mexico'], ['荷兰', 'Netherlands'], ['澳加', 'Australia and Canada'],
   ['法国', 'France'], ['瑞士', 'Switzerland'], ['加拿大', 'Canada'], ['日本', 'Japan'], ['巴西', 'Brazil'], ['南美', 'South America'],
   ['香港', 'Hong Kong'], ['欧盟', 'EU'], ['小国家', 'Smaller Countries'],
@@ -20,6 +20,8 @@ const TERMS: ReadonlyArray<readonly [RegExp, string]> = ([
   ['鞋包', 'Shoes and Bags'], ['普货', 'General Goods'], ['双清', 'Double Clearance'],
   ['带电', 'Battery'], ['特敏', 'Sensitive'], ['敏感', 'Sensitive'], ['特货', 'Special Goods'], ['特惠', 'Saver'],
   ['鞋盒类', 'Shoe Boxes'], ['服装', 'Apparel'], ['标准', 'Standard'], ['包税', 'Duties Paid'], ['普', 'General'], ['特', 'Special'],
+  // A tenant's own name before its line.
+  ['联派达', 'Lianpaida'],
   // The platform's custom track product (轨迹定制), as a tenant names a line on it.
   ['轨迹定制版', 'Custom Tracking'], ['轨迹定制', 'Custom Tracking'],
 ] as const).map(([term, english]) => [new RegExp(term, 'gu'), english] as const)

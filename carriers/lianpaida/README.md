@@ -16,10 +16,13 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Notes
 
-- No Lianpaida parcel has been seen. The tenant answers an unknown number with the platform's own
-  no-row reply and bare echo page, which the shared reader reads unchanged; a found record is read
-  in the layout the platform's other tenants give. Its own wordings have not been seen, so the
-  shared wording rules stage the rows they read, and the rest keep no stage.
+- A record on the line to the Netherlands keeps Lianpaida's number as its tracking number and GOFO's
+  as the channel's transfer number, without a channel. The result hands the parcel to GOFO
+  Netherlands under that number when GOFO's own rule claims it whole.
+- The line writes the platform's order row a second time after the receiving point has the parcel.
+  It moves nothing, so the parcel keeps its stage.
+- The rows that name the day a flight is expected to leave or to land are forecasts and keep the
+  stage of the scan before them.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
@@ -27,15 +30,14 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Limitations
 
-- No number shape is known, so a delivery carrier's number in the record is not told from the
-  forwarder's own and no delivery carrier is named.
+- GOFO Netherlands is the only delivery carrier seen; another line's carrier is not named.
 - No delivery estimate or weight.
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so there is no rule and the corpus
-holds no sample. Detection never offers the carrier: parcels reach it by an explicit carrier or a
-universal provider's carrier name.
+Its numbers are `LPD` and eleven digits. No public page shows one, so the corpus holds a made-up
+one. The rule is low; recognition asks the tracker, which files the parcel when it knows it.
+17TRACK names the carrier `LPD`.
 
 ## Links
 

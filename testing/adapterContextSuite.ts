@@ -296,7 +296,6 @@ export const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'kle-express': ['TEST0000000001'],
   'kuaimei-logistics': ['TEST0000000001'],
   'kuaichuan-international': ['TEST0000000001'],
-  lianpaida: ['TEST0000000001'],
   'lingyun-supply-chain': ['TEST0000000001'],
   'linlong-logistics': ['TEST0000000001'],
   'ausen-international': ['TEST0000000001'],

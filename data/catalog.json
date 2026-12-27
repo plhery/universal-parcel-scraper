@@ -88834,7 +88834,8 @@
     "aliases": [
       "联派达",
       "佛山联派达国际供应链有限公司",
-      "佛山市联派达国际供应链有限公司"
+      "佛山市联派达国际供应链有限公司",
+      "LPD"
     ],
     "countries": [
       "CN"
@@ -88844,6 +88845,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "lianpaida",
+      "recognitionRank": 531,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://159.75.235.87:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -88859,7 +88861,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^LPD\\d{11}$",
+        "confidence": "low"
+      }
+    ]
   },
   "lianshuncheng": {
     "displayName": "Lianshuncheng International Freight",

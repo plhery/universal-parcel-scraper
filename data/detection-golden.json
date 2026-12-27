@@ -129729,6 +129729,17 @@
     ]
   },
   {
+    "input": "LPD99999999999",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "lianpaida"
+    ],
+    "asked": [
+      "lianpaida"
+    ]
+  },
+  {
     "input": "LPP8000000000053UA",
     "carrier": "unknown",
     "confidence": "low",

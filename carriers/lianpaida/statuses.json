@@ -1,4 +1,13 @@
 {
   "carrier": "lianpaida",
-  "entries": []
+  "entries": [
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The platform's order row: the shipment's data received. The line writes it once more after the receiving point has the parcel, which moves nothing.", "template": "shipment_info_received"},
+    {"wording": "Shipment not yet received or processed", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Written for the delivery carrier before the receiving point has the parcel: order data only.", "template": "awaiting_delivery_company"},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The forwarder's receiving point takes the parcel in, its first scan of it.", "template": "received_by_carrier"},
+    {"wording": "Package has been packed and delivered to airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The parcel, packed for the flight, is taken to the departure airport."},
+    {"wording": "Domestic customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "China's export clearance, before the flight."},
+    {"wording": "Cargo handed over to the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The airline takes the cargo at the departure airport."},
+    {"wording": "Estimated departure is …", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The day the booked flight is expected to leave, in any layout. A forecast: it keeps the stage of the scan before it."},
+    {"wording": "Estimated arrival date is …", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The day the booked flight is expected to land. A forecast: it keeps the stage of the scan before it."}
+  ]
 }
