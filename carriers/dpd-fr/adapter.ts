@@ -54,8 +54,11 @@ const DEFAULT_TIMEOUT_MS = 90_000;
 const DIRECT_TIMEOUT_MS = 20_000;
 /** Left to DPD's group service when the browser service does not get the page. */
 const GROUP_RESERVE_MS = 12_000;
-/** The browser service's time while Cloudflare refuses it: an open page takes less, and a refusal lasts as long as the time given. */
-const REFUSED_TIMEOUT_MS = 12_000;
+/**
+ * The browser service's time after a refusal: a page whose check has to be solved, twice at times, comes within fifteen
+ * seconds, and a refusal lasts as long as the time given.
+ */
+const REFUSED_TIMEOUT_MS = 25_000;
 /** The browser service keeps its own transport allowance on top of this budget. */
 const SOLVER_ALLOWANCE_MS = 15_000;
 const MAX_RESPONSE_BYTES = 2_000_000;

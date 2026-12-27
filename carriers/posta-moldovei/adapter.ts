@@ -14,8 +14,8 @@ export { normalizePostaMoldoveiNumber, parsePostaMoldovei } from './parser.js';
 
 const MAX_REPLY_BYTES = 1_000_000;
 const SETTLE_MS = 20_000;
-/** What the page's request gets while its check refuses the browser: an open page sends it within ten seconds of the start. */
-const REFUSED_SETTLE_MS = 10_000;
+/** What the page's request gets after a refusal: a page that passes its check sends it within thirteen seconds of the start. */
+const REFUSED_SETTLE_MS = 15_000;
 
 export function postaMoldoveiTrackingUrl(raw: string): string {
   return `https://posta.md/en/track-trace/mailing/${encodeURIComponent(normalizePostaMoldoveiNumber(raw))}`;

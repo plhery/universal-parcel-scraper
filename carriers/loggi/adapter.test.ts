@@ -270,7 +270,7 @@ describe('Loggi routing and transport', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => refusal());
     const tracker = new LoggiTracker({ trawl: new TrawlClient('https://trawl.invalid/loggi-refused', fetcher) });
     for (let lookup = 0; lookup < 5; lookup += 1) await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge', provider: 'Loggi' });
-    expect(fetcher.mock.calls.map(([, init]) => (JSON.parse(String(init?.body)) as { maxTimeout: number }).maxTimeout)).toEqual([30_000, 15_000, 15_000]);
+    expect(fetcher.mock.calls.map(([, init]) => (JSON.parse(String(init?.body)) as { maxTimeout: number }).maxTimeout)).toEqual([30_000, 20_000, 20_000]);
     const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + PAGE_REST_MS + 1);
     try {
       fetcher.mockResolvedValueOnce(new Response(JSON.stringify({ url: loggiTrackingUrl(NUMBER), html: html(), tier: 3, statusCode: 200 })));

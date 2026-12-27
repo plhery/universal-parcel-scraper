@@ -143,7 +143,7 @@ describe('Poșta Moldovei browser adapter', () => {
     const scrape = vi.fn().mockResolvedValue(response([]));
     const trawl = { scrape, endpoint: new URL('https://browser.example.test/posta-moldovei-refused') } as unknown as TrawlClient;
     for (let lookup = 0; lookup < 5; lookup += 1) await expect(new PostaMoldoveiTracker({ trawl }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
-    expect(scrape.mock.calls.map(([request]) => (request as { settleTimeout: number }).settleTimeout)).toEqual([20_000, 10_000, 10_000]);
+    expect(scrape.mock.calls.map(([request]) => (request as { settleTimeout: number }).settleTimeout)).toEqual([20_000, 15_000, 15_000]);
   });
 
   it('takes no other item\'s reply, and a page that sent no call failed its check', async () => {

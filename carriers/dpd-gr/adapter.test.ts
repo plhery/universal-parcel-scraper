@@ -53,6 +53,7 @@ describe('DPD Greece through MyDPD\'s tracker page', () => {
   it('reads the not-found page as not found and keeps refusals, empty answers, other waybills and partial replies apart', async () => {
     for (const [answer, kind] of [
       [page([{ status: 404, body: text('not-found.html') }]), 'not_found'],
+      [page([{ status: 404, body: JSON.stringify({ message: 'Shipment data is no longer available', reason: 'shipment-data-no-longer-available' }) }]), 'indeterminate'],
       [page([{ status: 404, body: '<html>Not Found</html>' }]), 'transport'],
       [page([{ status: 404, body: null, error: 'body was not read' }]), 'transport'],
       [page([{ status: 200, body: null, error: 'body was not read' }]), 'transport'],

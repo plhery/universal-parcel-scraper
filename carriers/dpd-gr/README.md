@@ -34,9 +34,9 @@ map, so the estimate, the Predict window, the masked signatory and an ACS hand-o
 waybill.
 
 For a waybill it does not hold, the endpoint answers HTTP 404 with the Speedy group's Bulgarian
-"Заявеният ресурс не съществува" page, which is not found. A shipment MyDPD no longer keeps gets the
-same page. Other 404s, a refused token's 406, blocked pages and malformed replies keep their own
-failure kinds.
+"Заявеният ресурс не съществува" page, which is not found. A shipment MyDPD no longer keeps gets a
+404 whose reason is `shipment-data-no-longer-available`, which is an expired history. Other 404s, a
+refused token's 406, blocked pages and malformed replies keep their own failure kinds.
 
 ## Numbers
 

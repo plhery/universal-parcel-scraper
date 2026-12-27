@@ -9,8 +9,8 @@ import { LOGGI_MAX_BYTES, loggiTrackingUrl, normalizeLoggiNumber, parseLoggi, PR
 export { loggiTrackingUrl, normalizeLoggiNumber, parseLoggi } from './parser.js';
 
 const SERVICE_MS = 30_000;
-/** What it gets while Cloudflare refuses it: an open page takes less nine times in ten, and a refusal lasts as long as the time given. */
-const REFUSED_SERVICE_MS = 15_000;
+/** What it gets after a refusal: a page whose check has to be solved takes about ten seconds, and a refusal lasts as long as the time given. */
+const REFUSED_SERVICE_MS = 20_000;
 
 export class LoggiTracker {
   constructor(private readonly options: { trawl?: TrawlClient | null; fetcher?: typeof fetch; recorder?: StepRecorder } = {}) {}

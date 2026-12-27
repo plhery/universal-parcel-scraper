@@ -1,5 +1,5 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { ChallengeError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { isRecord } from '../../core/types.js';
 import { parseMyDpdShipment } from '../dpd-ro/parser.js';
@@ -16,6 +16,8 @@ export function normalizeDpdGrNumber(raw: string): string {
 // The Bulgarian "the requested resource does not exist" page of the Speedy group's software, which
 // DPD Greece's MyDPD answers with HTTP 404 for a waybill it does not know, and for a path that does not exist.
 const MISSING_PAGE = /Заявеният ресурс не съществува/;
+// The endpoint's reply for a shipment it held and has since dropped from its records.
+const EXPIRED = /"reason"\s*:\s*"shipment-data-no-longer-available"/;
 // Cloudflare's interstitial. MyDPD's own pages load Cloudflare's passive script, so it does not mark a challenge.
 const CHALLENGE_PAGE = /<title>\s*Just a moment|_cf_chl_opt/i;
 
@@ -23,6 +25,7 @@ const CHALLENGE_PAGE = /<title>\s*Just a moment|_cf_chl_opt/i;
 export function parseDpdGrReply(status: number, body: string, number: string): CarrierResult {
   if (status === 404) {
     if (MISSING_PAGE.test(body)) throw new NotFoundError(PROVIDER);
+    if (EXPIRED.test(body.slice(0, 4_000))) throw new IndeterminateError(PROVIDER, 'DPD Greece no longer holds this shipment', { reason: 'history_expired' });
     throw new TransportError(PROVIDER, 'DPD Greece tracking endpoint is unavailable');
   }
   // A token the Turnstile check did not issue.

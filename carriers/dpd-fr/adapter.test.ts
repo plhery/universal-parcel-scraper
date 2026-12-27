@@ -981,8 +981,8 @@ describe('DPD France while Cloudflare refuses the browser service', () => {
       await expect(instance.track({ number: DEPOT_NUMBER }, { budgetMs: 40_000 })).resolves.toMatchObject({ status: 'delivered', summary_only: true });
     }
     expect(pages).toHaveLength(3);
-    expect(pages[0]).toBeGreaterThan(12_000);
-    expect(pages.slice(1)).toEqual([12_000, 12_000]);
+    expect(pages[0]).toBeGreaterThan(25_000);
+    expect(pages.slice(1)).toEqual([25_000, 25_000]);
     expect(steps.map((step) => [step.step, step.outcome])).toEqual(Array.from({ length: 4 }, () => [['trawl', 'challenge'], ['group', 'ok']]).flat());
     // Recognition reads the page alone: in the rest it confirms nothing and denies nothing.
     await expect(instance.recognizeWithBrowser!(DEPOT_NUMBER, { budgetMs: 30_000 })).rejects.toMatchObject({ kind: 'challenge' });
