@@ -458,6 +458,31 @@ describe('Austrian Post public tracking', () => {
       expect(austrianPostBranch({ data: { branch: null } }, KEY)).toBeNull();
     });
 
+    it('tells when the branch is open while the parcel waits there', async () => {
+      const span = (openinghour: unknown, closinghour: unknown, noon?: [string, string]) => ({ openinghour, closinghour,
+        middayclosures: noon ? { closinghour: noon[0], openinghour: noon[1] } : null });
+      const at = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+      const special = (day: string, hours: object) => ({ exceptiondate: `${day}T00:00:00`, ...hours });
+      const open = { isactive: true, standardstorehours: [{ dayofweek: 'Montag', ...span('08:00:00', '17:30:00', ['12:00:00', '14:00:00']) },
+        { dayofweek: 'Dienstag', ...span('00:00:00', '00:00:00') }, { dayofweek: 'Mittwoch', ...span('18:00:00', '08:00:00') }],
+      storehourexceptions: [special(at(-20), span('', '')), special(at(3), span('08:00:00', '12:00:00'))] };
+      const read = async (more: object, summary = 'EB') => (await new AustrianPostTracker({
+        fetcher: answers(waiting(summary), { data: { branch: { ...branch.data.branch, ...more } } }) }).fetch(NUMBER));
+      expect((await read(open)).pickup_hours).toMatchObject({ time_zone: 'Europe/Vienna', days: { [at(3)]: [['08:00', '12:00']] },
+        week: [[['08:00', '12:00'], ['14:00', '17:30']], [['00:00', '24:00']], null, [], [], [], []] });
+      expect((await read({ ...open, storehourexceptions: null })).pickup_hours).not.toHaveProperty('days');
+      expect(await read(open, 'ZU')).not.toHaveProperty('pickup_hours');
+      const night = { storehourexceptions: [special(at(3), span('00:00:00', '00:00:00'))] };
+      expect((await read({ ...open, ...night })).pickup_hours).toMatchObject({ days: { [at(3)]: [['00:00', '24:00']] } });
+      // A coming day that can't be read, or may be one it stays shut, a closed branch and a week without hours tell nothing.
+      for (const more of [{ storehourexceptions: [special(at(3), span(null, null))] }, { ...night, standardstorehours: open.standardstorehours.slice(0, 1) }, { isactive: false }, { standardstorehours: [] },
+        { standardstorehours: [{ dayofweek: 'Feiertag', ...span('08:00:00', '12:00:00') }] }]) {
+        const result = await read({ ...open, ...more });
+        expect(result).toMatchObject({ pickup_point: 'Filiale 0000 und bank99\nBeispielgasse 2a\n0000 Beispielort' });
+        expect(result).not.toHaveProperty('pickup_hours');
+      }
+    });
+
     it('is not asked for a parcel delivered on another round after it waited there', async () => {
       const payload = waiting('ZU');
       payload.data.einzelsendung.sendungsEvents.splice(2, 0,

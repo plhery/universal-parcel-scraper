@@ -34,7 +34,10 @@ the adapter asks in German.
 A parcel that waits at a branch, a partner or a pickup station names it by a key
 (`branchkey`). A second keyless read, of the directory the website's redirection
 form uses (`branchservice/core/graphql`), gives that branch's name and address
-as the pickup point; the history stands without it. The reply's own
+as the pickup point; the history stands without it. While the parcel waits, `pickup_hours` are the
+branch's week and the days it names by date, as around Christmas. A weekday left out is closed, as in
+the directory's own line (`Mo-Fr 8:00-18:00`), and midnight to midnight is the whole day. A date
+written so at a branch that closes every night leaves no hours, since it may be shut that day. The reply's own
 `pickupInformation`, with the code and the last day, stays empty without an
 account.
 

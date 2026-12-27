@@ -41,7 +41,8 @@
     "provider_code",
     "canonical_tracking_number",
     "destination_country",
-    "pickup_point"
+    "pickup_point",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.post.at/v2/tnt/en/item-details?snr={trackingNumber}",
@@ -66,7 +67,8 @@
       "eta_window",
       "weight",
       "dimensions",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -78,7 +80,8 @@
       "dimensions",
       "delivered_at",
       "provider_code",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "opening_hours"
     ],
     "discarded": [],
     "unavailable": [

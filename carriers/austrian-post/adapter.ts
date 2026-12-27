@@ -5,6 +5,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
@@ -124,13 +125,55 @@ export function normalizeAustrianPostNumber(raw: string): string {
   return number;
 }
 
-/** A branch of the directory: its name, then its street and its town. */
-export function austrianPostBranch(payload: unknown, key: string): string | null {
+const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+/** The fields of a day's opening: from the first hour to the last, less the break at noon. */
+const OPENING = 'openinghour closinghour middayclosures { openinghour closinghour }';
+
+/** A day's openings. `middayclosures` holds the break: it begins at its `closinghour` and ends at its `openinghour`. */
+function openings(day: Record<string, unknown>): DayHours | null {
+  const [from, until] = [day.openinghour, day.closinghour];
+  // The directory's own line calls midnight to midnight "0:00-24:00".
+  if (from === '00:00:00' && until === '00:00:00' && day.middayclosures == null) return dayHours([['00:00', '24:00']]);
+  if (day.middayclosures == null) return dayHours([[from, until]]);
+  return isRecord(day.middayclosures) ? dayHours([[from, day.middayclosures.closinghour], [day.middayclosures.openinghour, until]]) : null;
+}
+
+const wholeDay = (day: DayHours | null): boolean => day?.join() === '00:00,24:00';
+
+/**
+ * When a branch is open: its week, whose missing days are closed as in the directory's own line ("Mo-Fr 8:00-18:00"),
+ * and the days it names by date. One of those that can't be read leaves no hours, since the week is wrong on it. Neither
+ * does midnight to midnight at a branch that closes every night: it may be the day it stays shut.
+ */
+function branchHours(branch: Record<string, unknown>, now: number): PickupHours | null {
+  const [standard, exceptions] = [branch.standardstorehours, branch.storehourexceptions ?? []];
+  if (branch.isactive !== true || !Array.isArray(standard) || !standard.length || !Array.isArray(exceptions)) return null;
+  const rows = standard.filter(isRecord);
+  if (rows.some(({ dayofweek }) => !WEEKDAYS.includes(String(dayofweek)))) return null;
+  const week = WEEKDAYS.map((name) => {
+    const [day, ...more] = rows.filter(({ dayofweek }) => dayofweek === name);
+    return more.length ? null : day ? openings(day) : [];
+  });
+  const yesterday = new Date(now - 86_400_000).toISOString().slice(0, 10);
+  const days: Record<string, DayHours> = {};
+  for (const exception of exceptions) {
+    const date = isRecord(exception) ? clean(exception.exceptiondate, 40).slice(0, 10) : '';
+    if (date && date < yesterday) continue;
+    const hours = isRecord(exception) && date && !days[date] ? openings(exception) : null;
+    if (!hours || (wholeDay(hours) && !week.some(wholeDay))) return null;
+    days[date] = hours;
+  }
+  return week.some((day) => day?.length) ? pickupHours({ time_zone: ZONE, read_at: new Date(now).toISOString(), week, days }) : null;
+}
+
+/** A branch of the directory: its name, then its street and its town, and when it is open. */
+export function austrianPostBranch(payload: unknown, key: string, now = Date.now()): { point: string; hours: PickupHours | null } | null {
   const branch = isRecord(payload) && isRecord(payload.data) && isRecord(payload.data.branch) ? payload.data.branch : null;
   if (!branch || clean(branch.branchkey, 32) !== key) return null;
   const address = isRecord(branch.address) ? branch.address : {};
   const join = (...parts: unknown[]) => parts.map((part) => clean(part, 120)).filter(Boolean).join(' ');
-  return [clean(branch.longname, 160), join(address.streetname, address.streetnumber), join(address.postalcode, address.city)].filter(Boolean).join('\n') || null;
+  const point = [clean(branch.longname, 160), join(address.streetname, address.streetnumber), join(address.postalcode, address.city)].filter(Boolean).join('\n');
+  return point ? { point, hours: branchHours(branch, now) } : null;
 }
 
 export function parseAustrianPostResponse(payload: unknown, rawNumber: string): CarrierResult {
@@ -277,8 +320,9 @@ export class AustrianPostTracker {
       context.signal?.throwIfAborted();
       const payload = parseJsonBytes(bytes, PROVIDER);
       const result = parseAustrianPostResponse(payload, number);
-      const point = await this.pickupPoint(payload, result, deadline - performance.now(), context);
-      return point ? { ...result, pickup_point: point } : result;
+      const branch = await this.pickupBranch(payload, result, deadline - performance.now(), context);
+      return branch ? { ...result, pickup_point: branch.point,
+        ...(branch.hours && result.current_stage === 'ready_for_pickup' ? { pickup_hours: branch.hours } : {}) } : result;
     } catch (error) {
       if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) throw new TransportError(PROVIDER, 'Austrian Post tracking endpoint is unavailable', { cause: error });
       const wait = error instanceof UpstreamHttpError ? quotaWaitMs(error) : undefined;
@@ -289,9 +333,10 @@ export class AustrianPostTracker {
 
   /**
    * The branch, partner or pickup station a parcel waits at or was collected from: the reply gives its key, and the
-   * website's directory its name and address. The history stands without it.
+   * website's directory its name, address and hours. The history stands without it.
    */
-  private async pickupPoint(payload: unknown, result: CarrierResult, leftMs: number, context: TrackingContext): Promise<string | null> {
+  private async pickupBranch(payload: unknown, result: CarrierResult, leftMs: number,
+    context: TrackingContext): Promise<ReturnType<typeof austrianPostBranch>> {
     const parcel = isRecord(payload) && isRecord(payload.data) && isRecord(payload.data.einzelsendung) ? payload.data.einzelsendung : {};
     const key = clean(parcel.branchkey, 32);
     const waited = result.current_stage === 'ready_for_pickup'
@@ -300,7 +345,7 @@ export class AustrianPostTracker {
     try {
       const { bytes } = await fetchBounded(BRANCHES, {
         method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
-        body: JSON.stringify({ query: `query { branch(branchKey: "${key}") { branchkey longname address { streetname streetnumber postalcode city } } }` }),
+        body: JSON.stringify({ query: `query { branch(branchKey: "${key}") { branchkey longname address { streetname streetnumber postalcode city } isactive standardstorehours { dayofweek ${OPENING} } storehourexceptions { exceptiondate ${OPENING} } } }` }),
       }, {
         provider: PROVIDER, maxBytes: 100_000, timeoutMs: Math.min(BRANCH_TIMEOUT_MS, Math.floor(leftMs)),
         fetcher: (input, init) => (this.options.fetcher ?? fetch)(input, {
