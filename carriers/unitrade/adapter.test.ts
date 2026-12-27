@@ -86,6 +86,14 @@ describe('Unitrade replies', () => {
     expect(result.events!.map((event) => event.local_time)).toEqual(['2026-03-04T11:00:00', '2026-03-03T10:10:00', '2026-03-01T08:15:00']);
   });
 
+  it('keeps an event type the page does not name without words, and leads with the step before it', () => {
+    const result = parseUnitrade(withCard({ trackEvents: [
+      { type: 150, moment: '2026-03-04T09:30:00Z' }, { type: 151, moment: '2026-03-04T13:20:00Z' },
+    ] }), OWN);
+    expect(result).toMatchObject({ current_stage: 'in_transit', provider_code: '150', last_status_text: 'Sent to customs: export', last_update: '2026-03-04T13:20:00.000Z' });
+    expect(result.events![0]).toEqual({ time: '2026-03-04T13:20:00.000Z', provider_code: '151', stage: 'in_transit', stage_source: 'carrier_map' });
+  });
+
   it('reads another card as inconclusive and refuses replies it cannot read', () => {
     expect(() => parseUnitrade(fixture('found'), 'ZZZ0000002ZZ')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseUnitrade([], OWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
@@ -97,7 +105,7 @@ describe('Unitrade replies', () => {
 
   it('stages every event type of the page’s script through its status map', () => {
     for (const entry of statuses.entries) {
-      expect(statusMapAnswer({ carrier: 'unitrade', providerCode: entry.code, description: entry.wording }), entry.code)
+      expect(statusMapAnswer({ carrier: 'unitrade', providerCode: entry.code, description: entry.wording ?? 'Tracking update' }), entry.code)
         .toMatchObject({ stage: entry.stage });
     }
   });

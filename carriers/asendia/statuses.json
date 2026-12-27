@@ -1200,6 +1200,16 @@
       "template": "departed_facility"
     },
     {
+      "code": "NT",
+      "wording": "In Transit to Next Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "USPS's step between two facilities, by its day alone when it has no hour.",
+      "template": "to_next_facility"
+    },
+    {
       "code": "1.2",
       "wording": "Manifest to Asendia created",
       "language": "en",

@@ -31,7 +31,8 @@ a found reply, so the parser has been checked against synthetic replies only.
 ## Notes
 
 - Events are numbered types. Each is worded as the page words its step, or by the type's name in
-  the script where the page has no step for it, and staged by `statuses.json`.
+  the script where the page has no step for it, and staged by `statuses.json`. A type the script does
+  not name is kept without words and never leads, as the page leaves it out.
 - The page shows an "almost" event as the step it precedes and leaves that step's own event out; the
   adapter does the same.
 - The page dates its first step, awaiting shipment to the warehouse, by the card's creation; the

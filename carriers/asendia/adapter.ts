@@ -227,10 +227,17 @@ interface ParsedEvent {
   event: CarrierEvent;
   classified: ClassifiedAsendiaStatus | null;
   timestamp: number;
+  /** The time as A1 labels it. */
+  label: number;
+  /** Whether USPS relayed it. */
+  usps: boolean;
   sourceIndex: number;
   /** The recipient's address, on a delivery. */
   address: string;
 }
+
+/** USPS's code for "In Transit to Next Facility", which it adds for a day without a scan. */
+const USPS_BETWEEN_SCANS = 'NT';
 
 /**
  * The clock of one event, as A1 labels it, unless DAI Post or USPS relayed it:
@@ -238,11 +245,12 @@ interface ParsedEvent {
  * time, labelled UTC. DAI Post's are read as its adapter reads them, in the
  * scan country's zone or kept local, and USPS's on the clock of the state they
  * name, or kept local. USPS's label rows are Asendia's own data, on UTC, or
- * the notice of one, which USPS dates by its day alone and A1 as that day's midnight.
+ * the notice of one, which USPS dates by its day alone and A1 as that day's
+ * midnight, as USPS's daily step between two facilities.
  */
 function eventClock(raw: JsonObject, labelled: ParsedTime, source: string, code: string, registered: boolean): (Pick<CarrierEvent, 'time'> & { local_time?: string }) | null {
   const feed = comparableText(source);
-  if (feed === USPS_SOURCE && registered && labelled.iso.endsWith('T00:00:00Z')) return { local_time: labelled.iso.slice(0, 10) };
+  if (feed === USPS_SOURCE && (registered || code === USPS_BETWEEN_SCANS) && labelled.iso.endsWith('T00:00:00Z')) return { local_time: labelled.iso.slice(0, 10) };
   if (!(feed === DAI_SOURCE || (feed === USPS_SOURCE && !registered)) || !labelled.iso.endsWith('Z')) return { time: labelled.iso };
   const details = record(raw.eventLocationDetails);
   const country = clean(details.countryIso2, 2).toUpperCase();
@@ -275,13 +283,16 @@ function parseEvents(details: JsonObject[]): ParsedEvent[] {
     const identity = JSON.stringify([clock.time ?? clock.local_time, code, description, location]);
     if (seen.has(identity)) return;
     seen.add(identity);
+    const usps = comparableText(source) === USPS_SOURCE;
     parsed.push({
       sourceIndex,
+      label: labelled.timestamp,
+      usps,
       classified,
       address: classified?.stage === 'delivered' ? deliveryAddress(raw.eventLocationDetails) : '',
       // Events sort on their instants, and on A1's labels, as A1 orders them,
       // where a relayed clock stays local or is DAI Post's.
-      timestamp: comparableText(source) === USPS_SOURCE && clock.time ? Date.parse(clock.time) : labelled.timestamp,
+      timestamp: usps && clock.time ? Date.parse(clock.time) : labelled.timestamp,
       event: {
         ...clock,
         location,
@@ -292,6 +303,11 @@ function parseEvents(details: JsonObject[]): ParsedEvent[] {
       },
     });
   });
+  // A USPS scan without an instant is no older than the one A1 lists under it, whose clock may be hours behind UTC.
+  for (let index = parsed.length - 2; index >= 0; index--) {
+    const scan = parsed[index]!, below = parsed[index + 1]!;
+    if (scan.usps && below.usps && !scan.event.time && below.label <= scan.label) scan.timestamp = Math.max(scan.timestamp, below.timestamp);
+  }
   // A1 lists the newest event first; keep that order for equal instants.
   parsed.sort((left, right) => right.timestamp - left.timestamp || left.sourceIndex - right.sourceIndex);
   return parsed.slice(0, MAX_EVENTS_TO_RETURN);

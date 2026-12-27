@@ -7,6 +7,7 @@
     {"code": "101", "wording": "Arrived at the first mile warehouse", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Unitrade's warehouse in China has the parcel."},
     {"code": "149", "wording": "Sent to customs: export", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as the step of code 150."},
     {"code": "150", "wording": "Sent to customs: export", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "On the way from the first-mile warehouse to export customs in China."},
+    {"code": "151", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "An event type the script does not name and the page does not show: after the first-mile warehouse sent the parcel to export customs, before it is received there."},
     {"code": "199", "wording": "Received at customs: export", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as the step of code 201."},
     {"code": "201", "wording": "Received at customs: export", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "Export clearance in China; the page colours the card as customs."},
     {"code": "203", "wording": "On the way to Moscow", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page adds this line under export clearance when the event is present."},

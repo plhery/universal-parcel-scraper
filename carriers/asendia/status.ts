@@ -205,6 +205,7 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   'arrived at usps regional facility': IN_TRANSIT,
   'processed through usps regional facility': IN_TRANSIT,
   'departed post office': IN_TRANSIT,
+  'in transit to next facility': IN_TRANSIT,
   'received in destination province': IN_TRANSIT,
   'item received by carrier': IN_TRANSIT,
 };

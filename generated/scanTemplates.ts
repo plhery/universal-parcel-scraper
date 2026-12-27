@@ -963,6 +963,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "departed post office": ["departed_facility","en"],
       "departed usps regional facility": ["departed_facility","en"],
       "dispatched by asendia": ["departed_facility","en"],
+      "in transit to next facility": ["to_next_facility","en"],
       "item received by carrier": ["handed_to_local_carrier","en"],
       "label creation": ["label_created","en"],
       "manifest received": ["shipment_info_received","en"],

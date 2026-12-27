@@ -117,7 +117,8 @@ export function parseUnitrade(payload: unknown, raw: string): CarrierResult {
     .sort((a, b) => (sortKey(a.event) < sortKey(b.event) ? 1 : sortKey(a.event) > sortKey(b.event) ? -1 : b.index - a.index))
     .map(({ event }) => event);
   const final = ordered.find((event) => event.stage === 'delivered' || event.provider_code === String(CANCELLED));
-  const lead = final ?? ordered.find((event) => event.stage) ?? ordered[0]!;
+  // A type the page has no words for leaves the headline to the step before it, as the page does.
+  const lead = final ?? ordered.find((event) => event.stage && event.description) ?? ordered.find((event) => event.stage) ?? ordered[0]!;
   const stage = lead.stage as Stage | undefined;
   const latest = ordered[0]!;
   return {

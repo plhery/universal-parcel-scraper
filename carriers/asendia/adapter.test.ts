@@ -289,6 +289,26 @@ describe('Asendia A1 reply projection', () => {
     ]);
   });
 
+  it("keeps the day of USPS's step between two facilities, after the evening scan before it", () => {
+    const payload = delivered('a1-usps-leg.json') as { trackingBrandedDetail: Record<string, unknown>[] };
+    const chicago = { countryIso2: 'US', city: 'CHICAGO', province: 'IL', postalCode: '60607' };
+    const usps = (eventCode: string, eventDescription: string, eventOn: string, eventLocationDetails: unknown = {}) =>
+      ({ eventCode, eventDescription, eventOn, eventLocationDetails, eventSource: 'USPS TrackV2 API' });
+    payload.trackingBrandedDetail = [
+      usps('U1', 'Arrived at USPS Regional Facility', '2026-04-06T11:58:00+00:00', chicago),
+      usps('NT', 'In Transit to Next Facility', '2026-04-05T00:00:00+00:00'),
+      usps('A1', 'Arrived at USPS Regional Facility', '2026-04-04T20:04:00+00:00', chicago),
+    ];
+    expect(parseAsendiaA1TrackingResponse(payload, 'AHOY1X39DP45').events?.map((event) => [event.provider_code, event.time ?? `local ${String(event.local_time)}`])).toEqual([
+      ['U1', '2026-04-06T11:58:00-05:00'],
+      ['NT', 'local 2026-04-05'],
+      ['A1', '2026-04-04T20:04:00-05:00'],
+    ]);
+    // One with an hour keeps it.
+    payload.trackingBrandedDetail[1]!.eventOn = '2026-04-05T09:15:00+00:00';
+    expect(parseAsendiaA1TrackingResponse(payload, 'AHOY1X39DP45').events?.[1]).toMatchObject({ local_time: '2026-04-05T09:15:00' });
+  });
+
   it("reads DAI Post's relayed clocks as the scan's local time and Asendia's own as labelled", () => {
     const result = parseAsendiaA1TrackingResponse(delivered('a1-dai-leg.json'), 'SYNTHETICORDER000002');
     expect(result).toMatchObject({
@@ -364,6 +384,7 @@ describe('Asendia A1 status vocabulary', () => {
     ['USPS TrackV2 API', 'SF', 'Departed Post Office', 'in_transit', 'in_transit'],
     ['USPS TrackV2 API', '10', 'Arrived at USPS Regional Origin Facility', 'in_transit', 'in_transit'],
     ['USPS TrackV2 API', 'T1', 'Departed USPS Regional Facility', 'in_transit', 'in_transit'],
+    ['USPS TrackV2 API', 'NT', 'In Transit to Next Facility', 'in_transit', 'in_transit'],
     ['DAI API', 'FD21', 'Your parcel is ready for pick up.', 'out_for_delivery', 'ready_for_pickup'],
     ['DAI API', 'FP05', 'It\u2019s happening, your parcel will be delivered today. Get ready!', 'out_for_delivery', 'out_for_delivery'],
     ['FullTrack API', 'PICKUPREAD', 'Available at pick-up point', 'out_for_delivery', 'ready_for_pickup'],
