@@ -8977,6 +8977,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "leave processing center": ["departed_facility","en"],
       "loaded on vehicle": ["loaded_on_vehicle","en"],
       "package depart carrier's domestic warehouse.": ["departed_facility","en"],
+      "package departed from the warehouse": ["departed_facility","en"],
+      "package handed over to airline": ["handed_to_airline","en"],
       "package received & scanned at carrier's domestic warehouse.": ["arrived_facility","en"],
       "processing at designated facility": ["processing_at_facility","en"],
       "processing at origin facility": ["processing_at_facility","en"],
