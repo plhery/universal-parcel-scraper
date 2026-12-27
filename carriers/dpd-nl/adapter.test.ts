@@ -99,7 +99,8 @@ describe('DPD Netherlands guest tracking', () => {
       receiver: { name: 'Jane Example', address: { streetName: 'Example Street', houseNumber: '1', zipCode: '0000', city: 'Example Town', country: 'NL' } },
       parcelEvents: [{ date: '2026-01-07', time: '10:12:00', city: 'Example Town', country: 'NL', pudoId: 'NL00001', pudoType: 100,
         eventType: 'ZZZ', translation: 'Your parcel is ready for collection' }] }));
-    const shops = vi.spyOn(sharedDpdAppService({ fetcher }), 'parcelShop').mockResolvedValue({ name: 'Kiosk Example', address: 'EXAMPLE STREET 2\n0000 EXAMPLE TOWN' });
+    const shops = vi.spyOn(sharedDpdAppService({ fetcher }), 'parcelShop').mockResolvedValue({ name: 'Kiosk Example', address: 'EXAMPLE STREET 2\n0000 EXAMPLE TOWN',
+      hours: { time_zone: 'Europe/Amsterdam', read_at: '2026-01-07T12:00:00Z', days: { '2026-01-08': [] } } });
     const result = await dpdNl(fetcher).track({ number: NUMBER, postcode: '0000' }, { budgetMs: 15_000 });
     expect(shops).toHaveBeenCalledWith('NL00001', expect.anything());
     return result;
@@ -107,7 +108,7 @@ describe('DPD Netherlands guest tracking', () => {
 
   it('names the shop a parcel waits at from its own record, and the country of the delivery address', async () => {
     expect(await waiting()).toMatchObject({ current_stage: 'ready_for_pickup', destination_country: 'NL',
-      pickup_point: 'Kiosk Example\nEXAMPLE STREET 2\n0000 EXAMPLE TOWN' });
+      pickup_point: 'Kiosk Example\nEXAMPLE STREET 2\n0000 EXAMPLE TOWN', pickup_hours: { time_zone: 'Europe/Amsterdam', days: { '2026-01-08': [] } } });
   });
 
   it('returns every declared capability across the fixtures', async () => {

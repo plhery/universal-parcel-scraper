@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { dpdShipmentParcel, isValidDpdParcelNumber } from '../../core/detection/dpd.js';
+import type { PickupHours } from '../../core/result/pickupHours.js';
 import type { StepRecord, StepRecorder } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -1589,7 +1590,7 @@ describe('DPDTracker steps', () => {
 
 describe('DPD pickup shop address', () => {
   /** A tracker whose shop records answer `shop`; its timeout leaves room for the lookup. */
-  function shopTracker(shop: (id: string, options: { signal: AbortSignal; timeoutMs: number }) => Promise<typeof SHOP | undefined>, timeoutMs = 10_000) {
+  function shopTracker(shop: (id: string, options: { signal: AbortSignal; timeoutMs: number }) => Promise<typeof SHOP & { hours?: PickupHours } | undefined>, timeoutMs = 10_000) {
     const parcelShop = vi.fn(shop);
     return { parcelShop, tracker: new DPDTracker({ timeoutMs, trawl: null, shops: { parcelShop } }) };
   }
@@ -1616,6 +1617,15 @@ describe('DPD pickup shop address', () => {
     await expect(shopTracker(async () => SHOP).tracker.fetch(TRACKING_NUMBER, '8000')).resolves.toMatchObject({
       pickup_point: 'Pickup parcelshop Zürich Wiedikon\nEXAMPLE STREET 1\n0000 EXAMPLE TOWN',
     });
+  });
+
+  it("tells the shop's hours from the same record", async () => {
+    const hours: PickupHours = { time_zone: 'Europe/Zurich', read_at: '2026-07-24T12:00:00Z', week: [[['09:00', '18:30']], null, null, null, null, null, []] };
+    mockGuestApi(Response.json(awaitingShop()));
+    await expect(shopTracker(async () => ({ ...SHOP, hours })).tracker.fetch(TRACKING_NUMBER, '8000')).resolves.toMatchObject({ pickup_hours: hours });
+    // Hours beside no point say nothing.
+    mockGuestApi(Response.json(awaitingShop()));
+    expect(await shopTracker(async () => ({ ...SHOP, name: '', hours })).tracker.fetch(TRACKING_NUMBER, '8000')).not.toHaveProperty('pickup_hours');
   });
 
   it('keeps the result as it was without the shop record', async () => {

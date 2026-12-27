@@ -40,7 +40,7 @@ Netherlands' business unit.
   parcel app's [identity policy](../dpd/app.ts) lets it take over the row stored from that
   milestone.
 - A verified scan names the shop a parcel waits at by its id alone. The German DPD app's service
-  gives that shop's name and address, as for [DPD Switzerland](../dpd/README.md#notes). The
+  gives that shop's name, address and hours, as for [DPD Switzerland](../dpd/README.md#notes). The
   delivery address's country is the destination, and without it the country of the depot that
   delivers, as DPD's current status names it.
 - A clock DPD names no zone for is read in Dutch time.

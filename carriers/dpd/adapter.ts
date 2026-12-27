@@ -911,7 +911,7 @@ export interface DPDTrackerOptions {
   userAgent?: string;
   /** A further German tier, ahead of the guest tier when no postcode is given. */
   app?: DPDAppTier;
-  /** Finds the address of the Pickup shop a parcel waits at, by its PUDO id. */
+  /** Finds the address and hours of the Pickup shop a parcel waits at, by its PUDO id. */
   shops?: DPDParcelShops;
   /**
    * Tracks a parcel the German tiers place in another country, from that country's code, with the
@@ -1246,11 +1246,12 @@ export class DPDTracker {
     const result = parseDPDTrackingApi(payload, trackingNumber, postcodeVerified, this.unit.zone);
     const shopId = this.shops && result.current_stage === 'ready_for_pickup' ? pickupShopId(payload) : '';
     if (shopId) {
-      // The reply names the shop, if at all, without its address: the shop's own
-      // record adds it. Without the record the result stays as it was.
+      // The reply names the shop, if at all, without its address and hours: the shop's own
+      // record adds them. Without the record the result stays as it was.
       const shop = await this.pickupShop(shopId, lookup);
       const name = result.pickup_point || shop?.name.slice(0, 200);
       if (shop && name) result.pickup_point = `${name}\n${shop.address}`;
+      if (shop?.hours && result.pickup_point) result.pickup_hours = shop.hours;
     }
     // The guest service can answer for another business unit. A selected
     // German adapter must not project explicit evidence for another country.

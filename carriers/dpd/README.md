@@ -137,7 +137,7 @@ signal.
   scan came after it, as after the sender's drop-off at a shop. The German DPD
   app's `getParcelShopByID` ([shared service](../dpd-de/service.ts)) answers
   for Swiss shops too, and its record must name the same id. It gives the
-  street and town in capitals. The reply's own shop name wins over the
+  street and town in capitals, and the shop's hours (`pickup_hours`). The reply's own shop name wins over the
   record's. A delivered parcel has none, collected there or not. The PIN of the parcel's pickup pass
   (`pickupPassParcelShop`) is the pickup code while it waits.
 - That service needs an anonymous session, which takes tens of seconds to
