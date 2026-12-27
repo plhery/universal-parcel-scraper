@@ -37,7 +37,8 @@
     "location",
     "eta",
     "pickup_point",
-    "delivered_at"
+    "delivered_at",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://trace.dpd.fr/fr/trace/{trackingNumber}",
@@ -74,7 +75,8 @@
       "eta",
       "weight",
       "pickup_point",
-      "delivered_at"
+      "delivered_at",
+      "opening_hours"
     ],
     "discarded": [
       "recipient_name",

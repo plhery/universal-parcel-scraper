@@ -17,6 +17,7 @@ import { workingDayAfter } from '../../core/time/workingDays.js';
 import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/transport/index.js';
 import { challengeWhenBlocked } from '../../core/transport/trawl.js';
 import { DPDTracker } from '../dpd/adapter.js';
+import { PickupLocator } from '../la-poste/locator.js';
 import { dpdFranceGroupState } from './group.js';
 import { isDeliveryStatusCell } from './identity.js';
 import { DPD_FRANCE_LANGUAGES, dpdFranceWorded, dpdFranceWording } from './language.js';
@@ -530,6 +531,8 @@ export const adapter: AdapterFactory = (environment) => {
   const group = new DPDTracker({ country: 'BE', fetcher: environment.fetcher, userAgent: environment.userAgent });
   const options = { fetcher: environment.fetcher, trawl: environment.trawl, recorder: environment.recorder };
   const tracker = new DPDFranceTracker({ ...options, group: (number, context) => group.guest(number, context) });
+  // The Pickup network's points, whose hours La Poste's locator tells.
+  const locator = new PickupLocator(environment.fetcher, environment.userAgent);
   // Only the page's own rows confirm a number.
   const pages = new DPDFranceTracker(options);
   return {
@@ -537,9 +540,11 @@ export const adapter: AdapterFactory = (environment) => {
     // The browser service's native scrape API, or a direct HTML GET without one, then DPD's group service.
     steps: ['direct', 'retry', 'trawl', 'group'],
     // Read on the French page, which the map reads; each row is worded for an English reader from DPD France's own sentences (`dpdFranceWorded`).
-    track: async (input, context) => {
+    track: async (input, context = {}) => {
       const language = readerLanguage(input, DPD_FRANCE_LANGUAGES);
-      return dpdFranceWorded(await tracker.fetch(input.number, context, { aliases: true, english: language === 'en' }), language);
+      const deadline = performance.now() + (context.budgetMs ?? tracker.budgetMs);
+      const result = await tracker.fetch(input.number, context, { aliases: true, english: language === 'en' });
+      return dpdFranceWorded(await locator.withHours(result, { leftMs: deadline - performance.now(), signal: context.signal }), language);
     },
     // DPD's group service, which no challenge guards, names DPD France as the unit that sent a
     // parcel, or places another unit's parcel at a French delivery depot. It holds the ex-Exapaq

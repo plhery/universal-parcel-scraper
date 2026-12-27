@@ -7,6 +7,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { LOCATOR_SEARCH } from '../la-poste/locator.js';
 import {
   DPDFranceChallengeError,
   DPDFranceTracker,
@@ -434,7 +435,7 @@ describe('DPD France rendered tracking', () => {
       outboundRows: FIXTURE.outboundRows.slice(1),
     }), TEST_TRACKING_NUMBER);
 
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'delivered_at']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'pickup_point', 'delivered_at', 'opening_hours']);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.expected_delivery).toBe('2026-01-24');
@@ -581,6 +582,29 @@ describe('DPD France rendered tracking', () => {
     }
     // A point the parcel is still on its way to.
     expect(parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows.slice(2), relay }), TEST_TRACKING_NUMBER).pickup_point).toBe(waiting.pickup_point);
+  });
+
+  it("gives the hours of the Pickup point a parcel waits at, from La Poste's locator, and stands without them", async () => {
+    const relay = `<div id="relais"><p class="card-text"><strong>TABAC.EXEMPLE</strong> - P99999 <br> RUE DE LA GARE<br> EXEMPLEVILLE<br> 99999 </p></div>`;
+    const ready: Row = ['03/12/2026', '12:09', 'Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail', 'Relais Pickup'];
+    const round: Row = ['03/12/2026', '08:27', 'Votre colis est en cours de livraison', 'Agence DPD de Exemple (998)'];
+    const located = { response: { entities: [{ profile: { name: 'Relais Pickup', geomodifier: 'TABAC EXEMPLE', timezone: 'Europe/Paris', closed: false,
+      address: { line1: '1 RUE DE LA GARE', line2: null, postalCode: '99999', countryCode: 'FR' },
+      hours: { normalHours: [{ day: 'MONDAY', isClosed: false, intervals: [{ start: 645, end: 1230 }, { start: 1400, end: 1930 }] }, { day: 'SUNDAY', isClosed: true, intervals: [] }],
+        holidayHours: [] } } }] } };
+    const track = async (outboundRows: Row[], locator: () => Response) => {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url).startsWith(LOCATOR_SEARCH) ? locator()
+        : new Response(trackingFixture({ outboundRows, relay }))));
+      const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} });
+      return { result: await instance.track({ number: TEST_TRACKING_NUMBER }, { budgetMs: 30_000 }), fetcher };
+    };
+    const { result } = await track([ready, round], () => Response.json(located));
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'TABAC.EXEMPLE\nRUE DE LA GARE\n99999 EXEMPLEVILLE',
+      pickup_hours: { time_zone: 'Europe/Paris', week: [[['06:45', '12:30'], ['14:00', '19:30']], null, null, null, null, null, []] } });
+    const failed = (await track([ready, round], () => new Response('', { status: 503 }))).result;
+    expect(failed).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: result.pickup_point });
+    expect(failed).not.toHaveProperty('pickup_hours');
+    expect((await track([round], () => Response.json(located))).fetcher).toHaveBeenCalledOnce();
   });
 
   it('reads a parcel left at a Pickup point after the recipient was absent as waiting there', () => {
