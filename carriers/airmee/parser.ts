@@ -197,7 +197,7 @@ export function airmeeShipment(payload: unknown): Record<string, unknown> {
  * timeline newest first: each row a courier status code, an instant with its offset, the warehouse of a scan and
  * the leg, reason and service the page words it by. Instants keep the offset the reply states.
  *
- * The courier's positions, the order id, the delivery options and the booking changes are never read.
+ * Of the delivery options only the signature is read; the courier's positions, the order id and the booking changes never are.
  */
 export function parseAirmee(payload: unknown, raw: string): CarrierResult {
   const number = normalizeAirmeeNumber(raw);
@@ -230,6 +230,8 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
   const destination = { ...(COUNTRY.test(country) ? { destination_country: country } : {}), ...(address ? { receiver_address: address } : {}),
     ...(/\p{L}/u.test(locker) ? { pickup_point: locker } : {}) };
   const open = !CLOSED.has(courier) && !context.returnOrder;
+  // The page calls such a delivery "Personal". An ID or age check alone, which it calls so too, is no signature.
+  const signature = shipment.needs_signature === true ? { signature_required: true as const } : {};
 
   const newest = events[0];
   if (!newest) {
@@ -239,7 +241,7 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
     if (!stage) throw new NoHistoryError(PROVIDER);
     return {
       status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map', provider_code: courier,
-      last_status_text: label, last_update: null, ...(open ? estimate(shipment) : { expected_delivery: null }),
+      last_status_text: label, last_update: null, ...(open ? { ...estimate(shipment), ...signature } : { expected_delivery: null }),
       ...sender, ...destination, summary_only: true, events: [],
     };
   }
@@ -249,12 +251,14 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
   const stage = lead?.stage as Stage | undefined;
   // The window is the recipient's: a parcel on its leg back has none.
   const finished = stage === 'delivered' || stage === 'returned' || raws.find((row) => row.leg)?.leg === 'return';
+  const underWay = open && !finished;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    ...(open && !finished ? estimate(shipment) : { expected_delivery: null }),
+    ...(underWay ? estimate(shipment) : { expected_delivery: null }),
+    ...(underWay ? signature : {}),
     ...(stage === 'delivered' ? { delivered_at: lead!.time! } : {}),
     ...(handed ? { delivery_note: handed } : {}),
     ...sender,

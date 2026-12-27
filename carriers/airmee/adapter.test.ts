@@ -182,6 +182,18 @@ describe('Airmee replies', () => {
     });
   });
 
+  it('says that a delivery not yet made needs a signature, and nothing once it is made or goes back', () => {
+    const shipment = { ...shipmentOf('delivered'), needs_signature: true };
+    const open = { ...shipment, courier_status: 'PICKUP_CONFIRMED', events_timeline: shipment.events_timeline.slice(2) };
+    expect(parseAirmee(replyOf(open), DELIVERED)).toMatchObject({ current_stage: 'out_for_delivery', signature_required: true });
+    expect(parseAirmee(replyOf({ ...open, events_timeline: [] }), DELIVERED)).toMatchObject({ signature_required: true });
+    const returned = { ...shipmentOf('returned'), needs_signature: true };
+    for (const [other, number] of [[shipment, DELIVERED], [returned, RETURNED], [{ ...open, needs_signature: false, needs_id: true }, DELIVERED],
+      [{ ...open, needs_signature: 'true' }, DELIVERED], [{ ...open, needs_signature: { value: true } }, DELIVERED]] as const) {
+      expect(parseAirmee(replyOf(other), number)).not.toHaveProperty('signature_required');
+    }
+  });
+
   it("words a retailer's return collection by its leg, names no sender, and lets a date change move nothing", () => {
     const back = { type_of_delivery: 'return', type_of_service: 'home_delivery' };
     const shipment = {
