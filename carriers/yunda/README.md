@@ -18,8 +18,7 @@ so that name is an alias; its "Yunda Express" entry is Yunda's freight network.
 Recognition asks Yunda about fifteen-digit waybills only: first when the lookup comes from
 China. From elsewhere it asks once the other carriers have missed the number, and only about
 one from 3 or 4 unless a provider names Yunda: the waybills in use start there, and the other
-runs of fifteen digits are other networks'. Its only thirteen-digit sample is an open-source example. A waybill
-without scans settles nothing either way.
+runs of fifteen digits are other networks'. Its only thirteen-digit sample is an open-source example.
 Fifteen digits from 434, 435 or 465 list Yunda first among the suggestions (`yunda-2`): the
 parcels seen moving under those prefixes are Yunda's. BRT and Ozon print fifteen digits too, so
 the rule suggests and does not decide.
@@ -52,10 +51,12 @@ except on a return, or where the address or a scan is outside it ([homeDestinati
 ## Limitations
 
 Anonymous queries expose a partial history; the website requires login for the full
-timeline. Empty replies are inconclusive. A reply whose order and history maps are both
-empty is Yunda's answer that it shows nothing under the number, reported with the reason
-`portal_not_found`: an unknown number gets it, and so may a waybill not scanned yet, so
-recognition keeps it inconclusive too. International shipments and Yunda freight
+timeline. A booked waybill not scanned yet comes as an order with blank fields and no
+history. It is reported as `listed`, and recognition takes it for Yunda's. A reply whose
+order and history maps are both empty is Yunda's answer that it shows nothing under the
+number, reported with the reason `portal_not_found`: an unknown number gets it, and so does
+a waybill not booked yet or whose history has expired, so recognition keeps it inconclusive.
+Other empty replies are inconclusive as well. International shipments and Yunda freight
 use separate flows. Other verification types and a second ambiguous image remain
 challenge failures. Backend refusals are not retried.
 

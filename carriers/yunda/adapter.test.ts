@@ -208,15 +208,24 @@ describe('Yunda domestic history', () => {
     expect(() => parseYunda(value, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('keeps empty maps, order echoes and absent domestic scans inconclusive', () => {
-    for (const data of [{ order: [], logistic: [] }, { order: { [NUMBER]: {} }, logistic: {} },
+  it('reads an order without a history as a booked waybill that waits for its first scan', () => {
+    // Yunda leaves the order's fields blank then, and writes the empty history as a list.
+    for (const logistic of [[], {}]) {
+      expect(() => parseYunda({ code: 200, data: { order: { [NUMBER]: { senderName: '', receiverName: '', receiverDetailAddress: '' } }, logistic } }, NUMBER))
+        .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+    }
+    expect(() => parseYunda({ code: 200, data: { order: { [OTHER]: {} }, logistic: [] } }, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('keeps empty maps and absent domestic scans inconclusive', () => {
+    for (const data of [{ order: [], logistic: [] },
       { order: {}, logistic: { [NUMBER]: { gn: [], gj: [] } } },
       { order: {}, logistic: { [NUMBER]: { gn: [], gj: [{ status: 'International' }] } } }]) {
       expect(() => parseYunda({ code: 200, data }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }
     // Only both maps empty is Yunda's answer that it shows nothing under the number.
     expect(() => parseYunda({ code: 200, data: { order: [], logistic: [] } }, NUMBER)).toThrow(expect.objectContaining({ reason: 'portal_not_found' }));
-    expect(() => parseYunda({ code: 200, data: { order: { [NUMBER]: {} }, logistic: {} } }, NUMBER)).toThrow(expect.not.objectContaining({ reason: 'portal_not_found' }));
+    expect(() => parseYunda({ code: 200, data: { order: {}, logistic: { [NUMBER]: { gn: [], gj: [] } } } }, NUMBER)).toThrow(expect.not.objectContaining({ reason: 'portal_not_found' }));
     for (const code of [404, 500]) expect(() => parseYunda({ code, msg: 'Failure' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseYunda({ code: 401, msg: '校验失败' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseYunda({ code: 400, msg: '验证码错误' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
@@ -370,13 +379,16 @@ describe('Yunda anonymous retrieval', () => {
     expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get('randomStr')).not.toBe(new URL(String(fetcher.mock.calls[3]![0])).searchParams.get('randomStr'));
   });
 
-  it('recognizes a waybill by its scans, keeps an empty answer inconclusive and asks nothing about another form', async () => {
+  it('recognizes a waybill by its scans or its booking, keeps an empty answer inconclusive and asks nothing about another form', async () => {
     const environment = { recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null };
     await expect(adapter({ ...environment, fetcher: transport() }).recognize!(NUMBER, { budgetMs: 5000 })).resolves.toMatchObject({ known: true });
     const answers = transport();
     const empty = vi.fn<typeof fetch>().mockImplementation(async (url, init) => String(url).endsWith('/v2.record/search')
       ? new Response(JSON.stringify({ code: 200, data: { order: [], logistic: [] } })) : answers(url, init));
     await expect(adapter({ ...environment, fetcher: empty }).recognize!(NUMBER, { budgetMs: 5000 })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    const booked = vi.fn<typeof fetch>().mockImplementation(async (url, init) => String(url).endsWith('/v2.record/search')
+      ? new Response(JSON.stringify({ code: 200, data: { order: { [NUMBER]: { senderName: '' } }, logistic: [] } })) : answers(url, init));
+    await expect(adapter({ ...environment, fetcher: booked }).recognize!(NUMBER, { budgetMs: 5000 })).resolves.toMatchObject({ known: true });
     const unasked = vi.fn<typeof fetch>();
     await expect(adapter({ ...environment, fetcher: unasked }).recognize!('0000000001', { budgetMs: 5000 })).resolves.toEqual({ known: false });
     expect(unasked).not.toHaveBeenCalled();

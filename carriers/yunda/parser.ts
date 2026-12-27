@@ -1,7 +1,7 @@
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isYundaDomesticWaybill } from '../../core/detection/yunda.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
@@ -90,9 +90,13 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
   }
   const history = histories[number];
   // Both maps empty, after the slider passed: Yunda's own answer that it shows nothing under the number. An unknown
-  // number gets it, and so may a waybill not scanned yet or one whose history has expired, so it rules nothing out.
+  // number gets it, and so does a waybill not booked yet or whose history has expired, so it rules nothing out.
   if (history === undefined && !Object.keys(orders).length && !Object.keys(histories).length) {
     throw new IndeterminateError(PROVIDER, 'Yunda lists no domestic history under the number', { reason: 'portal_not_found' });
+  }
+  // An order under the number, its fields blank, and no history: the waybill is booked and waits for its first scan.
+  if (history === undefined && isRecord(orders[number])) {
+    throw new NoHistoryError(PROVIDER, 'Yunda lists the waybill without a scan yet', { reason: 'listed' });
   }
   if (history === undefined) throw new IndeterminateError(PROVIDER, 'Yunda returned no domestic history');
   if (!isRecord(history) || !Array.isArray(history.gn) || !Array.isArray(history.gj) || history.gn.length > 1000) throw new SchemaError(PROVIDER);

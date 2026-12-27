@@ -69,7 +69,7 @@ export class YundaTracker {
 export const adapter: AdapterFactory = environment => {
   const tracker = new YundaTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return { id: 'yunda', recordsSteps: true, steps: ['direct'], track: (input, context) => tracker.fetch(input.number, context),
-    // An empty answer may be a waybill not scanned yet: recognition keeps it inconclusive.
+    // An empty answer may be a waybill not booked yet or whose history has expired: recognition keeps it inconclusive.
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeYundaNumber(number)),
       { inconclusive: error => error instanceof IndeterminateError && error.reason === 'portal_not_found' }) };
 };
