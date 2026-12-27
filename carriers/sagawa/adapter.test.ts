@@ -71,10 +71,9 @@ describe('Sagawa Express widget reply', () => {
     expect(read('【集荷】 出荷人様よりお荷物をお預かりいたしました。')).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
     expect(read('【配達中】 お届け先へ配達中です。')).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
     expect(read('【保管中】 配達営業所（サービスセンター等）にてお荷物をお預かりしております。').current_stage).toBe('in_transit');
-    // Sagawa's words the page keeps for a row of its history are left to the shared rules.
-    expect(read('【ご不在】')).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: expect.stringMatching(/^wording:/) });
-    // A request for another day, in the history a tracking service relays, leaves the parcel on its way.
-    expect(statusMap.stage(null, '日時変更受付')).toBe('in_transit');
+    expect(read('【持戻り】 配達営業所（サービスセンター等）へお荷物を持ちかえっております。')).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
+    // A word the map does not know is left to the shared rules.
+    expect(read('【返品】')).toMatchObject({ current_stage: 'exception', current_stage_source: expect.stringMatching(/^wording:/) });
     // The word alone counts, not what the sentence mentions.
     for (const message of ['【お知らせ】 お荷物は配達中です。', '輸送中のお荷物について担当店までご連絡ください。']) expect(read(message).current_stage, message).toBeUndefined();
   });
@@ -133,6 +132,19 @@ describe('Sagawa Express widget reply', () => {
       { ...JSON.parse(NO_DATA), code: '200' }, null]) {
       expect(() => sagawaRejection(payload)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     }
+  });
+});
+
+describe('Sagawa Express words of the inquiry page a tracking service relays', () => {
+  it('reads each row by its word, with or without what it adds in brackets', () => {
+    const stages = Object.fromEntries(['発送準備中', '営業所受取', 'ご不在', '宅配BOX利用不可', '持戻り', '配達完了【宅配BOX】', '配達完了'].map((word) => [word, statusMap.stage(null, word)]));
+    expect(stages).toEqual({ 発送準備中: 'registered', 営業所受取: 'ready_for_pickup', ご不在: 'failed_attempt', 宅配BOX利用不可: 'failed_attempt',
+      持戻り: 'failed_attempt', '配達完了【宅配BOX】': 'delivered', 配達完了: 'delivered' });
+    // The shared rules hand the map a wording in small letters.
+    expect(statusMap.stage(null, '配達完了【宅配box】')).toBe('delivered');
+    // A request the office took leaves the parcel on its way, and another subject of one is not read as these.
+    for (const word of ['日時変更受付', '再配達受付', '置き配受付', 'お申込【受取先変更】']) expect(statusMap.stage(null, word), word).toBe('in_transit');
+    expect(statusMap.stage(null, 'お申込【その他】')).toBeUndefined();
   });
 });
 

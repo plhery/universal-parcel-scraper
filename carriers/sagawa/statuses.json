@@ -54,6 +54,14 @@
       "note": "The word Sagawa's inquiry page gives this state, with the sentence 「お荷物のお届けが完了致しました。」."
     },
     {
+      "wording": "発送準備中",
+      "language": "ja",
+      "stage": "registered",
+      "confirmedBy": "portal",
+      "note": "The first step of a parcel whose shipping date the page leaves empty, before the relay center has it.",
+      "template": "sender_preparing"
+    },
+    {
       "wording": "集荷",
       "language": "ja",
       "stage": "accepted",
@@ -68,6 +76,92 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "out_for_delivery"
+    },
+    {
+      "wording": "輸送中",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "保管中",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "note": "Written each night the delivery office keeps the parcel, until a new round or the day asked for.",
+      "template": "held_at_depot"
+    },
+    {
+      "wording": "営業所受取",
+      "language": "ja",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "portal",
+      "note": "At the delivery office the morning after its transport, for the recipient to collect there: a round and the delivery follow a minute apart, by the same office.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "ご不在",
+      "language": "ja",
+      "stage": "failed_attempt",
+      "confirmedBy": "portal",
+      "note": "The driver found nobody in.",
+      "template": "recipient_absent"
+    },
+    {
+      "wording": "宅配BOX利用不可",
+      "language": "ja",
+      "stage": "failed_attempt",
+      "confirmedBy": "portal",
+      "note": "The driver could not use the building's parcel lockers; the parcel goes back to the office (持戻り)."
+    },
+    {
+      "wording": "持戻り",
+      "language": "ja",
+      "stage": "failed_attempt",
+      "confirmedBy": "portal",
+      "note": "The round's parcel brought back to the office undelivered. As the parcel's state, the page links it to the form for another round.",
+      "template": "returned_to_depot"
+    },
+    {
+      "wording": "再配達受付",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient's request for another round taken, while the office keeps the parcel; seen in the history YunExpress relays.",
+      "template": "redelivery_booked"
+    },
+    {
+      "wording": "置き配受付",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "note": "The recipient's request to leave the parcel at the door taken, with that for another round: not a movement.",
+      "template": "delivery_preference_set"
+    },
+    {
+      "wording": "お申込【受取先変更】",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "note": "The recipient's request to receive the parcel at another place, with the sentence 「受取先変更のお申込を承りました。」: not a movement.",
+      "template": "delivery_preference_set"
+    },
+    {
+      "wording": "配達完了",
+      "language": "ja",
+      "stage": "delivered",
+      "confirmedBy": "portal",
+      "template": "delivered"
+    },
+    {
+      "wording": "配達完了【宅配BOX】",
+      "language": "ja",
+      "stage": "delivered",
+      "confirmedBy": "portal",
+      "note": "Left in a parcel locker, which the page's sentence names.",
+      "template": "delivered_locker"
     },
     {
       "wording": "日時変更受付",
