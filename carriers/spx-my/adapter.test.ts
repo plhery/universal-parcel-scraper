@@ -78,7 +78,7 @@ describe('SPX Express Malaysia HTTP adapter', () => {
     const lookup = (number: string, body: unknown, init?: ResponseInit) =>
       carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, init))).track({ number });
     await expect(lookup(UNKNOWN, fixture('not-found'))).rejects.toMatchObject({ kind: 'not_found' });
-    await expect(lookup('MY260000000003C', fixture('not-found'))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup('MY260000000003C', fixture('not-found'))).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
     await expect(lookup(UNKNOWN, '<html><title>Verify</title></html>', { headers: { 'Content-Type': 'text/html' } })).rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup(UNKNOWN, '{"retcode":0,')).rejects.toMatchObject({ kind: 'schema' });
     await expect(lookup(UNKNOWN, { retcode: 0, data: 'shipment' })).rejects.toMatchObject({ kind: 'schema' });

@@ -573,6 +573,9 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
   // Its round that failed on the recipient's contact details, with its request to correct them from an e-mail it sent.
   [/^delivery failed, type: ?incorrect contact information\. please check the email from gofo\b/, FAILED_ATTEMPT],
   [/^your shipment delivery attempt failed(?: \[[^\]]{1,200}\])?$/, FAILED_ATTEMPT],
+  // USPS's round that left the parcel's notice instead of the parcel, with its reason in brackets, as USPS's own map reads it:
+  // "Notice Left (Receptacle Full/Item Oversized)".
+  [/^notice left \([^()]{1,80}\)$/, FAILED_ATTEMPT],
   [/^your item has been accepted in \S.* depot$/, { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's hub receiving the parcel for the depot that delivers it, named in the wording.
   [/^we['’]ve received this parcel at the hub and will be sorted to the [^.]{1,60} delivery depot\.?$/, { status: 'in_transit', stage: 'in_transit' }],

@@ -14,10 +14,10 @@ networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian networks.
 
 - An unknown SPXTH number is HTTP 200 with a non-zero `retcode` whose message says the order
   index found none (`find [0]`); that is not found. The lookup finds domestic parcels by their
-  Shopee numbers too, but parcels from abroad only by their SPXTH number, so for a Shopee
-  number that answer is inconclusive. A message saying the order has no scans is no history;
-  other failures are inconclusive. A 404 or a redirect is a moved route, and a web page in
-  place of the JSON is a gateway's check.
+  Shopee numbers too, but parcels from abroad only by their SPXTH number, so for a Shopee number
+  that answer is inconclusive (`portal_not_found`). A message saying the order has no scans is
+  no history; other failures are inconclusive. A 404 or a redirect is a moved route, and a web
+  page in place of the JSON is a gateway's check.
 - Recognition makes the same lookup. It confirms a Shopee number the tracker finds, but leaves
   one it misses unanswered: that miss cannot tell an unknown number from a parcel from abroad,
   found only by its SPXTH number. An SPXTH number needs no recognition.

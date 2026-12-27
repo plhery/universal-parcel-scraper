@@ -16,9 +16,9 @@ cover Shopee's networks in other countries.
 - An unknown SPXSG number is HTTP 200 with a non-zero `retcode` whose message says the order
   index found none (`find [0]`); that is not found. The lookup gives the same answer for the
   Shopee numbers of parcels it tracks by their SPXSG number, so for a Shopee number it is
-  inconclusive. A message saying the order has no scans is no history; other failures are
-  inconclusive. A 404 or a redirect is a moved route, and a web page in place of the JSON is a
-  gateway's check.
+  inconclusive (`portal_not_found`). A message saying the order has no scans is no history;
+  other failures are inconclusive. A 404 or a redirect is a moved route, and a web page in place
+  of the JSON is a gateway's check.
 - The reply must name the number asked. A reply to an SPXSG number names only the parcel's
   Shopee number, so it is accepted when that number has Singapore's layout.
 

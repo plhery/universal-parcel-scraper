@@ -253,7 +253,7 @@ describe('SPX Express Indonesia HTTP adapter', () => {
   it('reads an unknown SPX number as not found, the same answer for a Shopee number and other failures as inconclusive', () => {
     expect(() => parseSpxId(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     // A marketplace parcel is often found only by its SPX number.
-    expect(() => parseSpxId(fixture('not-found'), UNKNOWN_SLS)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseSpxId(fixture('not-found'), UNKNOWN_SLS)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     const several = { ...fixture('not-found'), message: String(fixture('not-found').message).replace('find [0]', 'find [2]') };
     expect(() => parseSpxId(several, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseSpxId({ retcode: 2001, message: 'param is invalid' }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

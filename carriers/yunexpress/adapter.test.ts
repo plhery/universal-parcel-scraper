@@ -329,6 +329,10 @@ describe('YunExpress captured response projection', () => {
     // The weather putting USPS's round off, as USPS's own map reads it.
     expect(yunExpressStatus('Delivery Delay, Local Weather Issue')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(isYunExpressNotice('Delivery Delay, Local Weather Issue')).toBe(false);
+    // Its round that left a notice, whatever the reason in brackets.
+    for (const reason of ['Receptacle Full/Item Oversized', 'No Authorized Recipient Available', 'Business Closed']) {
+      expect(yunExpressStatus(`Notice Left (${reason})`), reason).toEqual({ status: 'exception', stage: 'failed_attempt' });
+    }
     expect(isYunExpressNotice('ETA of delivery')).toBe(true);
     expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording('ETA of delivery'))).toBe(true);
   });

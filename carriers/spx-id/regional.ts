@@ -189,7 +189,8 @@ function collection(provider: string, rows: readonly unknown[], events: readonly
  * The reply of the tracker's `get_order_info` for one number. The order index
  * finding no parcel under one of SPX's own numbers is the page's no result.
  * A marketplace parcel is often found only by its SPX number, so the same
- * answer for a Shopee number proves nothing. A marketplace reply names only
+ * answer for a Shopee number proves nothing: inconclusive, as an empty answer
+ * and not as an outage (`portal_not_found`). A marketplace reply names only
  * the parcel's Shopee number, in the country's layout, and a standalone
  * order's names the number asked.
  */
@@ -201,7 +202,7 @@ export function parseSpxOrder(network: SpxNetwork, payload: unknown, raw: string
     const message = typeof payload.message === 'string' ? payload.message : '';
     if (UNKNOWN.test(message)) {
       if (network.spx.test(number)) throw new NotFoundError(provider);
-      throw new IndeterminateError(provider, `${provider} finds this Shopee number only through its SPX number`);
+      throw new IndeterminateError(provider, `${provider} finds this Shopee number only through its SPX number`, { reason: 'portal_not_found' });
     }
     if (EMPTY.test(message)) throw new NoHistoryError(provider);
     throw new IndeterminateError(provider, `${provider} did not complete the lookup`);
@@ -309,7 +310,9 @@ export function spxRegionalAdapter(network: SpxNetwork, options: { readonly reco
       id: network.id, recordsSteps: true, steps: ['direct'], track: (input, context) => tracker.fetch(input.number, context),
       ...(options.recognizes ? {
         recognize: (number: string, context?: TrackingContext) => recognizeFromLookup(() => tracker.fetch(number, context),
-          () => accepted(() => normalizeSpxNumber(network, number))),
+          () => accepted(() => normalizeSpxNumber(network, number)),
+          // A Shopee number the index finds nothing under may be a parcel's that only its SPX number leads to.
+          { inconclusive: (error) => error instanceof IndeterminateError && error.reason === 'portal_not_found' }),
       } : {}),
     };
   };

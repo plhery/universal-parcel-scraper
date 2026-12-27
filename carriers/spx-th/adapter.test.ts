@@ -111,7 +111,7 @@ describe('SPX Express Thailand HTTP adapter', () => {
       carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, init))).track({ number });
     await expect(lookup(UNKNOWN, fixture('not-found'))).rejects.toMatchObject({ kind: 'not_found' });
     // A Shopee number it does not find may belong to a parcel from abroad, found only by its SPX number.
-    await expect(lookup('TH260000000003D', fixture('not-found'))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup('TH260000000003D', fixture('not-found'))).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
     await expect(lookup(UNKNOWN, '<html><title>Verify</title></html>', { headers: { 'Content-Type': 'text/html' } })).rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup(UNKNOWN, '{"retcode":0,')).rejects.toMatchObject({ kind: 'schema' });
     await expect(lookup('TH260000000009Z', fixture('in-transit'))).rejects.toMatchObject({ kind: 'indeterminate' });
@@ -122,7 +122,7 @@ describe('SPX Express Thailand HTTP adapter', () => {
       carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body))).recognize!(number, { budgetMs: 3000 });
     await expect(recognize(DELIVERED_SLS, fixture('delivered'))).resolves.toMatchObject({ known: true });
     // A parcel from abroad is found only by its SPX number, so the miss proves nothing.
-    await expect(recognize('TH260000000003D', fixture('not-found'))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(recognize('TH260000000003D', fixture('not-found'))).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
     await expect(recognize(UNKNOWN, fixture('not-found'))).resolves.toEqual({ known: false });
     const fetcher = vi.fn<typeof fetch>();
     await expect(carrier(fetcher).recognize!('TH26000000001', {})).resolves.toEqual({ known: false });
