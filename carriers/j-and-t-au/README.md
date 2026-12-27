@@ -41,6 +41,10 @@ Express Germany and J&T Express UK make the same lookup on their own hosts, so
   `timezone`, which the page sets to its visitor's, as `GMT+1100`. The adapter names
   `GMT+0000`, so each scan time is an instant in UTC wherever in Australia or New Zealand the
   scan was made.
+- J&T's system writes some scans itself, counted from another one: they stand whole minutes after it, at
+  the same second. The first scans after the pickup come so, and most rounds, 11 to 15 minutes after the
+  arrival at a centre. Such a round is written in the evening and the parcel comes the next day at the
+  earliest. Deliveries and failed attempts have their own clock.
 
 ## Limitations
 

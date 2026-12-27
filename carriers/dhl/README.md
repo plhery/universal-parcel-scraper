@@ -67,12 +67,14 @@ learns that DHL holds the parcel behind one.
   [DHL eCommerce Netherlands](../dhl-ecommerce-nl/README.md), `000061`,
   `000062`, `000064`, `000268`, `000269` or `000368` and fourteen more to
   [DHL eCommerce Iberia](../dhl-ecommerce-es/README.md). This endpoint holds no
-  record of those, so a parcel filed under DHL with one is handed to the issuer's
-  tracker (`deliveryHandoff`). Every other plate is DHL Paket's. Plates that cross
-  networks, such as `149` and `000030` ones, also appear on the Polish, Dutch
-  and Iberian trackers, whose adapters read them when their carrier is named.
-  A plate of `JJD` and sixteen digits is the length Yodel, now InPost's UK
-  network, prints, so it only suggests DHL after [InPost](../inpost/README.md).
+  record of those, or only part of the way of one that crosses a border, so a
+  parcel filed under DHL with one it does not know is handed to the issuer's
+  tracker (`deliveryHandoff`). Every other plate is DHL Paket's. Plates that
+  cross networks, such as `149` and `000030` ones, also appear on the Polish,
+  Dutch and Iberian trackers, whose adapters read them when their carrier is
+  named. A plate of `JJD` and sixteen digits is the length Yodel, now InPost's
+  UK network, prints, so it only suggests DHL after
+  [InPost](../inpost/README.md).
 - A tracking service can show a parcel this endpoint has no record of under the name of
   another DHL network: DHL eCommerce Netherlands for a `000030` plate, DHL eCommerce for a
   `UR…DE` item its Webtrack follows. The parcel is then handed to that network's tracker,

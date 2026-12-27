@@ -81,8 +81,10 @@ the gateway behind its customer tracking page. German DHL Paket is
   other carriers miss them (`servedCountryLookupsOnly`, `lastResort`), and for
   any other only when a provider names DHL eCommerce Spain.
 - `JJD` licence plates whose digits after `JJD` start with `000061`, `000062`,
-  `000064`, `000268`, `000269` or `000368`, with fourteen more, are issued by this network. DHL
-  Paket's tracker holds no record of them, so detection selects this carrier.
+  `000064`, `000268`, `000269` or `000368`, with fourteen more, are issued by this network, so
+  detection selects this carrier. DHL Paket's tracker holds no record of those that stay in Spain and
+  Portugal, and only part of the way of those that leave. This portal relays the round and the
+  delivery abroad, so no partner is named for them.
   Twelve and twenty-two digits, other `JJD` plates and S10 numbers are accepted
   when the carrier is named and claimed by no rule here. DHL Paket's `C…DE` parcels to Spain
   and Portugal are proposed to this network as their delivery partner.
