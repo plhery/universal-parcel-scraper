@@ -152,9 +152,12 @@ export const startsCttReturn = (wording: string): boolean => cttScan(wording)?.c
 
 // Other delivery carriers' scans TopYou relays: DHL's sentences in English or German, La Poste's in French,
 // CTT Express's delivery in Spanish, Cainiao's label and sentence in Spain, Landmark Global's in Belgium, PostNL's and PostNord's in English and a
-// pickup point's notice. TopYou's own say "Shipment …", without an article.
+// pickup point's notice. TopYou's own say "Shipment …", without an article. DHL's headlines on the way to a shop name no
+// shipment: "Delivery not possible. Forwarding in postal retail outlet", "Ready for pickup next business day".
 const CARRIER_RELAY = new RegExp(`^(?:${[
-  '(?:the|your) shipment\\b.*', 'the (?:item|parcel)\\b.*', 'consignment received at the postnl acceptance centre', 'item is nested to commercial bag',
+  '(?:the|your|the international) shipment\\b.*', 'the (?:item|parcel|recipient)\\b.*', 'delivery not possible\\b.*',
+  '(?:ready|available) for pickup (?:next business day|shortly)\\.?', 'arrived and ready for pickup soon\\.?',
+  'unfortunately delivery of the shipment\\b.*', 'consignment received at the postnl acceptance centre', 'item is nested to commercial bag',
   'shipment ready for collection from packstation\\.?', 'a preferred location was designated\\b.*',
   '(?:die|ihre) sendung\\b.*', '(?:votre|vos) (?:envoi|colis)\\b.*', 'entregado, (?:tu|el) envío\\b.*',
   '[a-z][a-z ]{2,40}, your shipment\\b.*',

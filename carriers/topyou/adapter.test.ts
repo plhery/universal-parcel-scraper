@@ -344,6 +344,8 @@ describe('TopYou HTTP adapter', () => {
       ['2026/04/18 08:56:08', 'Out for delivery (On the way)'],
       ['2026/04/18 14:35:33', 'Delivery failed, type: Recipient absent or address unreachable. We will redeliver as soon as possible.'],
       ['2026/04/18 14:43:00', 'Shipment ready for collection from PACKSTATION.'],
+      ['2026/04/18 15:02:00', 'Delivery not possible. Forwarding in postal retail outlet'],
+      ['2026/04/18 15:24:00', 'Ready for pickup next business day'],
       ['2026/04/18 15:48:33', 'Delivered by Hand to Recipient.'],
       ['2026/04/19 09:04:01', 'Delivered .'],
     ];
@@ -356,6 +358,10 @@ describe('TopYou HTTP adapter', () => {
     // TopYou's own scans start "Shipment", without an article.
     expect(['Shipment arrived in the destination country', 'Shipment completed the customs clearance process at destination',
       'Parcel in transit', 'Parcel Data Received', 'Signed for'].some(isRelayed)).toBe(false);
+    // DHL's headlines and its sentences about the recipient name no shipment first.
+    expect(['Available for pickup shortly', 'Arrived and ready for pickup soon', 'The recipient was not present. The recipient has been notified.',
+      'Delivery not possible. Pickup information will follow by mail', 'The international shipment has been processed in the export parcel center',
+      'Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.'].every(isRelayed)).toBe(true);
     // PostNL's and PostNord's scans in English are the delivery carrier's too.
     expect(['The item is pre-advised to PostNL', 'Consignment received at the PostNL Acceptance Centre', 'Item is nested to commercial bag',
       'The parcel has arrived at Sample Butik.'].every(isRelayed)).toBe(true);
