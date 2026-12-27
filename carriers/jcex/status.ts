@@ -1,4 +1,5 @@
 import { classifyWording, type Stage } from '../../core/status/index.js';
+import { uspsLabelled } from '../../core/result/uspsSentence.js';
 import { englishHalf } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { SUB_STAGES } from '../../providers/seventeentrack/status.js';
@@ -53,12 +54,13 @@ export function isJcexGap(code: string | null, wording: string): boolean {
  * they read ("…, your parcel has arrived at <town> depot"), if any. A row
  * without a code is read by its wording, or by China Post's label for it
  * without its places, for the post's own scans JCEX relays in Chinese
- * ("邮件到达处理中心【…】").
+ * ("邮件到达处理中心【…】"), or by USPS's label before the sentence that explains it,
+ * which is what a result shows of it.
  */
 export function jcexStage(code: string | null, wording: string): Stage | undefined {
   if (isJcexGap(code, wording)) return undefined;
   const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1')))
-    ?? (code ? undefined : ROWS.get(key(null, normalizeStatusWording(chinaPostLabel(wording)))));
+    ?? (code ? undefined : ROWS.get(key(null, normalizeStatusWording(uspsLabelled(wording, '')?.description ?? chinaPostLabel(wording)))));
   if (seen || !code) return seen ?? (!code && AIRLINE_HANDLING.test(wording) ? 'in_transit' : undefined);
   const mapped = Object.hasOwn(SUB_STAGES, code) ? SUB_STAGES[code] : undefined;
   if (mapped !== 'delivered') return mapped;

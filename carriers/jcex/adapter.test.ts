@@ -479,6 +479,17 @@ describe('JCEX HTTP adapter', () => {
     expect(descriptions).toContain('Arrived at Facility');
   });
 
+  it("reads USPS's label by the map, with or without the sentence that explains it", () => {
+    const label = 'In Transit, Arriving On Time';
+    const copied = `${label} -> Your package is moving within the network and is on track to be delivered by the expected delivery date. As of September 21, 2026 at 5:56 am, it is currently in transit to the next facility.`;
+    const result = parseJcex(changed('relayed', (content) => {
+      const delivered = content.trackDetails.find((row) => row.eventDetailEn === 'Delivered')!;
+      content.trackDetails.push({ ...delivered, timeZone: '-05:00', eventTime: '2026-09-21 05:56:42', countryCode: 'US', platformEventCode: '', eventDetailEn: copied, eventDetailCn: copied, location: 'US' });
+    }), RELAYED, Date.parse('2026-10-01T00:00:00Z'));
+    expect(result.events!.find((event) => event.description === copied)).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: '', description: label })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
   it("keeps the delivering partner's scan to the second when JCEX lists it again to the minute", () => {
     const facility = (zip: string) => `Arrived at Facility -> Your item arrived at our facility in EXAMPLE IL DISTRIBUTION CENTER${zip} on September 21, 2026 at 5:56 am. The item is currently in transit to the destination.`;
     const label = 'Shipping Label Created -> A shipping label has been prepared for your item. A delivery date will be provided when USPS receives the package.';
