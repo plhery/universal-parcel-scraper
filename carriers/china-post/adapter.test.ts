@@ -340,6 +340,12 @@ describe('China Post adapter', () => {
     expect(scanTemplate('china-post', { description: 'Arrived at origin customs, awaiting clearance', stage: 'customs' })?.id).toBe('export_customs');
   });
 
+  it('knows the import declaration as a provider relays it, in the lower case of a review too', () => {
+    for (const description of ['Import declaration in progress', 'import declaration in progress']) {
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'customs' });
+    }
+  });
+
   it("takes a relayed row's step from its place where the label says less, and the country in it unless the recipient's is another", () => {
     const [arriving, cleared] = ['Arrived 澳大利亚 Import declaration in progress', '澳大利亚 Customs Clearance Completed'];
     const declared = { description: 'Import declaration in progress', stage: 'customs' };

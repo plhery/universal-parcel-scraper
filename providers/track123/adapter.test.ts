@@ -282,6 +282,12 @@ describe('Track123 public courier history', () => {
       ['Departed for the next stop', '示例市', 'in_transit'],
       ['China Post has received the mail', '示例市', 'accepted'],
     ]);
+    // The wait at the origin's customs is customs' as China Post's map reads it, not the export step of the shared rules.
+    const waiting = { code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: 'china-post', localProviderEnName: 'China Post',
+      querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [{ trackingNo: NUMBER, eventTime: '2026-01-05 19:15:00', timezone: '+08:00',
+        eventDetail: '邮件到达始发地海关【CN】，等待清关', address: '' }] }] } };
+    expect(parseTrack123Response(waiting, NUMBER, 'china-post', Date.parse('2026-02-01T00:00:00Z')).events).toMatchObject([
+      { description: 'Arrived at origin customs, awaiting clearance', stage: 'customs' }]);
     // Import customs abroad approving the item with its taxes or duties to pay holds it in customs.
     const approved = { code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: 'china-post', localProviderEnName: 'China Post',
       querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [{ trackingNo: NUMBER, eventTime: '2026-01-07 09:00:00', timezone: '+08:00',

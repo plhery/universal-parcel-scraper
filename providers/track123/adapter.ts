@@ -5,7 +5,7 @@ import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
-import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace, chinaPostRelayedRow } from '../../carriers/china-post/status.js';
+import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace, chinaPostRelayedRow, chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { CORREOS_HOME_ZONE, correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { japanPostRegionZone } from '../../carriers/japan-post/clock.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
@@ -215,14 +215,15 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
     const offset = chosen && DateTime.fromISO(wall + chosen, { setZone: true }).toMillis() > readAt + CLOCK_SKEW_MS ? null : chosen;
     const event = localEvent(offset ? wall + offset : wall, text(raw.eventDetail) || text(raw.desc));
     if (!event) continue;
-    // China Post words its labels in Chinese only: they show in English where it is known, staged as the Chinese was,
-    // with the place left to the location, or taken from the label's 【】 where none is given or the location tells
+    // China Post words its labels in Chinese only: they show in English where it is known, staged as China Post's map
+    // reads the Chinese, which the shared rules can read otherwise (the wait at the origin's customs), with the place left to the location, or taken from the label's 【】 where none is given or the location tells
     // a step, as 17TRACK's copies of them are.
     const label = event.description ?? '';
     const address = code === 'dpdfr' ? text(raw.address).replace(DPD_FRANCE_PLACE_WORDS, '') : raw.address;
     const english = code === 'china-post' && /\p{Script=Han}/u.test(label) ? chinaPostRelayedRow(label, place(address)) : undefined;
+    const stage = english && (english.stage ?? chinaPostRelayedStage(label));
     const location = place(english ? english.place : address);
-    events.push({ ...event, ...(english ? { description: english.description, ...(english.stage ? { stage: english.stage } : {}) } : {}), local_time: wall,
+    events.push({ ...event, ...(english ? { description: english.description, ...(stage ? { stage } : {}) } : {}), local_time: wall,
       ...(placed && offset ? { time_zone: placed.zone, time_zone_basis: placed.basis } : {}), ...(location ? { location } : {}) });
   }
   const shown = text(shipment.localProviderEnName) || text(shipment.localProviderName);

@@ -1829,6 +1829,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "chukou1": {
     wordings: {
       "customs declaration completed": ["customs_cleared","en"],
+      "item inbound in sorting center.": ["arrived_sorting_center","en"],
+      "item outbound in sorting center.": ["departed_sorting_center","en"],
       "item received by logistics centre": ["received_by_carrier","en"],
       "item was sent out from logistics centre": ["departed_facility","en"],
       "shipment arrived at an air hub": ["arrived_origin_airport","en"],

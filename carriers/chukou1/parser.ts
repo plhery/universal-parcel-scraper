@@ -119,6 +119,11 @@ function addressedScan(parts: string[]): { location: string; description: string
   return { location: clean([...town, ...postcodes, parts[at]!].join(', '), 120), description };
 }
 
+/** A partner's scan in China headed by its town and the country's code alone ("Guangzhou, CN, Item inbound in sorting center."). */
+function chineseTownScan(parts: string[]): { location: string; description: string } | null {
+  return parts.length > 2 && parts[1] === 'CN' ? { location: clean(parts.slice(0, 2).join(', '), 120), description: clean(parts.slice(2).join(', '), 300) } : null;
+}
+
 interface Scan { local: string; event: CarrierEvent; tail: string; signatory?: string }
 
 /**
@@ -135,7 +140,7 @@ function projectScan(row: unknown, own: boolean): Scan | null {
   if (parts.every((part) => POSTCODE_PART.test(part))) return null;
   const whole = parts.join(', ');
   const split = own && parts.length > 1;
-  const addressed = own ? null : addressedScan(parts);
+  const addressed = own ? null : addressedScan(parts) ?? chineseTownScan(parts);
   const description = addressed?.description ?? clean(split ? parts.at(-1)! : whole, 300);
   const location = addressed?.location ?? (split ? clean(parts.slice(0, -1).join(', '), 120) : '');
   // A postcode before the wording says nothing about its stage.

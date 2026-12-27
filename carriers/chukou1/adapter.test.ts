@@ -212,15 +212,18 @@ describe('Chukou1 HTTP adapter', () => {
         'CN,guangdong,示例市,000001, 示例市, guangdong, 000001, China, Carrier received the shipment, pick up',
         // No country's name after the code: kept whole.
         'DE, Exampleton, Arrived at the depot',
-      ].map((description, index) => ({ description, dateTimeString: `Sep 2${5 - index} 2026 10:00 AM`, viewOrder: index + 1 }));
+        // A town in China and the code alone.
+        '示例市, CN, Item inbound in sorting center.',
+      ].map((description, index) => ({ description, dateTimeString: `Sep ${25 - index} 2026 10:00 AM`, viewOrder: index + 1 }));
     }), DELIVERED);
-    expect(result.events!.slice(0, 6).map((event) => [event.location, event.description, event.stage, event.stage_source])).toEqual([
+    expect(result.events!.slice(0, 7).map((event) => [event.location, event.description, event.stage, event.stage_source])).toEqual([
       ['EXAMPLETON, ZZ1 1ZZ, United Kingdom', 'Shipment delivered to customer', 'delivered', 'carrier_map'],
       ['United Kingdom', 'Out for delivery', 'out_for_delivery', 'carrier_map'],
       ['United Kingdom', 'Shipment loaded, prepare to send to next station.', 'in_transit', 'carrier_map'],
       ['Exampleton, United Kingdom', 'Shipment arrived in the destination country', 'in_transit', 'carrier_map'],
       ['示例市, guangdong, 000001, China', 'Carrier received the shipment, pick up', 'accepted', 'carrier_map'],
       [undefined, 'DE, Exampleton, Arrived at the depot', 'in_transit', 'wording:language'],
+      ['示例市, CN', 'Item inbound in sorting center.', 'in_transit', 'carrier_map'],
     ]);
   });
 

@@ -20,6 +20,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['carrier received the shipment', 'accepted'],
   ['carrier received the shipment, pick up', 'accepted'], // As a partner's feed writes the pickup.
   ['item was sent out from logistics centre', 'in_transit'],
+  // A partner's sorting centre in China, after Chukou1's.
+  ['item inbound in sorting center.', 'in_transit'],
+  ['item outbound in sorting center.', 'in_transit'],
   ['shipment arrived at a carrier facility', 'in_transit'],
   ['shipment departed from a carrier facility', 'in_transit'],
   ['transfer to airport of origin', 'in_transit'],

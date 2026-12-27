@@ -345,7 +345,7 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   // At the origin's, before the export clearance.
   [/^(?:邮件|快件)到达始发地海关(?:【[^【】]*】)?[，,]\s*等待清关$/u, 'customs'],
   // Where the place belongs in an arrival's row (`chinaPostRelayedRow`).
-  [/^Import declaration in progress$/u, 'customs'],
+  [/^Import declaration in progress$/iu, 'customs'],
   [/^(?:邮件|快件)(?:到达|离开)(?:$|[【，])/u, 'in_transit'],
   // Track123 words a domestic parcel's sorting at the collecting office with 快件 ("快件已在【…】完成分拣，准备发出").
   [/^(?:邮件|快件)已在【[^【】]+】完成分拣，准备发出$/u, 'in_transit'],
