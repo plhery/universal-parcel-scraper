@@ -51,6 +51,10 @@ function clock(value: unknown): { time: string } | { local_time: string } {
   throw new SchemaError(PROVIDER, 'Deppon returned an invalid scan clock');
 }
 
+/** Whether the newest scan was made after the day of the forecast, by the wall clocks Deppon writes both on. */
+const passed = (forecast: ReturnType<typeof clock>, newest: CarrierEvent): boolean =>
+  'local_time' in forecast && !!newest.local_time && newest.local_time.slice(0, 10) > forecast.local_time.slice(0, 10);
+
 /** A sentence without who signed, the recipient or a phone, for the wording rules that stage a scan whose code does not. */
 function stageWords(sentence: string): string {
   return sentence.split(/签收人[：:]|收件人[：:]|联系电话[：:]/)[0]!.replace(/1[3-9]\d{9}/g, '').trim();
@@ -160,9 +164,9 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
-    // The tracker keeps its forecast on a cancelled order.
-    expected_delivery: forecast && !goingBack && !['delivered', 'returned'].includes(stage ?? '') && newest.provider_code !== 'ORDER_CANCEL'
-      ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
+    // The tracker keeps its forecast on a cancelled order, on one that waits at a station and under the scans of later days.
+    expected_delivery: forecast && !goingBack && !['delivered', 'returned', 'ready_for_pickup'].includes(stage ?? '') && newest.provider_code !== 'ORDER_CANCEL'
+      && !passed(forecast, newest) ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
     ...handoff(events.map(event => event.description!), number),
     ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
     ...events.map(event => courierIn(event.description!)).find(Boolean), ...(spot ? { delivery_note: spot } : {}),

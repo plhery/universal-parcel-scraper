@@ -251,6 +251,14 @@ describe('Deppon history', () => {
     const result = parseDeppon(value, NUMBER);
     expect(result).toMatchObject({ current_stage: 'in_transit', last_update_local: '2026-03-11T18:00:00', expected_delivery: '2026-03-14' });
     expect(result.events?.map(event => event.provider_code)).toEqual(['ARRIVAL']);
+    // It stands through its own day, and no longer once a later day's scan is made or a station holds the parcel.
+    const expected = (operateTime: string, opreateType: string, contentNoLinkLabel: string) => {
+      value.result.tracks = [estimate, { operateTime, opreateType, contentNoLinkLabel }];
+      return parseDeppon(value, NUMBER).expected_delivery;
+    };
+    expect(expected('2026-03-14 21:00:00', 'ARRIVAL', '到达转运中心')).toBe('2026-03-14');
+    expect(expected('2026-03-15 07:00:00', 'ARRIVAL', '到达转运中心')).toBeNull();
+    expect(expected('2026-03-13 12:00:00', 'STA_INBOUND', '快件已暂存至示例驿站，如有疑问请联系13000000002')).toBeNull();
     const delivered = shipment(); delivered.result.tracks.unshift(estimate);
     expect(parseDeppon(delivered, NUMBER)).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
     value.result.tracks = [estimate];
