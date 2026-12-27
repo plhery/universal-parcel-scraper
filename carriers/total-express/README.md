@@ -45,7 +45,7 @@ itself, or hands some to Correios. Tracked through the API its tracking page rea
 - The page lists each milestone's scans newest first. The adapter sorts all scans by clock, puts
   a later milestone's scan first at the same second, and keeps a repeated scan once.
 - The merchant the reply names is the sender. The delivery estimate is a calendar day, kept until
-  a delivery or a return.
+  a delivery, a return or a wait at a pickup point. A missed visit ends the days up to it.
 - When Total Express hands a parcel to Correios, the reply gives the Correios number, which
   becomes the delivery partner's number. The pickup point the reply names for a parcel waiting
   there is kept, unless the parcel goes back to the merchant.

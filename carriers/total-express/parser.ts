@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayStands } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -109,10 +110,14 @@ function scans(layouts: unknown): CarrierEvent[] {
   return events.sort((a, b) => (b.local_time as string).localeCompare(a.local_time as string));
 }
 
-/** The delivery estimate, a calendar day. */
-function estimate(shipment: Record<string, unknown>): string | null {
-  const value = text(shipment, 'previsaoEntrega', 32);
-  return DATE.test(value) && DateTime.fromISO(value, { zone: 'UTC' }).isValid ? value : null;
+/**
+ * The delivery estimate, a calendar day. It is over at a pickup point, and after a missed visit unless the tracker
+ * names a later one.
+ */
+function estimate(shipment: Record<string, unknown>, newestFirst: readonly CarrierEvent[], stage: Stage | undefined): string | null {
+  const value = typeof shipment.previsaoEntrega === 'string' ? clean(shipment.previsaoEntrega, 32) : '';
+  if (!DATE.test(value) || !DateTime.fromISO(value, { zone: 'UTC' }).isValid) return null;
+  return stage !== 'ready_for_pickup' && dayStands(value, newestFirst, (event) => event.local_time) ? value : null;
 }
 
 /** The pickup point the page names: its name, then its address on the following lines. */
@@ -162,7 +167,7 @@ export function parseTotalExpress(payload: unknown, raw: string): CarrierResult 
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: stage === 'delivered' || goesBack ? null : estimate(shipment),
+    expected_delivery: stage === 'delivered' || goesBack ? null : estimate(shipment, newestFirst, stage),
     ...(sender ? { sender_name: sender } : {}),
     ...(pickup && !goesBack ? { pickup_point: pickup } : {}),
     ...(isValidS10TrackingNumber(handoff) ? { delivery_carrier: 'correios-br', delivery_tracking_number: handoff } : {}),

@@ -91,6 +91,30 @@ describe('Total Express HTTP adapter', () => {
     expect(result.events!.map((event) => event.provider_code)).toEqual(['105', '103', '79', '131', '130', '78', '101', '68', '83']);
   });
 
+  it('keeps a passed estimate until a visit missed it or the parcel waits at a pickup point', () => {
+    const planned = (day: unknown, ...rows: [number, string, string][]) => {
+      const result = parseTotalExpress(changed('in-transit', (shipment, milestones) => {
+        shipment.previsaoEntrega = day;
+        const list = milestones[2]!.listaStatus;
+        for (const [statid, statusDescricao, data] of rows) list.unshift({ ...list[0]!, statid, statusDescricao, data, hora: '09:00:00' });
+      }), IN_TRANSIT);
+      expect(result.events).toHaveLength(9 + rows.length);
+      return result.expected_delivery;
+    };
+    const missed: [number, string, string] = [21, 'CLIENTE AUSENTE/ ESTABELECIMENTO FECHADO', '2026-04-17'];
+    expect(planned('2026-04-17', [157, 'ARMAZENADO NO ENDEREÇO: A-01', '2026-04-20'])).toBe('2026-04-17');
+    expect(planned('2026-04-17', missed)).toBeNull();
+    expect(planned('2026-04-17', missed, [103, 'RECEBIDO CD DE: XBB', '2026-04-18'])).toBeNull();
+    expect(planned('2026-04-20', missed)).toBe('2026-04-20');
+    const waits: [number, string, string] = [144, 'DISPONÍVEL PARA RETIRADA REDE PUDO', '2026-04-16'];
+    expect(planned('2026-04-20', waits)).toBeNull();
+    // Nobody collected it: the day fell in the wait.
+    const uncollected: [number, string, string] = [145, 'ENCOMENDA EXPIRADA REDE PUDO', '2026-04-23'];
+    expect(planned('2026-04-20', waits, uncollected)).toBeNull();
+    expect(planned('2026-04-24', waits, uncollected)).toBe('2026-04-24');
+    for (const odd of [20260417, '17/04/2026', '2026-02-30', null]) expect(planned(odd)).toBeNull();
+  });
+
   it('names Correios and its number for a parcel Total Express handed over', () => {
     const result = parseTotalExpress(fixture('redispatched'), REDISPATCHED);
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Transferência para ECT',
