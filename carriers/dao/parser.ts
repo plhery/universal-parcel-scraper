@@ -3,6 +3,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { isValidSscc, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -109,6 +110,23 @@ function pointOf(value: unknown): string {
   return [name, clean(value.address, 160), [cleanScalar(value.postnr, 16), clean(value.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
 }
 
+const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lor', 'son'];
+
+/** A day's hours as DAO writes them, whole hours for most shops: `08-20`, `08:30-17`. */
+function openingsOf(value: unknown): DayHours | null {
+  const text = clean(value, 40);
+  if (/^lukket$/i.test(text)) return [];
+  const [, from, fromMinutes = '00', until, untilMinutes = '00'] = /^(\d{1,2})(?:[:.](\d{2}))?\s*-\s*(\d{1,2})(?:[:.](\d{2}))?$/.exec(text) ?? [];
+  return from && until ? dayHours([[`${from}:${fromMinutes}`, `${until}:${untilMinutes}`]]) : null;
+}
+
+/** When the daoSHOP, always a Danish one, is open. */
+function shopHours(shop: unknown): PickupHours | null {
+  const open = isRecord(shop) && isRecord(shop.opening_hours) ? shop.opening_hours : {};
+  const week = WEEKDAYS.map(day => openingsOf(open[day]));
+  return week.some(day => day?.length) ? pickupHours({ time_zone: 'Europe/Copenhagen', read_at: new Date().toISOString(), week }) : null;
+}
+
 /** The partner and number a parcel sent abroad is tracked under, as the page links them. */
 function abroad(parcel: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const partnerNumber = returnedTrackingNumber(parcel.dist_barcode);
@@ -120,10 +138,10 @@ function abroad(parcel: Record<string, unknown>, number: string): Pick<CarrierRe
 /**
  * The reply of DAO's tracking page service for one number: `{"found":false}`
  * for a number it does not know, else the parcel with its number, its scans
- * newest first, the pickup point, the recipient's masked name with their
+ * newest first, the pickup point and its hours, the recipient's masked name with their
  * postcode and town and, for a parcel sent abroad, the partner's number and
- * tracking link. The masked sender and the pickup point's opening hours and
- * coordinates are never read.
+ * tracking link. The masked sender and the pickup point's coordinates are
+ * never read.
  */
 export function parseDao(payload: unknown, raw: string): CarrierResult {
   const { number, alias } = normalizeDaoNumber(raw);
@@ -154,6 +172,7 @@ export function parseDao(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
   const point = pointOf(parcel.pickup);
+  const hours = point && stage === 'ready_for_pickup' ? shopHours(parcel.pickup) : null;
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -165,6 +184,7 @@ export function parseDao(payload: unknown, raw: string): CarrierResult {
     ...(barcode !== number ? { canonical_tracking_number: barcode } : {}),
     ...recipientOf(parcel.recipient),
     ...(point ? { pickup_point: point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...abroad(parcel, barcode),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

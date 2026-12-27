@@ -49,7 +49,9 @@ its delivered text in the place field. A failed home delivery continues on the `
 The pickup point comes with its address. dao masks the recipient's name and
 street, so the result gives the name as masked and the postcode and town. A parcel sent abroad keeps the partner's number as the delivery
 tracking number, and the partner when its tracking link names one. The masked
-sender and the pickup point's opening hours and coordinates are not read.
+sender and the pickup point's coordinates are not read. While the parcel waits, the
+point's `opening_hours`, a span for each Danish weekday such as `08-20`, are `pickup_hours`; a
+day written in any other way is unknown.
 
 ## Limitations
 

@@ -104,9 +104,22 @@ describe('DAO tracking adapter', () => {
     expect(bare).not.toHaveProperty('receiver_address');
   });
 
-  it('never reads the masked sender or the pickup point’s hours and coordinates', () => {
+  it('tells when the daoSHOP it waits at is open', () => {
+    const [weekday, weekend] = [[['08:00', '20:00']], [['09:00', '18:00']]];
+    expect(parseDao(JSON.parse(text('shop')), SHOP).pickup_hours).toEqual({ time_zone: 'Europe/Copenhagen', read_at: expect.any(String),
+      week: [weekday, weekday, weekday, weekday, weekday, weekend, weekend] });
+    const open = (opening_hours: unknown) => parseDao(edited('shop', parcel => { parcel.pickup = { name: 'Eksempel Kiosk', opening_hours }; }), SHOP);
+    expect(open({ man: '08:30-17', tir: '6-24', ons: 'Lukket', tor: '', fre: '20-08', lor: '08-12, 13-17', son: '00-00' }).pickup_hours?.week)
+      .toEqual([[['08:30', '17:00']], [['06:00', '24:00']], [], null, null, null, null]);
+    for (const hours of [undefined, [], {}, { man: 'Lukket' }, { man: 8 }]) expect(open(hours)).not.toHaveProperty('pickup_hours');
+    // On its way there and once collected, the shop's hours say nothing.
+    expect(parseDao(edited('shop', parcel => { parcel.events.shift(); }), SHOP)).not.toHaveProperty('pickup_hours');
+    expect(parseDao(edited('shop', parcel => { parcel.events.unshift(scan('2026-03-14 15:02:41', '51', 'Parcel delivered', 'Shop')); }), SHOP)).not.toHaveProperty('pickup_hours');
+  });
+
+  it('never reads the masked sender or the pickup point’s coordinates', () => {
     const kept = JSON.stringify(parseDao(JSON.parse(text('shop')), SHOP));
-    for (const dropped of ['S******', '9999', '08-20', '55.0000', '10.0000', '**********', 'opening', 'latitude']) {
+    for (const dropped of ['S******', '9999', '55.0000', '10.0000', '**********', 'latitude']) {
       expect(kept, dropped).not.toContain(dropped);
     }
   });
