@@ -68,6 +68,8 @@ describe('Deppon history', () => {
     expect(read(waits)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例路店示例驿站' });
     const collected = { operateTime: '2026-03-12 18:00:00', opreateType: 'STA_SIGN', contentNoLinkLabel: '已取件，签收人凭取货码取件，部门联系电话：13000000003' };
     expect(read(collected, waits)).toMatchObject({ current_stage: 'delivered', pickup_point: '示例路店示例驿站' });
+    // Put down at the recipient's own door.
+    expect(read({ ...waits, contentNoLinkLabel: '快件已暂存至示例小区3栋501室门口鞋柜，如有疑问请联系13000000002' })).not.toHaveProperty('pickup_point');
     // Taken out again, it is delivered at the door.
     const round = { ...waits, operateTime: '2026-03-12 14:00:00', opreateType: 'SENT_SCAN', contentNoLinkLabel: '正在派送 联系电话：13900000000' };
     expect(read({ ...collected, opreateType: 'SIGNED', contentNoLinkLabel: '正常签收，此件已由本人签收' }, round, waits)).not.toHaveProperty('pickup_point');

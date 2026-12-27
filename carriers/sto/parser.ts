@@ -3,7 +3,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult, PickupHours } from '../../core/result/index.js';
 import { dayHours } from '../../core/result/pickupHours.js';
-import { holdingPoint } from '../../core/result/relayed.js';
+import { atTheDoor, holdingPoint } from '../../core/result/relayed.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -57,34 +57,34 @@ const POINT_AND_ADDRESS = [
 const POINT_ALONE = [/已(?:存放|暂存)至\s*【([^【】]{2,80})】/u, /已暂存至\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*(?=[，,。；;]|$)/u,
   /已由\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*代收/u,
   /已被\s*【([^【】]{2,80}(?:站|店|柜|点|超市))】\s*代收/u];
-// The recipient's own door, room, or shoe, meter or fire cabinet (鞋柜, 表柜, 消防柜) is no point: "快件已暂存至<building>501室门口鞋柜".
-const AT_THE_DOOR = /(?:门口|门前|门外|[0-9A-Z]室|[鞋表防]柜|门口柜|柜子|[表奶]箱|消防栓)$/u;
 // What a bracket holds after the address, or instead of it.
-const NO_ADDRESS = /[\s，,；;（(]*(?:营业时间|取件码|(?:联系|投诉)?(?:电话|手机号)|\d{7}).*$/u;
+const NO_ADDRESS = /[\s，,；;（(]*(?:营业时间|凭?(?:取[件货]码|提货码)|货架号|(?:联系|投诉)?(?:电话|手机号)|0\d{2,3}-?\d{7}|\d{7}).*$/u;
 
 /** The station or locker a memo names, then its address. A locker's memo without one leaves it to the scan's `bizEmpName`, a courier's in other scans. */
 function pickupPoint(memo: string, scan: Record<string, unknown>): string {
   for (const pattern of POINT_AND_ADDRESS) {
     const match = pattern.exec(memo);
     const address = (match?.[2] ?? match?.[3])?.replace(NO_ADDRESS, '').trim();
-    if (address && /\p{L}/u.test(address)) return `${match![1]!.trim()}\n${address}`;
+    if (address && /\p{L}/u.test(address) && !atTheDoor(match![1]!.trim())) return `${match![1]!.trim()}\n${address}`;
   }
   // "快件已到达[<chain>]<station>，请您及时取件", as other Chinese carriers word it.
   const shared = holdingPoint(memo);
-  if (shared.includes('\n') && !AT_THE_DOOR.test(shared.split('\n')[0]!)) return shared;
+  if (shared.includes('\n')) return shared;
   const name = POINT_ALONE.map(pattern => pattern.exec(memo)?.[1]?.trim()).find(Boolean);
-  if (!name || AT_THE_DOOR.test(name)) return '';
+  if (!name || atTheDoor(name)) return '';
   const locker = scan.scanType === '柜机代收' ? clean(scan.bizEmpName, 160) : '';
   return locker.endsWith('柜') && locker !== name ? `${name}\n${locker}` : name;
 }
 
-// "营业时间【08:30-20:30】", "营业时间09:00-18:00": the same every day, unless the sentence goes on with other hours or a day off.
-const OPEN = /(?<!(?:周|星期|工作日|节假?日)[^，,。；;【】]{0,6})营业时间\s*[：:]?\s*【?\s*(\d{1,2}:\d{2})\s*[-~—至]\s*(\d{1,2}:\d{2})(?![^。]*(?:\d[:：]\d{2}|\d点|周[一二三四五六日末]|星期|休|节假?日|工作日))/u;
+// "营业时间【08:30-20:30】", "营业时间09:00-18:00": the same every day.
+const OPEN = /营业时间\s*[：:]?\s*【?\s*(\d{1,2}:\d{2})\s*[-~—至]\s*(\d{1,2}:\d{2})/u;
+// Another time or a day in the memo makes them those of a part of the day or the week.
+const OTHER_HOURS = /\d[:：]\d{2}(?!\d)|\d点|[上下]午|周[一二三四五六日末]|星期|休(?!闲)|假日|工作日/u;
 
 /** When the station a memo names is open, as the scan told it. */
 function stationHours(memo: string, readAt: string | undefined): PickupHours | undefined {
   const match = OPEN.exec(memo);
-  const day = match && dayHours([[match[1], match[2]]]);
+  const day = match && !OTHER_HOURS.test(memo.replace(match[0], '').replace('全年无休', '')) && dayHours([[match[1], match[2]]]);
   return day && readAt ? { time_zone: ZONE, read_at: readAt, week: Array.from({ length: 7 }, () => day) } : undefined;
 }
 
