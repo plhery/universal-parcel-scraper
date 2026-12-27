@@ -602,6 +602,23 @@ describe('Cainiao projection', () => {
       events: [{ stage: 'pending', stage_source: 'none' }, { stage: 'ready_for_pickup', location: '101000, RU' }, {}, {}, {}] });
     expect(read(relayed('[RU 101000] Вручение,Вручение адресату', '2026-01-21 10:00:00'), waiting, ...start))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-21T10:00:00+08:00' });
+    // After a return operation the scans are the way back, as Russian Post's own tracker tells them: whoever the hand-over names, the sender has it.
+    const back = relayed('[RU 101000] Возврат,Истек срок хранения', '2026-02-20 10:00:00');
+    const moving = relayed('[RU 102000] Обработка,Прибыло в сортировочный центр', '2026-02-22 10:00:00');
+    expect(read(back, waiting, ...start)).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null,
+      events: [{ stage: 'exception', return_state: 'under_way' }, { stage: 'ready_for_pickup' }, {}, {}, {}] });
+    expect(read(moving, back, waiting, ...start)).toMatchObject({ status: 'exception', current_stage: 'exception',
+      events: [{ stage: 'exception', return_state: 'under_way' }, { stage: 'exception', return_state: 'under_way' }, { stage: 'ready_for_pickup' }, {}, {}, {}] });
+    for (const handed of ['Вручение,Вручение адресату', 'Вручение', 'Вручение,Вручение отправителю']) {
+      const sent = read(relayed(`[CN 101000] ${handed}`, '2026-03-10 10:00:00'), moving, back, waiting, ...start);
+      expect(sent, handed).toMatchObject({ status: 'exception', current_stage: 'returned' });
+      expect(sent.events?.[0], handed).toMatchObject({ stage: 'returned' });
+      expect(sent, handed).not.toHaveProperty('delivered_at');
+    }
+    // Cainiao's own scan of that hand-over too.
+    const signed = { ...relayed('Delivered', '2026-03-10 10:00:00'), actionCode: 'GTMS_SIGNED' };
+    expect(read(signed, back, waiting, ...start)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(read(signed, waiting, ...start)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     // Two letters and a word are a town, and two others no country.
     expect(read(relayed('[LA PLATA] Прием', '2026-01-03 11:00:00')).events?.[0]).toMatchObject({ location: 'LA PLATA' });
     expect(read(relayed('[ZZ 101000] Прием', '2026-01-03 11:00:00')).events?.[0]).toMatchObject({ location: '', description: '[ZZ 101000] Прием' });

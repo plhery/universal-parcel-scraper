@@ -36,6 +36,7 @@ import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import type { Stage } from '../../core/status/index.js';
+import { onReturnLeg, returnLegStage, standingReturn } from '../../core/status/returnLeg.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import {
   CAINIAO_ACTION_STATUS,
@@ -48,6 +49,7 @@ import {
   cainiaoScanStage,
   cainiaoStageByStatus,
   relayedNotice,
+  relayedReturn,
   relayedStatus,
 } from './status.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
@@ -433,7 +435,15 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const exportLine = codes.some((code) => EXPORT_ACTIONS.has(code));
   const filedAt = new Set(details.filter((_scan, index) => exportLine && codes[index] === 'CC_IM_START'
     && !codes.slice(index + 1).some((code) => LEFT_ACTIONS.has(code))).map((scan) => text(scan.timeStr)));
-  const stageOf = (scan: Record<string, unknown>): Stage | undefined => cainiaoScanStage(cainiaoActionCode(scan.actionCode), scanWording(scan));
+  const ownStage = (scan: Record<string, unknown>): Stage | undefined => cainiaoScanStage(cainiaoActionCode(scan.actionCode), scanWording(scan));
+  // After a return operation of Russian Post, which Cainiao relays in its words, the scans are the parcel's way back to its
+  // sender, as Russian Post's own tracker tells them: the hand-over at its end is the parcel returned, whoever it names.
+  const returned = standingReturn(details, (scan) => relayedReturn(cainiaoActionCode(scan.actionCode), scanWording(scan)));
+  const wayBack = new Set<Record<string, unknown>>(returned >= 0 ? [latest, ...details.slice(0, returned)] : []);
+  const stageOf = (scan: Record<string, unknown>): Stage | undefined => {
+    const stage = ownStage(scan);
+    return stage && wayBack.has(scan) ? returnLegStage(stage) : stage;
+  };
   const movesNothing = (scan: Record<string, unknown>): boolean => CAINIAO_NOTICE_ACTIONS.has(cainiaoActionCode(scan.actionCode))
     || relayedNotice(cainiaoActionCode(scan.actionCode), scanWording(scan))
     || (cainiaoActionCode(scan.actionCode) === 'CC_IM_START' && Boolean(text(scan.timeStr))
@@ -446,10 +456,10 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const standingAction = cainiaoActionCode(standing.actionCode);
   // A notice worded only by the placeholder says nothing: the headline stays its standing scan's.
   const headline = standing !== latest && /^carrier update$/i.test(scanWording(latest)) ? standing : latest;
-  // A scan relayed in Russian Post's words has a stage by its words alone.
-  const relayed = cainiaoActionStage(standingAction) ? undefined : stageOf(standing);
+  // A scan relayed in Russian Post's words has a stage by its words alone, and one on the way back by that way.
+  const relayed = cainiaoActionStage(standingAction) && !wayBack.has(standing) ? undefined : stageOf(standing);
   const status = standingAction
-    ? (CAINIAO_ACTION_STATUS.get(standingAction) ?? (relayed ? relayedStatus(relayed) : 'unknown'))
+    ? (relayed ? relayedStatus(relayed) : CAINIAO_ACTION_STATUS.get(standingAction) ?? 'unknown')
     : (CAINIAO_STATUS.get(rawStatus)
       ?? (rawStatus ? (scanned ? 'in_transit' : 'unknown') : details.length === 0 ? 'pending' : 'unknown'));
   const currentStage = stageOf(standing) ?? cainiaoStageByStatus()[status];
@@ -478,7 +488,9 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   });
   // A row that moves nothing has no stage of its own, so it adds no step: the parcel stays at the scan before it.
   rows.forEach((event, index) => {
+    const own = ownStage(details[index]!);
     if (movesNothing(details[index]!)) Object.assign(event, { stage: 'pending', stage_source: 'none' });
+    else if (index === returned || (index < returned && own && onReturnLeg(own).return_state)) event.return_state = 'under_way';
   });
   // A flight dated by its day that the answer lists before a timed scan at the departure hub, export clearance among
   // them, is the flight the line booked, not the departure: the parcel was still at the hub. It is a planned step.
@@ -490,7 +502,7 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   // with one bound is that day.
   const eta = record(trackingModule.globalEtaInfo);
   const service = text(trackingModule.mailType).trim().slice(0, 80);
-  const completed = status === 'delivered' || currentStage === 'returned' || ENDED_ACTIONS.test(standingAction);
+  const completed = status === 'delivered' || returned >= 0 || currentStage === 'returned' || ENDED_ACTIONS.test(standingAction);
   const expectedFrom = etaDay(eta.deliveryMinTime);
   const expected = etaDay(eta.deliveryMaxTime) ?? expectedFrom;
   const handoff = cainiaoHandoffNumber(trackingModule);

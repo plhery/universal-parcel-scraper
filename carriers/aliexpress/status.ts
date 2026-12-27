@@ -262,6 +262,9 @@ export function relayedNotice(code: string, wording: string): boolean {
   return operation !== undefined && russianPostKeepsStage(operation);
 }
 
+/** Whether a scan is a relayed return operation, which starts the parcel's way back to its sender. */
+export const relayedReturn = (code: string, wording: string): boolean => relayedOperation(code, wording)?.startsWith('3.') === true;
+
 /**
  * A scan's stage, by its code, or by Russian Post's own map for one relayed in its words. The post's acceptance
  * ("Прием") follows the parcel's own at the line, as `LH_POST_COLLECTION` does, and its office of exchange is a stop

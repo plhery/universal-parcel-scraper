@@ -231,7 +231,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
 - On a parcel to Russia Cainiao relays Russian Post's operations in Russian, `[CN 101000] Прием`, all under its code
   `VISIBLE_UNKOWN`. [Russian Post](../russian-post/README.md)'s own map stages them by the operation and its attribute, with
   two differences: the post's acceptance follows the parcel's own, and an office of exchange is a stop on the way, so
-  both are in transit. The bracket names the office, by its postcode and country or by its UPU code.
+  both are in transit. After a relayed return operation (`Возврат`) the scans are the way back to the sender, as with
+  Russian Post: a hand-over there is the parcel returned, also when it is worded as one to the addressee. The bracket
+  names the office, by its postcode and country or by its UPU code.
 - In the United States a scan's offset follows its site, so the place lookup can tell
   same-named towns apart by it.
 - Some steps, the transit sorting centers' scans and the last-mile notice among them, have the
