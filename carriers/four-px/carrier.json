@@ -42,6 +42,16 @@
   ],
   "portal": {
     "url": "https://track.4px.com/#/result/0/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^LP(1\\d{12})$",
+        "number": "LP$1CN"
+      },
+      {
+        "pattern": "^4XP(\\d{13}CN)$",
+        "number": "4PX$1"
+      }
+    ],
     "searchUrl": "https://track.4px.com/",
     "helpUrl": "https://track.4px.com/#/help/contact",
     "canaryUrl": "https://track.4px.com/",
@@ -99,6 +109,11 @@
     {
       "id": "four-px-cainiao-reference",
       "pattern": "^LP\\d{13}CN$",
+      "confidence": "low"
+    },
+    {
+      "id": "four-px-cainiao-short",
+      "pattern": "^LP1\\d{12}$",
       "confidence": "low"
     },
     {

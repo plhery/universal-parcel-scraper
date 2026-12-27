@@ -64,6 +64,17 @@ describe('4PX result projection', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it('asks with CN for an LP reference given without it', async () => {
+    const value = fixture(); value.data[0].queryCode = 'LP1000000000001CN';
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify(value)));
+    const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    await expect(instance.recognize!('lp1000000000001', { budgetMs: 1000 })).resolves.toMatchObject({ known: true });
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).queryCodes).toEqual(['LP1000000000001CN']);
+    expect(detectCarrierMatch('LP1000000000001')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['four-px'] });
+    // Cainiao's own LP numbers open with 00: one a digit short is not completed.
+    expect(detectCarrierMatch('LP0049244872544').candidates ?? []).not.toContain('four-px');
+  });
+
   it('asks with 4PX for one of its numbers typed with the P and the X swapped', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify(fixture())));
     const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });

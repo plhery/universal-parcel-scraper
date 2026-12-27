@@ -65,6 +65,8 @@ const LINKS: Array<[carrier: CarrierId, kept: string, link: string]> = [
   ['flippost', '0000001', 'https://flippost.com/instruments/online/?number=000-0001'],
   ['flippost', '000000001', 'https://flippost.com/instruments/online/?number=00-0000001'],
   ['forza-delivery', 'FD000000011', 'https://rastreo.forzadelivery.com/FD00000001'],
+  ['four-px', 'LP1000000000001', 'https://track.4px.com/#/result/0/LP1000000000001CN'],
+  ['four-px', '4XP0000000000001CN', 'https://track.4px.com/#/result/0/4PX0000000000001CN'],
   ['fsqh', 'QH000000000001', 'http://www.fsqh.hailei2018.com:8082/trackIndex.htm?documentCode=QH000000000001FS'],
   ['global-express-tz', 'GEL2026000001', 'https://globalexpress.co.tz/tracking?number=GEL-2026-000001'],
   ['gofo-fr', 'PK00000000000000000011', 'https://www.gofo.com/fr/tracking-results/?id=PK-0000000000000000001-1'],

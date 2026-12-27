@@ -5144,6 +5144,16 @@
     },
     "canaryUrl": "https://track.4px.com/",
     "trackingUrlTemplate": "https://track.4px.com/#/result/0/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^LP(1\\d{12})$",
+        "number": "LP$1CN"
+      },
+      {
+        "pattern": "^4XP(\\d{13}CN)$",
+        "number": "4PX$1"
+      }
+    ],
     "trackingSearchUrl": "https://track.4px.com/",
     "helpUrl": "https://track.4px.com/#/help/contact",
     "linkRules": [
@@ -5172,6 +5182,10 @@
       },
       {
         "pattern": "^LP\\d{13}CN$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^LP1\\d{12}$",
         "confidence": "low"
       },
       {

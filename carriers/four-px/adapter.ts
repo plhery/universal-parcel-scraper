@@ -22,6 +22,8 @@ const ENDPOINT = 'https://track.4px.com/track/v2/front/listTrackV3';
 export function normalizeFourPxNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
   if (!/^[A-Z0-9]{8,40}$/.test(number)) throw new InvalidInputError('4PX', '4PX requires an alphanumeric parcel reference');
+  // Readers give an LP reference without its CN, which 4PX's tracker asks for.
+  if (/^LP1\d{12}$/.test(number)) return `${number}CN`;
   // Readers type 4PX's own numbers with the P and the X swapped.
   return /^4XP\d{13}CN$/.test(number) ? `4PX${number.slice(3)}` : number;
 }

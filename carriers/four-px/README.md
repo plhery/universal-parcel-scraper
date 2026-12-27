@@ -5,7 +5,8 @@ The adapter selects the exact requested parcel and keeps its newest-first scan
 order. Multi-package orders require separate parcel histories and fall back to
 the providers.
 
-Cainiao-style `LP` references ending in `CN` suggest 4PX without selecting it.
+Cainiao-style `LP` references ending in `CN` suggest 4PX without selecting it. One given without
+its `CN` does too, when its thirteen digits start with 1 as 4PX's do, and the adapter asks with `CN`.
 Its own numbers typed with `4XP` in front of the thirteen digits and `CN` are 4PX's, the
 P and the X swapped: `four-px-swapped` names 4PX and the adapter asks with `4PX`.
 The thirteen digits close with a GS1 check digit, which both rules ask for. Numbers from
