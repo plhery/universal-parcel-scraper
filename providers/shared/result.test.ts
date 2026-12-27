@@ -1183,7 +1183,15 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T10:02:00-05:00', 'Dropped off at Veho locker')).toMatchObject({ stage_source: 'none' });
   });
 
+  it("reads Veho's round and the parcel back from it, as Ship24 words them, as Veho's own map does", () => {
+    expect(event('2026-01-07T11:51:00-05:00', 'Picked up from Veho')).toMatchObject({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
+    expect(event('2026-01-07T19:20:00-05:00', 'Returned to Veho')).toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:provider' });
+    // Another company's pickup is a collection from the sender.
+    expect(event('2026-01-07T11:51:00-05:00', 'Picked up from Example Shop')).not.toMatchObject({ stage: 'out_for_delivery' });
+  });
+
   it("reads Veho's delivery that ran into a problem, as Ship24 relays it, as an exception", () => {
+    expect(event('2026-01-07T18:40:00-05:00', 'Misdelivered')).toMatchObject({ stage: 'exception', stage_source: 'wording:provider' });
     expect(event('2026-01-07T18:40:00-05:00', 'Package had delivery issue')).toMatchObject({ stage: 'exception', stage_source: 'wording:provider' });
     expect(event('2026-01-07T18:40:00-05:00', 'Package had delivery issue resolved')).not.toMatchObject({ stage: 'exception' });
   });

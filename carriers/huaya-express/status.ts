@@ -135,12 +135,10 @@ const CTT_EXPRESS_NOTICE = /\bpendiente de recepción en ctt express\b/i;
 /** Whether a row is CTT Express's notice of a parcel it awaits under a country's code, on Madrid's clock wherever the parcel goes. */
 export const isHuayaCttExpressNotice = (content: string, place: string): boolean => place.trim() !== '' && CTT_EXPRESS_NOTICE.test(content.normalize('NFC'));
 
-// PostNL's rows on its lines beyond Europe: its scans at "THE NETHERLANDS", and its two notices copied at the destination's
-// code ("AR"). Each was written at the platform's next 4-hourly poll after its Dutch time.
-const POSTNL_NOTICE = /^(?:the item is pre-advised to postnl|the item is at the shippers warehouse)$/i;
-/** Whether a row is one of PostNL's in the Netherlands or its notice of the parcel, on the Netherlands' clock. */
-export const isHuayaPostnlRow = (content: string, place: string): boolean => !HAN.test(content)
-  && (/^\s*the netherlands\s*$/i.test(place) || POSTNL_NOTICE.test(content.trim()));
+// PostNL's scans on its lines beyond Europe, at "THE NETHERLANDS": each was written at the platform's next 4-hourly poll after
+// its Dutch time.
+/** Whether a row is one of PostNL's in the Netherlands, on the Netherlands' clock. */
+export const isHuayaPostnlRow = (content: string, place: string): boolean => !HAN.test(content) && /^\s*the netherlands\s*$/i.test(place);
 
 // The last mile's pickup and delivery on the line into Norway, which name no place.
 const LAST_MILE_END = /^\s*(?:ready for pickup|delivered)\s*$/i;
@@ -189,10 +187,20 @@ export const isHuayaGofoRow = (content: string, place: string): boolean => {
   return GOFO_ROW.test(wording);
 };
 
-// The delivering carrier's announcement of the parcel, copied at the destination's code after the receipt in China, and its clock: DAO's and An Post's.
+// The delivering carrier's announcement of the parcel, copied at the destination's code after the receipt in China, and its clock: DAO's, An Post's
+// and PostNL's. PostNL's records of an item it does not hold yet, or that names no country in its own feed, are on Amsterdam's clock,
+// but for its processing record, on UTC there too (carriers/spring-gds/README.md): read so it follows the acceptance centre's scan.
 const ANNOUNCEMENTS: ReadonlyMap<string, string> = new Map([['shipment created, awaiting registration', 'Europe/Copenhagen'],
-  ['we have received information about your incoming item from the sender', 'Europe/Dublin']]);
-/** The clock of a delivering carrier's announcement of the parcel, which names no place the parcel has been; undefined for any other row. */
-export const huayaAnnouncementZone = (content: string): string | undefined => ANNOUNCEMENTS.get(normalizeStatusWording(content));
+  ['we have received information about your incoming item from the sender', 'Europe/Dublin'],
+  ['the item is at the shippers warehouse', 'Europe/Amsterdam'],
+  ['the item is pre-advised to postnl', 'Europe/Amsterdam'],
+  ['the item is ready for shipment', 'Europe/Amsterdam'],
+  ['the item is being processed', 'UTC']]);
+/**
+ * The clock of a delivering carrier's announcement or record of the parcel, copied at a country's code or without a place, which
+ * names no place the parcel has been; undefined for any other row, the same words at a town included.
+ */
+export const huayaAnnouncementZone = (content: string, place = ''): string | undefined =>
+  (!place.trim() || COUNTRY_PLACE.test(place) ? ANNOUNCEMENTS.get(normalizeStatusWording(content)) : undefined);
 
 export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => listed(NOTICES, wording) ?? (inpostRelayedStage(wording) === null ? INPOST_NOTICE : undefined) };

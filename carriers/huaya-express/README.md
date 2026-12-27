@@ -72,8 +72,12 @@ browser is needed.
 - CTT Express's notices of a parcel it awaits come on Madrid's clock, on a parcel to Portugal too: there
   they follow the receipt in China by an hour or two, where Beijing's clock would put them before it.
   One without a place is the platform's copy, at the second of its order data, and stays on its clock.
-  PostNL's rows at "THE NETHERLANDS", and its two notices copied at the destination's code, come on the
-  Netherlands' clock by the same poll.
+  PostNL's rows at "THE NETHERLANDS" come on the Netherlands' clock by the same poll.
+- PostNL's records of an item, which name no country in its own feed, are copied at the destination's code
+  ("AR") on a line beyond Europe: at the shipper's warehouse, pre-advised, ready for shipment and "The item is being
+  processed". They name no place, as the parcel has not been there, and keep the clocks PostNL's feed has
+  for them ([PostNL](../spring-gds/README.md)): Amsterdam's, but UTC for the processing record, which then
+  follows the acceptance centre's scan by minutes as it does there.
 - On the line into Norway the delivering carrier's pickup and delivery name no place. They are dated
   on the destination's clock: Beijing time would have a parcel collected there before six in the
   morning.

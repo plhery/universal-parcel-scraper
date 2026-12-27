@@ -645,9 +645,23 @@ describe('Huaya Express tracking adapter', () => {
       ['2026-12-08 01:02:03', '2026-12-24 10:00:00', '货物电子信息已经收到', ''], receipt]).events!.map(({ time, stage, stage_source }) => [time, stage, stage_source])).toEqual([
       ['2026-12-08T01:02:03+08:00', 'registered', 'carrier_map'], ['2026-12-08T01:02:03+08:00', 'registered', 'carrier_map'], ['2026-12-08T00:33:56+08:00', 'accepted', 'carrier_map'],
     ]);
-    expect(read('AR', [['2026-12-22 20:07:00', '2026-12-23 04:15:04', 'THE NETHERLANDS, Consignment received at the PostNL Acceptance Centre', 'THE NETHERLANDS'],
-      ['2026-12-14 09:40:00', '2026-12-14 20:22:03', 'The item is pre-advised to PostNL', 'AR'], receipt]).events!.map((event) => event.time))
-      .toEqual(['2026-12-22T20:07:00+01:00', '2026-12-14T09:40:00+01:00', '2026-12-08T00:33:56+08:00']);
+    // PostNL's own records name no country in its feed: the destination's code is no place, and the processing record is on UTC,
+    // so it follows the acceptance centre's scan.
+    const postnl = read('AR', [['2026-12-19 11:20:00', '2026-12-20 00:15:03', 'The item is being processed', 'AR'],
+      ['2026-12-19 12:03:00', '2026-12-20 00:15:03', 'THE NETHERLANDS, Consignment received at the PostNL Acceptance Centre', 'THE NETHERLANDS'],
+      ['2026-12-11 10:15:00', '2026-12-11 20:15:03', 'The item is ready for shipment', 'AR'],
+      ['2026-12-11 09:30:00', '2026-12-11 20:15:03', 'The item is pre-advised to PostNL', 'AR'],
+      ['2026-12-09 08:20:00', '2026-12-09 20:15:03', 'The Item is at the shippers warehouse', 'AR'], receipt]).events!;
+    expect(postnl.map(({ time, time_zone, location }) => [Date.parse(time!), time_zone, location ?? ''])).toEqual([
+      [Date.parse('2026-12-19T11:20:00Z'), 'UTC', ''], [Date.parse('2026-12-19T11:03:00Z'), 'Europe/Amsterdam', 'THE NETHERLANDS'],
+      [Date.parse('2026-12-11T09:15:00Z'), 'Europe/Amsterdam', ''], [Date.parse('2026-12-11T08:30:00Z'), 'Europe/Amsterdam', ''],
+      [Date.parse('2026-12-09T07:20:00Z'), 'Europe/Amsterdam', ''], [Date.parse('2026-12-07T16:33:56Z'), undefined, '广州'],
+    ]);
+    // The same words at a town are another carrier's scan there.
+    expect(huayaAnnouncementZone('The item is being processed', 'Example Town')).toBeUndefined();
+    // A row stored at the destination's code is taken over without it.
+    const incoming = { stage: 'in_transit', description: 'The item is pre-advised to PostNL', location: '', providerCode: '' };
+    expect(sameInstantIdentityPolicy('huaya-express', { supportsScanMatching: true })?.matches?.(incoming, { ...incoming, location: 'AR' })).toBe(true);
   });
 
   it("reads a line's flights in either English, whatever day they name, and a delay in the air as a notice", () => {

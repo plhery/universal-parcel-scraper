@@ -591,6 +591,12 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // A UPU relay's first row, the item at its sending customer's warehouse in the origin country, days before it leaves
   // that country: the post knows of the item, which has not moved yet.
   if (/^customer['’]s warehouse in (?:the )?\p{L}[\p{L} ,.'()-]{1,80}$/iu.test(description)) return 'registered';
+  // Veho's own events in Ship24's words, as Veho's own map reads them: the driver leaving its facility with the parcel for the
+  // round (`pickedUpFromVeho`, "Out for delivery" on Veho's tracker), not a collection from the sender; the parcel back there from
+  // a round that did not deliver it (`returnedToVeho`), out again on the next one; and one left at a wrong address (`misdelivered`).
+  if (/^picked up from veho[.!]?$/i.test(description)) return 'out_for_delivery';
+  if (/^returned to veho[.!]?$/i.test(description)) return 'failed_attempt';
+  if (/^misdelivered[.!]?$/i.test(description)) return 'exception';
   if (!includeBroadMovement) return undefined;
   const providerStage = providerWordingStage(description);
   if (providerStage) return providerStage;

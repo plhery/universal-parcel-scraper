@@ -16,7 +16,7 @@ export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
 function huayaClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   const { content, location } = row;
   if (isHuayaCttExpressNotice(content, location)) return { zone: 'Europe/Madrid', basis: 'carrier' };
-  const announced = huayaAnnouncementZone(content);
+  const announced = huayaAnnouncementZone(content, location);
   if (announced) return { zone: announced, basis: 'carrier' };
   if (isHuayaPostnlRow(content, location)) return { zone: 'Europe/Amsterdam', basis: 'carrier' };
   const usps = hualeiUspsWallClock(row, rows, () => true);
@@ -30,8 +30,8 @@ function huayaClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'w
 export const HUAYA: HualeiTenant = {
   carrier: 'huaya-express', provider: PROVIDER, origin: HUAYA_ORIGIN, stage: huayaStage, returnArrives: true,
   notice: (_code, wording) => isHuayaNotice(wording),
-  // The delivering carrier's announcement is copied at the destination's code, where the parcel has not been yet.
-  split: (content, location) => ({ content, location: huayaAnnouncementZone(content) ? '' : location }),
+  // The delivering carrier's announcement or record is copied at the destination's code, where the parcel has not been yet.
+  split: (content, location) => ({ content, location: huayaAnnouncementZone(content, location) ? '' : location }),
   clock: huayaClock,
 };
 
