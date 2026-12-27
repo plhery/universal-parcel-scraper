@@ -58,7 +58,7 @@ const POINT_ALONE = [/已(?:存放|暂存)至\s*【([^【】]{2,80})】/u, /已�
   /已由\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*代收/u,
   /已被\s*【([^【】]{2,80}(?:站|店|柜|点|超市))】\s*代收/u];
 // What a bracket holds after the address, or instead of it.
-const NO_ADDRESS = /[\s，,；;（(]*(?:营业时间|凭?(?:取[件货]码|提货码)|货架号|(?:联系|投诉)?(?:电话|手机号)|0\d{2,3}-?\d{7}|\d{7}).*$/u;
+const NO_ADDRESS = /[\s，,；;（(]*(?:营业时间|请?凭?(?:取[件货](?:码|编?号)|提货码|开箱码|验证码|密码)|货架[号：:]|\d{1,2}[:：]\d{2}|(?:联系|投诉)?(?:电话|手机号)|0\d{2,3}-?\d{7}|\d{7}).*$/u;
 
 /** The station or locker a memo names, then its address. A locker's memo without one leaves it to the scan's `bizEmpName`, a courier's in other scans. */
 function pickupPoint(memo: string, scan: Record<string, unknown>): string {
@@ -70,7 +70,7 @@ function pickupPoint(memo: string, scan: Record<string, unknown>): string {
   // "快件已到达[<chain>]<station>，请您及时取件", as other Chinese carriers word it.
   const shared = holdingPoint(memo);
   if (shared.includes('\n')) return shared;
-  const name = POINT_ALONE.map(pattern => pattern.exec(memo)?.[1]?.trim()).find(Boolean);
+  const name = POINT_ALONE.map(pattern => pattern.exec(memo)?.[1]?.trim()).find(Boolean) ?? shared;
   if (!name || atTheDoor(name)) return '';
   const locker = scan.scanType === '柜机代收' ? clean(scan.bizEmpName, 160) : '';
   return locker.endsWith('柜') && locker !== name ? `${name}\n${locker}` : name;
@@ -78,13 +78,17 @@ function pickupPoint(memo: string, scan: Record<string, unknown>): string {
 
 // "营业时间【08:30-20:30】", "营业时间09:00-18:00": the same every day.
 const OPEN = /营业时间\s*[：:]?\s*【?\s*(\d{1,2}:\d{2})\s*[-~—至]\s*(\d{1,2}:\d{2})/u;
-// Another time or a day in the memo makes them those of a part of the day or the week.
-const OTHER_HOURS = /\d[:：]\d{2}(?!\d)|\d点|[上下]午|周[一二三四五六日末]|星期|休(?!闲)|假日|工作日/u;
+// Another time or a day in the memo makes them those of a part of the day or the week, unless it is the last day to
+// collect ("请于12月28日前取件") or a street's name ("五一路").
+const OTHER_HOURS = new RegExp([String.raw`\d[:：.]\d{2}(?!\d)|(?<!\d)\d{4}\s*[-~—至]\s*\d{4}(?!\d)|[\d一二三四五六七八九十][点时]`,
+  '[上下]午|晚上|周[一二三四五六日天末\\d１-７]|星期|礼拜|休(?!闲|息站)|节日|假|春节|国庆|[夏冬]季|工作日|除外|暂停',
+  '元旦|除夕|大年|过年|春运|正月|腊月|初[一二三四五六七八九十]|(?:清明|五一|端午|中秋)(?![路街桥]|广场|大道)',
+  '\\d月(?!\\d{1,2}[日号]之?前[^，,。；;]{0,6}[取领])|不开|关门|闭店|停业|停止营业|不营业|打烊|歇业|盘点|中午|每月|隔[天日]|[单双]日'].join('|'), 'u');
 
 /** When the station a memo names is open, as the scan told it. */
 function stationHours(memo: string, readAt: string | undefined): PickupHours | undefined {
   const match = OPEN.exec(memo);
-  const day = match && !OTHER_HOURS.test(memo.replace(match[0], '').replace('全年无休', '')) && dayHours([[match[1], match[2]]]);
+  const day = match && !OTHER_HOURS.test(memo.replace(match[0], '').replaceAll('全年无休', '')) && dayHours([[match[1], match[2]]]);
   return day && readAt ? { time_zone: ZONE, read_at: readAt, week: Array.from({ length: 7 }, () => day) } : undefined;
 }
 
