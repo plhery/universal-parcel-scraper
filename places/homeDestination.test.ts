@@ -17,6 +17,7 @@ describe('the destination of a network of one country', () => {
     expect(goingTo('straightship', [scan('out_for_delivery', 'Surrey, BC'), scan('accepted', 'Mississauga, ON')])).toBe('CA');
     expect(goingTo('straightship', [scan('returned', 'Surrey, BC')])).toBeUndefined();
     expect(goingTo('yunda', [scan('in_transit')], { receiver_address: '示例路1号\n杭州市' })).toBe('CN');
+    expect(goingTo('zto', [scan('in_transit', '淮安转运中心'), scan('accepted', '天津北辰')])).toBe('CN');
   });
 
   it('is the country the answer names', () => {
@@ -29,6 +30,12 @@ describe('the destination of a network of one country', () => {
     expect(goingTo('yunda', [scan('in_transit', '广东省深圳市')], { receiver_address: '香港' })).toBeUndefined();
     expect(goingTo('spx-th', [scan('in_transit', 'Shenzhen, China')])).toBe('TH');
     expect(goingTo('spx-th', [scan('in_transit', 'Bangkok'), scan('accepted', 'Shenzhen, China')])).toBe('TH');
+  });
+
+  it('is not told for a parcel a transit warehouse sends on under another number', () => {
+    for (const description of ['At the transit warehouse, which sends it on under a new number', '您的包裹已送达中转仓，将由中转仓换单发往目的地']) {
+      expect(goingTo('zto', [scan('in_transit', '深圳', { description }), scan('accepted', '杭州')]), description).toBeUndefined();
+    }
   });
 
   it('is not told on a return', () => {

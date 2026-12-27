@@ -8,7 +8,7 @@ import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { shownZtoText, type ShownZtoText } from './relayed.js';
-import { ZTO_SENT_ON_CLAUSE, ztoEnglish, ztoSentOn, ztoStage } from './status.js';
+import { ZTO_SENT_ON_CLAUSE, ztoEnglish, ztoMove, ztoSentOn, ztoStage } from './status.js';
 
 export const API = 'https://hdgateway.zto.com/batchGetTrace';
 export const PAGE = 'https://www.zto.com/check/detail';
@@ -60,15 +60,16 @@ export function parseZto(payload: unknown, raw: string, chinese = false): Carrie
         ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
     }
     if (!/^[A-Z][A-Z_]{0,63}$/.test(code)) throw new SchemaError(PROVIDER);
-    // The trace type's label is the scan; ZTO's sentence, which names the courier, who signed and where the
-    // parcel waits, is kept beside it.
+    // The trace type's label is the scan, or for a move what ZTO's sentence tells of it: arrived, or left for the next
+    // site. The sentence, which names the courier, who signed and where the parcel waits, is kept beside it.
     const label = text(row.traceTypeDesc, 200);
     if (!label) throw new SchemaError(PROVIDER);
     // A signature whose sentence sends the parcel on is worded by that clause: the label alone says it has arrived.
-    const description = code === 'SIGNED' && ztoSentOn(sentence?.description ?? '') ? ZTO_SENT_ON_CLAUSE : label;
     const location = text(row.traceSiteName, 200);
+    const move = ztoMove(code, sentence?.description ?? '', location);
+    const description = code === 'SIGNED' && ztoSentOn(sentence?.description ?? '') ? ZTO_SENT_ON_CLAUSE : move?.chinese ?? label;
     const classified = ztoStage(code, description);
-    const event: CarrierEvent = { time, description: (chinese ? undefined : ztoEnglish(code, description)) ?? description,
+    const event: CarrierEvent = { time, description: (chinese ? undefined : move?.english ?? ztoEnglish(code, description)) ?? description,
       ...(sentence?.description && sentence.description !== description ? { original_description: sentence.description } : {}),
       provider_code: code, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };

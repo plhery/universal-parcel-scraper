@@ -35,9 +35,26 @@ export function isZtoSentOnWording(wording: string): boolean {
   return SENT_ON.has(normalizeStatusWording(wording));
 }
 
+// The sentence under a move, whose label is only 运输中: "快件已到达 示例转运中心" at the site itself, "快件已发往 示例网点" at the one
+// it leaves, each at times with ZTO's help line in brackets after it.
+const MOVE = /^快件已(到达|发往)\s*([^\s（()）【】，,。；;：:]{2,40})(?=\s*(?:[（(]|$))/u;
+// A transfer centre's name; a branch is named after its town or district.
+const SORTING_CENTER = /(?:转运|中转|分拨|集散)(?:中心)?$/u;
+
+/** What the sentence under a move at `site` says happened, in ZTO's Chinese and in the English every language of the app has; undefined for one of another form. */
+export function ztoMove(code: string, sentence: string, site: string): { readonly chinese: string; readonly english: string } | undefined {
+  const [, step, place] = (code === 'TRANSITING' && MOVE.exec(sentence)) || [];
+  if (!step || !place) return undefined;
+  return { chinese: `快件已${step} ${place}`, english: step === '到达'
+    ? `Arrived at a ${SORTING_CENTER.test(place) ? 'sorting center' : 'carrier facility'}`
+    : `Left ${SORTING_CENTER.test(site) ? 'the sorting center' : 'a carrier facility'} for ${place}` };
+}
+
 /** The English shown for a trace's label in Chinese, by its type; undefined for other wording. */
 export function ztoEnglish(code: string, wording: string): string | undefined {
   if (wording === ZTO_SENT_ON_CLAUSE) return ZTO_SENT_ON;
+  // A departure told in English already, for a site named in Chinese.
+  if (/^left (?:the sorting center|a carrier facility) for /i.test(wording)) return undefined;
   return /\p{Script=Han}/u.test(wording) ? ENGLISH.get(code) : undefined;
 }
 

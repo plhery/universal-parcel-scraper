@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
@@ -151,6 +152,52 @@ describe('ZTO', () => {
       expect(policy.matches!(row(incoming), row(before, 1))).toBe(false);
     }
     expect(policy.matches!(row(before), row(english))).toBe(false);
+  });
+  it("tells an arrival and a departure for the next site from ZTO's sentence, and takes over the row stored as in transit", () => {
+    const moved = (rows: [site: string, sentence: string][], chinese = false) => parseZto({ status: true, statusCode: 'E0000', result: { items: [{ billCode: number,
+      traces: rows.map(([traceSiteName, traceDescText], hour) => ({ traceTime: Date.UTC(2031, 3, 17, hour), traceTypeCode: 'TRANSITING', traceTypeDesc: '运输中', traceSiteName, traceDescText })).reverse() }] } }, number, chinese);
+    const help = '（如遇物流问题请拨打专属电话：0000-0000000为您解决，关注【中通快递】微信公众号，获取实时物流信息，反馈问题更快捷）';
+    const trail: [string, string][] = [['示例一部', '快件已发往 示例转运中心'], ['示例转运中心', '快件已到达 示例转运中心'], ['示例转运中心', '快件已发往 样本中通立通分拨'],
+      ['样本中通立通分拨', `快件已到达 样本中通立通分拨${help}`], ['样本中通立通分拨', `快件已发往 样本二部${help}`], ['样本二部', '快件已到达 样本二部']];
+    const english = moved(trail), chinese = moved(trail, true);
+    const words = ['Left a carrier facility for 示例转运中心', 'Arrived at a sorting center', 'Left the sorting center for 样本中通立通分拨', 'Arrived at a sorting center',
+      'Left the sorting center for 样本二部', 'Arrived at a carrier facility'];
+    expect(english.events!.map((event) => event.description).reverse()).toEqual(words);
+    expect(chinese.events!.map((event) => event.description).reverse()).toEqual(trail.map(([, sentence]) => sentence.replace(help, '')));
+    expect(english).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Arrived at a carrier facility' });
+    expect(english.events![2]).toMatchObject({ location: '样本中通立通分拨', original_description: trail[3]![1], provider_code: 'TRANSITING', stage: 'in_transit', stage_source: 'carrier_map' });
+    // Any other sentence keeps the type's label.
+    for (const other of ['航班已落地，快件到达【示例转运中心】', '快件已到达 示例 转运中心', '快件已到达', 'PRIVATE']) {
+      expect(moved([['示例转运中心', other]]).events, other).toMatchObject([{ description: 'In transit' }]);
+      expect(moved([['示例转运中心', other]], true).events, other).toMatchObject([{ description: '运输中' }]);
+    }
+    const policy = sameInstantIdentityPolicy('zto', { supportsScanMatching: true })!;
+    const row = (event: NonNullable<typeof english.events>[number]) => ({ stage: event.stage ?? '', description: event.description ?? '', location: event.location ?? '', providerCode: event.provider_code ?? '' });
+    english.events!.forEach((event, index) => {
+      const pair = [row(event), row(chinese.events![index]!)] as const;
+      expect(policy.matches!(pair[0], pair[1])).toBe(true);
+      expect(policy.matches!(pair[1], pair[0])).toBe(true);
+      for (const incoming of pair) {
+        for (const description of ['In transit', '运输中']) {
+          expect(policy.matches!(incoming, { ...incoming, description })).toBe(true);
+          expect(policy.matches!(incoming, { ...incoming, description, location: '另一网点' })).toBe(false);
+          expect(policy.matches!({ ...incoming, description }, incoming)).toBe(false);
+        }
+        expect(statusMapAnswer({ carrier: 'zto', providerCode: 'TRANSITING', description: incoming.description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      }
+    });
+    // Two scans of one site at one second stay two: a departure never takes over an arrival's row.
+    const [left, arrived] = [row(english.events![1]!), row(english.events![2]!)];
+    expect(policy.matches!(left, arrived)).toBe(false);
+    expect(policy.matches!(row(chinese.events![1]!), arrived)).toBe(false);
+  });
+  it('is on its way to an address in China, but on a return or once a transit warehouse sends it on', () => {
+    const going = (code: string, label: string, sentence: string) => { const told = found();
+      Object.assign(told.result.items[0]!.traces[1]!, { traceTypeCode: code, traceTypeDesc: label, traceDescText: sentence });
+      return finishAdapterAnswer('zto', parseZto(told, number)).destination_country; };
+    expect(going('SIGNED', '签收', 'PRIVATE')).toBe('CN');
+    expect(going('RETURNED', '已退回', 'PRIVATE')).toBeUndefined();
+    expect(going('SIGNED', '签收', '您的包裹已送达【示例中转仓】，将由中转仓换单发往目的地')).toBeUndefined();
   });
   it("reads a forwarder's rows, which ZTO copies without a type or a label, by their sentence", () => {
     const row = (hour: number, traceDescText: string | null) => ({ traceTime: Date.UTC(2031, 3, 16, hour), traceTypeCode: null, traceTypeDesc: null, traceSiteName: null, traceDescText });

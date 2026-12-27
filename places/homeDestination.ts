@@ -18,7 +18,11 @@ const DELIVERS_IN = new Map([
   ['straightship', 'CA'],
   ['total-express', 'BR'],
   ['yunda', 'CN'],
+  ['zto', 'CN'],
 ]);
+
+// A transit warehouse that signed for the parcel sends it on with another carrier: its trip doesn't end in this network's country.
+const SENT_ON = /换单发往目的地|sends it on under a new number/;
 
 /** Whether the parcel goes back to its sender, or is a return that the recipient of an earlier parcel sends. */
 function goesBack(result: CarrierResult): boolean {
@@ -30,9 +34,9 @@ function goesBack(result: CarrierResult): boolean {
 }
 
 /**
- * The answer with the country its carrier delivers in as its destination, where it names none: not on a return, nor where
- * the recipient's address or the newest place after a scan at home is in another country. Scans abroad ahead of the first
- * one at home are a parcel that came in.
+ * The answer with the country its carrier delivers in as its destination, where it names none: not on a return or a parcel
+ * a transit warehouse sends on under another number, nor where the recipient's address or the newest place after a scan
+ * at home is in another country. Scans abroad ahead of the first one at home are a parcel that came in.
  */
 export function readHomeDestination(carrier: string, result: CarrierResult): CarrierResult {
   const home = DELIVERS_IN.get(carrier);
@@ -40,6 +44,7 @@ export function readHomeDestination(carrier: string, result: CarrierResult): Car
   const town = result.receiver_address?.split('\n').at(-1);
   if ((locatePlace(town, { countries: [home], carriers: [carrier] })?.country ?? home) !== home) return result;
   const events = result.events ?? [];
+  if (events.some((event) => SENT_ON.test(event.description ?? ''))) return result;
   const countries = placesForEvents(events.map((event) => event.location), {
     carriers: [carrier], stages: events.map((event) => event.stage), points: events.map((event) => event.point),
   }).flatMap((place) => place ? [place.country] : []);

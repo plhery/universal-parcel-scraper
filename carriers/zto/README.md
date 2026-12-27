@@ -24,7 +24,9 @@ remain available for those failures and for fuller history: the public PC tracke
 suppresses earlier traces even after verification. The adapter marks its history
 as incomplete and keeps the carrier's epoch scan clocks. A trace's label in Chinese shows
 the English of its type, and takes over the row stored in Chinese. A reader of Chinese gets
-ZTO's own label instead, which takes over the row stored in English. A trace's sentence
+ZTO's own label instead, which takes over the row stored in English. Every move has one type and label,
+`运输中`, so its sentence says which it is: an arrival (`快件已到达 …`) or a departure for the next site
+(`快件已发往 …`), told as one and taking over the row stored as in transit. A trace's sentence
 (`traceDescText`) names the courier with a mobile (`courier_name`, `courier_phone`), who signed (`signed_by`)
 and the station or locker where the parcel waits (`pickup_point`); it is kept beside the label as `original_description`.
 The signer and the station end once the parcel moves on or goes out again.
@@ -33,6 +35,8 @@ on ("将由中转仓换单发往目的地") is in transit under that wording: ZT
 A warehouse that signs without that clause is the parcel's address, and the parcel is delivered there.
 A parcel sent back (`已退回`) is on its way to the sender from there, and signed for at the branch that
 took it in it is returned; a round, a wait or a signature at another branch is the recipient's again.
+The reply names no country. ZTO's express services cover mainland China alone, which is the destination except on a
+return or once a transit warehouse sends the parcel on ([homeDestination.ts](../../places/homeDestination.ts)).
 A parcel from abroad opens with its forwarder's rows, which have a time and a sentence but no type,
 label or site: the sentence is the scan, at the country its brackets open with.
 

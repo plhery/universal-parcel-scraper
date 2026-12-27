@@ -38,7 +38,8 @@
     "location",
     "provider_code",
     "courier_name",
-    "courier_phone"
+    "courier_phone",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.zto.com/",
@@ -62,7 +63,8 @@
       "signatory",
       "pickup_point",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "destination_country"
     ],
     "discarded": [
       "recipient_address"

@@ -11830,6 +11830,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "zto": {
     wordings: {
+      "arrived at a carrier facility": ["arrived_facility","en"],
+      "arrived at a sorting center": ["arrived_sorting_center","en"],
       "held at a collection point for the recipient": ["ready_at_shop","en"],
       "received": ["received_by_carrier","en"],
       "signed for": ["delivered","en"],
@@ -11839,6 +11841,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "已签收": ["delivered","zh"],
       "派件中": ["out_for_delivery","zh"],
       "运输中": ["on_the_way","zh"],
+    },
+    patterns: {
+      "left a carrier facility for .+": ["departed_facility","en"],
+      "left the sorting center for .+": ["departed_sorting_center","en"],
+      "快件已到达 .+": ["arrived_facility","zh"],
+      "快件已发往 .+": ["departed_facility","zh"],
     },
   },
   "zto-international": {
@@ -12163,7 +12171,9 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrive processing center": ["arrived_facility","en"],
   "arriveat airport": ["arrived_destination_airport","en"],
   "arrived": ["arrived_facility","en"],
+  "arrived at a carrier facility": ["arrived_facility","en"],
   "arrived at a centre": ["arrived_facility","en"],
+  "arrived at a sorting center": ["arrived_sorting_center","en"],
   "arrived at a transit office abroad": ["arrived_transit_country","en"],
   "arrived at airport": ["arrived_destination_airport","en"],
   "arrived at airport of destination": ["arrived_destination_airport","en"],
@@ -17132,6 +17142,8 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "快件在该国内转运中, 干线中转": ["on_the_way","zh"],
   "快件城市信息": ["on_the_way","zh"],
   "快件已从发件人处提取": ["picked_up","zh"],
+  "快件已到达": ["arrived_facility","zh"],
+  "快件已发往": ["departed_facility","zh"],
   "快件已在完成分拣，准备发出": ["processed_sorting_center","zh"],
   "快件已由兔兔快递员送达代收点暂存": ["ready_at_shop","zh"],
   "快件已经派送并签收": ["delivered","zh"],
