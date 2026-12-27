@@ -105,7 +105,8 @@ const STATES: Readonly<Record<string, ClassifiedStatus>> = {
   '等待客户网点取件': { status: 'in_transit', stage: 'ready_for_pickup' },
   '待取件': { status: 'in_transit', stage: 'ready_for_pickup' },
   '已签收': DELIVERED,
-  // Under the delivery's own code (704), left where the text says: "您的快件已投至【家门口】".
+  // Under the delivery's own code (704), left where the text says: "您的快件已投至【家门口】"
+  // (`chinaPostStandingLabel` for a place to collect it from).
   '已投至': DELIVERED,
   '派件异常': EXCEPTION,
   // The web preview's label for a failed delivery, which the relayed feeds give as 投递失败.
@@ -124,6 +125,15 @@ export function chinaPostCodeStatus(code: string): ClassifiedStatus | undefined 
 export function chinaPostStateStatus(label: string): ClassifiedStatus | undefined {
   const key = label.trim();
   return Object.hasOwn(STATES, key) ? STATES[key] : undefined;
+}
+
+// A text that says an item was left where its recipient collects it: at a parcel station, in a locker, at a shop or a post
+// office, or anywhere with a code to collect it with. A shoe, meter or fire cabinet (鞋柜, 表柜, 消防柜) is at the door.
+const LEFT_TO_COLLECT = /已投至【(?:[^【】]*(?:驿站|(?<![鞋表防])柜|丰巢|代收|自提|服务站|超市|便利店|支局|邮站)|[^【】]+】.*(?:自提|取件|领取))/u;
+
+/** A scan's state label, or the one of an item to collect (待取件) where the text says it was left at such a place. */
+export function chinaPostStandingLabel(state: string, text: string): string {
+  return state.trim() === '已投至' && LEFT_TO_COLLECT.test(text) ? '待取件' : state;
 }
 
 // The clause of a web preview's text that says more than its state label: "SHENZHEN，出口清关完成【SHENZHEN】".
@@ -353,8 +363,9 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^境外进口取消(?:[（(][^()（）]*[)）])?$/u, 'exception'],
   // Leaving an office of exchange abroad for China, before China Post has the item, on its way to China.
   [/^离开境外出口互换局(?:[（(][^()（）]*[)）])?$/u, 'in_transit'],
-  // A delivery left where the text says, such as the front door; one with a code to collect it with waits there.
-  [/^您的(?:邮件|快件)已投至【[^【】]+】(?!.*(?:自提|取件|领取))/u, 'delivered'],
+  // A delivery left where the text says, such as the front door, or at a place to collect it from.
+  [new RegExp(`^您的(?:邮件|快件)${LEFT_TO_COLLECT.source}`, 'u'), 'ready_for_pickup'],
+  [/^您的(?:邮件|快件)已投至【[^【】]+】/u, 'delivered'],
   [/^航空公司(?:接收|启运)$/u, 'in_transit'],
   // Track123 can give the landing twice, the second time with where it landed: "飞机进港，飞机进港（到达中转地）".
   [/^飞机进港(?:，飞机进港[（(][^()（）]{1,20}[)）])?$/u, 'in_transit'],

@@ -9,7 +9,7 @@ import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { argentinaInwardZone } from '../correo-argentino/clock.js';
 import { chinaPostHandover, chinaPostReceiverTown, sentAbroad } from './details.js';
-import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
+import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStandingLabel, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
 export const PROVIDER = 'China Post';
 const SUCCESS = '000000';
@@ -285,7 +285,8 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
   for (const [newerScans, scan] of [...scans].reverse().entries()) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'China Post returned an invalid scan');
     const code = cleanScalar(scan.operationCode, 16);
-    const state = clean(scan.stateDesc, 40);
+    const text = clean(scan.operation, 1000);
+    const state = chinaPostStandingLabel(clean(scan.stateDesc, 40), text);
     const description = chinaPostDescription(scan.operation, state);
     if (!description) throw new SchemaError(PROVIDER, 'China Post returned a scan without a readable status');
     const local = atDestination(scan, destination);
@@ -305,7 +306,6 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     const clock = local && DESTINATION_CLOCK.has(code) ? { local_time: time, ...(inward ? { ...zoned(time, inward), time_zone_basis: 'carrier' as const } : {}) }
       : landing ? { local_time: time, ...zoned(time, landing), time_zone_basis: 'destination' as const } : chinaClock(time);
     // The label shows in English where one is known; the code and state label stage it.
-    const text = clean(scan.operation, 1000);
     town ??= chinaPostReceiverTown(clean(scan.arrivalCity, 100), destination);
     const event: CarrierEvent = { ...clock, description: chinaPostEnglish(description) ?? description, ...(CONTACT.test(text) ? { original_description: text } : {}), ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}), ...(status ? { stage: status.stage, stage_source: 'carrier_map' } : {}),

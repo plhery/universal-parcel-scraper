@@ -424,9 +424,13 @@ describe('China Post adapter', () => {
     }
   });
 
-  it('reads a relayed delivery left where its text says, but for one with a code to collect it with', () => {
-    expect(chinaPostRelayedStage('您的快件已投至【家门口】，如有疑问请电联快递员【示例】')).toBe('delivered');
-    expect(chinaPostRelayedStage('您的快件已投至【示例驿站】，请凭取件码领取')).toBeUndefined();
+  it('reads a relayed delivery left where its text says, and one left at a station, in a locker or with a code as waiting there', () => {
+    const left = (text: string) => chinaPostRelayedStage(`您的快件已投至${text}`);
+    for (const door of ['家门口', '门口鞋柜', '水表柜', '前台']) expect(left(`【${door}】，如有疑问请电联快递员【示例】`), door).toBe('delivered');
+    for (const place of ['示例驿站', '丰巢快递柜', '示例代收点', '示例便利店']) {
+      expect(left(`【${place}】，如有疑问请电联快递员【示例】`), place).toBe('ready_for_pickup');
+    }
+    expect(left('【示例小区】，请凭取件码领取')).toBe('ready_for_pickup');
   });
 
   it("reads the flight's landing relayed in Chinese, given once or twice with where it landed", () => {

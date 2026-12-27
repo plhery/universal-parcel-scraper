@@ -84,6 +84,13 @@ describe('China Post trace projection', () => {
     expect(left).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', delivery_note: '家门口' });
     expect(viewerText(left)).not.toContain('家门口');
     expect(left).not.toHaveProperty('signed_by');
+    // Left at a station or in a locker, it waits there, whatever the label says.
+    for (const place of ['示例驿站', '丰巢快递柜']) {
+      const waiting = newest('704', '已投至', `您的快件已投至【${place}】，如有疑问请电联快递员【示例，电话:10000000000】`);
+      expect(waiting, place).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: place });
+      expect(waiting.last_status_text, place).not.toBe('Delivered');
+      expect(waiting).not.toHaveProperty('delivery_note');
+    }
     expect(newest('704', '已签收', '您的邮件已签收【本人】')).not.toHaveProperty('delivery_note');
     const history = (...steps: ReadonlyArray<readonly [string, string, string]>) => parseChinaPostTraces(edit('delivered', (mail) => {
       const base = scan(mail, 2);
