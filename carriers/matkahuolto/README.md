@@ -46,9 +46,9 @@ Lookups archived from Matkahuolto's tracker and parcels a shop listed show its o
 digits, as well as SSCCs with or without their `00`. The adapter takes those, and also partner
 posts' S10 numbers, which the tracker shows; anything else is invalid without a request.
 
-The `MH` numbers follow the UPU S10 layout with Finland's code and a valid check digit, so
-detection keeps them with the generic postal carrier. Posti's tracker does not know them and
-Matkahuolto's does, so `matkahuolto-2` makes preflight ask Matkahuolto first. `matkahuolto-1`
+The `MH` numbers follow the UPU S10 layout with Finland's code and a valid check digit. Posti's
+tracker does not know them and Matkahuolto's does, so `matkahuolto-2` selects Matkahuolto rather
+than leaving them with the generic postal carrier. `matkahuolto-1`
 offers the `MA` layout at low confidence, since Matkahuolto does not describe it. When its
 digits eleven to thirteen are `000` it also fits an Australia Post article ID, but only if a
 merchant location ID began with `MA`, so Australia Post's rule leaves it to recognition.

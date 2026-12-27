@@ -87,7 +87,6 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "sf-express",
           "dhl",
           "gls-de",
           "gls-ch",
@@ -98,6 +97,7 @@
           "mrw",
           "brt",
           "purolator",
+          "sf-express",
           "sto",
           "zto",
           "j-and-t",

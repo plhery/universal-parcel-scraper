@@ -87,8 +87,7 @@
     {
       "id": "matkahuolto-2",
       "pattern": "^MH\\d{9}FI$",
-      "confidence": "low",
-      "preferred": true,
+      "confidence": "high",
       "checksum": "s10"
     },
     {

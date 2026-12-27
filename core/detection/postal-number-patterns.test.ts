@@ -370,12 +370,27 @@ describe('Nordic SSCCs behind the 00 identifier', () => {
   });
 });
 
+describe('Finnish postal numbers', () => {
+  it('names Posti for registered items and Matkahuolto for MH, and leaves the other series to the postal fallback', () => {
+    expect(detectCarrierMatch('RR999999987FI')).toMatchObject({ carrier: 'posti', confidence: 'high', candidates: ['posti'] });
+    expect(detectCarrierMatch('MH999999987FI')).toMatchObject({ carrier: 'matkahuolto', confidence: 'high', candidates: ['matkahuolto'] });
+    expect(detectCarrierMatch('CE999999987FI')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    expect(detectCarrierMatch('RR999999988FI').candidates ?? []).not.toContain('posti');
+  });
+});
+
 describe('Australia Post barcodes', () => {
   it('keeps CTT Express to references whose two agency codes start with 00', () => {
     expect(isCttExpressTrackingNumber('0001001234567812340995')).toBe(false);
     expect(detectCarrierMatch('0001001234567812340995').candidates).not.toContain('ctt-express');
     expect(detectCarrierMatch('0082800082801234567890')).toMatchObject({ carrier: 'ctt-express', confidence: 'high' });
     expect(detectCarrierMatch('0082800082801234567890001')).toMatchObject({ carrier: 'ctt-express', confidence: 'high' });
+  });
+
+  it('names CTT Express for its origin agency 003018, which its list leaves out, and TIPSA first for an unlisted one', () => {
+    // Synthetic references.
+    expect(detectCarrierMatch('0000090030180000000001')).toMatchObject({ carrier: 'ctt-express', confidence: 'high' });
+    expect(detectCarrierMatch('0000090030190000000001')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['tipsa'] });
   });
 
   it.each(['33ABC123456701000935109', 'XY1234567801000935100'])('selects Australia Post for the article ID %s', (number) => {

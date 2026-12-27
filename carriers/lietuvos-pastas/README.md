@@ -31,12 +31,13 @@ layout, but many fail its check digit, so the generic postal carrier does not ta
 S10-shaped number also matches. The adapter takes any two letters, nine digits and `LT`, and any
 S10 code with a valid check digit; anything else is invalid without a request.
 
-A code ending `LT` with a valid check digit is Lietuvos paštas's, LP Express parcels included.
-`lietuvos-pastas-own` names it for its parcels and EMS items, C and E series, whose arrival
-and customs abroad its tracker relays, and for LP Express's HC parcels, which it delivers. The issuer of other S10 codes does not establish who
-delivers them: PostPlus, a consolidator, sends L series items under the code, and those
-items' rows end at the export. Detection keeps them with the generic postal carrier, and
-`lietuvos-pastas-s10` makes preflight ask Lietuvos paštas about them at low confidence.
+`lietuvos-pastas-own` names Lietuvos paštas for the codes ending `LT` that are its own and pass the
+check digit: its parcels and EMS items, C and E series, whose arrival and customs abroad its tracker
+relays, LI and LR letters, whose rows usually end at the export, and LP Express's HC parcels, which it
+delivers. The issuer of the other codes does not establish who delivers them: PostPlus, a
+consolidator, sends LB items under Lithuania's code, and [SAMUS](../samus/README.md) numbers its own
+parcels `LT`. Detection keeps those with the generic postal carrier, and `lietuvos-pastas-s10` makes
+preflight ask Lietuvos paštas about them at low confidence.
 
 Mail from abroad reaches Lietuvos paštas when a caller names it, a provider names it, or a result
 gives Lithuania as the destination of an S10 item. The service knows such items under the sending

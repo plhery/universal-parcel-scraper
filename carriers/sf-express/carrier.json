@@ -94,13 +94,6 @@
   ],
   "detection": [
     {
-      "id": "sf-express-3",
-      "pattern": "^\\d{12}$",
-      "confidence": "low",
-      "checksum": "sf-express",
-      "preferred": true
-    },
-    {
       "id": "sf-express-1",
       "pattern": "^\\d{12}$",
       "confidence": "low"

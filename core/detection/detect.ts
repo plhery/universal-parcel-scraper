@@ -114,7 +114,7 @@ function detect(raw: string, inText = false): { detection: CarrierDetection; rej
   const ranked = highConfidence.length > 0 ? highConfidence : matches;
   // Number evidence first; catalog order otherwise. A check digit alone, which one run of digits
   // of its length in ten or so passes, yields to a narrower preferred shape: some of 4PX's
-  // twelve-digit waybills of 311 pass FedEx's or SF Express's check digit too.
+  // twelve-digit waybills of 311 pass FedEx's check digit too.
   const narrower = ranked.some((match) => match.preferred && !match.checkDigitOnly);
   const backed = ranked.filter((match) => match.preferred && !(narrower && match.checkDigitOnly));
   const preferred = backed.map((match) => match.carrier);

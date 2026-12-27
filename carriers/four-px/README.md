@@ -133,7 +133,7 @@ letters and ten digits too, 4PX's own code, which a parcel in the app showed its
 answering and aggregators naming 4PX for. Twelve
 digits are shared by many carriers, so detection suggests 4PX only for the waybills
 starting 311 that parcels in the app showed 4PX's own tracker answering, first even when
-FedEx's or SF Express's check digit also passes, and recognition asks 4PX first for them.
+FedEx's check digit also passes, and recognition asks 4PX first for them.
 The range moves on as 4PX issues waybills. The feed answers the
 [GLS Spain](../gls-es/README.md) barcodes on 4PX's parcels to Spain too, `616873` and eight
 digits, with GLS Spain's scans and without the postcode GLS Spain asks for, so detection

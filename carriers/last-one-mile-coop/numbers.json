@@ -174,7 +174,6 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "sf-express",
           "gls-de",
           "gls-ch",
           "mondial-relay",
@@ -184,6 +183,7 @@
           "poste-italiane",
           "brt",
           "japan-post",
+          "sf-express",
           "sto",
           "zto",
           "yamato",
@@ -330,7 +330,6 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "sf-express",
           "mondial-relay",
           "colis-prive",
           "mrw",
@@ -338,6 +337,7 @@
           "brt",
           "purolator",
           "japan-post",
+          "sf-express",
           "sto",
           "zto",
           "yamato",
@@ -407,7 +407,6 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "sf-express",
           "gls-de",
           "gls-ch",
           "mondial-relay",
@@ -416,6 +415,7 @@
           "mrw",
           "brt",
           "japan-post",
+          "sf-express",
           "sto",
           "zto",
           "yamato",

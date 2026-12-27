@@ -4,7 +4,8 @@ Finnish postal operator, including Finnish delivery of foreign-issued postal num
 through the anonymous consumer GraphQL flow behind [posti.fi/en/tracking](https://www.posti.fi/en/tracking).
 Finnish-issued postal numbers are candidates for recognition through the same anonymous
 lookup. The [UPU S10 standard](https://www.upu.int/UPU/media/upu/files/postalSolutions/programmesAndServices/standards/S10-12.pdf)
-names the issuing country, not the deliverer, so the suffix alone never selects Posti.
+names the issuing country, not the deliverer, so the suffix alone never selects Posti. Registered
+items do (`posti-own`): R and a letter, nine digits and FI, whose journey abroad Posti's tracker relays.
 Posti's own 21-character parcel IDs, `JJFI` and seventeen digits, do select it.
 An SSCC typed with its 00 identifier and carrying Finland's GS1 prefix 64 makes
 Posti the first carrier asked when its check digit passes; other carriers share

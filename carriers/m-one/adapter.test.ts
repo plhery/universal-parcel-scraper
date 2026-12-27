@@ -240,6 +240,9 @@ describe('M-ONE numbers', () => {
     const asked = recognitionCandidates(DELIVERED).map(({ carrier, preferred }) => ({ carrier, preferred }));
     expect(asked[0]).toEqual({ carrier: 'posta-srbije', preferred: true });
     expect(asked.slice(0, 5)).toContainEqual({ carrier: 'm-one', preferred: false });
+    // PL01 opens M-ONE's own serials, so it is asked before Pošta Srbije there.
+    expect(detectCarrierMatch('PL019999990RS')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: expect.arrayContaining(['m-one']) });
+    expect(recognitionAskedCarriers('PL019999990RS')[0]).toBe('m-one');
     // A failed check digit, or another country's code, does not suggest M-ONE.
     expect(recognitionCandidates('PL000000015RS').map(({ carrier }) => carrier)).not.toContain('m-one');
     expect(recognitionCandidates('PL000000014HU').map(({ carrier }) => carrier)).not.toContain('m-one');

@@ -350,6 +350,7 @@ describe('Kazpost tracking adapter', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
     expect(recognitionAskedCarriers(DELIVERED)[0]).toBe('kazpost');
     expect(recognitionAskedCarriers('ZZ000000015KZ')).not.toContain('kazpost');
+    expect(detectCarrierMatch('DQ999999987KZ')).toMatchObject({ carrier: 'kazpost', confidence: 'high' });
     expect(recognitionAskedCarriers(INBOUND)).not.toContain('kazpost');
     for (const link of [`https://post.kz/services/postal/${DELIVERED}`, `https://www.post.kz/services/postal/${DELIVERED}/`,
       `https://post.kz/mail/search/track/${DELIVERED}/detail`]) {

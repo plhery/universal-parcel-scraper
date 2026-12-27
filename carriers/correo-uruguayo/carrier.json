@@ -87,6 +87,12 @@
   ],
   "detection": [
     {
+      "id": "correo-uruguayo-own",
+      "pattern": "^P[CE]\\d{9}UY$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "correo-uruguayo-s10",
       "pattern": "^[A-Z]{2}\\d{9}UY$",
       "confidence": "low",

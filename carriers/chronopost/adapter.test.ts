@@ -969,11 +969,14 @@ describe('Chronopost direct tracking', () => {
     // EL keeps its check digit and is Chronopost's alone: La Poste's feed does not know these parcels.
     expect(detectCarrierMatch('EL999999987FR')).toMatchObject({ carrier: 'chronopost', confidence: 'high', candidates: ['chronopost'] });
     expect(detectCarrierMatch('EL999999988FR').candidates ?? []).not.toContain('la-poste');
-    // XS too: Chronopost's own scans answer it, and La Poste's feed only relays them.
-    expect(detectCarrierMatch('XS999999987FR')).toMatchObject({ carrier: 'chronopost', confidence: 'high', candidates: ['chronopost'] });
-    expect(detectCarrierMatch('XS999999988FR').candidates ?? []).not.toContain('la-poste');
-    expect(detectCarrierMatch('XN999999987FR')).toMatchObject({ carrier: 'la-poste' });
-    expect(detectCarrierMatch('EW123456785FR')).toMatchObject({ carrier: 'la-poste' });
+    // So are the other letters its own scans answer, which La Poste's feed relays.
+    for (const prefix of ['AH', 'DM', 'EE', 'FL', 'GC', 'GL', 'KU', 'MK', 'NT', 'NX', 'PC', 'XN', 'XS']) {
+      expect(detectCarrierMatch(`${prefix}999999987FR`), prefix).toMatchObject({ carrier: 'chronopost', confidence: 'high', candidates: ['chronopost'] });
+      expect(detectCarrierMatch(`${prefix}999999988FR`).candidates ?? [], prefix).not.toContain('la-poste');
+    }
+    for (const prefix of ['CB', 'EW', 'GA', 'KA', 'LD', 'NA', 'RK', 'ZA']) {
+      expect(detectCarrierMatch(`${prefix}999999987FR`), prefix).toMatchObject({ carrier: 'la-poste', confidence: 'high' });
+    }
     // GL too: Chronopost's own scans answered such a parcel.
     expect(detectCarrierMatch('GL999999998FR')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('GL999999998FR')[0]).toBe('chronopost');

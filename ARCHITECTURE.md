@@ -90,7 +90,7 @@ sets its confidence. A narrower high-confidence rule therefore comes before a br
 detection sweep fails when an earlier rule hides a high-confidence rule from every sample.
 A `preferred` rule lists its carrier first among low-confidence suggestions. One that rests on
 a check digit alone, its pattern a bare run of digits, gives way to a narrower preferred rule
-the number also fits: FedEx's and SF Express's twelve digits to 4PX's waybills of 311.
+the number also fits: FedEx's twelve digits to 4PX's waybills of 311.
 A check digit known for one series of a format is a rule for that series, and an unchecked
 rule after it takes the format's other numbers: Cainiao's `901` home-delivery numbers are
 checked, its other `HD` numbers are not.

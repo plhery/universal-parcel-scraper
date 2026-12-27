@@ -986,314 +986,98 @@
   },
   {
     "input": "00057126960153957297",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057126960220275842",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057126960347376248",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057126960364677854",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057126960567704807",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057151270932520755",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057151271727440982",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057151272762242418",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057151273150993103",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057151273429113973",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057151273935929648",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
     "input": "00057151273942234612",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dao",
+    "confidence": "high",
     "candidates": [
-      "postnord",
-      "dao",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
-      "postnord",
       "dao"
-    ],
-    "asked": [
-      "dao",
-      "postnord",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo"
     ]
   },
   {
@@ -2276,21 +2060,9 @@
   },
   {
     "input": "0030180030183005437999",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "ctt-express",
+    "confidence": "high",
     "candidates": [
-      "tipsa",
-      "austrian-post",
-      "ctt-express",
-      "usps",
-      "estafeta"
-    ],
-    "preferred": [
-      "tipsa"
-    ],
-    "asked": [
-      "tipsa",
-      "austrian-post",
       "ctt-express"
     ]
   },
@@ -4438,12 +4210,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -4453,9 +4225,6 @@
       "metropolitan-warehouse",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -5025,15 +4794,15 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "hermes-de",
       "fedex",
       "dpd-fr",
-      "hermes-de",
       "brt",
       "yunda",
       "ozon-logistics"
     ],
     "preferred": [
-      "fedex"
+      "hermes-de"
     ],
     "asked": [
       "hermes-de",
@@ -5215,12 +4984,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -5230,9 +4999,6 @@
       "metropolitan-warehouse",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -5531,7 +5297,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "dpd-fr",
       "mondial-relay",
@@ -5539,6 +5304,7 @@
       "mrw",
       "brt",
       "purolator",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -5548,9 +5314,6 @@
       "metropolitan-warehouse",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-de",
@@ -7953,13 +7716,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -7968,9 +7731,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-de",
@@ -8667,12 +8427,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -8682,9 +8442,6 @@
       "paquetexpress",
       "saia",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -8783,12 +8540,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -8798,9 +8555,6 @@
       "paquetexpress",
       "saia",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -8865,12 +8619,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -8880,9 +8634,6 @@
       "paquetexpress",
       "saia",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -10871,12 +10622,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -10885,9 +10636,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -12403,7 +12151,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
@@ -12411,6 +12158,7 @@
       "poste-italiane",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -12421,9 +12169,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "poste-italiane",
@@ -13907,13 +13652,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "poste-italiane",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -13922,9 +13667,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "poste-italiane",
@@ -14143,12 +13885,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -14157,9 +13899,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -16406,12 +16145,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -16420,9 +16159,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -16455,12 +16191,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -16469,9 +16205,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -17021,13 +16754,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "poste-italiane",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -17036,9 +16769,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "poste-italiane",
@@ -17595,7 +17325,6 @@
     "confidence": "low",
     "candidates": [
       "fedex",
-      "sf-express",
       "gls-de",
       "gls-ch",
       "dpd-fr",
@@ -17604,6 +17333,7 @@
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -17618,8 +17348,7 @@
       "vinted-go"
     ],
     "preferred": [
-      "fedex",
-      "sf-express"
+      "fedex"
     ],
     "asked": [
       "gls-fr",
@@ -18556,12 +18285,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -18571,9 +18300,6 @@
       "paquetexpress",
       "saia",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -18886,13 +18612,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "poste-italiane",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -18901,9 +18627,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "poste-italiane",
@@ -24694,7 +24417,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "dpd-fr",
@@ -24703,6 +24425,7 @@
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -24715,9 +24438,6 @@
       "paquetexpress",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -25016,13 +24736,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -25033,9 +24753,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -25941,12 +25658,12 @@
     "confidence": "low",
     "candidates": [
       "fedex",
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -25958,8 +25675,7 @@
       "sending"
     ],
     "preferred": [
-      "fedex",
-      "sf-express"
+      "fedex"
     ],
     "asked": [
       "brt"
@@ -30833,6 +30549,23 @@
     ]
   },
   {
+    "input": "166999999999999",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt",
+      "dpd-fr",
+      "yunda",
+      "ozon-logistics"
+    ],
+    "preferred": [
+      "brt"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
     "input": "1671778915",
     "carrier": "unknown",
     "confidence": "low",
@@ -31162,12 +30895,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -31176,9 +30909,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -31603,7 +31333,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dhl",
       "gls-de",
       "gls-ch",
@@ -31614,6 +31343,7 @@
       "mrw",
       "brt",
       "purolator",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -31626,9 +31356,6 @@
       "paquetexpress",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "dhl",
@@ -31667,12 +31394,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dpd-fr",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -31681,9 +31408,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -32083,14 +31807,14 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "brt",
       "fedex",
       "dpd-fr",
-      "brt",
       "yunda",
       "ozon-logistics"
     ],
     "preferred": [
-      "fedex"
+      "brt"
     ],
     "asked": [
       "brt"
@@ -36113,13 +35837,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "purolator",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -36132,9 +35856,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "purolator",
@@ -36256,13 +35977,13 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "purolator",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -36275,9 +35996,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "purolator",
@@ -36366,11 +36084,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -36380,9 +36098,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "j-and-t-cargo",
@@ -37012,7 +36727,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -37021,6 +36735,7 @@
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -37036,9 +36751,6 @@
       "sagawa",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -37911,12 +37623,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -37928,9 +37640,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -40368,11 +40077,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -40384,8 +40093,7 @@
       "smsa-express"
     ],
     "preferred": [
-      "fedex",
-      "sf-express"
+      "fedex"
     ],
     "asked": [
       "brt"
@@ -42165,11 +41873,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -42180,9 +41888,6 @@
       "paquetexpress",
       "sending",
       "smsa-express"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -45968,11 +45673,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -45981,9 +45686,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -46265,12 +45967,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "purolator",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -46279,9 +45981,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "purolator",
@@ -46676,12 +46375,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -46692,9 +46391,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -49157,12 +48853,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -49174,9 +48870,6 @@
       "sagawa",
       "sending",
       "smsa-express"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -55651,11 +55344,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -55665,9 +55358,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -55869,12 +55559,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -55885,9 +55575,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -60576,7 +60263,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
@@ -60584,6 +60270,7 @@
       "brt",
       "purolator",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -60594,9 +60281,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "poste-italiane",
@@ -62476,7 +62160,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -62484,6 +62167,7 @@
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -62496,9 +62180,6 @@
       "paquetexpress",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -63249,11 +62930,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -63262,9 +62943,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -63419,12 +63097,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "dhl",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -63433,9 +63111,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "dhl",
@@ -63493,11 +63168,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -63506,9 +63181,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -65532,7 +65204,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -65541,6 +65212,7 @@
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -65556,9 +65228,6 @@
       "sagawa",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -65742,11 +65411,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -65755,9 +65424,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -67388,7 +67054,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
@@ -67396,6 +67061,7 @@
       "brt",
       "purolator",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -67406,9 +67072,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "poste-italiane",
@@ -69983,11 +69646,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -69996,9 +69659,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -70507,7 +70167,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -70516,6 +70175,7 @@
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -70530,9 +70190,6 @@
       "sagawa",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -70574,7 +70231,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -70584,6 +70240,7 @@
       "poste-italiane",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -70598,9 +70255,6 @@
       "sagawa",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -70998,11 +70652,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -71013,8 +70667,7 @@
       "sending"
     ],
     "preferred": [
-      "fedex",
-      "sf-express"
+      "fedex"
     ],
     "asked": [
       "brt"
@@ -71589,12 +71242,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -71605,9 +71258,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -71670,7 +71320,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -71679,6 +71328,7 @@
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -71694,9 +71344,6 @@
       "sagawa",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -72515,12 +72162,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "purolator",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -72529,9 +72176,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "purolator",
@@ -76332,12 +75976,12 @@
     "confidence": "low",
     "candidates": [
       "fedex",
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "poste-italiane",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -76348,8 +75992,7 @@
       "sending"
     ],
     "preferred": [
-      "fedex",
-      "sf-express"
+      "fedex"
     ],
     "asked": [
       "poste-italiane",
@@ -77740,11 +77383,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -77754,9 +77397,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -78191,7 +77831,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -78200,6 +77839,7 @@
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -78214,9 +77854,6 @@
       "sagawa",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -78706,11 +78343,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -78720,9 +78357,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -84642,12 +84276,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -84658,9 +84292,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -84825,12 +84456,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -84841,9 +84472,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -86906,12 +86534,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -86922,9 +86550,6 @@
       "paquetexpress",
       "sagawa",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "japan-post",
@@ -88097,11 +87722,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -88112,8 +87737,7 @@
       "sending"
     ],
     "preferred": [
-      "fedex",
-      "sf-express"
+      "fedex"
     ],
     "asked": [
       "brt"
@@ -88467,11 +88091,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -88480,9 +88104,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -88912,11 +88533,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -88925,9 +88546,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -89230,11 +88848,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -89243,9 +88861,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -92733,12 +92348,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "poste-italiane",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -92747,9 +92362,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "poste-italiane",
@@ -100012,7 +99624,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -100020,6 +99631,7 @@
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -100032,9 +99644,6 @@
       "paquetexpress",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -100118,7 +99727,6 @@
     "confidence": "low",
     "candidates": [
       "fedex",
-      "sf-express",
       "dhl",
       "gls-de",
       "gls-ch",
@@ -100127,6 +99735,7 @@
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -100141,8 +99750,7 @@
       "vinted-go"
     ],
     "preferred": [
-      "fedex",
-      "sf-express"
+      "fedex"
     ],
     "asked": [
       "dhl",
@@ -101000,11 +100608,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -101013,9 +100621,6 @@
       "lbc-express",
       "paquetexpress",
       "sending"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "brt"
@@ -101050,12 +100655,12 @@
     "confidence": "low",
     "candidates": [
       "fedex",
-      "sf-express",
       "mondial-relay",
       "colis-prive",
       "mrw",
       "brt",
       "japan-post",
+      "sf-express",
       "sto",
       "zto",
       "yamato",
@@ -101068,8 +100673,7 @@
       "sending"
     ],
     "preferred": [
-      "fedex",
-      "sf-express"
+      "fedex"
     ],
     "asked": [
       "japan-post",
@@ -101305,7 +100909,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "sf-express",
       "gls-de",
       "gls-ch",
       "mondial-relay",
@@ -101313,6 +100916,7 @@
       "colis-prive",
       "mrw",
       "brt",
+      "sf-express",
       "sto",
       "zto",
       "j-and-t",
@@ -101325,9 +100929,6 @@
       "paquetexpress",
       "sending",
       "vinted-go"
-    ],
-    "preferred": [
-      "sf-express"
     ],
     "asked": [
       "gls-fr",
@@ -104914,10 +104515,10 @@
   },
   {
     "input": "AH992514975FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {
@@ -114828,6 +114429,14 @@
     ]
   },
   {
+    "input": "DQ999999987KZ",
+    "carrier": "kazpost",
+    "confidence": "high",
+    "candidates": [
+      "kazpost"
+    ]
+  },
+  {
     "input": "DR1000194990",
     "carrier": "unknown",
     "confidence": "low",
@@ -116171,18 +115780,18 @@
   },
   {
     "input": "EE199321638FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {
     "input": "EE199322001FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {
@@ -127705,18 +127314,18 @@
   },
   {
     "input": "KU990760364FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {
     "input": "KU990760381FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {
@@ -129003,6 +128612,14 @@
       "gls-it",
       "ontrac",
       "tnt-it"
+    ]
+  },
+  {
+    "input": "LI999999987LT",
+    "carrier": "lietuvos-pastas",
+    "confidence": "high",
+    "candidates": [
+      "lietuvos-pastas"
     ]
   },
   {
@@ -131801,54 +131418,34 @@
   },
   {
     "input": "MH337895169FI",
-    "carrier": "intl-post",
+    "carrier": "matkahuolto",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "matkahuolto",
-      "posti",
-      "chronopost"
+      "matkahuolto"
     ]
   },
   {
     "input": "MH514419140FI",
-    "carrier": "intl-post",
+    "carrier": "matkahuolto",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "matkahuolto",
-      "posti",
-      "chronopost"
+      "matkahuolto"
     ]
   },
   {
     "input": "MH723328765FI",
-    "carrier": "intl-post",
+    "carrier": "matkahuolto",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "matkahuolto",
-      "posti",
-      "chronopost"
+      "matkahuolto"
     ]
   },
   {
     "input": "MH814995940FI",
-    "carrier": "intl-post",
+    "carrier": "matkahuolto",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "matkahuolto",
-      "posti",
-      "chronopost"
+      "matkahuolto"
     ]
   },
   {
@@ -135620,14 +135217,10 @@
   },
   {
     "input": "PC007973553UY",
-    "carrier": "intl-post",
+    "carrier": "correo-uruguayo",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "correo-uruguayo",
-      "chronopost"
+      "correo-uruguayo"
     ]
   },
   {
@@ -136002,14 +135595,10 @@
   },
   {
     "input": "PE041199688UY",
-    "carrier": "intl-post",
+    "carrier": "correo-uruguayo",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "correo-uruguayo",
-      "chronopost"
+      "correo-uruguayo"
     ]
   },
   {
@@ -137061,6 +136650,25 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "PL019999990RS",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "m-one",
+      "posta-srbije",
+      "chronopost"
+    ],
+    "preferred": [
+      "m-one",
+      "posta-srbije"
+    ],
+    "asked": [
+      "m-one",
+      "posta-srbije",
+      "chronopost"
+    ]
   },
   {
     "input": "PL15132382072UA",
@@ -141678,6 +141286,14 @@
     ],
     "asked": [
       "chronopost"
+    ]
+  },
+  {
+    "input": "RR999999987FI",
+    "carrier": "posti",
+    "confidence": "high",
+    "candidates": [
+      "posti"
     ]
   },
   {
@@ -152017,10 +151633,10 @@
   },
   {
     "input": "XA547564856FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {
@@ -152152,18 +151768,18 @@
   },
   {
     "input": "XF708253469FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {
     "input": "XF918805290FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {
@@ -152292,6 +151908,14 @@
   },
   {
     "input": "XN136114912JB",
+    "carrier": "chronopost",
+    "confidence": "high",
+    "candidates": [
+      "chronopost"
+    ]
+  },
+  {
+    "input": "XN999999987FR",
     "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
@@ -156239,15 +155863,10 @@
   },
   {
     "input": "mh406451225fi",
-    "carrier": "intl-post",
+    "carrier": "matkahuolto",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "matkahuolto",
-      "posti",
-      "chronopost"
+      "matkahuolto"
     ]
   },
   {

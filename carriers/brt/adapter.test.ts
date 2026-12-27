@@ -732,17 +732,21 @@ describe('BRT recognition', () => {
     expect(asked('089999999999999', 'DE')).not.toHaveProperty('lastResort');
   });
 
-  it('puts BRT first for its parcel IDs of fifteen digits opening 089, though one in ten passes FedEx\'s check digit', () => {
-    // Synthetic: 089999999999990 and 179999999999992 pass the GS1 check digit FedEx's fifteen digits carry.
+  it('puts BRT first for its parcel IDs of fifteen digits opening 089, 166 or 179, though one in ten passes FedEx\'s check digit', () => {
+    // Synthetic: 089999999999990, 179999999999992 and 178999999999993 pass the GS1 check digit FedEx's fifteen digits carry.
     expect(detectCarrierMatch('089999999999990')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['brt'] });
     expect(detectCarrierMatch('089999999999990').candidates.slice(0, 2)).toEqual(['brt', 'fedex']);
     expect(recognitionAskedCarriers('089999999999990', { countryHint: 'CH' })[0]).toBe('brt');
     expect(detectCarrierMatch('089999999999984')).toMatchObject({ preferred: ['brt'] });
     expect(detectCarrierMatch('089999999999984').candidates).not.toContain('fedex');
+    for (const number of ['179999999999992', '179999999999990', '166999999999999']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ preferred: ['brt'] });
+      expect(recognitionAskedCarriers(number, { countryHint: 'CH' })[0], number).toBe('brt');
+    }
     // Elsewhere FedEx's check digit still leads, and fifteen digits that fail it leave BRT's in catalog order.
-    expect(detectCarrierMatch('179999999999992')).toMatchObject({ preferred: ['fedex'] });
-    expect(detectCarrierMatch('179999999999992').candidates[0]).toBe('fedex');
-    expect(detectCarrierMatch('179999999999990').preferred).toEqual([]);
+    expect(detectCarrierMatch('178999999999993')).toMatchObject({ preferred: ['fedex'] });
+    expect(detectCarrierMatch('178999999999993').candidates[0]).toBe('fedex');
+    expect(detectCarrierMatch('178999999999990').preferred).toEqual([]);
   });
 });
 

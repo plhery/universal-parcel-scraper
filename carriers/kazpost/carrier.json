@@ -106,7 +106,7 @@
   "detection": [
     {
       "id": "kazpost-own",
-      "pattern": "^[ACEGLPRU][A-Z]\\d{9}KZ$",
+      "pattern": "^[ACDEGLPRU][A-Z]\\d{9}KZ$",
       "confidence": "high",
       "checksum": "s10"
     },

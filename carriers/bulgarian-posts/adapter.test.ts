@@ -345,7 +345,7 @@ describe('Bulgarian Posts tracking adapter', () => {
     }
     // A PS series S10 code that names another post is that post's: Royal Mail's ends in GB.
     expect(detectCarrierMatch('PS123456785GB')).toMatchObject({ carrier: 'royal-mail', confidence: 'high', candidates: ['royal-mail'] });
-    expect(detectCarrierMatch('PS123456785FR')).toMatchObject({ carrier: 'la-poste', confidence: 'high' });
+    expect(detectCarrierMatch('PS123456785FR')).toMatchObject({ carrier: 'chronopost', confidence: 'high' });
     for (const link of [`https://www.bgpost.bg/postal-services/track-package?itemid=${OUTBOUND}`,
       `https://bgpost.bg/en/postal-services/track-package/?itemid=${OUTBOUND}`]) {
       expect(parseTrackingInput(link)).toMatchObject({ trackingNumber: OUTBOUND, carrier: 'bulgarian-posts', source: 'link' });

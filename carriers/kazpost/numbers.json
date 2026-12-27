@@ -314,6 +314,18 @@
         "confidence": "high"
       },
       "note": "The Internet Archive holds the tracker's link with this number. Kazpost's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "DQ999999987KZ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "kazpost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of parcels Kazpost's tracker answered: DQ, nine digits with their S10 check digit and KZ. Its serial sits far beyond the range in use."
     }
   ]
 }

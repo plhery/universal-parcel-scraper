@@ -27,7 +27,9 @@ returned shipment identity. A Smart Data number typed without its optional
 check character comes back under the full fifteen characters; that identity is
 accepted only when the character matches, and becomes `canonical_tracking_number`. La Poste's
 [Smart Data guide](https://www.espacetechniqueetqualite.laposte.fr/system/files/public/FICHE%20PRATIQUE_Utilisation%20des%20num%C3%A9ros%20de%20suivi%20SD_Lettre%20suivie.pdf)
-describes their use; a suffix alone does not identify the carrier.
+describes their use; a suffix alone does not identify the carrier. Nor does the FR of a postal
+number: the letters [Chronopost](../chronopost/README.md) answers for are Chronopost's, and
+`la-poste-3` leaves them out.
 
 A Colissimo DPD or SEUR delivers abroad has their fourteen-digit number too, and that number holds
 La Poste's: a depot starting with `115` or `117`, then 59 for a `CW` number or 68 for a `CB` one,

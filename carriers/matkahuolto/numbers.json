@@ -15,7 +15,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "matkahuolto",
         "confidence": "high"
       },
       "note": "Looked up on Matkahuolto's own tracker, as an archived address shows; the capture was not opened."
@@ -34,7 +34,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "matkahuolto",
         "confidence": "high"
       },
       "note": "Looked up on Matkahuolto's own tracker in lower case, as an archived address shows; the capture was not opened."
@@ -53,7 +53,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "matkahuolto",
         "confidence": "high"
       },
       "note": "Looked up on Matkahuolto's own tracker, as an archived address shows; the capture was not opened."
@@ -72,10 +72,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "matkahuolto",
         "confidence": "high"
       },
-      "note": "Looked up on Matkahuolto's own tracker, as an archived address shows. Matkahuolto's tracker returns its history; detection selects the generic postal carrier."
+      "note": "Looked up on Matkahuolto's own tracker, as an archived address shows. Matkahuolto's tracker returns its history."
     },
     {
       "number": "MH814995940FI",
@@ -91,10 +91,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "matkahuolto",
         "confidence": "high"
       },
-      "note": "Looked up on Matkahuolto's own tracker, as an archived address shows. Matkahuolto's tracker returns its history; detection selects the generic postal carrier."
+      "note": "Looked up on Matkahuolto's own tracker, as an archived address shows. Matkahuolto's tracker returns its history."
     },
     {
       "number": "MA0093019200031906151",

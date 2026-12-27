@@ -255,6 +255,18 @@
         "confidence": "high"
       },
       "note": "The Internet Archive holds the tracker's link with this number. Posti's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "RR999999987FI",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "posti",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of registered items Posti's tracker answered: RR, nine digits with their S10 check digit and FI. Its serial sits far beyond the range in use."
     }
   ]
 }

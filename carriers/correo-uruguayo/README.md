@@ -61,8 +61,10 @@ lookup its tracking page makes.
 Correo Uruguayo's tracker asks for the full thirteen-character code: two letters, nine digits
 and two letters, the UPU S10 layout. Domestic items carry it too and end in UY, as archived
 lookups show; inbound items keep the origin post's number, and the post assigns a new one
-when an inbound purchase arrives without a valid code. Generic postal detection keeps the
-layout, and a code ending `UY` only suggests Correo Uruguayo, which recognition asks first.
+when an inbound purchase arrives without a valid code. A code ending `UY` that starts `PC` or `PE`
+is a parcel of its own and selects it (`correo-uruguayo-own`). For the others the issuer does not
+establish who delivers them: they stay with the generic postal carrier and only suggest Correo
+Uruguayo, which recognition asks first.
 Mail from abroad reaches Correo Uruguayo when a caller names it, a provider names it, or a
 result gives Uruguay as the destination of an S10 item. The samples and their sources are in
 [`numbers.json`](numbers.json).

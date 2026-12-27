@@ -150,7 +150,6 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "sf-express",
           "gls-de",
           "gls-ch",
           "mondial-relay",
@@ -159,6 +158,7 @@
           "mrw",
           "brt",
           "japan-post",
+          "sf-express",
           "sto",
           "zto",
           "yamato",

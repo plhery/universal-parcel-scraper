@@ -87,17 +87,24 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
-  it("prefers 4PX alone for a waybill of 311 that FedEx's or SF Express's check digit also passes", () => {
-    // Synthetic numbers: FedEx's check digit passes, SF Express's, then both.
-    for (const [number, others] of [['311999999999', ['fedex']], ['311999999991', ['sf-express']], ['311999999955', ['fedex', 'sf-express']]] as const) {
-      const match = detectCarrierMatch(number);
-      expect(match.preferred, number).toEqual(['four-px']);
-      expect(match.candidates[0], number).toBe('four-px');
-      expect(match.candidates, number).toEqual(expect.arrayContaining([...others]));
-    }
-    // Their check digits still lead other twelve digits.
+  it("prefers 4PX alone for a waybill of 311 that FedEx's check digit also passes", () => {
+    // Synthetic number.
+    const match = detectCarrierMatch('311999999999');
+    expect(match.preferred).toEqual(['four-px']);
+    expect(match.candidates[0]).toBe('four-px');
+    expect(match.candidates).toContain('fedex');
+    // The check digit still leads other twelve digits.
     expect(detectCarrierMatch('312999999907').preferred).toEqual(['fedex']);
-    expect(detectCarrierMatch('312999999991').preferred).toEqual(['sf-express']);
+  });
+
+  it("offers SF Express for twelve digits without putting it first when its check digit passes", () => {
+    // Synthetic numbers: SF Express's check digit passes on the first only.
+    for (const number of ['312999999991', '312999999992']) {
+      const match = detectCarrierMatch(number);
+      expect(match.preferred, number).toEqual([]);
+      expect(match.candidates, number).toContain('sf-express');
+      expect(match.candidates[0], number).not.toBe('sf-express');
+    }
   });
 
   it('ranks a carrier whose check digit passes ahead of popularity alone', () => {
@@ -262,7 +269,7 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
     // China Post's tracker takes only its own numbers, so any other is detected on its own.
     expect(parseTrackingInput('http://www.ems.com.cn/english.html?TrackingNumber=EE123456785FR'))
-      .toMatchObject({ carrier: 'la-poste', source: 'link' });
+      .toMatchObject({ carrier: 'chronopost', source: 'link' });
     expect(parseTrackingInput('http://www.ems.com.cn/mailtracking/e_you_jian_cha_xun.html?mailNum=1000000000001').carrier)
       .not.toBe('china-post');
   });

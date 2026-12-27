@@ -28,9 +28,9 @@ arm. The adapter takes S10 codes with a valid check digit, from any country, and
 else as invalid without a request. Its tracker relays the foreign post's events for its parcels,
 EMS, letter and registered items sent abroad, so detection names it for codes ending `RS` that
 start C, E, L or R, and for the PE, PM and PX parcels its tracker and redirect service show
-(`posta-srbije-own`). Other codes ending `RS` stay with the generic postal carrier, since M-ONE
-uses PL, and the low-confidence `posta-srbije-s10` rule makes preflight ask Pošta Srbije about
-them first.
+(`posta-srbije-own`). Other codes ending `RS`, PL01 aside, stay with the generic postal carrier, since
+[M-ONE](../m-one/README.md) uses PL, and the low-confidence `posta-srbije-s10` rule makes preflight ask
+Pošta Srbije about them first. For those starting `PL01`, M-ONE is asked first.
 
 ## Notes
 

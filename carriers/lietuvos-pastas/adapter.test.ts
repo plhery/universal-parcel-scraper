@@ -334,9 +334,9 @@ describe('Lietuvos paštas tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url) === lietuvosPastasUrl(RETURNED))).toBe(true);
   });
 
-  it('is named for its own parcels, EMS items and LP Express parcels, offered for LP Express numbers and asked about its other S10 codes', () => {
-    // Its tracker relays a parcel's arrival and customs abroad; PostPlus sends L series items under its code.
-    for (const number of ['CE900000019LT', 'EB900000019LT', 'CC900000019LT', RETURNED]) {
+  it('is named for its own parcels, letter and EMS items and LP Express parcels, offered for LP Express numbers and asked about its other S10 codes', () => {
+    // Its tracker relays a parcel's arrival and customs abroad, and a letter's rows to the export.
+    for (const number of ['CE900000019LT', 'EB900000019LT', 'CC900000019LT', NO_HISTORY, RETURNED]) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'lietuvos-pastas', confidence: 'high', candidates: ['lietuvos-pastas'] });
       expect(recognitionAskedCarriers(number), number).toEqual([]);
     }
@@ -346,10 +346,12 @@ describe('Lietuvos paštas tracking adapter', () => {
     expect(recognitionAskedCarriers(LOCKER)).toContain('lietuvos-pastas');
     expect(detectCarrierMatch('HC900000018LT')).toMatchObject({ carrier: 'unknown', candidates: ['lietuvos-pastas'] });
     expect(detectCarrierMatch('HA900000019LT')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-    for (const number of [ABROAD, NO_HISTORY]) {
+    // PostPlus sends LB items under Lithuania's code, and SAMUS numbers its own parcels LT.
+    for (const number of ['LB900000019LT', 'LT900000019LT']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-      expect(recognitionAskedCarriers(number), number).toContain('lietuvos-pastas');
     }
+    expect(detectCarrierMatch(ABROAD)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    expect(recognitionAskedCarriers(ABROAD)).toContain('lietuvos-pastas');
     expect(recognitionAskedCarriers('RR900000054LT')).not.toContain('lietuvos-pastas');
     expect(recognitionAskedCarriers('RR900000019DE')).not.toContain('lietuvos-pastas');
     expect(parseTrackingInput(`https://lpexpress.lt/track?parcel=${LOCKER}`))

@@ -96,6 +96,13 @@
       "confidence": "high"
     },
     {
+      "id": "m-one-pl01",
+      "pattern": "^PL01\\d{7}RS$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "s10"
+    },
+    {
       "id": "m-one-s10",
       "pattern": "^[A-Z]{2}\\d{9}RS$",
       "confidence": "low",

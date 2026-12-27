@@ -263,9 +263,8 @@ describe('Matkahuolto tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(MATKAHUOLTO_ENDPOINT))).toBe(true);
   });
 
-  it('is asked about its MH and MA numbers, which detection leaves with the postal fallback or unclaimed, and keeps its links', () => {
-    expect(detectCarrierMatch(COLLECTED)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-    expect(recognitionAskedCarriers(COLLECTED)).toEqual(expect.arrayContaining(['posti', 'matkahuolto']));
+  it('is named for its MH numbers, asked about its MA numbers and keeps its links', () => {
+    expect(detectCarrierMatch(COLLECTED)).toMatchObject({ carrier: 'matkahuolto', confidence: 'high', candidates: ['matkahuolto'] });
     expect(recognitionAskedCarriers('MA1234567890123456789')).toContain('matkahuolto');
     for (const number of ['MH000000015FI', 'ZZ000000014FI', 'ZZ000000014EE', `00${SSCC}`, SSCC]) {
       expect(recognitionAskedCarriers(number), number).not.toContain('matkahuolto');

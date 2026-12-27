@@ -54,11 +54,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "sf-express",
           "mondial-relay",
           "colis-prive",
           "mrw",
           "brt",
+          "sf-express",
           "sto",
           "zto",
           "j-and-t",

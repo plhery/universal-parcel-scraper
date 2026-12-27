@@ -3082,7 +3082,6 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "sf-express",
           "gls-de",
           "gls-ch",
           "mondial-relay",
@@ -3090,6 +3089,7 @@
           "colis-prive",
           "mrw",
           "brt",
+          "sf-express",
           "sto",
           "zto",
           "j-and-t",
@@ -4718,7 +4718,6 @@
         "confidence": "low",
         "candidates": [
           "fedex",
-          "sf-express",
           "dhl",
           "gls-de",
           "gls-ch",
@@ -4727,6 +4726,7 @@
           "colis-prive",
           "mrw",
           "brt",
+          "sf-express",
           "sto",
           "zto",
           "j-and-t",

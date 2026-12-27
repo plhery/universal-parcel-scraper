@@ -44,7 +44,8 @@ tracking page shows them in the visitor's zone like Hermes's own.
   published checksum as a preference, since other carriers can pass it too.
   Fourteen digits from `022` that pass it are the Hermes network's: no other
   carrier's sample starts that way, so `hermes-de-022` puts Hermes Germany
-  first for them wherever the parcel comes from.
+  first for them wherever the parcel comes from. `hermes-de-007` does the same for the fifteen
+  digits from `007`, a padded barcode whose GS1 check digit FedEx's fifteen digits carry too.
 - A 14-digit number that fails that checksum and still finds a Hermes parcel
   is a reference when the parcel comes back under another barcode, which
   `canonical_tracking_number` names; detection leaves references out on

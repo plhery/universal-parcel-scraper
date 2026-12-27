@@ -134,6 +134,12 @@
   ],
   "detection": [
     {
+      "id": "posti-own",
+      "pattern": "^R[A-Z]\\d{9}FI$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "posti-1",
       "pattern": "^[A-Z]{2}\\d{9}FI$",
       "confidence": "low",

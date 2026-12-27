@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { RateLimitedError, SchemaError } from '../../core/errors/index.js';
@@ -265,12 +265,15 @@ describe('DAO tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(`${DAO_ENDPOINT}?`))).toBe(true);
   });
 
-  it('suggests DAO for SSCCs under its GS1 prefixes and asks it first', () => {
+  it('is named for SSCCs under its GS1 prefixes, which PostNord\'s Danish rule also fits', () => {
     for (const number of [HOME, EARLIER]) {
-      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: expect.arrayContaining(['dao']) });
-      expect(recognitionAskedCarriers(number)[0]).toBe('dao');
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'dao', confidence: 'high', candidates: ['dao'] });
     }
-    for (const number of [FOREIGN, '00057151279999999994', HOME.slice(2)]) expect(recognitionAskedCarriers(number), number).not.toContain('dao');
+    for (const number of [FOREIGN, '00057151279999999994', HOME.slice(2)]) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dao');
+      expect(recognitionAskedCarriers(number), number).not.toContain('dao');
+    }
+    expect(detectCarrierMatch(FOREIGN).candidates).toContain('postnord');
     expect(parseTrackingInput(`https://dao.as/find-din-pakke/#q=${HOME}`)).toMatchObject({ trackingNumber: HOME, carrier: 'dao', source: 'link' });
     expect(parseTrackingInput(`https://dao.as/?stregkode=${HOME}`)).toMatchObject({ trackingNumber: HOME, carrier: 'dao', source: 'link' });
   });
@@ -322,8 +325,6 @@ describe('DAO browser recovery', () => {
     expect(f.fetcher).not.toHaveBeenCalled(); expect(f.scrape).toHaveBeenCalledOnce();
     const absent = setup(); absent.row.body = text('not-found');
     await expect(absent.instance.recognizeWithBrowser!(HOME)).resolves.toEqual({ known: false, lastActivityAt: null });
-    expect(recognitionCandidates(HOME, { phase: 'browser' }).map(row => row.carrier)).toContain('dao');
-    expect(recognitionCandidates(FOREIGN, { phase: 'browser' }).map(row => row.carrier)).not.toContain('dao');
   });
   it('leaves the page unasked after a throttle, a malformed reply or a refused number, and without the browser service', async () => {
     const f = setup();

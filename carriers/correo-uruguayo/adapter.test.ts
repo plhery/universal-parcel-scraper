@@ -294,9 +294,13 @@ describe('Correo Uruguayo tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(CORREO_URUGUAYO_API))).toBe(true);
   });
 
-  it('leaves Uruguayan S10 codes with the postal fallback, which asks it first, and opens its tracking links', () => {
+  it('leaves Uruguayan S10 codes but its own parcels with the postal fallback, which asks it first, and opens its tracking links', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
     expect(recognitionAskedCarriers(DELIVERED)[0]).toBe('correo-uruguayo');
+    // Its own parcels, PC and PE, name it.
+    for (const number of ['PC999999987UY', 'PE999999987UY']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'correo-uruguayo', confidence: 'high', candidates: ['correo-uruguayo'] });
+    }
     for (const page of ['', 'SeguimientoJSNuevo']) {
       const link = `https://ahiva.correo.com.uy/servicioConsultaTntIps-web/${page}?codigoPieza=${DELIVERED}`;
       expect(parseTrackingInput(link)).toMatchObject({ trackingNumber: DELIVERED, carrier: 'correo-uruguayo', source: 'link' });

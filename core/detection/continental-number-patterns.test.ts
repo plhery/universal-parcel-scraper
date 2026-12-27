@@ -926,6 +926,13 @@ describe('wave seven courier rules', () => {
 
 describe('wave eight courier rules', () => {
   // Synthetic numbers in each carrier's layout; none is a real parcel.
+  it("asks Hermes Germany first for its padded barcodes from 007, which carry FedEx's check digit too", () => {
+    // Synthetic; the last digit of the second fails the check.
+    expect(detectCarrierMatch('007999999999996').preferred).toEqual(['hermes-de']);
+    expect(detectCarrierMatch('007999999999996').candidates.slice(0, 2)).toEqual(['hermes-de', 'fedex']);
+    expect(detectCarrierMatch('007999999999990').preferred).toEqual([]);
+  });
+
   it('names A Tu Hora Express for its zero-padded sixteen digits and suggests it for the 24-digit label', () => {
     expect(detectCarrierMatch('0000001234567890')).toMatchObject({ carrier: 'a-tu-hora-express', confidence: 'high', candidates: ['a-tu-hora-express'] });
     expect(detectCarrierMatch('000000123456789000112345')).toMatchObject({ carrier: 'unknown', confidence: 'low' });

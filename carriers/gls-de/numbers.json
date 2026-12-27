@@ -36,7 +36,6 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "sf-express",
           "gls-de",
           "gls-ch",
           "dpd-fr",
@@ -45,6 +44,7 @@
           "colis-prive",
           "mrw",
           "brt",
+          "sf-express",
           "sto",
           "zto",
           "j-and-t",

@@ -32,8 +32,9 @@ Every code in CTT Express's [agency list](https://transfer.cttexpress.com/IT/exp
 starts with `00`, so detection offers it a reference only when both its agency codes do. TIPSA
 numbers share the agency, agency, counter layout, and TIPSA's agencies in provinces 01 to 09 start
 with `00` too. Detection selects CTT Express when the origin agency, the second code, is in that
-list, and otherwise offers both carriers for recognition to settle; an agency added to the list
-since it was copied into the rule is offered that way too.
+list or is `003018`, an agency the list leaves out though its parcels are CTT Express's. It
+otherwise offers both carriers for recognition to settle; an agency added to the list since it was
+copied into the rule is offered that way too.
 
 ## Notes
 

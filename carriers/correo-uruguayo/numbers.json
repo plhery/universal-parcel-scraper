@@ -15,7 +15,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-uruguayo",
         "confidence": "high"
       },
       "note": "Looked up on the tracking service behind Correo Uruguayo's tracker; the opened capture shows the item accepted and moving between Correo Uruguayo offices."
@@ -34,7 +34,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-uruguayo",
         "confidence": "high"
       },
       "note": "Looked up on the tracking service behind Correo Uruguayo's tracker; the opened capture shows the item accepted and in transit within Uruguay."

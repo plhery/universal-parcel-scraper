@@ -554,12 +554,12 @@
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Hongkong Post HK numbers; the country-specific high-confidence rule decides."
   },
   {
-    "shape": "C or E then A9{9}LT, or HC9{9}LT, with a valid S10 check digit",
+    "shape": "C or E then A9{9}LT, or HC, LI or LR then 9{9}LT, with a valid S10 check digit",
     "carriers": [
       "chronopost",
       "lietuvos-pastas"
     ],
-    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Lietuvos paštas's own parcels, EMS items and LP Express parcels; its high-confidence rule, for the items it follows to their delivery, decides."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Lietuvos paštas's own parcels, EMS items, letters and LP Express parcels; its high-confidence rule, for the items its tracker answers, decides."
   },
   {
     "shape": "YY9{9}CN with a valid S10 check digit",
@@ -637,17 +637,16 @@
       "intl-post",
       "posti"
     ],
-    "reason": "The Finnish issuer suffix suggests Posti but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "On Finnish items not starting R or MH, the issuer suffix suggests Posti but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
     "shape": "MH9{9}FI with a valid S10 check digit",
     "carriers": [
       "chronopost",
-      "intl-post",
       "matkahuolto",
       "posti"
     ],
-    "reason": "Matkahuolto issues MH numbers in the S10 layout with Finland's code, so preflight asks it as well as Posti; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "Matkahuolto issues MH numbers in the S10 layout with Finland's code, so Posti's rule for that code and Chronopost's for any S10 code fit them too. Its tracker answers them and Posti's does not, so its high-confidence rule decides."
   },
   {
     "shape": "AA9{9}GR with a valid S10 check digit",
@@ -855,16 +854,16 @@
       "m-one",
       "posta-srbije"
     ],
-    "reason": "On Serbian items not starting C, E, L, R, PE, PM or PX, the issuer suffix suggests Pošta Srbije, whose preferred rule keeps it first. M-ONE tracks its parcels under P series numbers with the same code, so recognition asks it too. Neither establishes the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "On Serbian items not starting C, E, L, R, PE, PM, PX or PL01, the issuer suffix suggests Pošta Srbije, whose preferred rule keeps it first. M-ONE tracks its parcels under P series numbers with the same code, so recognition asks it too. Neither establishes the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "C, E, L or R then A9{9}RS, or PE, PM or PX then 9{9}RS, with a valid S10 check digit",
+    "shape": "C, E, L or R then A9{9}RS, PE, PM or PX then 9{9}RS, or PL019{7}RS, with a valid S10 check digit",
     "carriers": [
       "chronopost",
       "m-one",
       "posta-srbije"
     ],
-    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, and M-ONE's any Serbian one, so they overlap Pošta Srbije's own items; its high-confidence rule, for the items whose foreign legs its tracker relays, decides."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, and M-ONE's any Serbian one, so they overlap Pošta Srbije's own items; its high-confidence rule, for the items whose foreign legs its tracker relays, decides. On PL01, the opening of M-ONE's own serials, no rule is high: M-ONE's preferred rule lists it first, Pošta Srbije's follows, and recognition asks both."
   },
   {
     "shape": "AA9{9}BA with a valid S10 check digit",
@@ -978,7 +977,7 @@
       "correo-uruguayo",
       "intl-post"
     ],
-    "reason": "The Uruguayan issuer suffix suggests Correo Uruguayo but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "On Uruguayan items not starting PC or PE, the issuer suffix suggests Correo Uruguayo but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
     "shape": "AA9{9}KG with a valid S10 check digit",
@@ -1097,7 +1096,7 @@
     "reason": "The Nigerian issuer suffix suggests NIPOST but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "A, C, E, G, L, P, R or U then A9{9}KZ with a valid S10 check digit",
+    "shape": "A, C, D, E, G, L, P, R or U then A9{9}KZ with a valid S10 check digit",
     "carriers": [
       "chronopost",
       "kazpost"
@@ -1619,7 +1618,7 @@
       "yunda",
       "ozon-logistics"
     ],
-    "reason": "Hermes Germany joins BRT, DPD France, FedEx and Yunda for a fourteen-digit Hermes barcode typed after a zero, whose GS1 check is the barcode's own. A check digit does not establish ownership, so the number stays a low-confidence suggestion, and recognition asks Hermes first for a lookup in Germany. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
+    "reason": "Hermes Germany joins BRT, DPD France, FedEx and Yunda for a fourteen-digit Hermes barcode typed after a zero, whose GS1 check is the barcode's own. A check digit does not establish ownership, so the number stays a low-confidence suggestion, and recognition asks Hermes first for a lookup in Germany, and from anywhere for the barcodes starting 007, which its preferred rule lists first. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
   },
   {
     "shape": "Fifteen digits outside DPD France's 0/1 prefixes and STO's 77 range that pass the GS1 check",
@@ -5141,7 +5140,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5161,7 +5160,7 @@
       "chilexpress",
       "go-express"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5181,7 +5180,7 @@
       "chilexpress",
       "amazon-in"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Amazon India's numbers are the twelve digits from 37 with a passing GS1 check digit, listed first."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Amazon India's numbers are the twelve digits from 37 with a passing GS1 check digit, listed first."
   },
   {
     "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5201,7 +5200,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5222,7 +5221,7 @@
       "chilexpress",
       "go-express"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits from 292 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5243,7 +5242,7 @@
       "chilexpress",
       "go21"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO21 takes the twelve digits that start with 292."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO21 takes the twelve digits that start with 292."
   },
   {
     "shape": "Twelve digits that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5263,7 +5262,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5284,7 +5283,7 @@
       "chilexpress",
       "go-express"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits that pass the mod 7 check",
@@ -7905,7 +7904,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 20 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -7926,7 +7925,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 20 that pass the FedEx check",
@@ -8143,7 +8142,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8163,7 +8162,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8184,7 +8183,7 @@
       "chilexpress",
       "go-express"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8205,7 +8204,7 @@
       "gls-de",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8227,7 +8226,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8248,7 +8247,7 @@
       "interrapidisimo",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8270,7 +8269,7 @@
       "chilexpress",
       "go-express"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8292,7 +8291,7 @@
       "gls-de",
       "chilexpress"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
     "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, passing DHL eCommerce Poland's check",
@@ -9078,7 +9077,7 @@
       "dachser",
       "dhl-ecommerce-nl"
     ],
-    "reason": "DAO's own SSCCs typed with their 00 identifier also fit PostNord's Danish SSCC rule and the broad Swiss Post Cargo, DSV, NZ Post and USPS candidates. PostNord and DAO are both listed first, and recognition asks DAO. Dachser and DHL eCommerce Netherlands look up any shipper's SSCC too."
+    "reason": "dao's own SSCCs typed with their 00 identifier also fit PostNord's Danish SSCC rule and the broad Swiss Post Cargo, DSV, NZ Post and USPS candidates. dao issues every SSCC under its two GS1 company prefixes, so the prefix selects dao. Dachser and DHL eCommerce Netherlands look up any shipper's SSCC too."
   },
   {
     "shape": "9{20} starting with 00, an extension digit and 73402216, that passes the SSCC check",
@@ -10025,7 +10024,7 @@
       "intl-post",
       "lietuvos-pastas"
     ],
-    "reason": "On Lithuanian items not starting C, E or HC, the issuer suffix suggests Lietuvos paštas but does not establish the delivering carrier: PostPlus sends L series items under it. The postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "On Lithuanian items not starting C, E, HC, LI or LR, the issuer suffix suggests Lietuvos paštas but does not establish the delivering carrier: PostPlus sends LB items under it, and SAMUS numbers its parcels LT. The postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
     "shape": "210 and ten digits that pass the GS1 check and fail the Ukrposhta check",
@@ -10596,7 +10595,7 @@
       "sto",
       "zto"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; J&T Express Malaysia takes the twelve digits that start with 63, as its own tracker's do. The number stays a low-confidence suggestion."
+    "reason": "Only the carriers that accept any twelve digits remain; J&T Express Malaysia takes the twelve digits that start with 63, as its own tracker's do. The number stays a low-confidence suggestion."
   },
   {
     "shape": "^\\d{12}$",
@@ -14457,5 +14456,21 @@
       "wooliiporter"
     ],
     "reason": "Chronopost's low-confidence rule accepts any two letters and thirteen digits whose last one passes its check, as one of Woolii Porter's numbers in 36 does by chance; both rules are low, and the carrier that knows the number decides."
+  },
+  {
+    "shape": "RA9{9}FI with a valid S10 check digit",
+    "carriers": [
+      "chronopost",
+      "posti"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Posti's own registered items; Posti's high-confidence rule, for the items its tracker answers, decides."
+  },
+  {
+    "shape": "PC9{9}UY or PE9{9}UY with a valid S10 check digit",
+    "carriers": [
+      "chronopost",
+      "correo-uruguayo"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Correo Uruguayo's own items; its high-confidence rule, for the letters its tracker answers, decides."
   }
 ]

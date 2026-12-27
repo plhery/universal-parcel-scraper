@@ -95,6 +95,23 @@
         ]
       },
       "note": "Invented placeholder for m-one-605: ten digits starting with 605, which M-ONE's tracker answers under the same number. No public page shows one."
+    },
+    {
+      "number": "PL019999990RS",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "m-one",
+          "posta-srbije",
+          "chronopost"
+        ]
+      },
+      "note": "Made-up number in the shape of parcels M-ONE's tracker answered: PL01, seven digits and RS, with their S10 check digit. Its serial sits far beyond the range in use."
     }
   ]
 }

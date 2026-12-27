@@ -106,6 +106,13 @@
       "checksum": "hermes"
     },
     {
+      "id": "hermes-de-007",
+      "pattern": "^007\\d{12}$",
+      "confidence": "low",
+      "checksum": "gs1",
+      "preferred": true
+    },
+    {
       "id": "hermes-de-padded",
       "pattern": "^00\\d{13}$",
       "confidence": "low",

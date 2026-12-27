@@ -115,8 +115,7 @@
     {
       "id": "dao-1",
       "pattern": "^000(?:5712696|5715127)\\d{10}$",
-      "confidence": "low",
-      "preferred": true,
+      "confidence": "high",
       "checksum": "sscc"
     }
   ]

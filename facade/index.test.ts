@@ -201,8 +201,8 @@ describe('standalone tracker', () => {
     const posti = vi.fn().mockResolvedValue({ known: true });
     const chronopost = vi.fn().mockResolvedValue({ known: false });
     const tracker = createTracker({ providers: [], registry: recognizers({ posti, chronopost }, lookup) });
-    expect(tracker.detect('RR123456799FI')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-    await expect(tracker.track({ number: 'RR123456799FI' })).resolves.toMatchObject({
+    expect(tracker.detect('CC123456799FI')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    await expect(tracker.track({ number: 'CC123456799FI' })).resolves.toMatchObject({
       carrier: 'posti', source: 'posti', attempts: [{ source: 'posti', kind: 'ok' }],
     });
     expect(posti).toHaveBeenCalledOnce();

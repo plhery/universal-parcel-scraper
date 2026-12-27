@@ -20,8 +20,9 @@ A number the service does not know, including a malformed one, comes back as `{"
 so it is not found. A known parcel without scans, which older numbers return, has no history. The
 reply must name the requested SSCC. A missing route, a rejected request, block pages, HTTP errors
 and malformed replies keep their own failure kinds. HTTP recognition never starts browser verification,
-so behind the bot check it cannot confirm a parcel. Browser recognition opens the page for the SSCCs
-dao's rule offers, unless the HTTP read met a throttle or a malformed reply, and returns the history it reads.
+so behind the bot check it cannot confirm a parcel. Browser recognition opens the page, unless the
+HTTP read met a throttle or a malformed reply, and returns the history it reads. Preflight needs neither
+for the SSCCs dao's rule selects.
 
 ## Numbers
 
@@ -32,8 +33,9 @@ for them, which becomes its canonical number.
 
 dao issues SSCCs under its own GS1 company prefixes: `5715127` carries one dense serial run across
 several senders' parcels, and `5712696` is the prefix of the example in dao's customer
-documentation, which the tracker still knows. `dao-1` suggests dao for SSCCs under either prefix,
-and preflight asks it. PostNord's broader rule for Danish SSCCs also fits them. An SSCC under
+documentation, which the tracker still knows. `dao-1` selects dao for SSCCs under either prefix,
+ahead of PostNord's broader rule for Danish SSCCs, which also fits them: PostNord's tracker does not
+know dao's parcels, and dao's bot check keeps HTTP recognition from settling the two. An SSCC under
 another prefix names whoever issued it, so no rule offers dao for it, and nor does a rule cover the
 shorter forms, which many carriers print.
 

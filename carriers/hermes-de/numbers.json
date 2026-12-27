@@ -713,9 +713,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "hermes-de",
           "fedex",
           "dpd-fr",
-          "hermes-de",
           "brt",
           "yunda",
           "ozon-logistics"
