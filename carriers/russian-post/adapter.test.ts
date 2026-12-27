@@ -70,6 +70,33 @@ describe('Russian Post anonymous tracking', () => {
     }
   });
 
+  it('shows when the office an item waits at is open, from the same read of the office', async () => {
+    const day = (weekDayId: number, beginWorkTime?: string, endWorkTime?: string, ...lunches: [string, string][]) => ({ weekDayId, beginWorkTime, endWorkTime,
+      lunches: lunches.map(([beginLunchTime, endLunchTime]) => ({ beginLunchTime, endLunchTime })) });
+    const workingHours = [day(1, '08:00', '20:00'), day(2, '08:00', '20:00'), day(3, '11:00', '19:00', ['14:00', '15:00']), day(4), day(6, '09:00', '18:00'), day(7)];
+    const office = { postalCode: '690000', addressSource: 'Примерная ул, 5', workingHours, closed: false, temporaryClosed: false, worksOnSaturdays: true, worksOnSundays: false };
+    const waiting = { ...row(8, 2, 'Available for pickup at the Post Office', '2026-03-11T18:00:00.000+10:00'), index: '690000' };
+    const track = async (more: object, rows = [waiting]) => {
+      const body = fixture(); Object.assign(body[0]!.trackingItem, { trackingHistoryItemList: rows });
+      return carrier(async (input) => Response.json(String(input).startsWith(RUSSIAN_POST_ENDPOINT) ? body : { office: { ...office, ...more } })).track({ number: NUMBER });
+    };
+    const result = await track({});
+    // A break splits the day, a day off is closed, and the Friday the page leaves out is not told.
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: expect.stringContaining('№ 690000'), pickup_hours: { time_zone: 'Asia/Vladivostok',
+      week: [[['08:00', '20:00']], [['08:00', '20:00']], [['11:00', '14:00'], ['15:00', '19:00']], [], null, [['09:00', '18:00']], []] } });
+    // Its own mark for the weekend against the list, or times that can't be: that day is not told.
+    expect((await track({ worksOnSundays: true, workingHours: [day(1, '08:00', '20:00', ['19:00', '21:00']), ...workingHours.slice(1)] })).pickup_hours?.week)
+      .toEqual([null, [['08:00', '20:00']], [['11:00', '14:00'], ['15:00', '19:00']], [], null, [['09:00', '18:00']], null]);
+    for (const more of [{ closed: true }, { temporaryClosed: true }, { workingHours: null }, { workingHours: [] }, { workingHours: ['08:00-20:00', { weekDayId: 1, lunches: 'none' }] }]) {
+      const told = await track(more);
+      expect(told, JSON.stringify(more)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: expect.stringContaining('№ 690000') });
+      expect(told, JSON.stringify(more)).not.toHaveProperty('pickup_hours');
+    }
+    const collected = await track({}, [{ ...row(), index: '690000' }, waiting]);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: expect.stringContaining('№ 690000') });
+    expect(collected).not.toHaveProperty('pickup_hours');
+  });
+
   it('requires the whole identity and leaves fabricated IN_PROGRESS shells inconclusive', async () => {
     const body = fixture(); body[0]!.trackingItem.trackingHistoryItemList = [];
     body[0]!.trackingItem.globalStatus = 'IN_PROGRESS';

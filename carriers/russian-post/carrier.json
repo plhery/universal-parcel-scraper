@@ -36,7 +36,8 @@
     "destination_country",
     "pickup_deadline",
     "expected_delivery",
-    "weight"
+    "weight",
+    "opening_hours"
   ],
   "portal": {
     "helpUrl": "https://info.pochta.ru/support/popular-questions/tracking/products-location",
@@ -53,7 +54,8 @@
       "destination_country",
       "pickup_deadline",
       "recipient_name",
-      "postcodes"
+      "postcodes",
+      "opening_hours"
     ],
     "discarded": [],
     "unavailable": []

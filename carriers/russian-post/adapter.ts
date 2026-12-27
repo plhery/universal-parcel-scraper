@@ -4,7 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { russianPostOfficeAddress, russianPostOfficeUrl, waitingOffice } from './office.js';
+import { russianPostOfficeAddress, russianPostOfficeHours, russianPostOfficeUrl, waitingOffice } from './office.js';
 import { parseRussianPost, PROVIDER, russianPostNumber } from './parser.js';
 
 export const RUSSIAN_POST_ENDPOINT = 'https://www.pochta.ru/api/tracking/api/v1/trackings/detailed';
@@ -16,18 +16,23 @@ const OFFICE_MIN_MS = 1_000;
 export class RussianPostTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  /** The name and address of the office the item waits at, from the website's own page of it. The history stands without them. */
-  private async pickupPoint(result: CarrierResult, signal: AbortSignal, leftMs: number, context: TrackingContext): Promise<string | null> {
+  /** The result with the office the item waits at, from the website's own page of it. The history stands without it. */
+  private async withOffice(result: CarrierResult, signal: AbortSignal, leftMs: number, context: TrackingContext): Promise<CarrierResult> {
     const office = waitingOffice(result);
-    if (!office || leftMs < OFFICE_MIN_MS) return null;
+    if (!office || leftMs < OFFICE_MIN_MS) return result;
     try {
-      const { bytes } = await fetchBounded(russianPostOfficeUrl(office.postcode, new Date()), {
+      const now = new Date();
+      const { bytes } = await fetchBounded(russianPostOfficeUrl(office.postcode, now), {
         method: 'GET', signal, headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
       }, { provider: PROVIDER, fetcher: this.options.fetcher, timeoutMs: Math.min(OFFICE_TIMEOUT_MS, Math.floor(leftMs)), maxBytes: 500_000 });
-      return russianPostOfficeAddress(parseJsonBytes(bytes, PROVIDER), office);
+      const page = parseJsonBytes(bytes, PROVIDER);
+      const point = russianPostOfficeAddress(page, office);
+      // The hours serve an item that still waits, not one already collected.
+      const hours = point && result.current_stage === 'ready_for_pickup' ? russianPostOfficeHours(page, office, now) : null;
+      return { ...result, ...(point ? { pickup_point: point } : {}), ...(hours ? { pickup_hours: hours } : {}) };
     } catch {
       context.signal?.throwIfAborted();
-      return null;
+      return result;
     }
   }
 
@@ -45,8 +50,7 @@ export class RussianPostTracker {
         throw new ChallengeError(PROVIDER, 'Russian Post answered with a block page');
       }
       const result = parseRussianPost(parseJsonBytes(bytes, PROVIDER), number);
-      const point = await this.pickupPoint(result, signal, deadline - performance.now(), context);
-      return point ? { ...result, pickup_point: point } : result;
+      return this.withOffice(result, signal, deadline - performance.now(), context);
     } }]);
   }
 }
