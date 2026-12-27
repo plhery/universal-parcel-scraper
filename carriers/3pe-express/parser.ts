@@ -19,7 +19,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { itdidaCountry } from '../whwdt/itdida.js';
-import { statusMap, threePeEnglish, threePeStage } from './status.js';
+import { statusMap, threePeEnglish, threePeRemark, threePeStage } from './status.js';
 
 export const PROVIDER = '3PE Express';
 export const THREE_PE_MAX_BYTES = 512 * 1024;
@@ -48,10 +48,6 @@ const NO_PLACE = /^online$/i;
 // An origin airport's city by its pinyin initials: "NJ international airport" is Nanjing's.
 const CHINESE_AIRPORT = /^(NJ|EZ|GZ)(?= international airport$)/i;
 const CHINESE_CITIES: Readonly<Record<string, string>> = { NJ: 'Nanjing', EZ: 'Ezhou', GZ: 'Guangzhou' };
-// An agent's remark in Chinese without an offset: its staff in China typed it on their own clock, also where the place is
-// the country the parcel goes to, "US".
-const CHINESE = /\p{Script=Han}/u;
-const COUNTRY_AHEAD = /^(?!CN$)[A-Z]{2}$/;
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' ? String(value) : '');
 const first = (max: number, ...values: unknown[]) => values.map((value) => text(value, max)).find(Boolean) ?? '';
@@ -151,7 +147,7 @@ export function parseThreePeReply(body: string, raw: string): CarrierResult {
     const staged = threePeStage(code, description)
       ?? (DELIVERED.test(description) && !NOT_DELIVERED.test(description) ? { stage: 'delivered' as Stage, source: 'carrier_map' } : null);
     const english = threePeEnglish(description);
-    const remark = clock.when.local_time && !english && CHINESE.test(description) && COUNTRY_AHEAD.test(location);
+    const remark = clock.when.local_time && threePeRemark(description, location);
     const when = remark ? { time: new Date(`${clock.when.local_time}+08:00`).toISOString() } : clock.when;
     read.push({ offset: remark ? 8 * HOUR : clock.offset, event: { ...when, description: english ?? description,
       ...(english ? { original_description: description } : {}), ...(location ? { location } : {}),

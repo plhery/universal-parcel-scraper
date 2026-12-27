@@ -1204,6 +1204,10 @@ describe('17TRACK result parsing', () => {
       ['local 2026-05-12T13:20:00', undefined], ['local 2026-05-12T08:05:00', undefined], ['local 2026-05-11T19:40:00', undefined],
       ['2026-05-09T13:10:00.000Z', undefined], ['2026-05-06T14:15:30.000Z', undefined], ['2026-05-04T08:45:12.000Z', undefined]]);
     expect(parsed.undated_event_count).toBeUndefined();
+    // 3PE Express's agents type their remarks in China, also at the country ahead.
+    expect(parse17TrackResponse(reply(191047, '1ST', [
+      row('2026-05-12', '11:05:00', '已提到货物，当地下一个工作日移交服务商', 'US'), row('2026-05-11', '09:05:00', 'Import Scan', 'US'),
+    ]), number).events?.map((event) => event.time ?? `local ${event.local_time}`)).toEqual(['2026-05-12T03:05:00.000Z', 'local 2026-05-11T09:05:00']);
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, 'Example', [row('2026-05-11', '19:40:00', 'Arrived at destination airport', 'CDG')]), number)
       .events?.[0]?.time).toBe('2026-05-11T11:40:00.000Z');

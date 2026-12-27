@@ -25,8 +25,21 @@ export function threePeStage(code: string, description: string): ClassifiedWordi
   return coded ? { stage: coded, source: 'carrier_map' } : null;
 }
 
-/** The English 3PE's other parcels show for a scan its last mile's system copied from UPS in Chinese. */
+/** The English the map gives for a scan in Chinese: UPS's own words for a scan copied from UPS, a translation for an agent's remark. */
 export const threePeEnglish = (description: string): string | undefined => WORDINGS.english(normalizeStatusWording(description));
+
+const CHINESE = /\p{Script=Han}/u;
+const COUNTRY_AHEAD = /^(?!CN$)[A-Z]{2}$/;
+// An agent writes sentences; UPS's scans in Chinese are bare phrases.
+const SENTENCE = /[，。]/u;
+
+/**
+ * Whether a scan is an agent's remark in Chinese at the country the parcel goes to, "US". Its staff in China typed it on
+ * their own clock, not on the place's.
+ */
+export function threePeRemark(description: string, location: string): boolean {
+  return CHINESE.test(description) && COUNTRY_AHEAD.test(location) && (SENTENCE.test(description) || !threePeEnglish(description));
+}
 
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {

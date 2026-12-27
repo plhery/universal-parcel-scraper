@@ -35,7 +35,8 @@ separate English fields; those come from the tracking page's script.
 - An agent's remarks in Chinese come without an offset, at "CN" and then at the country ahead, "US".
   Its staff type them in China: on an American clock, "goods collected, handed to the last mile on
   the next working day" would follow UPS's own scans. So a remark at a country ahead is an instant
-  on China's clock.
+  on China's clock, here and in 17TRACK's copy. UPS's scans in Chinese are bare phrases, not
+  sentences, and keep the place's clock.
 - Scans are free text in Chinese or English with the ERP's code. The wording decides, by
   [statuses.json](statuses.json) and then the shared wording rules, because the last mile's rounds
   can come under the code of a movement; the code stages a wording neither knows, such as an agent's

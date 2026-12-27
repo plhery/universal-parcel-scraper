@@ -97,10 +97,13 @@ describe('3PE Express', () => {
       return time ?? local_time;
     };
     const wording = '已抵达目的地，等待通知提货';
-    expect(remark({ description: wording, location: 'US' })).toBe('2026-03-06T01:30:00.000Z');
+    // Also the remark shown in English: as a wall clock of the US it was a scan yet to come.
+    const translated = '已清关放行，已交服务商，后续请关注官网查询运转信息，请知悉。';
+    for (const description of [wording, translated]) expect(remark({ description, location: 'US' })).toBe('2026-03-06T01:30:00.000Z');
     expect(remark({ description: wording, location: 'US', timezone: -5 })).toBe('2026-03-06T14:30:00.000Z');
-    // At home its wall clock says the same, and at a town or in English the clock is the place's.
-    for (const row of [{ description: wording, location: 'CN' }, { description: wording, location: 'Example City, NJ 00000' }, { description: 'Import Scan', location: 'US' }]) {
+    // At home its wall clock says the same; at a town, in English and in UPS's words in Chinese the clock is the place's.
+    for (const row of [{ description: wording, location: 'CN' }, { description: wording, location: 'Example City, NJ 00000' }, { description: 'Import Scan', location: 'US' },
+      { description: '离开设施', location: 'US' }]) {
       expect(remark(row)).toBe('2026-03-06T09:30:00');
     }
   });

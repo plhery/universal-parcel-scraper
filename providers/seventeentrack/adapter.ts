@@ -43,6 +43,7 @@ import { HYWL_CHINA_ZONE, hywlInChina } from '../../carriers/hywl/clock.js';
 import { shouwuCopyAbroad } from '../../carriers/shouwu/parser.js';
 import { cneAirportAbroad } from '../../carriers/cne/clock.js';
 import { firstLineInChina } from '../../carriers/first-line/clock.js';
+import { threePeRemark } from '../../carriers/3pe-express/status.js';
 import { SEVENTEENFEIA_HOME_ZONE, seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { quickFortRow } from '../../carriers/quick-fort/row.js';
 import { juxiExpressAbroadZone, juxiExpressFeedRows } from '../../carriers/juxi-express/clock.js';
@@ -372,7 +373,8 @@ const HUAHAN = 190003;
  * on Beijing's clock, to the second, and relays the destination's rows at their wall clocks under
  * the same +08:00: so read, an arrival at a Paris airport came seven hours early, before the customs
  * scans that follow it. A row placed outside China and Hong Kong keeps its wall clock, as FIRST
- * LINE's adapter keeps it; the line's own rows keep 17TRACK's reading.
+ * LINE's adapter keeps it; the line's own rows keep 17TRACK's reading. So do 3PE Express's agents'
+ * remarks in Chinese at "US", typed in China, as 3PE's adapter reads them (`threePeRemark`).
  */
 const FIRST_LINE = 191047;
 
@@ -1479,6 +1481,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // A FIRST LINE, OCK, CNE, Suhu or Shouwu row at the destination, or any of Piggy Express's, on its facility's wall clock.
       const firstLineAbroad = piggy ? true : cne ? cneAirportAbroad(text(raw.location)) : shouwu ? shouwuCopyAbroad(text(raw.location), text(raw.description))
         : (firstLine || suhu) && text(raw.location).trim() !== '' && !firstLineInChina(text(raw.location))
+          && !(reported.key === FIRST_LINE && threePeRemark(text(raw.description), text(raw.location).trim()))
           && !(suhu && SUHU_CHINA.test(text(raw.location).trim()));
       // Poland Post's scan on Warsaw's clock, or a partner's after the departure from Poland on the recipient's.
       const left = poland && departed !== '' && (rawClock(raw) ?? '') > departed;

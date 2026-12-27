@@ -345,7 +345,9 @@ carrier.
   clocks under the same `+08:00`: so read, an arrival at a Paris airport came seven hours
   early, before the customs scans that follow it. A row placed outside China and Hong Kong
   keeps its wall clock in `local_time`, as the
-  [FIRST LINE adapter](../../carriers/first-line/README.md) keeps it.
+  [FIRST LINE adapter](../../carriers/first-line/README.md) keeps it. A remark in Chinese at a
+  country's code, "US", keeps 17TRACK's reading: [3PE Express](../../carriers/3pe-express/README.md)'s
+  agents type it in China.
 - OCK (carrier key 191596), whose tracker runs FIRST LINE's software, gets Beijing's clock on its
   rows in China and the destination's wall clocks as UTC, which put a departure from Korea after
   the landing in the United States that followed it. Its rows are read as FIRST LINE's, as the
