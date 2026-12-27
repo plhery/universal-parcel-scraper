@@ -35,6 +35,12 @@
     },
     {"wording": "Packaged", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Packed for the flight at the origin warehouse."},
     {"wording": "Barcode scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A scan in the origin warehouse, after its receipt."},
+    {"wording": "Shipment arrived at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "arrived_facility", "note": "At the line's next site, after its first scan."},
+    {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "departed_facility"},
+    {"wording": "Leaving Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The site scanning the packed parcel out, before the export clearance."},
+    {"wording": "Hand over to airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "handed_to_airline"},
+    {"wording": "Next stop, airport of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "to_destination_country", "note": "The flight leaving, after the hand-over to the airline."},
+    {"wording": "Arrived at destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "arrived_destination_airport"},
     {"wording": "Leave the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The departure from the origin warehouse."}
   ]
 }

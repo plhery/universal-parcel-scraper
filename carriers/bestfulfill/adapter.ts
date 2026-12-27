@@ -8,11 +8,16 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { isRecord } from '../../core/types.js';
 import { BESTFULFILL_MAX_BYTES, CARRIER, normalizeBestfulfillNumber, parseBestfulfill, PROVIDER } from './parser.js';
 
-/** The open service the tracking page asks. */
+/** The tracking page, which carries the token its own request sends. */
+export const BESTFULFILL_PAGE = 'https://www.bestfulfillpacket.com/track';
+/** The service the tracking page asks. */
 export const BESTFULFILL_API = 'https://www.bestfulfillpacket.com/openapi/v1/external/tracking';
 const REDIRECTS = [301, 302, 303, 307, 308];
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied)|AwsWafIntegration|awswaf\.com|captcha/i;
+// The page hands its data to its script as an escaped JSON string.
+const TOKEN = /\\?"trackToken\\?":\\?"([\w.~+/=-]{1,2000})\\?"/;
+const PAGE_MAX_BYTES = 1024 * 1024;
 const DEFAULT_BUDGET_MS = 15_000;
 
 function json(body: string): unknown {
@@ -27,10 +32,26 @@ function json(body: string): unknown {
 export class BestfulfillTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
+  /** The token the tracking page gives this visit, which the service wants with each request. */
+  private async token(number: string, signal: AbortSignal, timeoutMs: number): Promise<string> {
+    const { response, bytes } = await fetchBounded(`${BESTFULFILL_PAGE}?number=${encodeURIComponent(number)}`, { method: 'GET', signal,
+      headers: { Accept: 'text/html', 'User-Agent': userAgentOf(this.options.userAgent) },
+    }, { provider: PROVIDER, timeoutMs, maxBytes: PAGE_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
+    if (response.status !== 200) throw new TransportError(PROVIDER, 'BestFulfill Packet tracking page moved', { status: response.status });
+    const page = decodeText(bytes);
+    const token = TOKEN.exec(page)?.[1];
+    if (token) return token;
+    if (CHALLENGE.test(page.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'BestFulfill Packet answered with a browser check');
+    throw new SchemaError(PROVIDER, 'BestFulfill Packet tracking page gives no token');
+  }
+
   private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+    const ends = performance.now() + timeoutMs;
+    const left = () => Math.max(1, Math.floor(ends - performance.now()));
+    const token = await this.token(number, signal, left());
     const { response, bytes } = await fetchBounded(`${BESTFULFILL_API}?number=${encodeURIComponent(number)}`, { method: 'GET', signal,
-      headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
-    }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: BESTFULFILL_MAX_BYTES, redirect: 'manual',
+      headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent), 'X-Tracking-Token': token },
+    }, { provider: PROVIDER, timeoutMs: left(), maxBytes: BESTFULFILL_MAX_BYTES, redirect: 'manual',
       fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
     const payload = json(decodeText(bytes));
     // The service answers a number it does not hold with HTTP 404 and its own

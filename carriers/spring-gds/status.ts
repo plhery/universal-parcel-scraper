@@ -244,8 +244,8 @@ export function postNLLockerReminder(description: string): boolean {
 
 /**
  * International item scans a universal provider relays without their category, lowercase without
- * final punctuation: statuses 3070, 8, 101 and 3178, which the Transit category stages, and 134,
- * which the Arrived category stages.
+ * final punctuation: statuses 3070, 8, 101, 301 and 3178, which the Transit category stages, and 134,
+ * 135 and 30, which the Arrived category stages.
  */
 const RELAYED_STAGE = new Map<string, Stage>([
   ['the item is received by postnl', 'in_transit'],
@@ -255,6 +255,10 @@ const RELAYED_STAGE = new Map<string, Stage>([
   ['item is nested to commercial bag', 'in_transit'],
   // The item in its destination country, before the post there receives it (status 134).
   ['the item has arrived in the country of destination', 'in_transit'],
+  // Its flight there (status 301), the consignment it came in (135) and the first step of the post there (30).
+  ['the item is on transport to the country of destination', 'in_transit'],
+  ['the consignment has arrived in the country of destination', 'in_transit'],
+  ['the item has been processed in the country of destination', 'in_transit'],
   // FedEx International Connect's scans on the line it carries, as its own map reads its codes 198, 200 and 222.
   ['accepted at fedex processing centre', 'accepted'],
   ['shipment manifested for departure', 'in_transit'],

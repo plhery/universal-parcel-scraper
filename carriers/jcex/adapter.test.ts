@@ -274,7 +274,10 @@ describe('JCEX HTTP adapter', () => {
       ['离开收寄点【离开收寄机构【示例】】', 'in_transit'], ['邮件到达处理中心【示例国际邮件处理中心】', 'in_transit'],
       ['邮件离开处理中心【示例国际邮件处理中心】', 'in_transit'], ['邮件到达始发地海关【示例海关】，等待清关', 'in_transit'],
       ['出口清关完成【示例海关】', 'in_transit'], ['启运', 'in_transit'], ['抵达', 'in_transit'], ['目的国清关完成【示例】', 'in_transit'],
-      ['目的地转运【示例】', 'in_transit']] as const) {
+      ['目的地转运【示例】', 'in_transit'], ['到达收货点', 'in_transit'], ['货物离开操作中心', 'in_transit'], ['邮件到达【示例市国际互换局】', 'in_transit'],
+      ['邮件已在【示例营业部】完成分拣，准备发出', 'in_transit'], ['邮件离开【示例营业部】，正在发往【示例国际】', 'in_transit'],
+      ['邮件离开【示例市国际互换局】，正在发往下一站', 'in_transit'], ['【示例市国际互换局】已出口直封', 'in_transit'], ['送交出口海关', 'customs'],
+      ['出口海关/放行', 'in_transit'], ['送交承运商', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'jcex', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
   });

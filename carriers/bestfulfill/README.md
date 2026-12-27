@@ -2,21 +2,24 @@
 
 BestFulfill Packet is the shipping line of BestFulfill, a dropshipping and fulfilment agent in
 Guangzhou run by Guangzhou Haoqianyi Trading Co., Ltd. It ships online orders from its warehouses in
-China to buyers abroad, where local carriers deliver them. Tracked through the open service its
+China to buyers abroad, where local carriers deliver them. Tracked through the service its
 tracking page on bestfulfillpacket.com asks.
 
 ## How it works
 
-1. `direct`: one `GET https://www.bestfulfillpacket.com/openapi/v1/external/tracking?number={number}`,
-   the request the tracking page makes. It needs no cookie, token, key or browser. The JSON reply
+1. `direct`: two requests, as the tracking page makes them. `GET
+   https://www.bestfulfillpacket.com/track?number={number}` is the page, whose data holds a
+   `trackToken` for this visit, good for half an hour. `GET /openapi/v1/external/tracking?number={number}`
+   sends it as `X-Tracking-Token`. No cookie, account, bot check or browser is needed. The JSON reply
    names the number, the origin and destination countries and the scans, oldest first, its
    partners' included.
-2. `retry`: the same read once more when the service cannot be reached.
+2. `retry`: both once more, with a new token, when the site cannot be reached.
 
+- Without its token the service answers HTTP 401 for every number.
 - A number the service does not hold gets HTTP 404 with `{"error":"tracking not found"}`, which is
   not found. Another 404, such as the site's 404 page, or a redirect is a moved service.
 - The reply must name the number asked.
-- Recognition makes the same request.
+- Recognition makes the same requests.
 
 ## Notes
 

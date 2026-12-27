@@ -16,6 +16,7 @@ const STATUS = new Map<string, ClassifiedStatus>([
   // release, and customs have their own rows.
   ['Held at destination import office', { status: 'in_transit', stage: 'in_transit' }],
   ['Presented to import customs', { status: 'in_transit', stage: 'customs' }],
+  ['Held for customs inspection', { status: 'in_transit', stage: 'customs' }],
   ['Released from import customs', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed from destination import office', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at sorting center', { status: 'in_transit', stage: 'in_transit' }],

@@ -5,7 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, BESTFULFILL_API } from './adapter.js';
+import { adapter, BESTFULFILL_API, BESTFULFILL_PAGE } from './adapter.js';
 import { normalizeBestfulfillNumber, parseBestfulfill } from './parser.js';
 import { bestfulfillStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -17,7 +17,11 @@ const fixture = (): Reply => JSON.parse(readFileSync(new URL('./fixtures/found.j
 const json = (body: unknown, init: ResponseInit = {}) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
   { ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-const replying = (response: () => Response) => vi.fn<typeof fetch>().mockImplementation(async () => response());
+const VISIT = 'v1.synthetic.visit';
+const page = (props = `{\\"initialNumbers\\":[\\"${NUMBER}\\"],\\"trackToken\\":\\"${VISIT}\\"}`) =>
+  new Response(`<!DOCTYPE html><html><body><script>self.__next_f.push([1,"4:[[\\"$\\",\\"$Lf\\",\\"\\",${props}]]\\n"])</script></body></html>`);
+const replying = (response: () => Response, tracking: () => Response = page) => vi.fn<typeof fetch>()
+  .mockImplementation(async (url) => (String(url).startsWith(BESTFULFILL_PAGE) ? tracking() : response()));
 const MISSING = { error: 'tracking not found' };
 
 describe('BestFulfill Packet numbers', () => {
@@ -42,12 +46,35 @@ describe('BestFulfill Packet tracking', () => {
     expect(() => parseBestfulfill(reply, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('asks the open service for the number once', async () => {
+  it('reads the token of the tracking page and asks the service for the number with it, once each', async () => {
     const fetcher = replying(() => json(fixture()));
     await carrier(fetcher).track({ number: NUMBER });
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(fetcher.mock.calls[0]![0]).toBe(`${BESTFULFILL_API}?number=${NUMBER}`);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([`${BESTFULFILL_PAGE}?number=${NUMBER}`, `${BESTFULFILL_API}?number=${NUMBER}`]);
     expect(fetcher.mock.calls[0]![1]).toMatchObject({ method: 'GET' });
+    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'GET', headers: { 'X-Tracking-Token': VISIT } });
+  });
+
+  it('keeps a page without a token, a bot check and a moved page apart from a missing parcel, and does not ask the service', async () => {
+    const cases: [() => Response, string][] = [
+      [() => page('{\\"initialNumbers\\":[],\\"trackToken\\":\\"\\"}'), 'schema'],
+      [() => page('{\\"initialNumbers\\":[]}'), 'schema'],
+      [() => new Response('<html><head><title>Just a moment...</title></head></html>'), 'challenge'],
+      [() => new Response('', { status: 302, headers: { Location: 'https://www.bestfulfillpacket.com/' } }), 'transport'],
+      [() => new Response('<!DOCTYPE html><html><body>404</body></html>', { status: 404 }), 'transport'],
+      [() => new Response('', { status: 429 }), 'rate_limited'],
+    ];
+    for (const [tracking, kind] of cases) {
+      const fetcher = replying(() => json(fixture()), tracking);
+      await expect(carrier(fetcher).track({ number: NUMBER }), kind).rejects.toMatchObject({ kind });
+      expect(fetcher, kind).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('starts again from the page when the service cannot be reached', async () => {
+    const fetcher = replying(() => json(fixture()));
+    fetcher.mockImplementationOnce(async () => page()).mockImplementationOnce(async () => { throw new TypeError('fetch failed'); });
+    await expect(carrier(fetcher).track({ number: NUMBER })).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher).toHaveBeenCalledTimes(4);
   });
 
   it('reads the scans newest first, with their offsets, places with their ZIP code and the last-mile number', async () => {

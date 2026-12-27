@@ -50,6 +50,15 @@
       "template": "customs_inspection"
     },
     {
+      "wording": "Held for customs inspection",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "At the destination, after the presentation to import customs and before their release.",
+      "template": "customs_inspection"
+    },
+    {
       "wording": "Arrived at destination import office",
       "language": "en",
       "stage": "in_transit",

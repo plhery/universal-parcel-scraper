@@ -653,6 +653,15 @@ describe('Lingdong International tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: '合成的批次名称，申报过港中' }).kind).toBe('unknown');
   });
 
+  it('reads the second leg taking off as a scan whatever day it is due to land, and Australia Post’s scans it copies', () => {
+    for (const [description, stage] of [['二程已飞 预计0102号落地', 'in_transit'], ['二程已飞 预计1.02号落地', 'in_transit'], ['二程已飞 预计2号落地', 'in_transit'],
+      ['Received by Australia Post', 'in_transit'], ['Processing at facility', 'in_transit'], ['Item processed at sorting facility', 'in_transit'],
+      ['Onboard for delivery', 'out_for_delivery'], ['Delivered - Left in a safe place', 'delivered']] as const) {
+      expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: '二程飞预计4号落地' }).kind).toBe('intentional_gap');
+  });
+
   it('maps every wording it lists by wording alone, and the app reads the map', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     expect(statusMapAnswer({ carrier: 'lingdong', providerCode: 'ARRIVAL', description: 'Shipment arrived at facility' }))

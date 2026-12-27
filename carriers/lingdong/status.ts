@@ -52,6 +52,8 @@ const ARRIVAL_FORECASTS = [/^(?:there is a delay in the flight schedule\. )?it i
   new RegExp(`^flight eta ${LINE_DAY}\\.?$`), /^二程飞预计\d{1,2}号落地$/];
 // The flight's take-off on the line's day, a scan: "The flight has departed Dec? 10.".
 const FLIGHT_DEPARTED = new RegExp(`^(the flight has departed )${LINE_DAY}\\.?$`);
+// The second leg's take-off with the day it is due to land, as month and day run together or month.day: "二程已飞 预计1124号落地".
+const SECOND_LEG_FLOWN = /^(二程已飞 预计)(?:\d{1,2}\.)?\d{1,4}(号落地)$/;
 // The flight's arrival names the airport, "Arrived at <town> Airport".
 const AIRPORT_ARRIVAL = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
 // A last mile's arrival at a town, in Chinese alone: "抵达<town>".
@@ -87,7 +89,7 @@ const PROMISED_ROUND = /^(out for delivery, expected delivery )(?:by \d{1,2}:\d{
 function mapped(wording: string): Stage | undefined {
   return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(FLIGHT_DAY, '$1…$2…').replace(FLIGHT_DATE, '$1…$2…$3')
     .replace(ENGLISH_FLIGHT_DAY, '$1…').replace(ENGLISH_FLIGHT_DATE, '$1…$2').replace(AIRPORT_ARRIVAL, '$1…$2')
-    .replace(TOWN_ARRIVAL, '$1…').replace(FLIGHT_DEPARTED, '$1…').replace(AGENT_AIRPORT, '…$1').replace(BATCH, '…$1')
+    .replace(TOWN_ARRIVAL, '$1…').replace(FLIGHT_DEPARTED, '$1…').replace(SECOND_LEG_FLOWN, '$1…$2').replace(AGENT_AIRPORT, '…$1').replace(BATCH, '…$1')
     .replace(GOFO_DELIVERY, '$1.').replace(PROMISED_ROUND, '$1…'));
 }
 
