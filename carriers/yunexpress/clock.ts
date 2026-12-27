@@ -1,12 +1,13 @@
 /** China's clock, on which YunExpress dates its rows without a place on China's leg. */
 export const YUNEXPRESS_ORIGIN_ZONE = 'Asia/Shanghai';
 
+const THAILAND = 'Asia/Bangkok';
 // Places on the origin's leg and their clocks: mainland China's, and Hong Kong's and Thailand's, where some parcels leave from.
 const ORIGIN_PLACES: readonly (readonly [RegExp, string])[] = [
   [/(?:^|[\s,])(?:CN|China)$/i, YUNEXPRESS_ORIGIN_ZONE], [/(?:^|[\s,])(?:HK|Hong Kong(?: SAR)?)$/i, 'Asia/Hong_Kong'],
-  [/(?:^|[\s,])(?:TH|Thailand)$/i, 'Asia/Bangkok'],
+  [/(?:^|[\s,])(?:TH|Thailand)$/i, THAILAND],
 ];
-const originZone = (location: string): string | null => ORIGIN_PLACES.find(([place]) => place.test(location))?.[1] ?? null;
+const zoneOf = (location: string): string | null => ORIGIN_PLACES.find(([place]) => place.test(location))?.[1] ?? null;
 const ARRIVAL = 'international flight has arrived';
 // The flight out, in either of YunExpress's wordings.
 const DEPARTURES = new Set(['international flight has departed', 'departed from airport']);
@@ -29,20 +30,26 @@ export const YUNEXPRESS_IMPORT_CUSTOMS = /\s-\s?import$|^start customs clear[ae]
  * Import customs rows are not China's, and lend no place: a destination that clears the parcel
  * before it flies lists that clearance, at its own airport, among China's rows. The export
  * clearance and the flight out take the place of the origin's own steps first: a broker's or a
- * delivering carrier's notice abroad, written before the parcel flies, can come between them.
+ * delivering carrier's notice abroad, written before the parcel flies, can come between them. Thailand is also a
+ * destination, so a row there is on the origin's leg only while no older one is in China or a flight out.
  */
 export function yunExpressOriginLeg(rows: readonly { location: string; wording: string }[]): (string | null)[] {
   const words = rows.map(({ wording }) => wording.replace(/\s+/g, ' ').trim().toLowerCase());
   const arrival = words.lastIndexOf(ARRIVAL);
   const leaves = (at: number) => DEPARTURES.has(words[at]!) || EXPORT_CUSTOMS.test(words[at]!);
-  const start = rows.findIndex((row, at) => at > arrival && (originZone(row.location) || leaves(at)));
+  const originZone = (at: number) => {
+    const zone = zoneOf(rows[at]!.location);
+    const reached = zone === THAILAND && rows.some(({ location }, older) => older > at && (leaves(older) || ![null, THAILAND].includes(zoneOf(location))));
+    return reached ? null : zone;
+  };
+  const start = rows.findIndex((_, at) => at > arrival && (originZone(at) || leaves(at)));
   return rows.map((row, at) => {
     if (start < 0 || at < start || row.location || YUNEXPRESS_IMPORT_CUSTOMS.test(words[at]!)) return null;
-    const placeOf = (other: number) => YUNEXPRESS_IMPORT_CUSTOMS.test(words[other]!) ? '' : rows[other]!.location;
-    let place = leaves(at) ? rows.find((other, older) => older > at && other.location && ORIGIN_STEP.test(words[older]!))?.location ?? '' : '';
-    for (let older = at + 1; !place && older < rows.length; older += 1) place = placeOf(older);
-    for (let newer = at - 1; !place && newer >= start; newer -= 1) place = placeOf(newer);
-    return originZone(place);
+    const placed = (other: number) => Boolean(rows[other]!.location) && !YUNEXPRESS_IMPORT_CUSTOMS.test(words[other]!);
+    let from = leaves(at) ? rows.findIndex((other, older) => older > at && other.location && ORIGIN_STEP.test(words[older]!)) : -1;
+    for (let older = at + 1; from < 0 && older < rows.length; older += 1) if (placed(older)) from = older;
+    for (let newer = at - 1; from < 0 && newer >= start; newer -= 1) if (placed(newer)) from = newer;
+    return from < 0 ? null : originZone(from);
   });
 }
 

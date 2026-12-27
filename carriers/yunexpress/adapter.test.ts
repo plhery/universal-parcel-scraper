@@ -575,6 +575,12 @@ describe('YunExpress captured response projection', () => {
     const landed = parse(payload, NUMBER);
     for (const at of [1, 2, 3, 4]) expect(landed.events?.[at]!.time).toBeUndefined();
     expect(landed.events?.[5]!.time).toBe('2026-03-15T13:39:00+08:00');
+    // Thailand as the destination, not the origin.
+    const thai = placing({ ...china, 1: 'BANGKOK, TH', 2: '', 3: '', 4: '', 5: '', 6: '' });
+    thai.ResultList[0].TrackData.ProcessGroupList[4].ProcessDetailList[0].ProcessContent = 'Arrived at sort facility';
+    const bangkok = parse(thai, NUMBER);
+    for (const at of [2, 3, 4]) expect(bangkok.events?.[at]!.time_zone).toBeUndefined();
+    expect(bangkok.events?.[5]!.time).toBe('2026-03-15T13:39:00+08:00');
     // A history without China's leg keeps every wall clock.
     expect(parse(placing({ 5: '', 6: '', 13: '' }), NUMBER).events?.filter((event) => event.time)).toHaveLength(1);
   });
