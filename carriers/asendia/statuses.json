@@ -776,6 +776,42 @@
       "template": "processing_at_facility"
     },
     {
+      "wording": "Label creation",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The global portal's, without a code.",
+      "template": "label_created"
+    },
+    {
+      "wording": "Check-in Asendia facility",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The global portal's, without a code: the intake at origin, as code CHECKIN.",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Processed in facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The global portal's, without a code, as code PROSUB.",
+      "template": "processing_at_facility"
+    },
+    {
+      "wording": "Departed Asendia facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The global portal's, without a code, as code DEPSUB.",
+      "template": "departed_facility"
+    },
+    {
       "wording": "Check-in at Asendia Facility",
       "language": "en",
       "stage": "in_transit",

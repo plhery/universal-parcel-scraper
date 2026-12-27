@@ -11,6 +11,7 @@ import { SPX_RETURN_CODES } from '../spx-id/codes.js';
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['A000', 'registered'], // Shopee created the tracking number.
   ['F000', 'registered'], // The seller is preparing the parcel.
+  ['A105', 'registered'], // The order waits at Shopee's own warehouse for its products to be picked: no parcel yet.
   ['F001', 'registered'], // A pickup at the seller that collected nothing; the parser reads one after a posting as accepted.
   ['F004', 'registered'], // A driver is assigned to the pickup.
   ['F096', 'accepted'], // "[China] Pedido enviado": the seller in China sent the parcel on to Shopee's sorting centre.

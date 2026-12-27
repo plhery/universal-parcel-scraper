@@ -27,6 +27,16 @@
       "template": "sender_preparing"
     },
     {
+      "code": "A105",
+      "wording": "Seu pedido está no centro de distribuição, aguardando o início da separação dos produtos para envio.",
+      "language": "pt",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "After F000: the order waits at Shopee's own warehouse for its products to be picked, so there is no parcel yet.",
+      "template": "sender_preparing"
+    },
+    {
       "code": "F004",
       "wording": "Motorista localizado, favor aguardar a realização da coleta.",
       "language": "pt",

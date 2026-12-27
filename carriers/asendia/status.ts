@@ -94,16 +94,21 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
     'information received',
     'shipment created',
     'label created',
+    'label creation',
     'pre advised',
     'pre advice',
   ])) return { status: 'pending', stage: 'registered' };
+  // The parcel's intake, as the A1 platform's code CHECKIN reads it.
+  if (value === 'check in asendia facility') return { status: 'in_transit', stage: 'accepted' };
   if (includesAny(value, [
     'handed to asendia',
     'departed from asendia',
+    'departed asendia facility',
     'arrived at destination',
     'in transit',
     'delivery delayed',
     'processed at',
+    'processed in facility',
     'customs',
   ])) return {
     status: 'in_transit',
