@@ -29,7 +29,7 @@ describe('Posti projection', () => {
     expect(result).not.toHaveProperty('pickup_code');
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities;
     expect(capabilities).toEqual(['history', 'location', 'weight', 'dimensions', 'eta', 'eta_window', 'pickup_point', 'pickup_deadline',
-      'delivered_at', 'receiver_name', 'receiver_address', 'pickup_code']);
+      'delivered_at', 'receiver_name', 'receiver_address', 'pickup_code', 'opening_hours']);
     expect(result.events?.every((event) => event.description && event.time)).toBe(true);
   });
 
@@ -105,6 +105,102 @@ describe('Posti projection', () => {
     // The code of the locker the parcel left opens nothing any more.
     hit(data).status.main = 'RETURN_IN_TRANSPORT';
     expect(parse(data, NUMBER)).not.toHaveProperty('pickup_code');
+  });
+
+  describe('opening hours of the point where the parcel waits', () => {
+    const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+    const entry = (dayOfWeek: string, opens: string | null, closes: string | null, more: object = {}) =>
+      ({ closed: false, open24h: false, opens, closes, dayOfWeek, validFrom: null, validThrough: null, ...more });
+    const ordinary = DAYS.map((day) => day === 'SUNDAY' ? entry(day, null, null, { closed: true }) : entry(day, '07:10:00', '20:40:00'));
+    // A Wednesday in Finland, where the UTC day is still Tuesday.
+    const readAt = new Date('2026-01-13T22:30:00Z');
+    const hours = (openingHours: unknown, exceptions: unknown = [], main = 'READY_FOR_PICKUP') => {
+      const data = fixture('ready-for-pickup');
+      hit(data).status.main = main;
+      Object.assign(hit(data).pickupPoint, { openingHours, exceptions });
+      return parse(data, NUMBER, readAt);
+    };
+    const day = [['07:10', '20:40']];
+
+    it('reads the week and the days that differ', () => {
+      expect(hours(ordinary).pickup_hours).toEqual({ time_zone: 'Europe/Helsinki', read_at: '2026-01-13T22:30:00Z', week: [day, day, day, day, day, day, []] });
+      const split = [...ordinary.slice(1), entry('MONDAY', '14:00:00', '18:00:00'), entry('MONDAY', '08:00:00', '12:00:00')];
+      expect(hours(split).pickup_hours?.week?.[0]).toEqual([['08:00', '12:00'], ['14:00', '18:00']]);
+      expect(hours(DAYS.map((name) => entry(name, null, null, { open24h: true }))).pickup_hours?.week?.[6]).toEqual([['00:00', '24:00']]);
+      const { days, week } = hours(ordinary, [
+        { closed: true, open24h: false, opens: null, closes: null, validFrom: '2026-01-12', validThrough: '2026-01-15' },
+        { closed: false, open24h: false, opens: '10:00:00', closes: '13:00:00', validFrom: '2026-01-30', validThrough: null },
+      ]).pickup_hours!;
+      expect(days).toEqual({ '2026-01-14': [], '2026-01-15': [], '2026-01-30': [['10:00', '13:00']] });
+      expect(week?.[2]).toEqual(day);
+    });
+
+    it('leaves a day unknown when its hours change or contradict each other', () => {
+      // From Friday the 16th on, other hours: those in force on each day of the coming week.
+      const changing = [...ordinary.map((value) => ({ ...value, validThrough: '2026-01-15' })), entry('FRIDAY', '09:00:00', '15:00:00', { validFrom: '2026-01-16' })];
+      expect(hours(changing).pickup_hours?.week).toEqual([null, null, day, day, [['09:00', '15:00']], null, null]);
+      expect(hours([...ordinary, entry('MONDAY', null, null, { closed: true })]).pickup_hours?.week?.[0]).toBeNull();
+      const unread = [{ closed: false, open24h: false, opens: '13:00:00', closes: '09:00:00', validFrom: '2026-01-15', validThrough: '2026-01-15' }];
+      expect(hours(ordinary, unread).pickup_hours).toMatchObject({ week: [day, day, day, null, day, day, []] });
+      expect(hours(ordinary, unread).pickup_hours).not.toHaveProperty('days');
+    });
+
+    it('gives none away from the point, for an unexpected shape, or for a week without hours', () => {
+      for (const main of ['IN_TRANSPORT', 'DELIVERED', 'RETURN_READY_FOR_PICKUP']) expect(hours(ordinary, [], main)).not.toHaveProperty('pickup_hours');
+      for (const odd of [null, 'open', [], [null, 7], {}, DAYS.map((name) => entry(name, null, null, { closed: true })), ordinary.map((value) => ({ ...value, validFrom: 3 }))]) {
+        const result = hours(odd);
+        expect(result.events).toHaveLength(2);
+        expect(result.pickup_point).toBeTruthy();
+        expect(result).not.toHaveProperty('pickup_hours');
+      }
+      for (const odd of ['none', [null], [{ closed: true }]]) expect(hours(ordinary, odd)).not.toHaveProperty('pickup_hours');
+      const refused = { ...fixture('ready-for-pickup'), errors: [{ errorType: 'Unauthorized', path: ['consumerSearchShipments', 'hits', 0, 'pickupPoint', 'openingHours'] }] };
+      expect(parse(refused, NUMBER).pickup_point).toBeTruthy();
+    });
+  });
+
+  it('says a signature is asked at the door, while the parcel is still to come', () => {
+    const signed = (delivery: object, main = 'IN_TRANSPORT') => {
+      const data = fixture();
+      hit(data).status.main = main;
+      Object.assign(hit(data).delivery, delivery);
+      return parse(data, NUMBER).signature_required;
+    };
+    expect(signed({ method: 'DESTINATION_ADDRESS', signatureRequired: true })).toBe(true);
+    expect(signed({ method: 'YARD', signatureRequired: true }, 'IN_DELIVERY')).toBe(true);
+    // Left at the doorstep, collected at a point, and already delivered.
+    expect(signed({ method: 'DESTINATION_ADDRESS', signatureRequired: false })).toBeUndefined();
+    expect(signed({ method: 'PICKUP_POINT', signatureRequired: true })).toBeUndefined();
+    expect(signed({ method: 'DESTINATION_ADDRESS', signatureRequired: true }, 'DELIVERED')).toBeUndefined();
+    expect(signed({ method: null, signatureRequired: 'true' })).toBeUndefined();
+  });
+
+  it('says why an item waits at customs or goes back, in the explanation beside that scan', () => {
+    const scan = (hour: number, eventDescription: string, reasonDescription: string | null) =>
+      ({ eventDescription, reasonDescription, city: 'EXAMPLE CITY', timestamp: `2026-01-11T${String(hour).padStart(2, '0')}:00:00Z` });
+    const reason = (status: object, ...events: object[]) => {
+      const data = fixture();
+      Object.assign(hit(data), { status, events });
+      const result = parse(data, NUMBER);
+      expect(viewerText(result)).not.toContain('waiting_reason":"');
+      return result.waiting_reason;
+    };
+    const back = scan(9, 'The item has been returned to the sender.', 'The recipient refused to accept the delivery.');
+    const sorting = scan(12, 'The item is in sorting.', 'Items are usually sorted 1–2 times.');
+    expect(reason({ main: 'RETURN_IN_TRANSPORT', subStatus: [] }, back, sorting)).toBe('The recipient refused to accept the delivery.');
+    // Without the label for the return, a hold the item has left behind is no reason for it.
+    const held = scan(9, 'Shipment held', 'The address was incomplete.');
+    expect(reason({ main: 'RETURN_IN_TRANSPORT', subStatus: [] }, held)).toBe('The address was incomplete.');
+    expect(reason({ main: 'RETURN_IN_TRANSPORT', subStatus: [] }, held, scan(10, 'The item is out for delivery.', null), sorting)).toBeUndefined();
+    const directed = scan(9, 'The item has been directed to customs', 'A customs declaration must be filled out.');
+    const customs = { main: 'IN_TRANSPORT', subStatus: ['IN_CUSTOMS_PROCESS'] };
+    expect(reason(customs, directed, scan(10, 'We sent the recipient an email about the item.', 'A message.'))).toBe('A customs declaration must be filled out.');
+    // Once the item moves on, or is delivered back, the reason is over; a label's meaning is none.
+    expect(reason(customs, directed, sorting)).toBeUndefined();
+    expect(reason({ main: 'IN_TRANSPORT', subStatus: [] }, directed)).toBeUndefined();
+    expect(reason({ main: 'RETURN_DELIVERED', subStatus: [] }, back)).toBeUndefined();
+    expect(reason({ main: 'RETURN_IN_TRANSPORT', subStatus: [] }, sorting)).toBeUndefined();
+    expect(reason({ main: 'RETURN_IN_TRANSPORT', subStatus: [] }, scan(9, 'The item has been returned to the sender.', 'The item has been returned to the sender.'))).toBeUndefined();
   });
 
   it('reads the delivery time as the tracker shows it, while the parcel is still to come', () => {
@@ -405,8 +501,8 @@ describe('Posti anonymous transport', () => {
     const body = JSON.parse(String(request.body));
     expect(body.variables).toEqual({ searchTerms: [NUMBER], locale: 'en' });
     expect(body.query).toContain('type: PUBLIC_SHIPMENTS');
-    expect(body.query).toContain('pickupPoint { type lastCollectionDate address { publicName streetAddress postcode city } pickupDetails { pinCode } }');
-    expect(body.query).toContain('delivery { time { type timestamp timestampLatest } destination { name street postcode city } }');
+    expect(body.query).toContain('pickupPoint { type lastCollectionDate address { publicName streetAddress postcode city } pickupDetails { pinCode }');
+    expect(body.query).toContain('delivery { method signatureRequired time { type timestamp timestampLatest } destination { name street postcode city } }');
     expect(body.query).not.toMatch(/payments|userRole/);
     expect(request.cache).toBe('no-store');
     expect(request.redirect).toBe('error');

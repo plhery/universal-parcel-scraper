@@ -8,12 +8,14 @@ import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { postiHours } from './hours.js';
 import { postiPlace } from './identity.js';
 import { postiEventStage, postiStartsReturn, postiStatus } from './status.js';
 
@@ -23,8 +25,9 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const FINNISH_TIME = 'Europe/Helsinki';
 
 // The public tracking page uses this operation with PUBLIC_SHIPMENTS. Select
-// the tracking fields, the pickup point's own address and pickup code, the
-// delivery time and the recipient's address; no account or payment.
+// the tracking fields, the pickup point's own address, opening hours and pickup
+// code, how and when the parcel is delivered and the recipient's address; no
+// account or payment.
 const QUERY = `query SearchShipments($searchTerms: [String!]!, $locale: String) {
   consumerSearchShipments(page: 1, pageSize: 20, type: PUBLIC_SHIPMENTS, searchTerms: $searchTerms, locale: $locale) {
     totalHits
@@ -32,15 +35,16 @@ const QUERY = `query SearchShipments($searchTerms: [String!]!, $locale: String) 
       displayId
       status { main subStatus }
       measurements { weight { unit value } height { unit value } width { unit value } length { unit value } }
-      pickupPoint { type lastCollectionDate address { publicName streetAddress postcode city } pickupDetails { pinCode } }
-      delivery { time { type timestamp timestampLatest } destination { name street postcode city } }
+      pickupPoint { type lastCollectionDate address { publicName streetAddress postcode city } pickupDetails { pinCode }
+        openingHours { closed open24h opens closes dayOfWeek validFrom validThrough } exceptions { closed open24h opens closes validFrom validThrough } }
+      delivery { method signatureRequired time { type timestamp timestampLatest } destination { name street postcode city } }
       events { city eventDescription reasonDescription timestamp }
       packages { trackingNumber }
     }
   }
 }`;
-// The delivery's fields, which the answer can do without: an error confined to them leaves the rest standing.
-const RECIPIENT_FIELDS = new Set(['delivery', 'pickupDetails']);
+// The delivery's fields and the point's hours, which the answer can do without: an error confined to them leaves the rest standing.
+const SPARE_FIELDS = new Set(['delivery', 'pickupDetails', 'openingHours', 'exceptions']);
 
 export function normalizePostiTrackingNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -55,14 +59,14 @@ class PostiSessionExpiredError extends CarrierError {
   }
 }
 
-/** Whether a GraphQL error concerns only the delivery's fields. */
-function recipientFieldError(error: unknown): boolean {
-  return isRecord(error) && Array.isArray(error.path) && error.path.some((part) => typeof part === 'string' && RECIPIENT_FIELDS.has(part));
+/** Whether a GraphQL error concerns only fields the answer can do without. */
+function spareFieldError(error: unknown): boolean {
+  return isRecord(error) && Array.isArray(error.path) && error.path.some((part) => typeof part === 'string' && SPARE_FIELDS.has(part));
 }
 
 function assertGraphql(payload: unknown): asserts payload is Record<string, unknown> {
   if (!isRecord(payload)) throw new SchemaError('Posti');
-  const errors = Array.isArray(payload.errors) ? payload.errors.filter((error) => !recipientFieldError(error)) : [];
+  const errors = Array.isArray(payload.errors) ? payload.errors.filter((error) => !spareFieldError(error)) : [];
   if (errors.length > 0) {
     if (errors.some((error) => isRecord(error) && error.errorType === 'Unauthorized')) {
       throw new PostiSessionExpiredError();
@@ -174,6 +178,14 @@ function deliveryEstimate(raw: unknown): Pick<CarrierResult, 'expected_delivery'
   return windowEstimate(start, end);
 }
 
+// The delivery types whose tracker text tells a signed one apart: at the recipient's door, and outside against a confirmation.
+const SIGNED_METHODS = new Set(['DESTINATION_ADDRESS', 'YARD']);
+
+/** Whether the item is handed over against a signature. An item for a pickup point says so too, of its collection there. */
+function signature(raw: unknown): Pick<CarrierResult, 'signature_required'> {
+  return isRecord(raw) && raw.signatureRequired === true && SIGNED_METHODS.has(String(raw.method)) ? { signature_required: true } : {};
+}
+
 /** What an item without a scan can still tell. */
 const DETAILS = ['weight_kg', 'dimensions_text', 'expected_delivery', 'expected_delivery_withdrawn', 'receiver_name', 'receiver_address', 'pickup_code'] as const;
 
@@ -182,7 +194,7 @@ const listedOnly = (result: CarrierResult) => !result.events?.length && ['pendin
 const listed = () => new NoHistoryError('Posti', 'Posti lists the item without a scan', { reason: 'listed' });
 
 /** Identity-bound projection; empty search, malformed replies and wrong identities remain distinct. */
-export function parse(payload: unknown, trackingNumber: string): CarrierResult {
+export function parse(payload: unknown, trackingNumber: string, readAt = new Date()): CarrierResult {
   const requested = normalizePostiTrackingNumber(trackingNumber);
   assertGraphql(payload);
   const search = isRecord(payload.data) ? payload.data.consumerSearchShipments : undefined;
@@ -204,6 +216,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     throw new SchemaError('Posti', 'Posti returned a multi-parcel overview');
   }
   const leavesForSender = new Set<CarrierEvent>();
+  const reasons = new Map<CarrierEvent, string>();
   const scans: CarrierEvent[] = hit.events.map((event): CarrierEvent => {
     if (!isRecord(event) || typeof event.eventDescription !== 'string') throw new SchemaError('Posti');
     const description = clean(event.eventDescription);
@@ -219,10 +232,17 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       stage: postiEventStage(description),
     };
     if (postiStartsReturn(description)) leavesForSender.add(scan);
+    // Beside a problem or customs the explanation tells this item's reason, elsewhere what the label means.
+    if (explained && (scan.stage === 'exception' || scan.stage === 'customs')) reasons.set(scan, reason);
     return scan;
   });
   if (listsNewestFirst(scans) === false) scans.reverse();
   const events = scans.sort((left, right) => (Date.parse(right.time || '') || 0) - (Date.parse(left.time || '') || 0)).slice(0, 100);
+  // Before the way back is read: its scans are problems by their place in it, not by their label.
+  const latestScan = events.find((event) => event.stage !== 'pending' && event.stage !== 'registered');
+  const leaves = events.findIndex((event) => leavesForSender.has(event));
+  // An item on its way back is a problem from its label on, and one without that label while its newest scan is.
+  const problemScan = (leaves < 0 ? [latestScan] : events.slice(0, leaves + 1)).find((event) => event?.stage === 'exception');
   // Oldest first: a receipt after the item moved is part of its way, as Posti receiving an item from abroad for
   // transport after the origin post's sorting and dispatch.
   let moved = false;
@@ -245,7 +265,11 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   // The code that releases the parcel, while it is not yet delivered or sent back.
   const code = current?.stage === 'delivered' || current?.stage === 'returned' || hit.status.main === 'RETURN_IN_TRANSPORT' ? ''
     : cleanScalar(isRecord(point.pickupDetails) ? point.pickupDetails.pinCode : '', 40);
+  // At customs the reason stands until the item moves on.
+  const waitsSince = current?.stage === 'customs' ? latestScan : problemScan;
   const deliveredAt = current?.stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
+  // Finland's clock is the Baltic countries' too.
+  const hours = current?.stage === 'ready_for_pickup' && pickupPoint(hit.pickupPoint) ? postiHours(point, FINNISH_TIME, readAt) : null;
   const result: CarrierResult = {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage } : {}),
@@ -257,9 +281,11 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     dimensions_text: dimensions.every((value) => value !== null) ? `${dimensions.join(' × ')} cm` : null,
     // Posti's tracker shows the point at any status, a planned one in transit included.
     pickup_point: atPickupPoint(current?.stage, events) ? pickupPoint(hit.pickupPoint) : null,
+    ...(hours ? { pickup_hours: hours } : {}),
     ...collectByDay(current?.stage, point.lastCollectionDate),
     ...(code ? { pickup_code: code } : {}),
-    ...(awaited ? deliveryEstimate(hit.delivery) : {}),
+    ...(awaited ? { ...deliveryEstimate(hit.delivery), ...signature(hit.delivery) } : {}),
+    ...waitingReason(current?.stage, waitsSince && reasons.get(waitsSince)),
     ...destinationAddress(hit.delivery),
     timezone: FINNISH_TIME,
     events,

@@ -35,9 +35,9 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
 ## Notes
 
 - The query in [adapter.ts](adapter.ts) selects the tracking fields, measurements, the pickup
-  point's type, name, address and pickup code, the delivery time, and the recipient's
-  `delivery.destination`. Account and payment fields are not requested. An error confined to
-  the delivery's fields leaves the rest of the answer standing.
+  point's type, name, address, opening hours and pickup code, the delivery's method, signature and
+  time, and the recipient's `delivery.destination`. Account and payment fields are not requested. An
+  error confined to the delivery's fields or the point's hours leaves the rest of the answer standing.
 - The recipient's name, when given, and address are read from `delivery.destination`, street
   lines first, then postcode and town. The pickup code is kept until the parcel is delivered or sent back.
 - `delivery.time` is read as the tracker shows it while the parcel is still to come: a confirmed or
@@ -52,7 +52,12 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
   for pickup, and after it is collected there (its last movement before the delivery made it
   ready for pickup): the point's name, then its street, then postcode and town, as the
   tracker lays them out, a private locker (`LOCKER_PRIVATE`) in the recipient's building included.
-  Its `lastCollectionDate` is the pickup deadline while the parcel waits.
+  Its `lastCollectionDate` is the pickup deadline while the parcel waits, and its `openingHours`,
+  with the days that differ in `exceptions`, are given then too, on Finland's clock, which is that of
+  the Baltic countries.
+- `signatureRequired` is also true for an item collected at a pickup point, so it is read only for a
+  delivery to the address (`DESTINATION_ADDRESS`) or left outside (`YARD`), the two whose tracker text
+  depends on it.
 - `displayId` must match exactly. Duplicate matches and multi-parcel overviews are rejected.
 - Only an error-free `totalHits: 0` with empty `hits` is not-found; partial or malformed
   responses stay failures.
@@ -75,7 +80,9 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
   handed to a terminal or delivered in part is still on its way, and one that could not be collected from its
   sender is only registered. Messages, chosen pickup locations and customer service cases have no stage.
 - `reasonDescription` follows the event's label as a sentence of its own and is never used to
-  classify. A scan stored with the two run together keeps its row. The parcel app's review
+  classify. Most only say what the label means; the one beside the label for an item's return, a
+  problem or customs tells why this item waits, and is its reason while that is its state: on the way back from the return's label on, or while the
+  problem is the newest scan when no label starts it. A scan stored with the two run together keeps its row. The parcel app's review
   (`statusMap`) reads the label at the start of a stored wording, never the reason.
 - Registration labels describe repeated handling during transport. Country arrival and
   readiness for delivery remain transit until a scan identifies the delivery round.
