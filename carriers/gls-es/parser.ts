@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -102,16 +103,57 @@ function streetAddress(place: unknown): string {
   return [text(address, 'street', 200), town].filter(Boolean).join('\n');
 }
 
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const WEEKDAY = /^(?:mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)$/;
+/** The number of a weekday from Monday on, -1 for any other word: a line that says more than its days isn't read. */
+function weekday(written: string): number {
+  const word = written.trim().toLowerCase();
+  return WEEKDAY.test(word) ? WEEKDAYS.indexOf(word.slice(0, 3)) : -1;
+}
+
+/** The days a line of a point's hours opens with, Monday being 0: "Mon to Fri", "Mon a Sat" as GLS writes it, "Mon, Tue, Thur". */
+function namedDays(words: string): number[] | null {
+  const span = /^(\p{L}+) (?:to|a) (\p{L}+)$/u.exec(words);
+  const [from, until] = span ? [weekday(span[1]!), weekday(span[2]!)] : [-1, -1];
+  const days = span ? WEEKDAYS.flatMap((_, day) => (day >= from && day <= until ? [day] : [])) : words.split(',').map(weekday);
+  return days.length && !days.includes(-1) && (!span || from >= 0) ? days : null;
+}
+
+/**
+ * When the point is open, from lines as "Mon to Fri, 10:00 to 14:00 and 17:00 to 20:00". A few points have a line in
+ * their own words: such a point has no hours, since that line can change what the others say.
+ */
+export function glsPointHours(place: unknown, readAt: Date): PickupHours | null {
+  if (!isRecord(place) || !Array.isArray(place.schedules)) return null;
+  const week: (DayHours | null)[] = WEEKDAYS.map(() => null);
+  const told = new Set<number>();
+  for (const line of place.schedules) {
+    const [, words, times] = /^(\p{L}[\p{L}, ]*), (\d{1,2}:\d{2} to .+)$/u.exec(clean(line, 200)) ?? [];
+    const days = words ? namedDays(words) : null;
+    if (!days || days.some((day) => told.has(day))) return null;
+    const hours = dayHours(times!.split(' and ').map((range) => {
+      const [from, until, more] = range.split(' to ');
+      return [from, more === undefined ? until : null];
+    }));
+    for (const day of days) {
+      told.add(day);
+      week[day] = hours;
+    }
+  }
+  const address = isRecord(place.address) ? place.address : {};
+  return pickupHours({ time_zone: pointTimeZone(address.country, cleanScalar(address.postalCode, 16)), read_at: readAt.toISOString(), week });
+}
+
 /**
  * The `found` shipment of `POST /expeditions/find`. The service looked the
  * whole number up with the postcode; the reply names the shipment it
  * resolved, which may hold the number as a parcel barcode or reference it does
  * not echo. The sender's name, the destination's name and address, who received
- * a delivered parcel, the scans' reasons and the point's address and PIN are
- * read; anyone's phone or e-mail, the receiver's document and the point's QR
- * code are not.
+ * a delivered parcel, the scans' reasons and the point's address, PIN and
+ * hours are read; anyone's phone or e-mail, the receiver's document and the
+ * point's QR code are not.
  */
-export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
+export function parseGLSSpain(payload: unknown, raw: string, readAt = new Date()): CarrierResult {
   const number = normalizeGLSSpainNumber(raw);
   const found = isRecord(payload) && isRecord(payload.found) ? payload.found : null;
   if (!found) throw new SchemaError(PROVIDER, 'GLS Spain returned an unexpected reply');
@@ -156,6 +198,7 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
   const goesBack = stateCode === GLS_SPAIN_WAY_BACK && !behind;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const point = pickupPoint(found, events, stage);
+  const hours = point && stage === 'ready_for_pickup' ? glsPointHours(found.parcelShop, readAt) : null;
   const weight = isRecord(found.attributes) ? found.attributes.weight : undefined;
   const sender = isRecord(found.sender) ? text(found.sender, 'name', 160) : '';
   const destination = isRecord(found.destination) ? found.destination : {};
@@ -176,6 +219,7 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
     expected_delivery: stage && !goesBack && !['delivered', 'returned'].includes(stage) ? estimatedDay(state) : null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...collectByDay(stage, state.parcelShopExpirationDate),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 10_000 ? { weight_kg: weight } : {}),
     ...(sender ? { sender_name: sender } : {}),

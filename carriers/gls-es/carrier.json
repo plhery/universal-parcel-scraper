@@ -62,7 +62,8 @@
     "signed_by",
     "provider_code",
     "canonical_tracking_number",
-    "delivery_note"
+    "delivery_note",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://gls-group.com/ES/es/recibir-paquetes/seguimiento-envio/",
@@ -91,7 +92,8 @@
       "recipient_verification",
       "payment_details",
       "delivery_note",
-      "destination_country"
+      "destination_country",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -111,7 +113,8 @@
       "pickup_code",
       "pickup_point_address",
       "delivery_notes",
-      "delivery_note"
+      "delivery_note",
+      "opening_hours"
     ],
     "discarded": [
       "parcel_count",

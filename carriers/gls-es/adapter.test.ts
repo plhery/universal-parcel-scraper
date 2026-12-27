@@ -108,6 +108,33 @@ describe('GLS Spain direct tracking', () => {
     expect(toDoor).not.toHaveProperty('pickup_point');
   });
 
+  it('reads when the point is open, while the parcel waits there alone', () => {
+    const readAt = new Date('2026-03-04T09:00:00Z');
+    const at = (schedules: unknown, address: object = {}, waits = true) => normalizeCarrierResult(parseGLSSpain(shipment((found) => {
+      if (waits) {
+        found.tracking.shift();
+        found.state = { code: 'receivedOnParcel', description: 'Received in GLS Point' };
+      }
+      const point = found.parcelShop as { schedules: unknown; address: object };
+      point.schedules = schedules;
+      point.address = { ...point.address, ...address };
+    }), NUMBER, readAt)).pickup_hours;
+    const [split, short] = [[['10:00', '14:00'], ['17:00', '20:30']], [['09:30', '14:00']]];
+    expect(at(['Mon to Fri, 10:00 to 14:00 and 17:00 to 20:30', 'Sat, 09:30 to 14:00'])).toEqual({ time_zone: 'Europe/Madrid', read_at: '2026-03-04T09:00:00Z',
+      week: [split, split, split, split, split, short, null] });
+    expect(at(['Mon a Sat, 00:00 to 23:59'])?.week).toEqual([...Array.from({ length: 6 }, () => [['00:00', '24:00']]), null]);
+    expect(at(['Mon, Tue, Thur, 09:30 to 14:00', 'Wed, 10:00 to 14:00 and 12:00 to 20:00'])?.week).toEqual([short, short, null, short, null, null, null]);
+    expect(at(['Monday, tues, Wednesday, Thurs, 09:30 to 14:00'])?.week).toEqual([short, short, short, short, null, null, null]);
+    expect(at(['Sat, 09:30 to 14:00'], { postalCode: 35001 })?.time_zone).toBe('Atlantic/Canary');
+    expect(at(['Sat, 09:30 to 14:00'], { country: 'PT', postalCode: '9999-997' })?.time_zone).toBe('Atlantic/Azores');
+    for (const none of [undefined, null, '', 'Mon to Fri, 10:00 to 20:00', 7, {}, [], [null, 3], [{}], [''], ['Lunes a viernes de 10h a 20h'],
+      ['Mon to Fri, 10:00 to 20:00', 'August closed'], ['Mon to Fri, 10:00 to 20:00', 'Fri, 10:00 to 15:00'], ['Fri to Mon, 10:00 to 20:00'],
+      // A line that says more than its days, or names something else.
+      ['Mon to Fri except holidays, 10:00 to 20:00'], ['Monday closed in August, 10:00 to 14:00'], ['Mon, Wed to Fri, 10:00 to 20:00'], ['Satellite shop, 10:00 to 20:00'],
+      ['Mon to Fri, 00:00 to 00:00'], ['Mon to Fri, 10:00 to 12:00 to 20:00']]) expect(at(none), JSON.stringify(none)).toBeUndefined();
+    expect(at(['Mon to Fri, 10:00 to 20:00'], {}, false)).toBeUndefined();
+  });
+
   it('turns the scans of one minute, which the reply lists oldest first, newest first', () => {
     const result = normalizeCarrierResult(parseGLSSpain(shipment((found) => {
       const [delivered, received, redirect, absent, round, depot, again, picked, label] = found.tracking;
