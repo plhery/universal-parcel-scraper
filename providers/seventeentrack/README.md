@@ -195,7 +195,8 @@ carrier.
   Beijing's clock among them, and a step that adapter leaves out because the parcel's scans
   contradict it is left out here too. 17TRACK files every row of JS Express's feed from the warehouse on
   under the delivery round: such a row takes JS Express's map, so USPS's legs between facilities
-  and the sea line's steps are in transit and its forecasts move nothing. Its rows at an airport's
+  and the sea line's steps are in transit and its forecasts move nothing. A customs step that map reads
+  as on the way, as the export clearance in China is, is in transit here too. Its rows at an airport's
   code are on the airport's clock, whatever offset stands beside them: JS Express states an
   airport's summer offset all year, `-04:00` at JFK in December. A town's summer offset in winter
   is set aside the same way, as is that of any other leg at an airport's code, and its rows at "US"

@@ -12,7 +12,7 @@ import {
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
 import { chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { shouwuStage } from '../../carriers/shouwu/status.js';
-import { isJsExpressGap, jsExpressStage } from '../../carriers/js-express/status.js';
+import { isJsExpressGap, jsExpressMappedStage, jsExpressStage } from '../../carriers/js-express/status.js';
 
 /** 17TRACK's key for Shouwu International, which it names SWE. */
 const SHOUWU = 190436;
@@ -96,6 +96,12 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
     const own = isJsExpressGap(wording) ? undefined : jsExpressStage(wording);
     Object.assign(parsed, own === undefined ? { stage: 'pending', stage_source: 'none' }
       : own ? { stage: own.stage, stage_source: own.source } : { stage: 'in_transit', stage_source: 'carrier_map' });
+  }
+  // JS Express's map reads the export clearance in China, and the agent waiting for or taking the parcel, as steps on the
+  // way ("Start domestic customs clearance"): read in the destination's customs, 17TRACK's copy put the parcel a step ahead
+  // of JS Express's own answer.
+  if (operator.reporting_carrier_key === JS_EXPRESS && parsed.stage === 'customs' && jsExpressMappedStage(parsed.description ?? '') === 'in_transit') {
+    Object.assign(parsed, { stage: 'in_transit', stage_source: 'carrier_map' });
   }
   // Nor does the round's code, transit's or the delivery's stage a drop at a pickup point: the parcel waits there for its recipient.
   if (movingCodeAtPickupPoint(code, parsed.description) || deliveryCodeAtPickupPoint(code, parsed.description)) {

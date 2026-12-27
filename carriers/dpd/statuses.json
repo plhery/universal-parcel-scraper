@@ -141,6 +141,15 @@
       "note": "Scan code worded like IN_TRANSIT, seen between the hub and the delivery depot."
     },
     {
+      "code": "LHS",
+      "wording": "Your parcel is on its way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "Scan code worded like IN_TRANSIT, the line haul going on after LHI, before the delivery depot."
+    },
+    {
       "code": "DLI",
       "wording": "Your parcel arrived at our delivery depot",
       "language": "en",

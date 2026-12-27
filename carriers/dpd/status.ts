@@ -115,7 +115,7 @@ export function apiStage(description: unknown): Stage | null {
  * then DOPKY for the hand-in at the point, DODEH when the driver collects it
  * there with PKYD beside it, and ORS, worded like HUS, as the origin depot sends it on. A PKY after
  * DODEH is the same collection and the adapter reads it as transit.
- * LHI, worded like IN_TRANSIT, comes between the hub and the delivery depot;
+ * LHI, worded like IN_TRANSIT, comes between the hub and the delivery depot, and LHS after it, worded so too;
  * DEXD is a round that ended at a pickup point with no space for the parcel.
  * ORI ("Origin depot - In") stays unmapped like its twin PARCEL_HANDED: the
  * result stage then comes from the same wording as the scan's, and an import
@@ -143,6 +143,7 @@ const SCAN_STAGES: Readonly<Record<string, Stage>> = {
   HUL: 'in_transit', // "Your parcel is ready to leave our hub"
   ORL: 'in_transit', // "Your parcel is ready to be transported to our next premises", at the origin depot
   LHI: 'in_transit', // "Your parcel is on its way", between the hub and the delivery depot
+  LHS: 'in_transit', // "Your parcel is on its way", after LHI on the same premises
   DLI: 'in_transit', // "Destination depot - Inbound", twin AT_DELIVERY_CENTER
   DLS: 'in_transit', // "Your parcel has been sorted and is ready for delivery"
   DLX: 'in_transit', // "Your parcel is being temporarily held at our hub due to force majeure, it will soon be on its way"

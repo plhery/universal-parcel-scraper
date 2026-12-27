@@ -1565,6 +1565,21 @@ describe('17TRACK result parsing', () => {
     }
   });
 
+  it("reads the export clearance of JS Express's copy as its own map does, on the way, and the destination's customs as customs", () => {
+    const stages = (key: number, sub_status: string) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'US' } },
+        tracking: { providers: [{ provider: { key, name: 'JS', country: 'CN' }, events: [
+          { time_iso: '2026-12-10T09:00:00+08:00', time_utc: '2026-12-10T01:00:00Z', time_raw: null, description: 'Import customs inspection', stage: null, sub_status },
+          { time_iso: '2026-12-03T04:00:00+08:00', time_utc: '2026-12-02T20:00:00Z', time_raw: null, description: 'Start domestic customs clearance', stage: null, sub_status },
+        ] }] } } }] }, number).events?.map((event) => [event.stage, event.stage_source]);
+    for (const code of ['InTransit_Other', 'InTransit_CustomsProcessing']) {
+      expect(stages(190199, code)?.map(([stage]) => stage), code).toEqual(['customs', 'in_transit']);
+      expect(stages(190199, code)?.[1], code).toEqual(['in_transit', 'carrier_map']);
+      // Another line's "domestic" can be the destination's.
+      expect(stages(190094, code)?.map(([stage]) => stage), code).toEqual(['customs', 'customs']);
+    }
+  });
+
   it("reads Juxi Express's copies of a local carrier's scans abroad on their place's clock, and its own rows as labeled", () => {
     // 17TRACK labels the leg's wall clocks +08:00: so read, USPS's departure from Chicago came ten hours before USPS's own acceptance there.
     const row = (date: string, time: string, description: string, location: string) => ({
