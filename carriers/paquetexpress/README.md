@@ -74,7 +74,8 @@ canonical number.
   shown with; the printed date can be a day off, so the date comes from the stamp.
 - The estimated day is shown until the parcel is out for delivery, or while it is out for delivery
   when the shipper asks the tracker to show it, as on the tracker. It is dropped once the parcel
-  waits at its branch or is delivered, and once a later day's scan has come.
+  waits at its branch or is delivered, and stays once the day has passed, unless a visit failed or a
+  problem or return came since.
 - The rows also carry the shipper's reference, and the page shows the signature, the delivery
   receipt and the sending branch's address from other routes. None of them is read; scans are placed
   in the scanning branch's town.

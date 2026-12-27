@@ -2,6 +2,7 @@ import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayStands } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -45,6 +46,8 @@ const MAX_EVENTS = 100;
 // keeps it only when the shipper asks the tracker to show it throughout. A
 // parcel delivered or waiting at its branch has no estimate left.
 const ESTIMATED: ReadonlySet<Stage> = new Set(['registered', 'accepted', 'in_transit']);
+// The scans after which a day that has passed no longer stands: a failed visit, a wait at the branch, a problem or a return.
+const ENDS: ReadonlySet<string | undefined> = new Set(['failed_attempt', 'ready_for_pickup', 'exception', 'returned']);
 
 /** A tracking code or guía the service can look up, a label's as its guía; anything else is not one the adapter can track. */
 export function normalizePaquetexpressNumber(raw: string): string {
@@ -284,8 +287,7 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
   const stage = moving?.event.stage as Stage | undefined;
   const showAlways = newest.row.confMostrarPromesaComercial === true;
   const promised = stage && (ESTIMATED.has(stage) || (stage === 'out_for_delivery' && showAlways)) ? promisedDay(newest.row) : null;
-  // A day already behind the newest scan is no longer an estimate.
-  const expected = promised && promised >= newest.event.time.slice(0, 10) ? promised : null;
+  const expected = promised && dayStands(promised, scans.map(({ event }) => event), ({ time }) => time, (event) => ENDS.has(event.stage)) ? promised : null;
   const signer = stage === 'delivered' ? receiver(moving!.event) : '';
   const destination = text(newest.row, 'ciudadDestino', 200);
   const service = SERVICES[text(newest.row, 'tipoEntrega', 20).toUpperCase()];

@@ -2,7 +2,7 @@
   "[].error": "The words of an error reply.",
   "[].errorDescripcion": "The words of an error reply.",
   "[].fecha": "The scan's day in words: its clock is read.",
-  "[].horario": "The branch's opening hours, for which a result has no field.",
+  "[].horario": "The branch's opening hours. No recorded reply shows their form.",
   "[].telefono1": "The branch's phone, for which a result has no field.",
   "[].referencia": "The sender's own reference.",
   "[].sucursal": "The branch's name, used only when a scan has no town.",

@@ -122,7 +122,7 @@ describe('Paquetexpress tracking adapter', () => {
     expect(parsePaquetexpress(late, DELIVERED).events![0]!.time).toBe('2026-02-12T23:30:00-07:00');
   });
 
-  it('keeps the parcel waiting at its branch, and an estimate only while it is on its way and its day has not passed', () => {
+  it('keeps the parcel waiting at its branch, and an estimate only while it is on its way, also once its day has passed', () => {
     expect(parsePaquetexpress(fixture('pickup'), PICKUP)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
       last_status_text: 'Recibida En Sucursal destino', expected_delivery: null, service_name: 'Ocurre / Sucursal' });
     const atDestination = fixture('delivered').slice(0, 9);
@@ -134,7 +134,13 @@ describe('Paquetexpress tracking adapter', () => {
     expect(parsePaquetexpress(outForDelivery, DELIVERED)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
     outForDelivery[9].confMostrarPromesaComercial = true;
     expect(parsePaquetexpress(outForDelivery, DELIVERED)).toMatchObject({ expected_delivery: '2026-02-12' });
-    for (const promesa of [' 10 de Febrero del 2026', ' 31 de Febrero del 2026', ' 12 of February 2026', null, 20260212]) {
+    const late = fixture('delivered').slice(0, 9);
+    late[8].promesa = ' 10 de Febrero del 2026';
+    expect(parsePaquetexpress(late, DELIVERED)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-02-10' });
+    // Not after a refusal, though the parcel moves on.
+    late[7] = { ...late[7], eventoId: 'XYZ', status: 'Envío rechazado por el destinatario' };
+    expect(parsePaquetexpress(late, DELIVERED)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
+    for (const promesa of [' 31 de Febrero del 2026', ' 12 of February 2026', null, 20260212]) {
       const list = fixture('delivered').slice(0, 9);
       list[8].promesa = promesa;
       expect(parsePaquetexpress(list, DELIVERED).expected_delivery, String(promesa)).toBeNull();
