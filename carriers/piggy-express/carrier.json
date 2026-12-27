@@ -21,17 +21,38 @@
   "timezone": "America/Los_Angeles",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "piggy-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
+    "url": "https://piggyexp.com/track",
     "searchUrl": "https://piggyexp.com/track",
     "helpUrl": "https://piggyexp.com/contact",
     "canaryUrl": "https://piggyexp.com/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "location"
+    ],
+    "discarded": [
+      "proof_of_delivery"
+    ],
     "unavailable": []
   },
   "links": [
@@ -53,7 +74,20 @@
       "params": [
         "tracking"
       ]
+    },
+    {
+      "domains": [
+        "piggyship.com",
+        "www.piggyship.com"
+      ],
+      "path": "^/tracking/q/([A-Za-z0-9]{8,30})(?:\\+\\d{5})?/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "piggy-express-1",
+      "pattern": "^PG\\d{2}(?:00[1-9]|0[1-9]\\d|[12]\\d{2}|3[0-5]\\d|36[0-6])\\d{11}$",
+      "confidence": "high"
+    }
+  ]
 }

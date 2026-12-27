@@ -7684,6 +7684,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'turkish-cargo': 'The tracking page names the prefix and serial as separate query parameters, which the link template cannot split, and PerimeterX refuses scripted browsers, so the catalog links to the empty tracking page.',
   'turkon-line': 'the tracking page takes a number only from its search box, behind a Cloudflare check, so the link opens the page alone',
   'quick-fort': 'An unknown number gets a notice that sends the browser back to the home page after three seconds, and no public number opens an order page.',
+  'piggy-express': "Piggy Express's tracking page reads no number from its address: it posts what is typed in its box, so the link opens the empty search page.",
   pigeonship: 'An unknown number gets the site\'s general "Page not found" page, and no public number opens an order page.',
   danx: 'the portal takes the number only in its form, and the tracker page the form opens names it in base64, so the link opens the portal alone; native retrieval asks the service behind the tracker page',
   'atc-logistical': 'the tracking page takes a token the form\'s lookup builds from the number, not the number, so the link opens the home page and its Track Shipment form alone; native retrieval asks the lookup, then reads the page it names',

@@ -35,6 +35,7 @@ import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { daiPostRelayZone } from '../../carriers/dai-post/clock.js';
 import { DHL_PAKET_ZONE } from '../../carriers/dhl/paket-rows.js';
 import { RECIPIENT_ORDER } from '../../carriers/dhl/status.js';
+import { piggyPlace } from '../../carriers/piggy-express/place.js';
 import { pocztaPolskaPartnerClock } from '../../carriers/poczta-polska/clock.js';
 import { japanPostCountryZone } from '../../carriers/japan-post/clock.js';
 import { LA_POSTE_COUNTRIES, numberProduct, partnerWall } from '../../carriers/la-poste/clock.js';
@@ -715,6 +716,13 @@ function sdhTownZone(location: string): string | null {
 }
 
 /**
+ * 17TRACK's carrier 100425, Piggy Express, shows the wall clocks of its facilities, which state no zone, and labels them
+ * +08:00: a delivery of the afternoon came in the night before it. A row keeps its wall clock and takes the place its
+ * adapter writes, "SAMPLE CITY, DE, US" for "DE,SAMPLE CITY,00000": "DE" alone would be Germany.
+ */
+const PIGGY_EXPRESS = 100425;
+
+/**
  * 17TRACK's carrier 191621, Rongding (RUNDING), relays USPS's scans placed with the country after them ("EXAMPLE CITY CA
  * DISTRIBUTION CENTER,US", "EXAMPLE CITY,IL,00000,US") at USPS's wall clock, and labels them with the line's +08:00: an
  * arrival at a Denver facility came fifteen hours before USPS's own row of it. Such a row is read as USPS's own copy is,
@@ -1343,6 +1351,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const huahanRows = huahan ? provider.events.map((raw: unknown) => ({ description: isRecord(raw) ? text(raw.description) : '' })) : [];
     const huahanRelay = huahan && !huahanLandmarkRelay(huahanRows) ? huahanRelayZones(huahanRows, huahanBound) : [];
     const firstLine = reported.key === FIRST_LINE || reported.key === OCK;
+    const piggy = reported.key === PIGGY_EXPRESS;
     const cne = reported.key === CNE;
     const suhu = reported.key === SUHU;
     const shouwu = reported.key === SHOUWU;
@@ -1467,8 +1476,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : juxiFeed[index] && juxiAbroad ? zonedWall(raw, juxiAbroad) : null;
       // JS Express's row on the clock its own adapter reads it on, whatever offset it states.
       const jsZone = jsZones[index] ?? null;
-      // A FIRST LINE, OCK, CNE, Suhu or Shouwu row at the destination, on its facility's wall clock.
-      const firstLineAbroad = cne ? cneAirportAbroad(text(raw.location)) : shouwu ? shouwuCopyAbroad(text(raw.location), text(raw.description))
+      // A FIRST LINE, OCK, CNE, Suhu or Shouwu row at the destination, or any of Piggy Express's, on its facility's wall clock.
+      const firstLineAbroad = piggy ? true : cne ? cneAirportAbroad(text(raw.location)) : shouwu ? shouwuCopyAbroad(text(raw.location), text(raw.description))
         : (firstLine || suhu) && text(raw.location).trim() !== '' && !firstLineInChina(text(raw.location))
           && !(suhu && SUHU_CHINA.test(text(raw.location).trim()));
       // Poland Post's scan on Warsaw's clock, or a partner's after the departure from Poland on the recipient's.
@@ -1521,7 +1530,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // YTO's wording without its hotline, as YTO's own result has it.
       const scan = reported.key === YTO ? { ...raw, description: ytoRelayedWording(text(raw.description)) }
         : reported.key === XDP ? { ...raw, description: xdpRelayedWording(text(raw.description)) }
-          : reported.key === CHRONOPOST ? chronopostRelayed(raw) : reported.key === QUICK_FORT ? quickFortRelayed(raw) : raw;
+          : piggy ? { ...raw, location: piggyPlace(text(raw.location)) }
+            : reported.key === CHRONOPOST ? chronopostRelayed(raw) : reported.key === QUICK_FORT ? quickFortRelayed(raw) : raw;
       try { parsed = seventeenTrackEvent(scan, operator, placed?.isValid ? placed.toUTC().toISO() ?? undefined : undefined); }
       catch (cause) { throw new SchemaError(SOURCE, '17TRACK returned an invalid tracking event', { cause }); }
       if (!parsed || jsContradicted[index] || (reported.key === DHL_ECOMMERCE_US && !parsed.location && DHL_ECOMMERCE_EN_ROUTE.test(parsed.description ?? ''))) continue;

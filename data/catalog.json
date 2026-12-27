@@ -110674,9 +110674,11 @@
     "timezone": "America/Los_Angeles",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "piggy-express",
+      "localClocks": true
     },
     "canaryUrl": "https://piggyexp.com/track",
+    "trackingUrlTemplate": "https://piggyexp.com/track",
     "trackingSearchUrl": "https://piggyexp.com/track",
     "helpUrl": "https://piggyexp.com/contact",
     "linkRules": [
@@ -110698,9 +110700,21 @@
         "params": [
           "tracking"
         ]
+      },
+      {
+        "domains": [
+          "piggyship.com",
+          "www.piggyship.com"
+        ],
+        "path": "^/tracking/q/([A-Za-z0-9]{8,30})(?:\\+\\d{5})?/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^PG\\d{2}(?:00[1-9]|0[1-9]\\d|[12]\\d{2}|3[0-5]\\d|36[0-6])\\d{11}$",
+        "confidence": "high"
+      }
+    ]
   },
   "pilot-freight": {
     "displayName": "Pilot Freight Services",

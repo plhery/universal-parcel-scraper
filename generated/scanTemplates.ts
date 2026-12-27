@@ -7794,6 +7794,21 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "正在派送": ["out_for_delivery","zh"],
     },
   },
+  "piggy-express": {
+    wordings: {
+      "arrived regional destination facility": ["arrived_facility","en"],
+      "arrived regional origin facility": ["arrived_facility","en"],
+      "arriving at the destination city, about to distribute to the post office": ["arrived_delivery_region","en"],
+      "delivered": ["delivered","en"],
+      "departed from facility": ["departed_facility","en"],
+      "in transit": ["on_the_way","en"],
+      "in transit to next facility": ["to_next_facility","en"],
+      "leaving transportation partner department": ["departed_facility","en"],
+      "processing at facility": ["processing_at_facility","en"],
+      "the courier has received this parcel": ["handed_to_local_carrier","en"],
+      "the parcel is arriving": ["on_the_way","en"],
+    },
+  },
   "pilot-freight": {
     wordings: {
       "consignee refused": ["delivery_refused","en"],
@@ -15933,6 +15948,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the container has been received by the destination post": ["arrived_destination_country","en"],
   "the container has been received in the transit country": ["arrived_transit_country","en"],
   "the country of origin commences customs declaration": ["export_customs_started","en"],
+  "the courier has received this parcel": ["handed_to_local_carrier","en"],
   "the courier has received this parcel for delivery and will set a delivery time shortly": ["handed_to_local_carrier","en"],
   "the courier picked up the parcel": ["picked_up","en"],
   "the courier will deliver the parcel soon. additional details are available in the sameday app, email or sms": ["out_for_delivery","en"],
@@ -16113,6 +16129,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the parcel has reached the parcel center and was sorted manually": ["processed_sorting_center","en"],
   "the parcel has reached the parcelshop": ["at_parcel_shop","en"],
   "the parcel has taken off": ["flight_departed","en"],
+  "the parcel is arriving": ["on_the_way","en"],
   "the parcel is at the distribution center": ["at_sorting_center","en"],
   "the parcel is currently being held in customs awaiting tax id or duty payment from the receiver": ["duties_due","en"],
   "the parcel is dispatched from the transit center to the next destination": ["to_next_facility","en"],

@@ -729,6 +729,7 @@ import { statusMap as mbeIt } from '../../carriers/mbe-it/status.js';
 import { statusMap as mdsCollivery } from '../../carriers/mds-collivery/status.js';
 import { statusMap as polonez } from '../../carriers/polonez/status.js';
 import { statusMap as pigeonship } from '../../carriers/pigeonship/status.js';
+import { statusMap as piggyExpress } from '../../carriers/piggy-express/status.js';
 import { statusMap as meest } from '../../carriers/meest/status.js';
 import { statusMap as meihooPegasus } from '../../carriers/meihoo-pegasus/status.js';
 import { statusMap as mesoGlobal } from '../../carriers/meso-global/status.js';
@@ -2091,7 +2092,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'parcel-one': parcelOne,
   'paket-cl': paketCl, 'pakistan-post': pakistanPost, palletonline, palletways, 'pandu-logistics': panduLogistics, paperfly, paquetexpress, parcelabc, parcelgrid, parcelpoint, pargo, passport,
   'pathao-courier': pathaoCourier, pbt, 'pcp-express': pcpExpress, 'pcs-logistics-vn': pcsLogisticsVn, 'pdn-express': pdnExpress, peddler,
-  'pdq-chile': pdqChile, pecom, pengyou, 'peninsula-truck-lines': peninsulaTruckLines, 'pfc-express': pfcExpress, phlpost, pflogistics, pigeonship, 'pilot-freight': pilotFreight, 'pin-ag': pinAg,
+  'pdq-chile': pdqChile, pecom, pengyou, 'peninsula-truck-lines': peninsulaTruckLines, 'pfc-express': pfcExpress, phlpost, pflogistics, pigeonship, 'piggy-express': piggyExpress, 'pilot-freight': pilotFreight, 'pin-ag': pinAg,
   'pitney-bowes': pitneyBowes, 'pitt-ohio': pittOhio, 'planete-courrier': planeteCourrier, planzer,'poczta-polska': pocztaPolska, 'pos-indonesia': posIndonesia,
   'pos-malaysia': posMalaysia, 'post-haste': postHaste, 'post-luxembourg': postLuxembourg, 'postnet-za': postnetZa, 'posta-faroe': postaFaroe, 'posta-kenya': postaKenya, 'posta-moldovei': postaMoldovei, 'posta-north-macedonia': postaNorthMacedonia, 'posta-romana': postaRomana,
   'posta-shqiptare': postaShqiptare,

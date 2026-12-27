@@ -1227,6 +1227,20 @@ describe('17TRACK result parsing', () => {
       '2026-05-10T06:27:00.000Z', '2026-05-01T10:54:59.000Z']);
   });
 
+  it("keeps the wall clocks of Piggy Express's rows, which 17TRACK labels +08:00, and writes their places as its adapter does", () => {
+    // So read, a morning's scan came on the evening before it, and "DE" was Germany.
+    const row = (date: string, time: string, description: string, location: string) => ({
+      time_iso: `${date}T${time}+08:00`, time_utc: null, time_raw: { date, time, timezone: null },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const parsed = parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key: 100425, name: 'PiggyExpress', country: 'US' }, events: [
+        row('2026-05-12', '09:25:00', 'The parcel is arriving', 'DE,EXAMPLE CITY,00000-0000'),
+        row('2026-05-08', '10:30:00', 'Arrived Regional Destination Facility', 'DE'),
+      ] }] } } }] }, number);
+    expect(parsed.events?.map((event) => [event.local_time, event.time, event.location, event.stage])).toEqual([
+      ['2026-05-12T09:25:00', undefined, 'EXAMPLE CITY, DE, US', 'in_transit'], ['2026-05-08T10:30:00', undefined, 'DE, US', 'in_transit']]);
+  });
+
   it("keeps the wall clocks of CNE's rows at an airport abroad, which 17TRACK labels with Beijing's +08:00", () => {
     // So read, the arrival at Amsterdam came nine hours after the flight left the transit airport.
     const row = (date: string, time: string, description: string, location: string) => ({

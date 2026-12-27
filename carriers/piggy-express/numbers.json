@@ -1,5 +1,24 @@
 {
   "carrier": "piggy-express",
-  "gap": "No public page shows a Piggy Express tracking number.",
-  "records": []
+  "records": [
+    {
+      "number": "PG2420079784163584",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240721211437/https://piggyship.com/tracking/q/PG2420079784163584",
+        "date": "2024-07-21",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "piggy-express",
+        "confidence": "high"
+      },
+      "note": "Looked up on Piggy Express's own tracker, as an archived address shows, three days after the day the number names."
+    }
+  ]
 }

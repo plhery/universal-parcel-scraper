@@ -2138,6 +2138,7 @@ import { adapter as pickuppSg } from '../carriers/pickupp-sg/adapter.js';
 import { adapter as pidobox } from '../carriers/pidobox/adapter.js';
 import { adapter as pigeonExpress } from '../carriers/pigeon-express/adapter.js';
 import { adapter as pigeonship } from '../carriers/pigeonship/adapter.js';
+import { adapter as piggyExpress } from '../carriers/piggy-express/adapter.js';
 import { adapter as pilotFreight } from '../carriers/pilot-freight/adapter.js';
 import { adapter as pinAg } from '../carriers/pin-ag/adapter.js';
 import { adapter as pinshengInternational } from '../carriers/pinsheng-international/adapter.js';
@@ -5484,6 +5485,7 @@ export const REGISTRY: RegistryDefinition = {
     "pidobox": pidobox,
     "pigeon-express": pigeonExpress,
     "pigeonship": pigeonship,
+    "piggy-express": piggyExpress,
     "pilot-freight": pilotFreight,
     "pin-ag": pinAg,
     "pinsheng-international": pinshengInternational,
@@ -10239,7 +10241,7 @@ export const REGISTRY: RegistryDefinition = {
     "pidobox": "pidobox",
     "pigeon-express": "pigeon-express",
     "pigeonship": "pigeonship",
-    "piggy-express": "universal",
+    "piggy-express": "piggy-express",
     "pilot-freight": "pilot-freight",
     "pin-ag": "pin-ag",
     "pinas-cargo": "universal",
