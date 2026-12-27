@@ -61,8 +61,8 @@ The summary names who took a delivered parcel (`Recibió`, `signed_by`, without 
 three-letter code that can stand before the name) and the postcode of the scan it
 dates, which that scan's town gains. Signatures, proof
 images and report actions are excluded. The day Estafeta schedules the delivery
-for is the expected delivery until it is over: the page keeps it after the
-delivery, and when the parcel is late.
+for is the expected delivery, also when the parcel is late, until it is delivered
+or waits at an office past that day: the page keeps it after the delivery.
 
 Recognition makes the same lookup. It is asked first for a parcel in Mexico, and for any other
 only when a provider names Estafeta, since ten or 22 bare digits are printed elsewhere too

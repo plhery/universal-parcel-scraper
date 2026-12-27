@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import { dayStands } from '../../core/result/window.js';
 import type { Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
@@ -223,9 +224,10 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   const current = worded && { ...worded, stage: (latest.stage as Stage | undefined) ?? worded.stage };
   const summary = estafetaStatus(lookup.state);
   if ((current?.stage === 'delivered' || summary?.stage === 'delivered') && current?.stage !== summary?.stage) throw new IndeterminateError('Estafeta', 'Estafeta returned inconsistent delivery evidence');
-  // The scheduled day stays on the page after the delivery and when the parcel is late: it stands while it is not over.
-  const scheduled = lookup.scheduled && current?.stage !== 'delivered' && current?.stage !== 'returned' && lookup.scheduled >= (latest.local_time ?? '').slice(0, 10)
-    ? lookup.scheduled : null;
+  // The scheduled day stays on the page after the delivery, and when the parcel is late: it stands until the parcel
+  // waits at the office past that day.
+  const scheduled = lookup.scheduled && current?.stage !== 'delivered' && current?.stage !== 'returned'
+    && dayStands(lookup.scheduled, events.slice(events.indexOf(latest)), ({ local_time: at }) => at) ? lookup.scheduled : null;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null, expected_delivery: scheduled,
     ...(lookup.service ? { service_name: lookup.service } : {}), ...(lookup.receiver && current?.stage === 'delivered' ? { signed_by: lookup.receiver } : {}),

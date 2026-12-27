@@ -206,8 +206,8 @@ describe('Estafeta bound history', () => {
     for (const row of $('.historyEventRow').first().find('.eventInfo').toArray()) $(row).children().last().text('Pendiente programación para salida a ruta (Ver fecha programada de entrega )');
     const summary = { ...lookup(), state: 'En Tránsito', latestClock: '08:01', latestDate: '03/01/2026' };
     expect(parseEstafetaHistory($.html(), summary)).toMatchObject({ current_stage: 'in_transit', last_update_local: '2026-01-04T12:00:00', expected_delivery: '2026-01-05' });
-    // A day already over is no estimate, and neither is one kept after the delivery.
-    expect(parseEstafetaHistory($.html(), { ...summary, scheduled: '2026-01-03' }).expected_delivery).toBeNull();
+    // The parcel is still expected once the day has passed, and no longer after the delivery.
+    expect(parseEstafetaHistory($.html(), { ...summary, scheduled: '2026-01-03' }).expected_delivery).toBe('2026-01-03');
     expect(lookup().scheduled).toBe('2026-01-05');
     expect(parseEstafetaHistory(historyHtml(), lookup()).expected_delivery).toBeNull();
     // Not before every scan, nor with another step after it.
