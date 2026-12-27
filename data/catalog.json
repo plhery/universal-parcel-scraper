@@ -81317,6 +81317,12 @@
     },
     "canaryUrl": "https://www.js-exp.com/",
     "trackingUrlTemplate": "https://www.js-exp.com/EN/index.php?page=19&card_num={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(SE[A-Z]{2}\\d{10}YQ)$",
+        "number": "J$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.js-exp.com/index.php?catid=19",
     "helpUrl": "https://www.js-exp.com/EN/index.php?page=35",
     "linkRules": [
@@ -81343,6 +81349,10 @@
         "pattern": "^JCHSG\\d{13}$",
         "confidence": "low",
         "preferred": true
+      },
+      {
+        "pattern": "^SE[A-Z]{2}\\d{10}YQ$",
+        "confidence": "low"
       }
     ]
   },

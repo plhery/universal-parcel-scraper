@@ -4,7 +4,8 @@ Cainiao is Alibaba's logistics network and carries the international leg of most
 orders. It rarely does the last mile: it hands the parcel to a local post or courier and publishes
 that partner's number when it has one. The catalog recognizes Cainiao's `DOFR…HD` and `CNFR…HD`
 shipment numbers and its `CNG` numbers with fourteen digits, which Cainiao's tracker answers and
-no other carrier issues. It also recognizes the numbers [Maersk
+no other carrier issues. A `DOFR…HD` number typed with a slip in its letters, as `DOF…HD`, is read with
+them right ([`letterSlips.ts`](../../core/detection/letterSlips.ts)). It also recognizes the numbers [Maersk
 eCommerce](../maersk-ecommerce/README.md) gives Cainiao's parcels in the United States,
 `1MCAINIXX` and ten digits, which open with Maersk's code for Cainiao: Cainiao's tracker follows
 them through Maersk's leg. It recognizes `AP` and fourteen digits as well, and `CNBR` and eleven

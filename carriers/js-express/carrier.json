@@ -42,6 +42,12 @@
   ],
   "portal": {
     "url": "https://www.js-exp.com/EN/index.php?page=19&card_num={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(SE[A-Z]{2}\\d{10}YQ)$",
+        "number": "J$1"
+      }
+    ],
     "searchUrl": "https://www.js-exp.com/index.php?catid=19",
     "helpUrl": "https://www.js-exp.com/EN/index.php?page=35",
     "canaryUrl": "https://www.js-exp.com/",
@@ -107,6 +113,11 @@
       "pattern": "^JCHSG\\d{13}$",
       "confidence": "low",
       "preferred": true
+    },
+    {
+      "id": "js-express-without-j",
+      "pattern": "^SE[A-Z]{2}\\d{10}YQ$",
+      "confidence": "low"
     }
   ]
 }

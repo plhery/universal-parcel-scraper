@@ -149,7 +149,7 @@ export class JsExpressTracker {
         throw error;
       }
       this.answered();
-      return parseJsExpress(reply, number);
+      return parseJsExpress(reply, raw);
     };
     // Each request may take as long as the tracker takes to answer, within the budget: a shorter
     // first attempt times out before a slow answer. One that fails to reach the tracker, hangs or
@@ -188,7 +188,7 @@ export class JsExpressTracker {
       // The same guest lookup accepts a whole-number GET, without a form or token.
       trawlPageStep({ ...this.options, provider: PROVIDER,
         url: `${JS_EXPRESS_TRACKER}&card_num=${encodeURIComponent(number)}`, maxBytes: JS_EXPRESS_MAX_BYTES,
-        parse: html => parseJsExpress(browserReply(html), number) }),
+        parse: html => parseJsExpress(browserReply(html), raw) }),
     ]);
   }
 }

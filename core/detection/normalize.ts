@@ -138,7 +138,8 @@ function slipRead(number: string): string | undefined {
  * digits and C: it is a 4PX number typed without its last N when its GS1 check digit holds, and
  * 4PX's tracker knows it with the N. A waybill whose
  * letters are all one forwarder's own, as Shouwu's SWECN, twelve digits and YQ, typed with a slip in those
- * letters (SWENC, or Y for YQ) reads with them right (letterSlips.ts), and such a waybill or a 4PX
+ * letters (SWENC, or Y for YQ) reads with them right (letterSlips.ts, which also lists slips a tracker
+ * confirmed, as YNC for TipTop's YHC), and such a waybill or a 4PX
  * number with its code typed twice (GZXHGZXH, 4PX4PX) reads with it once: the trackers know neither
  * otherwise, and no carrier issues a number that opens with one of these codes twice. YWE's
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O

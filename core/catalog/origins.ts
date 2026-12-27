@@ -37,6 +37,8 @@ const PARTNER_NUMBER_SHAPES: ReadonlyMap<string, RegExp> = new Map([
   ['sxw-express', /^MX\d{10}$/],
   // DPD's and SEUR's numbers on the Colissimo parcels La Poste hands over to them abroad, which hold La Poste's own number.
   ['la-poste', /^11[57]\d(?:59|68)\d{8}$/],
+  // JS Express's waybills without their J, under which iMile delivers its parcels.
+  ['js-express', /^SE[A-Z]{2}\d{10}YQ$/],
   // GLS's parcel numbers, on the parcels GLS and Vinted Go carry between them: Vinted Go shows the scans, GLS only with the postcode of the address it delivers to.
   ['vinted-go', /^\d{12}$/],
   // Australia Post's article ids and consignments of three senders, on the parcels Lingdong International flies from China, which Australia Post

@@ -136,6 +136,12 @@ describe('recognition candidates', () => {
     for (const number of ['64666798', '123456789', '0123456789']) expect(detectCarrierMatch(number).candidates, number).not.toContain('bosta');
   });
 
+  it("settles a JS Express waybill without its J on JS Express when iMile knows it too, and on iMile when JS Express doesn't answer", () => {
+    expect(recognitionCandidates('SEZZ9999999901YQ')).toEqual(expect.arrayContaining([expect.objectContaining({ carrier: 'js-express', origin: true })]));
+    expect(settleRecognition([outcome('js-express', 'known', { origin: true }), outcome('imile', 'known')], now)).toEqual({ carrier: 'js-express', choices: [] });
+    expect(settleRecognition([outcome('js-express', 'failed', { origin: true }), outcome('imile', 'known')], now)).toEqual({ carrier: 'imile', choices: [] });
+  });
+
   it('asks 4PX and Emile about Emile\'s sixteen-digit barcodes, prefers neither and settles on 4PX when both know one', () => {
     // Synthetic: Emile's barcode, which most often only Emile knows; on a parcel 4PX hands over, 4PX's feed holds the whole journey.
     const number = 'EM9999999999999980CA';

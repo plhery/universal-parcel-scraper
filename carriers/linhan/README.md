@@ -58,7 +58,9 @@ destination. Tracked through the lookup its tracking page makes.
 
 LinHan's waybills are LHGJ, eight digits and CD: LH for 林瀚 and GJ for 国际, as in JHGJ,
 Jiuhao International's name on 17TRACK. No other carrier's rule takes the shape, so the rule
-has high confidence and no recognition is declared. The adapter takes nothing else. The
+has high confidence and no recognition is declared. The adapter takes nothing else. A
+slip in those letters, as LHGL for LHGJ, is read with them right
+([`letterSlips.ts`](../../core/detection/letterSlips.ts)). The
 samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links

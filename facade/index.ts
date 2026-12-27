@@ -270,9 +270,9 @@ export function createTracker(options: TrackerOptions = {}) {
     });
     const outcomes = await (context.signal ? bounded(ask, context.signal) : ask());
     const failed = outcomes.filter(outcome => outcome.status === 'failed');
-    const unheard = new Map(failed.flatMap(({ carrier, preferred, failure }) => {
+    const unheard = new Map(failed.flatMap(({ carrier, preferred, origin, failure }) => {
       const hint: FailureHint | undefined = late.has(carrier) ? { kind: 'budget' } : failure && hints.get(carrier);
-      return hint && (preferred || candidates.length === 1) && !ANSWERS.has(hint.kind)
+      return hint && (preferred || origin || candidates.length === 1) && !ANSWERS.has(hint.kind)
         && !UNKNOWN_ITEM_REASONS.has(failure?.reason ?? '') ? [[carrier, hint] as const] : [];
     }));
     return { unheard, answer: { ...settleRecognition(outcomes), asked: outcomes.map(outcome => outcome.carrier),

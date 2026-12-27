@@ -36,7 +36,8 @@ rules take NUDE or XLWL and ten digits too, and the adapter asks a bare NUDE num
 bare XLWL one with EXP, then EX, and gives the whole waybill it found as the canonical number. Numbers of FXLP, ten digits and DH get the same answers from its
 tracker, and 17TRACK files them under FXYL, so a third high rule takes them. So do numbers of STK,
 ten digits and EX, and of STKQ, ten digits and DH, the initials of the tracker's host: two more high
-rules take them.
+rules take them. A NUDE or FXLP waybill typed with a slip in its letters, as `E` or `RX` for `EX` or
+`FLXP` for `FXLP`, is read with them right ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 Readers also type a NUDE or XLWL waybill a digit short or long. The adapter refuses such a number
 before asking, and `xyl-ships-mistyped` names XYL-Ships for it, so the refusal tells the reader to

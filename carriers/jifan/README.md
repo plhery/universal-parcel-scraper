@@ -42,7 +42,8 @@ Its numbers are `JFGJ`, the company's initials, nine digits and `CN`. A lookup o
 tracker, archived by the Wayback Machine, shows a parcel's history under such a number, and no other
 carrier's rule takes the layout, so `jifan-1` has high confidence. The archived number's ninth digit
 is the S10 check digit of the eight before it, but a parcel a universal provider files under Jifan
-fails that check, so the rule checks no digit.
+fails that check, so the rule checks no digit. A slip in
+its letters, as `JFG` for `JFGJ`, is read with them right ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 ## Links
 

@@ -69,7 +69,8 @@ The prefix spells Yihao, the company's name, and a tracker's TipTop page shows e
 twelve digits and `CN` that TipTop's tracker answers, so that rule is high confidence. The tracker
 also answers a number of `YH`, twelve digits and `CN`; two letters are a short prefix, and 17TRACK
 lists another Chinese forwarder as YH, [Yihong Technology](../yihong-technology/README.md), whose
-numbers no public page shows, so that rule is low confidence and recognition asks the tracker.
+numbers no public page shows, so that rule is low confidence and recognition asks the tracker. `YNC`
+typed for `YHC` is read as `YHC` ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 ## Links
 

@@ -13976,6 +13976,14 @@
     "reason": "JCHSG and thirteen digits are JCH's references: JCH's own tracker holds the parcels on its own lines, and JS Express's lookup answers those JCH books with it, on the waybill it gives them. Both rules are low, and the carrier that knows the number decides."
   },
   {
+    "shape": "SE, two letters, ten digits and YQ",
+    "carriers": [
+      "imile",
+      "js-express"
+    ],
+    "reason": "SE, two letters, ten digits and YQ are a JS Express waybill without its J: JS Express's lookup answers it with the J, from China on, and iMile's tracker answers the parcels it delivers under it as the sender's reference. Both rules are low, and the carrier that knows the number decides; JS Express, the origin, where both do."
+  },
+  {
     "shape": "QH, twelve digits and FS",
     "carriers": [
       "fsqh",

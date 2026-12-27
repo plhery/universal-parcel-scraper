@@ -203,8 +203,8 @@ with 504, so from there on `imile-10` offers iMile without listing it first. Par
 `BR`, a reference iMile's tracker answers with its own waybill. Anjun's parcels carry it too, so
 `imile-6` only suggests iMile and recognition asks both. Parcels for Spain can carry `SE`, two
 letters, ten digits and `YQ`, a sender's reference iMile's tracker also answers with its own
-waybill. Other senders end their references in `YQ` as well, so `imile-7` only suggests iMile and
-recognition asks its tracker. Parcels in Brazil can carry nine bare digits from 188, which
+waybill. It is a JS Express waybill without its J, which JS Express's tracker holds from China on, so
+`imile-7` only suggests iMile and recognition asks both. Parcels in Brazil can carry nine bare digits from 188, which
 iMile's tracker answers with its own waybill too. Nine digits are printed everywhere, so
 `imile-9` is `servedCountryLookupsOnly`: recognition asks iMile about them only for a lookup from
 one of its countries. The samples and their sources are in [`numbers.json`](numbers.json).

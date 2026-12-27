@@ -42,7 +42,7 @@ describe('Cainiao DOFR detection', () => {
     expect(parseTrackingInput(`https://example.com/parcel/${number}`)).toMatchObject({
       carrier: 'aliexpress', trackingNumber: number, confidence: 'high', source: 'link',
     });
-    expect(parseTrackingInput(`Parcel reference: X${number}`).carrier).not.toBe('aliexpress');
+    expect(parseTrackingInput(`Parcel reference: XY${number}`).carrier).not.toBe('aliexpress');
   });
 
   it('routes the CNFR numbers of the same series to Cainiao', () => {

@@ -263,8 +263,8 @@ describe('XYL-Ships tracker', () => {
     }
     expect(detectCarrierMatch('FXLP9999999980DH')).toMatchObject({ carrier: 'xyl-ships', confidence: 'high' });
     for (const number of ['XLWL82619375EX', 'XLWL826193750400EX', 'XLWL8261937504EXPP', 'XLWL8261937504XP', 'XLWX8261937504EX',
-      'FXLP999999998DH', 'FXLP99999999800DH', 'FXLP9999999980EX', 'FXLP9999999980DHX', 'XLP9999999980DH',
-      'NUDE999999998', 'NUDE99999999800', 'NUDE9999999980EXP', 'NUDE9999999980E']) {
+      'FXLP999999998DH', 'FXLP99999999800DH', 'FXLP9999999980EX', 'FXLP9999999980DHXP', 'LP9999999980DH',
+      'NUDE999999998', 'NUDE99999999800', 'NUDE9999999980EXPP', 'NUDE9999999980QQ']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('xyl-ships');
     }
     expect(instance(vi.fn<typeof fetch>()).recognize).toBeUndefined();

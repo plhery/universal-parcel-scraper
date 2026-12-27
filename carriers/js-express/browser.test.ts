@@ -58,6 +58,14 @@ describe('JS Express browser recovery', () => {
         .resolves.toEqual(parseJsExpress(JSON.parse(json), NUMBER));
     });
 
+  it('asks the page about a waybill given without its J with the J', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(blocked, 403));
+    const { trawl, scrape } = browser();
+    const result = await new JsExpressTracker({ fetcher, trawl }).fetch(NUMBER.slice(1), { budgetMs: 40_000 });
+    expect(scrape.mock.calls[0]![0].url).toBe(URL);
+    expect(result).toMatchObject({ status: 'delivered', canonical_tracking_number: NUMBER });
+  });
+
   it('decodes an escaped ampersand in rendered JSON exactly once', async () => {
     const payload = JSON.parse(json) as { data: { tracking: { status: string }[] }[] };
     payload.data[0]!.tracking[0]!.status = 'Sample & courier update';

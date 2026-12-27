@@ -32,6 +32,8 @@ export const JS_EXPRESS_MAX_BYTES = 256 * 1024;
 
 // JSE, two letters, ten digits and YQ; FBA comes before the two letters on its line to Amazon's warehouses.
 const NUMBER = /^JSE(?:FBA)?[A-Z]{2}\d{10}YQ$/;
+// The waybill without its J: iMile's tracker knows a parcel JS Express handed it by this.
+const WITHOUT_J = /^SE[A-Z]{2}\d{10}YQ$/;
 // A shop's order number, letters then digits, which the lookup answers with the waybill it belongs to. Other
 // forwarders' YQ waybills and bare runs of digits are not taken for one.
 const ORDER_NUMBER = /^(?!JSE)[A-Z]{2,8}\d{6,20}$/;
@@ -89,9 +91,15 @@ const CODE = /^[A-Z]{2,4}$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
+/** The number as the lookup takes it: a waybill given without its J gets it back. */
+function asLookedUp(raw: string): string {
+  const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  return WITHOUT_J.test(number) ? `J${number}` : number;
+}
+
 /** A number recognition asks about: a JS Express waybill, or a JCH reference, which the catalog offers JS Express for. */
 export function normalizeJsExpressRecognizable(raw: string): string {
-  const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  const number = asLookedUp(raw);
   if (!NUMBER.test(number) && !JCH_REFERENCE.test(number)) {
     throw new InvalidInputError(PROVIDER, 'JS Express recognizes its waybills and JCH\'s references');
   }
@@ -100,7 +108,7 @@ export function normalizeJsExpressRecognizable(raw: string): string {
 
 /** A JS Express waybill number, or a shop's order number the lookup answers with its waybill. */
 export function normalizeJsExpressNumber(raw: string): string {
-  const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  const number = asLookedUp(raw);
   if (!NUMBER.test(number) && !ORDER_NUMBER.test(number)) {
     throw new InvalidInputError(PROVIDER, 'JS Express takes its waybills, JSE, two letters (FBA and two on its Amazon line), ten digits and YQ, and shops\' order numbers');
   }
@@ -692,7 +700,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
       : (stage === 'out_for_delivery' ? roundDay(current!) : null) ?? estimateDay(waybill),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     ...partner,
-    ...(own !== number ? { canonical_tracking_number: own } : {}),
+    ...(own !== normalizeTrackingNumber(rawNumber) ? { canonical_tracking_number: own } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

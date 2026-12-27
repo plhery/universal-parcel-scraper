@@ -706,8 +706,8 @@ describe('normalization', () => {
       expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
       expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'mtscn', confidence: 'high' });
     }
-    // Only the A goes back: another letter before MTS, or anything off Meiteshun's length or ending, stays as typed.
-    for (const typed of ['BMTS999999999FS', 'MTS99999999FS', 'MTS9999999999FS', 'MTS999999999FX', 'MTX999999999FS', 'MTS999999999']) {
+    // Only the A goes back: anything off Meiteshun's length or ending stays as typed.
+    for (const typed of ['MTS99999999FS', 'MTS9999999999FS', 'MTS999999999FX', 'MTX999999999FS', 'MTS999999999']) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });

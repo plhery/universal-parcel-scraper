@@ -362,6 +362,14 @@ describe('standalone tracker', () => {
     }
   });
 
+  it('tells no parcel unknown while the carrier it started with could not answer', async () => {
+    // A JS Express waybill without its J, under which iMile delivers it: JS Express is its origin.
+    await expect(createTracker({
+      fetcher: vi.fn<typeof fetch>().mockImplementation(async () => Response.json([])),
+      registry: recognizers({ 'js-express': async () => { throw new RateLimitedError('JS Express', 60_000); }, imile: async () => ({ known: false }) }),
+    }).track({ number: 'SEZZ9999999901YQ' })).rejects.toMatchObject({ hint: { kind: 'rate_limited', retryAfterMs: 60_000 } });
+  });
+
   it.each([
     ['ignores its deadline', hung],
     ['ends on it', (_number: string, context?: TrackingContext) => new Promise<never>((_, reject) => {

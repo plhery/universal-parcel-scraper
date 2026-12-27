@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { detectCarrierMatch } from './index.js';
-import { LETTER_LAYOUTS, withCodeOnce, withLettersRight } from './letterSlips.js';
+import { LETTER_LAYOUTS, SEEN_SLIPS, withCodeOnce, withLettersRight } from './letterSlips.js';
 import { normalizeTrackingNumber } from './normalize.js';
 import { ruleFits } from './rules.js';
 
@@ -23,6 +23,21 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
     ['shouwu', 'SWENC999999999970YQ', 'SWECN999999999970YQ'], ['shouwu', 'sewcn 9999 9999 9970 yq', 'SWECN999999999970YQ'],
     ['shouwu', 'SWECNZ999999999970YQ', 'SWECN999999999970YQ'], ['xinghe-freight', 'GXH9999999970YQ', 'GZXH9999999970YQ'],
     ['xinghe-freight', 'GZH9999999970YQ', 'GZXH9999999970YQ'], ['huaya-express', 'HYTY999999999970GZ', 'HYYT999999999970GZ'],
+    ['jifan', 'JFG999999970CN', 'JFGJ999999970CN'], ['xyl-ships', 'FLXP9999999970DH', 'FXLP9999999970DH'],
+    ['aliexpress', 'DOFR9999999999970H', 'DOFR9999999999970HD'],
+    // Either closing letter wrong, where the letters are one forwarder's.
+    ['xyl-ships', 'NUDE9999999970E', 'NUDE9999999970EX'], ['xyl-ships', 'nude 9999 9999 70 rx', 'NUDE9999999970EX'],
+    ['xyl-ships', 'NUDE9999999970EZ', 'NUDE9999999970EX'], ['xyl-ships', 'FXLP9999999970GH', 'FXLP9999999970DH'],
+    // A wrong letter in the code before closing letters that are one forwarder's.
+    ['mtscn', 'AMYS999999970FS', 'AMTS999999970FS'], ['mtscn', 'SMTS999999970FS', 'AMTS999999970FS'],
+    ['jrt', 'JRY9999999970MM', 'JRT9999999970MM'],
+    // Slips readers made that the layouts don't read.
+    ['mtscn', 'ATMS999999970SF', 'AMTS999999970FS'], ['xinghe-freight', 'GZXH9999999970YQWQ', 'GZXH9999999970YQ'],
+    ['js-express', 'jesele 9999999970 yq', 'JSELE9999999970YQ'], ['huahan', 'HWNO9999999970YQ', 'HHWNO9999999970YQ'],
+    ['wanbexpress', 'WNBA9999999970YQ', 'WNBAA9999999970YQ'], ['jrt', 'JRT9999999970PP', 'JRT9999999970MM'],
+    ['tiptop', 'YNC999999999970CN', 'YHC999999999970CN'], ['feima', 'FM9999999970XN', 'FM9999999970CN'],
+    ['shouwu', 'CN999999999970YQ', 'SWECN999999999970YQ'], ['huaya-express', 'HTTY999999999970GZ', 'HYYT999999999970GZ'],
+    ['linhan', 'LHGL99999970CD', 'LHGJ99999970CD'],
   ];
   it.each(read)('reads as %s\'s %s: %s', (carrier, typed, waybill) => {
     expect(normalizeTrackingNumber(typed)).toBe(waybill);
@@ -49,11 +64,17 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
     // An O or an I beside the digits, which can be one more digit.
     'JSEAB9999999970OYQ', 'GZXH9999999970IYQ', 'AMTSO999999970FS', 'SXW999999999970O',
     // The digits without any closing letter, which a shop's order number can be, and two slips at once.
-    'SWECN999999999970', 'JRT9999999970', 'SWENC999999999970YX', 'SYD9999999970YKK', 'GZXH9999999970YQETT',
+    'SWECN999999999970', 'JRT9999999970', 'SZL9999999970', 'HPL9999999970', 'SWENC999999999970YX', 'SYD9999999970YKK', 'GZXH9999999970YQETT',
     // Another letter in the code, which can name another forwarder, or a slip in a code of three letters.
-    'SWEHK999999999970YQ', 'GZXA9999999970YQ', 'BMTS999999970FS', 'YD9999999970YQ', 'SDY9999999970YQ', 'JRY9999999970MM',
+    'SWEHK999999999970YQ', 'GZXA9999999970YQ', 'JFHJ999999970CN', 'YED9999999970YQ', 'SDY9999999970YQ',
+    // Letters one off two forwarders': Yusuda's SYD and YDH's, JS Express's JSE and Four Seasons Fly's SJS or JCEX's JCE and
+    // JCB, HuaHan's HHW and Haihehui's HHH, Juxi Express's JXC and JCEX's JCE.
+    'YD9999999970YQ', 'JSYD9999999970YQ', 'JSLQ9999999970YQ', 'JEZK9999999970YQ', 'JSCB9999999970YQ', 'HHHH9999999970YQ',
+    'JCCUS9999999970YQ',
+    // The code whole with a letter of its line missing, and a JS Express waybill without its J, which iMile's tracker knows as it is.
+    'JSER9999999970YQ', 'JXCZ9999999970YQ', 'SELB9999999970YQ',
     // Closing letters naming another place, and another carrier's name.
-    'HYYT999999999970GD', 'DHHL99999970CA', 'DHL99999970CN',
+    'HYYT999999999970GD', 'LHGJ99999970CQ', 'VHGJ99999970CD', 'DOFR9999999999970HU', 'DHHL99999970CA', 'DHL99999970CN',
   ])('leaves %s as typed', (typed) => {
     expect(normalizeTrackingNumber(typed)).toBe(typed);
   });
@@ -76,6 +97,50 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
       expect(withCodeOnce(code + waybill)).toBe(waybill);
       expect(withCodeOnce(waybill)).toBeUndefined();
       expect(rules.filter(({ rule }) => ruleFits(rule, code + waybill, code + waybill)).map(({ carrier, rule }) => `${carrier} ${rule.pattern}`), waybill).toEqual([]);
+    }
+  });
+
+  it('reads no slip seen before that a carrier\'s rule takes as typed, and gives it letters one carrier knows', () => {
+    for (const [[start, end], digits, [code, tail]] of SEEN_SLIPS) {
+      const serial = '9'.repeat(digits - 2) + '70';
+      const typed = start + serial + end;
+      expect(normalizeTrackingNumber(typed)).toBe(code + serial + tail);
+      const rules = Object.entries(CARRIER_DEFINITIONS).flatMap(([carrier, { detectionRules }]) => detectionRules.filter((rule) => ruleFits(rule, typed, typed)).map((rule) => `${carrier} ${rule.pattern}`));
+      expect(rules, typed).toEqual([]);
+      const { carrier, candidates = [] } = detectCarrierMatch(code + serial + tail);
+      expect([...new Set([...(carrier === 'unknown' ? [] : [carrier]), ...candidates])], typed).toHaveLength(1);
+    }
+  });
+
+  it('reads no slip that is a moved letter away from another carrier\'s waybill too', () => {
+    // Moved letters alone, for the codes without a line and the listed slips. Only the rules that name the letters before
+    // the digits count, and not one for a run of letters and digits alike.
+    const named = (pattern: string) => /[A-Z]{2}/.test(pattern.replace(/\(\?![^)]*\)|\[[^\]]*\]/g, '').split('\\d')[0]!);
+    const rules = Object.entries(CARRIER_DEFINITIONS).flatMap(([carrier, { detectionRules }]) => detectionRules
+      .filter(({ pattern }) => !/\[[^\]]*[A-Z]-[A-Z][^\]]*(?:0-9|\\d)|0-9A/.test(pattern) && named(pattern))
+      .map(({ pattern }) => ({ carrier, pattern, every: new RegExp(pattern, 'm') })));
+    const moved = (word: string) => [
+      ...LETTERS.flatMap((letter) => Array.from({ length: word.length + 1 }, (_, at) => word.slice(0, at) + letter + word.slice(at))),
+      ...[...word].map((_, at) => word.slice(0, at) + word.slice(at + 1)),
+      ...[...word].slice(1).map((letter, at) => word.slice(0, at) + letter + word[at] + word.slice(at + 2)),
+    ];
+    const codes = LETTER_LAYOUTS.filter(({ line, tailOnly }) => !line && !tailOnly).flatMap((layout) => {
+      const serial = '9'.repeat(layout.digits - 2) + '70';
+      const right = layout.code + serial + layout.tail;
+      return [...slips(layout)].filter((typed) => typed.endsWith(serial + layout.tail) && withLettersRight(typed) === right)
+        .map((typed) => ({ start: typed.slice(0, -(serial + layout.tail).length), serial, end: layout.tail, right, ownTail: layout.ownTail }));
+    });
+    const seen = SEEN_SLIPS.map(([[start, end], digits, [code, tail]]) => {
+      const serial = '9'.repeat(digits - 2) + '70';
+      return { start, serial, end, right: code + serial + tail, ownTail: undefined };
+    });
+    for (const { start, serial, end, right, ownTail } of [...codes, ...seen]) {
+      const near = [...moved(start).map((word) => word + serial + end), ...moved(end).map((word) => start + serial + word)].join('\n');
+      const { carrier: own, candidates: [offered] = [] } = detectCarrierMatch(right);
+      const others = rules.filter(({ carrier, every }) => carrier !== own && carrier !== offered && every.test(near)
+        // A rule for any closing letters says nothing against closing letters that are one forwarder's.
+        && !(ownTail && !every.source.includes(end)));
+      expect(others.map(({ carrier, pattern }) => `${carrier} ${pattern}`), start + serial + end).toEqual([]);
     }
   });
 

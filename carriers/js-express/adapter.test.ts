@@ -1743,6 +1743,17 @@ describe('JS Express tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it('asks about a waybill given without its J with the J, beside iMile, whose tracker knows it without', async () => {
+    const short = DELIVERED.slice(1);
+    expect(detectCarrierMatch(short)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['imile', 'js-express'], preferred: [] });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(page('delivered')));
+    await expect(carrier(fetcher).track({ number: short })).resolves.toMatchObject({ status: 'delivered', canonical_tracking_number: DELIVERED });
+    await expect(carrier(fetcher).recognize!(short)).resolves.toMatchObject({ known: true });
+    expect(fetcher.mock.calls.map(([, init]) => init?.body)).toEqual(Array(2).fill(`card_num=${DELIVERED}`));
+    // Another waybill's answer is not this one's.
+    await expect(carrier(fetcher).track({ number: IN_TRANSIT.slice(1) })).rejects.toThrow('another waybill');
+  });
+
   it("recognizes a JCH reference the lookup answers with the waybill JCH booked it on", async () => {
     const JCH = 'JCHSG9900000000001';
     const answer = waybill([row('2026-05-01 10:00:00', 'China, Transit Center', 'Item outbound in sorting center.')], { orderNo: JCH });

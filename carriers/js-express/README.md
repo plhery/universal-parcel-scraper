@@ -293,15 +293,21 @@ JS Express waybills are `JSE`, two capital letters, ten digits and `YQ`, the lay
 WanbExpress, SFC and CJ Packet use with prefixes of their own. On its line to Amazon's
 warehouses, `FBA` comes before the two letters; the tracker answers those waybills whole and
 17TRACK names JS Express for them. The `JSE` prefix is JS Express's own, so `js-express-1`
-claims both layouts and the adapter takes nothing else. A
-letter O typed among the ten digits is a zero, and a zero typed for the second letter is the
-letter O: the tracker knows such a waybill only as JS Express writes it, and
-`normalizeTrackingNumber` reads it so. So is a waybill typed with a slip in its last two
-letters, as `QY` or `Y`, which no carrier issues: it is read with `YQ` ([`letterSlips.ts`](../../core/detection/letterSlips.ts)). Readers also type one digit too few or too
+claims both layouts. A letter O typed among the ten digits is a zero, and a zero typed for the second
+letter is the letter O: the tracker knows such a waybill only as JS Express writes it, and
+`normalizeTrackingNumber` reads it so. So is a waybill typed with a slip in its last two letters, as
+`QY` or `Y`, which no carrier issues: it is read with `YQ`
+([`letterSlips.ts`](../../core/detection/letterSlips.ts)). Readers also type one digit too few or too
 many, and have added the whole waybill minutes later, or leave out one of its two letters. The
 tracker holds no such waybill, so the adapter refuses it before asking. Since `JSE` is JS
 Express's own, `js-express-mistyped` names JS Express for it, and the refusal tells the reader to
-check the number. The samples and their sources are in [`numbers.json`](numbers.json).
+check the number.
+
+A waybill given without its J is no such slip: iMile's tracker knows a parcel JS Express handed it by
+that shorter reference. `js-express-without-j` offers JS Express for it beside iMile, and the adapter
+asks with the J. JS Express is the origin ([`origins.ts`](../../core/catalog/origins.ts)): its lookup also holds
+the scans before iMile's, so it is taken where both know the number, and iMile where JS Express doesn't
+answer. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Testing
 

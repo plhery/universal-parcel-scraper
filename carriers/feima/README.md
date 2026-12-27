@@ -46,7 +46,8 @@ The tracker holds waybills of FM, ten digits and CN, which no other carrier issu
 has high confidence. A customer's public question gives a number of FM, nine digits and CN under
 Feima's name, in UPU's layout but with a check digit UPU's rule rejects. The tracker no longer
 holds it, so that shape only suggests Feima, and recognition asks the tracker about it. The corpus
-holds that sample and a made-up number in the ten-digit shape.
+holds that sample and a made-up number in the ten-digit shape. XN typed for CN after ten digits
+reads as CN ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 ## Links
 

@@ -892,9 +892,9 @@ describe('iMile HTTP adapter', () => {
     }
   });
 
-  it("suggests iMile alone for SE, two letters, ten digits and YQ, a sender's reference its tracker answers with its own waybill", () => {
-    expect(detectCarrierMatch('SEZZ9999999901YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['imile'] });
-    expect(recognitionAskedCarriers('SEZZ9999999901YQ', { countryHint: 'ES' })).toEqual(['imile']);
+  it("suggests iMile and JS Express, the origin, for SE, two letters, ten digits and YQ, a JS Express waybill without its J that iMile's tracker answers with its own", () => {
+    expect(detectCarrierMatch('SEZZ9999999901YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['imile', 'js-express'], preferred: [] });
+    expect(recognitionAskedCarriers('SEZZ9999999901YQ', { countryHint: 'ES' })).toEqual(['imile', 'js-express']);
     for (const number of ['SEZZ999999990YQ', 'JSEZ9999999901YQ', 'SEZZ9999999901YX']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('imile');
     }
