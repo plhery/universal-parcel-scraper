@@ -426,7 +426,7 @@ describe('China Post adapter', () => {
 
   it('reads a relayed delivery left where its text says, and one left at a station, in a locker or with a code as waiting there', () => {
     const left = (text: string) => chinaPostRelayedStage(`您的快件已投至${text}`);
-    for (const door of ['家门口', '门口鞋柜', '水表柜', '前台']) expect(left(`【${door}】，如有疑问请电联快递员【示例】`), door).toBe('delivered');
+    for (const door of ['家门口', '门口鞋柜', '门口柜子', '水表柜', '前台']) expect(left(`【${door}】，如有疑问请电联快递员【示例】`), door).toBe('delivered');
     for (const place of ['示例驿站', '丰巢快递柜', '示例代收点', '示例便利店']) {
       expect(left(`【${place}】，如有疑问请电联快递员【示例】`), place).toBe('ready_for_pickup');
     }

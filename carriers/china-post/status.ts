@@ -128,8 +128,8 @@ export function chinaPostStateStatus(label: string): ClassifiedStatus | undefine
 }
 
 // A text that says an item was left where its recipient collects it: at a parcel station, in a locker, at a shop or a post
-// office, or anywhere with a code to collect it with. A shoe, meter or fire cabinet (鞋柜, 表柜, 消防柜) is at the door.
-const LEFT_TO_COLLECT = /已投至【(?:[^【】]*(?:驿站|(?<![鞋表防])柜|丰巢|代收|自提|服务站|超市|便利店|支局|邮站)|[^【】]+】.*(?:自提|取件|领取))/u;
+// office, or anywhere with a code to collect it with. A shoe, meter or fire cabinet (鞋柜, 表柜, 消防柜) or another (柜子) is at the door.
+const LEFT_TO_COLLECT = /已投至【(?:[^【】]*(?:驿站|(?<![鞋表防])柜(?!子)|丰巢|代收|自提|服务站|超市|便利店|支局|邮站)|[^【】]+】.*(?:自提|取件|领取))/u;
 
 /** A scan's state label, or the one of an item to collect (待取件) where the text says it was left at such a place. */
 export function chinaPostStandingLabel(state: string, text: string): string {
