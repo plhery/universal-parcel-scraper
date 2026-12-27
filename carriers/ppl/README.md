@@ -31,10 +31,12 @@ the maintainer's approval. A rejected key is a challenge.
   later delivery leaves it returned.
 - The pickup point is given only while the parcel waits there, or once it was collected there:
   its name, address and PPL's note on how to find it. Its country is the parcel's destination; the
-  reply's other country is the sender's. The reply's hours and position are not kept.
+  reply's other country is the sender's. The point's opening hours are kept while the parcel
+  waits there; its position is not.
 - The expected day is kept only while the page itself shows it and the parcel is still on its
-  way, and is dropped when it falls before the latest scan. The hours come with the scan
-  `LoadingForDelivery.TimeWindow`, whose wording the page completes with them.
+  way, also once the day has passed, until a visit fails, the parcel waits at a point or a problem
+  comes. The hours come with the scan `LoadingForDelivery.TimeWindow`, whose wording the page
+  completes with them.
 - Scan clocks carry their UTC offset. A clock without one stays unresolved text.
 - Numbers one apart both occur, so the last digit is no check digit. The first digit names the
   product, from 2 for export parcels to 9 for company pallets in PPL's API documentation, so

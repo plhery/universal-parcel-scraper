@@ -108,7 +108,11 @@ describe('PPL tracking through its tracking page’s service', () => {
     const moving = [row('ShipmentInTransport', '2026-01-05T18:30:00+01:00')];
     expect(ahead(moving, '2026-01-07T00:00:00+01:00')).toBe('2026-01-07');
     expect(ahead(moving, '2026-01-07T00:00:00+01:00', false)).toBeNull();
-    expect(ahead(moving, '2026-01-04T00:00:00+01:00')).toBeNull();
+    // A late parcel keeps the day the portal still shows, until a visit fails or a problem comes.
+    expect(ahead(moving, '2026-01-04T00:00:00+01:00')).toBe('2026-01-04');
+    expect(ahead([...moving, row('NotDelivered.Close', '2026-01-06T11:00:00+01:00')], '2026-01-04T00:00:00+01:00')).toBeNull();
+    expect(ahead([...moving, row('NotDelivered.Damage', '2026-01-06T11:00:00+01:00'), row('ShipmentInTransport', '2026-01-06T18:30:00+01:00')],
+      '2026-01-04T00:00:00+01:00')).toBeNull();
     expect(ahead(moving, '2026-01-07')).toBeNull();
     expect(ahead([row('Delivered.Parcelshop', '2026-01-06T10:00:00+01:00')], '2026-01-07T00:00:00+01:00')).toBeNull();
   });
@@ -139,6 +143,17 @@ describe('PPL tracking through its tracking page’s service', () => {
     };
     expect(point(row('Delivered.Parcelshop', '2026-01-06T10:00:00+01:00'))).toMatchObject({
       status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'PBOX Example Square\nExample Street 1, 00000 Example Town\nSynthetic note', destination_country: 'CZ' });
+    // The point's hours only while the parcel waits there; a day without a line stays unknown.
+    const waiting = payload();
+    waiting.events = [row('Delivered.Parcelshop', '2026-01-06T10:00:00+01:00')];
+    const readAt = new Date('2026-01-06T12:00:00Z');
+    expect(parsePpl(waiting, NUMBER, readAt).pickup_hours).toEqual({ time_zone: 'Europe/Prague', read_at: '2026-01-06T12:00:00Z',
+      week: [[['08:00', '12:00'], ['13:00', '17:30']], [['00:00', '24:00']], null, null, null, null, null] });
+    expect(parsePpl(payload(), NUMBER, readAt)).not.toHaveProperty('pickup_hours');
+    for (const openHours of [null, [], ['Mon'], ['Mon;closed'], ['Mon;08:00;12:00', 'Mon;09:00;12:00'], [true]]) {
+      Object.assign(waiting.accessPoint as object, { openHours });
+      expect(parsePpl(waiting, NUMBER, readAt), JSON.stringify(openHours)).not.toHaveProperty('pickup_hours');
+    }
     // A parcel brought to the door has none, even when the reply names a point.
     const door = point(row('LoadingForDelivery', '2026-01-06T06:05:00+01:00'), row('Delivered', '2026-01-06T15:10:00+01:00'));
     expect(door).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-06T15:10:00+01:00' });

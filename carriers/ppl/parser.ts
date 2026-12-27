@@ -2,7 +2,9 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { unreadEstimates } from '../../core/result/unread.js';
+import { dayStands } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
@@ -16,6 +18,8 @@ const MAX_SCANS = 500;
 // The portal's type of the sender's entry in `addresses`.
 const SENDER = 4;
 const SETTLED: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'ready_for_pickup']);
+// The scans after which a day that has passed no longer stands: a failed visit, a wait at a point, a problem.
+const ENDS: ReadonlySet<string | undefined> = new Set(['failed_attempt', 'ready_for_pickup', 'exception']);
 
 export function normalizePplNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
@@ -60,12 +64,12 @@ function scan(row: unknown): Scan {
 }
 
 /** The expected delivery day, only while the portal itself shows one and the parcel is still on its way. */
-function estimatedDay(payload: Record<string, unknown>, stage: Stage | undefined, latest: CarrierEvent): string | null {
+function estimatedDay(payload: Record<string, unknown>, stage: Stage | undefined, events: readonly CarrierEvent[]): string | null {
   if (payload.showDeliveryDate !== true || !stage || SETTLED.has(stage)) return null;
   const estimate = explicitOffsetTime(payload.expectedDeliveryDate);
   if (!estimate) return null;
   const day = estimate.iso.slice(0, 10);
-  return typeof latest.time === 'string' && day < latest.time.slice(0, 10) ? null : day;
+  return dayStands(day, events, ({ time }) => time, ({ stage: scanned }) => ENDS.has(scanned)) ? day : null;
 }
 
 /**
@@ -103,7 +107,21 @@ function accessPointOf(point: Record<string, unknown>): string {
   return [name, [clean(point.street, 160), town].filter(Boolean).join(', '), clean(point.note, 200)].filter(Boolean).join('\n');
 }
 
-export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** The point's week, a day a line: "Mon;08:00;12:00;13:00;17:00". A day without a line stays unknown. */
+function pointHours(point: Record<string, unknown>, readAt: Date): PickupHours | null {
+  const lines = Array.isArray(point.openHours) ? point.openHours.map((line) => clean(line, 80).split(';')) : [];
+  const week = WEEKDAYS.map((weekday): DayHours | null => {
+    const listed = lines.filter(([day]) => day === weekday);
+    if (listed.length !== 1) return null;
+    const [, from, until, from2, until2] = listed[0]!;
+    return dayHours(from2 || until2 ? [[from, until], [from2, until2]] : [[from, until]]);
+  });
+  return pickupHours({ time_zone: pointTimeZone(point.country, point.zipCode), read_at: readAt.toISOString(), week });
+}
+
+export function parsePpl(payload: unknown, rawNumber: string, readAt = new Date()): CarrierResult {
   const number = normalizePplNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError(PPL);
   if (typeof payload.shipmentId !== 'string' || payload.shipmentId.trim() !== number) {
@@ -135,6 +153,7 @@ export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
   const held = stage === 'ready_for_pickup' || (delivery >= 0 && staged[delivery + 1]?.stage === 'ready_for_pickup');
   const holder = held && isRecord(payload.accessPoint) ? payload.accessPoint : {};
   const point = accessPointOf(holder);
+  const hours = point && stage === 'ready_for_pickup' ? pointHours(holder, readAt) : null;
   const country = countryCode(holder.country);
   const deliveredAt = delivery >= 0 ? staged[delivery]!.time : undefined;
   const weight = payload.weight;
@@ -145,12 +164,13 @@ export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description ?? null,
     last_update: latest.time ?? null,
-    expected_delivery: back ? null : estimatedDay(payload, stage, latest),
+    expected_delivery: back ? null : estimatedDay(payload, stage, events),
     ...(back ? {} : deliveryWindow(payload, staged[0])),
     ...(sender ? { sender_name: sender } : {}),
     ...(typeof deliveredAt === 'string' ? { delivered_at: deliveredAt } : {}),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight < 10_000 ? { weight_kg: weight } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...(country ? { destination_country: country } : {}),
     ...partnerHandoff(payload, number),
     ...(events.length > 100 ? { history_truncated: true } : {}),
