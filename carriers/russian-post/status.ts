@@ -140,3 +140,41 @@ const WORDINGS = statusWordings(statuses.entries);
 
 /** The English shown for a label the English feed gives in Russian, or undefined. */
 export const russianPostEnglish = (wording: string): string | undefined => WORDINGS.english(normalizeStatusWording(wording));
+
+/** An operation's words, compared with "ё" and "е" alike, as Russian writes them. */
+const operationWords = (value: string): string => normalizeStatusWording(value).replaceAll('ё', 'е');
+
+// The operations by name, for a feed that relays them without their codes, as AliExpress's does. The numbers and the
+// names are the operation list's.
+const OPERATIONS: ReadonlyMap<string, string> = new Map(([
+  ['1', 'Прием'], ['2', 'Вручение'], ['3', 'Возврат'], ['4', 'Досылка почты'], ['5', 'Невручение'], ['6', 'Хранение'], ['7', 'Временное хранение'],
+  ['8', 'Обработка'], ['9', 'Импорт международной почты'], ['10', 'Экспорт международной почты'], ['11', 'Прием на таможню'],
+  ['12', 'Неудачная попытка вручения'], ['14', 'Таможенное оформление'], ['15', 'Передача на временное хранение'], ['16', 'Уничтожение'],
+  ['18', 'Регистрация утраты'], ['21', 'Доставка'], ['22', 'Недоставка'], ['24', 'Продление срока выпуска таможней'], ['28', 'Присвоение идентификатора'],
+  ['31', 'Обработка перевозчиком'], ['35', 'Отказ в курьерской доставке'], ['38', 'Задержка для уточнений у отправителя'], ['39', 'Таможенное декларирование'],
+  ['40', 'Таможенный контроль'], ['42', 'Вторая неудачная попытка вручения'], ['43', 'Вручение разрешено'], ['44', 'Отказ в приеме'],
+  ['50', 'Неудачная доставка в АПС'], ['51', 'Неудачная доставка в ПВЗ'],
+] as const).map(([type, name]) => [operationWords(name), type]));
+
+// The attributes' words, by operation: the recorded Russian labels, and those of the operation list for the
+// attributes the page words in English.
+const ATTRIBUTES: ReadonlyMap<string, string> = new Map([
+  ...statuses.entries.flatMap((entry) => 'code' in entry && 'language' in entry && entry.language === 'ru' ? [[entry.code, entry.wording] as const] : []),
+  ['2.1', 'Вручение адресату'], ['2.2', 'Вручение отправителю'], ['2.4', 'Выдано отправителю через почтомат'], ['2.6', 'Адресату почтальоном'],
+  ['2.7', 'Отправителю почтальоном'], ['2.9', 'Отправителю курьером'], ['4.3', 'Засылка'], ['4.5', 'Передача на временное хранение'],
+  ['8.0', 'Сортировка'], ['8.1', 'Покинуло место приёма'], ['8.2', 'Прибыло в место вручения'], ['8.3', 'Прибыло в сортировочный центр'],
+  ['8.4', 'Покинуло сортировочный центр'], ['8.5', 'Прибыло в место международного обмена'], ['8.15', 'Передано курьеру'], ['8.18', 'Передано почтальону'],
+  ['8.20', 'Покинуло место возврата/досылки'], ['8.24', 'Направлено извещение'], ['8.25', 'Доставлено извещение'],
+  ['39.7', 'Данные от торговой площадки получены'],
+].map(([code = '', label = '']) => [`${code.split('.')[0]}|${operationWords(label)}`, code]));
+
+/**
+ * The code of an operation relayed by its name, with its attribute after a comma: "Обработка,Прибыло в место вручения"
+ * is 8.2 and "Прием" alone 1.0. An attribute that is not recorded keeps its operation's number, "3.?": some
+ * operations have one stage whatever their attribute. Undefined for any other wording.
+ */
+export function russianPostOperation(wording: string): string | undefined {
+  const [, name = '', attribute = ''] = /^([^,]+)(?:,\s*(.*))?$/su.exec(operationWords(wording)) ?? [];
+  const type = OPERATIONS.get(name.trim());
+  return type && (attribute ? ATTRIBUTES.get(`${type}|${attribute}`) ?? `${type}.?` : `${type}.0`);
+}

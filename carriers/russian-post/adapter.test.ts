@@ -5,7 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, RUSSIAN_POST_ENDPOINT, RussianPostTracker } from './adapter.js';
 import { parseRussianPost, russianPostNumber } from './parser.js';
-import { russianPostEnglish, russianPostPlace } from './status.js';
+import { russianPostEnglish, russianPostOperation, russianPostPlace } from './status.js';
 
 const NUMBER = '8546073916204' + [...'0123456789'].find(digit => CHECKSUMS.gs1('8546073916204' + digit))!;
 const row = (operationType = 2, operationAttr = 6, humanStatus = 'Delivered to the addressee', date = '2026-03-12T16:58:40.000+07:00') => ({
@@ -383,6 +383,15 @@ describe('Russian Post anonymous tracking', () => {
     // Given back to its sender, or taken after all.
     expect(read([row(62, 0, 'Unknown label', '2026-12-08T12:00:00.000+03:00'), refused, assigned]).current_stage).toBe('returned');
     expect(read([row(1, 0, 'Accepted by post', '2026-12-09T09:00:00.000+03:00'), refused, assigned]).current_stage).toBe('accepted');
+  });
+
+  it('finds the code of an operation relayed by its name and its attribute', () => {
+    for (const [wording, code] of [['Прием', '1.0'], ['Приём,Единичный', '1.?'], ['Обработка,Прибыло в место вручения', '8.2'], ['Обработка, Сортировка', '8.0'],
+      ['Вручение,Вручение адресату', '2.1'], ['Таможенное оформление', '14.0'], ['Таможенное оформление,Выпущено таможней', '14.1'],
+      ['Неудачная попытка вручения,Временное отсутствие адресата', '12.1'], ['Возврат,Отказ адресата', '3.?'],
+      ['Сортировка', undefined], ['Unknown label', undefined], ['', undefined]] as const) {
+      expect(russianPostOperation(wording), wording).toBe(code);
+    }
   });
 
   it('honors cancellation before any request starts', async () => {

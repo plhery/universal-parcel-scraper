@@ -45,8 +45,12 @@ const STATES = new Set(['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'M
 // A country, a town and its region, as on scans in China and Israel: "China,金华市,浙江省", the region's postcode left out.
 const REGION_TOWN = /^([^,]+),([^,]+),([^,]+?)(?:\s+\d{4,7})?$/u;
 
+// An office of a post by its country and its postcode, "CN 101000", or its UPU code, "CN CNCANA", on the scans Cainiao
+// relays in Russian Post's words.
+const POST_OFFICE = /^([A-Z]{2}) (?:(\d{6})|(\1[A-Z]{3}[A-Z0-9]))$/u;
+
 /**
- * The place of a bracket, or ''. A town can follow its country, "[USA,Example City]",
+ * The place of a bracket, or ''. A post's office is its postcode and country, or its UPU code alone. A town can follow its country, "[USA,Example City]",
  * and keeps a trailing postcode, "[Example Town 00000]". Cainiao writes the scan's town
  * in that bracket, so a town in capitals counts alone too ("[EXAMPLE CITY]"), with five
  * letters or more or several words. A town in the United States
@@ -58,6 +62,8 @@ const REGION_TOWN = /^([^,]+),([^,]+),([^,]+?)(?:\s+\d{4,7})?$/u;
  */
 function bracketPlace(value: string, carriers: ReadonlySet<string>): string {
   if (/^(?:CUSTOMS|CLEARANCE|TRANSIT|DELIVERY|WAREHOUSE|SORTING|EXPORT|IMPORT)$/i.test(value.trim())) return '';
+  const [, land = '', index = '', office = ''] = POST_OFFICE.exec(value.trim()) ?? [];
+  if (land && countryLabel(land)) return index ? `${index}, ${land}` : office;
   const us = US_TOWN.exec(value.trim());
   if (us && usStateTimeZone(us[2])) {
     const town = townName(us[1]!.trim(), carriers, true);

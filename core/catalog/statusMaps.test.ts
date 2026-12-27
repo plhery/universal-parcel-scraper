@@ -490,6 +490,16 @@ describe('status map answers', () => {
     expect(answer('aliexpress', 'LABEL_CREATED', 'Shipment data information received')).toEqual(mapped('registered'));
     expect(answer('aliexpress', 'PARTNER_OUTBOUND_FR', "Shipment has left Cainiao Express's partner facility")).toEqual(mapped('in_transit'));
     expect(answer('aliexpress', 'IN_TRANSIT_FR', 'Shipment is in transit to Cainiao Express')).toEqual(mapped('in_transit'));
+    // Russian Post's operations, relayed in its words under a code of their own.
+    for (const [wording, stage] of [['[CN 101000] Прием', 'in_transit'], ['Обработка,Прибыло в место международного обмена', 'in_transit'],
+      ['Таможенное декларирование,Данные от торговой площадки получены', 'registered'], ['Таможенное оформление', 'customs'],
+      ['Таможенное оформление,Выпущено таможней', 'in_transit'], ['Обработка,Прибыло в место вручения', 'ready_for_pickup'],
+      ['Неудачная попытка вручения,Временное отсутствие адресата', 'failed_attempt'], ['Вручение,Вручение адресату', 'delivered'],
+      ['Вручение,Отправителю курьером', 'returned'], ['Возврат,Отказ адресата', 'exception']] as const) {
+      expect(answer('aliexpress', 'VISIBLE_UNKOWN', wording), wording).toEqual(mapped(stage));
+    }
+    expect(answer('aliexpress', 'VISIBLE_UNKOWN', 'Обработка,Направлено извещение')).toMatchObject({ kind: 'intentional_gap' });
+    expect(answer('aliexpress', 'VISIBLE_UNKOWN', 'Synthetic scan')).toEqual(unknown);
     expect(answer('aliexpress', 'NEW_UNSEEN_CODE', 'Synthetic scan')).toEqual(unknown);
     expect(answer('aliexpress', null, 'Carrier update')).toEqual(unknown);
   });

@@ -17,6 +17,7 @@
 import type { CarrierStatus } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { russianPostKeepsStage, russianPostOperation, russianPostStage } from '../russian-post/status.js';
 
 /** Parcel-level order tokens, used only when the newest trace has no action code. */
 export const CAINIAO_STATUS = new Map<string, CarrierStatus>([
@@ -244,6 +245,42 @@ export function cainiaoActionStage(code: string): Stage | undefined {
   return status ? cainiaoStageByStatus()[status] : undefined;
 }
 
+// The code of a scan Cainiao relays in the destination post's own words, spelled as Cainiao spells it.
+const RELAYED_ACTION = 'VISIBLE_UNKOWN';
+/** A wording without the town or the office in front of it. */
+const unplaced = (wording: string): string => wording.replace(/^\[[^\]]*\]\s*/, '');
+
+/**
+ * The operation of Russian Post in a scan Cainiao relays in its words, "[CN 101000] Прием", for a parcel on its way to
+ * Russia: Russian Post's code for it, or undefined.
+ */
+const relayedOperation = (code: string, wording: string): string | undefined => (code === RELAYED_ACTION ? russianPostOperation(unplaced(wording)) : undefined);
+
+/** Whether a scan is a relayed operation that moves nothing, such as a notice sent to the addressee. */
+export function relayedNotice(code: string, wording: string): boolean {
+  const operation = relayedOperation(code, wording);
+  return operation !== undefined && russianPostKeepsStage(operation);
+}
+
+/**
+ * A scan's stage, by its code, or by Russian Post's own map for one relayed in its words. The post's acceptance
+ * ("Прием") follows the parcel's own at the line, as `LH_POST_COLLECTION` does, and its office of exchange is a stop
+ * on the way, in China first: both are in transit. The marketplace's data for customs comes before the parcel.
+ */
+export function cainiaoScanStage(code: string, wording: string): Stage | undefined {
+  const operation = relayedOperation(code, wording);
+  if (!operation) return cainiaoActionStage(code);
+  if (operation === '39.7') return 'registered';
+  return operation.startsWith('1.') || operation === '8.5' ? 'in_transit' : russianPostStage(operation, '')?.stage;
+}
+
+/** The status of a parcel standing at a relayed operation. */
+export function relayedStatus(stage: Stage): CarrierStatus {
+  if (stage === 'delivered' || stage === 'out_for_delivery') return stage;
+  if (stage === 'registered') return 'pending';
+  return stage === 'exception' || stage === 'failed_attempt' || stage === 'returned' ? 'exception' : 'in_transit';
+}
+
 /**
  * Cainiao's standard sentences, by `normalizeStatusWording` wording without the town bracket, and the code each comes
  * with: for a scan kept without its code, as events once were and as a universal provider relays them.
@@ -316,8 +353,10 @@ export function withoutCarrierNote(wording: string): string {
 /** The review queue uses the same per-scan mapping as the adapter. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    const action = code ? cainiaoActionCode(code) : UNCODED_SCANS.get(wording.replace(/^\[[^\]]*\]\s*/, ''));
-    return action ? cainiaoActionStage(action) : undefined;
+    const action = code ? cainiaoActionCode(code) : UNCODED_SCANS.get(unplaced(wording));
+    return action ? cainiaoScanStage(action, wording) : undefined;
   },
   gaps: NOTICES.map(({ code, note }) => ({ code, note })),
+  gapNote: (code, wording) => (code && relayedNotice(cainiaoActionCode(code), wording)
+    ? 'An operation of Russian Post that moves nothing: it keeps the stage of the scan before it.' : undefined),
 };

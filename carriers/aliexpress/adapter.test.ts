@@ -578,6 +578,39 @@ describe('Cainiao projection', () => {
     expect(policy?.matches?.({ ...stored, description: 'Arrived at local delivery center', location: 'São Paulo, SP' }, { ...stored, description: record })).toBe(true);
   });
 
+  it("reads Russian Post's operations, which Cainiao relays in its words with the office in front, by Russian Post's own map", () => {
+    const relayed = (standerdDesc: string, timeStr: string) => ({ actionCode: 'VISIBLE_UNKOWN', standerdDesc, desc: standerdDesc, timeStr, timeZone: 'GMT+8' });
+    const read = (...detailList: ReturnType<typeof relayed>[]) => parseCainiaoTrackingResponse({ module: [{
+      mailNo: 'LP00000000000001', destCountry: 'Russian Federation', status: 'transport', latestTrace: detailList[0], detailList,
+    }] }, 'LP00000000000001');
+    const start = [
+      relayed('[CN CNCANA] Обработка,Прибыло в место международного обмена', '2026-01-03 12:00:00'),
+      relayed('[CN 101000] Прием', '2026-01-03 11:00:00'),
+      relayed('[CN 101000] Таможенное декларирование,Данные от торговой площадки получены', '2026-01-01 09:00:00'),
+    ];
+    const inChina = read(relayed('[CN GZSGJHHJ] Таможенное оформление', '2026-01-03 12:01:00'), ...start);
+    expect(inChina).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_status_text: 'Таможенное оформление' });
+    expect(inChina.events?.slice(1).map((event) => [event.stage, event.location, event.description])).toEqual([
+      ['in_transit', 'CNCANA', 'Обработка,Прибыло в место международного обмена'],
+      ['in_transit', '101000, CN', 'Прием'],
+      ['registered', '101000, CN', 'Таможенное декларирование,Данные от торговой площадки получены'],
+    ]);
+    // In Russia: at the office, a notice that moves nothing, and the hand-over.
+    const waiting = relayed('[RU 101000] Обработка,Прибыло в место вручения', '2026-01-20 10:00:00');
+    const notice = relayed('[RU 101000] Обработка,Направлено извещение', '2026-01-20 11:00:00');
+    expect(read(notice, waiting, ...start)).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Обработка,Направлено извещение',
+      events: [{ stage: 'pending', stage_source: 'none' }, { stage: 'ready_for_pickup', location: '101000, RU' }, {}, {}, {}] });
+    expect(read(relayed('[RU 101000] Вручение,Вручение адресату', '2026-01-21 10:00:00'), waiting, ...start))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-21T10:00:00+08:00' });
+    // Two letters and a word are a town, and two others no country.
+    expect(read(relayed('[LA PLATA] Прием', '2026-01-03 11:00:00')).events?.[0]).toMatchObject({ location: 'LA PLATA' });
+    expect(read(relayed('[ZZ 101000] Прием', '2026-01-03 11:00:00')).events?.[0]).toMatchObject({ location: '', description: '[ZZ 101000] Прием' });
+    // The row stored with the office in its wording is the same scan.
+    const policy = sameInstantIdentityPolicy('aliexpress', { supportsScanMatching: true });
+    const now = { stage: 'in_transit', description: 'Прием', location: '101000, CN', providerCode: 'VISIBLE_UNKOWN' };
+    expect(policy?.matches?.(now, { ...now, description: '[CN 101000] Прием', location: '' })).toBe(true);
+  });
+
   it('words a step whose standard wording is the "Carrier update" placeholder with its own', () => {
     const scan = (standerdDesc: string, desc: string) => parseCainiaoTrackingResponse({ module: [{
       mailNo: 'LP00000000000001', latestTrace: { actionCode: 'SC_TRANS_OUTBOUND_SUCCESS', standerdDesc, desc },

@@ -975,6 +975,46 @@
       "template": "handed_to_local_carrier"
     },
     {
+      "code": "VISIBLE_UNKOWN",
+      "wording": "Таможенное декларирование,Данные от торговой площадки получены",
+      "language": "ru",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "Russian Post's operation 39.7, which Cainiao relays in its words, an office in brackets before it: the marketplace's data for customs, sent before the parcel.",
+      "template": "customs_data_sent"
+    },
+    {
+      "code": "VISIBLE_UNKOWN",
+      "wording": "Прием",
+      "language": "ru",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "Russian Post's operation 1, relayed: the post accepting the parcel from the line in China, in the minute of Cainiao's own LH_POST_COLLECTION, not the parcel's acceptance.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "code": "VISIBLE_UNKOWN",
+      "wording": "Обработка,Прибыло в место международного обмена",
+      "language": "ru",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "Russian Post's operation 8.5, relayed: the arrival at an office of exchange, in China first.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "VISIBLE_UNKOWN",
+      "wording": "Таможенное оформление",
+      "language": "ru",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "Russian Post's operation 14, relayed: customs clearance at the office of exchange, read as Russian Post's own map reads it.",
+      "template": "in_customs"
+    },
+    {
       "code": "COMMON_INTRANSIT",
       "wording": "Shipment on the way",
       "language": "en",

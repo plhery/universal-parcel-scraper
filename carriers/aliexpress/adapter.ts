@@ -35,6 +35,7 @@ import { paused } from '../../core/runner/pause.js';
 import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
+import type { Stage } from '../../core/status/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import {
   CAINIAO_ACTION_STATUS,
@@ -44,7 +45,10 @@ import {
   CAINIAO_STATUS,
   cainiaoActionCode,
   cainiaoActionStage,
+  cainiaoScanStage,
   cainiaoStageByStatus,
+  relayedNotice,
+  relayedStatus,
 } from './status.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { chineseCountryCode } from '../linhan/countries.js';
@@ -429,22 +433,26 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const exportLine = codes.some((code) => EXPORT_ACTIONS.has(code));
   const filedAt = new Set(details.filter((_scan, index) => exportLine && codes[index] === 'CC_IM_START'
     && !codes.slice(index + 1).some((code) => LEFT_ACTIONS.has(code))).map((scan) => text(scan.timeStr)));
+  const stageOf = (scan: Record<string, unknown>): Stage | undefined => cainiaoScanStage(cainiaoActionCode(scan.actionCode), scanWording(scan));
   const movesNothing = (scan: Record<string, unknown>): boolean => CAINIAO_NOTICE_ACTIONS.has(cainiaoActionCode(scan.actionCode))
+    || relayedNotice(cainiaoActionCode(scan.actionCode), scanWording(scan))
     || (cainiaoActionCode(scan.actionCode) === 'CC_IM_START' && Boolean(text(scan.timeStr))
       && (acceptedAt.has(text(scan.timeStr)) || filedAt.has(text(scan.timeStr))));
   // A notice moves nothing: the parcel stands at its newest scan that has a stage,
   // while the notice stays the newest update.
   const standing = movesNothing(latest)
-    ? details.find((event) => !movesNothing(event) && cainiaoActionStage(cainiaoActionCode(event.actionCode))) ?? latest
+    ? details.find((event) => !movesNothing(event) && stageOf(event)) ?? latest
     : latest;
   const standingAction = cainiaoActionCode(standing.actionCode);
   // A notice worded only by the placeholder says nothing: the headline stays its standing scan's.
   const headline = standing !== latest && /^carrier update$/i.test(scanWording(latest)) ? standing : latest;
+  // A scan relayed in Russian Post's words has a stage by its words alone.
+  const relayed = cainiaoActionStage(standingAction) ? undefined : stageOf(standing);
   const status = standingAction
-    ? (CAINIAO_ACTION_STATUS.get(standingAction) ?? 'unknown')
+    ? (CAINIAO_ACTION_STATUS.get(standingAction) ?? (relayed ? relayedStatus(relayed) : 'unknown'))
     : (CAINIAO_STATUS.get(rawStatus)
       ?? (rawStatus ? (scanned ? 'in_transit' : 'unknown') : details.length === 0 ? 'pending' : 'unknown'));
-  const currentStage = cainiaoActionStage(standingAction) ?? cainiaoStageByStatus()[status];
+  const currentStage = stageOf(standing) ?? cainiaoStageByStatus()[status];
   const carriers = carrierNames(trackingModule, details);
   // Cainiao can follow the country with the recipient's town, "France,Town".
   const [destinationName = '', ...town] = text(trackingModule.destCountry).split(',').map((part) => part.trim().slice(0, 80));
@@ -456,7 +464,7 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const townOf = (scan: JsonObject): string => placedWording(shownWording(scan), carriers).location || placeName(text(scan.location), carriers);
   const rows = details.slice(0, MAX_EVENTS_TO_RETURN).map((event): CarrierEvent => {
     const code = cainiaoActionCode(event.actionCode);
-    const stage = cainiaoActionStage(code);
+    const stage = stageOf(event);
     const placed = placedWording(shownWording(event), carriers);
     return {
       ...scanClock(event, destinationCountry, townOf(event)),

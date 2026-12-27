@@ -228,6 +228,10 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   come as its whole record, `[{facilityCode=…, province=SP, city=São Paulo, …}]`: the location is its town and state.
   A town with its state's code alone, `[Guarulhos,SP]`, is the location with that state in Brazil and Australia, and a
   town between its country and its region, `[China,金华市,浙江省]`, keeps both.
+- On a parcel to Russia Cainiao relays Russian Post's operations in Russian, `[CN 101000] Прием`, all under its code
+  `VISIBLE_UNKOWN`. [Russian Post](../russian-post/README.md)'s own map stages them by the operation and its attribute, with
+  two differences: the post's acceptance follows the parcel's own, and an office of exchange is a stop on the way, so
+  both are in transit. The bracket names the office, by its postcode and country or by its UPU code.
 - In the United States a scan's offset follows its site, so the place lookup can tell
   same-named towns apart by it.
 - Some steps, the transit sorting centers' scans and the last-mile notice among them, have the
