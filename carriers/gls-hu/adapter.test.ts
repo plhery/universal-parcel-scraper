@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { settleRecognition } from '../../core/recognition/index.js';
 import { outsideCountryLast } from '../../core/testing/recognition.js';
@@ -260,6 +261,44 @@ describe('GLS Online', () => {
     const bare = read('INDELIVERY', rows(['2026-11-10 07:29:51', '04-Kézbesítésre átvéve', '71 SZEKSZÁRD', '-']).replace('0.8 Kg', ' Kg'));
     expect(bare.expected_delivery ?? null).toBeNull();
     expect(bare).not.toHaveProperty('weight_kg');
+  });
+
+  it('reads when the point is open from its rows of a weekday, in any order, while the parcel waits there alone', () => {
+    const readAt = new Date('2026-11-10T12:00:00Z');
+    const read = (days: [string, string][], newer: [string, string][] = [], name = 'CZ60000-SAMPLESHOP') => {
+      const shop = `<a class="tooltip" href="http://maps.google.com/?q=49.10000,16.50000" target="_blank"><b>${name}</b> <span><table>`
+        + `<tr><td><b>${name}</b></td></tr><tr><td>PSČ:</td><td>60000</td></tr><tr><td>Město:</td><td>Vzorov</td></tr>`
+        + '<tr><td>Adresa:</td><td>Ukázková 1</td></tr><tr><td>Kontaktní osoba:</td><td></td></tr><tr><td><b>Otevírací doba:</b></td></tr>'
+        + `${days.map(([day, hours]) => `<tr><td>${day}</td><td>${hours}</td></tr>`).join('')}</table></span></a>`;
+      const page = `<table class="cbst-2"><tr><th colspan="4">Číslo balíku: 1000000001; -</th></tr>${
+        newer.map(([time, status]) => `<tr><td>${time}</td><td>${status}</td><td>60 Vzorov</td><td>-</td></tr>`).join('')
+      }<tr><td>2026-11-10 11:05:19</td><td>55-Doručení do ParcelShopu</td><td>60 Vzorov</td><td>${shop}</td></tr>`
+        + '<tr><td>2026-11-10 07:29:51</td><td>04-Na doručení</td><td>60 Vzorov</td><td>-</td></tr></table>';
+      const result = normalizeCarrierResult(withGLSOnlineScans(parseGLSHungaryOverview({ tuStatus: [row('1000000001', newer.length ? 'DELIVERED' : 'DELIVEREDPS')] }, '1000000001'),
+        parseGLSOnlinePage('GLS Czech Republic', page, '1000000001'), readAt));
+      expect(result).toMatchObject({ pickup_point: `${name}\nUkázková 1\n60000 Vzorov` });
+      expect(result.events?.length).toBe(2 + newer.length);
+      return result.pickup_hours;
+    };
+    const week: [string, string][] = [['Středa', '08:30-17:00'], ['Pátek', '08:30-12:00, 13:00-17:00'], ['Úterý', '08:30-12:00 13:00-17:00'],
+      ['Čtvrtek', '00:00-24:00'], ['Pondělí', '8:30 - 17:00'], ['Sobota', '08:30-12:00'], ['Neděle', '']];
+    expect(read(week)).toEqual({ time_zone: 'Europe/Prague', read_at: '2026-11-10T12:00:00Z', week: [[['08:30', '17:00']], [['08:30', '12:00'], ['13:00', '17:00']],
+      [['08:30', '17:00']], [['00:00', '24:00']], [['08:30', '12:00'], ['13:00', '17:00']], [['08:30', '12:00']], null] });
+    // Every language the networks' pages are in.
+    for (const days of ['Hétfő Kedd Szerda Csütörtök Péntek Szombat Vasárnap', 'Pondelok Utorok Streda Štvrtok Piatok Sobota Nedeľa',
+      'Monday Tuesday Wednesday Thursday Friday Saturday Sunday', 'Luni Marți Miercuri Joi Vineri Sâmbătă Duminică', 'LUNI Marţi Miercuri Joi Vineri Sambata Duminica']) {
+      expect(read(days.split(' ').map((day, index) => [day, `0${index}:30-24:00`] as [string, string]).reverse())?.week, days)
+        .toEqual([0, 1, 2, 3, 4, 5, 6].map((index) => [[`0${index}:30`, '24:00']]));
+    }
+    // On the clock of the point's own country, wherever the newest hub is; without one, of the network's.
+    expect(read(week, [], 'RO400001-MINTA')?.time_zone).toBe('Europe/Bucharest');
+    expect(read(week, [], 'Minta bolt')?.time_zone).toBe('Europe/Budapest');
+    // A day whose hours can't be read, or told twice, is not told; the others stay.
+    expect(read([['Pondělí', 'zavřeno'], ['Úterý', '08:30'], ['Středa', '17:00-08:30'], ['Čtvrtek', '08:30-12:00-17:00'], ['Pátek', '08:30-17:00'], ['Pátek', '09:00-17:00'],
+      ['Sobota', '09:00-12:00']])?.week).toEqual([null, null, null, null, null, [['09:00', '12:00']], null]);
+    expect(read([])).toBeUndefined();
+    expect(read([['Neděle', '']])).toBeUndefined();
+    expect(read(week, [['2026-11-10 15:44:56', '05-Doručený']])).toBeUndefined();
   });
 
   it("reads the search form as a number it does not know, and another page as no answer", () => {

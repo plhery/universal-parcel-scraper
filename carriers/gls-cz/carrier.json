@@ -37,7 +37,8 @@
     "eta_window",
     "pickup_point",
     "weight",
-    "provider_code"
+    "provider_code",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://gls-group.com/CZ/cs/sledovani-zasilek/?match={trackingNumber}",
@@ -51,7 +52,8 @@
       "eta",
       "pickup_point",
       "pickup_point_address",
-      "weight"
+      "weight",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -61,7 +63,8 @@
       "eta_window",
       "pickup_point",
       "pickup_point_address",
-      "weight"
+      "weight",
+      "opening_hours"
     ],
     "discarded": [
       "customer_reference",

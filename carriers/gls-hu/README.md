@@ -29,7 +29,9 @@ Hungary, through the group's tracking service under Hungary's own path.
   the window of the round (`04`), as the expected delivery while that round is the newest scan
   and on the clock of the country the parcel reached, and the locker or ParcelShop the parcel
   was left at, with its address and place on the map. Such a scan is placed in the point's town:
-  the depot beside it is the one that serves the point. The column also holds the sender's MyGLS
+  the depot beside it is the one that serves the point. The point's week is its opening hours while
+  the parcel waits: rows of a weekday, in the network's language and in no fixed order, and its
+  hours. A row left blank does not say the point is closed, so that day stays unknown. The column also holds the sender's MyGLS
   account and hub lanes, which are left out.
 - A locker drop (`97`) before GLS moved the parcel is the sender handing it over, read as the
   acceptance; after, it is GLS's locker for the recipient, ready for pickup, as is the driver's

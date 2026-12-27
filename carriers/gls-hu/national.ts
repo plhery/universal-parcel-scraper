@@ -100,7 +100,7 @@ export class GLSNationalTracker {
     } catch (error) {
       if (context.signal?.aborted) throw error;
     }
-    return withGLSOnlineScans(summary, online);
+    return withGLSOnlineScans(summary, online, new Date((this.options.now ?? Date.now)()));
   }
 
   /**
