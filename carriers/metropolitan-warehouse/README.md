@@ -17,6 +17,8 @@ through the requests the tracker on gomwd.com makes.
 - Only the check's `Tracking id does not exist.` is a missing order; any other refusal is
   inconclusive. The link answers for any number and the order's page fails with HTTP 500 for a
   number the tracker does not hold, so the check comes first.
+- For some orders the check knows the number and the page says only that the tracking information is no
+  longer available: inconclusive with the reason `tracking_withheld`, never not found.
 - The tracker page asks for a captcha in the browser before it checks the number. The check
   itself carries no captcha answer.
 - The order's page must show the whole number asked. A firewall page in place of a reply, even

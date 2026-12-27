@@ -207,13 +207,17 @@ const ONE_STEP_MS = 5_000;
 // The labels of central Europe's summer and winter offsets.
 const SUMMER_LABEL = /^(?:GMT|UTC)\s*\+0?2(?::?00)?$/i;
 const WINTER_LABEL = /^(?:GMT|UTC)\s*\+0?1(?::?00)?$/i;
+// A label of the Americas' offsets.
+const AMERICAN_LABEL = /^(?:GMT|UTC)\s*-\d/i;
 
 /**
  * Cainiao can file one step of the delivering carrier under two actions, the same second or seconds
  * apart, and label the clock of one of them Beijing's: into Spain, an arrival at the sorting centre
  * "GMT+8" and the acceptance "GMT+1", both at one second. Such a scan takes the other's label, seven
  * hours later than its own. Into Switzerland, customs' scans keep summer's "GMT+2" in winter beside the
- * delivering carrier's "GMT+1" of the same second, and take that.
+ * delivering carrier's "GMT+1" of the same second, and take that. Into Canada, the flight out of China
+ * came labelled "GMT-5", read so half a day after the read that returned it: it leaves the airport it was
+ * handed to the airline at, so it takes that scan's "GMT+8", unless the parcel landed in between.
  */
 function onSharedClock(scan: JsonObject, scans: readonly JsonObject[]): JsonObject {
   const code = cainiaoActionCode(scan.actionCode);
@@ -223,6 +227,13 @@ function onSharedClock(scan: JsonObject, scans: readonly JsonObject[]): JsonObje
     const twin = scans.find((other) => cainiaoActionCode(other.actionCode).startsWith('GTMS_')
       && WINTER_LABEL.test(text(other.timeZone).trim()) && wallClock(text(other.timeStr).trim()) === clock);
     return twin ? { ...scan, timeZone: twin.timeZone } : scan;
+  }
+  if (code === 'LH_DEPART' && AMERICAN_LABEL.test(label)) {
+    const before = scans.map((other) => ({ other, code: cainiaoActionCode(other.actionCode), at: wallClock(text(other.timeStr).trim()) }))
+      .filter((step) => (step.code === 'LH_HO_AIRLINE' || step.code === 'LH_ARRIVE') && step.at <= clock)
+      .reduce<{ other: JsonObject; code: string; at: number } | null>((last, step) => (last && last.at >= step.at ? last : step), null);
+    return before?.code === 'LH_HO_AIRLINE' && BEIJING_LABEL.test(text(before.other.timeZone).trim())
+      ? { ...scan, timeZone: before.other.timeZone } : scan;
   }
   if (!code.startsWith('GTMS_') || !BEIJING_LABEL.test(label)) return scan;
   const labels = new Set(scans.filter((other) => Math.abs(wallClock(text(other.timeStr).trim()) - clock) <= ONE_STEP_MS)

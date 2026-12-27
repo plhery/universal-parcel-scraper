@@ -718,6 +718,25 @@ describe('Cainiao projection', () => {
     expect(read.last_update).toBe('2026-12-10T15:12:00+01:00');
   });
 
+  it("reads the flight out of China labelled with an American offset on the clock of its handover to the airline", () => {
+    const scan = (actionCode: string, timeStr: string, timeZone: string) => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc: 'Example step' });
+    const departed = scan('LH_DEPART', '2026-06-12 19:40:00', 'GMT-5');
+    const handed = scan('LH_HO_AIRLINE', '2026-06-12 14:25:00', 'GMT+8');
+    const read = (...detailList: ReturnType<typeof scan>[]) => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001',
+      latestTrace: detailList[0], detailList }] }, 'LP00000000000001');
+    const out = read(departed, handed, scan('LH_HO_IN_SUCCESS', '2026-06-11 01:20:30', 'GMT+8'));
+    expect(out.events?.map((event) => event.time)).toEqual(['2026-06-12T19:40:00+08:00', '2026-06-12T14:25:00+08:00', '2026-06-11T01:20:30+08:00']);
+    expect(out.last_update).toBe('2026-06-12T19:40:00+08:00');
+    // The arrival keeps its own label, and so does a flight on from where the parcel landed, or one without a handover in China.
+    const landed = scan('LH_ARRIVE', '2026-06-12 18:30:00', 'GMT-5');
+    expect(read(scan('LH_ARRIVE', '2026-06-13 02:10:00', 'GMT-5'), departed, handed).events?.map((event) => event.time?.slice(-6))).toEqual(['-05:00', '+08:00', '+08:00']);
+    expect(read(departed, landed, handed).events?.[0]?.time).toBe('2026-06-12T19:40:00-05:00');
+    expect(read(departed, { ...handed, timeZone: 'GMT-5' }).events?.[0]?.time).toBe('2026-06-12T19:40:00-05:00');
+    expect(read(departed).events?.[0]?.time).toBe('2026-06-12T19:40:00-05:00');
+    // Europe's label stands: nothing shows it wrong.
+    expect(read({ ...departed, timeZone: 'GMT+1' }, handed).events?.[0]?.time).toBe('2026-06-12T19:40:00+01:00');
+  });
+
   it("reads the import clearance start Cainiao copies from Correios' receipt, at the same second as the acceptance, as no step", () => {
     const scan = (actionCode: string, timeStr: string, standerdDesc: string) => ({ actionCode, timeStr, timeZone: 'GMT+8', desc: '', standerdDesc });
     const started = scan('CC_IM_START', '2026-06-12 11:25:17', 'Import customs clearance started');

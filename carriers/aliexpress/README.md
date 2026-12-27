@@ -175,6 +175,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   `GMT+1` of the same second. The scan labelled `GMT+8` takes the other's label.
 - Into Switzerland, customs' scans can keep summer's `GMT+2` in winter, each at the very second of a scan of the
   delivering carrier labelled `GMT+1`: they take that label.
+- Into Canada, the flight out of China (`LH_DEPART`) can be labelled `GMT-5` though its digits are China's: read as
+  labelled, it came half a day after the read that returned it. A departure with a label of the Americas takes the
+  `GMT+8` of its handover to the airline (`LH_HO_AIRLINE`), unless the parcel landed in between.
 - Cainiao's own notices (`LAST_MILE_ASN_NOTIFY`) carry no `timeZone`. Their epoch
   keeps milliseconds that `timeStr` cannot hold, so the epoch is the recorded instant and `timeStr`
   its Beijing rendering: such a scan is read at `+08:00`. Any other scan without `timeZone` keeps its

@@ -23,6 +23,8 @@ const UNKNOWN_MESSAGE = 'Tracking id does not exist.';
 const DETAILS_PATH = /^\/Client\/GetWixOrderTrackingDetails\?eqs=[A-Za-z0-9%._~-]{8,512}$/;
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|requested URL was rejected|Incapsula incident|_Incapsula_Resource|captcha/i;
+// The page in place of an order's whose tracking is over: "The tracking information for this shipment is no longer available."
+const WITHDRAWN = /tracking information for this shipment is no longer available/i;
 // "10/14/2026 02:21 AM"
 const CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}) ([AP]M)$/;
 // The hub's name the tracker leaves out of its wording: "Furniture Received by Metro-<Warehouse>-Hub".
@@ -196,6 +198,9 @@ export function parseMetropolitanWarehouse(html: string, raw: string): CarrierRe
   const history = scriptArray(html, 'historyTrans');
   if (history === null) {
     if (blocked(html)) throw new ChallengeError(PROVIDER, 'Metropolitan Warehouse answered with a browser check');
+    if (WITHDRAWN.test(clean(load(html)('body').text(), 4_000))) {
+      throw new IndeterminateError(PROVIDER, 'Metropolitan Warehouse no longer shows tracking for this order', { reason: 'tracking_withheld' });
+    }
     throw new SchemaError(PROVIDER, 'Metropolitan Warehouse returned an order page without its history');
   }
   const shown = /\bvar\s+TrackingId\s*=\s*'([^'\\]{0,64})'/.exec(html)?.[1];

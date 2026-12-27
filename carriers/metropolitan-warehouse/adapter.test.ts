@@ -173,6 +173,14 @@ describe('Metropolitan Warehouse HTTP adapter', () => {
       .rejects.toMatchObject({ kind: 'indeterminate', name: 'NoHistoryError' });
   });
 
+  it('reads a known order whose tracking the page says is over as withheld, not as a changed page', async () => {
+    const over = '<div class="container">\n<h4>The tracking information for this\n shipment is no longer available. If you require any information, please email us at <a>sample@example.com</a>.</h4></div>';
+    await expect(carrier(replies(json(read('known.json')), html(PATH), html(over))).track({ number: IN_TRANSIT }))
+      .rejects.toMatchObject({ kind: 'indeterminate', reason: 'tracking_withheld' });
+    await expect(carrier(replies(json(read('known.json')), html(PATH), html('<div>Tracking</div>'))).track({ number: IN_TRANSIT }))
+      .rejects.toMatchObject({ kind: 'schema' });
+  });
+
   it('counts the page only when it shows the whole number asked', () => {
     expect(() => parseMetropolitanWarehouse(page('in-transit'), DELIVERED))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Metropolitan Warehouse answered for another order' }));
