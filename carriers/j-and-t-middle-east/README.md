@@ -77,7 +77,8 @@ lookup its tracking page makes.
 
 ## Limitations
 
-- No estimate but the slot a failed delivery is put off to. The scans' `weight` is always empty.
+- No estimate but the slot a failed delivery is put off to. Few scans fill `weight`, whose unit neither the reply nor
+  the page tells, so it is not read.
 - A scan in the UAE has its instant at `+03:00`, not at the UAE's own `+04:00`.
 - A label neither the map nor the wording rules know has no stage.
 - While J&T's captcha switch is on, every lookup is a challenge.
