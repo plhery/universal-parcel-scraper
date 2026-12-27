@@ -118,7 +118,7 @@ describe('Aramex Australia tracking adapter', () => {
     expect(result.events!.slice(0, 3).map((event) => event.stage)).toEqual(['registered', 'registered', 'delivered']);
   });
 
-  it('names the collection point while the parcel waits there, and keeps the reason of a missed delivery', () => {
+  it('names the collection point while the parcel waits there, and keeps the reason of a missed delivery and of a stop', () => {
     const waiting = edited('in-transit', (result) => {
       result.Scans.pop();
       Object.assign(result.Scans.at(-1), { Status: 'CCP', Description: 'Ready for collection', StatusDescription: 'Your parcel is waiting at a collection point.' });
@@ -133,6 +133,10 @@ describe('Aramex Australia tracking adapter', () => {
       Object.assign(result.Scans.at(-1), { Status: 'CCL', Description: 'Calling card left', StatusDescription: 'No one was home.', Type: 'T' });
     });
     expect(parseAramexAu(missed, DELIVERED).events![0]).toMatchObject({ stage: 'failed_attempt', original_description: 'Calling card left: No one was home.' });
+    const stopped = edited('delivered', (result) => {
+      Object.assign(result.Scans.at(-1), { Status: 'U14', Description: 'More information required', StatusDescription: 'We need more information.', Type: 'T' });
+    });
+    expect(parseAramexAu(stopped, DELIVERED).events![0]).toMatchObject({ stage: 'exception', original_description: 'More information required: We need more information.' });
   });
 
   it('reads a parcel the courier has not collected as registered, without a place, service or estimate', () => {

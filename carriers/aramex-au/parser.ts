@@ -109,8 +109,8 @@ function placeOf(row: Record<string, unknown>, code: string, heading: string, ne
   return /\d/.test(name) ? '' : name;
 }
 
-// The scans whose longer explanation says how a delivery ended.
-const EXPLAINED: ReadonlySet<Stage> = new Set(['delivered', 'failed_attempt', 'ready_for_pickup']);
+// The scans whose longer explanation says how a delivery ended, or what holds the parcel.
+const EXPLAINED: ReadonlySet<Stage> = new Set(['delivered', 'failed_attempt', 'ready_for_pickup', 'exception']);
 
 /** The note a scan carries with the recipient's address: where the parcel was left or shall be, "Leave in the safe place". */
 function noteOf(row: Record<string, unknown>): string {
