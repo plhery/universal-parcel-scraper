@@ -35,6 +35,8 @@ and UK Mail, through its tracking page. German DHL Paket is
   back to the sender, so that headline makes it returned
   and is the parcel's latest text.
 - The network runs in one time zone, so the clocks are read as British time.
+- The day the page says the shipment is due is the expected day, also once it has passed, until a visit
+  fails, the shipment waits at a ServicePoint or a problem comes.
 - Under the headline of a delivered shipment the page names who signed for it, which
   becomes `signed_by`, or the safe place it was left in, which becomes `delivery_note`.
   "Delivered" in the signer's place names nobody. The sender's reference is not kept.

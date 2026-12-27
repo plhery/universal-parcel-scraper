@@ -1,6 +1,7 @@
 import { load } from '../../core/transport/html.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayStands } from '../../core/result/window.js';
 import type { Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -17,6 +18,8 @@ const SIGNED = /^Signed for by (.{1,120}?) on (?:[A-Z][a-z]+ )?\d{1,2}(?:st|nd|r
 const NO_SIGNER = /^delivered$/i;
 // "Left in a safe place: By The Example Gate", in the signer's place under the headline.
 const LEFT = /^Left in a safe place: \S.{0,150}$/i;
+// The scans after which a day that has passed no longer stands: a failed visit, a wait at a ServicePoint, a problem.
+const ENDS: ReadonlySet<string | undefined> = new Set(['failed_attempt', 'ready_for_pickup', 'exception']);
 const NOT_FOUND = 'We are unable to find a match for the shipment number you have entered.';
 
 /** A fourteen-digit shipment number, or the nine-digit return number that starts with 9. */
@@ -104,7 +107,8 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
   const returned = /\bhas now been returned to the sender\b/i.test(headline);
   const stage = returned ? 'returned' : latest.stage;
   const secondary = clean($(`${PANEL}LO_02_pnlSecondaryDesc`).text(), 200);
-  const due = /^Your shipment is due to be delivered (?:to your ServicePoint )?on (.+)$/.exec(secondary)?.[1];
+  // "Your shipment 1… (1 parcel expected) is due …", when it goes to a ServicePoint.
+  const due = /^Your shipment (?:\d{9,14} (?:\(\d+ parcels? expected\) )?)?is due to be delivered (?:to your ServicePoint )?on (.+)$/.exec(secondary)?.[1];
   const signer = stage === 'delivered' ? SIGNED.exec(secondary)?.[1]?.trim() ?? '' : '';
   const left = stage === 'delivered' && LEFT.test(secondary) ? secondary : '';
   const planned = due ? day(due) : undefined;
@@ -113,8 +117,8 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: (returned && sentence(headline, number)) || (latest.description ?? null),
     last_update: latest.time ?? null,
-    // The page keeps a planned day after it has passed, and for a returning shipment.
-    expected_delivery: planned && stage !== 'delivered' && stage !== 'returned' && (!latest.time || planned >= latest.time.slice(0, 10)) ? planned : null,
+    // The page can keep a planned day once it has passed: the shipment is late.
+    expected_delivery: planned && stage !== 'delivered' && stage !== 'returned' && dayStands(planned, events, ({ time }) => time, (event) => ENDS.has(event.stage)) ? planned : null,
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(signer && !NO_SIGNER.test(signer) ? { signed_by: signer } : {}),
     ...(left ? { delivery_note: left } : {}),

@@ -6,6 +6,7 @@ import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { load } from '../../core/transport/html.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { viewerText } from '../../testing/viewerText.js';
 import { DhlEcommerceUkTracker, adapter } from './adapter.js';
@@ -37,9 +38,19 @@ describe('DHL eCommerce UK parser', () => {
     expect(result.delivered_at).toBeUndefined();
   });
 
-  it('drops a planned day that has passed', () => {
-    const page = fixture('in-transit').replace('due to be delivered on Friday 03rd April 2026', 'due to be delivered on Thursday 02nd April 2026');
-    expect(parseDhlEcommerceUk(page, NUMBER).expected_delivery).toBeNull();
+  it('keeps a planned day that has passed until a visit fails or a problem comes', () => {
+    const late = fixture('in-transit').replace('due to be delivered on Friday 03rd April 2026', 'due to be delivered on Thursday 02nd April 2026');
+    expect(parseDhlEcommerceUk(late, NUMBER).expected_delivery).toBe('2026-04-02');
+    const pointed = late.replace('Your shipment is due to be delivered on', `Your shipment ${NUMBER} (1 parcel expected) is due to be delivered to your ServicePoint on`);
+    expect(parseDhlEcommerceUk(pointed, NUMBER).expected_delivery).toBe('2026-04-02');
+    const $ = load(late);
+    const row = $('tr').filter((_, node) => /^\d/.test($(node).children('td').first().text().trim())).first();
+    for (const [text, stage] of [['Delivery Attempted', 'failed_attempt'],
+      ["We're sorry but your shipment was refused on delivery. Please contact your sender for further information", 'exception']] as const) {
+      const scan = row.clone(); scan.children('td').eq(2).text(text); row.before(scan);
+      expect(parseDhlEcommerceUk($.html(), NUMBER), text).toMatchObject({ current_stage: stage, expected_delivery: null });
+      scan.remove();
+    }
   });
 
   it('follows the newest row when a depot scan comes after a delivery scan', () => {
