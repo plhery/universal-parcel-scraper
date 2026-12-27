@@ -4,8 +4,10 @@ import { ChallengeError, IndeterminateError, SchemaError, TransportError } from 
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
+import { ANDREANI_BRANCHES, ANDREANI_BRANCHES_MAX_BYTES, andreaniBranch, readAndreaniBranches, type AndreaniBranch } from './branches.js';
 import { ANDREANI_MAX_BYTES, normalizeAndreaniNumber, parseAndreani, PROVIDER } from './parser.js';
 
 /** The lookup the tracking page on andreani.com makes for one number. */
@@ -43,11 +45,37 @@ function json(body: string): unknown {
 
 /** Andreani answers in about a second, but a lookup it has not served lately can take six. */
 const FIRST_TRY_MS = 9_000;
+const BUDGET_MS = 15_000;
 
 export class AndreaniTracker {
+  private readonly branches = new PointDirectory(async ({ signal, timeoutMs }) => {
+    const { bytes } = await fetchBounded(ANDREANI_BRANCHES, { signal,
+      headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } },
+    { provider: PROVIDER, timeoutMs, maxBytes: ANDREANI_BRANCHES_MAX_BYTES, fetcher: this.options.fetcher });
+    const branches = readAndreaniBranches(parseJsonBytes(bytes, PROVIDER));
+    if (!branches.size) throw new SchemaError(PROVIDER, 'Andreani listed no branch');
+    return branches;
+  });
+
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
+  /** The parcel, with the address and hours of the branch it waits at, which its scan only names. */
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const budgetMs = context.budgetMs ?? BUDGET_MS;
+    const startedAt = performance.now();
+    const result = await this.history(raw, { ...context, budgetMs });
+    let branch: AndreaniBranch | null = null;
+    const placed = await withPointAddress(result, { leftMs: budgetMs - (performance.now() - startedAt), signal: context.signal }, async (point, request) => {
+      const branches = await this.branches.read(request);
+      branch = branches ? andreaniBranch(branches, point) : null;
+      return branch && `${point}\n${branch.address}`;
+    });
+    const hours = (branch as AndreaniBranch | null)?.hours;
+    return hours ? { ...placed, pickup_hours: hours } : placed;
+  }
+
+  /** The parcel's own answer, without the list of branches. */
+  async history(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeAndreaniNumber(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const url = `${ANDREANI_API}?${new URLSearchParams({ payload: andreaniPayload(number) })}`;
@@ -67,7 +95,7 @@ export class AndreaniTracker {
     // A request that fails to reach Andreani, or hangs, gets one more try in
     // the rest of the budget. The first waits for half of it, and at least for
     // FIRST_TRY_MS. An HTTP status, a rate limit included, is never sent again.
-    return runSteps({ carrier: 'andreani', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    return runSteps({ carrier: 'andreani', budgetMs: context.budgetMs ?? BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, Math.min(remainingMs, Math.max(firstAttemptMs(remainingMs), FIRST_TRY_MS))) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
@@ -80,7 +108,7 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'andreani', recordsSteps: true, steps: ['direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.history(number, context),
       () => accepted(() => normalizeAndreaniNumber(number))),
   };
 };

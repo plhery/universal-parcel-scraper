@@ -37,13 +37,17 @@ lookup its tracking page makes.
   the newest scan does.
 - The scan's branch is its location.
 - The line of a parcel held at a branch names it and the last day to collect: `pickup_point` and,
-  while the parcel waits, `pickup_deadline`.
+  while the parcel waits, `pickup_deadline`. Its address and `pickup_hours` come from Andreani's public
+  list of branches (`https://apis.andreani.com/v2/sucursales`), read for a waiting parcel only and kept a
+  day. The list repeats most branches for Andreani's other systems with test hours, so only its `B2C`
+  rows open to the public count, by a name one row has. The shops that hand out parcels for Andreani
+  (`Punto Andreani Hop`) aren't in it.
 - A line keeps the names and phone numbers it gives; identity-card numbers are stripped. The
   delivery address the reply gives for the round (`domicilioDestino`) is `receiver_address`, and its
   driver `courier_name`.
 - `fechaEstimadaDeEntrega` is a sentence. While the parcel is on its way it can promise a last day
   without a year ("Lo recibirás, a más tardar, el 28/12"), the expected delivery: the year is the one
-  nearest the newest scan. A round that says it comes today ("Hoy te visitaremos") gives its own day
+  nearest the newest scan. A late parcel keeps its day, but not that of a missed visit or of the wait at a branch, and once a branch gave the parcel up only a later one. A round that says it comes today ("Hoy te visitaremos") gives its own day
   instead. Once delivered the sentence tells the delivery's clock.
 - The sender is the shop the reply names, and the service the one of the shop's contract. The rest of
   the merchant's account, the driver's identity number, the coordinates, the help texts and the remarks
@@ -55,6 +59,8 @@ lookup its tracking page makes.
 
 - Only the history the page shows to a visitor who is not logged in.
 - No weight or scan code.
+- After a missed visit `procesoActual.observaciones` can hold a text. It isn't read, as nothing shows whether it
+  speaks of that parcel or stands there for everyone.
 - `www.andreani.com` blocks some networks outright, while the tracking service behind it still
   answers them.
 

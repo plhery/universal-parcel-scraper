@@ -5,6 +5,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { unreadEstimates } from '../../core/result/unread.js';
+import { dayStands } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -64,10 +65,19 @@ function scanTime(value: unknown): string {
   return firstOccurrence(DateTime.fromISO(wall, { zone: ZONE })).toISO({ suppressMilliseconds: true })!;
 }
 
-/** The day to expect: the last one the sentence promises, or the round's own once the newest scan says it is today's. */
-function expectedDay(sentence: unknown, newest: CarrierEvent, stage: Stage): string | null {
+/** A missed visit, the wait at a branch, or the end of a parcel that was not delivered. */
+const ENDS: ReadonlySet<string | undefined> = new Set<string | undefined>(['failed_attempt', 'ready_for_pickup', 'exception'] satisfies Stage[]);
+
+/**
+ * The day to expect: the last one the sentence promises, also once it has passed without a visit, or the round's own once
+ * the newest scan says it is today's. The day of a missed visit, or of the wait at a branch, is over.
+ */
+function expectedDay(sentence: unknown, events: readonly CarrierEvent[], stage: Stage | undefined): string | null {
+  const newest = events[0]!;
+  if (!stage || !(ON_ITS_WAY.has(stage) || stage === 'failed_attempt')) return null;
   const promised = promisedDay(sentence, newest.time!);
-  return promised && stage === 'out_for_delivery' && ROUND_TODAY.test(newest.description!) ? newest.time!.slice(0, 10) : promised;
+  if (promised && stage === 'out_for_delivery' && ROUND_TODAY.test(newest.description!)) return newest.time!.slice(0, 10);
+  return promised && dayStands(promised, events, ({ time }) => time, (event) => ENDS.has(event.stage)) ? promised : null;
 }
 
 /** A required text field; anything but a non-empty string is a changed reply. */
@@ -95,7 +105,7 @@ function heldAt(events: readonly CarrierEvent[], stage: string | undefined): Pic
   return held ? { pickup_point: `Sucursal ${held[1]!}`, ...collectByDay(stage, held[2]) } : {};
 }
 
-/** The last day the reply's sentence promises, which names no year: the one nearest the newest scan, unless it has passed by then. */
+/** The last day the reply's sentence promises, which names no year: the one nearest the newest scan. */
 function promisedDay(sentence: unknown, newest: string): string | null {
   const [, day, month] = (typeof sentence === 'string' && PROMISED.exec(andreaniWording(sentence))) || [];
   if (!day || !month) return null;
@@ -104,7 +114,7 @@ function promisedDay(sentence: unknown, newest: string): string | null {
     .map((date) => ({ date, away: DateTime.fromISO(date, { zone: 'UTC' }).diff(DateTime.fromISO(scanned, { zone: 'UTC' }), 'days').days }))
     .filter(({ away }) => Number.isFinite(away))
     .sort((a, b) => Math.abs(a.away) - Math.abs(b.away))[0];
-  return nearest && nearest.away >= 0 ? nearest.date : null;
+  return nearest?.date ?? null;
 }
 
 interface Scan {
@@ -188,7 +198,7 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    expected_delivery: stage && ON_ITS_WAY.has(stage) ? expectedDay(payload.fechaEstimadaDeEntrega, newest, stage) : null,
+    expected_delivery: expectedDay(payload.fechaEstimadaDeEntrega, events, stage),
     ...(delivery ? { delivered_at: delivery.time! } : {}),
     ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),

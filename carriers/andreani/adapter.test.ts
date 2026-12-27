@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ANDREANI_API, andreaniPayload, AndreaniTracker } from './adapter.js';
+import { ANDREANI_BRANCHES, andreaniBranch, readAndreaniBranches } from './branches.js';
 import { andreaniWording, normalizeAndreaniNumber, parseAndreani } from './parser.js';
 import { andreaniLineStage, andreaniMilestoneStage, andreaniStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -125,14 +126,77 @@ describe('Andreani HTTP adapter', () => {
     expect(promised('Lo recibirás, a más tardar, el <b>21/4</b>')).toBe('2026-04-21');
     expect(promised('Lo recibirás entre el 26/04 y el 28/04')).toBe('2026-04-28');
     expect(promised('Lo recibirás entre el domingo 26/04 y el martes 28/04')).toBe('2026-04-28');
-    // A day that has passed by the newest scan, an invalid one, and the delivery's own sentence promise nothing.
-    for (const sentence of ['Lo recibirás, a más tardar, el 20/04', 'Lo recibirás, a más tardar, el 31/04',
+    // A late parcel keeps the day it was promised for.
+    expect(promised('Lo recibirás, a más tardar, el 20/04')).toBe('2026-04-20');
+    // An invalid day and the delivery's own sentence promise nothing.
+    for (const sentence of ['Lo recibirás, a más tardar, el 31/04',
       'Tu envío fue entregado el <b>jueves 12 de marzo a las 11:45hs</b>']) expect(promised(sentence), sentence).toBeNull();
     const held = changed('in-transit', (body) => {
       Object.assign(body, { fechaEstimadaDeEntrega: 'Lo recibirás, a más tardar, el 28/04' });
       body.timelines[1]!.traducciones[0]!.traduccion = 'No logramos realizar la entrega de tu envío. Motivo: Sin Retiro De Custodia -.';
     });
     expect(parseAndreani(held, IN_TRANSIT).expected_delivery).toBeNull();
+    // After a missed visit the sentence still promises a later day; the day of that visit and those before it are over.
+    const missed = (day: string) => parseAndreani(changed('in-transit', (body) => {
+      Object.assign(body, { fechaEstimadaDeEntrega: `Lo recibirás, a más tardar, el ${day}` });
+      body.timelines[1]!.traducciones[0]!.traduccion = 'Te visitamos y no logramos realizar la entrega. Motivo: Ausente.';
+    }), IN_TRANSIT);
+    expect(missed('28/04')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-04-28' });
+    for (const day of ['21/04', '20/04']) expect(missed(day).expected_delivery, day).toBeNull();
+    // It stays over once the parcel moves again, as does the day of one a branch gave up on.
+    const moved = (day: string, before: string, next = 'Tu envío está en camino.') => parseAndreani(changed('in-transit', (body) => {
+      Object.assign(body, { fechaEstimadaDeEntrega: `Lo recibirás, a más tardar, el ${day}` });
+      const [scan] = body.timelines[1]!.traducciones;
+      body.timelines[1]!.traducciones = [{ ...scan!, traduccion: before }, { ...scan!, traduccion: next, fechaEvento: '2026-04-22T09:00:00' }] as never;
+    }), IN_TRANSIT);
+    for (const before of ['Te visitamos y no logramos realizar la entrega. Motivo: Ausente.', 'No logramos realizar la entrega de tu envío. Motivo: Sin Retiro De Custodia -.']) {
+      expect(moved('21/04', before)).toMatchObject({ current_stage: 'in_transit', last_update: '2026-04-22T09:00:00-03:00', expected_delivery: null });
+      expect(moved('24/04', before).expected_delivery, before).toBe('2026-04-24');
+      // The next round still says it comes today.
+      expect(moved('21/04', before, 'Hoy te visitaremos para entregarte tu envío.').expected_delivery, before).toBe('2026-04-22');
+    }
+    expect(moved('21/04', 'Tu envío está en camino.').expected_delivery).toBe('2026-04-21');
+  });
+
+  it('gives the address and hours of the branch a parcel waits at from Andreani’s list, asked for a waiting parcel alone', async () => {
+    const branch = (descripcion: string, horarioDeAtencion: unknown, more: Row = {}) => ({ descripcion, horarioDeAtencion, canal: 'B2C',
+      direccion: { calle: 'Calle 1', numero: '123', localidad: 'Ciudad Destino', codigoPostal: '1000' }, datosAdicionales: { seHaceAtencionAlCliente: true }, ...more });
+    const list: unknown[] = [null, branch('DESTINO  (CALLE 1)', 'Lunes a viernes de 08:30 a 17:00 – Sábados de 09:30 a 12:00Hs'),
+      // The same branch under another system's number.
+      branch('DESTINO (CALLE 1)', 'Sábados de 11:11hs a 11:11hs;', { canal: 'DMS' })];
+    const waiting = changed('in-transit', (body) => {
+      body.timelines[1]!.traducciones[0]!.traduccion = 'Ya podés retirar tu envío en sucursal <b>Destino (calle 1)</b>. Tenés tiempo hasta el 05/05/2026.';
+    });
+    const serving = (answer: () => Response, body: unknown = waiting) => vi.fn<typeof fetch>().mockImplementation(async (url) => String(url) === ANDREANI_BRANCHES ? answer() : reply(body));
+    const fetcher = serving(() => reply(list)), andreani = carrier(fetcher);
+    const weekday = [['08:30', '17:00']];
+    await expect(andreani.track({ number: IN_TRANSIT })).resolves.toMatchObject({ pickup_point: 'Sucursal Destino (calle 1)\nCalle 1 123\n1000 Ciudad Destino',
+      pickup_deadline: '2026-05-05', pickup_hours: { time_zone: 'America/Argentina/Buenos_Aires', week: [weekday, weekday, weekday, weekday, weekday, [['09:30', '12:00']], null] } });
+    // The list serves the lookups after it, and recognition does without.
+    await andreani.track({ number: IN_TRANSIT });
+    await andreani.recognize!(IN_TRANSIT);
+    expect(fetcher.mock.calls.filter(([url]) => String(url) === ANDREANI_BRANCHES)).toHaveLength(1);
+    // A list that fails, or doesn't know the branch, leaves the history as it is.
+    for (const answer of [() => reply('down', 503), () => reply([branch('OTRA', '')]), () => reply({})]) {
+      const result = await carrier(serving(answer)).track({ number: IN_TRANSIT });
+      expect(result).toMatchObject({ pickup_point: 'Sucursal Destino (calle 1)', events: expect.arrayContaining([expect.anything()]) });
+      expect(result).not.toHaveProperty('pickup_hours');
+    }
+    const moving = serving(() => reply(list), fixture('in-transit'));
+    await carrier(moving).track({ number: IN_TRANSIT });
+    expect(moving).toHaveBeenCalledTimes(1);
+
+    const read = (rows: unknown) => andreaniBranch(readAndreaniBranches(rows), 'Sucursal Destino (Calle 1)');
+    const week = (line: unknown) => read([branch('Destino (calle 1)', line)])?.hours?.week;
+    expect(week('Lunes a Viernes 09:30 a 13:00 y 17:00 a 21:00')).toEqual([...Array(5).fill([['09:30', '13:00'], ['17:00', '21:00']]), null, null]);
+    expect(week('Lunes a Viernes de 9 a 17hs y Sabados de 9 a 12hs')).toEqual([...Array(5).fill([['09:00', '17:00']]), [['09:00', '12:00']], null]);
+    // Half a line, no opening and another type tell no hours; the address stands.
+    for (const line of ['', null, 9, ['9 a 17'], '9 a 17', 'Lunes a viernes de 09:00 a 17:00 (Admin)', 'Lunes a viernes de 11:11 a 11:11']) expect(week(line), String(line)).toBeUndefined();
+    expect(read([branch('Destino (calle 1)', 7, { direccion: { calle: 'Ruta 1', numero: '0', localidad: 'Ciudad Destino', codigoPostal: 1000 } })]))
+      .toEqual({ address: 'Ruta 1\nCiudad Destino', hours: null });
+    // Two branches of one name, one closed to the public and one without an address are none.
+    for (const rows of [[branch('Destino (calle 1)', ''), branch('Destino (calle 1)', '')], [branch('Destino (calle 1)', '', { datosAdicionales: { seHaceAtencionAlCliente: false } })],
+      [branch('Destino (calle 1)', '', { direccion: null })], [branch('Destino (calle 1)', '', { datosAdicionales: null })], 'list']) expect(read(rows)).toBeNull();
   });
 
   it('reads an uncollected parcel as an exception, and a line the map does not know as its milestone', () => {
