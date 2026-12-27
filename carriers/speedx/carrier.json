@@ -28,7 +28,9 @@
     "destination_country",
     "receiver_address",
     "sender_name",
-    "delivery_note"
+    "delivery_note",
+    "pickup_point",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://tracking.speedx.io/{trackingNumber}",
@@ -56,6 +58,7 @@
       "provider_code",
       "recipient_address",
       "pickup_point",
+      "opening_hours",
       "sender_name",
       "delivery_comments",
       "delivery_note"

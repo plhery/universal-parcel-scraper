@@ -10,6 +10,7 @@ import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { SpeedxTracker, adapter } from './adapter.js';
 import { normalizeSpeedxNumber, parseSpeedx } from './parser.js';
+import { shopHours } from './shop.js';
 import { speedxRelayedStage, speedxStatus } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -485,6 +486,54 @@ describe('SpeedX adapter', () => {
     for (const page of [at('57701', { latitude: null, longitude: null }), at('57701', { latitude: '0.000000', longitude: '0.000000' }), DELIVERED]) {
       expect((await track(page, () => map())).asked).toEqual([]);
     }
+  });
+
+  it('shows when the shop a parcel waits at is open, on the days Vinted Go\'s map tells whole', async () => {
+    const now = new Date('2026-03-18T20:00:00Z');
+    const opening = (day: string, from: string, until: string, end = day) => ({ opens_at: `2026-03-${day}T${from}:00-05:00`, closes_at: `2026-03-${end}T${until}:00-05:00` });
+    const shop = (periods: unknown, more = {}) => ({ time_zone: 'America/Chicago', operational_status: { status: 'Normal' }, open_periods: periods, ...more });
+    // The hours of the weekdays from Wednesday 18 March on, and the dates told as closed.
+    const told = (periods: unknown, more = {}) => {
+      const hours = shopHours(shop(periods, more), now);
+      return hours && [Object.fromEntries((hours.week ?? []).flatMap((day, index) => (day ? [[index + 1, day]] : []))), hours.days ?? {}];
+    };
+    // The last day listed may have a second opening the list had no room for.
+    expect(shopHours(shop([opening('18', '09:00', '19:00'), opening('19', '09:00', '19:00'), opening('20', '09:00', '19:00')]), now)).toEqual({
+      time_zone: 'America/Chicago', read_at: '2026-03-18T20:00:00Z', week: [null, null, [['09:00', '19:00']], [['09:00', '19:00']], null, null, null] });
+    // A day the list passes over is closed. Today, when nothing more is listed for it, is not told: its opening may be over.
+    expect(told([opening('20', '09:00', '19:00'), opening('21', '10:00', '00:00', '22'), opening('23', '09:00', '19:00')])).toEqual([
+      { 5: [['09:00', '19:00']], 6: [['10:00', '24:00']] }, { '2026-03-19': [], '2026-03-22': [] }]);
+    // A weekday's hours hold for seven days, so those of a day further ahead are not told for the one before it.
+    expect(told([opening('18', '09:00', '19:00'), opening('26', '10:00', '14:00'), opening('27', '09:00', '19:00')])).toEqual([
+      { 3: [['09:00', '19:00']] }, Object.fromEntries([19, 20, 21, 22, 23, 24, 25].map((day) => [`2026-03-${day}`, []]))]);
+    expect(told([opening('19', '09:00', '12:00'), opening('19', '13:00', '18:00'), opening('20', '09:00', '12:00')])).toEqual([{ 4: [['09:00', '12:00'], ['13:00', '18:00']] }, {}]);
+    expect(told([opening('19', '18:00', '02:00', '20'), opening('20', '18:00', '23:00'), opening('21', '18:00', '23:00')])).toEqual([{ 5: [['18:00', '23:00']] }, {}]);
+    for (const [periods, more] of [[[]], [null], [[opening('18', '09:00', '19:00')]], [[{ opens_at: null, closes_at: null }, opening('20', '09:00', '19:00')]],
+      [[opening('19', '09:00', '19:00'), opening('20', '09:00', '19:00')], { operational_status: { status: 'Closed' } }],
+      [[opening('19', '09:00', '19:00'), opening('20', '09:00', '19:00')], { time_zone: 'Example/Zone' }]] as [unknown, object?][]) {
+      expect(told(periods, more), JSON.stringify([periods, more])).toBeNull();
+    }
+
+    // In a lookup, the parcel that waits has them and the one collected there does not.
+    const soon = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const listed = { ...shop([1, 2, 3].map((offset) => ({ opens_at: `${soon(offset)}T09:00:00-05:00`, closes_at: `${soon(offset)}T19:00:00-05:00` }))), id: 1,
+      point_type: 'parcel_shop', name: 'Example Shop', address: '1 Example Street', city: 'Example City', state: 'Example State', postal_code: '00000', lat: 12.3456782, lng: -98.7654324 };
+    const lookup = async (collected: boolean) => {
+      const page = withData((_data, events) => {
+        const last = Object.assign(events[0]!, { eventCode: '57701', category: 'LAST_MILE_PUDO', eventDescription: 'Waiting for collection from Parcelshop',
+          eventSupplementalInfo: null, latitude: '12.345678', longitude: '-98.765432' });
+        if (collected) events.unshift({ ...last, eventId: 'c0000000000000000000000000000001', eventCode: '57702', eventDescription: 'Self picked up from Parcelshop', ts: '2026-03-20T19:56:05.000Z' });
+      });
+      const fetcher = vi.fn<typeof fetch>(async (url) => rsc(String(url).startsWith('https://tracking.speedx.io/') ? page
+        : `1:"$Sreact.fragment"\n5:["$","section",null,{"children":["$","$L1f",null,${JSON.stringify({ points: [listed] })}]}]\n`));
+      return new SpeedxTracker({ fetcher }).fetch(NUMBER);
+    };
+    const waiting = await lookup(false);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: expect.stringContaining('Example Shop'), pickup_hours: { time_zone: 'America/Chicago' } });
+    expect(waiting.pickup_hours?.week).toContainEqual([['09:00', '19:00']]);
+    const collected = await lookup(true);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: expect.stringContaining('Example Shop') });
+    expect(collected).not.toHaveProperty('pickup_hours');
   });
 
   it('reports a rate limit with its Retry-After', async () => {

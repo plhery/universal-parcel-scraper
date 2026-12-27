@@ -21,6 +21,10 @@ A parcel that waits at a parcelshop, or was collected from one, costs one more a
 and address (`pickup_point`, [shop.ts](shop.ts)). SpeedX's page names neither, but the shop's own scans have its
 position, and the parcelshops are Vinted Go's, whose map gives each shop's position too: the same position is
 the same shop. The request holds the position and never the number, and the history stands without its answer.
+The map also lists the shop's next three openings, which give a waiting parcel's `pickup_hours`: a weekday's hours for
+a day it is open, since the list is the shop's ordinary week less the closures it entered and knows no other holiday,
+and a closed date for a day the list passes over. The day of the third is left out, as the list may stop before that
+day's second opening.
 
 ## Notes
 

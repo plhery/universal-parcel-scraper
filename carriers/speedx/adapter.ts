@@ -6,7 +6,7 @@ import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { flightRows, normalizeSpeedxNumber, readSpeedx } from './parser.js';
-import { shopAt, shopMapUrl, type ShopPosition } from './shop.js';
+import { shopAt, shopMapUrl, type MapShop, type ShopPosition } from './shop.js';
 
 const PAGE = 'https://tracking.speedx.io/';
 // In the US evening the page takes up to about 25 seconds to render a parcel, and about one reply in four comes without
@@ -49,19 +49,22 @@ export class SpeedxTracker {
     }
     const contentType = fetched.response.headers.get('content-type');
     const { result, shop } = readSpeedx(decodeText(fetched.bytes, 'utf-8'), contentType, number);
-    const point = shop ? await this.shop(shop, signal, deadline - performance.now()) : null;
-    return point ? { ...result, pickup_point: point } : result;
+    const listed = shop ? await this.shop(shop, signal, deadline - performance.now()) : null;
+    if (!listed) return result;
+    // The hours serve a parcel that still waits, not one already collected.
+    const hours = result.current_stage === 'ready_for_pickup' ? listed.hours : null;
+    return { ...result, pickup_point: listed.point, ...(hours ? { pickup_hours: hours } : {}) };
   }
 
   /** The parcelshop at a position, from Vinted Go's public map. The history stands without it. */
-  private async shop(position: ShopPosition, signal: AbortSignal, leftMs: number): Promise<string | null> {
+  private async shop(position: ShopPosition, signal: AbortSignal, leftMs: number): Promise<MapShop | null> {
     const timeoutMs = Math.min(SHOP_TIMEOUT_MS, Math.floor(leftMs) - SHOP_RESERVE_MS);
     if (timeoutMs < 500) return null;
     try {
       const { bytes } = await fetchBounded(shopMapUrl(position), { signal, headers: {
         RSC: '1', Accept: 'text/x-component', 'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: 'Vinted Go', timeoutMs, maxBytes: 1_000_000, fetcher: this.options.fetcher });
-      return shopAt(flightRows(decodeText(bytes, 'utf-8')).rows, position);
+      return shopAt(flightRows(decodeText(bytes, 'utf-8')).rows, position, new Date());
     } catch {
       signal.throwIfAborted();
       return null;
