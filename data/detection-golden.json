@@ -106353,13 +106353,15 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "ubi-smart-parcel"
+      "ubi-smart-parcel",
+      "chronopost"
     ],
     "preferred": [
       "ubi-smart-parcel"
     ],
     "asked": [
-      "ubi-smart-parcel"
+      "ubi-smart-parcel",
+      "chronopost"
     ]
   },
   {
@@ -114548,6 +114550,17 @@
     "confidence": "high",
     "candidates": [
       "dealfy"
+    ]
+  },
+  {
+    "input": "DM999999999999T",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chronopost"
+    ],
+    "asked": [
+      "chronopost"
     ]
   },
   {
@@ -151507,9 +151520,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "chronopost",
       "wooliiporter"
     ],
     "asked": [
+      "chronopost",
       "wooliiporter"
     ]
   },

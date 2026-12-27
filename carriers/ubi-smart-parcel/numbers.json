@@ -328,7 +328,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "ubi-smart-parcel"
+          "ubi-smart-parcel",
+          "chronopost"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. UBI Smart Parcel's own tracker answers it with 12 scans on its way."

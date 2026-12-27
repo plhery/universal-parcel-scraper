@@ -106,6 +106,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "chronopost",
           "wooliiporter"
         ]
       },

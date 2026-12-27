@@ -14425,5 +14425,37 @@
       "vinted-go"
     ],
     "reason": "Passing check digits add FedEx, GLS, Purolator and Poste Italiane's registered mail to the carriers that accept any twelve digits, and J&T Cargo numbers its waybills from 20; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Vinted Go follows some GLS parcels under their number."
+  },
+  {
+    "shape": "SS9{13}",
+    "carriers": [
+      "chronopost",
+      "spaceship"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any two letters and thirteen digits whose last one passes its check, as one of SpaceShip's numbers in 36 does by chance; the high-confidence rule decides."
+  },
+  {
+    "shape": "TF9{13}",
+    "carriers": [
+      "chronopost",
+      "tforce-logistics"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any two letters and thirteen digits whose last one passes its check, as one of TForce Logistics' numbers in 36 does by chance; the high-confidence rule decides."
+  },
+  {
+    "shape": "AU9{13}",
+    "carriers": [
+      "chronopost",
+      "ubi-smart-parcel"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any two letters and thirteen digits whose last one passes its check, as one of UBI Smart Parcel's numbers in 36 does by chance; both rules are low, and the carrier that knows the number decides."
+  },
+  {
+    "shape": "WP9{13}",
+    "carriers": [
+      "chronopost",
+      "wooliiporter"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any two letters and thirteen digits whose last one passes its check, as one of Woolii Porter's numbers in 36 does by chance; both rules are low, and the carrier that knows the number decides."
   }
 ]

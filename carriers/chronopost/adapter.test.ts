@@ -916,10 +916,13 @@ describe('Chronopost direct tracking', () => {
     expect(normalizeChronopostNumber('pc 99999 99999 98w')).toBe('PC999999999998W');
     expect(normalizeChronopostNumber('zm 99999 99999 99h')).toBe('ZM999999999999H');
     expect(normalizeChronopostNumber('fz 99999 99999 99e')).toBe('FZ999999999999E');
-    for (const invalid of ['12345678901234A', '6A00000000000', '1234567890123', 'XN24681357902', 'XN99999999999999', 'XM246813579024',
-      'XR999999999998', 'XR99999999999980', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A', 'XS99999999999', 'XS99999999999960',
+    // Its tracker answers other letters too, with the check character or without it.
+    expect(normalizeChronopostNumber('dm 99999 99999 99t')).toBe('DM999999999999T');
+    expect(normalizeChronopostNumber('zm 9999 9999 9999')).toBe('ZM999999999999');
+    for (const invalid of ['12345678901234A', '6A00000000000', '1234567890123', 'XN24681357902', 'XN99999999999999',
+      'XR99999999999980', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A', 'XS99999999999', 'XS99999999999960',
       'XW99999999999960', 'XU99999999999P', 'XU999999999999PP', 'PC99999999999W', 'PC999999999998WW', 'ZM99999999999H',
-      'ZM999999999999', 'FZ999999999999', 'FZ9999999999999E', number + '<tag>']) {
+      'FZ9999999999999E', 'D9999999999999T', 'DMX999999999999T', number + '<tag>']) {
       expect(() => normalizeChronopostNumber(invalid)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'chronopost', confidence: 'high' });
@@ -937,6 +940,15 @@ describe('Chronopost direct tracking', () => {
     }
     for (const mistyped of ['FZ999999999999A', 'ZM999999999999A']) {
       expect(detectCarrierMatch(mistyped).candidates ?? [], mistyped).not.toContain('chronopost');
+    }
+    // Behind any other letters the check character suggests it, asked after the other carriers for a reader outside France.
+    for (const lettered of ['DM999999999999T', 'AH999999999999Q']) {
+      expect(detectCarrierMatch(lettered), lettered).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
+      expect(recognitionAskedCarriers(lettered, { countryHint: 'FR' })[0], lettered).toBe('chronopost');
+    }
+    expect(detectCarrierMatch('SG9999999999991').candidates).toEqual(['chronopost', 'spx-sg']);
+    for (const other of ['DM999999999999U', 'DM999999999999', 'SG9999999999992', 'DMX999999999999']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('chronopost');
     }
     // XS and XW with twelve digits and no check character too: Chronopost's tracker answered such parcels with its own scans.
     for (const shopNumber of ['XW999999999996', 'XS999999999996']) {
