@@ -50,7 +50,7 @@ interface Scan {
   /** The scan's words, without the reason the event adds to a failed delivery. */
   wording: string;
   notice: boolean;
-  /** The row's information: on a delivery, who signed for the parcel. */
+  /** The row's information: on a delivery, who signed for the parcel; on the pickup, who sent it. */
   info: string;
 }
 
@@ -59,8 +59,8 @@ interface Scan {
  * wording as `description`. A shortened history puts the wording of its step in
  * `controlPoint` with a `controlPid` and no description, and lists the steps
  * still to come without a date; those are skipped.
- * `info` holds a signatory's or sender's name on some rows, so it is read only
- * as the reason on a failed delivery and as the signatory on a delivery.
+ * `info` holds a name on some rows, so it is read only as the reason on a failed
+ * delivery, as the signatory on a delivery and as the sender on the pickup.
  */
 /** Why a delivery failed, as ACS words it on the scan ("DIFFICULT TO ACCESS AREA"). An e-mail address is not kept. */
 function failureReason(info: unknown): string {
@@ -166,7 +166,10 @@ export function parseAcs(payload: unknown, raw: string): CarrierResult {
   const pickup = waiting?.location;
   // The delivery's row names who signed for the parcel, masked.
   const signer = stage === 'delivered' ? scans.find(({ event, info }) => event.stage === 'delivered' && info)?.info : undefined;
-  const recipient = clean(item.recipientName, 120);
+  // The page writes the sender's name in full beside the pickup, and masked in the reply's `sender`.
+  const sender = scans.find(({ event, info }) => event.stage === 'accepted' && /\p{L}/u.test(info) && !/[*@]|\d{6}/.test(info))?.info;
+  // The full history's reply fills `recipientName`; the shortened one's masks it whole and has the name's first and last letters in `recipient`.
+  const recipient = [item.recipientName, item.recipient].map((name) => clean(name, 120)).find((name) => /\p{L}/u.test(name));
   const address = clean(item.recipientAddress, 200);
 
   // The estimate is a day; it stops once the parcel waits, arrives or turns back.
@@ -183,6 +186,7 @@ export function parseAcs(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: scans[0]?.local ?? null,
     expected_delivery: expected,
+    ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}),

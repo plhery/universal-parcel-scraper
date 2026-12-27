@@ -13,7 +13,7 @@
   "items[].pickupStation": "The code of the branch that took the parcel, named by its scan.",
   "items[].progressStatus[].*": "The page's progress bar; the scans say the same.",
   "items[].relatedTrackingNumber": "The parcel's number again.",
-  "items[].sender": "The sender's name, which ACS masks on some parcels.",
+  "items[].sender": "The sender's name, which ACS masks on some parcels. The pickup scan gives it in full.",
   "items[].specialFeatures": "Which branch details the page can open.",
   "items[].statusHistory[].controlPointCode": "The code of the branch, whose name is read.",
   "items[].statusHistory[].controlPointFeature": "Which branch details the page can open.",

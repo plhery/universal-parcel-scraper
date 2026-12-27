@@ -61,16 +61,18 @@ The reply's expected delivery day, which the page does not show, is kept while t
 moves and the day has not passed. The pickup point is the name of the SmartPoint or branch, once the
 parcel waits there or was collected from it.
 
-The reply names the recipient and their address, masked, and each scan's information can hold a
-masked signatory or sender name or a delivery problem's reason. The adapter reads the recipient
-fields, the information on a delivery as its signatory, and the information on a failed delivery as
-its reason after the scan's wording, unless it is an e-mail address. ACS's [web services
+The reply names the recipient and their address, masked. With a shortened history it masks both
+whole, and gives the first and last letters of the name in `recipient`, which is read then. Each
+scan's information, which the tracker shows beside it, can hold a masked signatory, the sender's name
+or a delivery problem's reason. The adapter reads the recipient fields, the information on a delivery
+as its signatory, on the pickup as the sender, whom the reply's `sender` masks, and on a failed
+delivery as its reason after the scan's wording, unless it is an e-mail address. ACS's [web services
 document](https://www.acscourier.net/media/syoaswsf/acs-web-services.pdf) lists the reasons with
 their status and settles that a charge refused or unpaid and a parcel not accepted are a refusal
 rather than a failed round, and that a parcel ordered to be collected at the office waits at the
 branch of that scan. A parcel sent to a pickup point at the sender's request, a reason the document
 does not list, is on its way there. The adapter reads none of the notes, which repeat the recipient,
-the sender or branch phone fields, the progress rail or the summary delivery date.
+the `sender` or branch phone fields, the progress rail or the summary delivery date.
 
 ## Limitations
 

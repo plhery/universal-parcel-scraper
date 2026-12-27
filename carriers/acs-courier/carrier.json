@@ -36,6 +36,7 @@
     "provider_code",
     "eta",
     "pickup_point",
+    "sender_name",
     "receiver_name",
     "receiver_address",
     "signed_by"

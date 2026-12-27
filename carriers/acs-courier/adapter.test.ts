@@ -93,13 +93,13 @@ describe('ACS Courier HTTP adapter', () => {
     expect(urls(fetcher)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`]);
   });
 
-  it('reads a parcel collected from a SmartPoint newest first, without the sender, notes, reasons or phones', () => {
+  it('reads a parcel collected from a SmartPoint newest first, with its sender, without notes, reasons or phones', () => {
     const result = parseAcs(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery via SmartPoint', last_update: null, last_update_local: '2030-03-07T15:55:24',
       expected_delivery: null, pickup_point: 'SMARTPOINT LOCKER SAMPLEVILLE',
       // The recipient and the signatory as ACS masks them.
-      receiver_name: 'J*** D**', receiver_address: 'S*******', signed_by: 'J*** D**' });
+      receiver_name: 'J*** D**', receiver_address: 'S*******', signed_by: 'J*** D**', sender_name: 'EXAMPLE SHOP LTD' });
     expect(viewerText(result)).not.toMatch(/J\*|S\*/);
     expect(result.delivered_at).toBeUndefined();
     expect(result.events!.map(event => [event.local_time, event.stage, event.stage_source, event.description, event.location])).toEqual([
@@ -118,7 +118,7 @@ describe('ACS Courier HTTP adapter', () => {
       ['2030-03-04T10:30:41', 'registered', 'carrier_map', 'Print ACSConnect/WebTools label', 'EXAMPLE NORTH'],
     ]);
     expect(result.events!.every(event => event.time === undefined && event.provider_code === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Recipient|EXAMPLE SHOP|2100000000|2600000000|EX-\d|PICK UP/);
+    expect(JSON.stringify(result)).not.toMatch(/Recipient|2100000000|2600000000|EX-\d|PICK UP/);
   });
 
   it('keeps a failed attempt current through the notice after it, with its reason', () => {
@@ -130,9 +130,8 @@ describe('ACS Courier HTTP adapter', () => {
     expect(result.events![1]).toMatchObject({ local_time: '2030-03-05T15:20:10', description: 'Not delivered (DIFFICULT TO ACCESS AREA)',
       stage: 'failed_attempt', stage_source: 'carrier_map' });
     expect(result.pickup_point).toBeUndefined();
-    // ACS masks the sender, whose name stands in full on the pickup scan: it stays out. Nobody signed for the parcel.
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE SHOP/);
-    expect(result).toMatchObject({ receiver_name: 'J*** D**', receiver_address: 'S*******' });
+    // Nobody signed for the parcel.
+    expect(result).toMatchObject({ receiver_name: 'J*** D**', receiver_address: 'S*******', sender_name: 'EXAMPLE SHOP LTD' });
     expect(result).not.toHaveProperty('signed_by');
   });
 
@@ -208,6 +207,34 @@ describe('ACS Courier HTTP adapter', () => {
     const result = parseAcs(payload, ATTEMPTED);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Synthetic new scan' });
     expect(result.events![0]).toEqual({ local_time: '2030-03-05T10:00:00', description: 'Synthetic new scan', location: 'SAMPLEVILLE' });
+  });
+
+  it('names the recipient by the field that is not masked whole', () => {
+    const named = (fields: Record<string, unknown>) => {
+      const payload = fixture('compact');
+      Object.assign(payload.items[0]!, fields);
+      return parseAcs(payload, COMPACT);
+    };
+    const result = named({ recipientName: '*********', recipientAddress: '*********', recipient: 'JO*****NE EX****LE' });
+    expect(result.receiver_name).toBe('JO*****NE EX****LE');
+    expect(viewerText(result)).not.toMatch(/JO\*/);
+    expect(named({ recipientName: 'J*** D**', recipient: 'JO*****NE' }).receiver_name).toBe('J*** D**');
+    for (const recipient of ['-', '', '*********', null, true]) {
+      expect(named({ recipientName: '*********', recipient }), JSON.stringify(recipient)).not.toHaveProperty('receiver_name');
+    }
+  });
+
+  it('names the sender as the pickup scan does, unless it is masked or holds a contact', () => {
+    const sent = (info: unknown) => {
+      const payload = fixture('failed-attempt');
+      Object.assign(payload.items[0]!, { sender: 'E*****E S***' });
+      payload.items[0]!.statusHistory[0]!.info = info;
+      return parseAcs(payload, ATTEMPTED);
+    };
+    expect(sent('EXAMPLE SHOP LTD').sender_name).toBe('EXAMPLE SHOP LTD');
+    for (const info of ['E*****E S***', 'example@example.com', 'EXAMPLE 2100000000', '-', '', null]) {
+      expect(sent(info), JSON.stringify(info)).not.toHaveProperty('sender_name');
+    }
   });
 
   it("reads the shortened history without the steps still to come", () => {
