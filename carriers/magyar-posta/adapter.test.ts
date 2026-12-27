@@ -346,13 +346,13 @@ describe('Magyar Posta app route', () => {
     const office = waiting();
     // The next check has the list in hand, and recognition reads none.
     for (let check = 0; check < 2; check++) {
-      expect(await office.tracker.fetch(LETTER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Példaváros 1 posta\nPélda utca 5\n9999 Példaváros' });
+      expect(await office.tracker.fetch(LETTER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Példaváros 1 posta\nPélda utca 5\nPéldaváros' });
     }
     expect(await office.tracker.history(LETTER)).toMatchObject({ pickup_point: 'Példaváros 1 posta, Példaváros' });
     expect(office.asked).toEqual(['PM']);
     for (const [place, list, point] of [
-      ['277 sz. automata - Példa Áruház|Példaváros', 'CS', '277 sz. automata - Példa Áruház\nMinta tér\n9999 Példaváros'],
-      ['45254 sz. MOL töltőállomás|Példaváros', 'PP', '45254 sz. MOL töltőállomás\nPélda utca 5\n9999 Példaváros'],
+      ['277 sz. automata - Példa Áruház|Példaváros', 'CS', '277 sz. automata - Példa Áruház\nMinta tér\nPéldaváros'],
+      ['45254 sz. MOL töltőállomás|Példaváros', 'PP', '45254 sz. MOL töltőállomás\nPélda utca 5\nPéldaváros'],
       ['Példaváros 3 posta|Példaváros', 'PM', 'Példaváros 3 posta, Példaváros'],
     ] as const) {
       const { asked, tracker: active } = waiting(place);
