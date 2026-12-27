@@ -908,6 +908,13 @@
       "note": "Relayed from a Canadian last-mile carrier while the parcel waited for collection: a reminder that failed to send, not a movement or a failed delivery attempt, so it has no stage and the parcel keeps the one it had."
     },
     {
+      "wording": "Reminder to Schedule Redelivery of your item",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "Copied from USPS's record: its reminder to book a redelivery, sent days after its notice of a missed delivery. A notice, not a movement, so it has no stage and the parcel keeps the one it had."
+    },
+    {
       "wording": "Package accepted at courier partner",
       "stage": "in_transit",
       "language": "en",

@@ -662,12 +662,14 @@ export function withoutRepeatedParts(location: string): string {
 
 // A relayed notice about the parcel rather than a scan of it names no stage,
 // so the parcel keeps the one it had: a reminder to collect it that failed to
-// send, a US last mile's note of the day it delivers on, without a place,
-// DPD's proof of the scan before it, a delivery or an attempt that failed, a
-// delivery option or locker the recipient changed, the recipient's delivery
-// instructions, and a row that says only that the status was updated.
+// send, USPS's reminder to book a redelivery, a US last mile's note of the day
+// it delivers on, without a place, DPD's proof of the scan before it, a delivery
+// or an attempt that failed, a delivery option or locker the recipient changed,
+// the recipient's delivery instructions, and a row that says only that the
+// status was updated.
 const NOTICES = new Map(([
   ['REMINDER EMAIL SENT FAILED', 'A reminder that failed to send, not a movement: the parcel keeps the stage it had.'],
+  ['Reminder to Schedule Redelivery of your item', "USPS's reminder to book a redelivery, sent days after its notice of a missed delivery: not a movement, so the parcel keeps the stage it had."],
   ['Scheduled delivery date', 'A note of the delivery day, not a movement: the parcel keeps the stage it had.'],
   ['Expected delivery date updated', "Canada Post's note of a new delivery day, not a movement: the parcel keeps the stage it had."],
   ['Consignee e-mail address changed, Flex Del', "Express One Hungary's note of the recipient's new e-mail address, not a movement: the parcel keeps the stage it had."],

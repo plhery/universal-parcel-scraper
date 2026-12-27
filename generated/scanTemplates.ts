@@ -6847,6 +6847,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered - left in a safe place": ["delivered_safe_place","en"],
       "delivered by mailbox.": ["delivered_mailbox","en"],
       "delivered to safe place": ["delivered_safe_place","en"],
+      "delivered, left with individual": ["delivered","en"],
       "delivery to last mile operator": ["handed_to_local_carrier","en"],
       "departed from port of origin": ["departed_origin_country","en"],
       "departed gofo regional hub": ["departed_facility","en"],

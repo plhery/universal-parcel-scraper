@@ -3289,6 +3289,7 @@ describe('declared status maps', () => {
     expect(answer('js-express', 'OIT', 'PROCESSED THROUGH AUSTRALIA POST FACILITY')).toEqual(mapped('in_transit'));
     expect(answer('lingdong', null, 'XYZ, Customs clearance agent received the shipment in destnation country.')).toEqual(mapped('customs'));
     expect(answer('lingdong', null, 'Released from customs: customs cleared.')).toEqual(mapped('in_transit'));
+    expect(answer('lingdong', null, 'Delivered, Left with Individual -> Your item was delivered to an individual at the address.')).toEqual(mapped('delivered'));
     expect(answer('lingdong', null, 'In transit，Cargo is loaded and shipped to the carrier.')).toEqual(mapped('in_transit'));
     expect(answer('dhlink', null, 'Customs clearance in progress')).toEqual(mapped('customs'));
     expect(answer('correos-spain', 'B220000V', 'En tramitación aduanera')).toEqual(mapped('customs'));
@@ -3296,6 +3297,7 @@ describe('declared status maps', () => {
     expect(answer('sf-express', '33', "The receiver could not be reached. We're trying to contact the receiver for delivery again.")).toEqual(mapped('failed_attempt'));
     expect(answer('ups', '72', 'The package will be held until all packages associated with this shipment have arrived.')).toEqual(mapped('in_transit'));
     expect(answer('yunexpress', null, 'International connecting flight departure delay')).toEqual(mapped('in_transit'));
+    expect(answer('yunexpress', null, 'Reminder to Schedule Redelivery of your item')).toEqual(gap);
   });
 
   it('registers every carrier that declares one, in its status module or another', async () => {
