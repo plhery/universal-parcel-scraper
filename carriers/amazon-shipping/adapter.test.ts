@@ -435,6 +435,44 @@ describe('Amazon Shipping France response normalization', () => {
     expect(parseAmazonShippingTrackingResponse(scanless)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
+  it('tells why a delivery failed or was given up', () => {
+    const at = (code: string, time: string, subReasonCode?: unknown) => ({ ...scan(code, `swa_rex_detail_${code}`, time), subReasonCode });
+    const read = (status: string, reasonCode: unknown, ...scans: Record<string, unknown>[]) => parseAmazonShippingTrackingResponse(
+      outForDeliveryWith({ status, metadata: { trackingStatus: { stringValue: status }, reasonCode } }, ...scans));
+    const closed = at('DeliveryAttempted', 'Aug 11, 2026, 4:00:00 PM', 'BUSINESS_CLOSED');
+    const attempted = read('DELIVERY_ATTEMPTED', undefined, closed);
+    expect(attempted).toMatchObject({ current_stage: 'failed_attempt', waiting_reason: 'The business was closed' });
+    expect(attempted.events?.[0]).toMatchObject({ description: 'Delivery issue' });
+    expect(attempted.events?.[0]).not.toHaveProperty('original_description');
+    // A customer's update after it changes nothing about it.
+    expect(read('DELIVERY_ATTEMPTED', undefined, closed, at('CustomerUpdate', 'Aug 11, 2026, 5:00:00 PM')))
+      .toMatchObject({ current_stage: 'failed_attempt', waiting_reason: 'The business was closed' });
+    // A later attempt that gives no reason is not the first one's.
+    for (const none of ['NONE', undefined, 7, {}, 'DELIVERY_ATTEMPTED']) {
+      expect(read('DELIVERY_ATTEMPTED', undefined, closed, at('DeliveryAttempted', 'Aug 12, 2026, 4:00:00 PM', none))).not.toHaveProperty('waiting_reason');
+    }
+    expect(read('UNDELIVERABLE', undefined, closed, at('Undeliverable', 'Aug 12, 2026, 4:00:00 PM', 'ADDRESS_NOT_FOUND')))
+      .toMatchObject({ current_stage: 'exception', waiting_reason: 'The address was missing or incorrect' });
+    // Given up again after it moved on, without a reason.
+    const wrong = at('Undeliverable', 'Aug 12, 2026, 4:00:00 PM', 'ADDRESS_NOT_FOUND'), moved = at('Departed', 'Aug 13, 2026, 4:00:00 PM');
+    expect(read('UNDELIVERABLE', undefined, wrong, moved, at('Undeliverable', 'Aug 14, 2026, 4:00:00 PM', 'NONE'))).not.toHaveProperty('waiting_reason');
+    // Refused at the door, alone or after another attempt, and another attempt failed before the parcel was sent back.
+    const refused = at('DeliveryAttempted', 'Aug 12, 2026, 4:00:00 PM', 'REJECTED');
+    for (const before of [[], [closed]]) {
+      expect(read('DELIVERY_ATTEMPTED', undefined, ...before, refused)).toMatchObject({ current_stage: 'failed_attempt', waiting_reason: 'The recipient refused to accept the shipment' });
+    }
+    expect(read('RETURNING_TO_SENDER', undefined, wrong, moved, at('DeliveryAttempted', 'Aug 14, 2026, 4:00:00 PM', 'CUSTOMER_UNAVAILABLE'),
+      at('ReadyForReturn', 'Aug 14, 2026, 6:00:00 PM', 'NONE'))).not.toHaveProperty('waiting_reason');
+    // On its way back it keeps the reason it goes back for.
+    expect(read('RETURNING_TO_SENDER', undefined, wrong, at('ReadyForReturn', 'Aug 12, 2026, 5:00:00 PM'), moved))
+      .toMatchObject({ current_stage: 'exception', waiting_reason: 'The address was missing or incorrect' });
+    expect(read('UNDELIVERABLE', { stringValue: 'swa_unable_to_locate_address' }, at('Undeliverable', 'Aug 12, 2026, 4:00:00 PM', 'NONE')))
+      .toMatchObject({ waiting_reason: 'The address could not be located' });
+    expect(read('RETURNING_TO_SENDER', undefined, at('ReadyForReturn', 'Aug 12, 2026, 4:00:00 PM'), at('Departed', 'Aug 12, 2026, 6:00:00 PM'),
+      at('DeliveryAttempted', 'Aug 14, 2026, 4:00:00 PM', 'BUSINESS_CLOSED'))).not.toHaveProperty('waiting_reason');
+    expect(read('IN_TRANSIT', undefined, closed, at('Departed', 'Aug 12, 2026, 4:00:00 PM', 'NONE'))).not.toHaveProperty('waiting_reason');
+  });
+
   it('names where a delivery was left from its detail code', () => {
     const summary = {
       status: 'Delivered', metadata: { trackingStatus: { stringValue: 'DELIVERED' } }, containerStatusTags: ['DELIVERED'],

@@ -81,6 +81,10 @@ Checks, before any history is read:
   ("Delivered to the letterbox" for `DELIVERED_TO_MAIL_SLOT`): Amazon Shipping's documented
   [detail codes](https://developer-docs.shipping.amazon.com/apis/changelog/launch-announcement-amazon-shipping-tracking-enhancement-ww),
   written in upper snake case. The delivery scan's text is the status text.
+- A failed attempt's or a given-up delivery's `subReasonCode` says why, in the same detail codes: the reason, after the
+  words of their list, is the parcel's `waiting_reason` while it stands there. A scan keeps its own text, since the
+  reply holds the code alone.
+  A damaged parcel or an address that could not be located can be in the summary's `reasonCode` alone, as the page reads it.
 - A departure scanned right after the out-for-delivery scan, within the hour and at the same
   station, is the van leaving with the parcel. It keeps the "Departed facility" wording but
   stays out for delivery, so the newest scan does not step back to in transit.

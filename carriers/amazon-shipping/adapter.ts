@@ -6,6 +6,7 @@ import { isAmazonTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { announcedReturn, onReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { cleanScalar, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
@@ -29,6 +30,8 @@ interface ParsedDate {
 interface ParsedEvent {
   event: CarrierEvent;
   classified: ClassifiedStatus;
+  /** Why the delivery failed or was given up, when the scan's code says it. */
+  reason: string | undefined;
   timestamp: number;
   /** A facility departure, by its event code or string id. */
   departure: boolean;
@@ -88,6 +91,28 @@ const DELIVERED_PLACES: ReadonlyMap<string, string> = new Map([
   ['deliveredtogreenhouse', 'Delivered to the greenhouse'],
   ['deliveredtoshed', 'Delivered to the shed'],
   ['deliveredtobehindwheeliebin', 'Delivered behind the wheelie bin'],
+]);
+
+/**
+ * Why a delivery failed or was given up, from the scan's `subReasonCode`: the same documented detail
+ * codes, in the words of their list. The last two are the summary's `reasonCode`, as the page reads it.
+ */
+const REASONS: ReadonlyMap<string, string> = new Map([
+  ['businessclosed', 'The business was closed'],
+  ['customerunavailable', 'The recipient was unavailable'],
+  ['paymentnotready', 'Cash was not available from the recipient'],
+  ['otpnotavailable', 'The recipient did not have the PIN available'],
+  ['unabletoaccess', "The recipient's location could not be accessed"],
+  ['unabletocontactrecipient', 'The recipient could not be contacted to coordinate the delivery'],
+  ['damaged', 'The shipment was damaged'],
+  ['incorrectitems', 'The shipment contains the incorrect item'],
+  ['notrequired', 'The recipient did not want the shipment'],
+  ['rejected', 'The recipient refused to accept the shipment'],
+  ['cancelledbyrecipient', 'The shipment was cancelled by the recipient'],
+  ['addressnotfound', 'The address was missing or incorrect'],
+  ['hazmatshipment', 'The shipment is non-compliant hazardous material'],
+  ['swapackageisdamaged', 'The shipment was damaged'],
+  ['swaunabletolocateaddress', 'The address could not be located'],
 ]);
 
 function eventDescription(key: string, classified: ClassifiedStatus, subReason: unknown): string {
@@ -240,6 +265,7 @@ function parseEvent(raw: JsonObject): ParsedEvent | null {
   const key = eventKey(raw);
   return {
     classified,
+    reason: REASONS.get(statusKey(raw.subReasonCode)),
     timestamp: time?.timestamp ?? Number.NEGATIVE_INFINITY,
     departure: classified.stage === 'in_transit' && key.includes('departed'),
     event: {
@@ -481,11 +507,19 @@ export function parseAmazonShippingTrackingResponse(
   const deliveryText = delivered
     ? scans.find((item) => item.classified.status === 'delivered')?.event.description
     : undefined;
+  // Why the parcel failed at the door or was given up: by the newest scan of a failure when it is that one, else by the
+  // summary. A customer's update and the scans of the way back give no reason, and an attempt there is one at the sender's door.
+  const attempted = ({ event }: ParsedEvent) => statusKey(event.provider_code) === 'deliveryattempted';
+  const failure = scans.find((item) => (item.event.stage === 'failed_attempt' || item.event.stage === 'exception') && item.event.stage_source !== 'none'
+    && (item.classified !== RETURNING || (item.reason && !attempted(item))));
+  const its = failure && (failure.event.stage === active.stage || (active.stage === 'failed_attempt' && attempted(failure)));
+  const reason = (its ? failure.reason : undefined) ?? REASONS.get(statusKey(metadataValue(metadata, 'reasonCode')));
   return {
     status: active.status,
     current_stage: active.stage,
     ...(active === RETURNING ? { return_state: 'under_way' as const } : {}),
     last_status_text: deliveryText ?? active.description,
+    ...waitingReason(active.stage, reason),
     last_update: events[0]?.time ?? fallbackUpdate?.iso ?? null,
     expected_delivery: !due || !expected ? null : promiseDay(expected.timestamp, zone, trackingNumber),
     ...(delivery ? { delivered_at: delivery } : {}),
