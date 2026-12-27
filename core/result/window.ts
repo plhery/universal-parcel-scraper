@@ -19,6 +19,21 @@ export function isDayAhead<Scan extends { stage?: string }>(day: string, newestF
   return (!scanned || planned >= scanned) && (!missed || planned > missed);
 }
 
+const tried = ({ stage }: { stage?: string }): boolean => stage === 'failed_attempt' || stage === 'ready_for_pickup';
+
+/**
+ * Whether a day the carrier still names holds for a parcel on its way: one ahead of its scans, or one that passed without
+ * a visit, which the parcel was expected on. The days up to a missed visit are over, also once the parcel moves again, and
+ * so are those up to a wait at a point once a scan is later than them. `ends` tells the scan that ends them.
+ */
+export function dayStands<Scan extends { stage?: string }>(day: string, newestFirst: readonly Scan[],
+  dayOf: (scan: Scan) => string | null | undefined, ends: (scan: Scan) => boolean = tried): boolean {
+  if (isDayAhead(day, newestFirst, dayOf)) return true;
+  const last = newestFirst.find(ends);
+  const over = last && dayOf(last)?.slice(0, 10);
+  return !last || (!!over && day.slice(0, 10) > over);
+}
+
 /** A day's slot ("2026-11-04 08:00–17:00") while `now`, a wall-clock time as "2026-11-04 12:00", leaves it open; its day alone after. */
 export function openSlot(slot: string, now: string): string {
   const [, day, end] = /^(\d{4}-\d{2}-\d{2}) \d{2}:\d{2}–(\d{2}:\d{2})$/.exec(slot) ?? [];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeCarrierResult } from './index.js';
-import { windowEstimate, windowOpens, writtenWindow } from './window.js';
+import { dayStands, windowEstimate, windowOpens, writtenWindow } from './window.js';
 
 describe('a delivery window', () => {
   it('runs from its first day to its last across days', () => {
@@ -37,6 +37,35 @@ describe('a delivery window', () => {
     expect(writtenWindow('2026-11-04 08:00–2026-11-06 18:00')).toEqual({ expected_delivery_from: '2026-11-04', expected_delivery: '2026-11-06' });
     expect(writtenWindow('2026-11-04 08:00–2026-11-04 18:00')).toEqual({ expected_delivery: '2026-11-04 08:00–18:00' });
     expect(writtenWindow('2026-11-04 08:00–18:00')).toBeNull();
+  });
+});
+
+describe('a day the carrier still names', () => {
+  const stands = (day: string, ...newestFirst: [day: string | null, stage?: string][]) =>
+    dayStands(day, newestFirst.map(([on, stage]) => ({ on, stage })), ({ on }) => on);
+
+  it('stands once it has passed without a visit', () => {
+    expect(stands('2026-11-05', ['2026-11-06', 'in_transit'])).toBe(true);
+    expect(stands('2026-11-05', ['2026-11-06', 'out_for_delivery'], ['2026-11-04', 'in_transit'])).toBe(true);
+    expect(stands('2026-11-05', ['2026-11-06', 'exception'], ['2026-11-03', 'failed_attempt'])).toBe(true);
+    expect(stands('2026-11-05')).toBe(true);
+  });
+
+  it('is over with the visit missed on it or later, and with the wait at a point, also once the parcel moves again', () => {
+    for (const stage of ['failed_attempt', 'ready_for_pickup']) {
+      expect(stands('2026-11-05', ['2026-11-05', stage]), stage).toBe(stage === 'ready_for_pickup');
+      expect(stands('2026-11-05', ['2026-11-06', stage]), stage).toBe(false);
+      expect(stands('2026-11-05', ['2026-11-07', 'in_transit'], ['2026-11-05', stage]), stage).toBe(false);
+      expect(stands('2026-11-05', ['2026-11-07', 'out_for_delivery'], ['2026-11-06', stage]), stage).toBe(false);
+      expect(stands('2026-11-05', ['2026-11-07', 'in_transit'], [null, stage]), stage).toBe(false);
+      expect(stands('2026-11-08', ['2026-11-07', 'in_transit'], ['2026-11-05', stage]), stage).toBe(true);
+    }
+  });
+
+  it('is over with what a carrier says ends it', () => {
+    const scans = [{ on: '2026-11-07', stage: 'in_transit' }, { on: '2026-11-06', stage: 'exception' }];
+    expect(dayStands('2026-11-05', scans, ({ on }) => on)).toBe(true);
+    expect(dayStands('2026-11-05', scans, ({ on }) => on, ({ stage }) => stage === 'exception')).toBe(false);
   });
 });
 

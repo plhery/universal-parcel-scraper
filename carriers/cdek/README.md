@@ -74,13 +74,18 @@ gives the instant it ends at the office.
 The recipient's office is the pickup point while the order waits there and once it is collected; the
 site's reply gives that office no name, so its address stands alone. The office's country, or the
 address's in the site's reply, is the destination. The sender's address and office,
-the offices' phones, hours and coordinates and payments are not read. The site's reply gives no
+the offices' phones and coordinates and payments are not read. The site's reply gives no
 pickup code, and its weight is not read either.
+
+While the order waits, the app's service also tells when the office is open: its week, its holidays and
+its shorter days by date, on the clock of the office's city as that city's scans name it. Hours that
+can't be read whole are left out, and so are the site's, whose reply has not been seen to name an
+office's holidays.
 
 While the order is on its way, the expected delivery is the slot agreed with the recipient for the
 courier, on the recipient's clock (the newest scan's city's when the reply names no office), or else the
-day its tariff has it delivered by, which can be a day or two off either way. A day before the newest scan
-is left out, and after a failed visit only a later one stays until the next round. The site's reply gives the tariff's day; its agreed day
+day its tariff has it delivered by, which can be a day or two off either way. A day that
+passed without a visit stays, as the reply still names it; that of a failed visit, or of the wait at an office, is over. The site's reply gives the tariff's day; its agreed day
 (`deliveryAgreementDate`) was not seen filled and is named as an unread estimate when it is.
 
 ## Limitations

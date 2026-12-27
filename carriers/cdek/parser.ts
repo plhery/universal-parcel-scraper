@@ -4,11 +4,12 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
-import { isDayAhead, openSlot, windowEstimate, type WindowEstimate } from '../../core/result/window.js';
+import { dayStands, isDayAhead, openSlot, windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { cdekOfficeHours } from './hours.js';
 import { cdekStage } from './status.js';
 
 export const PROVIDER = 'CDEK';
@@ -48,8 +49,8 @@ export function cdekErrorCode(payload: unknown): string {
   return isRecord(payload) ? clean(payload.code, 100) : '';
 }
 
-/** A scan, and the minutes its city's clock is ahead of UTC when the reply gives them. */
-interface Scan { readonly event: CarrierEvent; readonly at: number; readonly index: number; offset?: number }
+/** A scan, and its city's clock when the reply gives it: the minutes it is ahead of UTC and the name of its zone. */
+interface Scan { readonly event: CarrierEvent; readonly at: number; readonly index: number; offset?: number; zone?: string }
 
 function scanOf(code: string, wording: unknown, clock: unknown, place: string, index: number): Scan | null {
   if (!CODE.test(code)) throw new SchemaError(PROVIDER, 'CDEK returned an invalid status code');
@@ -74,14 +75,15 @@ const AHEAD: ReadonlySet<Stage | undefined> = new Set<Stage | undefined>(['regis
 
 type DayOf = (event: CarrierEvent) => string | null | undefined;
 
-/** Whether a delivery on that day is still ahead of the scans, newest first: after a failed visit, only a later day's is. */
-const isAhead = (events: readonly CarrierEvent[], day: string, dayOf: DayOf): boolean =>
-  AHEAD.has(events[0]?.stage as Stage | undefined) && isDayAhead(day, events, dayOf);
+/** Whether the reply's day still stands for an order that is on its way, by its scans, newest first. */
+function stands(events: readonly CarrierEvent[], day: string, dayOf: DayOf): boolean {
+  return AHEAD.has(events[0]?.stage as Stage | undefined) && dayStands(day, events, dayOf);
+}
 
-/** The day an order's tariff has it delivered by, a day or its midnight, while its scans, newest first, leave it ahead. */
+/** The day an order's tariff has it delivered by, a day or its midnight, while the order is on its way. */
 export function cdekTariffDay(events: readonly CarrierEvent[], day: unknown, dayOf: DayOf): string | null {
   const expected = typeof day === 'string' ? windowEstimate(day.slice(0, 10), null).expected_delivery : null;
-  return expected && isAhead(events, expected, dayOf) ? expected : null;
+  return expected && stands(events, expected, dayOf) ? expected : null;
 }
 
 /** The minutes a clock is ahead of UTC, as the reply writes them: 180, or "+03:00" in a scan's city. */
@@ -105,7 +107,10 @@ function estimateOf(scans: readonly Scan[], data: JsonObject): WindowEstimate {
   // The agreed day is written 05.06.2026.
   const day = clean(data.agreedCourierDate, 10).replace(/^(\d{2})\.(\d{2})\.(\d{4})$/, '$3-$2-$1');
   const slot = windowEstimate(`${day} ${clean(data.agreedCourierStartTime, 8)}`.trim(), `${day} ${clean(data.agreedCourierEndTime, 8)}`.trim());
-  if (!slot.expected_delivery || !isAhead(events, day, dayOf)) return { expected_delivery: cdekTariffDay(events, data.tariffDateEnd, dayOf) };
+  const tariff = cdekTariffDay(events, data.tariffDateEnd, dayOf);
+  if (!slot.expected_delivery || !stands(events, day, dayOf)) return { expected_delivery: tariff };
+  // An agreed day that passed gives way to a tariff's day still ahead.
+  if (tariff && !isDayAhead(day, events, dayOf) && isDayAhead(tariff, events, dayOf)) return { expected_delivery: tariff };
   return { expected_delivery: openSlot(slot.expected_delivery, wall(events[0]!.time!)) };
 }
 
@@ -136,12 +141,13 @@ export function cdekReturn(stage: Stage | undefined, notes: unknown): Pick<Carri
  * order has not reached yet are listed too, marked as future, and are left
  * out. A milestone without scans, such as the delivery, is an event of its
  * own. The recipient's initials and address, the office the order waits at or
- * was collected from, the pickup code when the reply gives one, and the slot
- * agreed for the courier or the tariff's delivery day are read.
+ * was collected from, its opening hours while the order waits, the pickup code
+ * when the reply gives one, and the slot agreed for the courier or the tariff's
+ * delivery day are read.
  * The sender's address and office, the offices' phones and the milestones'
  * comments are not.
  */
-export function parseCdek(payload: unknown, raw: string): CarrierResult {
+export function parseCdek(payload: unknown, raw: string, readAt = new Date()): CarrierResult {
   const number = normalizeCdekNumber(raw);
   if (!isRecord(payload) || typeof payload.type !== 'string') throw new SchemaError(PROVIDER, 'CDEK returned an unexpected reply');
   // Another service's number, which the app shows on that service's own tracking.
@@ -178,11 +184,12 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
       // The city's name; a scan before the order reached CDEK has none.
       const place = isRecord(city.city) ? clean(city.city.name, 120) : '';
       const offset = isRecord(city.city) ? offsetMinutes(city.city.timezoneOffset) : undefined;
+      const zone = isRecord(city.city) ? clean(city.city.timezone, 60) : '';
       for (const row of city.cityChangelist) {
         if (!isRecord(row) || ++rows > MAX_ROWS) throw new SchemaError(PROVIDER, 'CDEK returned an invalid scan');
         const scan = scanOf(clean(row.code, 60), row.name, row.timestamp, place, rows);
         if (!scan) throw new SchemaError(PROVIDER, 'CDEK returned a scan without its clock');
-        keep(offset === undefined ? scan : { ...scan, offset });
+        keep(offset === undefined ? scan : { ...scan, offset, ...(zone ? { zone } : {}) });
         inside += 1;
       }
     }
@@ -204,6 +211,9 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
   const office = cdekCollected(events) ? receiving : {};
   const point = [clean(office.name, 160), [clean(office.city, 120), clean(office.address, 240)].filter(Boolean).join(', ')]
     .filter(Boolean).join('\n');
+  // The office is named with its city, whose scans name the zone, and with the minutes that zone is ahead of UTC.
+  const zone = scans.find((scan) => scan.zone && scan.event.location === clean(office.city, 120) && scan.offset === offsetMinutes(office.timezone))?.zone;
+  const hours = point && stage === 'ready_for_pickup' ? cdekOfficeHours(office, zone, readAt) : null;
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -217,6 +227,7 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
     ...(address ? { receiver_address: address } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...collectByDay(stage, storageEnd(data)),
     ...(code ? { pickup_code: code } : {}),
     ...cdekReturn(stage, data.notes),

@@ -119,7 +119,10 @@ describe('CDEK tracking adapter', () => {
     expect(estimate('courier', COURIER, { agreedCourierDate: null, tariffDateEnd: '2026-06-06T00:00:00Z' }).expected_delivery).toBe('2026-06-06');
     // Past its hours the slot is its day alone, and after a failed visit only a later day is ahead.
     expect(estimate('courier', COURIER, { agreedCourierStartTime: '07:00', agreedCourierEndTime: '08:00' }).expected_delivery).toBe('2026-06-05');
-    expect(estimate('courier', COURIER, { agreedCourierDate: '2026-06-04', tariffDateEnd: '2026-06-04' }).expected_delivery).toBeNull();
+    // The day of the round of 4 June, which failed, is not told again on the next one; a tariff's day ahead is.
+    expect(estimate('courier', COURIER, { agreedCourierDate: '2026-06-04', tariffDateEnd: '2026-06-03' }).expected_delivery).toBeNull();
+    expect(estimate('courier', COURIER, { agreedCourierDate: '2026-06-04', tariffDateEnd: '2026-06-08' }).expected_delivery).toBe('2026-06-08');
+    expect(estimate('courier', COURIER, { agreedCourierDate: null, tariffDateEnd: '2026-06-03' }).expected_delivery).toBeNull();
     const failed = (agreedCourierDate: string) => parseCdek(edited('courier', payload => {
       Object.assign(payload.data, { agreedCourierDate });
       const rows = payload.data.trackingDetails.flatMap(({ statuses }) => (statuses ?? []).flatMap(({ cityChangelist }) => cityChangelist));
@@ -127,7 +130,7 @@ describe('CDEK tracking adapter', () => {
     }), COURIER);
     expect(failed('2026-06-05')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null });
     expect(failed('2026-06-06').expected_delivery).toBe('2026-06-06 10:00–14:00');
-    // The scans after a failed visit leave its day passed until the next visit.
+    // The day of a failed visit stays over until another round goes out on it.
     const back = (code: string) => parseCdek(edited('courier', payload => {
       payload.data.trackingDetails.flatMap(({ statuses }) => (statuses ?? []).flatMap(({ cityChangelist }) => cityChangelist))
         .find(({ timestamp }) => timestamp.startsWith('2026-06-05T06:10'))!.code = 'COURIER_DELIVERY_FAILED';
@@ -206,6 +209,43 @@ describe('CDEK tracking adapter', () => {
     expect(waiting('2026-05-14T00:00:00Z')).toBe('2026-05-14');
     expect(waiting('2026-05-14T20:59:59Z')).toBeUndefined();
     expect(parseCdek(fixture('pickup'), PICKUP)).not.toHaveProperty('pickup_deadline');
+  });
+
+  it('tells when the office is open while the order waits there: its week, its holidays and its shorter days', () => {
+    const DAY = { startTime: '09:30', stopTime: '19:30' };
+    const OFFICE = { timezone: 180, countryIsoCode: 'RU', isWorkingSunday: false,
+      worktimes: [...[1, 2, 3, 4, 5].map(day => ({ day, ...DAY })), { day: 6, startTime: '11:00', stopTime: '15:30' }],
+      holidays: [{ dateBegin: '2026-05-01', dateEnd: '2026-05-01' }, { dateBegin: '2026-05-09', dateEnd: '2026-05-10' }],
+      shorterDays: [{ dateBegin: '2026-05-08', dateEnd: '2026-05-08', timeBegin: '09:30:00', timeEnd: '14:00:00' }] };
+    const at = (change: Record<string, unknown>, { city = {}, ended = false } = {}) => parseCdek(edited('pickup', payload => {
+      if (!ended) payload.data.trackingDetails.at(-1)!.timestamp = null;
+      Object.assign(payload.data.receiverOffice as object, OFFICE, change);
+      for (const { statuses } of payload.data.trackingDetails) for (const row of statuses ?? []) if (row.city?.name === 'Образцово') Object.assign(row.city, city);
+    }), PICKUP, new Date('2026-05-06T12:00:00Z'));
+    const weekday = [['09:30', '19:30']];
+    expect(at({}).pickup_hours).toEqual({ time_zone: 'Europe/Moscow', read_at: '2026-05-06T12:00:00Z',
+      week: [weekday, weekday, weekday, weekday, weekday, [['11:00', '15:30']], []],
+      days: { '2026-05-08': [['09:30', '14:00']], '2026-05-09': [], '2026-05-10': [] } });
+    expect(at({}, { ended: true })).not.toHaveProperty('pickup_hours');
+    // A locker open around the clock, a noon break, and a day the office says nothing about.
+    expect(at({ worktimes: [{ day: 1, startTime: '00:00', stopTime: '23:59' }, { day: 2, startTime: '14:00', stopTime: '18:00' },
+      { day: 2, startTime: '10:00', stopTime: '13:00' }], isWorkingSunday: true, holidays: null, shorterDays: [] }).pickup_hours)
+      .toMatchObject({ week: [[['00:00', '24:00']], [['10:00', '13:00'], ['14:00', '18:00']], null, null, null, null, null] });
+    // The clock is the office's city's, or its country's; not Moscow's by default.
+    const east = { timezone: 'Asia/Barnaul', timezoneOffset: '+07:00' };
+    expect(at({ timezone: 420 }, { city: east }).pickup_hours).toMatchObject({ time_zone: 'Asia/Barnaul' });
+    expect(at({ timezone: 420 })).not.toHaveProperty('pickup_hours');
+    expect(at({ countryIsoCode: 'BY' }, { city: { timezone: null } }).pickup_hours).toMatchObject({ time_zone: 'Europe/Minsk' });
+    // Hours that can't be read whole are none, and cost neither the office nor the history.
+    for (const odd of [{ worktimes: 'Пн-Вс' }, { worktimes: [7] }, { worktimes: [{ day: 8, ...DAY }] }, { worktimes: [{ day: 1, startTime: 930, stopTime: null }] },
+      { worktimes: [] }, { holidays: {} }, { holidays: [{ dateBegin: '2026-05-32', dateEnd: null }] }, { holidays: [{ dateBegin: '2026-05-10', dateEnd: '2026-05-09' }] },
+      { shorterDays: [{ dateBegin: '2026-05-08', dateEnd: '2026-05-08', timeBegin: '14:00', timeEnd: '09:30' }] },
+      { shorterDays: [{ dateBegin: '2026-05-09', dateEnd: '2026-05-09', timeBegin: '09:30', timeEnd: '14:00' }] }]) {
+      const result = at(odd);
+      expect(result, JSON.stringify(odd)).not.toHaveProperty('pickup_hours');
+      expect(result.pickup_point).toContain('на Вымышленной');
+      expect(result.events).toHaveLength(8);
+    }
   });
 
   it('names the country of the recipient’s office', () => {
