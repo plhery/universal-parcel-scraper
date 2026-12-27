@@ -1,5 +1,6 @@
 import { IndeterminateError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { epochMillisTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -108,7 +109,8 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
     ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(dims.weightUnit === 'g' && Number.isFinite(grams) && grams > 0 ? { weight_kg: grams / 1000 } : {}),
     ...(destination ? { receiver_address: destination } : {}),
-    ...pickupPoint(payload.popStationParam, events), events: events.slice(0, 100) };
+    ...pickupPoint(payload.popStationParam, events),
+    ...(current?.stage === 'ready_for_pickup' ? openingHours(payload.popStationParam, events, listed.toZipcode) : {}), events: events.slice(0, 100) };
 }
 
 // A shop's name and address and the PIN the parcel is collected with, from the
@@ -125,4 +127,26 @@ function pickupPoint(station: unknown, events: CarrierEvent[]): { pickup_point?:
   const lines = [...new Set([clean(station.stationName, 160), address].filter(Boolean))];
   const pin = cleanScalar(station.pinCode, 40);
   return { ...(lines.length ? { pickup_point: lines.join('\n') } : {}), ...(pin ? { pickup_code: pin } : {}) };
+}
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/**
+ * The shop's week, as "Monday(09:15-14:00, 17:00-20:15)…Sunday(Cerrado)", on the clock of the delivery's own postcode:
+ * five digits in Spain, seven in Portugal. A weekday it leaves out is not told, and a week in other words tells nothing.
+ */
+function openingHours(station: unknown, events: readonly CarrierEvent[], postcode: unknown): { pickup_hours?: PickupHours } {
+  const written = isRecord(station) && PICKUP_POINT_CODES.has(String(events.find(event => event.stage)?.provider_code)) ? clean(station.officeTime, 1_000) : '';
+  const code = cleanScalar(postcode, 32) ?? '';
+  const country = /^\d{5}$/.test(code) ? 'ES' : /^\d{4}-?\d{3}$/.test(code) ? 'PT' : null;
+  if (!country || !/^(?:[A-Z][a-z]+\([^()]*\)\s*)+$/.test(written)) return {};
+  const week: (DayHours | null)[] = WEEKDAYS.map(() => null);
+  for (const [, name, times] of written.matchAll(/([A-Z][a-z]+)\(([^()]*)\)/g)) {
+    const day = WEEKDAYS.indexOf(name!);
+    if (day < 0) return {};
+    const spans = times!.split(',').map(span => /^\s*(\d{2}:\d{2})-(\d{2}:\d{2})\s*$/.exec(span));
+    week[day] = /^\s*(?:Cerrado|Fechado|Encerrado|Closed)\s*$/i.test(times!) ? [] : spans.every(span => span !== null) ? dayHours(spans.map(([, from, until]) => [from, until])) : null;
+  }
+  const hours = pickupHours({ time_zone: pointTimeZone(country, code), read_at: new Date().toISOString(), week });
+  return hours ? { pickup_hours: hours } : {};
 }

@@ -58,7 +58,8 @@ address part the reply spells `NaN` is left out. A
 parcel the courier delivers instead (`GTMS_SIGNED`, `LM_SIGN_SUCCESS`) has none,
 and neither has one on a new round, on its way back or returned, which no longer waits there.
 The pickup PIN is the pickup code, told with the point, and the destination's postcode and town are
-the recipient's address. The shop's phone, opening hours and station id are
+the recipient's address. While the parcel waits there, the shop's opening hours are the `pickup_hours`,
+on the clock of the destination's postcode. The shop's phone and station id are
 never read, nor are coordinates, delivery photos, order identifiers and routing
 features. References
 start with the destination postcode, after any `CN` country prefix, so fixtures

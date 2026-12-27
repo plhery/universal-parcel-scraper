@@ -107,6 +107,29 @@ describe('Ecoscooting parcel history', () => {
     const unnamed = pickupFixture(); unnamed.popStationParam = { pinCode: 'PRIVATE_SYNTHETIC_PICKUP_PIN' };
     expect(parseEcoscooting(unnamed, NUMBER)).not.toHaveProperty('pickup_point');
   });
+  it('shows when the shop is open while a parcel waits there', () => {
+    const waiting = (officeTime: unknown, toZipcode = '46015') => {
+      const fixture = pickupFixture(); fixture.statuses.shift();
+      Object.assign(fixture.popStationParam, { officeTime }); Object.assign(fixture.packageParam, { toZipcode });
+      return fixture;
+    };
+    const day = 'Monday(09:15-14:00, 17:00-20:15)Tuesday(09:15-14:00, 17:00-20:15)Wednesday(10:30-15:00, 18:30-00:00)Thursday(09:15-14:00)Friday(20:00-09:00)Saturday(09:30-14:00)';
+    const split = [['09:15', '14:00'], ['17:00', '20:15']];
+    const week = [split, split, [['10:30', '15:00'], ['18:30', '24:00']], [['09:15', '14:00']], null, [['09:30', '14:00']], []];
+    expect(parseEcoscooting(waiting(`${day}Sunday(Cerrado)`), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: PICKUP_POINT, pickup_hours: { time_zone: 'Europe/Madrid', week } });
+    // A weekday the shop leaves out is not told.
+    expect(parseEcoscooting(waiting(day), NUMBER).pickup_hours?.week).toEqual([...week.slice(0, 6), null]);
+    for (const [postcode, zone] of [['35001', 'Atlantic/Canary'], ['2810-259', 'Europe/Lisbon'], ['9500-150', 'Atlantic/Azores']] as const) {
+      expect(parseEcoscooting(waiting(day, postcode), NUMBER).pickup_hours?.time_zone).toBe(zone);
+    }
+    for (const [officeTime, postcode] of [['Lunes(09:00-14:00)', '46015'], ['L-V 9:00-14:00', '46015'], ['Monday(consultar)', '46015'], ['', '46015'], [null, '46015'], [day, 'EXAMPLE']] as const) {
+      expect(parseEcoscooting(waiting(officeTime, postcode), NUMBER), String(officeTime)).not.toHaveProperty('pickup_hours');
+    }
+    // Neither the courier's hand-over at the shop nor a parcel already collected has a use for them.
+    const underway = waiting(day); underway.statuses.shift();
+    const collected = pickupFixture(); collected.popStationParam.officeTime = day; collected.packageParam.toZipcode = '46015';
+    for (const reply of [underway, collected]) expect(parseEcoscooting(reply, NUMBER)).not.toHaveProperty('pickup_hours');
+  });
   it('names no pickup point once the parcel goes back to the sender', () => {
     // From the deadline passing at the shop to the sender signing for it.
     for (const scans of [6, 0]) {
@@ -257,7 +280,8 @@ describe('Ecoscooting parcel history', () => {
     expect(parseEcoscooting(postcodeOnly, NUMBER).receiver_address).toBe('1234');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const placed = fixture(); Object.assign(placed.statuses[0], { location: 'Ejemplo' });
-    const evidence: Record<string, boolean> = { history: !!result.events?.length, location: parseEcoscooting(placed, NUMBER).events?.[0]?.location === 'Ejemplo', weight: result.weight_kg === 4.301, delivered_at: !!result.delivered_at,
+    const waiting = pickupFixture(); waiting.statuses.shift(); waiting.packageParam.toZipcode = '46015'; waiting.popStationParam.officeTime = 'Monday(09:00-14:00)';
+    const evidence: Record<string, boolean> = { opening_hours: !!parseEcoscooting(waiting, NUMBER).pickup_hours, history: !!result.events?.length, location: parseEcoscooting(placed, NUMBER).events?.[0]?.location === 'Ejemplo', weight: result.weight_kg === 4.301, delivered_at: !!result.delivered_at,
       pickup_point: parseEcoscooting(pickupFixture(), NUMBER).pickup_point === PICKUP_POINT,
       receiver_address: !!result.receiver_address, pickup_code: !!parseEcoscooting(pickupFixture(), NUMBER).pickup_code };
     for (const capability of metadata.capabilities) expect(evidence[capability], capability).toBe(true);

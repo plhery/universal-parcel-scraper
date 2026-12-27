@@ -33,7 +33,8 @@
     "weight",
     "delivered_at",
     "receiver_address",
-    "pickup_code"
+    "pickup_code",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://ecoscooting.com/tracking/{trackingNumber}",
@@ -62,7 +63,8 @@
       "weight",
       "delivered_at",
       "recipient_address",
-      "pickup_code"
+      "pickup_code",
+      "opening_hours"
     ],
     "discarded": [
       "coordinates",
