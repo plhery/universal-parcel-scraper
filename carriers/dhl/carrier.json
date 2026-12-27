@@ -57,7 +57,8 @@
     "delivery_note",
     "receiver_address",
     "sender_name",
-    "service_name"
+    "service_name",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.dhl.de/en/privatkunden/dhl-sendungsverfolgung.html?piececode={trackingNumber}",
@@ -83,7 +84,8 @@
       "sender_name",
       "service_name",
       "delivery_note",
-      "pickup_point"
+      "pickup_point",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -98,7 +100,8 @@
       "sender_name",
       "service_name",
       "delivery_note",
-      "pickup_point"
+      "pickup_point",
+      "opening_hours"
     ],
     "discarded": [],
     "unavailable": []

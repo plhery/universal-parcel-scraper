@@ -1,3 +1,5 @@
 {
+  "pfLocations[].city": "The finder's town of a branch or Packstation, whose postcode and street are matched.",
+  "pfLocations[].locationName": "The shop a branch is in: the parcel's own reply names the place by its address.",
   "sendungen[].sendungsdetails.sendungsverlauf.maximalFortschritt": "How many steps the page's progress bar has, always five; the step the parcel is at is read."
 }

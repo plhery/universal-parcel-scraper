@@ -1,0 +1,78 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { CarrierResult } from '../../core/result/index.js';
+import { DHL_FINDER, DhlFinder, finderHours } from './finder.js';
+
+const READ_AT = new Date('2026-08-12T10:00:00Z');
+const STATION = 'Packstation 999\nTeststraße 9, 99999 Teststadt';
+const BRANCH = 'Filiale\nTeststraße 9, 99999 Teststadt';
+const DAY = [['09:00', '18:30']], SATURDAY = [['09:00', '13:00']];
+const time = (weekday: unknown, timeFrom: unknown, timeTo: unknown, type = 'OPENINGHOUR') => ({ type, timeFrom, timeTo, weekday, openTodayType: true });
+
+/** A place as DHL's finder describes it. A branch comes with the last times to hand in a parcel too. */
+const place = (changes: Record<string, unknown> = {}) => ({ zipCode: '99999', city: 'Teststadt', street: 'Teststr.', houseNo: '9', locationType: 'RETAIL_OUTLET',
+  locationName: 'Testkiosk', primaryKeyZipRegion: '501', pfOtherinfos: [{ type: 'christmasHintDE', content: ' ' }, { type: 'nextAction_day', content: 'tomorrow' }],
+  pfTimeinfos: [...[1, 2, 3, 4, 5].flatMap((day) => [time(day, '00:00', '16:55', 'CLOSURE_TIME_PAKET'), time(day, '09:00', '18:30')]), time(6, '09:00', '13:00')], ...changes });
+const station = (changes: Record<string, unknown> = {}) => place({ locationType: 'PACKSTATION', primaryKeyZipRegion: '999',
+  pfOtherinfos: [{ type: 'packstation_betriebsstatus', content: 'in Betrieb' }], pfTimeinfos: [1, 2, 3, 4, 5, 6, 7].map((day) => time(day, '00:00', '24:00', 'ACCESS_TIME')), ...changes });
+const at = (point: string, ...pfLocations: unknown[]) => finderHours({ pfLocations }, point, READ_AT);
+const week = (changes: Record<string, unknown>) => at(BRANCH, place(changes))?.week;
+
+describe('the hours DHL’s finder gives', () => {
+  it('are those of the branch or Packstation the point names, a day without any being closed', () => {
+    expect(at(BRANCH, place())).toEqual({ time_zone: 'Europe/Berlin', read_at: '2026-08-12T10:00:00Z', week: [DAY, DAY, DAY, DAY, DAY, SATURDAY, []] });
+    expect(at(STATION, station())?.week).toEqual(Array(7).fill([['00:00', '24:00']]));
+    expect(at('Testkiosk\nTestStrasse 9, 99999 Teststadt', place({ locationType: 'PAKETSHOP' }), station({ pfTimeinfos: [] }))?.week).toHaveLength(7);
+  });
+
+  it('are none for another place, or for two at one address', () => {
+    for (const other of [{ zipCode: '99998' }, { houseNo: '9a' }, { street: 'Altweg' }, { locationType: 'SELLING_POINT' }]) expect(at(BRANCH, place(other))).toBeNull();
+    expect(at(STATION, station({ primaryKeyZipRegion: '998' }))).toBeNull();
+    expect(at(STATION, place({ primaryKeyZipRegion: '999' }))).toBeNull();
+    expect(at(BRANCH, place(), place({ locationType: 'PAKETSHOP' }))).toBeNull();
+  });
+
+  it('keep a lunch break, a public holiday closed, and leave a time that can’t be read untold', () => {
+    const times = [time(1, '14:00', '18:00'), time(1, '09:00', '12:30'), time(2, 'holiday', 'holiday'), time(3, '09:00', '18:30'), time(4, '9 Uhr', '18:30')];
+    expect(week({ pfTimeinfos: times })).toEqual([[['09:00', '12:30'], ['14:00', '18:00']], [], DAY, null, [], [], []]);
+  });
+
+  it('are none while the place is shut, has a remark or gives no time', () => {
+    const info = (type: string, content: string) => ({ pfOtherinfos: [{ type, content }] });
+    for (const shut of [info('nextAction_day', 'future'), info('strikeHintDE', 'Ein Hinweis'), info('christmasHintDE', 'Andere Zeiten'), { pfTimeinfos: [] }, { pfTimeinfos: null }]) {
+      expect(week(shut)).toBeUndefined();
+    }
+    expect(at(STATION, station(info('packstation_betriebsstatus', 'temporär außer Betrieb')))).toBeNull();
+    for (const odd of [null, [], { pfLocations: null }, { pfLocations: ['x', null] }]) expect(finderHours(odd, BRANCH, READ_AT)).toBeNull();
+  });
+});
+
+describe('a waiting parcel’s place', () => {
+  const waiting = (changes: Partial<CarrierResult> = {}): CarrierResult => ({ status: 'available_for_pickup', current_stage: 'ready_for_pickup', pickup_point: STATION, events: [], ...changes });
+  const replying = (answer: () => Response | Promise<Response>) => vi.fn<typeof fetch>(async () => answer());
+
+  it('is asked by its number or its address once a day', async () => {
+    const fetcher = replying(() => Response.json({ pfLocations: [station()] }));
+    const finder = new DhlFinder(fetcher);
+    for (let lookup = 0; lookup < 2; lookup += 1) expect(await finder.withHours(waiting(), { leftMs: 5_000 })).toMatchObject({ pickup_point: STATION, pickup_hours: { time_zone: 'Europe/Berlin' } });
+    await finder.withHours(waiting({ pickup_point: BRANCH }), { leftMs: 5_000 });
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url as string)))).toMatchObject([{ search: '?address=99999%3A999&maxResults=1' }, { search: '?address=Teststra%C3%9Fe+9%2C+99999+Teststadt&maxResults=15' }]);
+    expect(String(fetcher.mock.calls[0]![0] as string)).toContain(DHL_FINDER);
+  });
+
+  it('is not asked for a parcel on its way, one without a place, or a place abroad', async () => {
+    const fetcher = replying(() => Response.json({}));
+    const finder = new DhlFinder(fetcher);
+    for (const result of [waiting({ current_stage: 'delivered' }), waiting({ pickup_point: undefined }), waiting({ pickup_point: 'TESTSHOP\n1 RUE TEST\n00000 TESTVILLE' })]) {
+      expect(await finder.withHours(result, { leftMs: 5_000 })).toEqual(result);
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('keeps the parcel as it was when the finder fails, and ends with the caller', async () => {
+    const failing = [() => new Response('{"errorCode":5}', { status: 500 }), () => new Response('', { status: 503 }), () => new Response('<html>'), () => Promise.reject(new TypeError('fetch failed'))];
+    for (const answer of failing) expect(await new DhlFinder(replying(answer)).withHours(waiting(), { leftMs: 5_000 })).toEqual(waiting());
+    const caller = new AbortController();
+    const leaving = replying(() => { caller.abort(new Error('caller left')); return Promise.reject(new TypeError('aborted')); });
+    await expect(new DhlFinder(leaving).withHours(waiting(), { leftMs: 5_000, signal: caller.signal })).rejects.toThrow('caller left');
+  });
+});

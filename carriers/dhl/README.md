@@ -41,6 +41,13 @@ DHL locks one after a few, and is told as `dpd_postcode_verified: false`. After 
 browser no parcel is asked for two hours. The answers and the refusals outlive a
 restart where the host keeps the adapters' holds, numbers and postcodes as tags.
 
+The place's opening hours (`pickup_hours`) come from the public finder DHL's page links it to, which answers
+plain HTTP: a place with a number is asked by its postcode and number (`10115:999`), another by its address, and
+only the one branch at that very address counts. The finder leaves out a day the place is closed and writes
+`holiday` for a public holiday's times. Its other times are the last to hand in a letter or a parcel. A place
+that is out of service, opens again later than tomorrow or carries a remark about Christmas or a strike
+gives none.
+
 When DHL holds several shipments under the number, the record asks for the
 recipient's postcode (`plzBenoetigt`). Given one, the adapter sends it as DHL's
 page does: a JSON `POST /int-verfolgen/data/shipment` with the number, the

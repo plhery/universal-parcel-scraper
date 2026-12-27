@@ -10,6 +10,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DHLSessionError, DHLTracker, dhlTrackingUrl, normalizeDHLTrackingNumber, parseDHLTrackingResponse } from './adapter.js';
+import { finderHours } from './finder.js';
 import { pickupPoint } from './point.js';
 import { stageForText, statusMap } from './status.js';
 
@@ -760,6 +761,9 @@ describe('DHL public tracking normalization', () => {
       receiver_address: (result) => result.receiver_address,
       sender_name: () => parseDHLTrackingResponse(shipment({ versender: { name: 'Example Shop' } }), NUMBER).sender_name,
       service_name: () => parseDHLTrackingResponse(shipment({ produktName: 'Warenpost International' }), NUMBER).service_name,
+      // DHL's finder tells them for that place (`finder.test.ts`).
+      opening_hours: () => finderHours({ pfLocations: [{ zipCode: '99999', street: 'Teststr.', houseNo: '9', locationType: 'PACKSTATION', primaryKeyZipRegion: '999',
+        pfTimeinfos: [{ type: 'ACCESS_TIME', weekday: 1, timeFrom: '06:00', timeTo: '22:00' }] }] }, 'Packstation 999\nTeststraße 9, 99999 Teststadt'),
     };
     const declared = json<{ capabilities: string[] }>('./carrier.json').capabilities;
     const result = parseDHLTrackingResponse(shipment(), NUMBER);

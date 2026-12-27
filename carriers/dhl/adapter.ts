@@ -14,7 +14,7 @@
  * A record that asks for the recipient's postcode gets it, when the caller gave
  * one, through the `/shipment` POST DHL's page sends. The branch or Packstation
  * where a parcel waits is read for the same postcode, by a browser of the host's
- * (`point.ts`).
+ * (`point.ts`), and its hours come from DHL's public finder (`finder.ts`).
  *
  * DHL's business API credentials are not needed for this public flow.
  */
@@ -46,6 +46,7 @@ import {
   fetchBounded, parseJsonBytes, type TrawlClient, UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { DhlFinder } from './finder.js';
 import { withoutPartnerLink } from './identity.js';
 import { addPickupPoint, asksPostcodeForMore, pickupPoint } from './point.js';
 import { clean, matchingShipment, normalizeDHLTrackingNumber, postcodeMismatch, PROVIDER, recipientPostcodeAsked, refusedPostcode } from './record.js';
@@ -687,6 +688,7 @@ export class DHLTracker {
   private readonly fetcher?: typeof fetch;
   private readonly recorder: StepRecorder;
   private readonly devToolsEndpoint: string | null;
+  private readonly finder: DhlFinder;
   private readonly serialize = singleFlight();
   private readonly now: () => number;
   private session: DHLSession | null = null;
@@ -703,6 +705,7 @@ export class DHLTracker {
     this.recorder = options.recorder ?? NOOP_RECORDER;
     this.devToolsEndpoint = options.devToolsEndpoint ?? null;
     this.now = options.now ?? Date.now;
+    this.finder = new DhlFinder(options.fetcher);
   }
 
   private open(session: DHLSession): DHLSession {
@@ -726,8 +729,9 @@ export class DHLTracker {
     const { result, attempts } = await takeTurn(this.serialize, 'dhl', context, (left) => this.lookup(number, left, zip, language));
     const endpoint = this.devToolsEndpoint;
     // DHL's branches and Packstations serve German addresses alone.
-    return endpoint && zip && /^\d{5}$/.test(zip) && offersMore.has(result) ? addPickupPoint(result, { endpoint, number, postcode: zip, attempt: attempts + 1,
+    const placed = endpoint && zip && /^\d{5}$/.test(zip) && offersMore.has(result) ? await addPickupPoint(result, { endpoint, number, postcode: zip, attempt: attempts + 1,
       remainingMs: until - performance.now(), signal: context.signal, recorder: this.recorder }) : result;
+    return this.finder.withHours(placed, { leftMs: until - performance.now(), signal: context.signal });
   }
 
   /**
