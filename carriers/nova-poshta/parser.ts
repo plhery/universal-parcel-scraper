@@ -22,7 +22,8 @@ const EVENT_STAGES: Readonly<Record<string, Stage>> = { [RETURN_OPENED]: 'except
 const PICKUP_EVENTS = new Set(['ArrivalRecipientWarehouse', 'ArrivalRecipientPostomat', 'ReceivedWarehouse']);
 // Partners abroad that deliver Nova Poshta exports under their own number.
 const PARTNERS: Readonly<Record<string, string>> = { UPS: 'ups', PylonLogisticsUPS: 'ups', PylonLogisticsGofoExpress: 'gofo' };
-const DELIVERY_REFERENCES = new Set(['NPU', 'NPU_Redirecting']);
+const REDIRECT_REFERENCE = 'NPU_Redirecting';
+const DELIVERY_REFERENCES = new Set(['NPU', REDIRECT_REFERENCE]);
 // The waybill a parcel goes back to its sender under. The feed goes on with that waybill's movements.
 const RETURN_REFERENCE = 'NPU_Return';
 const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -119,6 +120,11 @@ export function novaPoshtaBranchStreet(payload: unknown, number: string, point: 
   const branch = / (\d{1,6})$/.exec(point.split('\n')[0]!)?.[1];
   const [, named, street] = /№\s*(\d{1,6})(?!\d)[^:]*:\s*(.+)$/.exec(clean(item.WarehouseRecipientAddress, 300)) ?? [];
   return branch && named === branch ? street! : '';
+}
+/** Whether a movement feed names another waybill the parcel was redirected under: the waybill asked may keep the first branch, whose number another town's can share. */
+export function isNovaPoshtaRedirected(payload: unknown, number: string): boolean {
+  return isRecord(payload) && [payload.alternativeNumbersGW, payload.alternativeNumbersGWNew].some(references => Array.isArray(references)
+    && references.some(reference => isRecord(reference) && reference.name === REDIRECT_REFERENCE && normalizeTrackingNumber(String(reference.number)) !== number));
 }
 
 /** The current public site's movement feed, including carrier-bound rerouting. */

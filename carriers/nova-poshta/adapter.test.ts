@@ -321,6 +321,11 @@ describe('Nova Poshta retrieval', () => {
     for (const second of [new Error('offline'), new Response('busy', { status: 503 }), new Response('{"success":false,"data":[],"errors":["Service error"]}')]) {
       await expect(new NovaPoshtaTracker({ fetcher: answers(second) }).fetch(NUMBER)).resolves.toMatchObject({ pickup_point: 'parcel locker 28841\nSample City' });
     }
+    // Redirected under another waybill, it may wait in another town at a branch of the same number.
+    value.alternativeNumbersGWNew.push({ name: 'NPU_Redirecting', number: '59000000000002' });
+    const redirected = answers(new Response(JSON.stringify(status)));
+    await expect(new NovaPoshtaTracker({ fetcher: redirected }).fetch(NUMBER)).resolves.toMatchObject({ pickup_point: 'parcel locker 28841\nSample City' });
+    expect(redirected).toHaveBeenCalledTimes(1);
     const recognized = answers(new Error('not asked'));
     await expect(adapter({ fetcher: recognized, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }).recognize!(NUMBER))
       .resolves.toMatchObject({ known: true });

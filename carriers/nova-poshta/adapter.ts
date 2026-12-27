@@ -5,7 +5,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isNovaPoshtaWaybill, normalizeNovaPoshtaNumber, novaPoshtaBranchStreet, parseNovaPoshta, parseNovaPoshtaHistory } from './parser.js';
+import { isNovaPoshtaRedirected, isNovaPoshtaWaybill, normalizeNovaPoshtaNumber, novaPoshtaBranchStreet, parseNovaPoshta, parseNovaPoshtaHistory } from './parser.js';
 const HISTORY_ENDPOINT = 'https://api.novapost.com/site/v.1.0/shipments/tracking/';
 const SUMMARY_ENDPOINT = 'https://api.novaposhta.ua/v2.0/json/';
 // The branch's street is read only while the history is in hand and time remains.
@@ -52,7 +52,7 @@ export class NovaPoshtaTracker {
         throw new IndeterminateError('Nova Poshta', 'Nova Poshta could not return movement history');
       }
       const result = parseNovaPoshtaHistory(payload, number);
-      return street ? this.withStreet(result, number, signal, deadline - performance.now(), context) : result;
+      return street && !isNovaPoshtaRedirected(payload, number) ? this.withStreet(result, number, signal, deadline - performance.now(), context) : result;
     } };
     const summary: StepSpec<CarrierResult> = { id: 'summary', run: async ({ signal, remainingMs }) => {
       try {
