@@ -160,8 +160,9 @@ describe('Poșta Română tracking adapter', () => {
     expect(hours(told)).toMatchObject({ time_zone: 'Europe/Bucharest', week });
     const scan = (detaliu: string, unitatePostala = `- ${office}`) => ({ data: '12.06.2026', ora: '08:40', detaliu, unitatePostala });
     expect(hours(told, [scan('In prelucrare')])).toMatchObject({ week });
-    for (const orar of [{ 'Program_de_functionare_Oficiul Postal Proba 2': 'L-V: 08:00 - 19:00' }, { [`Program_de_functionare_${office}`]: 'L-V: 08:00 - 19:00, S: 09:00 - 13:00' },
-      { [`Program_de_functionare_${office}`]: 'L-V: 19:00 - 08:00' }]) expect(hours(orar as Record<string, string>)).toBeUndefined();
+    const unread: Record<string, string>[] = [{ 'Program_de_functionare_Oficiul Postal Proba 2': 'L-V: 08:00 - 19:00' }, { [`Program_de_functionare_${office}`]: 'L-V: 08:00 - 19:00, S: 09:00 - 13:00' },
+      { [`Program_de_functionare_${office}`]: 'L-V: 19:00 - 08:00' }];
+    for (const orar of unread) expect(hours(orar)).toBeUndefined();
     expect(hours(told, [scan('Predat la destinatar', '')])).toBeUndefined();
   });
 
