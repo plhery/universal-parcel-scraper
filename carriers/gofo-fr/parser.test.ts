@@ -12,6 +12,7 @@ import { gofoNetherlandsStage } from '../gofo-nl/status.js';
 import { gofoPlace, normalizeGofoFranceNumber, parseGofoFrance, regionalGofoRequestNumber } from './parser.js';
 import { sameInstantIdentityPolicy } from './identity.js';
 import { gofoFranceStage } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const cases = [
   { region: 'fr', number: 'GFFR00000000000019', parse: parseGofoFrance, normalize: normalizeGofoFranceNumber, stage: gofoFranceStage, delivery: 'Livré', left: 'Livré En boîte aux lettres', count: 7 },
@@ -119,6 +120,46 @@ describe('GOFO Spain reasons', () => {
     expect(spanishIdentityPolicy.matches?.(incoming, { ...stored, location: 'Example Town' })).toBe(false);
     expect(spanishIdentityPolicy.matches?.(incoming, { ...stored, providerCode: '204' })).toBe(false);
     expect(spanishIdentityPolicy.matches?.(incoming, { ...stored, description: 'Alerta' })).toBe(false);
+  });
+});
+
+describe('What a GOFO country says beside its newest scan', () => {
+  const readers = { FR: parseGofoFrance, IT: parseGofoItaly, NL: parseGofoNetherlands, ES: parseGofoSpain };
+  const read = (region: keyof typeof readers, row: Record<string, unknown>) => {
+    const value = fixture(region.toLowerCase());
+    item(value).trackEventList[0] = { ...item(value).trackEventList[0], ...row };
+    bind(value);
+    return normalizeCarrierResult(readers[region](value, `GF${region}00000000000019`));
+  };
+
+  it('tells what happens next after a failed round or on a problem, without the support line', () => {
+    const failed = { processCode: '206', mainContent: 'Consegna fallita, tipo:Destinatario assente' };
+    expect(read('IT', { ...failed, subContent: ' Effettueremo un nuovo tentativo al più presto. Per qualsiasi domanda, contattare GOFO IT（www.gofoexpress.it）' }))
+      .toMatchObject({ current_stage: 'failed_attempt', waiting_reason: 'Effettueremo un nuovo tentativo al più presto.' });
+    expect(read('FR', { processCode: '204', mainContent: 'Votre colis a été renvoyé au centre de tri', subContent: 'Motif : Autre. Consultez vos e-mails GOFO.' }))
+      .toMatchObject({ current_stage: 'exception', waiting_reason: 'Motif : Autre. Consultez vos e-mails GOFO.' });
+    expect(read('NL', { processCode: '206', mainContent: 'Bezorging mislukt, reden: Ontvanger afwezig', subContent: ' We proberen het opnieuw.' }))
+      .toMatchObject({ current_stage: 'failed_attempt', waiting_reason: 'We proberen het opnieuw.' });
+    for (const subContent of [null, '', 7, {}, [], ' Si tiene alguna pregunta, contacte a GOFO ES (www.gofo.com/es).']) {
+      const result = read('ES', { processCode: '206', mainContent: 'Entrega fallida', subContent });
+      expect(result.current_stage).toBe('failed_attempt');
+      expect(result).not.toHaveProperty('waiting_reason');
+    }
+    expect(read('NL', { subContent: ' Bewaar dit bericht.' })).not.toHaveProperty('waiting_reason');
+  });
+
+  it('tells where a delivered parcel was left, for its owner only', () => {
+    const left = (region: keyof typeof readers, mainContent: string) => read(region, { mainContent }).delivery_note;
+    expect(left('NL', 'Bezorgd in de brievenbus, PIN: Nee, Deurnummer: - ')).toBe('in de brievenbus');
+    expect(left('NL', 'Bezorgd op een veilige plek rond het huis, PIN: Nee, Deurnummer: - ')).toBe('op een veilige plek rond het huis');
+    expect(left('FR', 'Livré En boîte aux lettres, PIN: Non.')).toBe('En boîte aux lettres');
+    expect(left('IT', 'Consegnato da Portineria/Reception, PIN: No, Numero civico: -')).toBe('Portineria/Reception');
+    expect(left('ES', 'Entregado por En el buzón, PIN: No, Número de puerta: -')).toBe('En el buzón');
+    for (const handed of ['Bezorgd', 'Bezorgd op het bezorgadres, PIN: Nee, Deurnummer: 7C']) expect(left('NL', handed)).toBeUndefined();
+    expect(left('IT', 'Consegnato da Consegnato al destinatario, PIN: No')).toBeUndefined();
+    const neighbour = read('NL', { mainContent: 'Bezorgd bij de buren, PIN: Nee, Deurnummer: 7C ' });
+    expect(neighbour.delivery_note).toBe('bij de buren, Deurnummer: 7C');
+    expect(viewerText(neighbour)).not.toContain('7C');
   });
 });
 

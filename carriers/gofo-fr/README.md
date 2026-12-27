@@ -62,14 +62,16 @@ kept as a date until the parcel is delivered or returned. As in the client, `edt
 replaces it with the window from `edtStartTime` to `edtEndTime` and 3 with the day of
 `edtStartTime`; a window under another type is named in `unread_estimates`.
 `weight` is in kilograms: TopYou states the same figure with its unit for a parcel it
-hands to GOFO. GOFO weighs some parcels again, and its figure then differs from the seller's.
+hands to GOFO. After a failed round or on a problem, the text under the newest scan, which says what
+happens next, is the `waiting_reason`, without the line that names GOFO's support. Where a delivery's
+fixed words say the parcel was left, such as a mailbox or a neighbour, is the `delivery_note`. GOFO weighs some parcels again, and its figure then differs from the seller's.
 
 ## Limitations
 
 An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
 inconclusive rather than not-found. Proof images, whether a delivery code was
-asked, the rest of the support text under a scan and unrelated references are excluded.
+asked, the text under any other scan and unrelated references are excluded.
 
 ## Live test
 

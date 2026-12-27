@@ -33,7 +33,8 @@
     "delivered_at",
     "service_name",
     "eta",
-    "weight"
+    "weight",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.gofo.com/it/tracking-results/?id={trackingNumber}",
@@ -68,7 +69,8 @@
       "service_name",
       "eta",
       "delivery_detail",
-      "unlabelled_weight"
+      "unlabelled_weight",
+      "delivery_note"
     ],
     "discarded": [
       "proof_images",

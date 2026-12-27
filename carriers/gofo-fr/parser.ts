@@ -4,6 +4,7 @@ import { isRegionalGofoNumber, isRegionalGofoWaybill, type GofoRegion } from '..
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
@@ -73,6 +74,16 @@ const REASON_CLAUSE = /\s*,\s*moti(?:f|vo)\s*:.*$/i;
 
 /** A scan of GOFO_REASONS in GOFO's own sentence, without the reason the adapter adds to it. */
 export const gofoUnreasoned = (description: string): string => description.replace(REASON_CLAUSE, '');
+
+// The support line that can close the text under a scan: "Per qualsiasi domanda, contattare GOFO IT（www.gofoexpress.it）".
+const SUPPORT_LINE = /(?:^|(?<=[.!?]))[^.!?]*\bGOFO\b[^.!?（(]*[（(]\s*www\.[^）)]*[）)][\s.]*$/u;
+// Where a delivery's fixed words say the parcel was left, a neighbour with their house number: not those of a parcel
+// handed to its recipient or brought to the address.
+const LEFT_AT: Record<GofoRegion, RegExp> = {
+  FR: /^Livré (En boîte aux lettres|Au gardien)(?=[,.]|$)/i, IT: /^Consegnato da (Cassetta postale|Portineria\/Reception|Atrio)(?=[,.]|$)/i,
+  NL: /^Bezorgd (in de brievenbus|bij de buren(?:, Deurnummer: \d[\p{L}\d /-]{0,9})?|op een veilige plek rond het huis)(?=\s*(?:[,.]|$))/iu,
+  ES: /^Entregado por (En el buzón)(?=[,.]|$)/i,
+};
 
 const DELIVERED: Record<GofoRegion, string> = { FR: 'Livré', IT: 'Consegnato', NL: 'Bezorgd', ES: 'Entregado' };
 // GOFO can name a hub by a code rather than a town: "GOFO-" and its province's letters
@@ -167,7 +178,7 @@ export function parseRegionalGofo(payload: unknown, rawNumber: string, region: G
     if (!code || !wording) throw new SchemaError(provider, 'GOFO returned an incomplete scan');
     const stage = stageOf(code, wording);
     if (code === '205' && stage !== 'delivered') throw new IndeterminateError(provider, 'GOFO returned contradictory delivery wording');
-    // The rest of subContent, notices, POD data and unrelated references are not projected.
+    // Notices, POD data and unrelated references are not projected.
     const reason = code === reasons?.code && !REASON_CLAUSE.test(wording) ? reasons.under.exec(clean(row.subContent, 500))?.[1] : undefined;
     const description = code === '205' ? wording.replace(PIN_CLAUSE, '') : reason ? `${wording}, ${reasons!.label} ${reason}` : wording;
     const location = gofoPlace(clean(row.processLocation, 160), region);
@@ -187,12 +198,15 @@ export function parseRegionalGofo(payload: unknown, rawNumber: string, region: G
   const deliveredAhead = item.status === 'Delivered' && latest.stage === 'out_for_delivery';
   const stage = deliveredAhead ? 'delivered' : latest.stage as Stage | undefined;
   const service = clean(item.serviceName, 80);
+  const leftAt = latest.stage === 'delivered' ? LEFT_AT[region].exec(latest.description!)?.[1]!.trim() : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: deliveredAhead ? DELIVERED[region] : latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     ...estimate(item, stage !== undefined && GOFO_ENDED_STAGES.has(stage)),
     ...(typeof item.weight === 'number' && item.weight > 0 ? { weight_kg: item.weight } : {}),
     destination_country: region, canonical_tracking_number: waybill,
-    ...(latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), ...(service ? { service_name: service } : {}),
+    // After a failed round or on a problem, the text under the scan says what happens next: a new round, a form to fill in.
+    ...waitingReason(stage, clean(clean(rows[0]!.subContent, 1_000).replace(SUPPORT_LINE, ''), 500)),
+    ...(latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), ...(leftAt ? { delivery_note: leftAt } : {}), ...(service ? { service_name: service } : {}),
     ...(Number(item.trackEventCount) > rows.length || events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }
 
