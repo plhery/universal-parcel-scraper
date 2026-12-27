@@ -4,6 +4,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, type ParsedTime } from '../../core/time/index.js';
@@ -62,6 +63,34 @@ function pickupPoint(raw: unknown, scanned: string): string {
   const street = clean(address.street, 120);
   const town = clean(address.city, 80);
   return street && town ? [name, street, [clean(address.postalCode, 16), town].filter(Boolean).join(' ')].join('\n') : name;
+}
+
+const WEEKDAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+
+/** The week the widget lists under the point: a day has its openings (`spans`), or `open: false` when it is closed. */
+function pointHours(raw: unknown, country: string | null, readAt: Date): PickupHours | null {
+  if (!isRecord(raw) || !Array.isArray(raw.openingHours)) return null;
+  const listed = raw.openingHours.filter(isRecord);
+  const week = WEEKDAYS.map((weekday): DayHours | null => {
+    const entries = listed.filter(({ day }) => clean(day, 16).toUpperCase() === weekday);
+    if (entries.length !== 1) return null;
+    const { open, spans } = entries[0]!;
+    if (open === false) return [];
+    return Array.isArray(spans) && spans.length
+      ? dayHours(spans.map((span) => isRecord(span) ? [span.openTime, span.closeTime] : [null, null])) : null;
+  });
+  // Seven days closed are a point without hours.
+  if (!week.some((day) => day?.length)) return null;
+  const postcode = isRecord(raw.address) ? raw.address.postalCode : null;
+  return pickupHours({ time_zone: pointTimeZone(country, postcode), read_at: readAt.toISOString(), week });
+}
+
+/**
+ * Whether the sender booked "Signature Assurance", PostNord's "receipt required": the parcel is not left at the
+ * address without one. "Attended" asks for a person there, not for a signature.
+ */
+function signatureBooked(services: unknown): boolean {
+  return Array.isArray(services) && services.some((service) => isRecord(service) && /^signature assurance$/i.test(clean(service.name, 80)));
 }
 
 /** The recipient's name, then their street and "postcode town". */
@@ -140,7 +169,7 @@ function relayedScan(raw: Record<string, unknown>, rawTime: string, code: string
   return swedish(country);
 }
 
-export function parsePostnord(payload: unknown, number: string): CarrierResult {
+export function parsePostnord(payload: unknown, number: string, readAt = new Date()): CarrierResult {
   const asked = normalizePostnordNumber(number);
   // A DPD parcel number typed with a check digit after it is answered by its fourteen digits alone. The whole number is
   // asked all the same: PostNord has numbers of its own of that length.
@@ -264,6 +293,7 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const sender = isRecord(payload.sender) ? clean(payload.sender.name, 200) : '';
   const pickupScan = atPickupPoint(mapped?.stage, events);
   const pickup = pickupScan ? pickupPoint(payload.servicePoint, pickupScan.location ?? '') : '';
+  const hours = pickup && mapped?.stage === 'ready_for_pickup' ? pointHours(payload.servicePoint, destination, readAt) : null;
   // The country the page shows beside a scan stands for its place where it names none, but is no pickup point.
   for (const { event, country } of scans) if (!event.location && country) event.location = countryName(country, 'en');
   const service = clean(payload.serviceName, 80);
@@ -278,6 +308,7 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
         'items[].deliveryInformation.daysLeft': information.daysLeft }),
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(sender ? { sender_name: sender } : {}), ...(pickup ? { pickup_point: pickup } : {}),
+    ...(hours ? { pickup_hours: hours } : {}), ...(signatureBooked(payload.additionalServices) ? { signature_required: true } : {}),
     // "Last day to pickup", kept after the collection.
     ...collectByDay(mapped?.stage, statedDay(item.returnDate, destination)), ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}), ...receiverOf(payload.receiver),

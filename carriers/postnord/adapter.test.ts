@@ -77,6 +77,33 @@ describe('PostNord direct tracking', () => {
     expect(parsePostnord(redelivered, NUMBER)).not.toHaveProperty('pickup_point');
   });
 
+  it("reads the service point's week while the parcel waits there", () => {
+    const readAt = new Date('2026-01-05T09:00:00Z');
+    const ready = (openingHours: unknown) => {
+      const value = JSON.parse(readFileSync(new URL('./fixtures/ready-for-pickup.json', import.meta.url), 'utf8'));
+      value.servicePoint.openingHours = openingHours;
+      return value;
+    };
+    const week = [
+      { day: 'Monday', open: true, current: true, spans: [{ openTime: '08:00', closeTime: '12:00' }, { openTime: '13:00', closeTime: '21:00' }] },
+      { day: 'Saturday', open: true, current: false, spans: [{ openTime: '10:00', closeTime: '16:00' }] },
+      { day: 'Sunday', open: false, current: false, spans: [] },
+    ];
+    const hours = (value: unknown) => normalizeCarrierResult(parsePostnord(value, NUMBER, readAt)).pickup_hours;
+    expect(hours(ready(week))).toEqual({ time_zone: 'Europe/Stockholm', read_at: '2026-01-05T09:00:00Z',
+      week: [[['08:00', '12:00'], ['13:00', '21:00']], null, null, null, null, [['10:00', '16:00']], []] });
+    for (const none of [undefined, null, 'Monday', [], [null], [{ day: 1, open: true, spans: {} }], [week[2]],
+      [{ day: 'Monday', open: true, spans: [{ openTime: null, closeTime: 21 }] }]]) expect(hours(ready(none))).toBeUndefined();
+    const collected = ready(week); collected.items[0].status = { code: 'DELIVERED', header: 'The shipment item has been delivered to the recipient' };
+    expect(hours(collected)).toBeUndefined();
+  });
+
+  it('reads the signature the sender booked', () => {
+    const booked = (additionalServices: unknown) => parsePostnord({ ...payload(), additionalServices }, NUMBER).signature_required;
+    expect(booked([{ name: 'Notification by SMS' }, { name: 'Signature Assurance' }])).toBe(true);
+    for (const none of [undefined, null, 'Signature Assurance', [], [null], [{ name: 1 }], [{ name: 'Attended' }]]) expect(booked(none)).toBeUndefined();
+  });
+
   it('reads a late drop-off as accepted and leaves out a sender or country the portal does not give', () => {
     expect(classifyPostnordStatus('EN_ROUTE', 'The shipment item has been dropped off after latest drop-off time.'))
       .toEqual({ status: 'in_transit', stage: 'accepted' });

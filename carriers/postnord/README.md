@@ -70,6 +70,8 @@ keeps the state "being returned" once its sender has it: the scans from the retu
 a delivery among them is the parcel returned. The sender the portal names, usually the shop, the
 destination country, the recipient's name and address and the shipment's `serviceName` are kept. A parcel of a
 consignment gives the consignment's number and its parcels'.
+"Signature Assurance" among the services the sender booked says that the parcel is handed over against a signature
+only. "Attended" asks for a person at the address, not for a signature, and is not read.
 Sender references and the planned place of delivery (`deliveryTo`) are excluded. `isPayableCustomsVat`, behind the page's customs and VAT button, gives no amount
 and is not read.
 
@@ -79,7 +81,7 @@ named as an unread estimate under any other.
 
 A parcel waiting at a service point gets that point as its pickup point: the shipment's
 `servicePoint` record, which the widget shows under a parcel ready for pickup, gives its
-name, street, then postcode and town. Without it, the name the scan gives stands alone.
+name, street, postcode and town, and its opening hours. Without it, the name the scan gives stands alone.
 A parcel collected there keeps the point when the delivery, scanned at the same point,
 directly follows its arrival there. The reply no longer carries the record once the
 parcel is collected, and scans name the point without an id to look it up by, so a

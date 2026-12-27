@@ -7,7 +7,7 @@
   "items[].status.description": "The sentence under the status's header, which is read.",
   "sender.address.street": "The sender's street.",
   "serviceCode": "PostNord's code of the service, whose name is read.",
-  "servicePoint.currentStatus.*": "The service point's opening hours today, for which a result has no field.",
-  "servicePoint.openingHours[].*": "The service point's opening hours, for which a result has no field.",
+  "servicePoint.currentStatus.*": "The service point's opening hours today: its week is read.",
+  "servicePoint.openingHours[].current": "Whether the row is today's.",
   "servicePoint.mapLink": "The link of a map: the point's address is read."
 }
