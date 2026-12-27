@@ -10616,6 +10616,18 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "送交出口海关": ["export_customs","zh"],
     },
   },
+  "tuodatong": {
+    wordings: {
+      "arrived at destination airport": ["arrived_destination_airport","en"],
+      "collected from airport terminal": ["collected_from_terminal","en"],
+      "customs cleared": ["customs_cleared","en"],
+      "package departed from the warehouse": ["departed_facility","en"],
+      "package received & scanned at warehouse": ["received_by_carrier","en"],
+      "shipment arrived at facility": ["arrived_facility","en"],
+      "shipment departed from facility": ["departed_facility","en"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
   "tuomeida": {
     wordings: {
       "arrival at the collection center": ["received_by_carrier","en"],

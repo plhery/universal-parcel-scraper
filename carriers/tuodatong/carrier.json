@@ -27,7 +27,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 185
+    }
   },
   "capabilities": [
     "history",
@@ -40,6 +43,13 @@
     "delivered_at"
   ],
   "portal": {
+    "url": "https://www.tuodatong56.com/tms/trackIndex.htm?documentCode={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(TDT\\d{10})$",
+        "number": "$1CN"
+      }
+    ],
     "searchUrl": "https://www.tuodatong56.com/tms/trackIndex.htm",
     "helpUrl": "https://www.tuodatong56.com/lxwm.html",
     "canaryUrl": "https://www.tuodatong56.com/",
@@ -109,7 +119,7 @@
   "detection": [
     {
       "id": "tuodatong-1",
-      "pattern": "^TDT\\d{10}CN$",
+      "pattern": "^TDT\\d{10}(?:CN)?$",
       "confidence": "low"
     }
   ]

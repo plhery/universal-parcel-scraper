@@ -13749,7 +13749,7 @@
       "dhlink",
       "tuodatong"
     ],
-    "reason": "Tuodatong's tracking numbers carry its initials; a tracking site named DHLink beside Tuodatong for one on an air line from China. Both rules are low-confidence: recognition asks DHLink, the one with a tracker the app asks, and a provider names Tuodatong for the parcels DHLink does not know."
+    "reason": "Tuodatong's tracking numbers carry its initials; a tracking site named DHLink beside Tuodatong for one on an air line from China. Both rules are low-confidence: recognition asks both trackers, and Tuodatong's own knows parcels DHLink does not."
   },
   {
     "shape": "181 and fifteen digits",

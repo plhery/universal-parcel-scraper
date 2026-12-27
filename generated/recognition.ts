@@ -659,6 +659,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "transcorp": 787,
   "tsjy": 992,
   "tufesa": 726,
+  "tuodatong": 185,
   "turkish-cargo": 964,
   "tws-express": 884,
   "ubi-smart-parcel": 45,

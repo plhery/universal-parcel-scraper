@@ -146718,6 +146718,17 @@
     "candidates": []
   },
   {
+    "input": "TDT1999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tuodatong"
+    ],
+    "asked": [
+      "tuodatong"
+    ]
+  },
+  {
     "input": "TDT1999999980CN",
     "carrier": "unknown",
     "confidence": "low",
@@ -146726,7 +146737,8 @@
       "tuodatong"
     ],
     "asked": [
-      "dhlink"
+      "dhlink",
+      "tuodatong"
     ]
   },
   {

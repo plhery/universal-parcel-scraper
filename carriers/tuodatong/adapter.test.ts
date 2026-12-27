@@ -10,12 +10,24 @@ import { TUODATONG, TUODATONG_ORIGIN, parseTuodatongPage, parseTuodatongTrack } 
 // Made-up numbers in Tuodatong's shape: the corpus's synthetic record, and one the tracker answers as unknown in `page-unknown.html`.
 const NUMBER = 'TDT1999999980CN';
 const UNKNOWN = 'TDT1999999972CN';
+// The same number given without its CN.
+const SHORT = 'TDT1999999980';
 // After the fixture's newest row, on any clock.
 const READ_AT = Date.parse('2026-03-16T00:00:00Z');
 const own = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const track = () => JSON.parse(own('track.json')) as [{ data: [Record<string, unknown>] }];
+
+type Row = Record<string, unknown>;
+/** The record with these rows alone, the newest first, each written at its own clock. */
+const withRows = (rows: readonly (readonly [content: string, clock: string, kind?: string])[]) => {
+  const payload = track();
+  const record = payload[0].data[0] as Row & { trackDetails: Row[] };
+  const [layout] = record.trackDetails;
+  record.trackDetails = rows.map(([track_content, clock, track_kind = '']) => ({ ...layout, track_content, track_kind, track_location: 'SAMPLE CITY', track_date: clock, track_createdate: clock }));
+  return payload;
+};
 
 describe('Tuodatong numbers', () => {
   it('takes the forwarder’s names', () => {
@@ -27,6 +39,15 @@ describe('Tuodatong numbers', () => {
     expect(detectCarrierMatch(NUMBER).candidates).toEqual(expect.arrayContaining(['dhlink', 'tuodatong']));
     expect(parseTrackingInput(`https://www.tuodatong56.com/tms/trackIndex.htm?documentCode=${NUMBER}`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'tuodatong' });
+  });
+
+  it('is offered and linked for a number given without its CN, which is asked and named whole', async () => {
+    expect(detectCarrierMatch(SHORT)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['tuodatong'] });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(own('track.json')));
+    const tracker = adapter(environment(fetcher));
+    await expect(tracker.track({ number: SHORT })).resolves.toMatchObject({ canonical_tracking_number: NUMBER, destination_country: 'US' });
+    await expect(tracker.recognize!(SHORT)).resolves.toMatchObject({ known: true });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual(Array(2).fill(`${TUODATONG_ORIGIN}/selectTrack.htm?documentCode=${NUMBER}`));
   });
 });
 
@@ -48,7 +69,7 @@ describe('Tuodatong tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'tuodatong', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads the platform’s layout with every row on its wall clock, staged by the shared wording rules', () => {
+  it('reads the platform’s layout with every row on its wall clock, a row its map does not list staged by the shared wording rules', () => {
     const result = parseTuodatongTrack(JSON.parse(own('track.json')), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', last_status_text: 'Delivered',
@@ -122,9 +143,35 @@ describe('Tuodatong tracking adapter', () => {
     await expect(adapter(environment(limited)).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'rate_limited' });
   });
 
-  it('holds no wording of its own', () => {
-    for (const wording of ['Delivered', '到达收货点', '货物电子信息已经收到']) {
-      expect(TUODATONG.stage(null, normalizeStatusWording(wording)), wording).toBeUndefined();
+  it('stages its own rows and Canada Post’s copied ones by its map, past the copy the tracker writes after a wording', () => {
+    const result = parseTuodatongTrack(withRows([
+      ['ITEM RE-ROUTED DUE TO PROCESSING ERROR; POSSIBLE DELAY(中文:ITEM RE-ROUTED DUE TO PROCESSING ERROR; POSSIBLE DELAY)', '2026-03-13 12:41:27'],
+      ['ITEM OUT FOR DELIVERY(中文:ITEM OUT FOR DELIVERY)', '2026-03-13 07:18:43'],
+      ['Start shipment(中文:Start shipment)', '2026-03-08 03:26:51'],
+      ['UPLIFTED FROM TRANSSHIPMENT HUB(中文:UPLIFTED FROM TRANSSHIPMENT HUB)', '2026-03-08 02:11:09'],
+      ['Package departed from the warehouse', '2026-03-06 20:33:14', 'SHIPMENT'],
+      ['Package received & scanned at warehouse', '2026-03-05 16:47:38', 'ARRIVAL'],
+      ['货物电子信息已经收到', '2026-03-02 09:22:56'],
+    ]), NUMBER, READ_AT)!;
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'carrier_map'], ['out_for_delivery', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'],
+      ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'], ['registered', 'carrier_map'],
+    ]);
+  });
+
+  it('keeps the stage of the scan before the destination courier’s data and its new delivery date', () => {
+    const result = parseTuodatongTrack(withRows([
+      ['EXPECTED DELIVERY DATE UPDATED(中文:EXPECTED DELIVERY DATE UPDATED)', '2026-03-11 14:07:32'],
+      ['SHIPPING INFORMATION RECEIVED(中文:SHIPPING INFORMATION RECEIVED)', '2026-03-08 06:13:45'],
+      ['Package information is created in the system(中文:包裹信息已在系统中创建)', '2026-03-07 23:52:17'],
+      ['Shipment information received(中文:快件信息已收到)', '2026-03-06 22:36:08'],
+      ['Package departed from the warehouse', '2026-03-06 20:33:14', 'SHIPMENT'],
+    ]), NUMBER, READ_AT)!;
+    expect(result.current_stage).toBe('in_transit');
+    expect(result.events!.map((event) => [event.stage, event.stage_source])).toEqual([...Array(4).fill(['in_transit', 'none']), ['in_transit', 'carrier_map']]);
+    for (const [wording, notice] of [['EXPECTED DELIVERY DATE UPDATED', true], ['Customs Cleared', false], ['Some other row', false]] as const) {
+      expect(TUODATONG.notice!(null, normalizeStatusWording(wording)), wording).toBe(notice);
     }
   });
 });

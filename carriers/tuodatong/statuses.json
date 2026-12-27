@@ -1,4 +1,25 @@
 {
   "carrier": "tuodatong",
-  "entries": []
+  "entries": [
+    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The goods' electronic data received: the order's first row, before the warehouse has the parcel.", "template": "shipment_info_received"},
+    {"wording": "Shipment information received", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The line partner's record of the shipment's data, written after Tuodatong's warehouse sent the parcel out: data, no scan, so the parcel keeps the stage of the scan before it."},
+    {"code": "ARRIVAL", "wording": "Package received & scanned at warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The first scan in Tuodatong's hands, at its warehouse.", "template": "received_by_carrier"},
+    {"code": "SHIPMENT", "wording": "Package departed from the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "departed_facility"},
+    {"wording": "Shipment arrived at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The line's sorting centre in China, after Tuodatong's own warehouse sent the parcel out.", "template": "arrived_facility"},
+    {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "departed_facility"},
+    {"wording": "Released from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "China's export release, before the flight."},
+    {"wording": "DEPART ORIGIN AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27"},
+    {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The flight taking the parcel on, at the minute it left the origin airport."},
+    {"wording": "Start shipment", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Written an hour after the flight left: on the way."},
+    {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "arrived_destination_airport"},
+    {"wording": "Shipmnet arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Misspelled by the line."},
+    {"wording": "COLLECTED FROM AIRPORT TERMINAL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The shipment collected at the destination airport, before the import release.", "template": "collected_from_terminal"},
+    {"wording": "Customs Cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The import release.", "template": "customs_cleared"},
+    {"wording": "ITEM PROCESSED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Canada Post's sorting, copied."},
+    {"wording": "ITEM OUT FOR DELIVERY", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Canada Post's round, copied."},
+    {"wording": "ITEM RE-ROUTED DUE TO PROCESSING ERROR; POSSIBLE DELAY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Canada Post sending a missorted item back on its way, as its own map reads it."},
+    {"wording": "Package information is created in the system", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The destination courier's record of the parcel's data, written after the export release: it moves nothing, so the parcel keeps the stage of the scan before it."},
+    {"wording": "SHIPPING INFORMATION RECEIVED", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Canada Post's receipt of the parcel's data, copied after the flight left: data, no scan, so the parcel keeps the stage of the scan before it."},
+    {"wording": "EXPECTED DELIVERY DATE UPDATED", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Canada Post's notice of a new delivery date: it moves nothing, so the parcel keeps the stage of the scan before it."}
+  ]
 }

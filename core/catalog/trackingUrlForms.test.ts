@@ -128,6 +128,7 @@ const LINKS: Array<[carrier: CarrierId, kept: string, link: string]> = [
   ['the-courier-guy', 'DD0000A1', 'https://portal.thecourierguy.co.za/track?ref=DD-0000A1'],
   ['tnt', 'GE000000001WW', 'https://www.tnt.com/express/en_gb/site/shipping-tools/tracking.html?searchType=con&cons=000000001'],
   ['tnt-it', 'ZZ999999807', 'https://www.tnt.it/tracking/getTrack.html?wt=1&consigNos=ZZ99999980'],
+  ['tuodatong', 'TDT0000000001', 'https://www.tuodatong56.com/tms/trackIndex.htm?documentCode=TDT0000000001CN'],
   ['upaya', 'ABCDEF00010000001', 'https://upaya.com.np/track/?tracking=ABCDEF0001-0000001'],
   ['x-express-rs', '000000000001', 'https://www.x-express.rs/korisnicki-panel/pracenje-posiljke/00-0000000001'],
   ['yandex-delivery', 'LO000000001', 'https://dostavka.yandex.ru/ndd/tracking/?order_tracking_id=LO-000000001'],

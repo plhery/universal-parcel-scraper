@@ -195,9 +195,9 @@ describe('catalog recognition', () => {
   it('is declared by every carrier a low rule suggests whose adapter can recognize a number', () => {
     // Recognition asks only ranked carriers, so one a low rule suggests and no rank names is never asked.
     // ZTO's gateway challenges a server's probes (browser recognition only); recognition asks DHLink about
-    // Boyuan's and Tuodatong's numbers; JD's VG rule rests on an example that is no real shipment; Polaris
+    // Boyuan's numbers; JD's VG rule rests on an example that is no real shipment; Polaris
     // answers no connection from Europe.
-    const unasked = new Set(['boyuan', 'jd-logistics', 'polaris-transport', 'tuodatong', 'zto']);
+    const unasked = new Set(['boyuan', 'jd-logistics', 'polaris-transport', 'zto']);
     const registry = new AdapterRegistry(REGISTRY, { trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
     const missing = readdirSync(carriersDirectory).filter((id) => {
       let carrier: { detection?: { confidence?: string }[]; tracking?: { recognition?: unknown } };

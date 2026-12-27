@@ -14,20 +14,20 @@ is the platform's ([hualei.ts](../gzyl/hualei.ts)) with this carrier's address a
    `trackIndex.htm`, which settles not-found.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is needed.
+A number given without its `CN` is asked with it. Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is needed.
 
 The install also answers on plain HTTP port 8082; the adapter keeps to its HTTPS copy under
 `/tms`, which answers the same.
 
 ## Notes
 
-- No Tuodatong parcel has been seen. The install answers an unknown number with the platform's own
-  no-row reply and bare echo page, which the shared reader reads unchanged; a found record is read
-  in the layout the platform's other tenants give. Tuodatong's own wordings have not been seen, so
-  the status map holds none: the shared wording rules stage the rows they read, and the rest keep
-  no stage.
-- Rows from abroad can come on their country's clocks, which the record does not name, so every
-  row keeps its wall clock.
+- A record holds Tuodatong's own rows, its line partner's and, on the line to Canada, Canada Post's.
+  The status map lists them in the tracker's words, without the copy it writes after most of them
+  ("Customs Cleared(中文:Customs Cleared)"); the shared wording rules read a row it does not list.
+- The partners' data and Canada Post's new delivery date come as rows between the scans. They move
+  nothing, so they keep the stage of the scan before them.
+- Rows from abroad come on their place's clock, which the record does not name, so every row keeps
+  its wall clock.
 - A tracking number of another shape than Tuodatong's own is taken for the delivery carrier's, as
   on the platform's other tenants, and returned as the delivery tracking number without a carrier.
 - The record's product name is the service name. A record found by the shipper's reference gives
@@ -35,19 +35,22 @@ The install also answers on plain HTTP port 8082; the adapter keeps to its HTTPS
 
 ## Limitations
 
-- No record has named a delivery carrier yet, so no line hands the parcel to one.
+- A record names no delivery carrier and no number of its own for the last leg, even once it copies
+  Canada Post's rows, so no line hands the parcel to one.
 - No delivery estimate or weight.
 
 ## Numbers
 
 Its tracking numbers read `TDT`, ten digits and `CN`, and its price list names its own lines
 with the same `TDT` code. A provider names DHLink beside Tuodatong for one, so the rule is low
-confidence and shared with [DHLink](../dhlink/README.md), the carrier recognition asks about it. No
-public number has been found, so the corpus holds a synthetic one.
+confidence and shared with [DHLink](../dhlink/README.md): recognition asks both. One given without
+its `CN` suggests Tuodatong alone. No public number has been found, so the corpus holds synthetic
+ones.
 
 ## Links
 
-The tracker page opens a number from its `documentCode` parameter.
+The tracker page opens a number from its `documentCode` parameter, with the `CN` put back on one
+given without it.
 
 ## Testing
 

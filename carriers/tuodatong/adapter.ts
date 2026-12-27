@@ -1,9 +1,17 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
+import type { CarrierResult } from '../../core/result/index.js';
 import { HualeiTracker } from '../gzyl/hualei.js';
-import { TUODATONG } from './parser.js';
+import { TUODATONG, tuodatongNumber } from './parser.js';
 
 export class TuodatongTracker extends HualeiTracker {
   constructor(options: ConstructorParameters<typeof HualeiTracker>[1] = {}) { super(TUODATONG, options); }
+
+  override async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const number = tuodatongNumber(raw);
+    if (number === normalizeTrackingNumber(raw)) return super.fetch(raw, context);
+    return { canonical_tracking_number: number, ...await super.fetch(number, context) };
+  }
 }
 
 export const adapter: AdapterFactory = (environment) => {

@@ -144541,9 +144541,17 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "tuodatong",
+      "recognitionRank": 185,
       "localClocks": true
     },
     "canaryUrl": "https://www.tuodatong56.com/",
+    "trackingUrlTemplate": "https://www.tuodatong56.com/tms/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(TDT\\d{10})$",
+        "number": "$1CN"
+      }
+    ],
     "trackingSearchUrl": "https://www.tuodatong56.com/tms/trackIndex.htm",
     "helpUrl": "https://www.tuodatong56.com/lxwm.html",
     "linkRules": [
@@ -144560,7 +144568,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^TDT\\d{10}CN$",
+        "pattern": "^TDT\\d{10}(?:CN)?$",
         "confidence": "low"
       }
     ]
