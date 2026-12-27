@@ -54,9 +54,10 @@ over an hour after the read is held back until then.
 
 The pickup point is the office named by the scan that scheduled the item for collection, or by
 the text message telling the recipient it can be collected ("Notificat prin SMS"), while it waits
-there or once it was collected there. The service name comes from the reply's summary. The
-summary's posting office and date, the country of origin of mail from abroad and the office's
-opening hours are not kept.
+there or once it was collected there. The office's hours that come with that scan are the `pickup_hours`
+while the item waits, when they read as one opening from Monday to Friday; they say nothing of the
+weekend. The service name comes from the reply's summary. The summary's posting office and date and
+the country of origin of mail from abroad are not kept.
 
 ## Limitations
 

@@ -148,6 +148,23 @@ describe('Poșta Română tracking adapter', () => {
     expect(parsePostaRomana(door, COLLECTED).pickup_point).toBeUndefined();
   });
 
+  it('shows when the office an item waits at is open, as the notice of its collection tells', () => {
+    const office = 'Oficiul Postal Exemplu 5';
+    const hours = (orar: Record<string, string>, after: Detail[] = []) => parsePostaRomana(edited('inbound', payload => {
+      payload.details.at(-1)!.orar = orar; payload.details.push(...after);
+    }), INBOUND).pickup_hours;
+    const day = [['08:00', '19:00']];
+    const told = { [`Program_de_functionare_${office}`]: 'L-V: 08:00 - 19:00' };
+    // Nothing is told of the weekend.
+    const week = [day, day, day, day, day, null, null];
+    expect(hours(told)).toMatchObject({ time_zone: 'Europe/Bucharest', week });
+    const scan = (detaliu: string, unitatePostala = `- ${office}`) => ({ data: '12.06.2026', ora: '08:40', detaliu, unitatePostala });
+    expect(hours(told, [scan('In prelucrare')])).toMatchObject({ week });
+    for (const orar of [{ 'Program_de_functionare_Oficiul Postal Proba 2': 'L-V: 08:00 - 19:00' }, { [`Program_de_functionare_${office}`]: 'L-V: 08:00 - 19:00, S: 09:00 - 13:00' },
+      { [`Program_de_functionare_${office}`]: 'L-V: 19:00 - 08:00' }]) expect(hours(orar as Record<string, string>)).toBeUndefined();
+    expect(hours(told, [scan('Predat la destinatar', '')])).toBeUndefined();
+  });
+
   it('reads the round, and an item the office goes on processing while it waits there', () => {
     const office = '- Oficiul Postal Exemplu 5';
     const waiting = edited('inbound', payload => {

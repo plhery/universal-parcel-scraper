@@ -2,6 +2,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -38,6 +39,17 @@ export function normalizePostaRomanaNumber(raw: string): string {
 }
 
 /**
+ * An office's hours, as `{"Program_de_functionare_Oficiul Postal 1": "L-V: 08:00 - 19:00"}`: Monday to Friday, the
+ * weekend not told. Another office's, or in other words, are none.
+ */
+function officeHours(value: unknown, office: string): PickupHours | null {
+  const written = isRecord(value) ? value[`Program_de_functionare_${office}`] : undefined;
+  const [, from, until] = /^\s*L\s*-\s*V\s*:\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*$/.exec(typeof written === 'string' ? written : '') ?? [];
+  const day = from ? dayHours([[from, until]]) : null;
+  return day && pickupHours({ time_zone: ZONE, read_at: new Date().toISOString(), week: [day, day, day, day, day, null, null] });
+}
+
+/**
  * The reply for one item: a summary and its scans oldest first, each with a
  * Romanian wall clock and the site after a dash. An unknown code and the code
  * of unregistered mail come back with flags instead.
@@ -55,7 +67,7 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
   const details = payload.details;
   if (!Array.isArray(details) || details.length > MAX_SCANS) throw new SchemaError(PROVIDER, 'Poșta Română returned an invalid item history');
 
-  const scans: { event: CarrierEvent; timestamp: number; index: number }[] = [];
+  const scans: { event: CarrierEvent; timestamp: number; index: number; hours: unknown }[] = [];
   const seen = new Set<string>();
   details.forEach((detail, index) => {
     if (!isRecord(detail)) throw new SchemaError(PROVIDER, 'Poșta Română returned an invalid scan');
@@ -69,7 +81,7 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
     const identity = JSON.stringify(event);
     if (seen.has(identity) || clock.timestamp > readAt + CLOCK_SKEW_MS) return;
     seen.add(identity);
-    scans.push({ event, timestamp: clock.timestamp, index });
+    scans.push({ event, timestamp: clock.timestamp, index, hours: detail.orar });
   });
   if (!scans.length) throw new IndeterminateError(PROVIDER, 'Poșta Română returned no scans');
   // Oldest first, as the tracker lists them; equal clocks keep its order.
@@ -112,6 +124,9 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
     : stage === 'delivered' && lastMovement(earlier) === 'ready_for_pickup'
       ? earlier.find(event => event.stage === 'ready_for_pickup') : undefined;
   const point = waiting?.location ?? '';
+  // The notice that schedules the collection carries the office's hours.
+  const hours = waiting && stage === 'ready_for_pickup'
+    ? officeHours(scans.find(({ event, hours: told }) => told && event.stage === 'ready_for_pickup' && event.location === point)?.hours, point) : null;
   const summary = isRecord(payload.summary) ? payload.summary : {};
   const service = clean(summary['Denumire serviciu'], 100);
 
@@ -124,6 +139,7 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
     ...(stage === 'delivered' ? { delivered_at: latest.time! } : {}),
     ...(service ? { service_name: service } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

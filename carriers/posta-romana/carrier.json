@@ -35,7 +35,8 @@
     "location",
     "delivered_at",
     "pickup_point",
-    "service_name"
+    "service_name",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.posta-romana.ro/track-trace.html?awb={trackingNumber}",
@@ -50,7 +51,7 @@
       "origin",
       "departure_date",
       "origin_country",
-      "office_opening_hours"
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -58,13 +59,13 @@
       "location",
       "delivered_at",
       "pickup_point",
-      "service_name"
+      "service_name",
+      "opening_hours"
     ],
     "discarded": [
       "origin",
       "departure_date",
-      "origin_country",
-      "office_opening_hours"
+      "origin_country"
     ],
     "unavailable": [
       "eta",
