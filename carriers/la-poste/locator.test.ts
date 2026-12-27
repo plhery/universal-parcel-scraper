@@ -36,7 +36,7 @@ describe('the hours La Poste’s locator gives a point named by its address', ()
 });
 
 describe('a parcel waiting at a French point', () => {
-  const waiting = (changes: Partial<CarrierResult> = {}): CarrierResult => ({ status: 'available_for_pickup', current_stage: 'ready_for_pickup', pickup_point: SHOP, events: [], ...changes });
+  const waiting = (changes: Partial<CarrierResult> = {}): CarrierResult => ({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: SHOP, events: [], ...changes });
   const replying = (answer: () => Response | Promise<Response>) => vi.fn<typeof fetch>(async () => answer());
 
   it('gets the hours of its point, asked once a day', async () => {
