@@ -102,9 +102,12 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
   if (!isRecord(value) || !Object.hasOwn(value, 'codigo_error')) throw new SchemaError('SEUR', 'SEUR tracking response changed');
   // SEUR's page words four lookup errors alike, no shipment located under the identifier, which
   // covers absent, recent and out-of-range histories. It does not establish that the requested parcel
-  // never existed. The reason marks them as an answer about the number, not an outage.
-  if (value.codigo_error != null) throw new IndeterminateError('SEUR', 'SEUR did not locate usable shipment history',
-    typeof value.codigo_error === 'string' && NOT_LOCATED.has(value.codigo_error) && value.situaciones == null ? { reason: 'portal_not_found' } : {});
+  // never existed. The reason marks them as an answer about the number, not an outage. At times SEUR
+  // answers so for shipments it holds: the message names the code, the only sign that could tell those apart.
+  const error = value.codigo_error;
+  if (error != null) throw new IndeterminateError('SEUR',
+    `SEUR did not locate usable shipment history${typeof error === 'string' && /^ERR_[A-Z]{1,12}_\d{3}$/.test(error) ? ` (${error})` : ''}`,
+    typeof error === 'string' && NOT_LOCATED.has(error) && value.situaciones == null ? { reason: 'portal_not_found' } : {});
   if (value.identificador_busqueda !== number || typeof value.clave_envio !== 'string'
     || !value.clave_envio || value.clave_envio.length > 80) throw new SchemaError('SEUR', 'SEUR returned a different or incomplete shipment');
   if (!Array.isArray(value.situaciones)) throw new SchemaError('SEUR', 'SEUR tracking scans changed');
