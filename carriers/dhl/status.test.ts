@@ -24,6 +24,11 @@ it('reads a parcel soon ready at the outlet as on its way there, not ready for p
   expect(stageForText('Sendung liegt in der Filiale zur Abholung bereit')).toBe('ready_for_pickup');
 });
 
+it('reads a missed round written without the apostrophe as a failed attempt, not as ready at the branch', () => {
+  expect(stageForText('The shipment couldnt be delivered and will be available for pickup at a Deutsche Post branch.')).toBe('failed_attempt');
+  expect(stageForText('The shipment couldnt be handed over to the access point.')).toBe('in_transit');
+});
+
 it("reads the recipient's redirect to a retail outlet as a wish and a forwarding to their latest address as on the way", () => {
   const redirect = 'The recipient has selected a retail outlet as the new delivery address.';
   expect(keepsStage(redirect)).toBe(true);

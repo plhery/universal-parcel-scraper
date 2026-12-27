@@ -259,7 +259,7 @@ function readWording(text: string, fallback: string): string {
   // A round DHL missed for its own reasons, a full Packstation or a parcel left for the next round (`putOffToNextDay`): a
   // delay, not an attempt at the door. So is a round whose access point did not take the parcel ("The shipment couldn't
   // be handed over to the access point"), which goes out again the next day.
-  if (putOffToNextDay(value) || /\bcould(?: not|n't) be handed over to the access point\b/.test(value)) return 'in_transit';
+  if (putOffToNextDay(value) || /\bcould(?: not|n'?t) be handed over to the access point\b/.test(value)) return 'in_transit';
   // An import DHL still holds after its own clearance ended and is about to hand to the recipient's customs office: "This
   // shipment will be handed over the local Customs Office. The consignee will be notified …". The handover follows.
   if (/\bwill be handed over (?:to )?the local customs office\b/.test(value)) return 'customs';
@@ -283,7 +283,9 @@ function readWording(text: string, fallback: string): string {
   // "Delivery not possible" comes after the loading onto the delivery vehicle, before the parcel
   // waits at a retail outlet: a failed attempt, as the partner posts' copies of the scan read it.
   // So is a recipient the courier could not find at the address on the parcel, in German for a missing doorbell label or a move.
-  if (/not delivered|could not be delivered|unable to deliver|delivery attempt|delivery (?:was )?not possible|recipient could not be found\b|\bempfänger konnte (?:unter der adresse auf der sendung )?nicht gefunden werden\b|\bnicht\b[^.]*\bzugestellt\b|zustellversuch|nicht angetroffen/.test(value)) return 'failed_attempt';
+  // A letter's history leaves out the apostrophe: "The shipment couldnt be delivered and will be available for pickup at a
+  // Deutsche Post branch.", after the round and before the branch has it.
+  if (/not delivered|could(?: not|n'?t) be delivered|unable to deliver|delivery attempt|delivery (?:was )?not possible|recipient could not be found\b|\bempfänger konnte (?:unter der adresse auf der sendung )?nicht gefunden werden\b|\bnicht\b[^.]*\bzugestellt\b|zustellversuch|nicht angetroffen/.test(value)) return 'failed_attempt';
   // GENERATED equivalents of DHL's existing forecast behavior: a forecast retains
   // the structured progress fallback; it cannot establish delivery or pre-advice.
   // So is "Ready for pickup next business day", written after the failed round on the way to the retail outlet, and its
