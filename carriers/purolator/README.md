@@ -30,9 +30,9 @@ shipper's site, hours before the terminal records the pickup, is already accepte
 distinct from parcel delivery: "Shipment delivered" (9000) also records the hand-over to a counter, minutes before
 the pickup there opens (9550), so one that 9550 follows is ready for pickup and worded as delivered to the counter. Shipment-level weight is retained only for a single-piece
 shipment. A shipment of several packages has the first one's number and lists them all: the result
-names them, while the scans are the asked package's alone. The estimated delivery day, with the time or the evening's hours the page prints after it, is kept while the parcel is on its way and dropped
-once a newer day's scan arrives or the parcel is delivered, returned or waiting at a
-counter. Without a day the page can print a number of business days instead (`transitDays`), named as an unread
+names them, while the scans are the asked package's alone. The estimated delivery day, with the time or the evening's hours the page prints after it, is kept while the parcel is on its way,
+also when that day has passed, as Purolator leaves it on a late parcel. It is dropped once a visit up to
+that day was missed or the parcel is delivered, returned or waiting at a counter. Without a day the page can print a number of business days instead (`transitDays`), named as an unread
 estimate since no day says where they start. A parcel handed to Canada Post has the number the page links there
 (`lastEvent.partnerPin`, beside a scan whose reason is "CPC"). The destination country comes from the shipment, as do the recipient's name and
 address, when a reply gives them. Who signed is read from the delivered package's delivery details.

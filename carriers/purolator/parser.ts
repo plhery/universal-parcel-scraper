@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
-import { windowEstimate } from '../../core/result/window.js';
+import { dayStands, windowEstimate } from '../../core/result/window.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -16,15 +16,13 @@ export function normalizePurolatorNumber(raw: string): string {
 
 /**
  * The day Purolator expects to deliver on, with the time or the evening's hours its page prints after it: "2026-01-03",
- * "2026-01-03 12:00:00", "2026-01-03 17:00 - 21:00". It is kept while the parcel is still on its way and dropped once it
- * is earlier than the newest scan's day, or the parcel is delivered, returned or waiting at a counter.
+ * "2026-01-03 12:00:00", "2026-01-03 17:00 - 21:00". Purolator leaves the day on
+ * a parcel that is late, which keeps it. A missed visit ends it, and so does a delivery, a return or a wait at a counter.
  */
-function estimate(value: unknown, stage: string | undefined, latest: CarrierEvent): string | null {
+function estimate(value: unknown, stage: string | undefined, events: readonly CarrierEvent[]): string | null {
   const [, day, from, to] = /^(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2})(?::\d{2}| - (\d{2}:\d{2}))?)?$/.exec(clean(value, 32)) ?? [];
   if (!day || (stage && ['delivered', 'returned', 'ready_for_pickup'].includes(stage))) return null;
-  const clock = latest.local_time ?? latest.time;
-  const latestDay = typeof clock === 'string' ? clock.slice(0, 10) : '';
-  if (latestDay && day < latestDay) return null;
+  if (!dayStands(day, events, event => event.local_time ?? event.time)) return null;
   const timed = from && from !== '00:00';
   return windowEstimate(timed ? `${day} ${from}` : day, timed ? `${day} ${to ?? from}` : day).expected_delivery ?? null;
 }
@@ -121,7 +119,7 @@ export function parsePurolator(payload: unknown, number: string): CarrierResult 
   const address = [detail(details.receiverAddress, 240), detail(details.postalCode, 16)].filter(Boolean).join(', ');
   const delivery = isRecord(item.details) && isRecord(item.details.deliveryDetails) ? item.details.deliveryDetails : {};
   const signer = mapped?.status === 'delivered' ? detail(delivery.signature, 120) : '';
-  const expected = estimate(item.estimatedDeliveryDate, mapped?.stage, latest);
+  const expected = estimate(item.estimatedDeliveryDate, mapped?.stage, events);
   const partner = canadaPostNumber(item, item.events);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,

@@ -106,8 +106,15 @@ describe('Purolator direct tracking', () => {
     expect(parsePurolator(value, NUMBER)).toMatchObject({ status: 'in_transit', expected_delivery: '2026-01-03', destination_country: 'CA' });
     value.shipment[0].package[0].estimatedDeliveryDate = '2026-01-02';
     expect(parsePurolator(value, NUMBER).expected_delivery).toBe('2026-01-02');
+    // A day that passed without a visit stays on a late parcel. A missed one ends it, until a later day is given.
     value.shipment[0].package[0].estimatedDeliveryDate = '2026-01-01';
-    expect(parsePurolator(value, NUMBER).expected_delivery).toBeNull();
+    expect(parsePurolator(value, NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-01' });
+    const missed = payload(); missed.shipment[0].package[0].events.splice(0, 2);
+    const visit = missed.shipment[0].package[0].events[0].dateTime.slice(0, 10);
+    for (const [day, read] of [['2026-01-01', null], [visit, null], ['2026-01-09', '2026-01-09']]) {
+      missed.shipment[0].package[0].estimatedDeliveryDate = day;
+      expect(parsePurolator(missed, NUMBER), day).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: read });
+    }
     // The hours the page prints after the day: a time, or the evening's.
     for (const [given, read] of [['2026-01-03 12:00:00', '2026-01-03 12:00'], ['2026-01-03 17:00 - 21:00', '2026-01-03 17:00–21:00'], ['2026-01-03 00:00:00', '2026-01-03']]) {
       value.shipment[0].package[0].estimatedDeliveryDate = given;
@@ -119,6 +126,13 @@ describe('Purolator direct tracking', () => {
     }
     const pickup = payload(); pickup.shipment[0].package[0].events.shift();
     expect(parsePurolator(pickup, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: null });
+    // Nobody collected it: a day in the wait was no late one, and a new day still ahead is told.
+    const uncollected = pickup.shipment[0].package[0];
+    uncollected.events.unshift({ ...uncollected.events[0], dateTime: '2026-01-12 09:00:00', code: '9620', description: 'Shipment unclaimed - to be returned to sender' });
+    for (const [day, read] of [['2026-01-06', null], ['2026-01-14', '2026-01-14']]) {
+      uncollected.estimatedDeliveryDate = day;
+      expect(parsePurolator(pickup, NUMBER), day!).toMatchObject({ current_stage: 'exception', expected_delivery: read });
+    }
     expect(parsePurolator(payload(), NUMBER).expected_delivery).toBeNull();
     value.shipment[0].details.receiverCountryCode = 'Canada';
     expect(parsePurolator(value, NUMBER)).not.toHaveProperty('destination_country');
