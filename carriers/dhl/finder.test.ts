@@ -47,7 +47,7 @@ describe('the hours DHL’s finder gives', () => {
 });
 
 describe('a waiting parcel’s place', () => {
-  const waiting = (changes: Partial<CarrierResult> = {}): CarrierResult => ({ status: 'available_for_pickup', current_stage: 'ready_for_pickup', pickup_point: STATION, events: [], ...changes });
+  const waiting = (changes: Partial<CarrierResult> = {}): CarrierResult => ({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: STATION, events: [], ...changes });
   const replying = (answer: () => Response | Promise<Response>) => vi.fn<typeof fetch>(async () => answer());
 
   it('is asked by its number or its address once a day', async () => {
