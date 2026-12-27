@@ -42,7 +42,8 @@ wording for review. A parcel the tracking page heads "Held", "Return Pending", "
 The parser reads short scan descriptions with their city, state and ZIP code, the weight, the
 service, the parcel's sides in OnTrac's unit, the recipient's name, address and country, the
 destination, and the proof-of-delivery text as the signer of a delivered parcel. Most replies give the city, state and ZIP
-code of the address alone. References and proof-of-delivery images are excluded. The hold code asking the recipient for address details or
+code of the address alone. A stopped parcel's `waiting_reason` is the longer sentence of its newest
+scan, which the tracking page puts under its headline. References and proof-of-delivery images are excluded. The hold code asking the recipient for address details or
 instructions is an exception; a delivery stopped for missing address details is a failed
 attempt. NFRP, an order transferred to another carrier, is in transit although OnTrac's page
 calls it delivered: the reply does not name the carrier that delivers it. Delays and misroutes,

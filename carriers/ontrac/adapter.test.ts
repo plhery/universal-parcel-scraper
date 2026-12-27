@@ -61,6 +61,26 @@ describe('OnTrac direct tracking', () => {
     expect(served('Example Service')).toMatchObject({ service_name: 'Example Service' });
     for (const none of [null, '', '-']) expect(served(none), String(none)).not.toHaveProperty('service_name');
   });
+  it('says why a stopped parcel waits, in the sentence OnTrac puts under its headline', () => {
+    const stopped = (EventCode: string, EventLongDescription: unknown, more: object = {}) => {
+      const value = payload();
+      value.Packages[0].Events[0] = { EventCode, EventShortDescription: 'Example headline', EventLongDescription, ZonedEventDateTime: '2026-01-03T14:00:00-08:00', ...more };
+      return parseOntrac(value, NUMBER);
+    };
+    const sentence = 'The driver tried to deliver the package, but the business was closed.';
+    expect(stopped('BCLD', sentence)).toMatchObject({ current_stage: 'failed_attempt', waiting_reason: sentence });
+    expect(stopped('ONHD', 'We need additional information to complete your delivery.'))
+      .toMatchObject({ current_stage: 'exception', waiting_reason: 'We need additional information to complete your delivery.' });
+    expect(viewerText(stopped('BCLD', sentence))).not.toContain('business was closed');
+    // A parcel that moves or has arrived waits for nothing, and a sentence that repeats the headline adds nothing.
+    expect(stopped('OFDL', 'Your package is out for delivery')).not.toHaveProperty('waiting_reason');
+    expect(stopped('DLVD', 'Your package has been delivered')).not.toHaveProperty('waiting_reason');
+    for (const none of [null, '', [], 'Example headline']) {
+      const result = stopped('BCLD', none);
+      expect(result, String(none)).not.toHaveProperty('waiting_reason');
+      expect(result.events).toHaveLength(3);
+    }
+  });
   it('resolves a shipper\'s AD reference to the one parcel OnTrac names by its own number', async () => {
     const result = parseOntrac(payload(), 'ad 000000001');
     expect(result).toMatchObject({ status: 'delivered', canonical_tracking_number: NUMBER, weight_kg: expect.any(Number) });

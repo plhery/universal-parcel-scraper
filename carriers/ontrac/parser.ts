@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -71,6 +72,9 @@ export function parseOntrac(payload: unknown, number: string): CarrierResult {
   // The endpoint sends newest first, including scans whose clocks lack offsets.
   const latest = events[0]!;
   const mapped = classifyOntracStatus(latest.provider_code ?? '');
+  // The sentence the tracking page puts under its headline: what stopped the parcel and what to do.
+  const detail = clean((item.Events[0] as Record<string, unknown>).EventLongDescription, 500);
+  const reason = waitingReason(mapped?.stage, detail === latest.description ? null : detail);
   const estimate = explicitOffsetTime(item.UtcExpectedDeliveryDateTime);
   const weight = typeof item.Weight === 'number' && Number.isFinite(item.Weight) && item.Weight > 0 ? item.Weight : null;
   const units = clean(item.WeightUnits, 16).toLowerCase();
@@ -100,6 +104,7 @@ export function parseOntrac(payload: unknown, number: string): CarrierResult {
     ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(mapped?.status === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}),
+    ...reason,
     ...(canonical !== requested ? { canonical_tracking_number: canonical } : {}),
     events: events.slice(0, 100),
   };
