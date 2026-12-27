@@ -204,9 +204,12 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "intelcom"
+        ]
       },
-      "note": "A retailer reference that Intelcom's tracker accepts and returns history for. Nothing in it names Intelcom."
+      "note": "A retailer reference that Intelcom's tracker accepts and returns history for. Nothing in it names Intelcom, so detection only suggests it."
     },
     {
       "number": "JY26CAA0T066574883",
@@ -521,6 +524,132 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Intelcom / Dragonfly's own tracker answers it with 5 scans to its delivery."
+    },
+    {
+      "number": "INTLDHL10003792786",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20251209061643/https://dragonflyshipping.ca/cfworker/v2/tracking/INTLDHL10003792786/",
+        "date": "2025-12-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "intelcom"
+        ]
+      },
+      "note": "A DHL parcel handed to Intelcom, whose archived tracking reply holds its history."
+    },
+    {
+      "number": "INTLDHL10004406668",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261224052019/https://dragonflyshipping.ca/cfworker/v3/tracking/INTLDHL10004406668/",
+        "date": "2026-12-24",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "intelcom"
+        ]
+      },
+      "note": "A DHL parcel handed to Intelcom, whose archived tracking reply holds its history."
+    },
+    {
+      "number": "NSPRSO0003366780",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261201165035/https://dragonflyshipping.ca/cfworker/v3/tracking/NSPRSO0003366780/",
+        "date": "2026-12-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "intelcom",
+          "saudi-post"
+        ]
+      },
+      "note": "A sender's reference whose archived Intelcom tracking reply holds its history. Nothing in it names Intelcom, so detection only suggests it."
+    },
+    {
+      "number": "SPRINGAS0001992418",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260527012956/https://dragonflyshipping.ca/cfworker/v3/tracking/SPRINGAS0001992418/",
+        "date": "2026-05-27",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "intelcom"
+        ]
+      },
+      "note": "A sender's reference whose archived Intelcom tracking reply holds its history. Nothing in it names Intelcom, so detection only suggests it."
+    },
+    {
+      "number": "SPRINGAS0002563733",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261212022427/https://intelcom.ca/cfworker/v3/tracking/SPRINGAS0002563733/",
+        "date": "2026-12-12",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "intelcom"
+        ]
+      },
+      "note": "A sender's reference whose archived Intelcom tracking reply holds its history. Nothing in it names Intelcom, so detection only suggests it. Its scans hold two rounds that failed over the address."
+    },
+    {
+      "number": "ALTSH00000000000AA",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-27",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "intelcom"
+        ]
+      },
+      "note": "Made-up number in the shape of a sender's references Intelcom's tracker answered with their scans: ALTSH, eleven digits and two characters."
     }
   ]
 }

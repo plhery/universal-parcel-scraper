@@ -6,9 +6,9 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 const STAGES: Readonly<Record<string, Stage>> = {
   '0': 'registered', '105': 'accepted', '106': 'in_transit', '108': 'in_transit', '155': 'in_transit',
   '300': 'out_for_delivery', '601': 'delivered', '860': 'exception',
-  // A failed delivery, and the parcel brought back to the depot for another day, as the Dutch and Australian services
-  // code them.
-  '590': 'failed_attempt', '610': 'failed_attempt',
+  // A failed delivery, one that failed over the address, and the parcel brought back to the depot for another day, as the
+  // Dutch and Australian services code them.
+  '590': 'failed_attempt', '595': 'failed_attempt', '610': 'failed_attempt',
   // A return collected from the customer: the driver is coming, has it, and has
   // sent it on towards the merchant, where Intelcom's part ends.
   '200': 'registered', '602': 'accepted', '850': 'in_transit',

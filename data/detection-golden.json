@@ -105146,6 +105146,17 @@
     ]
   },
   {
+    "input": "ALTSH00000000000AA",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "intelcom"
+    ],
+    "asked": [
+      "intelcom"
+    ]
+  },
+  {
     "input": "AM010009836",
     "carrier": "unknown",
     "confidence": "low",
@@ -124005,6 +124016,28 @@
     ]
   },
   {
+    "input": "INTLDHL10003792786",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "intelcom"
+    ],
+    "asked": [
+      "intelcom"
+    ]
+  },
+  {
+    "input": "INTLDHL10004406668",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "intelcom"
+    ],
+    "asked": [
+      "intelcom"
+    ]
+  },
+  {
     "input": "IP4241217085858",
     "carrier": "unknown",
     "confidence": "none",
@@ -134011,6 +134044,19 @@
     "candidates": []
   },
   {
+    "input": "NSPRSO0003366780",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "intelcom",
+      "saudi-post"
+    ],
+    "asked": [
+      "saudi-post",
+      "intelcom"
+    ]
+  },
+  {
     "input": "NSS3309831094921615360",
     "carrier": "next-smart-ship",
     "confidence": "high",
@@ -142633,8 +142679,13 @@
   {
     "input": "SDMC21827093546145",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "intelcom"
+    ],
+    "asked": [
+      "intelcom"
+    ]
   },
   {
     "input": "SDOF3005605498",
@@ -144453,6 +144504,28 @@
     ],
     "asked": [
       "uniuni"
+    ]
+  },
+  {
+    "input": "SPRINGAS0001992418",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "intelcom"
+    ],
+    "asked": [
+      "intelcom"
+    ]
+  },
+  {
+    "input": "SPRINGAS0002563733",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "intelcom"
+    ],
+    "asked": [
+      "intelcom"
     ]
   },
   {

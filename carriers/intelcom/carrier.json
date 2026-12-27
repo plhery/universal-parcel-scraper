@@ -117,6 +117,11 @@
       "confidence": "low"
     },
     {
+      "id": "intelcom-senders",
+      "pattern": "^(?:ALTSH\\d{11}[0-9A-Z]{2}|INTLDHL\\d{11}|(?:NSPRSO|SPRINGAS)\\d{10}|SDMC\\d{14})$",
+      "confidence": "low"
+    },
+    {
       "id": "intelcom-named",
       "pattern": "^[A-Z]{5}\\d{15}$",
       "confidence": "low",

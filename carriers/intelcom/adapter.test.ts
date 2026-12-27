@@ -37,6 +37,10 @@ describe('Canadian Intelcom / Dragonfly response', () => {
     const closed = parseIntelcom(payload, NUMBER);
     expect(closed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'We’ll try again soon! (The business was closed)' });
     expect(closed.events?.[0]).toMatchObject({ description: closed.last_status_text, original_description: sentence });
+    // The round failed over the address.
+    Object.assign(payload.data.result.last_status, { status: 595, statusCode: 595 });
+    payload.data.result.last_status.labels.shortLabel.en = 'Oops, there might be a problem with the address you gave';
+    expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
     // A parcel given up, then sent back: code 850 with the label of a delivery that failed, not of a collected return.
     for (const [code, label, stage] of [[825, "Your package couldn't be delivered", 'exception'],
       [850, 'Your package is on its way back to the merchant', 'exception']] as const) {
@@ -297,6 +301,19 @@ describe('Intelcom recognition', () => {
     expect(detectCarrierMatch(ESIG)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['intelcom'] });
     expect(recognitionAskedCarriers(ESIG)).toEqual(['intelcom']);
     for (const number of ['ESIG0000000000000', 'ESIG000000000000000', 'ESIH00000000000000']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('intelcom');
+    }
+  });
+
+  it("is suggested for the senders' prefixes its tracker answers and asked about them", () => {
+    for (const number of ['ALTSH00000000000AA', 'ALTSH000000000000A', 'INTLDHL00000000000', 'SPRINGAS0000000000', 'SDMC00000000000000']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['intelcom'] });
+      expect(recognitionAskedCarriers(number), number).toEqual(['intelcom']);
+    }
+    // Six letters and ten digits are Saudi Post's shape as well.
+    expect(detectCarrierMatch('NSPRSO0000000000').candidates).toContain('intelcom');
+    expect(recognitionAskedCarriers('NSPRSO0000000000', { countryHint: 'CA' })).toEqual(['intelcom']);
+    for (const number of ['ALTSH0000000000AA', 'ALTSH00000000000AAA', 'INTLDHL0000000000', 'SPRINGAS000000000', 'SDMC000000000000000']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('intelcom');
     }
   });
