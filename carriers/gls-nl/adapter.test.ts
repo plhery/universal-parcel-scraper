@@ -219,6 +219,30 @@ describe('GLS Netherlands replies', () => {
     expect(parseGlsNl({ ...collected, timeRemainingToCollectParcel: '1.00:00:00' }, collected.parcelNo)).not.toHaveProperty('pickup_deadline');
   });
 
+  it('shows when the point a parcel waits at is open, as the page reads its days', () => {
+    const shop = fixture('parcelshop');
+    const read = (change: (point: Record<string, unknown> & { businessHours: unknown[] }) => unknown = () => undefined) => {
+      const reply = structuredClone(shop) as typeof shop & { deliveryScanInfo: { parcelShop: Record<string, unknown> & { businessHours: unknown[] } } };
+      change(reply.deliveryScanInfo.parcelShop);
+      return parseGlsNl(reply, shop.parcelNo, Date.parse('2025-09-18T17:02:14+02:00')).pickup_hours;
+    };
+    const open = [['10:00', '18:00']];
+    expect(read()).toEqual({ time_zone: 'Europe/Amsterdam', read_at: '2025-09-18T15:02:14Z', week: [[], [], open, open, open, open, []] });
+    const day = (dayOfWeek: number, openTime: string, closeTime: string) => ({ dayOfWeek, openTime, closeTime });
+    expect(read((point) => { point.businessHours = [day(1, '13:00', '17:00'), day(1, '09:00', '12:00'), day(2, '18:00', '09:00'), day(0, '00:00', '23:59')]; })?.week)
+      .toEqual([[['09:00', '12:00'], ['13:00', '17:00']], null, null, null, null, null, [['00:00', '24:00']]]);
+    for (const change of [{ vacations: [{}] }, { isActive: false }, { info1: 'Afhalen tot 17.00 uur' }, { nextDateOpen: '2025-09-30T00:00:00' }, { businessHours: null },
+      { businessHours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => day(weekday, '00:00', '00:00')) }]) {
+      expect(read((point) => Object.assign(point, change)), JSON.stringify(change)).toBeUndefined();
+    }
+    // A locker inside a shop, until the parcel is collected from it.
+    const locker = fixture('parcel-locker');
+    const waiting = { ...locker, scans: (locker.scans as { reasonNo: number }[]).filter((scan) => scan.reasonNo !== 8960) };
+    expect(parseGlsNl(waiting, locker.parcelNo)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_hours: { time_zone: 'Europe/Amsterdam',
+      week: [...Array.from({ length: 4 }, () => [['10:00', '20:00']]), [['10:00', '21:00']], [['10:00', '20:00']], [['12:00', '18:00']]] } });
+    expect(parsed('parcel-locker')).not.toHaveProperty('pickup_hours');
+  });
+
   it('reads a parcel left at a ParcelShop as ready for pickup there, with the shop, after attempts and instructions', () => {
     const result = parsed('parcelshop');
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: null,

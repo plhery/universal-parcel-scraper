@@ -61,7 +61,8 @@
     "receiver_address",
     "signed_by",
     "canonical_tracking_number",
-    "delivery_note"
+    "delivery_note",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.gls-info.nl/tracking",
@@ -86,7 +87,8 @@
       "delivery_notes",
       "signatory",
       "canonical_tracking_number",
-      "delivery_note"
+      "delivery_note",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -107,7 +109,8 @@
       "sender_name",
       "delivery_notes",
       "canonical_tracking_number",
-      "delivery_note"
+      "delivery_note",
+      "opening_hours"
     ],
     "discarded": [
       "coordinates"

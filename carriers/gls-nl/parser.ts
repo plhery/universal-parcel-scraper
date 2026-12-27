@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectBy } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, pointTimeZone, type PickupHours } from '../../core/result/pickupHours.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -119,6 +120,27 @@ function pickupPoint(payload: JsonObject): string | null {
   const street = [text(place.street, 120), text(place.houseNo, 12), text(place.houseNoAddition, 12)].filter(Boolean).join(' ');
   const town = [text(place.zipCode, 12), text(place.city, 80)].filter(Boolean).join(' ');
   return street && town ? `${name}\n${street}\n${town}` : name;
+}
+
+/**
+ * When the ParcelShop or locker is open: its spans by weekday, Sunday 0, where the page reads midnight to midnight as
+ * closed, but on every day as never closed. Nothing for a point out of service, with a vacation or whose note tells other hours.
+ */
+function pointHours(payload: JsonObject, readAt: number): PickupHours | null {
+  const info = isRecord(payload.deliveryScanInfo) ? payload.deliveryScanInfo : {};
+  const point = [info.parcelShop, info.apl].find(isRecord);
+  const place = isRecord(point?.location) ? point.location : {};
+  const spans = Array.isArray(point?.businessHours) ? point.businessHours.filter(isRecord) : [];
+  const closing = Boolean(point?.nextDateOpen) || (Array.isArray(point?.vacations) && point.vacations.length > 0);
+  if (!point || point.isActive === false || point.isOnVacation === true || closing
+    || /\d[:.]\d{2}|\d ?uur|openingstijd|gesloten/i.test([point.info1, point.info2, point.notes].map((note) => text(note, 500)).join(' '))) return null;
+  const closed = (span: JsonObject) => span.openTime === '00:00' && span.closeTime === '00:00';
+  if (spans.every(closed)) return null;
+  const week = [1, 2, 3, 4, 5, 6, 0].map((weekday) => {
+    const day = spans.filter((span) => span.dayOfWeek === weekday);
+    return day.length ? dayHours(day.filter((span) => !closed(span)).map((span) => [span.openTime, span.closeTime] as const)) : null;
+  });
+  return pickupHours({ time_zone: pointTimeZone(place.country, place.zipCode), read_at: new Date(readAt).toISOString(), week });
 }
 
 /** What GLS writes above the recipient's name on a parcel sent to a locker: "the parcel is collected by:". */
@@ -238,6 +260,7 @@ export function parseGlsNl(payload: unknown, rawNumber: string, readAt = Date.no
   const ended = stage ? ENDED.has(stage) : false;
   const kilos = weight(payload);
   const point = pickupPoint(payload);
+  const hours = stage === 'ready_for_pickup' && point ? pointHours(payload, readAt) : null;
   const signer = stage === 'delivered' ? signatory(payload) : '';
   const [from, place, sides] = [sender(payload), safePlace(payload), dimensions(payload)];
   // The label's number, and the one it has at GLS in other countries.
@@ -250,6 +273,7 @@ export function parseGlsNl(payload: unknown, rawNumber: string, readAt = Date.no
     ...(ended || stage === 'ready_for_pickup' ? { expected_delivery: null } : estimate(payload)),
     ...(stage === 'delivered' ? { delivered_at: staged!.time } : {}),
     ...(point && (stage === 'ready_for_pickup' || stage === 'delivered') ? { pickup_point: point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...recipient(payload),
     ...(signer ? { signed_by: signer } : {}),
     ...(from ? { sender_name: from } : {}),

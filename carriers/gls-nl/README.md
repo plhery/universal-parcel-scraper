@@ -43,7 +43,10 @@ with the delivery postcode.
   locker bookings, a locker's message, the label's payment and GLS's message to the recipient.
 - The delivery window has offsets on the delivery day and is a wall clock before it. A single
   time at midnight is the expected day.
-- The ParcelShop or locker the parcel was left at is the pickup point.
+- The ParcelShop or locker the parcel was left at is the pickup point. While the parcel waits there, the
+  reply's `businessHours` are its hours: 0 is Sunday, and midnight to midnight a closed day, as the page
+  shows it, or a point that never closes when every day reads so. Such a week shows no hours, nor does
+  a point with a vacation, whose form no reply has shown.
 - While a parcel waits at a ParcelShop the reply gives the time left to collect it, not a date. That
   time is added to the clock of the lookup, and only the day is kept as the pickup deadline.
 - The recipient's address is their own, also when the parcel goes to a ParcelShop or a locker. The
