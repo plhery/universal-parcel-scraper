@@ -60,7 +60,11 @@ A row gives the point's name and postcode. Its street comes from the post's dire
 and parcel boxes, `b2c.cpost.cz/services/PostOfficeInformation/getDataAsJson?postCode={postcode}`
 ([office.ts](office.ts)), when the one place it has there bears the row's name. The postcode of a partner or a box
 numbers the point and is no address, so its town stands without one. Without that answer the point keeps the row's name
-and postcode. The directory's opening hours, phones and emails are not read.
+and postcode. The directory's phones and emails are not read.
+
+While an item waits, the same answer says when the point is open. The directory gives the running week from Monday to
+Sunday with its holidays and closures written into the days, so they are read as dates up to that Sunday and never as
+ordinary weekdays, and a closure up to the day the place opens again.
 
 The office's postcode ends a row's place. The row of a delivery attempt gives the attempt's clock,
 which follows its words in brackets, and coordinates that place the recipient, which are not read.

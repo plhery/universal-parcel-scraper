@@ -5,7 +5,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { ceskaPostaOfficeAddress, ceskaPostaOfficeUrl, ceskaPostaPointKey } from './office.js';
+import { ceskaPostaOfficeAddress, ceskaPostaOfficeHours, ceskaPostaOfficeUrl, ceskaPostaPointKey } from './office.js';
 import { CESKA_POSTA_MAX_BYTES, normalizeCeskaPostaNumber, parseCeskaPosta, PROVIDER } from './parser.js';
 
 // Česká pošta's public B2C tracking service, which it documents for anyone to
@@ -25,18 +25,24 @@ export function ceskaPostaUrl(number: string): string {
 export class CeskaPostaTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  /** The point's name and address in the post's directory. The history, and the point as its row names it, stand without them. */
-  private async pointAddress(point: string | null | undefined, leftMs: number, context: TrackingContext): Promise<string | null> {
-    const key = ceskaPostaPointKey(point);
-    if (!key || leftMs < OFFICE_MIN_MS) return null;
+  /**
+   * The point's name and address in the post's directory, and its hours while the item waits there. The history, and the
+   * point as its row names it, stand without them.
+   */
+  private async withPoint(result: CarrierResult, leftMs: number, context: TrackingContext): Promise<CarrierResult> {
+    const key = ceskaPostaPointKey(result.pickup_point);
+    if (!key || leftMs < OFFICE_MIN_MS) return result;
     try {
       const { bytes } = await fetchBounded(ceskaPostaOfficeUrl(key.postcode), { signal: context.signal,
         headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } },
       { provider: PROVIDER, timeoutMs: Math.min(OFFICE_TIMEOUT_MS, Math.floor(leftMs)), maxBytes: CESKA_POSTA_MAX_BYTES, fetcher: this.options.fetcher });
-      return ceskaPostaOfficeAddress(parseJsonBytes(bytes, PROVIDER), key);
+      const directory = parseJsonBytes(bytes, PROVIDER);
+      const address = ceskaPostaOfficeAddress(directory, key);
+      const hours = result.current_stage === 'ready_for_pickup' ? ceskaPostaOfficeHours(directory, key, new Date()) : null;
+      return { ...result, ...(address ? { pickup_point: address } : {}), ...(hours ? { pickup_hours: hours } : {}) };
     } catch {
       context.signal?.throwIfAborted();
-      return null;
+      return result;
     }
   }
 
@@ -44,8 +50,7 @@ export class CeskaPostaTracker {
     const budgetMs = context.budgetMs ?? 15_000;
     const startedAt = performance.now();
     const result = await this.history(raw, { ...context, budgetMs });
-    const point = await this.pointAddress(result.pickup_point, budgetMs - (performance.now() - startedAt), context);
-    return point ? { ...result, pickup_point: point } : result;
+    return this.withPoint(result, budgetMs - (performance.now() - startedAt), context);
   }
 
   /** The item's own answer, without the directory's. */

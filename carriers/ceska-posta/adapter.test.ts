@@ -48,7 +48,7 @@ describe('Česká pošta tracking adapter', () => {
     const place = (change: Record<string, unknown> = {}, area = '99902') => [{
       attributes: { name: 'Example Town', commune: 'Example Town', cityPart: 'Old Town', street: 'Sample Street', houseNumber: 681, houseNumberLetter: '',
         orientationNumber: 2, orientationNumberLetter: 'a', postCode: '99902', email: 'PRIVATE', phone: 'PRIVATE', ...change },
-      openingHours: ['PRIVATE'], addressDetail: { storingPost: [{ type: 'postentries', postCode: area, address: 'Example Town' }] } }];
+      openingHours: { day: [] }, addressDetail: { storingPost: [{ type: 'postentries', postCode: area, address: 'Example Town' }] } }];
     const track = async (answer: () => Response, body = text('collected')) => {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async (input) => String(input).includes('/PostOfficeInformation/') ? answer() : reply(body));
       const result = await carrier(fetcher).track({ number: JSON.parse(body)[0].id });
@@ -68,6 +68,37 @@ describe('Česká pošta tracking adapter', () => {
     expect((await track(() => reply('', 503))).result).toMatchObject({ status: 'delivered', pickup_point: 'Example Town, 99902' });
     // An item with no point asks for none.
     expect((await track(() => Response.json(place()), text('pre-advice'))).asked).toEqual([]);
+  });
+
+  it('tells when the point an item waits at is open: the running week by its dates, and a closure until it ends', async () => {
+    const waiting = JSON.stringify(edited('collected', item => { item.states.state = item.states.state.filter(row => row.id !== '91'); }));
+    const names = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const NONE = { since1: null, to1: null, since2: null, to2: null, since3: null, to3: null };
+    const LUNCH = { ...NONE, since1: '08:00', to1: '12:00', since2: '13:00', to2: '18:00' };
+    const open = (days: Record<string, unknown>[], change: Record<string, unknown> = {}) => [{
+      attributes: { name: 'Example Town', commune: 'Example Town', street: 'Sample Street', houseNumber: 7, postCode: '99902', closingDate: '', reopeningDate: '', ...change },
+      openingHours: { day: days.map((day, index) => ({ name: names[index], ...day })) } }];
+    const hours = async (directory: unknown, body = waiting) => {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (input) => String(input).includes('/PostOfficeInformation/') ? Response.json(directory) : reply(body));
+      return (await carrier(fetcher).track({ number: COLLECTED })).pickup_hours;
+    };
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T23:30:00Z') });
+    try {
+      // It is Wednesday 23 December in Prague: Christmas Eve is short and the two holidays after it are closed.
+      const week = [LUNCH, LUNCH, LUNCH, { ...NONE, since1: '09:00', to1: '12:00' }, NONE, NONE, { ...NONE, since1: '00:00', to1: '23:59' }];
+      const told = { '2026-12-23': [['08:00', '12:00'], ['13:00', '18:00']], '2026-12-24': [['09:00', '12:00']], '2026-12-25': [], '2026-12-26': [], '2026-12-27': [['00:00', '24:00']] };
+      expect(await hours(open(week))).toEqual({ time_zone: 'Europe/Prague', read_at: '2026-12-22T23:30:00Z', days: told });
+      expect((await hours(open([LUNCH, LUNCH, LUNCH, NONE, NONE, NONE, NONE], { closingDate: '2026-12-24 00:00:00.0', reopeningDate: '2026-12-29 00:00:00.0' })))?.days)
+        .toEqual({ '2026-12-23': told['2026-12-23'], '2026-12-24': [], '2026-12-25': [], '2026-12-26': [], '2026-12-27': [], '2026-12-28': [] });
+      // A day that can't be read stays unknown; no opening all week, one closed for good and an answer of another shape tell nothing.
+      expect((await hours(open([LUNCH, LUNCH, { ...LUNCH, to1: null }, LUNCH, ...week.slice(4)])))?.days).not.toHaveProperty('2026-12-23');
+      for (const other of [open(week.map(() => NONE)), open(week.map(() => NONE), { closingDate: '2024-01-01 00:00:00.0' }), [{ ...open(week)[0], openingHours: null }], [{ ...open(week)[0], openingHours: { day: [null] } }],
+        open(week, { name: 'Example Town 2' })]) expect(await hours(other)).toBeUndefined();
+      // Once collected, its hours say nothing more.
+      expect(await hours(open(week), text('collected'))).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('orders an item collected from a post office newest day first, keeps calendar days and drops the service line', () => {
