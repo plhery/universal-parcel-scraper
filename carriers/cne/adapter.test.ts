@@ -75,7 +75,7 @@ describe('CNE response projection', () => {
     };
     for (const [details, note] of [['【Example Town】Delivered, Receiver Type:【Mail box】.', 'Mail box'],
       ['Parcel has been delivered.(Front door)', 'Front door'], ['Delivered - left as authorised', 'left as authorised'],
-      ['Your parcel has been delivered in your letter box.', 'letter box']] as const) {
+      ['Your parcel has been delivered in your letter box.', 'letter box'], ['配達完了【宅配BOX】', '宅配BOX']] as const) {
       expect(left(details)).toMatchObject({ status: 'delivered', delivery_note: note });
       expect(viewerText(left(details))).not.toContain(note);
     }
@@ -373,6 +373,14 @@ describe('CNE response projection', () => {
     for (const [details, state, stage] of [['Your Colissimo is being processed at the local sorting site.', 2, 'in_transit'],
       ['Your parcel has arrived at its delivery hub. We are preparing its delivery.', 2, 'out_for_delivery'],
       ['Your parcel has been delivered in your letter box.', 3, 'delivered']] as const) {
+      Object.assign(latest, { details, state });
+      expect(parseCne(payload, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage, stage_source: 'carrier_map' });
+    }
+  });
+
+  it("reads Sagawa's rows in Japan: its pickup after the import release, the round and the parcel box", () => {
+    const payload = handoffFixture(); const latest = payload.trackingEventList.at(-1);
+    for (const [details, state, stage] of [['集荷', 2, 'in_transit'], ['配達中', 2, 'out_for_delivery'], ['配達完了【宅配BOX】', 3, 'delivered']] as const) {
       Object.assign(latest, { details, state });
       expect(parseCne(payload, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage, stage_source: 'carrier_map' });
     }

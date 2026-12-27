@@ -2015,6 +2015,22 @@
       "note": "A last-mile partner's hub, the day after the hand-over to the service provider."
     },
     {
+      "wording": "Departed Origin Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "The partner's first hub sending the parcel on, hours after its arrival there."
+    },
+    {
+      "wording": "Arrived at Destination Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "The partner's hub nearer the recipient, before its delivering depot."
+    },
+    {
       "wording": "Departed Destination Hub",
       "language": "en",
       "stage": "in_transit",

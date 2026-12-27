@@ -536,6 +536,11 @@ describe('USPS rendered page', () => {
       ['Out for Delivery', 'out_for_delivery', undefined],
     ]);
     expect(result).toMatchObject({ current_stage: 'failed_attempt' });
+    // Without the missed round among the scans, the reminder under that heading is what tells it.
+    const unlisted = parseUSPSTrackingHtml(page.replace('Notice Left (No Authorized Recipient Available)', 'Arrived at Military Post Office'), '9400100000000000000000');
+    expect(unlisted).toMatchObject({ current_stage: 'failed_attempt' });
+    expect(unlisted.events?.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['failed_attempt', 'carrier_map'], ['in_transit', undefined], ['out_for_delivery', undefined]]);
   });
 
   it('reads a delivery office abroad holding the item as its arrival before a round, and as a wait for its recipient after a missed one', () => {

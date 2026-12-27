@@ -89,6 +89,9 @@ const WORDING: Readonly<Record<string, Stage>> = {
   Entregado: 'delivered',
   // The French last mile's round and delivery, under CNE's shipping code.
   'Votre colis est en cours de distribution par le livreur': 'out_for_delivery', 'Votre colis a été livré': 'delivered',
+  // Sagawa's steps in Japan, under CNE's shipping and delivery codes: its office by the airport taking the parcel over
+  // after the import release, the round, and the parcel left in the building's or house's parcel box.
+  '集荷': 'in_transit', '配達中': 'out_for_delivery', '配達完了【宅配BOX】': 'delivered',
   // InPost's steps in Britain: its depot, the sort onto a trailer, the round and the parcel left where the recipient allowed.
   // Its driver sets out at the second InPost's own history gives the round.
   'Driver enroute': 'out_for_delivery',
@@ -253,7 +256,7 @@ function markReturnLeg(events: CarrierEvent[]): boolean {
 
 // Where a partner's delivery says it left the parcel: "Delivered, Receiver Type:【Mail box】.", "… delivered.(Front door)", "Delivered - left as authorised",
 // "Your parcel has been delivered in your letter box.".
-const LEFT = /\bReceiver Type:\s*【([^】]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[^】]*)】|\bdelivered\.?\s*\(([\p{L} ]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[\p{L} ]*)\)|\bdelivered\s*-\s*(left as authorised)\b|\bdelivered in your (letter box)\b/iu;
+const LEFT = /\bReceiver Type:\s*【([^】]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[^】]*)】|\bdelivered\.?\s*\(([\p{L} ]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[\p{L} ]*)\)|\bdelivered\s*-\s*(left as authorised)\b|\bdelivered in your (letter box)\b|^配達完了【(宅配BOX)】/iu;
 
 export function parseCne(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCneNumber(raw);

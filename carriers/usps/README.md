@@ -222,7 +222,8 @@ Parsing, in order:
   the minute USPS shows "Arrived" and "Departed" in the same city. For a parcel ePost Global
   handed over, USPS's scan takes over ePost's row and ePost's copy is left out.
 - The reminder to book a redelivery, days after a missed delivery, is a notice: it keeps the
-  stage of the scan before it with no source of its own.
+  stage of the scan before it with no source of its own. Where no missed round was listed, as at
+  a military post office, the reminder under the page's "Delivery Attempt" heading tells it.
 - "Available for Pickup" and a hold at the post office are stage `ready_for_pickup` but result
   status `out_for_delivery`. "Available for Pickup" writes the office's name, address and
   opening hours where other scans write a town: the name and address become the

@@ -332,6 +332,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // A last-mile partner's hubs and warehouse in its own names for them, the days after the hand-over to the service
   // provider: the parcel goes on.
   ['Arrived at Origin Hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed Origin Hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at Destination Hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed Destination Hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived At Warehouse', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at GOFO Delivery Station', { status: 'in_transit', stage: 'in_transit' }],

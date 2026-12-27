@@ -24,6 +24,7 @@
     {"code": "DLY", "wording": "DELAYED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A delay at the Miami hub before the flight; the parcel moves on by itself.", "template": "delayed"},
     {"code": "CEN", "wording": "CUSTOMS ENTRY", "stage": "customs", "language": "en", "confirmedBy": "portal", "template": "in_customs"},
     {"code": "CHE", "wording": "CUSTOMS HOLD AT CONTROL ENTITY", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Waiting for the airport's bonded warehouse to release it."},
+    {"code": "ISH", "wording": "INTERSTATE CUSTOMS HOLD", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "A hold between two states of Brazil, at the destination partner's hub and days after the import clearance."},
     {"code": "HTI", "wording": "HOLD FOR PROBLEMATIC TAX ID", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Customs wait for the buyer to correct their tax ID."},
     {"code": "NRC", "wording": "PACKAGE NOT RECEIVED", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "Three days after the bag that should hold the parcel reached the Miami hub, with no scan after it: the bag came without the parcel, so SkyPostal does not have it."},
     {"code": "CCH", "wording": "CUSTOMS CLEARED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "import_customs_cleared"},

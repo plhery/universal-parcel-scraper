@@ -34,6 +34,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['OUC', 'in_transit'], // OUT OF CONTAINER: taken out of its receptacle on the way.
   ['CEN', 'customs'], // CUSTOMS ENTRY.
   ['CHE', 'customs'], // CUSTOMS HOLD AT CONTROL ENTITY: waiting for the airport's bonded warehouse to release it.
+  // INTERSTATE CUSTOMS HOLD: a hold between two states of Brazil, days after the import clearance.
+  ['ISH', 'customs'],
   ['HTI', 'exception'], // HOLD FOR PROBLEMATIC TAX ID: customs wait for the buyer to correct their tax ID.
   // PACKAGE NOT RECEIVED: the bag that should hold the parcel reached the Miami hub without it, so SkyPostal does not have it.
   ['NRC', 'exception'],

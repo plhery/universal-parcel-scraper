@@ -658,6 +658,35 @@
     },
     {
       "code": "2",
+      "wording": "集荷",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "Sagawa's office by the airport in Japan taking the parcel over after the import release: collected from the forwarder, long after CNE's own acceptance."
+    },
+    {
+      "code": "2",
+      "wording": "配達中",
+      "language": "ja",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "template": "out_for_delivery",
+      "note": "Sagawa's round from the office that delivers, under CNE's shipping code."
+    },
+    {
+      "code": "3",
+      "wording": "配達完了【宅配BOX】",
+      "language": "ja",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "template": "delivered_locker",
+      "note": "Sagawa's delivery into the parcel box of the recipient's house or building."
+    },
+    {
+      "code": "2",
       "wording": "Part Of Shipments Departed,The Rest Will be Arranged Soon",
       "language": "en",
       "stage": "in_transit",

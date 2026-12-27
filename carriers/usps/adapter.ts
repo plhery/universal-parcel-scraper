@@ -6,6 +6,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError, InvalidInputError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { Stage } from '../../core/status/index.js';
 import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { recoverableByDefault, runSteps, type StepContext, type StepSpec } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecord, type StepRecorder } from '../../core/telemetry/index.js';
@@ -371,11 +372,19 @@ function parseRow(partnerZone: (description: string) => string | null, cells: st
   };
 }
 
-/** Newest first, the redelivery reminder takes the stage of the scan before it with no source of its own: a notice. */
-function reminderStages(events: CarrierEvent[]): CarrierEvent[] {
+// The stages of an item on its way, before any round missed its recipient.
+const ON_THE_WAY: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
+
+/**
+ * Newest first, the redelivery reminder takes the stage of the scan before it with no source of its own: a notice. Where
+ * USPS never listed the missed delivery, as at a military post office, the reminder is its only scan: under the page's
+ * heading for a missed delivery it tells it.
+ */
+function reminderStages(events: CarrierEvent[], heading: Stage | null): CarrierEvent[] {
   return events.map((event, index) => {
     if (event.stage || !isUspsRedeliveryReminder(event.description ?? '')) return event;
     const before = events.slice(index + 1).find((other) => other.stage && !isUspsRedeliveryReminder(other.description ?? ''))?.stage;
+    if (index === 0 && heading === 'failed_attempt' && ON_THE_WAY.has(before ?? '')) return { ...event, stage: heading, stage_source: 'carrier_map' };
     return before ? { ...event, stage: before, stage_source: 'none' } : event;
   });
 }
@@ -544,7 +553,7 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   // The current timeline is newest-first. Keep its order even when some scans
   // have no resolvable timezone; sorting those behind dated scans loses meaning.
   const events = reminderStages(returnLeg(officeHolds(handoffsInTransit(timeline.length ? timeline
-    : rows.map(({ event }) => event))))).slice(0, MAX_EVENTS_TO_RETURN);
+    : rows.map(({ event }) => event)))), uspsStage(banner)).slice(0, MAX_EVENTS_TO_RETURN);
   const summary = statusArea || banner;
   const statusText = (ORIGIN_POST_NOTICE.test(summary) ? events[0]?.description : undefined) || summary
     || events[0]?.description || 'Tracking information received';

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -161,6 +162,17 @@ describe('Morning Global HTTP adapter', () => {
     const result = parseMorningGlobal(changed('delivered', (shipment) => { shipment.events.reverse(); }), DELIVERED);
     expect(result).toMatchObject({ last_status_text: 'Delivered, signed by Sample Person', current_stage: 'delivered' });
     expect(result.events!.at(-1)).toMatchObject({ description: 'Order Created' });
+  });
+
+  it('reads the way back under the heading of undelivered parcels as a return under way, and customs looking at the parcel', () => {
+    const reply = changed('in-transit', ({ events }) => {
+      events.push(...['Customs Inspection', 'Undelivered and Exceptions - Under return process at destination'].map((status, index) => (
+        { ...events.at(-1)!, date: `2026-07-1${index}`, status, description: status })));
+    });
+    const result = withReturnStates(parseMorningGlobal(reply, IN_TRANSIT));
+    expect(result).toMatchObject({ current_stage: 'exception' });
+    expect(result.events!.slice(0, 2).map(({ stage, stage_source, return_state }) => [stage, stage_source, return_state])).toEqual([
+      ['exception', 'carrier_map', 'under_way'], ['customs', 'carrier_map', undefined]]);
   });
 
   it('adds a description that says more than the status, with its signatory and phone numbers', () => {
