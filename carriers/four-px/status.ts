@@ -199,6 +199,9 @@ const NOTICES: readonly IntentionalStatusGap[] = [
 // GLS Spain's answer from the recipient to a missed delivery, what they asked for after two dashes.
 const CUSTOMER_SOLUTION = /^facilitada soluci[oó]n por el cliente(?: --.*)?$/;
 const SOLUTION_NOTE = "What the recipient asked GLS Spain to do after a missed delivery: no movement, so the parcel keeps the stage of the scan before it.";
+// Česká pošta's other messages to the recipient on the parcels it delivers, each naming the event it reports.
+const ADDRESSEE_ALERT = /^(?:sms|e-?mail) alert for the addressee\b/;
+const ALERT_NOTE = "Česká pošta's text or email to the recipient, naming the event it reports: a message, not a movement, so the parcel keeps the stage of the scan before it.";
 // GLS Spain's round that found no one, with the time it was noted and the driver's note: "Ausente (anotado …) --".
 const ABSENT = /^ausente(?: \(anotado [^)]*\))?(?: --.*)?$/;
 const LABEL_FOR = /^waybill generated for [a-z0-9]+$|^order information has been transmitted to [a-z][a-z .-]{0,30}$/;
@@ -256,6 +259,8 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   ['votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit'],
   // USPS's departure, relayed without a code.
   ['departed usps facility', 'in_transit'],
+  // Česká pošta's text message that the time to collect the parcel is running out: the parcel waits at its post office.
+  ['sms alert for the addressee - forthcoming end of collection time.', 'ready_for_pickup'],
   // J&T Malaysia taking the parcel over for the last mile: a hand-over, not its acceptance.
   ['package is received by j&t', 'in_transit'],
 ]);
@@ -317,7 +322,7 @@ export const statusMap: CarrierStatusMap = {
   },
   gaps: NOTICES,
   gapNote: (code, wording) => {
-    if (!code) return DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? DPD_DAY_NOTE : CUSTOMER_SOLUTION.test(wording) ? SOLUTION_NOTE : undefined;
+    if (!code) return DPD_DE_DAY_ANNOUNCEMENT.test(wording) ? DPD_DAY_NOTE : CUSTOMER_SOLUTION.test(wording) ? SOLUTION_NOTE : ADDRESSEE_ALERT.test(wording) ? ALERT_NOTE : undefined;
     return WORDED.has(code) ? RELAYED_NOTICES.get(wording) : undefined;
   },
 };

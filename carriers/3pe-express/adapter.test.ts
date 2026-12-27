@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseThreePeReply } from './parser.js';
+import { statusMap } from './status.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -58,6 +59,9 @@ describe('3PE Express', () => {
     expect(stage('LD', 'Loaded on Delivery Vehicle')).toEqual(['out_for_delivery', 'LD', 'Loaded on Delivery Vehicle', undefined]);
     expect(stage('LD', '已装上递送车辆')).toEqual(['out_for_delivery', 'LD', 'Loaded on Delivery Vehicle', '已装上递送车辆']);
     expect(stage('LD', 'Loaded on Vehicle')).toEqual(['in_transit', 'LD', 'Loaded on Vehicle', undefined]);
+    // GOFO's hub, copied under the codes of a facility.
+    expect(stage('AL', 'Arrived at GOFO Regional Hub')).toEqual(['in_transit', 'AL', 'Arrived at GOFO Regional Hub', undefined]);
+    expect(statusMap.stage('DF', 'departed gofo regional hub')).toBe('in_transit');
     // An agent's remark, "at the destination, the airline is still sorting the cargo".
     expect(stage('AD', '已抵达目的地，等待航司理好货物')).toEqual(['in_transit', 'AD', '已抵达目的地，等待航司理好货物', undefined]);
     // The last mile's round comes under the code of a movement.

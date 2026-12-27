@@ -810,12 +810,16 @@ describe('4PX result projection', () => {
       ['FPX_O_IRD', 'Accepted by evri gateway', 'in_transit'], ['FPX_O_IRO', 'Collected by evri', 'in_transit'],
       // The sender's processing, before the pickup, and Colissimo's sites in France.
       ['FPX_O_IR', 'Order processed by shipper', 'registered'], ['FPX_M_TD', 'Votre colis est en transit sur nos plateformes logistiques.', 'in_transit'],
-      ['', 'Votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit']] as const) {
+      ['', 'Votre colissimo est en cours de traitement sur le site de tri local.', 'in_transit'],
+      // Česká pošta's reminder that the parcel still waits at its post office.
+      ['', 'Sms alert for the addressee - forthcoming end of collection time.', 'ready_for_pickup']] as const) {
       const payload = fixture(); Object.assign(payload.data[0].tracks[0], { tkCode, tkDesc });
       expect(parse(payload, NUMBER).events?.[0], tkDesc).toMatchObject({ stage, stage_source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'four-px', providerCode: tkCode, description: tkDesc }), tkDesc).toEqual({ kind: 'mapped', stage });
     }
-    for (const description of ['Retener a espera de solucion', 'Solucionada por usuario', 'Facilitada solución por el cliente -- example note', 'Pod anotado en dst']) {
+    for (const description of ['Retener a espera de solucion', 'Solucionada por usuario', 'Facilitada solución por el cliente -- example note', 'Pod anotado en dst',
+      // Česká pošta's message to the recipient, relayed without a code.
+      'Sms alert for the addressee - consignment delivery date.']) {
       expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description }), description)
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     }

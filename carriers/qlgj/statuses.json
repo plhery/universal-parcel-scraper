@@ -347,6 +347,15 @@
       "template": "export_customs_cleared"
     },
     {
+      "wording": "Customs export clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "China's export clearance done, before the flight: on its way, held by no customs.",
+      "template": "export_customs_cleared"
+    },
+    {
       "wording": "启运【…】",
       "language": "zh",
       "stage": "in_transit",
