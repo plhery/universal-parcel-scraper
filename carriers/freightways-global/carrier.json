@@ -41,7 +41,8 @@
     "delivery_partner",
     "delivery_tracking_number",
     "delivery_note",
-    "receiver_name"
+    "receiver_name",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://track.fgmailconnect.co.nz/?id={trackingNumber}",
@@ -59,7 +60,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "delivery_note",
-      "recipient_name"
+      "recipient_name",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -73,7 +75,8 @@
       "delivery_tracking_number",
       "signatory",
       "recipient_name",
-      "delivery_note"
+      "delivery_note",
+      "delivered_at"
     ],
     "discarded": [
       "account_reference",

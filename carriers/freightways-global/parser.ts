@@ -125,6 +125,7 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
   // Detail-row barcodes require a sender account at NZ Couriers. They are not bare guest lookup references.
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: newest.time ?? null, expected_delivery: null,
+    ...(stage === 'delivered' ? { delivered_at: newest.time } : {}),
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}), ...(stage === 'delivered' && spot ? { delivery_note: spot } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     service_name: service, weight_kg: Number(weight[1]), destination_country: 'NZ',

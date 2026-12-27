@@ -16,7 +16,7 @@ const fixture = () => readFileSync(new URL('./fixtures/tracking.html', import.me
 describe('Freightways Global inbound history', () => {
   it('binds whole aliases and its own forwarding leg with every scan on the page\'s New Zealand clock', () => {
     const result = parseFreightwaysGlobal(fixture(), NUMBER);
-    expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-07-04T10:54:00+12:00', weight_kg: 1.25, destination_country: 'NZ' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-07-04T10:54:00+12:00', delivered_at: '2026-07-04T10:54:00+12:00', weight_kg: 1.25, destination_country: 'NZ' });
     expect(result.events).toHaveLength(7);
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', undefined, undefined, 'registered']);
     // The label's allocation too, which the page places at the sender's town abroad.
