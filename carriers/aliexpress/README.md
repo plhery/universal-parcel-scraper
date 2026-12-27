@@ -267,8 +267,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   when the lookup has the time, and otherwise fails as `self_paced` too. The pauses and the cap hold
   for every tracker sending through the same fetcher, recognition and iMile's reads of Cainiao's leg
   included. A host that keeps adapters' holds (`keepAdapterHolds`) keeps them across restarts, for
-  every transport, and for the first window after one sends two reads fewer, as the process before it can still be
-  reading while a deploy hands over. The catalog asks for a refresh at most every half hour, and
+  every transport. The process before can go on reading while a deploy hands over, and neither knows
+  what the other sends: the new one sends nothing for two minutes, until the old one's last reads
+  have left the window. The catalog asks for a refresh at most every half hour, and
   an hour after a failed one, out for delivery included.
 - Cainiao also answers some reads with a redirect, in spells of a few minutes that end on their own
   however few reads go out. Such a read starts no pause: one would hold back more reads that load

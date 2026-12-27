@@ -8,7 +8,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult, type CarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { keepAdapterHolds, resetAdapterHolds, type AdapterHold, type AdapterHoldStore } from '../../core/runner/holds.js';
-import { adapter, CAINIAO_READS, CAINIAO_WINDOW_MS, CainiaoTracker, fetchCainiao, parseCainiaoTrackingResponse, SLIDER_PAUSE_MS } from './adapter.js';
+import { adapter, CAINIAO_READS, CAINIAO_WINDOW_MS, HANDOVER_MS, CainiaoTracker, fetchCainiao, parseCainiaoTrackingResponse, SLIDER_PAUSE_MS } from './adapter.js';
 import { CAINIAO_SENTENCES } from './language.js';
 import { CAINIAO_ACTION_STATUS, CAINIAO_NOTICE_ACTIONS, CAINIAO_STATUS, cainiaoActionStage, cainiaoStageByStatus, statusMap } from './status.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -259,7 +259,7 @@ describe('Cainiao wrong-number handling', () => {
         now += 1_000;
         await before.fetch(CAINIAO_WRONG_NUMBER);
       }
-      expect([...saved.values()]).toEqual([{ key: 'cainiao-pace/global.cainiao.com', until: now + CAINIAO_WINDOW_MS,
+      expect([...saved.values()]).toEqual([{ key: 'cainiao-pace/global.cainiao.com', until: now + 15 * 60_000,
         value: { pause: 0, sent: [5, 4, 3, 2, 1, 0].map((ago) => now - ago * 1_000) } }]);
       // Another transport stands for the next process: a read of its own went out before the saved ones were loaded.
       const fetcher = vi.fn<typeof fetch>(async () => pending());
@@ -268,10 +268,10 @@ describe('Cainiao wrong-number handling', () => {
       now += 1_000;
       await after.fetch(CAINIAO_WRONG_NUMBER);
       await keepAdapterHolds({ ...store, load: async () => last });
-      // Two reads fewer go out in the first window after the taking up: four of the last six leave it first.
-      await expect(after.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CAINIAO_WINDOW_MS - 3_000 });
+      // The process before it can still be reading: nothing goes out until its last possible read has left the window.
+      await expect(after.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: HANDOVER_MS + CAINIAO_WINDOW_MS });
       expect(fetcher).toHaveBeenCalledTimes(1);
-      now += CAINIAO_WINDOW_MS;
+      now += HANDOVER_MS + CAINIAO_WINDOW_MS;
       fetcher.mockImplementation(async () => sliderResponse());
       await expect(after.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
       now += 60_000;
@@ -287,34 +287,39 @@ describe('Cainiao wrong-number handling', () => {
     }
   });
 
-  it('leaves two reads of a window to the process before it for the first window after the handover', async () => {
-    let now = Date.parse('2026-01-05T08:00:00Z');
+  it('never sends a seventh read within a minute of the reads of the process before it, whatever that one still sends', async () => {
+    const start = Date.parse('2026-01-05T08:00:00Z');
+    let now = start;
     vi.spyOn(Date, 'now').mockImplementation(() => now);
-    const fetcher = vi.fn<typeof fetch>(async () => jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] }));
-    const tracker = new CainiaoTracker({ fetcher });
-    const read = async (times: number) => {
-      for (let index = 0; index < times; index += 1) {
-        now += 1_000;
-        await tracker.fetch(CAINIAO_WRONG_NUMBER);
-      }
-    };
+    const reads: number[] = [];
+    const tracker = new CainiaoTracker({ fetcher: async () => {
+      reads.push(now);
+      return jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] });
+    } });
     try {
-      await keepAdapterHolds({ load: async () => [{ key: 'cainiao-pace/global.cainiao.com', until: now + 60_000,
-        value: { pause: 0, sent: [now - 10_000] } }], save: async () => {} });
-      await read(CAINIAO_READS - 3);
-      await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CAINIAO_WINDOW_MS - 13_000 });
-      // The window after it is whole again.
-      now += CAINIAO_WINDOW_MS;
-      await read(CAINIAO_READS);
-      await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CAINIAO_WINDOW_MS - 5_000 });
-      expect(fetcher).toHaveBeenCalledTimes(2 * CAINIAO_READS - 3);
+      // The new process loads the pacing as the one before it sent its first read, ten minutes after the last.
+      await keepAdapterHolds({ load: async () => [{ key: 'cainiao-pace/global.cainiao.com', until: now + 5 * 60_000,
+        value: { pause: 0, sent: [now - 10 * 60_000] } }], save: async () => {} });
+      // The old one goes on until the handover ends, with all the reads its window allows.
+      for (let ago = CAINIAO_READS - 1; ago >= 0; ago -= 1) reads.push(start + HANDOVER_MS - ago * 1_000);
+      const refused: unknown[] = [];
+      for (now = start; now < start + 5 * 60_000; now += 1_000) {
+        // Too short a budget to wait for a turn.
+        await tracker.fetch(CAINIAO_WRONG_NUMBER, { budgetMs: 2_000 }).catch((error: unknown) => refused.push(error));
+      }
+      reads.sort((left, right) => left - right);
+      expect(reads.every((at, index) => index < CAINIAO_READS || at - reads[index - CAINIAO_READS]! > 60_000)).toBe(true);
+      expect(refused.every((error) => (error as { reason?: string }).reason === 'self_paced')).toBe(true);
+      // The first read of its own goes out as the old one's last leaves the window, and the pace is whole from there.
+      expect(reads[CAINIAO_READS]).toBe(start + HANDOVER_MS + CAINIAO_WINDOW_MS);
+      expect(reads.length).toBeGreaterThanOrEqual(3 * CAINIAO_READS);
     } finally {
       resetAdapterHolds();
     }
   });
 
   it('keeps the saved pause when a number is only checked, through a transport that sends nothing', async () => {
-    const now = Date.parse('2026-01-05T08:00:00Z');
+    const now = Date.parse('2026-01-05T10:00:00Z');
     vi.spyOn(Date, 'now').mockImplementation(() => now);
     const save = vi.fn<AdapterHoldStore['save']>(async () => {});
     try {

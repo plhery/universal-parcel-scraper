@@ -550,10 +550,13 @@ export const CAINIAO_WINDOW_MS = 70_000;
 /** The time a read that waited for its turn keeps for the read itself. */
 const READ_RESERVE_MS = 3_000;
 /**
- * The reads of a window left unused for the first window after a process takes up the pacing of the one before it,
- * which can still be reading while a deploy hands over.
+ * How long the process before this one can go on reading after this one took up its pacing, while a deploy hands over.
+ * Neither learns of the other's reads from then on, and each may send a whole window's, so this one sends none until
+ * the last read of the other has left the window.
  */
-const HANDOVER_READS = 2;
+export const HANDOVER_MS = 50_000;
+/** How long after a read its pacing is kept, so that a process started later still knows that one before it was reading. */
+const PACE_KEPT_MS = 15 * 60_000;
 
 /**
  * One transport's pacing with one of Cainiao's hosts: until when it sends no read after a slider
@@ -562,7 +565,7 @@ const HANDOVER_READS = 2;
  * shares this: recognition, and iMile's reads of Cainiao's leg. A restart forgets it unless the host
  * keeps adapters' holds (`keepAdapterHolds`): Cainiao counts the reads from before a restart with those after it.
  */
-interface CainiaoPace { until: number; sent: number[]; /** Until when `HANDOVER_READS` stay unused. */ sparing?: number; left?: CainiaoPace }
+interface CainiaoPace { until: number; sent: number[]; /** Until when nothing is sent, after a handover. */ quiet?: number; left?: CainiaoPace }
 const paces = new WeakMap<object, Map<string, CainiaoPace>>();
 const GLOBAL_FETCH = {};
 /** Each host's pacing as the process before this one left it, for every transport. */
@@ -573,17 +576,17 @@ const paceHolds = new HoldKind('cainiao-pace', (host, until, value) => {
   leftPaces.set(host, {
     until: typeof pause === 'number' ? Math.min(pause, until, now + SLIDER_PAUSE_MS) : 0,
     sent: Array.isArray(sent) ? sent.filter((at): at is number => typeof at === 'number' && at > now - CAINIAO_WINDOW_MS && at <= now).slice(-CAINIAO_READS) : [],
-    sparing: now + CAINIAO_WINDOW_MS,
+    quiet: now + HANDOVER_MS + CAINIAO_WINDOW_MS,
   });
 });
 
 /**
- * Saves the pacing for the process after this one, until the pause and the window have both passed. Only a read Cainiao
+ * Saves the pacing for the process after this one, past the pause and the window (`PACE_KEPT_MS`). Only a read Cainiao
  * answered saves it: a host can ask the adapter through a transport that sends nothing, to learn whether it takes a
  * number, and that transport's empty pacing must not replace a running pause.
  */
 function keepPace(host: string, pace: CainiaoPace): void {
-  paceHolds.save(host, Math.max(pace.until, (pace.sent.at(-1) ?? 0) + CAINIAO_WINDOW_MS), { pause: pace.until, sent: [...pace.sent] });
+  paceHolds.save(host, Math.max(pace.until, (pace.sent.at(-1) ?? 0) + PACE_KEPT_MS), { pause: pace.until, sent: [...pace.sent] });
 }
 
 function cainiaoPace(fetcher: typeof fetch | undefined, host: string): CainiaoPace {
@@ -596,17 +599,17 @@ function cainiaoPace(fetcher: typeof fetch | undefined, host: string): CainiaoPa
   if (left && pace.left !== left) {
     pace.left = left;
     pace.until = Math.max(pace.until, left.until);
-    pace.sparing = left.sparing;
+    pace.quiet = left.quiet;
     pace.sent = [...left.sent, ...pace.sent].sort((a, b) => a - b);
   }
   return pace;
 }
 
-/** When the next read may go out: now, or once the oldest of the window's last reads leaves the window. */
+/** When the next read may go out: now, once a handover is over, or once the oldest of the window's last reads leaves it. */
 function nextTurn(pace: CainiaoPace, now: number): number {
   while (pace.sent.length && pace.sent[0]! <= now - CAINIAO_WINDOW_MS) pace.sent.shift();
-  const reads = now < (pace.sparing ?? 0) ? CAINIAO_READS - HANDOVER_READS : CAINIAO_READS;
-  return pace.sent.length < reads ? now : pace.sent[pace.sent.length - reads]! + CAINIAO_WINDOW_MS;
+  const turn = pace.sent.length < CAINIAO_READS ? now : pace.sent[pace.sent.length - CAINIAO_READS]! + CAINIAO_WINDOW_MS;
+  return Math.max(turn, pace.quiet ?? 0);
 }
 
 /** During a pause a read is refused as our own pacing, with the wait, and sends nothing. */
