@@ -484,6 +484,34 @@ describe('bpost direct history', () => {
     expect(parseBpost(same, 'CB123456785BE')).not.toHaveProperty('international_tracking_number');
   });
 
+  it('tells when the point is open while the parcel waits there', () => {
+    const readAt = new Date('2026-01-05T09:00:00Z');
+    const hours = (openingSchedules: unknown, collected = false) => {
+      const value = payload();
+      if (!collected) value.items[0].events.shift();
+      value.items[0].deliveryPoint.openingSchedules = openingSchedules;
+      return normalizeCarrierResult(parseBpost(value, NUMBER, readAt)).pickup_hours;
+    };
+    const week = [{ dayOfTheWeek: 'MONDAY', openingHours: [{ open: '09:00', close: '12:00' }, { open: '13:30', close: '18:00' }] },
+      { dayOfTheWeek: 'SATURDAY', openingHours: [{ open: '09:00', close: '12:30' }] }, { dayOfTheWeek: 'SUNDAY', openingHours: '' }];
+    expect(hours(week)).toEqual({ time_zone: 'Europe/Brussels', read_at: '2026-01-05T09:00:00Z',
+      week: [[['09:00', '12:00'], ['13:30', '18:00']], null, null, null, null, [['09:00', '12:30']], []] });
+    expect(hours(week, true)).toBeUndefined();
+    for (const none of [undefined, null, 'MONDAY', [], [null], [week[2]], [{ dayOfTheWeek: 1, openingHours: {} }],
+      [{ dayOfTheWeek: 'MONDAY', openingHours: [null] }]]) expect(hours(none)).toBeUndefined();
+  });
+
+  it('says that the parcel asks for a signature until it is delivered', () => {
+    const waiting = payload(); waiting.items[0].events.shift(); waiting.items[0].signatureRequired = true;
+    expect(normalizeCarrierResult(parseBpost(waiting, NUMBER))).toMatchObject({ current_stage: 'ready_for_pickup', signature_required: true });
+    for (const value of [false, null, 'true', {}]) {
+      waiting.items[0].signatureRequired = value;
+      expect(parseBpost(waiting, NUMBER)).not.toHaveProperty('signature_required');
+    }
+    const delivered = payload(); delivered.items[0].signatureRequired = true;
+    expect(parseBpost(delivered, NUMBER)).not.toHaveProperty('signature_required');
+  });
+
   it("names the service, the partner that delivers and, asked by the sender's barcode, bpost's own", () => {
     expect(handedOver()).toMatchObject({ service_name: 'International Business', delivery_carrier: 'dhl-ecommerce-nl' });
     for (const field of ['canonical_tracking_number', 'delivery_tracking_number']) expect(handedOver()).not.toHaveProperty(field);

@@ -4,6 +4,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { countryCode as countryOfName, firstOccurrence, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -42,7 +43,7 @@ const COLLECTED_STEPS = new Set(['PICKED_UP_IN_POST_OFFICE', 'PICKED_UP_IN_POST_
 /**
  * The pickup point's name, then its street and number, then "postcode town",
  * in one language. The name alone when the street or town is missing. Its code
- * and opening hours are not read.
+ * is not read.
  */
 function pickupPoint(point: unknown): string {
   if (!isRecord(point)) return '';
@@ -54,6 +55,23 @@ function pickupPoint(point: unknown): string {
   const street = [localized(point.street, 120, [language]), localized(point.streetNumber, 16, any)].filter(Boolean).join(' ');
   const town = [localized(point.postcode, 16, any), localized(point.municipality, 80, [language])].filter(Boolean).join(' ');
   return [name, street, town].join('\n');
+}
+
+const WEEKDAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+
+/** The week bpost's tracker lists under the point, where a day without openings counts as closed beside open ones. */
+function pointHours(point: unknown, readAt: Date): PickupHours | null {
+  if (!isRecord(point) || !Array.isArray(point.openingSchedules)) return null;
+  const listed = point.openingSchedules.filter(isRecord);
+  const week = WEEKDAYS.map((weekday): DayHours | null => {
+    const entries = listed.filter(({ dayOfTheWeek }) => clean(dayOfTheWeek, 16).toUpperCase() === weekday);
+    const openings = entries.length === 1 ? entries[0]!.openingHours : null;
+    // The tracker prints "" as a closed Sunday.
+    if (openings === '') return [];
+    return Array.isArray(openings) ? dayHours(openings.map((opening) => isRecord(opening) ? [opening.open, opening.close] : [null, null])) : null;
+  });
+  if (!week.some((day) => day?.length)) return null;
+  return pickupHours({ time_zone: pointTimeZone('BE', localized(point.postcode, 16)), read_at: readAt.toISOString(), week });
 }
 
 /** The recipient's name and address, when the reply gives them as text. */
@@ -192,7 +210,7 @@ export function bpostStoredPlace(location: string): string {
   return stored ? bpostPlace(bpostPlaceName(stored[1]!), stored[2]!) : bpostPlaceName(location);
 }
 
-export function parseBpost(payload: unknown, number: string): CarrierResult {
+export function parseBpost(payload: unknown, number: string, readAt = new Date()): CarrierResult {
   const requested = normalizeBpostNumber(number);
   if (!isRecord(payload)) throw new SchemaError('bpost');
   // This is the explicit negative from the same anonymous batch request that
@@ -297,6 +315,7 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
   const collected = current?.stage === 'delivered' && isRecord(item.activeStep)
     && typeof item.activeStep.knownProcessStep === 'string' && COLLECTED_STEPS.has(item.activeStep.knownProcessStep);
   const point = current?.stage === 'ready_for_pickup' || collected ? pickupPoint(item.deliveryPoint) : '';
+  const hours = point && current?.stage === 'ready_for_pickup' ? pointHours(item.deliveryPoint, readAt) : null;
   const left = current?.stage === 'delivered' ? LEFT.exec(latest.description!)?.[1] : undefined;
   const deliveredAt = current?.status === 'delivered' && destination === 'BE' ? deliveredInBelgium(item.actualDeliveryTime) : '';
   // The sender's barcode is kept only when it is an S10 number other than the one searched.
@@ -320,7 +339,10 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
       ? { dimensions_text: `${dimensionMatch.slice(1).join(' × ')} cm` } : {}),
     ...(service ? { service_name: service } : {}),
     ...importCharges(item),
+    // bpost's tracker says "Signature required" until the parcel is delivered.
+    ...(item.signatureRequired === true && !['delivered', 'returned'].includes(current?.stage ?? '') ? { signature_required: true } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...(isRecord(item.latestAvailableTime) ? collectByDay(current?.stage, item.latestAvailableTime.day) : {}),
     ...receiverOf(recipient),
     ...(left ? { delivery_note: left } : {}),

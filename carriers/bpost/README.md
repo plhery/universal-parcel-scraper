@@ -75,6 +75,8 @@ that asks the recipient for the duties, and `import_charges` gives the sum: bpos
 records again minutes later moves nothing: the item still waits for the payment. The day by which bpost
 wants it, after which the item goes back to its sender (`customs.AdditionalDetails.PaymentDueDate`), is not read.
 
+`signature_required` is the tracker's "Signature required", which it shows until the parcel is delivered.
+
 Where a delivery's words say the parcel was left, the mailbox, a safe place or a neighbour, is the `delivery_note`.
 
 bpost's own emails link the tracker with the barcode encrypted, as `itemCode2`.
@@ -91,7 +93,8 @@ the tracker shows as "Collected"), `pickup_point` is the point's name, then its
 street and number, then postcode and town, in one language. It is the name
 alone when the street or town is missing. A parcel delivered to the door has
 none. The day the tracker words as "Available until" is the pickup deadline while the
-parcel waits.
+parcel waits. The week the tracker prints under the point (`openingSchedules`) is `pickup_hours` until the
+parcel is collected; a reply for a collected parcel no longer lists it.
 
 ## Limitations
 
