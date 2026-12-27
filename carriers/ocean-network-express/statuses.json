@@ -6,6 +6,7 @@
     {"code": "E027", "wording": "Gate In to Outbound CY", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The loaded container enters ONE's inland yard, here a rail terminal, before it moves to the port."},
     {"code": "E029", "wording": "Outbound Rail Loading", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "E030", "wording": "Outbound Rail Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "E032", "wording": "Gate Out from Outbound Terminal", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The loaded container leaves the terminal that took it for another one, before the ship: the gate in there reads as transit too."},
     {"code": "E034", "wording": "Outbound Rail Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "E035", "wording": "Outbound Rail Unloading", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "E040", "wording": "Gate In to Outbound Terminal", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The loaded container enters the port of loading's terminal. After a move inland it reads as transit."},

@@ -85,6 +85,15 @@ describe('Ocean Network Express HTTP adapter', () => {
     expect(containerEvents(JSON.stringify(late)).events.find(event => event.provider_code === 'E040')).toMatchObject({ stage: 'in_transit' });
   });
 
+  it('reads a loaded container moved from one outbound terminal to another as transit', () => {
+    const moved = JSON.parse(fixture('events-livg23578500-fdcu0533777')) as Reply;
+    const row = moved.data.find(({ matrixId }) => matrixId === 'E027')!;
+    moved.data = [['E040', 'Gate In to Outbound Terminal', '03'], ['E032', 'Gate Out from Outbound Terminal', '04'], ['E040', 'Gate In to Outbound Terminal', '05']]
+      .map(([matrixId, eventName, day]) => ({ ...row, matrixId, eventName, eventLocalPortDate: `2026-09-${day}T10:00:00.000Z`, eventDate: `2026-09-${day}T09:00:00.000Z` }));
+    expect(containerEvents(JSON.stringify(moved)).events.map(({ provider_code, stage, stage_source }) => [provider_code, stage, stage_source])).toEqual([
+      ['E040', 'in_transit', 'carrier_map'], ['E032', 'in_transit', 'carrier_map'], ['E040', 'accepted', 'carrier_map']]);
+  });
+
   it("looks a container up by its number and its latest booking, and keeps the moves ONE estimates as planned steps", async () => {
     const fetcher = serve(() => json(fixture('search-oneu3212864')), () => json(fixture('events-ricgfw796300-oneu3212864'), 200));
     const result = normalizeCarrierResult(await carrier(fetcher).track({ number: CONTAINER }));
