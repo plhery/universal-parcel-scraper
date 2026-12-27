@@ -8,7 +8,7 @@ import { viewerText } from '../../testing/viewerText.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { NacexTracker, adapter } from './adapter.js';
 import { nacexPlace } from './identity.js';
-import { normalizeNacexNumber, parseNacex, validateNacexBootstrap } from './parser.js';
+import { nacexPointHours, normalizeNacexNumber, parseNacex, validateNacexBootstrap } from './parser.js';
 import { classifyNacexStatus } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { InvalidInputError } from '../../core/errors/index.js';
@@ -136,23 +136,40 @@ describe('NACEX direct tracking', () => {
       block('FECHA', '16/01', 'Hora entrega', '17:02'), block('FECHA DE ENTREGA', '16/01', 'Hora entrega', '17:02').repeat(2)]) {
       expect(delivered(markup).events?.[0]!.local_time).toBe('2026-01-16');
     }
-    const progress = (date: string, newest = '15 January 2026', status = 'En reparto', part = 'fecha_objetivo') => parseNacex(edit($ => {
+    const progress = (date: string, newest = '15 January 2026', status = 'En reparto', part = 'fecha_objetivo', before: [day: string, label: string, note: string][] = []) => parseNacex(edit($ => {
       $('#tabla_estado').after(block('FECHA ESTIMADA DE ENTREGA', date, 'Hora máxima', '19:00', part));
       $('#tabla_estado tr').eq(1).children('td').last().text(status);
       $('#table_historico').html(`<tr><td class="sg_hist_fecha" colspan="2">${newest}</td></tr>`
-        + `<tr><td class="sg_hist_desc"><b>${status}</b><br>9901 - TEST LOCALITY</td></tr>`);
+        + `<tr><td class="sg_hist_desc"><b>${status}</b><br>9901 - TEST LOCALITY</td></tr>`
+        + before.map(([day, label, note]) => `<tr><td class="sg_hist_fecha" colspan="2">${day}</td></tr><tr><td class="sg_hist_desc"><b>${label}</b><br>${note}</td></tr>`).join(''));
     }), NUMBER);
     expect(progress('15/01')).toMatchObject({ status: 'out_for_delivery', expected_delivery: '2026-01-15', last_update_local: '2026-01-15' });
     expect(progress('15/01').events?.[0]!.local_time).toBe('2026-01-15');
     expect(progress('19/01').expected_delivery).toBe('2026-01-19');
     expect(progress('02/01', '31 December 2026').expected_delivery).toBe('2027-01-02');
-    // An estimate the history has passed is stale.
-    expect(progress('14/01').expected_delivery).toBeUndefined();
+    // The page keeps an estimate the history has passed, and so does a parcel nobody delivered yet, an open incident's
+    // too; one that waits at a point has arrived.
+    expect(progress('14/01').expected_delivery).toBe('2026-01-14');
+    expect(progress('14/01', undefined, 'Contacta con agencia')).toMatchObject({ current_stage: 'exception', expected_delivery: '2026-01-14' });
+    expect(progress('14/01', undefined, 'Disponible en punto NACEX').expected_delivery).toBeUndefined();
+    expect(progress('16/01', undefined, 'Disponible en punto NACEX').expected_delivery).toBe('2026-01-16');
     expect(progress('31/02').expected_delivery).toBeUndefined();
     expect(progress('15/01', undefined, undefined, 'fecha_entrega').expected_delivery).toBeUndefined();
     // An incident closed without success keeps the estimate it missed, which no longer holds.
     expect(progress('15/01', undefined, 'Solucionado sin OK')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(progress('15/01', undefined, 'Solucionado sin OK').expected_delivery).toBeUndefined();
+    // The day of a missed visit, or of the arrival at a point, is over, also once the parcel moves again; on its way back none holds.
+    for (const label of ['Ausente', 'Disponible en punto NACEX', 'Solucionado sin OK']) {
+      const next = (date: string) => progress(date, '16 January 2026', 'En tránsito', undefined, [['15 January 2026', label, '9901']]);
+      expect(next('15/01'), label).toMatchObject({ current_stage: 'in_transit' });
+      for (const date of ['14/01', '15/01']) expect(next(date), `${label} ${date}`).not.toHaveProperty('expected_delivery');
+      expect(next('19/01').expected_delivery, label).toBe('2026-01-19');
+    }
+    for (const date of ['14/01', '15/01']) expect(progress(date, undefined, 'Ausente'), date).not.toHaveProperty('expected_delivery');
+    expect(progress('19/01', undefined, 'Ausente')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-01-19' });
+    for (const date of ['14/01', '19/01']) {
+      expect(progress(date, '16 January 2026', 'En tránsito', undefined, [['15 January 2026', 'Solucionado sin OK', '9901 - Devuelto']]), date).not.toHaveProperty('expected_delivery');
+    }
   });
 
   it('validates composite input and both summary and expanded detail identity', () => {
@@ -378,13 +395,49 @@ describe('NACEX direct tracking', () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
+  it("gives the agency's note beside the incident that holds a parcel as the reason it waits", () => {
+    const at = (...scans: [label: string, note: string][]) => parseNacex(edit($ => {
+      $('#tabla_estado tr').eq(1).children('td').last().text(scans[0]![0]);
+      $('#table_historico').html('<tr><td class="sg_hist_fecha" colspan="2">15 January 2026</td></tr>'
+        + scans.map(([label, note]) => `<tr><td class="sg_hist_desc"><b>${label}</b><br>${note}</td></tr>`).join(''));
+    }), NUMBER);
+    const absent = at(['Ausente', '9901 - PORTAL CERRADO'], ['En reparto', '9901 - TEST LOCALITY']);
+    expect(absent).toMatchObject({ current_stage: 'failed_attempt', waiting_reason: 'PORTAL CERRADO' });
+    expect(viewerText(absent)).not.toContain('waiting_reason":"');
+    // A notice after it leaves the incident standing, and the note is its own.
+    expect(at(['Notificado', '9901 - TEST TOWN'], ['Contacta con agencia', '9901 - FALTAN DATOS'])).toMatchObject({ current_stage: 'exception', waiting_reason: 'FALTAN DATOS' });
+    expect(at(['Sin estado', ': LIMITE INTENTOS DE ENTREGA EXCEDIDO'], ['Ausente', '9901'])).toMatchObject({ current_stage: 'failed_attempt', waiting_reason: 'LIMITE INTENTOS DE ENTREGA EXCEDIDO' });
+    expect(at(['Sin estado', ': ENVIADO SMS/EMAIL A DESTINATARIO'], ['Ausente', '9901'])).not.toHaveProperty('waiting_reason');
+    expect(at(['Ausente', '9901'])).not.toHaveProperty('waiting_reason');
+    // NACEX's own label beside the incident, a link to the agency on the page, is no reason.
+    for (const note of ['Contacta con agencia (<a href="#">9901</a>)', 'Contacta con agencia (9901)']) expect(at(['Solucionado sin OK', note]), note).not.toHaveProperty('waiting_reason');
+    expect(at(['Sin estado', ': LIMITE INTENTOS DE ENTREGA EXCEDIDO'], ['Ausente', 'Contacta con agencia (<a href="#">9901</a>)'])).toMatchObject({ waiting_reason: 'LIMITE INTENTOS DE ENTREGA EXCEDIDO' });
+    expect(at(['Solucionado sin OK', '9901 - Devuelto'])).not.toHaveProperty('waiting_reason');
+    expect(at(['En reparto', '9901 - TEST LOCALITY'], ['Ausente', '9901 - PORTAL CERRADO'])).not.toHaveProperty('waiting_reason');
+  });
+
+  it("reads the point's week from its record, Sunday first, on the clock its postcode tells", () => {
+    const readAt = new Date('2026-01-16T10:00:00Z');
+    const split = [900, 1400, 1700, 2030], short = [930, 1330, 0, 0], none = [0, 0, 0, 0];
+    const hours = (horario: unknown, codigoPostal: unknown = '99001') => nacexPointHours({ data: { horario, codigoPostal } }, readAt);
+    const both = [['09:00', '14:00'], ['17:00', '20:30']];
+    expect(hours([none, split, split, split, split, split, short])).toEqual({ time_zone: 'Europe/Madrid', read_at: '2026-01-16T10:00:00Z',
+      week: [both, both, both, both, both, [['09:30', '13:30']], []] });
+    expect(hours([none, split, split, split, split, split, none], '35001')!.time_zone).toBe('Atlantic/Canary');
+    expect(hours([none, split, split, split, split, split, none], 4000001)!.time_zone).toBe('Europe/Lisbon');
+    // A day that can't be read is unknown.
+    for (const odd of [null, [900, 1400], [900, 0, 0, 0], [900, 1475, 0, 0], ['900', '1400', 0, 0], 'cerrado']) expect(hours([none, odd, split, split, split, split, none])!.week![0]).toBeNull();
+    for (const odd of [undefined, null, {}, [], 'L-V', Array(7).fill(none), Array(7).fill(null)]) expect(hours(odd)).toBeNull();
+    expect(hours([none, split, split, split, split, split, none], 'AD500')).toBeNull();
+  });
+
   it("asks for the record of the point a parcel waits at, and answers without it when it fails", async () => {
     const waiting = edit($ => {
       $('#tabla_estado tr').eq(1).children('td').last().text('Disponible en punto NACEX');
       $('.sg_hist_desc').slice(0, 2).parent().remove();
       $('.sg_hist_desc').first().html("<font class='fuente_titulo_green'>Disponible en punto NACEX</font><a onClick='datoshop(9001)' id='shopshop'> 9901-02</a><br>9901 - TEST LOCALITY");
     });
-    const record = { codigo: 9001, alias: '9901-02', nombre: 'LIBRERÍA EJEMPLO', direccion: 'CL EJEMPLO, 1', codigoPostal: '99001', poblacion: 'TEST TOWN',
+    const record = { codigo: 9001, alias: '9901-02', nombre: 'LIBRERÍA EJEMPLO', direccion: 'CL EJEMPLO, 1', codigoPostal: '99001', poblacion: 'TEST TOWN', horario: [[0, 0, 0, 0], ...Array(5).fill([900, 1400, 1700, 2030]), [0, 0, 0, 0]],
       nif: 'PRIVATE_SYNTHETIC_NIF', contacto: 'PRIVATE_SYNTHETIC_CONTACT', email: 'private@example.test' };
     const track = async (point: () => Response, page = waiting) => {
       const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(freshSession()).mockResolvedValueOnce(redirect()).mockResolvedValueOnce(response(page))
@@ -392,7 +445,8 @@ describe('NACEX direct tracking', () => {
       return { result: await adapter(environment(fetcher)).track({ number: NUMBER }), fetcher };
     };
     const { result, fetcher } = await track(() => response(JSON.stringify({ data: record })));
-    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'LIBRERÍA EJEMPLO\nCL EJEMPLO, 1\n99001 TEST TOWN' });
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'LIBRERÍA EJEMPLO\nCL EJEMPLO, 1\n99001 TEST TOWN',
+      pickup_hours: { time_zone: 'Europe/Madrid' } });
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|private@/);
     expect(String(fetcher.mock.calls[3]![0])).toBe('https://www.nacex.es/irDatosNacexShop.do?IDENTIFICADOR=9001&tipo=JSON');
     expect(fetcher.mock.calls[3]![1]).toMatchObject({ method: 'POST' });

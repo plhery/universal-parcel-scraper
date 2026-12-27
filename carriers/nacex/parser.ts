@@ -1,12 +1,15 @@
 import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
+import { dayStands } from '../../core/result/window.js';
 import { calendarDay } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { nacexPlace } from './identity.js';
-import { classifyNacexStatus, isNacexArrangement, isNacexMovement, isNacexNotice } from './status.js';
+import { classifyNacexStatus, isNacexArrangement, isNacexMovement, isNacexNotice, isNacexUnsolved } from './status.js';
 
 // Headings name the month in the request's language: English without one, Spanish with `es`.
 const MONTHS = new Map([['january', 'enero'], ['february', 'febrero'], ['march', 'marzo'], ['april', 'abril'],
@@ -64,6 +67,8 @@ const AGENCY_CODE = /\s*\(\d{4}(?:-\d{1,3})?\)$/;
 const WEB_CHANNEL = /^\d{4}(?:-\d{1,3})?\s*-\s*WEB$/i;
 /** The note of an incident closed with the parcel sent back: "Solucionado sin OK", "9901 - Devuelto". */
 const SENT_BACK = /^DEVUELTO$/i;
+/** An administrative note that no other round follows by itself: "Sin estado (LIMITE INTENTOS DE ENTREGA EXCEDIDO)". */
+const ATTEMPTS_OVER = /^L[IÍ]MITE INTENTOS\b/i;
 const BOOKED: ClassifiedStatus = { status: 'pending', stage: 'registered' };
 const NO_HISTORY ='No existe ningún albarán introducido en el sistema cumpliendo los criterios especificados. Consulte con su agencia NACEX más cercana.';
 
@@ -202,15 +207,23 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     throw new SchemaError('NACEX', 'NACEX current status contradicts its latest shipment scan');
   }
   // The block above the history times the delivery on the newest scan's day, on a wall clock
-  // in no stated zone. Before it, its estimate counts from the newest scan's day on, unless
-  // an incident holds the parcel.
+  // in no stated zone. Before it, the page keeps its estimate past its day and through an incident. It no longer
+  // holds once an incident closed without success or the parcel goes back, nor after the visit or the wait it was for.
   const block = summaryDate($);
   const newestDay = /^\d{4}-\d{2}-\d{2}$/.test(events[0]!.local_time ?? '') ? events[0]!.local_time! : null;
   if (block?.delivered && newestDay?.slice(5) === block.monthDay && scans[0]!.mapped?.stage === 'delivered' && !scans[0]!.notice) {
     events[0]!.local_time = `${newestDay}T${block.clock}:00`;
   }
-  const estimate = block && !block.delivered && newestDay && current?.stage !== 'exception'
-    ? nearestDay(newestDay, block.month, block.day) : null;
+  const estimate = block && !block.delivered && newestDay && current?.stage !== 'delivered' && !isNacexUnsolved(shown) && !isNacexUnsolved(String(latestPhysical?.event.provider_status))
+    && !events.some(event => event.return_state) ? nearestDay(newestDay, block.month, block.day) : null;
+  const holds = !!estimate && (estimate >= newestDay! || current?.stage !== 'ready_for_pickup')
+    && dayStands(estimate, scans.filter(scan => !scan.notice).map(scan => scan.event), event => event.local_time,
+      event => event.stage === 'failed_attempt' || event.stage === 'ready_for_pickup' || isNacexUnsolved(String(event.provider_status)));
+  // What the agency notes beside the incident that holds the parcel, or since, that it was tried as often as it may be.
+  // A note that is itself a label, "Contacta con agencia", tells no reason.
+  const incident = !latestPhysical || latestPhysical.mapped?.stage !== current?.stage || latestPhysical.event.return_state ? ''
+    : scans.slice(0, scans.indexOf(latestPhysical)).find(scan => ATTEMPTS_OVER.test(scan.note))?.note
+      ?? (classifyNacexStatus(latestPhysical.note.replace(AGENCY_CODE, '')) ? '' : latestPhysical.note);
   // Who took the parcel, written after the delivery's label, where a long name is cut to twenty letters, or in full in
   // the signature field of the detail. A stamp or a code in place of a signature names nobody.
   const person = (written: string) => /^(?:pin|sello)$/i.test(written) ? '' : written;
@@ -225,7 +238,8 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     ...(services.size === 1 ? { service_name: [...services][0]! } : {}),
     last_status_text: shown === events[0]!.provider_status ? events[0]!.description : shown,
     last_update: null, ...(events[0]!.local_time ? { last_update_local: events[0]!.local_time } : {}),
-    ...(estimate && estimate >= newestDay! ? { expected_delivery: estimate } : {}), ...(signer ? { signed_by: signer } : {}),
+    ...(holds ? { expected_delivery: estimate } : {}),
+    ...waitingReason(current?.stage, incident), ...(signer ? { signed_by: signer } : {}),
     ...(agreed ? { delivery_note: agreed } : {}), events: events.slice(0, 100) };
 }
 
@@ -253,4 +267,27 @@ export function nacexPoint(record: unknown, code: string): string {
   const name = /-00$/.test(field('alias')) ? 'FRANQUICIA NACEX' : field('nombre');
   const street = field('direccion');
   return name && street ? [name, street, [field('codigoPostal'), field('poblacion')].filter(Boolean).join(' ')].filter(Boolean).join('\n') : '';
+}
+
+// A week in the record, Sunday first, a day as four clocks written as numbers, "[900, 1400, 1700, 2030]": two openings,
+// of which zeros are none.
+const CLOCKS_A_DAY = 4;
+
+function openings(day: unknown): DayHours | null {
+  if (!Array.isArray(day) || day.length !== CLOCKS_A_DAY || !day.every(clock => clock === 0 || (Number.isInteger(clock) && clock >= 100 && clock <= 2400))) return null;
+  const [from, until, again, close] = (day as number[]).map(clock => clock ? `${Math.floor(clock / 100)}:${String(clock % 100).padStart(2, '0')}` : '');
+  const ranges = ([[from, until], [again, close]] as const).filter(range => range.some(Boolean));
+  return ranges.every(range => range.every(Boolean)) ? dayHours(ranges) : null;
+}
+
+/** The point's opening hours, as its record gives them and the page shows them. The postcode tells the country: five digits Spain, seven Portugal. */
+export function nacexPointHours(record: unknown, readAt: Date): PickupHours | null {
+  const point = isRecord(record) && isRecord(record.data) ? record.data : {};
+  if (!Array.isArray(point.horario) || point.horario.length !== 7) return null;
+  const listed: unknown[] = point.horario;
+  const week = [1, 2, 3, 4, 5, 6, 0].map(day => openings(listed[day]));
+  const postcode = cleanScalar(point.codigoPostal, 12);
+  const country = /^\d{5}$/.test(postcode) ? 'ES' : /^\d{4}-?\d{3}$/.test(postcode) ? 'PT' : null;
+  // Seven days closed are a point without hours, not one that never opens.
+  return week.some(day => day?.length) ? pickupHours({ time_zone: pointTimeZone(country, postcode), read_at: readAt.toISOString(), week }) : null;
 }

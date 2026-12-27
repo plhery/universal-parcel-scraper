@@ -41,6 +41,11 @@ export function isNacexArrangement(label: string): boolean {
   return key(label) === 'SOLUCION DE ENTREGA CONCERTADA';
 }
 
+/** An incident the agency closed without a delivery to come. */
+export function isNacexUnsolved(label: string): boolean {
+  return key(label) === 'SOLUCIONADO SIN OK';
+}
+
 const gaps = [
   { wording: 'notificado', note: 'A notice recorded the day the shipment is booked: it keeps the stage of the scan before it, and registers only a shipment that has no scan yet.' },
   { wording: 'sin estado', note: 'An administrative note: it keeps the stage of the scan before it, and registers only a shipment that has no scan yet.' },

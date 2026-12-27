@@ -32,7 +32,8 @@
     "history",
     "location",
     "pickup_point",
-    "delivery_note"
+    "delivery_note",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.nacex.es/seguimientoFormularioExterno.do?intcli={trackingNumber}",
@@ -57,7 +58,8 @@
       "recipient",
       "delivery_comments",
       "pickup_point",
-      "delivery_note"
+      "delivery_note",
+      "opening_hours"
     ],
     "discarded": [
       "proof_of_delivery",

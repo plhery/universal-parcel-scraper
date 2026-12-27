@@ -3,7 +3,7 @@ import { BudgetExceededError, IndeterminateError, SchemaError } from '../../core
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { nacexPoint, nacexPointCode, normalizeNacexNumber, parseNacex, validateNacexBootstrap } from './parser.js';
+import { nacexPoint, nacexPointCode, nacexPointHours, normalizeNacexNumber, parseNacex, validateNacexBootstrap } from './parser.js';
 
 const ORIGIN = 'https://www.nacex.es';
 /** The point's record is optional: its request gets a short bound and never the parcel's whole budget. */
@@ -91,8 +91,10 @@ export class NacexTracker {
         const { response, bytes } = await fetchBounded(`${ORIGIN}/irDatosNacexShop.do?IDENTIFICADOR=${code}&tipo=JSON`, { method: 'POST',
           headers: { Cookie: cookie, 'User-Agent': userAgentOf(this.options.userAgent) }, signal }, {
           provider: 'NACEX', timeoutMs, maxBytes: 100_000, redirect: 'manual', fetcher: this.options.fetcher });
-        const point = nacexPoint(parseJsonBytes(new TextEncoder().encode(htmlText(response, bytes)), 'NACEX'), code);
-        return point ? { ...result, pickup_point: point } : result;
+        const record = parseJsonBytes(new TextEncoder().encode(htmlText(response, bytes)), 'NACEX');
+        const point = nacexPoint(record, code);
+        const hours = point ? nacexPointHours(record, new Date()) : null;
+        return point ? { ...result, pickup_point: point, ...(hours ? { pickup_hours: hours } : {}) } : result;
       } catch {
         signal.throwIfAborted();
         return result;
