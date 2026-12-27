@@ -131,12 +131,15 @@ export function parseNeighbourShipment(data: unknown, raw: string): CarrierResul
     return { time: clock.iso, local_time: local, time_zone: `UTC${offset}`, time_zone_basis: 'carrier', ...fields };
   }).reverse().sort((left: CarrierEvent, right: CarrierEvent) => order(right) - order(left));
   const latest = events[0]!, stage = latest.stage as Stage | undefined;
-  // The parcel's destination is a region path too, such as Canada/Ontario/Ottawa.
-  const destination = countryCode(clean(found.destination, 160).split('/')[0]);
+  // The parcel's destination is a region path too, such as Canada/ON/Vaughan: the recipient's town, only where the path goes down to one.
+  const path = clean(found.destination, 160).split('/').map((part) => part.trim());
+  const destination = countryCode(path[0]);
+  const town = destination && path.length === 3 && path.every(Boolean) ? `${path[2]}, ${path[1]}` : null;
   return { status: stage ? languageStageStatus(stage) : 'unknown', current_stage: stage ?? 'unknown',
     current_stage_source: latest.stage_source ?? 'none', last_status_text: latest.description!,
     last_update: latest.time ?? null, last_update_local: latest.local_time!, ...(latest.time_zone ? { timezone: latest.time_zone } : {}),
     expected_delivery: null, canonical_tracking_number: number, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}),
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(destination ? { destination_country: destination } : {}) };
 }

@@ -43,6 +43,7 @@
       "Scan cities",
       "Scan clocks and offsets",
       "Delivery photos",
+      "recipient_town",
       "destination_country"
     ],
     "scraped": [
@@ -50,6 +51,7 @@
       "Shipment milestones",
       "Scan cities",
       "Scan clocks and offsets",
+      "recipient_town",
       "destination_country"
     ],
     "discarded": [

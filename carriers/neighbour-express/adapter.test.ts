@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { universalPlan } from '../../providers/plan.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NeighbourExpressTracker } from './adapter.js';
 import { NEIGHBOUR_SHIPMENT_URL, neighbourLookupUrl, neighbourPageUrl, normalizeNeighbourNumber, parseNeighbour, parseNeighbourShipment } from './parser.js';
 import { neighbourStage } from './status.js';
@@ -232,12 +233,21 @@ describe('Neighbour Express shipment tracking', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ pkgNos: SHIPMENT, zip: '' }); expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it('reads the destination country from the shipment\'s destination, and nothing from one that names no country', () => {
-    const data = shipmentFixture(); data.data[0].destination = 'Canada/Ontario/Sampletown';
-    expect(parseNeighbourShipment(data, SHIPMENT)).toMatchObject({ destination_country: 'CA' });
-    for (const destination of ['', null, 'Sampletown', 'Ontario/Canada']) {
+  it('reads the recipient\'s town and the destination country from the shipment\'s destination, and nothing from one that names no country', () => {
+    const data = shipmentFixture(); data.data[0].destination = 'Canada/ON/Sampletown';
+    const result = parseNeighbourShipment(data, SHIPMENT);
+    expect(result).toMatchObject({ receiver_address: 'Sampletown, ON', destination_country: 'CA' });
+    // The town is the recipient's: people a parcel is shared with don't see it.
+    expect(viewerText(result)).not.toContain('Sampletown');
+    for (const destination of ['', null, 7, [], {}, 'Sampletown', 'Ontario/Canada']) {
       data.data[0].destination = destination;
-      expect(parseNeighbourShipment(data, SHIPMENT)).not.toHaveProperty('destination_country');
+      const other = parseNeighbourShipment(data, SHIPMENT);
+      expect(other).not.toHaveProperty('destination_country'); expect(other).not.toHaveProperty('receiver_address'); expect(other.events).toHaveLength(3);
+    }
+    for (const destination of ['Canada', 'Canada/ON', 'Canada//Sampletown', 'Canada/ON/']) {
+      data.data[0].destination = destination;
+      const other = parseNeighbourShipment(data, SHIPMENT);
+      expect(other).toMatchObject({ destination_country: 'CA' }); expect(other).not.toHaveProperty('receiver_address');
     }
   });
 
