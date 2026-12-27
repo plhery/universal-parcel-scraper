@@ -43,7 +43,14 @@ export function namedSigner(sentence: string): string {
 const SITE = String.raw`([^【】（）()，,。；;：:]{2,100})`;
 // Opening hours after a point's name, "(08点00-19点00)", and what its brackets hold besides an address.
 const HOURS = String.raw`(?:\s*[（(][^（）()]*\d点[^（）()]*[)）])?`;
-const NO_ADDRESS = /电话|手机|联系|\d{7,}|签收|营业时间|取[件货]码|提货码|货架号/u;
+const NO_ADDRESS = /电话|手机|联系|\d{7,}|签收|营业时间|取[件货]码|提货码|货架号|^请/u;
+// The hours or the code that follow an address: "地址：<address> 取件码：0-0-0000", "(<address>，营业时间…)", "(<address> 08:00-21:00)".
+const AFTER_ADDRESS = /[，,]\s*(?:上班|营业).*$|[\s，,；;（(]*(?:营业时间|请?凭?(?:取[件货]码|提货码)|货架号|(?:(?:时间|早上?|上午)\s*[:：]?\s*)?\d{1,2}[:：]\d{2}).*$/u;
+/** What stands before them: a short word there is the recipient's name, unless it says a floor, a room or a gate. */
+function beforeCode(part: string): string {
+  const address = part.replace(AFTER_ADDRESS, '').trim();
+  return address !== part.trim() && /^\p{Script=Han}{2,3}(?<![楼室门旁边口侧])$|尾号|(?:先生|女士)$/u.test(address) ? '' : address;
+}
 // The station, shop or locker that holds a parcel, then the address the wording gives with it.
 const POINTS = [
   // "已暂存至<station>(<hours>)(<address>)，请及时领取", "已存放至【<point>】，请您及时取件", "已存入【<point>】，地址：【<address>】".
@@ -64,9 +71,9 @@ const ADDRESS = /地址\s*(?:[:：]\s*【?|【)\s*([^，,。；;【】（）()]{
 // What a courier calls any point, which names none.
 const UNNAMED = /^(?:快递)?(?:代收点|自提点|快递柜|智能柜|驿站|寄存点|合作点|柜)$/u;
 /** The recipient's own door, room, or shoe, meter or fire cabinet (鞋柜, 表柜, 消防柜) is no point: "快件已暂存至<building>501室门口鞋柜". */
-const DOOR = /(?:(?:门口|门前|门外|[鞋表防]柜|门口柜|柜子|[表奶]箱)[里内]?|[0-9A-Z]室|消[防火]栓)$/u;
+const DOOR = /(?:(?:门口|门前|门外|[鞋表防]柜|门口柜|柜子|[表奶]箱|[0-9A-Z]室|消[防火]栓)[里内上]?)$/u;
 // A station, a shop or a courier's locker can stand in such a room or by such a gate.
-const HOLDER = /驿站|超市|便利店|快递|丰巢|代收点|自提点/u;
+const HOLDER = /驿站|超市|便[利民]店|快递|丰巢|菜鸟|自提柜|智能柜|速递易|服务[站点]|(?:代收|自提|合作|代理|寄存)点/u;
 export const atTheDoor = (name: string): boolean => DOOR.test(name) && !HOLDER.test(name);
 
 /** The station, shop or locker that holds a parcel, or that it was collected from, then its address on the next line where the wording gives one. */
@@ -76,7 +83,7 @@ export function holdingPoint(sentence: string): string {
     const match = pattern.exec(text);
     const name = match?.[1]!.replace(/[（(，,]?\s*(?:联系|自提点)?(?:电话|手机).*$/u, '').replace(/\s*如有.*$/u, '').trim();
     if (!name || UNNAMED.test(name) || atTheDoor(name) || !/\p{L}/u.test(name)) continue;
-    const address = [match![2], ADDRESS.exec(text)?.[1]].map((part) => part?.replace(/[，,]\s*(?:上班|营业).*$/u, '').trim()).find((part) => part && !NO_ADDRESS.test(part)) ?? '';
+    const address = [match![2], ADDRESS.exec(text)?.[1]].map((part) => beforeCode(part ?? '')).find((part) => part && !NO_ADDRESS.test(part)) ?? '';
     // Of a name and an address where one only lengthens the other, the longer stands for both.
     return address.startsWith(name) ? address : [name, name.startsWith(address) ? '' : address].filter(Boolean).join('\n');
   }
