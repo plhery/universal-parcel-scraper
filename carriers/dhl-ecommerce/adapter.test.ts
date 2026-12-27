@@ -687,6 +687,25 @@ describe('DHL eCommerce Webtrack', () => {
     expect(delivered('DELIVERED').events?.[0]?.description).toBe('Delivered');
   });
 
+  it('tells what Webtrack adds to a scan that is no delivery, and why a parcel waits', () => {
+    const read = (words: string, added?: unknown, status = 'Exception') => {
+      const payload = webtrack(); payload.packages[0]!.status = status;
+      Object.assign(payload.packages[0]!.events[0]!, { primaryEventDescription: words, secondaryEventDescription: added });
+      return parseDHLEcommerceWebtrackResponse(payload, NUMBER);
+    };
+    const failed = read('INSUFFICIENT ADDRESS', 'APARTMENT NUMBER MISSING');
+    expect(failed).toMatchObject({ current_stage: 'failed_attempt', waiting_reason: 'APARTMENT NUMBER MISSING',
+      events: [{ description: 'INSUFFICIENT ADDRESS', original_description: 'INSUFFICIENT ADDRESS [APARTMENT NUMBER MISSING]' }, {}, {}] });
+    for (const none of [undefined, null, '', '-', { text: 'x' }]) {
+      const result = read('INSUFFICIENT ADDRESS', none);
+      expect(result).not.toHaveProperty('waiting_reason');
+      expect(result.events?.[0]).not.toHaveProperty('original_description');
+    }
+    const moving = read('PROCESSED', 'AT THE HUB', 'En Route');
+    expect(moving).not.toHaveProperty('waiting_reason');
+    expect(moving.events?.[0]).toMatchObject({ description: 'PROCESSED', original_description: 'PROCESSED [AT THE HUB]' });
+  });
+
   it('says where Webtrack has a delivery left, as USPS writes it, and gives its time when a scan is told after it', () => {
     const payload = webtrack(); payload.packages[0]!.status = 'Delivered';
     const delivered = (place?: unknown, words = 'DELIVERED') => {

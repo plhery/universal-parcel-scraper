@@ -63,7 +63,8 @@ instant. The coarse status does not replace a more precise
 latest scan. A delivery keeps DHL's words, and the name after "signed by" is `signed_by`.
 Webtrack gives the place a delivery was left at beside the bare word, as its page shows in
 brackets: it joins the wording, in the case USPS writes its own scan in ("Delivered, In/At
-Mailbox"). A scan told after the delivery, such as a customs clearance, leaves the delivery's
+Mailbox"). On any other scan the same words follow DHL's in `original_description`, in brackets as on
+the page, and on a problem they are the `waiting_reason`, as its page shows them. A scan told after the delivery, such as a customs clearance, leaves the delivery's
 time in `delivered_at`. A parcel on its way back, or a dead letter, which can neither be
 delivered nor go back, has no estimate.
 The recipient's name and address become `receiver_name` and `receiver_address`, and the

@@ -13,6 +13,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, type CarrierErrorOptions } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { runSteps, singleFlight, takeTurn } from '../../core/runner/index.js';
 import { countryCode, countryTimeZone, firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -444,6 +445,7 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
   }
   const events: CarrierEvent[] = [];
   const keys: string[] = [];
+  const reasons = new Map<CarrierEvent, string>();
   for (const event of shipment.events as JsonObject[]) {
     const description = clean(event.primaryEventDescription);
     const location = clean(event.location, 160);
@@ -453,8 +455,13 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
     // with the time of each request: an echo of the status, not a scan.
     if (description.toUpperCase() === 'EN ROUTE' && !location) continue;
     const stage = stageFor({ description });
+    // What Webtrack adds to a scan, which its page shows in brackets after it: where a delivery was left, why another scan failed.
+    const added = clean(event.secondaryEventDescription, 300);
+    const told = stage !== 'delivered' && /\p{L}/u.test(added);
     const scan: CarrierEvent = { ...clock, location, stage,
-      description: stage === 'delivered' ? deliveryWords(description, leftAt(event.secondaryEventDescription)) : description };
+      description: stage === 'delivered' ? deliveryWords(description, leftAt(added)) : description,
+      ...(told ? { original_description: `${description} [${added}]` } : {}) };
+    if (told) reasons.set(scan, added);
     // Webtrack can list one scan twice, under one id with two spellings of its place
     // ("Town, AU" and "Town, City, AU"), or with the country alone or no place on its local
     // clock ("UNITED STATES" at LT) beside the town on a zone's ("Town, ST, US" at ET), where
@@ -500,6 +507,7 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
     status: statusFor(stage), current_stage: stage,
     // The summary of a delivery is the bare word; its scan says where it was left or who signed.
     last_status_text: stage === 'delivered' ? deliveryWords(delivery?.description ?? summary) : summary,
+    ...waitingReason(stage, events[0] && reasons.get(events[0])),
     last_update: events.find((event) => event.time)?.time ?? null,
     expected_delivery: !ended(stage, back, events) && /^\d{4}-\d{2}-\d{2}$/.test(expected)
       && DateTime.fromISO(expected).isValid ? expected : null,
