@@ -11,6 +11,7 @@ import { clean } from '../../core/transport/text.js';
 import { airportTimeZone, locatePlace } from '../../places/index.js';
 import { chinaClock } from '../china-post/parser.js';
 import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
+import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace } from '../china-post/status.js';
 import { takesendStage, takesendStatusStage } from './status.js';
 
@@ -174,10 +175,14 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
   const latest = takesendStage(newest.description!);
   const summary = takesendStatusStage(attribute(track, 'trackstatus', 8));
   const current = latest ?? (summary ? { stage: summary, source: 'carrier_map' as const } : null);
+  const delivered = newest.stage === 'delivered';
+  // Where the delivering carrier left the parcel, as a scan copied from USPS or GOFO says it.
+  const leftAt = delivered ? hualeiLeftAt(newest.description) : '';
   return { status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: newest.description!, last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }), expected_delivery: null,
+    ...(delivered && newest.time ? { delivered_at: newest.time } : {}), ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(country ? { destination_country: country } : {}), ...partner,
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}),
     ...(writtenAhead.length ? { written_ahead: writtenAhead } : {}), ...(planned.length ? { planned_events: planned } : {}) };

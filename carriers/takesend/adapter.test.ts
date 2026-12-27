@@ -6,6 +6,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, TAKESEND_LOOKUP, TakesendTracker } from './adapter.js';
@@ -197,6 +198,19 @@ describe('Take Send HTTP adapter', () => {
     expect(() => parseTakesend(flown, NUMBER, Date.parse('2026-09-01T00:00:00Z'))).toThrow(expect.objectContaining({
       reason: 'written_ahead', writtenAhead: expect.arrayContaining(['2026-09-09T19:44:00+02:00']) }));
     expect(parseTakesend(flown, NUMBER, Date.parse('2026-09-10T00:00:00Z'))).not.toHaveProperty('written_ahead');
+  });
+
+  it('says when the parcel was delivered, and where the delivering carrier left it to its owner alone', () => {
+    const delivered = (place: string, intro: string) => parseTakesend(fixture('in-transit').replace(/(<trackitem index="trackitem_0_0")[^>]*\/>/,
+      `$1 sdate="2026-09-15 13:26:00" place="${place}" intro="${intro}" statusname="" statusnameus="" />`), NUMBER);
+    const home = delivered('gb,example do', 'Delivered, Front Door/Porch');
+    expect(home).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-09-15T13:26:00+01:00', delivery_note: 'Front Door/Porch' });
+    expect(viewerText({ ...home, events: [], last_status_text: null })).not.toContain('Porch');
+    // A wall clock in a country of several is no instant.
+    const west = delivered('US', 'Delivered');
+    expect(west).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-09-15T13:26:00' });
+    for (const field of ['delivered_at', 'delivery_note']) expect(west).not.toHaveProperty(field);
+    expect(parseTakesend(fixture('in-transit'), NUMBER)).not.toHaveProperty('delivered_at');
   });
 
   it('falls back to the record’s status code, and names no partner for its own number', () => {

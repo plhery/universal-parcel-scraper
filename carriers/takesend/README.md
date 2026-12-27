@@ -49,6 +49,9 @@ others, which are no places, so those scans have no location. Scans are staged b
 classifier, and a record without one takes its `trackstatus` code, whose labels come from the
 page's script.
 
+The newest scan, when it is a delivery with an instant, gives `delivered_at`, and where the delivering
+carrier's wording says it left the parcel is the `delivery_note`.
+
 On the line to the United States, `transbillid` is YWE's number. A partner's number in
 `transbillid` or `billid` is named as the delivery partner only when that partner's own rules
 claim it whole at high confidence.

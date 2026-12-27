@@ -35,7 +35,9 @@
     "destination_country",
     "offset_timestamps",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at",
+    "delivery_note"
   ],
   "portal": {
     "helpUrl": "https://www.takesend.com/kefu/",
@@ -46,7 +48,9 @@
       "location",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivered_at",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -54,14 +58,15 @@
       "location",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivered_at",
+      "delivery_note"
     ],
     "discarded": [],
     "unavailable": [
       "provider_code",
       "eta",
       "weight",
-      "delivered_at",
       "service_name"
     ]
   },
