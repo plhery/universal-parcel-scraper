@@ -35,7 +35,8 @@
     "location",
     "weight",
     "delivered_at",
-    "service_name"
+    "service_name",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://emonitoring.poczta-polska.pl/?lang=en&numer={trackingNumber}",
@@ -60,7 +61,8 @@
       "pickup_point",
       "destination_country",
       "service_name",
-      "coordinates"
+      "coordinates",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -72,10 +74,10 @@
       "delivered_at",
       "service_name",
       "pickup_point_address",
-      "coordinates"
+      "coordinates",
+      "opening_hours"
     ],
     "discarded": [
-      "office_opening_hours",
       "payment_documents",
       "additional_services"
     ],

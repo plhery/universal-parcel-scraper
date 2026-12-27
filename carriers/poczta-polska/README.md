@@ -59,8 +59,13 @@ no address: the transshipment terminal of a scan in transport, the sender platfo
 international postal system. A scan stored with one keeps its row. An office's position on the
 post's map is the scan's point. The office holding an item for
 collection is its pickup point, with the address the page asks for beside each office; a delivered item has none. The destination country is the two-letter code
-the service gives, and the mail type, such as Pocztex or EMS, is the service name; opening hours and payment documents are
+the service gives, and the mail type, such as Pocztex or EMS, is the service name; payment documents are
 excluded.
+
+While an item waits, the same office's `openingHours` are `pickup_hours`: a day by its name or `businessDays` for Monday
+to Friday, with a break's second half in `from2` and `to2`. A Saturday or Sunday left out is closed, as the page prints
+it, except a Sunday of an office with hours for trading Sundays (`sundayTrade`), which no date tells. Sorting centres
+(`CP …`) are open round the clock on paper and give none, nor does a point abroad.
 
 An item from abroad arrives at an inward office of exchange and passes customs
 before delivery. Its collection at the office is a delivery. A customs

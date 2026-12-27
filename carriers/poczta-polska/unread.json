@@ -9,6 +9,5 @@
   "mailInfo.gauge": "The size class of the price list, no measurement.",
   "mailInfo.events[].state.name": "The broader state the scan belongs to, in words: it can say \"in delivery\" of a failed attempt.",
   "mailInfo.events[].postOffice.code": "The post's own number of the office, which its name and address tell.",
-  "mailInfo.events[].postOffice.description.openingHours*": "Opening hours of an office: no field holds them.",
-  "mailInfo.events[].postOffice.description.*": "The address of an office the item only passed; the one that holds it is the pickup point."
+  "mailInfo.events[].postOffice.description.*": "The address and opening hours of an office the item only passed; the one that holds it is the pickup point."
 }

@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
@@ -82,6 +83,35 @@ function pickupOffice(name: string, office: unknown): string {
     .filter(Boolean).join(', ')].filter(Boolean).join('\n');
 }
 
+const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+/**
+ * When the Polish office that holds an item is open, as the page prints it beside the office: a day by its name or
+ * Monday to Friday together, the second half of a day in fields of its own, and a Saturday or Sunday that isn't told
+ * is closed. A sorting centre's round-the-clock hours are no counter's.
+ */
+function officeHours(office: unknown): PickupHours | null {
+  const { openingHours } = officeAddress(office);
+  const type = isRecord(office) ? clean(office.officeType, 40) : '';
+  if (!type || type.startsWith('CP') || !isRecord(openingHours)) return null;
+  const told = (day: string): DayHours | null | undefined => {
+    const spans = openingHours[day];
+    if (!Array.isArray(spans) || !spans.length) return undefined;
+    if (!spans.every(isRecord)) return null;
+    return dayHours(spans.flatMap((span): [unknown, unknown][] => [[span.from, span.to], ...(span.from2 || span.to2 ? [[span.from2, span.to2] as [unknown, unknown]] : [])]));
+  };
+  if (!['businessDays', ...WEEKDAYS].some(told)) return null;
+  // A Sunday on which shops may trade has hours of its own, and nothing says which Sunday is one.
+  const trading = told('sundayTrade') !== undefined;
+  const week = WEEKDAYS.map((day, index) => {
+    if (day === 'sunday' && trading) return null;
+    const own = told(day);
+    if (index < 5) return (own === undefined ? told('businessDays') : own) ?? null;
+    return own === undefined ? [] : own;
+  });
+  return pickupHours({ time_zone: 'Europe/Warsaw', read_at: new Date().toISOString(), week });
+}
+
 export function parsePocztaPolska(payload: unknown, number: string): CarrierResult {
   const requested = normalizePocztaPolskaNumber(number);
   if (!isRecord(payload) || !Number.isInteger(payload.mailStatus) || typeof payload.number !== 'string'
@@ -151,6 +181,7 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
   const latest = events.find(event => !movesNothing(event.provider_code!)) ?? events[0]!;
   const mapped = classifyPocztaPolskaStatus(latest.provider_code!);
   const current = mapped && latest.stage && latest.stage !== mapped.stage ? { status: 'exception' as const, stage: latest.stage } : mapped;
+  const hours = current?.stage === 'ready_for_pickup' && latest.location ? officeHours(offices.get(latest)) : null;
   const weight = item.weight;
   const country = item.recipientCountryCode;
   const service = clean(item.typeOfMailName, 80);
@@ -159,6 +190,7 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}), expected_delivery: null,
     // The office holding the item is where it waits.
     ...(current?.stage === 'ready_for_pickup' && latest.location ? { pickup_point: pickupOffice(latest.location, offices.get(latest)) } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     // Only a scan at a Polish office has an instant to date the delivery.
     ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(service ? { service_name: service } : {}),

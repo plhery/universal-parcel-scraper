@@ -14,6 +14,13 @@ const NUMBER = '00000000000000000001';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
 const bootstrap = readFileSync(new URL('./fixtures/bootstrap.html', import.meta.url), 'utf8');
 const payload = () => structuredClone(fixture);
+/** An item waiting at the Polish office with these opening hours. */
+const waiting = (openingHours: unknown, office: object = {}) => {
+  const value = payload();
+  value.mailInfo.events.push({ ...value.mailInfo.events.at(-1), code: 'P_KWD', name: 'Ready for pick-up at the Post Office', time: '2026-01-07T16:00:00',
+    state: { code: 'ODB', name: 'SYNTHETIC' }, postOffice: { name: 'Example Post Office', officeType: 'UP', description: { openingHours }, ...office } });
+  return parsePocztaPolska(value, NUMBER);
+};
 const negative = () => ({ number: NUMBER, mailStatus: -1 });
 
 describe('Poczta Polska identity-bound scans', () => {
@@ -35,7 +42,7 @@ describe('Poczta Polska identity-bound scans', () => {
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length),
       location: Boolean(result.events?.[0]?.location), weight: result.weight_kg === 0.35,
-      delivered_at: Boolean(result.delivered_at), service_name: Boolean(result.service_name) };
+      delivered_at: Boolean(result.delivered_at), service_name: Boolean(result.service_name), opening_hours: Boolean(waiting({ businessDays: [{ from: '08:00:00', to: '18:00:59' }] }).pickup_hours) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 
@@ -264,6 +271,23 @@ describe('Poczta Polska identity-bound scans', () => {
     expect(result.events?.map(event => event.stage)).toEqual(['ready_for_pickup', 'failed_attempt', 'out_for_delivery', 'accepted']);
     value.mailInfo.events.push(scan('P_D', 'Final delivery', 'DO', '2026-01-06T10:00:00'));
     expect(parsePocztaPolska(value, NUMBER)).not.toHaveProperty('pickup_point');
+  });
+
+  it('tells when the office that holds the item is open, as the page prints it', () => {
+    const nine = [{ from: '09:00:00', to: '17:00:59' }];
+    const week = (hours: unknown, office = {}) => waiting(hours, office).pickup_hours?.week;
+    expect(waiting({ businessDays: nine, saturday: [{ from: '08:00:00', to: '14:00:59' }] }).pickup_hours).toMatchObject({ time_zone: 'Europe/Warsaw',
+      week: [...Array<unknown>(5).fill([['09:00', '17:00']]), [['08:00', '14:00']], []] });
+    // A day by its name comes before the working days, and a break splits a day in two.
+    expect(week({ businessDays: nine, monday: [{ from: '08:00:00', to: '12:00:59', from2: '14:00:00', to2: '18:00:59' }] }))
+      .toEqual([[['08:00', '12:00'], ['14:00', '18:00']], ...Array<unknown>(4).fill([['09:00', '17:00']]), [], []]);
+    expect(week({ monday: nine, tuesday: [{ from: '17:00:00', to: '09:00:00' }], sundayTrade: nine })).toEqual([[['09:00', '17:00']], null, null, null, null, [], null]);
+    for (const hours of [{}, { businessDays: [] }, null, [], { businessDays: 'PRIVATE' }]) expect(waiting(hours)).not.toHaveProperty('pickup_hours');
+    // A sorting centre and a point abroad, which has no office type.
+    for (const officeType of ['CP WER', undefined]) expect(waiting({ businessDays: nine }, { officeType })).not.toHaveProperty('pickup_hours');
+    const value = payload();
+    Object.assign(value.mailInfo.events.at(-1), { postOffice: { name: 'Example Post Office', officeType: 'UP', description: { openingHours: { businessDays: nine } } } });
+    expect(parsePocztaPolska(value, NUMBER)).not.toHaveProperty('pickup_hours');
   });
 
   it('gives the street and city of the office that holds the item', () => {
