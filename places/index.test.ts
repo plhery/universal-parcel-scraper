@@ -153,6 +153,20 @@ describe('locatePlace', () => {
     expect(at(['TORONTO, CA', 'QZXVILLE, CA'])).toEqual([['CA', 'Toronto'], null]);
   });
 
+  it('reads one text the same on scans in a row, by the scans around them and not by each other', () => {
+    const at = (...locations: string[]) => placesForEvents(locations, { carriers: ['first-line'] }).map((found) => found && [found.country, found.name]);
+    const [york, linden, medley] = [['US', 'New York'], ['US', 'Linden'], ['US', 'Medley']];
+    expect(at('New York NY USA', 'HUB LINDEN, 07036', 'HUB MEDLEY, 33166')).toEqual([york, linden, medley]);
+    // Alone, the name is a town's in Guyana too, which the first of the two is not to lend the second.
+    expect(at('New York NY USA', 'HUB LINDEN, 07036', 'HUB LINDEN, 07036')).toEqual([york, linden, linden]);
+    expect(at('New York NY USA', 'HUB LINDEN, 07036', 'HUB LINDEN, 07036', 'HUB MEDLEY, 33166')).toEqual([york, linden, linden, medley]);
+    expect(at('New York NY USA', 'HUB LINDEN, 07036', 'HUB LINDEN, 07036', 'HUB LINDEN, 07036', 'HUB MEDLEY, 33166')).toEqual([york, linden, linden, linden, medley]);
+    // In a country the parcel is known to be in, one of its own carrier's, the text does tell.
+    const [miami, bridgetown] = [['US', 'Miami'], ['BB', 'Bridgetown']];
+    expect(placesForEvents(['Miami', 'Bridgetown', 'Bridgetown', 'Bridgetown'], { carriers: ['pasarex'] }).map((found) => found && [found.country, found.name]))
+      .toEqual([miami, bridgetown, bridgetown, bridgetown]);
+  });
+
   it("reads a Canadian town's name before a code the parcel's other scans write as a US state as that state", () => {
     const at = (locations: string[], carriers = ['tforce-freight']) => placesForEvents(locations, { carriers })
       .map((found) => found && [found.country, found.region ?? found.name]);

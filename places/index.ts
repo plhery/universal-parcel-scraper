@@ -2548,6 +2548,11 @@ export function placesForEvents(
   const guessed = (found: Located) => Boolean(found.partOf) && (found.thousands ?? 0) < LARGE_CITY_THOUSANDS;
   const telling = (found: Located | null, index: number): boolean =>
     found !== null && !doubtful.has(index) && !guessed(found) && (found.text || found.place.precision === 'city');
+  // Another scan of the same text says nothing of where that text is: a hub in Linden that two scans in a row name after
+  // New York is not in New Jersey at the first and in Guyana at the second. Where that text is in a country the parcel is
+  // known to be in, it does: PasarEX's "Bridgetown" after Miami is in Barbados, not in Ohio.
+  const elsewhere = (location: string) => (found: Located | null, index: number): boolean =>
+    telling(found, index) && (locations[index]?.trim() !== location.trim() || anchored(found));
   // The clocks the carrier states with its scans, and whether a town keeps one.
   const clocks = times.map(statedClock);
   const keepsClock = (place: EventPlace, clock: { at: number; offset: number }) => {
@@ -2580,8 +2585,8 @@ export function placesForEvents(
   const settled = locations.map((location, index) => {
     if (!location?.trim()) return null;
     if (airports.has(index) || looked[index] !== codedPlaces[index]) return first[index]!;
-    const before = nearest(first, index, -1, telling)?.place.country;
-    const after = nearest(first, index, 1, telling)?.place.country;
+    const before = nearest(first, index, -1, elsewhere(location))?.place.country;
+    const after = nearest(first, index, 1, elsewhere(location))?.place.country;
     const neighbours = [...new Set([before, after].filter((code): code is string => Boolean(code)))];
     // A station's code is an airport of the carrier's own country only while the parcel is there: iMile's "BAR 03" between
     // scans in Italy, copied by a carrier from China, is not Bo'ao's.
