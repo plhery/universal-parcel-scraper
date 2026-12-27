@@ -9,6 +9,7 @@ import { fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { locatePlace } from '../../places/index.js';
+import { countryName } from '../../places/trackingLocation.js';
 import { USPS_FACILITY_KIND } from '../../carriers/usps/clock.js';
 import { classifyEvent, event, eventStage, localEvent, numberOf, place, result, text } from '../shared/result.js';
 import { ordertrackerFeeds, type OrdertrackerFeed } from './feeds.js';
@@ -53,6 +54,9 @@ const TRAILING_CAPITALS = new RegExp(String.raw`^(.+?) (${CAPITAL_WORD}(?: ${CAP
 const TRAILING_WORD = /^(.+?) ((?!FedEx\b)\p{Lu}[\p{Ll}.'’-]+) ([A-Z]{2})(?: (.+))?$/u;
 const TRAILING_COUNTRY = /^(.+) ([A-Z]{2})$/;
 
+// The airline's hand-over to the post abroad, which USPS lists as "Departed" at the airport there.
+const POSTAL_AGENT = /^delivered to postal agent$/i;
+
 interface Scan { wording: string; location: string }
 
 /**
@@ -81,8 +85,17 @@ function stillReading(waitMs: number, cause?: unknown): IndeterminateError {
 
 const readable = (wording: string) => classifyEvent(wording).stage_source !== 'none';
 
+/**
+ * The town beside the airline's hand-over to the post abroad, with its country, found first in `destination`. Without it
+ * the scan would take the clock of the American airport the flight left, up to nineteen hours off.
+ */
+function agentTown(town: string, destination: string): string {
+  const found = locatePlace(town, destination ? { countries: [destination] } : {});
+  return found?.precision === 'city' ? place(`${town}, ${countryName(found.country, 'en')}`) : '';
+}
+
 /** The wording and place of a scan, as its feed writes them; empty wording when the feed lost it. */
-function readLines(lines: string[], feed: OrdertrackerFeed): Scan {
+function readLines(lines: string[], feed: OrdertrackerFeed, destination: string): Scan {
   if (feed.lines === 'wording') return { wording: lines[0] ?? '', location: '' };
   if (feed.lines === 'trailing_place') {
     const line = lines[0] ?? '';
@@ -103,7 +116,7 @@ function readLines(lines: string[], feed: OrdertrackerFeed): Scan {
     if (PLACE_LINES.some((pattern) => pattern.test(line))) return place(line);
     // The town alone of a scan that lost its wording, as Pitney Bowes writes an international scan's ("New York City"):
     // a lone line the shared rules do not read and the places know. Beside a wording, such a town names no country
-    // and is left out.
+    // and is left out, but for the airline's hand-over abroad (`agentTown`).
     return lines.length === 1 && !readable(line) && locatePlace(line) ? place(line) : null;
   };
   let scan: Scan = { wording: '', location: '' };
@@ -111,6 +124,7 @@ function readLines(lines: string[], feed: OrdertrackerFeed): Scan {
     const named = placeOf(line);
     if (named !== null) scan = { ...scan, location: scan.location || named };
     else if (!scan.wording) scan = { ...scan, wording: line };
+    else if (!scan.location && POSTAL_AGENT.test(scan.wording)) scan = { ...scan, location: agentTown(line, destination) };
   }
   return scan;
 }
@@ -143,6 +157,7 @@ export function parseOrdertrackerResponse(payload: unknown, carrier: string, rea
   if (!isRecord(payload) || !isRecord(payload.status) || !Array.isArray(payload.events) || !Array.isArray(payload.carriers)
     || payload.events.length > MAX_EVENTS) throw new SchemaError(SOURCE, 'Unreadable tracking reply');
   if (noInformation(payload)) throw new NoHistoryError(SOURCE, 'Ordertracker has no history for the number');
+  const destination = isRecord(payload.transit) ? countryCode(text(payload.transit.destinationCountryCode)) ?? '' : '';
   const scans: Copy[][] = [];
   const numbered = new Map<string, Copy[][]>();
   for (const raw of payload.events) {
@@ -153,7 +168,7 @@ export function parseOrdertrackerResponse(payload: unknown, carrier: string, rea
     if (!time || !Array.isArray(raw.lines)) throw new SchemaError(SOURCE, 'Undated tracking event');
     const feed = feeds[rank]!;
     const lines = raw.lines.map((line) => text(isRecord(line) ? line.original : null)).filter(Boolean);
-    const copy: Copy = { feed, rank, wall: time[1]!, ...readLines(lines, feed) };
+    const copy: Copy = { feed, rank, wall: time[1]!, ...readLines(lines, feed, destination) };
     const groups = numbered.get(time[2]!) ?? [];
     const group = groups.find((other) => other.every((each) => oneScan(each, copy)));
     if (group) group.push(copy);

@@ -57,9 +57,12 @@ with the first wording the shared rules read and the first place. A wall clock i
 place, then by the scans around it ([places/clocks.ts](../../places/clocks.ts)). A copy can keep
 only the place; a scan with no wording in any copy helps date its neighbours and is then left
 out. Pitney Bowes gives such a scan abroad its town alone ("New York City"): a lone line the
-shared rules do not read and the places know is that place, not a wording. When the newest scan is such a scan, an older one cannot say where the parcel is, and the
-lookup gives no history with reason `incomplete_history`. Pitney Bowes's copy of USPS scans does
-this to some deliveries.
+shared rules do not read and the places know is that place, not a wording. Beside a wording the
+town is left out, as it names no country, but at the airline's hand-over to the post abroad
+("Delivered to Postal Agent", "Frankfurt"): USPS gives that scan at that airport on its clock, and
+the scans after it are abroad too. When the newest scan kept only its place, an older one cannot
+say where the parcel is, and the lookup gives no history with reason `incomplete_history`. Pitney
+Bowes's copy of USPS scans does this to some deliveries.
 
 ## Adding a carrier
 

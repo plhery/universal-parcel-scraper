@@ -136,8 +136,15 @@ describe('Ordertracker replies', () => {
     expect(events!.map((event) => event.description)).toEqual(['Delivered to Postal Agent', 'Origin Airline Carrier Departed/Uplift',
       'Accepted by origin carrier']);
     // The town dates the scans beside it; one beside a wording, which names no country, is left out.
-    expect(events![0]).toMatchObject({ local_time: '2026-11-24T11:20:00', time_zone: 'America/New_York', time_zone_basis: 'neighbour' });
-    expect(events!.every((event) => !event.location)).toBe(true);
+    expect(events!.slice(1).every((event) => !event.location)).toBe(true);
+    // The airline's hand-over to the post abroad is on the clock of its own airport, not of the one the flight left.
+    expect(events![0]).toMatchObject({ time: '2026-11-24T11:20:00+01:00', time_zone: 'Europe/Rome', time_zone_basis: 'place', location: 'Milan, Italy' });
+    // The scans without a place after it are there too, and the reply's destination settles a town two countries share.
+    const costaRica = parseOrdertrackerResponse({ ...payload, transit: { destinationCountryCode: 'CR' }, events: [
+      scan('2026-11-26T08:05:00.005Z', 'Processed Through Office of Exchange'),
+      scan('2026-11-24T11:20:00.004Z', 'Delivered to Postal Agent', 'San Jose'), ...payload.events.slice(1)] }, 'usps', Date.parse('2026-11-27T00:00:00Z'));
+    expect(costaRica.events!.slice(0, 2).map((event) => [event.time, event.location])).toEqual([
+      ['2026-11-26T08:05:00-06:00', undefined], ['2026-11-24T11:20:00-06:00', 'San Jose, Costa Rica']]);
     // A lone line the shared rules read stays the scan's wording.
     const worded = parseOrdertrackerResponse({ ...payload, events: [scan('2026-11-24T11:20:00.001Z', 'Departed')] }, 'usps', Date.parse('2026-11-25T00:00:00Z'));
     expect(worded.events!.map((event) => [event.description, event.stage])).toEqual([['Departed', 'in_transit']]);
