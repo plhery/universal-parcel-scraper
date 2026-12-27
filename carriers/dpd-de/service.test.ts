@@ -24,7 +24,7 @@ interface Call { operation: string; body: string; signal?: AbortSignal | null }
 const tokenOf = (call: Call | undefined) => /<SessionToken>([^<]*)</.exec(call?.body ?? '')?.[1];
 
 /** Answers each operation from its queue for the session, then from its own, then with a session or the Swiss shop. */
-function service(replies: Record<string, Array<() => Response | Promise<Response>>> = {}) {
+function service(replies: Record<string, Array<() => Response | Promise<Response>>> = {}, now?: () => number) {
   const calls: Call[] = [];
   const fetcher = ((url: string | URL, init?: RequestInit) => {
     expect(String(url)).toBe(DPD_DE_APP_API);
@@ -36,7 +36,7 @@ function service(replies: Record<string, Array<() => Response | Promise<Response
     if (operation === 'getSessionFullState') return Promise.resolve(xml(fixture('session')));
     return operation === 'getParcelShopByID' ? Promise.resolve(swissShop()) : Promise.reject(new Error('Unexpected operation'));
   }) as typeof fetch;
-  return { calls, fetcher, shops: new DpdAppService({ partner: PARTNER, fetcher }) };
+  return { calls, fetcher, shops: new DpdAppService({ partner: PARTNER, fetcher, now }) };
 }
 
 const MINUTE = 60_000;
@@ -60,13 +60,18 @@ describe('DPD app service shop lookup', () => {
 
   it("reads a shop's week, the opening it doesn't have left out, and the days it is closed", async () => {
     const hours = async (change: (reply: string) => string = (reply) => reply) => {
-      const { shops } = service({ getParcelShopByID: [() => xml(change(fixture('shop')))] });
+      const { shops } = service({ getParcelShopByID: [() => xml(change(fixture('shop')))] }, () => Date.parse('2026-12-20T09:00:00Z'));
       return (await shops.parcelShop('DE00001', { signal: new AbortController().signal, timeoutMs: 1_000 }))!;
     };
     const day = [['07:00', '23:00']];
     expect((await hours()).hours).toEqual({ time_zone: 'Europe/Berlin', read_at: expect.any(String) as string,
       week: [[['07:00', '12:00'], ['13:00', '23:00']], day, day, day, day, [['09:00', '13:00']], []], days: { '2026-12-31': [], '2027-01-01': [] } });
     expect((await hours((reply) => reply.replace(/<HolidayList>.*<\/HolidayList>/, '<HolidayList />'))).hours).not.toHaveProperty('days');
+    // A year's closures: those over leave room for the coming one, and one under way counts from the day before.
+    const closures = [['2026-07-20', '2026-08-31'], ['2026-10-01', '2026-10-31'], ['2026-12-01', '2026-12-20'], ['2026-12-24', '2026-12-26']]
+      .map(([from, until]) => `<Holiday><HolidayFrom>${from}T00:00:00+01:00</HolidayFrom><HolidayEnd>${until}T00:00:00+01:00</HolidayEnd></Holiday>`).join('');
+    expect(Object.keys((await hours((reply) => reply.replace(/<HolidayList>.*<\/HolidayList>/, `<HolidayList>${closures}</HolidayList>`))).hours!.days!))
+      .toEqual(['2026-12-19', '2026-12-20', '2026-12-24', '2026-12-25', '2026-12-26']);
     // A weekday the shop doesn't list, or lists twice, is unknown, and hours that can't be read never cost the address.
     expect((await hours((reply) => reply.replace('<WeekDay>Tuesday<', '<WeekDay>Monday<'))).hours?.week?.slice(0, 3)).toEqual([null, null, day]);
     for (const change of [(reply: string) => reply.replace(/<OpeningHoursList>[\s\S]*<\/HolidayList>/, ''),

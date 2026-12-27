@@ -98,6 +98,7 @@ export interface DpdParcelShop { name: string; address: string; hours?: PickupHo
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 /** The days of one closure that are read, more than any the service has named. */
 const MAX_CLOSED_DAYS = 31;
+const DAY_MS = 86_400_000;
 
 /** A weekday has two openings, of which one the shop doesn't have reads 00:00 to 00:00. A weekday not listed is unknown. */
 function weekdayHours(list: readonly XmlNode[], weekday: string): DayHours | null {
@@ -108,12 +109,14 @@ function weekdayHours(list: readonly XmlNode[], weekday: string): DayHours | nul
   return ranges.length ? dayHours(ranges.filter(([from, until]) => !(from === '00:00' && until === '00:00'))) : null;
 }
 
-/** The days a shop says it is closed, from the first to the last of each closure. */
-function closedDays(shop: XmlNode): Record<string, DayHours> {
+/** The days a shop says it is closed, from the first to the last of each closure, those over before it was read left out. */
+function closedDays(shop: XmlNode, readAt: number): Record<string, DayHours> {
+  // The day before is still today west of UTC.
+  const first = (Math.floor(readAt / DAY_MS) - 1) * DAY_MS;
   const closed: Record<string, DayHours> = {};
   for (const node of children(shop, 'HolidayList').flatMap(list => children(list, 'Holiday'))) {
     const [from, until] = ['HolidayFrom', 'HolidayEnd'].map(name => Date.parse(`${scalar(node, name, 40).slice(0, 10)}T00:00:00Z`));
-    for (let day = from!, count = 0; day <= until! && count < MAX_CLOSED_DAYS; day += 86_400_000, count += 1) closed[new Date(day).toISOString().slice(0, 10)] = [];
+    for (let day = Math.max(from!, first), count = 0; day <= until! && count < MAX_CLOSED_DAYS; day += DAY_MS, count += 1) closed[new Date(day).toISOString().slice(0, 10)] = [];
   }
   return closed;
 }
@@ -123,7 +126,7 @@ function shopHours(shop: XmlNode, address: XmlNode, readAt: number): PickupHours
   try {
     const list = children(shop, 'OpeningHoursList').flatMap(node => children(node, 'OpeningHours'));
     return pickupHours({ time_zone: pointTimeZone(scalar(address, 'Country', 8), scalar(address, 'ZipCode', 16)), read_at: new Date(readAt).toISOString(),
-      week: WEEKDAYS.map(weekday => weekdayHours(list, weekday)), days: closedDays(shop) });
+      week: WEEKDAYS.map(weekday => weekdayHours(list, weekday)), days: closedDays(shop, readAt) });
   } catch {
     return null;
   }

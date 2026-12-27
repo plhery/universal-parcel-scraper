@@ -2,6 +2,8 @@ import type { CarrierResult } from '../result/index.js';
 
 /** The most time a directory's read may take, out of the lookup's own. */
 const READ_TIMEOUT_MS = 5_000;
+/** Kept of the lookup's time, so a directory that hangs doesn't cost the history already read. */
+const RESERVE_MS = 500;
 /** Under this a read is not started. */
 const LEAST_MS = 1_000;
 /** How long a directory's answer serves: a point's address seldom changes. */
@@ -56,9 +58,10 @@ export class PointDirectory<T> {
 export async function withPointAddress(result: CarrierResult, { leftMs, signal }: { leftMs: number; signal?: AbortSignal },
   read: (point: string, request: PointRequest) => Promise<string | null | undefined>): Promise<CarrierResult> {
   const point = result.pickup_point;
-  if (!point || result.current_stage !== 'ready_for_pickup' || leftMs < LEAST_MS) return result;
+  const timeoutMs = Math.min(READ_TIMEOUT_MS, Math.floor(leftMs - RESERVE_MS));
+  if (!point || result.current_stage !== 'ready_for_pickup' || timeoutMs < LEAST_MS) return result;
   try {
-    const found = await read(point, { timeoutMs: Math.min(READ_TIMEOUT_MS, Math.floor(leftMs)), signal });
+    const found = await read(point, { timeoutMs, signal });
     return found ? { ...result, pickup_point: found } : result;
   } catch {
     // Only the caller's own cancellation ends the lookup.

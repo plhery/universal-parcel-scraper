@@ -16,11 +16,12 @@ describe("a point's address from the carrier's directory", () => {
     await expect(withPointAddress(waiting(), { leftMs: 20_000 }, read)).resolves.toEqual({ ...waiting(), pickup_point: ADDRESS });
     expect(read).toHaveBeenLastCalledWith('SYNTHETIC SHOP', { timeoutMs: 5_000, signal: undefined });
     await withPointAddress(waiting(), { leftMs: 1_700.5 }, read);
-    expect(read).toHaveBeenLastCalledWith('SYNTHETIC SHOP', { timeoutMs: 1_700, signal: undefined });
+    // Half a second stays for the history already read.
+    expect(read).toHaveBeenLastCalledWith('SYNTHETIC SHOP', { timeoutMs: 1_200, signal: undefined });
     expect(read).toHaveBeenCalledTimes(2);
     // Without a point, a parcel that waits there or time to ask there is no request.
     const collected: CarrierResult = { ...waiting(), current_stage: 'delivered' };
-    for (const [result, leftMs] of [[waiting(null), 20_000], [collected, 20_000], [waiting(), 900], [waiting(), -5]] as const) {
+    for (const [result, leftMs] of [[waiting(null), 20_000], [collected, 20_000], [waiting(), 1_400], [waiting(), -5]] as const) {
       expect(await withPointAddress(result, { leftMs }, read)).toBe(result);
     }
     expect(read).toHaveBeenCalledTimes(2);
