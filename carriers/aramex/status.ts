@@ -22,6 +22,7 @@ const wording: Record<string, ClassifiedStatus> = {
   "The shipment is currently with customs clearance and the customer's documents are required (KYC)": { status: 'in_transit', stage: 'customs' },
   'Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required': { status: 'in_transit', stage: 'customs' },
   'The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer': { status: 'in_transit', stage: 'customs' },
+  'The shipment is currently with customs clearance and it requires governmental approval': { status: 'in_transit', stage: 'customs' },
   'Customs declaration has been issued for inspection': { status: 'in_transit', stage: 'customs' },
   // The parcel kept at an Aramex office for the customer to collect.
   'Shipment is Ready For Customer Pickup': { status: 'out_for_delivery', stage: 'ready_for_pickup' },

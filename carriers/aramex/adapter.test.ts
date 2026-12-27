@@ -79,6 +79,7 @@ describe('Aramex direct tracking', () => {
     expect([
       'The shipment is currently with customs clearance awaiting further details from the customer',
       "The shipment is currently with customs clearance and the customer's documents are required (KYC)",
+      'The shipment is currently with customs clearance and it requires governmental approval',
       'Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required',
       'The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer',
       'Customs declaration has been issued for inspection',
@@ -86,7 +87,7 @@ describe('Aramex direct tracking', () => {
       "We've attempted to deliver the shipment, but unfortunately the payment wasn't ready. Not to worry, the delivery has been rescheduled",
       'The customer could not be reached, contact details are required to complete the delivery',
       'Shipment will be returned to shipper',
-    ].map((wording) => classifyAramexStatus(wording)?.stage)).toEqual(['customs', 'customs', 'customs', 'customs', 'customs', 'ready_for_pickup',
+    ].map((wording) => classifyAramexStatus(wording)?.stage)).toEqual(['customs', 'customs', 'customs', 'customs', 'customs', 'customs', 'ready_for_pickup',
       'failed_attempt', 'exception', 'exception']);
   });
   it("reads the customer's new delivery day as the parcel on its way, not a failed attempt, and Aramex's messages as notes", () => {

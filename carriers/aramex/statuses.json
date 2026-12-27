@@ -178,6 +178,7 @@
     {"wording": "The shipment is currently with customs clearance and the customer's documents are required (KYC)", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Customs asks for the customer's identity papers.", "template": "customs_documents_missing"},
     {"wording": "Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required", "language": "en", "stage": "customs", "confirmedBy": "live", "template": "customs_documents_missing"},
     {"wording": "The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer", "language": "en", "stage": "customs", "confirmedBy": "live", "template": "duties_due"},
+    {"wording": "The shipment is currently with customs clearance and it requires governmental approval", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Customs waits for another authority's approval, hours after its inspection: nothing is asked of the customer."},
     {"wording": "Customs declaration has been issued for inspection", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"wording": "Shipment is Ready For Customer Pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live"},
     {"wording": "Shipment update: Redelivery request (…) made for …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The customer's new delivery day, with the reason and the hours: no round has failed since."}

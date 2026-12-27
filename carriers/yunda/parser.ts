@@ -120,6 +120,7 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     // Instructions such as "contact us if you need to return it" do not.
     if (/签收人(?:是|为|[:：])\s*(?:寄件人|发件人|退回)|已(?:退回|返回)(?:寄件人|发件人|寄件网点)|退回件扫描/.test(detail)) returning = true;
     const mapped = yundaStatus(label);
+    if (mapped?.stage === 'returned') returning = true;
     const stage = returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     const description = returning && mapped?.stage === 'delivered' ? 'Returned to the sender'
       : returning && mapped?.stage === 'out_for_delivery' ? 'Out for delivery back to the sender'

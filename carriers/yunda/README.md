@@ -28,7 +28,8 @@ cuts short on most numbers.
 
 Domestic scan clocks use China time. Provider order is preserved across missing or
 invalid clocks, which remain unresolved. Exact scan status labels drive the current
-state. Movement on the way back is an exception until a sender delivery is confirmed.
+state. Movement on the way back is an exception until a sender delivery is confirmed: a signature by the
+sender, or the label 退回签收, sent back and signed for, under which the station's sentence is a collection's.
 
 A scan shows its short status wording, placed at the bracketed city. Yunda labels every move 运输中, in
 transit, so a move shows what its sentence tells instead: the arrival at a sorting center or a branch

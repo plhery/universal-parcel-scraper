@@ -770,12 +770,15 @@ describe('JS Express tracking adapter', () => {
       ['OIT', 'Handled by local carrier'], ['OIT', 'Transport to delivery centre'], ['OIT', 'At delivery centre'],
       ['OIT', 'Office of exchange pre-alert/posting'], ['OIT', 'Received at office of exchange'], ['OIT', 'Departed from office of exchange'],
       ['OIT', 'Parcel received'], ['OIT', 'The shipment was prepared for onward transport.'], ['DCF', 'CLEARED CUSTOMS'],
-      ['OIT', 'Picked up'], ['OIT', 'Arrived at FedEx hub'], ['DCF', 'International shipment release - Export'],
+      ['OIT', 'Picked up'], ['OIT', 'Arrived at FedEx hub'], ['OIT', 'At FedEx origin facility'],
+      ['OIT', 'Departed FedEx hub'], ['OIT', 'At local FedEx facility'], ['DCF', 'International shipment release - Export'],
       ['DCF', 'International shipment release - Import'],
     ] as const) {
       expect(jsExpressStage(description, code), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'js-express', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // FedEx's round comes under the code of a parcel waiting for collection.
+    expect(jsExpressStage('On FedEx vehicle for delivery', 'DOD')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
     // Under a code that settles the stage, the code reads a bare pickup or receipt.
     expect(jsExpressStage('Picked up', 'OPU')).toEqual({ stage: 'accepted', source: 'carrier_map' });
     expect(jsExpressStage('Parcel received', 'DSD')).toEqual({ stage: 'delivered', source: 'carrier_map' });

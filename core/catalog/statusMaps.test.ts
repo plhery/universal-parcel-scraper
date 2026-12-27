@@ -1466,6 +1466,7 @@ describe('status map answers', () => {
     expect(answer('yunda', '已签收', 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('yunda', '已签收', 'Returned to the sender')).toEqual(mapped('returned'));
     expect(answer('yunda', '待取件', 'Ready for pickup on its way back')).toEqual(mapped('exception'));
+    expect(answer('yunda', '退回签收', 'Returned to the sender')).toEqual(mapped('returned'));
     expect(answer('yunda', '示例状态', 'Synthetic label')).toEqual(unknown);
     expect(answer('yunda', null, 'Delivered')).toEqual(unknown);
   });

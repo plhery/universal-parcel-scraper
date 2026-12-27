@@ -42,6 +42,16 @@
       "template": "delivered"
     },
     {
+      "code": "退回签收",
+      "wording": "Returned to the sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "The label of a parcel sent back and signed for, a day after it waited at a station. The station's sentence under it is a collection's, by the code, as under any.",
+      "template": "returned_to_sender"
+    },
+    {
       "wording": "物流异常提醒",
       "language": "zh",
       "stage": "exception",

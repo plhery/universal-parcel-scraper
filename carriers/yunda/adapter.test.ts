@@ -272,6 +272,16 @@ describe('Yunda domestic history', () => {
     }
   });
 
+  it('reads the label of a parcel sent back and signed for as returned, whatever the station’s sentence says', () => {
+    const value = fixture();
+    rows(value).push({ ...rows(value).at(-1), scanTm: '2026-01-05 10:00:00', status: '退回签收',
+      trackRecord: '【代收点】您的快件已投递，收件人凭取件码在【示例驿站(示例路1号)】领取' });
+    const result = parseYunda(value, NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
+    expect(result.events?.[0]).toMatchObject({ provider_code: '退回签收', stage: 'returned', provider_leg: 'return' });
+    for (const field of ['delivered_at', 'signed_by', 'pickup_point', 'pickup_code']) expect(result).not.toHaveProperty(field);
+  });
+
   it('recognizes an explicit sender signature without treating boilerplate return advice as a leg', () => {
     const value = fixture(); rows(value).at(-1).trackRecord = '【示例市】签收人是寄件人';
     expect(parseYunda(value, NUMBER).current_stage).toBe('returned');
