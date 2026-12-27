@@ -140,6 +140,13 @@ describe('GZYL tracking adapter', () => {
     for (const content of ['Delivered to the neighbour', 'Delivered back to sender', 'Delivered successfully', 'Out for Delivery today']) {
       expect(splitGzylRow(content, ''), content).toEqual({ content, location: '' });
     }
+    // What came of the delivery is no town, in brackets or not; a town that only begins like it is one.
+    for (const content of ['Out for Delivery failed', 'Out for Delivery exception', 'Out for delivery Attempted', 'Delivered - Left with neighbour',
+      'Delivery failed [Incorrect address]', 'Out for Delivery【Refused by the recipient】']) {
+      expect(splitGzylRow(content, ''), content).toEqual({ content, location: '' });
+      expect(statusMap.stage(null, normalizeStatusWording(content)), content).toBeUndefined();
+    }
+    expect(splitGzylRow('Out for Delivery Failsworth', '')).toEqual({ content: 'Out for Delivery', location: 'Failsworth' });
     // The city in brackets after an English wording, unless the row has a place; a Chinese wording keeps it.
     expect(splitGzylRow('Departure【Sample International Airport】', '')).toEqual({ content: 'Departure', location: 'Sample International Airport' });
     expect(splitGzylRow('Parcel leaves processing center [Sample City]', '')).toEqual({ content: 'Parcel leaves processing center', location: 'Sample City' });
@@ -153,6 +160,11 @@ describe('GZYL tracking adapter', () => {
     const result = parseGzylTrack(reply, NUMBER, READ_AT)!;
     expect(result.events![0]).toMatchObject({ description: 'Package is on the way', location: 'Sampletown, 00000', stage: 'in_transit' });
     expect(result.last_status_text).toBe('Package is on the way');
+    for (const [content, stage] of [['Out for Delivery failed', 'failed_attempt'], ['Out for Delivery exception', 'exception'],
+      ['Out for delivery Attempted', 'failed_attempt'], ['Out for Delivery Sampletown', 'out_for_delivery']]) {
+      details[1]!.track_content = content!;
+      expect(parseGzylTrack(reply, NUMBER, READ_AT), content).toMatchObject({ current_stage: stage, events: expect.arrayContaining([expect.objectContaining({ stage })]) });
+    }
   });
 
   it('links its plain-HTTP tracker', () => {

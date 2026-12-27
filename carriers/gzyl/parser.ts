@@ -1,6 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from './hualei.js';
-import { gzylStage, PLACED_WORDINGS, TOWN } from './status.js';
+import { gzylStage, namesTown, PLACED_WORDINGS, saysOutcome } from './status.js';
 import { hualeiScanText, hualeiShownPlace, hualeiWholeText } from './text.js';
 
 export const PROVIDER = 'GZYL';
@@ -22,7 +22,7 @@ export function splitPlacedRow(wordings: readonly string[], content: string, loc
   const wording = wordings.find((known) => `${text.toLowerCase()} `.startsWith(`${known.toLowerCase()} `));
   if (!wording) return { content, location };
   const town = text.slice(wording.length).replace(/^[\s-]+|[\s-]+$/g, '');
-  if (town && !TOWN.test(town)) return { content, location };
+  if (town && !namesTown(town)) return { content, location };
   const named = hualeiShownPlace(hualeiWholeText(content).slice(wording.length)) || town;
   const place = (/\p{L}/u.test(named) ? named : named.replace(/\?/g, '')).replace(/^[\s-]+|[\s-]+$/g, '');
   return { content: text.slice(0, wording.length), location: own && own.toLowerCase() !== town.toLowerCase() ? [place, own].filter(Boolean).join(', ') : place };
@@ -35,7 +35,9 @@ export function splitPlacedRow(wordings: readonly string[], content: string, loc
  */
 export function splitGzylRow(content: string, location: string): { content: string; location: string } {
   const bracketed = location.trim() ? null : BRACKETED.exec(hualeiWholeText(content));
-  return bracketed ? { content: bracketed[1]!, location: (bracketed[2] ?? bracketed[3]!).trim() } : splitPlacedRow(PLACED_WORDINGS, content, location);
+  if (!bracketed) return splitPlacedRow(PLACED_WORDINGS, content, location);
+  const city = (bracketed[2] ?? bracketed[3]!).trim();
+  return saysOutcome(city) ? { content, location } : { content: bracketed[1]!, location: city };
 }
 
 /**

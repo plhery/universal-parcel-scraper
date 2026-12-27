@@ -162,7 +162,10 @@ describe('Pengyou tracking adapter', () => {
       expect(splitPengyouRow(`${wording} Sample Town 00000`, ''), wording).toEqual({ content: wording, location: 'Sample Town, 00000' });
       expect(splitPengyouRow(wording, ''), wording).toEqual({ content: wording, location: '' });
     }
-    expect(splitPengyouRow('Out for Delivery today', '')).toEqual({ content: 'Out for Delivery today', location: '' });
+    // What goes on the wording is no town, in brackets or not.
+    for (const content of ['Out for Delivery today', 'Out for Delivery failed', 'Delivered Left with neighbour', 'Out for Delivery [Refused by the recipient]']) {
+      expect(splitPengyouRow(content, ''), content).toEqual({ content, location: '' });
+    }
     // The Hong Kong script's rows, the last with the city in full-width brackets.
     for (const [content, wording, stage] of [
       ['Express delivery arrives at the processing center [Sample City]', 'Express delivery arrives at the processing center', 'accepted'],
@@ -179,7 +182,7 @@ describe('Pengyou tracking adapter', () => {
     for (const description of ['Delivered Sample Town ST', 'Delivered Sample Town']) {
       expect(statusMapAnswer({ carrier: 'pengyou', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'delivered' });
     }
-    for (const description of ['Delivered to airline DC', 'Delivered at the door', 'Undelivered Sample Town ST']) {
+    for (const description of ['Delivered to airline DC', 'Delivered at the door', 'Undelivered Sample Town ST', 'Delivered Left with neighbour', 'Departure [Refused by the recipient]']) {
       expect(statusMap.stage(null, normalizeStatusWording(description)), description).toBeUndefined();
     }
     expect(statusMapAnswer({ carrier: 'pengyou', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });

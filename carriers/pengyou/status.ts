@@ -1,6 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
-import { TOWN } from '../gzyl/status.js';
+import { namesTown, saysOutcome } from '../gzyl/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // Typed, since the list can be empty.
@@ -20,8 +20,8 @@ const DELIVERED_AT = 'delivered ';
  */
 export function pengyouStage(_code: string | null, wording: string): Stage | undefined {
   if (/^delivered (?:back )?to (?:the )?(?:sender|shipper)\b/.test(wording)) return 'returned';
-  return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(PLACE_TAIL, ''))
-    ?? (wording.startsWith(DELIVERED_AT) && TOWN.test(wording.slice(DELIVERED_AT.length)) ? 'delivered' : undefined);
+  return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(PLACE_TAIL, (city) => saysOutcome(city) ? city : ''))
+    ?? (wording.startsWith(DELIVERED_AT) && namesTown(wording.slice(DELIVERED_AT.length)) ? 'delivered' : undefined);
 }
 
 export const statusMap: CarrierStatusMap = { stage: pengyouStage, gaps: [] };

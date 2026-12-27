@@ -1,7 +1,7 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import { splitPlacedRow } from '../gzyl/parser.js';
-import { TOWN } from '../gzyl/status.js';
+import { namesTown, saysOutcome } from '../gzyl/status.js';
 import { pengyouStage } from './status.js';
 
 export const PROVIDER = 'Pengyou';
@@ -28,12 +28,13 @@ const POSTCODE = /[,\s]*([A-Z]\d[A-Z] ?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2
 export function splitPengyouRow(content: string, location: string): { content: string; location: string } {
   const text = content.trim().split(/\s+/).join(' ');
   const placed = PLACED.exec(text);
-  if (placed && !location.trim()) return { content: placed[1]!, location: (placed[2] ?? placed[3]!).trim() };
+  const city = placed && (placed[2] ?? placed[3]!).trim();
+  if (city && !location.trim() && !saysOutcome(city)) return { content: placed[1]!, location: city };
   if (location.trim()) return { content, location };
   const match = DELIVERED.exec(text);
   if (!match) return splitPlacedRow(PLACED_WORDINGS, content, location);
   const town = match[2]!.replace(POSTCODE, '').trim();
-  if (!/^\p{Lu}/u.test(town) || /^(?:back|again|successfully)\b/i.test(town) || /\d/.test(town) || !TOWN.test(town)) return { content, location };
+  if (!/^\p{Lu}/u.test(town) || /^(?:back|again|successfully)\b/i.test(town) || /\d/.test(town) || !namesTown(town)) return { content, location };
   return { content: match[1]!, location: [town, POSTCODE.exec(match[2]!)?.[1]].filter(Boolean).join(', ') };
 }
 

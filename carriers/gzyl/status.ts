@@ -12,7 +12,14 @@ const PLACED = PLACED_WORDINGS.map((wording) => `${normalizeStatusWording(wordin
 // A town, with the region it can name beside it, in brackets or after a comma or a slash: a letter or the
 // question mark GZYL writes for one it lost, then letters, digits, spaces, dots, apostrophes and hyphens, but
 // not a phrase such as "to the neighbour" or "successfully" that goes on the wording.
-export const TOWN = /^(?!(?:to|at|in|on|by|with|from|for|and|the|back|again|successfully|today|tomorrow)\b)[\p{L}?][\p{L}\p{N} .,'?()/-]*$/iu;
+const TOWN = /^(?!(?:to|at|in|on|by|with|from|for|and|the|back|again|successfully|today|tomorrow)\b)[\p{L}?][\p{L}\p{N} .,'?()/-]*$/iu;
+// What came of the delivery, written where the town goes: "Out for Delivery failed", "Delivered - Left with
+// neighbour", "Delivery failed [Incorrect address]". Whole words, since Failsworth and Cancello are towns.
+const OUTCOME = /\b(?:fail(?:s|ed|ure)?|exceptions?|attempt(?:s|ed)?|unsuccessful(?:ly)?|undeliver(?:ed|able)|refus(?:ed|al)|reject(?:ed|ion)|cancell?ed|delayed|damaged|incorrect|wrong|not|nobody|no one|left (?:with|at|in|on|by)|signed|address|recipient|receiver|consignee|neighbou?r)\b/i;
+/** Whether the text in a town's place says what came of the delivery. */
+export const saysOutcome = (text: string): boolean => OUTCOME.test(text);
+/** Whether the text after a wording is the town the row is at. */
+export const namesTown = (text: string): boolean => TOWN.test(text) && !saysOutcome(text);
 // The city some rows name after the wording, in brackets: "[Los Angeles]", or in China Post's
 // full-width ones without a space: "【广州市】".
 const PLACE_TAIL = /(?: \[[^\]]+\]|【[^【】]+】)$/u;
@@ -25,8 +32,8 @@ const PLACE_TAIL = /(?: \[[^\]]+\]|【[^【】]+】)$/u;
  * read as the wording alone.
  */
 export function gzylStage(_code: string | null, wording: string): Stage | undefined {
-  const prefix = PLACED.find((placed) => wording.startsWith(placed) && TOWN.test(hualeiScanText(wording.slice(placed.length))));
-  return WORDINGS.get(wording) ?? (prefix ? WORDINGS.get(prefix.trimEnd()) : undefined) ?? WORDINGS.get(wording.replace(PLACE_TAIL, ''));
+  const prefix = PLACED.find((placed) => wording.startsWith(placed) && namesTown(hualeiScanText(wording.slice(placed.length))));
+  return WORDINGS.get(wording) ?? (prefix ? WORDINGS.get(prefix.trimEnd()) : undefined) ?? WORDINGS.get(wording.replace(PLACE_TAIL, (city) => saysOutcome(city) ? city : ''));
 }
 
 export const statusMap: CarrierStatusMap = { stage: gzylStage, gaps: [] };
