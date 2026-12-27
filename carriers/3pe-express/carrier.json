@@ -30,7 +30,9 @@
     "history",
     "location",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.3peex.com/tracking.html",
@@ -45,7 +47,9 @@
       "origin",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivered_at",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -54,7 +58,9 @@
       "scan_times",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivered_at",
+      "delivery_note"
     ],
     "discarded": [
       "origin"

@@ -47,6 +47,8 @@ separate English fields; those come from the tracking page's script.
   carrier and the number fits one of its formats. A brand with several networks, as GOFO, is the
   network the number belongs to. Many rows name the 1ST group's line or an agent instead of the last
   mile; there the number alone names the carrier, when only one carrier's format takes it.
+- A delivery's time, when its scan states an offset, is `delivered_at`; where USPS's or GOFO's wording says
+  the parcel was left is the `delivery_note`.
 - The order's `detail` gives the destination country; its other fields come empty.
 
 ## Testing

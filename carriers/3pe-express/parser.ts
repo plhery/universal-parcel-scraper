@@ -18,6 +18,7 @@ import { leadingScan, movesNothing } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { itdidaCountry } from '../whwdt/itdida.js';
 import { statusMap, threePeEnglish, threePeRemark, threePeStage } from './status.js';
 
@@ -160,6 +161,8 @@ export function parseThreePeReply(body: string, raw: string): CarrierResult {
   const latest = events.find((event) => !movesNothing(event, statusMap)) ?? events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // Where the last-mile carrier left the parcel, as a scan copied from USPS or GOFO says it.
+  const leftAt = stage === 'delivered' ? hualeiLeftAt(lead!.description) : '';
   const country = isRecord(row.detail) ? itdidaCountry(text(row.detail.guoJia, 60)) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -168,6 +171,8 @@ export function parseThreePeReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(stage === 'delivered' && lead!.time ? { delivered_at: lead!.time } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(country ? { destination_country: country } : {}),
     events,
     ...handoff(row, number),

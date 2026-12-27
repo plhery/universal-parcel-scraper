@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseThreePeReply } from './parser.js';
 import { statusMap, threePeStage } from './status.js';
@@ -31,7 +32,9 @@ describe('3PE Express', () => {
       ['2026-03-05T02:00:00.000Z', '深圳', '已收到电子信息'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, in/at mailbox',
-      last_update: '2026-03-12T19:21:00.000Z', expected_delivery: null, delivery_carrier: 'usps', delivery_tracking_number: '9400111201080805483016' });
+      last_update: '2026-03-12T19:21:00.000Z', expected_delivery: null, delivery_carrier: 'usps', delivery_tracking_number: '9400111201080805483016',
+      delivered_at: '2026-03-12T19:21:00.000Z', delivery_note: 'in/at mailbox' });
+    expect(viewerText({ ...result, events: [], last_status_text: null })).not.toContain('mailbox');
     expect(result.events![1]).toMatchObject({ stage: 'out_for_delivery' });
   });
 
@@ -77,6 +80,8 @@ describe('3PE Express', () => {
       { trackTime: '2026-03-04 10:00:00', timezone: 8, localCode: 'FE', location: 'SZ', description: 'Airline Handover Exception' }];
     const read = (trackDetailList: unknown[]) => parseThreePeReply(withRow({ trackDetailList }), '3PE0100000000017');
     expect(read(scans)).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-03-12T19:21:00' });
+    // A delivery on a wall clock alone is no instant, and one without a spot leaves the parcel nowhere.
+    for (const field of ['delivered_at', 'delivery_note']) expect(read(scans)).not.toHaveProperty(field);
     expect(read(scans).events!.map(({ stage }) => stage)).toEqual([undefined, 'delivered', undefined]);
   });
 
