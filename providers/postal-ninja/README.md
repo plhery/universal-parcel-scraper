@@ -111,7 +111,8 @@ capture failure.
   Postal Ninja copies the same records under other posts ("Correios do Brasil", "China Post") and
   again under "Global Track & Trace", all at those digits: the [union's feed](../upu/README.md) states every
   office's wall clock at Central European time's offset, and the reply has the instant in UTC. A scan
-  with the union's name of the event and an office's code is read the same way under any service.
+  with the union's name of the event and an office's code is read the same way under any service. The
+  code's country is on the item's route, or the office is a transit one: a town in capitals can look like a code.
   Brazil keeps several clocks, so an office of exchange in São Paulo, Rio de Janeiro or Curitiba is
   placed on Brasília's, and a post office there borrows it.
   Read on a carrier's zone they borrowed, Royal Mail's London time, the copies came hours early

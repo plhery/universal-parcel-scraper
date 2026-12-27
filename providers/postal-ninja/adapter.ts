@@ -27,7 +27,7 @@ import { capturedBodies, captureFailure, loadCapture, type CaptureSpec } from '.
 import { classifyEvent, event, isNotice, numberOf, result, text, type UniversalSource } from '../shared/result.js';
 import { courierZone, universalCarrierHints } from '../shared/hints.js';
 import {
-  borrowsRoutingZone, cainiaoStampCopies, carrierHomeZone, dayAlone, destinationLeg, formerCopies, originLeg, PLACED_CLOCKS, royalMailLeavesFor, royalMailPartnerScanWall, serviceZone, wallClock,
+  borrowsRoutingZone, cainiaoStampCopies, carrierHomeZone, dayAlone, destinationLeg, formerCopies, itemRoute, originLeg, PLACED_CLOCKS, royalMailLeavesFor, royalMailPartnerScanWall, serviceZone, wallClock,
   type Zoned,
 } from './clocks.js';
 
@@ -127,6 +127,7 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
     const carrier = carrierIdFromName(service);
     return carrier ? relayedWordingStage(carrier, description) : undefined;
   };
+  const route = itemRoute(number, destination);
   const journey = { number, destination, fallback: timezone ?? carrierHomeZone(carrier), services,
     ...(payload.track.events !== undefined ? { wordings: (rawEvents as unknown[]).map((raw) => isRecord(raw) ? text(raw.dsc) : '') } : {}),
     alone: payload.track.events !== undefined && services.size === 1
@@ -153,7 +154,7 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
     const service = text(raw.ds);
     const partner = royalMailPartnerScanWall(service, raw.dt, leftFor);
     leftFor ??= royalMailLeavesFor(service, description, destination);
-    const wall = partner ?? (stampCopies.has(index) ? `${raw.dt}Z` : wallClock(service, raw.dt, text(raw.loc), description, carrier));
+    const wall = partner ?? (stampCopies.has(index) ? `${raw.dt}Z` : wallClock(service, raw.dt, text(raw.loc), description, carrier, route));
     const reporting = named.has(service) ? { reporting_carrier: service } : {};
     if (/(?:Z|[+-]\d{2}:\d{2})$/.test(wall)) {
       const parsed = event(wall, description, serviceStage(service, description));

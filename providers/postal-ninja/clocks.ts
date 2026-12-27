@@ -97,13 +97,27 @@ const UNION_EVENT = new RegExp(`^(?:${[
   'item (?:presented to|held by|returned from) (?:export|import) customs(?:/security)?', '(?:export|import) terminated',
   'item (?:into|out of) sorting centre', 'arrival at delivery office', 'item out for physical delivery', 'final delivery',
 ].join('|')})[.!]?$`, 'i');
-const UNION_OFFICE = /^[A-Z]{2}[A-Z0-9]{3,8}$/;
+/** An office's code: its country, then a place's letters and one more ("BRSAOD"), or a code with digits ("BRRJ000"). */
+const UNION_OFFICE = /^([A-Z]{2})(?:[A-Z]{3}[A-Z0-9]|(?=[A-Z]*\d)[A-Z0-9]{3,8})$/;
+const TRANSIT_OFFICE = /\btransit office\b/i;
 /** Brazil's offices of exchange in São Paulo, Rio de Janeiro and Curitiba keep Brasília's clock; the country keeps several. */
 const BRASILIA_OFFICE = /^BR(?:SAO|RIO|CWB)[A-Z0-9]$/;
 const BRASILIA = 'America/Sao_Paulo';
 
-/** Whether a scan is a copy of the postal union's record, by its event's name and its office's code. */
-const unionRecord = (location: string, description: string): boolean => UNION_OFFICE.test(location.trim()) && UNION_EVENT.test(description.trim());
+/** The countries of an item's journey: the one that numbered it and the destination. */
+export function itemRoute(number: string, destination: string | null): ReadonlySet<string> {
+  return new Set([...(isValidS10TrackingNumber(number) ? [number.slice(-2)] : []), ...(destination ? [destination] : [])]);
+}
+
+/**
+ * Whether a scan is a copy of the postal union's record, by its event's name and its office's code. Posts can give their
+ * own scans the union's names of the events at a town in capitals ("TOKYO", "NAGANO"), so a code counts when its country is on
+ * the item's route, or anywhere for a transit office.
+ */
+function unionRecord(location: string, description: string, route: ReadonlySet<string>): boolean {
+  const country = UNION_OFFICE.exec(location.trim())?.[1];
+  return country !== undefined && UNION_EVENT.test(description.trim()) && (route.has(country) || TRANSIT_OFFICE.test(description));
+}
 
 /**
  * Spring GDS's scans, which are PostNL's feed (carriers/spring-gds/adapter.ts). Postal Ninja gives
@@ -158,8 +172,8 @@ export function royalMailPartnerScanWall(service: string, dt: string, leftFor: s
 }
 
 /** The zone of the office that a scan of DHL Germany's copies, or a copy of the postal union's record, names by UPU code. */
-function berlinCopyZone(service: string, location: string, description: string): string | null {
-  if (service !== BERLIN_UTC_COPIES && !unionRecord(location, description)) return null;
+function berlinCopyZone(service: string, location: string, description: string, route: ReadonlySet<string>): string | null {
+  if (service !== BERLIN_UTC_COPIES && !unionRecord(location, description, route)) return null;
   return postalOfficeZone(location) ?? (BRASILIA_OFFICE.test(location) ? BRASILIA : null);
 }
 
@@ -183,8 +197,8 @@ const feedCopy = (service: string, carrier: string | null) => service === SPRING
  * otherwise. A scan of Spring GDS's feed that the feed dates in UTC is its UTC
  * instant instead.
  */
-export function wallClock(service: string, dt: string, location = '', description = '', carrier: string | null = null): string {
-  const union = unionRecord(location, description);
+export function wallClock(service: string, dt: string, location: string, description: string, carrier: string | null, route: ReadonlySet<string>): string {
+  const union = unionRecord(location, description, route);
   const digits = union ? dt.replace(UTC_SUFFIX, '') : dt;
   if ((union || service === BERLIN_UTC_COPIES) && TO_THE_MINUTE.test(digits)) {
     const written = DateTime.fromISO(digits, { zone: 'UTC' });
@@ -486,7 +500,7 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
   const { service, description, wall, location, delivered } = scan;
   const at = (zone: string | null | undefined, basis: ZoneBasis): Zoned | null => zone ? { zone, basis } : null;
   const relayed = service === 'Swiss Post' ? at(swissPostDestinationZone(description, location, journey.destination), 'destination')
-    : at(berlinCopyZone(service, location, description), 'carrier') ?? at(russianPostOriginZone(service, description, journey.number), 'carrier');
+    : at(berlinCopyZone(service, location, description, itemRoute(journey.number, journey.destination)), 'carrier') ?? at(russianPostOriginZone(service, description, journey.number), 'carrier');
   if (relayed) return relayed;
   // PostNL's copies of the destination post's arrival and customs scans, on the destination's clock as PostNL's adapter reads them.
   const copied = service === POSTNL && POSTNL_DESTINATION_SCAN.test(description.trim()) ? at(postnlDestinationZone(journey.destination), 'destination') : null;

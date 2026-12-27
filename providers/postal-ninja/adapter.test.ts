@@ -320,13 +320,22 @@ describe('Postal Ninja result parsing', () => {
       expect(parsed.discovered_carrier).toBe('correios-br');
     }
     // An office in China is on China's clock, two hours of summer time apart from UTC's digits; a UTC suffix changes nothing.
-    const one = (scan: Record<string, string>) => times(parsePostalNinjaResponse(postal(item, 'GB', [{ ds: 'China Post', ...scan }]), item, 'Europe/London'));
+    const fromChina = 'RR123456785CN';
+    const one = (scan: Record<string, string>) => times(parsePostalNinjaResponse(postal(fromChina, 'GB', [{ ds: 'China Post', ...scan }]), fromChina, 'Europe/London'));
     const arrival = { dsc: 'Arrival at inward office of exchange', loc: 'CNBJSA' };
     expect(one({ dt: '2026-07-06T07:15:00', ...arrival })).toEqual(['2026-07-06T01:15:00.000Z']);
     expect(one({ dt: '2026-07-06T07:15:00Z', ...arrival })).toEqual(['2026-07-06T01:15:00.000Z']);
     // Without the office's code, or in the post's own words, the scan is not the union's record.
     expect(one({ dt: '2026-07-06T07:15:00', ...arrival, loc: '' })).toEqual(['2026-07-06T06:15:00.000Z']);
     expect(one({ dt: '2026-07-06T07:15:00', dsc: 'Example wording', loc: 'CNBJSA' })).toEqual(['2026-07-06T06:15:00.000Z']);
+    // A transit office can be anywhere; another office's code names a country on the item's route.
+    expect(one({ dt: '2026-07-06T07:15:00', dsc: 'Arrival at transit office of exchange', loc: 'DEFRAA' })).toEqual(['2026-07-06T07:15:00.000Z']);
+    // A town in capitals is no code, though its first letters are a country's.
+    const fromJapan = 'RR123456785JP';
+    for (const loc of ['TOKYO', 'NAGANO', 'YOKOHAMA']) {
+      const scan = { ds: 'Japan Post', dt: '2026-11-03T10:21:00', dsc: 'Posting/Collection', loc };
+      expect(times(parsePostalNinjaResponse(postal(fromJapan, 'GB', [scan]), fromJapan, 'Asia/Tokyo')), loc).toEqual(['2026-11-03T01:21:00.000Z']);
+    }
   });
 
   it('gives Royal Mail\'s Australian and American scans, after it leaves the UK, the wall clock under Royal Mail\'s label', () => {
