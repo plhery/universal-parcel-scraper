@@ -7,7 +7,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 
 1. `direct`: one `GET https://inposteasy.com/api/tracking/{trackingNumber}?language=en` (without `language` for a Polish reader). No cookies,
    account or browser state. A hub-confirmed collection can also query ShipX
-   for its pickup point within the remaining budget.
+   for its pickup point within the remaining budget, and InPost's public list of points
+   for the hours of one that closes, while the parcel waits there.
    - The echoed `trackingNumber` must match the request, otherwise `SchemaError`.
    - HTTP 404 is not-found only when the structured `NOT_FOUND` problem identifies the
      requested shipment, directly or inside the tracking-error wrapper. An unrecognized
@@ -142,6 +143,11 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   [status vocabulary](https://dokumentacja-inpost.atlassian.net/wiki/spaces/PL/pages/18153478/Statuses)
   defines these distinctions. ShipX failure leaves a healthy hub history usable.
   Recognition reads no pickup point; it asks ShipX only after the hub fails on the parcel.
+- ShipX's reply says of a locker that never closes that it is open "24/7". For any other point the hours come from
+  the public list behind InPost's map, by the point's name: `GET https://api-pl-points.easypack24.net/v1/points/{name}`
+  in Poland, `api-it-points` in Italy. It gives each day's in minutes after midnight, and the same in words. At one
+  Italian shop in four the words give other times than the days do, and some hours are for the summer alone: such a point
+  shows none.
 - Yodel's former site, now `manage.inpost.co.uk`, still answers its GraphQL API (`POST /graphql`)
   without a session or token. `trackParcel(consignmentOrUpiCode, postcode)` returns Yodel's own scans
   under Yodel's own codes, but only with the delivery postcode: without one it answers `Tracking error`
@@ -166,7 +172,7 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 
 - A delivery estimate for numbers in Yodel's layouts alone. Pickup details depend on ShipX coverage and current
   collection evidence; the hub's place alone names only the town.
-- No pickup point for a parcel in a United Kingdom locker: ShipX does not know Yodel's layouts, the hub and InPost
+- No pickup point, and so no hours, for a parcel in a United Kingdom locker: ShipX does not know Yodel's layouts, the hub and InPost
   UK's tracker give the town and the kind of point alone, and the postcode-less summary says only that the parcel is there.
 
 ## Testing

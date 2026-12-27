@@ -3,16 +3,21 @@ import { accepted, lookupBudget, readerLanguage, recognizeFromLookup, type Adapt
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { pickupHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { runSteps } from '../../core/runner/index.js';
+import { PointDirectory } from '../../core/runner/pointDirectory.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/trawl.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
+import { countryTimeZone } from '../../core/time/zones.js';
 import { isRecord } from '../../core/types.js';
 import { classifyInpostStatus, keepsInpostStage, startsInpostReturn } from './status.js';
 import { awaitsInpostDelivery, INPOST_UK_SUMMARY, inpostUkSummaryBody, parseInpostUkExpectedDay } from './expected.js';
-import { inpostDeadline, needsInpostPickup, parseInpostPickup, placeInpostWait } from './pickup.js';
+import {
+  inpostDeadline, inpostTarget, needsInpostPickup, parseInpostPickup, parseInpostPoint, placeInpostWait,
+} from './pickup.js';
 import { inpostClock } from './clock.js';
 import { INPOST_UK_NUMBER } from './number.js';
 import { parseInpostShipxSummary } from './shipx.js';
@@ -34,7 +39,12 @@ const TRACKING_ENDPOINT = 'https://inposteasy.com/api/tracking';
 const PICKUP_ENDPOINT = 'https://api-shipx-pl.easypack24.net/v1/tracking';
 // InPost Italy's own ShipX, which its page reads: the Polish one does not know a parcel for Italy.
 const ITALIAN_PICKUP_ENDPOINT = 'https://api-shipx-it.easypack24.net/v1/tracking';
+/** The public list of lockers and shops behind InPost's map, by the country of the point. */
+const POINTS = new Map([['PL', 'https://api-pl-points.easypack24.net/v1/points'], ['IT', 'https://api-it-points.easypack24.net/v1/points']]);
 const DEFAULT_TIMEOUT_MS = 15_000;
+/** The most time each optional request about a pickup point takes, and the least it is worth starting with. */
+const POINT_MS = 2_000;
+const LEAST_POINT_MS = 500;
 /** The pause `fetchBounded` takes before its one retry of a failed request. */
 const TRANSIENT_RETRY_DELAY_MS = 1_000;
 const MAX_RESPONSE_BYTES = 1_000_000;
@@ -291,6 +301,11 @@ export class InpostTracker {
   private readonly userAgent: string;
   private readonly recorder: StepRecorder | undefined;
   private readonly trawl: TrawlClient | null;
+  private readonly points = new PointDirectory(async ({ signal, timeoutMs }, url) => {
+    const { response, bytes } = await fetchBounded(url, { signal, headers: { Accept: 'application/json', 'User-Agent': this.userAgent } },
+      { provider: 'InPost points', timeoutMs, maxBytes: MAX_RESPONSE_BYTES, allowHttpStatuses: [404], fetcher: this.fetcher });
+    return response.status === 404 ? null : parseInpostPoint(parseJsonBytes(bytes, 'InPost points'), decodeURIComponent(url.slice(url.lastIndexOf('/') + 1)));
+  });
 
   constructor(options: { timeoutMs?: number; fetcher?: typeof fetch; userAgent?: string; recorder?: StepRecorder; trawl?: TrawlClient | null } = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -412,23 +427,33 @@ export class InpostTracker {
       throw new IndeterminateError('InPost', 'InPost returned an unrecognized not-found response');
     }
     const result = parseInpostTrackingResponse(parseJsonBytes(bytes, 'InPost tracking'), trackingNumber);
-    const allowance = Math.min(2_000, budget.deadline - performance.now() - 100);
-    if (enrich && /^\d{24}$/.test(trackingNumber) && needsInpostPickup(result) && allowance >= 500) {
+    const allowance = (): number => Math.floor(Math.min(POINT_MS, budget.deadline - performance.now() - 100));
+    if (enrich && /^\d{24}$/.test(trackingNumber) && needsInpostPickup(result) && allowance() >= LEAST_POINT_MS) {
       try {
         const endpoint = result.destination_country === 'IT' ? ITALIAN_PICKUP_ENDPOINT : PICKUP_ENDPOINT;
         const { bytes: pointBytes } = await fetchBounded(`${endpoint}/${trackingNumber}`, {
           signal: budget.signal, headers: { Accept: 'application/json', 'User-Agent': this.userAgent },
-        }, { provider: 'InPost pickup', timeoutMs: Math.floor(allowance), maxBytes: MAX_RESPONSE_BYTES, fetcher: this.fetcher });
+        }, { provider: 'InPost pickup', timeoutMs: allowance(), maxBytes: MAX_RESPONSE_BYTES, fetcher: this.fetcher });
         const details: unknown = parseJsonBytes(pointBytes, 'InPost pickup');
         const point = parseInpostPickup(details, trackingNumber, result);
         if (point) {
           result.pickup_point = point;
           placeInpostWait(details, result);
+          const hours = result.current_stage === 'ready_for_pickup' ? await this.pointHours(details, result, allowance(), budget.signal) : null;
+          if (hours) result.pickup_hours = hours;
         }
-      } catch { /* ShipX absence or failure leaves the hub's verified history usable. */ }
+      } catch { /* ShipX absence or failure leaves the hub's verified history usable, and one of the list of points the point. */ }
     }
     context.signal?.throwIfAborted();
     return result;
+  }
+
+  /** When the point is open: a locker that never closes says so in ShipX's reply, any other has its week in the list of points. */
+  private async pointHours(details: unknown, result: CarrierResult, timeoutMs: number, signal: AbortSignal): Promise<PickupHours | null> {
+    const { name, week: always } = inpostTarget(details);
+    const list = POINTS.get(result.destination_country ?? '');
+    const week = always ?? (list && timeoutMs >= LEAST_POINT_MS ? await this.points.read({ timeoutMs, signal }, `${list}/${encodeURIComponent(name)}`) : null);
+    return week ? pickupHours({ time_zone: countryTimeZone(result.destination_country), read_at: new Date().toISOString(), week }) : null;
   }
 }
 

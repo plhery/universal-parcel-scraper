@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, InpostTracker, parseInpostTrackingResponse } from './adapter.js';
-import { needsInpostPickup, parseInpostPickup, placeInpostWait } from './pickup.js';
+import { needsInpostPickup, parseInpostPickup, parseInpostPoint, placeInpostWait } from './pickup.js';
 
 const NUMBER = '649999999999999999999980';
 const hub = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -204,5 +204,116 @@ describe('InPost ShipX pickup enrichment', () => {
     });
     await expect(new InpostTracker({ fetcher }).fetch(NUMBER, { budgetMs: 800 })).resolves.toEqual(parseInpostTrackingResponse(hub(), NUMBER));
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('When the locker or shop a parcel waits at is open', () => {
+  const POINTS_URL = 'https://api-pl-points.easypack24.net/v1/points/POP-EXA1';
+  const WHOLE_DAY = [['00:00', '24:00']];
+  const waitingHub = (country = 'PL') => {
+    const payload = hub(); payload.status = 'LMD.1004'; payload.trackingDetails.pop(); payload.destination = { countryCode: country };
+    return payload;
+  };
+  const waitingAt = (point: Record<string, unknown> = {}) => {
+    const payload = shipx(); payload.status = 'ready_to_pickup'; payload.tracking_details.shift();
+    Object.assign(payload.custom_attributes.target_machine_detail, point);
+    if (point.name) payload.custom_attributes.target_machine_id = point.name;
+    return payload;
+  };
+  const listed = (more: Record<string, unknown> = {}) => ({ name: 'POP-EXA1', status: 'Operating', opening_hours: 'PN-PT 08-18 WT 08-12 14-18 SB 08-00', location_247: false,
+    operating_hours_extended: { customer: { monday: [{ start: 480, end: 1080 }], tuesday: [{ start: 480, end: 720 }, { start: 840, end: 1080 }],
+      wednesday: [{ start: 480, end: 1080 }], thursday: [{ start: 480, end: 1080 }], friday: [{ start: 480, end: 1080 }], saturday: [{ start: 480, end: 1440 }], sunday: [] } }, ...more });
+  const DAY = [['08:00', '18:00']];
+  const WEEK = [DAY, [['08:00', '12:00'], ['14:00', '18:00']], DAY, DAY, DAY, [['08:00', '24:00']], []];
+  const answering = (replies: { hub?: unknown; shipx: unknown; point?: (signal?: AbortSignal | null) => Response | Promise<Response> }) => vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+    if (String(input) === HUB_URL) return Response.json(replies.hub ?? waitingHub());
+    return String(input).includes('-points.') ? replies.point!(init?.signal) : Response.json(replies.shipx);
+  });
+
+  it('is told by the reply itself for a locker that never closes', async () => {
+    const fetcher = answering({ shipx: waitingAt() });
+    const result = await new InpostTracker({ fetcher }).fetch(NUMBER);
+    expect(result.pickup_hours).toEqual({ time_zone: 'Europe/Warsaw', read_at: expect.any(String), week: Array(7).fill(WHOLE_DAY) });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("is read by the point's name from the public list for any other, once a day", async () => {
+    const fetcher = answering({ shipx: waitingAt({ name: 'POP-EXA1', opening_hours: 'PN-PT 08-18 SB 08-00' }), point: () => Response.json(listed()) });
+    const tracker = new InpostTracker({ fetcher });
+    const result = await tracker.fetch(NUMBER);
+    expect(result).toMatchObject({ pickup_point: 'POP-EXA1\nExample Street 1\n00-000 Exampletown', pickup_hours: { time_zone: 'Europe/Warsaw', week: WEEK } });
+    await tracker.fetch(NUMBER);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([HUB_URL, SHIPX_URL, POINTS_URL, HUB_URL, SHIPX_URL]);
+  });
+
+  it("asks InPost Italy's list about a point there, whose clock it keeps, and no list about another country's", async () => {
+    const at = { name: 'POP-EXA1', opening_hours: null };
+    const italian = answering({ hub: waitingHub('IT'), shipx: waitingAt(at), point: () => Response.json(listed({ opening_hours: null, location_247: true, operating_hours_extended: { customer: null } })) });
+    await expect(new InpostTracker({ fetcher: italian }).fetch(NUMBER)).resolves.toMatchObject({ pickup_hours: { time_zone: 'Europe/Rome', week: Array(7).fill(WHOLE_DAY) } });
+    expect(String(italian.mock.calls.at(-1)![0])).toBe('https://api-it-points.easypack24.net/v1/points/POP-EXA1');
+    const abroad = answering({ hub: waitingHub('NL'), shipx: waitingAt(at) });
+    expect((await new InpostTracker({ fetcher: abroad }).fetch(NUMBER)).pickup_hours).toBeUndefined();
+    expect(abroad).toHaveBeenCalledTimes(2);
+  });
+
+  it('is not asked for a collected parcel, nor in recognition', async () => {
+    const collected = shipx(); Object.assign(collected.custom_attributes, { target_machine_id: 'POP-EXA1' }); Object.assign(collected.custom_attributes.target_machine_detail, { name: 'POP-EXA1', opening_hours: null });
+    const fetcher = answering({ hub: hub(), shipx: collected });
+    const result = await new InpostTracker({ fetcher }).fetch(NUMBER);
+    expect(result.pickup_point).toContain('POP-EXA1');
+    expect(result.pickup_hours).toBeUndefined();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const waiting = answering({ shipx: waitingAt({ name: 'POP-EXA1', opening_hours: null }) });
+    await adapter({ fetcher: waiting, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} }).recognize!(NUMBER);
+    expect(waiting).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['an unknown point', () => new Response('{"status":404,"key":"point_not_found"}', { status: 404 })],
+    ['a refusal', () => new Response('Unavailable', { status: 503 })],
+    ['a page', () => new Response('<html>Challenge</html>')],
+    ['another point', () => Response.json(listed({ name: 'POP-EXA10' }))],
+    ['a list that never answers', (signal?: AbortSignal | null) => new Promise<Response>((_resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason as Error), { once: true }))],
+  ])('leaves the history and the point as they are after %s', async (_name, point) => {
+    const fetcher = answering({ shipx: waitingAt({ name: 'POP-EXA1', opening_hours: 'PN-PT 08-18' }), point });
+    const result = await new InpostTracker({ fetcher }).fetch(NUMBER, { budgetMs: 1_200 });
+    expect(result.pickup_point).toBe('POP-EXA1\nExample Street 1\n00-000 Exampletown');
+    expect(result.pickup_hours).toBeUndefined();
+    expect(result.events).toHaveLength(parseInpostTrackingResponse(waitingHub(), NUMBER).events!.length);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it('tells nothing the list leaves in doubt', () => {
+    const read = (more: Record<string, unknown>) => parseInpostPoint(listed(more), 'POP-EXA1');
+    expect(read({})).toEqual(WEEK);
+    expect(read({ location_247: true, opening_hours: 'PN-ND CZYNNE 24H' })).toEqual(Array(7).fill(WHOLE_DAY));
+    // Marked as never closing, with other hours or a note in words.
+    expect(read({ location_247: true, opening_hours: 'Lun-Dom: 9:00-20:30' })).toBeNull();
+    expect(read({ location_247: true, opening_hours: 'orario ridotto' })).toBeNull();
+    expect(read({ status: 'Disabled' })).toBeNull();
+    // An Italian shop's words, the same as its list, none, other times, and those of the summer.
+    expect(read({ opening_hours: 'Lun-Ven: 8:00 - 18:00 Mar: 08.00 - 12.00 - 14:00 - 18:00 Sab: 08:00 - 23:59' })).toEqual(WEEK);
+    expect(read({ opening_hours: null })).toEqual(WEEK);
+    expect(read({ opening_hours: 'Lun-Sab: 08:30 - 18:00' })).toBeNull();
+    expect(read({ opening_hours: 'orario estivo 08-18 08-12 14-18 08-24' })).toBeNull();
+    // Days that contradict the words, though each of the times stands on another day.
+    const [open, morning, afternoon] = [{ start: 450, end: 1170 }, { start: 450, end: 750 }, { start: 870, end: 1170 }];
+    const [noon, through] = [[morning, afternoon], [open]];
+    const days = { monday: through, tuesday: through, wednesday: through, thursday: through, friday: through, saturday: noon, sunday: [] };
+    expect(read({ opening_hours: 'Lun-Sab: 7:30 - 12:30 - 14:30 - 19:30', operating_hours_extended: { customer: days } })).toBeNull();
+    expect(read({ opening_hours: 'Lun-Ven: 7:30 - 19:30 Sab: 7:30 - 12:30 - 14:30 - 19:30', operating_hours_extended: { customer: days } })).toHaveLength(7);
+    // A day the words leave out, listed with the times of another, and days named one by one.
+    const [closed, short] = [[], [{ start: 540, end: 780 }]];
+    const all = (...customer: unknown[]) => ({ customer: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day, index) => [day, customer[index]])) });
+    expect(read({ opening_hours: 'Lun-Ven: 7:30 - 19:30', operating_hours_extended: all(through, through, through, through, through, through, closed) })).toBeNull();
+    expect(read({ opening_hours: 'Lun-Ven: 7:30 - 19:30 Sab: 9:00 - 13:00', operating_hours_extended: all(through, through, through, through, through, short, short) })).toBeNull();
+    expect(read({ opening_hours: 'Lun-Mar-Mer-Gio-Ven: 7:30 - 19:30 Sab: 9:00 - 13:00', operating_hours_extended: all(through, through, through, through, through, short, closed) })).toHaveLength(7);
+    const none = { opening_hours: null };
+    for (const operating_hours_extended of [null, [], {}, { customer: null }, { customer: [] }, { customer: {} }, { customer: { monday: [], sunday: [] } }, { customer: { monday: 'open' } }]) {
+      expect(read({ ...none, operating_hours_extended })).toBeNull();
+    }
+    // A day in another form is not told; the others stand.
+    expect(read({ ...none, operating_hours_extended: { customer: { monday: [{ start: 480, end: 1080 }], tuesday: [{ start: '8', end: 1080 }], wednesday: [null], thursday: [{ start: 1080, end: 480 }], friday: null, saturday: [] } } }))
+      .toEqual([DAY, null, null, null, null, [], null]);
   });
 });

@@ -69,6 +69,7 @@
       "location",
       "destination_country",
       "pickup_point",
+      "opening_hours",
       "recipient_name",
       "recipient_address",
       "signatory"
@@ -80,6 +81,7 @@
       "delivered_at",
       "destination_country",
       "pickup_point",
+      "opening_hours",
       "recipient_name",
       "recipient_address",
       "signatory"
