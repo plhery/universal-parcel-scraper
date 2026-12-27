@@ -161,14 +161,69 @@ describe('Vinted Go HTTP adapter', () => {
     await expect(carrier(silent).track({ number: READY }, { budgetMs: 1_200 }))
       .resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '2 Sample Road, Exampleville, PT' });
     expect(silent).toHaveBeenCalledTimes(2);
-    // A point the scans name in full, or that has no id, asks nothing more.
+    // A collected parcel's point that the scans name in full, or one that has no id, asks nothing more.
     rows(redirected)[0]!.metadata = { address: '2 Sample Road, Exampleville, PT', point_id: '900002' };
-    for (const payload of [fixture('ready'), redirected]) {
+    for (const payload of [fixture('delivered'), redirected]) {
       const once = answers(payload, () => new Response(page({})));
       await carrier(once).track({ number: READY });
       expect(once).toHaveBeenCalledTimes(1);
     }
     expect(parseVintedGoMapPoint(page({}), '90000')).toBeNull();
+  });
+
+  describe('When the point a parcel waits at is open', () => {
+    const span = (day: string, open: unknown = '10:30', close: unknown = '17:00') => ({ day, open, close });
+    const SPANS = [span('tuesday'), span('friday', '09:00', '12:30'), span('friday', '14:00', '23:59'), span('saturday')];
+    const point = (more: Record<string, unknown> = {}) => ({ id: 900002, point_type: 'parcel_shop', name: 'Sample Bakery', country_code: 'PT', address: '2 Sample Road',
+      city: 'Exampleville', lat: 38.7, lng: -9.1, business_hours: SPANS, closure_periods: [], operational_status: { status: 'Normal', theme: null, until: null }, ...more });
+    const page = (more?: Record<string, unknown>) => `5:${JSON.stringify(['$', '$L1', null, { points: [point(more)] }])}\n`;
+    const DAY = [['10:30', '17:00']];
+    const WEEK = [[], DAY, [], [], [['09:00', '12:30'], ['14:00', '24:00']], DAY, []];
+    // A Saturday, still Friday in the Azores.
+    const NOW = Date.parse('2026-09-26T00:30:00Z');
+    const hours = (more?: Record<string, unknown>) => parseVintedGoMapPoint(page(more), '900002', NOW)!.hours;
+    const answers = (payload: unknown, map: () => Response) => vi.fn<typeof fetch>().mockImplementation(async (url) => (
+      String(url).startsWith(VINTED_GO_ENDPOINT) ? new Response(JSON.stringify(payload), { status: 200, headers: { 'Content-Type': json } }) : map()));
+
+    it("comes from the map by the point's id, once a day, and never in recognition", async () => {
+      const fetcher = answers(fixture('ready'), () => new Response(page()));
+      const tracked = carrier(fetcher);
+      const expected = { pickup_point: 'Sample Bakery\n2 Sample Road, Exampleville, PT', pickup_hours: { time_zone: 'Europe/Lisbon', read_at: expect.any(String), week: WEEK } };
+      await expect(tracked.track({ number: READY })).resolves.toMatchObject(expected);
+      await expect(tracked.track({ number: READY })).resolves.toMatchObject(expected);
+      expect(fetcher.mock.calls.filter(([url]) => !String(url).startsWith(VINTED_GO_ENDPOINT))).toHaveLength(1);
+      const recognizing = answers(fixture('ready'), () => new Response(page()));
+      await expect(carrier(recognizing).recognize!(READY)).resolves.toMatchObject({ known: true });
+      expect(recognizing).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays out when the map fails, and leaves the rest as it is', async () => {
+      const alone = parseVintedGo(fixture('ready'), READY);
+      for (const map of [() => new Response(null, { status: 503 }), () => new Response('<html></html>'), () => new Response(page({ id: 900003 })), () => { throw new TypeError('fetch failed'); }]) {
+        await expect(carrier(answers(fixture('ready'), map)).track({ number: READY })).resolves.toEqual(alone);
+      }
+    });
+
+    it('names the days of a closure by their date', () => {
+      const closed = { starts_at: '2026-09-28T00:00:00Z', ends_at: '2026-09-29T23:59:59Z' };
+      expect(hours({ closure_periods: [closed, closed, { starts_at: '2026-08-01T00:00:00Z', ends_at: '2026-08-31T23:59:59Z' }] }))
+        .toEqual({ time_zone: 'Europe/Lisbon', read_at: '2026-09-26T00:30:00Z', week: WEEK, days: { '2026-09-28': [], '2026-09-29': [] } });
+      // Closed today, until a day it names; closed or out of service without one.
+      const until = { closure_periods: [{ starts_at: '2026-09-20T00:00:00Z', ends_at: '2026-10-30T23:59:59Z' }], operational_status: { status: 'Closed' } };
+      expect(Object.keys(hours(until)!.days!)).toEqual(['2026-09-26', '2026-09-27', '2026-09-28', '2026-09-29', '2026-09-30', '2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04', '2026-10-05']);
+      expect(hours({ operational_status: { status: 'Closed' } })).toBeNull();
+      expect(hours({ ...until, operational_status: { status: 'Out of service' } })).toBeNull();
+    });
+
+    it('tells nothing that the map leaves in doubt', () => {
+      for (const more of [{ business_hours: [] }, { business_hours: null }, { business_hours: {} }, { business_hours: ['monday'] }, { business_hours: [span('feriado')] },
+        { closure_periods: [null] }, { closure_periods: [{ starts_at: null, ends_at: null }] }, { country_code: null }, { country_code: 'US' }, { lng: null, country_code: 'ES' }, { lng: -16.6, country_code: 'ES' }]) {
+        expect(hours(more), JSON.stringify(more)).toBeNull();
+      }
+      expect(hours({ business_hours: [span('monday'), span('tuesday', null, null)] })?.week).toEqual([DAY, null, [], [], [], [], []]);
+      expect(hours({ point_type: 'locker', country_code: 'FR', lng: 2.3, business_hours: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => span(day, '00:00', '23:59')) }))
+        .toMatchObject({ time_zone: 'Europe/Paris', week: Array(7).fill([['00:00', '24:00']]) });
+    });
   });
 
   it('reads every scan of the return leg as the return under way until it is delivered, and a loss as an exception', () => {
@@ -337,7 +392,7 @@ describe('Vinted Go HTTP adapter', () => {
   it('sends a read that failed to reach Vinted Go once more', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply('ready'));
     await expect(carrier(fetcher).track({ number: READY }, { budgetMs: 5000 })).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.filter(([url]) => String(url).startsWith(VINTED_GO_ENDPOINT))).toHaveLength(2);
   });
 
   it('ends a hanging read inside the caller’s budget', async () => {
@@ -476,7 +531,8 @@ describe('Vinted Go in the reader\'s language', () => {
       ['french', 'Ready to collect at the parcel shop']] as const) {
       await expect(tracker.track({ number: READY, language })).resolves.toMatchObject({ last_status_text: wording, pickup_point: 'Sample Bakery\n2 Sample Road, Exampleville, PT' });
     }
-    expect(fetcher.mock.calls.every(([, init]) => (init?.headers as Record<string, string>)['Accept-Language'] === 'en')).toBe(true);
+    const asked = fetcher.mock.calls.filter(([url]) => String(url).startsWith(VINTED_GO_ENDPOINT));
+    expect(asked.map(([, init]) => (init?.headers as Record<string, string>)['Accept-Language'])).toEqual(Array(9).fill('en'));
   });
 
   it('lets a scan worded in another language take over its row only for the same sentence, place, leg and milestone', () => {

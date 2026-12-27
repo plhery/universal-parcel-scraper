@@ -1,13 +1,15 @@
+import { DateTime } from 'luxon';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { isValidGlsParcelNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasLuhnCheckDigit } from '../../core/detection/numericChecksums.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectBy, lastMovement } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
-import { isRecord } from '../../core/types.js';
+import { isRecord, type JsonObject } from '../../core/types.js';
 import { vintedGoWording, type VintedGoLanguage } from './language.js';
 import { vintedGoCode, vintedGoReturning, vintedGoStage } from './status.js';
 
@@ -147,11 +149,14 @@ function mapPoints(value: unknown): unknown[] | null {
   return null;
 }
 
+/** A point of the map: its name and address, and when it is open. */
+export interface VintedGoMapPoint extends Pick<VintedGoPoint, 'name' | 'address'> { hours: PickupHours | null }
+
 /**
  * The point of one id on Vinted Go's public map, from the React Server Components rows of its page, one JSON value a
  * line. The map leaves a neighbourhood point ("social"), which can be a home, unnamed.
  */
-export function parseVintedGoMapPoint(page: string, id: string): Pick<VintedGoPoint, 'name' | 'address'> | null {
+export function parseVintedGoMapPoint(page: string, id: string, readAt = Date.now()): VintedGoMapPoint | null {
   for (const line of page.split('\n')) {
     const row = /^[\da-f]+:(?=[[{])(.*"points":.*)$/.exec(line)?.[1];
     if (!row) continue;
@@ -159,9 +164,43 @@ export function parseVintedGoMapPoint(page: string, id: string): Pick<VintedGoPo
     if (!isRecord(point)) continue;
     const street = clean(point.address, 160);
     return { name: point.point_type === 'social' ? '' : clean(point.name, 120),
-      address: street && [street, clean(point.city, 80), clean(point.country_code, 2)].filter(Boolean).join(', ') };
+      address: street && [street, clean(point.city, 80), clean(point.country_code, 2)].filter(Boolean).join(', '),
+      hours: mapHours(point, readAt) };
   }
   return null;
+}
+
+const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+/** The days a point's closures are told for: its ordinary week serves no longer. */
+const CLOSURE_DAYS = 10;
+// The Canary Islands, Madeira and the Azores keep other clocks than their countries, and the map gives no postcode.
+const ISLANDS_WEST_OF = -12;
+
+/**
+ * When a point of the map is open: its spans by weekday, a day without any closed, and its closures, which the map writes
+ * from the first day's midnight to the last day's end. Nothing for one that is out of service, or closed without saying until when.
+ */
+function mapHours(point: JsonObject, readAt: number): PickupHours | null {
+  const zone = typeof point.lng === 'number' && point.lng > ISLANDS_WEST_OF ? pointTimeZone(point.country_code, '') : null;
+  const now = DateTime.fromMillis(readAt, { zone: zone ?? 'utc' });
+  const spans = Array.isArray(point.business_hours) ? point.business_hours : [];
+  const closures = Array.isArray(point.closure_periods) ? point.closure_periods : [];
+  const status = isRecord(point.operational_status) ? point.operational_status.status : undefined;
+  if (!zone || !spans.length || !spans.every((span) => isRecord(span) && WEEKDAYS.includes(String(span.day)))) return null;
+  const week = WEEKDAYS.map((day) => dayHours(spans.filter((span) => (span as JsonObject).day === day)
+    .map((span) => [(span as JsonObject).open, (span as JsonObject).close] as const)));
+  const days: Record<string, DayHours> = {};
+  for (const closure of closures) {
+    const [from, until] = isRecord(closure) ? [closure.starts_at, closure.ends_at].map((time) => /^\d{4}-\d{2}-\d{2}(?=T)/.exec(String(time))?.[0]) : [];
+    // A closure that can't be read leaves the whole week in doubt.
+    if (!from || !until) return null;
+    for (let ahead = 0; ahead < CLOSURE_DAYS; ahead++) {
+      const day = now.plus({ days: ahead }).toISODate()!;
+      if (day >= from && day <= until) days[day] = [];
+    }
+  }
+  if (status === 'Out of service' || (status === 'Closed' && !days[now.toISODate()!])) return null;
+  return pickupHours({ time_zone: zone, read_at: now.toUTC().toISO(), week, days });
 }
 
 /**

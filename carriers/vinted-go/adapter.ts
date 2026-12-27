@@ -3,6 +3,7 @@ import { ChallengeError, IndeterminateError, SchemaError } from '../../core/erro
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { PointDirectory } from '../../core/runner/pointDirectory.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { VINTED_GO_LANGUAGES, type VintedGoLanguage } from './language.js';
@@ -28,9 +29,17 @@ export function vintedGoTrackingUrl(raw: string): string {
 }
 
 export class VintedGoTracker {
+  private readonly points = new PointDirectory(async ({ signal, timeoutMs }, id) => {
+    const { bytes } = await fetchBounded(`${VINTED_GO_MAP}${id}`, { signal, headers: {
+      Accept: 'text/x-component', RSC: '1', 'User-Agent': userAgentOf(this.options.userAgent),
+    } }, { provider: PROVIDER, timeoutMs, maxBytes: VINTED_GO_MAX_BYTES, fetcher: this.options.fetcher });
+    return parseVintedGoMapPoint(decodeText(bytes), id);
+  });
+
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  async fetch(raw: string, context: TrackingContext = {}, language: VintedGoLanguage | 'en' = 'en'): Promise<CarrierResult> {
+  /** The parcel, with what the map tells of the point it waits at unless `enrich` is off. */
+  async fetch(raw: string, context: TrackingContext = {}, language: VintedGoLanguage | 'en' = 'en', enrich = true): Promise<CarrierResult> {
     const url = vintedGoTrackingUrl(raw);
     const read = async (signal: AbortSignal, timeoutMs: number, remainingMs: number): Promise<CarrierResult> => {
       const startedAt = Date.now();
@@ -52,8 +61,7 @@ export class VintedGoTracker {
         throw new SchemaError(PROVIDER, 'Vinted Go returned a reply that is not JSON', { cause: error });
       }
       const { result, point } = readVintedGo(reply, raw, Date.now(), language);
-      const named = point && await this.mapPoint(point, signal, remainingMs - (Date.now() - startedAt));
-      return named ? { ...result, pickup_point: named } : result;
+      return point && enrich ? this.placed(result, point, signal, remainingMs - (Date.now() - startedAt)) : result;
     };
     // A request that fails to reach Vinted Go, or hangs, gets one more try: the
     // first gets half of the budget, so the retry fits in the rest.
@@ -65,22 +73,21 @@ export class VintedGoTracker {
   }
 
   /**
-   * The point with the name or the address its scans leave out, from the map: a redirected parcel's scans give the new
-   * point's address and id alone. The history stands without it.
+   * The parcel with what the map adds of its point: the hours of one it waits at, and the name or the address the scans
+   * leave out, as a redirected parcel's give the new point's address and id alone. The history stands without it.
    */
-  private async mapPoint(point: VintedGoPoint, signal: AbortSignal, leftMs: number): Promise<string | null> {
+  private async placed(result: CarrierResult, point: VintedGoPoint, signal: AbortSignal, leftMs: number): Promise<CarrierResult> {
+    const waits = result.current_stage === 'ready_for_pickup';
     const timeoutMs = Math.min(MAP_TIMEOUT_MS, Math.floor(leftMs) - MAP_RESERVE_MS);
-    if (!point.id || (point.name && point.address) || timeoutMs < 500) return null;
+    if (!point.id || (point.name && point.address && !waits) || timeoutMs < 500) return result;
     try {
-      const { bytes } = await fetchBounded(`${VINTED_GO_MAP}${point.id}`, { signal, headers: {
-        Accept: 'text/x-component', RSC: '1', 'User-Agent': userAgentOf(this.options.userAgent),
-      } }, { provider: PROVIDER, timeoutMs, maxBytes: VINTED_GO_MAX_BYTES,
-        fetcher: this.options.fetcher });
-      const mapped = parseVintedGoMapPoint(decodeText(bytes), point.id);
-      return mapped && (vintedGoPointText({ name: point.name || mapped.name, address: point.address || mapped.address }) || null);
+      const mapped = await this.points.read({ timeoutMs, signal }, point.id);
+      if (!mapped) return result;
+      const named = vintedGoPointText({ name: point.name || mapped.name, address: point.address || mapped.address });
+      return { ...result, ...(named ? { pickup_point: named } : {}), ...(waits && mapped.hours ? { pickup_hours: mapped.hours } : {}) };
     } catch {
       signal.throwIfAborted();
-      return null;
+      return result;
     }
   }
 }
@@ -91,7 +98,7 @@ export const adapter: AdapterFactory = (environment) => {
     id: 'vinted-go', recordsSteps: true, steps: ['direct', 'retry'],
     // A reader of a language the service words its scans in reads them in it; any other reader in English.
     track: (input, context) => tracker.fetch(input.number, context, readerLanguage(input, VINTED_GO_LANGUAGES) ?? 'en'),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context, 'en', false),
       () => accepted(() => normalizeVintedGoNumber(number))),
   };
 };

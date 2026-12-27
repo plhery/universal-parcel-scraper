@@ -83,10 +83,10 @@
       "pickup_deadline",
       "delivery_partner",
       "delivery_tracking_number",
-      "pickup_point_address"
+      "pickup_point_address",
+      "office_opening_hours"
     ],
     "discarded": [
-      "office_opening_hours",
       "notices"
     ],
     "unavailable": [

@@ -1,4 +1,5 @@
 {
+  "[].points[].lat": "Where the map shows the point: its longitude alone is read, to tell the islands that keep another clock.",
   "error": "The words of an error reply, whose HTTP status is read.",
   "message": "The words of an error reply, whose HTTP status is read.",
   "meta.banner": "The banner of the newest scan again.",
