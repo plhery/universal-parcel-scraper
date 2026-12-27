@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NovaPoshtaTracker } from './adapter.js';
 import { novaPoshtaBranchStreet, parseNovaPoshta, parseNovaPoshtaHistory } from './parser.js';
+import { novaPoshtaPoint, novaPoshtaPointHours } from './points.js';
 import { statusMap } from './status.js';
 const NUMBER = '59099999999980';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -330,6 +331,64 @@ describe('Nova Poshta retrieval', () => {
     await expect(adapter({ fetcher: recognized, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }).recognize!(NUMBER))
       .resolves.toMatchObject({ known: true });
     expect(recognized).toHaveBeenCalledTimes(1);
+  });
+  describe('the hours of the point a parcel waits at', () => {
+    const TOWN = '00000000-0000-11e4-ab6d-000000000001';
+    const at = (event_status = 'now', extra: object = {}) => {
+      const value = history(); value.tracking = value.tracking.slice(0, 2);
+      Object.assign(value.tracking[1], { event_status, division_name: 'branch 2', settlement_external_id: TOWN, ...extra });
+      return value;
+    };
+    const Schedule = { Monday: '08:00-20:00', Tuesday: '00:01-23:59', Wednesday: '20:00-08:00', Thursday: '11:00-16:00', Friday: '-', Saturday: '', Sunday: '-' };
+    const listed = (extra: object = {}) => ({ success: true, data: [{ Number: '2', SettlementRef: TOWN, CategoryOfWarehouse: 'Branch', WarehouseStatus: 'Working', Schedule, ...extra }] });
+    const service = (value: unknown, directory: () => Response) => {
+      const asked: Record<string, unknown>[] = [];
+      const fetcher = vi.fn<typeof fetch>(async (_, init) => {
+        const body = init?.body ? JSON.parse(init.body as string) as Record<string, unknown> : null;
+        if (!body) return Response.json(value);
+        if (body.calledMethod !== 'getWarehouses') return Response.json(fixture());
+        asked.push(body.methodProperties as Record<string, unknown>);
+        return directory();
+      });
+      return { asked, tracker: new NovaPoshtaTracker({ fetcher }) };
+    };
+    it('come from the directory, once for the parcels waiting there', async () => {
+      const { asked, tracker } = service(at(), () => Response.json(listed()));
+      for (let check = 0; check < 2; check++) {
+        expect((await tracker.fetch(NUMBER)).pickup_hours).toMatchObject({ time_zone: 'Europe/Kyiv',
+          week: [[['08:00', '20:00']], [['00:00', '24:00']], null, [['11:00', '16:00']], [], null, []] });
+      }
+      expect(asked).toEqual([{ SettlementRef: TOWN, WarehouseId: '2', Limit: '5', Page: '1' }]);
+    });
+    it('are not asked before the parcel waits, once it was collected, or without the town', async () => {
+      const collected = history(); Object.assign(collected.tracking[2], { division_name: 'branch 2', settlement_external_id: TOWN });
+      const moving = history(); moving.tracking = moving.tracking.slice(0, 1); Object.assign(moving.tracking[0], { event_status: 'now', division_name: 'branch 1', settlement_external_id: TOWN });
+      for (const value of [collected, moving, at('now', { settlement_external_id: '' })]) {
+        const { asked, tracker } = service(value, () => Response.json(listed()));
+        expect(await tracker.fetch(NUMBER)).not.toHaveProperty('pickup_hours');
+        expect(asked).toEqual([]);
+      }
+    });
+    it('leave the history as it is when the directory fails or lists another point', async () => {
+      for (const directory of [() => new Response('busy', { status: 503 }), () => Response.json({ success: false, data: [], errors: ['Service error'] }), () => Response.json(listed({ Number: '20' })),
+        () => { throw new TypeError('synthetic failure'); }]) {
+        const result = await service(at(), directory).tracker.fetch(NUMBER);
+        expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'branch 2\nSample City' });
+        expect(result).not.toHaveProperty('pickup_hours');
+      }
+    });
+    it('are those of the very point', () => {
+      const key = { settlement: TOWN, number: '2', category: 'Branch' };
+      expect(novaPoshtaPoint(at(), 'branch 2')).toEqual(key);
+      expect(novaPoshtaPoint(at('now', { division_name: 'pickup point 2' }), 'pickup point 2')?.category).toBe('Store');
+      expect(novaPoshtaPoint(at('now', { division_name: 'depot 2' }), 'depot 2')).toBeNull();
+      // Two towns with a branch of the number leave it open.
+      const two = at(); Object.assign(two.tracking[0], { division_name: 'branch 2', settlement_external_id: TOWN.replace(/1$/, '2') });
+      expect(novaPoshtaPoint(two, 'branch 2')).toBeNull();
+      const closed = Object.fromEntries(Object.keys(Schedule).map(day => [day, '-']));
+      expect(novaPoshtaPointHours(listed(), key)).not.toBeNull();
+      for (const extra of [{ CategoryOfWarehouse: 'Postomat' }, { WarehouseStatus: 'NotWorking' }, { Schedule: closed }, { Schedule: null }]) expect(novaPoshtaPointHours(listed(extra), key)).toBeNull();
+    });
   });
   it('takes the street of the same branch and the same waybill only', () => {
     const value = fixture(); const street = (point: string, number = NUMBER) => novaPoshtaBranchStreet(value, number, point);

@@ -1,11 +1,14 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, NotFoundError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
+import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import type { PickupHours } from '../../core/result/pickupHours.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isNovaPoshtaRedirected, isNovaPoshtaWaybill, normalizeNovaPoshtaNumber, novaPoshtaBranchStreet, parseNovaPoshta, parseNovaPoshtaHistory } from './parser.js';
+import { novaPoshtaPoint, novaPoshtaPointHours, novaPoshtaPointQuery, type NovaPoshtaPoint } from './points.js';
 const HISTORY_ENDPOINT = 'https://api.novapost.com/site/v.1.0/shipments/tracking/';
 const SUMMARY_ENDPOINT = 'https://api.novaposhta.ua/v2.0/json/';
 // The branch's street is read only while the history is in hand and time remains.
@@ -13,13 +16,31 @@ const STREET_TIMEOUT_MS = 4_000;
 const STREET_MIN_MS = 1_000;
 export class NovaPoshtaTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
-  /** The status API's record of a waybill, asked without the recipient's phone. */
-  private async status(number: string, signal: AbortSignal, timeoutMs: number): Promise<unknown> {
+  readonly #hours = new PointDirectory(async ({ signal, timeoutMs }, key) => {
+    const point = JSON.parse(key) as NovaPoshtaPoint;
+    return novaPoshtaPointHours(await this.ask(novaPoshtaPointQuery(point), signal, timeoutMs), point);
+  });
+  /** One question to the older API, which needs no key for these. */
+  private async ask(body: object, signal: AbortSignal | undefined, timeoutMs: number): Promise<unknown> {
     const { bytes } = await fetchBounded(SUMMARY_ENDPOINT, { method: 'POST', signal, headers: { 'Content-Type': 'application/json',
-      'User-Agent': userAgentOf(this.options.userAgent) }, body: JSON.stringify({ modelName: 'TrackingDocument', calledMethod: 'getStatusDocuments',
-        methodProperties: { Documents: [{ DocumentNumber: number, Phone: '' }], Language: 'EN' }, system: 'Tracking' }) }, {
+      'User-Agent': userAgentOf(this.options.userAgent) }, body: JSON.stringify(body) }, {
         provider: 'Nova Poshta', timeoutMs, maxBytes: 500_000, fetcher: this.options.fetcher });
     return parseJsonBytes(bytes, 'Nova Poshta');
+  }
+  /** The status API's record of a waybill, asked without the recipient's phone. */
+  private status(number: string, signal: AbortSignal, timeoutMs: number): Promise<unknown> {
+    return this.ask({ modelName: 'TrackingDocument', calledMethod: 'getStatusDocuments',
+      methodProperties: { Documents: [{ DocumentNumber: number, Phone: '' }], Language: 'EN' }, system: 'Tracking' }, signal, timeoutMs);
+  }
+  /** The history with the hours of the branch or locker the parcel waits at, which the directory gives by its town's id and its number. */
+  private async withHours(result: CarrierResult, history: unknown, leftMs: number, context: TrackingContext): Promise<CarrierResult> {
+    let hours: PickupHours | null | undefined;
+    await withPointAddress(result, { leftMs, signal: context.signal }, async (name, request) => {
+      const point = novaPoshtaPoint(history, name.split('\n')[0]!);
+      hours = point && await this.#hours.read(request, JSON.stringify(point));
+      return null;
+    });
+    return hours ? { ...result, pickup_hours: hours } : result;
   }
   /** The history with the street of the branch or locker it names, which only the status API gives. It stands without it. */
   private async withStreet(result: CarrierResult, number: string, signal: AbortSignal, leftMs: number, context: TrackingContext): Promise<CarrierResult> {
@@ -35,8 +56,8 @@ export class NovaPoshtaTracker {
       return result;
     }
   }
-  /** One lookup; a recognition leaves the branch's street out. */
-  async fetch(raw: string, context: TrackingContext = {}, street = true) {
+  /** One lookup; a recognition leaves the branch's street and hours out. */
+  async fetch(raw: string, context: TrackingContext = {}, details = true) {
     const number = normalizeNovaPoshtaNumber(raw);
     const direct: StepSpec<CarrierResult> = { id: 'direct', run: async ({ signal, remainingMs }) => {
       const deadline = performance.now() + remainingMs;
@@ -52,7 +73,9 @@ export class NovaPoshtaTracker {
         throw new IndeterminateError('Nova Poshta', 'Nova Poshta could not return movement history');
       }
       const result = parseNovaPoshtaHistory(payload, number);
-      return street && !isNovaPoshtaRedirected(payload, number) ? this.withStreet(result, number, signal, deadline - performance.now(), context) : result;
+      if (!details) return result;
+      const placed = isNovaPoshtaRedirected(payload, number) ? result : await this.withStreet(result, number, signal, deadline - performance.now(), context);
+      return this.withHours(placed, payload, deadline - performance.now(), context);
     } };
     const summary: StepSpec<CarrierResult> = { id: 'summary', run: async ({ signal, remainingMs }) => {
       try {
