@@ -3,10 +3,11 @@ import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import fixture from './fixtures/collected.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
-import { DhlEcommerceNlTracker, adapter } from './adapter.js';
-import { normalizeDhlEcommerceNlNumber, parseDhlEcommerceNl, parseDhlEcommerceNlNotFound, parseDhlEcommerceNlPoint } from './parser.js';
+import { adapter } from './adapter.js';
+import { normalizeDhlEcommerceNlNumber, parseDhlEcommerceNl, parseDhlEcommerceNlDetails, parseDhlEcommerceNlNotFound } from './parser.js';
 import { dhlEcommerceNlStatus, startsReturn } from './status.js';
 
 const NUMBER = 'JVGL09999999000000000000';
@@ -289,84 +290,145 @@ describe('DHL eCommerce Netherlands parser', () => {
 });
 
 describe('DHL eCommerce Netherlands adapter', () => {
-  it('asks the gateway for the one key and returns a normalized parcel', async () => {
-    let calls = 0;
-    const fetcher: typeof fetch = async (url, init) => {
-      calls += 1;
-      const request = new URL(String(url));
-      expect(request.origin + request.pathname).toBe('https://api-gw.dhlparcel.nl/track-trace');
-      expect([...request.searchParams]).toEqual([['key', NUMBER]]);
-      expect(init?.signal).toBeDefined();
-      return Response.json(clone());
-    };
-    const result = normalizeCarrierResult(await new DhlEcommerceNlTracker({ fetcher }).fetch(NUMBER));
-    expect(result.current_stage).toBe('delivered');
-    expect(calls).toBe(1);
-  });
-
-  // What the gateway adds to the reply when the key holds the delivery postcode, with DHL's own field names.
-  const POINT = { type: 'PARCEL_SHOP', code: 'NL-000000', name: 'Kiosk Example', openingTimes: [{ weekDay: 1, timeFrom: '08:00', timeTo: '18:00' }],
-    address: { countryCode: 'NL', postalCode: '0000AB', street: 'Voorbeeldstraat', houseNumber: '1', addition: 'A', city: 'Voorbeeldstad' } };
-  const HOME = { type: 'ADDRESS', address: { countryCode: 'NL', postalCode: '0000AA', street: 'Voorbeeldlaan', houseNumber: '2', city: 'Voorbeeldstad' } };
   const upTo = (count: number) => {
     const payload = clone();
     payload[0]!.events = payload[0]!.events.slice(0, count);
     if (count < 11) delete (payload[0] as { deliveredAt?: string }).deliveredAt;
     return payload;
   };
-
-  it('names the point a parcel waits at or was collected from when it is given the delivery postcode', async () => {
-    for (const [count, stage] of [[10, 'ready_for_pickup'], [11, 'delivered']] as const) {
-      const keys: (string | null)[] = [];
-      const fetcher: typeof fetch = async (url) => {
-        const key = new URL(String(url)).searchParams.get('key');
-        keys.push(key);
-        return Response.json(key === NUMBER ? upTo(count) : [{ ...upTo(count)[0], destination: HOME, lastKnownDestination: POINT }]);
-      };
-      const result = normalizeCarrierResult(await adapter(environment(fetcher)).track({ number: NUMBER, postcode: '0000 aa' }));
-      expect(keys).toEqual([NUMBER, `${NUMBER}+0000AA`]);
-      expect(result).toMatchObject({ current_stage: stage, pickup_point: 'Kiosk Example\nVoorbeeldstraat 1 A\n0000AB Voorbeeldstad' });
-      expect(result.events).toHaveLength(count);
-    }
-  });
-
-  it('asks for the point only while there is one, and keeps the history when that read fails', async () => {
-    let calls = 0;
-    const track = (first: unknown, postcode: string | undefined, second: () => Response | Promise<Response>) => {
-      calls = 0;
-      const fetcher: typeof fetch = async () => { calls += 1; return calls === 1 ? Response.json(first) : second(); };
-      return adapter(environment(fetcher)).track({ number: NUMBER, ...(postcode === undefined ? {} : { postcode }) });
+  // What the tracking page is told of a key without a postcode, and of one that ends in it.
+  const ALONE = { barcode: NUMBER, barcodes: [NUMBER], isReturn: false, dimensions: [27, 22, 6.5], weight: 0.15, lastKnownDestination: null, view: {} };
+  const POINT = { type: 'PARCEL_SHOP', name: 'Kiosk Example', closurePeriods: [], openingTimes: [{ weekDay: 1, timeFrom: '08:00', timeTo: '12:00' },
+    { weekDay: 1, timeFrom: '13:00', timeTo: '18:00' }, { weekDay: 6, timeFrom: '09:00', timeTo: '17:00' }],
+    address: { countryCode: 'NL', postalCode: '0000AB', street: 'Voorbeeldstraat', houseNumber: '1', addition: 'A', city: 'Voorbeeldstad' } };
+  const VIEW = { shipper: { name: 'Example Webshop B.V.' },
+    receiver: { name: 'Ann Example', address: { countryCode: 'NL', postalCode: '0000AA', street: 'Voorbeeldlaan', houseNumber: '2', city: 'Voorbeeldstad' } } };
+  const OPENED = { ...ALONE, view: VIEW };
+  const UNKNOWN = () => Response.json({ key: 'ParcelNotFoundInDatabase', message: 'Could not find parcel in the database' }, { status: 404 });
+  /** The gateway's history of `count` scans, the page's answer to a key, and the gateway's to one with a postcode. */
+  const service = (count: number, page: (key: string | null) => Response | Promise<Response>,
+    gateway: () => Response | Promise<Response> = () => new Response('', { status: 429 })) => {
+    const asked: string[] = [];
+    const fetcher: typeof fetch = async (url, init) => {
+      const { origin, pathname, searchParams } = new URL(String(url));
+      expect(init?.signal).toBeDefined();
+      if (origin + pathname === 'https://api-gw.dhlparcel.nl/track-trace') {
+        if (searchParams.get('key') === NUMBER) return Response.json(upTo(count));
+        asked.push(`gateway ${searchParams.get('key')}`);
+        return gateway();
+      }
+      expect(origin + pathname).toBe('https://my.dhlecommerce.nl/receiver-parcel-api/track-trace');
+      expect(searchParams.get('role')).toBe('consumer-receiver');
+      asked.push(searchParams.get('key')!);
+      return page(searchParams.get('key'));
     };
-    const named = () => Response.json([{ ...upTo(10)[0], destination: POINT }]);
-    for (const [first, postcode] of [[upTo(10), undefined], [upTo(10), 'AB'], [upTo(6), '0000AA']] as const) {
-      expect(await track(first, postcode, named)).not.toHaveProperty('pickup_point');
-      expect(calls).toBe(1);
-    }
-    for (const second of [() => new Response('Not Found', { status: 404 }), () => new Response('', { status: 429 }), () => new Response('<html>'),
-      () => Promise.reject(new TypeError('network')), () => Response.json([{ ...upTo(10)[0], destination: HOME }])]) {
-      const result = await track(upTo(10), '0000AA', second);
-      expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
-      expect(result).not.toHaveProperty('pickup_point');
-      expect(result).not.toHaveProperty('dpd_postcode_verified');
-      expect(calls).toBe(2);
+    return { asked, track: async (postcode?: string) => normalizeCarrierResult(await adapter(environment(fetcher))
+      .track({ number: NUMBER, ...(postcode === undefined ? {} : { postcode }) })) };
+  };
+
+  it('adds the weight and size the tracking page shows without a postcode, once DHL has the parcel', async () => {
+    const received = service(4, () => Response.json([ALONE]));
+    expect(await received.track()).toMatchObject({ status: 'in_transit', weight_kg: 0.15, dimensions_text: '27 × 22 × 6.5 cm' });
+    expect(received.asked).toEqual([NUMBER]);
+    const announced = service(2, () => Response.json([ALONE]));
+    expect(await announced.track('AB')).not.toHaveProperty('weight_kg');
+    expect(announced.asked).toEqual([]);
+  });
+
+  it('names the point, the sender and the recipient when it is given the delivery postcode', async () => {
+    for (const [count, stage] of [[10, 'ready_for_pickup'], [11, 'delivered']] as const) {
+      const page = service(count, () => Response.json([{ ...OPENED, lastKnownDestination: POINT }]));
+      const result = await page.track('0000 aa');
+      expect(page.asked).toEqual([`${NUMBER}+0000AA`]);
+      expect(result).toMatchObject({ current_stage: stage, pickup_point: 'Kiosk Example\nVoorbeeldstraat 1 A\n0000AB Voorbeeldstad', weight_kg: 0.15,
+        sender_name: 'Example Webshop B.V.', receiver_name: 'Ann Example', receiver_address: 'Voorbeeldlaan 2\n0000AA Voorbeeldstad' });
+      expect(result.events).toHaveLength(count);
+      expect(result.pickup_hours).toEqual(count === 10 ? { time_zone: 'Europe/Amsterdam', read_at: expect.any(String),
+        week: [[['08:00', '12:00'], ['13:00', '18:00']], null, null, null, null, [['09:00', '17:00']], null] } : undefined);
+      for (const own of ['Ann Example', 'Voorbeeldlaan']) expect(viewerText(result)).not.toContain(own);
     }
   });
 
-  it('says that a postcode is not the parcel\'s when the gateway knows the number alone', async () => {
-    const fetcher: typeof fetch = async (url) => (new URL(String(url)).searchParams.get('key') === NUMBER
-      ? Response.json(upTo(10)) : new Response(MISSING, { status: 404 }));
-    const result = await adapter(environment(fetcher)).track({ number: NUMBER, postcode: '0000AA' });
-    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', dpd_postcode_verified: false });
+  it('keeps the history when the page answers nothing it can read', async () => {
+    for (const answer of [() => new Response('Not Found', { status: 404 }), () => Response.json({ key: 'Other' }, { status: 404 }), () => new Response('', { status: 406 }),
+      () => new Response('', { status: 429 }), () => new Response('<html>'), () => Promise.reject(new TypeError('network')), () => Response.json([]),
+      () => Response.json([{ ...OPENED, barcode: 'JVGL09999999000000000001', barcodes: null }])]) {
+      const page = service(10, answer);
+      const result = await page.track('0000AA');
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
+      for (const field of ['pickup_point', 'weight_kg', 'receiver_name', 'dpd_postcode_verified']) expect(result).not.toHaveProperty(field);
+      expect(page.asked).toEqual([`${NUMBER}+0000AA`, `gateway ${NUMBER}+0000AA`]);
+    }
+  });
+
+  it('takes the point from the gateway when the page tells nothing of the parcel', async () => {
+    const named = (field = 'lastKnownDestination') => () => Response.json([{ ...upTo(10)[0], [field]: POINT }]);
+    for (const [page, gateway] of [[UNKNOWN, named()], [() => new Response('', { status: 503 }), named('destination')]] as const) {
+      const result = await service(10, page, gateway).track('0000AA');
+      expect(result).toMatchObject({ pickup_point: 'Kiosk Example\nVoorbeeldstraat 1 A\n0000AB Voorbeeldstad', pickup_hours: { time_zone: 'Europe/Amsterdam' } });
+      expect(result).not.toHaveProperty('dpd_postcode_verified');
+    }
+    const travels = service(6, UNKNOWN, named());
+    expect(await travels.track('0000AA')).not.toHaveProperty('pickup_point');
+    expect(travels.asked).toEqual([`${NUMBER}+0000AA`, NUMBER]);
+  });
+
+  it('says that a postcode is not the parcel\'s when the page knows the number alone', async () => {
+    const page = service(10, (key) => key === NUMBER ? Response.json([ALONE]) : UNKNOWN());
+    const result = await page.track('0000AA');
+    expect(page.asked).toEqual([`${NUMBER}+0000AA`, NUMBER]);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', dpd_postcode_verified: false, weight_kg: 0.15 });
     expect(result.events).toHaveLength(10);
     expect(result).not.toHaveProperty('pickup_point');
   });
 
-  it('reads the point of the parcel asked for, a locker included, and never an address without a name', () => {
-    const reply = (place: object) => [{ ...upTo(10)[0], destination: place }];
-    expect(parseDhlEcommerceNlPoint(reply({ ...POINT, type: 'PARCEL_STATION', name: 'Pakketautomaat Example' }), NUMBER)).toMatch(/^Pakketautomaat Example\n/);
-    expect(parseDhlEcommerceNlPoint(reply({ ...POINT, name: '' }), NUMBER)).toBeNull();
-    for (const type of ['ADDRESS', 'NEIGHBOUR', 'TERMINAL', 'RETURN', 'AGREED_PLACE']) expect(parseDhlEcommerceNlPoint(reply({ ...POINT, type }), NUMBER)).toBeNull();
-    expect(() => parseDhlEcommerceNlPoint([{ barcode: 'JVGL09999999000000000001', destination: POINT }], NUMBER)).toThrow('one matching shipment');
+  it('says nothing of a postcode for a parcel the page does not hold, or not yet, unless the gateway refuses it', async () => {
+    for (const count of [2, 6, 10]) expect(await service(count, UNKNOWN).track('0000AA'), String(count)).not.toHaveProperty('dpd_postcode_verified');
+    const announced = service(2, (key) => key === NUMBER ? Response.json([ALONE]) : UNKNOWN());
+    expect(await announced.track('0000AA')).not.toHaveProperty('dpd_postcode_verified');
+    expect(announced.asked).toEqual([`${NUMBER}+0000AA`]);
+    expect(await service(10, UNKNOWN, () => new Response(MISSING, { status: 404 })).track('0000AA')).toMatchObject({ dpd_postcode_verified: false });
+  });
+
+  describe('details', () => {
+    const at = (count: number) => parseDhlEcommerceNl(upTo(count), NUMBER);
+    const read = (count: number, more: object) => parseDhlEcommerceNlDetails([{ ...OPENED, ...more }], NUMBER, at(count));
+
+    it('reads the point of the parcel asked for, a locker included, and never an address without a name', () => {
+      const point = (more: object, count = 10) => read(count, { lastKnownDestination: { ...POINT, ...more } }).pickup_point;
+      expect(point({ type: 'PARCEL_STATION', name: 'Pakketautomaat Example' })).toMatch(/^Pakketautomaat Example\n/);
+      expect(point({ name: '' })).toBeUndefined();
+      for (const type of ['ADDRESS', 'NEIGHBOUR', 'TERMINAL', 'RETURN', 'AGREED_PLACE']) expect(point({ type })).toBeUndefined();
+      // On its way there it doesn't wait yet.
+      expect(point({}, 6)).toBeUndefined();
+      expect(() => parseDhlEcommerceNlDetails([{ ...OPENED, barcode: 'JVGL09999999000000000001', barcodes: [] }], NUMBER, at(10))).toThrow('one matching shipment');
+    });
+
+    it('gives no hours of a point that lists days it is closed on', () => {
+      const hours = (closurePeriods: unknown) => read(10, { lastKnownDestination: { ...POINT, closurePeriods } }).pickup_hours;
+      for (const none of [undefined, null, []]) expect(hours(none)).toBeDefined();
+      for (const closed of [[{ fromDate: '2026-04-06', toDate: '2026-04-06' }], ['x'], {}, 'x']) expect(hours(closed)).toBeUndefined();
+    });
+
+    it('tells who signed for a delivered parcel, and the code while it waits', () => {
+      const view = { ...VIEW, mainProofOfDelivery: { signedBy: 'Bo Example' }, servicePointPickupCode: 'EX4MPL' };
+      expect(read(11, { view })).toMatchObject({ signed_by: 'Bo Example' });
+      expect(read(11, { view })).not.toHaveProperty('pickup_code');
+      expect(read(10, { view })).toMatchObject({ pickup_code: 'EX4MPL' });
+      expect(read(10, { view })).not.toHaveProperty('signed_by');
+      const shared = viewerText(normalizeCarrierResult({ ...at(11), ...read(11, { view }) })) + viewerText(normalizeCarrierResult({ ...at(10), ...read(10, { view }) }));
+      for (const own of ['Bo Example', 'EX4MPL']) expect(shared).not.toContain(own);
+    });
+
+    it('leaves out the parties of a return label and whatever is not filled in', () => {
+      for (const field of ['sender_name', 'receiver_name', 'receiver_address']) expect(read(4, { isReturn: true })).not.toHaveProperty(field);
+      for (const empty of [undefined, null, 0, [], {}, [null], '-']) {
+        expect(read(10, { weight: empty === 0 ? 0 : [empty], dimensions: empty, lastKnownDestination: empty, view: empty })).toEqual({});
+        expect(read(10, { weight: null, dimensions: [empty, 1, 2], lastKnownDestination: { ...POINT, address: empty, openingTimes: empty },
+          view: { shipper: empty, receiver: { name: empty === '-' ? '' : empty, address: empty }, mainProofOfDelivery: empty, servicePointPickupCode: null } }))
+          .toEqual({ pickup_point: 'Kiosk Example' });
+      }
+    });
   });
 
   it('recognizes a known parcel, an absent one, and leaves other errors inconclusive', async () => {

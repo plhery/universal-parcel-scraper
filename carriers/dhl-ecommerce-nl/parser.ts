@@ -1,10 +1,12 @@
 import { detectCarrierMatch, isValidSscc } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import type { Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { dhlEcommerceNlStatus, keepsStage, startsReturn, statusForStage } from './status.js';
 
@@ -104,23 +106,70 @@ function shipmentOf(payload: unknown, number: string): { shipment: Record<string
   return { shipment: matches[0]!, listed: payload };
 }
 
-/** The ServicePoint or parcel locker of a reply opened with the postcode: its name, then its street and its town. */
-export function parseDhlEcommerceNlPoint(payload: unknown, rawNumber: string): string | null {
-  const { shipment } = shipmentOf(payload, normalizeDhlEcommerceNlNumber(rawNumber));
-  // The page shows the last known destination before the one the parcel was sent to.
-  const place = isRecord(shipment.lastKnownDestination) ? shipment.lastKnownDestination : shipment.destination;
-  if (!isRecord(place) || !POINTS.includes(place.type)) return null;
-  const name = clean(place.name, 160);
-  if (!name) return null;
+const join = (...parts: unknown[]) => parts.map((part) => cleanScalar(part, 120)).filter(Boolean).join(' ');
+
+/** The street with its number, then the postcode and town. */
+function addressLines(raw: unknown): string[] {
+  const address = isRecord(raw) ? raw : {};
+  return [join(address.street, address.houseNumber, address.addition), join(address.postalCode, address.city)].filter(Boolean);
+}
+
+/**
+ * The point's week as the page lists it, from Monday (1): two openings for a day with a break, none for a day it doesn't name.
+ * A point that lists days it is closed on gives no hours, since its week leaves them out.
+ */
+function pointHours(place: Record<string, unknown>, readAt: Date): PickupHours | null {
+  const { closurePeriods = [] } = place;
+  if (closurePeriods !== null && !(Array.isArray(closurePeriods) && !closurePeriods.length)) return null;
+  const listed = Array.isArray(place.openingTimes) ? place.openingTimes.filter(isRecord) : [];
+  const week = [1, 2, 3, 4, 5, 6, 7].map((weekDay): DayHours | null => {
+    const openings = listed.filter((row) => row.weekDay === weekDay);
+    return openings.length ? dayHours(openings.map((row) => [row.timeFrom, row.timeTo])) : null;
+  });
   const address = isRecord(place.address) ? place.address : {};
-  const join = (...parts: unknown[]) => parts.map((part) => clean(part, 120)).filter(Boolean).join(' ');
-  return [name, join(address.street, address.houseNumber, address.addition), join(address.postalCode, address.city)].filter(Boolean).join('\n');
+  return pickupHours({ time_zone: pointTimeZone(address.countryCode, address.postalCode), read_at: readAt.toISOString(), week });
 }
 
 /** Whether the parcel waits at a pickup point, or was collected after a wait at one. */
 export function dhlEcommerceNlWaited(result: CarrierResult): boolean {
   return result.current_stage === 'ready_for_pickup'
     || (result.current_stage === 'delivered' && Boolean(result.events?.some((event) => event.stage === 'ready_for_pickup')));
+}
+
+/** The ServicePoint or parcel locker the parcel waits at or was collected from: its name, then its street and its town. */
+function pointOf(shipment: Record<string, unknown>, result: CarrierResult, readAt: Date): Pick<CarrierResult, 'pickup_point' | 'pickup_hours'> {
+  // The page shows the last known destination before the one the parcel was sent to.
+  const place = isRecord(shipment.lastKnownDestination) ? shipment.lastKnownDestination : shipment.destination;
+  const name = isRecord(place) && POINTS.includes(place.type) ? clean(place.name, 160) : '';
+  if (!isRecord(place) || !name || !dhlEcommerceNlWaited(result)) return {};
+  const hours = result.current_stage === 'ready_for_pickup' ? pointHours(place, readAt) : null;
+  return { pickup_point: [name, ...addressLines(place.address)].join('\n'), ...(hours ? { pickup_hours: hours } : {}) };
+}
+
+/** The point in the gateway's reply to a key with the delivery postcode. */
+export function parseDhlEcommerceNlPoint(payload: unknown, rawNumber: string, result: CarrierResult, readAt = new Date()): Partial<CarrierResult> {
+  return pointOf(shipmentOf(payload, normalizeDhlEcommerceNlNumber(rawNumber)).shipment, result, readAt);
+}
+
+const positive = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+/** What the tracking page shows beside the history. Names, addresses and codes are in the reply to a key with the delivery postcode alone. */
+export function parseDhlEcommerceNlDetails(payload: unknown, rawNumber: string, result: CarrierResult, readAt = new Date()): Partial<CarrierResult> {
+  const { shipment } = shipmentOf(payload, normalizeDhlEcommerceNlNumber(rawNumber));
+  const view = isRecord(shipment.view) ? shipment.view : {};
+  const sides = Array.isArray(shipment.dimensions) && shipment.dimensions.length === 3 && shipment.dimensions.every(positive) ? shipment.dimensions : null;
+  // A label printed for a return names the customer as its shipper and the shop as its receiver.
+  const [shipper, receiver] = shipment.isReturn === true ? [] : [view.shipper, view.receiver].map((party) => isRecord(party) ? party : undefined);
+  const sender = clean(shipper?.name, 200);
+  const name = clean(receiver?.name, 160);
+  const address = addressLines(receiver?.address).join('\n');
+  const proof = result.current_stage === 'delivered' && isRecord(view.mainProofOfDelivery) ? clean(view.mainProofOfDelivery.signedBy, 160) : '';
+  const code = result.current_stage === 'ready_for_pickup' ? cleanScalar(view.servicePointPickupCode, 40) : '';
+  return {
+    ...(positive(shipment.weight) ? { weight_kg: shipment.weight } : {}), ...(sides ? { dimensions_text: `${sides.join(' × ')} cm` } : {}),
+    ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(proof ? signerOrSpot(proof) : {}), ...(code ? { pickup_code: code } : {}), ...pointOf(shipment, result, readAt),
+  };
 }
 
 export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): CarrierResult {

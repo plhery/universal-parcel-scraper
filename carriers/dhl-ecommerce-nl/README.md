@@ -10,9 +10,9 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 1. `direct`: `GET api-gw.dhlparcel.nl/track-trace?key=…`, the request
    `my.dhlecommerce.nl` makes for a parcel opened without a postcode. It returns
    the shipment with an oldest-first event feed. An unknown key is a 404 with a
-   fixed sentence, which is the only answer read as a missing parcel. A parcel
-   that waits at a pickup point, or was collected there, is asked a second time
-   with the delivery postcode when there is one.
+   fixed sentence, which is the only answer read as a missing parcel. Then
+   `GET my.dhlecommerce.nl/receiver-parcel-api/track-trace`, the tracking page's
+   own request, adds what the page shows beside the history.
 
 ## Notes
 
@@ -20,14 +20,22 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
   `.be` twin with the number as `tc`, or as `pid` in
   [earlier emails](https://web.archive.org/cdx/search/cdx?url=my.dhlecommerce.nl/go-track-trace&matchType=prefix&limit=5);
   the page redirects to `/home/tracktrace/<number>`, and both links name this carrier.
-- The key is sent without a postcode for the history. The gateway then leaves
-  out the recipient, the address, the signature and the ServicePoint, so there
-  is nothing personal to discard and no place on a scan.
-- The gateway names the ServicePoint or parcel locker, with its address, only to
-  a key that ends in `+` and the delivery postcode (`lastKnownDestination`, or
-  `destination`, of type `PARCEL_SHOP` or `PARCEL_STATION`). From that reply only
-  the point is read. A wrong postcode gets the answer of an unknown key: the
-  history stands, without the point and with `dpd_postcode_verified: false`.
+- The page's request gives a parcel's weight and size for the number alone, once
+  DHL's first hub has measured it, so a parcel that is only announced is not
+  asked about without a postcode. A key that ends in `+` and the delivery postcode also
+  opens the sender, the recipient, who signed, the ServicePoint's code and the
+  ServicePoint or parcel locker (`lastKnownDestination` of type `PARCEL_SHOP` or
+  `PARCEL_STATION`) with its address and opening hours. The picture of the
+  signature is left out. A point that lists `closurePeriods` gives no hours: its week
+  doesn't tell those days.
+- With a wrong postcode the page answers `ParcelNotFoundInDatabase`, as it does for a
+  parcel it doesn't hold, which the gateway may still show. So it is asked for the number
+  alone, and only when it knows that does the result say `dpd_postcode_verified: false`.
+  Any other answer leaves the history as it is.
+- For a parcel that waited at a point, of which the page tells nothing, the gateway is asked
+  with the postcode: it names the point to such a key too, and refuses one with a wrong postcode.
+- A return label names the customer as its shipper and the shop as its receiver,
+  so neither is read from one.
 - DHL's links can hold the postcode, as `pc` in `go-track-trace` and after the
   number in `/home/tracktrace/`. A pasted link gives it.
 - Events carry a status code and a category, no text. The wording is the
@@ -90,7 +98,8 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 ## Limitations
 
 - Scans have no location.
-- Without the delivery postcode, no request or page of DHL's names the pickup point.
+- Without the delivery postcode, no request or page of DHL's names the pickup point,
+  the sender or the recipient.
 - A DHL `3S` barcode with a four-letter customer code is detected as PostNL,
   except those of [B2C Europe](../maersk-ecommerce/README.md), `3SABCM` and
   nine digits; the adapter reads the others when the carrier is named. A few PostNL barcodes have

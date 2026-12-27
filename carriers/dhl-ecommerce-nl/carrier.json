@@ -51,7 +51,14 @@
     "history",
     "eta",
     "delivered_at",
-    "pickup_point"
+    "pickup_point",
+    "pickup_code",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "signed_by",
+    "weight",
+    "dimensions"
   ],
   "portal": {
     "url": "https://my.dhlecommerce.nl/home/tracktrace/{trackingNumber}",
@@ -65,9 +72,15 @@
       "eta",
       "eta_window",
       "delivered_at",
+      "recipient_name",
       "recipient_address",
+      "sender_name",
+      "signatory",
       "signature",
-      "pickup_point"
+      "pickup_point",
+      "pickup_code",
+      "weight",
+      "dimensions"
     ],
     "scraped": [
       "status",
@@ -75,13 +88,19 @@
       "eta",
       "eta_window",
       "delivered_at",
-      "pickup_point"
-    ],
-    "discarded": [],
-    "unavailable": [
+      "recipient_name",
       "recipient_address",
+      "sender_name",
+      "signatory",
+      "pickup_point",
+      "pickup_code",
+      "weight",
+      "dimensions"
+    ],
+    "discarded": [
       "signature"
-    ]
+    ],
+    "unavailable": []
   },
   "links": [
     {
