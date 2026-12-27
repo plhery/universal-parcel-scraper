@@ -29,7 +29,8 @@
   },
   "capabilities": [
     "history",
-    "delivered_at"
+    "delivered_at",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://tracktrace.dpd.com.pl/EN/parcelDetails?typ=1&p1={trackingNumber}",
@@ -59,7 +60,8 @@
       "pickup_point",
       "pickup_point_address",
       "parcel_count",
-      "delivery_note"
+      "delivery_note",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -69,7 +71,8 @@
       "pickup_point",
       "pickup_point_address",
       "parcel_count",
-      "delivery_note"
+      "delivery_note",
+      "opening_hours"
     ],
     "discarded": [
       "depot_code"

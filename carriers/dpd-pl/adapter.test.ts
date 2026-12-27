@@ -9,7 +9,9 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { detectCarrierMatch, isValidDpdParcelNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
+import type { PickupHours } from '../../core/result/pickupHours.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import type { DpdAppService } from '../dpd-de/service.js';
 import { DpdPlTracker, adapter, type DpdPlFranceLookup, type DpdPlOnwardLookup } from './adapter.js';
 import { normalizeDpdPlNumber, parseDpdPl, validateDpdPlBootstrap } from './parser.js';
 import { DPD_PL_POLISH, dpdPlScanStage, isDpdPlCollection, isDpdPlNotice } from './status.js';
@@ -65,6 +67,39 @@ describe('DPD Poland direct tracking', () => {
     // The delivery's second line names who took the parcel, and the pickup point is the one the parcel was collected from.
     expect(result).toMatchObject({ signed_by: 'JANE EXAMPLE', pickup_point: 'Example Shop\nExample Street 1, 00-000 Example Town' });
     expect(JSON.stringify(result)).not.toMatch(/PL99001/);
+  });
+
+  it('tells when the point a parcel waits at is open, by the id of the link to it', async () => {
+    const link = (id: string) => `Parcel collected by pickup point<br><a href="${id}" title="Example Street 1, 00-000 Example Town">Example Shop</a>`;
+    const waiting = (href = 'http://dpck.pl/PL99001') => history(['2026-07-02', '09:10:00', link(href), 'ZZ1/PL99001'],
+      ['2026-07-02', '08:00:00', 'Parcel dispatched to be collected by pickup point', 'ZZ1'], ['2026-07-01', '09:00:00', 'Parcel collected by courier', 'ZZ1']);
+    const hours = { time_zone: 'Europe/Warsaw', read_at: '2026-07-02T10:00:00.000Z', week: [[['06:00', '23:00']], [], null, null, null, null, []] } as PickupHours;
+    const track = (body: string, parcelShop: DpdAppService['parcelShop'], times = 1) => {
+      const fetcher = vi.fn<typeof fetch>(async (_, init) => (init?.method === 'POST' ? reply(body) : page()));
+      const tracker = new DpdPlTracker({ fetcher, shops: { parcelShop } });
+      return Array.from({ length: times }).reduce<Promise<CarrierResult>>(async (last) => { await last; return tracker.fetch(NUMBER); }, Promise.resolve({}) as Promise<never>);
+    };
+    const shop = vi.fn<DpdAppService['parcelShop']>(async () => ({ name: 'Example Shop', address: 'Example Street 1\n00000 Example Town', hours }));
+    expect(await track(waiting(), shop, 2)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Shop\nExample Street 1, 00-000 Example Town', pickup_hours: hours });
+    expect(shop.mock.calls.map(([id]) => id)).toEqual(['PL99001']);
+    // Two points of one text: the parcel waits at the newest one.
+    const moved = history(['2026-07-02', '09:10:00', link('http://dpck.pl/PL99002'), 'ZZ1/PL99002'], ['2026-07-01', '09:10:00', link('http://dpck.pl/PL99001'), 'ZZ1/PL99001'],
+      ['2026-07-01', '08:00:00', 'Parcel collected by courier', 'ZZ1']);
+    shop.mockClear();
+    expect(await track(moved, shop)).toHaveProperty('pickup_hours');
+    expect(shop.mock.calls.map(([id]) => id)).toEqual(['PL99002']);
+    // A service that fails, does not answer in time or has no hours leaves the history.
+    for (const parcelShop of [async () => { throw new TypeError('synthetic failure'); }, async () => undefined, async () => ({ name: '', address: 'Example Street 1' })]) {
+      const result = await track(waiting(), parcelShop);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Shop\nExample Street 1, 00-000 Example Town' });
+      expect(result).not.toHaveProperty('pickup_hours');
+    }
+    // A link elsewhere names no point, and a parcel collected or on its way asks nothing.
+    shop.mockClear();
+    for (const body of [waiting('http://example.test/PL99001'), html, history(['2026-07-01', '09:00:00', 'Parcel collected by courier', 'ZZ1'])]) {
+      expect(await track(body, shop)).not.toHaveProperty('pickup_hours');
+    }
+    expect(shop).not.toHaveBeenCalled();
   });
 
   it('names the packages of a parcel of several, whichever was asked, and none for a parcel of one', () => {

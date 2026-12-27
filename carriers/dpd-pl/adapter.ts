@@ -1,13 +1,16 @@
 import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, carrierErrorKind, IndeterminateError, NotFoundError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import type { PickupHours } from '../../core/result/pickupHours.js';
 import { runSteps } from '../../core/runner/index.js';
+import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { ChronopostTracker } from '../chronopost/adapter.js';
 import { DPDTracker } from '../dpd/adapter.js';
+import { sharedDpdAppService, type DpdAppService } from '../dpd-de/service.js';
 import { DPD_FRANCE_UNIT } from '../dpd-fr/adapter.js';
-import { continuedDpdPl, normalizeDpdPlNumber, parseDpdPl, PROVIDER, validateDpdPlBootstrap } from './parser.js';
+import { continuedDpdPl, dpdPlPointIds, normalizeDpdPlNumber, parseDpdPl, PROVIDER, validateDpdPlBootstrap } from './parser.js';
 import { dpdPlEnglish, isDpdPlExport, isDpdPlReturnStart } from './status.js';
 
 const ORIGIN = 'https://tracktrace.dpd.com.pl';
@@ -56,7 +59,27 @@ export class DpdPlTracker {
   constructor(private readonly options: {
     fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; group?: DpdPlGroupLookup; onward?: DpdPlOnwardLookup;
     france?: DpdPlFranceLookup;
+    /** DPD's app service, which holds the record of every country's Pickup points. */
+    shops?: Pick<DpdAppService, 'parcelShop'>;
   } = {}) {}
+
+  readonly #hours = new PointDirectory<PickupHours>(async ({ signal, timeoutMs }, id) => {
+    const shop = await this.options.shops!.parcelShop(id, { signal: signal ?? AbortSignal.timeout(timeoutMs), timeoutMs });
+    // Its session can still be opening: the point is asked again on a later check.
+    if (!shop?.hours) throw new IndeterminateError(PROVIDER, 'DPD gave no hours for the pickup point');
+    return shop.hours;
+  });
+
+  /** The hours of the Pickup point a parcel waits at, by the id the page's link to it gives. */
+  async #withHours(result: CarrierResult, ids: ReadonlyMap<string, string>, leftMs: number, signal: AbortSignal | undefined): Promise<CarrierResult> {
+    let hours: PickupHours | undefined;
+    await withPointAddress(result, { leftMs, signal }, async (point, request) => {
+      const id = this.options.shops && ids.get(point);
+      hours = id ? await this.#hours.read(request, id) : undefined;
+      return null;
+    });
+    return hours ? { ...result, pickup_hours: hours } : result;
+  }
 
   /**
    * `language` words the scans. A Polish page with a wording the map has no
@@ -94,6 +117,7 @@ export class DpdPlTracker {
           if (response.status !== 200) throw new IndeterminateError(PROVIDER, 'DPD Poland tracking is unavailable');
           return { response, html: decodeText(bytes) };
         };
+        const points = new Map<string, string>();
         const lookup = async (lang: DpdPlLanguage, asked = number) => {
           const page = await read(`${LANGUAGES[lang]}/findParcel`);
           validateDpdPlBootstrap(page.html);
@@ -101,7 +125,9 @@ export class DpdPlTracker {
             method: 'POST', body: new URLSearchParams({ q: asked, typ: '1' }),
             headers: { Cookie: sessionCookie(page.response), 'X-Requested-With': 'XMLHttpRequest' },
           });
-          return parseDpdPl(reply.html, asked);
+          const parsed = parseDpdPl(reply.html, asked);
+          for (const [point, id] of dpdPlPointIds(reply.html)) points.set(point, id);
+          return parsed;
         };
         const inLanguage = async (asked?: string) => {
           const first = await lookup(language, asked);
@@ -130,7 +156,9 @@ export class DpdPlTracker {
         }
         const events = result.events ?? [];
         const current = [...followed].at(-1)!;
-        if (!PARCEL.test(current) || !events.some(event => isDpdPlExport(event.description ?? ''))) return result;
+        if (!PARCEL.test(current) || !events.some(event => isDpdPlExport(event.description ?? ''))) {
+          return this.#withHours(result, points, deadline - performance.now(), context.signal);
+        }
         const left = () => Math.floor(deadline - performance.now() - ONWARD_RESERVE_MS);
         // DPD Poland's page can end at the export scan while Chronopost goes on
         // with a parcel it delivers in France under the same fourteen digits.
@@ -172,6 +200,7 @@ export const adapter: AdapterFactory = environment => {
     group: (waybill, context) => group.guest(waybill, context),
     onward: (number, context) => chronopost.fetch(number, context),
     france: (number, context) => group.deliversIn(number, DPD_FRANCE_UNIT, context),
+    shops: sharedDpdAppService(environment),
   });
   // Recognition reads DPD Poland's tracker alone.
   const own = new DpdPlTracker(options);

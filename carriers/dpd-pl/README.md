@@ -100,7 +100,9 @@ new number's page can't be read, the history is marked `history_truncated`.
 - A description is the scan's first line. The line under a delivery names who
   took the parcel (`signed_by`), and the scan that puts a parcel at a pickup
   point links to the point, whose name and address give `pickup_point` for as
-  long as the parcel waits there and once it is collected. Some intakes have
+  long as the parcel waits there and once it is collected. The link holds DPD's id
+  of the point (`dpck.pl/PL…`), by which the app service of
+  [DPD Germany](../dpd-de/README.md) gives `pickup_hours` while the parcel waits. Some intakes have
   no link and no depot: nothing on the page then tells which point it is. Other
   lines, such as a return's number, are not kept. A row without wording, or
   whose first line reads as an email or markup, is left out.

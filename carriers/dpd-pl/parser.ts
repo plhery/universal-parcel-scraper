@@ -92,6 +92,18 @@ function described(html: string): Described {
   };
 }
 
+/** The Pickup points the page links to: DPD's id of each, by the point as `pickup_point` has it, the newest row's for two of one text. */
+export function dpdPlPointIds(html: string): Map<string, string> {
+  const $ = load(html);
+  const ids = new Map<string, string>();
+  for (const cell of $('table.table-track tbody > tr > td:nth-child(3)').toArray()) {
+    const { point } = described($(cell).html() ?? '');
+    const id = /^https?:\/\/dpck\.pl\/(PL\d{5})$/.exec($(cell).find('a[title]').first().attr('href') ?? '')?.[1];
+    if (point && id && !ids.has(point)) ids.set(point, id);
+  }
+  return ids;
+}
+
 /** Every package of a parcel of several, as the page's own list names them, this one among them. */
 function shipmentOf(parcel: string, packages: string[], number: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
   const numbered = [parcel, ...packages].every(value => /^\d{13}[A-Z\d]$/.test(value));
