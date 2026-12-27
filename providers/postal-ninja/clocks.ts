@@ -86,6 +86,26 @@ const BERLIN_UTC_COPIES = 'DHL Germany';
 const BERLIN = 'Europe/Berlin';
 
 /**
+ * The postal union's record of a scan, which Postal Ninja copies under the post that made it ("Correios do Brasil",
+ * "China Post") and again under "Global Track & Trace": the union's own name of the event, at an office it names by
+ * its code ("BRSAOD"). The union's feed states every office's wall clock at Central European time's offset
+ * (providers/upu/README.md), and Postal Ninja gives that instant's UTC digits, as in DHL Germany's copies: an arrival at
+ * 14:20 in São Paulo comes at 13:20 in winter, an hour before Correios' own scan of it.
+ */
+const UNION_EVENT = new RegExp(`^(?:${[
+  'posting/collection', '(?:arrival at|departure from) (?:outward|transit|inward) office of exchange', 'item held at (?:outward|inward) office of exchange',
+  'item (?:presented to|held by|returned from) (?:export|import) customs(?:/security)?', '(?:export|import) terminated',
+  'item (?:into|out of) sorting centre', 'arrival at delivery office', 'item out for physical delivery', 'final delivery',
+].join('|')})[.!]?$`, 'i');
+const UNION_OFFICE = /^[A-Z]{2}[A-Z0-9]{3,8}$/;
+/** Brazil's offices of exchange in São Paulo, Rio de Janeiro and Curitiba keep Brasília's clock; the country keeps several. */
+const BRASILIA_OFFICE = /^BR(?:SAO|RIO|CWB)[A-Z0-9]$/;
+const BRASILIA = 'America/Sao_Paulo';
+
+/** Whether a scan is a copy of the postal union's record, by its event's name and its office's code. */
+const unionRecord = (location: string, description: string): boolean => UNION_OFFICE.test(location.trim()) && UNION_EVENT.test(description.trim());
+
+/**
  * Spring GDS's scans, which are PostNL's feed (carriers/spring-gds/adapter.ts). Postal Ninja gives
  * their `dt` as the feed has it: the scan's local time for most, and UTC for the label's creation
  * and the processing record without a country (`postnlRecordZone`), which name no place and keep
@@ -137,9 +157,10 @@ export function royalMailPartnerScanWall(service: string, dt: string, leftFor: s
   return royalMailPartnerWall(leftFor, firstOccurrence(DateTime.fromISO(dt, { zone: ROYAL_MAIL_SHOWN })));
 }
 
-/** The zone of the office a scan of DHL Germany's copies names by UPU code. */
-function berlinCopyZone(service: string, location: string): string | null {
-  return service === BERLIN_UTC_COPIES ? postalOfficeZone(location) : null;
+/** The zone of the office that a scan of DHL Germany's copies, or a copy of the postal union's record, names by UPU code. */
+function berlinCopyZone(service: string, location: string, description: string): string | null {
+  if (service !== BERLIN_UTC_COPIES && !unionRecord(location, description)) return null;
+  return postalOfficeZone(location) ?? (BRASILIA_OFFICE.test(location) ? BRASILIA : null);
 }
 
 /** Whether a scan of Spring GDS's feed through Postal Ninja is one the feed dates in UTC. */
@@ -158,13 +179,15 @@ const feedCopy = (service: string, carrier: string | null) => service === SPRING
 
 /**
  * A scan's `dt` as its service's wall clock: without the UTC suffix Postal
- * Ninja writes on some, DHL Germany's to the minute back on Berlin's clock; the `dt` itself
+ * Ninja writes on some, DHL Germany's and the postal union's to the minute back on Berlin's clock; the `dt` itself
  * otherwise. A scan of Spring GDS's feed that the feed dates in UTC is its UTC
  * instant instead.
  */
 export function wallClock(service: string, dt: string, location = '', description = '', carrier: string | null = null): string {
-  if (service === BERLIN_UTC_COPIES && TO_THE_MINUTE.test(dt)) {
-    const written = DateTime.fromISO(dt, { zone: 'UTC' });
+  const union = unionRecord(location, description);
+  const digits = union ? dt.replace(UTC_SUFFIX, '') : dt;
+  if ((union || service === BERLIN_UTC_COPIES) && TO_THE_MINUTE.test(digits)) {
+    const written = DateTime.fromISO(digits, { zone: 'UTC' });
     if (written.isValid) return written.setZone(BERLIN).toFormat("yyyy-MM-dd'T'HH:mm:ss");
   }
   if (feedCopy(service, carrier) && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(dt) && feedUtcStamp(service, dt, location, description)) return `${dt}Z`;
@@ -447,7 +470,7 @@ export function destinationLeg(scan: Pick<Scan, 'service' | 'description' | 'sta
 /**
  * The established zone of a scan's wall time, from the service that reported
  * it: the destination post's clock for a scan Swiss Post relays from it, the
- * office's for DHL Germany's copies that name one, a UTC
+ * office's for DHL Germany's copies and the postal union's records that name one, a UTC
  * post's or the origin's that an S10 suffix names for its copies, its fixed
  * or network clock in any history (Beijing's for DHLink's beside GOFO's), China's for Cainiao's steps in China, the
  * facility's for USPS's scans that name its state, Eastern time for UPS's scans among them, the destination's for Cainiao's steps there when it keeps one clock, else
@@ -463,7 +486,7 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
   const { service, description, wall, location, delivered } = scan;
   const at = (zone: string | null | undefined, basis: ZoneBasis): Zoned | null => zone ? { zone, basis } : null;
   const relayed = service === 'Swiss Post' ? at(swissPostDestinationZone(description, location, journey.destination), 'destination')
-    : at(berlinCopyZone(service, location), 'carrier') ?? at(russianPostOriginZone(service, description, journey.number), 'carrier');
+    : at(berlinCopyZone(service, location, description), 'carrier') ?? at(russianPostOriginZone(service, description, journey.number), 'carrier');
   if (relayed) return relayed;
   // PostNL's copies of the destination post's arrival and customs scans, on the destination's clock as PostNL's adapter reads them.
   const copied = service === POSTNL && POSTNL_DESTINATION_SCAN.test(description.trim()) ? at(postnlDestinationZone(journey.destination), 'destination') : null;

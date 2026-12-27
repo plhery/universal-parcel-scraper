@@ -108,6 +108,12 @@ capture failure.
   are on Berlin's wall clock already: read back, they came an hour after DHL's own. Its copies of
   the postal union's records, which name the office by its UPU code (`ITMILR`), are placed on
   that office's clock in any history; a scan that names none borrows a zone like any other.
+  Postal Ninja copies the same records under other posts ("Correios do Brasil", "China Post") and
+  again under "Global Track & Trace", all at those digits: the [union's feed](../upu/README.md) states every
+  office's wall clock at Central European time's offset, and the reply has the instant in UTC. A scan
+  with the union's name of the event and an office's code is read the same way under any service.
+  Brazil keeps several clocks, so an office of exchange in São Paulo, Rio de Janeiro or Curitiba is
+  placed on Brasília's, and a post office there borrows it.
   Read on a carrier's zone they borrowed, Royal Mail's London time, the copies came hours early
   and showed beside Royal Mail's own, and DHL's scans in Germany an hour early on Berlin's.
   On an item bound for Australia or the United States, Royal Mail's scans after the one leaving

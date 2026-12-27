@@ -303,6 +303,32 @@ describe('Postal Ninja result parsing', () => {
       german, 'Europe/Berlin'))).toEqual(['2026-11-05T09:40:21.000Z']);
   });
 
+  it('reads its copies of the postal union\'s records as the office\'s wall clock read on Berlin\'s and written in UTC, under any post', () => {
+    const item = 'RR123456785BR';
+    // Each record comes under the post and under the union's own feed, at the same digits.
+    const twice = (scan: { dt: string; dsc: string; loc: string }, ds = 'Correios do Brasil') => [{ ds, ...scan }, { ds: 'Global Track & Trace', ...scan }];
+    const reply = postal(item, 'GB', [
+      ...twice({ dt: '2026-11-03T10:21:00', dsc: 'Posting/Collection', loc: 'BRRJ000' }),
+      ...twice({ dt: '2026-11-05T13:20:00', dsc: 'Arrival at outward office of exchange', loc: 'BRSAOD' }),
+      ...twice({ dt: '2026-11-06T08:41:00', dsc: 'Departure from outward office of exchange', loc: 'BRSAOD' }),
+    ]);
+    // São Paulo's 14:20 and 09:41, whichever carrier's zone routing passes; the post office's code names no single clock.
+    for (const zone of ['America/Sao_Paulo', 'Europe/London', null]) {
+      const parsed = parsePostalNinjaResponse(reply, item, zone, 'correios-br');
+      expect(times(parsed)).toEqual(['2026-11-06T12:41:00.000Z', '2026-11-05T17:20:00.000Z', '2026-11-03T14:21:00.000Z']);
+      expect(parsed.reported_carriers).toEqual(['Correios do Brasil', 'Global Track & Trace']);
+      expect(parsed.discovered_carrier).toBe('correios-br');
+    }
+    // An office in China is on China's clock, two hours of summer time apart from UTC's digits; a UTC suffix changes nothing.
+    const one = (scan: Record<string, string>) => times(parsePostalNinjaResponse(postal(item, 'GB', [{ ds: 'China Post', ...scan }]), item, 'Europe/London'));
+    const arrival = { dsc: 'Arrival at inward office of exchange', loc: 'CNBJSA' };
+    expect(one({ dt: '2026-07-06T07:15:00', ...arrival })).toEqual(['2026-07-06T01:15:00.000Z']);
+    expect(one({ dt: '2026-07-06T07:15:00Z', ...arrival })).toEqual(['2026-07-06T01:15:00.000Z']);
+    // Without the office's code, or in the post's own words, the scan is not the union's record.
+    expect(one({ dt: '2026-07-06T07:15:00', ...arrival, loc: '' })).toEqual(['2026-07-06T06:15:00.000Z']);
+    expect(one({ dt: '2026-07-06T07:15:00', dsc: 'Example wording', loc: 'CNBJSA' })).toEqual(['2026-07-06T06:15:00.000Z']);
+  });
+
   it('gives Royal Mail\'s Australian and American scans, after it leaves the UK, the wall clock under Royal Mail\'s label', () => {
     // Australia Post's arrival at customs at 10:04 Sydney summer time, labelled +09:30 by Royal Mail, came at 00:34 UK time.
     const item = 'RR123456785GB';

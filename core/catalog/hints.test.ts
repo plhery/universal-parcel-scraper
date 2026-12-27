@@ -449,7 +449,7 @@ describe('carrier names reported by universal providers', () => {
     expect(isKnownCarrierName(name)).toBe(false);
   });
 
-  it.each(['UPU', 'upu', 'Universal Postal Union'])('takes %s for the postal union\'s feed, not for a carrier', (name) => {
+  it.each(['UPU', 'upu', 'Universal Postal Union', 'Global Track & Trace', 'Global Track and Trace'])('takes %s for the postal union\'s feed, not for a carrier', (name) => {
     expect(isCarrierFeedName(name)).toBe(true);
     expect(carrierIdFromName(name)).toBeUndefined();
     expect(isKnownCarrierName(name)).toBe(false);

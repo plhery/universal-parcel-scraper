@@ -60,7 +60,7 @@ export const CARRIER_NAME_ALIASES: Readonly<Record<string, string>> = Object.fre
   cameronpostalservicescampost: 'campost', servicopostalmexicano: 'correos-de-mexico',
 });
 // The postal union's shared feed, which aggregators list among a parcel's carriers.
-const FEED_NAMES = ['upu', 'universalpostalunion'];
+const FEED_NAMES = ['upu', 'universalpostalunion', 'globaltracktrace', 'globaltrackandtrace'];
 // Each catalog name's key and the carriers it names, built once, when a name is
 // first read: providers name a carrier on every scan they relay, and a page that
 // reads no name skips the work.
@@ -266,7 +266,7 @@ export function isAmbiguousBrandName(name: string): boolean {
 
 /**
  * Whether a reported name is the postal union's shared feed ("UPU", "Universal
- * Postal Union"). The feed relays every postal operator's scans and names no
+ * Postal Union", "Global Track & Trace"). The feed relays every postal operator's scans and names no
  * carrier: it has no catalog id and is not a known carrier name, so a reply
  * that names only the feed says nothing about whose parcel it is.
  */
