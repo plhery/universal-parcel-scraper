@@ -56,7 +56,8 @@
     "pickup_deadline",
     "pickup_point",
     "courier_name",
-    "delivery_note"
+    "delivery_note",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.evri.com/track/parcel/{trackingNumber}/details",
@@ -73,7 +74,8 @@
       "pickup_point",
       "pickup_deadline",
       "driver_name",
-      "delivery_place"
+      "delivery_place",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -88,7 +90,8 @@
       "pickup_deadline",
       "recipient_details",
       "driver_name",
-      "delivery_place"
+      "delivery_place",
+      "opening_hours"
     ],
     "discarded": [
       "proof_of_delivery",

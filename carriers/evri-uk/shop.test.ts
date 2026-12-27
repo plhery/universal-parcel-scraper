@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { activeRequirements } from '../../core/catalog/index.js';
 import { EvriUkTracker } from './adapter.js';
 import { EVRI_UK_MOBILE_API } from './mobile.js';
-import { EVRI_UK_SHOPS, evriUkPoint, evriUkPostcode } from './shop.js';
+import { EVRI_UK_SHOPS, evriUkHours, evriUkPoint, evriUkPostcode } from './shop.js';
 
 // Every identifier, name and address here is invented; the replies have the shape of Evri's own.
 const POSTCODE = 'ZZ99ZZ';
@@ -50,9 +50,9 @@ describe('the ParcelShop or locker where an Evri UK parcel waits', () => {
     expect(without).toMatchObject({ current_stage: 'ready_for_pickup' });
     expect(without).not.toHaveProperty('pickup_point');
     expect(asked).toEqual([]);
-    // The history stays the one anyone reads: only the point is added.
-    expect(await read('zz9 9zz')).toEqual({ ...without, pickup_point: POINT });
-    expect(await read(POSTCODE)).toEqual({ ...without, pickup_point: POINT });
+    // The history stays the one anyone reads: only the point and its hours are added.
+    expect(await read('zz9 9zz')).toEqual({ ...without, pickup_hours: expect.any(Object), pickup_point: POINT });
+    expect(await read(POSTCODE)).toEqual({ ...without, pickup_hours: expect.any(Object), pickup_point: POINT });
     expect(asked).toEqual([POSTCODE, 'shop']);
   });
 
@@ -109,7 +109,46 @@ describe('the ParcelShop or locker where an Evri UK parcel waits', () => {
     expect(asked).toEqual([POSTCODE]);
   });
 
-  it('gives no phone, hours or point without an address', () => {
+  it('tells when the shop is open, from either reply and again from memory', async () => {
+    const day = [['09:00', '17:30']];
+    const hours = { time_zone: 'Europe/London', read_at: expect.any(String), week: [day, null, null, null, null, null, null] };
+    for (const own of [{ parcelShopId: 'S00000' }, { diversions: { current: { type: 'PARCELSHOP', parcelShop: SHOP } } }]) {
+      const { read } = parcel({ own });
+      for (let time = 0; time < 2; time += 1) await expect(read(POSTCODE)).resolves.toMatchObject({ pickup_point: POINT, pickup_hours: hours });
+      expect(await read()).not.toHaveProperty('pickup_hours');
+    }
+    // The shop's latest reply counts, one without hours too.
+    const { read } = parcel({ own: { parcelShopId: 'S00000' }, shop: () => Response.json({ ...SHOP, businessHours: [] }) });
+    expect(await read(POSTCODE)).toMatchObject({ pickup_point: POINT });
+    expect(await read(POSTCODE)).not.toHaveProperty('pickup_hours');
+  });
+
+  it('tells no hours of a shop and a locker with one name and address', async () => {
+    const address = { ...SHOP.address, line1: '2 Synthetic Road' };
+    const at = (more: object) => parcel({ own: { parcelShopId: 'S00001' }, shop: () => Response.json({ ...SHOP, address, parcelShopId: 'S00001', ...more }) });
+    const first = at({});
+    for (let time = 0; time < 2; time += 1) expect(await first.read(POSTCODE)).toHaveProperty('pickup_hours');
+    expect(await at({}).read(POSTCODE)).toHaveProperty('pickup_hours');
+    const locker = parcel({ rail: '4_LOCKER', own: { parcelShopId: 'S00002' }, shop: () => Response.json({ ...SHOP, address, parcelShopId: 'S00002',
+      businessHours: [{ dayOfWeek: 'Mon', openTime: '00:00', closeTime: '23:59' }] }) });
+    expect(await locker.read(POSTCODE)).toMatchObject({ pickup_point: 'Synthetic Shop\n2 Synthetic Road, Synthetic Town, ZZ1 1ZZ' });
+    for (const { read } of [locker, first, at({})]) expect(await read(POSTCODE)).not.toHaveProperty('pickup_hours');
+    // A shop named whole without its id could be either of two.
+    const whole = parcel({ own: { diversions: { current: { type: 'PARCELSHOP', parcelShop: { ...SHOP, parcelShopId: undefined, address: { ...SHOP.address, line1: '3 Synthetic Road' } } } } } });
+    const answer = await whole.read(POSTCODE);
+    expect(answer).toMatchObject({ pickup_point: 'Synthetic Shop\n3 Synthetic Road, Synthetic Town, ZZ1 1ZZ' });
+    expect(answer).not.toHaveProperty('pickup_hours');
+  });
+
+  it('reads a break, a night and a whole day, and leaves out what it cannot read', () => {
+    const open = (dayOfWeek: string, openTime: unknown, closeTime: unknown) => ({ dayOfWeek, openTime, closeTime });
+    expect(evriUkHours({ businessHours: [open('Mon', '14:00', '18:00'), open('Mon', '09:00', '12:30'), open('Tue', '05:00', '00:00'), open('Wed', '00:00', '23:59'),
+      open('Thu', '18:00', '09:00'), open('Fri', null, null), open('Someday', '09:00', '17:00'), null] })?.week)
+      .toEqual([[['09:00', '12:30'], ['14:00', '18:00']], [['05:00', '24:00']], [['00:00', '24:00']], null, null, null, null]);
+    for (const businessHours of [undefined, [], 'PRIVATE', [open('Sun', '00:00', '00:00')]]) expect(evriUkHours({ businessHours })).toBeNull();
+  });
+
+  it('gives no phone, and no point without an address', () => {
     expect(evriUkPoint(SHOP)).toBe(POINT);
     expect(evriUkPoint({ description: 'Synthetic Shop', address: null })).toBe('');
     expect(['sw1a 1aa', 'M1 1AE', 'EC1R4SQ', '10115', null].map(evriUkPostcode)).toEqual(['SW1A1AA', 'M11AE', 'EC1R4SQ', null, null]);

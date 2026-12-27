@@ -9,7 +9,7 @@ import { withLocalBrowser } from '../../core/transport/localBrowser.js';
 import { requestEvriUkInPage } from './browser.js';
 import { EVRI_UK_UNCONFIRMED, EVRI_UK_UNKNOWN, readEvriUkMobile, recognizeEvriUkMobile } from './mobile.js';
 import { normalizeEvriUkNumber, parseEvriUk } from './parser.js';
-import { evriUkPostcode, readEvriUkShop } from './shop.js';
+import { evriUkPostcode, readEvriUkShop, withEvriUkHours } from './shop.js';
 
 /** The history service answered about the parcel: the page asks the same service, so its answer would not differ. */
 const answered = (error: unknown) => error instanceof CarrierError && (error.reason === EVRI_UK_UNCONFIRMED || error.reason === EVRI_UK_UNKNOWN);
@@ -24,7 +24,7 @@ export class EvriUkTracker {
     executablePath?: string | null; recorder?: StepRecorder; fetcher?: typeof fetch; userAgent?: string; trawl?: TrawlClient | null;
   } = {}) {}
 
-  /** The parcel's history, with the shop or locker where it waits when `postcode` is its delivery postcode. */
+  /** The parcel's history, with the shop or locker where it waits and its hours when `postcode` is its delivery postcode. */
   fetch(raw: string, context: TrackingContext = {}, postcode?: string | null) {
     const number = normalizeEvriUkNumber(raw);
     const budgetMs = context.budgetMs ?? 45_000;
@@ -96,7 +96,7 @@ export class EvriUkTracker {
     }]).then(result => (parcel.urn ? shops.add(result, {
       number, postcode: evriUkPostcode(postcode), remainingMs: budgetMs - (performance.now() - started), signal: context.signal,
     }, (delivery, timeoutMs) => readEvriUkShop(parcel.urn!, delivery, { fetcher: this.options.fetcher, userAgent: this.options.userAgent,
-      signal: context.signal ?? new AbortController().signal, timeoutMs })) : result));
+      signal: context.signal ?? new AbortController().signal, timeoutMs })).then(withEvriUkHours) : result));
   }
 }
 

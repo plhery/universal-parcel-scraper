@@ -119,7 +119,9 @@ caller's deadline and cancellation signal.
   the recipient's and not the shop's, gets the parcel's own, `FULL`, with the
   shop's id, or the whole shop for a parcel moved there on its way.
 - The finder, `GET api.hermesworld.co.uk/enterprise-parcelshop-api/v1/parcelshop/{id}`,
-  takes the same guest key and gives the shop's name and address. It answers 204
+  takes the same guest key and gives the shop's name, address and hours
+  (`pickup_hours`). A day its `businessHours` leave out is unknown, not closed. A shop and a locker with one
+  name and address show none. It answers 204
   for a shop it no longer lists, and the parcel's name for it (`parcelShopName`)
   stands in.
 - `PostcodePoints` keeps the point and the refused postcodes in memory, so that

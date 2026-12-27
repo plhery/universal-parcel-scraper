@@ -1,13 +1,11 @@
 {
   "address.countryCode": "The shop's country. Evri delivers in the United Kingdom, and the address is read.",
-  "businessHours[].*": "The shop's opening hours, for which a result has no field.",
   "locationType": "Evri's kind of point, a shop or a locker, which the point's name tells.",
   "nodeType": "Evri's code for the kind of point.",
   "phoneNumber": "The shop's telephone, for which a result has no field.",
   "errors[].message": "The text of an error reply. The error's kind and the HTTP status decide.",
   "errors[].status": "The HTTP status again.",
   "results[].diversions.current.parcelShop.address.countryCode": "The shop's country. Evri delivers in the United Kingdom, and the address is read.",
-  "results[].diversions.current.parcelShop.businessHours[].*": "The shop's opening hours, for which a result has no field.",
   "results[].diversions.current.parcelShop.locationType": "Evri's kind of point, a shop or a locker, which the point's name tells.",
   "results[].diversions.current.parcelShop.nodeType": "Evri's code for the kind of point.",
   "results[].diversions.current.parcelShop.parcelShopId": "The shop's id in Evri's finder, not asked for: the shop is here whole.",

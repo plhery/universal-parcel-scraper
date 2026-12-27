@@ -3,6 +3,8 @@
  * delivery postcode names it, by its id in Evri's ParcelShop service or, for a parcel moved there on its way, whole.
  */
 import { CarrierError, SchemaError } from '../../core/errors/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, type PickupHours } from '../../core/result/pickupHours.js';
 import type { PointAnswer } from '../../core/runner/postcodePoint.js';
 import { cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -27,6 +29,43 @@ export function evriUkPoint(shop: Record<string, unknown>): string {
   return lines.length ? [cleanScalar(shop.description, 120), lines.join(', ')].filter(Boolean).join('\n') : '';
 }
 
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** The shops whose hours are remembered. */
+const MAX_SHOPS = 500;
+/** Each shop's hours by the text of its point, which `PostcodePoints` keeps for as long and gives again without a request. */
+const shopHours = new Map<string, { id: string; hours: PickupHours | null }>();
+
+/** When a shop is open: an entry for each day it opens. A day left out, a Sunday most often, isn't said to be closed. */
+export function evriUkHours(shop: Record<string, unknown>, readAt = new Date()): PickupHours | null {
+  const entries: unknown[] = Array.isArray(shop.businessHours) ? shop.businessHours : [];
+  const week = WEEKDAYS.map(day => {
+    const own = entries.filter((entry): entry is Record<string, unknown> => isRecord(entry) && entry.dayOfWeek === day);
+    return own.length ? dayHours(own.map(({ openTime, closeTime }) => [openTime, closeTime] as const)) : null;
+  });
+  return pickupHours({ time_zone: 'Europe/London', read_at: readAt.toISOString(), week });
+}
+
+/** The point of a shop, whose hours are remembered beside it, unless it has no id or another shop, or its locker, has the same name and address. */
+function pointOf(shop: Record<string, unknown>): string {
+  const point = evriUkPoint(shop);
+  const id = cleanScalar(shop.parcelShopId, 32);
+  const known = shopHours.get(point);
+  const alone = Boolean(id) && (!known || known.id === id);
+  shopHours.delete(point);
+  if (point) shopHours.set(point, { id: alone ? id : '', hours: alone ? evriUkHours(shop) : null });
+  for (const oldest of shopHours.keys()) {
+    if (shopHours.size <= MAX_SHOPS) break;
+    shopHours.delete(oldest);
+  }
+  return point;
+}
+
+/** The result with the hours of the shop its parcel waits at. */
+export function withEvriUkHours(result: CarrierResult): CarrierResult {
+  const hours = result.current_stage === 'ready_for_pickup' && result.pickup_point ? shopHours.get(result.pickup_point)?.hours : undefined;
+  return hours ? { ...result, pickup_hours: hours } : result;
+}
+
 /** A shop as the parcel's reply calls it, for one the finder no longer lists: `TESCO - S10 1BP`, `EXPRESS SHOP BH10 7AS`. */
 function shopName(raw: unknown): string {
   return cleanScalar(raw, 160).replace(/(?:\s+-)?\s+([A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2})$/, '\n$1');
@@ -44,7 +83,7 @@ export async function readEvriUkShop(urn: string, postcode: string, options: Mob
   if (parcel.discriminator === 'REDACTED') return { refused: true };
   if (parcel.discriminator !== 'FULL') throw new SchemaError('Evri UK', 'Evri UK returned an unknown kind of parcel');
   const diversion = isRecord(parcel.diversions) && isRecord(parcel.diversions.current) ? parcel.diversions.current : {};
-  const point = isRecord(diversion.parcelShop) ? evriUkPoint(diversion.parcelShop) : '';
+  const point = isRecord(diversion.parcelShop) ? pointOf(diversion.parcelShop) : '';
   if (point) return { point };
   const id = cleanScalar(parcel.parcelShopId, 32);
   if (!/^[A-Z0-9]+$/i.test(id)) return { restMs: NO_SHOP_REST_MS };
@@ -52,7 +91,7 @@ export async function readEvriUkShop(urn: string, postcode: string, options: Mob
   try {
     const { payload: shop } = await requestEvriUk(new URL(`${EVRI_UK_SHOPS}${id}`), options, deadline);
     if (!isRecord(shop) || shop.parcelShopId !== id) throw new SchemaError('Evri UK', 'Evri UK did not return the requested ParcelShop');
-    named = evriUkPoint(shop);
+    named = pointOf(shop);
   } catch (error) {
     // The finder answers 204 for a shop it does not list.
     if (!(error instanceof CarrierError) || error.status !== 204) throw error;
