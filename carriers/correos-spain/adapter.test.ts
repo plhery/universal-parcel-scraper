@@ -541,7 +541,7 @@ describe('Correos Spain response parsing', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'pickup_point', 'weight', 'dimensions', 'delivered_at', 'receiver_name']);
+    expect(CAPABILITIES).toEqual(['history', 'pickup_point', 'weight', 'dimensions', 'delivered_at', 'receiver_name', 'opening_hours']);
     const delivered = parseCorreosSpainTrackingResponse([envelope()], TRACKING_NUMBER);
     expect(delivered.events?.length).toBeGreaterThan(0);
     expect(delivered.receiver_name).toBe('Example Customer');
@@ -578,13 +578,43 @@ describe('Correos Spain pickup office address', () => {
     const result = await held.result;
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup',
       pickup_point: 'OFICINA EXAMPLE CENTRAL\nPlaza Ejemplo, 2\n00001 Villaejemplo' });
-    expect(JSON.stringify(result)).not.toMatch(/000000004|example\.invalid|08:30|40\.42|VECINA|Avenida/);
+    expect(JSON.stringify(result)).not.toMatch(/000000004|example\.invalid|40\.42|VECINA|Avenida/);
     const url = new URL(String(locatorCalls(held.fetcher)[0]![0]));
     expect(Object.fromEntries(url.searchParams)).toEqual({ text: 'OFICINA EXAMPLE CENTRAL', searchType: 'otros',
       specialSearch: 'true', sendDelivery: 'OFI', distance: '10000' });
     const delivered = lookup([envelope()]);
     expect((await delivered.result).pickup_point).toBeUndefined();
     expect(delivered.fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('tells when the office is open, on the clock of its islands, and reads it again after a day', async () => {
+    const offices = (timetables: unknown, postalCode = '00001') => () => {
+      const reply = JSON.parse(OFFICES);
+      Object.assign(reply.others.offices[1], { timetables, postalCode });
+      return Response.json(reply);
+    };
+    const hours = async (...args: Parameters<typeof offices>) => (await lookup(waiting(), offices(...args)).result).pickup_hours;
+    const day = [['08:30', '20:30']];
+    const days = (text: string) => Object.fromEntries(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((name) => [`des${name}`, text]));
+    const closed = { desSaturday: 'SIN SERVICIO', desHoliday: 'SIN SERVICIO' };
+    expect((await lookup(waiting()).result).pickup_hours).toEqual({ time_zone: 'Europe/Madrid', read_at: expect.any(String), week: [day, day, day, day, day, [['09:30', '13:00']], null] });
+    expect(await hours({ ...days('DE 08:30 A 20:30'), desTuesday: 'DE 08:30 A 14:30 Y DE 16:30 A 20:00', desFriday: 'SIN SERVICIO', ...closed }, '35001'))
+      .toMatchObject({ time_zone: 'Atlantic/Canary', week: [day, [['08:30', '14:30'], ['16:30', '20:00']], day, day, [], null, null] });
+    expect(await hours({ desMondayToFriday: 'DE 08:30 A 20:30 SIN SERVICIO SIN SERVICIO', ...closed })).toMatchObject({ week: [day, day, day, day, day, null, null] });
+    for (const timetables of [null, {}, { ...days('SIN SERVICIO'), ...closed }, days('CON CITA PREVIA'), days('DE 20:30 A 08:30')]) expect(await hours(timetables)).toBeUndefined();
+
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const held = lookup(waiting());
+      await held.result;
+      vi.setSystemTime(Date.now() + 25 * 3_600_000);
+      held.fetcher.mockImplementation(async (url) => (String(url).startsWith(LOCATOR) ? new Response('', { status: 503 }) : response(waiting())));
+      const later = await held.tracker.fetch(TRACKING_NUMBER);
+      expect(later.pickup_point).toBe('OFICINA EXAMPLE CENTRAL\nPlaza Ejemplo, 2\n00001 Villaejemplo');
+      expect(later).not.toHaveProperty('pickup_hours');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('remembers the address of an office, and asks again after a failure', async () => {

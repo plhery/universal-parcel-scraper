@@ -4,6 +4,7 @@ import { isCorreosSpainExpeditionCode } from '../../core/detection/correosSpain.
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { lastParcelOut, MAX_SHIPMENT_PARCELS } from '../../core/result/parcels.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
@@ -35,8 +36,10 @@ const EXPEDITION_ENDPOINT = 'https://api1.correos.es/digital-services/searchengi
 const OFFICE_SEARCH_ENDPOINT = 'https://api1.correos.es/digital-services/searchloc/api/v1/offices';
 /** The locator answers within a second. */
 const OFFICE_TIMEOUT_MS = 3_000;
-/** Offices whose address a tracker remembers: a waiting parcel is looked up again and again. */
+/** Offices a tracker remembers: a waiting parcel is looked up again and again. */
 const MAX_REMEMBERED_OFFICES = 500;
+/** How long an office's hours stand before the locator is asked again. */
+const OFFICE_KEPT_MS = 24 * 3_600_000;
 /** Metres around the place an office's name points to: ten kilometres reach a city's branches from its centre. */
 const OFFICE_SEARCH_RADIUS_M = 10_000;
 /** The search answers within a second too, and an item's destination does not change. */
@@ -111,21 +114,51 @@ export function parseCorreosSpainExpeditionResponse(payload: unknown, expedition
   return parcels;
 }
 
+interface Office {
+  /** Its street and town, a line each. */
+  address: string;
+  hours: PickupHours | null;
+}
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+/** A day of an office as the locator words it: `DE 08:30 A 14:30 Y DE 16:30 A 20:00`, or `SIN SERVICIO`, which is `[]`. */
+function officeDay(value: unknown): DayHours | null {
+  // The week in one line ends with a `SIN SERVICIO` for each part of the day the office does not open.
+  const text = clean(value, 120).replace(/(?: SIN SERVICIO)+$/, '');
+  if (text === 'SIN SERVICIO') return [];
+  const spans = text.split(' Y ').map((span) => /^DE (\d{1,2}:\d{2}) A (\d{1,2}:\d{2})$/.exec(span));
+  return spans.every((span) => span !== null) ? dayHours(spans.map((span) => [span[1], span[2]] as const)) : null;
+}
+
 /**
- * The street and town of the office the locator's reply lists under `codired`, a line
- * each. Its phone, email, opening hours and coordinates are not read.
+ * When an office is open. The locator gives every office `SIN SERVICIO` on Saturday, those of shopping centres
+ * included, so only a Saturday with hours is told; its `desHoliday` does not name Sunday, which is left out.
  */
-function officeAddress(payload: unknown, codired: string): string {
+function officeHours(office: Record<string, unknown>): PickupHours | null {
+  const times = isRecord(office.timetables) ? office.timetables : {};
+  const zone = pointTimeZone('ES', clean(office.postalCode, 10));
+  const week = WEEKDAYS.map((day) => officeDay(times[`des${day}`] ?? times.desMondayToFriday));
+  if (!zone || !week.some((day) => day?.length)) return null;
+  const saturday = officeDay(times.desSaturday);
+  return pickupHours({ time_zone: zone, read_at: new Date().toISOString(), week: [...week, saturday?.length ? saturday : null, null] });
+}
+
+/**
+ * The office the locator's reply lists under `codired`, with its street, town and hours. Its phone, email and
+ * coordinates are not read.
+ */
+function officeOf(payload: unknown, codired: string): Office | null {
   const others = isRecord(payload) ? payload.others : undefined;
   const offices: unknown = isRecord(others) ? others.offices : undefined;
-  if (!Array.isArray(offices)) return '';
+  if (!Array.isArray(offices)) return null;
   // The locator's officeId is the unit code: correos.es books an office's appointments with it as codired.
   const office: unknown = offices.find((candidate) => isRecord(candidate) && cleanScalar(candidate.officeId, 16) === codired);
-  if (!isRecord(office)) return '';
+  if (!isRecord(office)) return null;
   const street = clean(office.address, 120);
   const town = clean(office.cityName, 80);
-  if (!street || !town) return '';
-  return `${street}\n${[clean(office.postalCode, 10), town].filter(Boolean).join(' ')}`;
+  if (!street || !town) return null;
+  return { address: `${street}\n${[clean(office.postalCode, 10), town].filter(Boolean).join(' ')}`, hours: officeHours(office) };
 }
 
 /** The name in `firma_receptor`, or nothing for a link, an image or a bare mark. */
@@ -383,8 +416,8 @@ export class CorreosSpainTracker {
   readonly timeoutMs: number;
   readonly fetcher: typeof fetch | undefined;
   private readonly userAgent: string;
-  /** An office's address does not change. */
-  private readonly offices = new Map<string, string>();
+  /** An office's address does not change; its hours are read again after a day. */
+  private readonly offices = new Map<string, Office & { until: number }>();
   /** The country an item sent abroad was found bound for. */
   private readonly destinations = new Map<string, string>();
 
@@ -432,10 +465,11 @@ export class CorreosSpainTracker {
       const payload = parseJsonBytes(bytes, 'Correos tracking');
       const destination = await this.destination(payload, parcel, budget.signal, budget.remainingMs());
       const { result, office } = parseTracking(payload, parcel, parcel === trackingNumber ? undefined : trackingNumber, destination);
-      // The localizador names the office holding the parcel without its address, which the office locator adds.
+      // The localizador names the office holding the parcel without its address and hours, which the office locator adds.
       if (office && result.pickup_point) {
-        const address = await this.officeAddress(office, result.pickup_point, budget.signal, budget.remainingMs());
-        if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
+        const found = await this.office(office, result.pickup_point, budget.signal, budget.remainingMs());
+        if (found) result.pickup_point = `${result.pickup_point}\n${found.address}`;
+        if (found?.hours) result.pickup_hours = found.hours;
       }
       return result;
     };
@@ -482,11 +516,12 @@ export class CorreosSpainTracker {
    * The office locator places its search text and lists the offices around it, so the
    * office's own name finds it. The reply is read only for the office of that unit code.
    */
-  private async officeAddress(codired: string, name: string, signal: AbortSignal, remainingMs: number): Promise<string> {
-    const known = this.offices.get(codired);
-    if (known) return known;
+  private async office(codired: string, name: string, signal: AbortSignal, remainingMs: number): Promise<Office | null> {
+    const held = this.offices.get(codired);
+    if (held && held.until > Date.now()) return held;
+    const known = held ? { address: held.address, hours: null } : null;
     const timeoutMs = Math.floor(Math.min(OFFICE_TIMEOUT_MS, remainingMs / 2));
-    if (timeoutMs < 1) return '';
+    if (timeoutMs < 1) return known;
     try {
       // The parameters correos.es's map sends to list offices only, over a wider radius.
       const query = new URLSearchParams({ text: name, searchType: 'otros', specialSearch: 'true', sendDelivery: 'OFI',
@@ -500,15 +535,15 @@ export class CorreosSpainTracker {
         maxBytes: MAX_RESPONSE_BYTES,
         fetcher: this.fetcher,
       });
-      const address = officeAddress(parseJsonBytes(bytes, 'Correos office locator'), codired);
-      if (address) {
-        if (this.offices.size >= MAX_REMEMBERED_OFFICES) this.offices.delete(this.offices.keys().next().value!);
-        this.offices.set(codired, address);
-      }
-      return address;
+      const office = officeOf(parseJsonBytes(bytes, 'Correos office locator'), codired);
+      if (!office) return known;
+      this.offices.delete(codired);
+      if (this.offices.size >= MAX_REMEMBERED_OFFICES) this.offices.delete(this.offices.keys().next().value!);
+      this.offices.set(codired, { ...office, until: Date.now() + OFFICE_KEPT_MS });
+      return office;
     } catch {
       signal.throwIfAborted();
-      return '';
+      return known;
     }
   }
 }

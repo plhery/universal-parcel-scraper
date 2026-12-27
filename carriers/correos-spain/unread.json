@@ -27,7 +27,7 @@
   "others.offices[].provinceName": "The office's province: its postcode and town are read.",
   "others.offices[].specialServices[].*": "A service the office offers.",
   "others.offices[].statusCode": "Correos's code of the office's state.",
-  "others.offices[].timetables.*": "The office's opening hours, for which a result has no field.",
+  "others.offices[].timetables.desHoliday": "The office's hours on holidays, which name no day of the week. The other days are read.",
   "others.offices[].unitName": "The office's internal name: the one the page shows is read.",
   "others.offices[].urlOfficeId": "The link of the office's page.",
   "others.position.*": "The point the search starts at.",

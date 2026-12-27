@@ -135,8 +135,12 @@ Correos de Chile (`correos-chile`) are separate carriers.
   books an office's appointments with it as `codired`), and only the office whose `officeId`
   equals the envelope's `codired` is read: its `address`, then `postalCode` and `cityName`, on
   the lines after the name. A branch named only by its town and number is placed at the town's
-  centre, so the search covers 10 km instead of the website's 5. Phone, email, hours and
+  centre, so the search covers 10 km instead of the website's 5. Phone, email and
   coordinates are not read.
+- The same reply gives the office's `timetables`, read as `pickup_hours`: each weekday with one or two
+  spans (`DE 08:30 A 14:30 Y DE 16:30 A 20:00`), on the Canary Islands' clock for their postcodes. It
+  says `SIN SERVICIO` on Saturday for every office, those of shopping centres too, so a Saturday
+  counts only with hours, and Sunday is unknown. The hours are read again after a day.
 - Weight (`peso`, grams → kg) and dimensions (`largo`/`ancho`/`alto` → `L x W x H cm`) are
   kept: operational data users check against a merchant listing. Some international items give
   the sides in metres; when all three are below 1 they are converted to centimetres.
