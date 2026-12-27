@@ -149,6 +149,9 @@ describe('Foshan Qianhe tracking adapter', () => {
     const times = () => parseHualeiTrack(payload, NUMBER, FSQH, Date.parse('2026-05-25T00:00:00Z'))!.events!.map(({ time }) => time);
     expect(times()).toEqual(['2026-05-22T21:05:00-05:00', '2026-05-22T04:20:00-04:00', '2026-05-21T12:40:00-04:00', '2026-05-20T09:15:00-05:00',
       '2026-05-19T18:38:23+08:00']);
+    // USPS's number names the service that dates its labels four hours behind UTC wherever they are made.
+    record.business_channeltransfercode = '9200090416420000000005';
+    expect(times()[3]).toBe('2026-05-20T09:15:00-04:00');
     record.trackDetails[0].track_createdate = '2026-05-23 01:07:38';
     expect(times()).toEqual(['2026-05-22T21:05:00+08:00', '2026-05-22T04:20:00+08:00', '2026-05-21T12:40:00+08:00', '2026-05-20T09:15:00+08:00',
       '2026-05-19T18:38:23+08:00']);

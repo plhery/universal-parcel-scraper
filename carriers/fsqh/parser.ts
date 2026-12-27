@@ -3,6 +3,7 @@ import { hualeiGofoStationClock, isHualeiUsPartnerRow, writtenBeforeUsScan } fro
 import type { HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
 import { hualeiUspsWallClock } from '../gzyl/usps-rows.js';
 import { repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
+import { uspsPartnerZone } from '../usps/clock.js';
 import { fsqhEnglish, fsqhStage, isFsqhNotice } from './status.js';
 
 export const PROVIDER = 'FSQH';
@@ -66,12 +67,14 @@ const isPlatformUsCopy = (row: HualeiRow): boolean =>
 /**
  * The clock of a row copied from USPS, null for another row. The line from China copies USPS's scans with the digits of
  * the facility's own clock: read on Beijing's, they come fourteen hours before USPS's own reply gives them in Illinois
- * and Texas. A record without a row in China copies them on the platform's.
+ * and Texas. Its copies of the label keep the clock of the service that made it, where USPS's number names that
+ * service. A record without a row in China copies them on the platform's.
  */
-function uspsClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock | null {
+function uspsClock(row: HualeiRow, rows: readonly HualeiRow[], lastMile: string): 'platform' | 'wall' | HualeiZoneClock | null {
   const copy = isUspsCopy(row.content, row.location);
   if (!rows.some(inChina)) return copy ? 'platform' : null;
-  const own = hualeiUspsWallClock(row, rows, (other) => !inChina(other) && !stampedAsWritten(other)) ?? (copy ? 'wall' : null);
+  const label = uspsPartnerZone(lastMile, row.content.trim(), []);
+  const own = label ? { zone: label, basis: 'carrier' as const } : hualeiUspsWallClock(row, rows, (other) => !inChina(other) && !stampedAsWritten(other)) ?? (copy ? 'wall' : null);
   return own && rows.some(isPlatformUsCopy) ? 'platform' : own;
 }
 
@@ -120,13 +123,13 @@ const isPlatformAirportRow = ({ location }: HualeiRow, rows: readonly HualeiRow[
  * four hours. A US partner's order is on its town's clock: the line's own row of it, "Shipment information received",
  * gives the same instant to the second on Beijing's.
  */
-function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | 'wall' | HualeiZoneClock {
+function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string, lastMile: string): 'platform' | 'wall' | HualeiZoneClock {
   const { content, location } = row;
   const order = orderClock(row, rows);
   if (order) return order;
   if (stampedAsWritten(row)) return 'platform';
   if (fromUsWarehouse(rows)) return 'platform';
-  const usps = uspsClock(row, rows);
+  const usps = uspsClock(row, rows, lastMile);
   if (usps) return usps;
   if (isHualeiUsPartnerRow(content, location)) return rows.some(isPlatformUsCopy) ? 'platform' : 'wall';
   const gofo = hualeiGofoStationClock(row, rows);

@@ -47,7 +47,8 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   day, and GOFO's scans and label come thirteen to sixteen hours after their place's clock. Every row
   of that line is read so. It is known by its warehouse's rows, which name a US state by its code,
   and by having no row in China. The line from China copies USPS's scans with the digits of the
-  facility's own clock, as USPS's own reply gives them, and they are read on that. USPS's rows are known
+  facility's own clock, as USPS's own reply gives them, and they are read on that, and its label on the
+  clock of the service that made it, which USPS's number names ([clock.ts](../usps/clock.ts)). USPS's rows are known
   on any line by their places, which end with the country or a ZIP code, or by naming USPS. The tracker
   copies one scan up to three times, to the second and to the minute, with and without USPS's
   explanation after an arrow: the explanation, the ZIP code and the country are cut, and the scan

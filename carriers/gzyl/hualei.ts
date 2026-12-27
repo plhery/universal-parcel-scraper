@@ -68,10 +68,10 @@ export interface HualeiTenant {
   /**
    * How a row's clock reads where the record settles it row by row: on the
    * platform's clock, as a wall clock, as its day alone, as a wall clock on a
-   * zone the tenant knows, or under an offset, given the record's rows and its destination's code, empty when
-   * the record gives none. It takes the place of `wallClocks`.
+   * zone the tenant knows, or under an offset, given the record's rows, its destination's code and the delivery
+   * carrier's number, each empty when the record gives none. It takes the place of `wallClocks`.
    */
-  readonly clock?: (row: HualeiRow, rows: readonly HualeiRow[], destination: string) => 'platform' | 'wall' | 'day' | HualeiZoneClock | HualeiOffsetClock;
+  readonly clock?: (row: HualeiRow, rows: readonly HualeiRow[], destination: string, lastMile: string) => 'platform' | 'wall' | 'day' | HualeiZoneClock | HualeiOffsetClock;
   /**
    * Whether a row's wording repeats another's, in the same minute, place and
    * kind, with more around it: the row then counts once, as the other. Two rows
@@ -600,7 +600,7 @@ function listOrder(rows: readonly KeptRow[]): Map<KeptRow, string> {
  * and of the custom track's, as the tenant reads them, and `planned` those
  * rows as steps at the same clocks, the earliest first.
  */
-function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTenant, readAt: number, page: boolean): {
+function scans(rows: readonly HualeiRow[], destination: string, lastMile: string, tenant: HualeiTenant, readAt: number, page: boolean): {
   events: CarrierEvent[]; truncated: boolean; ahead: string[]; planned: PlannedEvent[]; signer: string;
 } {
   const seen = new Set<string>();
@@ -630,7 +630,7 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
   rows.forEach((row, index) => {
     const local = clocks[index]!;
     const placed = isoTime(local, HUALEI_ZONE)!;
-    const own = tenant.clock?.(row, rows, destination) ?? (tenant.wallClocks ? 'wall' : 'platform');
+    const own = tenant.clock?.(row, rows, destination, lastMile) ?? (tenant.wallClocks ? 'wall' : 'platform');
     const asked = own === 'platform' ? hualeiLastMileClock(row, rows) ?? own : own;
     // An offset that does not read the wall clock back leaves the row on the platform's clock.
     const stated = isOffsetClock(asked) ? offsetTime(local, asked.offset) : undefined;
@@ -806,7 +806,7 @@ interface Facts {
  * record without rows.
  */
 function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, readAt: number, page = false): CarrierResult {
-  const { events, truncated, ahead, planned, signer } = scans(rows, facts.destination, tenant, readAt, page);
+  const { events, truncated, ahead, planned, signer } = scans(rows, facts.destination, facts.partner?.number ?? facts.downstream ?? '', tenant, readAt, page);
   // DHL's copied loading of the round's vehicle, told from a trunk run's by the scan before it.
   readDhlRoundLoading(events);
   const handed = arrived(rows, facts, tenant);
