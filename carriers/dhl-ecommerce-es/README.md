@@ -69,7 +69,8 @@ the gateway behind its customer tracking page. German DHL Paket is
 - The `ServicePoint` block is the DHL ServicePoint shop, as the page's
   ServicePoint card shows it; the anonymous answer has no recipient address.
   While the parcel waits there, the pickup point is the shop's name, then its
-  street, then postcode and town (the name alone without a street or town). It
+  street, then postcode and town (the name alone without a street or town), beside its
+  opening hours: a day listed without times is closed, as on the page. The point
   stays once the recipient collects the parcel there: a pickup scan (`RS`) on a
   shipment marked `DeliveredInServicePoint`. A door delivery never gets one.
 - When CTT Express delivers the parcel, its label code is passed on as the
@@ -102,7 +103,7 @@ the gateway behind its customer tracking page. German DHL Paket is
   filed under head office and has no place.
 - An empty answer also covers purged shipments; how long history is kept is
   not known.
-- The ServicePoint's code, coordinates and opening hours, the sender's reference, the origin and the
+- The ServicePoint's code and coordinates, the sender's reference, the origin and the
   number of parcels are dropped. The parcels of a shipment of several are not asked for: the page lists
   them on a second request.
 

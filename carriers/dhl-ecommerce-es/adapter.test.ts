@@ -80,6 +80,21 @@ describe('DHL eCommerce Iberia parser', () => {
     expect(parseDhlEcommerceEs({ ...clone(), PickupDate: '01/04/2026 0:00:00' }, NUMBER)).not.toHaveProperty('pickup_deadline');
   });
 
+  it("reads the ServicePoint's week while the parcel waits there", () => {
+    const readAt = new Date('2026-03-11T13:00:00Z');
+    const hours = (point: object, more: object = {}) => normalizeCarrierResult(parseDhlEcommerceEs({ ...clone(), Status: 5,
+      Tracking: clone().Tracking.slice(1), ...more, ServicePoint: { ...clone().ServicePoint, ...point } }, NUMBER, readAt)).pickup_hours;
+    const week = [[['09:00', '14:00'], ['17:00', '20:00']], null, null, null, null, null, []];
+    expect(hours({})).toEqual({ time_zone: 'Europe/Madrid', read_at: '2026-03-11T13:00:00Z', week });
+    // The Canary Islands keep another clock, and the point's own code names its country beside a depot that doesn't.
+    expect(hours({ ZipCode: '35001' })).toMatchObject({ time_zone: 'Atlantic/Canary' });
+    expect(hours({ Code: 'PT-0000000', ZipCode: '9500-000' }, { DestinationCode: 'XX' })).toMatchObject({ time_zone: 'Atlantic/Azores' });
+    for (const Schedules of [undefined, null, 'Monday', [], [null], [{ DayOfWeek: 7 }], [{ DayOfWeek: 1, TimeRange: 9 }], [{ DayOfWeek: 1, TimeRange: 'mornings' }]]) {
+      expect(hours({ Schedules }), JSON.stringify(Schedules)).toBeUndefined();
+    }
+    expect(normalizeCarrierResult(parseDhlEcommerceEs(clone(), NUMBER, readAt))).not.toHaveProperty('pickup_hours');
+  });
+
   it("names the shipment by the number its page shows, whichever was asked, and a single parcel's barcode", () => {
     const plate = 'JJD00000000000000000001';
     const own = { shipment_number: NUMBER, piece_numbers: [plate] };

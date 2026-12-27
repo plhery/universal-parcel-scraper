@@ -1,6 +1,7 @@
 import { isCttExpressTrackingNumber } from '../../core/detection/cttExpress.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import type { Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -94,13 +95,32 @@ function servicePoint(raw: unknown): string {
   return [name, street, [clean(point.ZipCode, 16), town].filter(Boolean).join(' ')].join('\n');
 }
 
+/** The ServicePoint's week from Monday (1), a day as "09:00 - 14:00 | 17:00 - 20:00": the page calls one without times closed. */
+function servicePointHours(raw: unknown, country: string | undefined, readAt: Date): PickupHours | null {
+  if (!isRecord(raw) || !Array.isArray(raw.Schedules)) return null;
+  const listed = raw.Schedules.filter(isRecord);
+  const week = [1, 2, 3, 4, 5, 6, 7].map((weekday): DayHours | null => {
+    const rows = listed.filter((row) => row.DayOfWeek === weekday);
+    if (rows.length !== 1) return null;
+    const times = rows[0]!.TimeRange;
+    if (times === undefined || times === null || times === '') return [];
+    return typeof times === 'string' ? dayHours(times.split('|').map((range): [string, string] => {
+      const [from = '', until = '', ...more] = range.split('-').map((clock) => clock.trim());
+      return more.length ? ['', ''] : [from, until];
+    })) : null;
+  });
+  // Seven days without times are a point whose hours nobody filled in.
+  if (!week.some((day) => day?.length)) return null;
+  return pickupHours({ time_zone: pointTimeZone(country ?? /^[A-Z]{2}(?=-)/.exec(clean(raw.Code, 40))?.[0], raw.ZipCode), read_at: readAt.toISOString(), week });
+}
+
 function code(value: unknown): string | undefined {
   if (value === undefined || value === null || value === '') return undefined;
   if (typeof value !== 'string' || !/^[A-Z0-9]{1,12}$/.test(value)) throw new SchemaError(PROVIDER, 'DHL eCommerce Iberia returned an invalid scan code');
   return value;
 }
 
-export function parseDhlEcommerceEs(payload: unknown, rawNumber: string): CarrierResult {
+export function parseDhlEcommerceEs(payload: unknown, rawNumber: string, readAt = new Date()): CarrierResult {
   const number = normalizeDhlEcommerceEsNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'DHL eCommerce Iberia returned an invalid tracking response');
   // The portal echoes the number it looked up. A different one is another shipment.
@@ -169,6 +189,7 @@ export function parseDhlEcommerceEs(payload: unknown, rawNumber: string): Carrie
   const deadline = waits ? lastDayToCollect(payload.PickupDate) : null;
   const service = clean(payload.Product, 80);
   const country = countryOfDepot(payload.DestinationCode);
+  const hours = waits && point ? servicePointHours(payload.ServicePoint, country, readAt) : null;
   return {
     status: stage ? statusForStage(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -180,6 +201,7 @@ export function parseDhlEcommerceEs(payload: unknown, rawNumber: string): Carrie
     ...(service ? { service_name: service } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...(deadline ? { pickup_deadline: deadline } : {}),
     ...shipment(payload, number),
     ...(isCttExpressTrackingNumber(partner) && partner !== number
