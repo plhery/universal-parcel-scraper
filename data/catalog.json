@@ -392,6 +392,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^AETH\\d{10}(?:DDP|DY)$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
         "confidence": "low"
       },

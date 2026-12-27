@@ -56,7 +56,9 @@ in China to Peru.
 So is `DSVP`, a letter and nine digits: Cainiao's tracker followed such numbers from China to
 Israel.
 So is `AENM` and ten digits: Cainiao's tracker followed such a number through export customs in
-China. So is `ZB`, three digits, `LGG` and ten digits: Cainiao's tracker followed such numbers from
+China. So is `AETH`, ten digits and `DDP` or `DY`: Cainiao's tracker followed such numbers
+from China through import customs to the delivery round, one of them to Thailand.
+So is `ZB`, three digits, `LGG` and ten digits: Cainiao's tracker followed such numbers from
 China through import customs to delivery while 17TRACK had no history for them. So is `MGR`, two
 letters, ten digits and `YQ`, beside Meest: Cainiao's tracker followed such a waybill from its
 sorting center in China as Meest registered it for delivery in Ukraine, so the answer hands the

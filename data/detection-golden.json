@@ -104806,6 +104806,17 @@
     ]
   },
   {
+    "input": "AETH9999999980DDP",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "aliexpress"
+    ],
+    "asked": [
+      "aliexpress"
+    ]
+  },
+  {
     "input": "AF037866-6",
     "carrier": "unknown",
     "confidence": "low",

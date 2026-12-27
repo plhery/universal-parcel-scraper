@@ -251,6 +251,11 @@
       "confidence": "low"
     },
     {
+      "id": "aliexpress-aeth",
+      "pattern": "^AETH\\d{10}(?:DDP|DY)$",
+      "confidence": "low"
+    },
+    {
       "id": "aliexpress-mgr",
       "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
       "confidence": "low"
