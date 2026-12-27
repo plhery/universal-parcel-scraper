@@ -54,7 +54,8 @@ export function exitOutcome(result, expects) {
   if (result.status === 'error' && !replies.length && !(result.statusCode > 0) && result.durationMs < EARLY_MS
     && !/closed|cancel|abort/i.test(reason)) return 'unreachable';
   const turnedAway = status => status === 403 || status === 429;
-  if (replies.length ? replies.every(reply => turnedAway(reply.status)) : turnedAway(result.statusCode)) return 'refused';
+  // Amazon's robot check is a page with a 503, and comes and goes by address. A reply's own 503 is the site's outage.
+  if (replies.length ? replies.every(reply => turnedAway(reply.status)) : turnedAway(result.statusCode) || result.statusCode === 503) return 'refused';
   if (result.status !== 'success') return 'unanswered';
   return (expects ? replies.length : replies.length || result.html || result.body?.length) ? 'answered' : 'unanswered';
 }

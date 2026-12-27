@@ -51,6 +51,8 @@ test('a read\'s outcome says whether the address was turned away', () => {
   assert.equal(exitOutcome({ status: 'success', capturedResponses: [{ status: 429 }] }, true), 'refused');
   assert.equal(exitOutcome({ status: 'success', capturedResponses: [{ status: 403 }, { status: 200 }] }, true), 'answered');
   assert.equal(exitOutcome({ status: 'success', statusCode: 403, html: '<p>' }, true), 'refused');
+  assert.equal(exitOutcome({ status: 'success', statusCode: 503, html: '<p>' }, false), 'refused');
+  assert.equal(exitOutcome({ status: 'success', statusCode: 503, capturedResponses: [{ status: 503 }] }, true), 'answered');
   assert.equal(exitOutcome({ status: 'success', capturedResponses: [{ status: 404 }] }, true), 'answered');
   for (const reason of ['proxy-connection-failed', 'NS_ERROR_PROXY_CONNECTION_REFUSED', 'Example browser retrieval failed: proxy connection failed']) {
     assert.equal(exitOutcome({ status: 'error', reason }, true), 'unreachable');
