@@ -525,7 +525,7 @@ interface FedExShipment {
   statusText: string;
   statusCode: string;
   statusDetails: string;
-  /** Why the shipment is delayed and what somebody has to do about it, in FedEx's two sentences. */
+  /** Why the shipment is delayed and what somebody has to do about it, in FedEx's two sentences, the first of which it can leave without a full stop. */
   delay: string;
   /** Whether FedEx hands it over against a signature at the address only. */
   signature: boolean;
@@ -812,7 +812,7 @@ export function parseFedExTrackingResponse(payload: unknown, trackingNumber: str
     statusText: keyStatus,
     statusCode: keyStatusCD,
     statusDetails,
-    delay: [shipment.exceptionReason, shipment.exceptionAction].map((part) => clean(part, 300)).filter(Boolean).join(' '),
+    delay: [shipment.exceptionReason, shipment.exceptionAction].map((part) => clean(part, 300)).filter(Boolean).join('. ').replace(/([.!?])\. /g, '$1 '),
     signature: signedForAtTheAddress(shipment.specialHandlingServicesList),
     estimate: pageEstimate(shipment),
     deliveredAt: shipment.actDeliveryDt,

@@ -678,9 +678,9 @@ describe('FedEx structured response', () => {
   });
 
   it('tells what the shipper or importer has to do while the parcel waits, and only its owner', () => {
-    const read = (fixture: unknown, number: string) => {
+    const read = (fixture: unknown, number: string, exceptionReason = 'A confirmation of the value of goods is required.') => {
       Object.assign((fixture as { output: { packages: Record<string, unknown>[] } }).output.packages[0]!, {
-        exceptionReason: 'A confirmation of the value of goods is required.', exceptionAction: 'Shipper or Importer must confirm or verify value of goods.' });
+        exceptionReason, exceptionAction: 'Shipper or Importer must confirm or verify value of goods.' });
       return parseFedExTrackingResponse(fixture, number);
     };
     const waits = inTransitFixture() as { output: { packages: Record<string, unknown>[] } };
@@ -689,6 +689,8 @@ describe('FedEx structured response', () => {
     expect(held).toMatchObject({ current_stage: 'customs',
       waiting_reason: 'A confirmation of the value of goods is required. Shipper or Importer must confirm or verify value of goods.' });
     expect(viewerText(held)).not.toContain('Importer must');
+    expect(read(waits, IN_TRANSIT_NUMBER, 'Value of goods missing').waiting_reason)
+      .toBe('Value of goods missing. Shipper or Importer must confirm or verify value of goods.');
     expect(read(inTransitFixture(), IN_TRANSIT_NUMBER)).not.toHaveProperty('waiting_reason');
     expect(read(deliveredFixture(), DELIVERED_NUMBER)).not.toHaveProperty('waiting_reason');
   });
