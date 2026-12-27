@@ -45,8 +45,10 @@ took the parcel ("The shipment received by …"): it stays in the scan's words a
 gives `signed_by` while the API calls the parcel delivered, for its newest delivery
 only. Without the history, the API's description of a delivery can
 name the signer too. The scan of a parcel waiting at a DHL BOX locker or DHL POP
-point gives its name and address as `pickup_point`, without the opening hours,
-kept once the parcel is collected there and not once it goes back.
+point gives its name and address as `pickup_point`, kept once the parcel is
+collected there and not once it goes back, and while it waits its opening hours,
+one span a day after the day's short name in either language. A day the sentence
+leaves out stays unknown.
 
 The API's status takes the stage of its code, else of its timeline step. A
 parcel a DHL BOX locker or DHL POP point holds stays on the step "For

@@ -80,6 +80,29 @@ describe('DHL Poland browser history', () => {
     // A place it has yet to reach is not named.
     expect(at('Delivery in the way to the DHL Point')).toBeUndefined();
   });
+  it('reads when the locker or point is open, while the parcel waits there', () => {
+    const at = (...descriptions: string[]) => {
+      const result = parseDhlPolandHistory({ number: WAYBILL, events: descriptions.map((description, index) =>
+        ({ date: '04.03.2026', time: `${String(20 - index)}:15`, location: '', description })) }, WAYBILL, Date.parse('2026-03-04T21:00:00Z'));
+      expect(result.pickup_point).toBe('Punkt DHL POP Sklep\nPrzykładowa 1 00-001 Miasto');
+      return result.pickup_hours;
+    };
+    const polish = (hours: string) => `Przesyłka oczekuje na odbiór w Punkt DHL POP Sklep: Przykładowa 1 00-001 Miasto Godziny otwarcia: ${hours}`;
+    const english = (hours: string) => `Shipment is waiting in Punkt DHL POP Sklep:Przykładowa 1 00-001 Miasto Opening hours: ${hours}`;
+    const [day, short] = [[['06:00', '22:30']], [['09:00', '14:00']]];
+    expect(at(polish('Pon.06:00 - 22:30 Wt.06:00 - 22:30 Śr.06:00 - 22:30 Czw.06:00 - 22:30 Piąt.06:00 - 22:30 Sob.09:00 - 14:00 Niedz.00:00 - 23:59')))
+      .toEqual({ time_zone: 'Europe/Warsaw', read_at: '2026-03-04T21:00:00Z', week: [day, day, day, day, day, short, [['00:00', '24:00']]] });
+    // A notice does not end the wait.
+    expect(at('The recipient was informed about the date of delivery.',
+      english('Mon.06:00 - 22:30 Tue.06:00 - 22:30 Wed.06:00 - 22:30 Thu.06:00 - 22:30 Fri.06:00 - 22:30 Sat.09:00 - 14:00'))?.week)
+      .toEqual([day, day, day, day, day, short, null]);
+    // A day told twice, or in another form, is not told; the others stay.
+    expect(at(english('Mon.06:00 - 22:30 Mon.09:00 - 14:00 Tue.closed Wed.06:00 Thu.06:00 - 12:00, 13:00 - 22:30 Fri.22:30 - 06:00 Sat.09:00 - 14:00.'))?.week)
+      .toEqual([null, null, null, [['06:00', '12:00'], ['13:00', '22:30']], null, short, null]);
+    for (const none of ['', 'Mon.00:00 - 00:00', 'all day', 'Mon.']) expect(at(english(none)), none).toBeUndefined();
+    expect(at('Shipment is waiting in Punkt DHL POP Sklep:Przykładowa 1 00-001 Miasto')).toBeUndefined();
+    expect(at('Shipment collected from DHL Parcelstation. . Thank you!', english('Mon.06:00 - 22:30'))).toBeUndefined();
+  });
   it('holds back the end of a return until its planned time', () => {
     const payload = history();
     payload.events[0]!.description = 'The shipment was returned to the Sender.';

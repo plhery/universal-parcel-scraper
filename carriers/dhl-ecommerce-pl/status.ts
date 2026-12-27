@@ -6,6 +6,7 @@
  * answer establishes. Any other code takes the stage of its timeline step.
  */
 import type { CarrierStatus } from '../../core/result/index.js';
+import { dayHours, type DayHours } from '../../core/result/pickupHours.js';
 import type { Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -141,7 +142,10 @@ export function dhlPolandReceiver(description: string): { words: string; signer:
 }
 
 // Where the parcel waits, "name:address", with the opening hours after it.
-const WAITS_AT = /^(?:Shipment is waiting in|Przesyłka oczekuje na odbiór w) (.+?)(?:\s+(?:Opening hours|Godziny otwarcia):.*)?$/i;
+const WAITS_AT = /^(?:Shipment is waiting in|Przesyłka oczekuje na odbiór w) (.+?)(?:\s+(?:Opening hours|Godziny otwarcia):(.*))?$/i;
+// The days of those hours from Monday on, as "Mon.08:00 - 20:00" and "Piąt.08:00 - 20:00" name them.
+const WEEKDAYS: readonly (readonly string[])[] = [['mon', 'pon'], ['tue', 'wt'], ['wed', 'śr'], ['thu', 'czw'], ['fri', 'piąt', 'pt'], ['sat', 'sob'],
+  ['sun', 'niedz', 'nd']];
 
 // The sentence can write the house number against the postcode: "Przykładowa 100-001 Miasto" is number 1.
 const GLUED_POSTCODE = /(\d[a-z]?)(\d{2}-\d{3} )/i;
@@ -150,6 +154,22 @@ const GLUED_POSTCODE = /(\d[a-z]?)(\d{2}-\d{3} )/i;
 export function dhlPolandPoint(description: string): string {
   const [name = '', ...address] = (WAITS_AT.exec(description)?.[1] ?? '').split(':');
   return [name, address.join(':').replace(GLUED_POSTCODE, '$1 $2')].map((line) => line.trim()).filter(Boolean).join('\n');
+}
+
+/**
+ * The week of the locker or point a waiting scan names, from Monday on: "Mon.08:00 - 20:00 Tue.08:00 - 20:00 …". A day it
+ * leaves out, tells twice or words otherwise is null.
+ */
+export function dhlPolandWeek(description: string): (DayHours | null)[] {
+  const days = (WAITS_AT.exec(description)?.[2] ?? '').split(/\s+(?=\p{L}+\.)/u)
+    .map((told) => /^\s*(\p{L}+)\.\s*(\d.*?)[\s.]*$/u.exec(told)).filter((told) => told !== null);
+  return WEEKDAYS.map((names) => {
+    const told = days.filter(([, name]) => names.includes(name!.toLowerCase()));
+    return told.length === 1 ? dayHours(told[0]![2]!.split(/\s*[,;]\s*|(?<=\d)\s+(?=\d)/).map((range) => {
+      const [from, until, more] = range.split(/\s*-\s*/);
+      return [from, more === undefined ? until : null];
+    })) : null;
+  });
 }
 
 /** Which of the map's scans a wording is, in English or Polish: one number for a scan in either language. */

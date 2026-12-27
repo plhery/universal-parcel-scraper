@@ -3,13 +3,14 @@ import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import { sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import { pickupHours } from '../../core/result/pickupHours.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
-import { dhlPolandPoint, dhlPolandReceiver, dhlPolandScanStage } from './status.js';
+import { dhlPolandPoint, dhlPolandReceiver, dhlPolandScanStage, dhlPolandWeek } from './status.js';
 
 const PROVIDER = 'DHL eCommerce Poland';
 const ENDPOINT = 'https://sprawdz.dhl.com.pl/';
@@ -29,12 +30,20 @@ function plannedReturn(event: CarrierEvent, readAt: number): string | null {
   return end && end.timestamp > readAt + CLOCK_SKEW_MS ? end.iso : null;
 }
 
-/** The locker or point where the parcel waits or was collected, from scans newest first; none once it goes back. */
-function pickupPoint(events: readonly CarrierEvent[]): string {
+/**
+ * The locker or point where the parcel waits, with its opening hours, or was collected, from scans newest first; none once
+ * it goes back.
+ */
+function pickupPoint(events: readonly CarrierEvent[], readAt: number): Pick<CarrierResult, 'pickup_point' | 'pickup_hours'> {
   // A notice moves nothing, so it does not end the wait.
   const stage = events.find((event) => event.stage !== 'pending')?.stage;
-  if ((stage !== 'ready_for_pickup' && stage !== 'delivered') || lastMovement(events) !== 'ready_for_pickup') return '';
-  return dhlPolandPoint(events.find((event) => event.stage === 'ready_for_pickup')!.description ?? '');
+  if ((stage !== 'ready_for_pickup' && stage !== 'delivered') || lastMovement(events) !== 'ready_for_pickup') return {};
+  const waiting = events.find((event) => event.stage === 'ready_for_pickup')!.description ?? '';
+  const point = dhlPolandPoint(waiting);
+  // The network's lockers and points are all in Poland.
+  const hours = point && stage === 'ready_for_pickup'
+    ? pickupHours({ time_zone: 'Europe/Warsaw', read_at: new Date(readAt).toISOString(), week: dhlPolandWeek(waiting) }) : null;
+  return { ...(point ? { pickup_point: point } : {}), ...(hours ? { pickup_hours: hours } : {}) };
 }
 
 /** Who took the parcel at its newest delivery, from scans newest first; one that took it before it moved on is not told. */
@@ -79,13 +88,13 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt 
   const events = listed.filter((event) => !ahead.some((plan) => plan.event === event));
   if (!events.length) throw new IndeterminateError(PROVIDER, 'DHL Poland returned no scan history');
   const signer = signerOf(events);
-  const point = pickupPoint(events);
+  const point = pickupPoint(events, readAt);
   const asked = events.map((event) => SAFE_PLACE.exec(event.description!)).find(Boolean);
   // A parcel at a locker or point was not left where the recipient asked.
-  const note = point ? undefined : asked?.[1] ?? asked?.[2];
+  const note = point.pickup_point ? undefined : asked?.[1] ?? asked?.[2];
   return { summary_only: false, events: events.slice(0, 100), last_update_local: events[0]!.local_time,
     ...(signer ? { signed_by: signer } : {}),
-    ...(point ? { pickup_point: point } : {}),
+    ...point,
     ...(note ? { delivery_note: note } : {}),
     ...(ahead.length ? { written_ahead: ahead.map(({ time }) => time),
       planned_events: plannedEvents(ahead.map(({ event, time }) => plannedEvent({ ...event, time }))) } : {}),

@@ -46,7 +46,8 @@
     "eta_window",
     "canonical_tracking_number",
     "signed_by",
-    "delivery_note"
+    "delivery_note",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://mojdhl.pl/tracking?paczki={trackingNumber}",
@@ -66,7 +67,8 @@
       "eta_window",
       "signatory",
       "delivery_detail",
-      "delivery_note"
+      "delivery_note",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -81,7 +83,8 @@
       "canonical_tracking_number",
       "eta_window",
       "delivery_detail",
-      "delivery_note"
+      "delivery_note",
+      "opening_hours"
     ],
     "discarded": [],
     "unavailable": []
