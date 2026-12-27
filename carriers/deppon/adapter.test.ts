@@ -48,11 +48,29 @@ describe('Deppon history', () => {
     for (const field of ['signed_by', 'receiver_name', 'receiver_address']) expect(door).not.toHaveProperty(field);
     expect(door).toMatchObject({ delivery_note: '家门口' });
     expect(viewerText(door)).not.toContain('家门口');
+    // The mark of the signature after the place, and a place off Deppon's list, which it calls another.
+    for (const [place, note] of [['家门口签收', '家门口'], ['其他签收(示例仓库)', '示例仓库'], ['其他签收(示例仓库签收)', '示例仓库'], ['其他签收', undefined]] as const) {
+      const left = scan('SIGNED', `正常签收，经收货人同意，此件放置在${place}，如有疑问可优先联系小哥`);
+      expect(left.delivery_note, place).toBe(note);
+      if (note) expect(viewerText(left)).not.toContain(note);
+    }
     expect(scan('SIGNED', '已签收，签收人：已签收')).not.toHaveProperty('signed_by');
     // A scan without a known code is staged by its words, not by the people it names.
     const failed = scan('NEW_TYPE', '新状态，收件人：Jane Example，联系电话：13900000000');
     expect(failed).toMatchObject({ status: 'unknown', receiver_name: 'Jane Example', last_status_text: '新状态，收件人：Jane Example，联系电话：13900000000' });
     expect(failed).not.toHaveProperty('signed_by');
+  });
+
+  it('names the station that holds the parcel, and keeps it once collected', () => {
+    const value = shipment();
+    const waits = { operateTime: '2026-03-12 12:00:00', opreateType: 'STA_INBOUND', contentNoLinkLabel: '快件已暂存至示例路店示例驿站，如有疑问请联系13000000002，部门联系电话：13000000003' };
+    const read = (...newest: typeof waits[]) => { value.result.tracks = [...newest, ...shipment().result.tracks.slice(1)]; return parseDeppon(value, NUMBER); };
+    expect(read(waits)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例路店示例驿站' });
+    const collected = { operateTime: '2026-03-12 18:00:00', opreateType: 'STA_SIGN', contentNoLinkLabel: '已取件，签收人凭取货码取件，部门联系电话：13000000003' };
+    expect(read(collected, waits)).toMatchObject({ current_stage: 'delivered', pickup_point: '示例路店示例驿站' });
+    // Taken out again, it is delivered at the door.
+    const round = { ...waits, operateTime: '2026-03-12 14:00:00', opreateType: 'SENT_SCAN', contentNoLinkLabel: '正在派送 联系电话：13900000000' };
+    expect(read({ ...collected, opreateType: 'SIGNED', contentNoLinkLabel: '正常签收，此件已由本人签收' }, round, waits)).not.toHaveProperty('pickup_point');
   });
 
   it('names the courier and their phone from the sentences of a round, and not the branch or a phone alone', () => {

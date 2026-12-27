@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
@@ -68,8 +69,15 @@ const COURIER = [
   /快递员\d+\+([^，,。；;（()）【】\d]{1,40}?)已电话联系(?:.*?呼叫快递员[（(]电话\s*[:：]\s*(\+?\d[\d-]{5,19})[）)])?/u,
   /(?:快递员|派件员)\s*[:：]\s*([^，,。；;（()）【】\d]{1,40})(?:[，,]\s*(?:联系)?电话\s*[:：]\s*(\+?\d[\d-]{5,19}))?/u,
 ];
-// Where a delivery left the parcel: "经收货人同意，此件放置在<place>".
-const LEFT_AT = /经收货人同意[，,]\s*此件放置在\s*([^，,。；;（()）【】]{1,60})/u;
+// Where a delivery left the parcel, with a "signed for" after it or not: "经收货人同意，此件放置在<place>签收", and for a place
+// off Deppon's list "此件放置在其他签收(<place>)".
+const LEFT_AT = /经收货人同意[，,]\s*此件放置在\s*(?:其[他它](?:签收)?\s*[（(]\s*([^（()）]{1,60})[）)]|([^，,。；;（()）【】]{1,60}))/u;
+/** Where a delivery's sentence says the parcel was left; nothing for a place it only calls another. */
+function leftAt(sentence: string): string {
+  const [, other, place] = LEFT_AT.exec(sentence) ?? [];
+  const spot = (other ?? place ?? '').replace(/(?:已|正常)?签收\s*$/u, '').trim();
+  return /^其[他它]$/u.test(spot) ? '' : spot;
+}
 /** A name with a letter in it; a signature mark alone ("已签收") names nobody. */
 const named = (value: unknown): string => {
   const name = clean(value, 120);
@@ -142,7 +150,9 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
   const signer = stage === 'delivered' ? SIGNER.map(pattern => named(pattern.exec(current!.description!)?.[1])).find(Boolean) : undefined;
-  const leftAt = stage === 'delivered' ? LEFT_AT.exec(current!.description!)?.[1]?.trim() : undefined;
+  const spot = stage === 'delivered' ? leftAt(current!.description!) : '';
+  // The station that holds the parcel, "快件已暂存至<station>，…", or that it was collected from, and its code while it waits.
+  const { pickup_point, pickup_code } = relayedFields(events, stage);
   const receiver = recipientField(shipment.receiverName, 120) || events.map(event => named(RECIPIENT.exec(event.description!)?.[1])).find(Boolean);
   const address = recipientField(shipment.receiverAddress, 300);
   return { status: stage ? languageStageStatus(stage) : 'unknown',
@@ -155,6 +165,7 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
       ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
     ...handoff(events.map(event => event.description!), number),
     ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
-    ...events.map(event => courierIn(event.description!)).find(Boolean), ...(leftAt ? { delivery_note: leftAt } : {}),
+    ...events.map(event => courierIn(event.description!)).find(Boolean), ...(spot ? { delivery_note: spot } : {}),
+    ...(pickup_point && !goingBack ? { pickup_point } : {}), ...(pickup_code && !goingBack ? { pickup_code } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

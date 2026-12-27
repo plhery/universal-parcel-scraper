@@ -35,7 +35,7 @@ A scan's place is the branch or hub in `orgName`, without the letter in brackets
 for the round in Hong Kong, names who delivers and under which number.
 Clocks without offsets stay local. Scans keep Deppon's whole sentence, less a phone's label that has
 no number. The person a signature names is `signed_by`, and where a delivery left the parcel is
-`delivery_note`. The courier and their phone come from the newest sentence that names one in Deppon's
+`delivery_note`: for a place it calls another (其他签收), the one in brackets. The station a parcel is stored at (暂存至) is `pickup_point`. The courier and their phone come from the newest sentence that names one in Deppon's
 fixed wording (快件交给, 派件员：, 快递员：); a phone without a name, the branch's, its manager's and the
 staff number are not the courier's. The shipment's `receiverName` and `receiverAddress` are the
 recipient. Transport diagnostics retain no

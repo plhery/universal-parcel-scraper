@@ -34,7 +34,9 @@
     "courier_name",
     "courier_phone",
     "delivered_at",
-    "delivery_note"
+    "delivery_note",
+    "eta",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.deppon.com/orderTrack?value=%5B%22{trackingNumber}%22%5D",
@@ -47,7 +49,9 @@
       "driver_name",
       "driver_phone",
       "delivered_at",
-      "delivery_note"
+      "delivery_note",
+      "eta",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -60,15 +64,15 @@
       "driver_name",
       "driver_phone",
       "delivered_at",
-      "delivery_note"
+      "delivery_note",
+      "eta",
+      "pickup_point"
     ],
     "discarded": [],
     "unavailable": [
-      "eta",
       "weight",
       "dimensions",
-      "service_name",
-      "pickup_point"
+      "service_name"
     ]
   },
   "links": [
