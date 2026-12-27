@@ -31,7 +31,8 @@
   "capabilities": [
     "history",
     "sender_name",
-    "pickup_point"
+    "pickup_point",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://foxpost.hu/csomagkovetes/?code={trackingNumber}",
@@ -51,7 +52,8 @@
       "status",
       "history",
       "sender_name",
-      "pickup_point"
+      "pickup_point",
+      "opening_hours"
     ],
     "discarded": [
       "order_reference",

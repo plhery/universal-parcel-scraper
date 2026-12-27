@@ -9,9 +9,13 @@ The Hungarian parcel-locker network. Tracked through its public tracking page.
 2. `retry`: one more try when the request fails to reach Foxpost or hangs. The first try gets
    half of the budget.
 
-While a parcel waits, one more request reads the page of the locker or point that the parcel's page
-links to, for its address. It is taken only when that page has the point's name, and kept for a day;
-without it the point keeps its name alone. Recognition leaves it out.
+While a parcel waits, one more request reads the public list of every locker and point that Foxpost
+publishes for web shops, `https://cdn.foxpost.hu/foxplus.json`, for the address and opening hours of the
+one the parcel's page links to. The entry is found by the id in that link and taken only when it has the
+point's name. The list is kept for a day; without it the point keeps its name alone. Recognition leaves
+it out. A day the list leaves blank is unknown, not closed, and a point with a `closeDate` keeps no
+hours. Nor does a parcel that a member of staff hands over in person because its locker is full or
+broken: the sentence gives its own time.
 
 - The page names the parcel it shows; it must be the requested number, otherwise
   `SchemaError`.

@@ -6,11 +6,13 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import { dayHours, type DayHours } from '../../core/result/pickupHours.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
-import { foxpostScanStage, foxpostSendsAgain, foxpostSendsBack, foxpostSentBackStage, foxpostWayBack } from './status.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
+import { isRecord } from '../../core/types.js';
+import { foxpostByHand, foxpostScanStage, foxpostSendsAgain, foxpostSendsBack, foxpostSentBackStage, foxpostWayBack } from './status.js';
 
 export const PROVIDER = 'Foxpost';
 
@@ -22,8 +24,8 @@ const NUMBER = /^(?:CLFOX\d{15}|Z\d{10}|66\d{8}|66639\d{5,15})$/;
 const ABSENT = /^A megadott csomag azonosító nem található a rendszerünkben\b/;
 const CLOCK = /^(\d{4})\.(\d{2})\.(\d{2}) (\d{2}):(\d{2})$/;
 // The page of a Foxpost locker or pickup point.
-const POINT_PAGE = /^\/~\/[A-Za-z0-9_-]{1,40}$/;
-const ZONE = 'Europe/Budapest';
+const POINT_PAGE = /^\/~\/([A-Za-z0-9_-]{1,40})$/;
+export const ZONE = 'Europe/Budapest';
 const MAX_ROWS = 200;
 const MAX_EVENTS = 100;
 
@@ -85,13 +87,22 @@ export function parseFoxpost(html: string, raw: string, readAt?: Date): CarrierR
   return readFoxpost(html, raw, readAt).result;
 }
 
+/** One parcel as its page gives it. */
+export interface FoxpostReading {
+  result: CarrierResult;
+  /** The id of the locker or point it waits at or was collected from, or ''. */
+  pointId: string;
+  /** Whether it waits in the locker itself, open at the locker's hours, and not with a member of staff. */
+  inLocker: boolean;
+}
+
 /**
  * The tracker's reply for one parcel: its scans and the locker it waits at,
- * with the path of the locker's own page. The page binds to the parcel by the
+ * with the locker's id. The page binds to the parcel by the
  * number it shows; a number it does not know returns the form with a notice
  * instead.
  */
-export function readFoxpost(html: string, raw: string, readAt = new Date()): { result: CarrierResult; pointPage: string } {
+export function readFoxpost(html: string, raw: string, readAt = new Date()): FoxpostReading {
   const number = normalizeFoxpostNumber(raw);
   const $ = load(html);
   if ($('form#form-parcel-tracking').length !== 1) throw new IndeterminateError(PROVIDER, 'Foxpost did not return its tracking page');
@@ -176,13 +187,38 @@ export function readFoxpost(html: string, raw: string, readAt = new Date()): { r
     ...(point ? { pickup_point: point } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
-  return { result, pointPage: point ? link : '' };
+  return { result, pointId: point ? POINT_PAGE.exec(link)![1]!.toLowerCase() : '', inLocker: stage === 'ready_for_pickup' && !foxpostByHand(newest.description!) };
 }
 
-/** The point with the address its own page gives, when the page is the point the parcel's page names. */
-export function foxpostPointAddress(html: string, point: string): string | null {
-  const $ = load(html);
-  const heading = $('main h3').filter((_, node) => clean($(node).text(), 200) === point);
-  const address = clean(heading.closest('.row').find('.mt-4').first().text(), 200);
-  return heading.length === 1 && /^\d{4} \p{L}/u.test(address) ? `${point}\n${address}` : null;
+/** A locker or point of Foxpost's public list: its name, its address and its week from Monday on. */
+export interface FoxpostPoint { name: string; address: string; week: (DayHours | null)[] }
+
+const WEEKDAYS = ['hetfo', 'kedd', 'szerda', 'csutortok', 'pentek', 'szombat', 'vasarnap'];
+
+/**
+ * Foxpost's public list of its lockers and points, by the id their pages are named by. A day left blank is not told,
+ * and neither is the week of a point with a closing day set, whose meaning the list doesn't say.
+ */
+export function parseFoxpostPoints(payload: unknown): Map<string, FoxpostPoint> {
+  const points = new Map<string, FoxpostPoint>();
+  // Thousands of points share a few hundred spans, each read once.
+  const spans = new Map<string, DayHours | null>();
+  const span = (written: unknown): DayHours | null => {
+    const text = clean(written, 32);
+    if (!spans.has(text)) {
+      const [from, until, more] = text.split(/\s*-\s*/);
+      spans.set(text, from && until && more === undefined ? dayHours([[from, until]]) : null);
+    }
+    return spans.get(text) ?? null;
+  };
+  for (const row of Array.isArray(payload) ? payload : []) {
+    if (!isRecord(row)) continue;
+    const id = cleanScalar(row.operator_id, 40).toLowerCase();
+    const address = clean(row.address, 200);
+    if (!id || !/^\d{4} \p{L}/u.test(address)) continue;
+    const open = isRecord(row.open) && !row.closeDate ? row.open : {};
+    points.set(id, { name: clean(row.name, 200), address, week: WEEKDAYS.map((day) => span(open[day])) });
+  }
+  if (!points.size) throw new SchemaError(PROVIDER, 'Foxpost listed no point');
+  return points;
 }

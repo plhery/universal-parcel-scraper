@@ -6,7 +6,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
-import { FoxpostTracker, adapter, foxpostTrackingUrl } from './adapter.js';
+import { FOXPOST_POINTS, FoxpostTracker, adapter, foxpostTrackingUrl } from './adapter.js';
 import { normalizeFoxpostNumber, parseFoxpost } from './parser.js';
 import { foxpostScanStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -257,23 +257,64 @@ describe('Foxpost direct tracking', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it("gives a waiting parcel's locker the address of its own page, and stands without it", async () => {
+  describe("the public list's address and hours of the locker a parcel waits in", () => {
     const waiting = history(['2026.06.03 10:05', 'Automatában', OPERIN], ['2026.06.01 08:03', 'Létrejött', CREATE]);
-    const page = (name: string, address: string) => `<html lang="hu"><main role="main"><div class="row"><div><h3><strong>${name}</strong></h3></div>`
-      + `<div class="col-md-8"><div class="col-12 col-md-8 mt-4">\n  ${address}   </div><div class="col-12 mb-md-3">Az áruház mellett.</div></div></div></main></html>`;
     const LOCKER = 'FOXPOST A-BOX Minta Bevásárlóközpont';
-    const served = (point: () => Response, body = waiting) => vi.fn<typeof fetch>(async (url) => String(url).includes('/~/') ? point() : reply(body));
-    const fetcher = served(() => reply(page(LOCKER, '9999 Mintafalva, Minta utca 1.')));
-    const instance = adapter(environment(fetcher));
-    expect(await instance.track({ number: NUMBER })).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: `${LOCKER}\n9999 Mintafalva, Minta utca 1.` });
-    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`https://foxpost.hu/csomagkovetes/?code=${NUMBER}`, 'https://foxpost.hu/~/hu999']);
-    // The next check has the locker's page in hand, and recognition does not need it.
-    await instance.track({ number: NUMBER });
-    await instance.recognize!(NUMBER);
-    expect(fetcher).toHaveBeenCalledTimes(4);
-    for (const point of [() => reply(page('FOXPOST A-BOX Másik', '9999 Mintafalva, Minta utca 1.')), () => reply(page(LOCKER, 'Hamarosan')), () => reply('', 404), () => reply('', 503)]) {
-      expect(await new FoxpostTracker({ fetcher: served(point) }).fetch(NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: LOCKER });
-    }
+    const ADDRESS = '9999 Mintafalva, Minta utca 1.';
+    const week = (day: string, saturday = day, sunday = '') => ({ hetfo: day, kedd: day, szerda: day, csutortok: day, pentek: day, szombat: saturday, vasarnap: sunday });
+    const row = (extra: object = {}) => ({ operator_id: 'hu999', name: LOCKER, address: ADDRESS, open: week('6:30-19:00', '08:00 - 12:00'), closeDate: '', ...extra });
+    const other = { operator_id: 'hu998', name: 'FOXPOST A-BOX Másik', address: '9998 Mintavár, Fő utca 2.', open: week('00:00-24:00') };
+    const list = (...rows: unknown[]) => () => new Response(JSON.stringify(rows), { headers: { 'Content-Type': 'application/json' } });
+    const served = (points: () => Response, body = waiting) => vi.fn<typeof fetch>(async (url) => String(url) === FOXPOST_POINTS ? points() : reply(body));
+    const read = async (points: () => Response, body?: string) => normalizeCarrierResult(await new FoxpostTracker({ fetcher: served(points, body) }).fetch(NUMBER));
+    const day = [['06:30', '19:00']];
+
+    it('reads both once a day, and recognition does without them', async () => {
+      const fetcher = served(list(other, row()));
+      const instance = adapter(environment(fetcher));
+      const result = normalizeCarrierResult(await instance.track({ number: NUMBER }));
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: `${LOCKER}\n${ADDRESS}`,
+        pickup_hours: { time_zone: 'Europe/Budapest', week: [day, day, day, day, day, [['08:00', '12:00']], null] } });
+      expect(result.pickup_hours?.days).toBeUndefined();
+      expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`https://foxpost.hu/csomagkovetes/?code=${NUMBER}`, FOXPOST_POINTS]);
+      await instance.track({ number: NUMBER });
+      await instance.recognize!(NUMBER);
+      expect(fetcher).toHaveBeenCalledTimes(4);
+    });
+
+    it('stands without the list, or without the locker in it', async () => {
+      for (const points of [list(other), list(row({ name: 'FOXPOST A-BOX Másik' })), list(row({ address: 'Hamarosan' })), list(), list(null, 7, 'x', []),
+        () => new Response('{}'), () => reply('<html></html>'), () => reply('', 404), () => reply('', 503)]) {
+        const result = await read(points);
+        expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: LOCKER });
+        expect(result).not.toHaveProperty('pickup_hours');
+        expect(result.events).toHaveLength(2);
+      }
+    });
+
+    it('leaves out hours that are not told, and keeps the address', async () => {
+      const hours = async (extra: object, body?: string) => {
+        const result = await read(list(row(extra)), body);
+        expect(result.pickup_point).toBe(`${LOCKER}\n${ADDRESS}`);
+        return result.pickup_hours?.week;
+      };
+      expect(await hours({ open: week('00:00-23:59 ', '00:00-24:00', '-') })).toEqual([...Array.from({ length: 6 }, () => [['00:00', '24:00']]), null]);
+      expect(await hours({ open: week('00:00-00:00', '08:00-12:00', '19:00-06:30') })).toEqual([null, null, null, null, null, [['08:00', '12:00']], null]);
+      for (const open of [undefined, null, '', 'zárva', 24, [], {}, week(''), week('zárva'), week('08:00-12:00-16:00'), { hetfo: null, kedd: 8, szerda: {} }]) {
+        expect(await hours({ open }), JSON.stringify(open)).toBeUndefined();
+      }
+      expect(await hours({ closeDate: '2026-06-10' })).toBeUndefined();
+      // Handed over in person at a time of its own, since the locker is full or broken.
+      expect(await hours({}, history(['2026.06.03 10:05', 'Automatában',
+        'Csomagodat az automata telítettsége / műszaki hibája miatt személyesen veheted át munkatársunktól. 2026.06.04 16:00-18:00'],
+      ['2026.06.01 08:03', 'Létrejött', CREATE]))).toBeUndefined();
+    });
+
+    it('asks no list for a parcel that does not wait', async () => {
+      const fetcher = served(list(row()), html);
+      expect(await new FoxpostTracker({ fetcher }).fetch(NUMBER)).toMatchObject({ status: 'delivered', pickup_point: LOCKER });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('tells a Packeta number Foxpost does not know from a moved page', async () => {

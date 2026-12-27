@@ -70,6 +70,7 @@ export const FOXPOST_SCAN_OPENINGS: Readonly<Record<string, Stage>> = {
   'Csomagodat az automata telítettsége / műszaki hibája miatt átírányítottuk egy másik csomagautomatába': 'in_transit',
   'Csomagodat az automata telítettsége / műszaki hibája miatt személyesen veheted át munkatársunktól': 'ready_for_pickup',
 };
+const BY_HAND = normalizeStatusWording('Csomagodat az automata telítettsége / műszaki hibája miatt személyesen veheted át munkatársunktól');
 
 const SCANS = new Map(Object.entries(FOXPOST_SCANS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 const OPENINGS = Object.entries(FOXPOST_SCAN_OPENINGS).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const);
@@ -99,6 +100,11 @@ export function foxpostSendsBack(wording: string): boolean {
 /** The stage a sentence about a returned parcel has on a customer's return, if it has another there. */
 export function foxpostSentBackStage(wording: string): Stage | undefined {
   return SENT_BACK_STAGES.get(normalizeStatusWording(wording));
+}
+
+/** Whether a scan has a member of staff hand the parcel over in person, at a time of its own, in place of the locker (PREPAREDFORPD). */
+export function foxpostByHand(wording: string): boolean {
+  return normalizeStatusWording(wording).startsWith(BY_HAND);
 }
 
 /** Whether a scan sends a parcel nobody collected to its recipient again (RESENT). */
