@@ -1,6 +1,7 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { swiftxRelayedStage } from '../swiftx/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const ENTRIES: readonly { readonly code?: string; readonly wording: string; readonly stage: string | null }[] = statuses.entries;
@@ -14,10 +15,11 @@ const key = (wording: string): string => wording.replace(LAST_MILE, '$1 …');
 
 /**
  * The stage Benben's map gives a row, by its `normalizeStatusWording` wording: the line's own and
- * those it copies from SwiftX. Other delivering carriers' wordings are left to the shared wording rules.
+ * those it copies from SwiftX, which SwiftX's map reads where this one does not list them: a failed delivery comes
+ * with the driver's note and SwiftX's help line. Other delivering carriers' wordings are left to the shared wording rules.
  */
 export function benbenStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.stage(key(wording));
+  return WORDINGS.stage(key(wording)) ?? (isBenbenNotice(wording) ? undefined : swiftxRelayedStage(wording));
 }
 
 /**

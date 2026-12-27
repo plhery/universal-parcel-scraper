@@ -20,6 +20,7 @@
     {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The delivering carrier's scan in the United States, days after the import clearance."},
     {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX's last-mile warehouse, before the delivery round.", "template": "arrived_facility"},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX's delivery round."},
+    {"wording": "Delivery failed Note: The delivery could not be completed during this attempt. Our team is reviewing the shipment and will update the status shortly. For assistance, please contact SwiftX at …", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "SwiftX's round that did not deliver, days after it left: the driver's note, then SwiftX's help line. SwiftX's map reads it whatever the note says.", "template": "delivery_failed"},
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX's delivery, hours after its round left."}
   ]
 }

@@ -73,6 +73,15 @@ export function isScheduleNotice(value: string): boolean {
 }
 
 /**
+ * The notice that DPD's driver is booked to collect the parcel from the Pickup point, by its `comparableText` form:
+ * "L'enlèvement de votre colis en relais Pickup est programmé". It comes after the reminders to a recipient who has not
+ * collected it, and the parcel is still in the shop.
+ */
+function isShopCollectionNotice(value: string): boolean {
+  return value.includes('enlevement de votre colis en relais pickup est programme');
+}
+
+/**
  * The delivery put off by a working day, by its `comparableText` form: "La livraison de votre colis est reportée d'un
  * jour ouvré", not the warning that it may be ("Votre livraison risque d'être reportée d'un jour ouvré").
  */
@@ -113,11 +122,11 @@ export function isSentOn(value: string): boolean {
  * A notice to the recipient that names no step of its own: of the acceptance, of the parcel on its way (which can
  * come during the round), of the delivery's current step, that the delivery is put off, which comes during the round
  * before its own scan, that the delivery must be booked again, which follows the scan of the round that did not
- * deliver, or of the delivery's planned day.
+ * deliver, of the delivery's planned day, or that DPD will collect the parcel from the Pickup point where it waits.
  */
 export function isRecipientNotice(value: string): boolean {
   return isAcceptanceNotice(value) || isShipmentNotice(value) || isStepNotice(value) || isRebookNotice(value)
-    || isPostponementNotice(value) || isScheduleNotice(value);
+    || isPostponementNotice(value) || isScheduleNotice(value) || isShopCollectionNotice(value);
 }
 
 /** Whether a row says the parcel goes back to its sender, by its `comparableText` form. The delivery that ends the way back is the return. */
@@ -294,6 +303,7 @@ export const statusMap: CarrierStatusMap = {
     if (isRebookNotice(value)) return 'The recipient asked to book the delivery again, after the round that did not deliver: it keeps the stage it had.';
     if (isPostponementNotice(value)) return 'The recipient told the delivery is put off, during the round whose own scan follows: it keeps the stage it had.';
     if (isScheduleNotice(value)) return "The recipient told of the delivery's planned day, at the delivering agency: it keeps the stage it had.";
+    if (isShopCollectionNotice(value)) return 'DPD booked to collect the parcel from the Pickup point where nobody collected it: it keeps the stage it had until the driver has it.';
     return isStepNotice(value) ? "The recipient told of the delivery's current step, during the round: it keeps the stage it had." : undefined;
   },
 };

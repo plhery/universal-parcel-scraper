@@ -520,6 +520,14 @@
       "note": "\"La livraison de votre colis est programmée Date\", at the delivering agency hours after its transit scan, the template's word standing for the day: a notice to the recipient, which keeps the stage of the scan before it."
     },
     {
+      "wording": "l'enlèvement de votre colis en relais pickup est programmé",
+      "language": "fr",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "\"L'enlèvement de votre colis en relais Pickup est programmé\", days after the reminders to a recipient who has not collected the parcel: DPD's driver is booked to take it from the shop, where it still is. A notice, which keeps the stage of the scan before it."
+    },
+    {
       "wording": "a programme une nouvelle livraison",
       "language": "fr",
       "stage": "in_transit",

@@ -154,6 +154,9 @@ describe('Benben tracking adapter', () => {
       ['Arrived At Warehouse', 'in_transit'], ['Out for Delivery', 'out_for_delivery'], ['Delivered', 'delivered']] as const) {
       expect(statusMapAnswer({ carrier: 'benben', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
+    // Its failed delivery, whatever the driver noted.
+    expect(statusMapAnswer({ carrier: 'benben', providerCode: null,
+      description: 'Delivery failed Note: Gate was locked. For assistance, please contact SwiftX at +1 555-010-0000.' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(carrier.portal.url).toBe('http://119.29.253.160:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
     expect(carrier.links).toEqual([{ domains: ['119.29.253.160'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);

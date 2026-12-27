@@ -335,6 +335,19 @@ describe('DPD France rendered tracking', () => {
     expect(statusMap.gapNote?.(null, notice)).toMatch(/planned day.*keeps the stage/);
   });
 
+  it('keeps a parcel nobody collected ready for pickup when DPD books its driver to take it from the shop', () => {
+    const wording = "L'enlèvement de votre colis en relais Pickup est programmé";
+    const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
+      ['13/03/2026', '22:00', wording, ''],
+      ['10/03/2026', '08:10', 'Le destinataire est relancé par SMS quant à la disponibilité de son colis dans le relais PIckup', ''],
+      ['05/03/2026', '10:33', 'Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail', 'RELAIS EXEMPLE'],
+    ] }), TEST_TRACKING_NUMBER);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['ready_for_pickup', 'ready_for_pickup', 'ready_for_pickup']);
+    expect(statusMap.stage(null, normalizeStatusWording(wording))).toBeUndefined();
+    expect(statusMap.gapNote?.(null, normalizeStatusWording(wording))).toMatch(/Pickup point.*keeps the stage/);
+  });
+
   it('reads a delay on the way, announced before any round, as transit, and the put-off notice after it too', () => {
     const rows: [string, string, string, string][] = [
       ['05/03/2026', '11:30', 'Le destinataire est informé par e-mail du report de sa livraison', ''],

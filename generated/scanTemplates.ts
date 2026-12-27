@@ -1064,6 +1064,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at warehouse": ["arrived_facility","en"],
       "parcel data received,label created": ["label_created","en"],
     },
+    patterns: {
+      "delivery failed note: the delivery could not be completed during this attempt\\. our team is reviewing the shipment and will update the status shortly\\. for assistance, please contact swiftx at .+": ["delivery_failed","en"],
+    },
   },
   "benniao-express": {
     codes: {
