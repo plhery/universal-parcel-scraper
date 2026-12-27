@@ -52,6 +52,8 @@ const POINT_AND_ADDRESS = [
 ];
 const POINT_ALONE = [/已(?:存放|暂存)至\s*【([^【】]{2,80})】/u, /已暂存至\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*(?=[，,。；;]|$)/u,
   /已由\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*代收/u];
+// The recipient's own door, room, or shoe, meter or fire cabinet (鞋柜, 表柜, 消防柜) is no point: "快件已暂存至<building>501室门口鞋柜".
+const AT_THE_DOOR = /(?:门口|门前|门外|[0-9A-Z]室|[鞋表防]柜|门口柜|柜子|[表奶]箱|消防栓)$/u;
 
 /** The station or locker a memo names, then its address. A locker's memo without one leaves it to the scan's `bizEmpName`, a courier's in other scans. */
 function pickupPoint(memo: string, scan: Record<string, unknown>): string {
@@ -60,7 +62,7 @@ function pickupPoint(memo: string, scan: Record<string, unknown>): string {
     if (match) return `${match[1]!.trim()}\n${(match[2] ?? match[3])!.trim()}`;
   }
   const name = POINT_ALONE.map(pattern => pattern.exec(memo)?.[1]?.trim()).find(Boolean);
-  if (!name) return '';
+  if (!name || AT_THE_DOOR.test(name)) return '';
   const locker = scan.scanType === '柜机代收' ? clean(scan.bizEmpName, 160) : '';
   return locker.endsWith('柜') && locker !== name ? `${name}\n${locker}` : name;
 }
