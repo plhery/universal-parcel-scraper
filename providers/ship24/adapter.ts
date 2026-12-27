@@ -714,17 +714,23 @@ function relayedCopy(index: number, events: readonly CarrierEvent[], readings: r
       && event.stage === copy.stage && minuteOf(event) === minute);
 }
 
+/** The instant of a scan's own digits read as UTC, when it came without an offset. */
+const utcDigits = ({ wall }: Reading) => wall ? Date.parse(`${wall}Z`) : Number.NaN;
+
 /**
  * Whether a scan without an offset is another feed's scan again in UTC digits: the same words, whose instant is those
  * digits to the second. A line that relays its last mile's scans can turn them to UTC, and no zone chosen here reads
- * them right.
+ * them right. A scan already read at its own digits, as on London's clock in winter, is dated right. Two scans that
+ * each look like the other's copy, as on clocks eight hours ahead and eight behind, do not say which one is: both stay.
  */
 function utcCopy(index: number, events: readonly CarrierEvent[], readings: readonly Reading[]): boolean {
-  const { wall, courier, event: { description } } = readings[index]!;
-  const digits = wall && events[index]!.time ? Date.parse(`${wall}Z`) : Number.NaN;
+  const { courier, event: { description } } = readings[index]!;
+  const digits = utcDigits(readings[index]!);
+  const instant = Date.parse(events[index]!.time ?? '');
   // A scan told to the minute alone could be another one of the same words, hours apart.
-  return !!description && digits % 60_000 > 0 && events.some((event, other) => other !== index && !!event.time
-    && readings[other]!.courier !== courier && event.description === description && Date.parse(event.time) === digits);
+  return !!description && digits % 60_000 > 0 && Number.isFinite(instant) && instant !== digits
+    && events.some((event, other) => other !== index && !!event.time && readings[other]!.courier !== courier
+      && event.description === description && Date.parse(event.time) === digits && utcDigits(readings[other]!) !== instant);
 }
 
 /**

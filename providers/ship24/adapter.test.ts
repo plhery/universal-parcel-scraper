@@ -110,6 +110,36 @@ describe('Ship24 result parsing', () => {
     expect(events('2026-03-11T12:21:48')).toHaveLength(2);
   });
 
+  it('keeps a scan two feeds tell at the same second where the clock is UTC itself', () => {
+    const post = { crawler_code: 'royal-mail-tracking', country_code: 'GB', translation: { name: 'Royal Mail' } };
+    const partner = { crawler_code: 'example-partner-tracking', country_code: 'GB', translation: { name: 'Parcelforce' } };
+    const line = { crawler_code: 'example-line-tracking', country_code: 'CN', translation: { name: 'Cainiao' } };
+    const read = 'Item received at the delivery office';
+    const times = (day: string, zone: string, ...couriers: object[]) => parseShip24Response({ data: { tracking_number: number,
+      events: couriers.map((courier) => ({ timestamp: `${day}T09:21:47`, status: read, location: 'Example Town', courier })) } }, number, zone)
+      .events?.map((event) => event.time);
+    // In winter each feed's digits are the other's instant. In summer they are not. The two are told as one scan.
+    for (const zone of ['Europe/London', 'Europe/Dublin', 'Europe/Lisbon']) {
+      expect(times('2026-01-14', zone, post, partner), zone).toEqual(['2026-01-14T09:21:47.000Z']);
+      expect(times('2026-07-14', zone, post, partner), zone).toEqual(['2026-07-14T08:21:47.000Z']);
+    }
+    // A copy dated on another clock is still left out, and the scan it copies stays.
+    expect(times('2026-01-14', 'Asia/Shanghai', post, line)).toEqual(['2026-01-14T09:21:47.000Z']);
+  });
+
+  it('keeps two scans that each look like the other\'s copy in UTC digits', () => {
+    const line = { crawler_code: 'example-line-tracking', country_code: 'CN', translation: { name: 'Cainiao' } };
+    const post = { crawler_code: 'usps-tracking', country_code: 'US', translation: { name: 'USPS' } };
+    const events = (digits: string, location: string) => parseShip24Response({ data: { tracking_number: number, events: [
+      { timestamp: '2026-01-14T17:21:47', status: 'Arrived at the sorting center', courier: line },
+      { timestamp: digits, status: 'Arrived at the sorting center', location, courier: post },
+    ] } }, number, 'Asia/Shanghai').events?.map((event) => [event.time, event.time_zone]);
+    // California is as far behind UTC as China is ahead; New York is not.
+    expect(events('2026-01-14T09:21:47', 'LOS ANGELES, CA, US')).toEqual([
+      ['2026-01-14T17:21:47.000Z', 'America/Los_Angeles'], ['2026-01-14T09:21:47.000Z', 'Asia/Shanghai']]);
+    expect(events('2026-01-14T12:21:47', 'NEW YORK, NY, US')).toEqual([['2026-01-14T17:21:47.000Z', 'America/New_York']]);
+  });
+
   it('leaves a courier that keeps only other clocks off the zone routing passes', () => {
     // Routing passes ePost Global's Los Angeles clock; DPD's networks keep none that reads 08:15 as Los Angeles does.
     const dpd = { slug: 'dpd-tracking', crawler_code: 'dpd-tracking', country_code: null, translation: { name: 'DPD' } };
