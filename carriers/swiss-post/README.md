@@ -112,7 +112,10 @@ is revoked.
   as "PickMup Zürich City" and which
   `node scripts/generate-swiss-post-points.mjs` copies into
   [points.json](points.json). A point missing from that list keeps the scan's
-  place, its name and postcode. A pickup notice left on the round (`910`,
+  place, its name and postcode. While the parcel waits, a listed point's page of that search
+  (`Poi?id=…`) gives `pickup_hours` day by day for two weeks, holidays and changed hours
+  included; a day it leaves out in between is closed, as the page shows it. It is read once a
+  day, and the history stands without it. A pickup notice left on the round (`910`,
   `2100`) is placed at the delivery office, not at the office that holds the
   parcel, so it names no point. The day it words ("Deadline to …") is the
   pickup deadline, else the end of the summary's collection period, which counts only while

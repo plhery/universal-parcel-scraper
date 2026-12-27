@@ -1,6 +1,6 @@
 // Builds carriers/swiss-post/points.json: Swiss Post's My Post 24 terminals and
-// My Post Service (PickPost) points, each as [name, street, postcode, town], for
-// the adapter to give the address of the point a parcel waits at.
+// My Post Service (PickPost) points, each as [name, street, postcode, town, id], for
+// the adapter to give the address and hours of the point a parcel waits at.
 //
 // Source: Swiss Post's public location search, https://places.post.ch/en/location-search,
 // through the API its page calls. `T6` and `T1` are the tags its `Types` call
@@ -31,7 +31,7 @@ for (const [id, label] of Object.entries(NETWORKS)) {
     throw new Error(`${label}: ${reply.pois?.length} of ${type.count} points (${reply.info})`);
   }
   for (const poi of reply.pois) {
-    const point = [poi.name, poi.info?.Street, poi.info?.Zip, poi.info?.City].map(clean);
+    const point = [poi.name, poi.info?.Street, poi.info?.Zip, poi.info?.City, poi.id].map(clean);
     if (point.some((field) => !field)) throw new Error(`${label}: incomplete point ${JSON.stringify(poi)}`);
     points.push(point);
   }

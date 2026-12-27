@@ -440,6 +440,39 @@ describe('Swiss Post event codes', () => {
       expect(noted).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PickMup Zürich City\nLöwenstrasse 35\n8001 Zürich' });
     });
 
+    it('tells when the point is open while the parcel waits there, from the location search', async () => {
+      const lookup = (place: JsonObject, reply: () => Response, ...later: JsonObject[]) => {
+        const urls: string[] = [];
+        const { detail, summary } = outForDelivery();
+        const waiting = { ...detail, status: { status: later.length ? 'DELIVERED' : 'WAITING_FOR_PICKUP' }, events: [...rounds, scan('2102', '2026-12-16T09:32:58+01:00', place), ...later] };
+        const app = new SwissPostTracker({ fetcher: async (input) => {
+          const url = String(input);
+          urls.push(url);
+          return url.includes('places.post.ch') ? reply() : Response.json(url.includes('/compact/?') ? { mailpieces: [summary] } : waiting);
+        } });
+        return { urls, fetch: () => app.fetch(String(summary.mailpieceId)) };
+      };
+      const date = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+      const page = () => new Response(`<POI Id="001MP24_0014908"><Counter CounterTypeId="00199"><CalculatedOpeningHours><Date>${date}</Date><TimeSlice><TimeFrom>09:00:00.0</TimeFrom><TimeUntil>20:00:00.0</TimeUntil></TimeSlice></CalculatedOpeningHours></Counter></POI>`);
+      const listed = at('Zürich City PickMup', '8001');
+      const open = lookup(listed, page);
+      for (let check = 0; check < 2; check += 1) {
+        expect(await open.fetch()).toMatchObject({ pickup_point: 'PickMup Zürich City\nLöwenstrasse 35\n8001 Zürich', pickup_hours: { time_zone: 'Europe/Zurich', days: { [date]: [['09:00', '20:00']] } } });
+      }
+      // It is kept for the next check.
+      expect(open.urls.filter((url) => url.includes('places.post.ch'))).toEqual(['https://places.post.ch/StandortSuche/StaoCacheServiceV2/api/v1/Poi?id=001MP24_0014908']);
+      for (const reply of [() => new Response('', { status: 503 }), () => new Response('<html></html>'), () => { throw new TypeError('synthetic failure'); }]) {
+        const result = await lookup(listed, reply).fetch();
+        expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PickMup Zürich City\nLöwenstrasse 35\n8001 Zürich' });
+        expect(result).not.toHaveProperty('pickup_hours');
+      }
+      // Neither a place the list lacks nor a parcel collected there asks for hours.
+      for (const quiet of [lookup(at('Beispielort', '8000'), page), lookup(listed, page, scan('4000', '2026-12-17T10:00:00+01:00', listed))]) {
+        expect(await quiet.fetch()).not.toHaveProperty('pickup_hours');
+        expect(quiet.urls.some((url) => url.includes('places.post.ch'))).toBe(false);
+      }
+    });
+
     it('keeps the point a parcel ready at a PickPost point waits at after the point scans its arrival', () => {
       const result = parseSwissPostShipment(item(), [
         ...rounds, scan('2101', '2026-12-16T13:28:00+01:00', at('Zürich City PickMup', '8001')),
@@ -610,7 +643,7 @@ describe('Swiss Post projection', () => {
   });
 
   it('covers every capability declared in carrier.json', () => {
-    expect(capabilities).toEqual(['history', 'location', 'eta', 'provider_code', 'weight', 'dimensions', 'delivered_at', 'pickup_deadline', 'service_name']);
+    expect(capabilities).toEqual(['history', 'location', 'eta', 'provider_code', 'weight', 'dimensions', 'delivered_at', 'pickup_deadline', 'service_name', 'opening_hours']);
     const { detail, events } = outForDelivery();
     const result = parseSwissPostShipment(detail, events);
     expect(result).toMatchObject({ weight_kg: 0.72, dimensions_text: '23 × 16 × 11.5 cm', destination_country: 'CH', service_name: 'Parcel' });

@@ -38,7 +38,8 @@
     "dimensions",
     "delivered_at",
     "pickup_deadline",
-    "service_name"
+    "service_name",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.post.ch/swisspost-tracking?formattedParcelCodes={trackingNumber}",
@@ -60,7 +61,8 @@
       "signature",
       "delivery_instructions",
       "pickup_deadline",
-      "service_name"
+      "service_name",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -74,7 +76,8 @@
       "destination_country",
       "pickup_deadline",
       "recipient_address",
-      "service_name"
+      "service_name",
+      "opening_hours"
     ],
     "discarded": [
       "recipient_name",

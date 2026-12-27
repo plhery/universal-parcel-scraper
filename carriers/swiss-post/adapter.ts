@@ -4,18 +4,20 @@ import { IndeterminateError, MaintenanceError, NotFoundError, SchemaError, Trans
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
+import type { PickupHours } from '../../core/result/pickupHours.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { Stage } from '../../generated/catalog.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
-import { decodeText, fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
+import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
+import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import {
   FALLBACK_EVENT_LABELS, GLOBAL_STATUS_STAGE, RETURN_STARTS, SENDER_NOTICES, STAGE_STATUS, STATUS_MAP, SWISS_POST_LANGUAGES, swissPostEventStage,
   swissPostRevoked, type SwissPostLanguage,
 } from './status.js';
 import { DESTINATION_EVENTS, PRE_ADVICE, PRE_ADVICE_ZONE, swissPostOriginZone } from './clock.js';
-import { swissPostPoint } from './points.js';
+import { swissPostHours, swissPostPoint, swissPostPointId, swissPostPointUrl } from './points.js';
 
 // «My consignments», Swiss Post's public tracker, asks this API without a session: a search by
 // number gives each matching item's key, and the key gives the item with its scans.
@@ -496,6 +498,11 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
 
 export class SwissPostTracker {
   readonly #fetcher: typeof fetch | undefined;
+  readonly #hours = new PointDirectory(async ({ signal, timeoutMs }, id) => {
+    const { bytes } = await fetchBounded(swissPostPointUrl(id), { signal, headers: { Accept: 'application/xml', 'User-Agent': userAgentOf(undefined) } },
+      { provider: PROVIDER, timeoutMs, fetcher: this.#fetcher });
+    return swissPostHours(decodeText(bytes), id);
+  });
 
   constructor(options: SwissPostOptions = {}) {
     this.#fetcher = options.fetcher;
@@ -532,7 +539,7 @@ export class SwissPostTracker {
     // the sorting and the journey abroad in another. The item updated last is the shipment.
     const [item, ...others] = [...matches].sort((left, right) => updatedAt(right) - updatedAt(left));
     let detail = await this.#detail(item!, language, budget, true);
-    if (!detail) return parseSwissPostShipment(item!);
+    if (!detail) return this.#withHours(parseSwissPostShipment(item!), budget, context.signal);
     const events = [...(detail.events as unknown[])];
     const seen = new Set(events.map((event) => JSON.stringify(event)));
     let records = 0;
@@ -551,7 +558,18 @@ export class SwissPostTracker {
       }
     }
     context.signal?.throwIfAborted();
-    return parseSwissPostShipment(detail, events);
+    return this.#withHours(parseSwissPostShipment(detail, events), budget, context.signal);
+  }
+
+  /** The hours of the point a parcel waits at, when the location search lists it. */
+  async #withHours(result: CarrierResult, budget: LookupBudget, signal: AbortSignal | undefined): Promise<CarrierResult> {
+    let hours: PickupHours | null | undefined;
+    await withPointAddress(result, { leftMs: budget.remainingMs(), signal }, async (point, request) => {
+      const id = swissPostPointId(point);
+      hours = id ? await this.#hours.read(request, id) : null;
+      return null;
+    });
+    return hours ? { ...result, pickup_hours: hours } : result;
   }
 
   /**
