@@ -100,6 +100,17 @@ describe('STO trace parser', () => {
       ['[驿站]您的包裹已存放至【示例驿站】，记得来【示例镇示例路1号】取它回家！如有问题请联系：示例驿站', '示例驿站\n示例镇示例路1号'],
       ['您的包裹已放入示例超市，请您尽快前往示例村示例超市领取您的包裹，如有疑问请联系：13000000000', '示例超市\n示例村示例超市'],
       ['快件已由示例驿站代收，请及时取件', '示例驿站'],
+      ['【驿站】您的包裹已存放至【 示例驿站 】，取件地址【示例路1号，2栋，营业时间08:00-21:00】，如有取件码问题，请联系：站点【13000000000】', '示例驿站\n示例路1号，2栋'],
+      ['您的快件已存放至【示例驿站】【示例路1号】，请您及时取件，如有取件码问题，请联系站点：13000000000', '示例驿站\n示例路1号'],
+      // A second bracket that holds the code, the hours or a phone, and an address that goes on with them.
+      ['您的快件已存放至【示例驿站】【取件码：1-2-3003】，请您及时取件', '示例驿站'],
+      ['您的快件已存放至【示例驿站】【营业时间08:00-21:00】，请您及时取件', '示例驿站'],
+      ['您的快件已存放至【示例驿站】【13000000000】，请您及时取件', '示例驿站'],
+      ['您的快件已存放至【示例驿站】【示例路1号 营业时间08:00-21:00】，请您及时取件', '示例驿站\n示例路1号'],
+      ['您的快件已存放至【示例驿站】，取件地址：【示例路1号（营业时间08:00-21:00）】，请您及时取件', '示例驿站\n示例路1号'],
+      ['快件已到达[示例驿站]示例园12号，请您及时取件，如有取件码问题，请联系站点：13000000000', '示例驿站\n示例园12号'],
+      ['快件已被【示例路示例公司1号柜】代收，请及时取件。有问题请联系13000000000', '示例路示例公司1号柜'],
+      ['快件已被【邻居】代收，请及时取件', undefined],
       ['快件已由邻居代收，请及时取件', undefined],
       ['快件已暂存至示例小区3号楼店菜鸟驿站，如有疑问请联系13000000000，如有取件码问题或找不到包裹等问题，请联系：快递员【示例快递员，13000000000】', '示例小区3号楼店菜鸟驿站'],
       ['快件已暂存至门口，如有疑问请联系13000000000', undefined],
@@ -133,6 +144,25 @@ describe('STO trace parser', () => {
     }
     value.data = fixture().data.slice(2);
     expect(parseSto(value, NUMBER)).not.toHaveProperty('pickup_point');
+  });
+
+  it('gives the hours of the station a parcel waits at', () => {
+    const collected = fixture(), waiting = fixture();
+    waiting.data = waiting.data.slice(1);
+    const hours = (memo: string, value = waiting) => {
+      value.data.find(({ scanType }: { scanType: string }) => scanType === '驿站代收').memo = memo;
+      return normalizeCarrierResult(parseSto(value, NUMBER)).pickup_hours;
+    };
+    const station = '您的包裹已存放至【示例驿站】，取件地址', day = [['08:30', '20:30']];
+    expect(hours(`${station}【示例路1号，营业时间08:30-20:30】`)).toEqual({ time_zone: 'Asia/Shanghai',
+      read_at: parseSto(waiting, NUMBER).events![0]!.time, week: Array.from({ length: 7 }, () => day) });
+    expect(hours(`${station}：【示例路1号】，投诉电话【0571-00000000】，营业时间【08:30-20:30】`)?.week?.[6]).toEqual(day);
+    // Hours that can't be read, a parted day read by half, or a parcel already collected.
+    expect(hours(`${station}【示例路1号，营业时间全天】`)).toBeUndefined();
+    for (const written of ['08:30-12:00，14:00-20:30', '08:30-12:00/14:00-20:30', '08:30-12:00和14:00-20:30', '08:30-12:00，下午14:00-20:30', '08:30-12:00，下午2点-8点',
+      '08:30-20:30，周日休息', '08:30-20:30（节假日除外）']) expect(hours(`${station}【示例路1号，营业时间${written}】`), written).toBeUndefined();
+    expect(hours(`${station}【示例路1号，周一至周五营业时间08:30-20:30】`)).toBeUndefined();
+    expect(hours(`${station}【示例路1号，营业时间08:30-20:30】`, collected)).toBeUndefined();
   });
 
   it('reads the pickup code of a parcel waiting at a station', () => {

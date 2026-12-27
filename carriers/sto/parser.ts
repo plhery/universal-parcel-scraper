@@ -1,7 +1,9 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { sinceLastMove } from '../../core/result/courier.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, PickupHours } from '../../core/result/index.js';
+import { dayHours } from '../../core/result/pickupHours.js';
+import { holdingPoint } from '../../core/result/relayed.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -44,27 +46,46 @@ function scanWeight(value: unknown): number | undefined {
 const PICKUP_CODE = /取件码\s*[：:]\s*([0-9A-Za-z][0-9A-Za-z-]{0,31})/;
 // The same memo names the station or locker, and mostly its address: "快件已到达<station>，地址：<address>，取件码：…",
 // "您的包裹已存放至【<station>】，取件地址：【<address>】，…", "已存放至【<station>】，记得来【<address>】取它回家",
-// "已放入<station>，请您尽快前往<address>领取您的包裹", "已由<station>代收", "快件已暂存至<station>，如有疑问请联系…".
+// "已放入<station>，请您尽快前往<address>领取您的包裹", "已存放至【<chain>】【<station>】", "已由<station>代收",
+// "已被【<locker>】代收，请及时取件", "快件已暂存至<station>，如有疑问请联系…". The bracket of an address can close on the hours.
 const POINT_AND_ADDRESS = [
-  /已(?:到达|存放至)\s*【?([^，,。；;：:【】]{2,80})】?[，,]\s*(?:取件)?地址\s*[：:]\s*(?:【([^【】]{2,160})】|([^，,。；;【】]{2,160}))/u,
+  /已(?:到达|存放至)\s*【?([^，,。；;：:【】]{2,80})】?[，,]\s*(?:取件)?地址\s*(?:[：:]?\s*【([^【】]{2,200})】|[：:]\s*([^，,。；;【】]{2,160}))/u,
+  /已存放至\s*【([^【】]{2,80})】\s*【([^【】]{2,160})】/u,
   /已存放至\s*【([^【】]{2,80})】[，,]\s*记得来\s*【([^【】]{2,160})】\s*取/u,
   /已放入\s*([^，,。；;：:【】]{2,80})[，,]\s*请您?尽快前往\s*([^，,。；;【】]{2,160}?)\s*领取/u,
 ];
 const POINT_ALONE = [/已(?:存放|暂存)至\s*【([^【】]{2,80})】/u, /已暂存至\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*(?=[，,。；;]|$)/u,
-  /已由\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*代收/u];
+  /已由\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*代收/u,
+  /已被\s*【([^【】]{2,80}(?:站|店|柜|点|超市))】\s*代收/u];
 // The recipient's own door, room, or shoe, meter or fire cabinet (鞋柜, 表柜, 消防柜) is no point: "快件已暂存至<building>501室门口鞋柜".
 const AT_THE_DOOR = /(?:门口|门前|门外|[0-9A-Z]室|[鞋表防]柜|门口柜|柜子|[表奶]箱|消防栓)$/u;
+// What a bracket holds after the address, or instead of it.
+const NO_ADDRESS = /[\s，,；;（(]*(?:营业时间|取件码|(?:联系|投诉)?(?:电话|手机号)|\d{7}).*$/u;
 
 /** The station or locker a memo names, then its address. A locker's memo without one leaves it to the scan's `bizEmpName`, a courier's in other scans. */
 function pickupPoint(memo: string, scan: Record<string, unknown>): string {
   for (const pattern of POINT_AND_ADDRESS) {
     const match = pattern.exec(memo);
-    if (match) return `${match[1]!.trim()}\n${(match[2] ?? match[3])!.trim()}`;
+    const address = (match?.[2] ?? match?.[3])?.replace(NO_ADDRESS, '').trim();
+    if (address && /\p{L}/u.test(address)) return `${match![1]!.trim()}\n${address}`;
   }
+  // "快件已到达[<chain>]<station>，请您及时取件", as other Chinese carriers word it.
+  const shared = holdingPoint(memo);
+  if (shared.includes('\n') && !AT_THE_DOOR.test(shared.split('\n')[0]!)) return shared;
   const name = POINT_ALONE.map(pattern => pattern.exec(memo)?.[1]?.trim()).find(Boolean);
   if (!name || AT_THE_DOOR.test(name)) return '';
   const locker = scan.scanType === '柜机代收' ? clean(scan.bizEmpName, 160) : '';
   return locker.endsWith('柜') && locker !== name ? `${name}\n${locker}` : name;
+}
+
+// "营业时间【08:30-20:30】", "营业时间09:00-18:00": the same every day, unless the sentence goes on with other hours or a day off.
+const OPEN = /(?<!(?:周|星期|工作日|节假?日)[^，,。；;【】]{0,6})营业时间\s*[：:]?\s*【?\s*(\d{1,2}:\d{2})\s*[-~—至]\s*(\d{1,2}:\d{2})(?![^。]*(?:\d[:：]\d{2}|\d点|周[一二三四五六日末]|星期|休|节假?日|工作日))/u;
+
+/** When the station a memo names is open, as the scan told it. */
+function stationHours(memo: string, readAt: string | undefined): PickupHours | undefined {
+  const match = OPEN.exec(memo);
+  const day = match && dayHours([[match[1], match[2]]]);
+  return day && readAt ? { time_zone: ZONE, read_at: readAt, week: Array.from({ length: 7 }, () => day) } : undefined;
 }
 
 /** A memo as STO words it, without the pickup code, which `pickup_code` gives while the parcel waits. */
@@ -110,6 +131,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
   let signer = '';
   let code = '';
   let point = '';
+  let hours: PickupHours | undefined;
   // The courier of the newest round that names one.
   let courier: Pick<CarrierResult, 'courier_name' | 'courier_phone'> = {};
   let round: CarrierEvent | undefined;
@@ -142,6 +164,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     // Domestic scan clocks are China wall clocks; an unreadable one stays as text.
     const clock = clean(scan.opTime, 64);
     const parsed = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock) ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE) : null;
+    if (stage === 'ready_for_pickup') hours = stationHours(memo, parsed?.iso);
     events.push({ ...(parsed ? { time: parsed.iso } : clock ? { provider_time_text: clock } : {}),
       description, ...(sentence && sentence !== description ? { original_description: sentence } : {}), provider_code: type, ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(returning ? { provider_leg: 'return' } : {}) });
@@ -173,6 +196,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     ...(latest.stage === 'ready_for_pickup' && code ? { pickup_code: code } : {}),
     ...(returning || !current.includes(round!) ? {} : courier),
     ...(waitsOrCollected && point ? { pickup_point: point } : {}),
+    ...(latest.stage === 'ready_for_pickup' && point && hours ? { pickup_hours: hours } : {}),
     ...(weight === undefined ? {} : { weight_kg: weight }),
     timezone: ZONE,
     events: unique,
