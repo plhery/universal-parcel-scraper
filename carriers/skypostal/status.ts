@@ -10,6 +10,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['DRC', 'registered'], // DATA RECEIVED: the shipment's data, before the parcel.
   ['HCV', 'registered'], // HS_CODE VALIDATION: tariff codes checked before the parcel arrives.
+  ['ZCV', 'registered'], // ZIPCODE VALIDATION: the postcode checked in the second the data comes.
   ['TIC', 'registered'], // TAX ID COLLECTED: the buyer's tax ID for import.
   ['DCO', 'registered'], // DOCUMENTATION COMPLETE.
   ['RUT', 'accepted'], // RECEPTACLE RECEIVED IN US TRANSPORT FACILITY: the bag holding the parcel reached the Miami hub.

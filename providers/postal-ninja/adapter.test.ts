@@ -470,6 +470,22 @@ describe('Postal Ninja result parsing', () => {
     ]), item, 'America/Sao_Paulo', 'correios-br'))).toEqual(['2026-08-05T15:37:10.000Z', '2026-08-05T14:14:52.000Z', '2026-08-05T08:46:11.000Z']);
   });
 
+  it('reads the newer translations of Cainiao\'s steps in China on China\'s clock, and its bare notice on that of the scan before it', () => {
+    // AliExpress's own rows give these digits +08:00, the notice's as the forecast of the last mile.
+    const item = 'LW123456785CH';
+    expect(times(parsePostalNinjaResponse(postal(item, 'IL', [
+      { ds: 'Cainiao', dt: '2026-08-05T20:32:10', dsc: 'Departed from the sorting center' },
+      { ds: 'Cainiao', dt: '2026-08-05T20:33:20', dsc: 'Update from carrier' },
+      { ds: 'Cainiao', dt: '2026-08-06T08:15:00', dsc: 'Arrived at the departure transport hub and received by linehaul' },
+      { ds: 'Cainiao', dt: '2026-08-06T15:12:30', dsc: 'Export customs clearance is complete' },
+      { ds: 'Cainiao', dt: '2026-08-07T02:50:00', dsc: 'Leaving from departure country or region. Handover to airline' },
+      { ds: 'Cainiao', dt: '2026-08-07T11:03:00', dsc: 'Departed from the origin country or region' },
+      { ds: 'Cainiao', dt: '2026-08-08T09:30:40', dsc: 'Arrived at linehaul office. Arrived at Destination Country' },
+      { ds: 'Cainiao', dt: '2026-08-08T10:00:20', dsc: 'Update from carrier' },
+    ]), item, 'UTC', 'aliexpress'))).toEqual(['2026-08-08T07:00:20.000Z', '2026-08-08T06:30:40.000Z', '2026-08-07T03:03:00.000Z',
+      '2026-08-06T18:50:00.000Z', '2026-08-06T07:12:30.000Z', '2026-08-06T00:15:00.000Z', '2026-08-05T12:33:20.000Z', '2026-08-05T12:32:10.000Z']);
+  });
+
   it('reads Cainiao\'s steps in the destination on its clock, and lends it to none of its steps at the transit hub', () => {
     // A PostNL item to the UK: Royal Mail received it at 12:24 UTC, when Cainiao dates its customs arrival 12:24. On the
     // Amsterdam clock routing passes for PostNL, the destination's steps came an hour early.
@@ -581,6 +597,11 @@ describe('Postal Ninja result parsing', () => {
       { ds: 'GLS Italy', dt: '2026-12-13T00:00:00', dsc: 'Parcel announced', loc: 'Sample Town' },
       { ds: 'GLS Italy', dt: '2026-12-14T09:13:00', dsc: 'Out for delivery', loc: 'Sample Town' },
     ]), number, 'Europe/Rome'))?.at(-1)).toBe('local 2026-12-13');
+    // Israel Post's portal gives every scan's day alone.
+    expect(times(parsePostalNinjaResponse(withEvents([
+      { ds: 'Israel Post', dt: '2026-12-13T00:00:00', dsc: 'Shipment information received. The package is ready to be sent' },
+      { ds: 'Israel Post', dt: '2026-12-13T00:00:00', dsc: 'A routing change has been made' },
+    ]), number))).toEqual(['local 2026-12-13', 'local 2026-12-13']);
     expect(times(parsePostalNinjaResponse(withEvents([
       memphis('UPS', '2026-08-16T12:25:00', 'Arrived at Facility'),
       memphis('UPS', '2026-08-16T13:25:00', 'Departed from Facility'),

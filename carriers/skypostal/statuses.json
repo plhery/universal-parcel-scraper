@@ -3,6 +3,7 @@
   "entries": [
     {"code": "DRC", "wording": "DATA RECEIVED", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Shipment data received before the parcel arrives.", "template": "shipment_info_received"},
     {"code": "HCV", "wording": "HS_CODE VALIDATION", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Customs tariff codes checked before the parcel arrives."},
+    {"code": "ZCV", "wording": "ZIPCODE VALIDATION", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The recipient's postcode checked, in the second the shipment data comes."},
     {"code": "TIC", "wording": "TAX ID COLLECTED", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The recipient's tax ID for import was collected.", "template": "tax_id_received"},
     {"code": "DCO", "wording": "DOCUMENTATION COMPLETE", "stage": "registered", "language": "en", "confirmedBy": "portal", "template": "shipment_info_received"},
     {"code": "RUT", "wording": "RECEPTACLE RECEIVED IN US TRANSPORT FACILITY", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The bag holding the parcel reached the Miami hub.", "template": "received_by_carrier"},

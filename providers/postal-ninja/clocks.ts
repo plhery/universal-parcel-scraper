@@ -341,11 +341,12 @@ function russianPostOriginZone(service: string, description: string, number: str
 const MIDNIGHT = /T00:00(?::00)?$/;
 
 /** Carriers that date a step by its day alone, which Postal Ninja writes as midnight. */
-const DAY_ALONE: ReadonlySet<string | undefined> = new Set(['sending', 'gls-it']);
+const DAY_ALONE: ReadonlySet<string | undefined> = new Set(['sending', 'gls-it', 'israel-post']);
 
 /**
  * The day of a scan its carrier dates by the day alone, as its own adapter keeps it: Sending's "Arrival" at the
- * delivering branch (carriers/sending), GLS Italy's announcement of a parcel (carriers/gls-it). Null for any other scan.
+ * delivering branch (carriers/sending), GLS Italy's announcement of a parcel (carriers/gls-it), Israel Post's every scan
+ * (carriers/israel-post). Null for any other scan.
  */
 export function dayAlone(service: string, wall: string): string | null {
   return DAY_ALONE.has(carrierIdFromName(service)) && MIDNIGHT.test(wall) ? wall.slice(0, 10) : null;
@@ -453,11 +454,19 @@ const CAINIAO_DESTINATION_LEG = new RegExp(`^(?:${[
 ].join('|')})(?:\\.\\s.*)?$`, 'is');
 
 /**
+ * Cainiao's notice without its content, "Update from carrier": the forecast of the last mile, among others, on the clock of
+ * the site before it. Its forecast after a sorting centre's departure in China came at the digits Cainiao states +08:00.
+ */
+const CAINIAO_NOTICE = /^update from carrier[.!]?$/i;
+export const cainiaoNotice = ({ service, description }: Pick<Scan, 'service' | 'description'>): boolean =>
+  service === CAINIAO && CAINIAO_NOTICE.test(description.trim());
+
+/**
  * Cainiao's arrival at the linehaul office is on Central European time on a parcel to Europe, its hub's, and otherwise on
  * the destination's clock: on a parcel to Israel it came two hours after Cainiao's own row
  * once it was taken for UTC.
  */
-const CAINIAO_LINEHAUL = /^arrived at the linehaul office(?:\.\s.*)?$/is;
+const CAINIAO_LINEHAUL = /^arrived at (?:the )?linehaul office(?:\.\s.*)?$/is;
 const CAINIAO_HUB_ZONE = 'Europe/Paris';
 
 /**

@@ -153,7 +153,8 @@ capture failure.
   Royal Mail's own scans. The customs' start on parcels to Australia and New Zealand is on China's
   clock, as Cainiao's feed states it. Its arrival at the linehaul office is on Central European time on
   a parcel to Europe and on the destination's clock elsewhere. Its scans at the
-  transit hub, between the two, borrow no zone from either.
+  transit hub, between the two, borrow no zone from either. "Update from carrier", its notice
+  without its content such as the forecast of the last mile, is on the clock of its scan before it.
   4PX's scans in China are in UTC: its pickup at 21:08:31 on 4PX's own +08:00 came at
   13:08:31, and read on the Berlin zone routing passes for the DHL Germany parcel it went on,
   an hour early. They are placed by the country their location names, in any history, and its
@@ -216,7 +217,7 @@ capture failure.
   its scans between midnight and 1 a.m. at 12:xx (its arrival in Lenexa at 00:25 is
   12:25, and a departure from Atlanta at 00:12 comes after the delivery), so its 12:xx
   scans are not placed, except a delivery, which is read as afternoon (12:59 in Dubois,
-  Wyoming). A scan of Sending's or GLS Italy's at midnight, a step they date by the day alone,
+  Wyoming). A scan of Sending's, GLS Italy's or Israel Post's at midnight, a step they date by the day alone,
   keeps its day, as their own adapters keep it.
 - GLS's page heads its tracker with the arrival, "Delivered on", which Postal Ninja lists as a row
   of its own beside the scan it is taken from. GLS gives it for a parcel left at a ParcelShop

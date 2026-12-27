@@ -36,6 +36,8 @@ const CAINIAO_CHINA_LEG: readonly string[] = [
   'arrived at the departure transport hub',
   'leaving the origin country or region', 'departed from the departure country or region',
   'received by logistics company', 'package is ready for shipping from the warehouse', 'processing at the sorting center',
+  'arrived at the departure transport hub and received by linehaul', 'leaving from departure country or region',
+  'export customs clearance is complete', 'departed from the origin country or region',
 ];
 
 /** The countries Cainiao's European hub serves, the UK and Portugal included. */

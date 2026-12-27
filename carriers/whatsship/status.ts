@@ -52,7 +52,10 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['shipment information received', 'registered'],
   ['shipment information received.', 'registered'],
   ['shipping label created', 'registered'],
+  // The collection from the sender, then the facility's arrival and, in the same minute, its transit point's receipt.
+  ['picked up', 'accepted'],
   ['shipment arrived at facility', 'in_transit'],
+  ['consignment received at transit point', 'in_transit'],
   ['sent to next destination', 'in_transit'],
   ['shipment processing at facility.', 'in_transit'],
   // Its way from the facility to the flight: the departure, the packing for the next stop, the road within the country,

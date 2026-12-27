@@ -84,6 +84,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['pios notice', "PostNL's notice, as a provider relays it beside its receipt of the shipment, without its content: no step of its own."],
   ['update on your parcel', 'A heading that names no step.'],
   ['carrier update', "Cainiao's placeholder wording, which a provider relays for its notices and its transit sorting centers' scans alike: it names no movement."],
+  ['update from carrier', "The same placeholder in Postal Ninja's words: it names no movement."],
   // Scans whose wording alone cannot settle the step: who received the parcel, which side shipped or
   // released it, whether a driver collects or delivers, or which forwarder's warehouse scanned it.
   ['item received', 'A bare receipt that names no receiver: the wording alone names no step.'],
@@ -167,6 +168,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
     "SF Express's note that its collection from the sender moved to another time, as a provider relays it for an Alibaba.com parcel: a new time, not a scan."],
   ['airline handover exception', "A forwarder's hand-over to the airline that did not go through, between its warehouse and the sorting facility that handled the parcel the next day: no step was taken."],
   ['routing change made', "A change to the parcel's route, recorded in the minute of its order data: not a scan."],
+  ['a routing change has been made', "The same record of Israel Post's in Postal Ninja's words: not a scan."],
   ['not started', 'A heading for a step that has not begun.'],
   // Scans whose wording does not say which side, which leg or whose step it is.
   ['collection', "A bare collection: a carrier's from the sender, as SkyNet's and Morning Global's, or a local carrier's at the destination port, as Yanwen's."],
