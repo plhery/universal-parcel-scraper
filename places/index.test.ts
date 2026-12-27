@@ -161,6 +161,19 @@ describe('locatePlace', () => {
     expect(at('New York NY USA', 'HUB LINDEN, 07036', 'HUB LINDEN, 07036')).toEqual([york, linden, linden]);
     expect(at('New York NY USA', 'HUB LINDEN, 07036', 'HUB LINDEN, 07036', 'HUB MEDLEY, 33166')).toEqual([york, linden, linden, medley]);
     expect(at('New York NY USA', 'HUB LINDEN, 07036', 'HUB LINDEN, 07036', 'HUB LINDEN, 07036', 'HUB MEDLEY, 33166')).toEqual([york, linden, linden, linden, medley]);
+    // A town clearly larger than its namesake near the other scans is where it is on both; one of about the same size goes by them.
+    for (const carrier of ['fedex', 'gls', 'yunexpress', 'ems']) {
+      for (const destination of [null, 'DE']) {
+        const twice = (...locations: string[]) => placesForEvents(locations, { carriers: [carrier], destinationCountry: destination }).map((found) => found?.country);
+        expect(twice('Los Angeles', 'Paris', 'Paris'), carrier).toEqual(['US', 'FR', 'FR']);
+        expect(twice('Los Angeles', 'Paris', 'Paris', 'Paris'), carrier).toEqual(['US', 'FR', 'FR', 'FR']);
+        expect(twice('New York', 'Vienna', 'Vienna'), carrier).toEqual(['US', 'AT', 'AT']);
+        expect(twice('London', 'Perth', 'Perth'), carrier).toEqual(['GB', 'AU', 'AU']);
+        expect(twice('Los Angeles', 'Cambridge', 'Cambridge'), carrier).toEqual(['US', 'US', 'US']);
+      }
+    }
+    expect(placesForEvents(['New York', 'Lisbon', 'Lisbon'], { carriers: ['fedex'] }).map((found) => found?.country)).toEqual(['US', 'PT', 'PT']);
+    expect(placesForEvents(['Southampton', 'Southampton', 'Baltimore'], { carriers: ['fedex'] }).map((found) => found?.country)).toEqual(['GB', 'GB', 'US']);
     // In a country the parcel is known to be in, one of its own carrier's, the text does tell.
     const [miami, bridgetown] = [['US', 'Miami'], ['BB', 'Bridgetown']];
     expect(placesForEvents(['Miami', 'Bridgetown', 'Bridgetown', 'Bridgetown'], { carriers: ['pasarex'] }).map((found) => found && [found.country, found.name]))

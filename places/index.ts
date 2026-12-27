@@ -2596,8 +2596,13 @@ export function placesForEvents(
       if (around.length && !around.includes(first[index].place.country)) return null;
     }
     if (!neighbours.length || neighbours.every((code) => base.includes(code))) return ownPlace(location, first[index]!, index);
-    return ownPlace(location, coded(cachedPlace(location, [...neighbours, ...base.filter((code) => !neighbours.includes(code))], carriers), index)
-      ?? (telling(first[index]!, index) ? first[index]! : null), index);
+    const own = first[index] ?? null;
+    const near = coded(cachedPlace(location, [...neighbours, ...base.filter((code) => !neighbours.includes(code))], carriers), index);
+    // A town with more than twice the people of its namesake near the other scans is where it is on both scans in a row that
+    // name it: "Paris" twice after Los Angeles is in France, not in Texas.
+    const again = ([-1, 1] as const).some((step) => nearest(first, index, step, telling) !== nearest(first, index, step, elsewhere(location)));
+    if (again && own?.place.precision === 'city' && near && (own.thousands ?? 0) > 2 * (near.thousands ?? 0)) return own;
+    return ownPlace(location, near ?? (telling(own, index) ? own : null), index);
   });
   // Of towns a country shares a name between, the one nearer the scans around it: "Kennington"
   // among London's scans. With no scan around to tell, none.
