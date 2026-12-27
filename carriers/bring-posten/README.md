@@ -69,11 +69,15 @@ there: the delivery, and the movement before it that made the parcel ready for
 pickup, were both scanned at the unit the portal names as the pickup point
 (`expectedPickupUnitId`). A parcel taken back out for delivery keeps none. The
 reply gives the point's name, unit id and map link but not its address. The
-national map the link opens, Norway's, Sweden's or Denmark's, has the address
+national map the link opens, Norway's, Sweden's or Denmark's, has the address and hours
 under the same id, in one list of every unit in the country
 (`/_/service/no.posten.map/enonicUnits?country=…`) that takes no id: the adapter
 reads it for a parcel with a pickup point, within the time left, and keeps the
-addresses for a day. A list that fails leaves the name alone. The day the parcel goes back to its sender is the
+units for a day. A list that fails leaves the name alone. `pickup_hours` are the unit's
+`apningstider` of type 1000, the others being its post boxes', while the parcel waits. A weekday left
+out is unknown. A unit the map calls temporarily closed (`openingStatus` 2), or with a notice (`messages`) or other
+hours for a time (`temporaryOpeningHours`) within the week, as around Christmas, gives none: its ordinary week may
+not count. The day the parcel goes back to its sender is the
 pickup deadline while it waits.
 
 Status wording comes from public event and cause codes. A delivery, an attempt, a round

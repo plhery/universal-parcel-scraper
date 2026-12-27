@@ -42,7 +42,8 @@
     "pickup_point",
     "pickup_deadline",
     "eta",
-    "service_name"
+    "service_name",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://sporing.bring.no/sporing/{trackingNumber}?lang=en",
@@ -63,7 +64,8 @@
       "service_name",
       "recipient_name",
       "recipient_address",
-      "event_details"
+      "event_details",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -80,7 +82,8 @@
       "service_name",
       "recipient_name",
       "recipient_address",
-      "event_details"
+      "event_details",
+      "opening_hours"
     ],
     "discarded": [
       "contact_details",

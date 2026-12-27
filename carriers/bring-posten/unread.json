@@ -8,5 +8,9 @@
   "consignmentWithDomainAsync.packageSet[].domain.latestSignificantEvent.unitId": "The office of the newest scan, whose own row is read.",
   "consignmentWithDomainAsync.packageSet[].domain.parcelLocker": "The brand of the locker. The point's own name is read.",
   "consignmentWithDomainAsync.packageSet[].eventSet[].postalCode": "The postcode of the town the scan names.",
-  "units[].attributes.navn": "The pickup point's name in the list of the map, beside the one the parcel gives, which is read."
+  "units[].attributes.navn": "The pickup point's name in the list of the map, beside the one the parcel gives, which is read.",
+  "units[].attributes.apningstider[].name": "What the hours are for, which their type tells.",
+  "units[].attributes.apningstider[].perDay.sunday.content": "The hours of the post boxes, not the unit's own.",
+  "units[].attributes.messages[].text": "A notice of the unit, often of other hours: while it stands no hours are told.",
+  "units[].attributes.temporaryOpeningHours[].openingHours*": "Hours for a time, as over a holiday: while they count no hours are told."
 }

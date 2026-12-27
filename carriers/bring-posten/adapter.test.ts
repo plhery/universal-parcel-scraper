@@ -7,7 +7,7 @@ import { adapter, BringTracker } from './adapter.js';
 import { normalizeBringNumber, parseBring } from './parser.js';
 import { decodePageStream } from './page.js';
 import { bringStatus } from './status.js';
-import { bringAddresses, bringUnit } from './units.js';
+import { bringUnit, bringUnits } from './units.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { bringConsignmentPage, bringPageStream } from '../../testing/bringPage.js';
 
@@ -58,7 +58,8 @@ describe('Bring consumer parcel projection', () => {
       delivered_at: Boolean(result.delivered_at), weight: Boolean(result.weight_kg), dimensions: Boolean(result.dimensions_text),
       sender_name: Boolean(result.sender_name), pickup_point: Boolean(waiting().pickup_point), eta: Boolean(travelling().expected_delivery),
       pickup_deadline: Boolean(waiting({ dateOfReturnIso: '2026-01-15' }).pickup_deadline),
-      service_name: Boolean(result.service_name) };
+      service_name: Boolean(result.service_name), opening_hours: Boolean([...bringUnits({ units: [{ attributes: { enhetsnr: '1', besoksadresse: 'A', besoksadresse_poststed: 'B',
+        apningstider: [{ type: 1000, perDay: { monday: { content: 'open24H' } } }] } }] }).values()][0]?.week) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 
@@ -222,7 +223,7 @@ describe('Bring fields, pieces and causes', () => {
       { attributes: { enhetsnr: '591167', navn: 'Spar Blokhus', besoksadresse: 'Torvet 1', besoksadresse_postnr: '9492', besoksadresse_poststed: 'Blokhus' } },
       { attributes: { enhetsnr: '100001', navn: 'Example Parcel Locker', besoksadresse: 'EKSEMPELVEIEN 1', besoksadresse_postnr: '9999', besoksadresse_poststed: 'EXAMPLE TOWN' } },
       { attributes: { enhetsnr: '100002', besoksadresse: '', besoksadresse_postnr: '9999', besoksadresse_poststed: 'EXAMPLE TOWN' } }] };
-    expect([...bringAddresses(units)]).toEqual([['591167', 'Torvet 1\n9492 Blokhus'], ['100001', 'EKSEMPELVEIEN 1\n9999 EXAMPLE TOWN']]);
+    expect([...bringUnits(units)].map(([id, { address }]) => [id, address])).toEqual([['591167', 'Torvet 1\n9492 Blokhus'], ['100001', 'EKSEMPELVEIEN 1\n9999 EXAMPLE TOWN']]);
     const serving = (list: () => Response) => vi.fn<typeof fetch>(async url => (String(url).includes('enonicUnits') ? list()
       : new Response(bringConsignmentPage(number, value))));
 
@@ -249,6 +250,28 @@ describe('Bring fields, pieces and causes', () => {
     expect(link('https://www.bring.dk/kort?ID=591167')).toEqual({ id: '591167', map: 'www.bring.dk/kort' });
     for (const other of ['https://www.bring.dk/kort?ID=591168', 'https://example.com/kort?ID=591167', '', null]) expect(link(other)).toBeNull();
     expect(link('https://www.bring.dk/kort?ID=591167', null)).toBeNull();
+  });
+
+  it('tells when the point a parcel waits at is open, from the same list', async () => {
+    const number = '370000000000000001';
+    const held = JSON.parse(readFileSync(new URL('./fixtures/collected.json', import.meta.url), 'utf8'));
+    (parcel(held).eventSet as unknown[]).shift();
+    Object.assign(parcel(held).domain, { currentStatus: 'READY_FOR_PICKUP', latestSignificantEvent: { ...parcel(held).eventSet[0] } });
+    const day = (content: string) => ({ content });
+    const perDay = { monday: day('08.00–22.00'), tuesday: day('10.00–12.00, 16.00–18.00'), wednesday: day('open24H'), thursday: day('stengt'), saturday: day('18.00–08.00') };
+    const unit = (more: object = {}) => ({ units: [{ attributes: { enhetsnr: '100001', besoksadresse: 'EKSEMPELVEIEN 1', besoksadresse_postnr: '9999', besoksadresse_poststed: 'EXAMPLE TOWN',
+      apningstider: [{ name: 'openingHoursPostBoxesLabel', type: 2000, perDay: { sunday: day('open24H') } }, { name: 'openingHoursLabel', type: 1000, perDay }], ...more } }] });
+    const read = (list: object, value = held) => new BringTracker({ fetcher: vi.fn<typeof fetch>(async url => (String(url).includes('enonicUnits') ? Response.json(list)
+      : new Response(bringConsignmentPage(number, value)))) }).fetch(number);
+    expect(await read(unit())).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Parcel Locker\nEKSEMPELVEIEN 1\n9999 EXAMPLE TOWN',
+      pickup_hours: { time_zone: 'Europe/Oslo', week: [[['08:00', '22:00']], [['10:00', '12:00'], ['16:00', '18:00']], [['00:00', '24:00']], null, null, null, null] } });
+    // Once it was collected the point stays, its hours do not.
+    expect(await read(unit(), JSON.parse(readFileSync(new URL('./fixtures/collected.json', import.meta.url), 'utf8')))).not.toHaveProperty('pickup_hours');
+    // A unit shut for now, a notice or other hours that count this week, as over Christmas; past ones and those far ahead change nothing.
+    const at = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 19);
+    for (const more of [{ messages: [{ text: 'Example', fromDate: at(-1), toDate: at(3) }] }, { temporaryOpeningHours: [{ validFrom: at(5), validTo: at(9), openingHours: { perDay } }] },
+      { messages: [{ text: 'Example' }] }, { openingStatus: 2 }, { apningstider: [] }, { apningstider: null }]) expect(await read(unit(more))).not.toHaveProperty('pickup_hours');
+    expect(await read(unit({ openingStatus: 1, messages: [{ fromDate: at(-9), toDate: at(-2) }], temporaryOpeningHours: [{ validFrom: at(30), validTo: at(60) }] }))).toHaveProperty('pickup_hours');
   });
 
   it('shows Bring\'s sentence where it says who, where or why, and the label elsewhere', () => {

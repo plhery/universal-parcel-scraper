@@ -31,10 +31,11 @@ export class BringTracker {
         if (redirectsToPosten(decodeText(bytes), number)) ({ response, bytes } = await page(POSTEN_PAGE_HOST));
         const payload = pageConsignment(decodeText(bytes), response.status);
         const result = parseBring(payload, raw);
-        // The reply names the point and its unit; the map its link opens has the address. The history stands without it.
+        // The reply names the point and its unit; the map its link opens has the address and hours. The history stands without it.
         const unit = result.pickup_point ? pickupUnit(payload, raw) : null;
-        const address = unit && await this.units.address(unit, signal, deadline - performance.now());
-        return address ? { ...result, pickup_point: `${result.pickup_point}\n${address}` } : result;
+        const found = unit && await this.units.find(unit, signal, deadline - performance.now());
+        return found ? { ...result, pickup_point: `${result.pickup_point}\n${found.address}`,
+          ...(found.hours && result.current_stage === 'ready_for_pickup' ? { pickup_hours: found.hours } : {}) } : result;
       },
     }]);
   }
