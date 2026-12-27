@@ -17,7 +17,8 @@ const NUMBER = /^MS\d{14}YD$/;
 const TRAILING_PLACE = /^(\S.*?)\s{3,}(\S.*)$/s;
 const TRAILING_TOWN_ZIP = /^(\S.*?)\s{2,}(\S.*?\S[\s,]+\d{5}(?:-\d{4})?)$/s;
 // The same scan with nothing between its wording, the town and the ZIP Code: "Arrival Mail Processing CenterSample Town30301-0000".
-const GLUED_TOWN_ZIP = /^(Arrival Mail Processing Center|Out for Delivery|Delivered)\s?(\p{Lu}[^\d,]*\d{5}(?:-\d{4})?)$/u;
+// After a space the words can go on, "Delivered To Agent", so such a scan stays whole.
+const GLUED_TOWN_ZIP = /^(Arrival Mail Processing Center|Out for Delivery|Delivered)(\p{Lu}[^\d,]*\d{5}(?:-\d{4})?)$/u;
 const TOWN_ZIP = /^(.*?[^\s\d,])[\s,]*(\d{5})(-\d{4})?$/;
 const MAX_EVENTS = 100;
 // The tracker's own word of the delivery, beside the delivering network's scan of it.

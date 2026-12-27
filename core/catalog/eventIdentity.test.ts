@@ -1206,6 +1206,8 @@ describe('same-instant identity policies', () => {
     ['mayiyinfu', 'in_transit', '头程落地，二程预计8号的航班The first leg has arrived. The second leg is expected to depart on the 8th.', 'The first leg has arrived', ''],
     ['thhy', 'in_transit', '货物离开操作中心', 'Goods leave the operation center', 'SHIPMENT'],
     ['thhy', 'customs', '送交出口', 'Presented to export customs', 'CO_C_CR'],
+    ['bestfulfill', 'registered', '下单成功，包裹待入库', 'Parcel information received', ''],
+    ['bestfulfill', 'accepted', '递四方揽收', 'Shipment picked up.', 'InTransit_PickedUp'],
     ['yto', 'accepted', '业务员收件', 'Picked up', '310'],
     ['china-post', 'out_for_delivery', '派送中', 'Out for delivery', 'O_014'],
     ['china-post', 'in_transit', '邮件到达【示例市揽投部】', 'Arrival', '713'],

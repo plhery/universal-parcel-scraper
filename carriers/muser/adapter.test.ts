@@ -121,7 +121,10 @@ describe('Muser HTTP adapter', () => {
     expect(placed('Arrival Mail Processing CenterSample Town30301-0000')).toMatchObject({ location: 'Sample Town, GA, 30301-0000',
       description: 'Arrival Mail Processing Center', stage: 'in_transit', stage_source: 'carrier_map' });
     expect(placed('Out for DeliverySAMPLE TOWN 30301')).toMatchObject({ location: 'SAMPLE TOWN, GA, 30301', description: 'Out for Delivery', stage: 'out_for_delivery' });
-    expect(placed('Delivered to Sample Town 30301')).toMatchObject({ description: 'Delivered to Sample Town 30301' });
+    for (const whole of ['Delivered to Sample Town 30301', 'Delivered To Agent SAMPLE 30301', 'Delivered Left with Individual SAMPLE30301']) {
+      expect(placed(whole), whole).toMatchObject({ description: whole });
+      expect(placed(whole), whole).not.toHaveProperty('location');
+    }
     expect(placed('Synthetic scanSample Town30301')).toMatchObject({ description: 'Synthetic scanSample Town30301' });
     expect(placed('Package departed from the warehouse', 'US', 'HONG KONG')).toMatchObject({ location: 'HONG KONG', stage: 'in_transit', stage_source: 'carrier_map' });
     // A scan with a place of its own keeps its wording whole.
