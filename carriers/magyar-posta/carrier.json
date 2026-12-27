@@ -39,7 +39,8 @@
     "signed_by",
     "pickup_deadline",
     "sender_name",
-    "receiver_name"
+    "receiver_name",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.posta.hu/nyomkovetes/nyitooldal?searchvalue={trackingNumber}",
@@ -60,7 +61,8 @@
       "tracking_alias",
       "signatory",
       "delivered_at",
-      "sender_name"
+      "sender_name",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -73,7 +75,8 @@
       "delivered_at",
       "pickup_deadline",
       "sender_name",
-      "recipient_name"
+      "recipient_name",
+      "opening_hours"
     ],
     "discarded": [
       "progress_rail",

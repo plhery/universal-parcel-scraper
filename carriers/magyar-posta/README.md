@@ -92,11 +92,12 @@ opening a browser.
 - The app's copies of the origin post's scans carry that post's instants to the minute. They stay:
   an app tracking the origin post too can pair them with its rows.
 - A parcel's details name its service. The post office, PostaPont or locker an item waited at is
-  its pickup point. While it waits there, the address comes from the lists of points Magyar Posta
+  its pickup point. While it waits there, the address and hours come from the lists of points Magyar Posta
   publishes for its partners (`httpmegosztas.posta.hu/PartnerExtra/Out/PostInfo_PM.xml` for post
   offices, `_CS` for lockers, `_PP` for shops and filling stations), by the point's name and town. Their
-  postcode is often the office's own for its mail, not the street's, and is left out. A list
-  is kept for a day, recognition reads none, and a point it does not have keeps its name.
+  postcode is often the office's own for its mail, not the street's, and is left out. A
+  weekday the list leaves out is unknown, not closed. A list is kept for a day, recognition reads
+  none, and a point it does not have keeps its name.
 - The tracker writes who took the item under a delivery's wording, often only
   "Címzett" (the addressee): that is who signed for it. Under any other scan's wording, the line
   stands in brackets after it. The app's own reply can name the sender and the addressee; the

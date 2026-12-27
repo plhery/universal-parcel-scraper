@@ -321,11 +321,14 @@ describe('Magyar Posta app route', () => {
   });
 
   it('gives the point an item waits at its address from the published lists, and stands without it', async () => {
-    const post = (name: string, town = 'Példaváros', street = '<name>Példa</name><type>utca</type><houseNumber>5</houseNumber>') =>
-      `<post isPostPoint="1" zipCode="9999"><ID>1</ID><name>${name}</name><city>${town}</city><street>${street}</street><phoneArea>1</phoneArea></post>`;
+    const post = (name: string, town = 'Példaváros', street = '<name>Példa</name><type>utca</type><houseNumber>5</houseNumber>', days = '') =>
+      `<post isPostPoint="1" zipCode="9999"><ID>1</ID><name>${name}</name><city>${town}</city><street>${street}</street><phoneArea>1</phoneArea><workingHours culture="HU">${days}</workingHours></post>`;
+    const day = (name: string, ...times: string[]) => `<days><day>${name}</day>${times.map((time, index) => `<${['From1', 'To1', 'From2', 'To2'][index]}>${time}</${['From1', 'To1', 'From2', 'To2'][index]}>`).join('')}</days>`;
     const lists: Record<string, string> = {
-      PM: post('Példaváros 2 posta') + post('Példaváros 1 posta', 'Példafalva') + post('Példaváros 1 posta'),
-      CS: post('277 sz. automata - Példa Áruház', 'Példaváros', '<name>Minta</name><type>tér</type><houseNumber/>'),
+      PM: post('Példaváros 2 posta') + post('Példaváros 1 posta', 'Példafalva', undefined, day('Kedd', '07:00', '09:00'))
+        + post('Példaváros 1 posta', undefined, undefined, day('Hétfő', '08:00', '12:00', '13:00', '17:00') + day('Kedd', '08:00', '16:00')
+          + day('Szerda', '16:00', '08:00') + day('Csütörtök', '00:00', '00:00') + day('Péntek', '08:00', '12:00') + day('Péntek', '08:00', '14:00')),
+      CS: post('277 sz. automata - Példa Áruház', 'Példaváros', '<name>Minta</name><type>tér</type><houseNumber/>', day('Vasárnap', '00:00', '23:59')),
       PP: post('45254 sz. MOL töltőállomás', 'Példaváros', '<name>Példa utca</name><type>utca</type><houseNumber>5</houseNumber>'),
     };
     const waiting = (place?: string, served: (list: string) => Response = (list) => new Response(`<?xml version="1.0"?><postInfo>${lists[list]}</postInfo>`)) => {
@@ -346,17 +349,22 @@ describe('Magyar Posta app route', () => {
     const office = waiting();
     // The next check has the list in hand, and recognition reads none.
     for (let check = 0; check < 2; check++) {
-      expect(await office.tracker.fetch(LETTER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Példaváros 1 posta\nPélda utca 5\nPéldaváros' });
+      expect(await office.tracker.fetch(LETTER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Példaváros 1 posta\nPélda utca 5\nPéldaváros',
+        // Days left out, given twice or without a span that can be read are unknown.
+        pickup_hours: { time_zone: 'Europe/Budapest', week: [[['08:00', '12:00'], ['13:00', '17:00']], [['08:00', '16:00']], null, null, null, null, null] } });
     }
     expect(await office.tracker.history(LETTER)).toMatchObject({ pickup_point: 'Példaváros 1 posta, Példaváros' });
+    expect(await office.tracker.history(LETTER)).not.toHaveProperty('pickup_hours');
     expect(office.asked).toEqual(['PM']);
-    for (const [place, list, point] of [
-      ['277 sz. automata - Példa Áruház|Példaváros', 'CS', '277 sz. automata - Példa Áruház\nMinta tér\nPéldaváros'],
-      ['45254 sz. MOL töltőállomás|Példaváros', 'PP', '45254 sz. MOL töltőállomás\nPélda utca 5\nPéldaváros'],
-      ['Példaváros 3 posta|Példaváros', 'PM', 'Példaváros 3 posta, Példaváros'],
+    for (const [place, list, point, open] of [
+      ['277 sz. automata - Példa Áruház|Példaváros', 'CS', '277 sz. automata - Példa Áruház\nMinta tér\nPéldaváros', [null, null, null, null, null, null, [['00:00', '24:00']]]],
+      ['45254 sz. MOL töltőállomás|Példaváros', 'PP', '45254 sz. MOL töltőállomás\nPélda utca 5\nPéldaváros', undefined],
+      ['Példaváros 3 posta|Példaváros', 'PM', 'Példaváros 3 posta, Példaváros', undefined],
     ] as const) {
       const { asked, tracker: active } = waiting(place);
-      expect(await active.fetch(LETTER)).toMatchObject({ pickup_point: point });
+      const result = await active.fetch(LETTER);
+      expect(result.pickup_point).toBe(point);
+      expect(result.pickup_hours?.week).toEqual(open);
       expect(asked).toEqual([list]);
     }
     for (const served of [() => new Response('', { status: 503 }), () => new Response('<html></html>')]) {

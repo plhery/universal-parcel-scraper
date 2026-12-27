@@ -1,6 +1,7 @@
 import { type AdapterFactory, recognizeFromBrowserLookup, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import type { PickupHours } from '../../core/result/pickupHours.js';
 import { runSteps } from '../../core/runner/index.js';
 import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -10,7 +11,7 @@ import { MAGYAR_POSTA_APP_PAGE, MAGYAR_POSTA_APP_TRACKING, magyarPostaAppFailure
   magyarPostaAppTrackingUrl, readMagyarPostaApp } from './app.js';
 import { MAGYAR_POSTA_MAX_BYTES, magyarPostaAppMiss, magyarPostaTrackingUrl, normalizeMagyarPostaNumber, parseMagyarPosta, parseMagyarPostaApp,
   PROVIDER } from './parser.js';
-import { magyarPostaPointList, parseMagyarPostaPoints } from './points.js';
+import { magyarPostaHours, magyarPostaPointList, parseMagyarPostaPoints } from './points.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 export { MAGYAR_POSTA_APP_PAGE, MAGYAR_POSTA_APP_TRACKING, magyarPostaAppTrackingUrl } from './app.js';
@@ -141,7 +142,7 @@ export class MagyarPostaTracker {
   readonly #points = new PointDirectory(async ({ signal, timeoutMs }, list) => {
     const { bytes } = await fetchBounded(list, { signal, headers: { Accept: 'application/xml', 'User-Agent': userAgentOf(this.options.userAgent) } },
       { provider: PROVIDER, timeoutMs, maxBytes: POINTS_MAX_BYTES, fetcher: this.options.fetcher });
-    return parseMagyarPostaPoints(decodeText(bytes));
+    return { points: parseMagyarPostaPoints(decodeText(bytes)), readAt: new Date().toISOString() };
   });
 
   constructor(private readonly options: { trawl?: TrawlClient | null; fetcher?: typeof fetch; userAgent?: string; recorder?: StepRecorder } = {}) {}
@@ -173,8 +174,14 @@ export class MagyarPostaTracker {
     const budgetMs = context.budgetMs ?? BUDGET_MS;
     const startedAt = performance.now();
     const result = await this.history(raw, { ...context, budgetMs });
-    return withPointAddress(result, { leftMs: budgetMs - (performance.now() - startedAt), signal: context.signal },
-      async (point, request) => (await this.#points.read(request, magyarPostaPointList(point)))?.get(point));
+    let hours: PickupHours | null = null;
+    const placed = await withPointAddress(result, { leftMs: budgetMs - (performance.now() - startedAt), signal: context.signal }, async (point, request) => {
+      const list = await this.#points.read(request, magyarPostaPointList(point));
+      const found = list?.points.get(point);
+      hours = found ? magyarPostaHours(found, list!.readAt) : null;
+      return found?.text;
+    });
+    return hours ? { ...placed, pickup_hours: hours } : placed;
   }
 
   /** The item's own answer, without the lists of points. */
