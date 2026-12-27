@@ -509,10 +509,17 @@ export function parseAmazonShippingTrackingResponse(
     : undefined;
   // Why the parcel failed at the door or was given up: by the newest scan of a failure when it is that one, else by the
   // summary. A customer's update and the scans of the way back give no reason, and an attempt there is one at the sender's door.
+  // A parcel that went out again after it, or moved on and then met another problem, as a loss, has not that reason.
   const attempted = ({ event }: ParsedEvent) => statusKey(event.provider_code) === 'deliveryattempted';
-  const failure = scans.find((item) => (item.event.stage === 'failed_attempt' || item.event.stage === 'exception') && item.event.stage_source !== 'none'
-    && (item.classified !== RETURNING || (item.reason && !attempted(item))));
-  const its = failure && (failure.event.stage === active.stage || (active.stage === 'failed_attempt' && attempted(failure)));
+  const turned = goesBack ? scans.map(({ event }) => startsReturn(event.provider_code)).lastIndexOf(true) : -1;
+  const at = scans.findIndex((item, index) => (item.event.stage === 'failed_attempt' || item.event.stage === 'exception') && item.event.stage_source !== 'none'
+    && !(index < turned && attempted(item)) && (item.classified !== RETURNING || item.reason));
+  const failure = scans[at];
+  const wentOut = scans.slice(turned + 1, Math.max(at, 0)).some(({ event }) => event.stage === 'out_for_delivery');
+  const movedOn = active.stage === 'exception' && active !== RETURNING && active !== UNDELIVERABLE
+    && scans.slice(0, Math.max(at, 0)).some(({ classified, event }) => classified === RETURNING || event.stage === 'in_transit');
+  const its = failure && !wentOut && !movedOn
+    && (failure.event.stage === active.stage || (active.stage === 'failed_attempt' && attempted(failure)));
   const reason = (its ? failure.reason : undefined) ?? REASONS.get(statusKey(metadataValue(metadata, 'reasonCode')));
   return {
     status: active.status,

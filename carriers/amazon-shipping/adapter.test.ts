@@ -470,6 +470,17 @@ describe('Amazon Shipping France response normalization', () => {
       .toMatchObject({ waiting_reason: 'The address could not be located' });
     expect(read('RETURNING_TO_SENDER', undefined, at('ReadyForReturn', 'Aug 12, 2026, 4:00:00 PM'), at('Departed', 'Aug 12, 2026, 6:00:00 PM'),
       at('DeliveryAttempted', 'Aug 14, 2026, 4:00:00 PM', 'BUSINESS_CLOSED'))).not.toHaveProperty('waiting_reason');
+    // A sender who refuses it there changes nothing about why it went back.
+    expect(read('RETURNING_TO_SENDER', undefined, wrong, at('ReadyForReturn', 'Aug 12, 2026, 5:00:00 PM'), moved, at('DeliveryAttempted', 'Aug 14, 2026, 4:00:00 PM', 'REJECTED')))
+      .toMatchObject({ waiting_reason: 'The address was missing or incorrect' });
+    // Out again since, the summary being ahead of the scans.
+    const again = at('OutForDelivery', 'Aug 13, 2026, 8:00:00 AM');
+    expect(read('DELIVERY_ATTEMPTED', undefined, closed, again)).not.toHaveProperty('waiting_reason');
+    expect(read('UNDELIVERABLE', undefined, refused, again)).not.toHaveProperty('waiting_reason');
+    // Back at its station after the attempt, it keeps the reason.
+    expect(read('DELIVERY_ATTEMPTED', undefined, closed, moved)).toMatchObject({ waiting_reason: 'The business was closed' });
+    // Lost after it moved on.
+    for (const before of [wrong, refused]) expect(read('LOST', undefined, before, moved)).not.toHaveProperty('waiting_reason');
     expect(read('IN_TRANSIT', undefined, closed, at('Departed', 'Aug 12, 2026, 4:00:00 PM', 'NONE'))).not.toHaveProperty('waiting_reason');
   });
 
