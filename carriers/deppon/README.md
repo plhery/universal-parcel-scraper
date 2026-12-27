@@ -28,7 +28,8 @@ waybill, which its text names: this one ends there, even after a signature, befo
 parcel. `FAILED` is a refusal
 at the door with the parcel "being returned": the scans after it, worded as on any trip, are read as
 the way back, and `BACK_SIGNED`, in the words of the recipient's signature, is the sender's. A
-recipient's signature after a refusal still counts as the delivery.
+recipient's signature after a refusal still counts as the delivery. A provider's copy keeps no type, so there a
+signature is the sender's once a hub or branch has passed the parcel on.
 A scan's place is the branch or hub in `orgName`, without the letter in brackets some names open with and less a line's internal name, or the town a
 `快件途经` sentence passes. A sentence that ends on another carrier's waybill (承运物流单号), such as JD's
 for the round in Hong Kong, names who delivers and under which number.

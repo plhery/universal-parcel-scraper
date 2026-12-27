@@ -129,4 +129,8 @@ export const statusMap: CarrierStatusMap = {
   gaps: [],
   returnTrip: "Once a refused parcel is sent back, Deppon words the hubs, the round and the signature on the way to the sender as on any trip.",
   startsReturn: startsDepponReturn,
+  // The sender's signature has the words of the recipient's, and a copy keeps no type to tell them apart: with no hub or
+  // branch passed since the refusal, a round and a signature are the recipient's.
+  endsReturn: ({ wording }, since) => ['out_for_delivery', 'delivered'].includes(depponRelayedStage(wording) ?? '')
+    && !since.some((scan) => depponRelayedStage(scan.wording) === 'in_transit'),
 };

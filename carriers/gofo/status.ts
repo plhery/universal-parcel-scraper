@@ -1,6 +1,6 @@
 import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import type { CarrierStatusMap, ReturnTripScan } from '../../core/status/statusMap.js';
 
 const CODES = new Map<string, ClassifiedStatus>([
   ['100', { status: 'pending', stage: 'registered' }],
@@ -53,14 +53,40 @@ export function gofoSummaryStatus(summary: unknown): ClassifiedStatus | undefine
 
 /** GOFO's scans that send the parcel back, by code: the return started at the station, booked there, then under way. */
 const RETURN_STARTED = '602';
-const RETURN_ON_ITS_WAY: ReadonlySet<string> = new Set(['614', '818']);
+const RETURN_BOOKED = '614';
+const RETURN_UNDER_WAY = '818';
+const RETURN_CODES: ReadonlySet<string> = new Set([RETURN_STARTED, RETURN_BOOKED, RETURN_UNDER_WAY]);
+/** The scans that can give a return up: the recipient's address corrected, a round and the delivery. */
+const ADDRESS_CORRECTED = '225';
+const ROUND = '208';
+const DELIVERED = '205';
 /** The same scans' words, for a copy of GOFO's history that keeps no code. */
-const RETURN_WORDINGS: ReadonlySet<string> = new Set(['return initiated', 'return to sender processed', 'in transit, return in progress']);
-
-export const returnOnItsWay = (code: string | null | undefined): boolean => RETURN_ON_ITS_WAY.has(code ?? '');
+const STEPS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^return initiated$/, RETURN_STARTED], [/^return to sender processed$/, RETURN_BOOKED], [/^in transit, return in progress$/, RETURN_UNDER_WAY],
+  [/^address corrected\.?$/, ADDRESS_CORRECTED], [/^out for delivery$/, ROUND], [/^delivered(?:,|$)/, DELIVERED],
+];
+const stepOf = ({ code, wording }: ReturnTripScan): string | undefined => code ?? STEPS.find(([words]) => words.test(wording.trim().toLowerCase()))?.[1];
+/** A hub or the line between two, where a parcel on its way back passes. */
+const ON_THE_LINE = /\b(?:hub|facility|sorting center|loaded on vehicle)\b/i;
 
 export function startsGofoReturn(code: string | null | undefined, wording: string): boolean {
-  return code ? code === RETURN_STARTED || returnOnItsWay(code) : RETURN_WORDINGS.has(wording.trim().toLowerCase());
+  return RETURN_CODES.has(stepOf({ code: code || null, wording }) ?? '');
+}
+
+/**
+ * Whether a scan gives the parcel to its recipient after all. GOFO books a return hours after it starts it and sends the
+ * parcel off days later: a corrected address ends it until then, a round until it is booked, and a delivery while nothing
+ * else moved the parcel.
+ */
+export function endsGofoReturn(scan: ReturnTripScan, since: readonly ReturnTripScan[]): boolean {
+  const steps = since.map(stepOf);
+  const booked = steps.includes(RETURN_BOOKED) || steps.includes(RETURN_UNDER_WAY);
+  switch (stepOf(scan)) {
+    case ADDRESS_CORRECTED: return !steps.includes(RETURN_UNDER_WAY);
+    case ROUND: return !booked;
+    case DELIVERED: return !booked && !since.some(({ wording }) => ON_THE_LINE.test(wording));
+    default: return false;
+  }
 }
 
 /** What a scan of a parcel on its way back says: a movement is the return under way, a delivery the sender's. */
@@ -78,4 +104,5 @@ export const statusMap: CarrierStatusMap = {
   gaps: [],
   returnTrip: "Once GOFO starts a return, its hubs word the parcel's way back like any other trip, and the delivery that ends it is the sender's.",
   startsReturn: startsGofoReturn,
+  endsReturn: endsGofoReturn,
 };

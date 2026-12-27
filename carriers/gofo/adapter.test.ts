@@ -390,7 +390,16 @@ describe('GOFO US history', () => {
     expect(history(scan('205', 'Delivered', 'Other City'), hub, initiated)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     // A corrected address, or another round, gives the parcel to its recipient after all.
     expect(history(scan('200', 'Loaded on Vehicle'), scan('225', 'Address Corrected.'), initiated)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-08' });
-    expect(history(scan('205', 'Delivered'), scan('208', 'Out for Delivery'), initiated)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    const [round, corrected, taken] = [scan('208', 'Out for Delivery', 'Station City'), scan('225', 'Address Corrected.', ''), scan('205', 'Delivered')];
+    // The station can be in another town than the recipient, and hubs can pass a parcel on before the round.
+    for (const scans of [[scan('208', 'Out for Delivery')], [round], [round, corrected], [round, hub], [round, corrected, booked], []]) {
+      expect(history(taken, ...scans, initiated)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    }
+    // Once the return is booked a round is the sender's, and once it is under way so is a corrected address.
+    const underWay = scan('818', 'In Transit, Return in Progress', '');
+    for (const scans of [[round, booked], [round, underWay], [round, hub, corrected, underWay, booked]]) {
+      expect(history(taken, ...scans, initiated)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    }
     // A copy that keeps GOFO's words and not its codes starts the way back too.
     expect(statusMap.startsReturn!(null, 'return to sender processed')).toBe(true);
     expect(statusMap.startsReturn!(null, 'package returned to gofo facility')).toBe(false);

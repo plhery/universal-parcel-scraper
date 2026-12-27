@@ -104,6 +104,34 @@ describe('a provider copy of a USPS return', () => {
   });
 });
 
+describe('a provider copy of a return its carrier can give up', () => {
+  // Newest first, each scan with the stage the shared rules give its words.
+  const read = (carrier: string, ...scans: (readonly [string, string])[]) => withReturnTrip(answer(
+    scans.map(([words, stage], index) => scan(`2026-10-${20 - index}T10:00:00Z`, words, stage)), { status: 'delivered', current_stage: scans[0]![1] }), carrier);
+
+  it("reads GOFO's round or corrected address as the recipient's until the return is booked or under way", () => {
+    const [taken, round, corrected, hub] = [['Delivered, Door/Yard', 'delivered'], ['Out for Delivery', 'out_for_delivery'], ['Address Corrected.', 'in_transit'],
+      ['Arrived at GOFO Regional Hub', 'in_transit']] as const;
+    const [initiated, booked, underWay] = [['Return Initiated', 'exception'], ['Return to Sender Processed', 'exception'], ['In Transit, Return in Progress', 'exception']] as const;
+    for (const scans of [[round], [round, corrected], [round, hub], [round, corrected, booked]]) {
+      expect(read('gofo', taken, ...scans, initiated)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    }
+    for (const scans of [[round, booked], [round, hub, underWay, booked], [hub]]) {
+      expect(read('gofo', taken, ...scans, initiated)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    }
+    // Another carrier's round gives nothing up.
+    const other = [scan('2026-10-19T10:00:00Z', 'Out for Delivery', 'out_for_delivery', { reporting_carrier: 'USPS' }), scan('2026-10-18T10:00:00Z', ...initiated)];
+    expect(withReturnTrip(answer(other), 'gofo')).toMatchObject({ current_stage: 'exception' });
+  });
+
+  it("reads a signature after Deppon's refusal as the recipient's, unless the parcel has left for its sender", () => {
+    const [signed, refused, arrived] = [['正常签收，此件已由本人签收', 'delivered'], ['客户拒签，货物退回中', 'exception'], ['到达示例转运场', 'in_transit']] as const;
+    expect(read('deppon', signed, refused, arrived)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    const left = ['离开示例经营分部，下一部门示例转运场，预计到达下一部门时间2026-10-18 20:00', 'in_transit'] as const;
+    expect(read('deppon', signed, arrived, left, refused, arrived)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+});
+
 describe('a provider copy of a parcel JD or YTO stopped', () => {
   const stopped = [
     scan('2026-10-05T01:30:00Z', '您的快件已离开的路上', 'in_transit'), scan('2026-10-05T01:00:00Z', '您的快件已到达', 'in_transit'),

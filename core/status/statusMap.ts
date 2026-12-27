@@ -55,7 +55,15 @@ export interface CarrierStatusMap {
    * sender has the parcel.
    */
   readonly startsReturn?: (code: string | null, wording: string) => boolean;
+  /**
+   * With `startsReturn`, whether a scan gives the parcel to its recipient after all, by the scans since the return began,
+   * the start first. Without it a return that started stands.
+   */
+  readonly endsReturn?: (scan: ReturnTripScan, since: readonly ReturnTripScan[]) => boolean;
 }
+
+/** A scan by its code, null where a provider's copy keeps none, and its wording. */
+export interface ReturnTripScan { readonly code: string | null; readonly wording: string }
 
 // The leg of a UPU event as results show it, "(outbound)" for the postal systems' "(Otb)" that the maps read.
 const SHOWN_LEG = /\((?:(out)|in)bound\)$/;

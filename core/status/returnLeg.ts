@@ -26,17 +26,31 @@ function readBack(scan: LegScan): void {
 }
 
 /**
- * Reads the staged scans after the first that starts the way back as that way (`returnLegStage`), in place, of a list
- * newest first. Returns whether the way back started.
+ * The index, in a list newest first, of the scan whose way back stands: the oldest that `starts` one, unless a later scan
+ * `ends` it, by the scans since the start, that one first. -1 without one.
  */
-export function readReturnLeg<Scan extends LegScan>(newestFirst: readonly Scan[], starts: (scan: Scan) => boolean): boolean {
-  let back = false;
+export function standingReturn<Scan>(newestFirst: readonly Scan[], starts: (scan: Scan) => boolean,
+  ends?: (scan: Scan, since: readonly Scan[]) => boolean): number {
+  let start = -1;
+  let since: Scan[] = [];
   for (let index = newestFirst.length - 1; index >= 0; index--) {
     const scan = newestFirst[index]!;
-    if (!back) back = starts(scan);
-    else readBack(scan);
+    if (start >= 0 && !ends?.(scan, since)) since.push(scan);
+    else if (starts(scan)) [start, since] = [index, [scan]];
+    else start = -1;
   }
-  return back;
+  return start;
+}
+
+/**
+ * Reads the staged scans after the one that starts the way back (`standingReturn`) as that way (`returnLegStage`), in
+ * place, of a list newest first. Returns whether the way back stands.
+ */
+export function readReturnLeg<Scan extends LegScan>(newestFirst: readonly Scan[], starts: (scan: Scan) => boolean,
+  ends?: (scan: Scan, since: readonly Scan[]) => boolean): boolean {
+  const start = standingReturn(newestFirst, starts, ends);
+  for (const scan of newestFirst.slice(0, Math.max(start, 0))) readBack(scan);
+  return start >= 0;
 }
 
 const AT_RECIPIENT: ReadonlySet<string> = new Set<Stage>(['out_for_delivery', 'ready_for_pickup', 'delivered']);

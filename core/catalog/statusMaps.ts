@@ -2892,16 +2892,22 @@ export function relayedWordingStage(carrier: string, description: string): Stage
 /**
  * For a carrier whose map reads the scans after a return began as the trip back (`returnTrip`), whether a scan's
  * wording starts it, and the stage of a movement on it: `exception` until the sender has the parcel, or `returned` on
- * a map that never says when the sender does. Undefined for every other carrier.
+ * a map that never says when the sender does. `ends` tells whether a wording gives the parcel to its recipient after all,
+ * by those since the start. Undefined for every other carrier.
  */
-export function returnTripOf(carrier: string): { starts: (description: string) => boolean; stage: 'exception' | 'returned' } | undefined {
+export function returnTripOf(carrier: string): {
+  starts: (description: string) => boolean; ends?: (description: string, since: readonly string[]) => boolean; stage: 'exception' | 'returned';
+} | undefined {
   const map = carrier === UNIVERSAL_CARRIER ? undefined : carrierStatusMap(carrier);
   if (!map?.returnTrip) return undefined;
   const starts = map.startsReturn ?? ((code: string | null, wording: string) => map.stage(code, wording) === 'returned');
   return { stage: map.startsReturn ? 'exception' : 'returned', starts: (description) => {
     const wording = normalizeStatusWording(description);
     return !!wording && starts(null, wording);
-  } };
+  }, ...(map.endsReturn ? { ends: (description, since) => {
+    const [scan, ...others] = [description, ...since].map((said) => ({ code: null, wording: normalizeStatusWording(said) }));
+    return map.endsReturn!(scan!, others);
+  } } : {}) };
 }
 
 export function statusMapAnswer(observed: ObservedStatus): StatusMapAnswer {

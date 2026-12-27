@@ -68,8 +68,8 @@ GOFO's summary of the parcel stands in when it is `Transit`; the scan keeps no s
 page's other summaries (`Processing`, `Alert`, `Returned`) are not read until a reply shows what
 they hold, and `Delivered` still needs the wording.
 Once GOFO books a return, its hubs word the way back like any other trip: those scans read as the return
-under way, and the delivery as the sender's. A corrected address, or a round in the recipient's town
-before the parcel sets off, ends the return.
+under way, and the delivery as the sender's. A return can be given up: a round before it is booked (614), a corrected
+address before it is under way (818) or a delivery with nothing between is the recipient's. Providers' copies are read the same way.
 As on the public page, scan wording drops the support contact line GOFO appends
 to some scans.
 `service_name` is the `serviceName` GOFO gives, as written.

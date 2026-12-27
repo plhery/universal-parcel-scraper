@@ -3,7 +3,7 @@ import { returnTripOf } from '#status-maps';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { languageStageStatus } from '../../core/status/language.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { returnLegStage, standingReturn } from '../../core/status/returnLeg.js';
 
 /** The movements of a trip and a missed delivery, which on the way back are the return. */
 const TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
@@ -14,8 +14,9 @@ const TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_atte
  * return, every scan is on the return leg, its movements and the scans that start the return are the return under
  * way, an `exception`, and the sender's delivery is its end, `returned`. For a carrier that never says when the sender
  * has the parcel, they are all `returned`. The parcel's carrier is the one it was asked about, else the one the
- * provider names (`discovered_carrier`); a scan naming another carrier (`reporting_carrier`) starts nothing. When a
- * scan this restages becomes the newest with a stage, the result's stage follows it.
+ * provider names (`discovered_carrier`); a scan naming another carrier (`reporting_carrier`) starts and ends nothing. A
+ * carrier can give a return up (`endsReturn`): that scan and those before it are left as they are. When a scan this
+ * restages becomes the newest with a stage, the result's stage follows it.
  */
 export function withReturnTrip(result: CarrierResult, carrier?: string | null): CarrierResult {
   const events: CarrierEvent[] = Array.isArray(result.events) ? result.events : [];
@@ -23,11 +24,10 @@ export function withReturnTrip(result: CarrierResult, carrier?: string | null): 
     : typeof result.discovered_carrier === 'string' ? result.discovered_carrier : null;
   const back = parcel ? returnTripOf(parcel) : undefined;
   if (!back || !events.length) return result;
-  const startsReturn = (event: CarrierEvent) => (typeof event.reporting_carrier !== 'string'
-    || carrierIdFromName(event.reporting_carrier) === parcel) && back.starts(event.description ?? '');
-  // Newest first, so the oldest scan that starts the return is the last.
-  let start = events.length - 1;
-  while (start >= 0 && !startsReturn(events[start]!)) start--;
+  const parcels = (event: CarrierEvent) => typeof event.reporting_carrier !== 'string' || carrierIdFromName(event.reporting_carrier) === parcel;
+  const startsReturn = (event: CarrierEvent) => parcels(event) && back.starts(event.description ?? '');
+  const start = standingReturn(events, startsReturn, (event, since) => parcels(event)
+    && Boolean(back.ends?.(event.description ?? '', since.map(({ description }) => description ?? ''))));
   if (start < 0) return result;
   const restaged = new Set<CarrierEvent>();
   const trip = events.map((event, index): CarrierEvent => {

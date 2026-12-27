@@ -2,16 +2,14 @@ import { DateTime, IANAZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { gofoReturnStatus, gofoStatus, gofoSummaryStatus, returnOnItsWay, startsGofoReturn } from './status.js';
+import { endsGofoReturn, gofoReturnStatus, gofoStatus, gofoSummaryStatus, startsGofoReturn } from './status.js';
 import { withoutGofoSupportLine } from './support.js';
 
 const LABEL_CREATED = '100';
-/** The address fixed, and the parcel loaded for its recipient again. */
-const ADDRESS_CORRECTED = '225';
 /** The clock the adapter requests from GOFO US: GOFO prints Pacific clocks with their real offset. */
 export const GOFO_CLOCK_ZONE = 'America/Los_Angeles';
 
@@ -196,11 +194,10 @@ export function parseGofo(payload: unknown, rawNumber: string, site: GofoSite = 
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   const latest = events[0]!;
-  // The scans after a return began are the way back, unless the address is corrected or the recipient's town sees a round
-  // before the parcel sets off.
-  const goingBack = readAnnouncedReturn(events, { starts: (event) => startsGofoReturn(event.provider_code, event.description ?? ''),
-    shows: (event, start) => returnOnItsWay(event.provider_code) || Boolean(event.location && start.location && event.location !== start.location),
-    toRecipient: (event, shown) => !shown && event.provider_code === ADDRESS_CORRECTED });
+  // The scans after a return began are the way back, unless GOFO gives it up.
+  const step = ({ provider_code: code, description }: CarrierEvent) => ({ code: code ?? null, wording: description ?? '' });
+  const goingBack = readReturnLeg(events, (event) => startsGofoReturn(event.provider_code, event.description ?? ''),
+    (event, since) => endsGofoReturn(step(event), since.map(step)));
   // A newest scan the map does not know keeps no stage, and GOFO's summary of the parcel stands in for it.
   const read = gofoStatus(String(latest.provider_code), latest.description) ?? gofoSummaryStatus(item.status);
   const current = read && goingBack ? gofoReturnStatus(read) : read;
