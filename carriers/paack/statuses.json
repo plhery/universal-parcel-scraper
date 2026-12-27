@@ -442,6 +442,14 @@
       "note": "Exercised by the offline active-label table."
     },
     {
+      "code": "appointmentchangedtonextavailableday",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-27",
+      "note": "History step SP031 beside the first scan at origin: the parcel reached Paack's distribution centre, and its delivery day moved to the next one available. Its place in the history gives it its stage, as for the other days moved."
+    },
+    {
       "code": "appointmentscheduled",
       "language": "en",
       "stage": "registered",

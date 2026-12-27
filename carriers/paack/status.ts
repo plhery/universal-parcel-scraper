@@ -82,9 +82,10 @@ const RESCHEDULED: ClassifiedPaackStatus = { status: 'exception', stage: 'failed
 export const PAACK_RESCHEDULED = RESCHEDULED.description;
 /**
  * The steps that move the delivery day, which Paack lists as its registration. `integrationError` is one: "Following
- * an error in receiving the data for your order, Paack has corrected your delivery slot."
+ * an error in receiving the data for your order, Paack has corrected your delivery slot." `appointmentChangedToNextAvailableDay`
+ * comes with the first scan at origin: "Your order has arrived at Paack's distribution center, and the new delivery date is" the day.
  */
-const RESCHEDULES = ['appointmentrescheduled', 'appointmentbroughtforward', 'appointmentscheduled', 'integrationerror'];
+const RESCHEDULES = ['appointmentrescheduled', 'appointmentbroughtforward', 'appointmentscheduled', 'appointmentchanged', 'integrationerror'];
 /**
  * Why a step failed or who has the parcel, by the label the page keys its words on: the page's short status ("Customer
  * absent"), or what its heading or text adds ("With a 3rd party"). `attemptedOther`, `logisticIssueOpen` and `delivered` give none.
@@ -245,6 +246,7 @@ function classify(value: JsonObject): ClassifiedPaackStatus {
     'appointmentbroughtforward',
     'appointmentrescheduled',
     'appointmentscheduled',
+    'appointmentchanged',
     'integrationerror',
   ])) return { ...REGISTERED };
   if (includesAny(key, ['scannedatorigin'])) return { ...ACCEPTED };
@@ -268,13 +270,25 @@ function classify(value: JsonObject): ClassifiedPaackStatus {
 
 /**
  * A step of the history. Paack lists a delivery day moved (`appointmentRescheduled`, `appointmentBroughtForward`,
- * `appointmentScheduled`, `integrationError`) as its registration; its page says that the day or the timeslot has
- * changed. After a delivery run the run brought no delivery and the day moved, so it is a failed attempt, as the
+ * `appointmentScheduled`, `appointmentChangedToNextAvailableDay`, `integrationError`) as its registration; its page
+ * says that the day or the timeslot has changed. After a delivery run the run brought no delivery and the day moved, so it is a failed attempt, as the
  * new attempt Paack schedules is. Before any run, and on a round that goes on, the adapter gives it the stage of the step before it.
  */
 export function classifyPaackStep(value: JsonObject, read: ClassifiedPaackStatus): ClassifiedPaackStatus {
   return read.description === REGISTERED.description
     && includesAny(`${statusKey(value.label)} ${statusKey(value.id)}`, RESCHEDULES) ? { ...RESCHEDULED } : read;
+}
+
+/**
+ * What a step says that was stored as "Shipment update" with its label after its code ("SP031-appointmentChangedToNextAvailableD",
+ * cut at 40 characters) by a release that did not know the label. Undefined when the map still does not know it.
+ */
+export function storedStep(code: string): string | undefined {
+  const [, id, label] = /^([A-Za-z]{2}\d{3})-(\w+)$/.exec(code) ?? [];
+  if (!label) return undefined;
+  const step = { id, label };
+  const read = classifyPaackStep(step, classifyPaackEvent(step));
+  return read.status === 'unknown' ? undefined : read.description;
 }
 
 /** The stage of each description the adapter writes, keyed as the app keys its observations. */
@@ -315,8 +329,14 @@ export const statusMap: CarrierStatusMap = {
   }],
   // Paack's `SP` steps are those of a delivery on its way. Those that mean something to the recipient have a label, by which the
   // map reads them.
-  gapNote: (code, wording) => (wording === 'shipment update' && /^sp\d{3}$/.test(statusKey(code))
-    ? 'A history step the page gives no label or status and keeps off its timeline, such as the one beside the first scan at origin, '
-      + 'between a courier assigned and the round, or beside the delivery. It states no movement, so it keeps the stage of the scan before it.'
-    : undefined),
+  gapNote: (code, wording) => {
+    if (wording !== 'shipment update') return undefined;
+    if (/^sp\d{3}$/.test(statusKey(code))) {
+      return 'A history step the page gives no label or status and keeps off its timeline, such as the one beside the first scan at origin, '
+        + 'between a courier assigned and the round, or beside the delivery. It states no movement, so it keeps the stage of the scan before it.';
+    }
+    return storedStep(code ?? '') === PAACK_RESCHEDULED
+      ? 'A delivery day moved, stored by a release that did not know its label. Its place in the history gives it its stage, as the adapter reads it.'
+      : undefined;
+  },
 };

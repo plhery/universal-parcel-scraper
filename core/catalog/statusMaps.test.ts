@@ -2037,6 +2037,8 @@ describe("universal providers' answers", () => {
     expect(answer('uniuni', '231', 'Delivery attempted. We will try again in the next 24-48 hours')).toEqual(mapped('failed_attempt'));
     expect(answer('uniuni', '232', 'A second delivery was attempted. We will make a third attempt within the next 24-48 hours')).toEqual(mapped('failed_attempt'));
     expect(answer('jiayou', null, 'Your parcel has been presented to Canada Border for customs review')).toEqual(mapped('customs'));
+    // UniUni's scan of a parcel on the wrong truck, copied without its code: no failed delivery.
+    expect(answer('jiayou', null, 'Loading - Carrier dispatch error')).toEqual(mapped('in_transit'));
     expect(answer('js-express', 'DDE', 'Package damaged')).toEqual(mapped('exception'));
     for (const wording of ['Arrived at GOFO Regional Hub', 'Departed GOFO Regional Hub', 'Loaded on Vehicle', 'Customs cleared to the airport.',
       'Arrived Export Airport', 'The flight has arrived.']) {

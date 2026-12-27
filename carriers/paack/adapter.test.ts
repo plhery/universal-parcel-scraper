@@ -769,6 +769,29 @@ describe('Paack history beside the timeline', () => {
     }
   });
 
+  it('reads the next available day, set as the parcel reaches Paack, as a delivery day moved', () => {
+    const next = step('SP031', 'appointmentChangedToNextAvailableDay', scanned.timestamp, false);
+    const history = { ...failedAttemptRoute([scanned, next, manifested]), eventList: [manifested, scanned] };
+    for (const activeEvent of [scanned, next]) {
+      const result = parsePaackTrackingResponse({ ...history, activeEvent }, LABEL_POSTCODE);
+      expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+      expect(result.events).toEqual([
+        { time: scanned.timestamp, description: 'Shipment accepted', stage: 'accepted' },
+        { time: scanned.timestamp, description: 'Delivery rescheduled', stage: 'accepted' },
+        { time: manifested.timestamp, description: 'Shipment registered', stage: 'registered' },
+      ]);
+    }
+    // Stored under its code and label, cut at 40 characters, by a release that did not know the label: its row is taken over.
+    const code = 'SP031-appointmentChangedToNextAvailableD';
+    expect(statusMap.stage(code, 'shipment update')).toBeUndefined();
+    expect(statusGapNote(statusMap, code, 'shipment update')).toMatch(/delivery day moved/);
+    const stored = { stage: 'in_transit', description: 'Shipment update', providerCode: code, location: 'ES' };
+    const scan = (description: string) => ({ stage: 'accepted', description, providerCode: '', location: 'ES' });
+    expect(sameInstantIdentityPolicy.matches?.(scan('Delivery rescheduled'), stored)).toBe(true);
+    expect(sameInstantIdentityPolicy.matches?.(scan('Shipment accepted'), stored)).toBe(false);
+    expect(sameInstantIdentityPolicy.matches?.(scan('Delivery rescheduled'), { ...stored, providerCode: 'SP099-brandNewState' })).toBe(false);
+  });
+
   it('tells each day the shop did not bring the parcel, not the registration again', () => {
     const missed = step('SA022', 'notReceivedFromRetailer', '2024-07-27T12:55:00.000Z', false);
     const result = parsePaackTrackingResponse({ ...failedAttemptRoute([missed, manifested]), eventList: [manifested], activeEvent: manifested }, LABEL_POSTCODE);
