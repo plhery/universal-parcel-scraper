@@ -19,19 +19,25 @@ export function isDayAhead<Scan extends { stage?: string }>(day: string, newestF
   return (!scanned || planned >= scanned) && (!missed || planned > missed);
 }
 
-const tried = ({ stage }: { stage?: string }): boolean => stage === 'failed_attempt' || stage === 'ready_for_pickup';
+// What ends the days up to it, and of these what lasts until the parcel moves again.
+const HELD: ReadonlySet<string | undefined> = new Set(['ready_for_pickup', 'delivered']);
+const MOVES: ReadonlySet<string | undefined> = new Set(['in_transit', 'out_for_delivery']);
+const tried = ({ stage }: { stage?: string }): boolean => stage === 'failed_attempt' || HELD.has(stage);
 
 /**
  * Whether a day the carrier still names holds for a parcel on its way: one ahead of its scans, or one that passed without
- * a visit, which the parcel was expected on. The days up to a missed visit are over, also once the parcel moves again, and
- * so are those up to a wait at a point once a scan is later than them. `ends` tells the scan that ends them.
+ * a visit, which the parcel was expected on. The days up to a missed visit are over, also once the parcel moves again.
+ * So are those until the end of a wait at a point, or of a delivery that wasn't the last, once a scan is later than
+ * them: the parcel wasn't on its way then. `also` tells any other scan that ends the days up to it.
  */
 export function dayStands<Scan extends { stage?: string }>(day: string, newestFirst: readonly Scan[],
-  dayOf: (scan: Scan) => string | null | undefined, ends: (scan: Scan) => boolean = tried): boolean {
+  dayOf: (scan: Scan) => string | null | undefined, also: (scan: Scan) => boolean = () => false): boolean {
   if (isDayAhead(day, newestFirst, dayOf)) return true;
-  const last = newestFirst.find(ends);
+  const at = newestFirst.findIndex((scan) => tried(scan) || also(scan));
+  if (at < 0) return true;
+  const last = HELD.has(newestFirst[at]!.stage) ? newestFirst.slice(0, at).filter(({ stage }) => MOVES.has(stage)).at(-1) : newestFirst[at];
   const over = last && dayOf(last)?.slice(0, 10);
-  return !last || (!!over && day.slice(0, 10) > over);
+  return !!over && day.slice(0, 10) > over;
 }
 
 /** A day's slot ("2026-11-04 08:00–17:00") while `now`, a wall-clock time as "2026-11-04 12:00", leaves it open; its day alone after. */

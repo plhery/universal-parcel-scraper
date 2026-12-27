@@ -143,13 +143,14 @@ describe('Andreani HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(missed('28/04')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-04-28' });
     for (const day of ['21/04', '20/04']) expect(missed(day).expected_delivery, day).toBeNull();
-    // It stays over once the parcel moves again, as does the day of one a branch gave up on.
+    // It stays over once the parcel moves again, as does the day of one a branch gave up on or whose delivery was taken back.
     const moved = (day: string, before: string, next = 'Tu envío está en camino.') => parseAndreani(changed('in-transit', (body) => {
       Object.assign(body, { fechaEstimadaDeEntrega: `Lo recibirás, a más tardar, el ${day}` });
       const [scan] = body.timelines[1]!.traducciones;
       body.timelines[1]!.traducciones = [{ ...scan!, traduccion: before }, { ...scan!, traduccion: next, fechaEvento: '2026-04-22T09:00:00' }] as never;
     }), IN_TRANSIT);
-    for (const before of ['Te visitamos y no logramos realizar la entrega. Motivo: Ausente.', 'No logramos realizar la entrega de tu envío. Motivo: Sin Retiro De Custodia -.']) {
+    for (const before of ['Te visitamos y no logramos realizar la entrega. Motivo: Ausente.', 'No logramos realizar la entrega de tu envío. Motivo: Sin Retiro De Custodia -.',
+      'Ya entregamos tu envío. ¡Esperamos volver a verte pronto!']) {
       expect(moved('21/04', before)).toMatchObject({ current_stage: 'in_transit', last_update: '2026-04-22T09:00:00-03:00', expected_delivery: null });
       expect(moved('24/04', before).expected_delivery, before).toBe('2026-04-24');
       // The next round still says it comes today.

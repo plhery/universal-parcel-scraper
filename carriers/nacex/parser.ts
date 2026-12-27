@@ -218,7 +218,7 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     && !events.some(event => event.return_state) ? nearestDay(newestDay, block.month, block.day) : null;
   const holds = !!estimate && (estimate >= newestDay! || current?.stage !== 'ready_for_pickup')
     && dayStands(estimate, scans.filter(scan => !scan.notice).map(scan => scan.event), event => event.local_time,
-      event => event.stage === 'failed_attempt' || event.stage === 'ready_for_pickup' || isNacexUnsolved(String(event.provider_status)));
+      event => isNacexUnsolved(String(event.provider_status)));
   // What the agency notes beside the incident that holds the parcel, or since, that it was tried as often as it may be.
   // A note that is itself a label, "Contacta con agencia", tells no reason.
   const incident = !latestPhysical || latestPhysical.mapped?.stage !== current?.stage || latestPhysical.event.return_state ? ''

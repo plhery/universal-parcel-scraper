@@ -158,8 +158,8 @@ describe('NACEX direct tracking', () => {
     // An incident closed without success keeps the estimate it missed, which no longer holds.
     expect(progress('15/01', undefined, 'Solucionado sin OK')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(progress('15/01', undefined, 'Solucionado sin OK').expected_delivery).toBeUndefined();
-    // The day of a missed visit, or of the arrival at a point, is over, also once the parcel moves again; on its way back none holds.
-    for (const label of ['Ausente', 'Disponible en punto NACEX', 'Solucionado sin OK']) {
+    // The day of a missed visit, of the arrival at a point or of a delivery taken back is over, also once the parcel moves again; on its way back none holds.
+    for (const label of ['Ausente', 'Disponible en punto NACEX', 'Solucionado sin OK', 'Entregado']) {
       const next = (date: string) => progress(date, '16 January 2026', 'En tránsito', undefined, [['15 January 2026', label, '9901']]);
       expect(next('15/01'), label).toMatchObject({ current_stage: 'in_transit' });
       for (const date of ['14/01', '15/01']) expect(next(date), `${label} ${date}`).not.toHaveProperty('expected_delivery');

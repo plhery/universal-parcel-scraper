@@ -62,10 +62,26 @@ describe('a day the carrier still names', () => {
     }
   });
 
+  it('is over when it fell in a wait at a point or after a delivery, until the parcel moved again', () => {
+    for (const stage of ['ready_for_pickup', 'delivered']) {
+      const held: [string, string] = ['2026-11-04', stage];
+      expect(stands('2026-11-06', ['2026-11-12', 'exception'], held), stage).toBe(false);
+      expect(stands('2026-11-06', ['2026-11-12'], held), stage).toBe(false);
+      // Taken in again is not on its way yet.
+      for (const [day, late] of [['2026-11-06', false], ['2026-11-09', false], ['2026-11-11', true]] as const) {
+        expect(stands(day, ['2026-11-12', 'in_transit'], ['2026-11-10', 'out_for_delivery'], ['2026-11-08', 'accepted'], ['2026-11-07', 'exception'], held), `${stage} ${day}`).toBe(late);
+      }
+      expect(stands('2026-11-13', ['2026-11-12', 'exception'], held), stage).toBe(true);
+    }
+  });
+
   it('is over with what a carrier says ends it', () => {
     const scans = [{ on: '2026-11-07', stage: 'in_transit' }, { on: '2026-11-06', stage: 'exception' }];
     expect(dayStands('2026-11-05', scans, ({ on }) => on)).toBe(true);
     expect(dayStands('2026-11-05', scans, ({ on }) => on, ({ stage }) => stage === 'exception')).toBe(false);
+    // The missed visit ends it all the same.
+    const missed = [{ on: '2026-11-07', stage: 'in_transit' }, { on: '2026-11-05', stage: 'failed_attempt' }];
+    expect(dayStands('2026-11-05', missed, ({ on }) => on, ({ stage }) => stage === 'exception')).toBe(false);
   });
 });
 

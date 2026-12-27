@@ -65,19 +65,17 @@ function scanTime(value: unknown): string {
   return firstOccurrence(DateTime.fromISO(wall, { zone: ZONE })).toISO({ suppressMilliseconds: true })!;
 }
 
-/** A missed visit, the wait at a branch, or the end of a parcel that was not delivered. */
-const ENDS: ReadonlySet<string | undefined> = new Set<string | undefined>(['failed_attempt', 'ready_for_pickup', 'exception'] satisfies Stage[]);
-
 /**
  * The day to expect: the last one the sentence promises, also once it has passed without a visit, or the round's own once
- * the newest scan says it is today's. The day of a missed visit, or of the wait at a branch, is over.
+ * the newest scan says it is today's. The day of a missed visit, of the wait at a branch, or of the end of a parcel that was
+ * not delivered is over.
  */
 function expectedDay(sentence: unknown, events: readonly CarrierEvent[], stage: Stage | undefined): string | null {
   const newest = events[0]!;
   if (!stage || !(ON_ITS_WAY.has(stage) || stage === 'failed_attempt')) return null;
   const promised = promisedDay(sentence, newest.time!);
   if (promised && stage === 'out_for_delivery' && ROUND_TODAY.test(newest.description!)) return newest.time!.slice(0, 10);
-  return promised && dayStands(promised, events, ({ time }) => time, (event) => ENDS.has(event.stage)) ? promised : null;
+  return promised && dayStands(promised, events, ({ time }) => time, ({ stage: ended }) => ended === 'exception') ? promised : null;
 }
 
 /** A required text field; anything but a non-empty string is a changed reply. */
