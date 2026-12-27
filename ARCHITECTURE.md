@@ -800,6 +800,15 @@ parcel of its own stays unlikely to settle it.
 `recognitionAskedCarriers` is the first `MAX_RECOGNITIONS` of that order, last resorts apart.
 `createTracker()` asks those first, the next `MAX_RECOGNITIONS` only while none asked so far
 knows the number and the budget lasts, and last resorts in rounds of their own after them.
+With `repairs`, a number no carrier's rule takes also brings the forwarders of waybills one letter slip
+away from it ([core/detection/letterRepairs.ts](core/detection/letterRepairs.ts)): the digits as typed, and in a fixed layout one letter
+left out, one too many, two swapped or one typed for its neighbour. Only carriers whose tracker says
+when it knows no parcel are listed. The candidate carries the waybill as `repaired`; through an
+`AdapterRegistry`, its adapter is asked about that waybill, at recognition and at every later
+lookup, and the result names it as `canonical_tracking_number`, so a wrong guess shows. `recognizeAll`
+lets one such candidate be known, once all of them were asked together and the others have
+answered: two that know theirs tell nothing. `createTracker()` asks them. Detection and
+`recognitionAskedCarriers` leave them out, since a guess is nothing to name to a reader.
 `settleRecognition` sets aside an answer quiet for 60 days, taken for an older parcel that
 reused the number, and a delivered or returned one (`finished`) quiet for 30: a run of digits
 many carriers print finds a stranger's finished parcel. An answer without an instant is dated

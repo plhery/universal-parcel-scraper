@@ -210,6 +210,24 @@ describe('catalog recognition', () => {
   });
 });
 
+describe('an adapter asked about a waybill one letter slip away', () => {
+  it('asks its tracker with the letters right and names the waybill', async () => {
+    const environment = { trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} };
+    const asked: unknown[] = [];
+    const factory = () => ({ id: 'test', steps: ['direct'],
+      track: async (...args: unknown[]) => { asked.push(args); return { status: 'in_transit' as const, events: [{ time: '2026-09-09T08:00:00Z', description: 'Sorted' }] }; },
+      recognize: async (...args: unknown[]) => { asked.push(args); return { known: true }; } });
+    const registry = new AdapterRegistry({ factories: { test: factory }, carriers: { yusuda: 'test', dhl: 'test' } }, environment);
+    const [typed, waybill] = ['YD9999999970YQ', 'SYD9999999970YQ'];
+    await expect(registry.for('yusuda')!.recognize!(typed, { budgetMs: 10 })).resolves.toEqual({ known: true });
+    await expect(registry.for('yusuda')!.track({ number: typed, postcode: null })).resolves.toMatchObject({ canonical_tracking_number: waybill });
+    // Its own waybill, and another carrier's lookup, go through as given.
+    await expect(registry.for('yusuda')!.track({ number: waybill, postcode: null })).resolves.not.toHaveProperty('canonical_tracking_number');
+    await expect(registry.for('dhl')!.track({ number: typed, postcode: null })).resolves.not.toHaveProperty('canonical_tracking_number');
+    expect(asked).toEqual([[waybill, { budgetMs: 10 }], [{ number: waybill, postcode: null }], [{ number: waybill, postcode: null }], [{ number: typed, postcode: null }]]);
+  });
+});
+
 describe('browser confirmation', () => {
   it('retains dated local history without inventing an activity instant', async () => {
     const result = { status: 'delivered' as const, last_update_local: '2026-03-02T09:00',

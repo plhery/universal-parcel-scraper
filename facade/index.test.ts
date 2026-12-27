@@ -370,6 +370,20 @@ describe('standalone tracker', () => {
     }).track({ number: 'SEZZ9999999901YQ' })).rejects.toMatchObject({ hint: { kind: 'rate_limited', retryAfterMs: 60_000 } });
   });
 
+  it('tracks a waybill with a slip in its letters under the one its forwarder knows', async () => {
+    const track = vi.fn<CarrierAdapter['track']>().mockImplementation(async ({ number }) => ({ status: 'in_transit', tracking_number: number,
+      events: [{ time: '2026-09-09T08:00:00Z', description: 'Sorted' }] }));
+    const knows = async (number: string) => ({ known: number === 'YDH9999999970YQ', lastActivityAt: new Date().toISOString() });
+    const answer = await createTracker({ providers: [], registry: recognizers({ yusuda: knows, ydh: knows }, track) }).track({ number: 'YD9999999970YQ' });
+    expect(answer).toMatchObject({ carrier: 'ydh', result: { canonical_tracking_number: 'YDH9999999970YQ' } });
+    expect(track.mock.calls.map(([{ number }]) => number)).toEqual(['YDH9999999970YQ']);
+    // A forwarder that could not answer about a guess says nothing about the number typed.
+    const limited = async () => { throw new RateLimitedError('Nova Poshta', 60_000); };
+    await expect(createTracker({ fetcher: vi.fn<typeof fetch>().mockImplementation(async () => Response.json([])),
+      registry: recognizers({ 'nova-poshta': limited }) }).track({ number: 'HPL9999999970' }))
+      .rejects.toMatchObject({ hint: { kind: 'indeterminate' } });
+  });
+
   it.each([
     ['ignores its deadline', hung],
     ['ends on it', (_number: string, context?: TrackingContext) => new Promise<never>((_, reject) => {

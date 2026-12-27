@@ -9,7 +9,7 @@
  */
 
 /** A waybill's layout: the forwarder's code, the letters naming the line after it, the digits and the closing letters. */
-interface Layout {
+export interface Layout {
   readonly code: string;
   readonly line?: number;
   readonly digits: number;
@@ -66,7 +66,7 @@ const PLACE_TAILS = new Set(['CN', 'GZ', 'CD', 'HD']);
 const SHORTEST_CODE = 4;
 
 /** `typed` is `right` with two neighbouring letters swapped, one left out or one too many. */
-function movedLetter(typed: string, right: string): boolean {
+export function movedLetter(typed: string, right: string): boolean {
   if (typed.length === right.length) {
     const at = [...right].findIndex((letter, index) => letter !== typed[index]);
     return at >= 0 && `${right.slice(0, at)}${right[at + 1] ?? ''}${right[at]}${right.slice(at + 2)}` === typed;
@@ -76,7 +76,7 @@ function movedLetter(typed: string, right: string): boolean {
 }
 
 /** `typed` is `right` with one letter typed as another. */
-const wrongLetter = (typed: string, right: string): boolean => typed.length === right.length
+export const wrongLetter = (typed: string, right: string): boolean => typed.length === right.length
   && [...right].filter((letter, at) => letter !== typed[at]).length === 1;
 
 /**

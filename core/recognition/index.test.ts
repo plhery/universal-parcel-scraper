@@ -471,6 +471,46 @@ describe('asking carriers', () => {
   });
 });
 
+describe('a number one letter slip away from forwarders\' waybills', () => {
+  const typed = 'YD9999999970YQ';
+  const day = '2026-09-09T08:00:00Z';
+  const candidates = recognitionCandidates(typed, { repairs: true });
+  const known = { known: true, lastActivityAt: day };
+  const ask = async (answers: Record<string, () => Promise<{ known: boolean; lastActivityAt?: string }>>, asked = candidates) => {
+    const outcomes = await recognizeAll(asked, async (carrier) => answers[carrier]!(), 1_000);
+    return { statuses: Object.fromEntries(outcomes.map(({ carrier, status }) => [carrier, status])), settled: settleRecognition(outcomes, now) };
+  };
+
+  it('offers the forwarders only when asked for, over HTTP, and never names them to the Add sheet', () => {
+    expect(candidates).toEqual([
+      { carrier: 'yusuda', needsInput: null, preferred: false, repaired: { number: 'SYD9999999970YQ', of: 2 } },
+      { carrier: 'ydh', needsInput: null, preferred: false, repaired: { number: 'YDH9999999970YQ', of: 2 } },
+    ]);
+    expect(recognitionCandidates(typed)).toEqual([]);
+    expect(recognitionAskedCarriers(typed)).toEqual([]);
+    expect(recognitionCandidates(typed, { repairs: true, phase: 'browser' })).toEqual([]);
+    expect(recognitionCandidates(typed, { repairs: true, skip: (carrier) => carrier === 'ydh' }).map(({ carrier }) => carrier)).toEqual(['yusuda']);
+    // A number a carrier's rule takes is asked about as typed.
+    expect(recognitionCandidates('SEJEB9999999970YQ', { repairs: true })).toEqual(recognitionCandidates('SEJEB9999999970YQ'));
+  });
+  it('settles on the only one that knows its waybill', async () => {
+    await expect(ask({ yusuda: async () => known, ydh: async () => ({ known: false }) }))
+      .resolves.toEqual({ statuses: { yusuda: 'known', ydh: 'unknown' }, settled: { carrier: 'yusuda', choices: [] } });
+  });
+  it('takes none when both know theirs, not even one whose parcel is old', async () => {
+    for (const lastActivityAt of [day, '2025-01-09T08:00:00Z']) {
+      await expect(ask({ yusuda: async () => known, ydh: async () => ({ known: true, lastActivityAt }) }))
+        .resolves.toEqual({ statuses: { yusuda: 'unknown', ydh: 'unknown' }, settled: { choices: [] } });
+    }
+  });
+  it('waits for the other when it failed or was not asked beside it', async () => {
+    await expect(ask({ yusuda: async () => known, ydh: async () => { throw new UpstreamHttpError('YDH', 503); } }))
+      .resolves.toEqual({ statuses: { yusuda: 'failed', ydh: 'failed' }, settled: { choices: [] } });
+    await expect(ask({ yusuda: async () => known }, candidates.slice(0, 1)))
+      .resolves.toEqual({ statuses: { yusuda: 'failed' }, settled: { choices: [] } });
+  });
+});
+
 describe('settling on a carrier', () => {
   it('picks the only recent answer', () => {
     expect(settleRecognition([outcome('dpd', 'known'), outcome('ciblex', 'unknown'), outcome('hermes-de', 'failed')], now))

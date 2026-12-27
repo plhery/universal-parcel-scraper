@@ -7,6 +7,7 @@
  * declares its steps; it reaches the network only through what the
  * `AdapterEnvironment` provides, and it reports through the `StepRecorder`.
  */
+import { REPAIRED_CARRIERS, repairedWaybill } from '../detection/letterRepairs.js';
 import { isPlaceholderNumber } from '../detection/placeholder.js';
 import { BudgetExceededError, CarrierError, InvalidInputError, NoHistoryError, UNKNOWN_ITEM_REASONS } from '../errors/index.js';
 import { normalizeCarrierResult, type CarrierResult } from '../result/index.js';
@@ -375,10 +376,31 @@ function finishingBrowserHistory(adapter: CarrierAdapter, carrier: string): Carr
 }
 
 /**
+ * The adapter for `carrier`, asked about the waybill a number one letter slip away stands for
+ * (`repairedWaybill`): its tracker knows the parcel only with the letters right. The result names that waybill.
+ */
+function askingWithLettersRight(adapter: CarrierAdapter, carrier: string): CarrierAdapter {
+  if (!REPAIRED_CARRIERS.has(carrier)) return adapter;
+  const recognize = adapter.recognize?.bind(adapter);
+  return {
+    ...adapter,
+    track: async (...args) => {
+      const [input, ...rest] = args;
+      const number = repairedWaybill(carrier, input.number);
+      return number ? { ...await adapter.track({ ...input, number }, ...rest), canonical_tracking_number: number } : adapter.track(...args);
+    },
+    ...(recognize && { recognize: async (...args: Parameters<typeof recognize>) => {
+      const [number, ...rest] = args;
+      return recognize(repairedWaybill(carrier, number) ?? number, ...rest);
+    } }),
+  };
+}
+
+/**
  * One adapter instance per adapter id for the process lifetime, created on
  * first use so a broken provider module cannot prevent unrelated carriers
- * from syncing. Each refuses placeholder numbers, and a browser confirmation's
- * history comes finished for the carrier asked.
+ * from syncing. Each refuses placeholder numbers and is asked with a forwarder's
+ * letters right, and a browser confirmation's history comes finished for the carrier asked.
  */
 export class AdapterRegistry {
   private readonly instances = new Map<string, CarrierAdapter>();
@@ -409,7 +431,7 @@ export class AdapterRegistry {
     }
     let view = this.carriers.get(carrierId);
     if (!view) {
-      view = finishingBrowserHistory(instance, carrierId);
+      view = finishingBrowserHistory(askingWithLettersRight(instance, carrierId), carrierId);
       this.carriers.set(carrierId, view);
     }
     return view;

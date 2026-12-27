@@ -12,6 +12,7 @@ import type { CarrierId } from '../../generated/catalog.js';
 import { CHECKSUMS } from '../detection/checksums.js';
 import { detectCarrierMatch } from '../detection/detect.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
+import { repairedWaybills } from '../detection/letterRepairs.js';
 import { isPhoneNumber } from '../detection/phone.js';
 import { restsOnCheckDigit, ruleFits } from '../detection/rules.js';
 import { CARRIER_DEFINITIONS, carrierAdapter, isAutomaticCarrier, requiredRequirements } from './definitions.js';
@@ -53,6 +54,12 @@ export interface RecognitionCandidate {
    * delivery carrier issues. `followsPartnerNumbers` names the carriers that do so for any number.
    */
   origin?: true;
+  /**
+   * No carrier takes the number as typed, and its adapter asks about this waybill instead, one letter
+   * slip away (`repairedWaybills`). `of` counts the waybills the number may stand for: only one its
+   * own tracker alone knows is an answer.
+   */
+  repaired?: { number: string; of: number };
 }
 
 export interface RecognitionOptions {
@@ -66,6 +73,11 @@ export interface RecognitionOptions {
   countryHint?: string | null;
   /** Caller-owned aggregate scores; larger finite, nonnegative values run first. */
   priorities?: Readonly<Record<string, number>>;
+  /**
+   * Over HTTP, also offer the forwarders of waybills one letter slip away from a number no rule takes
+   * (`RecognitionCandidate.repaired`). A guess to ask, not to name to a reader. Default false.
+   */
+  repairs?: boolean;
 }
 
 /** A coarse whole-number shape, with no identifier characters retained. */
@@ -102,6 +114,15 @@ const tables = (): RecognitionTables => recognitionTables ??= {
       : [[id, new RegExp(tracking.browserRecognitionPattern)] as const])),
 };
 
+/** The carriers of the waybills the number may stand for, most popular first. */
+function repairedCandidates(number: string, skip?: (carrier: string) => boolean): RecognitionCandidate[] {
+  const read = repairedWaybills(number);
+  return read.filter(({ carrier }) => !skip?.(carrier))
+    .sort((left, right) => (CARRIER_RECOGNITION_RANKS[right.carrier] ?? 0) - (CARRIER_RECOGNITION_RANKS[left.carrier] ?? 0))
+    .map(({ carrier, number: whole }) => ({ carrier, needsInput: requiredRequirements(carrier, whole)[0]?.field ?? null,
+      preferred: false, repaired: { number: whole, of: read.length } }));
+}
+
 /**
  * The low-confidence candidates worth asking, best first: the carrier a
  * universal provider named, then the ones number evidence backs, then the
@@ -119,6 +140,9 @@ export function recognitionCandidates(
   // A mobile number of the caller's country is no carrier's to confirm.
   if (isPhoneNumber(number, options.countryHint)) return [];
   const detected = detectCarrierMatch(number);
+  if (detected.carrier === 'unknown' && detected.candidates.length === 0) {
+    return options.repairs && options.phase !== 'browser' ? repairedCandidates(number, options.skip) : [];
+  }
   const unknownPostalCarrier = detected.carrier === 'intl-post';
   // A carrier that only universal providers track, or that shows its parcels only
   // on its own site, names its own numbers, but a carrier carrying some of them

@@ -221,7 +221,7 @@ export function createTracker(options: TrackerOptions = {}) {
     const signal = context.signal ? AbortSignal.any([context.signal, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms);
     const end = performance.now() + ms;
     // Candidates come from the number as printed: a rule can need its separators.
-    const candidates = recognitionCandidates(raw).filter(candidate => typeof registry.for(candidate.carrier)?.recognize === 'function');
+    const candidates = recognitionCandidates(raw, { repairs: true }).filter(candidate => typeof registry.for(candidate.carrier)?.recognize === 'function');
     // The carriers `recognitionAskedCarriers` names are asked first; the next MAX_RECOGNITIONS
     // only while none asked so far knows the number and the budget lasts. Last resorts come
     // in rounds of their own, after the others.
@@ -270,9 +270,9 @@ export function createTracker(options: TrackerOptions = {}) {
     });
     const outcomes = await (context.signal ? bounded(ask, context.signal) : ask());
     const failed = outcomes.filter(outcome => outcome.status === 'failed');
-    const unheard = new Map(failed.flatMap(({ carrier, preferred, origin, failure }) => {
+    const unheard = new Map(failed.flatMap(({ carrier, preferred, origin, repaired, failure }) => {
       const hint: FailureHint | undefined = late.has(carrier) ? { kind: 'budget' } : failure && hints.get(carrier);
-      return hint && (preferred || origin || candidates.length === 1) && !ANSWERS.has(hint.kind)
+      return hint && (preferred || origin || (candidates.length === 1 && !repaired)) && !ANSWERS.has(hint.kind)
         && !UNKNOWN_ITEM_REASONS.has(failure?.reason ?? '') ? [[carrier, hint] as const] : [];
     }));
     return { unheard, answer: { ...settleRecognition(outcomes), asked: outcomes.map(outcome => outcome.carrier),
@@ -299,7 +299,7 @@ export function createTracker(options: TrackerOptions = {}) {
     if (typeof carrier !== 'string') throw new TypeError('Invalid carrier');
     carrierDefinition(carrier);
     let unheard: ReadonlyMap<string, FailureHint> = new Map();
-    if (!input.carrier && !input.source && recognitionCandidates(input.number).length > 0) {
+    if (!input.carrier && !input.source && recognitionCandidates(input.number, { repairs: true }).length > 0) {
       try {
         const recognition = await askCarriers(input.number, { signal, budgetMs: Math.min(10_000, ms) });
         const { answer } = recognition;

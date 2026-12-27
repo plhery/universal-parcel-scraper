@@ -20,6 +20,7 @@ parcel abroad gives it its own number, which the tracker shows beside YDH's.
    budget.
 
 - Only the entry whose `server_hawbcode` is the whole number asked is read.
+- Recognition asks the same lookup about a waybill with a slip in its letters, such as YD for YDH.
 - The tracker's unknown-number answer is a not-found. Its "Parameter error" is a schema
   failure and any other refusal is inconclusive. Redirects, 404s and browser checks are never
   read as a missing parcel.

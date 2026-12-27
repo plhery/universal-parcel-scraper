@@ -82,6 +82,7 @@ const LONGER_RECOGNITION_MS: ReadonlyMap<string, number> = new Map([['yunda', 6_
  * when its budget runs out, is `failed`. Each gets the batch's budget, or longer
  * when its read needs it (`LONGER_RECOGNITION_MS`). The callback receives the
  * candidate's budget and cancellation signal; answers after either are ignored.
+ * Among `repaired` candidates only one can come back `known` (`onlyRepairKnown`).
  */
 export async function recognizeAll(
   candidates: readonly RecognitionCandidate[],
@@ -129,7 +130,20 @@ export async function recognizeAll(
     signal?.removeEventListener('abort', stop);
   }
   signal?.throwIfAborted();
-  return outcomes.map((outcome) => ({ ...outcome }));
+  return onlyRepairKnown(candidates, outcomes);
+}
+
+/**
+ * The answers about repaired waybills, held to one: the digits are the parcel's own under one of them only. Two that
+ * are known tell nothing, and one is no answer until every other has been asked beside it and has answered.
+ */
+function onlyRepairKnown(candidates: readonly RecognitionCandidate[], outcomes: readonly RecognitionOutcome[]): RecognitionOutcome[] {
+  const repairs = outcomes.filter((outcome) => outcome.repaired);
+  const known = repairs.filter((outcome) => outcome.status === 'known');
+  const heard = repairs.length === repairs[0]?.repaired?.of
+    && repairs.every((outcome) => outcome.status !== 'failed' || CANNOT_ANSWER.has(outcome.failure?.kind ?? ''));
+  return outcomes.map((outcome, index) => !known.includes(outcome) || (known.length === 1 && heard) ? { ...outcome }
+    : { ...candidates[index]!, status: known.length > 1 ? 'unknown' : 'failed', lastActivityAt: null });
 }
 
 /** How long the parcel has been quiet, at least, or null when the answer states no clock. */
