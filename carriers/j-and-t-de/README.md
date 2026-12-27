@@ -50,8 +50,11 @@ history whole, without the point.
   the point in memory: a wrong postcode is asked once for a waybill, a locked waybill is left alone
   until the lock ends, and polling does not ask for a point again. A wrong postcode is told with
   `dpd_postcode_verified: false`.
-- The point's opening hours are not read. The page's neighbour lookup, which shows who took a
-  parcel, is not called.
+- The same reply gives the point's hours (`pickup_hours`), read as the page's code reads them:
+  `businessDate` lists the weekdays from Monday (1) that `businessTime` is for, `satBusinessTime` and
+  `sunBusinessTime` are the weekend's. A day without hours is unknown, and so is one whose text isn't
+  spans such as `09:00-18:00`.
+- The page's neighbour lookup, which shows who took a parcel, is not called.
 
 ## Limitations
 

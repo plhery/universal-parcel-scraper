@@ -3,6 +3,8 @@
  * postcode: `verifyStationPostCode` gives a token for the right one, and `stationDetail` the point for that token.
  */
 import { SchemaError } from '../../core/errors/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import type { PointAnswer } from '../../core/runner/postcodePoint.js';
 import { cleanScalar, decodeText, escapeRegExp, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -64,6 +66,34 @@ export function jAndTDePoint(station: Record<string, unknown>): string {
   return address ? [cleanScalar(station.stationName, 120), address].filter(Boolean).join('\n') : '';
 }
 
+/** The points whose hours are remembered. */
+const MAX_STATIONS = 500;
+/** Each point's hours by its text, which `PostcodePoints` keeps for as long and gives again without a request. */
+const stationHours = new Map<string, PickupHours>();
+
+/** A day's spans as J&T writes them, `09:00-18:00`; null for any other text. */
+function openings(value: unknown): DayHours | null {
+  const spans = cleanScalar(value, 80).split(/\s*[,;]\s*/).map((span) => /^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/.exec(span));
+  return spans.every((span) => span !== null) ? dayHours(spans.map((span) => [span[1], span[2]] as const)) : null;
+}
+
+/**
+ * When a point is open, as the page reads it: `businessDate` lists the weekdays from Monday, 1, that `businessTime` is
+ * for, and Saturday and Sunday have hours of their own. A day it doesn't list is not said to be closed.
+ */
+export function jAndTDeHours(station: Record<string, unknown>, readAt = new Date()): PickupHours | null {
+  const listed = cleanScalar(station.businessDate, 40).split(',').map((day) => day.trim());
+  const working = openings(station.businessTime);
+  const week = [...['1', '2', '3', '4', '5'].map((day) => (listed.includes(day) ? working : null)), openings(station.satBusinessTime), openings(station.sunBusinessTime)];
+  return pickupHours({ time_zone: 'Europe/Berlin', read_at: readAt.toISOString(), week });
+}
+
+/** The result with the hours of the point its parcel waits at. */
+export function withJAndTDeHours(result: CarrierResult): CarrierResult {
+  const hours = result.current_stage === 'ready_for_pickup' && result.pickup_point ? stationHours.get(result.pickup_point) : undefined;
+  return hours ? { ...result, pickup_hours: hours } : result;
+}
+
 /** The pickup point of a waybill for the recipient's postcode. J&T counts wrong ones and locks the waybill after a few. */
 export async function readJAndTDeStation(number: string, postcode: string, options: JAndTDeStationOptions): Promise<PointAnswer> {
   const deadline = performance.now() + options.timeoutMs;
@@ -83,5 +113,13 @@ export async function readJAndTDeStation(number: string, postcode: string, optio
   if (!isRecord(answer.data)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid pickup point`);
   checkJAndTIdentity(J_AND_T_DE, answer.data, number);
   const point = jAndTDePoint(answer.data);
-  return point ? { point } : { restMs: NO_STATION_REST_MS };
+  if (!point) return { restMs: NO_STATION_REST_MS };
+  const hours = jAndTDeHours(answer.data);
+  stationHours.delete(point);
+  if (hours) stationHours.set(point, hours);
+  for (const oldest of stationHours.keys()) {
+    if (stationHours.size <= MAX_STATIONS) break;
+    stationHours.delete(oldest);
+  }
+  return { point };
 }

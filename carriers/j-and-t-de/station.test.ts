@@ -5,13 +5,14 @@ import { activeRequirements } from '../../core/catalog/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { J_AND_T_APP_ID, J_AND_T_SIGNING_KEY } from '../j-and-t-au/official.js';
 import { adapter, J_AND_T_DE_API } from './adapter.js';
-import { J_AND_T_DE_STATION, J_AND_T_DE_VERIFY, jAndTDePoint, jAndTDePostcode } from './station.js';
+import { J_AND_T_DE_STATION, J_AND_T_DE_VERIFY, jAndTDeHours, jAndTDePoint, jAndTDePostcode } from './station.js';
 
 // Every waybill, name and address here is invented; the replies have the fields the tracking page reads.
 const POSTCODE = '99999';
 const STATION = { stationName: 'Synthetischer Kiosk', province: 'Musterland', city: 'Musterstadt', area: null, detailAddr: 'Musterweg 1, 00000 Musterstadt',
-  businessTime: '09:00-18:00', satBusinessTime: '10:00-14:00', phone: 'PRIVATE_PHONE' };
+  businessDate: '1,2,3,4,5,6', businessTime: '09:00-18:00', satBusinessTime: '10:00-14:00', phone: 'PRIVATE_PHONE' };
 const POINT = 'Synthetischer Kiosk\nMusterweg 1, 00000 Musterstadt, Musterland';
+const HOURS = { time_zone: 'Europe/Berlin', read_at: expect.any(String), week: [...Array<unknown>(5).fill([['09:00', '18:00']]), [['10:00', '14:00']], null] };
 const WAITING = 'Your parcel has been delivered to the pickup point. Please check your email for details';
 const VERIFIED = { code: 1, data: { verified: true, accessToken: 'synthetic-token', remainTimes: 5, locked: false } };
 const WRONG = { code: 1, data: { verified: false, remainTimes: 4, locked: false } };
@@ -52,8 +53,8 @@ describe('the pickup point where a J&T Express Germany parcel waits', () => {
     expect(without).toMatchObject({ current_stage: 'ready_for_pickup' });
     expect(without).not.toHaveProperty('pickup_point');
     expect(asked).toEqual([]);
-    expect(await read(` ${POSTCODE} `)).toEqual({ ...without, pickup_point: POINT });
-    expect(await read(POSTCODE)).toEqual({ ...without, pickup_point: POINT });
+    expect(await read(` ${POSTCODE} `)).toEqual({ ...without, pickup_point: POINT, pickup_hours: HOURS });
+    expect(await read(POSTCODE)).toEqual({ ...without, pickup_point: POINT, pickup_hours: HOURS });
     expect(await read(POSTCODE, 'de')).toMatchObject({ pickup_point: POINT });
     expect(asked.map(({ url, body }) => [url, body])).toEqual([
       [J_AND_T_DE_VERIFY, { langType: 'EN', postCode: POSTCODE, waybillNo: number }],
@@ -133,6 +134,24 @@ describe('the pickup point where a J&T Express Germany parcel waits', () => {
     await read(POSTCODE);
     await read(POSTCODE);
     expect(asked).toHaveLength(1);
+  });
+
+  it('reads the hours of the days the reply lists, and leaves out a text it cannot read', () => {
+    const week = (station: object) => jAndTDeHours({ ...STATION, ...station })?.week;
+    const day = [['09:00', '18:00']];
+    expect(week({ businessDate: '1, 3', businessTime: '09:00-12:30, 14:00-18:00', satBusinessTime: null, sunBusinessTime: '10:00 - 12:00' }))
+      .toEqual([[['09:00', '12:30'], ['14:00', '18:00']], null, [['09:00', '12:30'], ['14:00', '18:00']], null, null, null, [['10:00', '12:00']]]);
+    expect(week({ satBusinessTime: 'nach Vereinbarung' })).toEqual([day, day, day, day, day, null, null]);
+    // Hours for no named weekday, and none at all.
+    expect(week({ businessDate: null })).toEqual([null, null, null, null, null, [['10:00', '14:00']], null]);
+    expect(jAndTDeHours({ stationName: 'Kiosk', businessDate: '1,2', businessTime: '18:00-09:00' })).toBeNull();
+  });
+
+  it('gives a point without hours the reply does not hold', async () => {
+    const { read } = parcel({ station: json({ code: 1, data: { ...STATION, stationName: 'Ohne Zeiten', businessTime: null, satBusinessTime: null } }) });
+    const result = await read(POSTCODE);
+    expect(result.pickup_point).toMatch(/^Ohne Zeiten\n/);
+    expect(result).not.toHaveProperty('pickup_hours');
   });
 
   it('writes the name and the address without the hours, and each part once', () => {
