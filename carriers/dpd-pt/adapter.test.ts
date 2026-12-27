@@ -585,9 +585,31 @@ describe('DPD Portugal pickup points', () => {
 
   it('gives no address for a name several points share, one without an address or one the list lacks', () => {
     const points = readDpdPtPoints(LIST);
-    expect([...points]).toEqual([['papelaria exemplo', 'RUA EXEMPLO 1\n0000-001 EXEMPLO'], ['loja exemplo', 'RUA EXEMPLO 2\n0000-001 EXEMPLO'],
+    expect([...points]).toEqual([['papelaria exemplo', { address: 'RUA EXEMPLO 1\n0000-001 EXEMPLO', hours: null }], ['loja exemplo', { address: 'RUA EXEMPLO 2\n0000-001 EXEMPLO', hours: null }],
       ['inter exemplo', null], ['sem morada', null]]);
     for (const reply of [null, [], {}, { B2CPointsArr: {} }, { B2CPointsArr: [null, 'x', { name: 1 }] }]) expect(readDpdPtPoints(reply).size).toBe(0);
+  });
+
+  it("reads the point's week, for a parcel that waits there alone", async () => {
+    const readAt = new Date('2026-01-05T09:00:00Z');
+    const day = (key: string, ...hours: string[]) => Object.fromEntries(['morningOpen', 'morningClose', 'afterNoonOpen', 'afterNoonClose']
+      .map((field, index) => [`${field}Hour${key}`, hours[index] ?? '0000']));
+    const open = (...days: Record<string, unknown>[]) => Object.assign(point('PAPELARIA EXEMPLO', 'RUA EXEMPLO 1'), ...days) as Record<string, unknown>;
+    const week = open(day('2', '0900', '1300', '1500', '1900'), day('3', '0800', '1200', '1200', '2100'), day('4', '0001', '2359'), day('5', '0900', '1300', '1200', '1900'),
+      day('6', '0900', '9900'), day('S', '0000', '1300'), day('D'));
+    const hours = (...listed: unknown[]) => readDpdPtPoints({ B2CPointsArr: listed }, readAt).get('papelaria exemplo')?.hours;
+    expect(hours(week)).toEqual({ time_zone: 'Europe/Lisbon', read_at: '2026-01-05T09:00:00Z',
+      week: [[['09:00', '13:00'], ['15:00', '19:00']], [['08:00', '21:00']], [['00:00', '24:00']], null, null, null, []] });
+    expect(hours(open(day('2', '0000', '2359'), day('3', '0900', '0000')))?.week).toEqual([[['00:00', '24:00']], null, null, null, null, null, null]);
+    expect(hours({ ...week, postalCode: '9500-001' })?.time_zone).toBe('Atlantic/Azores');
+    // Listed twice at one address with other hours, without an opening, or with values of another kind.
+    for (const none of [[week, open(day('2', '1000', '1200'))], [open(...['2', '3', '4', '5', '6', 'S', 'D'].map(key => day(key)))],
+      [open({ morningOpenHour2: 900, morningCloseHour2: null, afterNoonOpenHour2: {}, afterNoonCloseHour2: [] })]]) expect(hours(...none)).toBeNull();
+    const parcel = (name: string, number: string) => carrier(service(page(name), async () => json({ B2CPointsArr: [week, { ...week, name: 'LOJA EXEMPLO' }] }))).track({ number });
+    await expect(parcel('at-pickup-point', AT_POINT)).resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_hours: { time_zone: 'Europe/Lisbon' } });
+    const collected = await parcel('redirected', REDIRECTED);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'LOJA EXEMPLO\nRUA EXEMPLO 1\n0000-001 EXEMPLO' });
+    expect(collected).not.toHaveProperty('pickup_hours');
   });
 
   it('keeps the name alone when the list fails, and asks it again only later', async () => {
@@ -597,12 +619,12 @@ describe('DPD Portugal pickup points', () => {
     let now = 0;
     const fetcher = service('', async () => (asked(fetcher) === 1 ? new Response('', { status: 404 }) : json(LIST)));
     const points = new DpdPtPoints({ fetcher, now: () => now });
-    const loja = () => points.address('Loja Exemplo', { timeoutMs: 1_000 });
+    const loja = () => points.find('Loja Exemplo', { timeoutMs: 1_000 });
     await expect(loja()).resolves.toBeUndefined();
     await expect(loja()).resolves.toBeUndefined();
     expect(asked(fetcher)).toBe(1);
     now = 11 * 60_000;
-    await expect(loja()).resolves.toBe('RUA EXEMPLO 2\n0000-001 EXEMPLO');
+    await expect(loja()).resolves.toMatchObject({ address: 'RUA EXEMPLO 2\n0000-001 EXEMPLO' });
     now += 23 * 60 * 60_000;
     await loja();
     expect(asked(fetcher)).toBe(2);
@@ -615,11 +637,11 @@ describe('DPD Portugal pickup points', () => {
     let give!: (response: Response) => void;
     const fetcher = service('', () => new Promise(resolve => { give = resolve; }));
     const points = new DpdPtPoints({ fetcher });
-    await expect(points.address('LOJA EXEMPLO', { timeoutMs: 5 })).resolves.toBeUndefined();
-    await expect(points.address('LOJA EXEMPLO', { timeoutMs: 1_000, signal: AbortSignal.abort() })).resolves.toBeUndefined();
-    await expect(points.address('LOJA EXEMPLO', { timeoutMs: 0 })).resolves.toBeUndefined();
+    await expect(points.find('LOJA EXEMPLO', { timeoutMs: 5 })).resolves.toBeUndefined();
+    await expect(points.find('LOJA EXEMPLO', { timeoutMs: 1_000, signal: AbortSignal.abort() })).resolves.toBeUndefined();
+    await expect(points.find('LOJA EXEMPLO', { timeoutMs: 0 })).resolves.toBeUndefined();
     give(json(LIST));
-    await expect(points.address('LOJA EXEMPLO', { timeoutMs: 1_000 })).resolves.toBe('RUA EXEMPLO 2\n0000-001 EXEMPLO');
+    await expect(points.find('LOJA EXEMPLO', { timeoutMs: 1_000 })).resolves.toMatchObject({ address: 'RUA EXEMPLO 2\n0000-001 EXEMPLO' });
     expect(asked(fetcher)).toBe(1);
   });
 });

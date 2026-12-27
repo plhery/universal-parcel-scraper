@@ -34,18 +34,20 @@ export function dpdPtLookupUrl(number: string): string {
 export class DpdPtTracker {
   constructor(private readonly options: {
     fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; trawl?: TrawlClient | null; group?: DpdPtGroupLookup;
-    points?: Pick<DpdPtPoints, 'address'>;
+    points?: Pick<DpdPtPoints, 'find'>;
   } = {}) {}
 
-  /** The parcel with the address of the pickup point its page only names, when the list of points has that name once. */
+  /** The parcel with the address and hours of the pickup point its page only names, when the list of points has that name once. */
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const startedAt = performance.now();
     const budgetMs = context.budgetMs ?? (this.options.trawl ? 60_000 : 15_000);
     const result = await this.read(raw, budgetMs, context.signal);
     const name = result.pickup_point;
-    const address = name && await this.options.points?.address(name, { signal: context.signal,
+    const point = name && await this.options.points?.find(name, { signal: context.signal,
       timeoutMs: Math.min(POINTS_WAIT_MS, budgetMs - POINTS_RESERVE_MS - (performance.now() - startedAt)) });
-    return address ? { ...result, pickup_point: `${name}\n${address}` } : result;
+    if (!point) return result;
+    return { ...result, pickup_point: `${name}\n${point.address}`,
+      ...(point.hours && result.current_stage === 'ready_for_pickup' ? { pickup_hours: point.hours } : {}) };
   }
 
   /**

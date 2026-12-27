@@ -76,7 +76,7 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   that DPD Portugal's web service gives online shops without a key
   (`GET https://webservices.chronopost.pt:7554/PUDOPoints/rest/PUDOPoints/Country/PT`,
   [points.ts](points.ts)), under the same name. A name several points share gets no address. The
-  code on the courier's scan at the point is usually the courier's, not the point's, so it does not
+  list's week for the point is `pickup_hours` while the parcel waits there. The code on the courier's scan at the point is usually the courier's, not the point's, so it does not
   find it. The list has the whole country and takes ten seconds: it is read when a parcel first
   names a point, then kept a day for the process, and an answer that runs out of time goes without
   the address while the list loads for the next one. A list that could not be read is not asked
