@@ -130,6 +130,9 @@ tracking page shows them in the visitor's zone like Hermes's own.
   `PARCELBOX` and the newest row says the parcel waits there or was collected
   there. A booked shop the parcel never reached gives none, and once a box is
   emptied the block keeps its country alone.
+- `pickup_hours` are the `businessHours` of the same block while the parcel waits
+  there: weekdays from Monday (1), each with its hours or `closed`. A weekday the
+  list leaves out is unknown.
 - The estimate is `forecast`, two UTC instants (`deliveryTimeFromUTC`,
   `deliveryTimeToUTC`). Ends spanning a whole Berlin day give that day, a
   narrower slot within one day `expected_delivery_from` and `expected_delivery`

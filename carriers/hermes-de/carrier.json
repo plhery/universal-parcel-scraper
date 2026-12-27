@@ -36,7 +36,8 @@
     "pickup_point",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#{trackingNumber}",
@@ -52,7 +53,8 @@
       "pickup_point",
       "recipient_name",
       "recipient_address",
-      "delivery_instructions"
+      "delivery_instructions",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -66,7 +68,8 @@
       "provider_code",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "opening_hours"
     ],
     "discarded": [
       "delivery_instructions"

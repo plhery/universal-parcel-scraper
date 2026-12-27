@@ -75,7 +75,7 @@ describe('Hermes Germany', () => {
 
   it('covers every capability declared in carrier.json', () => {
     expect(capabilities).toEqual(['history', 'location', 'eta', 'eta_window', 'sender_name', 'delivered_at', 'pickup_point',
-      'provider_code', 'delivery_partner', 'delivery_tracking_number']);
+      'provider_code', 'delivery_partner', 'delivery_tracking_number', 'opening_hours']);
     const result = parseHermesGermanyResponse(delivered(), NUMBER);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.provider_code)).toBe(true);
@@ -89,6 +89,25 @@ describe('Hermes Germany', () => {
     expect(parseHermesGermanyResponse(atShop('PARCELSHOP_READY_FOR_COLLECTION'), NUMBER).pickup_point).toBeTruthy();
     expect(parseHermesGermanyResponse(abroad('https://tracking.postnord.com/en/?id=00370000000000000017'), NUMBER))
       .toMatchObject({ delivery_carrier: 'postnord', delivery_tracking_number: '00370000000000000017' });
+    // `opening_hours` has its own test below.
+  });
+
+  it('tells when the point holding the parcel is open, from Monday on', () => {
+    const open = (weekday: number, openFrom = '08:30', openTill = '18:00') => ({ openFrom, openTill, weekday });
+    const waiting = (businessHours: unknown, code = 'PARCELSHOP_READY_FOR_COLLECTION', country = 'DEU') => {
+      const [parcel] = atShop(code);
+      return parseHermesGermanyResponse([{ ...parcel, address: { ...parcel!.address as object, country, businessHours } }], NUMBER);
+    };
+    const week = [open(1), open(2, '09:00', '12:30'), open(2, '14:00', '19:00'), open(3), open(4), open(5), open(6, '08:30', '12:00'), { closed: true, weekday: 7 }];
+    const day = [['08:30', '18:00']];
+    expect(waiting(week).pickup_hours).toMatchObject({ time_zone: 'Europe/Berlin',
+      week: [day, [['09:00', '12:30'], ['14:00', '19:00']], day, day, day, [['08:30', '12:00']], []] });
+    // A day left out, one closed and open at once and one that ends before it begins are not told.
+    expect(waiting([open(1), { ...open(2), closed: true }, open(3, '18:00', '08:00'), open(8)]).pickup_hours?.week).toEqual([day, null, null, null, null, null, null]);
+    for (const hours of [undefined, [], 'PRIVATE', [null], [{ closed: true, weekday: 7 }]]) expect(waiting(hours)).not.toHaveProperty('pickup_hours');
+    for (const result of [waiting(week, 'PARCELSHOP_COLLECTED_BY_CUSTOMER'), waiting(week, 'REDIRECTED_TO_PARCELSHOP'), waiting(week, undefined, 'AUT')]) {
+      expect(result).not.toHaveProperty('pickup_hours');
+    }
   });
 
   it('places a row where its wording names the depot, the destination or the ParcelShop', () => {

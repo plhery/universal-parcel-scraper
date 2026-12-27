@@ -5,6 +5,7 @@ import { carrierLinkRules, matchesDomain } from '../../core/catalog/linkRules.js
 import { isValidHermesParcelNumber, normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { dayHours, pickupHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -118,6 +119,21 @@ function pickupPointOf(parcel: Record<string, unknown>, latest: { metadata?: Mil
   const name = address.addressType === 'PARCELBOX' ? line(address.firstName, address.lastName) : line(address.lastName);
   if (!name) return null;
   return [name, line(address.street, address.houseNumber), line(address.zipCode, address.city)].filter(Boolean).join('\n');
+}
+
+/**
+ * When the German ParcelShop or Hermes Box is open: an entry for each weekday from Monday, 1, with its hours or
+ * `closed`. A day in two entries has a break, and one without an entry is not told.
+ */
+function pointHours(address: unknown): PickupHours | null {
+  if (!isRecord(address) || address.country !== 'DEU' || !Array.isArray(address.businessHours) || !address.businessHours.every(isRecord)) return null;
+  const days: Record<string, unknown>[] = address.businessHours;
+  const week = [1, 2, 3, 4, 5, 6, 7].map((weekday) => {
+    const entries = days.filter((entry) => entry.weekday === weekday);
+    if (entries.length === 1 && entries[0]!.closed === true) return entries[0]!.openFrom || entries[0]!.openTill ? null : [];
+    return entries.length && entries.every((entry) => !entry.closed) ? dayHours(entries.map((entry) => [entry.openFrom, entry.openTill] as const)) : null;
+  });
+  return week.some((day) => day?.length) ? pickupHours({ time_zone: 'Europe/Berlin', read_at: new Date().toISOString(), week }) : null;
 }
 
 /**
@@ -343,6 +359,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   const stage = takenOut ? 'delivered' : latest.metadata?.stage ?? (delivered ? 'delivered' : 'in_transit');
   const deliveredAt = delivered ? latest.event.time : null;
   const pickupPoint = pickupPointOf(parcel, latest);
+  const hours = pickupPoint && stage === 'ready_for_pickup' ? pointHours(parcel.address) : null;
   return {
     status,
     current_stage: stage,
@@ -353,6 +370,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
     ...sender,
     ...(deliveredAt && status === 'delivered' ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...(reference ? { canonical_tracking_number: barcode } : {}),
     ...named,
     ...partner,
