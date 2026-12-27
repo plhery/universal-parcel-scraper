@@ -1,5 +1,4 @@
 {
-  "[].OpeningHours": "The office's opening hours, for which a result has no field.",
   "[].Phone": "The office's phone, for which a result has no field.",
   "*countryOfOrigin": "The country the parcel comes from, for which a result has no field.",
   "*geisDeliveryOffice": "The delivery office, filled only in a made-up reply.",

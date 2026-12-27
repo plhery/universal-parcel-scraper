@@ -11,7 +11,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { AN_POST_APP_API } from './app.js';
-import { AN_POST_OFFICES_URL, officeWithAddress } from './office.js';
+import { AN_POST_OFFICES_URL, officeHours, officeWithAddress } from './office.js';
 import { normalizeAnPostNumber, parseAnPostEvents, parseAnPostSummary } from './parser.js';
 import { ATTEMPT_DELIVERED, ATTEMPT_MADE, anPostScanStage, anPostSummaryStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -470,7 +470,7 @@ describe('An Post guest history', () => {
 
   const listed = (Name: string, address: string[], rest: Record<string, unknown> = {}) => ({ Type: 'Post Office', Name, EirCode: 'A00 0000',
     ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(line => [`Address${line}`, address[line - 1] ?? ''])), Phone: '01-0000000',
-    OpeningHours: 'Mon 09:00 - 17:30', ...rest });
+    OpeningHours: 'Mon 09:00  - 13:00 14:00- 17:30; Tue * 09:30 - 17:30; Wed 09:00 - 17:30;;  Thu 09:00 - 17.30; Fri Closed; Sat 9:00 - 13:00', ...rest });
 
   it('adds the address of the one listed office of that name', () => {
     // As the locator lists them: the first line is the office's name again, in its own or the usual words.
@@ -487,6 +487,15 @@ describe('An Post guest history', () => {
     expect(officeWithAddress('SYNTHETIC TOWN, POST OFFICE', { message: 'none' })).toBe('SYNTHETIC TOWN, POST OFFICE');
   });
 
+  it("reads the office's week, and no day it writes another way", () => {
+    const readAt = new Date('2026-03-13T09:00:00Z');
+    const hours = (OpeningHours: unknown, name = 'SYNTHETIC TOWN, POST OFFICE') => officeHours(name, [listed('SYNTHETIC TOWN', [], { OpeningHours })], readAt);
+    expect(officeHours('SYNTHETIC TOWN, POST OFFICE', [listed('SYNTHETIC TOWN', [])], readAt)).toEqual({ time_zone: 'Europe/Dublin', read_at: '2026-03-13T09:00:00Z',
+      week: [[['09:00', '13:00'], ['14:00', '17:30']], null, [['09:00', '17:30']], null, [], [['09:00', '13:00']], null] });
+    for (const none of [undefined, null, 9, [], {}, '', 'Closed', 'Sat Closed', 'Mon 09:00 - 12:00; Mon 13:00 - 17:00']) expect(hours(none)).toBeNull();
+    expect(hours('Mon 09:00 - 12:00', 'SYNTHETIC, POST OFFICE')).toBeNull();
+  });
+
   it('asks the locator only for an item at a post office, and keeps the history when it does not answer', async () => {
     const office = scan(52, 'Your delivery is in SYNTHETIC TOWN, POST OFFICE', '2026-03-13T08:53:14');
     const read = async (locator: () => Response, rows: unknown[] = [office, ...eventRows().slice(1)], current: Record<string, unknown> = office) => {
@@ -496,7 +505,12 @@ describe('An Post guest history', () => {
     };
     const list = [listed('SYNTHETIC TOWN', ['SYNTHETIC TOWN POST OFFICE', '1 SYNTHETIC STREET'])];
     expect(await read(() => reply(list))).toMatchObject({ asked: 1, result: { current_stage: 'ready_for_pickup',
-      pickup_point: 'SYNTHETIC TOWN, POST OFFICE\n1 SYNTHETIC STREET\nA00 0000' } });
+      pickup_point: 'SYNTHETIC TOWN, POST OFFICE\n1 SYNTHETIC STREET\nA00 0000', pickup_hours: { time_zone: 'Europe/Dublin' } } });
+    // Collected there, the item no longer needs them.
+    const collected = scan(14, 'Your item has been delivered', '2026-03-13T09:07:49');
+    const { result: done } = await read(() => reply(list), [collected, office, ...eventRows().slice(1)], collected);
+    expect(done).toMatchObject({ current_stage: 'delivered', pickup_point: 'SYNTHETIC TOWN, POST OFFICE\n1 SYNTHETIC STREET\nA00 0000' });
+    expect(done).not.toHaveProperty('pickup_hours');
     for (const refused of [() => reply({ statusCode: 401 }, { status: 401 }), () => reply('<html>', { headers: { 'Content-Type': 'text/html' } })]) {
       expect(await read(refused)).toMatchObject({ asked: 1, result: { current_stage: 'ready_for_pickup', pickup_point: 'SYNTHETIC TOWN, POST OFFICE' } });
     }

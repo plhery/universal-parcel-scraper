@@ -2,7 +2,7 @@ import { BudgetExceededError, CarrierError, ChallengeError, NotFoundError, RateL
 import type { CarrierResult } from '../../core/result/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { AN_POST_LOCATOR_KEY, AN_POST_OFFICES_URL, officeWithAddress } from './office.js';
+import { AN_POST_LOCATOR_KEY, AN_POST_OFFICES_URL, officeHours, officeWithAddress } from './office.js';
 import { AN_POST, isAnPostItemNumber, normalizeAnPostNumber, parseAnPostEvents, parseAnPostReference, parseAnPostSummary, type AnPostSummary } from './parser.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
@@ -59,7 +59,9 @@ export async function readAnPostApp(raw: string, options: {
       const { bytes } = await fetchBounded(AN_POST_OFFICES_URL, { signal: options.signal, headers: { Accept: 'application/json',
         'Ocp-Apim-Subscription-Key': AN_POST_LOCATOR_KEY, 'User-Agent': userAgentOf(options.userAgent) },
       }, { provider: AN_POST, maxBytes: 4_000_000, timeoutMs, fetcher: options.fetcher });
-      return { ...result, pickup_point: officeWithAddress(result.pickup_point, JSON.parse(decodeText(bytes))) };
+      const offices: unknown = JSON.parse(decodeText(bytes));
+      const hours = result.current_stage === 'ready_for_pickup' ? officeHours(result.pickup_point, offices, new Date()) : null;
+      return { ...result, pickup_point: officeWithAddress(result.pickup_point, offices), ...(hours ? { pickup_hours: hours } : {}) };
     } catch {
       options.signal.throwIfAborted();
       return result;
