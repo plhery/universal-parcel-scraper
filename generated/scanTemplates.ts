@@ -9142,6 +9142,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "received at jfk hub": ["received_by_carrier","en"],
     },
   },
+  "shippit": {
+    wordings: {
+      "received by australia post": ["received_by_carrier","en"],
+    },
+  },
   "shiprocket": {
     wordings: {
       "picked up": ["picked_up","en"],
