@@ -104,6 +104,17 @@ describe('5Post HTTP adapter', () => {
     expect(parse(arrived, IN_TRANSIT)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_deadline: '2026-04-18',
       last_status_text: 'Доставлен в пункт выдачи', last_update: '2026-04-11T09:30:00+03:00',
       pickup_point: 'Касса в магазине Пятёрочка\nТестово г, Примерная ул, 2' });
+    // Its week stands in the order's details, beside its own zone; a weekday they leave out is not told.
+    const hours = (workHours: unknown, status = 'DELIVERED') => parse(changed('in-transit', ({ details }) => {
+      details.orderStatus = status; (details.locationInfo as { receiver: Record<string, unknown> }).receiver.workHours = workHours;
+    }), IN_TRANSIT).pickup_hours;
+    const open = (day: string, opensAt = '08:00:00', closesAt = '23:00:00', timezone = 'Asia/Yekaterinburg') => ({ day, opensAt, closesAt, timezone });
+    expect(hours([open('MON'), open('TUE', '07:00:00', '00:00:00'), open('SAT', '00:00:00', '23:59:59'), open('SUN', '23:00:00', '08:00:00')])).toMatchObject({
+      time_zone: 'Asia/Yekaterinburg', week: [[['08:00', '23:00']], [['07:00', '24:00']], null, null, null, [['00:00', '24:00']], null] });
+    for (const none of [[], null, [open('MON', 'утро')], [open('MON'), open('TUE', '08:00:00', '23:00:00', 'Europe/Moscow')], [open('MON', '08:00:00', '23:00:00', 'МСК')]]) {
+      expect(hours(none), JSON.stringify(none)).toBeUndefined();
+    }
+    expect(hours([open('MON')], 'IN_TRANSIT')).toBeUndefined();
     const collected = changed('delivered', ({ details, history }) => {
       details.orderStatusAssignmentDate = '2026-03-12T18:00:00+03:00';
       history.pop();

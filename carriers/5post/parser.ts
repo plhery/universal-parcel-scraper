@@ -2,6 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -110,11 +111,25 @@ function history(payload: unknown, orderId: string): CarrierEvent[] {
  * from the order's details. Only a pickup point or locker is named, never a
  * door the parcel goes to.
  */
-function pickupPoint(details: Record<string, unknown>): string {
+function pickupPoint(details: Record<string, unknown>): { name: string; hours: PickupHours | null } | null {
   const info = isRecord(details.locationInfo) ? details.locationInfo : null;
   const receiver = info && isRecord(info.receiver) ? info.receiver : null;
-  if (!receiver || receiver.type !== 'PICKUP_POINT') return '';
-  return [text(receiver, 'name', 160), text(receiver, 'address', 300)].filter(Boolean).join('\n');
+  if (!receiver || receiver.type !== 'PICKUP_POINT') return null;
+  const name = [text(receiver, 'name', 160), text(receiver, 'address', 300)].filter(Boolean).join('\n');
+  return name ? { name, hours: openingHours(receiver.workHours) } : null;
+}
+
+const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+
+/** The point's week, one opening a day beside the point's own zone. A weekday the list leaves out is not told. */
+function openingHours(value: unknown): PickupHours | null {
+  const rows = Array.isArray(value) ? value.filter(isRecord) : [];
+  const zones = new Set(rows.map((row) => row.timezone));
+  const week = WEEKDAYS.map((day) => {
+    const openings = rows.filter((row) => row.day === day);
+    return openings.length ? dayHours(openings.map((row) => [row.opensAt, row.closesAt])) : null;
+  });
+  return zones.size === 1 ? pickupHours({ time_zone: [...zones][0], read_at: new Date().toISOString(), week }) : null;
 }
 
 /**
@@ -143,7 +158,7 @@ export function parseFivePost(details: unknown, statuses: unknown, rawOrderId: s
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
   const deliveredAt = delivered?.time ?? (stage === 'delivered' ? assigned?.iso : undefined);
   const collected = delivered !== undefined && lastMovement(events.slice(events.indexOf(delivered) + 1)) === 'ready_for_pickup';
-  const point = stage === 'ready_for_pickup' || collected ? pickupPoint(details) : '';
+  const point = stage === 'ready_for_pickup' || collected ? pickupPoint(details) : null;
   const sender = text(details, 'senderName', 160);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -154,7 +169,8 @@ export function parseFivePost(details: unknown, statuses: unknown, rawOrderId: s
     expected_delivery: null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(sender ? { sender_name: sender } : {}),
-    ...(point ? { pickup_point: point } : {}),
+    ...(point ? { pickup_point: point.name } : {}),
+    ...(point?.hours && stage === 'ready_for_pickup' ? { pickup_hours: point.hours } : {}),
     // The end of the last day, on Moscow's clock.
     ...collectByDay(stage, details.expiredDate),
     events: events.slice(0, MAX_EVENTS),
