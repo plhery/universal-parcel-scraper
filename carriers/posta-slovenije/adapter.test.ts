@@ -8,6 +8,7 @@ import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, POSTA_SLOVENIJE_ENDPOINT, PostaSlovenijeTracker } from './adapter.js';
+import { officeHours, POSTA_SLOVENIJE_OFFICES } from './offices.js';
 import { parsePostaSlovenije } from './parser.js';
 import { postaSlovenijeStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -41,6 +42,18 @@ const collection = (time: string): Row => ({ ...(fixture('waiting') as Reply).re
   subCode: 'VRIP', statusId: 3, statusName: 'Dostavljena', statusDateTime: time, pickupAddress: '', unitType: 0, unitId: '' });
 const rows = (result: ReturnType<typeof parsePostaSlovenije>) =>
   result.events!.map(event => [event.time, event.provider_code, event.description, event.location, event.stage]);
+
+// The finder's answer for an office: its own row between a locker's and its evening duty's, days from Monday to Sunday.
+const opened = (...times: (string | null)[]) => ({ WorkingTimeFrom: times[0] ?? null, WorkingTimeTo: times[1] ?? null,
+  OtherTimeFrom: times[2] ?? null, OtherTimeTo: times[3] ?? null, ClosedDescription: 'Zaprto' });
+const office = (change: Record<string, unknown> = {}) => [
+  { PostalId: 'SIP0001', PostalClass: null, Active: 1, FormatWorkingDays: [], Remark1: null, Remark2: null },
+  { PostalId: '9004', PostalClass: '4', Active: 1, Remark1: null, Remark2: null, FormatWorkingDays: [
+    { Day: 1, ...opened('07:30', '10:15', '14:45', '16:30') }, ...[2, 3, 4, 5].map(Day => ({ Day, ...opened('07:30', '16:30') })),
+    { Day: 6, ...opened('07:45', '11:15') }, { Day: 0, ...opened() }], ...change },
+  { PostalId: '09004', PostalClass: '66', Active: 1, FormatWorkingDays: [{ Day: 1, ...opened('20:00', '22:00') }], Remark1: null, Remark2: null }];
+const WEEK = [[['07:30', '10:15'], ['14:45', '16:30']], ...Array<string[][]>(4).fill([['07:30', '16:30']]), [['07:45', '11:15']], []];
+const SHORTER = 'Dne, 23. in 30. junija 2026 bo pošta poslovala po skrajšanem delovnem času, in sicer od 7.45 do 11:15.';
 
 describe('Pošta Slovenije tracking adapter', () => {
   it('asks the app’s guest lookup once for the whole number, as the app, and records the step', async () => {
@@ -219,6 +232,61 @@ describe('Pošta Slovenije tracking adapter', () => {
     const elsewhere = parsePostaSlovenije(edited('waiting', payload => { payload.result.statuses.at(-1)!.unitType = 0; }), WAITING);
     expect(elsewhere.pickup_point).toBeUndefined();
     expect(parsePostaSlovenije(fixture('delivered'), DELIVERED).pickup_point).toBeUndefined();
+  });
+
+  it('gives the hours of the post office an item waits at, from the office finder, and asks it once a day', async () => {
+    const fetcher = vi.fn<typeof fetch>(async input => String(input).startsWith(POSTA_SLOVENIJE_OFFICES)
+      ? reply(JSON.stringify(office({ Remark1: SHORTER, Remark2: 'Na dežurni pošti ni mogoče prevzemati pošiljk, denarne storitve pa je možno opravljati samo ob sobotah.' }))) : reply(text('waiting')));
+    const tracker = carrier(fetcher);
+    const plain = parsePostaSlovenije(fixture('waiting'), WAITING);
+    for (let check = 0; check < 2; check += 1) {
+      const { pickup_hours: hours, ...rest } = await tracker.track({ number: WAITING });
+      expect(rest).toEqual(plain);
+      expect(hours).toEqual({ time_zone: 'Europe/Ljubljana', read_at: expect.any(String), week: WEEK,
+        days: { '2026-06-23': [['07:45', '11:15']], '2026-06-30': [['07:45', '11:15']] } });
+    }
+    await expect(tracker.recognize!(WAITING)).resolves.toMatchObject({ known: true });
+    const asked = fetcher.mock.calls.filter(([url]) => String(url).startsWith(POSTA_SLOVENIJE_OFFICES));
+    expect(asked.map(([url]) => String(url))).toEqual([`${POSTA_SLOVENIJE_OFFICES}9004`]);
+    expect(new Headers(asked[0]![1]!.headers).get('user-agent')).toBe('SyntheticHost/1.0');
+  });
+
+  it('keeps the history when the office finder fails, and asks it about nothing but a post office where an item waits', async () => {
+    const plain = parsePostaSlovenije(fixture('waiting'), WAITING);
+    for (const body of ['[]', '<html></html>', '{"rows":1}', JSON.stringify(office({ FormatWorkingDays: 'zaprto' }))]) {
+      const fetcher = vi.fn<typeof fetch>(async input => String(input).startsWith(POSTA_SLOVENIJE_OFFICES) ? reply(body) : reply(text('waiting')));
+      await expect(carrier(fetcher).track({ number: WAITING }), body).resolves.toEqual(plain);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    }
+    const down = vi.fn<typeof fetch>(async input => {
+      if (String(input).startsWith(POSTA_SLOVENIJE_OFFICES)) throw new TypeError('fetch failed');
+      return reply(text('waiting'));
+    });
+    await expect(carrier(down).track({ number: WAITING })).resolves.toEqual(plain);
+    const locker = edited('waiting', payload => { payload.result.statuses.at(-1)!.unitType = 8; });
+    const abroad = edited('waiting', payload => { payload.result.statuses.at(-1)!.postalId = 'HRSMPA'; });
+    const collected = edited('waiting', payload => { payload.result.statuses.push(collection('2026-03-12T11:00:00Z')); });
+    for (const payload of [locker, abroad, collected]) {
+      const fetcher = vi.fn<typeof fetch>(async () => reply(JSON.stringify(payload)));
+      await expect(carrier(fetcher).track({ number: WAITING })).resolves.not.toHaveProperty('pickup_hours');
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('gives an office no hours when anything about them isn’t understood', () => {
+    const readAt = new Date('2026-06-15T09:00:00Z');
+    expect(officeHours(office(), '9004', readAt)).toEqual({ time_zone: 'Europe/Ljubljana', read_at: '2026-06-15T09:00:00Z', week: WEEK });
+    const days = office()[1]!.FormatWorkingDays as Record<string, unknown>[];
+    for (const change of [{ Remark1: 'Pošta je začasno zaprta.' }, { Remark2: 'Na dežurni pošti ni mogoče prevzemati pošiljk. Dne 2. januarja 2027 bo pošta zaprta.' },
+      { Remark2: 'Na dežurni pošti ni mogoče prevzemati pošiljk, v soboto bo pošta zaprta.' }, { Remark2: SHORTER.replace('junija', 'rožnika') }, { Remark1: SHORTER.replace('30.', '31.') },
+      { Remark1: SHORTER.replace('11:15', '6:15') }, { Remark1: { text: SHORTER } }, { Active: 0 }, { PostalClass: 'PR' },
+      { FormatWorkingDays: days.slice(1) }, { FormatWorkingDays: days.map(day => ({ ...day, ...opened() })) },
+      { FormatWorkingDays: [{ ...days[0], WorkingTimeTo: 1630 }, ...days.slice(1)] }, { FormatWorkingDays: [{ ...days[0], OtherTimeTo: null }, ...days.slice(1)] }]) {
+      expect(officeHours(office(change), '9004', readAt), JSON.stringify(change)).toBeNull();
+    }
+    expect(officeHours(office({ Remark1: 'Na dežurni pošti ni mogoče prevzemati pošiljk.' }), '9004', readAt)).toMatchObject({ week: WEEK });
+    expect(officeHours([...office(), ...office()], '9004', readAt)).toBeNull();
+    expect(officeHours(office(), '9005', readAt)).toBeNull();
   });
 
   it('names the post office an item goes to when nobody collected it from its locker, before the office’s own scan', () => {

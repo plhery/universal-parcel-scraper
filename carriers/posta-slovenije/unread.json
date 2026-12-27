@@ -1,4 +1,5 @@
 {
+  "[].FormatWorkingDays[].ClosedDescription": "The word for closed, which every day carries, open ones too.",
   "result.parcel.codeDescriptionSI": "The heading in Slovenian, read where it has no English.",
   "result.parcel.createdDate": "When the parcel's record was made, the clock of its first scan.",
   "result.parcel.parcelId": "The parcel's record key.",

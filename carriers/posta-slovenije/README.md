@@ -52,7 +52,12 @@ location.
 A scan's place is the post office's name and its number, a postcode; a post office abroad named only
 by its postcode is placed in its country. The pickup point is the post office or parcel locker an
 item waits at, or was collected from, with its address. An item not collected from its locker goes to
-the post office of the scan's place, which that scan gives without an address. The recipient a delivery names is the
+the post office of the scan's place, which that scan gives without an address. While an item waits at
+a post office, posta.si's office finder gives the office's hours by its number
+([offices.ts](offices.ts)): the week, and the days a remark names with shorter hours. An office with
+a remark in other words has no hours, since that may limit them, and neither has a mobile post office,
+whose hours are its stops'. The finder numbers the parcel lockers differently from the scans, so
+a locker has none either. When the finder is slow or fails, the parcel is shown without them. The recipient a delivery names is the
 receiver, and its signatory, else that recipient, is who signed for it. The reason of a failed
 delivery stands in brackets after the scan's words, in Slovenian when the service gives no other. The
 scan's note, a code of Pošta Slovenije's own, and the parcel's sender and recipient details and pickup

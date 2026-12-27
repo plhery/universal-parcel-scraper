@@ -37,7 +37,8 @@
     "pickup_point",
     "destination_country",
     "signed_by",
-    "receiver_name"
+    "receiver_name",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://moja.posta.si/tracking?trackingNumber={trackingNumber}",
@@ -63,7 +64,8 @@
       "pickup_point_address",
       "postcodes",
       "destination_country",
-      "recipient_name"
+      "recipient_name",
+      "opening_hours"
     ],
     "discarded": [
       "pickup_code"
