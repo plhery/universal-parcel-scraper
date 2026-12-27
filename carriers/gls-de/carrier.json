@@ -68,7 +68,8 @@
     "service_name",
     "delivered_at",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://gls-group.eu/EU/en/parcel-tracking?match={trackingNumber}",
@@ -98,7 +99,8 @@
       "recipient_contact",
       "signature",
       "customer_reference",
-      "destination_country"
+      "destination_country",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -113,7 +115,8 @@
       "recipient_name",
       "recipient_address",
       "signatory",
-      "destination_country"
+      "destination_country",
+      "opening_hours"
     ],
     "discarded": [
       "recipient_contact",

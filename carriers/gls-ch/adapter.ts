@@ -17,6 +17,7 @@ import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../co
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from './language.js';
 import { withNationalPoint } from './nationalPoint.js';
+import { GLSShopDirectory } from './shopHours.js';
 import {
   classifyDescription, COLLECTION_FAILED, GLS_STATUSES, HELD, noticeNote, PARCELSHOP_SCAN, SENT_BACK, STORED, statusCode,
 } from './status.js';
@@ -405,7 +406,7 @@ function recipientOf(parcel: JsonObject, delivered: boolean): Pick<CarrierResult
 
 /**
  * The ParcelShop the tracking page prints for the parcel: its name, then its street and town on
- * their own lines when both are given. Its id and opening hours are not read.
+ * their own lines when both are given.
  */
 function parcelShop(parcel: JsonObject): string | null {
   const address = isRecord(parcel.parcelShop) && isRecord(parcel.parcelShop.address) ? parcel.parcelShop.address : null;
@@ -761,6 +762,7 @@ export class GLSSwitzerlandTracker {
   readonly now: () => number;
   readonly #fetcher: typeof fetch | undefined;
   readonly #userAgent: string;
+  readonly #shops: GLSShopDirectory;
 
   constructor(options: number | GLSSwitzerlandOptions = {}) {
     const { timeoutMs = DEFAULT_TIMEOUT_MS, now = Date.now, fetcher, userAgent } = typeof options === 'number'
@@ -773,6 +775,7 @@ export class GLSSwitzerlandTracker {
     this.now = now;
     this.#fetcher = fetcher;
     this.#userAgent = userAgentOf(userAgent);
+    this.#shops = new GLSShopDirectory(fetcher, userAgent);
   }
 
   /** Read in English, the scans worded for a reader of `language` (`glsWorded`). */
@@ -806,9 +809,11 @@ export class GLSSwitzerlandTracker {
     } catch (error) {
       return glsWorded(glsWithoutPostcode(glsDetailRefusal(error, parcelNumber, trackingNumber), parseGLSParcel(parcel)), language);
     }
-    const result = await withNationalPoint(parseGLSParcel(selectGLSDetail(detail, parcelNumber, trackingNumber)), rawPostcode, budget,
+    const detailed = selectGLSDetail(detail, parcelNumber, trackingNumber);
+    const result = await withNationalPoint(parseGLSParcel(detailed), rawPostcode, budget,
       { fetcher: this.#fetcher, userAgent: this.#userAgent, signal: context.signal });
-    return glsWorded({ ...result, ...glsDeliveryReference(parseGLSParcel(parcel)) }, language);
+    const open = await this.#shops.withHours(result, detailed, { leftMs: budget.remainingMs(), signal: context.signal });
+    return glsWorded({ ...open, ...glsDeliveryReference(parseGLSParcel(parcel)) }, language);
   }
 
   /**

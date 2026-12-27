@@ -4,7 +4,7 @@ import { IndeterminateError, InputRequiredError, NotFoundError, SchemaError, Ups
 import type { CarrierResult } from '../../core/result/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { isRecord } from '../../core/types.js';
+import { isRecord, type JsonObject } from '../../core/types.js';
 import {
   GLS_DETAIL_NOT_FOUND,
   GLS_OVERVIEW_NOT_FOUND,
@@ -27,6 +27,7 @@ import {
 } from '../gls-ch/adapter.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from '../gls-ch/language.js';
 import { withNationalPoint } from '../gls-ch/nationalPoint.js';
+import { GLSShopDirectory } from '../gls-ch/shopHours.js';
 
 // GLS's GROUP recipient service covers the parcels GLS delivers across its
 // network, so the delivery postcode can be any country's. Keep the shared
@@ -56,6 +57,7 @@ export class GLSGermanyTracker {
   readonly now: () => number;
   readonly #fetcher: typeof fetch | undefined;
   readonly #userAgent: string;
+  readonly #shops: GLSShopDirectory;
 
   constructor(options: number | GLSGermanyOptions = {}) {
     const { timeoutMs = DEFAULT_TIMEOUT_MS, now = Date.now, fetcher, userAgent } = typeof options === 'number'
@@ -66,6 +68,7 @@ export class GLSGermanyTracker {
     this.now = now;
     this.#fetcher = fetcher;
     this.#userAgent = userAgentOf(userAgent);
+    this.#shops = new GLSShopDirectory(fetcher, userAgent);
   }
 
   /** Read in English, the scans worded for a reader of `language` (`glsWorded`). */
@@ -111,13 +114,16 @@ export class GLSGermanyTracker {
       return glsWorded({ ...glsWithoutPostcode(glsDetailRefusal(error, parcelNumber, number), summary), timezone: 'Europe/Berlin' }, language);
     }
     let result: CarrierResult;
+    let detailed: JsonObject;
     try {
-      result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, number));
+      detailed = selectGLSDetail(detail, parcelNumber, number);
+      result = parseGLSParcel(detailed);
     } catch (error) {
       if (error instanceof GLSSwitzerlandTrackingError) throw new GLSGermanyTrackingError();
       throw error;
     }
     result = await withNationalPoint(result, postcode, budget, { fetcher: this.#fetcher, userAgent: this.#userAgent, signal: context.signal });
+    result = await this.#shops.withHours(result, detailed, { leftMs: budget.remainingMs(), signal: context.signal });
     // Both services use CET/CEST; expose the regional timezone to clients.
     return glsWorded({ ...result, ...glsDeliveryReference(summary), timezone: 'Europe/Berlin' }, language);
   }

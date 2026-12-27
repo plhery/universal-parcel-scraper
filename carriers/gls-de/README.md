@@ -56,6 +56,8 @@ optional for theirs.
   postcode that does not match with a 404 error code, as for a wrong one. A
   Swiss or Liechtenstein postcode typed with its `CH-`, `FL-` or `LI-` prefix
   is sent as its four digits.
+- While a parcel waits at a ParcelShop, the shop's hours come from GLS's directory as in
+  [gls-ch](../gls-ch/README.md), or from GLS Spain's own tracker for a point it names.
 - Scans are worded in the reader's language as in [gls-ch](../gls-ch/README.md), from an
   English request.
 - The result's timezone is relabelled `Europe/Berlin`. Both services run on

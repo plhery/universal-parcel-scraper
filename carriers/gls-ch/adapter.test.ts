@@ -212,7 +212,7 @@ describe('GLS Switzerland response normalization', () => {
   it('covers every capability declared in carrier.json', () => {
     expect(capabilities).toEqual([
       'history', 'location', 'eta', 'pickup_point', 'weight', 'service_name', 'delivered_at', 'provider_code',
-      'destination_country', 'receiver_name', 'receiver_address', 'signed_by',
+      'destination_country', 'receiver_name', 'receiver_address', 'signed_by', 'opening_hours',
     ]);
     const delivered = parseGLSSwitzerlandTrackingResponse(detailedFixture(), OFFICIAL_TEST_PARCEL_NUMBER);
     expect(delivered.events?.length).toBeGreaterThan(0);

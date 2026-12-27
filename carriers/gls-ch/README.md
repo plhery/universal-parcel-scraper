@@ -155,8 +155,14 @@ upstream error.
 - While the parcel waits at a ParcelShop, its `parcelShop` object, the one the
   tracking page prints, gives the pickup point: the shop's name, then its
   street and town on their own lines. Without it, the scan that names the shop
-  gives the name alone. The shop's id and opening hours are not read. A
-  delivered parcel has none, collected there or not.
+  gives the name alone. A delivered parcel has none, collected there or not.
+- The object words the shop's hours for a reader, so they come from the directory behind the page's
+  own map, asked by the shop's id with the key the page gives every visitor, once a day while a
+  parcel waits. The answer must be for that id and postcode. A Swiss shop is a partner's: only
+  `fullPsID` names it there, `psID` alone finds none. The directory leaves out a day the shop is
+  closed, a coming public holiday among them, and dates its vacations. A shop that is closed for the
+  week to come or under maintenance shows no hours, nor does a private ParcelShop (`KEEPER`), as on
+  the page.
 - The reply has no `parcelShop` for a parcel GLS Spain, Portugal or Italy delivers, though its
   scan says the parcel is at a shop. Once it waits there, or was collected there, that country's
   own tracker is asked for the point ([nationalPoint.ts](nationalPoint.ts)):

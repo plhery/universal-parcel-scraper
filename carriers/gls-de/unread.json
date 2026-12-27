@@ -13,7 +13,6 @@
   "found.originAgency": "In GLS Spain's own reply, asked for the ParcelShop alone: GLS's code of the branch that took the parcel.",
   "found.parcelShop.address.country": "In GLS Spain's own reply, asked for the ParcelShop alone: the country of the ParcelShop, whose address is read.",
   "found.parcelShop.id": "In GLS Spain's own reply, asked for the ParcelShop alone: GLS's internal key of the ParcelShop.",
-  "found.parcelShop.schedules[]": "In GLS Spain's own reply, asked for the ParcelShop alone: opening hours, for which a result has no field.",
   "found.parcelShop.type": "In GLS Spain's own reply, asked for the ParcelShop alone: whether the ParcelShop is a shop or a branch, for which a result has no field.",
   "tuStatus[].addresses[].name": "In GLS Italy's own reply, asked for the ParcelShop alone: the label beside an address.",
   "tuStatus[].arrivalTime.name": "In GLS Italy's own reply, asked for the ParcelShop alone: the label beside the day the parcel left.",

@@ -17,7 +17,7 @@ const waited = (result: CarrierResult) => result.current_stage === 'ready_for_pi
 /**
  * The group's reply prints no ParcelShop for a parcel GLS Spain, Portugal or Italy delivers. The
  * country's own tracker, asked for the same parcel number once the parcel waits at one, gives the
- * shop's name and address. Without its answer the result stays as it is.
+ * shop's name and address, and its opening hours when it tells them. Without its answer the result stays as it is.
  */
 export async function withNationalPoint(result: CarrierResult, postcode: string, budget: LookupBudget,
   options: { fetcher?: typeof fetch; userAgent?: string; signal?: AbortSignal }): Promise<CarrierResult> {
@@ -31,16 +31,19 @@ export async function withNationalPoint(result: CarrierResult, postcode: string,
   const { fetcher, userAgent } = options;
   const { signal } = budget;
   try {
-    let point: string | null | undefined;
+    let national: CarrierResult | undefined;
     if (country === 'IT') {
-      const national = await glsItalyNationalNumber(number, { fetcher, userAgent, signal, timeoutMs: remainingMs() });
-      if (national && remainingMs() >= MIN_BUDGET_MS) {
-        point = (await new GLSItalyTracker({ fetcher, userAgent }).fetch(national, { signal, budgetMs: remainingMs() })).pickup_point;
+      const shipment = await glsItalyNationalNumber(number, { fetcher, userAgent, signal, timeoutMs: remainingMs() });
+      if (shipment && remainingMs() >= MIN_BUDGET_MS) {
+        national = await new GLSItalyTracker({ fetcher, userAgent }).fetch(shipment, { signal, budgetMs: remainingMs() });
       }
     } else {
-      point = (await new GLSSpainTracker({ fetcher, userAgent }).fetch(number, postcode, { signal, budgetMs: remainingMs() })).pickup_point;
+      national = await new GLSSpainTracker({ fetcher, userAgent }).fetch(number, postcode, { signal, budgetMs: remainingMs() });
     }
-    return point ? { ...result, pickup_point: point } : result;
+    const point = national?.pickup_point;
+    if (!point) return result;
+    const hours = result.current_stage === 'ready_for_pickup' ? national?.pickup_hours : undefined;
+    return { ...result, pickup_point: point, ...(hours ? { pickup_hours: hours } : {}) };
   } catch {
     options.signal?.throwIfAborted();
     return result;

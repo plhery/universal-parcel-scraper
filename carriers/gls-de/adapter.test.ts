@@ -60,7 +60,7 @@ describe('GLS Germany', () => {
   it('covers every capability declared in carrier.json', async () => {
     expect(capabilities).toEqual([
       'history', 'location', 'eta', 'pickup_point', 'weight', 'service_name', 'delivered_at', 'provider_code',
-      'destination_country',
+      'destination_country', 'opening_hours',
     ]);
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({ tuStatus: [parcel()] })))
@@ -71,7 +71,7 @@ describe('GLS Germany', () => {
     expect(result.delivered_at).toBe('2026-09-08T09:00:00+02:00');
     // The remaining declared capabilities (eta, pickup_point, weight,
     // provider_code, destination_country) come from the shared parser and are covered by the
-    // fixture-driven capability test in ../gls-ch/adapter.test.ts.
+    // fixture-driven capability test in ../gls-ch/adapter.test.ts, opening_hours by ../gls-ch/shopHours.test.ts.
   });
 
   it("names the point of a parcel waiting in Spain, Portugal or Italy from that country's own tracker, once the group names none", async () => {
@@ -103,7 +103,8 @@ describe('GLS Germany', () => {
     const spain = { 'api.consignee.gls-spain.es': () => Response.json(spanish) };
     const inSpain = await track(atShop('ES01'), spain);
     expect(inSpain.result).toMatchObject({ current_stage: 'ready_for_pickup', timezone: 'Europe/Berlin',
-      pickup_point: 'Example Point Shop\nExample Street 2\n99997 Point Town' });
+      pickup_point: 'Example Point Shop\nExample Street 2\n99997 Point Town',
+      pickup_hours: { time_zone: 'Europe/Madrid', week: [...Array.from({ length: 5 }, () => [['10:00', '20:00']]), null, null] } });
     expect(inSpain.result.events).toHaveLength(2);
     expect((await track(atShop('PT01'), spain)).result.pickup_point).toContain('Example Street 2');
     const italy = { 'www.gls-italy.com': () => new Response(page(NUMBER)), 'gls-group.com': () => Response.json(italian) };
@@ -120,7 +121,9 @@ describe('GLS Germany', () => {
     }
     // A parcel collected from the point keeps it. One on its round, brought to a door, or in another country asks nobody.
     const collected = { date: '04-Mar-2026', time: '10:00', evtDscr: 'The parcel has been delivered.' };
-    expect((await track(atShop('ES01', collected), spain)).result).toMatchObject({ status: 'delivered', pickup_point: expect.stringContaining('Example Point Shop') });
+    const taken = (await track(atShop('ES01', collected), spain)).result;
+    expect(taken).toMatchObject({ status: 'delivered', pickup_point: expect.stringContaining('Example Point Shop') });
+    expect(taken).not.toHaveProperty('pickup_hours');
     const round = { ...atShop('ES01'), progressBar: { statusInfo: 'INDELIVERY' }, history: [{ date: '03-Mar-2026', time: '09:10', evtDscr: 'The parcel is expected to be delivered during the day.' }] };
     const door = { ...parcel(), owners: atShop('ES01').owners };
     for (const detail of [round, door, atShop('FI01')]) expect((await track(detail, spain)).asked).toEqual([]);
