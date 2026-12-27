@@ -237,6 +237,21 @@ describe('Intelcom estimates, returns and senders', () => {
     expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
   });
 
+  it('tells why a parcel waits and what happens next, in the service\'s sentence', () => {
+    const read = (code: number, step: number, longLabel: unknown) => {
+      const payload = history(); const row = payload.data.result.status_list[0];
+      payload.data.result.last_status = { ...row, status: code, statusCode: code, step, isDelivered: false,
+        labels: { shortLabel: { en: 'We’ll try again soon!' }, longLabel } };
+      return parseIntelcom(payload, NUMBER);
+    };
+    const sentence = "We attempted to deliver your package today but the business was closed. Don't worry! The driver will give it another go very soon.";
+    expect(read(590, -1, { en: sentence })).toMatchObject({ current_stage: 'failed_attempt', waiting_reason: sentence });
+    expect(read(825, -2, { en: 'Your package will be returned to the merchant.' })).toMatchObject({ current_stage: 'exception', waiting_reason: 'Your package will be returned to the merchant.' });
+    for (const none of [undefined, null, { en: '' }, { en: 7 }]) expect(read(590, -1, none)).not.toHaveProperty('waiting_reason');
+    // On its way, the sentence tells nothing its scans don't.
+    expect(read(106, 2, { en: "We'll notify you once your package reaches the next station." })).not.toHaveProperty('waiting_reason');
+  });
+
   it('names only the clients the tracking page names', () => {
     const payload = history(); payload.data.result.client_code = 'CANTIRE';
     expect(parseIntelcom(payload, NUMBER).sender_name).toBe('Canadian Tire');

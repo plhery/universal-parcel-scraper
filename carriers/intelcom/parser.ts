@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { DateTime } from 'luxon';
 import { epochMillisTime, explicitOffsetTime } from '../../core/time/index.js';
@@ -79,6 +80,10 @@ function failureReason(sentence: string): string {
   return reason && reason[0]!.toUpperCase() + reason.slice(1);
 }
 
+/** The service's longer sentence about a status, which says what happens next. */
+const sentenceOf = (raw: JsonObject): string =>
+  isRecord(raw.labels) && isRecord(raw.labels.longLabel) ? labelText(raw.labels.longLabel.en) : '';
+
 /** The town, state and postcode a scan's address gives, as an address writes them: "Sampleville, QC X0X 0X0". */
 function townOf(raw: JsonObject): string {
   const address = isRecord(raw.package_location) && isRecord(raw.package_location.address) ? raw.package_location.address : {};
@@ -103,7 +108,7 @@ function scan(raw: unknown, service: DragonflyService, latest: unknown = raw): C
   const time = scanTime(raw.timestamp);
   const same = isRecord(latest) && latest.timestamp === raw.timestamp && latest.status === raw.status ? latest : raw;
   const dropoff = mapped.stage === 'delivered' ? dropoffOf(raw) || dropoffOf(same) : '';
-  const attempt = mapped.stage === 'failed_attempt' && isRecord(labels.longLabel) ? labelText(labels.longLabel.en) : '';
+  const attempt = mapped.stage === 'failed_attempt' ? sentenceOf(raw) : '';
   const note = withoutGreetings(dropoff) || failureReason(attempt);
   const location = townOf(raw);
   return { description: note ? `${description} (${note})` : description, ...(note ? { original_description: dropoff || attempt } : {}),
@@ -171,7 +176,7 @@ export function parseDragonflyTracking(payload: unknown, number: string, service
   const driver = !collected && DRIVEN.has(latest.stage) ? clean(result.driver_name, 80) : '';
   const left = latest.stage === 'delivered' ? withoutGreetings(dropoffOf(latestRaw)) : '';
   const output: CarrierResult = { status: latest.stage ? languageStageStatus(latest.stage as Stage) : 'unknown',
-    last_status_text: latest.description!, last_update: latest.time ?? null,
+    last_status_text: latest.description!, ...waitingReason(latest.stage, sentenceOf(latestRaw)), last_update: latest.time ?? null,
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
     ...(latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...estimate(result, latestRaw, latest.time ? Date.parse(latest.time) : null),
