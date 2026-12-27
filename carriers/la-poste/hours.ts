@@ -34,7 +34,8 @@ export function pointHours(profile: Record<string, unknown>, readAt: Date): Pick
   const [first] = dated;
   const inARow = dated.length >= DAYS_IN_A_ROW && dated.every(({ day }, index) => day.equals(first!.day.plus({ days: index })));
   const base = { time_zone: profile.timezone, read_at: readAt.toISOString() };
-  if (!inARow) return pickupHours({ ...base, week, days });
+  // A week closed on all seven days is a shop's that is away or gave no hours, not one that never opens.
+  if (!inARow) return pickupHours({ ...base, ...(week.some((day) => day?.length) ? { week } : {}), days });
   // The seven days before the first, if today is among their first two: an older page's weekdays stand for days gone by.
   const today = DateTime.fromJSDate(readAt, { zone: profile.timezone }).toISODate();
   const start = first!.day.minus({ days: 7 });

@@ -209,7 +209,10 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   written into its weekday, and `holidayHours` the fortnight after them by date. So they are read as
   days with a date, the first being a week before `holidayHours` begins. A shop or a locker has no
   `holidayHours` and its `normalHours` is the ordinary week, which tells no public holiday. A point
-  marked `closed` is shut for a time and gets none.
+  marked `closed` is shut for a time and gets none, nor does a shop whose week is closed on all seven days.
+- [locator.ts](locator.ts) reads the same record for [Chronopost](../chronopost/README.md) and
+  [DPD France](../dpd-fr/README.md), whose parcels wait at the same shops: they name a point by its address,
+  which the locator's search takes.
 - `arrivalCountry` repeats `originCountry` on some international items, inbound
   ones included. Such a pair stands only while every scan stays in that
   country; otherwise a delivery scan's country is the destination. A foreign
