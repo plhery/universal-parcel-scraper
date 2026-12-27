@@ -16,6 +16,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
+import { LOCATOR_SEARCH } from '../la-poste/locator.js';
 import { adapter, ChronopostTracker } from './adapter.js';
 import { chronopostSentence, chronopostWorded } from './language.js';
 import { normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
@@ -1153,10 +1154,9 @@ describe('Chronopost direct tracking', () => {
       });
     });
 
-    it('is not asked once the parcel has arrived, beside a chosen day or window, nor to recognize a parcel', async () => {
+    it('is not asked once the parcel is delivered, beside a chosen day or window, nor to recognize a parcel', async () => {
       const delivered = history(scan('D  ', '2026-01-07T10:55:00+01:00', 'Livraison effectuée'));
-      const arrived = history(scan('D  ', '2026-01-07T10:55:00+01:00', 'Colis disponible en relais Pickup', relay));
-      for (const reply of [delivered, arrived, history(prepared)]) {
+      for (const reply of [delivered, history(prepared)]) {
         const { fetcher, result } = lookup(() => new Response(fragment(estimated)), reply);
         await result;
         expect(fetcher).toHaveBeenCalledOnce();
@@ -1164,6 +1164,32 @@ describe('Chronopost direct tracking', () => {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(fixture));
       const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
       await instance.recognize!(number);
+      expect(fetcher).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('the hours of the relay the parcel waits at', () => {
+    const arrived = history(scan('D  ', '2026-01-07T10:55:00+01:00', 'Colis disponible en relais Pickup', relay));
+    const point = 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY';
+    const located = { response: { entities: [{ profile: { name: 'Relais Pickup', geomodifier: 'EXAMPLE RELAY', timezone: 'Europe/Paris', closed: false,
+      address: { line1: '1 EXAMPLE STREET', line2: null, postalCode: '00000', countryCode: 'FR' },
+      hours: { normalHours: [{ day: 'MONDAY', isClosed: false, intervals: [{ start: 930, end: 1900 }] }, { day: 'SUNDAY', isClosed: true, intervals: [] }], holidayHours: [] } } }] } };
+    const waiting = (locator: () => Response) => vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url).startsWith(LOCATOR_SEARCH) ? locator() : new Response(arrived)));
+
+    it("come from La Poste's locator, which lists the Pickup network", async () => {
+      const fetcher = waiting(() => Response.json(located));
+      await expect(new ChronopostTracker({ fetcher }).fetch(number)).resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point,
+        pickup_hours: { time_zone: 'Europe/Paris', week: [[['09:30', '19:00']], null, null, null, null, null, []] } });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    });
+
+    it('are not asked for to recognize a parcel, and their failure leaves the history', async () => {
+      const failing = waiting(() => new Response('', { status: 503 }));
+      const result = await new ChronopostTracker({ fetcher: failing }).fetch(number);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point });
+      expect(result).not.toHaveProperty('pickup_hours');
+      const fetcher = waiting(() => Response.json(located));
+      await adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER }).recognize!(number);
       expect(fetcher).toHaveBeenCalledOnce();
     });
   });

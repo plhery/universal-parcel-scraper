@@ -164,11 +164,18 @@ name, then its street and town on their own lines when its address has the
 usual name, street, postcode, city and country layout. A scan names it as the
 pickup point, or as the delivery point together with how the parcel is
 collected or the relay's own reference ("Point de proximité"); a delivery point
-alone can be the recipient's home. A post office comes as its name alone. A
+alone can be the recipient's home. A post office can come as its name alone. A
 delivered parcel has none, collected there or not. A delivery point no scan says
 how to collect from is the recipient's address (`receiver_address`), except the one in the
 sender's announcement and the one in a recipient's instruction to collect ("Mise à disposition
 dans un relais Pickup"): those are the relay chosen for the parcel.
+
+Chronopost gives no opening hours. Its relays, lockers and post offices in France are the Pickup
+network's, which La Poste's public locator lists, so while the parcel waits the tracker searches the
+locator for the point's address ([locator.ts](../la-poste/locator.ts)) and gives the hours
+(`pickup_hours`) of the one place there with the same name, street and postcode. A point named
+without its address, one abroad and one the locator does not list have none. The answer is kept
+for a day, recognition never asks, and a failure leaves the history as it is.
 
 Chronopost's comment on a scan (`Commentaire`), the reason of a return or a delay (`Motif`, `Raison`)
 and a round's kind (`Type de livraison`), unless it is the standard one, follow the scan's label in

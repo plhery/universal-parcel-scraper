@@ -6,6 +6,7 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
+import { PickupLocator } from '../la-poste/locator.js';
 import { fetchChronopostEstimate } from './estimate.js';
 import { CHRONOPOST_LANGUAGES, chronopostWorded } from './language.js';
 import { CHRONOPOST_MAX_BYTES, CHRONOPOST_NAMESPACE, normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
@@ -18,10 +19,15 @@ const ON_ITS_WAY: ReadonlySet<string> = new Set(['registered', 'accepted', 'in_t
 const RESERVE_MS = 500;
 
 export class ChronopostTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string;
-    trawl?: TrawlClient | null } = {}) {}
+  private readonly locator: PickupLocator;
 
-  async fetch(raw: string, context: TrackingContext = {}, estimate = true): Promise<CarrierResult> {
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string;
+    trawl?: TrawlClient | null } = {}) {
+    this.locator = new PickupLocator(options.fetcher, options.userAgent);
+  }
+
+  /** Recognition asks for the history alone, without the `extras` other pages add to it. */
+  async fetch(raw: string, context: TrackingContext = {}, extras = true): Promise<CarrierResult> {
     const number = normalizeChronopostNumber(raw);
     const budgetMs = context.budgetMs ?? 15_000;
     const deadline = performance.now() + budgetMs;
@@ -47,9 +53,11 @@ export class ChronopostTracker {
       { id: 'direct', run: ({ signal, remainingMs, attempt }) => { attempts = attempt; return read(signal, firstAttemptMs(remainingMs)); } },
       networkRetryStep(({ signal, remainingMs, attempt }) => { attempts = attempt; return read(signal, remainingMs); }),
     ]);
+    // A relay, locker or post office is of the Pickup network, whose hours La Poste's locator tells.
+    if (extras && result.current_stage === 'ready_for_pickup') return this.locator.withHours(result, { leftMs: deadline - performance.now(), signal: context.signal });
     // The tracking service gives no delivery estimate but a chosen day or window; the public page
     // gives one while the parcel is on its way. A day before the newest scan's has passed.
-    if (!estimate || result.expected_delivery || !ON_ITS_WAY.has(result.current_stage ?? '')) return result;
+    if (!extras || result.expected_delivery || !ON_ITS_WAY.has(result.current_stage ?? '')) return result;
     try {
       Object.assign(result, await fetchChronopostEstimate(number, { signal: context.signal, fetcher: this.options.fetcher,
         trawl: this.options.trawl, recorder: this.options.recorder, attempt: attempts + 1,
