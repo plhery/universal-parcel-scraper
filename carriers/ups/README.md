@@ -47,6 +47,11 @@ open-source list stay with the carriers whose rules take them.
    HTTP 428 verification response, it parses the rendered page instead: current status
    and, once delivered, where, with no history. That answer is marked `summary_only`, so
    an enabled provider can supply the history.
+   UPS compresses its reply for a delivery notice, and the service hands over no compressed
+   body. The page's head names the parcel's `1Z` beside the notice, so the parcel is asked for by
+   that number, at the official API when there is one and otherwise on its own page. If that
+   fails, the notice's page gives the status. The search form with UPS's "may be invalid or
+   not active yet" means there is no such notice.
    Its ship-to town is the recipient's, never the banner's place.
 3. `direct` (only without a browser service): plain HTTP with an in-memory cookie jar.
    - Fetch the tracking page, check it set the `X-XSRF-TOKEN-ST` cookie, then POST
@@ -76,7 +81,7 @@ that USPS's page does not find.
   delivered banner's, the API's way ("KOELN, DE"), and it is rewritten the same way.
 - A delivery notice is a number of its own: the reply names it as `requestedTrackingNumber` and the
   parcel's `1Z` as `trackingNumber`, which becomes `canonical_tracking_number`. Both have to fit, or
-  the reply is refused. The page's status call answers it; the API step is skipped, since nothing
+  the reply is refused. UPS's page answers it; the API step is skipped, since nothing
   shows that the API knows such a number.
 - Credentials UPS refuses (HTTP 400, 401 or 403 for a token, or a second 401 on a fresh
   token) fail the step at once for ten minutes, as a transport failure, instead of asking

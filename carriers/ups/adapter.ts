@@ -354,6 +354,21 @@ export function parseUPSTrackingHtml(page: string, trackingNumber: string): Carr
 }
 
 /**
+ * The parcel of a delivery notice, from the page UPS rendered for the notice's number: its head names the
+ * number asked for and the parcel's `1Z`. For a notice UPS has no record of, the search form comes back
+ * under an error.
+ */
+export function upsNoticeParcel(page: string, url: string, notice: string): string {
+  const $ = load(page);
+  const named = (name: string) => clean($(`meta[name="${name}"]`).first().attr('content')).toUpperCase();
+  const parcel = named('stapp-tracknum');
+  if (named('APPVARS.TRK_tracknum') === notice && isValidUpsTrackingNumber(parcel)) return parcel;
+  const refused = /may be invalid or not active yet/i.test(clean($('#stApp_error_tittle0').text(), 1_000));
+  if (refused && URL.parse(url)?.searchParams.get('tracknum') === notice) throw new NotFoundError('UPS');
+  throw new SchemaError('UPS', 'UPS did not name the parcel of the delivery notice');
+}
+
+/**
  * A notice keeps the stage of the scan before it, which UPS lists after it
  * (newest first), so the parcel app stores it as no step forward. A notice
  * with no scan before it is left without a stage.
@@ -1204,6 +1219,7 @@ export class UPSTracker {
    * validated in the page. The page the browser rendered is the last resort.
    */
   async #trawlResult(trawl: TrawlClient, number: string, timeoutMs: number, signal: AbortSignal): Promise<CarrierResult> {
+    const deadline = performance.now() + timeoutMs;
     let page;
     try {
       page = await trawl.scrape({
@@ -1232,6 +1248,10 @@ export class UPSTracker {
     if (entry && entry.status !== 428) {
       if (entry.status === 500) statusFailedAt.set(trawl.endpoint.href, Date.now());
       if (entry.status >= 400) throw capturedHttpError(entry.status, entry.headers);
+      // UPS compresses its reply for a delivery notice, and the service hands over no compressed body.
+      if (DELIVERY_NOTICE.test(number) && entry.status === 200 && entry.body === null) {
+        return this.#noticeResult(trawl, page, number, deadline, signal);
+      }
       if (entry.status !== 200 || entry.truncated || entry.body === null || entry.base64Encoded || entry.error) {
         throw new SchemaError('UPS', 'UPS returned an unreadable status response');
       }
@@ -1248,6 +1268,22 @@ export class UPSTracker {
     } catch (error) {
       throw new TransportError('UPS', 'TRAWL did not capture the UPS status response', { cause: error });
     }
+  }
+
+  /** A delivery notice's parcel, asked by the `1Z` its page names. Without an answer that page still gives the status. */
+  async #noticeResult(trawl: TrawlClient, page: { html: string; url: string }, notice: string, deadline: number, signal: AbortSignal): Promise<CarrierResult> {
+    const parcel = upsNoticeParcel(page.html, page.url, notice);
+    const left = Math.max(1, Math.floor(deadline - performance.now()));
+    let result: CarrierResult;
+    try {
+      result = this.#api
+        ? await this.#officialResult(this.#api, parcel, Math.min(API_TIMEOUT_MS, left), signal)
+        : await this.#trawlResult(trawl, parcel, left, signal);
+    } catch {
+      signal.throwIfAborted();
+      result = this.#renderedResult(page.html, parcel);
+    }
+    return { ...result, canonical_tracking_number: parcel, tracking_url: upsTrackingUrl(notice) };
   }
 
   async #apiResult(number: string, session: UPSHttpSession, bounds: RequestBounds): Promise<CarrierResult> {

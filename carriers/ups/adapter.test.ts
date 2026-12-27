@@ -990,6 +990,55 @@ describe('UPS structured response', () => {
     expect(asked).toEqual(['trawl.internal:8191']);
   });
 
+  it('takes the parcel from the page of a delivery notice whose compressed reply the browser service does not hand over', async () => {
+    const TRACK_API = 'https://onlinetools.ups.com';
+    const official = readFileSync(new URL('./fixtures/api-out-for-delivery.json', import.meta.url), 'utf8');
+    const head = (notice: string, parcel: string) => `<meta name="APPVARS.TRK_tracknum" content="${notice}"><meta name="stapp-tracknum" content="${parcel}">`;
+    const shown = `<html><head>${head(NOTICE, TRACKING_NUMBER)}</head><body><span id="stApp_nameKey">Delivered</span></body></html>`;
+    const ask = async (html: string, { parcel, page = NOTICE, api = true }: { parcel: () => Response; page?: string; api?: boolean }) => {
+      const asked: string[] = [];
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+        const { host, pathname } = new URL(String(url));
+        if (pathname.endsWith('/token')) return Response.json({ access_token: 'test-access-token', expires_in: '14399', status: 'approved' });
+        const scraped = host === 'trawl.internal:8191' ? (JSON.parse(String(init?.body)) as { url: string }).url : null;
+        asked.push(scraped === upsTrackingUrl(NOTICE) ? 'notice page' : scraped ? 'parcel page' : 'api');
+        if (scraped !== upsTrackingUrl(NOTICE)) return parcel();
+        return Response.json({
+          tier: 2, statusCode: 200, url: upsTrackingUrl(page), html, cookies: [],
+          capturedResponses: [{ url: STATUS_API, status: 200, headers: { 'content-encoding': 'gzip' }, body: null, truncated: false, base64Encoded: false, error: 'compressed gzip body was not read safely' }],
+        });
+      });
+      const tracker = new UPSTracker({ trawl: new TrawlClient(TRAWL_URL, fetcher), fetcher, ...(api ? { api: { id: 'client', secret: 'secret', url: TRACK_API } } : {}) });
+      const answer = await tracker.fetch(NOTICE).catch((error: unknown) => error);
+      return { answer, asked };
+    };
+    const named = { canonical_tracking_number: TRACKING_NUMBER, tracking_url: upsTrackingUrl(NOTICE) };
+    // The official API knows the parcel by its own number.
+    await expect(ask(shown, { parcel: () => new Response(official) })).resolves.toMatchObject({
+      answer: { ...named, status: 'out_for_delivery', tracking_source: 'official-api-response' }, asked: ['notice page', 'api'],
+    });
+    // Without the API, the parcel's own page is read.
+    const reply = { tier: 2, statusCode: 200, url: upsTrackingUrl(TRACKING_NUMBER), html: '<html></html>', cookies: [],
+      capturedResponses: [{ url: STATUS_API, status: 200, headers: {}, body: JSON.stringify(fixture()), truncated: false, base64Encoded: false, error: null }] };
+    await expect(ask(shown, { parcel: () => Response.json(reply), api: false })).resolves.toMatchObject({
+      answer: { ...named, status: 'out_for_delivery', tracking_source: 'structured-web-response' }, asked: ['notice page', 'parcel page'],
+    });
+    // When that fails, the notice's page gives the status it shows.
+    await expect(ask(shown, { parcel: () => new Response('{}', { status: 503 }) })).resolves.toMatchObject({
+      answer: { ...named, status: 'delivered', tracking_source: 'rendered-page', summary_only: true },
+    });
+    // UPS brings its form back under an error for a notice it has no record of.
+    const unknown = '<html><head><meta name="stapp-tracknum" content="null"></head><body><div id="stApp_error_tittle0">Invalid tracking number This tracking number may be invalid or not active yet.</div></body></html>';
+    const never = () => { throw new Error('no parcel to ask for'); };
+    await expect(ask(unknown, { parcel: never })).resolves.toMatchObject({ answer: { kind: 'not_found' }, asked: ['notice page'] });
+    // Nothing else is an answer: another number's error, another notice's page, no parcel number, a blocked page.
+    await expect(ask(unknown, { parcel: never, page: '990000000025' })).resolves.toMatchObject({ answer: { kind: 'schema' } });
+    for (const [notice, parcel] of [['990000000025', TRACKING_NUMBER], [NOTICE, BAD_CHECK_DIGIT], [NOTICE, 'null']] as const) {
+      await expect(ask(shown.replace(head(NOTICE, TRACKING_NUMBER), head(notice, parcel)), { parcel: never })).resolves.toMatchObject({ answer: { kind: 'schema' } });
+    }
+    await expect(ask('<html><body>Access Denied</body></html>', { parcel: never })).resolves.toMatchObject({ answer: { kind: 'schema' } });
+  });
+
   it('reports a number UPS refuses for its check digit as invalid input', () => {
     const refused = { statusCode: '402', statusText: 'Invalid Request', trackDetails: null };
     expect(() => parseUPSTrackingResponse(refused, BAD_CHECK_DIGIT)).toThrow(InvalidInputError);
