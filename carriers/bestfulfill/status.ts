@@ -1,4 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { subStatusStage } from '../../providers/seventeentrack/status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -8,14 +9,20 @@ const ROUND_OFFICE = /^(out for delivery, carrier note: out for delivery locatio
 // The city of WanbExpress's sorting centre in China, on a parcel it carries: "Parcel processed at … Sorting Centre.".
 const SORTING_CITY = /^(parcel (?:received at|processed at|departure in) )\S.{0,40}?( sorting centre\.)$/;
 const key = (code: string | null, wording: string) => JSON.stringify([code, wording.replace(ROUND_OFFICE, '$1…').replace(SORTING_CITY, '$1…$2')]);
-const ENTRIES = statuses.entries as readonly { code?: string; wording: string; stage?: string; note?: string }[];
-// The rows seen, by their sub-status and `normalizeStatusWording` wording.
+const ENTRIES = statuses.entries as readonly { code?: string; wording: string; english?: string; stage?: string; note?: string }[];
+// The rows seen, by their sub-status and `normalizeStatusWording` wording, a Chinese one by its English too.
 const ROWS = new Map<string, Stage>(ENTRIES.filter((entry) => entry.stage)
-  .map((entry) => [key(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.stage as Stage]));
+  .flatMap((entry) => [entry.wording, ...(entry.english ? [entry.english] : [])]
+    .map((wording) => [key(entry.code ?? null, normalizeStatusWording(wording)), entry.stage as Stage] as const)));
 // Rows recorded without a stage: notices that move nothing.
 const NOTICES = ENTRIES.filter((entry) => !entry.stage)
   .map((entry) => ({ ...(entry.code ? { code: entry.code } : {}), wording: normalizeStatusWording(entry.wording), note: entry.note! }));
 const NOTICE_KEYS = new Set(NOTICES.map((notice) => key(notice.code ?? null, notice.wording)));
+
+const WORDINGS = statusWordings(ENTRIES.map(({ wording, english, stage }) => ({ wording, stage: stage ?? null, ...(english ? { english } : {}) })));
+
+/** The English of a scan the feed gives in Chinese, in the words it gives the same scan in English; undefined for any other. */
+export const bestfulfillEnglish = (wording: string): string | undefined => WORDINGS.english(normalizeStatusWording(wording));
 
 /** 17TRACK's code: BestFulfill repeats "InfoReceived" after its underscore. */
 const subCode = (code: string): string => (code === 'InfoReceived_InfoReceived' ? 'InfoReceived' : code);

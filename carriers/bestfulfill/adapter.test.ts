@@ -147,6 +147,33 @@ describe('BestFulfill Packet tracking', () => {
     expect(bestfulfillStage('InTransit_Other', 'Depart from facility to service provider.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
+  it('shows the feed\'s English for the scans it turns to Chinese, and reads the courier back to the sender as the return', () => {
+    const scan = (time: string, content: string, status = '') => ({ time, location: '', content, status });
+    const trail = [
+      scan('2026-01-05T17:10:21+08:00', '下单成功，包裹待入库'), scan('2026-01-06T11:25:33+08:00', '递四方揽收', 'InTransit_PickedUp'),
+      scan('2026-01-07T04:10:41+08:00', '库内异常-重量差异过大'), scan('2026-01-09T03:25:25+08:00', '退回客户', 'Returned'),
+    ];
+    const read = (...later: ReturnType<typeof scan>[]) => parseBestfulfill({ ...fixture(), events: [...trail, ...later] }, NUMBER);
+    expect(read()).toMatchObject({ current_stage: 'returned', last_status_text: 'Return to customers.' });
+    expect(read().events!.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Return to customers.', 'returned', 'carrier_map'],
+      ['Hand over to airline failed-Weight difference is too large', 'exception', 'carrier_map'],
+      ['Shipment picked up.', 'accepted', 'carrier_map'],
+      ['Parcel information received', 'registered', 'carrier_map'],
+    ]);
+    // The courier in China collects the parcel, carries it and has it signed for, all without a sub-status.
+    const collected = scan('2026-01-09T20:43:25+08:00', '您的快件在【广东省示例市】已揽收');
+    const signed = scan('2026-01-10T20:43:25+08:00', '您的快件已签收，签收人：本人签收');
+    expect(read(collected)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(read(collected, scan('2026-01-10T02:43:25+08:00', 'Synthetic scan'), signed).events!.slice(0, 4).map((event) => event.stage))
+      .toEqual(['returned', 'returned', 'returned', 'returned']);
+    // A scan with a sub-status sends the parcel out again, and what follows reads by its own words.
+    expect(read(scan('2026-01-10T08:00:00+08:00', 'Depart from facility to service provider.', 'InTransit_Other'))).toMatchObject({ current_stage: 'in_transit' });
+    expect(read(scan('2026-01-10T08:00:00+08:00', 'Depart from facility to service provider.', 'InTransit_Other'), signed)).toMatchObject({ current_stage: 'delivered' });
+    // Without a return the same scans are a parcel on its way.
+    expect(parseBestfulfill({ ...fixture(), events: [...trail.slice(0, 2), collected] }, NUMBER)).toMatchObject({ current_stage: 'accepted' });
+  });
+
   it('reads a scan the map does not know as unknown, not as a stage', () => {
     const reply = fixture();
     reply.events = [{ time: '2026-01-05T07:25:20+00:00', location: '', content: 'Synthetic scan', status: '' }];

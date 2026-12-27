@@ -31,6 +31,12 @@ tracking page on bestfulfillpacket.com asks.
   under `OutForDelivery_Other`, from the hand-off to the delivery carrier on, so a scan there worded
   as an arrival, a departure or the partner's collection is in transit. The rows seen are in
   [`statuses.json`](statuses.json).
+- The feed can turn a whole parcel to Chinese, the scans it gave in English before included. The
+  Chinese it is known for is shown in the feed's own English for the same scan.
+- 4PX hands a parcel that did not go abroad back to its client, the sender, under the sub-status
+  `Returned`. The courier in China that carries it there then adds its scans without a sub-status,
+  its collection and its delivery included: they read as the return, not as a delivery to the
+  recipient. A later scan with a sub-status, or one the map lists, sends the parcel out again.
 - Some scans of a parcel between carriers have no wording, only a time and a generic sub-status;
   they are left out.
 - A United States place's trailing ZIP code is a part of its own in the location: `TOWN, ST, 00000`.

@@ -4,10 +4,11 @@ import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { uspsRoundDelivery } from '../../core/result/round.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { standingReturn } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { bestfulfillStage } from './status.js';
+import { bestfulfillEnglish, bestfulfillStage } from './status.js';
 
 export const PROVIDER = 'BestFulfill Packet';
 export const CARRIER = 'bestfulfill';
@@ -51,8 +52,19 @@ function scanOf(value: unknown): CarrierEvent {
   const place = text(value.location, 120).replace(ZIP, ', $1').replace(CHINESE_SITE, '$1');
   const location = OWN_NAME.test(place) ? '' : place;
   const stage = bestfulfillStage(code || null, description);
-  return { time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
+  return { time, description: bestfulfillEnglish(description) ?? description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
     ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
+}
+
+/**
+ * Reads the scans after a return to the sender as that return, in place, of a list newest first. 4PX hands a parcel
+ * that did not go abroad back to its client in China, and the courier that carries it there adds its own scans, its
+ * collection and its delivery included, without a sub-status. A scan with one, or one the map lists, sends the parcel out again.
+ */
+function readCourierBack(events: readonly CarrierEvent[]): void {
+  const back = standingReturn(events, (scan) => scan.provider_code === 'Returned' && scan.stage === 'returned',
+    (scan) => Boolean(scan.provider_code) || scan.stage_source === 'carrier_map');
+  for (const scan of events.slice(0, Math.max(back, 0))) Object.assign(scan, { stage: 'returned', stage_source: 'carrier_map' });
 }
 
 /**
@@ -88,6 +100,7 @@ export function parseBestfulfill(payload: unknown, raw: string): CarrierResult {
   // The later source milestone comes first when two scans share an instant.
   const events = payload.events.filter((scan) => !wordless(scan)).map(scanOf).map((event, index) => ({ event, index }))
     .sort((a, b) => Date.parse(b.event.time!) - Date.parse(a.event.time!) || b.index - a.index).map(({ event }) => event);
+  readCourierBack(events);
   const newest = events[0];
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;

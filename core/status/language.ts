@@ -1605,7 +1605,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // as providers relay its first lines in Chinese and in their English ("Order successful, waiting for all packages to
   // arrive at the warehouse"; "Carrier has returned the waybill": the label, not the parcel); then the parcel sent off,
   // "The package has been shipped out".
-  if (/^下单成功[,，] ?等待包裹全部到仓$|^order successful[,，.]? ?waiting for (?:all )?(?:the )?packages? to arrive at (?:the )?warehouse$|^服务商回传面单$|^carrier has returned the waybill$/.test(text)) return 'registered';
+  if (/^下单成功[,，] ?(?:等待包裹全部到仓|包裹待入库)$|^order successful[,，.]? ?waiting for (?:all )?(?:the )?packages? to arrive at (?:the )?warehouse$|^服务商回传面单$|^carrier has returned the waybill$/.test(text)) return 'registered';
   if (/^the package has been shipped out$/.test(text)) return 'in_transit';
   // A parcel at the last-mile courier's warehouse in the destination country, as a provider relays a forwarder's line
   // after the import clearance: "Local courier warehouse".

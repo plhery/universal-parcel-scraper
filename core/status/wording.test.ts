@@ -1079,7 +1079,7 @@ describe('classifyWording', () => {
       ['Waiting for flight loading information', 'in_transit'], ['SFC driver pick-up', 'accepted'],
       ['Pallet deconsolidation in progress', 'in_transit'], ['Flight arrived, pallet breakdown in progress', 'in_transit'],
       // A consolidator's order and the label its last-mile carrier sent back, then the parcel sent off.
-      ['下单成功，等待包裹全部到仓', 'registered'], ['Order successful, waiting for all packages to arrive at the warehouse', 'registered'], ['服务商回传面单', 'registered'], ['Carrier has returned the waybill', 'registered'],
+      ['下单成功，等待包裹全部到仓', 'registered'], ['下单成功，包裹待入库', 'registered'], ['Order successful, waiting for all packages to arrive at the warehouse', 'registered'], ['服务商回传面单', 'registered'], ['Carrier has returned the waybill', 'registered'],
       ['The package has been shipped out', 'in_transit'],
       // The last-mile courier's warehouse after the import clearance, and FAN Courier's depot keeping the parcel before the round.
       ['Local courier warehouse', 'in_transit'], ['Shipment in the warehouse', 'in_transit'],

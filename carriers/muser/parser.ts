@@ -16,7 +16,9 @@ const NUMBER = /^MS\d{14}YD$/;
 // ZIP Code, past a run of spaces: three or more, or two before a town that ends in a ZIP Code.
 const TRAILING_PLACE = /^(\S.*?)\s{3,}(\S.*)$/s;
 const TRAILING_TOWN_ZIP = /^(\S.*?)\s{2,}(\S.*?\S[\s,]+\d{5}(?:-\d{4})?)$/s;
-const TOWN_ZIP = /^(.*?\S)[\s,]+(\d{5})(-\d{4})?$/;
+// The same scan with nothing between its wording, the town and the ZIP Code: "Arrival Mail Processing CenterSample Town30301-0000".
+const GLUED_TOWN_ZIP = /^(Arrival Mail Processing Center|Out for Delivery|Delivered)\s?(\p{Lu}[^\d,]*\d{5}(?:-\d{4})?)$/u;
+const TOWN_ZIP = /^(.*?[^\s\d,])[\s,]*(\d{5})(-\d{4})?$/;
 const MAX_EVENTS = 100;
 // The tracker's own word of the delivery, beside the delivering network's scan of it.
 const OWN_DELIVERY = /^shipment delivered\.?$/i;
@@ -28,10 +30,10 @@ export function normalizeMuserNumber(raw: string): string {
   return number;
 }
 
-/** The wording of a delivering network's scan and the town and ZIP Code that follow it past a run of spaces. */
+/** The wording of a delivering network's scan and the town and ZIP Code that follow it, past a run of spaces or right after it. */
 function trailingPlace(text: string): { wording: string; place: string } | null {
   const trimmed = text.trim();
-  const split = TRAILING_PLACE.exec(trimmed) ?? TRAILING_TOWN_ZIP.exec(trimmed);
+  const split = TRAILING_PLACE.exec(trimmed) ?? TRAILING_TOWN_ZIP.exec(trimmed) ?? GLUED_TOWN_ZIP.exec(trimmed);
   return split ? { wording: split[1]!, place: split[2]! } : null;
 }
 

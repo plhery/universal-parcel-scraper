@@ -30,6 +30,7 @@ adapter reads its tracker's own lookup for numbers of MS, fourteen digits and YD
   scan with the town is the one shown.
 - The delivering network's scans leave the place empty and follow the wording with the town and
   ZIP Code, past a run of spaces: two before a town and ZIP Code, three or more otherwise. The
+  three scans it is known for can also run into the town and its ZIP Code without a space. The
   town becomes the place, with the ZIP Code after it, and between them the state the ZIP Code is
   in for a parcel to the United States.
 - Scans are English wording with the tracker's own codes, which the delivering network's scans

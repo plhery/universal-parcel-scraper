@@ -51,6 +51,9 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   // The parcel waiting at the destination post's counter.
   'Ready for pickup': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'Out for delivery': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  // UniUni's round and delivery on a parcel to Canada, relayed in its words.
+  'the shipment is out for delivery': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  'the shipment was delivered to the recipient': { status: 'delivered', stage: 'delivered' },
   // A destination post's round, as Landmark Global reads the same words.
   'ITEM IN DELIVERY': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // The depot passing the parcel to its courier, before the round, as on Landmark Global's lines.

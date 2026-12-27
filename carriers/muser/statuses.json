@@ -2,6 +2,7 @@
   "carrier": "muser",
   "entries": [
     {"wording": "Package received and scanned at warehouse", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Muser's warehouse in Hong Kong takes the parcel in."},
+    {"wording": "Package departed from the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The warehouse in Hong Kong sends the parcel on.", "template": "departed_facility"},
     {"wording": "Shipment departed from facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The Chinese wording says the warehouse finished with the parcel."},
     {"wording": "Express delivery arrives at the processing center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "The shipment leaves the processing center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_facility"},
