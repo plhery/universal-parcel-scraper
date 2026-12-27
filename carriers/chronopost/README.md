@@ -80,8 +80,9 @@ another carrier in 36 passes by chance. Without the character, the tracker answe
 for a parcel filed under Chronopost: no rule suggests it, as many forwarders' numbers have that
 shape. FL, GC, GL, MK, MP, NT or NX, nine digits and FR without an S10 check digit suggest
 Chronopost: its own scans answer them, so the failed digit is no typo.
-EL, nine digits and FR with the check digit select Chronopost, not La Poste as other French
-postal numbers do: Chronopost's tracker answers them and La Poste's feed does not know them.
+EL or XS, nine digits and FR with the check digit select Chronopost, not La Poste as other French
+postal numbers do: Chronopost's tracker answers them with its own scans. La Poste's feed does not
+know the EL ones and only relays Chronopost's scans for the XS ones.
 
 Chronopost also answers for other posts' letter and parcel items that pass
 through one of its hubs, often with that single scan. La Poste delivers those

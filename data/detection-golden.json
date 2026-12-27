@@ -152335,10 +152335,10 @@
   },
   {
     "input": "XS431625991FR",
-    "carrier": "la-poste",
+    "carrier": "chronopost",
     "confidence": "high",
     "candidates": [
-      "la-poste"
+      "chronopost"
     ]
   },
   {

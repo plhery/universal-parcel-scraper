@@ -125,6 +125,12 @@
       "checksum": "s10"
     },
     {
+      "id": "chronopost-xs-s10",
+      "pattern": "^XS\\d{9}FR$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "chronopost-2",
       "pattern": "^\\d{14}[0-9A-Z]$",
       "confidence": "low",

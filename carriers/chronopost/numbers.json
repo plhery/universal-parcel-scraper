@@ -442,10 +442,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "la-poste",
+        "carrier": "chronopost",
         "confidence": "high"
       },
-      "note": "Chronopost's tracker returns its history, collected from a locker. Detection selects La Poste's shared feed."
+      "note": "Chronopost's tracker returns its history, collected from a locker."
     },
     {
       "number": "AH992514975FR",
