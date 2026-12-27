@@ -101,6 +101,18 @@ describe('JD domestic history', () => {
     const result = parseJdDomestic(data, NUMBER);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
     expect(result.events![0]).toMatchObject({ provider_code: '200000', stage: 'ready_for_pickup', stage_source: 'carrier_map', location: '样本园区服务站' });
+    // The point stays once the parcel was collected there, and not when it went out again.
+    expect(result.pickup_point).toBe('样本园区服务站');
+    const scans = data.obj[0]!.traceAllVoList[0]!.traceVoList as object[];
+    scans.unshift({ operateMessage: '您的快件已送达，请开箱验视', createTime: '2026-04-03 18:02:33', state: '10034' });
+    expect(parseJdDomestic(data, NUMBER)).toMatchObject({ current_stage: 'delivered', pickup_point: '样本园区服务站' });
+    scans.splice(1, 0, { operateMessage: '您的快件正在派送中，请您准备签收', createTime: '2026-04-03 15:21:07', state: '11000' });
+    expect(parseJdDomestic(data, NUMBER)).not.toHaveProperty('pickup_point');
+    // A second wait whose arrival names no point is not at the first one's.
+    scans.splice(0, 1, { operateMessage: '您的快件已到达，请凭取件码及时取件', createTime: '2026-04-03 17:40:12', state: '200000' });
+    const again = parseJdDomestic(data, NUMBER);
+    expect(again.current_stage).toBe('ready_for_pickup');
+    expect(again).not.toHaveProperty('pickup_point');
   });
 
   it('stages Chinese scans by their state, the newest one setting the status, with the courier and a station\'s phone', () => {

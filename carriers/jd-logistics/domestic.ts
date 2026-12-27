@@ -7,6 +7,7 @@ import {
 import type { TrackingInput } from '../../core/adapter/index.js';
 import { roundCourierFields, sinceLastRound } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
@@ -148,13 +149,17 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
   // Who signed before the parcel moved on or went out again signed for an earlier leg.
   const signer = latest.stage === 'delivered'
     ? named('signer', sinceLastRound(kept).filter(event => event.stage === 'delivered')) : undefined;
+  // The service point the arrival of this wait names, also once the parcel was collected there.
+  const earlier = latest.stage === 'delivered' ? kept.slice(kept.indexOf(latest) + 1) : kept;
+  const waited = latest.stage === 'ready_for_pickup' || (latest.stage === 'delivered' && lastMovement(earlier) === 'ready_for_pickup');
+  const point = waited ? sinceLastRound(earlier).find(event => event.stage === 'ready_for_pickup' && event.location)?.location : undefined;
   const receiver = clean(item.receiverName, 120) || named('receiver'), address = named('address');
   return { status: coded?.status ?? (classification.source !== 'none' ? languageStageStatus(classification.stage) : 'unknown'),
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
-    ...roundCourierFields(kept),
+    ...(point ? { pickup_point: point } : {}), ...roundCourierFields(kept),
     ...(wordless || unique.length > kept.length ? { history_truncated: true } : {}), events: kept };
 }
 

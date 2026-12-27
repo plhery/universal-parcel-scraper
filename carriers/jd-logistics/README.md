@@ -67,7 +67,8 @@ arrival and departure of one minute read with the departure as the newer, whiche
 the courier of the round (`courier_name`, `courier_phone`), the station's phone, who took the parcel
 (`signed_by`, until the parcel moves on or goes out again) and the place or person it was handed to; the sender's address on the courier's collection (`取件地址`), JD's notice about hidden
 numbers and its thanks are left out. Its place is the site the sentence says the parcel
-reached, left or is passing, or the station that collected it, never the next stop. The waybill's `receiverName`, or the recipient a sentence names,
+reached, left or is passing, or the station that collected it, never the next stop. A service point whose arrival asks for the pickup code
+is the `pickup_point`, also once the parcel was collected there. The waybill's `receiverName`, or the recipient a sentence names,
 is `receiver_name`, and the address of a round agreed with them (`派送地址`) is `receiver_address`.
 Each scan keeps its `state` as its provider
 code, and the states recorded in `status.ts` give its stage. Another scan's stage is read from the step
