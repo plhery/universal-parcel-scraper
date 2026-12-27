@@ -218,10 +218,12 @@ describe('Raben tracking adapter', () => {
       expect(failed, status).not.toHaveProperty('expected_delivery_from');
       expect(parseRaben(changed(status, DAY), IN_TRANSIT), status).toMatchObject({ current_stage: stage, expected_delivery: null });
     }
-    // The planned day stands on its own day, and is gone once a row is on a later one.
+    // The planned day stands on its own day, and once a row is on a later one: the shipment is late.
     const planned = (day: number) => parseRaben(edited('in-transit', payload => { shipment(payload).DeliveryDate = { value: day }; }), IN_TRANSIT);
     expect(planned(DAY)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-03-10' });
-    expect(planned(DAY - 86_400_000)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
+    expect(planned(DAY - 86_400_000)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-03-09' });
+    // Data that does not match the shipment stops no delivery.
+    expect(parseRaben(changed('E54_not_delivered_wrong_parameters', DAY), IN_TRANSIT)).toMatchObject({ current_stage: 'exception', expected_delivery: '2026-03-10' });
     // A shipment without rows writes the slot in UTC; a delivered one expects nothing.
     const summary = parseRaben(eta('in-transit', FROM, TO, payload => {
       payload.objects = payload.objects.filter(object => object.objectType !== 'Anonymous.StatusHistory');

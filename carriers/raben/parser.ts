@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { isDayAhead } from '../../core/result/window.js';
+import { dayStands } from '../../core/result/window.js';
 import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -25,6 +25,8 @@ const MAX_ROWS = 500;
 const GUID = /^\d{1,20}$/;
 const KEY = /^[A-Za-z0-9_]{1,100}$/;
 const CODE = /^(E\d{2})_/;
+// "not delivered - wrong parameters": the shipment's data does not match it.
+const MISMATCH = 'E54';
 const DECIMAL = /^\d{1,9}(?:\.\d{1,9})?$/;
 const INTEGER = /^-?\d{1,9}$/;
 
@@ -204,8 +206,8 @@ type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_fro
  * delivery round sets, else the planned delivery day; nothing once the shipment is settled.
  * The slot's ends are instants, written in the zone of the newest row. A slot that ends
  * before that row, or that a failed delivery or another problem ended, is a round already
- * gone, and one without both ends in order is not read. The planned day is gone once a row is
- * on a later day, or when the delivery failed on it.
+ * gone, and one without both ends in order is not read. The planned day stands also once it
+ * has passed, until the delivery failed on it or later, or the shipment waits to be collected.
  */
 function estimate(shipment: Entity, stage: Stage | undefined, scans: readonly Scan[]): Estimate {
   // Each field is read first, so a changed reply fails even for a settled shipment.
@@ -219,9 +221,11 @@ function estimate(shipment: Entity, stage: Stage | undefined, scans: readonly Sc
     const zone = newest?.zone ?? 'utc';
     return { expected_delivery: instant(to, zone), ...(from < to ? { expected_delivery_from: instant(from, zone) } : {}) };
   }
-  // A round the weather or the truck stopped is an exception, and a missed one all the same.
-  const rounds = scans.map(({ event }) => ({ stage: event.stage === 'exception' ? 'failed_attempt' : event.stage, day: event.time ?? event.local_time }));
-  return { expected_delivery: planned && isDayAhead(planned, rounds, ({ day }) => day) ? planned : null };
+  // A round the weather or the truck stopped is an exception, and a missed one all the same. Data that does not match,
+  // recorded at a hub at night, stops nothing.
+  const rounds = scans.map(({ event }) => ({ day: event.time ?? event.local_time,
+    stage: event.stage === 'exception' && event.provider_code !== MISMATCH ? 'failed_attempt' : event.stage }));
+  return { expected_delivery: planned && dayStands(planned, rounds, ({ day }) => day) ? planned : null };
 }
 
 /**
