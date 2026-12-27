@@ -198,7 +198,11 @@ it is its receipt from that post and reads as transit.
   that scan's `luogo`, on one line; registered mail also gives its fields one by one. It is read
   as `pickup_point`, the name before the last word that opens a street; without it, the
   envelope's `ufficioGiacenza` is. A delivery that names the same place keeps it: the parcel was
-  collected there. The opening hours are not read.
+  collected there. While it waits, that scan also gives the point's opening hours (`pickup_hours`), a
+  day in each field or the week in one line. They are those of the office the scan names in
+  `denominazioneUfficio`, so they are kept only when `luogo` names the same one. An office without
+  hours reads closed on all seven days, and a line without weekdays says nothing about any: neither
+  gives hours.
 - "Sono in corso delle verifiche, la spedizione al momento non può essere consegnata" holds the
   parcel for checks before any round, so it is an exception and not a failed attempt.
 - `tipoProdotto` names the product, such as Poste Delivery Standard. Letter-post items echo

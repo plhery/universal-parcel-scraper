@@ -570,6 +570,37 @@ describe('Poste Italiane response parsing', () => {
       .toBe('UFFICIO DI PROVA\nVIA DI PROVA 1\n00000 PROVA');
   });
 
+  it('gives the opening hours of the point a parcel waits at, from its own scan', () => {
+    const DAYS = ['Lunedi', 'Martedi', 'Mercoledi', 'Giovedi', 'Venerdi', 'Sabato', 'Domenica'];
+    const daily = (...hours: unknown[]) => Object.fromEntries(DAYS.map((day, index) => [`orario${day}`, hours[Math.min(index, hours.length - 1)]]));
+    const shop = { ...movement('disponibile per il ritiro entro i termini indicati su sms/email', 1767312000000),
+      luogo: 'TABACCHERIA N. 9 VIA DI PROVA 25, 00000 EXAMPLE TOWN (XX)', denominazioneUfficio: 'TABACCHERIA N. 9' };
+    const hours = (change: Record<string, unknown>, more: unknown[] = []) => {
+      const result = parsePosteItalianeTrackingResponse(parcel({ stato: '4', listaMovimenti: [{ ...shop, ...change }, ...more] }), TRACKING_NUMBER);
+      expect(result.events).toHaveLength(1 + more.length);
+      return result.pickup_hours;
+    };
+    const split = '07:45-12:15/15:20-19:10';
+    expect(hours(daily(split, split, 'CHIUSO', split, split, '07:45-12:15', 'CHIUSO'))).toEqual({ time_zone: 'Europe/Rome', read_at: expect.any(String), week: [
+      ...[1, 2].map(() => [['07:45', '12:15'], ['15:20', '19:10']]), [], ...[4, 5].map(() => [['07:45', '12:15'], ['15:20', '19:10']]), [['07:45', '12:15']], []] });
+    // A post office's older scan writes its week in one line, which leaves Sunday out.
+    const office = { luogo: 'Ufficio Postale EXAMPLE in VIA DI PROVA 1, 00000 EXAMPLE (XX)', denominazioneUfficio: 'EXAMPLE' };
+    expect(hours({ ...office, orarioUfficio: 'LUN-VEN: 07:50 - 13:05;SAB: 07:50 - 12:10' })?.week)
+      .toEqual([...Array<string[][]>(5).fill([['07:50', '13:05']]), [['07:50', '12:10']], null]);
+    // A day that can't be read isn't told.
+    expect(hours(daily(split, null, { da: '08:00' }, '8-12', '', ['CHIUSO'], '18:00-09:00'))?.week)
+      .toEqual([[['07:45', '12:15'], ['15:20', '19:10']], null, null, null, null, null, null]);
+    for (const change of [{}, daily('CHIUSO'), { orarioUfficio: '08:20-13:35' }, { orarioUfficio: 'VEN-LUN: 08:20 - 13:35' }, { orarioUfficio: 820 },
+      { ...daily(split), denominazioneUfficio: '' }, { ...daily(split), denominazioneUfficio: 'TABACCHERIA N. 99' },
+      { ...daily(split), denominazioneUfficio: 'EXAMPLE TOWN' }, { ...daily(split), luogo: 'EXAMPLE TOWN (XX)' }]) {
+      expect(hours(change), JSON.stringify(change)).toBeUndefined();
+    }
+    // Once it moves on or is collected, the point's hours are no longer the parcel's.
+    for (const wording of ['la spedizione è in transito', 'la spedizione è stata consegnata']) {
+      expect(hours(daily(split), [{ ...movement(wording, 1767398400000), luogo: shop.luogo, ...daily(split) }]), wording).toBeUndefined();
+    }
+  });
+
   it('reads a drop-off at a Punto Poste as accepted', () => {
     const result = parsePosteItalianeTrackingResponse(parcel({ stato: '3', listaMovimenti: [
       movement('la spedizione è stata presa in carico presso il Punto Poste', 1767225600000),
@@ -751,7 +782,7 @@ describe('Poste Italiane response parsing', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'eta', 'location', 'destination_country', 'service_name', 'import_charges', 'pickup_point']);
+    expect(CAPABILITIES).toEqual(['history', 'eta', 'location', 'destination_country', 'service_name', 'import_charges', 'pickup_point', 'opening_hours']);
     const delivered = parsePosteItalianeTrackingResponse(parcel(), TRACKING_NUMBER);
     expect(delivered.events?.length).toBeGreaterThan(0);
     expect(delivered.service_name).toBe('POSTEDELIVERY EUROPE');

@@ -49,7 +49,8 @@
     "destination_country",
     "service_name",
     "import_charges",
-    "pickup_point"
+    "pickup_point",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://www.poste.it/cerca/index.html#/risultati-spedizioni/{trackingNumber}",
@@ -66,7 +67,8 @@
       "recipient_name",
       "recipient_address",
       "signature",
-      "pickup_point"
+      "pickup_point",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -78,7 +80,8 @@
       "recipient_name",
       "recipient_address",
       "signature",
-      "pickup_point"
+      "pickup_point",
+      "opening_hours"
     ],
     "discarded": [],
     "unavailable": [

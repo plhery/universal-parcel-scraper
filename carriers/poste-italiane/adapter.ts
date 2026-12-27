@@ -12,6 +12,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, EgressPacer, egressesOf, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf, type Egress } from '../../core/transport/index.js';
 import { countryTimeZone } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
+import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { budgetWhenOutOfTime, type TrawlClient } from '../../core/transport/trawl.js';
@@ -151,6 +152,42 @@ function pointOf(movement: Record<string, unknown>): { town: string; lines: stri
   const place = /^[A-Z]{2}$/.test(province) ? `${town} (${province})` : town;
   const kind = /^Ufficio Postale\s/iu.test(text) && !/^Ufficio Postale\s/iu.test(office) ? 'Ufficio Postale ' : '';
   return { town: `${place}, ${postcode}, IT`, lines: [`${kind}${office}`, street, `${postcode} ${place}`].join('\n') };
+}
+
+const WEEKDAYS = ['Lunedi', 'Martedi', 'Mercoledi', 'Giovedi', 'Venerdi', 'Sabato', 'Domenica'];
+
+/** A day's openings as a scan writes them ("08:30-13:00/16:30-20:00", "CHIUSO"), null when they can't be read. */
+function openings(value: unknown): DayHours | null {
+  const text = clean(value, 80).toUpperCase();
+  if (text === 'CHIUSO') return [];
+  return dayHours(text.split('/').map(range => {
+    const [, from, until] = /^\s*([\d:]+)\s*-\s*([\d:]+)\s*$/.exec(range) ?? [];
+    return [from, until] as const;
+  }));
+}
+
+/** The week in one line, "LUN-VEN: 08:20 - 13:35;SAB: 08:20 - 12:35": a day it leaves out, such as Sunday, is not told. */
+function weekLine(value: unknown): (DayHours | null)[] {
+  const week: (DayHours | null)[] = WEEKDAYS.map(() => null);
+  for (const part of clean(value, 300).toUpperCase().split(';')) {
+    const [, first = '', last = first, hours] = /^\s*([A-Z]{3})(?:\s*-\s*([A-Z]{3}))?\s*:(.+)$/.exec(part) ?? [];
+    const [from, until] = [first, last].map(day => WEEKDAYS.findIndex(weekday => weekday.slice(0, 3).toUpperCase() === day)) as [number, number];
+    if (from >= 0) for (let day = from; day <= until; day += 1) week[day] = openings(hours);
+  }
+  return week;
+}
+
+/**
+ * When the point that holds the parcel is open: a day in each field, or the week in one line. The hours are those of
+ * `denominazioneUfficio`, so they count when `luogo` names that same point. A place without hours is closed every day.
+ */
+function hoursOf(movement: Record<string, unknown>): PickupHours | null {
+  const office = clean(movement.denominazioneUfficio, 80).toUpperCase();
+  const place = clean(movement.luogo, 240).toUpperCase();
+  if (!office || ![office, `UFFICIO POSTALE ${office}`].some(name => place === name || place.startsWith(`${name} `))) return null;
+  const days = WEEKDAYS.map(weekday => openings(movement[`orario${weekday}`]));
+  const week = days.some(Boolean) ? days : weekLine(movement.orarioUfficio);
+  return week.some(day => day?.length) ? pickupHours({ time_zone: 'Europe/Rome', read_at: new Date().toISOString(), week }) : null;
 }
 
 /**
@@ -293,7 +330,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   }
   const parsed: Array<{
     event: CarrierEvent; classified: ClassifiedStatus | undefined; returnTrip: boolean | undefined; timestamp: number; index: number;
-    country: string | null; point: string;
+    country: string | null; point: string; hours: PickupHours | null;
   }> = [];
   const seen = new Set<string>();
   // Mail from abroad was accepted by its sending post: Poste's intake is its receipt from that post, on the way.
@@ -338,6 +375,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
       index,
       country,
       point: point?.lines ?? '',
+      hours: point && classified?.stage === 'ready_for_pickup' ? hoursOf(rawEvent) : null,
     });
   });
   // Movements come oldest first, so of two sharing an instant the later one is newer.
@@ -454,6 +492,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     ...facts,
     ...(latest.classified!.stage === 'delivered' ? signerOf(payload) : {}),
     ...(heldAt ? { pickup_point: heldAt } : pickupPoint(latest)),
+    ...(latest.hours ? { pickup_hours: latest.hours } : {}),
     events,
   };
 }
