@@ -2,7 +2,8 @@ import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isYundaDomesticWaybill } from '../../core/detection/yunda.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, PickupHours } from '../../core/result/index.js';
+import { dayHours } from '../../core/result/pickupHours.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -53,12 +54,20 @@ const ENDS_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'accepted',
 const WAITING_AT = /已暂存至\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
 // The same with its hours, then its address in brackets: "您的快件已暂存至<station>(08点00-19点00)(<address>)，请及时领取签收".
 const WAITING_WITHIN = /已暂存至\s*([^，,。；;：:()（）]{2,80})(?:[(（][^()（）]*\d点[^()（）]*[)）])?[(（]([^()（）]{2,160})[)）]\s*[，,]\s*请/u;
+const WAITING_HOURS = /^[^，,。；;：:()（）]*已暂存至[^，,。；;：:()（）]{2,80}[(（]\s*(\d{1,2})点(\d{2})\s*-\s*(\d{1,2})点(\d{2})\s*[)）]/u;
 // Where it was collected, in its delivery's, with its hours or not: "收件人凭取件码在【<station>(<address>)】领取".
 const COLLECTED_AT = /在【([^【】()（）]{2,80})(?:[(（][^()（）]*\d点[^()（）]*[)）])?[(（]([^【】]{2,160})[)）]】领取/u;
 
 // A station's own notice in place of its address: "快件已暂存至<address>如有疑问请联系<phone>", or how the parcel was signed for:
 // "已签收签收人凭取货码签收".
 const NOTICE = /^快件已暂存至\s*|\s*如有疑问.*$|^已签收.*$/gu;
+
+/** When the station holding a parcel is open, the same every day, as the scan told it. */
+function stationHours(sentence: string, readAt: string | undefined): PickupHours | undefined {
+  const match = WAITING_HOURS.exec(sentence);
+  const day = match && dayHours([[`${match[1]}:${match[2]}`, `${match[3]}:${match[4]}`]]);
+  return day && readAt ? { time_zone: ZONE, read_at: readAt, week: Array.from({ length: 7 }, () => day) } : undefined;
+}
 
 /** The station or locker a scan's sentence names, then its address on the next line when it is not the name again. */
 function pickupPoint(sentence: string, ...layouts: RegExp[]): string {
@@ -108,6 +117,7 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
   const events: CarrierEvent[] = [];
   let returning = false;
   let signer = '', point = '', code = '';
+  let hours: PickupHours | undefined;
   let courier: Pick<CarrierResult, 'courier_name' | 'courier_phone'> = {};
   for (const raw of history.gn) {
     if (!isRecord(raw) || returnedTrackingNumber(raw.mailNo) !== number) {
@@ -140,6 +150,7 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     // gives while the parcel waits.
     const sentence = detail.replace(PICKUP_CODE, '').trim();
     code = stage === 'ready_for_pickup' && !returning ? [...detail.matchAll(PICKUP_CODE)][0]?.[1] ?? '' : '';
+    hours = stage === 'ready_for_pickup' && !returning ? stationHours(sentence, time ?? undefined) : undefined;
     // On the way back the point holds the parcel for its sender, and one that moves on is not collected there.
     if (returning || ENDS_ROUND.has(stage ?? '')) point = '';
     else if (stage === 'ready_for_pickup') point = pickupPoint(sentence, WAITING_AT, WAITING_WITHIN);
@@ -176,5 +187,6 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     ...(signer && latest.stage === 'delivered' ? { signed_by: signer } : {}),
     ...(code && latest.stage === 'ready_for_pickup' ? { pickup_code: code } : {}), ...courier,
     ...(point && (latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') ? { pickup_point: point } : {}),
+    ...(hours && latest.stage === 'ready_for_pickup' ? { pickup_hours: hours } : {}),
     events: unique.slice(0, 100) };
 }

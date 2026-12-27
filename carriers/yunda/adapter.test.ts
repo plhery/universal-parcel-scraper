@@ -167,9 +167,12 @@ describe('Yunda domestic history', () => {
     expect(point()).toBe('示例花园1号店示例驿站');
     last().trackRecord = '【代收点】您的快件已暂存至示例小区服务站(08点00-19点00)(快件已暂存至示例小区示例店对面如有疑问请联系13000000000)，请及时领取签收，如有取件码问题';
     expect(point()).toBe('示例小区服务站\n示例小区示例店对面');
+    expect(normalizeCarrierResult(parseYunda(value, NUMBER)).pickup_hours).toEqual({ time_zone: 'Asia/Shanghai',
+      read_at: parseYunda(value, NUMBER).last_update, week: Array.from({ length: 7 }, () => [['08:00', '19:00']]) });
     expect(parseYunda(value, NUMBER)).not.toHaveProperty('pickup_code');
     last().trackRecord = '【代收点】您的快件已暂存至示例小区服务站(示例路1号)，请及时领取签收';
     expect(point()).toBe('示例小区服务站\n示例路1号');
+    expect(parseYunda(value, NUMBER)).not.toHaveProperty('pickup_hours');
     last().trackRecord = '【代收点】您的快件已暂存至示例花园1号柜，地址：示例路1号，请及时领取签收';
     // The courier takes it out again: it waits nowhere, and a delivery to the door names no point.
     rows(value).push({ ...last(), scanTm: '2026-01-04 09:00:00', status: '派送中', trackRecord: '【代收点】快递员取出，提货点：示例花园1号柜(示例花园1号柜)' });
