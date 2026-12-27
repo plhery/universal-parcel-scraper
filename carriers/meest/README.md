@@ -57,16 +57,20 @@ details. The adapter sends the same request, in English, once the history is rea
 bounded, so the history stands when it fails, and recognition leaves it out. It gives the weight, the
 sending company, the service, the town the parcel goes to, or the whole address when a courier
 brings it, the estimated day, Meest's own number for a parcel asked by its sender's, and the branch
-a waiting parcel's scans don't name. An estimate in a form other than a plain date is named in
+a waiting parcel's scans don't name. Where the scans tell neither, it also gives that branch's
+opening hours and its last day, which the page counts from today. An estimate in a form other than a plain date is named in
 `unread_estimates`. The recipient's name stands in that reply, but the page never shows it, so it is not
-read; their masked telephone number, the branch's opening hours and what is left to pay have no field.
+read; their masked telephone number and what is left to pay have no field.
 
 Rows carry their wording in Ukrainian, English and Russian. The adapter reads the English,
 then the Ukrainian, and the English city and country as the place. A row's detail message follows its
 wording in brackets, unless it holds an e-mail address. The one of a parcel ready for pickup is the branch
 that holds it, its pickup point, kept once it is collected, and ends with the last day the
 branch keeps it ("Keeping till 05.12"), its `pickup_deadline`; that day has no year and is the first one
-from the row's own day on. A reminder of the wait names no branch, so the row before it tells both. A final-mile carrier's shop comes with its opening hours, which stay in the scan's words. Status notes are not read. The page hides delivery attempts of code 1628 and the
+from the row's own day on. A reminder of the wait names no branch, so the row before it tells both. A final-mile carrier's shop comes with its
+opening hours there, and Meest's own branch with them in the row's note (`Status_Info`), of which nothing else is read; a week with
+any part that can't be read gives none. The message of a parcel at customs, such as how long its papers take, or beside a problem is its `waiting_reason` too, but not that of a
+branch it reaches on its way back. The page hides delivery attempts of code 1628 and the
 Chinese consolidator's own registration; the adapter drops them too, and keeps once a scan two
 feeds report. Codes come from Meest Post's client API documentation and the tracker. An American
 sender's dispatch to Meest ("Shipped from New Jersey, USA") comes without a code among Meest's coded

@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
@@ -5,13 +6,16 @@ import { isPolonezReference } from '../../core/detection/polonez.js';
 import { IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectBy } from '../../core/result/pickup.js';
+import { pointTimeZone } from '../../core/result/pickupHours.js';
 import { unreadEstimates } from '../../core/result/unread.js';
+import { waitingReason } from '../../core/result/waitingReason.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
 import { isRecord } from '../../core/types.js';
+import { meestHours } from './hours.js';
 import { CODE, codelessStage, meestStage, RETURN_START } from './status.js';
 
 export const PROVIDER = 'Meest';
@@ -45,6 +49,10 @@ const SHARED_ID = /^0x0[0-5]0{30}$/;
 // The page's label for a sender who is a private person.
 const PRIVATE_SENDER = 'Приватна особа';
 const MAX_WEIGHT_KG = 1000;
+// Meest's own branches stand in Ukraine.
+const BRANCH_ZONE = 'Europe/Kyiv';
+/** The days a branch may still keep a parcel, by the details. */
+const MAX_STORAGE_DAYS = 90;
 
 /**
  * Meest's tracker looks up its own numbers, the numbers other posts and the
@@ -105,6 +113,8 @@ interface Row {
   readonly detail: string;
   /** The shop or locker of a final-mile carrier the detail describes: its name, then its address. */
   readonly shop?: string;
+  /** The opening hours of the shop or branch, as the row writes them, and the zone of its clock. */
+  readonly hours?: { readonly text: string; readonly zone: string | null };
   /** The page of the carrier that takes the parcel on, which the detail links with its number there. */
   readonly partner?: { readonly carrier: string; readonly number: string };
   readonly location: string;
@@ -135,12 +145,23 @@ function detailOf(item: XmlNode): string {
  * The shop a final-mile carrier leaves a parcel at, which the detail gives in lines: "00000, TOWN, STREET", the shop's
  * name, then "Open hours:" and its week.
  */
-function shopOf(item: XmlNode): string | undefined {
+function shopOf(item: XmlNode): { point: string; hours?: Row['hours'] } | undefined {
   const lines = markup(item, 'DetailMessages_EN').split(/<br\s*\/?>/i).map(line => textFromHtml(line, 200)).filter(Boolean);
-  const [address, name, hours] = lines;
+  const [address, name, hours, week] = lines;
   if (!address || !name || !/^open(?:ing)? hours\b/i.test(hours ?? '')) return undefined;
   const parts = /^([0-9][0-9 -]{2,8}[0-9]),\s*([^,]+),\s*(.+)$/.exec(address);
-  return [name, ...(parts ? [parts[3]!, `${parts[1]} ${parts[2]}`] : [address])].join('\n');
+  const country = countryCode(field(item, 'CountryDel')) ?? countryCode(field(item, 'Country_EN'));
+  return { point: [name, ...(parts ? [parts[3]!, `${parts[1]} ${parts[2]}`] : [address])].join('\n'),
+    ...(week && lines.length === 4 ? { hours: { text: week, zone: pointTimeZone(country, parts?.[1]) } } : {}) };
+}
+
+/** The hours of Meest's own branch, which the row's note ends with: "Адреса: 00000, УКРАЇНА, …; Графік роботи: Пн-Нд 08:00-22:00." */
+function branchHours(item: XmlNode): Row['hours'] {
+  const notes = children(item, 'Status_Info');
+  if (notes.length !== 1 || notes[0]!.children.length) return undefined;
+  const note = textFromHtml(markup(item, 'Status_Info'), 1000);
+  const text = /;\s*Графік роботи:\s*([^;]+)$/u.exec(note)?.[1];
+  return text && /,\s*УКРАЇНА\s*,/u.test(note) ? { text, zone: BRANCH_ZONE } : undefined;
 }
 
 /** The carrier a detail hands the parcel to by a link to its tracking page: "Number 00000000000000 Tracking". */
@@ -176,6 +197,7 @@ function rowOf(item: XmlNode, index: number): Row {
   const country = english(clean(field(item, 'Country_EN'), 80)) || clean(field(item, 'Country'), 80);
   const detail = detailOf(item);
   const shop = detail ? shopOf(item) : undefined;
+  const hours = shop ? shop.hours : branchHours(item);
   const partner = linkedPartner(item);
   return {
     index,
@@ -183,7 +205,8 @@ function rowOf(item: XmlNode, index: number): Row {
     code,
     description,
     detail,
-    ...(shop ? { shop } : {}),
+    ...(shop ? { shop: shop.point } : {}),
+    ...(hours ? { hours } : {}),
     ...(partner ? { partner } : {}),
     location: [city, country].filter(Boolean).join(', '),
     own: ['ShipmentNumber', 'ShipmentNumberSender', 'Barcode'].map(name => returnedTrackingNumber(field(item, name))),
@@ -251,9 +274,9 @@ function destinationOf(rows: readonly Row[]): string | undefined {
  * know, or one whose history it no longer keeps. Each row carries the
  * parcel's numbers, its clock, place, code, wording and detail in Ukrainian, English
  * and Russian; the detail of a parcel ready for pickup is the branch that holds
- * it and the last day it does. The destination country and final-mile partner a partner feed names are read too.
+ * it and the last day it does, and its note the branch's hours. The destination country and final-mile partner a partner feed names are read too.
  */
-export function parseMeest(xml: string, raw: string): CarrierResult {
+export function parseMeest(xml: string, raw: string, readAt = new Date()): CarrierResult {
   const number = normalizeMeestNumber(raw);
   const root = xmlDocument(xml, MEEST_MAX_BYTES);
   if (!root || root.name !== 'return') throw new SchemaError(PROVIDER, 'Meest returned an unexpected tracking reply');
@@ -300,6 +323,7 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
   const waiting = shown.slice(stage === 'delivered' ? 1 : 0).find(row => row.detail || row.code !== REMINDER);
   const waited = waiting && events[shown.indexOf(waiting)]!.stage === 'ready_for_pickup' ? waiting : undefined;
   const branch = waited && branchOf(waited);
+  const hours = stage === 'ready_for_pickup' && branch?.point && waited?.hours ? meestHours(waited.hours.text, waited.hours.zone, readAt) : null;
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -310,7 +334,10 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
     ...(branch?.point ? { pickup_point: branch.point } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
     ...collectBy(stage, branch?.until),
+    // The row's own stage: on the way back each is a problem, and a branch's row tells the branch.
+    ...waitingReason(meestStage(shown[0]!.code), shown[0]!.partner ? '' : shown[0]!.detail),
     ...partnerOf(shown, number),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
@@ -335,13 +362,21 @@ function estimatedDay(value: string): string | undefined {
   return calendarDay(Number(year ?? yearLast), Number(month ?? monthSecond), Number(day ?? dayFirst)) || undefined;
 }
 
+const IN_UKRAINE = /^(?:ukraine|україна)$/iu;
+/** Whether two names can be of one branch: they are of two when each gives a number and the numbers differ. */
+function sameBranch(left: string, right: string): boolean {
+  const [one, other] = [left, right].map(name => /№\s*(\d+)/u.exec(name)?.[1]);
+  return !one || !other || one === other;
+}
+
 /**
  * The shipment's details, the page's second reply (`tracking_info_n`): the weight, the sending company, the service, the
  * town the parcel goes to and, for a courier's delivery, its address, the estimate, Meest's own number for a parcel
- * asked by its sender's, and the branch a waiting parcel's scan does not name. The recipient's name stands in the
+ * asked by its sender's, and the branch a waiting parcel's scan does not name, its hours and the days it still keeps
+ * the parcel. The recipient's name stands in the
  * reply but not on the page and is left out, as is their telephone number.
  */
-export function withMeestDetails(result: CarrierResult, reply: unknown, raw: string): CarrierResult {
+export function withMeestDetails(result: CarrierResult, reply: unknown, raw: string, readAt = new Date()): CarrierResult {
   const number = normalizeMeestNumber(raw);
   if (!isRecord(reply)) return result;
   const numbers = [reply.parcel, reply.barcode].map(value => returnedTrackingNumber(cleanScalar(value, 64)));
@@ -360,6 +395,13 @@ export function withMeestDetails(result: CarrierResult, reply: unknown, raw: str
   const estimate = over ? undefined : estimatedDay(textFromHtml(reply.pdd, 32));
   const branch = result.current_stage === 'ready_for_pickup' && !result.pickup_point && !courier
     ? [textFromHtml(reply.b_first, 120), textFromHtml(reply.b_second, 200)].filter(Boolean).join('\n') || address : '';
+  // What the page shows of a branch's hours and of its last day, counted from today: both are the branch's the reply names.
+  const point = result.pickup_point || branch;
+  const theirs = result.current_stage === 'ready_for_pickup' && !courier && point && IN_UKRAINE.test(textFromHtml(reply.r_country, 40))
+    && sameBranch(point, textFromHtml(reply.b_first, 120));
+  const hours = theirs && !result.pickup_hours ? meestHours(textFromHtml(reply.branch_work_time, 300), BRANCH_ZONE, readAt) : null;
+  const left = theirs && !result.pickup_deadline && Number.isInteger(reply.storage) ? reply.storage as number : 0;
+  const until = left > 0 && left <= MAX_STORAGE_DAYS ? DateTime.fromJSDate(readAt, { zone: BRANCH_ZONE }).plus({ days: left }).toISODate() : null;
   return {
     ...result,
     ...(weight ? { weight_kg: weight } : {}),
@@ -369,5 +411,7 @@ export function withMeestDetails(result: CarrierResult, reply: unknown, raw: str
     ...(own && own !== number ? { canonical_tracking_number: own } : {}),
     ...(estimate ? { expected_delivery: estimate } : over ? {} : unreadEstimates({ pdd: reply.pdd })),
     ...(branch ? { pickup_point: branch } : {}),
+    ...(hours ? { pickup_hours: hours } : {}),
+    ...(until ? { pickup_deadline: until } : {}),
   };
 }

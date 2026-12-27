@@ -301,7 +301,7 @@ describe('Meest HTTP adapter', () => {
     expect(local).not.toHaveProperty('delivery_carrier');
   });
 
-  it("gives a final-mile shop's name and address as the pickup point, without its opening hours", () => {
+  it("gives a final-mile shop's name and address as the pickup point, without its opening hours in either", () => {
     const reply = xml('domestic');
     const last = reply.lastIndexOf('<items>');
     const waiting = reply.slice(0, last) + reply.slice(reply.indexOf('</items>', last) + '</items>'.length);
@@ -310,6 +310,90 @@ describe('Meest HTTP adapter', () => {
     expect(result.pickup_point).toBe('SYNTHETIC SHOP\n1 RUE INVENTEE\n00000 SYNTHETIC TOWN');
     expect(result.last_status_text).toBe('Shipment ready for pickup (00000, SYNTHETIC TOWN, 1 RUE INVENTEE SYNTHETIC SHOP Open hours: L/Ma/Me/J/V/S 8-20,D 9-12)');
     expect(shop('Synthetic place&lt;br&gt;SYNTHETIC SHOP&lt;br&gt;Open hours:&lt;br&gt;L 8-20').pickup_point).toBe('SYNTHETIC SHOP\nSynthetic place');
+  });
+
+  describe('opening hours', () => {
+    const readAt = new Date('2026-03-18T10:00:00Z');
+    const reply = xml('domestic');
+    const last = reply.lastIndexOf('<items>');
+    const waiting = reply.slice(0, last) + reply.slice(reply.indexOf('</items>', last) + '</items>'.length);
+    const noted = (note: string, from = waiting) => from.replace('>Підрозділ: синтетичний<', `>${note}<`);
+    const branch = (hours: string) => `Підрозділ: Умовний; Тип підрозділу: Міні-відділення; Адреса: 00000, УКРАЇНА, УМОВНА, Умовне, Умовна, 1; Уточнення адреси: на касі; Графік роботи: ${hours}`;
+
+    it("reads those of Meest's own branch from the note of the scan that names it", () => {
+      const at0730 = [['07:30', '19:00']], at0900 = [['09:00', '15:00']];
+      expect(parseMeest(noted(branch('Пн-Пт 07:30-19:00, Сб 09:00-15:00, Нд --:-----:--.')), DOMESTIC, readAt).pickup_hours).toEqual({ time_zone: 'Europe/Kyiv',
+        read_at: '2026-03-18T10:00:00Z', week: [at0730, at0730, at0730, at0730, at0730, at0900, []] });
+      // A week that can't be read whole, one always closed, another country's and one of a parcel already collected tell nothing.
+      for (const hours of ['Пн-Нд --:-----:--', 'Пн-Нд --:---19:00', 'Пн-Пт 07:30-19:00, за дзвінком', 'Пн-Пт 07:30-19:00, Пт 09:00-15:00', 'Пт-Пн 07:30-19:00', '']) {
+        const result = parseMeest(noted(branch(hours)), DOMESTIC, readAt);
+        expect(result, hours).not.toHaveProperty('pickup_hours');
+        expect(result.pickup_point, hours).toBe('Branch No. 0 Zhytomyr, Synthetic street 1');
+      }
+      expect(parseMeest(noted(branch('Пн-Нд 07:30-19:00').replace('УКРАЇНА', 'ПОЛЬЩА')), DOMESTIC, readAt)).not.toHaveProperty('pickup_hours');
+      expect(parseMeest(noted(branch('Пн-Нд 07:30-19:00'), reply), DOMESTIC, readAt)).not.toHaveProperty('pickup_hours');
+      // A note in another form, with markup inside or given twice, leaves the history as it is.
+      for (const note of [`${branch('Пн-Нд 07:30-19:00')}<b/>`, `${branch('Пн-Нд 07:30-19:00')}</Status_Info><Status_Info>`]) {
+        const result = parseMeest(noted(note), DOMESTIC, readAt);
+        expect(result.events).toEqual(parseMeest(waiting, DOMESTIC, readAt).events);
+        expect(result).not.toHaveProperty('pickup_hours');
+      }
+    });
+
+    it("reads those of a final-mile carrier's shop in either form, on the clock of the parcel's country", () => {
+      const shop = (hours: string, country = 'FR') => parseMeest(waiting.replace('Branch No. 0 Zhytomyr, Synthetic street 1',
+        `00000, SYNTHETIC TOWN, 1 RUE INVENTEE &lt;br&gt;SYNTHETIC SHOP&lt;br&gt;Open hours:&lt;br&gt;${hours}`).replaceAll('<CountryDel>UA<', `<CountryDel>${country}<`), DOMESTIC, readAt).pickup_hours;
+      const day = [['08:00', '19:00']];
+      expect(shop('L/Ma/Me/J/V/S 8-19,D 9-12')).toEqual({ time_zone: 'Europe/Paris', read_at: '2026-03-18T10:00:00Z', week: [day, day, day, day, day, day, [['09:00', '12:00']]] });
+      expect(shop("MON='08:00-19:00', TUE='08:00-19:00', WED='08:00-19:00', SAT='09:00-12:00'")!.week).toEqual([day, day, day, null, null, [['09:00', '12:00']], null]);
+      // A country on several clocks gives no zone.
+      expect(shop('L 8-19', 'US')).toBeUndefined();
+      expect(shop('L 8-12 14-19')).toBeUndefined();
+      expect(shop('L 8-19&lt;br&gt;Fermé le 1er mai')).toBeUndefined();
+    });
+
+    it('takes them, and the days the branch still keeps the parcel, from the details of the same branch where the scans tell neither', () => {
+      const here: CarrierResult = { status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: 'Department №0 Zhytomyr, Synthetic street 1', events: [] };
+      const add = (changes: Record<string, unknown>, result = here) => withMeestDetails(result, details({ b_first: 'Відділення №0', branch_work_time: 'Пн-Нд 07:30-19:00', ...changes }), DOMESTIC, readAt);
+      expect(add({ storage: 4 })).toMatchObject({ pickup_deadline: '2026-03-22', pickup_hours: { time_zone: 'Europe/Kyiv', week: Array(7).fill([['07:30', '19:00']]) } });
+      // Counted on Ukraine's calendar, where the next day has begun.
+      expect(withMeestDetails(here, details({ storage: 1 }), DOMESTIC, new Date('2026-03-18T23:30:00Z')).pickup_deadline).toBe('2026-03-20');
+      expect(add({ storage: 4 }, { ...here, pickup_deadline: '2026-03-24' }).pickup_deadline).toBe('2026-03-24');
+      // Another branch's, a courier's, another country's and a parcel's on its way are not the point's.
+      for (const [changes, result] of [[{ b_first: 'Відділення №7' }], [{ service_id: 1 }], [{ r_country: 'POLAND' }], [{}, { ...here, current_stage: 'in_transit' }]] as const) {
+        const other = add({ storage: 4, ...changes }, result);
+        expect(other).not.toHaveProperty('pickup_hours');
+        expect(other).not.toHaveProperty('pickup_deadline');
+      }
+      for (const odd of [null, [], 0, -1, 4.5, '4', 400]) {
+        const result = add({ storage: odd, branch_work_time: typeof odd === 'string' ? '' : odd });
+        expect(result.pickup_point).toBe(here.pickup_point);
+        expect(result).not.toHaveProperty('pickup_deadline');
+        expect(result).not.toHaveProperty('pickup_hours');
+      }
+    });
+  });
+
+  it('says how long customs papers take while they are under way, in the words beside the scan', () => {
+    const reply = xml('domestic');
+    const end = reply.indexOf('</items>', reply.indexOf('<StatusCode>2225</StatusCode>')) + '</items>'.length;
+    const atCustoms = reply.slice(0, end) + '</result_table>' + reply.slice(reply.indexOf('</result_table>') + '</result_table>'.length);
+    expect(parseMeest(atCustoms, DOMESTIC)).toMatchObject({ current_stage: 'customs', waiting_reason: 'Synthetic preparation note' });
+    expect(viewerText(parseMeest(atCustoms, DOMESTIC))).not.toContain('waiting_reason":"');
+    expect(parseMeest(reply, DOMESTIC)).not.toHaveProperty('waiting_reason');
+  });
+
+  it("gives no reason from a branch the parcel reaches on its way back, nor from a partner's link", () => {
+    const reply = xml('domestic');
+    const last = reply.lastIndexOf('<items>');
+    const back = (reply.slice(0, last) + reply.slice(reply.indexOf('</items>', last) + '</items>'.length)).replace('<StatusCode>1315<', '<StatusCode>1521<');
+    expect(parseMeest(back, DOMESTIC)).toMatchObject({ current_stage: 'exception', last_status_text: 'Shipment ready for pickup (Branch No. 0 Zhytomyr, Synthetic street 1)' });
+    expect(parseMeest(back, DOMESTIC)).not.toHaveProperty('waiting_reason');
+    const held = (detail: string) => parseMeest(back.replace('<StatusCode>1214<', '<StatusCode>1521<').replace('Branch No. 0 Zhytomyr, Synthetic street 1', detail), DOMESTIC);
+    expect(held('Synthetic reason')).toMatchObject({ current_stage: 'exception', waiting_reason: 'Synthetic reason' });
+    const linked = held('Number &lt;a href="https://www.dhl.de/en/privatkunden/pakete-empfangen/verfolgen.html?piececode=00340434000000000000"&gt;00340434000000000000&lt;/a&gt; Tracking');
+    expect(linked).toMatchObject({ current_stage: 'exception', delivery_tracking_number: '00340434000000000000' });
+    expect(linked).not.toHaveProperty('waiting_reason');
   });
 
   it('keeps a number Meest notes only as a partner reference, and scans it hides, apart from a parcel', () => {

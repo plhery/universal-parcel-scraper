@@ -51,7 +51,8 @@
     "recipient_address",
     "eta",
     "canonical_tracking_number",
-    "receiver_address"
+    "receiver_address",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://t.meest-group.com/n/{trackingNumber}",
@@ -103,13 +104,13 @@
       "service_name",
       "sender_name",
       "recipient_address",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "opening_hours"
     ],
     "discarded": [
       "parcel_count",
       "contact_details",
       "postcodes",
-      "office_opening_hours",
       "payment_details"
     ],
     "unavailable": [

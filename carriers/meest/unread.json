@@ -5,6 +5,7 @@
   "apiversion": "The version of the service that answers.",
   "b_first": "The branch's name, read only while the parcel waits there.",
   "b_second": "The branch's address, read only while the parcel waits there.",
+  "b_addit": "Where in a shop the branch stands, which the page does not show.",
   "branch_id": "Meest's internal key of the branch.",
   "check_phone": "A number without a key to it.",
   "errors.name": "The sentence beside the reply's error code, which is read.",
@@ -20,6 +21,6 @@
   "result_table.items.City": "The scan's town in Ukrainian, read only where its English name is missing.",
   "result_table.items.Country": "The scan's country in Ukrainian, read only where its English name is missing.",
   "result_table.items.DetailPlacesAction": "Which of the shipment's pieces the scan is about. No result field takes it.",
-  "result_table.items.Status_Info": "A text beside the scan, empty in the replies of the tracker seen: a test's reply fills it.",
+  "result_table.items.Status_Info": "A note on the branch, of which its opening hours are read: its address repeats the scan's.",
   "result_table.items.*_RU": "The scan's place in Russian; its English or Ukrainian name is read."
 }
