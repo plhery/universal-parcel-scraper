@@ -11,9 +11,11 @@ describe('Muser live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'muser', source: 'muser' });
     expect(answer.attempts[0]).toMatchObject({ source: 'muser', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan keeps its wall clock, which the tracker dates by its place.
-    expect(answer.result.events.every((event) => event.description
-      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
+    // Muser's own steps are instants on China's clock; the delivering network's scans keep their wall clock, which the tracker dates by its place.
+    for (const event of answer.result.events) {
+      expect(event.description).toBeTruthy();
+      expect(event.local_time ?? event.time).toMatch(event.local_time ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/ : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/);
+    }
   }, 45_000);
 
   it.skipIf(!process.env.MUSER_UNKNOWN_NUMBER)('reads an unknown number as not found', async () => {
