@@ -116804,6 +116804,14 @@
     ]
   },
   {
+    "input": "EM9999999999980FE99999999A0N",
+    "carrier": "speedpak",
+    "confidence": "high",
+    "candidates": [
+      "speedpak"
+    ]
+  },
+  {
     "input": "EM9999999999999980CA",
     "carrier": "unknown",
     "confidence": "low",

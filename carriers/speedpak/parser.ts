@@ -46,8 +46,8 @@ function destinationTown(shipment: Record<string, unknown>): string {
 
 export function normalizeSpeedpakNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
-  if (!/^E[ESX]\d{13}[A-Z0-9]{13}$/.test(number)) {
-    throw new InvalidInputError(PROVIDER, 'SpeedPAK requires an EE, ES or EX tracking number with thirteen digits and thirteen letters or digits');
+  if (!/^E[EMSX]\d{13}[A-Z0-9]{13}$/.test(number)) {
+    throw new InvalidInputError(PROVIDER, 'SpeedPAK requires an EE, EM, ES or EX tracking number with thirteen digits and thirteen letters or digits');
   }
   return number;
 }

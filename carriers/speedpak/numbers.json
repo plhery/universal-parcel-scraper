@@ -282,6 +282,18 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. SpeedPAK's own tracker answers it with 14 scans to its delivery in US."
+    },
+    {
+      "number": "EM9999999999980FE99999999A0N",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape SpeedPAK's tracker answers: EM, thirteen digits, two letters for the last-mile carrier, eight digits, a letter, a digit and N. Its serial sits far beyond the range in use."
     }
   ]
 }

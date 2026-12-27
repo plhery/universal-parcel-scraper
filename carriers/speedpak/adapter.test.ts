@@ -333,8 +333,11 @@ describe('SpeedPAK response projection', () => {
     ]);
     expect(result.events?.[7]).toMatchObject({ description: 'Delivery carrier: DHL', original_description: 'LM Carrier: [DHL]' });
     expect(normalizeSpeedpakNumber(number.toLowerCase())).toBe(number);
-    expect(() => normalizeSpeedpakNumber(`EM${number.slice(2)}`)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
-    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'speedpak', confidence: 'high' });
+    // eBay Japan names EE, EM and EX; the other letters after E open no SpeedPAK number.
+    const japanese = `EM${number.slice(2)}`;
+    expect(normalizeSpeedpakNumber(japanese)).toBe(japanese);
+    expect(() => normalizeSpeedpakNumber(`EK${number.slice(2)}`)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    for (const own of [number, japanese]) expect(detectCarrierMatch(own)).toMatchObject({ carrier: 'speedpak', confidence: 'high' });
   });
 
   it('rejects malformed scans and bounds history', () => {

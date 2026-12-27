@@ -1469,7 +1469,7 @@ describe('the detection engine', () => {
   });
 
   it('takes no run mixing letter cases out of a link for a number, as a shop\'s click-tracking token holds', () => {
-    // Synthetic: SpeedPAK's shape, E, then E, S or X, 13 digits and 13 letters or digits, its letters' case mixed.
+    // Synthetic: SpeedPAK's shape, E, then E, M, S or X, 13 digits and 13 letters or digits, its letters' case mixed.
     const run = 'Es1012345678901Ab1234567890c';
     const number = run.toUpperCase();
     expect(detectCarrierMatch(run)).toMatchObject({ carrier: 'speedpak', confidence: 'high' });
