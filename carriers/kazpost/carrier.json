@@ -40,7 +40,8 @@
     "destination_country",
     "sender_name",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "opening_hours"
   ],
   "portal": {
     "url": "https://post.kz/services/postal/{trackingNumber}",
@@ -72,7 +73,8 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "sender_name"
+      "sender_name",
+      "opening_hours"
     ],
     "discarded": [
       "sender_address",

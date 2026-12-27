@@ -44,6 +44,10 @@ Tracks Kazpost items through the tracking API its page on post.kz reads.
   United States the delivery office's scans (the parcel's arrival there, the round, a failed attempt, the wait
   for collection and the delivery) are on the clock of the state the receiver's ZIP code gives.
 - The office a ready scan waits at is the pickup point, and stays so for an item collected there.
+- While the item waits there, one more request asks the [office finder of post.kz](https://post.kz/departments) for the
+  offices of that name, and the office's schedule gives the `pickup_hours` ([offices.ts](offices.ts)). Villages share
+  names, so the office's postcode has to be the scan's, or its house number when the scan has no postcode. An
+  office described as closed (`status_desc`) and a schedule that can't be read as a whole give no hours.
 
 ## Limitations
 

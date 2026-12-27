@@ -9,6 +9,7 @@ import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, KAZPOST_TRACKING_API, KazpostTracker, kazpostUrls } from './adapter.js';
+import { KAZPOST_OFFICES, kazpostWeek, officeOf } from './offices.js';
 import { kazpostJson, normalizeKazpostNumber, parseKazpost } from './parser.js';
 import { isHiddenKazpostCode, kazpostStage, kazpostUndone, kazpostWording, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -95,6 +96,70 @@ describe('Kazpost tracking adapter', () => {
     const moved = parseKazpost(summary, later(['DPAY', 'RDR']), PICKUP);
     expect(moved).toMatchObject({ status: 'delivered', last_status_text: 'Успешно вручено адресату' });
     expect(moved).not.toHaveProperty('pickup_point');
+  });
+
+  it('shows when the office an item waits at is open, from the office finder of post.kz', async () => {
+    const office = { name: 'Почтовое отделение  Образцово -4', index: '000011', house: '4', status: '1', schedule: 'пн-пт 09:00-18:00 обед 13:00-14:00 сб 09:00-14:00 вс - выходной' };
+    const others = [{ ...office, name: 'Супермаркет посылок при Почтовое отделение Образцово-4', schedule: 'Круглосуточно' }, { ...office, index: '000012' }, { ...office, status: '0' }];
+    const track = async (answer: (init?: RequestInit) => Response | Promise<Response>, name = 'pickup', number = PICKUP, budgetMs = 5_000) => {
+      const history = serve(name);
+      const asked: unknown[] = [];
+      const tracker = new KazpostTracker({ fetcher: async (input, init) => {
+        if (String(input) !== KAZPOST_OFFICES) return history(input, init);
+        asked.push(JSON.parse(String(init!.body)));
+        return answer(init);
+      } });
+      return { asked, result: await tracker.fetch(number, { budgetMs }), again: () => tracker.fetch(number, { budgetMs }) };
+    };
+    const { asked, result, again } = await track(() => Response.json([...others, office]));
+    const day = [['09:00', '13:00'], ['14:00', '18:00']];
+    const week = [day, day, day, day, day, [['09:00', '14:00']], []];
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: expect.stringContaining('Образцово-4\n'), pickup_hours: { time_zone: 'Asia/Almaty', week } });
+    expect((await again()).pickup_hours?.week).toEqual(week);
+    expect(asked).toEqual([{ address: 'Почтовое отделение Образцово-4' }]);
+    const history = { ...result, pickup_hours: undefined };
+    for (const answer of [() => Response.json(others), () => Response.json([office, office]), () => Response.json({ error: 'none' }), () => Response.json([{ ...office, schedule: null }]),
+      () => Response.json([{ ...office, status_desc: 'Временно закрыт' }]),
+      () => new Response(BLOCKED, { status: 403 }), () => reply(SHELL)]) {
+      expect((await track(answer)).result).toEqual(history);
+    }
+    // A finder that hangs costs the lookup neither its history nor its time.
+    expect((await track((init) => new Promise((_, reject) => { init!.signal!.addEventListener('abort', () => { reject(init!.signal!.reason as Error); }); }), 'pickup', PICKUP, 1_700)).result).toEqual(history);
+    for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
+      expect((await track(() => Response.json([office]), name, number)).asked).toEqual([]);
+    }
+    const recognized = vi.fn(serve('pickup'));
+    await carrier(recognized).recognize!(PICKUP, {});
+    expect(recognized).toHaveBeenCalledTimes(2);
+  });
+
+  it('tells offices of one name apart by their postcode, or by their house number', () => {
+    const village = (index: string, house: string) => ({ name: 'СОПС с.Образцово', index, house, schedule: '' });
+    const offices = [village('000021', '46'), village('000022', '2')];
+    expect(officeOf('СОПС с. Образцово\nСело Образцово, улица Почтовая, дом 9, 000022', offices)).toBe(offices[1]);
+    expect(officeOf('СОПС с.Образцово\nСело Образцово, улица Почтовая, сооружение 46/1', offices)).toBe(offices[0]);
+    expect(officeOf('СОПС с.Образцово\nг. Образцово, мкр. Почтовый, д. 2А', offices)).toBe(offices[1]);
+    for (const point of ['СОПС с.Образцово', 'СОПС с.Образцово\nСело Образцово', 'СОПС с.Образцово\nулица Почтовая, дом 9', 'СОПС с.Другое\nулица Почтовая, дом 2', 'СОПС с.Образцово\nдом 2, 000023']) {
+      expect(officeOf(point, offices), point).toBeNull();
+    }
+  });
+
+  it('reads a schedule only when all of it can be read', () => {
+    const [day, short, whole] = [[['09:00', '18:00']], [['09:00', '14:00']], [['00:00', '24:00']]];
+    const split = [['09:00', '13:00'], ['14:00', '18:00']];
+    const all = (hours: unknown) => Array.from({ length: 7 }, () => hours);
+    for (const [schedule, week] of [
+      ['пн-пт: 09:00 -18:00 без перерыва сб 09:00-14:00 без перерыва вс - выходной', [day, day, day, day, day, short, []]],
+      ['пн-пт: 09:00-18:00 перерыв 13:00-14:00; сб: 09:00-14:00; вс- выходной', [split, split, split, split, split, short, []]],
+      ['пн - пт 09:00-18:00 сб 09:00-14:00 (только выдача) вс выходной', [day, day, day, day, day, short, []]],
+      ['пн-пт: 09:00 до 18:00, сб, вс-выходной', [day, day, day, day, day, [], []]],
+      ['пн ср 09:00-18:00', [day, null, day, null, null, null, null]],
+      ['ежедневно 09:00-18:00 без обеда', all(day)], ['пн-вс 09:00-18:00', all(day)], ['Круглосуточно', all(whole)],
+    ] as const) expect(kazpostWeek(schedule), schedule).toEqual(week);
+    for (const schedule of ['', 'null', 'пн-в10:00-21:00', 'пн-пт 09:00-18:00 обед сб 09:00-14:00', 'пн-пт 09:00-18:00 (только прием)', 'пн-пт 18:00-09:00', 'пн-пт', 'пт-пн 09:00-18:00',
+      'пн-пт 09:00-18:00 пт 09:00-14:00', 'пн ср пт 09:00-16:00 вт чт 10:00-16:00 обед 13:00-14:00', 'пн-пт 09:00-18:00 обед 17:00-19:00', 'Круглосуточно сб выходной', 'с 09:00 каждый день']) {
+      expect(kazpostWeek(schedule), schedule).toBeNull();
+    }
   });
 
   it('names an office with its town, and with the region or the city of a village', () => {
