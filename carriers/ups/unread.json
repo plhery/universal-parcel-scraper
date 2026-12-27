@@ -12,7 +12,7 @@
   "trackDetails[].packageStatus": "The status in words. Read only when the reply has no scan; the newest scan tells it otherwise.",
   "trackDetails[].simplifiedText": "The status in fewer words. Read only when the reply has no scan.",
   "trackDetails[].requestedTrackingNumber": "The number asked for, which `trackingNumber` answers. Read for a delivery notice, whose parcel has another number.",
-  "trackDetails[].upsAccessPoint.dailyHoursOfOperations.*": "The shop's opening hours, for which a result has no field.",
+  "trackDetails[].upsAccessPoint.dailyHoursOfOperations.*": "The shop's opening hours, a text per weekday from Sunday on. No saved or public reply shows one, so how UPS writes a closed day or a shop open at night isn't known.",
   "trackDetails[].upsAccessPoint.geoL*": "The shop's coordinates. A result has a point for scans only.",
   "trackDetails[].upsAccessPoint.location.attentionName": "A contact at the shop, who can be a person. `companyName` names the shop.",
   "trackDetails[].upsAccessPoint.location.country": "The shop's country, which is the parcel's destination.",
