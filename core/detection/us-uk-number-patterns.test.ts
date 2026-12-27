@@ -177,7 +177,12 @@ describe('Royal Mail domestic references', () => {
       expect(() => normalizeRoyalMailNumber(raw)).toThrow();
     }
   });
-  it.each(['32-000 000 0000-000 ABC DEF', '000000A000BC0D00'])('keeps a complete reference through detection and submission: %s', raw => {
+  it('offers an 11-character reference by the opening Royal Mail prints, not every run of 11 hexadecimal characters', () => {
+    for (const raw of ['0610000A000', '3200000A000', '06000000000', '060000G0000']) {
+      expect(detectCarrierMatch(raw).candidates).not.toContain('royal-mail');
+    }
+  });
+  it.each(['32-000 000 0000-000 ABC DEF', '000000A000BC0D00', '0600000A000'])('keeps a complete reference through detection and submission: %s', raw => {
     const number = normalizeRoyalMailNumber(raw);
     expect(detectCarrierMatch(raw)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
     expect(detectCarrierMatch(raw).candidates).toContain('royal-mail');

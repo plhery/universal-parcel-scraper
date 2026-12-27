@@ -1659,10 +1659,13 @@ describe('Royal Mail lookup steps', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('accepts both 2D reference families but not 21 digits outside the 32 prefix', () => {
+  it('accepts the three lengths of 2D reference but not 21 digits outside the 32 prefix, nor 11 without a letter', () => {
     expect(royalMailTrackingUrl('4c-000 000 0000-0AB CDE F12')).toBe('https://www.royalmail.com/track-your-item#/tracking-results/4C00000000000ABCDEF12');
     expect(royalMailTrackingUrl('320000000000000000000')).toContain('/320000000000000000000');
     expect(royalMailTrackingUrl('0000ABCDEF000000')).toContain('/0000ABCDEF000000');
+    expect(royalMailTrackingUrl('08-000 00A 000')).toContain('/0800000A000');
+    expect(() => royalMailTrackingUrl('08000000000')).toThrow('domestic 2D reference');
+    expect(() => royalMailTrackingUrl('ABCDEFABCDE')).toThrow('domestic 2D reference');
     expect(() => royalMailTrackingUrl('120000000000000000000')).toThrow('domestic 2D reference');
     expect(() => royalMailTrackingUrl('4C000A0000000ABCDEF12')).toThrow('domestic 2D reference');
     // FAN Courier International's shape is Royal Mail's too when it starts 32.

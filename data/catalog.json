@@ -3011,6 +3011,11 @@
       {
         "pattern": "^(?=[A-F0-9]*[A-F])(?=[A-F0-9]*\\d)[A-F0-9]{16}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^[01]\\d0(?=\\d*[A-F])[A-F0-9]{8}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       }
     ]
   },

@@ -129,6 +129,26 @@
       "note": "Packing Partner discussion quotes a Royal Mail domestic reference example; it is not a reported shipment."
     },
     {
+      "number": "0600272E16C",
+      "role": "shipment",
+      "evidence": "merchant_published_example",
+      "source": {
+        "url": "https://sellercentral-europe.amazon.com/seller-forums/discussions/t/087b5663972b788ecd907a491ea103a9",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "royal-mail"
+        ]
+      },
+      "note": "A seller's example of the 11-character reference on Royal Mail's 2D-barcode labels. Royal Mail's page takes the form; its tracker no longer locates this item."
+    },
+    {
       "number": "MZ465962009GB",
       "role": "shipment",
       "evidence": "public_shipment_report",
