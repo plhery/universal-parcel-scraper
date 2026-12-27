@@ -131,6 +131,23 @@ describe('Israel Post guest tracking', () => {
     expect(statusMap.stage('32', 'SYNTHETIC-TOWN, - הפריט נשלח .')).toBe('in_transit');
   });
 
+  it('names the office an item waits at or was collected from', () => {
+    const row = (CategoryCode: number, day: string, Status: string) => ({ CategoryCode, StatusDate: `${day}/03/2026`, Status });
+    const read = (...Maslul: Record<string, unknown>[]) => parseIsraelPost({ ...payload(), Maslul }, NUMBER);
+    const waits = row(4, '14', 'סניף לדוגמה (מרכז לדוגמה) , עיר לדוגמה - הגיע ליחידה לשם מסירתו לנמען');
+    const collected = row(5, '15', 'סניף לדוגמה (מרכז לדוגמה) , עיר לדוגמה - נמסר ליעדו');
+    const point = 'סניף לדוגמה (מרכז לדוגמה)\nעיר לדוגמה';
+    expect(read(waits)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point });
+    expect(read(collected, waits)).toMatchObject({ current_stage: 'delivered', pickup_point: point });
+    // Given out by another office than the one it was waiting at, or by a row without a place.
+    expect(read(row(5, '15', 'סניף אחר, עיר לדוגמה - נמסר ליעדו'), waits)).not.toHaveProperty('pickup_point');
+    expect(read(row(5, '15', ', - נמסר ליעדו'), waits)).toMatchObject({ current_stage: 'delivered', pickup_point: point });
+    // Sent out again and brought to the door, on its way back, or at an office without its town.
+    expect(read(collected, row(33, '15', ', - הפריט יצא לחלוקה'), waits)).not.toHaveProperty('pickup_point');
+    expect(read(row(6, '20', 'סניף לדוגמה, עיר לדוגמה - לא נמסר ויוחזר לשולח'), waits)).not.toHaveProperty('pickup_point');
+    expect(read(row(4, '14', 'סניף לדוגמה, - ממתין לאיסוף שלך'))).not.toHaveProperty('pickup_point');
+  });
+
   it('lets a row stored with its office and town in its words keep its row', () => {
     const scan = (description: string, location = '') => ({ stage: 'in_transit', description, location, providerCode: '3' });
     const { matches } = sameInstantIdentityPolicy;

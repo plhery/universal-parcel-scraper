@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
@@ -40,6 +41,18 @@ export function israelPostRow(status: string): { description: string; location?:
   if (!parts) return { description: status };
   const location = [parts[1]!, parts[2]!].map((part) => part.trim()).filter(Boolean).join(', ');
   return { description: parts[3]!, ...(location ? { location } : {}) };
+}
+
+/**
+ * The office an item waits at or was collected from, then its town: a row that names one of the two alone doesn't say which.
+ * A delivery whose own row names another place than the wait's leaves it open.
+ */
+function pickupPointOf(events: readonly CarrierEvent[]): string | undefined {
+  const [newest] = events;
+  const waits = newest?.stage === 'ready_for_pickup' || (newest?.stage === 'delivered' && lastMovement(events.slice(1)) === 'ready_for_pickup')
+    ? events.find((event) => event.stage === 'ready_for_pickup') : undefined;
+  const [office, town] = waits?.location?.split(/, (.+)$/) ?? [];
+  return office && town && (newest?.location ?? waits?.location) === waits?.location ? `${office}\n${town}` : undefined;
 }
 
 /** The native guest read returns an identity and Maslul, newest first. */
@@ -83,12 +96,14 @@ export function parseIsraelPost(payload: unknown, raw: string): CarrierResult {
   const service = clean(payload.SugSherut, 80);
   const newest = events[0]!;
   const stage = israelPostStage(newest.provider_code!, newest.description);
+  const point = pickupPointOf(events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description!, last_update: null, last_update_local: newest.local_time,
     expected_delivery: null, ...(/[\p{L}\d]/u.test(address) ? { receiver_address: address } : {}),
-    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}), ...(/\p{L}/u.test(service) ? { service_name: service } : {}), events: events.slice(0, MAX_EVENTS),
+    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}), ...(/\p{L}/u.test(service) ? { service_name: service } : {}),
+    ...(point ? { pickup_point: point } : {}), events: events.slice(0, MAX_EVENTS),
     // The carrier warns that registered-item tracking covers its domestic leg.
     // Let enabled providers supplement the history, including foreign scans.
     history_truncated: true,

@@ -12,7 +12,8 @@ with the reason `portal_not_found`: the service shows nothing under the identifi
 Dates stay as days without invented times or offsets. A scan's stage comes from its
 category; the categories that cover several steps, such as the delivering courier's "arrived in the
 destination country", are read by the scan's words. Each scan names its office and town before
-its words, which are the scan's place, without an empty one. Repeated scans count once.
+its words, which are the scan's place, without an empty one. The office a row says the item waits at is its
+pickup point, while it waits and once it is collected there. Repeated scans count once.
 The item's delivery address is the `receiver_address`, `SenderName` its sender and `SugSherut` its service. The
 customs fields are left out: no reply seen fills them, and they name no currency. So is the count of days left to
 collect an item, which has no day to count from. Registered-item tracking
