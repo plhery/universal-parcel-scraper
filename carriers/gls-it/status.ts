@@ -2,6 +2,7 @@ import { windowEstimate, type WindowEstimate } from '../../core/result/window.js
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { calendarDay } from '../../core/time/index.js';
 import { workingDayAfter } from '../../core/time/workingDays.js';
 
 /**
@@ -188,6 +189,22 @@ export function glsItalyPlannedDelivery(sentence: string, scanned: string): Wind
   const area = AREA_SERVED.exec(wording);
   const count = area && COUNTS[(area[1] ?? area[2])!];
   return count ? windowEstimate(workingDayAfter(scanned, 'IT'), workingDayAfter(scanned, 'IT', { count })) : { expected_delivery: null };
+}
+
+// The day the depot agreed with the recipient, as it notes it beside the scan: "Concordato 10/11". The note has no year.
+const AGREED = /^Concordat[oa] (\d{1,2})\/(\d{1,2})$/i;
+/** The days ahead of its scan an agreed day may lie: a stale note's day would fall in the next year. */
+const MAX_AGREED_DAYS = 60;
+
+/** The agreed day in a scan's note, `YYYY-MM-DD`: the first such day from the scan's own on. */
+export function glsItalyAgreedDay(note: string, scanned: string): string | null {
+  const [, date, month] = AGREED.exec(note) ?? [];
+  if (!date) return null;
+  for (const year of [0, 1].map((later) => Number(scanned.slice(0, 4)) + later)) {
+    const day = calendarDay(year, Number(month), Number(date));
+    if (day && day >= scanned) return Date.parse(day) - Date.parse(scanned) <= MAX_AGREED_DAYS * 86_400_000 ? day : null;
+  }
+  return null;
 }
 
 /** A scan's sentence with the depot's note after it. */

@@ -9,7 +9,7 @@ import { languageStageStatus, type ClassifiedWording } from '../../core/status/i
 import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { glsItalyEnglish, glsItalyPlannedDelivery, glsItalyRailStage, glsItalyScanStage, glsItalySentence, withGLSItalyNote, type GLSItalyLocale } from './status.js';
+import { glsItalyAgreedDay, glsItalyEnglish, glsItalyPlannedDelivery, glsItalyRailStage, glsItalyScanStage, glsItalySentence, withGLSItalyNote, type GLSItalyLocale } from './status.js';
 
 export const PROVIDER = 'GLS Italy';
 const ZONE = 'Europe/Rome';
@@ -196,6 +196,8 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
   let point = '';
   let arrived = false;
   let earlierRound = false;
+  // The day agreed with the recipient, in the newest scan's note.
+  let agreed: string | null = null;
   // The country of the newest round, which only a parcel sent abroad names.
   let destination: string | null = null;
   const forwarded = forwardedDays(row.history, locale);
@@ -218,6 +220,7 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     if (!earlierRound && !deliveryNote && stage?.stage === 'delivered') deliveryNote = textFromHtml(scan.note, 160);
     if (!earlierRound && !point && stage?.stage === 'ready_for_pickup') point = pickupPoint(textFromHtml(scan.note, 300));
     if (!destination && stage && AT_DESTINATION.has(stage.stage) && isRecord(scan.address)) destination = countryCode(scan.address.countryCode);
+    if (!events.length) agreed = glsItalyAgreedDay(textFromHtml(scan.note, 160), Object.values(clock)[0]!.slice(0, 10));
     events.push({ ...clock, description, ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   }
@@ -230,6 +233,7 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
   const current: ClassifiedWording | null = progress.retourFlag === true ? { stage: 'returned', source: 'carrier_map' }
     : latest.stage ? { stage: latest.stage as ClassifiedWording['stage'], source: latest.stage_source! }
       : rail ? { stage: rail, source: 'carrier_map' } : null;
+  const planned = current?.stage === 'in_transit' ? glsItalyPlannedDelivery(latest.description!, (latest.local_time ?? latest.time!).slice(0, 10)) : null;
   const kilograms = weight(row);
   // The GLS network's own number of a parcel sent abroad.
   const international = reference(row, 'RifInternazionale');
@@ -244,8 +248,9 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    // The delivery the newest scan plans, until a newer one.
-    ...(current?.stage === 'in_transit' ? glsItalyPlannedDelivery(latest.description!, (latest.local_time ?? latest.time!).slice(0, 10)) : { expected_delivery: null }),
+    expected_delivery: current?.stage === 'in_transit' || current?.stage === 'exception' ? agreed : null,
+    // The delivery the newest scan's own sentence plans, until a newer one.
+    ...(planned?.expected_delivery ? planned : {}),
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(destination ? { destination_country: destination } : {}),

@@ -32,6 +32,7 @@
     "history",
     "location",
     "delivered_at",
+    "eta",
     "weight",
     "pickup_point",
     "destination_country"
@@ -64,6 +65,7 @@
       "signature",
       "pickup_point",
       "delivered_at",
+      "eta",
       "destination_country"
     ],
     "scraped": [
@@ -76,6 +78,7 @@
       "signatory",
       "pickup_point",
       "delivered_at",
+      "eta",
       "destination_country"
     ],
     "discarded": [
@@ -88,7 +91,6 @@
       "recipient_name"
     ],
     "unavailable": [
-      "eta",
       "sender_name",
       "offset_timestamps"
     ]

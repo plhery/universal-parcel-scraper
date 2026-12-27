@@ -63,7 +63,7 @@ describe('GLS Italy direct tracking', () => {
     expect(before).not.toHaveProperty('signed_by');
     expect(before).not.toHaveProperty('delivered_at');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'delivered_at', 'weight', 'pickup_point', 'destination_country']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'delivered_at', 'eta', 'weight', 'pickup_point', 'destination_country']);
     expect(parseGLSItaly(shipment((row) => { row.history[0]!.address = { city: 'Sample Village', countryCode: 'DE' }; }), NUMBER).destination_country).toBeTruthy();
     expect(metadata.tracking).toMatchObject({ adapter: 'gls-it', steps: ['direct', 'retry'], localClocks: true });
   });
@@ -177,6 +177,28 @@ describe('GLS Italy direct tracking', () => {
     const waiting = { ...delivered, evtDscr: 'Available for collection at GLS POINT.' };
     expect(held(point, waiting, onward)).not.toHaveProperty('pickup_point');
     expect(held(point, waiting)).toMatchObject({ pickup_point: expect.stringContaining('Bar Example') });
+  });
+
+  it('gives the day the depot agreed with the recipient, from the note beside the newest scan', () => {
+    const HELD = 'Shipment in storage at GLS Depot, we are awaiting instructions. Please contact sender to schedule redelivery.';
+    const newest = (evtDscr: string, note: unknown, date = '2026-03-06') => normalizeCarrierResult(parseGLSItaly(shipment((row) => {
+      Object.assign(row, { progressBar: {} });
+      row.history.unshift({ time: '08:10:00', date, evtDscr, note });
+    }), NUMBER)).expected_delivery ?? null;
+    expect(newest(HELD, 'Concordato 09/03')).toBe('2026-03-09');
+    expect(newest('Delivery date agreed with recipient.', ' Concordato  9/3 ')).toBe('2026-03-09');
+    // The note has no year.
+    expect(newest(HELD, 'Concordato 04/01', '2026-12-30')).toBe('2027-01-04');
+    // The day the sentence itself plans is the newer one.
+    expect(newest('Delivery scheduled for first next business day.', 'Concordato 06/03')).toBe('2026-03-09');
+    // A day before the scan, one that isn't in the calendar, another note.
+    for (const note of ['Concordato 05/03', 'Concordato 31/04', 'Concordato', 'Via inesistente 09/03', '09/03', null, 7, [], {}]) {
+      expect(newest(HELD, note), JSON.stringify(note)).toBeNull();
+    }
+    // On the round, once back with the sender or delivered, it says nothing more.
+    for (const sentence of ['Delivery scheduled during the day.', 'We returned the shipment to the sender, please contact sender.', 'Delivered.']) {
+      expect(newest(sentence, 'Concordato 09/03'), sentence).toBeNull();
+    }
   });
 
   it("gives the depot's note after a failed, held or returned scan, and never a masked name or a phone", () => {
