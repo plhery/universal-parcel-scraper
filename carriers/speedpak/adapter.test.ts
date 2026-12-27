@@ -47,14 +47,23 @@ describe('SpeedPAK response projection', () => {
       ['Delivered. Position: Front door', 'Front door'],
       ["Delivered. (Recipient's front door)", "Recipient's front door"],
       ["We've delivered your parcel to a secure location at the delivery address", 'a secure location'],
+      ['Secure delivery - Enclosed porch', 'Enclosed porch'],
+      ['Delivered, Left with Individual', 'Left with Individual'],
     ] as const) {
       const result = left(wording);
       expect(result, wording).toMatchObject({ current_stage: 'delivered', delivery_note: note });
       expect(viewerText(result), wording).not.toContain(note);
     }
-    for (const wording of ['Delivered', "We've delivered your parcel to the delivery address"]) {
+    for (const wording of ['Delivered', "We've delivered your parcel to the delivery address", 'Secure delivery - To household']) {
       expect(left(wording), wording).not.toHaveProperty('delivery_note');
     }
+    // A delivery after another round is not the first one's.
+    const payload = fixture(), { traces } = payload.result.waybills[0];
+    const twice = (between: object[]) => parseSpeedpak({ ...payload, result: { ...payload.result, waybills: [{ ...payload.result.waybills[0], lastStatus: 'Delivered', lastStatusCn: '派送完成',
+      traces: [{ ...traces[0], eventDesc: 'Delivered', oprTimestamp: 1767546000000, oprTime: '2026-01-04 12:00:00' }, ...between, ...traces] }] } }, NUMBER);
+    expect(twice([{ ...traces[1], oprTimestamp: 1767531600000 }])).toMatchObject({ current_stage: 'delivered' });
+    expect(twice([{ ...traces[1], oprTimestamp: 1767531600000 }])).not.toHaveProperty('delivery_note');
+    expect(twice([])).toMatchObject({ delivery_note: "Recipient's front door" });
   });
 
   it.each(['different', 'missing', 'duplicate', 'contradictory'])('rejects %s shipment identity', mode => {

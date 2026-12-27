@@ -26,6 +26,7 @@
     "history",
     "location",
     "delivered_at",
+    "delivery_note",
     "delivery_partner",
     "delivery_tracking_number"
   ],
@@ -39,7 +40,8 @@
       "history",
       "location",
       "delivery_partner",
-      "delivered_at"
+      "delivered_at",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -47,6 +49,7 @@
       "location",
       "delivery_partner",
       "delivered_at",
+      "delivery_note",
       "destination",
       "postcodes",
       "event_details"
