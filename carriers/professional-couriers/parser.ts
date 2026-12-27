@@ -1,5 +1,5 @@
 import { load } from '../../core/transport/html.js';
-import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -18,11 +18,11 @@ const MAX_FIELD_LENGTH = 200_000;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|<title>\s*Access Denied|Request Rejected/i;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Consignment numbers are the booking station's three-letter code and eight or nine digits. */
+/** Consignment numbers are the booking station's three-letter code and eight to ten digits. */
 export function normalizeProfessionalCouriersNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? raw.replace(/\s+/g, '').toUpperCase() : '';
-  if (!/^[A-Z]{3}\d{8,9}$/.test(number)) {
-    throw new InvalidInputError(PROVIDER, 'TPC consignment numbers are three letters and eight or nine digits');
+  if (!/^[A-Z]{3}\d{8,10}$/.test(number)) {
+    throw new InvalidInputError(PROVIDER, 'TPC consignment numbers are three letters and eight to ten digits');
   }
   return number;
 }
@@ -95,10 +95,13 @@ function headline(html: string): string {
  */
 export function professionalCouriersDetailsFields(html: string, raw: string): URLSearchParams {
   const number = normalizeProfessionalCouriersNumber(raw);
+  // An address that looked up too much gets this notice, with an empty status.
+  if (html.includes(`id="${ID}divExceeds"`)) throw new RateLimitedError(PROVIDER, undefined, 'TPC limits the tracking of this address');
   const status = headline(html);
   // The same answer covers a number TPC never booked and one whose records it no longer keeps.
   if (/^We are sorry! Your consignment status request could not be processed\b/.test(status)) throw new NotFoundError(PROVIDER);
-  if (!status.startsWith(`${number} `)) throw new SchemaError(PROVIDER, 'TPC returned another consignment');
+  // A delivered consignment opens the sentence; one on its way reads "The status for … is", with the status beside it.
+  if (!`${status} `.replace(/^The status for /, '').startsWith(`${number} `)) throw new SchemaError(PROVIDER, 'TPC returned another consignment');
   if (!html.includes(`${DETAILS}Button8`)) unexpected(html, 'TPC returned a tracking page without its details button');
   const fields = formFields(html, 'TPC returned a tracking page without its form');
   fields.set('__EVENTTARGET', `${DETAILS}Button8`);

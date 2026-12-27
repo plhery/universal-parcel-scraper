@@ -14,6 +14,14 @@ import { statusMap } from './status.js';
 const DELIVERED = 'KNP507956665';
 const UNKNOWN = 'KNP999999990';
 const page = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+// The summary of a consignment on its way opens the sentence differently and puts the status beside it.
+const onItsWay = (number: string) => page('summary.html')
+  .replace(/>KNP507956665 is delivered [^<]*</, `>The status for ${number} is<`)
+  .replace(/(lbl_trackVal"[^>]*>)</, '$1 on transit<')
+  .replace(/(lblLatUpdt"[^>]*>)</, '$1 and the latest updated status is  DESPATCHED TO CHENNAI<');
+// The notice for an address that looked up too much, beside an empty status.
+const limited = () => page('not-found.html').replace(/(lbl_track"[^>]*>)[^<]*</, '$1<')
+  .replace('</form>', `<section id="ContentPlaceHolderMid_ContentPlaceHolder2_divExceeds"><span>Dear Patron, your tracked limit exceeds. </span></section></form>`);
 const PICTURE = readFileSync(new URL('./fixtures/captcha-9C8L2.png', import.meta.url));
 const SEARCH = 'ctl00$ctl00$ContentPlaceHolderForTop$ContentPlaceHolderQuickLinkForTop$';
 const DETAILS = 'ctl00$ctl00$ContentPlaceHolderMid$ContentPlaceHolder2$';
@@ -28,7 +36,7 @@ const moved = (target: string, location: string, cookie?: string) =>
   answer(target, null, { status: 302, headers: { Location: location, ...(cookie ? { 'Set-Cookie': cookie } : {}) } });
 
 /** A tracker that keeps the consignment in its session and accepts one captcha code. */
-function site(options: { summary?: string; accepted?: string; details?: string } = {}) {
+function site(options: { summary?: string; summaryPage?: string; accepted?: string; details?: string } = {}) {
   const fetcher = vi.fn<typeof fetch>(async (url, init) => {
     const target = String(url);
     const headers = new Headers(init?.headers);
@@ -51,7 +59,7 @@ function site(options: { summary?: string; accepted?: string; details?: string }
       if (form.get('txtCaptcha') !== (options.accepted ?? '9C8L2')) return answer(target, page('captcha-refused.html'));
       return moved(target, '/Track-info.aspx');
     }
-    if (target === TPC_TRACK && !init?.method) return answer(target, page(options.summary ?? 'summary.html'));
+    if (target === TPC_TRACK && !init?.method) return answer(target, options.summaryPage ?? page(options.summary ?? 'summary.html'));
     if (target === TPC_TRACK && form.get('__EVENTTARGET') === `${DETAILS}Button8`) return answer(target, options.details ?? page('verify.html'));
     if (target === TPC_TRACK && form.get('__EVENTTARGET') === `${DETAILS}btnVerify4` && form.get(`${DETAILS}txtLast4`) === '1234') {
       return answer(target, page('delivered.html'));
@@ -125,9 +133,22 @@ describe('The Professional Couriers guest adapter', () => {
       .toThrowError(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseProfessionalCouriers('<html><body><form>maintenance</form></body></html>', DELIVERED))
       .toThrowError(expect.objectContaining({ kind: 'schema' }));
-    for (const number of ['KNP5079566', 'KNP5079566650', '507956665', 'KN507956665']) {
+    for (const number of ['KNP5079566', 'KNP50795666501', '507956665', 'KN507956665']) {
       expect(() => normalizeProfessionalCouriersNumber(number)).toThrowError(expect.objectContaining({ kind: 'invalid_input' }));
     }
+  });
+
+  it('opens the details of a consignment still on its way, bound to its number', () => {
+    for (const number of ['KNP20287854', DELIVERED, 'KNP9999999901']) {
+      expect(professionalCouriersDetailsFields(onItsWay(number), number).get('__EVENTTARGET')).toBe(`${DETAILS}Button8`);
+    }
+    // A longer number that starts with the one asked is another consignment.
+    expect(() => professionalCouriersDetailsFields(onItsWay('KNP5079566650'), DELIVERED)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it("reports TPC's limit on lookups as a rate limit", async () => {
+    await expect(new ProfessionalCouriersTracker({ fetcher: site({ summaryPage: limited() }), solveCaptcha: async () => '9C8L2' }).fetch(DELIVERED))
+      .rejects.toMatchObject({ kind: 'rate_limited' });
   });
 
   it('reads the code from the page and stops when the page no longer prints one', async () => {
@@ -162,7 +183,9 @@ describe('The Professional Couriers guest adapter', () => {
   });
 
   it('is not detected and tracks on explicit selection', async () => {
-    expect(detectCarrierMatch(DELIVERED).candidates ?? []).not.toContain('professional-couriers');
+    for (const number of ['KNP20287854', DELIVERED, 'KNP9999999901']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('professional-couriers');
+    }
     const tracked = await createTracker({ fetcher: site(), env: {}, providers: [] }).track({ carrier: 'professional-couriers', number: DELIVERED });
     expect(tracked.source).toBe('professional-couriers');
     expect(tracked.result.status).toBe('delivered');

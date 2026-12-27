@@ -16,7 +16,8 @@ consignment search on its own site.
    digits is not sent.
 3. The tracking page shows a one-line status. "We are sorry! Your consignment status request
    could not be processed" is TPC's answer for a consignment it has no status for: a number it
-   never booked, and one whose records it no longer keeps.
+   never booked, and one whose records it no longer keeps. A delivered consignment opens the
+   status with its number; one on its way reads "The status for … is", with the status beside it.
 4. The page's details button asks for a four-digit code, and the page prints the code for every
    visitor. The adapter reads it from the page and posts it, so no code lives in the adapter.
    When the page stops printing one, the lookup fails as a challenge.
@@ -27,14 +28,15 @@ before the hyphen that adds its branch; other scans are placed at their "From" s
 phrase a scan opens with, such as "Bag Despatched to" or "Out for Delivery", is kept as its code.
 
 TPC's site answers from the production host and from India, and timed out from some European
-networks.
+networks. It limits how many consignments one address looks up: "your tracked limit exceeds" then
+takes the status's place, and the lookup fails as rate limited.
 
 ## Numbers
 
-Customers quote consignment numbers made of the booking station's three-letter code and eight
-or nine digits. Three letters and nine digits is also the shape Purolator's rule claims, and
-three letters and eight digits is printed by other carriers too; the station codes vary, so no
-rule claims either layout and the carrier needs explicit selection.
+Customers quote consignment numbers made of the booking station's three-letter code and eight to
+ten digits. Many carriers elsewhere print three letters and as many digits, Purolator and
+TNT Australia among them, and the station codes vary, so no rule claims the layout and the carrier
+needs explicit selection.
 
 ## Limitations
 
