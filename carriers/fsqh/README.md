@@ -34,6 +34,9 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   on Beijing's, the flight from China would last four to five hours. The clearance and the hand-over
   after it stay on Beijing's: nothing shows which clock they keep. The air agent's notice of the
   flight's day there is written minutes after the departure, on Beijing's.
+- The last mile's label is registered while nothing has moved, and in transit when the warehouse's
+  receipt comes before it: a label written after a movement is no step back
+  ([registration.ts](../../core/result/registration.ts)).
 - A US partner's order ("Shipping Order Created.") is on the clock of the town it names in brackets, and
   so is its copy without the town: the line's own row of it, "Shipment information received", gives the
   same instant to the second on Beijing's clock.
@@ -43,13 +46,14 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   too: a scan USPS's own explanation dates at 12:40 pm Eastern daylight time comes at 00:40 the next
   day, and GOFO's scans and label come thirteen to sixteen hours after their place's clock. Every row
   of that line is read so. It is known by its warehouse's rows, which name a US state by its code,
-  and by having no row in China. USPS's rows are known on any line by their places, which end with
-  the country or a ZIP code, or by naming USPS, and are read on Beijing's clock there too. The tracker
+  and by having no row in China. The line from China copies USPS's scans with the digits of the
+  facility's own clock, as USPS's own reply gives them, and they are read on that. USPS's rows are known
+  on any line by their places, which end with the country or a ZIP code, or by naming USPS. The tracker
   copies one scan up to three times, to the second and to the minute, with and without USPS's
   explanation after an arrow: the explanation, the ZIP code and the country are cut, and the scan
   counts once.
 - A record holds the delivery carrier's number in its transfer field without naming a channel:
-  GOFO's on the line to the United States, USPS's or GOFO's on the line from the US warehouse,
+  GOFO's or USPS's on the line to the United States and on the one from the US warehouse,
   Royal Mail's on the line to Britain, La Poste's or DHL's on the lines into Europe. Each is named
   only when its own rule claims the number whole.
 - The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)"),

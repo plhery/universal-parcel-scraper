@@ -1,6 +1,7 @@
 import { usStateTimeZone } from '../../core/time/index.js';
 import { hualeiGofoStationClock, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import type { HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
+import { hualeiUspsWallClock } from '../gzyl/usps-rows.js';
 import { repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
 import { fsqhEnglish, fsqhStage, isFsqhNotice } from './status.js';
 
@@ -14,7 +15,7 @@ const USPS_PLACE = /,\s*(?:US|[A-Z]{2}\s+\d{5}(?:-\d{4})?)$/u;
 const USPS = /\bUSPS\b/u;
 const COUNTRY = /,\s*US$/u;
 
-/** Whether a row is one the line from the US warehouse copies from USPS: placed USPS's way, or naming USPS. */
+/** Whether a row is one copied from USPS: placed USPS's way, or naming USPS. */
 const isUspsCopy = (content: string, location: string): boolean => USPS_PLACE.test(location.trim()) || USPS.test(content);
 
 // A US partner's row that writes its place in brackets before the wording, its empty fields kept, and no place apart:
@@ -59,7 +60,20 @@ const stampedAsWritten = ({ clock, written }: HualeiRow): boolean => Boolean(wri
 
 /** Whether a row is a US partner's that the platform wrote too soon after its clock for a US one. */
 const isPlatformUsCopy = (row: HualeiRow): boolean =>
-  isHualeiUsPartnerRow(row.content, row.location) && !stampedAsWritten(row) && writtenBeforeUsScan(row.clock, row.written);
+  (isHualeiUsPartnerRow(row.content, row.location) || isUspsCopy(row.content, row.location)) && !stampedAsWritten(row)
+  && writtenBeforeUsScan(row.clock, row.written);
+
+/**
+ * The clock of a row copied from USPS, null for another row. The line from China copies USPS's scans with the digits of
+ * the facility's own clock: read on Beijing's, they come fourteen hours before USPS's own reply gives them in Illinois
+ * and Texas. A record without a row in China copies them on the platform's.
+ */
+function uspsClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock | null {
+  const copy = isUspsCopy(row.content, row.location);
+  if (!rows.some(inChina)) return copy ? 'platform' : null;
+  const own = hualeiUspsWallClock(row, rows, (other) => !inChina(other) && !stampedAsWritten(other)) ?? (copy ? 'wall' : null);
+  return own && rows.some(isPlatformUsCopy) ? 'platform' : own;
+}
 
 // La Poste's scans, which the line to France copies in French without a place. Its label, which says the parcel will be
 // "confié" to it, is not one: a tracker can write that row on its own clock.
@@ -97,9 +111,8 @@ const isPlatformAirportRow = ({ location }: HualeiRow, rows: readonly HualeiRow[
  * place they name. So is every row of the line from the US warehouse, which copies USPS's and GOFO's
  * scans on that clock: a scan USPS's explanation dates at 12:40 pm Eastern daylight time comes at
  * 00:40 the next day, its label's copies give the same minute to the second and to the minute, and
- * GOFO's hub scans and label come thirteen to sixteen hours after their place's clock. A row copied
- * from USPS is read so on any line. The rows other lines copy from abroad, an airport, warehouse or
- * hub named in English, keep that place's wall clock, and so does GOFO's label, unless the platform wrote a US
+ * GOFO's hub scans and label come thirteen to sixteen hours after their place's clock. The rows other
+ * lines copy from abroad, an airport, warehouse or hub named in English, keep that place's wall clock, and so does GOFO's label, unless the platform wrote a US
  * partner's row less than twelve hours after its clock: a record copies all of that partner's rows on one clock, so
  * they are all on the platform's. A GOFO row under a town alone is on its station's clock, and a round on that of the
  * station that sent it out. La Poste's scans keep La Poste's own French clock, though the line copies them without
@@ -112,7 +125,9 @@ function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: stri
   const order = orderClock(row, rows);
   if (order) return order;
   if (stampedAsWritten(row)) return 'platform';
-  if (isUspsCopy(content, location) || fromUsWarehouse(rows)) return 'platform';
+  if (fromUsWarehouse(rows)) return 'platform';
+  const usps = uspsClock(row, rows);
+  if (usps) return usps;
   if (isHualeiUsPartnerRow(content, location)) return rows.some(isPlatformUsCopy) ? 'platform' : 'wall';
   const gofo = hualeiGofoStationClock(row, rows);
   if (gofo) return rows.some(isPlatformUsCopy) ? 'platform' : gofo;
@@ -123,7 +138,7 @@ function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: stri
 
 /**
  * FSQH's own tenant of the Hualei platform. A record holds the delivery carrier's number in its
- * transfer field without a channel: GOFO's on the line to the United States, USPS's or GOFO's on the line
+ * transfer field without a channel: GOFO's or USPS's on the line to the United States and on the one
  * from its US warehouse, Royal Mail's on the line to Britain, La Poste's or DHL's on the lines into Europe, each
  * claimed whole by its own rule. The
  * tracker can copy one USPS scan more than once in a minute, to the second and to the minute: it counts once.

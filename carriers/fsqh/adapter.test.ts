@@ -133,6 +133,27 @@ describe('Foshan Qianhe tracking adapter', () => {
     }
   });
 
+  it('reads USPS’s rows on the line from China on their facility’s clock, unless the platform wrote one too soon for it', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    const template = record.trackDetails[0];
+    record.trackDetails = [
+      ['2026-05-22 21:05:00', 'EXAMPLE CITY TX LOGISTICS CENTER', '', 'Arrived at USPS Facility'],
+      ['2026-05-22 04:20:00', '', '', 'In Transit to Next Facility'],
+      ['2026-05-21 12:40:00', 'EXAMPLE GA DISTRIBUTION CENTER', '', 'Accepted at USPS Facility'],
+      ['2026-05-20 09:15:00', 'EXAMPLE TOWN, TX, 77000', '', 'Shipping Label Created'],
+      ['2026-05-19 18:38:23', '广州', 'ARRIVAL', 'Package received and scanned at warehouse'],
+    ].map(([date, location, kind, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: '2026-05-24 09:07:38', track_location: location, track_kind: kind, track_content: content }));
+    Object.assign(record, { trackContent: 'Arrived at USPS Facility', trackDate: '2026-05-22 21:05:00', trackLocation: 'EXAMPLE CITY TX LOGISTICS CENTER' });
+    const times = () => parseHualeiTrack(payload, NUMBER, FSQH, Date.parse('2026-05-25T00:00:00Z'))!.events!.map(({ time }) => time);
+    expect(times()).toEqual(['2026-05-22T21:05:00-05:00', '2026-05-22T04:20:00-04:00', '2026-05-21T12:40:00-04:00', '2026-05-20T09:15:00-05:00',
+      '2026-05-19T18:38:23+08:00']);
+    record.trackDetails[0].track_createdate = '2026-05-23 01:07:38';
+    expect(times()).toEqual(['2026-05-22T21:05:00+08:00', '2026-05-22T04:20:00+08:00', '2026-05-21T12:40:00+08:00', '2026-05-20T09:15:00+08:00',
+      '2026-05-19T18:38:23+08:00']);
+  });
+
   it('reads GOFO’s rows under a town alone on its station’s clock, and a round on that of the station that sent it out', () => {
     const payload = JSON.parse(own('track.json'));
     const record = payload[0].data[0];
