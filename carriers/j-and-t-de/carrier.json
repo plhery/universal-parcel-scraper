@@ -41,7 +41,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 549
+    }
   },
   "capabilities": [
     "history",
@@ -54,6 +57,12 @@
   ],
   "portal": {
     "url": "https://www.jtexpress.de/tracking?q={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(?:D?E)?(\\d{12})$",
+        "number": "JTDE$1"
+      }
+    ],
     "searchUrl": "https://www.jtexpress.de/tracking",
     "helpUrl": "https://www.jtexpress.de/get-help",
     "languages": [
@@ -119,6 +128,13 @@
       "id": "j-and-t-de-other-series",
       "pattern": "^JTDE(?!\\d{2}00)\\d{12}$",
       "confidence": "high"
+    },
+    {
+      "id": "j-and-t-de-digits",
+      "pattern": "^(?:D?E)?\\d{2}00\\d{8}$",
+      "confidence": "low",
+      "checksum": "j-and-t-de-digits",
+      "servedCountriesOnly": true
     }
   ]
 }

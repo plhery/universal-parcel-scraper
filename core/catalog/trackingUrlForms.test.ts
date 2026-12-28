@@ -78,6 +78,8 @@ const LINKS: Array<[carrier: CarrierId, kept: string, link: string]> = [
   ['inpost', '8YDR000000001', 'https://inpost.co.uk/tracking/result?parcel_code=8YDR000000001'],
   ['inpost', '00ABC0000001A001', 'https://inpost.co.uk/tracking/result?parcel_code=00ABC0000001A001'],
   ['intex-paketdienst', '00000001', 'https://www.intex-paketdienst.de/sendungsstatus/index.php?sdnr=0000000-1&mid=1'],
+  ['j-and-t-de', '990099999995', 'https://www.jtexpress.de/tracking?q=JTDE990099999995'],
+  ['j-and-t-de', 'DE990099999982', 'https://www.jtexpress.de/tracking?q=JTDE990099999982'],
   ['j-and-t', 'JTTH000000000001', 'https://www.jtexpress.co.th/service/track?waybillNo=JTTH000000000001'],
   ['jd-logistics', 'JDA00000000000111', 'https://www.jingdonglogistics.com/Tracking?waybillCodes=JDA000000000001'],
   ['jd-logistics', 'JDAB0000000000122', 'https://www.jingdonglogistics.com/Tracking?waybillCodes=JDAB00000000001'],

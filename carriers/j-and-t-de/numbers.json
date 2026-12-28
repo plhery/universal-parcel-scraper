@@ -196,6 +196,50 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. J&T Express Germany's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "990099999995",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "j-and-t-de",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "Made-up waybill typed without its letters, a shape readers gave and J&T's tracker answered with JTDE before it: twelve digits, the third and fourth 0, with J&T's check digit. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "DE990099999982",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "e24metro-ca",
+          "j-and-t-de"
+        ]
+      },
+      "note": "Made-up waybill typed without its first two letters, a shape readers gave and J&T's tracker answered with JTDE before the digits. Its serial sits far beyond the range in use."
     }
   ]
 }

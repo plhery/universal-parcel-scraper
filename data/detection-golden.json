@@ -21667,6 +21667,7 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sagawa",
@@ -21677,6 +21678,7 @@
       "fedex"
     ],
     "asked": [
+      "j-and-t-de",
       "japan-post",
       "brt"
     ]
@@ -21790,6 +21792,7 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sagawa",
@@ -21797,6 +21800,7 @@
       "sending"
     ],
     "asked": [
+      "j-and-t-de",
       "japan-post",
       "brt"
     ]
@@ -48893,6 +48897,7 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sending",
@@ -48900,6 +48905,7 @@
     ],
     "asked": [
       "purolator",
+      "j-and-t-de",
       "brt"
     ]
   },
@@ -48966,12 +48972,14 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sending",
       "smsa-express"
     ],
     "asked": [
+      "j-and-t-de",
       "brt"
     ]
   },
@@ -71800,12 +71808,14 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sagawa",
       "sending"
     ],
     "asked": [
+      "j-and-t-de",
       "japan-post",
       "brt"
     ]
@@ -73741,12 +73751,14 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sagawa",
       "sending"
     ],
     "asked": [
+      "j-and-t-de",
       "japan-post",
       "brt"
     ]
@@ -82799,11 +82811,13 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sending"
     ],
     "asked": [
+      "j-and-t-de",
       "brt"
     ]
   },
@@ -83301,11 +83315,13 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sending"
     ],
     "asked": [
+      "j-and-t-de",
       "brt"
     ]
   },
@@ -94586,12 +94602,14 @@
       "j-and-t",
       "chilexpress",
       "interrapidisimo",
+      "j-and-t-de",
       "lbc-express",
       "paquetexpress",
       "sagawa",
       "sending"
     ],
     "asked": [
+      "j-and-t-de",
       "japan-post",
       "brt"
     ]
@@ -101638,6 +101656,31 @@
     "confidence": "high",
     "candidates": [
       "swiss-post"
+    ]
+  },
+  {
+    "input": "990099999995",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "j-and-t-de",
+      "lbc-express",
+      "paquetexpress",
+      "sending"
+    ],
+    "asked": [
+      "j-and-t-de",
+      "brt"
     ]
   },
   {
@@ -114012,6 +114055,19 @@
     "confidence": "high",
     "candidates": [
       "amazon-logistics"
+    ]
+  },
+  {
+    "input": "DE990099999982",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "e24metro-ca",
+      "j-and-t-de"
+    ],
+    "asked": [
+      "j-and-t-de",
+      "e24metro-ca"
     ]
   },
   {

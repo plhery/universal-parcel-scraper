@@ -75563,10 +75563,17 @@
           "help": "Optional. With your address's postcode, J&T also names the pickup point where the parcel waits.",
           "validator": "germanyPostcode"
         }
-      ]
+      ],
+      "recognitionRank": 549
     },
     "canaryUrl": "https://www.jtexpress.de/tracking",
     "trackingUrlTemplate": "https://www.jtexpress.de/tracking?q={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(?:D?E)?(\\d{12})$",
+        "number": "JTDE$1"
+      }
+    ],
     "trackingSearchUrl": "https://www.jtexpress.de/tracking",
     "helpUrl": "https://www.jtexpress.de/get-help",
     "pageLanguages": [
@@ -75597,6 +75604,12 @@
       {
         "pattern": "^JTDE(?!\\d{2}00)\\d{12}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^(?:D?E)?\\d{2}00\\d{8}$",
+        "confidence": "low",
+        "checksum": "j-and-t-de-digits",
+        "servedCountriesOnly": true
       }
     ]
   },

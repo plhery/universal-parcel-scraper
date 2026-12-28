@@ -5167,6 +5167,26 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "j-and-t-de"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. J&T Express Germany's waybills typed without JTDE are twelve digits too, the third and fourth 0, and the number passes their check digit."
+  },
+  {
+    "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express"
     ],
     "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves."
@@ -5210,6 +5230,27 @@
       "chilexpress"
     ],
     "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "smsa-express",
+      "interrapidisimo",
+      "chilexpress",
+      "j-and-t-de"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. J&T Express Germany's waybills typed without JTDE are twelve digits too, the third and fourth 0, and the number passes their check digit."
   },
   {
     "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5315,6 +5356,29 @@
       "chilexpress"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "j-and-t-de"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. J&T Express Germany's waybills typed without JTDE are twelve digits too, the third and fourth 0, and the number passes their check digit."
   },
   {
     "shape": "81629{8} that pass the mod 7 check",
@@ -8817,9 +8881,10 @@
       "paquetexpress",
       "smsa-express",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "j-and-t-de"
     ],
-    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. J&T Express Germany's waybills typed without JTDE are twelve digits too, the third and fourth 0, and the number passes their check digit."
   },
   {
     "shape": "Twelve digits that pass the Purolator and Poste Italiane checks",
@@ -11723,6 +11788,31 @@
     "reason": "SCG Express numbers carry the mod 7 check digit that Japan Post, Sagawa and Yamato share, inside the twelve digits that several carriers accept; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting 1100 that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "scg-express",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "j-and-t-de"
+    ],
+    "reason": "SCG Express numbers carry the mod 7 check digit that Japan Post, Sagawa and Yamato share, inside the twelve digits that several carriers accept; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. J&T Express Germany's waybills typed without JTDE are twelve digits too, the third and fourth 0, and the number passes their check digit."
+  },
+  {
     "shape": "PL and ten digits, printed with hyphens",
     "carriers": [
       "amazon-logistics",
@@ -11769,6 +11859,32 @@
       "chilexpress"
     ],
     "reason": "Some SCG Express numbers also pass FedEx's twelve-digit check, so FedEx joins the carriers whose rules take twelve digits and the mod 7 group; every rule is low-confidence, so recognition asks each of them. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits starting 1100",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "fedex",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "scg-express",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "j-and-t-de"
+    ],
+    "reason": "Some SCG Express numbers also pass FedEx's twelve-digit check, so FedEx joins the carriers whose rules take twelve digits and the mod 7 group; every rule is low-confidence, so recognition asks each of them. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. J&T Express Germany's waybills typed without JTDE are twelve digits too, the third and fourth 0, and the number passes their check digit."
   },
   {
     "shape": "Twelve digits starting 1100",
@@ -14481,5 +14597,13 @@
       "correo-uruguayo"
     ],
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Correo Uruguayo's own items; its high-confidence rule, for the letters its tracker answers, decides."
+  },
+  {
+    "shape": "DE before twelve digits, the third and fourth 0, that pass J&T Express Germany's check digit",
+    "carriers": [
+      "e24metro-ca",
+      "j-and-t-de"
+    ],
+    "reason": "E24Metro's fourteen hexadecimal characters can open with DE by chance. J&T Express Germany's rule asks for its own check digit and is offered in the countries it serves, E24Metro's in Canada, so each is asked where it delivers."
   }
 ]

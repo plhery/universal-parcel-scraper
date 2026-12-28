@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { scanTemplate } from '../../core/status/templates.js';
@@ -143,6 +144,29 @@ describe('J&T Express Germany HTTP adapter', () => {
     expect(normalizeJAndTDeNumber('JTDE1000007312985')).toBe('JTDE100007312985');
   });
 
+  it('asks for the whole waybill when the start of its letters was not typed, and names it as the number', async () => {
+    const whole = 'JTDE990099999995';
+    const body = changed('delivered', (answer) => { answer.keyword = whole; });
+    for (const typed of ['990099999995', 'E990099999995', 'de 9900 9999 9995']) {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(body));
+      await expect(carrier(fetcher).track({ number: typed }), typed)
+        .resolves.toMatchObject({ current_stage: 'delivered', canonical_tracking_number: whole });
+      await expect(carrier(fetcher).recognize!(typed), typed).resolves.toMatchObject({ known: true, finished: true });
+      expect(fetcher.mock.calls.map(([, init]) => JSON.parse(String(init!.body)).waybillNos), typed).toEqual([[whole], [whole]]);
+    }
+    await expect(carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body))).track({ number: whole }))
+      .resolves.not.toHaveProperty('canonical_tracking_number');
+    // A series whose third and fourth digits are not 0 has no check digit to hold.
+    expect(normalizeJAndTDeNumber('123450789013')).toBe(DELIVERED);
+    // One digit off, the check digit no longer names the number as J&T's.
+    const fetcher = vi.fn<typeof fetch>();
+    for (const number of ['990099999996', 'DE990099999996', 'TDE990099999995']) {
+      await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
+      await expect(carrier(fetcher).recognize!(number), number).resolves.toEqual({ known: false });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('recognizes a waybill with scans, and an unknown one as unknown, through the same lookup', async () => {
     await expect(carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('delivered')))).recognize!(DELIVERED))
       .resolves.toEqual({ known: true, lastActivityAt: '2026-05-14T08:45:09.000Z', finished: true });
@@ -169,6 +193,17 @@ describe('J&T Express Germany waybills', () => {
     for (const number of ['JTDE01234567890', 'JTDE0123456789012', 'JTDF012345678901']) {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('j-and-t-de');
     }
+  });
+
+  it('is asked for twelve digits with its check digit, first in Germany and once the others have missed elsewhere', () => {
+    const asked = (number: string, countryHint: string) => recognitionCandidates(number, { countryHint }).filter((candidate) => candidate.carrier === 'j-and-t-de');
+    for (const number of ['990099999995', 'E990099999995', 'DE990099999995']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+      expect(recognitionCandidates(number, { countryHint: 'DE' })[0], number).toMatchObject({ carrier: 'j-and-t-de', countryMatch: 'home' });
+      expect(asked(number, 'AT'), number).toEqual([expect.objectContaining({ lastResort: true })]);
+    }
+    expect(asked('990099999996', 'DE')).toEqual([]);
+    expect(asked('990199999995', 'DE')).toEqual([]);
   });
 });
 

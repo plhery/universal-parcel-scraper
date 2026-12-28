@@ -739,6 +739,17 @@ const RECIPES: Record<ChecksumId, (recipe: Recipe) => void> = {
     r.add(r.complete('JTDE00000000000'), r.complete('JTDE99009999999'));
   },
 
+  'j-and-t-de-digits'(r) {
+    // The twelve digits behind JTDE, alone or behind DE or E: the same check.
+    const valid = ['', '', '', 'E', 'E', 'DE', 'DE', 'DE'].map((letters) => r.complete(`${letters}${r.string(2)}00${r.string(7)}`));
+    standard(r, valid);
+    const digits = valid[0]!;
+    r.add(...['E', 'DE', 'JTDE', 'TDE', 'D', 'JT', 'ED', '0', 'E0'].map((letters) => `${letters}${digits}`), `${digits}E`);
+    // Another third or fourth digit is another series, which this check does not read.
+    r.add(replaceAt(digits, 2, '1'), replaceAt(digits, 3, '1'));
+    r.add(r.complete('00000000000'), r.complete('99009999999'));
+  },
+
   'cainiao-hd'(r) {
     // Four letters, thirteen digits and HD.
     const number = (head: string) => r.complete(`${head}${r.string(16 - head.length)}`, 'HD');

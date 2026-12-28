@@ -77,6 +77,11 @@ No carrier issues `JTDE` and thirteen digits. One whose third to fifth digits ar
 waybill with a zero of that run typed twice: when one zero fewer holds the check digit, the
 number is read so (`normalizeTrackingNumber`), and J&T's tracker knows it that way.
 
+Readers also type a waybill without the start of its letters: the twelve digits alone, or behind `DE` or
+`E`. Twelve digits are many carriers' shape, so `j-and-t-de-digits` suggests J&T only when the third and
+fourth are 0 and the check digit holds, and recognition asks its tracker, outside Germany after the
+others. The adapter puts `JTDE` back before it asks, and names the whole waybill as the parcel's number.
+
 ## Links
 
 The [tracker](https://www.jtexpress.de/tracking) looks a parcel up when the number is in its `q`

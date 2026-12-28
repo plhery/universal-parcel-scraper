@@ -348,6 +348,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "j-and-t-au": 698,
   "j-and-t-cargo": 910,
   "j-and-t-cn": 521,
+  "j-and-t-de": 549,
   "j-and-t-uk": 701,
   "jadlog": 717,
   "janco-express": 92,

@@ -1,3 +1,5 @@
+import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
+import { isValidJAndTGermanyDigits } from '../../core/detection/prefixedChecksums.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { clean } from '../../core/transport/text.js';
 import { normalizeJAndTNumber, parseJAndT, type JAndTNetwork } from '../j-and-t-au/official.js';
@@ -43,9 +45,15 @@ export const J_AND_T_DE: JAndTNetwork = {
   startsReturn: jAndTDeStartsReturn,
 };
 
-/** A waybill for J&T Express Germany's tracker, in upper case as it prints them; anything else is not one it issues. */
+/**
+ * A waybill for J&T Express Germany's tracker, in upper case as it prints them; anything else is not one it issues.
+ * Its twelve digits typed alone, or behind the last letters of `JTDE`, get all four back when their check digit holds
+ * or their series has none.
+ */
 export function normalizeJAndTDeNumber(raw: string): string {
-  return normalizeJAndTNumber(J_AND_T_DE, raw);
+  const digits = raw.length <= 64 ? /^(?:D?E)?(\d{12})$/.exec(normalizeTrackingNumber(raw))?.[1] : undefined;
+  const whole = digits && (isValidJAndTGermanyDigits(digits) || !/^\d{2}00/.test(digits)) ? `JTDE${digits}` : raw;
+  return normalizeJAndTNumber(J_AND_T_DE, whole);
 }
 
 /** The reply of `getDetailByWaybillNo` for one waybill, as `parseJAndT` reads it. */

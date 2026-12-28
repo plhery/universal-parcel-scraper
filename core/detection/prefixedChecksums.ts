@@ -82,6 +82,11 @@ export function isValidJAndTGermanyNumber(value: string): boolean {
   return digits[11] === (check === 10 ? 5 : check);
 }
 
+/** The same digits typed without the start of their letters: alone, or behind `DE` or `E`. */
+export function isValidJAndTGermanyDigits(value: string): boolean {
+  return /^(?:D?E)?[0-9]{12}$/.test(value) && isValidJAndTGermanyNumber(`JTDE${value.slice(-12)}`);
+}
+
 /**
  * Cainiao's French home-delivery numbers, four letters, thirteen digits and
  * `HD`: the fourth to twelfth digits weigh 8, 6, 4, 2, 3, 5, 9, 7, 1 and the

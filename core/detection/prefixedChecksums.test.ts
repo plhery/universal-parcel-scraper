@@ -6,6 +6,7 @@ import {
   isValidAustraliaPostArticleId,
   isValidCainiaoHdNumber,
   isValidGofoEuropeWaybill,
+  isValidJAndTGermanyDigits,
   isValidJAndTGermanyNumber,
   isValidPocztaPolskaPxNumber,
   startsWithS10Serial,
@@ -78,6 +79,15 @@ describe('check digits of numbers that carry letters', () => {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'j-and-t-de', confidence: 'high' });
       expect(checksumRejections(bump(number, -1)), number).toEqual([{ carrier: 'j-and-t-de', rule: 'j-and-t-de-1', checksum: 'j-and-t-de' }]);
     }
+    // The digits alone, or behind the last letters, are checked alike, and only suggest the carrier.
+    for (const typed of ['990099999995', 'E990099999995', 'DE990099999995']) {
+      expect(isValidJAndTGermanyDigits(typed), typed).toBe(true);
+      expect(isValidJAndTGermanyDigits(bump(typed, -1)), typed).toBe(false);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['j-and-t-de']) });
+      expect(detectCarrierMatch(bump(typed, -1)).candidates, typed).not.toContain('j-and-t-de');
+      expect(checksumRejections(bump(typed, -1)), typed).toContainEqual({ carrier: 'j-and-t-de', rule: 'j-and-t-de-digits', checksum: 'j-and-t-de-digits' });
+    }
+    expect(isValidJAndTGermanyDigits('JTDE990099999995')).toBe(false);
     // Another series is not checked.
     expect(isValidJAndTGermanyNumber('JTDE999999999980')).toBe(false);
     expect(detectCarrierMatch('JTDE999999999980')).toMatchObject({ carrier: 'j-and-t-de', confidence: 'high' });

@@ -47,6 +47,7 @@ import {
   isValidAustraliaPostArticleId,
   isValidCainiaoHdNumber,
   isValidGofoEuropeWaybill,
+  isValidJAndTGermanyDigits,
   isValidJAndTGermanyNumber,
   isValidPocztaPolskaPxNumber,
   startsWithS10Serial,
@@ -67,7 +68,7 @@ export interface DetectionRule {
     | 'ups' | 'colissimo' | 'ukrposhta' | 'evri' | 'mod7' | 'gs1' | 'ontrac' | 'luhn' | 'fedex' | 'sf-express'
     | 'fedex-ground-96' | 'fedex-1d' | 'identcode' | 'fedex-ground-economy' | 'pos-laju' | 'saia' | 'magyar-posta' | 'poste-italiane'
     | 'dhl-ecommerce-pl' | 'mondial-relay-head' | 'gs1-digits' | 'luhn-digits' | 's10-serial' | 'gofo-europe'
-    | 'j-and-t-de' | 'cainiao-hd' | 'australia-post' | 'poczta-polska-px' | 'chronopost' | 'air-waybill' | 'rl-carriers';
+    | 'j-and-t-de' | 'j-and-t-de-digits' | 'cainiao-hd' | 'australia-post' | 'poczta-polska-px' | 'chronopost' | 'air-waybill' | 'rl-carriers';
   readonly preferred?: true;
   /** A short code valid only beside the carrier's name: no rule detection reads (`namedOnlyRules`). */
   readonly namedOnly?: true;
@@ -132,6 +133,7 @@ function passesChecksum(rule: DetectionRule, value: string): boolean {
   if (rule.checksum === 's10-serial') return startsWithS10Serial(value);
   if (rule.checksum === 'gofo-europe') return isValidGofoEuropeWaybill(value);
   if (rule.checksum === 'j-and-t-de') return isValidJAndTGermanyNumber(value);
+  if (rule.checksum === 'j-and-t-de-digits') return isValidJAndTGermanyDigits(value);
   if (rule.checksum === 'cainiao-hd') return isValidCainiaoHdNumber(value);
   if (rule.checksum === 'australia-post') return isValidAustraliaPostArticleId(value);
   if (rule.checksum === 'poczta-polska-px') return isValidPocztaPolskaPxNumber(value);
