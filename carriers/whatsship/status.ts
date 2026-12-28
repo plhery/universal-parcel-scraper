@@ -1,3 +1,4 @@
+import { TRANSPORT_FORECAST, transportForecast } from '../../core/status/forecast.js';
 import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
@@ -188,6 +189,18 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['parcel departed from the transit facility', 'in_transit'],
   // Then its flight out.
   ['parcel is leaving airport, parcel leaving port', 'in_transit'],
+  // JiaYou's line to Canada, in the words of JiaYou's own tracker: its warehouse in China, the airport there, the flight,
+  // the border's approval of the parcel's data and Canada Post's notice of the sender's, both before the landing, then the
+  // cargo terminal's notice and the collection there.
+  ['the package has arrived at the warehouse and scanning is complete', 'accepted'],
+  ['the package has been sorted and sent from the warehouse', 'in_transit'],
+  ['your parcel arrives at the airport of the country of origin', 'in_transit'],
+  ["your parcel's electronic customs clearance data has been approved by cbsa", 'in_transit'],
+  ['electronic information submitted by shipper', 'registered'],
+  ['your parcel is being sent to destination airport', 'in_transit'],
+  ['your parcel has arrived at the destination airport', 'in_transit'],
+  ['the freight station has issued a pick-up notice', 'in_transit'],
+  ['your parcel has been collected from the airline', 'in_transit'],
   // An Australian last mile's rows, its places in Chinese brackets, read as an ellipsis: its centre sending the parcel to
   // the delivery station, the station giving it to a driver the afternoon before the round, then the round.
   ['【…】parcel shipped to【…】.', 'in_transit'],
@@ -208,6 +221,10 @@ const RETURNING_TO_SELLER = /^returning to seller(?:\(.*\))?$/;
 const WEIGHT_CHECK = normalizeStatusWording("Due to the Difference between the Weighing Weight and the Customer's Reporting Weight, "
   + 'Further Processing is Required.');
 const WEIGHT_CHECK_NOTE = "The warehouse checking the parcel's weight against the sender's declaration, not a movement: the parcel keeps the stage it had.";
+
+// JiaYou's number for the last mile, written seconds after its warehouse scans the parcel in.
+const NEW_NUMBER = /^new tracking number assigned\b/;
+const NEW_NUMBER_NOTE = "JiaYou's number for the last mile, written as its warehouse scans the parcel in: it moves nothing, so the parcel keeps the stage it had.";
 
 // The proof of a delivery already recorded, under OTHER.
 const PROOF_NOTE = "The proof of a delivery already recorded: a document, not a scan, so the parcel keeps the stage it had.";
@@ -247,5 +264,8 @@ export const statusMap: CarrierStatusMap = {
   stage: whatsShipStage,
   gaps: [],
   gapNote: (code, wording) => (wording === WEIGHT_CHECK ? WEIGHT_CHECK_NOTE
-    : code === 'OTHER' && wording === 'pod available' ? PROOF_NOTE : undefined),
+    : code === 'OTHER' && wording === 'pod available' ? PROOF_NOTE
+    : !code && NEW_NUMBER.test(wording) ? NEW_NUMBER_NOTE
+    // The flight a parcel is booked on: "Your parcel is expected to take off at 2026-01-10 09:00:00".
+    : !code && transportForecast(wording) ? TRANSPORT_FORECAST : undefined),
 };

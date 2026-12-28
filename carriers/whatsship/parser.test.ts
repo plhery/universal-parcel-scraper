@@ -489,6 +489,36 @@ describe('WhatsShip public order-reference parser', () => {
     expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Picked up' })).toEqual({ kind: 'mapped', stage: 'accepted' });
   });
 
+  it("reads JiaYou's line to Canada as JiaYou's map does, and dates Canada Post's copied notice on Toronto's clock", () => {
+    const row = (ProcessDate: string, ProcessContent: string, ProcessCountry = '') =>
+      scan({ ProcessDate, ProcessTimezone: '+08:00', TrackNodeCode: undefined, ProcessContent, ProcessCountry });
+    const notice = row('2026-01-13T02:10:05', 'Electronic information submitted by shipper');
+    const rows = [row('2026-01-10T09:00:00', 'The package has arrived at the warehouse and scanning is complete'),
+      row('2026-01-10T09:00:03', 'New tracking number assigned 0000000000000000'), row('2026-01-10T15:30:00', 'The package has been sorted and sent from the warehouse'),
+      row('2026-01-11T08:00:00', 'Your parcel arrives at the airport of the country of origin'),
+      row('2026-01-12T10:00:00', 'Your parcel is expected to take off at 2026-01-13 20:00:00'),
+      row('2026-01-12T10:01:00', 'Your parcel is expected to arrive at the destination airport at 2026-01-14 09:00:00'), notice,
+      row('2026-01-13T20:05:00', 'Your parcel is being sent to destination airport'), row('2026-01-14T09:20:00', 'Your parcel has arrived at the destination airport', 'Canada'),
+      row('2026-01-14T21:00:00', 'The freight station has issued a pick-up notice', 'Canada'), row('2026-01-14T22:00:00', 'Your parcel has been collected from the airline', 'Canada')];
+    const result = parseWhatsShip(reply(rows), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_update: '2026-01-14T22:00:00+08:00' });
+    expect(result.events!.map(({ time, stage, stage_source: source }) => [time!.slice(5, 16), stage, source]).reverse()).toEqual([
+      ['01-10T09:00', 'accepted', 'carrier_map'], ['01-10T09:00', undefined, undefined], ['01-10T15:30', 'in_transit', 'carrier_map'], ['01-11T08:00', 'in_transit', 'carrier_map'],
+      ['01-12T10:00', undefined, undefined], ['01-12T10:01', undefined, undefined], ['01-13T02:10', 'registered', 'carrier_map'], ['01-13T20:05', 'in_transit', 'carrier_map'],
+      ['01-14T09:20', 'in_transit', 'carrier_map'], ['01-14T21:00', 'in_transit', 'carrier_map'], ['01-14T22:00', 'in_transit', 'carrier_map']]);
+    const dated = (from: Record<string, unknown>[]) => parseWhatsShip(reply(from), NUMBER).events!.find(({ description }) => description === 'Electronic information submitted by shipper');
+    expect(dated(rows)).toMatchObject({ time: '2026-01-13T02:10:05-05:00', time_zone: 'America/Toronto', time_zone_basis: 'carrier' });
+    // On another line, or with another offset, the notice keeps what the feed says.
+    expect(dated([rows[0]!, notice])!.time).toBe('2026-01-13T02:10:05+08:00');
+    expect(dated([...rows.slice(0, 2), { ...notice, ProcessTimezone: '-08:00' }])!.time).toBe('2026-01-13T02:10:05-08:00');
+    // The number and the booked flight are left without a stage on purpose; other words about a number stay unread.
+    for (const description of ['New tracking number assigned 0000000000000000', 'Your parcel is expected to take off at 2026-01-13 20:00:00',
+      'Your parcel is expected to arrive at the destination airport at 2026-01-14 09:00:00']) {
+      expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage') });
+    }
+    expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Tracking number changed' })).toEqual({ kind: 'unknown' });
+  });
+
   it("reads the numbered feed's rounds as out for delivery and the signature after them as the delivery", () => {
     const row = (date: string, code: string, content: string) => scan({ ProcessDate: date, ProcessTimezone: 'UTC+01:00', TrackNodeCode: code, ProcessContent: content });
     const rounds = [row('2026-01-12T09:00:00', '649', '[GB] Express Transfer, Please Wait Patiently'), row('2026-01-13T08:30:00', '204', '[GB] on Delivery'),

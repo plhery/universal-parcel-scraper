@@ -207,6 +207,25 @@ function gofoInBritishColumbia(scans: Scan[]): Scan[] {
   return scans;
 }
 
+/** JiaYou's row for the last mile's number, and Canada Post's notice of the sender's data as JiaYou's feed copies it. */
+const JIAYOU_NUMBER = /^new tracking number assigned\b/i;
+const CANADA_POST_NOTICE = /^electronic information submitted by shipper\.?$/i;
+const CANADA_POST_ZONE = 'America/Toronto';
+
+/**
+ * JiaYou copies Canada Post's notice with the digits of Canada Post's own answer, Toronto's, and WhatsShip writes China's
+ * offset behind them as behind JiaYou's own rows: the notice goes on Toronto's clock, as JiaYou's adapter dates it.
+ */
+function canadaPostNotice(scans: Scan[]): Scan[] {
+  if (!scans.some(({ event }) => JIAYOU_NUMBER.test(event.description ?? ''))) return scans;
+  return scans.map((scan) => {
+    const { event } = scan;
+    const copied = event.time?.endsWith('+08:00') && !event.provider_code && CANADA_POST_NOTICE.test(event.description ?? '');
+    const own = copied ? isoTime(event.time!.slice(0, 19), CANADA_POST_ZONE) : null;
+    return own ? { ...scan, at: own.timestamp, event: { ...event, time: own.iso, time_zone: CANADA_POST_ZONE, time_zone_basis: 'carrier' } } : scan;
+  });
+}
+
 /** Stages that show the parcel has moved. A customs filing or a problem can come before it has. */
 const MOVED: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
 /** How long after the first movement an arrival is still that moment's record. */
@@ -271,7 +290,7 @@ export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResu
   }
   if (!item.OrderTrackingDetails.length) throw new NoHistoryError(PROVIDER, 'WhatsShip lists the order without scans', { reason: 'listed' });
   const seen = new Set<string>();
-  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(withKnownDoors(item.OrderTrackingDetails.map(scan))))).map(({ event }) => event).filter(event => {
+  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(canadaPostNotice(withKnownDoors(item.OrderTrackingDetails.map(scan)))))).map(({ event }) => event).filter(event => {
     const key = JSON.stringify(event);
     if (seen.has(key)) return false;
     seen.add(key);
