@@ -1380,6 +1380,12 @@ describe('the detection engine', () => {
           .toMatchObject({ trackingNumber: number, carrier, confidence: 'high', source: 'text' });
       }
     }
+    // A later label's groups don't take the first one's place, nor are a phone's joined to a number a carrier knows.
+    expect(parseTrackingInput('Tracking number: AB12345678\nPaket DE89 3704 0044 0532 0130 00').trackingNumber).toBe('AB12345678');
+    expect(parseTrackingInput('Tracking: H1234567 030 12345678').trackingNumber).toBe('H1234567');
+    expect(parseTrackingInput('TRACKING NUMBER: S01234567 REF 100234567').trackingNumber).toBe('S01234567');
+    expect(parseTrackingInput('Tracking number: C80 000 123 456 1234567890').carrier).not.toBe('canpar');
+    expect(parseTrackingInput('UPS numbers start with 1Z followed by your 18. Tracking number: 123456789012').trackingNumber).toBe('123456789012');
     // Without a label, or in small letters, groups are words.
     for (const text of ['Room Z 123 4567 890', 'Tracking number: z 123 4567 890 pcs']) {
       expect(parseTrackingInput(text).confidence, text).not.toBe('high');
@@ -1387,12 +1393,13 @@ describe('the detection engine', () => {
   });
 
   it('takes no word after a postal number for its country', () => {
-    for (const text of ['Your parcel RR123456785 is on its way.', 'El envío RR123456785 de Correos', 'Parcel RR123456785 at the door']) {
+    for (const text of ['Your parcel RR123456785 is on its way.', 'El envío RR123456785 de Correos', 'Parcel RR123456785 at the door', 'El envío RR123456785 se ha entregado']) {
       expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: 'RR123456785', source: 'text' });
     }
     for (const [text, number] of [
       ['Your parcel RR123456785 DE has left', 'RR123456785 DE'], ['Your parcel rr123456785de has left', 'rr123456785de'],
       ['Your parcel rr123456785 fr has left', 'rr123456785 fr'], ['rr 123 456 785 de', 'rr 123 456 785 de'],
+      ['Suivi : RR 123 456 785 fr', 'RR 123 456 785 fr'], ['tracking number rr123456785 de, thanks', 'rr123456785 de'],
     ] as const) expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: number, confidence: 'high' });
   });
 
@@ -1454,7 +1461,7 @@ describe('the detection engine', () => {
       ['Tracking 1234 5678 9012 04.12.2026', '1234 5678 9012'],
       ['Tracking 01234567890128\nTel 0800 123 4567', '01234567890128'],
       // Joined, these would fit Colis Privé's and Ecoscooting's shapes for certain.
-      ['515596488142\n10115 Berlin', ''], ['16497000004159 24.12.2026', '16497000004159'],
+      ['515596488142\n10115 Berlin', ''], ['16497000004159 24.12.2026', '16497000004159'], ['追跡番号：810-12345675　１２月２４日お届け', '810-12345675'],
     ] as const) expect(parseTrackingInput(text).trackingNumber, text).toBe(number);
     // One number in groups stays whole, over a line break too.
     for (const text of ['1111 2222 3333 4444', '1111 2222\n3333 4444', '0034 0434 1610 9404 2557']) {
@@ -1809,7 +1816,7 @@ describe('the detection engine', () => {
   });
 
   it('leaves out what a copy button says beside the number selected with it', () => {
-    for (const input of ['01234567890128Copied!', '01234567890128COPIED', '01234567890128 Copied', '0123 4567 8901 28 Kopiert']) {
+    for (const input of ['01234567890128Copied!', '01234567890128COPIED', '01234567890128 Copied', '0123 4567 8901 28 Kopiert', '01234567890128 Copy', '01234567890128 kopieren', '01234567890128 复制']) {
       expect(parseTrackingInput(input), input).toMatchObject({ source: 'number', carrier: 'unknown', candidates: parseTrackingInput('01234567890128').candidates });
       expect(parseTrackingInput(input).trackingNumber.replace(/ /g, ''), input).toBe('01234567890128');
     }

@@ -15,6 +15,8 @@ describe('isCpfNumber', () => {
     expect(isCpfNumber(cpf, 'BR')).toBe(true);
     expect(isCpfNumber(` ${cpf} `, ' br ')).toBe(true);
     expect(isCpfNumber(`${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-${cpf.slice(9)}`, 'BR')).toBe(true);
+    // A page's no-break hyphen, copied with it.
+    expect(isCpfNumber(`${cpf.slice(0, 9)}\u2011${cpf.slice(9)}`, 'BR')).toBe(true);
     for (const country of [undefined, null, '', 'PT', 'US']) expect(isCpfNumber(cpf, country)).toBe(false);
     // Wrong check digits, eleven equal digits and other lengths are no CPF.
     expect(isCpfNumber('12345678901', 'BR')).toBe(false);

@@ -303,7 +303,8 @@ export function normalizeTrackingNumber(raw: string): string {
  * print and a my.dpd.de link to the parcel reads. Each exception is the carrier's alone: another
  * carrier's number of the same shape, Seino's, Flip Post's or another DPD unit's, normalizes.
  */
-export function carrierTrackingNumber(raw: string, carrier: string | undefined): string {
+export function carrierTrackingNumber(entered: string, carrier: string | undefined): string {
+  const raw = plainText(entered);
   const kept = raw.length > 64 ? undefined : carrier === 'tiui' ? tiuiFolio(raw) : carrier === 'jrs-express' ? jrsReference(raw)
     : carrier === 'iqfulfillment' ? iqfulfillmentReference(raw) : carrier === 'zmc-express' ? zmcReference(raw)
     : carrier === 'posta-bez-hranic' ? postaBezHranicReference(raw) : carrier && NEXTSLS_CARRIERS.has(carrier) ? nextSlsReference(raw) : undefined;

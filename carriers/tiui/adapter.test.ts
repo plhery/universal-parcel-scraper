@@ -70,6 +70,7 @@ describe('Tiui tracking adapter', () => {
 
   it('keeps the hyphens of a Tiui folio alone, so numbers of the same shape elsewhere normalize as before', () => {
     expect(carrierTrackingNumber(' 12-345-6789 ', 'tiui')).toBe('12-345-6789');
+    expect(carrierTrackingNumber('12\u2011345\u20116789', 'tiui')).toBe('12-345-6789');
     expect(directTrackingNumber('tiui', '12 - 345 - 6789')).toBe('12-345-6789');
     expect(formatTrackingNumber('12-345-6789', 'tiui')).toBe('12-345-6789');
     // Seino's 3-3-4 and Flip Post's 2-3-3 shapes, and Tiui's own when no carrier is named.

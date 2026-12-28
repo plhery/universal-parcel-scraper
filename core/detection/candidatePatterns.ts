@@ -12,8 +12,8 @@ import { AMAZON_NUMBER_PATTERN } from './amazon.js';
 
 // White space inside one line: a number does not go on after a line break where a list or an address starts.
 const SPACE = '[^\\S\\r\\n]';
-// A date after a space: "DE 24.12.2026", "1234567899 2026-12-24".
-const DATE = '(?:\\d{1,2}\\.\\d{1,2}\\.\\d{4}|\\d{1,2}-\\d{1,2}-\\d{4}|\\d{4}-\\d{1,2}-\\d{1,2})(?!\\d)';
+// A date after a space: "DE 24.12.2026", "1234567899 2026-12-24", "1234567899 12月24日".
+const DATE = '(?:(?:\\d{1,2}\\.\\d{1,2}\\.\\d{4}|\\d{1,2}-\\d{1,2}-\\d{4}|\\d{4}-\\d{1,2}-\\d{1,2})(?!\\d)|\\d{1,2}月)';
 // Amazon's digits can be printed in groups. Groups that go on after the tenth digit are a bank account's
 // ("DE89 3704 0044 0532 …"), and a date after a country's letters is a scan's.
 const AMAZON_TEXT_PATTERN = `(?![A-Z]{2}${SPACE}*${DATE})${AMAZON_NUMBER_PATTERN.slice(1, -1).replaceAll('[0-9]', `(?:(?:[.-]|${SPACE})*[0-9])`)}`
@@ -22,6 +22,8 @@ const AMAZON_TEXT_PATTERN = `(?![A-Z]{2}${SPACE}*${DATE})${AMAZON_NUMBER_PATTERN
 // before a date, parts two numbers: "123456789012 10115 Berlin". Its look-behind stands after the space: Apple's regex
 // engine, which reads these patterns in apps, drops digits when one opens an alternative inside a counted loop.
 const DIGIT_GROUPS = `(?:(?:[.-]|${SPACE}(?<![0-9]{10}${SPACE})(?![0-9]{10}|${DATE}))?\\d)`;
+// Country codes that are small words in a sentence about a parcel.
+const COUNTRY_WORDS = 'as|at|be|by|de|do|es|et|il|in|is|it|la|me|my|ne|no|pm|se|so|to';
 
 export const TRACKING_CANDIDATE_PATTERNS = [
   // A country's two letters set apart from Amazon's digits are capitals and no abbreviation: "es" in
@@ -39,13 +41,13 @@ export const TRACKING_CANDIDATE_PATTERNS = [
   /\b\d{26}\b/g,
   /\bH\d{15,19}\b/gi,
   // UPS prints its number in groups, and its app without all of the spaces: "1Z999 AA1 0123456784".
-  new RegExp(`\\b1Z(?:${SPACE}?[A-Z0-9]){16}\\b`, 'gi'),
+  new RegExp(`\\b1Z(?:[A-Z0-9]{16}|(?:${SPACE}?[A-Z0-9]){8}(?:${SPACE}?\\d){8})\\b`, 'gi'),
   /\b1G[A-Z0-9]{10}\b/gi,
   /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}[A-Z]{2}\b/gi,
-  // A postal number's country after a space is in the letters' own case: in "RR123456785 de Correos" and
-  // "YW123456785 is on its way" it is a word.
   /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}\s+[A-Z]{2}\b/g,
-  /\b[a-z]{2}\s*\d(?:[\s.-]?\d){8}\s+(?!(?:is|in|es|at|de|it|et)\b)[a-z]{2}\b/g,
+  // In small letters after a space, a country's code can be a word that others follow: "RR123456785 de Correos",
+  // "YW123456785 is on its way".
+  new RegExp(`\\b[A-Z]{2}\\s*\\d(?:[\\s.-]?\\d){8}\\s+(?!(?:${COUNTRY_WORDS})${SPACE}+[a-z])[A-Z]{2}\\b`, 'gi'),
   /\b(?:JJD|JVGL)[A-Z0-9]{8,}\b/gi,
   // USPS prints its 22 digits in fours.
   new RegExp(`\\b9\\d{3}(?:${SPACE}\\d{4}){4}${SPACE}\\d{2}\\b`, 'g'),

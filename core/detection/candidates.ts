@@ -321,26 +321,30 @@ function labelledTrackingNumber(text: string): LabelledNumber | undefined {
   const labelled = labelledNumberInText(raw);
   if (labelled === null) return undefined;
   if (labelled && detectCarrierMatch(labelled.number).confidence === 'high') return labelled;
-  return labelledGroups(raw) ?? labelled ?? namedNumberInText(raw) ?? namedLineNumberInText(raw);
+  return labelledGroups(raw, labelled?.number) ?? labelled ?? namedNumberInText(raw) ?? namedLineNumberInText(raw);
 }
+
+// Not a number of its own ("AB12345678 2 boxes") nor a count ("Parcel 1 2").
+const FIRST_GROUP = /^(?:[A-Z]{1,4}|(?=[A-Za-z]*\d)(?!\d{1,3}$)[A-Za-z\d]{2,7})$/;
 
 /**
  * The number a label introduces in groups of any length, read only when a carrier surely claims the groups together:
- * the most of them that one does. A first group of ten characters or more is a number of its own, and letters alone are
- * capitals, four at most, as "YT 2512 3456 7890 1234" and "3S ABCD 123456789" print them.
+ * the most of them that one does. Letters alone are capitals, four at most, as "YT 2512 3456 7890 1234" and
+ * "3S ABCD 123456789" print them, and ten digits or more after other digits are another number. `cut` is the start of
+ * the number a first look read, which the groups complete and no later label's replace.
  */
-function labelledGroups(raw: string): LabelledNumber | undefined {
+function labelledGroups(raw: string, cut = ''): LabelledNumber | undefined {
   const labels = new RegExp(LABELLED_GROUPS);
   for (let match = labels.exec(raw); match; match = labels.exec(raw)) {
     labels.lastIndex = match.index + 1;
     const { bracketed, carrier, groups, wide } = match.groups!;
     const name = carrier ?? (bracketed !== undefined && !BRACKETED_LABEL.test(bracketed) ? bracketed : undefined);
     const printed = groups!.split(' ');
-    if (wide !== undefined || (name !== undefined && !isKnownCarrierName(name)) || printed[0]!.length >= 10) continue;
-    const other = printed.findIndex((group) => !/\d|^[A-Z]{1,4}$/.test(group));
+    if (wide !== undefined || (name !== undefined && !isKnownCarrierName(name)) || !FIRST_GROUP.test(printed[0]!)) continue;
+    const other = printed.findIndex((group, index) => !/\d|^[A-Z]{1,4}$/.test(group) || (group.length >= 10 && /\d/.test(printed[index - 1] ?? '')));
     for (let count = other < 0 ? printed.length : other; count > 1; count--) {
       const number = printed.slice(0, count).join('');
-      if (number.length < 10 || !/\d/.test(printed[count - 1]!) || detectCarrierMatch(number).confidence !== 'high') continue;
+      if (number.length < 10 || !number.startsWith(cut) || !/\d/.test(printed[count - 1]!) || detectCarrierMatch(number).confidence !== 'high') continue;
       const end = match.index + match[0].length - groups!.length + printed.slice(0, count).join(' ').length;
       const lineStart = raw.lastIndexOf('\n', match.index - 1) + 1;
       const before = name !== undefined ? namedCarriers(name) : carriersNamedLast(raw.slice(lineStart, match.index));

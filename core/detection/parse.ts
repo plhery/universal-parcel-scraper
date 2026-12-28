@@ -166,8 +166,8 @@ const LABEL = new RegExp('^(?:\\p{L}+(?:\\s+|-))?(?:(?:\\p{L}*(?:code|nummer)|nu
 const GLUED_TRACKING_WORD = new RegExp(`^(?:${TRACKED})[.:#_-]*(?=\\p{L})`, 'iu');
 // The same word after the number, as a shop's "Tracking" link beside it copies: "YWE…Tracking".
 const TRAILING_TRACKING_WORD = new RegExp(`[.:#_-]*(?:${TRACKED})$`, 'iu');
-// What a page's copy button says once pressed, selected with the number beside it: "01234567890128Copied!".
-const COPIED = /(?<=\d[A-Z]{0,3})\s*(?:copied|copié|kopiert|copiado|copiato|gekopieerd|skopiowano)!?$/iu;
+// What a page's copy button says, before or after it is pressed, selected with the number beside it: "01234567890128Copied!".
+const COPIED = /(?<=\d\s?[A-Z]{0,3}|\d[A-Z-]{0,15}\s)\s*(?:cop(?:y|ied|ier|ié|iar|iado|ia|iato)|kopier(?:en|t)|kopi(?:ëren|uj)|gekopieerd|skopiowano|复制|複製|コピー)!?$/iu;
 // Underscores at a word's edge, a mail app's mark of a link's words: "_1ZDEMO202600000001[https://…]". Inside a word, one
 // is the number's own.
 const EDGE_MARKS = /(?<=^|[\s([{"'*:])_+(?=[\p{L}\d])|(?<=[\p{L}\d])_+(?=$|[\s()[\]{}"'*,;:])/gu;
