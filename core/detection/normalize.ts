@@ -12,6 +12,7 @@ import { dpdShipmentParcel } from './dpd.js';
 import { withCodeOnce, withLettersRight } from './letterSlips.js';
 import { restsOnCheckDigit, ruleFits } from './rules.js';
 import { noLimitShipmentNumber } from './noLimit.js';
+import { plainText } from './plainText.js';
 import { hasS10CheckDigit } from './s10CheckDigit.js';
 import { withoutSlip } from './s10Slips.js';
 import { tiuiFolio } from './tiui.js';
@@ -191,7 +192,7 @@ function slipRead(number: string): string | undefined {
  * gives (s10Slips.ts), unless it is a carrier's own number as typed (THHY's AT, ten digits and TH).
  */
 export function normalizeTrackingNumber(raw: string): string {
-  const entered = raw.toUpperCase().replace(/[\s.-]/g, '');
+  const entered = plainText(raw).toUpperCase().replace(/[\s.-]/g, '');
   const typed = /^([A-Z\d]*\d{6}[A-Z]{0,3})COPIED$/.exec(entered)?.[1] ?? entered;
   const read = pastedTwice(typed) ?? typed;
   const misread = /^([A-Z]{5}[\dO]{10})(?:QY|YO)$/.exec(read)

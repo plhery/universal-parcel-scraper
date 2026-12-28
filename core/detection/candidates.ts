@@ -185,8 +185,8 @@ const RUSSIAN_LABEL = String.raw`(?<!\p{L})(?:трек(?:инг)?[-\s]?(?:ном
 const CHINESE_LABEL = String.raw`(?:(?:运|運|快递|快遞|物流|包裹)(?:单|單)(?:号|號|编号|編號)|(?:运|運)(?:单|單)`
   + String.raw`|(?<!取)(?:快递|快遞|包裹)(?:号码|號碼|号|號)`
   + String.raw`|(?:追踪|追蹤|跟踪|跟蹤)(?:单号|單號|号码|號碼|编号|編號|号|號|码|碼))(?:\s*(?:是|为|為))?`;
-const LABELLED_NUMBER = new RegExp(
-  String.raw`(?:(?<!\p{L})(?<wide>${WIDE_LABEL})|(?<!\p{L})(?:${NUMBER_LABEL})`
+// A label, and what can stand between it and its number.
+const LABEL = String.raw`(?:(?<!\p{L})(?<wide>${WIDE_LABEL})|(?<!\p{L})(?:${NUMBER_LABEL})`
   + String.raw`|(?<!\p{L})${TRACK_AND_TRACE}(?:${TRACKING_CODE}|[\s-]*(?:${LABEL_SUFFIX}|(?:nummer|nr\.?)(?!\p{L})))`
   // "Tracking-Nr.", but no "tracking-id": a mailing tool's own id stands after it.
   + String.raw`|track(?:ing)?(?:\s*${LABEL_SUFFIX}|[\s-]*(?:nummer|nr\.?)(?!\p{L})|${TRACKING_CODE}`
@@ -200,13 +200,18 @@ const LABELLED_NUMBER = new RegExp(
   + BRACKETED
   // An email's template can print its separator twice: "Tracking Number: : 1234567899". Chinese and
   // Japanese text print a full-width colon.
-  + String.raw`(?:\s+(?:is|est|es|ist|lautet|è|é|jest)(?:\s+(?:le|el|il|o))?(?![\p{L}0-9]))?\s*(?:[:：#-]\s*){0,2}`
+  + String.raw`(?:\s+(?:is|est|es|ist|lautet|è|é|jest)(?:\s+(?:le|el|il|o))?(?![\p{L}0-9]))?\s*(?:[:：#-]\s*){0,2}`;
+const LABELLED_NUMBER = new RegExp(
+  LABEL
   // The token holds a digit, so a label followed by a plain word does not end the search. Groups
   // printed apart may follow it: "1Z 999 AA1 01 2345 6784".
   + String.raw`(?<number>(?=[A-Z0-9.-]{0,39}\d)(?:[A-Z0-9][A-Z0-9.-]{3,39}|[A-Z0-9][A-Z0-9.-]{1,2}(?=\s[A-Z0-9]*\d))`
   + String.raw`(?:\s[A-Z0-9]{2,6}(?![\p{L}0-9]))*)`,
   'giu',
 );
+// The groups a label's number can be printed in when letters stand apart from it, or its last groups are of one character
+// or of many: "Z 123 4567 890", "6A 12345 67890 5", "1Z999 AA1 0123456784". `labelledGroups` says which make a number.
+const LABELLED_GROUPS = new RegExp(LABEL + String.raw`(?<groups>[A-Z0-9]{1,14}(?: [A-Z0-9]{1,14}){1,8})(?![\p{L}0-9])`, 'giu');
 // A word that offers a second number: "tracking 1234567899 or 9987654321".
 export const ALTERNATIVE_WORDS = 'or|oder|ou|o|of|lub';
 const ALTERNATIVE_NUMBER = new RegExp(String.raw`^\s+(?:${ALTERNATIVE_WORDS})\s+[A-Z0-9.-]*\d`, 'i');
@@ -314,7 +319,35 @@ interface LabelledNumber { number: string; carriers: CarrierId[] }
 function labelledTrackingNumber(text: string): LabelledNumber | undefined {
   const raw = withoutDaysBeforeNumbers(withoutLabelledDates(text));
   const labelled = labelledNumberInText(raw);
-  return labelled === undefined ? namedNumberInText(raw) ?? namedLineNumberInText(raw) : labelled ?? undefined;
+  if (labelled === null) return undefined;
+  if (labelled && detectCarrierMatch(labelled.number).confidence === 'high') return labelled;
+  return labelledGroups(raw) ?? labelled ?? namedNumberInText(raw) ?? namedLineNumberInText(raw);
+}
+
+/**
+ * The number a label introduces in groups of any length, read only when a carrier surely claims the groups together:
+ * the most of them that one does. A first group of ten characters or more is a number of its own, and letters alone are
+ * capitals, four at most, as "YT 2512 3456 7890 1234" and "3S ABCD 123456789" print them.
+ */
+function labelledGroups(raw: string): LabelledNumber | undefined {
+  const labels = new RegExp(LABELLED_GROUPS);
+  for (let match = labels.exec(raw); match; match = labels.exec(raw)) {
+    labels.lastIndex = match.index + 1;
+    const { bracketed, carrier, groups, wide } = match.groups!;
+    const name = carrier ?? (bracketed !== undefined && !BRACKETED_LABEL.test(bracketed) ? bracketed : undefined);
+    const printed = groups!.split(' ');
+    if (wide !== undefined || (name !== undefined && !isKnownCarrierName(name)) || printed[0]!.length >= 10) continue;
+    const other = printed.findIndex((group) => !/\d|^[A-Z]{1,4}$/.test(group));
+    for (let count = other < 0 ? printed.length : other; count > 1; count--) {
+      const number = printed.slice(0, count).join('');
+      if (number.length < 10 || !/\d/.test(printed[count - 1]!) || detectCarrierMatch(number).confidence !== 'high') continue;
+      const end = match.index + match[0].length - groups!.length + printed.slice(0, count).join(' ').length;
+      const lineStart = raw.lastIndexOf('\n', match.index - 1) + 1;
+      const before = name !== undefined ? namedCarriers(name) : carriersNamedLast(raw.slice(lineStart, match.index));
+      return { number, carriers: before.length ? before : carriersNamedAfter(raw.slice(end)) };
+    }
+  }
+  return undefined;
 }
 
 /** The carriers a name stands for: its own carrier, and every network of a brand named bare ("DPD", "GLS"). */

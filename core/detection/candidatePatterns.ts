@@ -38,10 +38,17 @@ export const TRACKING_CANDIDATE_PATTERNS = [
   /\b(?:ES|IT)\d{4}-[0-9A-Z]{2}-[0-9A-Z]{10}(?:-\d{2})?\b/gi,
   /\b\d{26}\b/g,
   /\bH\d{15,19}\b/gi,
-  /\b1Z[A-Z0-9]{16}\b/gi,
+  // UPS prints its number in groups, and its app without all of the spaces: "1Z999 AA1 0123456784".
+  new RegExp(`\\b1Z(?:${SPACE}?[A-Z0-9]){16}\\b`, 'gi'),
   /\b1G[A-Z0-9]{10}\b/gi,
-  /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}\s*[A-Z]{2}\b/gi,
+  /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}[A-Z]{2}\b/gi,
+  // A postal number's country after a space is in the letters' own case: in "RR123456785 de Correos" and
+  // "YW123456785 is on its way" it is a word.
+  /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}\s+[A-Z]{2}\b/g,
+  /\b[a-z]{2}\s*\d(?:[\s.-]?\d){8}\s+(?!(?:is|in|es|at|de|it|et)\b)[a-z]{2}\b/g,
   /\b(?:JJD|JVGL)[A-Z0-9]{8,}\b/gi,
+  // USPS prints its 22 digits in fours.
+  new RegExp(`\\b9\\d{3}(?:${SPACE}\\d{4}){4}${SPACE}\\d{2}\\b`, 'g'),
   new RegExp(`\\b\\d${DIGIT_GROUPS}{9,19}\\b`, 'g'),
   // Let catalog rules claim other complete identifiers without copying their shapes here.
   /\b[A-Z0-9]{4,40}\b/gi,

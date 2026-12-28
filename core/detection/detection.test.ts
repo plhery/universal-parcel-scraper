@@ -1356,13 +1356,54 @@ describe('the detection engine', () => {
 
   it('reads the groups a number prints apart in a message', () => {
     expect(parseTrackingInput('Your tracking number is 1Z 999 AA1 01 2345 6784 and it ships today'))
-      .toMatchObject({ trackingNumber: '1Z999AA10123456784', carrier: 'ups', confidence: 'high', source: 'text' });
+      .toMatchObject({ trackingNumber: '1Z 999 AA1 01 2345 6784', carrier: 'ups', confidence: 'high', source: 'text' });
+    expect(parseTrackingInput('Shipped today: 1Z999 AA1 0123456784, 2 boxes'))
+      .toMatchObject({ trackingNumber: '1Z999 AA1 0123456784', carrier: 'ups', confidence: 'high' });
     for (const text of ['Votre colis numéro 1234 5678 9012 sera livré demain', 'Sendungsnummer 1234 5678 9012 wird morgen zugestellt.']) {
       expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: '123456789012', source: 'text' });
     }
     // A long number keeps no short one after it, and short groups that make no number are none.
     expect(parseTrackingInput('Tracking 1234567899 12 Teile').trackingNumber).toBe('1234567899');
     for (const text of ['Parcel 12 34 or so', 'Colis 123 45 euros']) expect(parseTrackingInput(text).source, text).toBe('none');
+  });
+
+  it('reads the groups after a label together where a carrier surely claims them, and no more of them than it does', () => {
+    // Synthetic numbers.
+    for (const [groups, number, carrier] of [
+      ['Z 123 4567 890', 'Z1234567890', 'packeta'], ['RA 00012345678', 'RA00012345678', 'poste-italiane'],
+      ['YT 2512 3456 7890 1234', 'YT2512345678901234', 'yunexpress'], ['3S ABCD 123456789', '3SABCD123456789', 'spring-gds'],
+      ['6A 12345 67890 5', '6A12345678905', 'la-poste'],
+    ] as const) {
+      for (const text of [`Tracking number: ${groups}`, `Hello,\nTracking number: ${groups} for your 2 orders`, `Tracking number: ${groups} 12 boxes`]) {
+        const read = parseTrackingInput(text);
+        expect({ ...read, trackingNumber: read.trackingNumber.replaceAll(' ', '') }, text)
+          .toMatchObject({ trackingNumber: number, carrier, confidence: 'high', source: 'text' });
+      }
+    }
+    // Without a label, or in small letters, groups are words.
+    for (const text of ['Room Z 123 4567 890', 'Tracking number: z 123 4567 890 pcs']) {
+      expect(parseTrackingInput(text).confidence, text).not.toBe('high');
+    }
+  });
+
+  it('takes no word after a postal number for its country', () => {
+    for (const text of ['Your parcel RR123456785 is on its way.', 'El envío RR123456785 de Correos', 'Parcel RR123456785 at the door']) {
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: 'RR123456785', source: 'text' });
+    }
+    for (const [text, number] of [
+      ['Your parcel RR123456785 DE has left', 'RR123456785 DE'], ['Your parcel rr123456785de has left', 'rr123456785de'],
+      ['Your parcel rr123456785 fr has left', 'rr123456785 fr'], ['rr 123 456 785 de', 'rr 123 456 785 de'],
+    ] as const) expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: number, confidence: 'high' });
+  });
+
+  it('reads a number inside the punctuation it was copied with', () => {
+    for (const text of ['1234567891,', '(1234567891)', '"1234567891"', '„1234567891“', '• 1234567891', '#1234567891', '[1234567891];']) {
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: '1234567891', source: 'number' });
+    }
+    // A shop's order, brackets that are part of a number, and marks alone.
+    for (const [text, number] of [['#1234', ''], ['123456789012(8)', '123456789012(8)'], ['()', ''], ['"1"', '']] as const) {
+      expect(parseTrackingInput(text).trackingNumber, text).toBe(number);
+    }
   });
 
   it('reads a number between the underscores a mail app marks a link’s words with, and leaves one inside a word', () => {

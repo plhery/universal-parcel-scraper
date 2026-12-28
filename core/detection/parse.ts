@@ -15,6 +15,7 @@ import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, is
 import { pathCarriedAddress } from './carriedAddress.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
+import { plainText } from './plainText.js';
 import { ruleFits } from './rules.js';
 import { isHostName, validTrackingNumber } from './valid.js';
 import type { TrackingInputMatch } from './types.js';
@@ -228,6 +229,21 @@ function numbersApart(entry: string): string[] | undefined {
   return long.length && confidence === 'none' && detectCarrierMatch(long[0]!).confidence !== 'none' ? long : undefined;
 }
 
+// What stands around a number copied out of a sentence, a list or a table: quotes, a bullet, a comma. A number sign is an
+// order's, so it goes from a number of eight characters or more alone.
+const EDGE_PUNCTUATION = /^(?:["'“”„‟‘’«»‹›•·*,;:]|#(?=\s*(?:[A-Z\d][\s.-]?){8})|\s)+|(?:["'“”„‟‘’«»‹›•·*,;:!?]|\s)+$/giu;
+/** A longer text is a message, whose marks are its sentences'; one without a digit is a word ("Copied!"). */
+const LONGEST_ENTRY = 200;
+const BRACKETS: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}', '<': '>' };
+
+/** An entry without the punctuation around it, a pair of brackets around the whole of it included: "(1234567891)". */
+function withoutEdgePunctuation(entry: string): string {
+  if (entry.length > LONGEST_ENTRY || !/\d/.test(entry)) return entry;
+  const bare = entry.replace(EDGE_PUNCTUATION, '');
+  const inner = bare.slice(1, -1);
+  return BRACKETS[bare[0]!] === bare.at(-1) && !/[()[\]{}<>]/.test(inner) ? withoutEdgePunctuation(inner) : bare;
+}
+
 /**
  * The number a short entry holds whole, groups a label prints apart included,
  * as in "1Z 999 AA1 01 2345 6784". A word offering a second number leaves it
@@ -239,7 +255,10 @@ function numbersApart(entry: string): string[] | undefined {
  * date after a label is no number, nor is a bank account. Two numbers beside
  * each other are none, and a date or a phone's number beside one is no part of it.
  */
-function numberEnteredWhole(input: string): TrackingInputMatch | undefined {
+function numberEnteredWhole(entered: string): TrackingInputMatch | undefined {
+  // A carrier has to know the number without its punctuation: "(75 cm)," stays what it was.
+  const bare = withoutEdgePunctuation(entered);
+  const input = bare !== entered && detectCarrierMatch(bare).confidence === 'none' ? entered : bare;
   if (input.includes('://') || isHostName(input) || LABELLED_ACCOUNT.test(input)) return undefined;
   const alternatives = input.split(/\s+/).reduce<string[]>((groups, word) => {
     if (ALTERNATIVE.test(word)) groups.push('');
@@ -287,7 +306,7 @@ function numberEnteredWhole(input: string): TrackingInputMatch | undefined {
  * only for that carrier's own numbers, and a link no carrier owns names none.
  */
 export function parseTrackingInput(raw: string): TrackingInputMatch {
-  const input = raw.trim().replace(COPIED, '');
+  const input = plainText(raw).trim().replace(COPIED, '');
   if (!input) {
     return {
       trackingNumber: '',
