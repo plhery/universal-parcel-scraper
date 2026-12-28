@@ -1626,6 +1626,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "pickup": ["picked_up","en"],
     },
   },
+  "chengchain": {
+    wordings: {
+      "in transit, normal transfer ongoing": ["on_the_way","en"],
+    },
+  },
   "chiao-international": {
     wordings: {
       "delivery problem": ["delivery_problem","en"],
@@ -5809,6 +5814,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "jd-logistics": {
+    both: {
+      "CXCCRS 目的国清关完成": ["import_customs_cleared","zh"],
+    },
     codes: {
       "10032": ["arrived_sorting_center","zh"],
       "10034": ["delivered","zh"],
@@ -5835,6 +5843,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
       "collected by the customs agent": ["collected_from_terminal","en"],
       "consolidation completed": ["being_processed","en"],
+      "customs declaration submitted": ["in_customs","en"],
       "departed from transit warehouse": ["departed_facility","en"],
       "departed from warehouse.": ["departed_facility","en"],
       "departure from origin port": ["departed_origin_country","en"],
@@ -5851,6 +5860,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "京东快递已取件，每份期待，定当全力奔赴。": ["picked_up","zh"],
       "京东快递已收取件，以守护之名，奔赴每一份信任！": ["picked_up","zh"],
       "京东快递已收取件，以守护之名，奔赴每一份信任！如有疑问请随时拨打": ["picked_up","zh"],
+      "到达目的地机场": ["arrived_destination_airport","zh"],
       "您的快件已到达": ["arrived_facility","zh"],
       "您的快件已揽收完成": ["picked_up","zh"],
       "您的快件已揽收完成。": ["picked_up","zh"],
@@ -5859,6 +5869,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "您的快件正在派送中，请您准备签收": ["out_for_delivery","zh"],
       "您的生鲜快件已揽收完成": ["picked_up","zh"],
       "打包完成": ["sender_preparing","zh"],
+      "目的国清关完成": ["import_customs_cleared","zh"],
+      "离港": ["departed_origin_country","zh"],
     },
     patterns: {
       "【生鲜快件提醒】您的生鲜快件已送达，签收后第一时间开箱验视并放入冰箱储存。.+": ["delivered","zh"],
@@ -9384,6 +9396,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "in transit by carrier": ["on_the_way","en"],
       "in transit to destination facility": ["to_next_facility","en"],
       "in transit, arriving on time": ["on_the_way","en"],
+      "in transit, normal transfer ongoing": ["on_the_way","en"],
+      "inbound to customs temporary warehouse": ["customs_warehouse","en"],
       "information that the parcel is delivered successfully - letter box": ["delivered_mailbox","en"],
       "international flight has departed": ["flight_departed","en"],
       "international transit": ["international_not_received","en"],
@@ -9426,6 +9440,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "processing at facility": ["processing_at_facility","en"],
       "processing at origin facility": ["processing_at_facility","en"],
       "receipt of goods at the cargo terminal": ["arrived_origin_airport","en"],
+      "released from export customs": ["export_customs_cleared","en"],
       "scheduled for delivery": ["delivery_scheduled","en"],
       "sent to the service provider": ["handed_to_carrier","en"],
       "shipment arrived at a carrier facility": ["arrived_facility","en"],
@@ -13203,6 +13218,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "customs cleared, in transit to germany": ["customs_cleared","en"],
   "customs data sent": ["customs_data_sent","en"],
   "customs declaration finished": ["customs_cleared","en"],
+  "customs declaration submitted": ["in_customs","en"],
   "customs declared": ["import_customs_started","en"],
   "customs delay": ["customs_delayed","en"],
   "customs document missing": ["customs_documents_missing","en"],
@@ -14412,6 +14428,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "in transit, arriving on time,": ["on_the_way","en"],
   "in transit, cargo is handed over to delivery network": ["handed_to_local_carrier","en"],
   "in transit, it's progressing through post network": ["on_the_way","en"],
+  "in transit, normal transfer ongoing": ["on_the_way","en"],
   "in transit, return in progress": ["returning_to_sender","en"],
   "in transit, your order has been shipped from【】": ["departed_facility","en"],
   "in transit，cargo is loaded and shipped to the carrier": ["on_the_way","en"],
@@ -17565,6 +17582,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "到达寄达地处理中心": ["arrived_sorting_center","zh"],
   "到达待取": ["ready_for_pickup","zh"],
   "到达收货点(包裹已入库)": ["received_by_carrier","zh"],
+  "到达目的地机场": ["arrived_destination_airport","zh"],
   "到达营业部，部门电话": ["arrived_facility","zh"],
   "到达转运场": ["arrived_sorting_center","zh"],
   "到达集散站": ["arrived_facility","zh"],
@@ -17857,6 +17875,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "离开扫描": ["departed_facility","zh"],
   "离开收寄点": ["departed_facility","zh"],
   "离开设施": ["departed_facility","zh"],
+  "离港": ["departed_origin_country","zh"],
   "移交出口清关中,transferred for export customs clearance": ["export_customs","zh"],
   "站点已收到货件": ["received_by_carrier","zh"],
   "站点收到货": ["received_by_carrier","zh"],

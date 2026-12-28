@@ -45,6 +45,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['1045', MOVING],
   ['CXLHAP', MOVING],
   ['CCL', { status: 'in_transit', stage: 'customs' }],
+  // The import declaration handed in after the arrival, hours before CXCCRS.
+  ['CXCCDS', { status: 'in_transit', stage: 'customs' }],
   // Clearance completed: the parcel moves on.
   ['CXCCRS', MOVING],
   // The clearance agent collects the cleared parcel and hands it to the last-mile carrier.

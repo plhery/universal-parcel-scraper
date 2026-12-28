@@ -1363,6 +1363,11 @@ describe('Shouwu International status vocabulary', () => {
     }
   });
 
+  it("reads the export release as transit and the customs warehouse as customs", () => {
+    expect(shouwuStage('Released From Export Customs')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(shouwuStage('Inbound to customs temporary warehouse')).toEqual({ stage: 'customs', source: 'carrier_map' });
+  });
+
   it('reads the order data and the booked delivery as registered, and the postal line through the offices of exchange as transit', () => {
     expect(shouwuStage('运单电子信息已收到')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(shouwuStage('The booking of the delivery is completed.')).toEqual({ stage: 'registered', source: 'carrier_map' });

@@ -19,7 +19,7 @@
     {"wording": "The local carrier is delivering urgently", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Repeated for days among transit rows, so not a delivery round."},
     {"wording": "The shipment is waiting for transit", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "In transit, next stop shortly", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "In transit, normal transfer ongoing", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "In transit, normal transfer ongoing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way"},
     {"wording": "The shipment is in domestic transit", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Label Cancelled", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "GOFO's wording for a voided label, read as GOFO's map reads its code 101: no parcel is coming under the label."}
   ]

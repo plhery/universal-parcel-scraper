@@ -314,6 +314,25 @@ describe('JD Logistics international projection', () => {
     expect(result.events?.filter(event => event.provider_code !== 'DMSCD').every(event => event.stage_source === 'carrier_map')).toBe(true);
   });
 
+  it('holds a parcel at customs once its import declaration is in, and tells the line\'s Chinese steps in the reader\'s language', () => {
+    const reply = history();
+    const nodes = reply.data[0]!.wayBillTrackItemDtoList[0]!.trackNodeList as Record<string, unknown>[];
+    const steps = [['CXCCRS', '目的国清关完成'], ['CXCCDS', 'Customs Declaration Submitted'], ['CXLHAP', '到达目的地机场'], ['CXLHDP', '离港'], ['COSH', 'Order Created.']];
+    nodes.splice(0, nodes.length, ...steps.map(([operationCode, operatorDesc], index) => ({
+      operatorTime: `2026-09-0${9 - index} 08:00:00`, operatorDesc, operationCode })));
+    expect(parseJdLogistics(reply, NUMBER).events?.map(event => [event.stage, event.stage_source,
+      scanTemplate('jd-logistics', { providerCode: event.provider_code ?? null, description: event.description ?? '' })])).toEqual([
+      ['in_transit', 'carrier_map', { id: 'import_customs_cleared', language: 'zh' }],
+      ['customs', 'carrier_map', { id: 'in_customs', language: 'en' }],
+      ['in_transit', 'carrier_map', { id: 'arrived_destination_airport', language: 'zh' }],
+      ['in_transit', 'carrier_map', { id: 'departed_origin_country', language: 'zh' }],
+      ['registered', 'carrier_map', expect.anything()],
+    ]);
+    // The English steps under the same codes keep their own texts.
+    expect(scanTemplate('jd-logistics', { providerCode: 'CXCCRS', description: 'Customs clearance completed' })).toEqual({ id: 'customs_cleared', language: 'en' });
+    expect(scanTemplate('jd-logistics', { providerCode: 'CXLHAP', description: 'Arrive at destination port' })).toEqual({ id: 'arrived_destination_country', language: 'en' });
+  });
+
   it('reads a sorting center abroad sending a parcel on and receiving it by its codes', () => {
     const reply = history();
     const nodes = reply.data[0]!.wayBillTrackItemDtoList[0]!.trackNodeList as Record<string, unknown>[];

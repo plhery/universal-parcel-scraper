@@ -149,6 +149,16 @@
       "template": "departed_origin_country"
     },
     {
+      "code": "CXLHDP",
+      "wording": "离港",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "template": "departed_origin_country",
+      "note": "The departure from the origin port in Chinese, which JD's international feed gives now and then though asked in English."
+    },
+    {
       "code": "1045",
       "wording": "Your package is in transit. Please wait patiently.",
       "language": "en",
@@ -166,6 +176,16 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-01",
       "template": "arrived_destination_country"
+    },
+    {
+      "code": "CXLHAP",
+      "wording": "到达目的地机场",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "template": "arrived_destination_airport",
+      "note": "The same step in Chinese: the airport of the destination."
     },
     {
       "wording": "Shipping Label Created",
@@ -202,6 +222,16 @@
       "note": "Clearance begun."
     },
     {
+      "code": "CXCCDS",
+      "wording": "Customs Declaration Submitted",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "template": "in_customs",
+      "note": "The import declaration, after the arrival at the destination and before CXCCRS."
+    },
+    {
       "code": "CXCCRS",
       "language": "en",
       "stage": "in_transit",
@@ -209,6 +239,16 @@
       "firstSeen": "2026-10-10",
       "template": "customs_cleared",
       "note": "Clearance completed."
+    },
+    {
+      "code": "CXCCRS",
+      "wording": "目的国清关完成",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "template": "import_customs_cleared",
+      "note": "The same step in Chinese, which names the clearance as the destination's."
     },
     {
       "code": "CXLHCP",

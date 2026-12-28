@@ -528,7 +528,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-17"
+      "firstSeen": "2026-11-17",
+      "template": "on_the_way"
     },
     {
       "wording": "Arrived at origin facility",
@@ -1090,6 +1091,24 @@
       "firstSeen": "2026-11-03",
       "note": "The destination agent's receipt of the flight's notice of arrival, after the landing and before clearance.",
       "template": "flight_landed"
+    },
+    {
+      "wording": "Released From Export Customs",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "China's export clearance done, before the flight; the parcel is not held in customs.",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Inbound to customs temporary warehouse",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The destination's customs warehouse taking the parcel in, before its import clearance is done.",
+      "template": "customs_warehouse"
     },
     {
       "wording": "Customs clearance in progress",
