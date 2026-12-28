@@ -127,6 +127,12 @@
         "valuePackageField",
         "valueShipmentOrderField"
       ]
+    },
+    {
+      "domains": [
+        "hamta.dhl.com"
+      ],
+      "path": "^/(\\d{10})/?$"
     }
   ],
   "detection": [

@@ -84,7 +84,9 @@ claims it. The samples and their sources are in [`numbers.json`](numbers.json).
 
 The library reads the number from `a`, `valuePackageField` or `valueShipmentOrderField` on
 `activetracing.dhl.com/DatPublic/datSelection.do`, the parameters of ActiveTracing's links and
-search forms.
+search forms. It also reads the ten digits that are the whole path of `hamta.dhl.com`, the page DHL's
+Swedish e-mail opens for a parcel to collect at a Service Point: the host names the carrier, which ten
+digits can't. The e-mail address some of those links carry stays out of the parcel.
 
 ## Browser recovery
 

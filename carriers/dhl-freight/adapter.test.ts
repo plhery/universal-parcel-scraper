@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { detectCarrierMatch } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, DHL_FREIGHT_SEARCH, DhlFreightTracker } from './adapter.js';
@@ -239,6 +239,15 @@ describe('DHL Freight HTTP adapter', () => {
     const code = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('not-found')));
     await expect(carrier(code).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
     expect(code).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the ten digits of a Swedish pickup link, whose host names DHL Freight, and nothing else of it', () => {
+    for (const link of ['https://hamta.dhl.com/0123456789', 'https://hamta.dhl.com/0123456789/?email=dG9rZW4']) {
+      const read = parseTrackingInput(link);
+      expect(read).toMatchObject({ trackingNumber: '0123456789', carrier: 'dhl-freight' });
+      expect(JSON.stringify(read)).not.toContain('dG9rZW4');
+    }
+    expect(parseTrackingInput('https://hamta.dhl.com/om/0123456789')).not.toMatchObject({ carrier: 'dhl-freight' });
   });
 
   it('offers DHL Freight for ten digits at low confidence, asked last and only for a country hint it serves', () => {
