@@ -15,7 +15,7 @@ import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, is
 import { pathCarriedAddress } from './carriedAddress.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
-import { plainText } from './plainText.js';
+import { dashReadings, plainText } from './plainText.js';
 import { ruleFits } from './rules.js';
 import { isHostName, validTrackingNumber } from './valid.js';
 import type { TrackingInputMatch } from './types.js';
@@ -304,9 +304,21 @@ function numberEnteredWhole(entered: string): TrackingInputMatch | undefined {
  * a link to the host of another carrier's tracking page names that carrier for
  * a number only it issues, a link marked `ownNumbersOnly` names its carrier
  * only for that carrier's own numbers, and a link no carrier owns names none.
+ * A long dash parts a number from what follows it, unless a carrier knows only the two together, or knows them better.
  */
 export function parseTrackingInput(raw: string): TrackingInputMatch {
-  const input = plainText(raw).trim().replace(COPIED, '');
+  const text = plainText(raw);
+  const readings = dashReadings(text);
+  if (!readings) return readPlainText(text);
+  const parted = readPlainText(readings.parted);
+  const holdsDash = parted.trackingNumber.includes('\n');
+  if (parted.confidence === 'high' && !holdsDash) return parted;
+  const joined = readPlainText(readings.joined);
+  return !parted.trackingNumber || holdsDash || joined.confidence === 'high' || (joined.confidence === 'low' && parted.confidence === 'none') ? joined : parted;
+}
+
+function readPlainText(plain: string): TrackingInputMatch {
+  const input = plain.trim().replace(COPIED, '');
   if (!input) {
     return {
       trackingNumber: '',

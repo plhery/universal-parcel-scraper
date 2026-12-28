@@ -24,7 +24,7 @@ import { followsPartnerNumbers, followsPartnerShape } from '../catalog/origins.j
 import { CHECKSUMS } from './checksums.js';
 import { isCttExpressTrackingNumber } from './cttExpress.js';
 import { normalizeTrackingNumber } from './normalize.js';
-import { plainText } from './plainText.js';
+import { plainNumber } from './plainText.js';
 import { compiledRule, compiledRuleFits, restsOnCheckDigit, ruleFits, type CompiledRule } from './rules.js';
 import type { CarrierDetection, ChecksumRejection, DetectionOptions } from './types.js';
 
@@ -92,7 +92,7 @@ function groupsOfRules(): RuleGroup[] {
 }
 
 function detect(raw: string, inText = false): { detection: CarrierDetection; rejections: ChecksumRejection[] } {
-  const printed = plainText(raw).trim().toUpperCase();
+  const printed = plainNumber(raw).trim().toUpperCase();
   const trackingNumber = normalizeTrackingNumber(raw);
   if (!trackingNumber) {
     return { detection: { carrier: 'unknown', confidence: 'none', candidates: [], preferred: [] }, rejections: [] };
@@ -164,7 +164,7 @@ export function checksumRejections(raw: string): ChecksumRejection[] {
  * refuses the number either way.
  */
 export function checksumFailures(raw: string): ChecksumRejection[] {
-  const printed = plainText(raw).trim().toUpperCase();
+  const printed = plainNumber(raw).trim().toUpperCase();
   const trackingNumber = normalizeTrackingNumber(raw);
   if (!trackingNumber) return [];
   return (Object.keys(CARRIER_DEFINITIONS) as CarrierId[]).flatMap((carrier) =>
@@ -178,7 +178,7 @@ export function checksumFailures(raw: string): ChecksumRejection[] {
  * code a text reads as theirs only where it names them beside it. Detection itself never offers them for it.
  */
 export function namedOnlyCarriers(raw: string, carriers: readonly CarrierId[]): CarrierId[] {
-  const printed = plainText(raw).trim().toUpperCase();
+  const printed = plainNumber(raw).trim().toUpperCase();
   const trackingNumber = normalizeTrackingNumber(raw);
   if (!trackingNumber) return [];
   return carriers.filter((carrier) => (CARRIER_DEFINITIONS[carrier]?.namedOnlyRules ?? [])

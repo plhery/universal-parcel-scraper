@@ -23,7 +23,7 @@ const AMAZON_TEXT_PATTERN = `(?![A-Z]{2}${SPACE}*${DATE})${AMAZON_NUMBER_PATTERN
 // engine, which reads these patterns in apps, drops digits when one opens an alternative inside a counted loop.
 const DIGIT_GROUPS = `(?:(?:[.-]|${SPACE}(?<![0-9]{10}${SPACE})(?![0-9]{10}|${DATE}))?\\d)`;
 // Country codes that are small words in a sentence about a parcel.
-const COUNTRY_WORDS = 'as|at|be|by|de|do|es|et|il|in|is|it|la|me|my|ne|no|pm|se|so|to';
+const COUNTRY_WORDS = 'al|am|ao|as|at|au|be|by|de|do|er|es|et|il|in|is|it|je|la|me|my|na|ne|no|nu|pm|se|so|to|va|ve|za';
 
 export const TRACKING_CANDIDATE_PATTERNS = [
   // A country's two letters set apart from Amazon's digits are capitals and no abbreviation: "es" in
@@ -47,7 +47,7 @@ export const TRACKING_CANDIDATE_PATTERNS = [
   /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}\s+[A-Z]{2}\b/g,
   // In small letters after a space, a country's code can be a word that others follow: "RR123456785 de Correos",
   // "YW123456785 is on its way".
-  new RegExp(`\\b[A-Z]{2}\\s*\\d(?:[\\s.-]?\\d){8}\\s+(?!(?:${COUNTRY_WORDS})${SPACE}+[a-z])[A-Z]{2}\\b`, 'gi'),
+  new RegExp(`\\b[A-Z]{2}\\s*\\d(?:[\\s.-]?\\d){8}\\s+(?!(?:${COUNTRY_WORDS}) +[a-z])[A-Z]{2}\\b`, 'gi'),
   /\b(?:JJD|JVGL)[A-Z0-9]{8,}\b/gi,
   // USPS prints its 22 digits in fours.
   new RegExp(`\\b9\\d{3}(?:${SPACE}\\d{4}){4}${SPACE}\\d{2}\\b`, 'g'),

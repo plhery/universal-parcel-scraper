@@ -14,7 +14,7 @@ import { detectCarrierMatch } from '../detection/detect.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { repairedWaybills } from '../detection/letterRepairs.js';
 import { isPhoneNumber } from '../detection/phone.js';
-import { plainText } from '../detection/plainText.js';
+import { plainNumber } from '../detection/plainText.js';
 import { restsOnCheckDigit, ruleFits } from '../detection/rules.js';
 import { CARRIER_DEFINITIONS, carrierAdapter, isAutomaticCarrier, requiredRequirements } from './definitions.js';
 import { carrierBrand, GROUP_LOOKUP_BRANDS, SHARED_NUMBER_BRANDS } from './networks.js';
@@ -161,7 +161,7 @@ export function recognitionCandidates(
   // such parcels, not one whose check a number passes by chance (Magyar
   // Posta's domestic parcels beside Pargo's PAR numbers).
   const normalized = normalizeTrackingNumber(number);
-  const printed = plainText(number).trim().toUpperCase();
+  const printed = plainNumber(number).trim().toUpperCase();
   const hiddenMatches = unknownPostalCarrier || untrackedIssuer ? Object.entries(CARRIER_DEFINITIONS)
     .flatMap(([carrier, definition]) => {
       if (carrier === detected.carrier) return [];

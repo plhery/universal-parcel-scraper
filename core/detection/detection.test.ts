@@ -1386,6 +1386,9 @@ describe('the detection engine', () => {
     expect(parseTrackingInput('TRACKING NUMBER: S01234567 REF 100234567').trackingNumber).toBe('S01234567');
     expect(parseTrackingInput('Tracking number: C80 000 123 456 1234567890').carrier).not.toBe('canpar');
     expect(parseTrackingInput('UPS numbers start with 1Z followed by your 18. Tracking number: 123456789012').trackingNumber).toBe('123456789012');
+    // Nor one more group, where fewer are as surely a number: DHL's has no one length.
+    expect(parseTrackingInput('Sendungsnummer: JJD 0003 9000 0012 3456 7890 2 Pakete').confidence).not.toBe('high');
+    expect(parseTrackingInput('Sendungsnummer: JJD 0003 9000 0012 3456 7890')).toMatchObject({ trackingNumber: 'JJD00039000001234567890', carrier: 'dhl', confidence: 'high' });
     // Without a label, or in small letters, groups are words.
     for (const text of ['Room Z 123 4567 890', 'Tracking number: z 123 4567 890 pcs']) {
       expect(parseTrackingInput(text).confidence, text).not.toBe('high');
@@ -1393,7 +1396,7 @@ describe('the detection engine', () => {
   });
 
   it('takes no word after a postal number for its country', () => {
-    for (const text of ['Your parcel RR123456785 is on its way.', 'El envío RR123456785 de Correos', 'Parcel RR123456785 at the door', 'El envío RR123456785 se ha entregado']) {
+    for (const text of ['Your parcel RR123456785 is on its way.', 'El envío RR123456785 de Correos', 'Parcel RR123456785 at the door', 'El envío RR123456785 se ha entregado', 'Colis RR123456785 au point relais', 'Paket RR123456785 am Montag']) {
       expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: 'RR123456785', source: 'text' });
     }
     for (const [text, number] of [

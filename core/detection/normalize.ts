@@ -12,7 +12,7 @@ import { dpdShipmentParcel } from './dpd.js';
 import { withCodeOnce, withLettersRight } from './letterSlips.js';
 import { restsOnCheckDigit, ruleFits } from './rules.js';
 import { noLimitShipmentNumber } from './noLimit.js';
-import { plainText } from './plainText.js';
+import { plainNumber } from './plainText.js';
 import { hasS10CheckDigit } from './s10CheckDigit.js';
 import { withoutSlip } from './s10Slips.js';
 import { tiuiFolio } from './tiui.js';
@@ -192,7 +192,7 @@ function slipRead(number: string): string | undefined {
  * gives (s10Slips.ts), unless it is a carrier's own number as typed (THHY's AT, ten digits and TH).
  */
 export function normalizeTrackingNumber(raw: string): string {
-  const entered = plainText(raw).toUpperCase().replace(/[\s.-]/g, '');
+  const entered = plainNumber(raw).toUpperCase().replace(/[\s.-]/g, '');
   const typed = /^([A-Z\d]*\d{6}[A-Z]{0,3})COPIED$/.exec(entered)?.[1] ?? entered;
   const read = pastedTwice(typed) ?? typed;
   const misread = /^([A-Z]{5}[\dO]{10})(?:QY|YO)$/.exec(read)
@@ -304,7 +304,7 @@ export function normalizeTrackingNumber(raw: string): string {
  * carrier's number of the same shape, Seino's, Flip Post's or another DPD unit's, normalizes.
  */
 export function carrierTrackingNumber(entered: string, carrier: string | undefined): string {
-  const raw = plainText(entered);
+  const raw = plainNumber(entered);
   const kept = raw.length > 64 ? undefined : carrier === 'tiui' ? tiuiFolio(raw) : carrier === 'jrs-express' ? jrsReference(raw)
     : carrier === 'iqfulfillment' ? iqfulfillmentReference(raw) : carrier === 'zmc-express' ? zmcReference(raw)
     : carrier === 'posta-bez-hranic' ? postaBezHranicReference(raw) : carrier && NEXTSLS_CARRIERS.has(carrier) ? nextSlsReference(raw) : undefined;

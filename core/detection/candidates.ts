@@ -211,7 +211,7 @@ const LABELLED_NUMBER = new RegExp(
 );
 // The groups a label's number can be printed in when letters stand apart from it, or its last groups are of one character
 // or of many: "Z 123 4567 890", "6A 12345 67890 5", "1Z999 AA1 0123456784". `labelledGroups` says which make a number.
-const LABELLED_GROUPS = new RegExp(LABEL + String.raw`(?<groups>[A-Z0-9]{1,14}(?: [A-Z0-9]{1,14}){1,8})(?![\p{L}0-9])`, 'giu');
+const LABELLED_GROUPS = new RegExp(LABEL + String.raw`(?<groups>[A-Z0-9]{1,14}(?: [A-Z0-9]{1,14}){1,8})(?![\p{L}0-9]|[.,:/-]\d)`, 'giu');
 // A word that offers a second number: "tracking 1234567899 or 9987654321".
 export const ALTERNATIVE_WORDS = 'or|oder|ou|o|of|lub';
 const ALTERNATIVE_NUMBER = new RegExp(String.raw`^\s+(?:${ALTERNATIVE_WORDS})\s+[A-Z0-9.-]*\d`, 'i');
@@ -326,12 +326,15 @@ function labelledTrackingNumber(text: string): LabelledNumber | undefined {
 
 // Not a number of its own ("AB12345678 2 boxes") nor a count ("Parcel 1 2").
 const FIRST_GROUP = /^(?:[A-Z]{1,4}|(?=[A-Za-z]*\d)(?!\d{1,3}$)[A-Za-z\d]{2,7})$/;
+const COUNT_OR_POSTCODE = /^(?:\d{1,2}|\d{5})$/;
 
 /**
  * The number a label introduces in groups of any length, read only when a carrier surely claims the groups together:
  * the most of them that one does. Letters alone are capitals, four at most, as "YT 2512 3456 7890 1234" and
- * "3S ABCD 123456789" print them, and ten digits or more after other digits are another number. `cut` is the start of
- * the number a first look read, which the groups complete and no later label's replace.
+ * "3S ABCD 123456789" print them, and ten digits or more after other digits are another number. None is read where fewer
+ * groups can be the number: a carrier may claim the most of them, or the last stands before more words as a count or a
+ * postcode does, "JJD 0003 9000 0012 3456 7890 2 boxes". `cut` is the start of the number a first look read, which the
+ * groups complete and no later label's replace.
  */
 function labelledGroups(raw: string, cut = ''): LabelledNumber | undefined {
   const labels = new RegExp(LABELLED_GROUPS);
@@ -344,8 +347,14 @@ function labelledGroups(raw: string, cut = ''): LabelledNumber | undefined {
     const other = printed.findIndex((group, index) => !/\d|^[A-Z]{1,4}$/.test(group) || (group.length >= 10 && /\d/.test(printed[index - 1] ?? '')));
     for (let count = other < 0 ? printed.length : other; count > 1; count--) {
       const number = printed.slice(0, count).join('');
-      if (number.length < 10 || !number.startsWith(cut) || !/\d/.test(printed[count - 1]!) || detectCarrierMatch(number).confidence !== 'high') continue;
+      if (number.length < 10 || !number.startsWith(cut)) continue;
+      const last = printed[count - 1]!;
+      const { confidence } = detectCarrierMatch(number);
+      if (confidence === 'none' || (confidence === 'low' && COUNT_OR_POSTCODE.test(last))) continue;
+      if (confidence === 'low' || !/\d/.test(last)) return undefined;
       const end = match.index + match[0].length - groups!.length + printed.slice(0, count).join(' ').length;
+      if (last.length !== printed[count - 2]!.length && /^ [A-Z0-9]/i.test(raw.slice(end, end + 2))
+        && detectCarrierMatch(number.slice(0, -last.length)).confidence === 'high') return undefined;
       const lineStart = raw.lastIndexOf('\n', match.index - 1) + 1;
       const before = name !== undefined ? namedCarriers(name) : carriersNamedLast(raw.slice(lineStart, match.index));
       return { number, carriers: before.length ? before : carriersNamedAfter(raw.slice(end)) };

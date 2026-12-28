@@ -1,7 +1,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { CHECKSUMS } from './checksums.js';
-import { plainText } from './plainText.js';
+import { plainNumber } from './plainText.js';
 import { ruleFits } from './rules.js';
 
 /**
@@ -28,7 +28,7 @@ function checkDigit(digits: string, length: number): number {
  * Braspress's own form holds.
  */
 export function isValidCpf(raw: string): boolean {
-  const written = typeof raw === 'string' ? plainText(raw).trim() : '';
+  const written = typeof raw === 'string' ? plainNumber(raw).trim() : '';
   if (!WRITTEN.test(written)) return false;
   const digits = written.replace(/\D/g, '');
   if (/^(\d)\1{10}$/.test(digits)) return false;
@@ -42,7 +42,7 @@ export function isValidCpf(raw: string): boolean {
  */
 export function isCpfNumber(raw: string, country?: string | null): boolean {
   if (country?.trim().toUpperCase() !== 'BR' || !isValidCpf(raw)) return false;
-  const number = plainText(raw).replace(/\D/g, '');
+  const number = plainNumber(raw).replace(/\D/g, '');
   return !(Object.keys(CARRIER_DEFINITIONS) as CarrierId[]).some((carrier) => {
     const { countries = [], detectionRules } = CARRIER_DEFINITIONS[carrier];
     return (countries.length === 0 || countries.includes('BR')) && detectionRules.some((rule) =>
