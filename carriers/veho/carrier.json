@@ -102,6 +102,11 @@
       "id": "veho-3",
       "pattern": "^REI\\d{13}$",
       "confidence": "low"
+    },
+    {
+      "id": "veho-4",
+      "pattern": "^(?=(?:\\d*[A-F]){4})[0-9A-F]{17}$",
+      "confidence": "low"
     }
   ]
 }

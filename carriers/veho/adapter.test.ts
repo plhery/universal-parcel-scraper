@@ -506,7 +506,9 @@ describe('Veho adapter', () => {
     expect(answer).toMatchObject({ carrier: 'veho', source: 'veho' });
     expect(answer.result.events).toHaveLength(9);
     expect(adapter({ env: {}, trawl, browserExecutablePath: null, recorder: NOOP_RECORDER })).toMatchObject({ id: 'veho', steps: ['direct', 'browser', 'trawl'] });
-    for (const number of ['VH199999999980', 'VEHOATL000021976']) expect(detectCarrierMatch(number).candidates).toContain('veho');
+    for (const number of ['VH199999999980', 'VEHOATL000021976', '0FA0000CE0000B00D']) expect(detectCarrierMatch(number).candidates).toContain('veho');
+    // Colis Privé's seventeen characters hold three letters from A to F at most.
+    for (const other of ['0FA0000CE0000B00', '0FA0000CE0000B00D0', '0FA0000CE0000G00D', 'AB0000000000B1000', 'E0000000000075001', '00000000000000000']) expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('veho');
   });
 });
 

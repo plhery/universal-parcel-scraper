@@ -15993,6 +15993,14 @@
     ]
   },
   {
+    "input": "0FA0000CE0000B00D",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "veho"
+    ]
+  },
+  {
     "input": "0TRA14019902141",
     "carrier": "unknown",
     "confidence": "none",

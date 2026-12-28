@@ -64,8 +64,10 @@ A Veho tracking id is `VH` and twelve letters or digits, as its API documentatio
 describe; `veho-1` suggests Veho for it. The tracker also takes the barcode on a sender's label
 and finds the package's tracking id: one public barcode, `VEHO`, a three-letter facility code
 and nine digits, gives `veho-2`. A retailer can print its own barcode: REI's, `REI` and thirteen
-digits, gives `veho-3`. All stay low, as no public page shows a VH tracking id and a retailer
-ships with other carriers too. Older tracking ids have six characters and no rule.
+digits, gives `veho-3`. Other senders print seventeen hexadecimal characters, `veho-4`. That rule
+asks for four letters or more, as Colis Privé's numbers of that length hold three at most. All stay
+low, as no public page shows a VH tracking id and a retailer ships with other carriers too. Older
+tracking ids have six characters and no rule.
 
 A tracking id must be among the packages of the order the service returns. The reply does not
 repeat a barcode: a barcode stands for the only package of its order, named in
