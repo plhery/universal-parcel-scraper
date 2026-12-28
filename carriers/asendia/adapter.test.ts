@@ -388,6 +388,7 @@ describe('Asendia A1 status vocabulary', () => {
     ['USPS TrackV2 API', '10', 'Arrived at USPS Regional Origin Facility', 'in_transit', 'in_transit'],
     ['USPS TrackV2 API', 'T1', 'Departed USPS Regional Facility', 'in_transit', 'in_transit'],
     ['USPS TrackV2 API', 'NT', 'In Transit to Next Facility', 'in_transit', 'in_transit'],
+    ['USPS TrackV2 API', 'NT', 'In Transit to Next Facility, Arriving On Time', 'in_transit', 'in_transit'],
     ['DAI API', 'FD21', 'Your parcel is ready for pick up.', 'out_for_delivery', 'ready_for_pickup'],
     ['DAI API', 'FP05', 'It\u2019s happening, your parcel will be delivered today. Get ready!', 'out_for_delivery', 'out_for_delivery'],
     ['FullTrack API', 'PICKUPREAD', 'Available at pick-up point', 'out_for_delivery', 'ready_for_pickup'],

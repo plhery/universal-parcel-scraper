@@ -260,6 +260,23 @@ describe('ELTA tracking adapter', () => {
     expect(known).toHaveBeenCalledTimes(1);
   });
 
+  it('asks ELTA Courier for a voucher ELTA lists without a scan, which is not missing when ELTA Courier does not know it', async () => {
+    // A synthetic voucher made an hour before: ELTA names it with empty slots, ELTA Courier has its first row.
+    const listed = JSON.stringify([{ code: ABSENT, response: { out_flag: 0, out_title: '', out_counter: 0,
+      out_status: Array.from({ length: 3 }, () => ({ out_date: '', out_time: '', out_station: '', out_status_name: '' })) } }]);
+    const made = courierScans(ABSENT).replace('Αποστολή βρίσκεται σε στάδιο μεταφοράς', 'Δημιουργία ΣΥ.ΔΕ.ΤΑ.');
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(listed)).mockResolvedValueOnce(reply(made));
+    await expect(carrier(fetcher).track({ number: ABSENT })).resolves.toMatchObject({ status: 'pending', current_stage: 'registered',
+      events: [{ local_time: '2026-03-05T09:15:00', description: 'Δημιουργία ΣΥ.ΔΕ.ΤΑ.', stage: 'registered', stage_source: 'carrier_map' }] });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([ELTA_ENDPOINT, ELTA_COURIER_ENDPOINT]);
+    const unknown = vi.fn<typeof fetch>().mockImplementation(async (url) => reply(String(url) === ELTA_ENDPOINT ? listed : courierUnknown(ABSENT)));
+    await expect(carrier(unknown).track({ number: ABSENT })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'listed' });
+    await expect(carrier(unknown).recognize!(ABSENT)).resolves.toMatchObject({ known: true });
+    // A tracker that fails says nothing about the voucher.
+    const failing = vi.fn<typeof fetch>().mockImplementation(async (url) => String(url) === ELTA_ENDPOINT ? reply(listed) : reply('', 429));
+    await expect(carrier(failing).track({ number: ABSENT })).rejects.toMatchObject({ kind: 'rate_limited' });
+  });
+
   it("keeps ELTA Courier's notices, other vouchers and failures apart from missing vouchers", () => {
     expect(() => parseEltaCourier(JSON.parse(courierUnknown(ABSENT)), ABSENT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     for (const [payload, kind] of [

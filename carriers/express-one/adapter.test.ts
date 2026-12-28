@@ -93,6 +93,10 @@ describe('Express One direct tracking', () => {
     expect(quiet).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
       last_status_text: "Delivery date changed upon addressee's request, Flexdel" });
     expect(quiet.events?.[0]).toEqual({ local_time: '2026-06-03T09:30:00', description: "Delivery date changed upon addressee's request, Flexdel", provider_code: 'E92' });
+    // The day the recipient asked to move, recorded after the parcel was delivered.
+    const late = parseExpressOne(history(day('03-06-2026', ['11:00:00', 'D00', 'Successful delivery'], ['11:20:00', 'E53', "Delivery date shifted upon consignee's request"])), NUMBER);
+    expect(late).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(late.events?.[0]).not.toHaveProperty('stage');
     // A round that found no such recipient, then customer service correcting the address: the failure stands until the next round.
     const corrected = parseExpressOne(history(day('03-06-2026', ['07:00:00', 'OFD', 'Out for delivery'], ['09:00:00', 'I49', 'Depositable shipment'],
       ['09:00:00', 'E01', 'Consignee unknown']), day('04-06-2026', ['08:36:00', 'E63', 'Delivery-failed status withdrawn by customer service'],

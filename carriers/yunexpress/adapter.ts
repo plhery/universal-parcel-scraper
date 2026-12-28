@@ -26,7 +26,7 @@ import { endsGofoReturn, startsGofoReturn } from '../gofo/status.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
-import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, isCttExpressRow, namesCttExpress, yunExpressNoticeZone, yunExpressOriginLeg } from './clock.js';
+import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, isCttExpressRow, isEvriRow, namesCttExpress, namesEvri, yunExpressNoticeZone, yunExpressOriginLeg } from './clock.js';
 import { chinaPostOffice, chinaPostRelayEnglish, isPartnerState, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, isYunExpressWarehousePickup, keepBrokerAfterClearance, withoutMarkup, withoutParcelNumber, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const API = 'https://services.yuntrack.com/Track/Query';
@@ -116,12 +116,12 @@ function destinationPreAdvice(description: string, location: string, country: st
 
 /**
  * Dates on the last-mile carrier's own clock the notices it writes before it has the parcel (`yunExpressNoticeZone`) and
- * every row CTT Express has relayed, wherever it is listed and with a place too.
+ * every row CTT Express or Evri has relayed (`utcRow`), wherever it is listed and with a place too.
  */
-function datePartnerNotices(events: CarrierEvent[], cttRow: (description: string) => boolean): CarrierEvent[] {
+function datePartnerNotices(events: CarrierEvent[], utcRow: (description: string) => boolean): CarrierEvent[] {
   return events.map((event) => {
     const description = event.description ?? '';
-    const zone = event.time || !event.local_time ? null : cttRow(description) ? 'UTC' : event.location ? null : yunExpressNoticeZone(description);
+    const zone = event.time || !event.local_time ? null : utcRow(description) ? 'UTC' : event.location ? null : yunExpressNoticeZone(description);
     const time = zone && firstOccurrence(DateTime.fromISO(event.local_time!, { zone })).toISO({ suppressMilliseconds: true });
     return zone && time ? { ...event, time, time_zone: zone, time_zone_basis: 'carrier' } : event;
   });
@@ -226,8 +226,8 @@ function dateChinaPostScans(events: CarrierEvent[], destination: string): Carrie
  * what follows the flight in, else the hand-over to the last-mile carrier,
  * else it starts at GOFO's first facility; a parcel sent within its
  * destination country is one leg. Events are newest first, and the newest is
- * the stated scan. When that is CTT Express's, on UTC, YunExpress's rows
- * before it are on the destination's clock instead (`home`).
+ * the stated scan. When that is CTT Express's or Evri's, on UTC, YunExpress's
+ * rows before it are on the destination's clock instead (`home`).
  */
 function dateDestinationLeg(events: CarrierEvent[], offset: string | undefined, domestic: boolean, home: string | null): CarrierEvent[] {
   const zone = home ?? (offset ? FixedOffsetZone.parseSpecifier(`UTC${offset}`) : null);
@@ -431,9 +431,13 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const laPosteRelay = country === 'FR' && declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('la-poste');
   const emileRelay = country === 'CA' && declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('emile');
   const words = (raw: unknown) => clean(raw, MAX_BYTES).split('----')[0]!.replace(/\s+/g, ' ').trim().toLowerCase();
+  const relays = (names: (row: string) => boolean) => groups.some((group) => isRecord(group) && Array.isArray(group.ProcessDetailList)
+    && group.ProcessDetailList.some((raw) => isRecord(raw) && names(words(raw.ProcessContent))));
   const cttRelay = (country === 'ES' || country === 'PT') && ((declared !== '' && (detectCarrierMatch(declared).candidates as string[]).includes('ctt-express'))
-    || groups.some((group) => isRecord(group) && Array.isArray(group.ProcessDetailList) && group.ProcessDetailList.some((raw) => isRecord(raw) && namesCttExpress(words(raw.ProcessContent), declared !== ''))));
+    || relays((row) => namesCttExpress(row, declared !== '')));
   const cttRow = (description: string) => cttRelay && isCttExpressRow(words(description));
+  const evriRelay = country === 'GB' && relays(namesEvri);
+  const utcRow = (description: string) => cttRow(description) || (evriRelay && isEvriRow(words(description)));
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   const contents: string[] = [];
@@ -517,9 +521,9 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     throw new IndeterminateError('YunExpress', 'YunExpress returned incomplete parcel history');
   }
   const domestic = /^[A-Z]{2}$/.test(country) && origin === country;
-  const noticed = datePartnerNotices(events, cttRow);
+  const noticed = datePartnerNotices(events, utcRow);
   const landed = dateArrivalAirport(country === 'PT' ? dateCttPortugalSteps(noticed, cttRow) : noticed, info.DestAirport, country);
-  const dated = datePlacedLatest(dateEmileScans(unlabelJAndTAuScans(officesAsPlaces(dateDestinationLeg(dateChinaPostScans(dateOriginLeg(landed), country), lastOffset, domestic, cttRow(events[0]!.description ?? '') ? mainZone(country) : null)), country), emileRelay), country);
+  const dated = datePlacedLatest(dateEmileScans(unlabelJAndTAuScans(officesAsPlaces(dateDestinationLeg(dateChinaPostScans(dateOriginLeg(landed), country), lastOffset, domestic, utcRow(events[0]!.description ?? '') ? mainZone(country) : null)), country), emileRelay), country);
   // Each step dates the scans in place, one for one.
   const decided = decider && dated[events.indexOf(decider)];
   const latest = dated[0]!;

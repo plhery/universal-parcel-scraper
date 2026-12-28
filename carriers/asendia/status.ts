@@ -210,6 +210,7 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   arrived: IN_TRANSIT,
   departed: IN_TRANSIT,
   'in transit to next facility': IN_TRANSIT,
+  'in transit to next facility arriving on time': IN_TRANSIT,
   'received in destination province': IN_TRANSIT,
   'item received by carrier': IN_TRANSIT,
 };

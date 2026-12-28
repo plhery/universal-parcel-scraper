@@ -329,6 +329,16 @@
       "template": "export_customs_started"
     },
     {
+      "code": "31",
+      "wording": "הפריט חזר מבדיקות הרשויות , מעובר להמשך טיפול",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Back from the authorities' checks and passed on.",
+      "template": "back_from_customs"
+    },
+    {
       "code": "4",
       "wording": "הגיע ליחידה לשם מסירתו לנמען",
       "language": "he",

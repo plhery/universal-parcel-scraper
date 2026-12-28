@@ -1,5 +1,5 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -48,18 +48,25 @@ export class EltaTracker {
     };
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => parseElta(
       await post(ELTA_ENDPOINT, [['code[]', number], ['in_lang', ENGLISH]], 'ELTA', signal, timeoutMs), number);
-    // A courier voucher can have scans on ELTA Courier's tracker before ELTA's has any: the voucher
-    // on its way from the station that took it in, while ELTA's answers "No Tracking History".
-    const readCourier = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => parseEltaCourier(
-      await post(ELTA_COURIER_ENDPOINT, [['number', number], ['s', '0']], 'ELTA Courier', signal, timeoutMs), number);
+    // A courier voucher can have scans on ELTA Courier's tracker before ELTA's has any: the voucher made or on its
+    // way from the station that took it in, while ELTA's answers "No Tracking History" or lists it without a scan.
+    const readCourier = async (signal: AbortSignal, timeoutMs: number, before: unknown): Promise<CarrierResult> => {
+      try {
+        return parseEltaCourier(await post(ELTA_COURIER_ENDPOINT, [['number', number], ['s', '0']], 'ELTA Courier', signal, timeoutMs), number);
+      } catch (error) {
+        // A voucher ELTA lists is not missing because ELTA Courier does not know it.
+        throw error instanceof NotFoundError && before instanceof NoHistoryError ? before : error;
+      }
+    };
     // A request that fails to reach ELTA, or hangs, gets one more try: the
     // first gets half of the budget, so the retry fits in the rest. An item
-    // ELTA has no history for is asked of ELTA Courier with what is left.
+    // ELTA has no scan for is asked of ELTA Courier with what is left.
     return runSteps({ carrier: 'elta', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
-      { id: 'courier', recovers: (error) => error instanceof NotFoundError, run: ({ signal, remainingMs }) => readCourier(signal, remainingMs) },
+      { id: 'courier', recovers: (error) => error instanceof NotFoundError || error instanceof NoHistoryError,
+        run: ({ signal, remainingMs, previousError }) => readCourier(signal, remainingMs, previousError) },
     ]);
   }
 }

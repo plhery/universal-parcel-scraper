@@ -44,7 +44,13 @@ const WORDINGS: Readonly<Record<string, Readonly<Record<string, Stage>>>> = {
   },
   // "No information" (אין מידע): at a sorting centre; sent on.
   // Sent to a sorting centre; starting its export clearance, before it leaves the country.
-  '31': { 'הפריט נמצא במרכז מיון': 'in_transit', 'הפריט הועבר למרכז מיון': 'in_transit', 'הפריט נכנס לתהליך יצוא מכס': 'in_transit' },
+  '31': {
+    'הפריט נמצא במרכז מיון': 'in_transit',
+    'הפריט הועבר למרכז מיון': 'in_transit',
+    'הפריט נכנס לתהליך יצוא מכס': 'in_transit',
+    // Back from the authorities' checks and passed on.
+    'הפריט חזר מבדיקות הרשויות , מעובר להמשך טיפול': 'in_transit',
+  },
   '32': { 'הפריט נשלח': 'in_transit' },
   '33': {
     // Received at a sorting centre; entered sorting; leaving the Modi'in sorting centre on its way.

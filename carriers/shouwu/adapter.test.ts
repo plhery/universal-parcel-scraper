@@ -149,6 +149,9 @@ it('reads a milestone title repeated as its description, and a note that repeats
     ['Out for delivery Out for delivery', 'Out for delivery', 'out_for_delivery'],
     ['Received by local delivery company Received by local  delivery company', 'Received by local delivery company', 'in_transit'],
     ['Delivery attempt unsuccessful, Carrier note: Delivery attempt unsuccessful', 'Delivery attempt unsuccessful', 'failed_attempt'],
+    // The delivering carrier's reason follows the milestone in the same row.
+    ['Delivery attempt unsuccessful Delivery attempt failure,Address is unknown / wrong', 'Delivery attempt unsuccessful Delivery attempt failure,Address is unknown / wrong', 'failed_attempt'],
+    ['Delivery attempt unsuccessful Delivery attempt failure,Wrong phone number', 'Delivery attempt unsuccessful Delivery attempt failure,Wrong phone number', 'failed_attempt'],
   ] as const) {
     const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, twice)));
     expect(parseShouwu(payload, DELIVERED).events?.[0]).toMatchObject({ description: once, stage, stage_source: 'carrier_map' });

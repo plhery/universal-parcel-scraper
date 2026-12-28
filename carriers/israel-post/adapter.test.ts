@@ -130,6 +130,8 @@ describe('Israel Post guest tracking', () => {
     // Rows stored before the empty parts were dropped read the same.
     expect(statusMap.stage('33', ', - הפריט יצא לחלוקה')).toBe('out_for_delivery');
     expect(statusMap.stage('32', 'SYNTHETIC-TOWN, - הפריט נשלח .')).toBe('in_transit');
+    // Back from the authorities' checks, with the space the tracker writes before its comma.
+    expect(statusMap.stage('31', 'SYNTHETIC-TOWN - הפריט חזר מבדיקות הרשויות , מעובר להמשך טיפול')).toBe('in_transit');
   });
 
   it('names the office an item waits at or was collected from', () => {

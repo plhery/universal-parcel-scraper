@@ -1249,6 +1249,16 @@
       "template": "to_next_facility"
     },
     {
+      "code": "NT",
+      "wording": "In Transit to Next Facility, Arriving On Time",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The same step, with USPS's word that the item keeps its expected day.",
+      "template": "to_next_facility"
+    },
+    {
       "code": "1.2",
       "wording": "Manifest to Asendia created",
       "language": "en",

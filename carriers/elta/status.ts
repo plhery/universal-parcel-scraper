@@ -31,7 +31,9 @@ export const ELTA_SCANS: Readonly<Record<string, Stage>> = {
   'Addressee unknown. Return to sender': 'exception',
   // Waiting at the station the scan names, a post office or a courier agency.
   'Item at post office - Can be collected': 'ready_for_pickup',
-  // ELTA Courier's tracker, in Greek: the voucher on its way, at the station the scan names.
+  // ELTA Courier's tracker, in Greek: the voucher (Συνοδευτικό Δελτίο Ταχυμεταφοράς) made at the agency the row names,
+  // then on its way, at the station the scan names.
+  'Δημιουργία ΣΥ.ΔΕ.ΤΑ.': 'registered',
   'Αποστολή βρίσκεται σε στάδιο μεταφοράς': 'in_transit',
   'Shipment delivered': 'delivered',
   'Item delivered': 'delivered',

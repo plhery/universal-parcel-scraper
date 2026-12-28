@@ -290,6 +290,12 @@ describe('Ukrposhta status API projection', () => {
     expect(parseUkrposhtaStatuses(rows, NUMBER).events?.map(event => event.stage)).toEqual(['customs', 'in_transit', 'in_transit']);
   });
 
+  it('reads an item held at the depot that delivers it abroad as on its way, before the round', () => {
+    const rows = statuses().slice(0, 1);
+    Object.assign(rows[0], { event: '24400', eventName: 'Item held at delivery depot' });
+    expect(parseUkrposhtaStatuses(rows, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it('names the country whose post takes an item sent abroad, not one its flight passes or the way back', () => {
     const sent = 'RR000000005UA';
     const read = (rows: [string, string, string?][]) => parseUkrposhtaStatuses(rows.map(([event, country, eventName = 'Example scan'], index) => (

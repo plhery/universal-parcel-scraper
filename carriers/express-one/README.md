@@ -26,7 +26,7 @@ Express One Hungary, a domestic parcel courier. Tracked through its public track
   Hungarian and has reworded several. `DLS`, the shipment's data entering the system,
   registers the parcel when only the sender's data came before it and is hub handling after a
   scan.
-- A rescheduled delivery day (`E17`, `E40`, `E82`, `E92`, `I27`), a pickup point chosen after a
+- A rescheduled delivery day (`E17`, `E40`, `E53`, `E82`, `E92`, `I27`), a pickup point chosen after a
   missed delivery (`E73`, `S07`) or the recipient's details corrected by customer service (`E63`,
   `E93`, `C03`) moves nothing, so the parcel keeps the stage of the scan before it; a corrected address puts
   one whose delivery was missed back in transit.

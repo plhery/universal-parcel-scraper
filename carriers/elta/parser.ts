@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
-import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { lastMovement } from '../../core/result/pickup.js';
@@ -46,8 +46,9 @@ function wallClock(day: string, time: string): string | null {
 /**
  * The tracker's reply for one item code: its scans, newest first. The reply
  * names the code it answers for; an item without history comes back with a
- * notice instead of scans. `readAt` bounds the rows dated on the postal
- * union's clock (clock.ts).
+ * notice instead of scans, and one ELTA lists before its first scan with empty
+ * slots alone (`listed`). `readAt` bounds the rows dated on the postal union's
+ * clock (clock.ts).
  */
 export function parseElta(payload: unknown, rawNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeEltaNumber(rawNumber);
@@ -91,7 +92,7 @@ export function parseElta(payload: unknown, rawNumber: string, readAt = Date.now
     seen.add(identity);
     events.push(relayDated(event, readAt, true));
   });
-  if (!events.length) throw new IndeterminateError(PROVIDER, 'ELTA returned no scans');
+  if (!events.length) throw new NoHistoryError(PROVIDER, 'ELTA lists the item without a scan', { reason: 'listed' });
   return eltaResult(events);
 }
 

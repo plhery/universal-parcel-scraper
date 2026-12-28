@@ -473,13 +473,15 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['【…】【…】¡Envío entregado! La persona que recibió el envío【…】', { status: 'delivered', stage: 'delivered' }],
   // Evri's rows in the United Kingdom after YunExpress's hand-over: its record of the parcel's data, a partner's
   // pre-advice like DPD's; its collection, also worded with "Carrier" for its name; its depot; the van on its way;
-  // and the courier who has the parcel before the round.
+  // the courier who has the parcel before the round, or does not have it yet (below); and a round that found the
+  // business closed.
   ['We have received the details for this parcel and expect it to reach the Carrier network shortly', { status: 'pending', stage: 'registered' }],
   ['Collected by Evri', { status: 'in_transit', stage: 'in_transit' }],
   ['Collected by Carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel processed at the depot', { status: 'in_transit', stage: 'in_transit' }],
   ['This parcel is on its way to the courier', { status: 'in_transit', stage: 'in_transit' }],
   ['The item has been received by the courier and will be out for delivery soon.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Not Delivered - Business Closed', FAILED_ATTEMPT],
   // USPS's status between its facilities.
   ['In Transit, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
   // Budbee's status tokens in Finland, relayed as they are and as results show them: its terminal's sort, then the parcel put in a locker for the
@@ -592,6 +594,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
   [/^your item has been accepted in \S.* depot$/, { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's hub receiving the parcel for the depot that delivers it, named in the wording.
   [/^we['’]ve received this parcel at the hub and will be sorted to the [^.]{1,60} delivery depot\.?$/, { status: 'in_transit', stage: 'in_transit' }],
+  // Evri's van reached its courier without the parcel, which the courier gets within a day: no round yet.
+  [/^the courier hasn['’]t received this parcel, please allow 24hrs for the courier to receive it\.?$/, { status: 'in_transit', stage: 'in_transit' }],
   // DHL Paket's parcel in the destination country, with the delivery organisation's tracker after it.
   [/^the shipment has arrived in the destination country\/destination area\.(?: \(homepage \/ online shipment tracking: [^()]*\))?$/,
     { status: 'in_transit', stage: 'in_transit' }],
@@ -690,6 +694,8 @@ const NOTICES = new Map(([
   ['The recipient has selected a retail outlet as the new delivery address.', "DHL Paket's record of the recipient's choice of an outlet, not a movement: the parcel keeps the stage it had."],
   ['Status updated', "A relayed row that names no step, beside the last mile's label and the sea leg: not a movement, so the parcel keeps the stage it had."],
   ['ETA of delivery', "Evri's delivery estimate after its courier has the parcel, not a movement: the parcel keeps the stage it had."],
+  ['Safe place - Back door request',
+    "Evri's record of where the recipient asks to have the parcel left, after a round that did not deliver: not a movement, so the parcel keeps the stage it had."],
   ['LOCKER_CHANGED', "Posti's record of the parcel locker the recipient chose, between its terminal's sorts: not a movement, so the parcel keeps the stage it had."],
   ['Parcel locker changed', "The same record in the words results show for it: not a movement, so the parcel keeps the stage it had."],
   ['Delivery instructions are provided by the recipient.',

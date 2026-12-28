@@ -355,6 +355,14 @@ describe('YunExpress captured response projection', () => {
     // The courier has the parcel; the round has not started.
     expect(yunExpressStatus('The item has been received by the courier and will be out for delivery soon.'))
       .toEqual({ status: 'in_transit', stage: 'in_transit' });
+    // The courier does not have it yet, and a round that found the business closed.
+    expect(yunExpressStatus('The courier hasn’t received this parcel, please allow 24hrs for the courier to receive it'))
+      .toEqual({ status: 'in_transit', stage: 'in_transit' });
+    expect(yunExpressStatus('Not Delivered - Business Closed')).toEqual({ status: 'exception', stage: 'failed_attempt' });
+    const wish = 'Safe place - Back door request';
+    expect(yunExpressStatus(wish)).toBeUndefined();
+    expect(isYunExpressNotice(wish)).toBe(true);
+    expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording(wish))).toBe(true);
     expect(yunExpressStatus('ETA of delivery')).toBeUndefined();
     // The weather putting USPS's round off, as USPS's own map reads it.
     expect(yunExpressStatus('Delivery Delay, Local Weather Issue')).toEqual({ status: 'in_transit', stage: 'in_transit' });
@@ -793,6 +801,34 @@ describe('YunExpress captured response projection', () => {
     expect(events?.slice(0, 3).map((event) => event.time)).toEqual(['2026-03-20T14:39:00+00:00', '2026-03-19T13:39:00Z', '2026-03-18T13:39:00Z']);
     expect(events?.[3]).toMatchObject({ time: '2026-03-17T14:39:00+00:00', local_time: '2026-03-17T14:39:00', time_zone: 'Europe/Lisbon', time_zone_basis: 'carrier' });
     expect(events?.[4]).toMatchObject({ time: '2026-03-16T13:39:00Z', time_zone: 'UTC' });
+  });
+
+  it("reads Evri's rows on UTC, in summer too, and YunExpress's own around them on London's clock", () => {
+    const read = (contents: string[], country = 'GB') => {
+      const payload = fixture();
+      const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string; ProcessDate: string }[] }) => group.ProcessDetailList);
+      // A parcel sent in June, its newest row the one the record states on UTC.
+      rows.forEach((row: { ProcessContent: string; ProcessDate: string }) => { row.ProcessDate = row.ProcessDate.replace('2026-03-', '2026-06-'); });
+      contents.forEach((content, at) => { rows[at].ProcessContent = content; });
+      const info = payload.ResultList[0].TrackInfo;
+      Object.assign(info, { DestinationCountryCode: country, DestAirport: 'LHR', TrackingNumber: '' });
+      const [wording, place = ''] = contents[0]!.split('----');
+      Object.assign(info.LastTrackEvent, { ProcessDate: rows[0].ProcessDate, ProcessContent: wording, ProcessLocation: place, GmtProcessTimezone: 'GMT+00:00' });
+      return dateLocalClocks('yunexpress', parse(payload, NUMBER));
+    };
+    const rows = ['Safe place - Back door request', 'Not Delivered - Business Closed', 'Out For Delivery', 'This parcel is on its way to the courier', 'Collected by Evri',
+      'Delivered to local carrier', 'International flight has arrived'];
+    const clocks = ['20T13:39:00Z', '19T13:39:00Z', '18T13:39:00Z', '17T13:39:00Z', '16T13:39:00Z', '15T13:39:00+01:00', '14T13:39:00+01:00'].map((clock) => Date.parse(`2026-06-${clock}`));
+    for (const placed of [rows, rows.map((row, at) => at < 5 ? `${row}----GB` : row)]) {
+      const result = read(placed);
+      expect(result.events!.slice(0, 7).map((event) => Date.parse(event.time!))).toEqual(clocks);
+      // The recipient's wish leaves the parcel where the round left it.
+      expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    }
+    // The shared words alone are any carrier's, and so are Evri's own elsewhere.
+    expect(Date.parse(read(['Delivered', 'Out For Delivery', 'Parcel processed at the depot'].map((row) => `${row}----GB`)).events![1]!.time!))
+      .toBe(Date.parse('2026-06-19T13:39:00+01:00'));
+    expect(Date.parse(read(rows.map((row) => `${row}----Dublin, IE`), 'IE').events![2]!.time!)).toBe(Date.parse('2026-06-18T13:39:00+01:00'));
   });
 
   it("keeps J&T Express Australia's wall clocks on a parcel bound for Australia, without the Sydney offset the latest-scan record labels one with", () => {

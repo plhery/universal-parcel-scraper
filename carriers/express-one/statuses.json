@@ -112,6 +112,15 @@
       "note": "Left without a stage: the page's progress rail calls it a delivery moved to a later time."
     },
     {
+      "code": "E53",
+      "wording": "Delivery date shifted upon consignee's request",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Left without a stage: the recipient asked for another delivery day.",
+      "template": "delivery_day_change_requested"
+    },
+    {
       "code": "E82",
       "wording": "Delivery schedule updated",
       "language": "en",

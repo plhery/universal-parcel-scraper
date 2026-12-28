@@ -1542,6 +1542,8 @@
       "firstSeen": "2026-11-19",
       "note": "A round that did not deliver; the delivering carrier's note can repeat it, and the wording is then read once."
     },
+    {"wording": "Delivery attempt unsuccessful Delivery attempt failure,Address is unknown / wrong", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "The same round with the delivering carrier's reason after it: the address does not lead to the recipient.", "template": "wrong_address"},
+    {"wording": "Delivery attempt unsuccessful Delivery attempt failure,Wrong phone number", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "The same round with the delivering carrier's reason after it: the recipient could not be called.", "template": "phone_number_wrong"},
     {"wording": "International transit", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "CTT Express's notice that it awaits the parcel from abroad, its code 3900, days before Shouwu's warehouse has it. After the warehouse's scan it reads in transit (`readLateRegistrations`).", "template": "international_not_received"},
     {"wording": "Failed delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},
     {"wording": "In delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},

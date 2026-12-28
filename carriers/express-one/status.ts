@@ -34,6 +34,7 @@ const QUIET = new Map<string, string>([
   ['I27', 'The parcel got an earlier delivery day; it moves nothing.'],
   ['E17', 'The delivery day moved because the tour ran out of time; no courier tried.'],
   ['E40', 'A delivery moved to a later time; the page does not say why.'],
+  ['E53', 'The recipient asked for another delivery day; it moves nothing.'],
   ['E82', 'The delivery schedule was updated; it moves nothing.'],
   ['I49', 'The parcel may be left without a signature, recorded at the minute its round failed; it moves nothing.'],
   ['E63', 'Customer service withdrew the failed delivery, as it corrected the address; the next round follows.'],
