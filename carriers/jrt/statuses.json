@@ -2092,6 +2092,14 @@
       "note": "GOFO's regional hub on the line into the United States receives the parcel on its way."
     },
     {
+      "wording": "Departed GOFO Regional Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "GOFO's regional hub sends the parcel on, minutes after it was loaded."
+    },
+    {
       "wording": "Arrived at GOFO Delivery Station",
       "language": "en",
       "stage": "in_transit",

@@ -14,6 +14,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Delivered.', { status: 'delivered', stage: 'delivered' }],
   ['Shipment out for delivery.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['<User not at home>', { status: 'exception', stage: 'failed_attempt' }],
+  ['<delivery failed>', { status: 'exception', stage: 'failed_attempt' }],
   ['<wrong address>', { status: 'exception', stage: 'failed_attempt' }],
   ['Arrived.', { status: 'in_transit', stage: 'in_transit' }],
   ['Received.', { status: 'in_transit', stage: 'in_transit' }],

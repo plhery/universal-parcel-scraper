@@ -23,6 +23,14 @@
       "firstSeen": "2026-09-28"
     },
     {
+      "wording": "<delivery failed>",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "iMile's round that failed, without its reason."
+    },
+    {
       "wording": "<wrong address>",
       "language": "en",
       "stage": "failed_attempt",

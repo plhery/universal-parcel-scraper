@@ -323,6 +323,25 @@ describe('JRT tracking adapter', () => {
     expect(rewritten('TS', '2026-02-03 16:06:04')).toMatchObject({ status: 'pending', current_stage: 'registered' });
   });
 
+  it('reads GOFO’s scans at a station without its state, or without a place, on the station’s clock', () => {
+    const payload = fixture('track-gofo') as { data: { trackDetails: Record<string, unknown>[] }[] }[];
+    const record = payload[0]!.data[0]!;
+    const [hub, ...rest] = record.trackDetails;
+    const read = (...rows: [content: string, place: string, clock: string, written: string][]) => {
+      record.trackDetails = [...rows.map(([content, place, clock, written]) => ({ ...hub!, track_content: content, track_location: place,
+        track_date: clock, track_createdate: written })), hub!, ...rest];
+      return parseJrtTrack(payload, 'UP0000000000000004', Date.parse('2026-02-18T00:00:00Z'))!.events!.slice(0, rows.length)
+        .map(({ time, time_zone }) => [time, time_zone]);
+    };
+    expect(read(['Departed GOFO Regional Hub', 'Melrose Park', '2026-02-14 09:27:31', '2026-02-16 03:12:08'],
+      ['Loaded on Vehicle', '', '2026-02-14 09:21:05', '2026-02-16 03:12:08'])).toEqual([
+      ['2026-02-14T09:27:31-06:00', 'America/Chicago'], ['2026-02-14T09:21:05-06:00', 'America/Chicago']]);
+    // USPS's scan there, and a row without a place written with no other of GOFO's, stay on the platform's clock.
+    expect(read(['Arrived at USPS Regional Facility', 'Melrose Park', '2026-02-16 09:27:31', '2026-02-16 13:12:08'],
+      ['Loaded on Vehicle', '', '2026-02-16 09:21:05', '2026-02-16 14:12:08'])).toEqual([
+      ['2026-02-16T09:27:31+08:00', undefined], ['2026-02-16T09:21:05+08:00', undefined]]);
+  });
+
   it('reads GOFO’s rows on the line into the United States on GOFO’s clocks', () => {
     // Live shape: the tracker copies GOFO's hub scan under the town and state's code and GOFO's label without a
     // place, each at the digits GOFO's own reply gives on the station's zone and on Pacific time; read on Beijing
@@ -1001,7 +1020,7 @@ describe('JRT tracking adapter', () => {
     expect(answer('Estimated flight departure time (ETD:December 5 )')).toEqual(notice);
     expect(answer('Estimated flight departure time (ETD:November 12 )')).toEqual(notice);
     // GOFO's rows on the line into the United States, with their kind code or without, and its delivery with its support line.
-    for (const [code, description, stage] of [['200', 'Loaded on Vehicle', 'in_transit'], ['202', 'Arrived at GOFO Regional Hub', 'in_transit'],
+    for (const [code, description, stage] of [['200', 'Loaded on Vehicle', 'in_transit'], ['202', 'Arrived at GOFO Regional Hub', 'in_transit'], ['201', 'Departed GOFO Regional Hub', 'in_transit'],
       ['201', 'Arrived at GOFO Delivery Station', 'in_transit'], ['205', 'Delivered, Door/Yard.', 'delivered'],
       ['205', 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at 1-800-555-0100', 'delivered'],
       ['205', 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at 1-80', 'delivered']] as const) {

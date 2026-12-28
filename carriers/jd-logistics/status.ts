@@ -70,6 +70,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The domestic tracker's states, whose Chinese wording the shared rules do not read.
   // A courier is assigned to collect the parcel; the collection follows under 200001.
   ['200034', { status: 'pending', stage: 'registered' }],
+  // That courier could not reach the sender: another time is set, and the parcel is still with the sender.
+  ['200053', { status: 'pending', stage: 'registered' }],
   ['200001', { status: 'in_transit', stage: 'accepted' }],
   ['200077', MOVING],
   ['200019', MOVING],

@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseHualeiTrack } from '../gzyl/hualei.js';
 import { adapter, JchTracker } from './adapter.js';
@@ -88,6 +89,12 @@ describe('JCH tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'jch', providerCode: null, description: 'Released From Export Customs' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    for (const [description, stage, template] of [['Inbound to customs temporary warehouse', 'customs', 'customs_warehouse'],
+      ['Prepared for last mile handover', 'in_transit', 'ready_for_local_carrier'], ['Item has been collected', 'accepted', 'picked_up'],
+      ['Your package is being prepared by the sender and will be handed over to us soon', 'registered', 'sender_preparing']] as const) {
+      expect(statusMapAnswer({ carrier: 'jch', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+      expect(scanTemplate('jch', { description, stage })?.id, description).toBe(template);
+    }
     expect(statusMapAnswer({ carrier: 'jch', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
     expect(jchEnglish(null, normalizeStatusWording('货物电子信息已经收到'))).toBe('The electronic cargo information has been received');
   });

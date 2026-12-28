@@ -76,6 +76,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   // Collected by its addressee at a CityPaq locker.
   'I010400V': { status: 'delivered', stage: 'delivered' },
   'H010930R': { status: 'exception', stage: 'failed_attempt' },
+  // The recipient absent on the round, the item to be collected at the post office.
+  'H010940V': { status: 'exception', stage: 'failed_attempt' },
   'H06P010V': { status: 'exception', stage: 'failed_attempt' },
   // "En proceso de entrega": the delivering office prepares the item in the morning, before it takes it in and hours
   // before its round ("En reparto").

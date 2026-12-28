@@ -98,6 +98,7 @@ describe('Correos Spain response parsing', () => {
       ['G01L020V', 'out_for_delivery', 'ready_for_pickup'],
       ['GPUDO01V', 'out_for_delivery', 'ready_for_pickup'],
       ['H010930R', 'exception', 'failed_attempt'],
+      ['H010940V', 'exception', 'failed_attempt'],
       ['O140000V', 'exception', 'exception'],
       ['L040000R', 'exception', 'exception'],
       ['X120000V', 'delivered', 'delivered'],
@@ -280,6 +281,9 @@ describe('Correos Spain response parsing', () => {
       .toEqual(['failed_attempt', 'Destinatario ausente, se procederá a nuevo intento', 'recipient_absent']);
     const office = 'Absent recipient. The shipment will be available for collection the next working day after the date of the notice in the relevant Post Office';
     expect(shown('H01R424V', ...at, 'Delivery has been attempted', office)).toEqual(['failed_attempt', office, 'failed_to_pickup_point']);
+    const collect = 'Absent recipient. The shipment will be available for collection in the relevant Post Office';
+    expect(shown('H010940V', ...at, 'Delivery has been attempted', collect)).toEqual(['failed_attempt', collect, 'failed_to_pickup_point']);
+    expect(shown('H010940V', ...at, 'Realizado intento de entrega', '')).toEqual(['failed_attempt', 'Realizado intento de entrega', 'delivery_failed']);
     // In English its title is the one of a parcel out for delivery.
     expect(shown('H06P010V', ...at, 'In delivery', 'Shipment waiting for the next attempt to deliver'))
       .toEqual(['failed_attempt', 'Shipment waiting for the next attempt to deliver', 'delivery_failed_retry']);

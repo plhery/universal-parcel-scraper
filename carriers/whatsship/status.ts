@@ -73,6 +73,25 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['destination country customs clearance completed', 'in_transit'],
   ['arrived at gofo regional hub', 'in_transit'],
   ['loaded on vehicle', 'in_transit'],
+  // Another line's rows, in the words JCH's tracker gives the same steps: the order, the collection, the sorting centre in
+  // China, the way to the airport, the export release, a flight with a landing on the way, the cargo handler's notice, the
+  // customs warehouse with the import clearance, and the hand-over to come.
+  ['your package is being prepared by the sender and will be handed over to us soon', 'registered'],
+  ['item has been collected', 'accepted'],
+  ['item inbound in sorting center.', 'in_transit'],
+  ['item outbound in sorting center.', 'in_transit'],
+  ['item departed from origin.', 'in_transit'],
+  ['arrive at transit center', 'in_transit'],
+  ['arrive at international airport to abroad', 'in_transit'],
+  ['released from export customs', 'in_transit'],
+  ['item flight departure', 'in_transit'],
+  ['initial landing', 'in_transit'],
+  ['connecting flights flight takeoff', 'in_transit'],
+  ['item flight landing', 'in_transit'],
+  ['noa-notification of arrival from gha', 'in_transit'],
+  ['inbound to customs temporary warehouse', 'customs'],
+  ['released from import customs', 'in_transit'],
+  ['prepared for last mile handover', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],
   // The order rows of a feed numbered G26 and 950: the order's data, then the courier's collection from the sender.
   ['order information has been received.', 'registered'],

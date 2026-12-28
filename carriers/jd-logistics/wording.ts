@@ -51,6 +51,8 @@ const ROLE_PHRASES: ReadonlyArray<readonly [RegExp, string]> = [
   [new RegExp(`^(您的快件将由)(${COURIER_ROLE})[^，,。；;：:（(）)【】\\s]{0,16}?(上门取件|上门揽收|揽收|取件)`, 'u'), '$1$2$3'],
   // "已与收件人约定新的派送时间（<date> <time>），待再次派送，快递员电话：<phone>": a round agreed with the recipient.
   [/^(已与收件人约定(?:新|好|了)?的派送时间)([（(]\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}(?::\d{2})?)?(?: ?[-~至] ?\d{2}:\d{2})?[）)])?(，待再次派送)?/u, '$1$2$3'],
+  // "快递员未成功联系上寄件人，预计下次取件时间：<date> <time>-<time>，快递员电话：<phone>": the courier could not reach the sender.
+  [/^(快递员未成功联系上寄件人)([，,]预计下次取件时间[：:]\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}(?:-\d{2}:\d{2})?)?)?/u, '$1$2'],
   // "收件人地址休假停止办公，预计下次派送时间：<date> <time>，快递员：<name>，联系电话：<phone>": the address is closed for a holiday.
   [/^(收件人地址休假停止办公)([，,]预计下次派送时间[：:]\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}(?::\d{2})?)?)?/u, '$1$2'],
 ];

@@ -97,8 +97,10 @@ is needed.
   GOFO's English under the town and its state's code ("EXAMPLE TOWN,IL"), and GOFO's label
   ("Shipping Label Created") without a place, at the digits GOFO's own reply gives: a station GOFO
   dates on its zone takes that zone and the label Pacific time ([GOFO](../gofo/README.md)). A row at
-  another US town and state keeps its wall clock, which the state dates. Read on Beijing time, the
-  hub scan came 14 hours before GOFO's own row.
+  another US town and state keeps its wall clock, which the state dates. A scan at a station named
+  without its state ("Melrose Park"), or without a place and written in the same second as another
+  of GOFO's, is on that station's clock too. Read on Beijing time, the hub scan came 14 hours before
+  GOFO's own row.
 - The line into Canada ends with UniUni. The tracker copies its receipt, and the customs release
   and hand-over before it, under the town and its province's code ("Example Town ON"), on the wall
   clock there: read on Beijing time, UniUni's receipt came 13 hours before UniUni's own row at the

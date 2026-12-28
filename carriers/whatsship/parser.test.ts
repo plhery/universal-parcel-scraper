@@ -476,6 +476,15 @@ describe('WhatsShip public order-reference parser', () => {
       'Export Released', 'The shipment has cleared customs and is en route to the airport', 'Flight Departed', 'CONSIGNMENT RECEIVED AT TRANSIT POINT']) {
       expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The line whose rows are worded as JCH's: from the order and the collection to the customs warehouse and the hand-over.
+    for (const [stage, ...wordings] of [['registered', 'Your package is being prepared by the sender and will be handed over to us soon'],
+      ['accepted', 'Item has been collected'], ['customs', 'Inbound to customs temporary warehouse'],
+      ['in_transit', 'Item inbound in sorting center.', 'Arrive at international airport to abroad', 'Connecting flights flight takeoff',
+        'NOA-Notification of arrival from GHA', 'Released From Import Customs', 'Prepared for last mile handover']] as const) {
+      for (const description of wordings) {
+        expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+      }
+    }
     expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Under Clearance' })).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Picked up' })).toEqual({ kind: 'mapped', stage: 'accepted' });
   });
