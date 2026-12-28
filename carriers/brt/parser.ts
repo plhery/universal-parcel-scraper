@@ -91,10 +91,10 @@ const NOT_FOUND_OR_PROCESSING = [
     + 'Correggere il parametro immesso oppure attendere e ripetere successivamente la ricerca',
 ];
 
-/** "Spedizione mancante o errata": BRT's error for a BRTcode whose shipment it has not processed yet, known by its code in either language. */
+/** "Spedizione mancante o errata" (missing or wrong shipment): BRT's error for a BRTcode it shows no shipment for, known by its code in either language. */
 const MISSING_SHIPMENT = /^TIS0734 \S/;
 
-/** The message of the failure MISSING_SHIPMENT gives. Recognition asks such a code again soon, as BRT may show it within hours. */
+/** The message of the failure MISSING_SHIPMENT gives. Recognition asks such a code again soon, as BRT may still show it. */
 export const BRT_NOT_PROCESSED = 'BRT has not processed the shipment yet';
 
 /** The error the portal reports under its "Errori riscontrati" heading, or '' when it reports none. */
