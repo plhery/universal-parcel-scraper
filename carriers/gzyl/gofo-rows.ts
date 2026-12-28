@@ -5,7 +5,7 @@ import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { gofoScanZone } from '../gofo/clock.js';
 import type { HualeiRow, HualeiZoneClock } from './hualei.js';
 import { otherRegionZones } from '../../places/zones.js';
-import { hualeiPlace } from './text.js';
+import { hualeiPlace, namesUsps } from './text.js';
 
 // A US partner's scan a tracker copies under the town and its state's code, as GOFO's hub scans ("EXAMPLE TOWN,IL").
 const US_TOWN_STATE = /^([^,]+),\s*([A-Z]{2})$/;
@@ -53,15 +53,19 @@ export function hualeiGofoClock({ clock, content, location, written }: HualeiRow
 const NAMES_GOFO = /\bGOFO\b/i;
 // GOFO's round, which it names after the recipient's town and dates on its delivery station's clock.
 const GOFO_ROUND = /^(?:out for delivery|delivered\b|delivery failed\b)/i;
+// The words of GOFO's that USPS writes too, without its name.
+const USPS_SHARED = /^(?:out for delivery|delivered\b|in transit to next facility)/i;
 
 /**
  * GOFO's clock for a row a tracker copies from it at a station without its state, or without a place, on a record
  * whose rows name GOFO: the station's, or that of GOFO's scan nearest in time that the tracker wrote in the same second.
  * A round at a town GOFO does not list is on the clock of the station that sent it out, the one before it: "Peru" is
- * a town in Indiana there, not the country.
+ * a town in Indiana there, not the country. Null for a row in words both write once the record names USPS as well: the
+ * round is then USPS's.
  */
 export function hualeiGofoStationClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
   if (!rows.some(({ content }) => NAMES_GOFO.test(content))) return null;
+  if (USPS_SHARED.test(row.content.trim()) && rows.some(({ content }) => namesUsps(content))) return null;
   if (row.location.trim() && GOFO_ROUND.test(row.content.trim()) && !writtenBeforeUsScan(row.clock, row.written)) {
     const own = hualeiGofoClock(row);
     if (own) return own;

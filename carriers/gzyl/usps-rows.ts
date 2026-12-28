@@ -6,14 +6,11 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { USPS_FACILITY_KIND, uspsScanZone } from '../usps/clock.js';
 import type { HualeiRow, HualeiZoneClock } from './hualei.js';
+import { namesUsps } from './text.js';
 
 // The rows a tracker of the Hualei platform copies from USPS. USPS gives each scan on its facility's wall clock. Some of
 // the platform's writes keep that clock as it is, others put it on Beijing time from the zone they take for the facility,
 // which is not always its own.
-
-const USPS = /\bUSPS\b/;
-/** Whether a wording names USPS, as its scans at its facilities do. */
-export const namesUsps = (wording: string | undefined): boolean => USPS.test(wording ?? '');
 
 // The tracker's echo of a row after it: "Accepted at USPS Facility(中文:Accepted at USPS Facility)".
 const ECHO = /\(中文:.*\)$/s;

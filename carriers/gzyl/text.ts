@@ -36,6 +36,10 @@ const MARKUP = /<\/?[a-z][^<>]*>|&lt;\/?[a-z][\s\S]*?&gt;/gi;
 const ENTITIES: Readonly<Record<string, string>> = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&apos;': "'", '&nbsp;': ' ' };
 const ENTITY = /&(?:amp|quot|#39|apos|nbsp);/g;
 
+const USPS = /\bUSPS\b/;
+/** Whether a wording names USPS, as its scans at its facilities do. */
+export const namesUsps = (wording: string | undefined): boolean => USPS.test(wording ?? '');
+
 /** How a tenant's scan text is read. */
 export interface HualeiTextOptions {
   /**

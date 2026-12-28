@@ -8,10 +8,11 @@ import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { dateHualeiGofoRows, dateWallClocks, hualeiGofoStationClock, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows } from '../gzyl/jt-mexico-rows.js';
 import { dateHualeiDpdRows, hualeiGofoFranceClock, isHualeiDpdScan } from '../gzyl/europe-rows.js';
-import { hualeiUspsMisreadClock, namesUsps, withoutHualeiUspsCopies } from '../gzyl/usps-rows.js';
+import { hualeiUspsMisreadClock, withoutHualeiUspsCopies } from '../gzyl/usps-rows.js';
 import {
   hualeiDpdRow, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock,
 } from '../gzyl/hualei.js';
+import { namesUsps } from '../gzyl/text.js';
 import {
   isJrtCanadaPostTown, isJrtDhlCountryCode, isJrtDhlGermanRow, isJrtDhlLabel, isJrtDhlRow, isJrtFlightNotice, isJrtJtMexicoRow, isJrtRoyalMailAdvice,
   isJrtUpsRow, jrtCanadaPostPlace, jrtEnglish, jrtLineCanadaTown, jrtStage, repeatsJrtRow,
@@ -67,7 +68,7 @@ function jrtClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
   // USPS's scan at a town and its state's code is on the platform's clock, as its others are; GOFO's keeps the town's.
   const wall = isJrtUpsRow(content, location) || (isHualeiUsPartnerRow(content, location) && !namesUsps(content)) || isJrtDhlRow(content, location)
     || isJrtJtMexicoRow(content) || jrtCanadaZone(location) !== null || isHualeiDpdScan(row, rows) || isFedexScan(row, rows);
-  return hualeiGofoFranceClock(row) ?? (wall ? 'wall' : (namesUsps(content) ? null : hualeiGofoStationClock(row, rows)) ?? 'platform');
+  return hualeiGofoFranceClock(row) ?? (wall ? 'wall' : hualeiGofoStationClock(row, rows) ?? 'platform');
 }
 
 // Once JRT hands a parcel over, the record's tracking number is the delivering carrier's, as

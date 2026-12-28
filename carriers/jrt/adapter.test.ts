@@ -340,6 +340,15 @@ describe('JRT tracking adapter', () => {
     expect(read(['Arrived at USPS Regional Facility', 'Melrose Park', '2026-02-16 09:27:31', '2026-02-16 13:12:08'],
       ['Loaded on Vehicle', '', '2026-02-16 09:21:05', '2026-02-16 14:12:08'])).toEqual([
       ['2026-02-16T09:27:31+08:00', undefined], ['2026-02-16T09:21:05+08:00', undefined]]);
+    // GOFO's round at a town it does not list is on the clock of the station before it; once USPS is on the record, words
+    // both write are USPS's, on the platform's clock.
+    expect(read(['Delivered, Door/Yard.', 'Peru', '2026-02-16 02:38:24', '2026-02-16 21:20:09'])).toEqual([['2026-02-16T02:38:24-06:00', 'America/Chicago']]);
+    expect(read(['Delivered, In/At Mailbox', 'EXAMPLE TOWN, IN, 46200', '2026-02-17 02:38:24', '2026-02-17 15:20:09'],
+      ['Out for Delivery', 'EXAMPLE TOWN, IN, 46200', '2026-02-16 21:10:00', '2026-02-17 15:20:09'],
+      ['Arrived at USPS Regional Facility', 'SAMPLE CITY IL LOGISTICS CENTER', '2026-02-15 19:57:24', '2026-02-16 21:20:09'],
+      ['In Transit to Next Facility', '', '2026-02-15 08:04:00', '2026-02-15 18:20:11'])).toEqual([
+      ['2026-02-17T02:38:24+08:00', undefined], ['2026-02-16T21:10:00+08:00', undefined], ['2026-02-15T19:57:24+08:00', undefined],
+      ['2026-02-15T08:04:00+08:00', undefined]]);
   });
 
   it('reads GOFO’s rows on the line into the United States on GOFO’s clocks', () => {
