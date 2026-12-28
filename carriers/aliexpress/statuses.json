@@ -3181,6 +3181,16 @@
       "template": "shipment_data_updated"
     },
     {
+      "code": "UNKNOWN",
+      "wording": "Shipment not yet received or processed",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The delivery company's record of the parcel's data under Cainiao's code for a scan it has no name for, before the logistics company receives the parcel. The code says nothing, so the map reads this sentence alone.",
+      "template": "awaiting_delivery_company"
+    },
+    {
       "wording": "Regulatory Warehouse Inbound",
       "language": "en",
       "stage": "customs",

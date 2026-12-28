@@ -423,6 +423,13 @@ describe('17FEIA HTTP adapter', () => {
     }), RELAYED, Date.parse('2026-03-13T20:00:00+08:00'));
     expect(christmas.events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
     expect(christmas).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    // A clearance held up by the freight terminal's count is customs, by the map.
+    const counted = parseSeventeenFeia(changed('dhl-relayed', (order) => {
+      order.currentOrderTrackInfos.splice(9, 0, { status: '因货站理货缓慢，导致清关延缓',
+        description: 'Customs clearance is delayed due to slow cargo tallying at the freight terminal.', createTime: '2026-03-13 09:00:00', timeZone: '+01:00', country: '' });
+    }), RELAYED, Date.parse('2026-03-13T20:00:00+08:00'));
+    expect(counted.events![0]).toMatchObject({ stage: 'customs', stage_source: 'carrier_map' });
+    expect(counted).toMatchObject({ current_stage: 'customs', current_stage_source: 'carrier_map' });
   });
 
   it('hands over to a partner only through the table, with a number of the partner’s own', () => {

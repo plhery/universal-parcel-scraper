@@ -758,6 +758,16 @@ describe('Cainiao projection', () => {
     expect(time(scan('2026-06-10 07:40:16', 1781048416947, 'CET'))).toBe('2026-06-10 07:40:16');
   });
 
+  it("reads the courier's data alone, under Cainiao's code for a scan it has no name for, as registered", () => {
+    const scan = (actionCode: string, timeStr: string, standerdDesc: string) => ({ actionCode, timeStr, timeZone: 'GMT+8', desc: '', standerdDesc });
+    const read = (...detailList: ReturnType<typeof scan>[]) => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001',
+      destCountry: 'Italy', latestTrace: detailList[0], detailList }] }, 'LP00000000000001');
+    const announced = scan('UNKNOWN', '2026-12-01 09:10:00', 'Shipment not yet received or processed');
+    expect(read(announced)).toMatchObject({ status: 'pending', current_stage: 'registered', events: [{ stage: 'registered' }] });
+    expect(read(scan('PU_PICKUP_SUCCESS', '2026-12-02 15:25:00', 'Received by logistics company'), announced))
+      .toMatchObject({ current_stage: 'accepted', events: [{ stage: 'accepted' }, { stage: 'registered' }] });
+  });
+
   it("reads customs' scans into Switzerland on the clock of the delivering carrier's scan of the same second", () => {
     const scan = (actionCode: string, timeStr: string, timeZone: string) => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc: 'Example step' });
     const detailList = [scan('CC_IM_SUCCESS', '2026-12-10 15:12:00', 'GMT+2'), scan('GTMS_SC_ARRIVE', '2026-12-10 15:12:00', 'GMT+1'),
@@ -1257,6 +1267,10 @@ describe('Cainiao projection', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'aliexpress', providerCode: 'GWMS_PICK', description: 'Warehouse packaging complete' }))
       .toEqual({ kind: 'mapped', stage: 'registered' });
+    // Under the code Cainiao gives a scan it has no name for, only this sentence is read.
+    const unnamed = (description: string) => statusMapAnswer({ carrier: 'aliexpress', providerCode: 'UNKNOWN', description });
+    expect(unnamed('Shipment not yet received or processed')).toEqual({ kind: 'mapped', stage: 'registered' });
+    expect(unnamed('Synthetic scan').kind).toBe('unknown');
     // The same sentences without their code, the town still before one of them. "Carrier update" stands for several steps.
     for (const [description, stage] of [['Processing at sorting center', 'in_transit'], ['[Example Town] Departed from sorting center', 'in_transit'],
       ['Received by logistics company', 'accepted'], ['Processing at warehouse', 'in_transit'], ['Import customs clearance started', 'customs'],

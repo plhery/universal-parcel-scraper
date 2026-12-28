@@ -16,7 +16,7 @@
  */
 import type { CarrierStatus } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { russianPostKeepsStage, russianPostOperation, russianPostStage } from '../russian-post/status.js';
 
 /** Parcel-level order tokens, used only when the newest trace has no action code. */
@@ -270,12 +270,20 @@ export function relayedNotice(code: string, wording: string): boolean {
 export const relayedReturn = (code: string, wording: string): boolean => relayedOperation(code, wording)?.startsWith('3.') === true;
 
 /**
+ * Cainiao's code for a courier's scan it has no name for. Its sentence alone says what happened, by `normalizeStatusWording`
+ * wording: the delivery company holding the parcel's data, written before the logistics company receives the parcel.
+ */
+const UNNAMED_ACTION = 'UNKNOWN';
+const UNNAMED_SCANS: ReadonlyMap<string, Stage> = new Map([['shipment not yet received or processed', 'registered']]);
+
+/**
  * A scan's stage, by its code, or by Russian Post's own map for one relayed in its words. The post's acceptance
  * ("Прием") follows the parcel's own at the line, as `LH_POST_COLLECTION` does, and its office of exchange is a stop
  * on the way, in China first: both are in transit. The marketplace's data for customs comes before the parcel.
  */
 export function cainiaoScanStage(code: string, wording: string): Stage | undefined {
   const operation = relayedOperation(code, wording);
+  if (code === UNNAMED_ACTION) return UNNAMED_SCANS.get(normalizeStatusWording(wording));
   if (!operation) return cainiaoActionStage(code);
   if (operation === '39.7') return 'registered';
   return operation.startsWith('1.') || operation === '8.5' ? 'in_transit' : russianPostStage(operation, '')?.stage;

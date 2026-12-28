@@ -64,6 +64,8 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   // rules would read "delivered to warehouse" as a delivery.
   [BROKER_LABEL, 'customs'],
   ['清关中', 'customs'],
+  // The airport's freight terminal is slow to count the cargo, which holds up its clearance.
+  ['因货站理货缓慢，导致清关延缓', 'customs'],
   // The declaration filed and the clearance begun, days before the ship reaches the port.
   ['资料已提交，开始清关', 'customs'],
   // Customs inspect the shipment and have not released it, or have not given the inspection's result yet.
