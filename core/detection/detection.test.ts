@@ -1381,6 +1381,10 @@ describe('the detection engine', () => {
           .toMatchObject({ trackingNumber: number, carrier, confidence: 'high', source: 'text' });
       }
     }
+    // A count that would make the number another carrier's is no group of it.
+    for (const text of ['Tracking number: CC10 0001 234 2 boxes', 'Tracking number: CC1 000 012 34 1 of 2']) {
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: 'CC100001234', confidence: 'low' });
+    }
     // A later label's groups don't take the first one's place, nor are a phone's joined to a number a carrier knows.
     expect(parseTrackingInput('Tracking number: AB12345678\nPaket DE89 3704 0044 0532 0130 00').trackingNumber).toBe('AB12345678');
     expect(parseTrackingInput('Tracking: H1234567 030 12345678').trackingNumber).toBe('H1234567');

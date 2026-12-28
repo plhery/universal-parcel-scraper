@@ -49,6 +49,9 @@ describe('plain numbers and texts', () => {
     for (const text of ['123456789012–24.12.2026', '123456789012–2026-12-24', '123456789012 24–26.12.2026', '123456789012–12月24日']) {
       expect(parseTrackingInput(text).trackingNumber, text).toBe('123456789012');
     }
+    for (const text of ['Tracking number: 2150 0000 0123 4567 24–26.12.2026', '2150000001234567 24–26.12.2026', '24–26.12.2026 2150000001234567', '24–26.12.2026\n2150000001234567']) {
+      expect(normalizeTrackingNumber(parseTrackingInput(text).trackingNumber), text).toBe('2150000001234567');
+    }
   });
 
   it('has a number read whole however it was copied', () => {

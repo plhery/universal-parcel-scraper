@@ -11,7 +11,7 @@ import { calendarDay } from '../time/day.js';
 import { brandCarrierIds, carrierIdFromName, isKnownCarrierName } from '../catalog/hints.js';
 import { isAmazonTrackingNumber } from './amazon.js';
 import { POSTAL_NUMBER_BEFORE_WORD, TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
-import { detectCarrierMatch, namedOnlyCarriers } from './detect.js';
+import { claimsByCheckDigit, detectCarrierMatch, namedOnlyCarriers } from './detect.js';
 import { isValidDhlIdentcode } from './identcode.js';
 import type { CarrierDetection, TrackingInputMatch } from './types.js';
 import { isHostName, validTrackingNumberInText } from './valid.js';
@@ -344,7 +344,8 @@ const COUNT_OR_POSTCODE = /^(?:\d{1,2}|\d{5})$/;
  * the most of them that one does. Letters alone are capitals, four at most, as "YT 2512 3456 7890 1234" and
  * "3S ABCD 123456789" print them, and ten digits or more after other digits are another number. None is read where fewer
  * groups can be the number: a carrier may claim the most of them, or the last stands before more words as a count or a
- * postcode does, "JJD 0003 9000 0012 3456 7890 2 boxes". `cut` is the start of the number a first look read, which the
+ * postcode does, "JJD 0003 9000 0012 3456 7890 2 boxes". Where such a last group makes the number one carrier's, only
+ * its check digit says that it belongs to it: "6A 12345 67890 5 12 boxes". `cut` is the start of the number a first look read, which the
  * groups complete and no later label's replace.
  */
 function labelledGroups(raw: string, cut = ''): LabelledNumber | undefined {
@@ -360,12 +361,14 @@ function labelledGroups(raw: string, cut = ''): LabelledNumber | undefined {
       const number = printed.slice(0, count).join('');
       if (number.length < 10 || !number.startsWith(cut)) continue;
       const last = printed[count - 1]!;
-      const { confidence } = detectCarrierMatch(number);
+      const { carrier: claiming, confidence } = detectCarrierMatch(number);
       if (confidence === 'none' || (confidence === 'low' && COUNT_OR_POSTCODE.test(last))) continue;
       if (confidence === 'low' || !/\d/.test(last)) return undefined;
       const end = match.index + match[0].length - groups!.length + printed.slice(0, count).join(' ').length;
-      if (last.length !== printed[count - 2]!.length && /^ [A-Z0-9]/i.test(raw.slice(end, end + 2))
-        && detectCarrierMatch(number.slice(0, -last.length)).confidence === 'high') return undefined;
+      if (last.length !== printed[count - 2]!.length && /^ [A-Z0-9]/i.test(raw.slice(end, end + 2))) {
+        const fewer = detectCarrierMatch(number.slice(0, -last.length)).confidence;
+        if (fewer === 'high' || (fewer === 'low' && COUNT_OR_POSTCODE.test(last) && claiming !== 'unknown' && !claimsByCheckDigit(claiming, number.toUpperCase()))) return undefined;
+      }
       const lineStart = raw.lastIndexOf('\n', match.index - 1) + 1;
       const before = name !== undefined ? namedCarriers(name) : carriersNamedLast(raw.slice(lineStart, match.index));
       return { number, carriers: before.length ? before : carriersNamedAfter(raw.slice(end)) };

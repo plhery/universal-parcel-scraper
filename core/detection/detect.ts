@@ -32,6 +32,11 @@ function checksumPasses(rule: DetectionRule, trackingNumber: string): boolean {
   return rule.checksum === undefined || CHECKSUMS[rule.checksum](trackingNumber);
 }
 
+/** Whether a rule of the carrier with a check digit claims the normalized number, and the digit is right. */
+export function claimsByCheckDigit(carrier: CarrierId, number: string): boolean {
+  return CARRIER_DEFINITIONS[carrier].detectionRules.some((rule) => rule.checksum !== undefined && ruleFits(rule, number, number) && checksumPasses(rule, number));
+}
+
 interface RejectedRule { carrier: CarrierId; id: string; rule: DetectionRule }
 
 /** A carrier that declares rules, with their expressions. */

@@ -1,8 +1,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
-import { CHECKSUMS } from './checksums.js';
+import { claimsByCheckDigit } from './detect.js';
 import { plainNumber } from './plainText.js';
-import { ruleFits } from './rules.js';
 
 /**
  * Brazilian CPF numbers typed as tracking numbers. A CPF is a person's tax id:
@@ -44,8 +43,7 @@ export function isCpfNumber(raw: string, country?: string | null): boolean {
   if (country?.trim().toUpperCase() !== 'BR' || !isValidCpf(raw)) return false;
   const number = plainNumber(raw).replace(/\D/g, '');
   return !(Object.keys(CARRIER_DEFINITIONS) as CarrierId[]).some((carrier) => {
-    const { countries = [], detectionRules } = CARRIER_DEFINITIONS[carrier];
-    return (countries.length === 0 || countries.includes('BR')) && detectionRules.some((rule) =>
-      rule.checksum !== undefined && ruleFits(rule, number, number) && CHECKSUMS[rule.checksum](number));
+    const { countries = [] } = CARRIER_DEFINITIONS[carrier];
+    return (countries.length === 0 || countries.includes('BR')) && claimsByCheckDigit(carrier, number);
   });
 }

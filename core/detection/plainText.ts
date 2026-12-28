@@ -22,7 +22,7 @@ const MARKS_BETWEEN = new RegExp(String.raw`(?<=[\p{L}\d])${MARKS}(?=[\p{L}\d])`
 const HYPHEN = /(?<=[\p{L}\d])[\u2010\u2011\ufe63\uff0d](?=[\p{L}\d])/gu;
 const LONG_DASH = /[\u2012-\u2015\u2212\ufe58]/;
 const DASH_BEFORE_DIGIT = /(?<=[\p{L}\d])[\u2012-\u2015\u2212\ufe58](?=\d)/gu;
-const DASH_BEFORE_DAY = new RegExp(String.raw`(?:(?<=[\p{L}\d])\s+\d{1,2})?(?<=[\p{L}\d])[\u2012-\u2015\u2212\ufe58](?=${DATE})[\d.月-]+(?:日|(?!\d))`, 'gu');
+const DASH_BEFORE_DAY = new RegExp(String.raw`(?:(?:(?<=[\p{L}\d])\s+|(?<!\S))\d{1,2})?(?<=[\p{L}\d])[\u2012-\u2015\u2212\ufe58](?=${DATE})[\d.月-]+(?:日|(?!\d))`, 'gu');
 const DASH_APART = /\s[\u2012-\u2015\u2212\ufe58]\s/;
 
 const narrow = (text: string) => text
@@ -72,8 +72,12 @@ export const holdsDashApart = (text: string): boolean => DASH_APART.test(text);
 /** Whether a number holds a long dash. */
 export const holdsLongDash = (number: string): boolean => LONG_DASH.test(number);
 
-/** Whether a long dash stands beside the number in the text, so that what is behind the dash can be a part of it. */
+/**
+ * Whether a long dash stands beside the number in the text, so that what is behind the dash can be a part of it. The
+ * number may be printed in groups there: "1234 5678 9012–3" for 123456789012.
+ */
 export function besideDash(text: string, number: string): boolean {
-  const at = text.indexOf(number);
-  return at >= 0 && (LONG_DASH.test(text.charAt(at - 1)) || LONG_DASH.test(text.charAt(at + number.length)));
+  const characters = [...number.replace(/[\s.-]/g, '')].map((character) => character.replace(/[^\p{L}\d]/u, '\\$&'));
+  const printed = new RegExp(characters.join('[\\s.-]*'), 'i').exec(text);
+  return printed !== null && (LONG_DASH.test(text.charAt(printed.index - 1)) || LONG_DASH.test(text.charAt(printed.index + printed[0].length)));
 }
