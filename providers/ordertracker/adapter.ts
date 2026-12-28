@@ -4,7 +4,7 @@ import { IndeterminateError, NoHistoryError, SchemaError, STILL_READING } from '
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { paused } from '../../core/runner/pause.js';
-import { countryCode, firstOccurrence } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { dateLocalClocks } from '../../places/clocks.js';
@@ -87,11 +87,16 @@ const readable = (wording: string) => classifyEvent(wording).stage_source !== 'n
 
 /**
  * The town beside the airline's hand-over to the post abroad, with its country, found first in `destination`. Without it
- * the scan would take the clock of the American airport the flight left, up to nineteen hours off.
+ * the scan would take the clock of the American airport the flight left, up to nineteen hours off. The hand-over is never
+ * in the United States, so a town found there ("San Jose") is one abroad of the same name, and names no place. A town that
+ * is its own country ("Singapore") is given by the country's name, as is any country on one clock.
  */
 function agentTown(town: string, destination: string): string {
   const found = locatePlace(town, destination ? { countries: [destination] } : {});
-  return found?.precision === 'city' ? place(`${town}, ${countryName(found.country, 'en')}`) : '';
+  if (!found || found.country === 'US') return '';
+  const country = countryName(found.country, 'en');
+  if (found.precision === 'city') return place(`${town}, ${country}`);
+  return countryTimeZone(country) ? place(country) : '';
 }
 
 /** The wording and place of a scan, as its feed writes them; empty wording when the feed lost it. */

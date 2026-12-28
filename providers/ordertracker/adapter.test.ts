@@ -145,6 +145,20 @@ describe('Ordertracker replies', () => {
       scan('2026-11-24T11:20:00.004Z', 'Delivered to Postal Agent', 'San Jose'), ...payload.events.slice(1)] }, 'usps', Date.parse('2026-11-27T00:00:00Z'));
     expect(costaRica.events!.slice(0, 2).map((event) => [event.time, event.location])).toEqual([
       ['2026-11-26T08:05:00-06:00', undefined], ['2026-11-24T11:20:00-06:00', 'San Jose, Costa Rica']]);
+    const agentIn = (town: string, destinationCountryCode?: string) => {
+      const [newest] = parseOrdertrackerResponse({ ...payload, transit: { destinationCountryCode },
+        events: [scan('2026-11-24T11:20:00.004Z', 'Delivered to Postal Agent', town), ...payload.events.slice(1)] }, 'usps',
+      Date.parse('2026-11-25T00:00:00Z')).events!;
+      return [newest!.time, newest!.location];
+    };
+    // Without it, a town the United States have too is not theirs: the hand-over is abroad.
+    for (const town of ['San Jose', 'Portland']) expect(agentIn(town)[1]).toBeUndefined();
+    // A town that is its own country, or a country on one clock, gives its clock; one on several gives none.
+    for (const destination of [undefined, 'SG']) expect(agentIn('Singapore', destination)).toEqual(['2026-11-24T11:20:00+08:00', 'Singapore']);
+    for (const destination of [undefined, 'HK']) expect(agentIn('Hong Kong', destination)).toEqual(['2026-11-24T11:20:00+08:00', 'Hong Kong']);
+    expect(agentIn('Macau')).toEqual(['2026-11-24T11:20:00+08:00', 'Macao']);
+    expect(agentIn('Luxembourg')).toEqual(['2026-11-24T11:20:00+01:00', 'Luxembourg']);
+    expect(agentIn('Australia')[1]).toBeUndefined();
     // A lone line the shared rules read stays the scan's wording.
     const worded = parseOrdertrackerResponse({ ...payload, events: [scan('2026-11-24T11:20:00.001Z', 'Departed')] }, 'usps', Date.parse('2026-11-25T00:00:00Z'));
     expect(worded.events!.map((event) => [event.description, event.stage])).toEqual([['Departed', 'in_transit']]);

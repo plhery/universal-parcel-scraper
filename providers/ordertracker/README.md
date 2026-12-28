@@ -60,7 +60,8 @@ out. Pitney Bowes gives such a scan abroad its town alone ("New York City"): a l
 shared rules do not read and the places know is that place, not a wording. Beside a wording the
 town is left out, as it names no country, but at the airline's hand-over to the post abroad
 ("Delivered to Postal Agent", "Frankfurt"): USPS gives that scan at that airport on its clock, and
-the scans after it are abroad too. When the newest scan kept only its place, an older one cannot
+the scans after it are abroad too. There the reply's destination settles a town two countries share,
+and one that is still read in the United States ("San Jose") is left out. When the newest scan kept only its place, an older one cannot
 say where the parcel is, and the lookup gives no history with reason `incomplete_history`. Pitney
 Bowes's copy of USPS scans does this to some deliveries.
 
