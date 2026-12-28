@@ -579,6 +579,21 @@ describe('BRT direct tracking', () => {
     }
   });
 
+  it('reads a missing shipment as a BRTcode BRT has not processed yet, and asks its partners', async () => {
+    const missing = negative().replace(/TIS0868[^<]*/, 'TIS0734 Spedizione mancante o errata');
+    expect(missing).toContain('TIS0734');
+    expect(() => parseBrt(missing, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
+    const chronopost = vi.fn<BrtOriginLookup>(async () => { throw new Error('unknown'); });
+    await expect(new BrtTracker({ fetcher: vi.fn<typeof fetch>(async () => response(missing)), origins: { chronopost } }).fetch(NUMBER))
+      .rejects.toMatchObject({ provider: 'BRT', reason: 'portal_not_found' });
+    expect(chronopost).toHaveBeenCalledTimes(1);
+    // Other identifiers, another code and a notice under another heading stay inconclusive.
+    for (const [body, number] of [[missing, SHIPMENT], [missing, PARCEL_ID], [missing.replace('TIS0734', 'TIS0735'), NUMBER], [missing.replace('Errori riscontrati', 'Avviso'), NUMBER]] as const) {
+      expect(() => parseBrt(body, number)).toThrow();
+      expect(() => parseBrt(body, number)).not.toThrowError(expect.objectContaining({ reason: 'portal_not_found' }));
+    }
+  });
+
   it('does not promote older dated delivery when the newest clock or wording is unresolved', () => {
     for (const [date, clock] of [['', ''], ['31.02.2026', ''], ['31.02.2026', '25.00'], ['16.01.2026', '09.99'], ['Tomorrow', 'Any time']] as const) {
       const result = parseBrt(edit($ => {

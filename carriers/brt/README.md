@@ -81,7 +81,7 @@ no location. The app's scan-identity policy lets a row stored with that place ke
 identity when its instant and wording agree, and its stage too, or the acceptance read
 now as the hand-over.
 
-Until BRT has processed such a BRTcode it answers TIS0564 and names no partner.
+Until BRT has processed such a BRTcode it answers TIS0564 or TIS0734 and names no partner.
 Tracking then asks Chronopost, then DPD, under the same code. BRT is the DPD
 group's network in Italy, so a partner's answer stands for BRT's only when it
 shows the parcel bound for Italy: an Italian destination or a scan placed in
@@ -191,9 +191,11 @@ other than the requested identifier and that DPD number are excluded from the re
 A negative requires the portal's matching parcel-label error, in either language. BRT answers a
 shipment number it has not found with its TIS0564 error, "Shipment not found or
 still being processed" ("Spedizione non trovata oppure ancora in elaborazione"),
-and the parcel search gives the same sentence without the code. It also answers a shipment not processed yet and a parcel ID older than the
-search reaches, so these exact replies stay inconclusive with the reason
-`portal_not_found`, unless a partner shows a BRTcode bound for Italy. A shipment shown with an empty scan table is a `NoHistoryError`.
+and the parcel search gives the same sentence without the code. It also answers a shipment not
+processed yet and a parcel ID older than the search reaches, so these exact replies stay inconclusive
+with the reason `portal_not_found`, unless a partner shows a BRTcode bound for Italy. So does TIS0734,
+"Spedizione mancante o errata", which BRT gives for some BRTcodes until it has processed their
+shipment. A shipment shown with an empty scan table is a `NoHistoryError`.
 Empty replies, redirects and generic HTTP errors remain inconclusive.
 
 BRT labels some parcels again under a BRTcode of its own, and answers the fourteen-digit code the
