@@ -19,16 +19,24 @@ interface DevTools { port: number; path: string }
 const KEY = /^[A-Za-z0-9+/]{22}==$/;
 // Lookups queued behind the session in progress; one more is turned away at once.
 const MAX_WAITING = 8;
+// How many sessions Chrome's start page serves before a new one takes its place.
+const SESSIONS_A_START_PAGE = 100;
 
 /**
  * The service's DevTools sessions, one at a time in arrival order: checks such as Turnstile turn
  * away a browser that solves several at once. A caller that leaves while queued loses its place.
+ * `between` runs after each session, before the next one starts, which its failure does not stop.
  */
 export class Sessions {
   readonly #sockets = new Set<Duplex>();
   readonly #waiting: Array<{ socket: Duplex; start: (done: () => void) => void }> = [];
+  readonly #between: () => Promise<void>;
   #active = false;
   #ended = false;
+
+  constructor(between: () => Promise<void> = async () => {}) {
+    this.#between = between;
+  }
 
   /** Keep the socket until it closes, so end() can close it. */
   track(socket: Duplex): void {
@@ -60,11 +68,34 @@ export class Sessions {
       start(() => {
         if (done) return;
         done = true;
-        this.#active = false;
-        this.#next();
+        const next = () => { this.#active = false; this.#next(); };
+        this.#between().then(next, next);
       });
     }
   }
+}
+
+/**
+ * What to run between sessions so that Chrome's start page is replaced once `every` of them have ended. Playwright
+ * attaches to every open page of a browser it connects to, and what it leaves in one is freed when the page closes:
+ * a lookup's own page closes with the lookup, the start page never did.
+ */
+export function startPageRenewal(port: number, every = SESSIONS_A_START_PAGE): () => Promise<void> {
+  const ask = async (path: string, method = 'GET') => {
+    const response = await fetch(`http://127.0.0.1:${port}/json/${path}`, { method, signal: AbortSignal.timeout(2_000) });
+    if (!response.ok) throw new Error(`Chrome answered HTTP ${response.status}`);
+    return response;
+  };
+  let ended = 0;
+  return async () => {
+    ended += 1;
+    if (ended < every) return;
+    ended = 0;
+    const pages = await (await ask('list')).json() as Array<{ id: string; type: string; url: string }>;
+    // The new one first: Chrome ends with its last page.
+    await ask('new?about:blank', 'PUT');
+    for (const page of pages) if (page.type === 'page' && page.url === 'about:blank') await ask(`close/${page.id}`);
+  };
 }
 
 /**
@@ -93,7 +124,8 @@ export async function startDevToolsBrowserService(env: Readonly<Record<string, s
     stdio: 'ignore', env: { PATH: env.PATH ?? '', HOME: env.HOME ?? '/tmp', LANG: 'en_US.UTF-8', ...display } });
   const exited = new Promise<void>((resolve) => { chrome.once('exit', () => resolve()); chrome.once('error', () => resolve()); });
   const server = createServer((_request, response) => { response.writeHead(404).end(); });
-  const sessions = new Sessions();
+  let renewStartPage = async () => {};
+  const sessions = new Sessions(() => renewStartPage());
   const closed = exited.then(async () => {
     sessions.end();
     server.close();
@@ -107,6 +139,7 @@ export async function startDevToolsBrowserService(env: Readonly<Record<string, s
   };
   try {
     const devtools = await activePort(profile, exited);
+    renewStartPage = startPageRenewal(devtools.port);
     server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => relay(request, socket, head, wsPath, devtools, sessions));
     await new Promise<void>((resolve, reject) => {
       server.once('error', reject);

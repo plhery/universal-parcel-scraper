@@ -220,7 +220,8 @@ request for the whole identifier. `parcel-scraper devtools-browser` runs that Ch
 window on a host with a display, and lets one session at a time through an unguessable path on
 loopback, for a private tunnel to carry: set `TRACKING_CHROMIUM_PATH`, `DEVTOOLS_BROWSER_PORT` and
 `DEVTOOLS_BROWSER_WS_PATH`, a private random path of 32 to 128 URL-safe characters after the
-slash. The carrier's own variable names the endpoint, and a
+slash. Between sessions it replaces Chrome's start page now and then, since each lookup that connects
+Playwright leaves something in it. The carrier's own variable names the endpoint, and a
 refusal there passes the lookup to its `trawl` step.
 
 A reCAPTCHA v2 checkbox, such as PasarEX's, is ticked in the same Chrome by

@@ -1,7 +1,7 @@
 import { createServer as createHttpServer, type Server } from 'node:http';
-import { connect, createServer, type AddressInfo, type Socket } from 'node:net';
+import { connect, createServer, Socket, type AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { relay, Sessions, startDevToolsBrowserService } from './devtoolsBrowserService.js';
+import { relay, Sessions, startDevToolsBrowserService, startPageRenewal } from './devtoolsBrowserService.js';
 
 const PATH = '/' + 's'.repeat(40);
 const NONCE = 'dGhlIHNhbXBsZSBub25jZQ==';
@@ -88,6 +88,54 @@ describe('DevTools browser service', () => {
     expect(reached).toHaveLength(2);
     expect(await upgrade(port, PATH, `Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${NONCE}\r\nSec-WebSocket-Version: 13\r\n`)).toBe('closed');
     for (const socket of [...reached, second, third]) socket.destroy();
+  });
+
+  it('starts the next session once what runs between two is over, even failed', async () => {
+    const steps: string[] = [];
+    let finish!: (fail: boolean) => void;
+    const sessions = new Sessions(() => new Promise((resolve, reject) => {
+      steps.push('between');
+      finish = (fail) => { if (fail) reject(new Error('Chrome did not answer')); else resolve(); };
+    }));
+    const settled = () => new Promise(resolve => setTimeout(resolve, 5));
+    const ends: Array<() => void> = [];
+    for (const name of ['first', 'second', 'third']) sessions.enter(new Socket(), (done) => { steps.push(name); ends.push(done); });
+    ends[0]!();
+    ends[0]!();
+    await settled();
+    expect(steps).toEqual(['first', 'between']);
+    finish(false);
+    await settled();
+    expect(steps).toEqual(['first', 'between', 'second']);
+    ends[1]!();
+    finish(true);
+    await settled();
+    expect(steps).toEqual(['first', 'between', 'second', 'between', 'third']);
+  });
+
+  it('replaces Chrome\'s start page after so many sessions, the new one opened before the old one closes', async () => {
+    const asked: string[] = [];
+    let opens = true;
+    const chrome = createHttpServer((request, response) => {
+      asked.push(`${request.method} ${request.url}`);
+      const refused = request.url?.startsWith('/json/new') && !opens;
+      response.writeHead(refused ? 500 : 200).end(request.url === '/json/list' ? JSON.stringify([
+        { id: 'START', type: 'page', url: 'about:blank' }, { id: 'POPUP', type: 'browser_ui', url: 'chrome://omnibox-popup.top-chrome/' },
+        { id: 'OTHER', type: 'page', url: 'https://tracker.invalid/' }]) : '{}');
+    });
+    open.push(chrome);
+    await new Promise<void>((resolve) => chrome.listen(0, '127.0.0.1', resolve));
+    const between = startPageRenewal((chrome.address() as AddressInfo).port, 2);
+    await between();
+    expect(asked).toEqual([]);
+    await between();
+    expect(asked).toEqual(['GET /json/list', 'PUT /json/new?about:blank', 'GET /json/close/START']);
+    // Chrome ends with its last page, so one that opens no other keeps the page it has.
+    opens = false;
+    asked.length = 0;
+    await between();
+    await expect(between()).rejects.toThrow('HTTP 500');
+    expect(asked).toEqual(['GET /json/list', 'PUT /json/new?about:blank']);
   });
 
   it('closes any other path, a malformed key or a plain request without reaching Chrome', async () => {
