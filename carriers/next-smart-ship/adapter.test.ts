@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, NEXT_SMART_SHIP_LOOKUP } from './adapter.js';
 import { normalizeNextSmartShipNumber, parseNextSmartShip } from './parser.js';
@@ -215,6 +216,10 @@ describe('Next Smart Ship status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: 'The shipment is in transit to DHL' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: 'A preferred location was designated as a reception option for this shipment.' }))
       .toMatchObject({ kind: 'intentional_gap' });
+    // CTT Express's own record that the promised day has passed: no one has been at the door.
+    const late = 'Entrega dia siguiente por fecha de compromiso expirada';
+    expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: late })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(scanTemplate('next-smart-ship', { providerCode: null, description: late, stage: 'in_transit' })?.id).toBe('delivery_postponed_next_day');
     expect(statusMap.stage('TRACK_STATUS_SOMETHING', 'anything')).toBeUndefined();
   });
 });

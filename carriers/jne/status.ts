@@ -17,6 +17,7 @@ const RULES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^manifested\b/, 'accepted'],
   [/^received at sorting center\b/, 'in_transit'],
   [/^processed at sorting center\b/, 'in_transit'],
+  [/^processed at transit\b/, 'in_transit'],
   [/^process and forward to\b/, 'in_transit'],
   [/^on process\b/, 'in_transit'],
   [/^received at origin gateway\b/, 'in_transit'],
