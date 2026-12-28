@@ -115,6 +115,25 @@ describe('4PX result projection', () => {
     expect(result.timezone).toBeUndefined();
   });
 
+  it('reads the release from customs after the arrival at the bonded warehouse of the same second', () => {
+    const parsed = (...rows: Array<[code: string, wording: string, at: string]>) => {
+      const payload = fixture();
+      const last = payload.data[0].tracks.at(-1);
+      payload.data[0].tracks = [...rows.map(([tkCode, tkDesc, tkDateStr]) => ({ ...last, tkCode, tkDesc, tkDateStr, tkLocation: '', tkTimezone: 'UTC+02:00' })), last];
+      const { current_stage, last_status_text, events } = parse(payload, NUMBER);
+      return { current_stage, last_status_text, codes: events!.slice(0, rows.length).map((event) => event.provider_code) };
+    };
+    const arrival = (at: string): [string, string, string] => ['FPX_I_PTCO', 'Arrival of package at customs bonded warehouse.', at];
+    const release = (at: string): [string, string, string] => ['FPX_I_RCUK', 'Released from customs: customs cleared.', at];
+    expect(parsed(arrival('2026-03-20 11:12:13'), release('2026-03-20 11:12:13')))
+      .toEqual({ current_stage: 'in_transit', last_status_text: 'Released from customs: customs cleared.', codes: ['FPX_I_RCUK', 'FPX_I_PTCO'] });
+    // At instants of their own, the rows stay as 4PX dates them.
+    expect(parsed(arrival('2026-03-20 11:12:14'), release('2026-03-20 11:12:13')))
+      .toMatchObject({ current_stage: 'customs', codes: ['FPX_I_PTCO', 'FPX_I_RCUK'] });
+    expect(parsed(release('2026-03-20 15:00:00'), arrival('2026-03-20 11:12:13')))
+      .toMatchObject({ current_stage: 'in_transit', codes: ['FPX_I_RCUK', 'FPX_I_PTCO'] });
+  });
+
   it('retains clock uncertainty and provider order when an offset is absent', () => {
     const payload = fixture();
     payload.data[0].tracks[0].tkTimezone = null;

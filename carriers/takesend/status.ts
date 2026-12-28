@@ -15,7 +15,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entr
   .map((entry) => [entry.code!, entry.stage as Stage]));
 // A sea-freight line's rows give the sailing's, the arrival's and the container's days as month/day, and an air line's its
 // flight's as month.day, or in another layout before the same words: the map keys them with an ellipsis.
-const LINE_DAY = new RegExp(String.raw`\d{1,2}\/\d{1,2}|(?<![\d./-])${TYPED_DAY}(?=号?(?:航班|已?开船|到港|提柜))`, 'g');
+const LINE_DAY = new RegExp(String.raw`\d{1,2}\/\d{1,2}|(?<![\d./-])${TYPED_DAY}(?=号?(?:航班|已?开船|到港|提柜|回传清关结果|交))`, 'g');
 // An air line's rows name the airport by its code: "shipment in transit to HK airport", "shipment arrived in LHR（航班已落地）".
 const AIRPORT = /^(shipment in transit to |shipment arrived in )[a-z]{2,4}(?= airport$|（航班已落地）$)/;
 // The partner's processing centre before the flight, its place in brackets or after the step: "Parcel received in
@@ -24,7 +24,9 @@ const CENTRE = /^(parcel received in processing centre \()[a-z][a-z .'-]{1,40}(\
 const READIED = /^(the item is ready for shipment )[a-z][a-z .'-]{1,40}$/;
 // China Post's scans the tracker relays in Chinese name its offices in brackets: "邮件离开【…】，正在发往下一站".
 const OFFICE = /【[^【】]{1,60}】/gu;
-const wordingKey = (wording: string): string => normalizeStatusWording(wording).replace(LINE_DAY, '…').replace(AIRPORT, '$1…')
+// The import release of an air line names the carrier it goes to, the day expected and what delays it: "清关放行，预计当地时间12月28号交 UPS，…".
+const RELEASED_TO = /^(清关放行，预计当地时间…号?交).+$/u;
+const wordingKey = (wording: string): string => normalizeStatusWording(wording).replace(LINE_DAY, '…').replace(RELEASED_TO, '$1…').replace(AIRPORT, '$1…')
   .replace(CENTRE, '$1…$2').replace(READIED, '$1…').replace(OFFICE, '【…】');
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !entry.code && entry.wording && entry.stage)
   .map((entry) => [wordingKey(entry.wording!), entry.stage as Stage]));

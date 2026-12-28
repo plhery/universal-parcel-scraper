@@ -67,6 +67,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The airport's customs house releasing the cargo to the clearance agent, an hour before the agent takes the parcel
   // in (FPX_M_CRSD) and a day before the import clearance succeeds (FPX_I_RCUK): still in customs.
   ['FPX_I_PTCW', { status: 'in_transit', stage: 'customs' }],
+  // The parcel at the customs' bonded warehouse, where the import clearance looks at it.
+  ['FPX_I_PTCO', { status: 'in_transit', stage: 'customs' }],
   // The import clearance waits on the recipient's details, a minute after it started: still with customs.
   ['FPX_I_CC', { status: 'in_transit', stage: 'customs' }],
   ['FPX_I_RCUK', { status: 'in_transit', stage: 'in_transit' }],

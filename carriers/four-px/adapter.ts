@@ -286,6 +286,23 @@ const SIGNED_BY_POINT = /\bdni:.*\bnombre:\s*ps \d+\s*-\s*(.+)$/i;
 const DELIVERED: ReadonlySet<string> = new Set(['FPX_S_OK', 'FPX_S_OKSC']);
 const AT_POINT = { status: 'out_for_delivery', stage: 'ready_for_pickup', source: 'carrier_map' } as const;
 
+// The arrival at the customs' bonded warehouse and the release from it can carry one second, the arrival listed as the
+// newer: a parcel is there before it is released.
+const BONDED_ARRIVAL = 'FPX_I_PTCO';
+const RELEASED = 'FPX_I_RCUK';
+
+/** The scans, newest first, with an arrival at the bonded warehouse put before the release of the same instant. */
+function releasedLast(events: CarrierEvent[]): CarrierEvent[] {
+  const ordered = [...events];
+  for (let index = 1; index < ordered.length; index += 1) {
+    const [newer, older] = [ordered[index - 1]!, ordered[index]!];
+    if (newer.provider_code === BONDED_ARRIVAL && older.provider_code === RELEASED && newer.time && newer.time === older.time) {
+      [ordered[index - 1], ordered[index]] = [older, newer];
+    }
+  }
+  return ordered;
+}
+
 // 4PX's pickup (`FPX_C_SPLS`) is its taking the parcel from the seller. Listed after its facility sent the
 // parcel on to the partner ("Depart from facility to service provider"), it is the partner collecting it there.
 const PICKED_UP = 'FPX_C_SPLS';
@@ -397,7 +414,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     (!code && DESK_ROW.test(description) ? desk : events).push({ ...time, description, location, ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   }
-  const scans = collectedByPartner(onOwnWinterClock(events.length ? events : desk, country));
+  const scans = releasedLast(collectedByPartner(onOwnWinterClock(events.length ? events : desk, country)));
   readImileStationReturns(scans);
   const handedBack = readCourierBack(scans);
   const latest = scans[0];

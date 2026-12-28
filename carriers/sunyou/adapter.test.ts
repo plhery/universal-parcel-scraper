@@ -359,6 +359,12 @@ describe('SunYou scan codes and last-mile handoff', () => {
     expect(statusMap.stage('OutForDelivery_Second', 'delivery in progress, second attempt')).toBe('out_for_delivery');
   });
 
+  it('reads a regional forwarding centre’s departure as in transit', () => {
+    const result = parseSunYouTrackingResponse(withItem({ displayStatus: '1', ...scan('RegionalTransferDepart', 'Departed From The Regional Forwarding Center') }), 'SYGB000000001');
+    expect(result).toMatchObject({ current_stage: 'in_transit', events: [{ provider_code: 'RegionalTransferDepart', stage: 'in_transit' }] });
+    expect(statusMap.stage('RegionalTransferDepart', 'departed from the regional forwarding center')).toBe('in_transit');
+  });
+
   it('reads the generic in-transit code as in transit', () => {
     const result = parseSunYouTrackingResponse(withItem({ displayStatus: '1', ...scan('InTransit', 'The shipment is in transit') }), 'SYGB000000001');
     expect(result).toMatchObject({ current_stage: 'in_transit', events: [{ provider_code: 'InTransit', stage: 'in_transit' }] });

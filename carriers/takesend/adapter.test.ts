@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -346,6 +347,15 @@ describe('Take Send status vocabulary', () => {
       expect(takesendStage(description), description).toBeNull();
     }
     expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: '3.4已开船，预计4.15到港，具体以实际到港为准' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // An air line's collection of the cargo and its release from customs, on any day and to any carrier.
+    for (const [description, template] of [['已提到货，预计当地时间3月4号回传清关结果', 'collected_from_terminal'],
+      ['清关放行，预计当地时间3月5号交 UPS， 由于ups假期3/1-4放假，无法卸货。此段时间不计算在延误范围时效内', 'import_customs_cleared'],
+      ['清关放行，预计当地时间3月5号交 DHL', 'import_customs_cleared']] as const) {
+      expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(scanTemplate('takesend', { description, stage: 'in_transit' })?.id, description).toBe(template);
+    }
+    // Without the release, the day alone says nothing of customs.
+    expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: '预计当地时间3月5号交 UPS' })).toEqual({ kind: 'unknown' });
     // An air line's way to the airport and its landing read the same whatever airport code they name.
     for (const description of ['shipment in transit to SZX airport', 'shipment arrived in JFK（航班已落地）']) {
       expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });

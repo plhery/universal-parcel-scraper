@@ -211,6 +211,10 @@ describe('Next Smart Ship status vocabulary', () => {
       expect(nextSmartShipStage(entry.wording)?.stage, entry.wording).toBe(entry.stage);
     }
     expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: 'Order is shipped out.' })).toEqual({ kind: 'mapped', stage: 'accepted' });
+    // DHL's rows copied before the flight: the place chosen for the delivery moves nothing.
+    expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: 'The shipment is in transit to DHL' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: 'A preferred location was designated as a reception option for this shipment.' }))
+      .toMatchObject({ kind: 'intentional_gap' });
     expect(statusMap.stage('TRACK_STATUS_SOMETHING', 'anything')).toBeUndefined();
   });
 });

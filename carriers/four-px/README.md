@@ -2,7 +2,8 @@
 
 The public tracking site sends an anonymous JSON request to its tracking API.
 The adapter selects the exact requested parcel and keeps its newest-first scan
-order. Multi-package orders require separate parcel histories and fall back to
+order, except that a release from customs is put after the arrival at the bonded
+warehouse of the same second, which 4PX lists as the later one. Multi-package orders require separate parcel histories and fall back to
 the providers.
 
 Cainiao-style `LP` references ending in `CN` suggest 4PX without selecting it. One given without

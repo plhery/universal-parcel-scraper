@@ -215,7 +215,18 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A regional centre's departure."
+      "note": "A regional centre's departure.",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "RegionalTransferDepart",
+      "wording": "Departed From The Regional Forwarding Center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "A regional forwarding centre sending the parcel on, between the hand-over to the last mile and the delivery office.",
+      "template": "departed_facility"
     },
     {
       "code": "DestinationAirPortArrival",
