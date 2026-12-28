@@ -94,6 +94,8 @@ const UNLABELLED_COURIER = new RegExp([
   String.raw`\bmelewati proses [^,|]{1,60}? oleh\s*:?\s*(?!(?:kurir|petugas|agen|mitra|tim|pihak|sistem|system|kantor|gudang|penjual|pengirim)(?!\p{L}))\p{L}|\bdikirim oleh \p{L}[^()]{0,60}\(\d+\)|\boleh kurir [^,|]{1,60}, ?\p{L}`,
   String.raw`(?:В пути для доставки|(?:первая|вторая|третья) попытка доставки|адресу не найден) \(${NO_DETAIL}`,
   String.raw`\byour driver (?!won\b)\p{L}[^.,;!?]{0,59} won['’]t be back\b|\byour DPD driver (?!has\b)\p{L}[^.,;!?]{0,59} has been delayed\b|\bby \p{L}[^,;]{0,59}, your DPD driver\b`,
+  // iMile's driver before the round, "Dispatch assigned to DA (DA：<name>, Tel：<phone>)".
+  String.raw`\bdispatch assigned to DA\s*[(（]\s*DA\s*[:：]${NO_DETAIL}`,
   String.raw`\b(?:collection (?:assigned to|requested by)|RAMMobile collected by)\s+(?!(?:the|our|your|an?|driver|courier|customer|client|sender|shipper|seller|merchant|shop|store|warehouse|agent|branch|depot)(?!\p{L}))\p{L}`,
 ].join('|'), 'iu');
 
