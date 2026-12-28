@@ -123318,6 +123318,17 @@
     "candidates": []
   },
   {
+    "input": "HY999999998FR",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chronopost"
+    ],
+    "asked": [
+      "chronopost"
+    ]
+  },
+  {
     "input": "HY9999999999980YQ",
     "carrier": "unknown",
     "confidence": "low",
