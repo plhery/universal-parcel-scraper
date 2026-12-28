@@ -53,6 +53,15 @@
       "confirmedBy": "portal"
     },
     {
+      "code": "225",
+      "wording": "En Transito",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The line-haul scan after the container closed, before a station receives the parcel."
+    },
+    {
       "code": "301",
       "wording": "Asignado a ruta de última milla",
       "stage": "in_transit",

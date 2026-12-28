@@ -57,6 +57,8 @@ describe('X-Cargo group tracking parser', () => {
   it('distinguishes acceptance, a station receipt, route assignment, actual dispatch, failed delivery and a return to the station', () => {
     expect(xcargoState('199')?.stage).toBe('accepted'); expect(xcargoState('200')?.stage).toBe('in_transit');
     expect(xcargoState('301')?.stage).toBe('in_transit'); expect(xcargoState('303')?.stage).toBe('out_for_delivery');
+    // The line haul between the container's closing and the first station.
+    expect(xcargoState('225')).toEqual({ description: 'In transit', stage: 'in_transit' });
     // A parcel moved to another driver's route stays in the station's rounds.
     expect(xcargoState('361')?.stage).toBe('in_transit');
     expect(xcargoState('311')?.stage).toBe('failed_attempt'); expect(xcargoState('206')?.stage).toBe('in_transit');
@@ -66,10 +68,12 @@ describe('X-Cargo group tracking parser', () => {
   it('keeps unmapped scans without claiming a truncated history and validates all source rows before dedupe and the cap', () => {
     const unknown = fixture(); unknown.data.at(-1).status_code.code = 999;
     const result = parseXcargo(unknown, NUMBER);
-    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Tracking update' });
+    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'SYNTHETIC_FREE_WORDING' });
     expect(result).not.toHaveProperty('history_truncated');
     expect(result.events![0]?.provider_code).toBe('999');
     expect(result.events![0]?.stage).toBeUndefined();
+    unknown.data.at(-1).status_code.activity = null;
+    expect(parseXcargo(unknown, NUMBER).last_status_text).toBe('Tracking update');
     const repeated = fixture(); repeated.data.push({ ...repeated.data[9], id: 11 });
     expect(parseXcargo(repeated, NUMBER).events).toHaveLength(10);
     const capped = fixture(); capped.data = Array.from({ length: 101 }, (_, i) => ({ ...capped.data[0],

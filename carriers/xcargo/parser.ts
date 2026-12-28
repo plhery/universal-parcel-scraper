@@ -66,8 +66,9 @@ export function parseXcargo(payload: unknown, raw: string, httpStatus = 200): Ca
       throw new SchemaError(PROVIDER, 'X-Cargo returned an invalid scan or status');
     }
     const code = String(row.status_code.code), mapped = xcargoState(code), time = clock(row.created_at);
-    // Stations, proof, GPS and the platform's own status wording stay out.
-    const event: CarrierEvent = { time, provider_code: code, description: mapped?.description ?? 'Tracking update',
+    // Stations, proof and GPS stay out. A code the map lacks keeps the platform's own words for it, one phrase per code.
+    const activity = typeof row.status_code.activity === 'string' ? clean(row.status_code.activity, 120) : '';
+    const event: CarrierEvent = { time, provider_code: code, description: mapped?.description ?? (activity || 'Tracking update'),
       ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); rows.push({ event, index, timestamp: Date.parse(time) }); }
