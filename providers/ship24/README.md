@@ -263,6 +263,9 @@ No account, cookie, fingerprint or issued token is used.
   "In transit" with no place, seconds after the minute Jadlog dates them. Such a row is left
   out when Jadlog's feed has a row with no place at the same minute and stage, as
   [Jadlog](../../carriers/jadlog/README.md) drops the group's copies of its own scans.
+- `dpd-tracking` words DPD China's label "Parcel handed", without a place and on UTC's digits, at the second
+  [DPD China](../../carriers/dpd-cn/README.md)'s own tracker says "Order Created". The oldest scan of a number that
+  begins with DPD China's depot is read so, as the label; the next "Parcel handed" is the depot's.
 - A line from China can relay its last mile's scan with the time turned to UTC and no offset. A scan
   without an offset whose digits are, to the second, the UTC instant of another feed's scan in the same
   words is that scan again, and is left out.

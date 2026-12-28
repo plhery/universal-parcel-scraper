@@ -787,6 +787,21 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       ['2026-12-01T09:12:00.000Z', 'Europe/London'], ['2026-11-30T15:05:10.000Z', 'Europe/London']]);
   });
 
+  it("reads DPD's first \"Parcel handed\" of a DPD China number as the label, in UTC, and the next as the depot's", () => {
+    const dpd = { crawler_code: 'dpd-tracking', country_code: null, translation: { name: 'DPD' } };
+    const read = (parcel: string, scans: { timestamp: string; status: string; location?: string }[]) => parseShip24Response({ data: { tracking_number: parcel,
+      events: scans.map((scan) => ({ ...scan, courier: dpd })) } }, parcel, 'Asia/Shanghai').events!
+      .map((event) => [event.time, event.time_zone, event.stage, event.description]);
+    const label = { timestamp: '2026-11-03T02:10:11', status: 'Parcel handed' };
+    const depot = { timestamp: '2026-11-05T14:20:30', status: 'Parcel handed' };
+    expect(read('84159999999990', [depot, label])).toEqual([
+      ['2026-11-05T06:20:30.000Z', 'Asia/Shanghai', 'accepted', 'Parcel handed'],
+      ['2026-11-03T02:10:11.000Z', undefined, 'registered', 'Order Created']]);
+    // Another depot's number, and a first scan that names a place, keep DPD's words.
+    expect(read('01239999999990', [label])).toEqual([['2026-11-03T01:10:11.000Z', 'Europe/Berlin', 'accepted', 'Parcel handed']]);
+    expect(read('84159999999990', [{ ...label, location: 'Shenzhen, CN' }])).toEqual([['2026-11-02T18:10:11.000Z', 'Asia/Shanghai', 'accepted', 'Parcel handed']]);
+  });
+
   it('takes the offset of any other feed as sent', () => {
     expect(feed('example-tracking', 'Example Courier', [['2026-10-10T12:43:21-05:00', 'EXAMPLE TOWN ON']])).toEqual(['2026-10-10T17:43:21.000Z']);
   });

@@ -226,6 +226,8 @@ capture failure.
   is kept, because wall times cannot be sorted against instants. If the newest scan has no
   instant, `last_update` is null, and a history with none at all is inconclusive through
   `fetchSource()`.
+- A scan keeps its place (`loc`), read as every provider's (`place()`): a label that names none is left
+  out. Its clock is read from `loc` as it came.
 - A pickup deadline is no scan, and is left out: one named so (PostNord's "Last day to
   pickup", Posten Norge's "Last day for retrieval"), or any row dated more than an hour
   after the reply's `lastFetch`. A wall time counts as after it only when it is that late

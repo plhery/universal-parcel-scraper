@@ -386,9 +386,21 @@ function feedOf(scan: Record<string, unknown>): Feed | null {
  */
 const UTC_FEEDS = new Set(['inpost-uk-tracking', 'lm-parcel-tracking']);
 
-function utcClock(scan: Record<string, unknown>): unknown {
+/**
+ * DPD China's label in DPD's group feed: the oldest scan of a number its depot issued (carriers/dpd-cn), "Parcel
+ * handed" with no place, on UTC's digits at the second DPD China's own tracker gives "Order Created". Days before a
+ * depot has the parcel, it is no acceptance, so it takes that tracker's words; the feed's next "Parcel handed" is the
+ * depot's, on China's clock.
+ */
+function dpdChinaLabel(scans: readonly unknown[], number: string): unknown {
+  if (!/^8415\d{10}$/.test(number)) return undefined;
+  const oldest = scans.filter(isRecord).sort((one, other) => String(one.timestamp) < String(other.timestamp) ? -1 : 1)[0];
+  return oldest && feedCode(oldest) === 'dpd-tracking' && !oldest.location && /^parcel handed[.!]?$/i.test(String(oldest.status).trim()) ? oldest : undefined;
+}
+
+function utcClock(scan: Record<string, unknown>, utcRow: unknown): unknown {
   const code = isRecord(scan.courier) ? scan.courier.crawler_code : null;
-  const utc = (typeof code === 'string' && UTC_FEEDS.has(code)) || (typeof scan.location === 'string' && ficUtcPlace(scan.location));
+  const utc = scan === utcRow || (typeof code === 'string' && UTC_FEEDS.has(code)) || (typeof scan.location === 'string' && ficUtcPlace(scan.location));
   return utc && typeof scan.timestamp === 'string'
     && !EXPLICIT_OFFSET_PATTERN.test(scan.timestamp) ? `${scan.timestamp}Z` : scan.timestamp;
 }
@@ -850,6 +862,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
   const histories = historyZones(data.events, journey);
   const epostFeed = feedStatuses(data.events, EPOST_GLOBAL_FEED);
   const recorders = recorderZones(data.events);
+  const label = dpdChinaLabel(data.events, number);
   const readings: Reading[] = [];
   for (const raw of data.events) {
     if (!isRecord(raw)) throw new SchemaError(SOURCE, 'Ship24 returned an invalid event');
@@ -865,13 +878,14 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     // Swiss Post's relays.
     const feed = feedOf(raw);
     const relayed = swissPostRelayZone(raw, journey);
-    const clock = relayed && typeof raw.timestamp === 'string' ? raw.timestamp.replace(EXPLICIT_OFFSET_PATTERN, '') : feedClock(utcClock(raw), feed, raw);
+    const clock = relayed && typeof raw.timestamp === 'string' ? raw.timestamp.replace(EXPLICIT_OFFSET_PATTERN, '') : feedClock(utcClock(raw, label), feed, raw);
     // Some couriers' rows hold their own place after four dashes, which no wording rule reads.
     const status = typeof raw.status === 'string' && raw.status.includes('----') && typeof raw.location === 'string'
       ? withoutOwnPlace(raw.status, raw.location) : raw.status;
     const parsed = localEvent(clock, status, raw.dispatch_code_id === 7 ? 'Delivered' : undefined);
     if (parsed?.stage_source === 'none') Object.assign(parsed, courierReading(raw, parsed.description ?? ''));
     if (!parsed || planned(raw, parsed, now)) continue;
+    if (raw === label) Object.assign(parsed, { description: 'Order Created', stage: 'registered', stage_source: 'carrier_map' });
     const location = place(raw.location);
     if (location) parsed.location = location;
     const day = flightDay(raw);

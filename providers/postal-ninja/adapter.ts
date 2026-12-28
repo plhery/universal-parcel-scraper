@@ -24,7 +24,7 @@ import type { TrawlClient, TrawlScrapeResponse } from '../../core/transport/inde
 import { scrapeUniversalPage, type UniversalBrowserOptions } from '../../core/transport/browser.js';
 import { isRecord } from '../../core/types.js';
 import { capturedBodies, captureFailure, loadCapture, type CaptureSpec } from '../shared/capture.js';
-import { classifyEvent, event, isNotice, numberOf, result, text, type UniversalSource } from '../shared/result.js';
+import { classifyEvent, event, isNotice, numberOf, place, result, text, type UniversalSource } from '../shared/result.js';
 import { courierZone, universalCarrierHints } from '../shared/hints.js';
 import {
   borrowsRoutingZone, cainiaoNotice, cainiaoStampCopies, carrierHomeZone, dayAlone, destinationLeg, formerCopies, itemRoute, originLeg, PLACED_CLOCKS, royalMailLeavesFor, royalMailPartnerScanWall, serviceZone, wallClock,
@@ -155,14 +155,15 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
     const partner = royalMailPartnerScanWall(service, raw.dt, leftFor);
     leftFor ??= royalMailLeavesFor(service, description, destination);
     const wall = partner ?? (stampCopies.has(index) ? `${raw.dt}Z` : wallClock(service, raw.dt, text(raw.loc), description, carrier, route));
-    const reporting = named.has(service) ? { reporting_carrier: service } : {};
+    const located = place(raw.loc);
+    const reporting = { ...(located ? { location: located } : {}), ...(named.has(service) ? { reporting_carrier: service } : {}) };
     if (/(?:Z|[+-]\d{2}:\d{2})$/.test(wall)) {
       const parsed = event(wall, description, serviceStage(service, description));
       if (parsed) scans.push({ wall: null, service, leg: 'other', location: '', zone: null, event: { ...parsed, ...reporting } });
     } else {
       const classified = classifyEvent(description, serviceStage(service, description));
       const { stage } = classified;
-      // A scan's location (loc) is read only for its clock.
+      // Its clock is read from the location as Postal Ninja gives it, a label that names no place included.
       const scan = { service, description, wall, location: text(raw.loc), delivered: stage === 'delivered', ...(stage ? { stage } : {}) };
       const leg: Leg = originLeg(scan, destination) ? 'origin' : destinationLeg(scan) ? 'destination'
         : cainiaoNotice(scan) ? [...scans].reverse().find((earlier) => earlier.service === service)?.leg ?? 'other' : 'other';

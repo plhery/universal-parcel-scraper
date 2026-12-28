@@ -33,7 +33,8 @@ station's later receipt stays in transit. Assignment to a route stays in transit
 the operator's actual dispatch establishes out for delivery. A return to the
 delivery station is not a return to sender. All source rows are validated before
 deduplication and the output cap. A scan whose code is not mapped keeps the code and the
-platform's own words for it, and has no stage. The order's `customer_municipality` and
+platform's own words for it, which the shared wording rules read its stage from: such a code
+belongs in the map. The order's `customer_municipality` and
 `customer_state` are the recipient's town. Proof of delivery, contact details and GPS are omitted,
 and so are the scans' stations: the platform files one of the last-mile stations of Medellín under
 Bogotá.

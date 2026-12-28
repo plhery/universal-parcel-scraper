@@ -84,6 +84,17 @@ describe('Postal Ninja result parsing', () => {
     expect(other.discovered_carrier).toBeUndefined();
   });
 
+  it('keeps the place of each scan, without a label that names none, whatever its clock', () => {
+    const parsed = parsePostalNinjaResponse(withEvents([
+      { ds: 'Poste Italiane', dt: '2026-08-10T04:01:44', dsc: 'The shipment is in transit', loc: 'Esempio (EX)' },
+      { ds: 'Poste Italiane', dt: '2026-08-10T09:30:00', dsc: 'The shipment is in transit', loc: '--' },
+      { ds: 'Poste Italiane', dt: '2026-08-11T05:12:00', dsc: 'The shipment is out for delivery' },
+      { ds: 'Example Express', dt: '2026-08-11T08:00:00+02:00', dsc: 'Delivered', loc: 'Sample Town, Italy' },
+    ]), number);
+    expect(parsed.events?.map((scan) => scan.location)).toEqual(['Sample Town, Italy', undefined, undefined, 'Esempio (EX)']);
+    expect(parsed.events?.[1]).not.toHaveProperty('location');
+  });
+
   it('names the service behind each scan and reads its wording by that carrier\'s map where the map reads it whole', () => {
     const scans = [
       { ds: 'PostNL', dt: '2026-08-12T08:00:00Z', dsc: 'Shipment received by PostNL' },
@@ -718,7 +729,7 @@ describe('Postal Ninja result parsing', () => {
     expect(times(parsed)).toEqual(['2026-08-13T14:00:00.000Z', '2026-08-13T08:00:00.000Z', '2026-08-11T00:00:00.000Z', '2026-08-10T04:00:00.000Z']);
     expect(parsed.events?.map((scan) => [scan.time_zone, scan.time_zone_basis])).toEqual([
       ['Europe/London', 'place'], ['Europe/London', 'place'], ['Asia/Hong_Kong', 'place'], ['Asia/Hong_Kong', 'neighbour']]);
-    expect(parsed.events?.[0]).not.toHaveProperty('location');
+    expect(parsed.events?.map((scan) => scan.location)).toEqual(['London', 'United Kingdom', 'Hong Kong', undefined]);
   });
 
   it('reads local clocks beside other services, or for a postal item that crosses a border, only in the carrier\'s zone', () => {
