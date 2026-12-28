@@ -7,7 +7,7 @@ import { dateLocalClocks } from '../../places/clocks.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { DIRECT_REST_MS } from '../../core/runner/directRest.js';
 import { type TrawlCapturedResponse, TrawlClient } from '../../core/transport/trawl.js';
-import { CORREIOS_BROWSER_READS, CORREIOS_BROWSER_WINDOW_MS, CorreiosTracker } from './adapter.js';
+import { CORREIOS_BROWSER_READS, CORREIOS_BROWSER_WINDOW_MS, CORREIOS_BURST_READS, CORREIOS_BURST_WINDOW_MS, CorreiosTracker } from './adapter.js';
 import { isCorreiosCaptchaError, normalizeCorreiosNumber, parseCorreios } from './parser.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { classifyCorreiosStatus, classifyCorreiosWording } from './status.js';
@@ -640,7 +640,7 @@ describe('Correios session and transport', () => {
       .rejects.toMatchObject({ kind: 'transport' });
   });
 
-  it('sends Correios at most seven browser reads in ten minutes from one browser service', async () => {
+  it('sends Correios a burst of six browser reads at most, and nine in ten minutes from one browser service', async () => {
     const API = 'https://rastreamento.correios.com.br/app/resultado.php';
     const browser = (service: string) => ({ endpoint: new URL(`https://browser.example.test/${service}`), scrape: vi.fn(async () => ({ statusCode: 200,
       capturedResponses: [{ url: API, status: 200, headers: {}, body: JSON.stringify(fixture), truncated: false, base64Encoded: false, error: null,
@@ -648,15 +648,27 @@ describe('Correios session and transport', () => {
     const turnstile = vi.fn(async () => new Response('<div id="captcha" class="cf-turnstile"></div>')) as unknown as typeof fetch;
     const paced = browser('paced'), other = browser('other');
     const tracker = (trawl: typeof paced) => new CorreiosTracker({ fetcher: turnstile, trawl: trawl as unknown as TrawlClient });
-    for (let read = 0; read < CORREIOS_BROWSER_READS; read += 1) await tracker(paced).fetch(NUMBER);
-    // The next read would wait minutes: it fails as our own pacing and sends nothing.
-    await expect(tracker(paced).fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
-    expect(paced.scrape).toHaveBeenCalledTimes(CORREIOS_BROWSER_READS);
-    // Another browser service is another address.
-    await tracker(other).fetch(NUMBER);
-    expect(other.scrape).toHaveBeenCalledTimes(1);
-    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + CORREIOS_BROWSER_WINDOW_MS + 1);
-    try { await tracker(paced).fetch(NUMBER); } finally { later.mockRestore(); }
+    const refused = async (retryAfterMs: number) => {
+      const sent = paced.scrape.mock.calls.length;
+      await expect(tracker(paced).fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs });
+      expect(paced.scrape).toHaveBeenCalledTimes(sent);
+    };
+    const start = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(start);
+    try {
+      for (let read = 0; read < CORREIOS_BURST_READS; read += 1) await tracker(paced).fetch(NUMBER);
+      // The next read would wait over a minute: it fails as our own pacing and sends nothing.
+      await refused(CORREIOS_BURST_WINDOW_MS);
+      // Another browser service is another address.
+      await tracker(other).fetch(NUMBER);
+      expect(other.scrape).toHaveBeenCalledTimes(1);
+      clock.mockReturnValue(start + CORREIOS_BURST_WINDOW_MS);
+      for (let read = CORREIOS_BURST_READS; read < CORREIOS_BROWSER_READS; read += 1) await tracker(paced).fetch(NUMBER);
+      // The ten minutes are full, though the burst is not.
+      await refused(CORREIOS_BROWSER_WINDOW_MS - CORREIOS_BURST_WINDOW_MS);
+      clock.mockReturnValue(start + CORREIOS_BROWSER_WINDOW_MS);
+      await tracker(paced).fetch(NUMBER);
+    } finally { clock.mockRestore(); }
     expect(paced.scrape).toHaveBeenCalledTimes(CORREIOS_BROWSER_READS + 1);
   });
 
@@ -668,15 +680,27 @@ describe('Correios session and transport', () => {
     const turnstile = vi.fn(async () => new Response('<div id="captcha" class="cf-turnstile"></div>')) as unknown as typeof fetch;
     const proxy = 'http://user:secret@proxy.example.test:8080';
     const tracker = new CorreiosTracker({ fetcher: turnstile, trawl: trawl as unknown as TrawlClient, browserProxy: proxy });
-    for (let read = 0; read < 2 * CORREIOS_BROWSER_READS; read += 1) await tracker.fetch(NUMBER);
     const proxies = () => trawl.scrape.mock.calls.map(([request]) => request.proxy ?? null);
-    expect(proxies()).toEqual([...Array<null>(CORREIOS_BROWSER_READS).fill(null), ...Array<string>(CORREIOS_BROWSER_READS).fill(proxy)]);
-    // With both windows full, the read fails as our own pacing and sends nothing.
-    await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
-    expect(trawl.scrape).toHaveBeenCalledTimes(2 * CORREIOS_BROWSER_READS);
-    // The service's own address goes first again once its window frees up.
-    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + CORREIOS_BROWSER_WINDOW_MS + 1);
-    try { await tracker.fetch(NUMBER); } finally { later.mockRestore(); }
+    const start = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(start);
+    try {
+      // One burst after another: the two addresses share its cap, so the second adds none to a burst.
+      for (let read = 0; read < 2 * CORREIOS_BROWSER_READS; read += 1) {
+        clock.mockReturnValue(start + Math.floor(read / CORREIOS_BURST_READS) * CORREIOS_BURST_WINDOW_MS);
+        await tracker.fetch(NUMBER);
+        if (read === CORREIOS_BURST_READS - 1) {
+          await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CORREIOS_BURST_WINDOW_MS });
+        }
+      }
+      expect(proxies()).toEqual([...Array<null>(CORREIOS_BROWSER_READS).fill(null), ...Array<string>(CORREIOS_BROWSER_READS).fill(proxy)]);
+      // With both windows full, the read fails as our own pacing and sends nothing.
+      clock.mockReturnValue(start + 3 * CORREIOS_BURST_WINDOW_MS);
+      await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced' });
+      expect(trawl.scrape).toHaveBeenCalledTimes(2 * CORREIOS_BROWSER_READS);
+      // The service's own address goes first again once its window frees up.
+      clock.mockReturnValue(start + CORREIOS_BROWSER_WINDOW_MS);
+      await tracker.fetch(NUMBER);
+    } finally { clock.mockRestore(); }
     expect(proxies().at(-1)).toBeNull();
   });
 

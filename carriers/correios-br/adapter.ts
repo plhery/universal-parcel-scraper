@@ -22,12 +22,17 @@ const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/
 type Solver = (bytes: Uint8Array, signal: AbortSignal) => Promise<string>;
 
 /**
- * How many browser reads one browser service sends Correios in any ten minutes. Correios answers HTTP 429
- * more often the denser an address asks: a few in a hundred reads at seven or fewer in ten minutes, one in
- * five at ten or more.
+ * How many browser reads go to Correios in a burst, through every address together. Correios answers an address's
+ * eighth read within about two minutes with HTTP 429. The browser service can take the second address by itself, so
+ * the two share this cap, one short of the seven Correios allows: the service can read a parcel twice.
  */
-export const CORREIOS_BROWSER_READS = 8;
+export const CORREIOS_BURST_READS = 6;
+export const CORREIOS_BURST_WINDOW_MS = 135_000;
+/** How many of them one address sends in any ten minutes: Correios answered up to sixteen, spread out. */
+export const CORREIOS_BROWSER_READS = 9;
 export const CORREIOS_BROWSER_WINDOW_MS = 10 * 60_000;
+/** The time a read that waited for its turn keeps for itself: one takes seven seconds, ten at most as a rule. */
+const READ_MS = 12_000;
 
 export class CorreiosTracker {
   private readonly ocr = new CorreiosOcr();
@@ -95,16 +100,15 @@ export class CorreiosTracker {
         const service = trawl!.endpoint?.href;
         if (!service) return correiosBrowser(trawl!, number, signal, remainingMs);
         const started = performance.now();
-        const window = (address: string) => new ReadWindow('Correios', `correios-br ${serviceTag(address)}`, CORREIOS_BROWSER_READS, CORREIOS_BROWSER_WINDOW_MS);
+        const burst = new ReadWindow('Correios', `correios-br ${serviceTag(service)} burst`, CORREIOS_BURST_READS, CORREIOS_BURST_WINDOW_MS);
+        const window = (address: string) => new ReadWindow('Correios', `correios-br ${serviceTag(address)}`,
+          CORREIOS_BROWSER_READS, CORREIOS_BROWSER_WINDOW_MS, burst);
         const own = window(service);
-        // The second address takes a read only when the service's own has no turn free now; with neither, the read
-        // waits for the service's own turn as before.
+        // The second address takes a read only when its turn comes before the service's own.
         const proxy = this.options.browserProxy ?? null;
-        let routed = false;
-        if (proxy === null || !own.tryTake()) {
-          routed = proxy !== null && window(`${service} ${proxy}`).tryTake();
-          if (!routed) await own.take(remainingMs, signal);
-        }
+        const second = proxy === null ? null : window(`${service} ${proxy}`);
+        const routed = second !== null && second.waitMs() < own.waitMs();
+        await (routed ? second : own).take(remainingMs, signal, READ_MS);
         return correiosBrowser(trawl!, number, signal, remainingMs - (performance.now() - started), routed ? proxy : null);
       }) }]);
   }

@@ -59,6 +59,28 @@ describe('ReadWindow', () => {
     }
   });
 
+  it('counts its reads toward a window it shares with another egress, and waits for the later turn of the two', async () => {
+    vi.useFakeTimers();
+    const burst = () => new ReadWindow('Example', 'example burst', 2, 10_000);
+    const window = (egress: string) => new ReadWindow('Example', `example egress ${egress}`, 2, 60_000, burst());
+    expect(window('one').tryTake()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(window('two').tryTake()).toBe(true);
+    // Both egresses have a turn left; the two reads together fill the shared window.
+    expect(window('one').tryTake()).toBe(false);
+    expect([window('one').waitMs(), window('two').waitMs()]).toEqual([9_000, 9_000]);
+    // A read its shared window turned down took no turn of its own.
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(window('one').tryTake()).toBe(true);
+    // Its own window is full now, however free the shared one is.
+    expect([window('one').waitMs(), window('two').waitMs()]).toEqual([49_000, 0]);
+    // A read that needs longer than the usual reserve is not left waiting into it.
+    await expect(window('one').take(55_000, undefined, 10_000)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: 49_000 });
+    const waited = window('one').take(55_000);
+    await vi.advanceTimersByTimeAsync(49_000);
+    await expect(waited).resolves.toBeUndefined();
+  });
+
   it('releases an aborted wait and caps concurrent reads when the window opens', async () => {
     vi.useFakeTimers();
     const window = () => new ReadWindow('Example', 'example abort', 1, 10_000);

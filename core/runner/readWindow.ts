@@ -45,34 +45,58 @@ function windowOf(key: string): number[] {
 export class ReadWindow {
   readonly #sent: number[];
 
-  /** `key` names the carrier and egress; it is saved with the window's reads, so it holds no address or secret. */
+  /**
+   * `key` names the carrier and egress; it is saved with the window's reads, so it holds no address or secret.
+   * `within` is another window these reads count toward too, such as a shorter one several egresses share: a turn is
+   * free when both have one.
+   */
   constructor(private readonly provider: string, private readonly key: string, private readonly reads: number,
-    private readonly windowMs: number) {
+    private readonly windowMs: number, private readonly within?: ReadWindow) {
     this.#sent = windowOf(key);
+  }
+
+  /** How long until a turn is free: zero when one is now. */
+  waitMs(): number {
+    const now = Date.now();
+    return this.#turn(now) - now;
   }
 
   /** Takes a turn for one read when one is free now, without waiting. */
   tryTake(): boolean {
     const now = Date.now();
-    while (this.#sent.length && this.#sent[0]! <= now - this.windowMs) this.#sent.shift();
-    if (this.#sent.length >= this.reads) return false;
-    this.#sent.push(now);
-    kept.save(this.key, now + this.windowMs, [...this.#sent]);
+    if (this.#turn(now) > now) return false;
+    this.#count(now);
     return true;
   }
 
-  /** Takes a turn for one read, waiting for it when `remainingMs` leaves time for the read after the wait. */
-  async take(remainingMs: number, signal?: AbortSignal): Promise<void> {
-    const deadline = Date.now() + remainingMs - READ_RESERVE_MS;
+  /**
+   * Takes a turn for one read, waiting for it when `remainingMs` leaves time for the read after the wait: `reserveMs`,
+   * which a carrier with slow reads makes longer.
+   */
+  async take(remainingMs: number, signal?: AbortSignal, reserveMs = READ_RESERVE_MS): Promise<void> {
+    const deadline = Date.now() + remainingMs - reserveMs;
     for (;;) {
       signal?.throwIfAborted();
       if (this.tryTake()) return;
       const now = Date.now();
-      const turn = this.#sent[0]! + this.windowMs;
+      const turn = this.#turn(now);
       if (turn > deadline) throw this.#full(turn - now);
       if (!await paused(turn - now, signal)) throw this.#full(Math.max(1, turn - Date.now()));
       // Other waiters may have taken the available turns while this one slept.
     }
+  }
+
+  /** When the next turn is free, `now` at the earliest. */
+  #turn(now: number): number {
+    while (this.#sent.length && this.#sent[0]! <= now - this.windowMs) this.#sent.shift();
+    const own = this.#sent.length < this.reads ? now : this.#sent[this.#sent.length - this.reads]! + this.windowMs;
+    return Math.max(own, this.within ? this.within.#turn(now) : now);
+  }
+
+  #count(now: number): void {
+    this.#sent.push(now);
+    kept.save(this.key, now + this.windowMs, [...this.#sent]);
+    if (this.within) this.within.#count(now);
   }
 
   #full(waitMs: number): RateLimitedError {

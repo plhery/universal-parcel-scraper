@@ -29,18 +29,19 @@ the helper's included, fails as the lookup's budget. After a page showing Turnst
 CAPTCHA starts no such rest. When Turnstile refuses the browser service three times in a row, lookups leave the
 `trawl` step too for half an hour ([PageRest](../../core/runner/pageRest.ts)). Without a browser service, Turnstile is a challenge and lookups
 fall back to the providers. The portal answers a burst of lookups from one address with HTTP
-429, a rate limit rather than a missing parcel, and does so more often the denser an address
-asks: a few in a hundred reads at seven or fewer in ten minutes, one in five at ten or more. So
-one browser service sends Correios at most eight reads in any ten minutes, shared by every
-tracker in the process; a read past that waits for its turn when the lookup has the time, and
-otherwise fails as our own pacing (`rate_limited`, `self_paced`) with the wait. That is 48 reads
+429, a rate limit rather than a missing parcel: it refuses an address's eighth read within about
+two minutes, and answers up to sixteen in ten minutes when they are spread out. So one browser
+service sends Correios at most six reads in any two and a quarter minutes, and at most nine from one
+address in any ten minutes, shared by every tracker in the process; a read past that waits for its turn when the lookup has the time, and
+otherwise fails as our own pacing (`rate_limited`, `self_paced`) with the wait. That is 54 reads
 an hour, too few for a few dozen parcels each checked every half hour, so the catalog asks for a
 refresh at most every hour, every half hour while the parcel is out for delivery, and every parcel
 keeps its turn. `CORREIOS_BROWSER_PROXY_URL` names a proxy the browser service opens the tracker's
-whole context through, a second address with a window of its own: it takes a read only when the
-service's own window has no turn free. Whether Correios answers through a datacenter proxy is
-untested, not refused; set the variable once a few reads through it return their replies. A host that
-keeps adapters' holds (`keepAdapterHolds`) keeps the window and both rests across
+whole context through, a second address with ten minutes of its own: it takes a read only when its
+turn comes before the service's own. The six in a burst count both addresses, as the service can
+open the tracker through the second one by itself ([exit routes](../../trawl/README.md)). Set the
+variable once a few reads through the proxy return their replies. A host that
+keeps adapters' holds (`keepAdapterHolds`) keeps the windows and both rests across
 restarts. Fixed `correios.verification` diagnostics
 record token receipt or refusal, submission, response counts, HTTP statuses, widget clicks, whether the read
 went through the proxy and when the page loaded, the token arrived and the reply came, without the number, token or response body. A response diagnostic is not a claim that its history parsed.
