@@ -3008,6 +3008,10 @@ describe('17TRACK browser capture', () => {
     await expect(tracker(fetcher).fetch(number, undefined, undefined, '8000')).rejects.toMatchObject({ name: 'SeventeenTrackNoHistoryError' });
     fetcher.mockResolvedValue(captured(noHistory(), { url }));
     await expect(tracker(fetcher).fetch(number, undefined, undefined, '8000')).rejects.toMatchObject({ name: 'SeventeenTrackNoHistoryError' });
+    // Nor did PostNL's form, which also requires a destination country.
+    const postnl = [{ key: 'destination_country', regex: '^([A-Z]{2})$' }, { key: 'postal_code', regex: '^(|[A-Z0-9\\- ]{4,9})$' }];
+    fetcher.mockResolvedValue(captured({ meta: { code: 200 }, shipments: [{ number, code: 400, carrier: 14041, shipment: null, params_v2: postnl }] }, { url }));
+    await expect(tracker(fetcher).fetch(number, undefined, undefined, '8000')).rejects.toMatchObject({ name: 'SeventeenTrackNoHistoryError' });
     fetcher.mockClear();
     await expect(tracker(fetcher).fetch(number, undefined, undefined, '<script>8000')).rejects.toMatchObject({ kind: 'invalid_input' });
     expect(fetcher).not.toHaveBeenCalled();

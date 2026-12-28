@@ -1211,9 +1211,13 @@ function requiresValue(pattern: unknown): boolean {
  * those carriers' history without a postcode when it has it.
  */
 function requestsPostcode(shipment: Record<string, unknown>): boolean {
+  return takesPostcode(shipment) && formFields(shipment).some(field => field.postcode && requiresValue(field.pattern));
+}
+
+/** Whether a postcode alone completes the form: it has a field for one, and requires no other. */
+function takesPostcode(shipment: Record<string, unknown>): boolean {
   const fields = formFields(shipment);
-  return fields.some(field => field.postcode && requiresValue(field.pattern))
-    && !fields.some(field => !field.postcode && requiresValue(field.pattern));
+  return fields.some(field => field.postcode) && !fields.some(field => !field.postcode && requiresValue(field.pattern));
 }
 
 function formFields(shipment: Record<string, unknown>): { postcode: boolean, pattern: unknown }[] {
@@ -1224,14 +1228,15 @@ function formFields(shipment: Record<string, unknown>): { postcode: boolean, pat
 }
 
 /**
- * Whether the form 17TRACK lists for the matching shipment has a postcode
- * field at all. When it has none, as when 17TRACK detects no carrier for the
- * number, the page offers no way to submit one.
+ * Whether the form 17TRACK lists for the matching shipment can be submitted with
+ * a postcode. It can't without a field for one, as when 17TRACK detects no
+ * carrier for the number, nor when it also requires another field, as PostNL's
+ * does the destination country.
  */
 function offersPostcode(payload: unknown, number: string): boolean {
   if (!isRecord(payload) || !Array.isArray(payload.shipments)) return false;
   const matches = payload.shipments.filter((s) => isRecord(s) && s.number === number);
-  return matches.length === 1 && isRecord(matches[0]) && formFields(matches[0]).some(field => field.postcode);
+  return matches.length === 1 && isRecord(matches[0]) && takesPostcode(matches[0]);
 }
 
 /**
