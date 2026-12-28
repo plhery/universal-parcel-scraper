@@ -24,11 +24,12 @@ export interface PointRequest {
  * A carrier's public directory of its offices, shops and lockers: a list read whole, or one point asked by its id.
  * What it answered is kept for a day, so the parcels that wait and their later checks share one read, and one that
  * failed is not asked again for ten minutes, unless the lookup had less than a read's time left and used it up.
+ * A carrier that gives its reads less than five seconds says so as `readMs`.
  */
 export class PointDirectory<T> {
   readonly #answers = new Map<string, { answer?: T; until: number }>();
 
-  constructor(private readonly load: (request: PointRequest, id: string) => Promise<T>) {}
+  constructor(private readonly load: (request: PointRequest, id: string) => Promise<T>, private readonly readMs = READ_TIMEOUT_MS) {}
 
   async read(request: PointRequest, id = ''): Promise<T | undefined> {
     const held = this.#answers.get(id);
@@ -41,7 +42,7 @@ export class PointDirectory<T> {
     } catch (error) {
       // A lookup that was cancelled says nothing about the directory.
       request.signal?.throwIfAborted();
-      const cutShort = request.timeoutMs < READ_TIMEOUT_MS && performance.now() - started >= request.timeoutMs - TIMER_SLACK_MS;
+      const cutShort = request.timeoutMs < this.readMs && performance.now() - started >= request.timeoutMs - TIMER_SLACK_MS;
       if (!cutShort) this.#keep(id, { until: Date.now() + REST_MS });
       throw error;
     }

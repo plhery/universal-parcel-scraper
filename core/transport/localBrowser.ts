@@ -47,7 +47,8 @@ const CLOSE_MS = 2_000;
 /** Closes a browser, or stops waiting for one that doesn't; neither hides the lookup's answer. */
 async function closeBrowser(browser: Browser): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  await Promise.race([browser.close().catch(() => {}), new Promise<void>((resolve) => { timer = setTimeout(resolve, CLOSE_MS); })]);
+  const closed = (async () => browser.close())().catch(() => {});
+  await Promise.race([closed, new Promise<void>((resolve) => { timer = setTimeout(resolve, CLOSE_MS); })]);
   clearTimeout(timer);
 }
 

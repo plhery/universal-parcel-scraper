@@ -34,7 +34,7 @@ export class VintedGoTracker {
       Accept: 'text/x-component', RSC: '1', 'User-Agent': userAgentOf(this.options.userAgent),
     } }, { provider: PROVIDER, timeoutMs, maxBytes: VINTED_GO_MAX_BYTES, fetcher: this.options.fetcher });
     return parseVintedGoMapPoint(decodeText(bytes), id);
-  });
+  }, MAP_TIMEOUT_MS);
 
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 

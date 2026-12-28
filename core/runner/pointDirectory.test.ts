@@ -71,6 +71,17 @@ describe('a directory of points', () => {
     await expect(directory.read({ timeoutMs: 5_000 })).resolves.toBe('answer');
   });
 
+  it("rests after a carrier's own shorter read time is used up", async () => {
+    vi.useFakeTimers({ now: new Date('2026-03-02T10:00:00Z') });
+    const load = vi.fn(({ timeoutMs }: { timeoutMs: number }) => new Promise<string>((_resolve, reject) => { setTimeout(() => reject(new Error('timed out')), timeoutMs); }));
+    const directory = new PointDirectory(load, 2_000);
+    const first = expect(directory.read({ timeoutMs: 2_000 })).rejects.toThrow('timed out');
+    await vi.advanceTimersByTimeAsync(2_000);
+    await first;
+    await expect(directory.read({ timeoutMs: 2_000 })).resolves.toBeUndefined();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
   it('does not rest after a read cut short by the little time its lookup had left', async () => {
     vi.useFakeTimers({ now: new Date('2026-03-02T10:00:00Z') });
     const load = vi.fn(({ timeoutMs }: { timeoutMs: number }) => new Promise<string>((resolve, reject) => {

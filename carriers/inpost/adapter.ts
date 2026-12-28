@@ -305,7 +305,7 @@ export class InpostTracker {
     const { response, bytes } = await fetchBounded(url, { signal, headers: { Accept: 'application/json', 'User-Agent': this.userAgent } },
       { provider: 'InPost points', timeoutMs, maxBytes: MAX_RESPONSE_BYTES, allowHttpStatuses: [404], fetcher: this.fetcher });
     return response.status === 404 ? null : parseInpostPoint(parseJsonBytes(bytes, 'InPost points'), decodeURIComponent(url.slice(url.lastIndexOf('/') + 1)));
-  });
+  }, POINT_MS);
 
   constructor(options: { timeoutMs?: number; fetcher?: typeof fetch; userAgent?: string; recorder?: StepRecorder; trawl?: TrawlClient | null } = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
