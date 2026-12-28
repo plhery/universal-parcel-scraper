@@ -357,6 +357,22 @@ describe('scan templates', () => {
     expect(scanTemplate('jthq', { description: 'Customs clearance in progress' })?.id).toBe('in_customs');
   });
 
+  it("tells the Chinese lines' holiday notices: a slower way, or a round that found the address closed", () => {
+    const closed = 'Attempted Delivery:Building Closed/Weekend/Holiday. The package is undeliverable and schedule to redelivery';
+    for (const [carrier, providerCode, description, stage, id] of [
+      ['sf-express', '77', 'Due to the public holidays, reference transit time of your parcel is expected to be increased. We will transit your parcel as soon as possible. Please wait patiently .Thank you for your understanding', 'in_transit', 'delivery_may_be_delayed'],
+      ['sf-express', '70', 'Delivery failed (as the receiver was not available due to weekends or holidays), delivery to be rescheduled on weekdays', 'failed_attempt', 'delivery_failed_retry'],
+      ['17feia', '因圣诞假期导致上网延迟', 'Scan delayed due to Christmas holiday; estimated scan on: 2026-03-14 16:30:00', 'in_transit', 'delivery_may_be_delayed'],
+      ['jd-logistics', '200003', '收件人地址休假停止办公，预计下次派送时间：2026-04-07 17:00，快递员：示例', 'failed_attempt', 'delivery_failed_retry'],
+      ['speedx', '57607', closed, 'failed_attempt', 'delivery_failed_retry'],
+      ['js-express', 'DDF', closed, 'failed_attempt', 'delivery_failed_retry'],
+      ['techlink', 'DlvFail_NoContact', closed, 'failed_attempt', 'delivery_failed_retry'],
+      ['shouwu', null, closed, 'failed_attempt', 'delivery_failed_retry'],
+    ] as const) expect(scanTemplate(carrier, { providerCode, description, stage })?.id, `${carrier} ${description}`).toBe(id);
+    // JD's new round agreed with the recipient, under the same code, is no missed one.
+    expect(scanTemplate('jd-logistics', { providerCode: '200003', description: '已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送', stage: 'in_transit' })).toBeUndefined();
+  });
+
   it('gives no other carrier a wording that does not say who took the parcel or what the place is for', () => {
     // By the recipient, by the courier for the round, or from the sender; a depot, the sender's own post office, a shop.
     for (const [carrier, description, id, providerCode] of [

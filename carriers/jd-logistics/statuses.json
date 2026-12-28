@@ -452,6 +452,16 @@
       "note": "A new round agreed with the recipient (已与收件人约定新的派送时间, 待再次派送), after the arrival at the delivery station and after a round without a delivery, each time followed by another round. The courier's and the station's phones follow and are dropped."
     },
     {
+      "code": "200003",
+      "wording": "收件人地址休假停止办公，预计下次派送时间：…",
+      "language": "zh",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-26",
+      "note": "The round found the recipient's address closed for a holiday; the next one comes at the time named, with the courier's and the station's phones after it. 17TRACK files it under the round.",
+      "template": "delivery_failed_retry"
+    },
+    {
       "code": "11000",
       "stage": "out_for_delivery",
       "confirmedBy": "live",

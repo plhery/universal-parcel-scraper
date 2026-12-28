@@ -141,6 +141,13 @@ describe('JD domestic history', () => {
     for (const description of ['已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送', '已与']) {
       expect(statusMapAnswer({ carrier: 'jd-logistics', providerCode: '200003', description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // Under the same state, the round that found the address closed for a holiday is a failed one.
+    const closed = '收件人地址休假停止办公，预计下次派送时间：2026-04-07 17:00，快递员：示例，联系电话：10000000000，营业部电话：10000000000';
+    data.obj[0]!.traceAllVoList[0]!.traceVoList = [
+      { operateMessage: '您的快件正在派送中，请您准备签收', trackDay: '2026-04-05', trackTime: '09:10', state: '11000' },
+      { operateMessage: closed, trackDay: '2026-04-05', trackTime: '10:25', state: '200003' }] as never;
+    expect(parseJdDomestic(data, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', events: [{ stage: 'failed_attempt', stage_source: 'carrier_map' }, { stage: 'out_for_delivery' }] });
+    expect(statusMapAnswer({ carrier: 'jd-logistics', providerCode: '200003', description: closed })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
   it('shows a sentence with the courier, the place and the agreed time, without the sender\'s address and JD\'s courtesies', () => {
@@ -209,6 +216,8 @@ describe('JD domestic history', () => {
         '【生鲜快件提醒】您的生鲜快件正在派送中，请当面签收，签收后第一时间开箱验视并放入冰箱储存'],
       [`您的快件已送达至【${OTHER_NAME}】，快递员：${NAME}，联系电话：${PHONE}，营业部电话：${PHONE}，感谢您的信任`, '您的快件已送达'],
       [`您的快件已送达给【${ADDRESS}】`, '您的快件已送达'],
+      [`收件人地址休假停止办公，预计下次派送时间：2026-04-07 17:00，快递员：${NAME}，联系电话：${PHONE}，营业部电话：${PHONE}`, '收件人地址休假停止办公，预计下次派送时间：2026-04-07 17:00'],
+      [`收件人地址休假停止办公，${NAME}${ADDRESS}`, '收件人地址休假停止办公'],
       // A shape the phrases do not know is cut at its first contact word, as before.
       [`您的快件将由快递员${NAME}（${PHONE}）上门取件`, '您的快件将由'],
       [`已与收件人${NAME}约定派送时间，地址：${ADDRESS}`, '已与'],

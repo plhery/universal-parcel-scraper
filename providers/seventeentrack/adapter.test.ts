@@ -202,6 +202,7 @@ describe('17TRACK result parsing', () => {
       [`${fresh}已送达，签收后第一时间开箱验视并放入冰箱储存。快递员：示例，联系电话：00000000000`, 'delivered'],
       ['快递员未成功联系上您，最新的派送时间是【2030-01-06 19:00】。如需更改时间，请及时联系快递员：示例00000000000 ，感谢您的配合！', 'in_transit'],
       ['已与收件人约定新的派送时间（2030-01-06 20:00），待再次派送，快递员电话：00000000000', 'in_transit'],
+      ['收件人地址休假停止办公，预计下次派送时间：2030-01-07 17:00，快递员：示例，联系电话：00000000000', 'failed_attempt'],
       ['您的快件已到达【示例站】，电话：00000000000', 'in_transit'], ['您的快件已到达【示例站】', 'in_transit'],
       ['您的快件已到达【示例校园服务站】，联系电话：00000000000，请凭取件码及时取件', 'ready_for_pickup'],
       // The round itself, whose advice names the signature to come, and the courier's call before the door.

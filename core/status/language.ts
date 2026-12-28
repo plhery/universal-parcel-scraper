@@ -582,6 +582,9 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^已与收件人约定(?:新|好|了)?的派送时间(?: ?[（(]|[，,。]|$)/, 'in_transit'],
   // and one JD sets itself when its courier could not reach the recipient ("快递员未成功联系上您，最新的派送时间是【…】").
   [/^快[递遞]员未成功联系上[您你][，,] ?最新的派送时间是/, 'in_transit'],
+  // The round that found the recipient's address closed for a holiday names the next one ("收件人地址休假停止办公，预计下次派送时间：…"):
+  // a failed attempt, as JD's map reads it.
+  [/^收件人地址休假停止[办辦]公(?:[，,。]|$)/, 'failed_attempt'],
   // Not delivered after a try: "未妥投", "投递失败", China Post's "已试投/投递失败" and "快件派送未成功，待再次派送", and the
   // round that found no full address ("收件人详细地址待确认，待…与收件人再次联系"), which its English calls "Addressee not
   // available - Will attempt delivery on next working day".

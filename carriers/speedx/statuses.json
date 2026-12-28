@@ -16,6 +16,7 @@
     { "code": "57102", "wording": "Processing at Designated Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "processing_at_facility" },
     { "code": "57104", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery" },
     { "code": "57607", "wording": "Attempted Delivery:Building Closed/Weekend/Holiday", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "Followed by whether the parcel goes back to the facility or out again." },
+    { "code": "57607", "wording": "Attempted Delivery:Building Closed/Weekend/Holiday. The package is undeliverable and schedule to redelivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-11-07", "template": "delivery_failed_retry" },
     { "code": "57614", "wording": "Attempted Delivery: No access", "language": "en", "stage": "failed_attempt", "confirmedBy": "live" },
     { "code": "57409", "wording": "Delay in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Written at 23:59 on a day the parcel was not delivered, after a round out for delivery or with the parcel still at the facility. The next morning the facility processes it and sends it out again: a delay, not an exception.", "template": "delayed" },
     { "code": "57607", "wording": "Exception: No Access", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The shorter label of codes 57607 and 57614." },

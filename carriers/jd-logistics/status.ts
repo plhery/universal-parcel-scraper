@@ -115,6 +115,10 @@ const CLEARING = /^\[[^\]]+\]\s*包裹清关中$/u;
 // recipient, under that same code.
 const COLLECT = /请凭取件码/u;
 
+// "收件人地址休假停止办公，预计下次派送时间：…": the round found the recipient's address closed for a holiday, under the code of a
+// new round agreed with the recipient.
+const CLOSED_FOR_HOLIDAY = /^收件人地址休假停止办公/u;
+
 /**
  * The status and stage for one scan's relayed wording, or its operation code; undefined when unmapped.
  * `sentence` is the whole scan when `wording` leaves out its contacts and what follows them.
@@ -122,6 +126,7 @@ const COLLECT = /请凭取件码/u;
 export function jdLogisticsStatus(code: string | undefined, wording: string, sentence = wording): ClassifiedStatus | undefined {
   const value = wording.trim().toLowerCase();
   return RELAYED.get(value) ?? (code === 'DMLMEX' && FAILED_ROUND.test(value) ? { status: 'exception', stage: 'failed_attempt' } : undefined)
+    ?? (CLOSED_FOR_HOLIDAY.test(value) ? { status: 'exception', stage: 'failed_attempt' } : undefined)
     ?? (code === '200000' && CLEARING.test(value) ? { status: 'in_transit', stage: 'customs' } : undefined)
     ?? (code === '200000' && COLLECT.test(sentence) ? WAITING : undefined)
     ?? (code ? CODES.get(code) : undefined);

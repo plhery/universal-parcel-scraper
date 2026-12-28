@@ -1792,6 +1792,8 @@ describe('classifyWording', () => {
       // A new round agreed with the recipient, before it goes out.
       ['已与收件人约定新的派送时间（2030-01-05 20:00），待再次派送，快递员电话：***********', 'in_transit'],
       ['快递员未成功联系上您，最新的派送时间是【2030-01-05 20:00】。如需更改时间，请及时联系快递员：示例', 'in_transit'],
+      // The round found the address closed for a holiday.
+      ['收件人地址休假停止办公，预计下次派送时间：2030-01-07 17:00，快递员：示例', 'failed_attempt'],
       // A return only offered after the sign-off leaves the delivery.
       ['已签收，如需退回请联系商家', 'delivered'],
       // A Traditional Chinese pickup notice after the delivery to the point.

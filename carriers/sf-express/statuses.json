@@ -667,6 +667,16 @@
     },
     {
       "code": "70",
+      "wording": "Delivery failed (as the receiver was not available due to weekends or holidays), delivery to be rescheduled on weekdays",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-08",
+      "note": "Official routes opCode 70 with this remark, after the day's delivery round: the recipient's address is closed at weekends or on holidays, and another round follows on a weekday.",
+      "template": "delivery_failed_retry"
+    },
+    {
+      "code": "70",
       "wording": "The shipment cannot be delivered (due to vacant number of the customer), it is being dealt with and pending for second delivery",
       "stage": "failed_attempt",
       "language": "en",
@@ -690,7 +700,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "Official routes opCode 77 with this remark, between two distribution centres before the flight: the parcel is on its way, slower over public holidays."
+      "note": "Official routes opCode 77 with this remark, between two distribution centres before the flight: the parcel is on its way, slower over public holidays.",
+      "template": "delivery_may_be_delayed"
     },
     {
       "code": "77",
@@ -735,7 +746,18 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
-      "note": "Official routes opCode 72 with this remark, after the flight landed in Belgium and before the partner there took the parcel in: it waits for the airline's allocation of space, on its way. Also worded \"the reference transit time\". Other remarks of the code stay unclassified."
+      "note": "Official routes opCode 72 with this remark, after the flight landed in Belgium and before the partner there took the parcel in: it waits for the airline's allocation of space, on its way. Other remarks of the code stay unclassified.",
+      "template": "delivery_may_be_delayed"
+    },
+    {
+      "code": "72",
+      "wording": "Affected by airline allocation resource, the reference transit time will be increased . Please wait patiently,thank you for your understanding!",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-17",
+      "note": "The same notice in SF's newer words.",
+      "template": "delivery_may_be_delayed"
     },
     {
       "code": "605",
