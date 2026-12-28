@@ -92,6 +92,11 @@
       "id": "jne-2",
       "pattern": "^TKP\\d{10}$",
       "confidence": "low"
+    },
+    {
+      "id": "jne-3",
+      "pattern": "^CM\\d{11}$",
+      "confidence": "low"
     }
   ]
 }

@@ -90,6 +90,12 @@
       "id": "dpd-group-1",
       "pattern": "^\\d{14}$",
       "confidence": "low"
+    },
+    {
+      "id": "dpd-group-2",
+      "pattern": "^\\d{14}[0-9A-Z]$",
+      "confidence": "low",
+      "checksum": "dpd"
     }
   ]
 }

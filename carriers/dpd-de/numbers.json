@@ -96,6 +96,7 @@
           "dpd-fr",
           "chronopost",
           "dpd-at",
+          "dpd-group",
           "dpd-pt",
           "dpd-uk"
         ]
@@ -366,6 +367,7 @@
           "chronopost",
           "dpd-at",
           "dpd-de",
+          "dpd-group",
           "dpd-pt",
           "dpd-uk"
         ]
@@ -395,6 +397,7 @@
           "chronopost",
           "dpd-at",
           "dpd-de",
+          "dpd-group",
           "dpd-pt",
           "dpd-uk"
         ]

@@ -11,6 +11,8 @@ wherever DPD places it, as [DPD Belgium](../dpd-be/README.md) does.
 1. `direct`: the guest API of the myDPD Android app, with `businessUnit=DPD-BE` and the
    reader's postcode when given, as for [DPD Belgium](../dpd-be/README.md#how-it-works).
 
+- A label prints a check character after the fourteen digits. The number is taken with it, and DPD is
+  asked for the fourteen digits.
 - Recognition makes the same request and knows a number only when no unit claims it. The reply's
   `shipmentBUCode` must not name DPD Belux, `034`, or DPD France, `038`, whose networks claim
   what they send wherever DPD places it. DPD must place the parcel in Belgium or in a country

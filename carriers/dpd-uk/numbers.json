@@ -625,6 +625,7 @@
           "chronopost",
           "dpd-at",
           "dpd-de",
+          "dpd-group",
           "dpd-pt"
         ]
       },
@@ -656,6 +657,7 @@
           "yunda",
           "dpd-at",
           "dpd-de",
+          "dpd-group",
           "dpd-pt",
           "ozon-logistics"
         ]
@@ -689,6 +691,7 @@
           "yunda",
           "dpd-at",
           "dpd-de",
+          "dpd-group",
           "dpd-pt",
           "ozon-logistics"
         ]

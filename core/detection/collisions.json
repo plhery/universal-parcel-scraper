@@ -4858,9 +4858,10 @@
       "dpd-uk",
       "dpd-pt",
       "dpd-at",
-      "dpd-fr"
+      "dpd-fr",
+      "dpd-group"
     ],
-    "reason": "DPD Poland prints the same check character after its fourteen-digit parcel numbers, whose 13 range it is listed first for. The other DPD networks track the same parcel and Chronopost delivers DPD parcels under the same label, so direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD France tracks fourteen digits led by 0 or 1 and takes them with their check character, so it is offered as well."
+    "reason": "DPD Poland prints the same check character after its fourteen-digit parcel numbers, whose 13 range it is listed first for. The other DPD networks track the same parcel and Chronopost delivers DPD parcels under the same label, so direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD France tracks fourteen digits led by 0 or 1 and takes them with their check character, so it is offered as well. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "Fifteen digits starting with 0 or 1 that end in their DPD check digit and fail the GS1 check",
@@ -4874,9 +4875,10 @@
       "yunda",
       "dpd-pt",
       "ozon-logistics",
-      "dpd-at"
+      "dpd-at",
+      "dpd-group"
     ],
-    "reason": "When DPD's check character is a digit, the fifteen-digit rules of BRT, DPD France and Yunda match too, and Chronopost delivers DPD parcels entering France under the same number. Direct tracking must confirm the carrier. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "When DPD's check character is a digit, the fifteen-digit rules of BRT, DPD France and Yunda match too, and Chronopost delivers DPD parcels entering France under the same number. Direct tracking must confirm the carrier. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "Fifteen digits starting with 15 that end in their DPD check digit and fail the GS1 check",
@@ -4891,9 +4893,10 @@
       "dpd-pt",
       "ozon-logistics",
       "dpd-at",
-      "canada-post"
+      "canada-post",
+      "dpd-group"
     ],
-    "reason": "When DPD's check character is a digit, the fifteen-digit rules of BRT, DPD France and Yunda match too, and Chronopost delivers DPD parcels entering France under the same number. Direct tracking must confirm the carrier. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Canada Post's delivery notice cards start with 10 or 15 at this length; Canada Post is asked last for a lookup from another country."
+    "reason": "When DPD's check character is a digit, the fifteen-digit rules of BRT, DPD France and Yunda match too, and Chronopost delivers DPD parcels entering France under the same number. Direct tracking must confirm the carrier. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Canada Post's delivery notice cards start with 10 or 15 at this length; Canada Post is asked last for a lookup from another country. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "La Poste Smart Data prefix (865, 866, 870, 875, 880 or 885), eleven digits and their check letter",
@@ -4904,9 +4907,10 @@
       "dpd-uk",
       "la-poste",
       "dpd-pt",
-      "dpd-at"
+      "dpd-at",
+      "dpd-group"
     ],
-    "reason": "La Poste's tracked-letter numbers end in the same ISO 7064 check character DPD prints; La Poste's high-confidence rule decides. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "La Poste's tracked-letter numbers end in the same ISO 7064 check character DPD prints; La Poste's high-confidence rule decides. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "Fourteen digits and a digit check character that passes both DPD's and FedEx's checks",
@@ -4922,9 +4926,10 @@
       "dpd-pt",
       "ozon-logistics",
       "dpd-at",
-      "canada-post"
+      "canada-post",
+      "dpd-group"
     ],
-    "reason": "The fifteen digits also carry a valid FedEx check digit, so FedEx's rule lists FedEx first, ahead of the BRT, DPD France and Yunda fifteen-digit rules. DPD UK's own tracking page published such a number. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Canada Post's delivery notice cards start with 10 or 15 at this length; Canada Post is asked last for a lookup from another country."
+    "reason": "The fifteen digits also carry a valid FedEx check digit, so FedEx's rule lists FedEx first, ahead of the BRT, DPD France and Yunda fifteen-digit rules. DPD UK's own tracking page published such a number. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Canada Post's delivery notice cards start with 10 or 15 at this length; Canada Post is asked last for a lookup from another country. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "Six letters",
@@ -8175,9 +8180,10 @@
       "yunda",
       "dpd-pt",
       "ozon-logistics",
-      "dpd-at"
+      "dpd-at",
+      "dpd-group"
     ],
-    "reason": "La Poste's tracked-letter numbers end in the ISO 7064 check character DPD prints; when it is a digit, the fifteen-digit BRT and Yunda rules match too. La Poste's high-confidence rule decides. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "La Poste's tracked-letter numbers end in the ISO 7064 check character DPD prints; when it is a digit, the fifteen-digit BRT and Yunda rules match too. La Poste's high-confidence rule decides. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "La Poste Smart Data prefix (865, 866, 870, 875, 880 or 885), eleven digits and their check digit, that pass the GS1 check",
@@ -8192,9 +8198,10 @@
       "yunda",
       "dpd-pt",
       "ozon-logistics",
-      "dpd-at"
+      "dpd-at",
+      "dpd-group"
     ],
-    "reason": "When La Poste's ISO 7064 check character is a digit and the fifteen digits also pass GS1, FedEx's fifteen-digit rule matches too, as do BRT's and Yunda's. La Poste's high-confidence rule decides. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "When La Poste's ISO 7064 check character is a digit and the fifteen digits also pass GS1, FedEx's fifteen-digit rule matches too, as do BRT's and Yunda's. La Poste's high-confidence rule decides. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "Twelve digits starting with 00 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -10574,12 +10581,12 @@
     "reason": "La Poste's low-confidence rule takes any two characters and eleven digits; GDEX's MY prefix decides."
   },
   {
-    "shape": "JT and eleven digits",
+    "shape": "JT or CM and eleven digits",
     "carriers": [
       "jne",
       "la-poste"
     ],
-    "reason": "La Poste's low-confidence rule takes any two characters and eleven digits; JNE Trucking's JT prefix decides."
+    "reason": "La Poste's low-confidence rule takes any two characters and eleven digits. JNE Trucking's JT prefix decides; a number that opens with CM, which JNE's own tracker answers, is asked of both."
   },
   {
     "shape": "V and eleven digits",
@@ -10631,9 +10638,10 @@
       "yunda",
       "dpd-pt",
       "ozon-logistics",
-      "dpd-at"
+      "dpd-at",
+      "dpd-group"
     ],
-    "reason": "jne numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "jne numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "Fifteen digits from 680",
@@ -10647,9 +10655,10 @@
       "dpd-pt",
       "ozon-logistics",
       "dpd-at",
-      "j-and-t-my"
+      "j-and-t-my",
+      "dpd-group"
     ],
-    "reason": "J&T Express Malaysia's own tracker answers fifteen digits from 680, and each of the other carriers prints any fifteen digits or DPD's; recognition asks BRT, DPD and Yunda in turn, and J&T Malaysia through the browser service once they have missed it. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "J&T Express Malaysia's own tracker answers fifteen digits from 680, and each of the other carriers prints any fifteen digits or DPD's; recognition asks BRT, DPD and Yunda in turn, and J&T Malaysia through the browser service once they have missed it. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "Twelve digits from 63 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -12568,9 +12577,10 @@
       "dpd-de",
       "dpd-pt",
       "dpd-uk",
-      "dpd-at"
+      "dpd-at",
+      "dpd-group"
     ],
-    "reason": "DPD prints a check character after the parcel number, and Chronopost delivers DPD parcels under the same label. Direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "DPD prints a check character after the parcel number, and Chronopost delivers DPD parcels under the same label. Direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "Fourteen digits led by 0 or 1 and their DPD check character",
@@ -12581,9 +12591,10 @@
       "dpd-pt",
       "dpd-uk",
       "dpd-at",
-      "dpd-fr"
+      "dpd-fr",
+      "dpd-group"
     ],
-    "reason": "DPD prints a check character after the parcel number, and Chronopost delivers DPD parcels under the same label. DPD Portugal is listed first for its own depots (0955 to 0988). DPD France tracks fourteen digits led by 0 or 1 and takes them with their check character. Direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "DPD prints a check character after the parcel number, and Chronopost delivers DPD parcels under the same label. DPD Portugal is listed first for its own depots (0955 to 0988). DPD France tracks fourteen digits led by 0 or 1 and takes them with their check character. Direct tracking must confirm the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. The DPD group's own service reads the number with its check character as well, for a parcel no country's unit claims."
   },
   {
     "shape": "14 digits",

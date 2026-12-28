@@ -7218,6 +7218,7 @@
       "dpd-fr",
       "chronopost",
       "dpd-at",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk"
     ],
@@ -7228,6 +7229,7 @@
       "dpd-de",
       "dpd",
       "chronopost",
+      "dpd-group",
       "dpd-fr"
     ]
   },
@@ -7783,6 +7785,7 @@
       "dpd-fr",
       "chronopost",
       "dpd-at",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk"
     ],
@@ -7793,6 +7796,7 @@
       "dpd-de",
       "dpd",
       "chronopost",
+      "dpd-group",
       "dpd-fr"
     ]
   },
@@ -8170,6 +8174,7 @@
       "brt",
       "yunda",
       "dpd-at",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk",
       "ozon-logistics"
@@ -8181,6 +8186,7 @@
       "dpd-de",
       "dpd",
       "chronopost",
+      "dpd-group",
       "brt"
     ]
   },
@@ -11963,6 +11969,7 @@
       "yunda",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk",
       "ozon-logistics"
@@ -11971,6 +11978,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
+      "dpd-group",
       "brt"
     ]
   },
@@ -12500,6 +12508,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk"
     ],
@@ -12507,6 +12516,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
+      "dpd-group",
       "dpd-fr"
     ]
   },
@@ -12689,6 +12699,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk"
     ],
@@ -12696,6 +12707,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
+      "dpd-group",
       "dpd-fr"
     ]
   },
@@ -15513,6 +15525,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk"
     ],
@@ -15520,6 +15533,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
+      "dpd-group",
       "dpd-fr"
     ]
   },
@@ -15583,6 +15597,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15593,7 +15608,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -15607,6 +15622,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15617,7 +15633,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -15631,6 +15647,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15641,7 +15658,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -15655,6 +15672,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15665,7 +15683,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -15679,6 +15697,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15689,7 +15708,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -15705,6 +15724,7 @@
       "yunda",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk",
       "ozon-logistics"
     ],
@@ -15716,7 +15736,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "brt"
+      "dpd-group"
     ]
   },
   {
@@ -15771,6 +15791,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15781,7 +15802,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -15795,6 +15816,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15805,7 +15827,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -15891,6 +15913,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15901,7 +15924,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -15915,6 +15938,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-uk"
     ],
     "preferred": [
@@ -15925,7 +15949,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -25820,6 +25844,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk"
     ],
@@ -25831,7 +25856,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -28325,6 +28350,7 @@
       "yunda",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "ozon-logistics"
     ],
@@ -28336,7 +28362,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "brt"
+      "dpd-group"
     ]
   },
   {
@@ -28354,6 +28380,7 @@
       "yunda",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "ozon-logistics"
     ],
@@ -28365,7 +28392,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "brt"
+      "dpd-group"
     ]
   },
   {
@@ -28379,6 +28406,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt"
     ],
     "preferred": [
@@ -28389,7 +28417,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
-      "dpd-fr"
+      "dpd-group"
     ]
   },
   {
@@ -34127,6 +34155,7 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk"
     ],
@@ -34134,6 +34163,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
+      "dpd-group",
       "dpd-fr"
     ]
   },
@@ -61890,6 +61920,7 @@
       "yunda",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk",
       "ozon-logistics"
@@ -61898,6 +61929,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
+      "dpd-group",
       "brt"
     ]
   },
@@ -81652,6 +81684,7 @@
       "yunda",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk",
       "j-and-t-my",
@@ -81661,6 +81694,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
+      "dpd-group",
       "brt"
     ]
   },
@@ -102321,6 +102355,7 @@
       "yunda",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk",
       "ozon-logistics"
@@ -102329,6 +102364,7 @@
       "dpd",
       "dpd-de",
       "chronopost",
+      "dpd-group",
       "brt"
     ]
   },
@@ -103441,13 +103477,15 @@
       "chronopost",
       "dpd-at",
       "dpd-de",
+      "dpd-group",
       "dpd-pt",
       "dpd-uk"
     ],
     "asked": [
       "dpd",
       "dpd-de",
-      "chronopost"
+      "chronopost",
+      "dpd-group"
     ]
   },
   {
@@ -111064,6 +111102,19 @@
     "confidence": "high",
     "candidates": [
       "dhl"
+    ]
+  },
+  {
+    "input": "CM99999999901",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "la-poste",
+      "jne"
+    ],
+    "asked": [
+      "la-poste",
+      "jne"
     ]
   },
   {

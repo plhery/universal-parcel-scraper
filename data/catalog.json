@@ -43103,6 +43103,11 @@
       {
         "pattern": "^\\d{14}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^\\d{14}[0-9A-Z]$",
+        "confidence": "low",
+        "checksum": "dpd"
       }
     ]
   },
@@ -80810,6 +80815,10 @@
       },
       {
         "pattern": "^TKP\\d{10}$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^CM\\d{11}$",
         "confidence": "low"
       }
     ]
