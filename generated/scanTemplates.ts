@@ -3877,6 +3877,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "forza-delivery": {
+    codes: {
+      "22": ["delivered","es"],
+    },
     wordings: {
       "arribó a las instalaciones": ["arrived_facility","es"],
       "en inventario": ["processing_at_facility","es"],
@@ -3885,6 +3888,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "incidencia en ruta: intento de entrega fallida - destinatario solicita otra fecha de entrega": ["delivery_failed","es"],
       "incidencia validada: destinatario solicita otra fecha de entrega": ["delivery_day_change_requested","es"],
       "solicitado": ["awaiting_carrier_pickup","es"],
+    },
+    patterns: {
+      "entregado en express center: entregado a .+": ["delivered","es"],
     },
   },
   "four-px": {
@@ -11291,15 +11297,18 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered, receiver type:【reception】.": ["delivered_reception","en"],
       "delivered, receiver type:【self or family】.": ["delivered","en"],
       "delivered, receiver type:【self】.": ["delivered_to_recipient","en"],
+      "departure origin dhl ecommerce facility": ["departed_facility","en"],
       "die auftragsdaten für diese sendung wurden elektronisch an j&t express übermittelt": ["shipment_info_received","de"],
       "dispatch task assigned to da.": ["driver_assigned","en"],
       "en reparto. tu envío está en reparto, se entregará en el día de hoy.": ["out_for_delivery_today","es"],
       "in transit to destination facility": ["to_next_facility","en"],
+      "label created": ["label_created","en"],
       "manifestado,ya tenemos todos los detalles de tu envío.": ["shipment_info_received","es"],
       "manifestado. ya tenemos todos los detalles de tu envío.": ["shipment_info_received","es"],
       "order submitted.": ["shipment_info_received","en"],
       "out for delivery with our courier": ["out_for_delivery","en"],
       "outbound receipt at sub depot": ["arrived_delivery_depot","en"],
+      "package received at dhl ecommerce distribution center": ["arrived_facility","en"],
       "parcel arrives at transit airport, parcel arrival": ["arrived_transit_airport","en"],
       "parcel data received": ["shipment_info_received","en"],
       "parcel departed from the transit facility": ["departed_facility","en"],

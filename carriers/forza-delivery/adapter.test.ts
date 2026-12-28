@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { rlTracingUrl } from '../rl-carriers/adapter.js';
@@ -159,6 +160,32 @@ describe('Forza Delivery tracking adapter', () => {
     expect(signer('Recibe: Sample Person tel 0000-0000')).toBe('Sample Person');
     expect(signer('Entregado a domicilio')).toBeUndefined();
     expect(signer('Entregado')).toBeUndefined();
+  });
+
+  it('reads a parcel handed over at a counter as delivered, and drops the identity number of who took it', () => {
+    const counter = (description: string) => parseForza(edited('in-transit', (answer) => {
+      answer.ObjectValue.order.milestones = [
+        { stageId: 25, title: 'COD pagado', description: 'COD pagado', date: '2026-05-08 11:30:00Z' },
+        { stageId: 22, title: 'Entregado En Express Center', description, date: '2026-05-08 10:00:00Z' },
+        { stageId: 20, title: 'Traslado a Express Center', description: 'Traslado a Express Center', date: '2026-05-05 09:00:00Z' },
+      ];
+    }), IN_TRANSIT);
+    // The DPI of Guatemala, the DNI of Honduras and the DUI of El Salvador, made up.
+    for (const id of ['0000000000000', '0000 00000 0000', 'DPI: 0000000000000', '0000-0000-00000', 'DUI 00000000-0']) {
+      const result = counter(`Entregado En Express Center, Entregado a SAMPLE PERSON ${id}`);
+      expect(result, id).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', signed_by: 'SAMPLE PERSON' });
+      expect(result.events!.map((event) => [event.provider_code, event.description, event.stage]), id).toEqual([
+        ['25', 'COD pagado', undefined], ['22', 'Entregado En Express Center: Entregado a SAMPLE PERSON', 'delivered'],
+        ['20', 'Traslado a Express Center', 'in_transit']]);
+      expect(JSON.stringify(result), id).not.toMatch(/0000[ -]?0000/);
+    }
+    // A phone number after the name stays.
+    for (const phone of ['0000-0000', '00000000', '+502 0000 0000']) {
+      expect(counter(`Entregado a SAMPLE PERSON, tel. ${phone}`).events![1]!.description, phone).toBe(`Entregado En Express Center: Entregado a SAMPLE PERSON, tel. ${phone}`);
+    }
+    // Whoever took it, the reader sees the delivery in their language.
+    expect(scanTemplate('forza-delivery', { providerCode: '22', description: 'Entregado En Express Center: Entregado a SAMPLE PERSON', stage: 'delivered' }))
+      .toEqual({ id: 'delivered', language: 'es' });
   });
 
   it('reads an oldest-first history newest first, and a scan with an unknown stage id by its wording', () => {

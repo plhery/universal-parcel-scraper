@@ -16,6 +16,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['20', 'in_transit'], // Traslado a Express Center: moved to one of its counters, after a round too.
   ['4', 'out_for_delivery'], // En ruta: on the courier's round, the last scan before the delivery.
   ['5', 'delivered'], // Entregado.
+  ['22', 'delivered'], // Entregado En Express Center: handed over at one of its counters.
 ]);
 
 // Collected, in stock, received at an Express Center and left in a drop box: each can be the first scan of a parcel in
@@ -23,7 +24,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 const TAKEN_IN = new Set(['2', '10', '21', '51']);
 /** Depositado en buzón: left in a drop box, by the sender as far as seen; it never says who has the parcel after a move. */
 const DROP_BOX = '51';
-const MOVED = new Set(['11', '19', '20', '4', '5']);
+const MOVED = new Set(['11', '19', '20', '4', '5', '22']);
 
 /**
  * A scan of a parcel taken in, by the scans before it, newest first: the first is Forza's acceptance and the later ones

@@ -30,6 +30,9 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|403
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\b|recibe\s*:)[\s\S]*$/iu;
 // Who handed a parcel in at an Express Center: the sender, whose name is not kept. The reply can leave the name out.
 const HANDED_IN = /\s*[,;:.\-–]?\s*\brecibid[oa] de(?:\s[\s\S]*)?$/iu;
+// The identity number a counter writes after that name, which is not kept: Guatemala's DPI and Honduras' DNI have 13
+// digits, El Salvador's DUI nine with a hyphen before the last. A phone number has eight, or eleven with its country's.
+const IDENTITY = /[\s,;:.\-–]*(?:\b(?:dpi|cui|dni|dui)\b[\s.:#]*)?(?<![\p{L}\d])(?:\d{4}[ -]?\d{5}[ -]?\d{4}|\d{4}[ -]?\d{4}[ -]?\d{5}|\d{8}-\d)(?!\d)/giu;
 // The name in that clause, up to the punctuation or the phone number after it.
 const SIGNER = /\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\s|recibe\s*:)\s*([^,;:.\d]+)/iu;
 
@@ -96,14 +99,14 @@ function clockOf(value: unknown): string {
 
 /**
  * One milestone: its title, description, stage id and clock. It is staged
- * without the clause naming who took the parcel. Its user, map point and
- * proof of delivery are dropped.
+ * without the clause naming who took the parcel, which loses that person's
+ * identity number. Its user, map point and proof of delivery are dropped.
  */
 function scanOf(row: unknown): { event: CarrierEvent; signer: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Forza returned an invalid scan');
   const code = codeOf(row.stageId);
   const title = text(row, 'title');
-  const detail = text(row, 'description').replace(HANDED_IN, '');
+  const detail = text(row, 'description').replace(HANDED_IN, '').replace(RECEIVER, (clause) => clause.replace(IDENTITY, ''));
   const classification = code === INCIDENT ? text(row, 'clasification') : '';
   const description = forzaWording(title, detail, classification);
   if (!description) throw new SchemaError(PROVIDER, 'Forza returned a scan without wording');

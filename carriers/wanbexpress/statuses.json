@@ -1735,6 +1735,34 @@
       "template": "handed_to_local_carrier"
     },
     {
+      "wording": "DEPARTURE ORIGIN DHL ECOMMERCE FACILITY",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "DHL eCommerce's departure from the facility that took the parcel in, relayed without a code within a minute of USPS's line for it.",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "LABEL CREATED",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "DHL eCommerce's label, relayed without a code, seconds after the sorting centre's receipt in China.",
+      "template": "label_created"
+    },
+    {
+      "code": "SupplierAndLastMileReceive",
+      "wording": "PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "DHL eCommerce taking the parcel in, in the United States, after the import clearance.",
+      "template": "arrived_facility"
+    },
+    {
       "wording": "PROCESSED THROUGH USPS SORT FACILITY",
       "language": "en",
       "stage": "in_transit",
