@@ -10,6 +10,8 @@ const LEAST_MS = 1_000;
 const KEPT_MS = 24 * 3_600_000;
 /** How long a directory that failed is left alone. */
 const REST_MS = 10 * 60_000;
+/** A timer can fire a moment early. */
+const TIMER_SLACK_MS = 20;
 /** The answers one directory's memory holds. */
 const ANSWERS = 500;
 
@@ -21,7 +23,7 @@ export interface PointRequest {
 /**
  * A carrier's public directory of its offices, shops and lockers: a list read whole, or one point asked by its id.
  * What it answered is kept for a day, so the parcels that wait and their later checks share one read, and one that
- * failed is not asked again for ten minutes.
+ * failed is not asked again for ten minutes, unless the lookup had less than a read's time left and used it up.
  */
 export class PointDirectory<T> {
   readonly #answers = new Map<string, { answer?: T; until: number }>();
@@ -31,6 +33,7 @@ export class PointDirectory<T> {
   async read(request: PointRequest, id = ''): Promise<T | undefined> {
     const held = this.#answers.get(id);
     if (held && held.until > Date.now()) return held.answer;
+    const started = performance.now();
     try {
       const answer = await this.load(request, id);
       this.#keep(id, { answer, until: Date.now() + KEPT_MS });
@@ -38,7 +41,8 @@ export class PointDirectory<T> {
     } catch (error) {
       // A lookup that was cancelled says nothing about the directory.
       request.signal?.throwIfAborted();
-      this.#keep(id, { until: Date.now() + REST_MS });
+      const cutShort = request.timeoutMs < READ_TIMEOUT_MS && performance.now() - started >= request.timeoutMs - TIMER_SLACK_MS;
+      if (!cutShort) this.#keep(id, { until: Date.now() + REST_MS });
       throw error;
     }
   }

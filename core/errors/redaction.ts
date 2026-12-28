@@ -23,10 +23,10 @@ function redactedHeaders(headers: Record<string, string>): Record<string, string
 }
 
 /**
- * Query parameters and body fields named after a key, token, secret, password, session, signature or authorization,
+ * Query parameters and body fields named after a key, token, secret, password, session, signature, hash or authorization,
  * or after the delivery address's house number, or Mondial Relay's shop brand, which opens a parcel as its postcode does.
  */
-const CREDENTIAL_NAME = /captcha|turnstile|token|secret|passw|key$|^key|api[-_]?key|session|sig(?:nature)?$|^sig|auth|credential|csrf|xsrf|^x-amz-|^code_verifier$|^street_?no$|house_?(?:number|no)$|hausnummer|huisnummer|^(?:brand|codemarque|ens|cmrq)$/i;
+const CREDENTIAL_NAME = /captcha|turnstile|token|secret|passw|key$|^key|api[-_]?key|session|sig(?:nature)?$|^sig|^hash$|auth|credential|csrf|xsrf|^x-amz-|^code_verifier$|^street_?no$|house_?(?:number|no)$|hausnummer|huisnummer|^(?:brand|codemarque|ens|cmrq)$/i;
 
 /** `name=value` pairs, as a query or a form body writes them, with the credentials' values redacted. */
 function redactedPairs(pairs: string): string {

@@ -29,6 +29,8 @@ describe('EgressPacer', () => {
     expect(pacer.waitMs([own!], 10_000)).toBe(90_000);
     expect(pacer.refused(own!, 0, 100_000)).toBe(0);
     expect(pacer.take([own!], 100_000).id).toBe('default');
+    // A header's 99999999999 seconds are 3,000 years.
+    expect(pacer.refused(own!, 99_999_999_999_000, 100_000)).toBe(24 * 3_600_000);
   });
 
   it('shares turns between the wrappers of one transport', () => {

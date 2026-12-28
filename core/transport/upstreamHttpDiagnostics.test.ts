@@ -84,7 +84,7 @@ it('skips binary bodies and does not interpret a bare 403 as a known challenge',
 });
 
 it('retains request details on HTTP and network failures, without session headers or credential values', async () => {
-  const url = 'https://carrier.example/tracking?number=TEST123&token=fixture';
+  const url = 'https://carrier.example/tracking?number=TEST123&token=fixture&hash=fixture';
   const init = { method: 'POST', headers: { Cookie: 'session=fixture', Authorization: 'Bearer fixture', Accept: 'text/html' },
     body: 'number=TEST123&postcode=1234&api_key=fixture' };
   for (const fetcher of [
@@ -92,7 +92,7 @@ it('retains request details on HTTP and network failures, without session header
     async () => { throw new Error('Connection reset'); },
   ]) {
     const error = await fetchBounded(url, init, { provider: 'Test carrier', timeoutMs: 8000, fetcher }).catch(error => error);
-    expect(error.request).toEqual({ url: 'https://carrier.example/tracking?number=TEST123&token=[redacted]', method: 'POST',
+    expect(error.request).toEqual({ url: 'https://carrier.example/tracking?number=TEST123&token=[redacted]&hash=[redacted]', method: 'POST',
       headers: { cookie: '[redacted]', authorization: '[redacted]', accept: 'text/html' },
       body: 'number=TEST123&postcode=1234&api_key=[redacted]', body_truncated: false, timeout_ms: 8000 });
   }

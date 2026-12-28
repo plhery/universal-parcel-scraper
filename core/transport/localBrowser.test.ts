@@ -141,6 +141,24 @@ describe('shared local browser', () => {
     expect(chromium.launch).toHaveBeenCalledTimes(2);
   });
 
+  it('passes its turn on after two seconds when its browser does not close', async () => {
+    const silent = { close: vi.fn(() => new Promise<void>(() => {})) };
+    vi.mocked(chromium.launch).mockResolvedValueOnce(silent as never);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const first = withLocalBrowser(options, async () => 'first');
+      await vi.waitFor(() => expect(silent.close).toHaveBeenCalledOnce());
+      const next = browser();
+      const second = withLocalBrowser(options, async () => 'second');
+      await vi.advanceTimersByTimeAsync(1_900);
+      expect(chromium.launch).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(200);
+      await expect(first).resolves.toBe('first');
+      await expect(second).resolves.toBe('second');
+      expect(next.close).toHaveBeenCalledOnce();
+    } finally { vi.useRealTimers(); }
+  });
+
   it('fails a waiting lookup with a budget error at its own deadline, without a launch', async () => {
     browser();
     let finish: (() => void) | undefined;

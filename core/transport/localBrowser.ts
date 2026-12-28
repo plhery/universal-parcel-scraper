@@ -38,6 +38,19 @@ export interface LocalBrowserSession {
 /** Covers the rounding of the timeouts handed to Playwright and the granularity of timers. */
 const DEADLINE_SLACK_MS = 5;
 
+/**
+ * How long a lookup's browser may take to close before the turn passes on. Playwright waits half a minute for a browser
+ * reached over a connection that went silent.
+ */
+const CLOSE_MS = 2_000;
+
+/** Closes a browser, or stops waiting for one that doesn't; neither hides the lookup's answer. */
+async function closeBrowser(browser: Browser): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([browser.close().catch(() => {}), new Promise<void>((resolve) => { timer = setTimeout(resolve, CLOSE_MS); })]);
+  clearTimeout(timer);
+}
+
 /** The last lookup of each queue: the shared one under '', a remote browser's own under its endpoint. */
 const tails = new Map<string, Promise<void>>();
 
@@ -196,12 +209,12 @@ async function withBrowser<T>(options: LocalBrowserOptions, run: (session: Local
     throw error;
   } finally {
     if (browser) {
-      try { await browser.close(); } catch { /* A browser that cannot close must not hide the lookup's answer. */ }
+      await closeBrowser(browser);
       release();
     } else if (launching) {
       // Answer the caller now, but keep the turn until a launch that outlived
       // its lookup has resolved and that browser is closed.
-      void launching.then((late) => late.close()).catch(() => {}).finally(release);
+      void launching.then(closeBrowser).catch(() => {}).finally(release);
     } else release();
   }
 }

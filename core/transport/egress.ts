@@ -21,6 +21,7 @@ export interface EgressLimit {
 
 interface EgressState { sentAt: number[]; pausedUntil: number; lastSentAt: number }
 const DEFAULT_TRANSPORT = {};
+const DAY_MS = 24 * 3_600_000;
 
 /**
  * The host's fetcher first, then the egresses of the named pool. A carrier that limits each address
@@ -75,9 +76,9 @@ export class EgressPacer {
     return chosen;
   }
 
-  /** The carrier refused this egress: it rests for the `waitMs` the carrier named, else for the limit's pause. */
+  /** The carrier refused this egress: it rests for the `waitMs` the carrier named, a day at most, else for the limit's pause. */
   refused(egress: EgressChoice, waitMs?: number, now = Date.now()): number {
-    const rest = waitMs !== undefined && Number.isFinite(waitMs) && waitMs >= 0 ? waitMs : this.limit.pauseMs;
+    const rest = waitMs !== undefined && Number.isFinite(waitMs) && waitMs >= 0 ? Math.min(waitMs, DAY_MS) : this.limit.pauseMs;
     const state = this.#state(egress.fetcher);
     state.pausedUntil = Math.max(state.pausedUntil, now + rest);
     return rest;

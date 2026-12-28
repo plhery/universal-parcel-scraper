@@ -62,13 +62,33 @@ describe('a directory of points', () => {
     const directory = new PointDirectory(load);
     const abort = new AbortController();
     abort.abort(new Error('cancelled'));
-    await expect(directory.read({ timeoutMs: 1, signal: abort.signal })).rejects.toThrow('cancelled');
-    await expect(directory.read({ timeoutMs: 1 })).rejects.toThrow('unreachable');
-    await expect(directory.read({ timeoutMs: 1 })).resolves.toBeUndefined();
+    await expect(directory.read({ timeoutMs: 5_000, signal: abort.signal })).rejects.toThrow('cancelled');
+    await expect(directory.read({ timeoutMs: 5_000 })).rejects.toThrow('unreachable');
+    await expect(directory.read({ timeoutMs: 5_000 })).resolves.toBeUndefined();
     expect(load).toHaveBeenCalledTimes(2);
     load.mockResolvedValue('answer');
     vi.setSystemTime(new Date('2026-03-02T10:10:01Z'));
-    await expect(directory.read({ timeoutMs: 1 })).resolves.toBe('answer');
+    await expect(directory.read({ timeoutMs: 5_000 })).resolves.toBe('answer');
+  });
+
+  it('does not rest after a read cut short by the little time its lookup had left', async () => {
+    vi.useFakeTimers({ now: new Date('2026-03-02T10:00:00Z') });
+    const load = vi.fn(({ timeoutMs }: { timeoutMs: number }) => new Promise<string>((resolve, reject) => {
+      setTimeout(() => resolve('answer'), 1_400);
+      setTimeout(() => reject(new Error('timed out')), timeoutMs);
+    }));
+    const directory = new PointDirectory(load);
+    const late = expect(directory.read({ timeoutMs: 1_100 })).rejects.toThrow('timed out');
+    await vi.advanceTimersByTimeAsync(1_100);
+    await late;
+    const next = directory.read({ timeoutMs: 5_000 });
+    await vi.advanceTimersByTimeAsync(1_400);
+    await expect(next).resolves.toBe('answer');
+    // A directory that failed before that time was up rests as any other.
+    const refused = vi.fn(async () => { throw new Error('refused'); });
+    const resting = new PointDirectory(refused);
+    await expect(resting.read({ timeoutMs: 1_100 })).rejects.toThrow('refused');
+    await expect(resting.read({ timeoutMs: 5_000 })).resolves.toBeUndefined();
   });
 
   it('forgets the oldest answers over five hundred', async () => {
