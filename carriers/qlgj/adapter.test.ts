@@ -145,7 +145,13 @@ describe('Qilin International tracking adapter', () => {
       ['2026-05-26 18:20:00', 'Arrived at Destination Airport', 'LHR', '2026-05-26T18:20:00+08:00'],
       ['2026-05-26 03:03:00', 'Customs clearance completed', 'LHR', '2026-05-26T03:03:00+08:00'],
       ['2026-05-25 09:00:00', '包裹已交付邮局', 'US', '2026-05-25T09:00:00+08:00'],
+      // The air agent's rows abroad, on the platform's clock however late it writes them.
+      ['2026-05-24 12:00:05', 'In transit，Cargo is loaded and shipped to the carrier.', 'NL', '2026-05-24T12:00:05+08:00'],
+      ['2026-05-24 08:00:05', 'Released from customs: customs cleared.', 'NL', '2026-05-24T08:00:05+08:00'],
       ['2026-05-24 06:50:58', 'shipment information received', '', '2026-05-24T06:50:58Z'],
+      ['2026-05-23 20:00:05', 'AMS, Customs clearance agent received the shipment in destination country.', 'NL', '2026-05-23T20:00:05+08:00'],
+      ['2026-05-23 17:10:00', 'Arrival to the destination airport.', 'NL', '2026-05-23T17:10:00+08:00'],
+      ['2026-05-23 09:12:00', 'Flight ETA May 23.', 'NL', '2026-05-23T09:12:00+08:00'],
       ['2026-05-14 13:41:27', 'Inbound in sorting center', '', '2026-05-14T13:41:27+08:00'],
     ];
     record.trackDetails = rows.map(([date, content, location], index) => ({ ...record.trackDetails[0], track_id: String(index + 1),
@@ -257,6 +263,10 @@ describe('Qilin International tracking adapter', () => {
       ['目的国清关完成 (Customs clearance in the destination country has been completed ）', 'in_transit'],
       ['已配载航班预计5号起飞', 'in_transit'],
       ['Customs export clearance completed', 'in_transit'],
+      // The air agent's rows: its pickup is no acceptance, and the export clearance in China holds nothing.
+      ['The package has been picked up', 'in_transit'], ['Domestic customs clearance in progress.', 'in_transit'],
+      ['The flight has departed May 23.', 'in_transit'], ['The flight has departed Dec? 3.', 'in_transit'],
+      ['AMS, Customs clearance agent received the shipment in destination country.', 'customs'],
       // An operations centre in China, between the line's site and the flight.
       ['快件到达作业中心', 'in_transit'], ['快件离开作业中心', 'in_transit'],
       // USPS's rows on the American last mile, echoed, one with USPS's sentence naming the facility, day and time.

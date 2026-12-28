@@ -25,6 +25,21 @@ export function hualeiGofoFranceClock({ content, location }: HualeiRow, rows: re
   return place?.country === 'FR' && place.precision === 'city' ? GOFO_FRANCE_CLOCK : null;
 }
 
+// The air agent's rows abroad, which lines of several tenants copy in the same English under the destination's code: its
+// notice of the landing's day, the landing, its clearance agent's receipt, the release and the hand-over.
+const AIR_AGENT_ROW = new RegExp(`^(?:flight eta [a-z]{3,9}[.?？]? ?\\d{1,2}|${[
+  'arrival to the destination airport', '[a-z]{3}, customs clearance agent received the shipment in desti?nation country',
+  'released from customs: customs cleared', 'in transit[，,] ?cargo is loaded and shipped to the carrier',
+].join('|')})\\.?$`, 'i');
+
+/**
+ * Whether a row is one of the air agent's abroad, which are on the platform's clock: tenants hold the same row at the same
+ * digits to the second, and the platform wrote some a few hours after those digits on Beijing's clock, before the
+ * destination's would reach them.
+ */
+export const isHualeiAirAgentRow = ({ content, location }: HualeiRow): boolean =>
+  /^(?!CN$)[A-Z]{2,3}$/.test(location.trim()) && AIR_AGENT_ROW.test(content.trim());
+
 // Royal Mail's scans on the lines into the United Kingdom, under the country's code or an office after it ("GB SAMPLE DO").
 const BRITISH_CLOCK: HualeiZoneClock = { zone: 'Europe/London', basis: 'carrier' };
 const BRITISH_PLACE = /^GB(?: \p{L}.*)?$/u;

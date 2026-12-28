@@ -1,4 +1,5 @@
 import { usStateTimeZone } from '../../core/time/index.js';
+import { isHualeiAirAgentRow } from '../gzyl/europe-rows.js';
 import { hualeiGofoStationClock, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import type { HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
 import { hualeiUspsWallClock } from '../gzyl/usps-rows.js';
@@ -86,9 +87,6 @@ const LA_POSTE_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carrier'
 // The flight's landing in Europe, worded in Chinese at a country's code ("航班落地，清关中" at "NL").
 const isLandingAbroad = ({ content, location }: HualeiRow): boolean => content.trim().startsWith('航班落地') && /^(?!CN$)[A-Z]{2}$/.test(location.trim());
 
-// The air agent's notice of the flight's day at the destination, which it writes minutes after the departure.
-const FLIGHT_ETA = /^flight eta\b/i;
-
 const ORDER = /^shipping order created\.?$/i;
 /** The clock of a US partner's order: its town's state's, which the copy of the row without its place shares. */
 function orderClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
@@ -119,7 +117,8 @@ const isPlatformAirportRow = ({ location }: HualeiRow, rows: readonly HualeiRow[
  * partner's row less than twelve hours after its clock: a record copies all of that partner's rows on one clock, so
  * they are all on the platform's. A GOFO row under a town alone is on its station's clock, and a round on that of the
  * station that sent it out. La Poste's scans keep La Poste's own French clock, though the line copies them without
- * a place. The landing in Europe is on the clock of the country it names: on Beijing's, the flight from China would last
+ * a place. The air agent's rows abroad are on the platform's (`isHualeiAirAgentRow`). The landing in Europe the line
+ * words in Chinese is on the clock of the country it names: on Beijing's, the flight from China would last
  * four hours. A US partner's order is on its town's clock: the line's own row of it, "Shipment information received",
  * gives the same instant to the second on Beijing's.
  */
@@ -136,7 +135,7 @@ function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: stri
   if (gofo) return rows.some(isPlatformUsCopy) ? 'platform' : gofo;
   if (!location.trim() && LA_POSTE_SCAN.test(content.trim())) return LA_POSTE_CLOCK;
   if (isLandingAbroad(row)) return 'wall';
-  return !location.trim() || inChina(row) || FLIGHT_ETA.test(content.trim()) || isPlatformAirportRow(row, rows, destination) ? 'platform' : 'wall';
+  return !location.trim() || inChina(row) || isHualeiAirAgentRow(row) || isPlatformAirportRow(row, rows, destination) ? 'platform' : 'wall';
 }
 
 /**

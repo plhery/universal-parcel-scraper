@@ -324,6 +324,23 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(parseHualeiTrack(payload, GB_NUMBER, FSQH, READ_AT)!.events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
   });
 
+  it('reads the air agent’s rows at the destination’s code on Beijing’s clock', () => {
+    const payload = JSON.parse(own('gb-line.json'));
+    const record = payload[0].data[0];
+    const rows: Array<[string, string, string]> = [
+      ['2026-05-21 16:00:14', 'In transit，Cargo is loaded and shipped to the carrier.', 'NL'],
+      ['2026-05-21 08:00:14', 'Released from customs: customs cleared.', 'NL'],
+      ['2026-05-20 20:00:26', 'AMS, Customs clearance agent received the shipment in destnation country.', 'NL'],
+      ['2026-05-20 17:33:34', 'Arrival to the destination airport.', 'NL'],
+      ['2026-05-19 08:30:00', 'Flight ETA May 20.', 'NL'],
+      ['2026-05-19 08:26:24', 'The flight has departed May 19.', 'CN'],
+    ];
+    record.trackDetails = rows.map(([date, content, location], index) => ({ ...record.trackDetails[0], track_id: String(index + 1),
+      track_date: date, track_createdate: '2026-05-22 12:00:00', track_content: content, track_location: location }));
+    const events = parseHualeiTrack(payload, GB_NUMBER, FSQH, READ_AT)!.events!;
+    expect(events.map((event) => event.time)).toEqual(rows.map(([date]) => `${date.replace(' ', 'T')}+08:00`));
+  });
+
   it('reads the bilingual rows of the line through Hong Kong whatever days they name', () => {
     const payload = JSON.parse(own('gb-line.json'));
     const record = payload[0].data[0];

@@ -32,8 +32,10 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   recipient's town, on that of the station that sent it out.
 - The flight's landing in Europe, worded in Chinese at the country's code, is on that country's clock:
   on Beijing's, the flight from China would last four to five hours. The clearance and the hand-over
-  after it stay on Beijing's: nothing shows which clock they keep. The air agent's notice of the
-  flight's day there is written minutes after the departure, on Beijing's.
+  after it stay on Beijing's: nothing shows which clock they keep. The air agent's rows there in English,
+  from its notice of the landing to the hand-over after customs, are on Beijing's: other tenants of the
+  platform hold such rows at the same digits, and the platform writes some hours before the
+  destination's clock would reach them.
 - The last mile's label is registered while nothing has moved, and in transit when the warehouse's
   receipt comes before it: a label written after a movement is no step back
   ([registration.ts](../../core/result/registration.ts)).

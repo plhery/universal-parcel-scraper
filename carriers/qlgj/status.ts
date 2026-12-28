@@ -33,8 +33,14 @@ const ECHOED = /^(.+?)\s*[(（]中文[:：][^()（）]*[)）]$/u;
 // GOFO's delivery in the United States with where it left the parcel and its support number, which the line cuts short and a reader is not shown.
 const GOFO_DELIVERED = /^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/;
 
+// The air agent's take-off names its day by month and day: "The flight has departed Jan 5.". The day becomes an ellipsis, and so does
+// the destination airport's code its clearance agent's receipt opens with: "AMS, Customs clearance agent received the shipment …".
+const DEPARTED_DAY = /^(the flight has departed) [a-z]{3,9}[.?？]? ?\d{1,2}\.?$/;
+const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received the shipment in desti?nation country\.?)$/;
+
 const key = (wording: string): string => wording.replace(ECHOED, '$1').replace(GOFO_DELIVERED, 'delivered, …. for delivery issues & tracking support, contact gofo at …').replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
-  .replace(FLIGHT_DAY_ZH, '$1…日$2').replace(LOADED_FLIGHT, '$1…号$2').replace(AIRPORT, '$1…$2').replace(AT_AIRPORT, '$1…$2…$3').replace(USPS_SENTENCE, '$1…').replace(BRACKETED, '【…】');
+  .replace(FLIGHT_DAY_ZH, '$1…日$2').replace(LOADED_FLIGHT, '$1…号$2').replace(AIRPORT, '$1…$2').replace(AT_AIRPORT, '$1…$2…$3').replace(USPS_SENTENCE, '$1…').replace(BRACKETED, '【…】')
+  .replace(DEPARTED_DAY, '$1 …').replace(AGENT_AIRPORT, '…$1');
 
 /** The stage Qilin's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
 export function qlgjStage(_code: string | null, wording: string): Stage | undefined {

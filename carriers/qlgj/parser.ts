@@ -5,7 +5,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.js';
 import { countryZones, hasSeveralClocks } from '../../places/zones.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
-import { hualeiBritishClock, hualeiColissimoClock } from '../gzyl/europe-rows.js';
+import { hualeiBritishClock, hualeiColissimoClock, isHualeiAirAgentRow } from '../gzyl/europe-rows.js';
 import type { HualeiOffsetClock, HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
 import { isQlgjDhlGermanRow, isQlgjDhlRow, isQlgjNotice, qlgjEnglish, qlgjStage } from './status.js';
 
@@ -89,7 +89,8 @@ function meetsPartnerInUtc(row: HualeiRow, rows: readonly HualeiRow[]): boolean 
 /**
  * Rows in China, placed there or nowhere, are on the platform's Beijing clock, and so are the line's
  * own steps abroad and every row worded in Chinese, China Post's copies of a partner's scans included:
- * its arrival at Athens came six hours after the airport's own row in English. A partner's row placed
+ * its arrival at Athens came six hours after the airport's own row in English. The air agent's rows abroad are too
+ * (`isHualeiAirAgentRow`). Another partner's row placed
  * abroad in English keeps its wall clock: its zone is not stated. So does the deliverer's without a
  * place, and a row copied from DHL, placed or not: it is on DHL's clock where DHL scanned the parcel.
  * The end of the clearance is on the airport's clock where the airport's other rows are: on Beijing's it would come before
@@ -102,7 +103,7 @@ function qlgjClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wa
   const content = row.content.replace(ECHO, '').trim();
   if (isQlgjDhlRow(row.content)) return 'wall';
   if (CLEARED.test(content) && airportWritesItself(row, rows) && !writtenBeforeItsPlace(row)) return 'wall';
-  if (CHINESE.test(content) || LINE_ABROAD.test(content) || LINE_LANDING.test(content)) return 'platform';
+  if (CHINESE.test(content) || LINE_ABROAD.test(content) || LINE_LANDING.test(content) || isHualeiAirAgentRow({ ...row, content })) return 'platform';
   if (!place && (LABEL_IN_UTC.test(content) || (LABEL.test(content) && meetsPartnerInUtc(row, rows)))) return { offset: '+00:00' };
   const deliverer = hualeiBritishClock(row) ?? hualeiColissimoClock(row);
   if (deliverer) return deliverer;

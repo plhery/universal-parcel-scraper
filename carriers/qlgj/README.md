@@ -25,7 +25,10 @@ Recognition asks the same lookup: a row says Qilin holds the number.
   "Customs clearance completed" is on the airport's clock when the airport's landing or clearance is
   worded otherwise than the line's own, as at Amsterdam: on Beijing's it would come before the
   clearance it ends.
-- A partner's row placed abroad in English, or a deliverer's without a place, keeps its wall clock:
+- The air agent's rows abroad in English, from its notice of the landing to the hand-over after customs, are
+  on Beijing's clock too: other tenants of the platform hold the same rows at the same digits, and the
+  platform writes some hours before the destination's clock would reach them.
+- Any other partner's row placed abroad in English, or a deliverer's without a place, keeps its wall clock:
   the tracker states no zone for it. Royal Mail's scans under `GB` are on its clock, La Poste's
   sentences on French time, and the label in lower case, "shipment information received", on UTC's.
   With a capital it is the line's own on Beijing's clock, unless UTC's puts it beside a deliverer's row.

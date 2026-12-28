@@ -4,7 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseThreePeReply } from './parser.js';
-import { statusMap } from './status.js';
+import { statusMap, threePeStage } from './status.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -54,6 +54,8 @@ describe('3PE Express', () => {
       return [current_stage, events![0]!.provider_code, events![0]!.description, events![0]!.original_description];
     };
     expect(stage('OK', '已递送')).toEqual(['delivered', 'OK', 'Delivered', '已递送']);
+    // GOFO's delivery, with where it left the parcel.
+    expect(threePeStage('OK', 'Delivered, Door/Yard.')).toEqual({ stage: 'delivered', source: 'carrier_map' });
     expect(stage('OT', '准备今天递送')).toEqual(['out_for_delivery', 'OT', 'Out For Delivery Today', '准备今天递送']);
     // UPS loads the van of the round, GOFO a truck between two facilities, under one code.
     expect(stage('LD', 'Loaded on Delivery Vehicle')).toEqual(['out_for_delivery', 'LD', 'Loaded on Delivery Vehicle', undefined]);
