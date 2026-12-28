@@ -22,8 +22,9 @@ export interface LaPosteSentence {
 /**
  * La Poste's sentences. A scan is worded only where its French is one of these under its code. Left in
  * French: the Colissimo pickup notice, whose English and German give 14 days in a shop where the French
- * gives 8, and the German delivery of a parcel and into its letterbox, which La Poste's German words as
- * a delivery under way.
+ * gives 8, the German delivery of a parcel and into its letterbox, which La Poste's German words as
+ * a delivery under way, and a parcel that travels on inside its destination country, which La Poste's German
+ * words as still on its way there, and so does its English under `ET3`.
  */
 export const LA_POSTE_SENTENCES: readonly LaPosteSentence[] = [
   {
@@ -53,7 +54,6 @@ export const LA_POSTE_SENTENCES: readonly LaPosteSentence[] = [
     code: 'DO2',
     fr: "Votre colis est en cours d'acheminement dans son pays de destination.",
     en: 'Your parcel is on its way in its destination country.',
-    de: 'Ihr Paket befindet sich auf dem Weg in sein Bestimmungsland.',
   },
   {
     code: 'DR1',
@@ -114,18 +114,6 @@ export const LA_POSTE_SENTENCES: readonly LaPosteSentence[] = [
     fr: 'Votre envoi est prêt à partir de son territoire d’expédition. Il va être remis au transporteur pour son acheminement.',
     en: 'Your item is ready to be forwarded from its shipping region. It will be given to the carrier for forwarding.',
     de: 'Ihre Sendung ist bereit, vom Versandgebiet aus versendet zu werden. Sie wird zum Versand an den Spediteur übergeben.',
-  },
-  {
-    code: 'ET3',
-    fr: 'Votre colis poursuit son acheminement sur son territoire de destination.',
-    en: 'Your package continues its journey to its destination territory.',
-    de: 'Ihr Paket setzt seine Reise in sein Zielgebiet fort.',
-  },
-  {
-    code: 'ET3',
-    fr: 'Votre envoi poursuit son acheminement sur son territoire de destination.',
-    en: 'Your item continues its journey to its destination territory.',
-    de: 'Ihre Sendung setzt ihre Reise in ihr Zielgebiet fort.',
   },
   {
     code: 'MD1',

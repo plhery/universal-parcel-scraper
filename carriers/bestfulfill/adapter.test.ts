@@ -145,6 +145,7 @@ describe('BestFulfill Packet tracking', () => {
     expect(bestfulfillStage(null, 'Hand over to airline failed-Weight difference is too large')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(bestfulfillStage('Returned', 'Return to customers.')).toEqual({ stage: 'returned', source: 'carrier_map' });
     expect(bestfulfillStage('InTransit_Other', 'Depart from facility to service provider.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(bestfulfillStage('InTransit_Other', 'Hand over to airline.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
   it('shows the feed\'s English for the scans it turns to Chinese, and reads the courier back to the sender as the return', () => {

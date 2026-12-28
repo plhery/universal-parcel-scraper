@@ -89,9 +89,11 @@ languages; it refuses Spanish, Italian, Dutch and Portuguese with HTTP 400. The 
 French, which the map reads, and words each scan whose French is in
 [language.ts](language.ts) under its event code with La Poste's own sentence, taken from the feed's
 replies for public numbers in each language. Left in French: the Colissimo pickup notice, whose
-English and German give a shop 14 days where the French gives 8, and the German delivery of a
-parcel and into its letterbox, which La Poste's German words as a delivery under way. The status
-map reads a worded scan as its French, and a scan keeps its identity by its instant and code.
+English and German give a shop 14 days where the French gives 8, the German delivery of a
+parcel and into its letterbox, which La Poste's German words as a delivery under way, and a parcel
+travelling on inside its destination country, which La Poste's German, and its English under `ET3`,
+word as still on its way there. The status map reads a worded scan as its French, and a scan keeps
+its identity by its instant and code.
 
 ## Notes
 

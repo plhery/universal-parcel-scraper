@@ -224,6 +224,8 @@ describe('Evri UK anonymous history', () => {
     ['6_INFO', 'DELAY_ONEDAY_B', 'in_transit', 'in_transit'],
     ['6_INFO', 'DELAY_ONEDAY_F', 'in_transit', 'in_transit'],
     ['6_INFO', 'DELAY_FIX_NWD', 'in_transit', 'in_transit'],
+    ['6_INFO', 'DELAY_ONEDAY_PSHOP', 'in_transit', 'in_transit'],
+    ['6_INFO', 'DELAY_SYNTHETIC', 'in_transit', 'in_transit'],
     ['6_INFO', 'DELAY_WORKING_ON_IT', 'in_transit', 'in_transit'],
     ['6_INFO', 'RE_ATTEMPT_NOT_WITHIN_GEOFENCE', 'in_transit', 'in_transit'],
     ['0', 'RECOLLECT_WORKDAY', 'registered', 'pending'],
@@ -261,6 +263,10 @@ describe('Evri UK anonymous history', () => {
     payload.results[0].trackingEvents = [scan('6_INFO', 'RE_ATTEMPT_NOT_WITHIN_GEOFENCE', '2026-07-03T15:48:00Z'),
       scan('4_COURIER', 'DELIVERY_1700_1900', '2026-07-03T10:35:00Z', window)];
     expect(parseEvriUk(payload, NUMBER, URN)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: null });
+    // The round to a ParcelShop that did not reach it, told the same day.
+    payload.results[0].trackingEvents = [scan('6_INFO', 'DELAY_ONEDAY_PSHOP', '2026-07-03T14:20:00Z'),
+      scan('3', 'DELIVERING_TO_PARCELSHOP', '2026-07-03T09:05:00Z')];
+    expect(parseEvriUk(payload, NUMBER, URN)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     // A flag Evri keeps on its record after the delivery is no scan of the parcel.
     payload.results[0].trackingEvents = [scan('6_INFO', 'POTENTIAL_FRAUD', '2026-07-03T16:01:00Z'), scan('5_COURIER', 'DELIVERED', '2026-07-03T15:09:00Z')];
     const flagged = parseEvriUk(payload, NUMBER, URN);

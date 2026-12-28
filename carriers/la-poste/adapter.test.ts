@@ -1331,6 +1331,16 @@ describe('La Poste in the reader\'s language', () => {
     expect(french.events![0]!.description).toBe('Votre colis est livré.');
   });
 
+  it('leaves a scan inside the destination country in French where La Poste words it as still on its way there', () => {
+    const inside = "Votre colis est en cours d'acheminement dans son pays de destination.";
+    expect(laPosteSentence('AARENDDOU/DO2', inside, 'de')).toBe(inside);
+    expect(laPosteSentence('AARENDDOU/DO2', inside, 'en')).toBe('Your parcel is on its way in its destination country.');
+    for (const item of ['Votre colis', 'Votre envoi']) {
+      const onward = `${item} poursuit son acheminement sur son territoire de destination.`;
+      for (const language of LA_POSTE_LANGUAGES) expect(laPosteSentence('DISINTAS/ET3', onward, language)).toBe(onward);
+    }
+  });
+
   it('reads a worded scan as its French under its code, and keeps its identity', () => {
     const GROUPS: Record<string, string> = {
       AG1: 'DISMAD', DI1: 'DESBAL', DO2: 'AARENDDOU', DR1: 'EXPANN', EP1: 'DISARR', ET1: 'ACHNAT', ET2: 'ACHORI', ET3: 'DISINTAS',
