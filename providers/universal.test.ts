@@ -530,7 +530,13 @@ describe('universal discovery chain', () => {
     }) }).fetchSource('Ship24', number);
     await expect(named('loggi', '2026-09-10')).resolves.toMatchObject({ discovered_carrier: 'loggi', current_stage: 'delivered' });
     await expect(named('loggi', '2026-09-10T10:00:00')).rejects.toMatchObject({ reason: 'undated_history' });
-    await expect(named('correios-br', '2026-09-10')).rejects.toMatchObject({ reason: 'undated_history' });
+    // The carrier it names can be asked for its own history.
+    await expect(named('correios-br', '2026-09-10')).rejects.toMatchObject({ reason: 'undated_history', discoveredCarrier: 'correios-br' });
+    const brand = new UniversalTracker({ providers: ['Ship24'], browserLookup: vi.fn().mockResolvedValue({
+      tracking_provider: 'Ship24', current_stage: 'delivered', reported_carriers: ['GLS'], events: [{ local_time: '2026-09-10T10:00:00', description: 'Delivered', stage: 'delivered' }],
+    }) });
+    const nameless = await brand.fetchSource('Ship24', number).catch((error: unknown) => error);
+    expect(nameless).toMatchObject({ reason: 'undated_history', discoveredCarrier: undefined });
     // An answer without scans is not an undated history.
     const bare = new UniversalTracker({ providers: ['Ship24'], browserLookup: vi.fn().mockResolvedValue({ tracking_provider: 'Ship24', current_stage: 'pending', events: [] }) });
     await expect(bare.fetchSource('Ship24', number)).resolves.toMatchObject({ tracking_provider: 'Ship24' });

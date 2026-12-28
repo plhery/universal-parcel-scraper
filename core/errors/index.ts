@@ -77,9 +77,20 @@ export class NotFoundError extends CarrierError {
 }
 
 export class IndeterminateError extends CarrierError {
-  constructor(provider: string, message = `${provider} returned an inconclusive response`, options?: CarrierErrorOptions) {
+  /**
+   * With the reason `undated_history`, the carrier a universal provider names for the number, as a result's
+   * `discovered_carrier` does: no scan of its history has a date, but the carrier it read can be asked for its own.
+   */
+  readonly discoveredCarrier?: string;
+
+  constructor(
+    provider: string,
+    message = `${provider} returned an inconclusive response`,
+    options?: CarrierErrorOptions & { discoveredCarrier?: string },
+  ) {
     super('indeterminate', provider, message, options);
     this.name = 'IndeterminateError';
+    if (options?.discoveredCarrier) this.discoveredCarrier = options.discoveredCarrier;
   }
 }
 

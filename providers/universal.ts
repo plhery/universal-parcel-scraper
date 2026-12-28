@@ -236,11 +236,13 @@ export class UniversalTracker {
       : await this.provider(source).track({ number, postcode: postcode ?? null, timezone: timezone ?? null, countryHint: countryHint ?? null,
         carrier: carrier ?? null }, { budgetMs: timeoutMs, signal });
     // A history whose scans all lack an instant can't be placed on a timeline or weighed
-    // against another provider's, so it isn't an answer. An answer without scans keeps
+    // against another provider's, so it isn't an answer. It still says who carries the
+    // parcel, and that carrier may date the scans itself. An answer without scans keeps
     // its stage and carrier as before. UPU's local clocks are by design, and so are the
     // days of a carrier that gives its scans no clock.
     if (source !== 'UPU' && result.events?.length && !datedScans(result).length) {
-      throw new IndeterminateError(source, 'No dated tracking events', { reason: 'undated_history' });
+      throw new IndeterminateError(source, 'No dated tracking events', { reason: 'undated_history',
+        ...(typeof result.discovered_carrier === 'string' ? { discoveredCarrier: result.discovered_carrier } : {}) });
     }
     if (number.length <= SHORT_NUMBER_LENGTH && !carriersParcel(result, carrier!, number)) {
       throw new NoHistoryError(source, `${source} names another carrier, or none, for a number this short`, { reason: 'unattributed_history' });

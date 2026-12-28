@@ -135,7 +135,8 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   becomes the location of a scan that has none, and the stage is read with it.
 - `fetchSource()` treats a history in which no scan has an instant (only wall times with
   no known zone) as inconclusive: `indeterminate` with reason `undated_history`, so the
-  chain moves on. UPU is exempt, because its local clocks are by design, and so is the
+  chain moves on. The error names the carrier the provider read (`discoveredCarrier`), which can
+  be asked for its own history. UPU is exempt, because its local clocks are by design, and so is the
   history of a carrier that dates its scans by the day alone (`dateOnlyScans`), as Loggi does.
 - `fetchSource()` reads one scan an answer gives twice in one minute, once to the minute and
   once to the second in the same words and place or with one place left out, as its copy to the
