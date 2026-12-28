@@ -4581,6 +4581,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered, individual picked up at post office": ["collected_by_recipient","en"],
     },
   },
+  "hellmann-pl": {
+    wordings: {
+      "shipment order created": ["shipment_info_received","en"],
+    },
+  },
   "helthjem": {
     wordings: {
       "du har hentet pakken din!": ["collected_by_recipient","nb"],

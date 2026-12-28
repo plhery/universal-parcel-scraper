@@ -1,4 +1,19 @@
 {
   "carrier": "hellmann-pl",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Shipment Order Created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Shipment Order Approved/Confirmed",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "Written with the order itself, before a collection."
+    }
+  ]
 }

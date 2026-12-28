@@ -4254,6 +4254,9 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.geis\.pl\/pl\/sledzenie-przesylki\?packNumber=9999999999901$/,
     // The page sets the notice in capitals, over two lines.
     marker: /nie została odnaleziona\s+lub nie została przekazana do transportu/iu },
+  { carrier: 'hellmann-pl', number: 'TEST0000000199',
+    route: /^https:\/\/info\.hwl\.pl\/tt\/\?searchKey=TEST0000000199$/,
+    marker: /Search order by Order Number or Customer Order Number/ },
   { carrier: 'pds-direct', number: '00000000-0000-4000-8000-000000000001',
     route: /^https:\/\/webportal\.pdsdirect\.co\.uk\/tracktrace\?reference=00000000-0000-4000-8000-000000000001$/,
     marker: /The reference was not found/ },

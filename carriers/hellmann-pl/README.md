@@ -1,17 +1,31 @@
 # Hellmann Poland
 
-Hellmann Poland shipments use enabled universal providers. There is no dedicated adapter.
-
 Hellmann Worldwide Logistics Polska carries road groupage in Poland and abroad. Its road shipments have their own
 numbers and tracker; the Hellmann entry asks only the group's worldwide tracker.
 
+## How it works
+
+1. `direct`: one `GET https://info.hwl.pl/tt/?searchKey={number}`, the search the tracker's form makes, followed to the
+   order's page. The `CacheLang=EN` cookie asks for the English page. No key, CAPTCHA or browser is needed.
+2. `retry`: one more read after a network failure or a timeout. The first gets half of the budget.
+
+- The page must name the number asked as its own order number. The customer's order number, beside it, does not count:
+  two customers can use the same one.
+- For a number it doesn't know, the tracker shows its empty search page without a message. That does not prove the
+  order is missing, so it is `indeterminate` (`portal_not_found`).
+- Events have a wall clock without a zone, read as Poland's. The branch is the place.
+- Only the names of a booked order are mapped. Any other name keeps the carrier's words and gets its stage from the
+  shared wording rules, or none.
+
+## Limitations
+
+- The tracker finds a customer's order number only with the delivery postcode. The adapter asks for no postcode, so it
+  takes the carrier's own order number.
+
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule.
-
-## Why there is no adapter
-
-The tracker is a GET form; a search by the customer's order number also needs the postcode. With no public number to check the tracker's replies against, there is no adapter.
+Order numbers have ten digits, as many other carriers' do, so there is no rule and no recognition: the adapter runs
+when Hellmann Poland is selected. No public page shows one of its numbers.
 
 ## Links
 
@@ -19,5 +33,4 @@ The tracker is a GET form; a search by the customer's order number also needs th
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`HELLMANN_PL_TRACKING_NUMBER=… npm run test:carriers:live -- carriers/hellmann-pl`

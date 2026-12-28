@@ -85,6 +85,7 @@ import { statusMap as tramaco } from '../../carriers/tramaco/status.js';
 import { statusMap as tejCouriers } from '../../carriers/tej-couriers/status.js';
 import { statusMap as bhPosta } from '../../carriers/bh-posta/status.js';
 import { statusMap as hellmannStatus } from '../../carriers/hellmann/status.js';
+import { statusMap as hellmannPl } from '../../carriers/hellmann-pl/status.js';
 import { statusMap as honducorStatus } from '../../carriers/honducor/status.js';
 import { statusMap as xlsFutarStatus } from '../../carriers/xls-futar/status.js';
 import { statusMap as apCargo } from '../../carriers/ap-cargo/status.js';
@@ -1950,6 +1951,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'cargox': cargoX,
   'bh-posta': bhPosta,
   'hellmann': hellmannStatus,
+  'hellmann-pl': hellmannPl,
   'honducor': honducorStatus,
   'neighbour-express': neighbourExpress,
   'netco-post': netcoPost,

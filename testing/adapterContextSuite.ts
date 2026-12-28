@@ -147,7 +147,7 @@ const HTTP_NUMBERS: Readonly<Record<string, RegExp>> = { 'mondial-relay': /^FV\d
 export const corpus = new Map(loadNumberCorpusFiles().map((file) => [file.carrier, file.records]));
 /** Synthetic numbers in the format of a carrier whose corpus has no public number yet. */
 export const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
-  'faster-ae': ['FST20261234567'], 'efs-asia': ['EF1234567890'], hongsuda: ['HSD1234567890'], makesend: ['MS0000000001'],
+  'hellmann-pl': ['9900000017'], 'faster-ae': ['FST20261234567'], 'efs-asia': ['EF1234567890'], hongsuda: ['HSD1234567890'], makesend: ['MS0000000001'],
   senpex: ['ZZ0000000001'], 'alil-post': ['AP8305917264'], qtrack: ['QT0000000019'],
   myline: ['ML1234567890'], 'kanga-services': ['PGTEST0010'], 'yongma-logis': ['123456789012'],
   'e-pick': ['EPK0000000001'], 'reliable-logistics': ['RL2026031000001'], 'ots-chile': ['20260310001'],

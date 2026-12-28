@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><title>Track & Trace Hellmann Worldwide Logistics Poland</title></head>
+<body>
+<div class="container-fluid body-content">
+<h2>Search order by Order Number or Customer Order Number</h2>
+<form action="/tt/" method="get">
+    <input type="search" name="searchKey" id="wyszukaj" placeholder="Enter at least 5 characters" value="TEST0000000000" />
+    <h3>If you are searching by customer order number, enter the postal code of the delivery address</h3>
+    <input type="search" name="zip" id="wyszukajKod" placeholder="Optional postal code" value="" />
+    <button class="btn-success" id="SubmitBtn">Search</button>
+</form>
+<div id="overviewDetails" style="display:none">
+    <div id="searchdiv">
+        <div class="jumbotron text-left">
+            <h2>Track &amp; Trace details for order:</h2>
+            <hr />
+            <table id="orderheader">
+                <tr>
+                    <td>
+                        <dl class="dl-horizontal">
+                            <dt>
+                                Order NR:
+                            </dt>
+                            <dt>
+                                
+                            </dt>
+                        </dl>
+                        <dl class="dl-horizontal">
+                            <dt>
+                                Customer Order NR:
+                            </dt>
+                            <dt>
+                                
+                            </dt>
+                        </dl>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <dl class="dl-horizontal dl-horizontal-right">
+                            <dt>
+                            </dt>
+                            <dd>
+                            </dd>
+                            <dt>
+                            </dt>
+                            <dd>
+                            </dd>
+                        </dl>
+                    </td>
+                </tr>
+            </table>
+            <table class="table" id="tableTT">
+                <tr>
+                    <th>
+                        Event Date
+                    </th>
+                    <th>
+                        Branch
+                    </th>
+                    <th>
+                        T&amp;T Name
+                    </th>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+<div id="overviewSearch" style="display:none">
+    <div id="detailsdiv">
+    </div>
+</div>
+</div>
+</body>
+</html>

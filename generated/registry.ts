@@ -1201,6 +1201,7 @@ import { adapter as hecnyShipping } from '../carriers/hecny-shipping/adapter.js'
 import { adapter as hedeShipping } from '../carriers/hede-shipping/adapter.js';
 import { adapter as heiliu } from '../carriers/heiliu/adapter.js';
 import { adapter as hellmann } from '../carriers/hellmann/adapter.js';
+import { adapter as hellmannPl } from '../carriers/hellmann-pl/adapter.js';
 import { adapter as helthjem } from '../carriers/helthjem/adapter.js';
 import { adapter as hengchuangGonghang } from '../carriers/hengchuang-gonghang/adapter.js';
 import { adapter as hengjiaxinFreight } from '../carriers/hengjiaxin-freight/adapter.js';
@@ -4550,6 +4551,7 @@ export const REGISTRY: RegistryDefinition = {
     "hede-shipping": hedeShipping,
     "heiliu": heiliu,
     "hellmann": hellmann,
+    "hellmann-pl": hellmannPl,
     "helthjem": helthjem,
     "hengchuang-gonghang": hengchuangGonghang,
     "hengjiaxin-freight": hengjiaxinFreight,
@@ -8688,7 +8690,7 @@ export const REGISTRY: RegistryDefinition = {
     "hede-shipping": "hede-shipping",
     "heiliu": "heiliu",
     "hellmann": "hellmann",
-    "hellmann-pl": "universal",
+    "hellmann-pl": "hellmann-pl",
     "helthjem": "helthjem",
     "henan-fangyuan": "universal",
     "hengchuang-gonghang": "hengchuang-gonghang",
