@@ -139,6 +139,9 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['SL_ACCEPT', 'in_transit'],
   // "Shipment departed from facility": the hand-over to the courier that delivers the parcel, before its round.
   ['LAST_MILE_HO_SUCCESS', 'in_transit'],
+  // "Your package has been delivered to the last mile carrier": the hand-over itself, between the parcel's arrivals at
+  // the courier's centres. Nothing has been delivered to anyone yet.
+  ['GTMS_HO_IN_SUCCESS', 'in_transit'],
   ['GTMS_SC_ARRIVE', 'in_transit'],
   ['GTMS_DO_ARRIVE', 'in_transit'],
   ['GTMS_STATION_OUT', 'in_transit'],

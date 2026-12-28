@@ -1016,6 +1016,8 @@ describe('Cainiao projection', () => {
       ['GTMS_ACCEPT_FAILURE', 'Package not accepted by local delivery company.Package not yet arrived in local destination/destination country', 'in_transit'],
       ['GTMS_ACCEPT', 'Received by local delivery company', 'in_transit'],
       ['GTMS_RELABEL', 'Tracking number changed', 'in_transit'],
+      // "Delivered" to the courier that brings the parcel, not to the recipient.
+      ['GTMS_HO_IN_SUCCESS', 'Your package has been delivered to the last mile carrier', 'in_transit'],
       ['GTMS_DO_ARRIVE', 'Arrived at local delivery center', 'in_transit'],
       ['GTMS_STATION_OUT', 'Delivery in process. Now left facility.', 'in_transit'],
       ['GTMS_DO_DEPART', 'Out for delivery', 'out_for_delivery'],

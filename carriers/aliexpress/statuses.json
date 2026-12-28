@@ -1754,6 +1754,16 @@
       "note": "The hand-over to the courier that delivers the parcel, worded as a departure, between the transit scans and the courier's own."
     },
     {
+      "code": "GTMS_HO_IN_SUCCESS",
+      "wording": "Your package has been delivered to the last mile carrier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The hand-over to the courier that delivers the parcel, between its arrivals at local delivery centres and days before its round: \"delivered\" is said of the courier, not of the recipient.",
+      "template": "handed_to_local_carrier"
+    },
+    {
       "code": "LAST_MILE_ASN_NOTIFY",
       "wording": "Last-mile delivery forecast",
       "language": "en",
