@@ -87,9 +87,12 @@ export class DpdRoTracker {
     const resting = rest !== null && (pageRests.get(rest) ?? 0) > Date.now();
     const devtools = this.options.devtools ?? null;
     const browsing = Boolean(trawl || devtools);
+    // Without the page's Turnstile token the endpoint refuses every waybill, so the plain request is made only when
+    // no page can be opened.
+    const plain = !devtools && (!trawl || resting);
     const challenged = (error: unknown) => carrierErrorKind(error) === 'challenge';
     return runSteps({ carrier: 'dpd-ro', budgetMs: context.budgetMs ?? (browsing ? 60_000 : 15_000), signal: context.signal,
-      recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', enabled: plain, run: async ({ signal, remainingMs }) => {
       signal.throwIfAborted();
       const { response, bytes } = await fetchBounded(`${DPD_RO_ENDPOINT}?${new URLSearchParams({ id: number, language: 'en' })}`, { signal,
         headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } }, {

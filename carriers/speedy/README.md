@@ -9,7 +9,8 @@ the endpoint behind MySpeedy's public tracker.
    endpoint the [MySpeedy tracker](https://myspeedy.speedy.bg/pub/tracking/) reads a shipment
    from. It answers only a request carrying the token of the tracker's Cloudflare Turnstile
    check: without one it answers every number with an empty object, and it refuses a token it
-   did not issue with HTTP 406. Both are a challenge.
+   did not issue with HTTP 406. Both are a challenge. So a lookup makes the plain request only
+   when neither page below can be opened, and recognition over HTTP makes it.
 2. `browser`: with `SPEEDY_DEVTOOLS_WS_ENDPOINT`, a Chrome reached over the DevTools protocol
    opens the tracker page for the number, in English, and keeps the page's reply for the whole
    number. The check can turn away the browsers Playwright drives, TRAWL's included, so this is

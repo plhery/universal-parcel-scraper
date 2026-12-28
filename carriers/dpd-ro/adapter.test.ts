@@ -270,11 +270,11 @@ const browser = (answer: TrawlScrapeResponse, service?: string, env: Record<stri
 };
 
 describe('DPD Romania through MyDPD\'s tracker page', () => {
-  it('opens the tracker page when the endpoint wants its Turnstile token, and reads the page\'s own reply', async () => {
+  it('opens the tracker page without the plain request its Turnstile check refuses, and reads the page\'s own reply', async () => {
     const { scrape, fetcher, instance } = browser(page([{}]));
     expect(instance.steps).toEqual(['direct', 'browser', 'trawl']);
     await expect(instance.track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).not.toHaveBeenCalled();
     expect(scrape).toHaveBeenCalledTimes(1);
     const [request, options] = scrape.mock.calls[0]!;
     expect(request).toMatchObject({ url: `https://mydpd.dpd.ro/pub/tracking/${DELIVERED}?language=en`, skipHttp: true,
@@ -314,7 +314,7 @@ describe('DPD Romania through MyDPD\'s tracker page', () => {
     const found = browser(page([{}]));
     await expect(found.instance.recognizeWithBrowser!(DELIVERED)).resolves.toMatchObject({ known: true,
       lastActivityAt: '2026-03-04T09:20:30.000Z', finished: true, result: { current_stage: 'delivered' } });
-    expect(found.fetcher).toHaveBeenCalledTimes(1);
+    expect(found.fetcher).not.toHaveBeenCalled();
     expect(found.scrape).toHaveBeenCalledTimes(1);
     await expect(browser(page([{ status: 404, body: text('not-found.html') }])).instance.recognizeWithBrowser!(DELIVERED))
       .resolves.toEqual({ known: false, lastActivityAt: null });
@@ -354,13 +354,14 @@ describe('DPD Romania through MyDPD\'s tracker page', () => {
       const { scrape, fetcher, instance } = browser(page([]), 'https://browser.example.test/dpd-ro-rest');
       await expect(instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge' });
       expect(scrape).toHaveBeenCalledTimes(1);
+      expect(fetcher).not.toHaveBeenCalled();
       expect(saved).toEqual([{ key: expect.stringMatching(/^dpd-ro-page-rest\//), until: expect.any(Number) }]);
       expect(JSON.stringify(saved)).not.toContain('browser.example.test');
       // In the rest a lookup ends with the endpoint's challenge, recognition included, without opening the page.
       await expect(instance.track({ number: ABROAD })).rejects.toMatchObject({ kind: 'challenge' });
       await expect(instance.recognizeWithBrowser!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' });
       expect(scrape).toHaveBeenCalledTimes(1);
-      expect(fetcher).toHaveBeenCalledTimes(3);
+      expect(fetcher).toHaveBeenCalledTimes(2);
       await expect(browser(page([{}]), 'https://browser.example.test/dpd-ro-other').instance.track({ number: DELIVERED }))
         .resolves.toMatchObject({ current_stage: 'delivered' });
       scrape.mockResolvedValue(page([{}]));
@@ -403,13 +404,6 @@ describe('DPD Romania through MyDPD\'s tracker page', () => {
       expect(scrape).toHaveBeenCalledTimes(2);
     }
   });
-
-  it('answers a found waybill over HTTP without the browser', async () => {
-    const { scrape, fetcher, instance } = browser(page([{}]));
-    fetcher.mockResolvedValue(reply('delivered'));
-    await expect(instance.track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
-    expect(scrape).not.toHaveBeenCalled();
-  });
 });
 
 const visit = (capture: Partial<DevToolsCapture> | null, documentStatus: number | null = 200): DevToolsVisit => ({ documentStatus,
@@ -424,10 +418,10 @@ const devtoolsTracker = (answer: DevToolsVisit, trawl: TrawlScrapeResponse | nul
 };
 
 describe('DPD Romania through a Chrome reached over DevTools', () => {
-  it('opens MyDPD\'s tracker page there once the endpoint wants its Turnstile token, before TRAWL, and reads the page\'s own reply', async () => {
+  it('opens MyDPD\'s tracker page there before TRAWL, and reads the page\'s own reply', async () => {
     const { devtools, scrape, fetcher, tracker } = devtoolsTracker(visit({}), page([{}]));
     await expect(tracker.fetch(DELIVERED)).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).not.toHaveBeenCalled();
     expect(devtools.mock.calls).toEqual([[expect.objectContaining({ page: `https://mydpd.dpd.ro/pub/tracking/${DELIVERED}?language=en`,
       request: dpdRoPageRequest(DELIVERED), signal: expect.any(AbortSignal) })]]);
     expect(scrape).not.toHaveBeenCalled();

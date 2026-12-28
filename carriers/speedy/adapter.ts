@@ -65,21 +65,22 @@ export class SpeedyTracker {
 
   async fetch(raw: string, context: TrackingContext = {}) {
     const number = normalizeSpeedyNumber(raw);
-    const trawl = this.options.trawl ?? null;
-    const browsing = Boolean(trawl || this.options.devtools);
-    return runSteps({ carrier: 'speedy', budgetMs: context.budgetMs ?? (browsing ? 60_000 : 15_000), signal: context.signal,
+    // Without the page's Turnstile token the endpoint refuses every number, so the plain request is made only when
+    // no page can be opened.
+    if (this.options.trawl || this.options.devtools) return this.browse(number, context);
+    return runSteps({ carrier: 'speedy', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
       signal.throwIfAborted();
       const { response, bytes } = await fetchBounded(`${SPEEDY_ENDPOINT}?${new URLSearchParams({ id: number, language: 'en' })}`, { signal,
         headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } }, {
-        provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(browsing ? Math.min(10_000, remainingMs) : remainingMs)), maxBytes: SPEEDY_MAX_BYTES,
+        provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(remainingMs)), maxBytes: SPEEDY_MAX_BYTES,
         allowHttpStatuses: [404, 406], fetcher: this.options.fetcher,
       });
       return parseSpeedyReply(response.status, decodeText(bytes), number);
-    } }, ...this.#pages(number, trawl)]);
+    } }]);
   }
 
-  /** The tracker page alone, for a number whose direct read has already met the Turnstile check. */
+  /** The tracker page alone, whose own request passes the Turnstile check. */
   async browse(raw: string, context: TrackingContext = {}) {
     const number = normalizeSpeedyNumber(raw);
     const trawl = this.options.trawl ?? null;

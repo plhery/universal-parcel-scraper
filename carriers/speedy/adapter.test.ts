@@ -201,11 +201,11 @@ const browser = (answer: TrawlScrapeResponse, env: Record<string, string> = {}) 
 };
 
 describe('Speedy through its tracker page', () => {
-  it('opens the tracker page when the endpoint wants its Turnstile token, and reads the page\'s own reply', async () => {
+  it('opens the tracker page without the plain request its Turnstile check refuses, and reads the page\'s own reply', async () => {
     const { scrape, fetcher, instance } = browser(page([{}]));
     expect(instance.steps).toEqual(['direct', 'browser', 'trawl']);
     await expect(instance.track({ number: COLLECTED })).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).not.toHaveBeenCalled();
     expect(scrape).toHaveBeenCalledTimes(1);
     const [request, options] = scrape.mock.calls[0]!;
     expect(request).toMatchObject({ url: `https://myspeedy.speedy.bg/pub/tracking/${COLLECTED}?language=en`, skipHttp: true,
@@ -239,7 +239,7 @@ describe('Speedy through its tracker page', () => {
     await expect(instance.track({ number: COLLECTED })).resolves.toMatchObject({ current_stage: 'delivered' });
     await expect(instance.recognizeWithBrowser!(COLLECTED, { budgetMs: 60_000 })).resolves.toMatchObject({ known: true });
     expect(scrape.mock.calls.map(([request]) => request.proxy)).toEqual([proxy, proxy]);
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).not.toHaveBeenCalled();
     for (const bad of ['relay.internal:3128', `${proxy}/path`]) expect(() => browser(page([{}]), { SPEEDY_BROWSER_PROXY_URL: bad })).toThrow(TypeError);
     const own = browser(page([{}]), { SPEEDY_BROWSER_PROXY_URL: '  ' });
     await own.instance.track({ number: COLLECTED });
@@ -282,13 +282,6 @@ describe('Speedy through its tracker page', () => {
     const http = adapter({ fetcher: vi.fn<typeof fetch>(), recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
     await expect(http.recognizeWithBrowser!(COLLECTED)).rejects.toMatchObject({ kind: 'challenge' });
   });
-
-  it('answers a found parcel over HTTP without the browser', async () => {
-    const { scrape, fetcher, instance } = browser(page([{}]));
-    fetcher.mockResolvedValue(reply('collected'));
-    await expect(instance.track({ number: COLLECTED })).resolves.toMatchObject({ status: 'delivered' });
-    expect(scrape).not.toHaveBeenCalled();
-  });
 });
 
 const visit = (capture: Partial<DevToolsCapture> | null, documentStatus: number | null = 200): DevToolsVisit => ({ documentStatus,
@@ -303,10 +296,10 @@ const devtoolsTracker = (answer: DevToolsVisit, trawl: TrawlScrapeResponse | nul
 };
 
 describe('Speedy through a Chrome reached over DevTools', () => {
-  it('opens the tracker page there once the endpoint wants its Turnstile token, before TRAWL, and reads the page\'s own reply', async () => {
+  it('opens the tracker page there before TRAWL, and reads the page\'s own reply', async () => {
     const { devtools, scrape, fetcher, tracker } = devtoolsTracker(visit({}), page([{}]));
     await expect(tracker.fetch(COLLECTED)).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).not.toHaveBeenCalled();
     expect(devtools).toHaveBeenCalledTimes(1);
     expect(devtools.mock.calls[0]![0]).toMatchObject({ page: `https://myspeedy.speedy.bg/pub/tracking/${COLLECTED}?language=en`,
       request: speedyPageRequest(COLLECTED), signal: expect.any(AbortSignal) });

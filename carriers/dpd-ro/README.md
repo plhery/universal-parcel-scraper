@@ -13,7 +13,8 @@ covers.
    [MyDPD tracker](https://mydpd.dpd.ro/pub/tracking/) reads a shipment from. The DPD app reads
    the same path. It answers only a request carrying the token of the tracker's Cloudflare
    Turnstile check: without one it answers every waybill with an empty object, and it refuses a
-   token it did not issue with HTTP 406. Both are a challenge.
+   token it did not issue with HTTP 406. Both are a challenge. So the plain request is made only when
+   neither page below can be opened.
 2. `browser`: with `DPD_RO_DEVTOOLS_WS_ENDPOINT`, a Chrome reached over the DevTools protocol
    opens the tracker page for the waybill, in English, and keeps the page's reply for the whole
    waybill, as Speedy's `browser` step does: the check turns away the browsers Playwright drives
