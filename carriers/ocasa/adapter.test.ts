@@ -139,11 +139,24 @@ describe('OCASA tracking adapter', () => {
     expect(() => parseOcasa(named, UNKNOWN)).toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));
     expect(() => parseOcasa(notFound, 'ECO0000000001')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseOcasa({ ...notFound, cabecera: { nroSeguimiento: '' } }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // A package's number takes only a shipment's eleven digits, and only a package's number does.
+    for (const [named, asked] of [[RETURNED, DELIVERED], [EC.replace('QX', 'QY'), EC], ['000000004000000001', EC], [DELIVERED, 'ECO0000000001']]) {
+      expect(() => parseOcasa({ ...delivered, cabecera: { ...delivered.cabecera, nroSeguimiento: named } }, asked!), asked).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
     for (const reply of [null, [], {}, { cabecera: null }, { cabecera: delivered.cabecera }, { ...delivered, detalle: 'x' }, { ...delivered, detalle: [null] },
       { ...delivered, detalle: Array(301).fill(delivered.detalle[0]) }, withNewest({ fecha_hora: '31/02/2017 10:00:00' }),
       withNewest({ fecha_hora: '2017-11-23 07:10' }), withNewest({ descripcion: '', descripcion_Corta: '' })]) {
       expect(() => parseOcasa(reply, DELIVERED), JSON.stringify(reply)?.slice(0, 60)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
+  });
+
+  it('reads a package under the Mercado Libre shipment its reply names, and a package OCASA does not hold as missing', async () => {
+    const result = parseOcasa(delivered, EC);
+    expect(result).toEqual({ ...parseOcasa(delivered, DELIVERED), canonical_tracking_number: DELIVERED });
+    expect(parseOcasa(delivered, DELIVERED)).not.toHaveProperty('canonical_tracking_number');
+    await expect(harness().carrier.track({ number: EC })).resolves.toMatchObject({ current_stage: 'delivered', canonical_tracking_number: DELIVERED });
+    const missing = { ...notFound, cabecera: { ...notFound.cabecera, nroSeguimiento: EC } };
+    expect(() => parseOcasa(missing, EC)).toThrow(expect.objectContaining({ kind: 'not_found' }));
   });
 
   it('has the browser service open the page for the whole number and reads the lookup it captured', async () => {

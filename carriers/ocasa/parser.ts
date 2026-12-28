@@ -15,6 +15,9 @@ export const OCASA_MAX_BYTES = 512 * 1024;
 // Letters and digits with at least one digit, as the tracker's layouts are:
 // eleven or eighteen digits, or three letters and ten characters.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{10,20}$/;
+// A package of a Mercado Libre shipment, and the eleven digits of the shipment, which the tracker shows it under.
+const PACKAGE = /^EC[23][A-Z]{2,4}\d{6,8}$/;
+const SHIPMENT = /^\d{11}$/;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 
@@ -107,14 +110,17 @@ function rowsOf(data: JsonObject): Row[] {
  * The reply of `api/tracking/search` for one number: `cabecera`, with the
  * number, the sender, the recipient and the address, and `detalle`, the
  * events. A number OCASA does not hold comes back alone in an otherwise empty
- * reply. Of a swap, only the delivery is read: `detalleDevolucion` is the
- * collection of the old article, another shipment.
+ * reply. A package's reply names its Mercado Libre shipment instead, and is
+ * bound to the package by the request the browser service captured it from. Of a
+ * swap, only the delivery is read: `detalleDevolucion` is the collection of the
+ * old article, another shipment.
  */
 export function parseOcasa(data: unknown, raw: string): CarrierResult {
   const number = normalizeOcasaNumber(raw);
   if (!isRecord(data) || !isRecord(data.cabecera) || !('detalle' in data)) throw new SchemaError(PROVIDER, 'OCASA did not return a tracking reply');
   const header = data.cabecera;
-  if (normalizeTrackingNumber(clean(header.nroSeguimiento, 80)).toUpperCase() !== number) {
+  const named = normalizeTrackingNumber(clean(header.nroSeguimiento, 80)).toUpperCase();
+  if (named !== number && !(PACKAGE.test(number) && SHIPMENT.test(named))) {
     throw new IndeterminateError(PROVIDER, 'OCASA answered for another number');
   }
   const sender = clean(header.remitente, 200);
@@ -161,6 +167,7 @@ export function parseOcasa(data: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
+    ...(named !== number ? { canonical_tracking_number: named } : {}),
     expected_delivery: stage === 'out_for_delivery' ? slotOf(scanned!) : null,
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),

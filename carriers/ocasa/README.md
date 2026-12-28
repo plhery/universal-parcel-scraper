@@ -16,7 +16,9 @@ its tracker's own lookup.
 - A number the tracker does not hold comes back alone in an otherwise empty reply, which is the
   only missing shipment. A reply that names a sender, a recipient or an address without an event is
   a shipment without history. Rate limits and other HTTP errors keep their own failure kinds.
-- The reply must name the number asked.
+- The reply must name the number asked. For an `EC2` or `EC3` number it names the Mercado Libre
+  shipment behind it instead, eleven digits, which becomes `canonical_tracking_number`. The browser
+  service hands back only the reply to a request for the whole number asked, so the two belong together.
 
 ## Notes
 
