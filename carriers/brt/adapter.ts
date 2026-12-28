@@ -6,7 +6,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { ChronopostTracker } from '../chronopost/adapter.js';
 import { DPDTracker } from '../dpd/adapter.js';
-import { brtDatedShipment, brtParcelListPath, brtShipmentYear, groupShipment, normalizeBrtNumber, partnerShipment, readBrt, stagedDpdLeg, withEstimate, withOnwardLeg, withOriginLeg, type BrtOriginPartner } from './parser.js';
+import { BRT_NOT_PROCESSED, brtDatedShipment, brtParcelListPath, brtShipmentYear, groupShipment, normalizeBrtNumber, partnerShipment, readBrt, stagedDpdLeg, withEstimate, withOnwardLeg, withOriginLeg, type BrtOriginPartner } from './parser.js';
 import { readsBrtItalian } from './status.js';
 
 const BASE = 'https://vas.brt.it/vas/';
@@ -224,5 +224,7 @@ export const adapter: AdapterFactory = environment => {
   // BRT dates a collection or departure by the end of its round, and can enter it before then.
   return { id: 'brt', recordsSteps: true, plannedScans: true, steps: ['direct', 'partner', 'group', 'shipment', 'relabel'],
     track: (input, context) => tracking.fetch(input.number, context, readerLanguage(input, ['it']) ?? 'en'),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeBrtNumber(number))) };
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeBrtNumber(number)),
+      // A code BRT is still to process settles nothing: BRT is asked again soon, not a day later.
+      { inconclusive: (error) => error instanceof IndeterminateError && error.message === BRT_NOT_PROCESSED }) };
 };

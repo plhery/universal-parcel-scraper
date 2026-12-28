@@ -587,6 +587,8 @@ describe('BRT direct tracking', () => {
     await expect(new BrtTracker({ fetcher: vi.fn<typeof fetch>(async () => response(missing)), origins: { chronopost } }).fetch(NUMBER))
       .rejects.toMatchObject({ provider: 'BRT', reason: 'portal_not_found' });
     expect(chronopost).toHaveBeenCalledTimes(1);
+    // Recognition says no "unknown" for it, which Peek would leave alone for a day.
+    await expect(adapter(environment(vi.fn<typeof fetch>(async () => response(missing)))).recognize!(NUMBER)).rejects.toMatchObject({ reason: 'portal_not_found' });
     // Other identifiers, another code and a notice under another heading stay inconclusive.
     for (const [body, number] of [[missing, SHIPMENT], [missing, PARCEL_ID], [missing.replace('TIS0734', 'TIS0735'), NUMBER], [missing.replace('Errori riscontrati', 'Avviso'), NUMBER]] as const) {
       expect(() => parseBrt(body, number)).toThrow();

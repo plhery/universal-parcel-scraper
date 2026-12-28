@@ -94,6 +94,9 @@ const NOT_FOUND_OR_PROCESSING = [
 /** "Spedizione mancante o errata": BRT's error for a BRTcode whose shipment it has not processed yet, known by its code in either language. */
 const MISSING_SHIPMENT = /^TIS0734 \S/;
 
+/** The message of the failure MISSING_SHIPMENT gives. Recognition asks such a code again soon, as BRT may show it within hours. */
+export const BRT_NOT_PROCESSED = 'BRT has not processed the shipment yet';
+
 /** The error the portal reports under its "Errori riscontrati" heading, or '' when it reports none. */
 function portalError($: CheerioAPI): string {
   const scope = $('#box_tool_content');
@@ -110,8 +113,10 @@ function throwPortalError($: CheerioAPI, number: string): never {
   if (number.length === 14 && [`TIS0868 Parcel Label number ${number} not found`, `TIS0868 Parcel label number ${number} non trovato`].includes(error)) {
     throw new NotFoundError('BRT');
   }
-  if (NOT_FOUND_OR_PROCESSING.some((reply) => error === `TIS0564 ${reply}` || (isBrtParcelId(number) && error === reply))
-    || (number.length === 14 && MISSING_SHIPMENT.test(error))) {
+  if (number.length === 14 && MISSING_SHIPMENT.test(error)) {
+    throw new IndeterminateError('BRT', BRT_NOT_PROCESSED, { reason: 'portal_not_found' });
+  }
+  if (NOT_FOUND_OR_PROCESSING.some((reply) => error === `TIS0564 ${reply}` || (isBrtParcelId(number) && error === reply))) {
     throw new IndeterminateError('BRT', 'BRT has not found the shipment or not processed it yet', { reason: 'portal_not_found' });
   }
   throw new IndeterminateError('BRT', 'BRT did not return shipment history');
