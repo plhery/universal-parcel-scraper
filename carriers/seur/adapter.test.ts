@@ -294,7 +294,7 @@ describe('SEUR simplified anonymous tracking', () => {
     expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
   });
 
-  it('requires exact identity, nonempty single-piece history and the supported numeric shapes', () => {
+  it('requires exact identity, nonempty history and the supported numeric shapes', () => {
     for (const n of ['9900002', '990000000002', '99000000000002', '990000000000000000002', '9900000000000000000002']) expect(normalizeSeurNumber(n)).toBe(n);
     expect(normalizeSeurNumber('990 0002')).toBe(NUMBER);
     // A pickup's reference, which a provider can name SEUR for.
@@ -307,8 +307,13 @@ describe('SEUR simplified anonymous tracking', () => {
     for (const pieces of [undefined, null, 0, 1.5, '1', '2']) {
       expect(() => parseSeur({ ...fixture, num_bultos: pieces }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: undefined }));
     }
-    // Several pieces share one history, which is not read, but SEUR lists the number.
-    for (const pieces of [2, 5]) expect(() => parseSeur({ ...fixture, num_bultos: pieces }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+    // Several pieces have one history, the shipment's; the weight may be one piece's.
+    for (const pieces of [2, 5]) {
+      const { weight_kg, ...single } = parseSeur(fixture, NUMBER);
+      expect(weight_kg).toBeGreaterThan(0);
+      expect(parseSeur({ ...fixture, num_bultos: pieces }, NUMBER)).toEqual(single);
+      expect(parseSeur({ ...fixture, num_bultos: pieces, bultos: [{ peso: 1 }, { peso: 2 }] }, NUMBER)).toEqual(single);
+    }
     for (const pieces of [{}, [null], [{ peso: 1 }, { peso: 2 }]]) expect(() => parseSeur({ ...fixture, bultos: pieces }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     for (const pieces of [null, [], [{ peso: 1.2 }]]) expect(parseSeur({ ...fixture, bultos: pieces }, NUMBER).status).toBe('delivered');
     expect(() => parseSeur({ ...fixture, situaciones: [] }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
@@ -338,7 +343,7 @@ describe('SEUR simplified anonymous tracking', () => {
     expect(recognitionCandidates(order, { countryHint: 'ES' }).map(({ carrier }) => carrier)).toContain('seur');
   });
 
-  it('knows a pickup reference whose collection is booked for several pieces, without reading their history', async () => {
+  it('reads a pickup reference whose collection is booked for several pieces', async () => {
     // Synthetic: a pickup booked for two pieces that the sender did not have ready.
     const number = 'REC990000000001';
     const body = { ...copy(), identificador_busqueda: number, clave_envio: '99000000000002', num_bultos: 2, bultos: null,
@@ -346,9 +351,10 @@ describe('SEUR simplified anonymous tracking', () => {
         { fecha: '2026-11-30T12:58:44Z', cod_situacion: 'GI642', grupo_situacion: 'EN INCIDENCIA', descripcion_situacion: 'NO TIENEN MERCANCÍA.' },
         { fecha: '2026-11-27T14:19:33Z', cod_situacion: 'GO003', grupo_situacion: 'SOLICITUD REGISTRADA', descripcion_situacion: 'LA RECOGIDA HA SIDO REGISTRADA.' },
       ] };
-    expect(await adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body)))).recognize!(number)).toEqual({ known: true, lastActivityAt: null });
-    await expect(adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body)))).track({ number }))
-      .rejects.toMatchObject({ kind: 'indeterminate' });
+    expect(await adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body)))).recognize!(number)).toMatchObject({ known: true });
+    const result = await adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body)))).track({ number });
+    expect(result).toMatchObject({ current_stage: 'registered' });
+    expect(result.events?.map(event => event.stage)).toEqual(['registered', 'registered']);
   });
 
   it('is asked about fourteen digits from Spain and Portugal beside the others, and from elsewhere once they miss them', () => {

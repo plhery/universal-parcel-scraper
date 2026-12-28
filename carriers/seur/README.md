@@ -1,17 +1,16 @@
 # SEUR
 
-Tracks single-piece shipments through SEUR's public simplified lookup, by SEUR's
+Tracks shipments through SEUR's public simplified lookup, by SEUR's
 numbers, by a sender's twenty-two-digit reference or by twelve digits a provider
-names SEUR for. Other references and multi-piece shipments use universal providers.
+names SEUR for. Other references use universal providers.
 
 ## How it works
 
 One JSON request uses the same simplified lookup as the consumer portal's
 tracking links. It needs neither an anonymous session nor recipient details.
 The returned search identifier must exactly match and have nonempty history.
-A shipment of several pieces shares one history there, which need not be every piece's, so it
-is not read. The answer still names the number asked, so it carries `listed`: SEUR knows the
-number, and recognition confirms SEUR for it.
+A shipment of several pieces has one history there, worded for the shipment as a whole, and is
+read as SEUR's page shows it. Nothing says whether its weight is one piece's, so it is left out.
 
 ## Notes
 

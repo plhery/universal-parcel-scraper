@@ -113,13 +113,10 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
   if (!Array.isArray(value.situaciones)) throw new SchemaError('SEUR', 'SEUR tracking scans changed');
   if (!value.situaciones.length) throw new IndeterminateError('SEUR', 'SEUR returned empty shipment history');
   if (value.situaciones.length > 500) throw new SchemaError('SEUR', 'SEUR returned too many tracking scans');
-  // A shipment of several pieces shares one history, which need not be every piece's, so it is not
-  // read. The answer still names the number asked: SEUR lists it, and recognition knows it.
-  if (Number.isInteger(value.num_bultos) && Number(value.num_bultos) > 1) {
-    throw new IndeterminateError('SEUR', 'SEUR lists a shipment of several pieces', { reason: 'listed' });
-  }
-  if (value.num_bultos !== 1) throw new IndeterminateError('SEUR', 'SEUR single-piece shipment history is required');
-  if (value.bultos != null && (!Array.isArray(value.bultos) || value.bultos.length > 1
+  // A shipment of several pieces has one history, whose sentences are about the shipment ("EL ENVÍO …").
+  const pieces = value.num_bultos;
+  if (typeof pieces !== 'number' || !Number.isInteger(pieces) || pieces < 1) throw new IndeterminateError('SEUR', 'SEUR names no number of pieces');
+  if (value.bultos != null && (!Array.isArray(value.bultos) || value.bultos.length > pieces
     || value.bultos.some(piece => !isRecord(piece)))) {
     throw new IndeterminateError('SEUR', 'SEUR returned ambiguous parcel details');
   }
@@ -179,12 +176,13 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
   const sender = isRecord(value.remitente) ? words(value.remitente.nombre_contacto, 160) : '';
   // The delivery's comment says with whom or where it was left: "JOHN EXAMPLE, 2B".
   const note = mapped?.status === 'delivered' ? notes.get(current!) : undefined;
+  // Of several pieces, nothing says whether the weight is one's or all of theirs.
   const weight = value.peso;
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(mapped?.status === 'delivered' && current?.time ? { delivered_at: current.time } : {}),
-    ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
+    ...(pieces === 1 && typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}), ...(signer ? { signed_by: signer } : {}),
     ...(note ? { delivery_note: note } : {}),
