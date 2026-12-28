@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, QQGYL_SUPPLY_CHAIN_API, QQGYL_SUPPLY_CHAIN_CALLBACK, QqgylSupplyChainTracker, qqgylSupplyChainLookupUrl } from './adapter.js';
@@ -165,7 +166,18 @@ describe('QQGYL Supply Chain tracking lookup', () => {
     }
     expect(statusMap.stage(null, 'delivered to a neighbour')).toBeUndefined();
     expect(statusMap.gaps).toEqual([]);
-    expect(qqgylSupplyChainStage('Shipment not yet received or processed')).toMatchObject({ stage: 'registered' });
+    // The export line's rows and the delivering carrier's, each with its common text.
+    for (const [wording, stage, id] of [['Shipment not yet received or processed', 'registered', 'awaiting_delivery_company'],
+      ['Parcel departure in Example City Sorting Centre.', 'in_transit', 'departed_sorting_center'], ['Customs declaration completed', 'in_transit', 'export_customs_cleared'],
+      ['Parcel departed from the transit facility', 'in_transit', 'departed_facility'], ['Parcel is leaving the airport', 'in_transit', 'flight_departed'],
+      ['Parcel has arrived at the airport', 'in_transit', 'arrived_destination_airport'], ['Custom clearance completed', 'in_transit', 'import_customs_cleared'],
+      ['Arrived at the sorting center', 'in_transit', 'arrived_sorting_center'], ['Departed from the sorting center', 'in_transit', 'departed_sorting_center'],
+      ['Arrived at the local depot', 'in_transit', 'arrived_facility'], ['Departed from the local depot', 'in_transit', 'departed_facility'],
+      ['Preparing for delivery', 'in_transit', 'delivery_in_preparation'], ['Delivered at the delivery address.', 'delivered', 'delivered'],
+      ['Factory shipment operation', 'in_transit', 'processing_at_facility'], ['QQGYL The goods have been sent to the next station.', 'in_transit', 'to_next_facility']] as const) {
+      expect(qqgylSupplyChainStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+      expect(scanTemplate('qqgyl-supply-chain', { providerCode: null, description: wording, stage }), wording).toMatchObject({ id });
+    }
     expect(qqgylSupplyChainStage('Delivered, front door')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(qqgylSupplyChainStage('示例记录')).toBeNull();
   });

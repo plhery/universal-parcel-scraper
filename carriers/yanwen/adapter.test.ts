@@ -622,6 +622,15 @@ describe('Yanwen result projection', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
+  it("reads the post office's receipt of a UPS Mail Innovations parcel as in transit, as UPS's own map does", () => {
+    const wording = 'Shipment Received, Package Acceptance Pending';
+    expect(statusMap.stage(null, normalizeStatusWording(wording))).toBe('in_transit');
+    expect(history([
+      ['2026-03-04', '08:20:00 [GMT-05]', '', wording],
+      ['2026-03-02', '16:10:00 [GMT-05]', '', 'Departed UPS Facility'],
+    ], '运输途中')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: wording });
+  });
+
   it("reads a postal leg's posting as a handover, its arrival awaiting customs, and its delivery office", () => {
     for (const [wording, stage] of [['Item posted over the counter', 'in_transit'], ['International arrival - awaiting clearance', 'customs'],
       ['Dispatch out to domestic location', 'in_transit'], ['Item arrived at delivery office', 'in_transit']] as const) {

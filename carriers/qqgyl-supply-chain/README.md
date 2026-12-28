@@ -19,9 +19,9 @@ lookup.
 ## Notes
 
 - The tenant answers an unknown number with the platform's own reply, and a found entry has the layout
-  of the platform's other tenants. The status map holds QQGYL's warehouse rows and its export line's;
-  the shared wording rules stage the other scans they read, and the rest keep no stage. Scans carry
-  no codes.
+  of the platform's other tenants. The status map holds QQGYL's warehouse rows, its export line's and the
+  delivering carrier's; the shared wording rules stage the other scans they read, and the rest keep no stage.
+  Scans carry no codes.
 - The adapter reads only the entry whose waybill (`server_hawbcode`) is the whole number asked. The tracker
   may know other numbers than its waybills, so it asks any number of six to forty letters and digits with a digit.
 - Every scan keeps its wall clock: the tracker states China's offset on every scan, also on those

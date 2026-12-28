@@ -582,6 +582,15 @@
       "note": "UPS's own line between its facility scans, relayed without a place."
     },
     {
+      "wording": "Shipment Received, Package Acceptance Pending",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The post office has the shipment a UPS Mail Innovations parcel came in, days after Yanwen's hand-over to UPS, and has not scanned the parcel itself yet: UPS's own map reads it so.",
+      "template": "acceptance_pending"
+    },
+    {
       "wording": "Your package may be delayed. We are adjusting delivery plans as quickly as possible.",
       "language": "en",
       "stage": "in_transit",

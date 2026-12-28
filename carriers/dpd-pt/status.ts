@@ -38,9 +38,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // delivery stops, and the parcel has not reached the sender yet.
   ['008', 'exception'],
   ['424', 'exception'],
-  // An operational problem of DPD's own at a depot's intake (413), at the depot after a round the recipient missed
-  // (419) or at a hub (420), worded "ANOMALIA OPERACIONAL":
+  // An operational problem of DPD's own at the depot days after its intake (411), at the intake (413), at the depot after
+  // a round the recipient missed (419) or at a hub (420), worded "ANOMALIA OPERACIONAL":
   // the parcel stops there until DPD resolves it, and later scans show it moving on. On the round it is 510.
+  ['411', 'exception'],
   ['413', 'exception'],
   ['419', 'exception'],
   ['420', 'exception'],
@@ -72,7 +73,7 @@ export const DPD_PT_EXPECTED_DAY = '700';
 /** The rows that leave the expected day standing: DPD's other messages, and the depots' and hubs' scans before the round. */
 export const DPD_PT_BEFORE_ROUND: ReadonlySet<string> = new Set(['706', '709', 'INB', 'HUB', 'PEC']);
 /** The scans made at a depot or a hub, the round's own included, which the courier starts by loading the van there. */
-export const DPD_PT_AT_DEPOT: ReadonlySet<string> = new Set(['INB', 'HUB', 'PEC', 'OFD', '402', '403', '410', '413', '419', '420']);
+export const DPD_PT_AT_DEPOT: ReadonlySet<string> = new Set(['INB', 'HUB', 'PEC', 'OFD', '402', '403', '410', '411', '413', '419', '420']);
 /** The notice that DPD set an expected delivery day, dated then and naming no day: the history leaves it out. */
 export const DPD_PT_FORECAST = '714';
 
