@@ -9,6 +9,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, Tran
 import { roundCourierFields, sinceLastMove } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
+import { standingReturn } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, firstOccurrence, isoTime } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -298,6 +299,22 @@ function collectedByPartner(events: CarrierEvent[]): CarrierEvent[] {
     ? { ...event, stage: 'in_transit', stage_source: 'carrier_map' } : event));
 }
 
+// The scans of the courier that carries a parcel back to 4PX's client: its pickup and its delivery come under the codes
+// of the return, its centres and its round under `FPX_O_REA`, some relayed rows without a code.
+const HANDED_BACK = 'FPX_C_BTC';
+const COURIER_BACK = /^(?:FPX_(?:R_[A-Z]+|O_REA|C_BTC))?$/;
+
+/**
+ * Reads the courier's scans after 4PX handed the parcel back to its client, the sender, as that return, in place, of a
+ * list newest first: its delivery is the sender's, and the parcel never goes to its recipient. Another code of 4PX's
+ * sends the parcel out again. Returns whether the return stands.
+ */
+function readCourierBack(scans: CarrierEvent[]): boolean {
+  const back = standingReturn(scans, (scan) => scan.provider_code === HANDED_BACK, (scan) => !COURIER_BACK.test(scan.provider_code ?? ''));
+  for (const scan of scans.slice(0, Math.max(back, 0))) Object.assign(scan, { stage: 'returned', stage_source: 'carrier_map' });
+  return back >= 0;
+}
+
 // The steps after which an earlier delivery's signer is no longer the parcel's.
 const WENT_ON: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'failed_attempt']);
 
@@ -382,12 +399,14 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   }
   const scans = collectedByPartner(onOwnWinterClock(events.length ? events : desk, country));
   readImileStationReturns(scans);
+  const handedBack = readCourierBack(scans);
   const latest = scans[0];
   if (!latest) throw new IndeterminateError('4PX', '4PX returned no parcel scans');
   // A pickup by the next partner, or iMile's parcel back at its station with no attempt before.
   const classified = latest.stage === 'in_transit' && (latest.provider_code === PICKED_UP || latest.provider_code === 'FPX_O_RR')
     ? { status: 'in_transit' as const, stage: 'in_transit' as const, source: 'carrier_map' }
     : DELIVERED.has(latest.provider_code ?? '') && latest.stage === AT_POINT.stage ? AT_POINT
+    : handedBack ? fourPxStatus(HANDED_BACK)
     : fourPxStatus(latest.provider_code ?? '', latest.description);
   // A note, or a partner's record of the data written late, leaves the parcel where the scan before it put it.
   const stands = scans.find((scan) => scan.stage && scan.stage !== 'registered' && scan.stage !== 'pending')?.stage;
@@ -400,13 +419,14 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(classified?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
-    ...(partner ? { delivery_carrier: partner } : {}),
+    // The number of the courier that carries a parcel back to the sender is no delivery's: its history would end delivered.
+    ...(partner && !handedBack ? { delivery_carrier: partner } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(point ? { pickup_point: point } : {}),
     // The courier a partner in China names on the round; the round of a parcel that went back is its sender's.
     ...(scans.some(({ stage }) => stage === 'returned') ? {} : roundCourierFields(scans)),
     ...(own !== number && /^4PX\d{13}CN$/.test(own) ? { canonical_tracking_number: own } : {}),
-    ...(deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? { delivery_tracking_number: deliveryNumber } : {}),
+    ...(!handedBack && deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? { delivery_tracking_number: deliveryNumber } : {}),
     events: scans.slice(0, 100),
   };
 }

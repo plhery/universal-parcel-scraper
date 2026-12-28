@@ -209,6 +209,15 @@
       "template": "shipped"
     },
     {
+      "wording": "The item has been shipped",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The same row in a universal provider's English, without its category, a day after the acceptance abroad.",
+      "template": "shipped"
+    },
+    {
       "code": "33",
       "wording": "הפריט חזר מבדיקת היבוא",
       "stage": "in_transit",

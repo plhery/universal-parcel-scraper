@@ -1313,6 +1313,15 @@
       "note": "Evri's."
     },
     {
+      "wording": "Outbound receipt at Sub Depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Evri's depot that delivers taking the parcel in, in the second of Evri's own \"Your parcel is at the delivery depot\": before the round.",
+      "template": "arrived_delivery_depot"
+    },
+    {
       "wording": "Parcel processed at the depot",
       "language": "en",
       "stage": "in_transit",

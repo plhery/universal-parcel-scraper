@@ -126,6 +126,8 @@
     {"wording": "The shipment has arrived at the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from DHL in Germany: one of its parcel centres."},
     {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "GOFO's station that delivers the parcel in the United States, minutes before its driver goes out.", "template": "arrived_delivery_depot"},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "GOFO's driver out with the parcel, minutes after its delivery station took it in."},
+    {"wording": "Parcel received by <hub>.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "YWE's hub taking the parcel in for the last mile in the United States, named by its airport's code and a number (\"ORD01\"). YWE's other wordings read as YWE's own map reads them."},
+    {"wording": "Parcel departed from Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "YWE's hub sending the parcel on.", "template": "departed_facility"},
     {"wording": "Your item arrived at … warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"wording": "Your item has left the … warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"}
   ]

@@ -113,6 +113,8 @@ capture failure.
   office's wall clock at Central European time's offset, and the reply has the instant in UTC. A scan
   with the union's name of the event and an office's code is read the same way under any service. The
   code's country is on the item's route, or the office is a transit one: a town in capitals can look like a code.
+  The record of the posting can name the post office by its postcode alone: under a service other than the issuing post,
+  it is on that country's clock, if it keeps one.
   Brazil keeps several clocks, so an office of exchange in São Paulo, Rio de Janeiro or Curitiba is
   placed on Brasília's, and a post office there borrows it.
   Read on a carrier's zone they borrowed, Royal Mail's London time, the copies came hours early
@@ -187,6 +189,9 @@ capture failure.
   keeps its wall time rather than a routing zone outside the US and the territories USPS
   delivers in, such as Puerto Rico and Guam. A mailer's label
   ("Shipping Label Created") is on its facility's clock too, as USPS's adapter reads it.
+- Japan Post keeps the clock of the office that made the scan in any history, abroad too, as
+  [its own tracker](../../carriers/japan-post/README.md) does: a scan is placed by the prefecture or the
+  country its location ends with. Read as UTC, a scan in Tokyo came nine hours after Japan Post's own.
 - Known clocks that are not established: DHL Express keeps each facility's clock, but
   names its newest US and Canadian scans without their state ("MARSHALL-USA"); Australia
   Post, Canada Post and Correios do Brasil keep the scan's clock in countries with

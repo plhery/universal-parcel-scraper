@@ -246,6 +246,41 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(read().find(({ description }) => description === 'Shipping Order Created.')).toMatchObject({ time: '2026-05-20T06:35:40+08:00' });
   });
 
+  it('reads YWE’s scans on the clock of the hub that took the parcel in, and names YWE as the carrier that delivers', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    const template = record.trackDetails[0];
+    // A public sample of YWE's (carriers/ywe/numbers.json): its rule asks for the check digit.
+    const YWE = 'YWE00001563351639';
+    record.business_channeltransfercode = YWE;
+    const read = (...rows: [string, string, string?][]) => {
+      record.trackDetails = [...rows, ['2026-05-20 18:38:23', '货物已到达仓库'] as const].map(([date, content, written = '2026-05-28 11:52:58'], index) => ({
+        ...template, track_id: String(index + 1), track_date: date, track_createdate: written, track_location: '', track_kind: '', track_content: content }));
+      Object.assign(record, { trackContent: record.trackDetails[0].track_content, trackDate: record.trackDetails[0].track_date, trackLocation: '' });
+      return parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
+    };
+    const received: [string, string] = ['2026-05-22 13:05:40', 'Parcel received by ORD01.'];
+    const departed: [string, string] = ['2026-05-22 15:50:20', 'Parcel departed from Facility.'];
+    const result = read(departed, received);
+    expect(result).toMatchObject({ delivery_carrier: 'ywe', delivery_tracking_number: YWE, current_stage: 'in_transit' });
+    expect(result.events!.slice(0, 2)).toMatchObject([
+      { time: '2026-05-22T15:50:20-05:00', time_zone: 'America/Chicago', stage: 'in_transit', stage_source: 'carrier_map' },
+      { time: '2026-05-22T13:05:40-05:00', time_zone: 'America/Chicago', stage: 'in_transit', stage_source: 'carrier_map' }]);
+    // A facility without a name, as the station that delivers, a hub whose code is no airport's and a scan before any receipt
+    // leave the digits alone.
+    const [station] = read(['2026-05-22 19:30:05', 'Parcel received by local  Facility.'], departed, received).events!;
+    expect(station).toMatchObject({ local_time: '2026-05-22T19:30:05', stage: 'in_transit' });
+    expect(read(['2026-05-22 13:05:40', 'Parcel received by NJC01.']).events![0]).toMatchObject({ local_time: '2026-05-22T13:05:40' });
+    expect(read(departed).events![0]).toMatchObject({ local_time: '2026-05-22T15:50:20' });
+    // Written too soon after its digits for a US clock, one of them puts them all on the platform's.
+    expect(read([departed[0], departed[1], '2026-05-22 17:00:00'], received).events!.slice(0, 2).map(({ time }) => time))
+      .toEqual(['2026-05-22T15:50:20+08:00', '2026-05-22T13:05:40+08:00']);
+    // YWE's pickup of a parcel its line's warehouse already had is a hand-over; under another number the rows stay on the platform's.
+    expect(read(['2026-05-22 10:00:00', 'Parcel picked up by YWE.']).events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    record.business_channeltransfercode = '';
+    expect(read(received).events![0]).toMatchObject({ time: '2026-05-22T13:05:40+08:00' });
+  });
+
   it('reads the flight’s landing in Europe on the clock of the country it names, and its booked day as the agent writes it', () => {
     const payload = JSON.parse(own('gb-line.json'));
     const record = payload[0].data[0];

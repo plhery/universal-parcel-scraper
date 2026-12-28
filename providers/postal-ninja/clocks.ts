@@ -9,6 +9,7 @@
  * a guess, or keep their wall time.
  */
 import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_ZONE, CAINIAO_HUB_EUROPE, cainiaoInChina } from '../../carriers/aliexpress/clock.js';
+import { japanPostRegionZone } from '../../carriers/japan-post/clock.js';
 import { royalMailLabelsPartners, royalMailPartnerWall } from '../../carriers/royal-mail/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlCustomsZone, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
@@ -104,9 +105,30 @@ const TRANSIT_OFFICE = /\btransit office\b/i;
 const BRASILIA_OFFICE = /^BR(?:SAO|RIO|CWB)[A-Z0-9]$/;
 const BRASILIA = 'America/Sao_Paulo';
 
-/** The countries of an item's journey: the one that numbered it and the destination. */
-export function itemRoute(number: string, destination: string | null): ReadonlySet<string> {
-  return new Set([...(isValidS10TrackingNumber(number) ? [number.slice(-2)] : []), ...(destination ? [destination] : [])]);
+/** An item's journey: the country that numbered it, for a postal item, and that one with the destination. */
+export interface ItemRoute { issuer: string | null; countries: ReadonlySet<string> }
+export function itemRoute(number: string, destination: string | null): ItemRoute {
+  const issuer = isValidS10TrackingNumber(number) ? number.slice(-2) : null;
+  return { issuer, countries: new Set([...(issuer ? [issuer] : []), ...(destination ? [destination] : [])]) };
+}
+
+/** The countries of the catalog carrier a service names. */
+function serviceCountries(service: string): readonly string[] {
+  const id = carrierIdFromName(service);
+  return id && Object.hasOwn(CARRIER_DEFINITIONS, id) ? CARRIER_DEFINITIONS[id as keyof typeof CARRIER_DEFINITIONS].countries ?? [] : [];
+}
+
+/** A post office the postal union's record of a posting names by its postcode alone ("1008799"). */
+const POSTING_OFFICE = /^\d{5,9}$/;
+const POSTING = /^posting\/collection[.!]?$/i;
+/**
+ * The clock of the post office that took an item in, when the scan copies the union's record of the posting under another
+ * service's name than the issuing post's: on an item from Japan, "Parcelforce" gave it an hour before Japan Post's own scan,
+ * as the records at Japan's offices of exchange beside it. Null for any other scan, and in a country with several clocks.
+ */
+function postingOfficeZone(service: string, location: string, description: string, { issuer }: ItemRoute): string | null {
+  return issuer && POSTING_OFFICE.test(location.trim()) && POSTING.test(description.trim()) && !serviceCountries(service).includes(issuer)
+    ? countryTimeZone(issuer) : null;
 }
 
 /**
@@ -114,9 +136,10 @@ export function itemRoute(number: string, destination: string | null): ReadonlyS
  * own scans the union's names of the events at a town in capitals ("TOKYO", "NAGANO"), so a code counts when its country is on
  * the item's route, or anywhere for a transit office.
  */
-function unionRecord(location: string, description: string, route: ReadonlySet<string>): boolean {
+function unionRecord(service: string, location: string, description: string, route: ItemRoute): boolean {
+  if (postingOfficeZone(service, location, description, route)) return true;
   const country = UNION_OFFICE.exec(location.trim())?.[1];
-  return country !== undefined && UNION_EVENT.test(description.trim()) && (route.has(country) || TRANSIT_OFFICE.test(description));
+  return country !== undefined && UNION_EVENT.test(description.trim()) && (route.countries.has(country) || TRANSIT_OFFICE.test(description));
 }
 
 /**
@@ -171,10 +194,10 @@ export function royalMailPartnerScanWall(service: string, dt: string, leftFor: s
   return royalMailPartnerWall(leftFor, firstOccurrence(DateTime.fromISO(dt, { zone: ROYAL_MAIL_SHOWN })));
 }
 
-/** The zone of the office that a scan of DHL Germany's copies, or a copy of the postal union's record, names by UPU code. */
-function berlinCopyZone(service: string, location: string, description: string, route: ReadonlySet<string>): string | null {
-  if (service !== BERLIN_UTC_COPIES && !unionRecord(location, description, route)) return null;
-  return postalOfficeZone(location) ?? (BRASILIA_OFFICE.test(location) ? BRASILIA : null);
+/** The zone of the office that a scan of DHL Germany's copies, or a copy of the postal union's record, names by UPU code or postcode. */
+function berlinCopyZone(service: string, location: string, description: string, route: ItemRoute): string | null {
+  if (service !== BERLIN_UTC_COPIES && !unionRecord(service, location, description, route)) return null;
+  return postingOfficeZone(service, location, description, route) ?? postalOfficeZone(location) ?? (BRASILIA_OFFICE.test(location) ? BRASILIA : null);
 }
 
 /** Whether a scan of Spring GDS's feed through Postal Ninja is one the feed dates in UTC. */
@@ -197,8 +220,8 @@ const feedCopy = (service: string, carrier: string | null) => service === SPRING
  * otherwise. A scan of Spring GDS's feed that the feed dates in UTC is its UTC
  * instant instead.
  */
-export function wallClock(service: string, dt: string, location: string, description: string, carrier: string | null, route: ReadonlySet<string>): string {
-  const union = unionRecord(location, description, route);
+export function wallClock(service: string, dt: string, location: string, description: string, carrier: string | null, route: ItemRoute): string {
+  const union = unionRecord(service, location, description, route);
   const digits = union ? dt.replace(UTC_SUFFIX, '') : dt;
   if ((union || service === BERLIN_UTC_COPIES) && TO_THE_MINUTE.test(digits)) {
     const written = DateTime.fromISO(digits, { zone: 'UTC' });
@@ -319,8 +342,7 @@ const US_TERRITORY_ZONES: ReadonlySet<string> = new Set(['PR', 'VI', 'GU', 'AS',
  */
 export function borrowsRoutingZone(service: string, zone: string, destination: string | null = null): boolean {
   if (isUsps(service)) return keepsZone('US', zone) || US_TERRITORY_ZONES.has(zone);
-  const id = carrierIdFromName(service);
-  const countries = id && Object.hasOwn(CARRIER_DEFINITIONS, id) ? CARRIER_DEFINITIONS[id as keyof typeof CARRIER_DEFINITIONS].countries ?? [] : [];
+  const countries = serviceCountries(service);
   return !(destination && countries.length === 1 && countries[0] === destination && !keepsZone(destination, zone));
 }
 
@@ -335,6 +357,18 @@ function russianPostOriginZone(service: string, description: string, number: str
   if (!match || carrierIdFromName(service) !== 'russian-post' || !isValidS10TrackingNumber(number)) return null;
   const issuer = number.slice(-2).toUpperCase();
   return issuer !== 'RU' && (match[1] === undefined || countryCode(match[1]) === issuer) ? countryTimeZone(issuer) : null;
+}
+
+/**
+ * Japan Post's scans keep the wall clock of the office that made them, in any history, as its own tracker does, which gives
+ * overseas scans in local time: at Tokyo's office of exchange 11:35 is 02:35 UTC, and at Tel Aviv's 06:50 is Israel's. The
+ * location ends with the prefecture, then the postcode, or with the country; `carriers/japan-post/clock.ts` reads it.
+ * Undefined when it names neither, null when the country keeps several clocks.
+ */
+const JAPAN_POSTCODE = /,\s*\d{3}-\d{4}$/;
+function japanPostZone(location: string): string | null | undefined {
+  const parts = location.replace(JAPAN_POSTCODE, '').split(',').map((part) => part.trim());
+  return japanPostRegionZone(parts.at(-1)!, parts[0]);
 }
 
 /** A scan dated without a time is written as midnight (FedEx's pickup, Geodis's departure). */
@@ -496,7 +530,7 @@ export function destinationLeg(scan: Pick<Scan, 'service' | 'description' | 'sta
  * office's for DHL Germany's copies and the postal union's records that name one, a UTC
  * post's or the origin's that an S10 suffix names for its copies, its fixed
  * or network clock in any history (Beijing's for DHLink's beside GOFO's), China's for Cainiao's steps in China, the
- * facility's for USPS's scans that name its state, Eastern time for UPS's scans among them, the destination's for Cainiao's steps there when it keeps one clock, else
+ * office's for Japan Post's, the facility's for USPS's scans that name its state, Eastern time for UPS's scans among them, the destination's for Cainiao's steps there when it keeps one clock, else
  * in a history it reports alone its location's clock, or a local clock's
  * country: the destination's, else the service's (`courierZone`) or the
  * carrier's. A destination on another clock than the service's may be a
@@ -527,6 +561,8 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
     ?? at(journey.destination ? NETWORK_CLOCKS.get(service)?.get(journey.destination) : undefined, 'destination');
   if (fixed) return fixed;
   if (MIDNIGHT.test(wall) || (TWELVE_HOUR_CLOCKS.has(service) && wall.slice(11, 13) === '12' && !delivered)) return false;
+  const japan = carrierIdFromName(service) === 'japan-post' ? japanPostZone(location) : undefined;
+  if (japan !== undefined) return at(japan, 'place') ?? false;
   if (service === CAINIAO && originLeg(scan, journey.destination)) return at(CAINIAO_CHINA_ZONE, 'carrier');
   if (anjunLastMile(scan)) return at(ANJUN_BRAZIL_ZONE, 'destination');
   if (service === CAINIAO && journey.destination && CAINIAO_HUB_EUROPE.has(journey.destination) && CAINIAO_LINEHAUL.test(description.trim())) {

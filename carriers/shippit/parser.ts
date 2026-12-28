@@ -44,6 +44,17 @@ const COURIERS: Readonly<Record<string, string>> = {
 /** The scans a page's estimate still stands under, as the page shows it. */
 const ESTIMATED: ReadonlySet<string> = new Set(['in_transit', 'with_customs', 'customs_on_hold', 'customs_awaiting_payment']);
 
+/**
+ * A courier's words without what they repeat: AMS eGroup joins its status, the scan's name and the place the report already
+ * gives, "In Transit - In Transit - Example Town".
+ */
+function withoutRepeats(words: string, place: string): string {
+  const parts = words.split(' - ');
+  const same = (one: string | undefined, other: string) => one?.trim().toLowerCase() === other.trim().toLowerCase();
+  if (parts.length > 1 && place && same(parts.at(-1), place)) parts.pop();
+  return parts.filter((part, index) => !index || !same(parts[index - 1], part)).join(' - ');
+}
+
 type Row = Record<string, unknown>;
 
 /** An optional text field; anything but a string is a changed reply. */
@@ -67,12 +78,13 @@ function reportOf(row: unknown, isReturn: boolean): Report {
   if (!clock) throw new SchemaError(PROVIDER, 'Shippit returned an invalid report time');
   // "4493:Sample Newsagency": the shop's number before its name.
   const point = text(row, 'collectionPointName', 120).replace(/^\d+:\s*/, '');
-  const written = text(row, 'description', 300).replace(/^Status:\s*/i, '');
+  const place = text(row, 'location', 120);
+  const written = withoutRepeats(text(row, 'description', 300).replace(/^Status:\s*/i, ''), place);
   const said = written === point || BARE_CODE.test(written) || MEASURED.test(written) ? '' : written;
   const label = shippitLabel(code, isReturn);
   const description = said || label || clean(code.replaceAll('_', ' '), 80);
   const staged = SENT_BACK.test(said) ? { stage: 'exception', source: 'carrier_map' } : shippitStage(code, said);
-  const location = text(row, 'location', 120) || point;
+  const location = place || point;
   return { code, point, timestamp: clock.timestamp, event: {
     time: clock.iso.replace(/\.\d+(?=[+-]|Z$)/, ''), description, provider_code: code,
     ...(location ? { location } : {}),

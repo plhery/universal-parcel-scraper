@@ -25,6 +25,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_O_RTOC', { status: 'exception', stage: 'returned' }],
   // 4PX handing the parcel back to its client, the sender, at the origin after the pickup: it does not go abroad.
   ['FPX_C_BTC', { status: 'exception', stage: 'returned' }],
+  // The courier that then carries it to the client, under the codes of the return: its pickup, and its delivery to the sender.
+  ['FPX_R_LP', { status: 'exception', stage: 'exception' }],
+  ['FPX_R_RPD', { status: 'exception', stage: 'returned' }],
   ['FPX_L_RPIF', { status: 'pending', stage: 'registered' }],
   // 4PX's operation point packing an order from its warehouse for the carrier that collects it next, minutes before
   // that carrier's pickup: the parcel is not on its way yet, as the shared rule reads a provider's copy.
@@ -95,6 +98,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_C_WD', { status: 'exception', stage: 'exception' }],
   // The airline refused the parcel for its category, such as a liquid: it goes back to the origin facility to be sent again.
   ['FPX_C_CRLD', { status: 'exception', stage: 'exception' }],
+  // The same refusal for a magnetic item.
+  ['FPX_C_CRM', { status: 'exception', stage: 'exception' }],
   // A powder found in the parcel at the origin warehouse: held there, as a restricted category.
   ['FPX_C_CRPW', { status: 'exception', stage: 'exception' }],
 ]);

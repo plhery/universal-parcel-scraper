@@ -835,6 +835,7 @@
       "template": "flight_booked"
     },
     {"wording": "Booked on a flight", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The adapter's English for JRT's rows of a booked flight. A forecast, not a movement.", "template": "flight_booked"},
+    {"wording": "Flight delayed due to mechanical issue. Repair is underway as the fault cannot be fixed. We will inform you timely of any updates. Sorry for the inconvenience.", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "The flight's delay for a repair, between the hand-over at the airport and the export release: a notice, not a movement, so the parcel keeps the stage of the scan before it.", "template": "flight_delayed"},
     {
       "wording": "航班延误，预计…号飞出 Flight delayed, estimated departure on …",
       "language": "zh",

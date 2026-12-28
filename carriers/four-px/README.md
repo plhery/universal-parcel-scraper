@@ -93,7 +93,9 @@ to service provider"), it is the partner collecting the parcel there, so it read
 A provider can relay that collection as "Pickup completed" or "Shipment picked"; rules scoped to 4PX
 read both as transit, since elsewhere the same words can be the recipient's pickup.
 4PX's "Return to customers." (`FPX_C_BTC`) hands the parcel back to the sender at the
-origin, a return. Notices that move nothing, such as NZ Post's customs data processed
+origin, a return. The courier in China that carries it there then adds its scans, its delivery included
+(`FPX_R_…`, `FPX_O_REA`): they stay the return until 4PX sends the parcel out again, and the courier's number is
+left out, since its own history would end delivered. Notices that move nothing, such as NZ Post's customs data processed
 (`FPX_I_DRR`), get no stage, so the scan
 before keeps its stage. Other unknown codes stay unstaged. A partner's qualifier left after an
 underscore at the end of a wording, as DPD's (`…_nabn`), is dropped. A

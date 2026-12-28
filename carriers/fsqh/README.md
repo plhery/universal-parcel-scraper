@@ -42,6 +42,11 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
 - A US partner's order ("Shipping Order Created.") is on the clock of the town it names in brackets, and
   so is its copy without the town: the line's own row of it, "Shipment information received", gives the
   same instant to the second on Beijing's clock.
+- YWE's scans, copied without a place on a parcel it delivers in the United States, have the digits of its hub's
+  clock, as YWE's own tracker gives them. The hub names its airport by code ("Parcel received by ORD01."), and
+  the scans after it are on the same clock until another facility takes the parcel in; a facility without a name, as the
+  station that delivers is, leaves them their digits alone. They read as
+  [YWE's own map](../ywe/README.md) reads them.
 - La Poste's scans, copied in French without a place, come on La Poste's own clock and are dated in
   Paris. Its label, that the parcel will be handed to it, stays on Beijing's clock.
 - The line from the US warehouse copies its last mile's rows, USPS's or GOFO's, on Beijing's clock
@@ -56,7 +61,7 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   explanation after an arrow: the explanation, the ZIP code and the country are cut, and the scan
   counts once.
 - A record holds the delivery carrier's number in its transfer field without naming a channel:
-  GOFO's or USPS's on the line to the United States and on the one from the US warehouse,
+  GOFO's, USPS's or YWE's on the line to the United States, GOFO's or USPS's on the one from the US warehouse,
   Royal Mail's on the line to Britain, La Poste's or DHL's on the lines into Europe. Each is named
   only when its own rule claims the number whole.
 - The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)"),

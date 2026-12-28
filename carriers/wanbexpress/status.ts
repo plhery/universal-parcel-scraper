@@ -167,6 +167,9 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // The UK partner's depot receipt, sent under SupplierAndLastMileReceive and relayed again without a code at the
   // minute of Royal Mail's own mail-centre scan: the journey goes on.
   ['shipment received in depot', 'in_transit'],
+  // The delivering partner's smaller depot taking the parcel in, in the second of Evri's own scan at its depot: "outbound" is
+  // the leg to the recipient, not a departure.
+  ['outbound receipt at sub depot', 'in_transit'],
   // The German partner's hub processing and receipt, relayed without a code beside Hermes's own sort, before the
   // depot's departure (LastMileWarehouseDeparture): the journey goes on.
   ['processed at hub', 'in_transit'],

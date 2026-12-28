@@ -136,6 +136,12 @@ describe('Shippit HTTP adapter', () => {
     expect(said('in_transit', 'Reweigh:36.5x29.9x13.2 = 0.014m3').description).toBe('On its way');
     expect(said('in_transit', null).description).toBe('On its way');
     expect(said('in_transit', 'Picked up from Sender')).toMatchObject({ description: 'Picked up from Sender', stage: 'accepted' });
+    // AMS eGroup says its status twice and the place the report names already; another town than the report's stays.
+    expect(said('in_transit', 'In Transit - In Transit - Example Town', { location: 'Example Town' }))
+      .toMatchObject({ description: 'In Transit', location: 'Example Town', stage: 'in_transit' });
+    expect(said('in_transit', 'Received at Destination Warehouse - Arrival Scan - Example City', { location: 'Example City' }).description)
+      .toBe('Received at Destination Warehouse - Arrival Scan');
+    expect(said('in_transit', 'In Transit - Example City', { location: 'Example Town' }).description).toBe('In Transit - Example City');
     expect(said('awaiting_collection', 'Status:Accepted by Newsagent; 4493:POPShop', { collectionPointName: '4493:Sample Newsagency', location: null }))
       .toMatchObject({ description: 'Accepted by Newsagent; 4493:POPShop', location: 'Sample Newsagency' });
     expect(said('insufficient_address', null)).toMatchObject({ description: 'Unable to deliver', stage: 'exception', address_problem: true });

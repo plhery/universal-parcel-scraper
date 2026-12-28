@@ -81,7 +81,11 @@ export function israelPostStage(code: string, status = ''): Stage | undefined {
   return Object.hasOwn(CATEGORIES, code) ? CATEGORIES[code] : undefined;
 }
 
+/** Rows a universal provider relays in its own English, without the category: "The item has been shipped" is "הפריט נשלח" (2). */
+const RELAYED: Readonly<Record<string, Stage>> = { 'the item has been shipped': 'in_transit' };
+
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => code ? israelPostStage(code, wording) : undefined,
+  wholeWording: true,
+  stage: (code, wording) => code ? israelPostStage(code, wording) : Object.hasOwn(RELAYED, wording) ? RELAYED[wording] : undefined,
   gaps: [],
 };

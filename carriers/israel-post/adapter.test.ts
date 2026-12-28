@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, IsraelPostTracker, ISRAEL_POST_ENDPOINT } from './adapter.js';
 import { parseIsraelPost } from './parser.js';
@@ -76,7 +77,7 @@ describe('Israel Post guest tracking', () => {
     expect(result.status).toBe('unknown');
     expect(result.current_stage).toBeUndefined();
     expect(result.events![0]!.stage).toBeUndefined();
-    for (const entry of statuses.entries) expect(statusMap.stage(entry.code, entry.wording)).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(entry.code ?? null, entry.code ? entry.wording : normalizeStatusWording(entry.wording))).toBe(entry.stage);
   });
 
   it('reads the information received about a parcel to be sent as registered', () => {

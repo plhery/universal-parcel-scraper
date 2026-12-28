@@ -349,6 +349,35 @@ describe('Postal Ninja result parsing', () => {
     }
   });
 
+  it('puts Japan Post\'s scans on the clock of the office that made them, and the union\'s copy of the posting on Japan\'s', () => {
+    const item = 'RR123456785JP';
+    const scans = [
+      { ds: 'Parcelforce', dt: '2026-11-03T15:10:00', dsc: 'Posting/Collection', loc: '1008799' },
+      { ds: 'Japan Post', dt: '2026-11-03T16:10:00', dsc: 'Posting/Collection', loc: 'EXAMPLE, SAITAMA, 100-8799' },
+      { ds: 'Israel Post', dt: '2026-11-04T00:00:00', dsc: 'The item has been shipped', loc: 'TOKYO INT BAG' },
+      { ds: 'Parcelforce', dt: '2026-11-04T10:35:00', dsc: 'Arrival at outward office of exchange', loc: 'JPTYOA' },
+      { ds: 'Japan Post', dt: '2026-11-04T11:35:00', dsc: 'Arrival at outward office of exchange', loc: 'TOKYO INT, TOKYO, 100-8799' },
+      { ds: 'Japan Post', dt: '2026-11-15T06:50:00', dsc: 'Arrival at inward office of exchange', loc: 'TEL AVIV YAFO, ISRAEL' },
+    ];
+    // 16:10 and 11:35 in Japan, 06:50 in Israel, whatever zone routing passes; the union's copies are the same scans.
+    for (const zone of ['UTC', 'Asia/Tokyo', null]) {
+      const parsed = parsePostalNinjaResponse(postal(item, 'IL', scans), item, zone, 'japan-post');
+      expect(parsed.events!.map(({ time, local_time }) => time ?? local_time)).toEqual(['2026-11-15T04:50:00.000Z', '2026-11-04T02:35:00.000Z',
+        '2026-11-04', '2026-11-03T07:10:00.000Z']);
+      expect(parsed.events!.find(({ description }) => description === 'The item has been shipped')).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    }
+    const one = (scan: Record<string, string>, number = item) => {
+      const [event] = parsePostalNinjaResponse(postal(number, 'IL', [scan]), number, null, 'japan-post').events!;
+      return event!.time ?? event!.local_time;
+    };
+    // The issuing post's own scan at a postcode is no copy, nor is another event there or a posting in a country with several clocks.
+    expect(one({ ...scans[0]!, ds: 'Japan Post' })).toBe('2026-11-03T15:10:00');
+    expect(one({ ...scans[0]!, dsc: 'Example wording' })).toBe('2026-11-03T15:10:00');
+    expect(one(scans[0]!, 'RR123456785US')).toBe('2026-11-03T15:10:00');
+    // A country whose post keeps several clocks leaves the wall clock alone.
+    expect(one({ ...scans[5]!, loc: 'EXAMPLE CITY, UNITED STATES' })).toBe('2026-11-15T06:50:00');
+  });
+
   it('gives Royal Mail\'s Australian and American scans, after it leaves the UK, the wall clock under Royal Mail\'s label', () => {
     // Australia Post's arrival at customs at 10:04 Sydney summer time, labelled +09:30 by Royal Mail, came at 00:34 UK time.
     const item = 'RR123456785GB';

@@ -57,6 +57,7 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['shipment arrived at facility', 'in_transit'],
   ['consignment received at transit point', 'in_transit'],
   ['sent to next destination', 'in_transit'],
+  ['the goods have been sent to the next station', 'in_transit'],
   ['shipment processing at facility.', 'in_transit'],
   // Its way from the facility to the flight: the departure, the packing for the next stop, the road within the country,
   // the export release, the clearance done on the way to the airport and the flight's departure.

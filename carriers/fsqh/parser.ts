@@ -5,6 +5,8 @@ import type { HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js
 import { hualeiUspsWallClock } from '../gzyl/usps-rows.js';
 import { repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
 import { uspsPartnerZone } from '../usps/clock.js';
+import { yweMappedStage } from '../ywe/status.js';
+import { airportTimeZone } from '../../places/index.js';
 import { fsqhEnglish, fsqhStage, isFsqhNotice } from './status.js';
 
 export const PROVIDER = 'FSQH';
@@ -100,6 +102,32 @@ function orderClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock
   return null;
 }
 
+// YWE's parcel number, whole, and a facility's receipt, a hub's naming its airport by code: "Parcel received by ORD01.".
+const YWE_NUMBER = /^YWE\d{14}$/;
+const YWE_RECEIPT = /^parcel received (?:by|in) (?:(?:in )?([a-z]{3})\d{2}\.?$)?/i;
+/** Whether a row is a scan copied from YWE, which delivers the parcel in the United States: in YWE's words and without a place. */
+const isYweCopy = (row: HualeiRow): boolean => !row.location.trim() && !stampedAsWritten(row)
+  && !ORDER.test(row.content.trim()) && yweMappedStage(row.content) !== undefined;
+
+/**
+ * The clock of a row copied from YWE, null for another row. The line copies YWE's scans with the digits of the hub's own
+ * clock, as YWE's own tracker gives them: at Chicago's hub, fourteen hours before the instant Beijing's clock would make
+ * of them. Another scan is on the clock of the hub that took the parcel in before it, and keeps its digits alone when
+ * that was a facility without a name, as the station that delivers is.
+ */
+function yweClock(row: HualeiRow, rows: readonly HualeiRow[], lastMile: string): 'platform' | 'wall' | HualeiZoneClock | null {
+  if (!YWE_NUMBER.test(lastMile) || !isYweCopy(row)) return null;
+  const copies = rows.filter(isYweCopy);
+  if (copies.some(({ clock, written }) => writtenBeforeUsScan(clock, written))) return 'platform';
+  let last: { clock: string; hub: string | undefined } | undefined;
+  for (const { clock, content } of copies) {
+    const receipt = YWE_RECEIPT.exec(content.trim());
+    if (receipt && clock <= row.clock && (!last || clock > last.clock)) last = { clock, hub: receipt[1] };
+  }
+  const zone = last?.hub ? airportTimeZone(`${last.hub.toUpperCase()}, US`) : null;
+  return zone ? { zone, basis: 'carrier' } : 'wall';
+}
+
 /** Whether a row is at an American airport's code one of whose rows the platform wrote too soon after its clock for a US one. */
 const isPlatformAirportRow = ({ location }: HualeiRow, rows: readonly HualeiRow[], destination: string): boolean => destination === 'US'
   && /^[A-Z]{3}$/.test(location.trim()) && rows.some((other) => other.location.trim() === location.trim() && !stampedAsWritten(other)
@@ -120,7 +148,7 @@ const isPlatformAirportRow = ({ location }: HualeiRow, rows: readonly HualeiRow[
  * a place. The air agent's rows abroad are on the platform's (`isHualeiAirAgentRow`). The landing in Europe the line
  * words in Chinese is on the clock of the country it names: on Beijing's, the flight from China would last
  * four hours. A US partner's order is on its town's clock: the line's own row of it, "Shipment information received",
- * gives the same instant to the second on Beijing's.
+ * gives the same instant to the second on Beijing's. YWE's scans are on its hub's clock (`yweClock`).
  */
 function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string, lastMile: string): 'platform' | 'wall' | HualeiZoneClock {
   const { content, location } = row;
@@ -128,8 +156,8 @@ function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: stri
   if (order) return order;
   if (stampedAsWritten(row)) return 'platform';
   if (fromUsWarehouse(rows)) return 'platform';
-  const usps = uspsClock(row, rows, lastMile);
-  if (usps) return usps;
+  const partner = uspsClock(row, rows, lastMile) ?? yweClock(row, rows, lastMile);
+  if (partner) return partner;
   if (isHualeiUsPartnerRow(content, location)) return rows.some(isPlatformUsCopy) ? 'platform' : 'wall';
   const gofo = hualeiGofoStationClock(row, rows);
   if (gofo) return rows.some(isPlatformUsCopy) ? 'platform' : gofo;
@@ -140,14 +168,14 @@ function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: stri
 
 /**
  * FSQH's own tenant of the Hualei platform. A record holds the delivery carrier's number in its
- * transfer field without a channel: GOFO's or USPS's on the line to the United States and on the one
+ * transfer field without a channel: GOFO's, USPS's or YWE's on the line to the United States, GOFO's or USPS's on the one
  * from its US warehouse, Royal Mail's on the line to Britain, La Poste's or DHL's on the lines into Europe, each
  * claimed whole by its own rule. The
  * tracker can copy one USPS scan more than once in a minute, to the second and to the minute: it counts once.
  */
 export const FSQH: HualeiTenant = {
   carrier: 'fsqh', provider: PROVIDER, origin: FSQH_ORIGIN, stage: fsqhStage, english: fsqhEnglish, split: splitFsqhRow,
-  ownNumber: /^QH\d{12}FS$/, unlabelledPartners: ['gofo', 'usps', 'royal-mail', 'la-poste', 'dhl'], clock: fsqhClock,
+  ownNumber: /^QH\d{12}FS$/, unlabelledPartners: ['gofo', 'usps', 'ywe', 'royal-mail', 'la-poste', 'dhl'], clock: fsqhClock,
   repeats: (wording, other) => wording === other || repeatsKunExpressRow(wording, other),
   notice: (_code, wording) => isFsqhNotice(wording),
 };

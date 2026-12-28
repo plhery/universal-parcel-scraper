@@ -168,6 +168,35 @@ describe('4PX result projection', () => {
     expect(parse(payload, NUMBER).events![0]).toMatchObject({ local_time: '2026-04-07T10:27:00' });
   });
 
+  it('reads the courier that carries a parcel 4PX handed back to its client as the return, until 4PX sends it out again', () => {
+    const payload = fixture();
+    const base = payload.data[0].tracks[0];
+    const row = (tkCode: string, tkDesc: string, tkDateStr: string) => ({ ...base, tkCode, tkDesc, tkDateStr, tkTimezone: 'UTC+08:00', tkLocation: '' });
+    const back = [
+      row('FPX_R_RPD', '您的快件已投递，收件人：前台。', '2026-04-11 10:00:00'),
+      row('FPX_O_REA', '您的快件离开【示例市】，已发往【示例区】', '2026-04-10 09:00:00'),
+      row('FPX_R_LP', '您的快件在【示例市】已揽收，揽收人示例【示例市】', '2026-04-09 09:00:00'),
+    ];
+    const handed = row('FPX_C_BTC', 'Return to customers.', '2026-04-08 16:00:00');
+    const refused = row('FPX_C_CRM', 'Hand over to airline failed-category restrictions: magnetic items', '2026-04-06 05:00:00');
+    Object.assign(payload.data[0], { serverCode: 'YT0000000000001', channelContact: null });
+    const read = (...tracks: unknown[]) => {
+      payload.data[0].tracks = tracks;
+      return parse(payload, NUMBER);
+    };
+    const returned = read(...back, handed, refused);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(returned.events!.map(({ stage }) => stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'exception']);
+    for (const field of ['delivered_at', 'delivery_carrier', 'delivery_tracking_number', 'courier_name']) expect(returned).not.toHaveProperty(field);
+    // Its pickup is already the sender's.
+    expect(read(back[2], handed, refused)).toMatchObject({ current_stage: 'returned' });
+    // Another scan of 4PX's sends the parcel out again, with the courier's number.
+    const again = read(row('FPX_C_ADFF', 'Depart from facility to service provider', '2026-04-12 10:00:00'), ...back, handed, refused);
+    expect(again).toMatchObject({ current_stage: 'in_transit', delivery_tracking_number: 'YT0000000000001' });
+    // Without the hand-over the return's codes say so by themselves: the pickup starts the way back, the delivery is the sender's.
+    expect(read(back[0], back[2], refused).events!.map(({ stage }) => stage)).toEqual(['returned', 'exception', 'exception']);
+  });
+
   it("reads 4PX's milestones on the facility's clock when even its departure from the origin carries the destination's zone", () => {
     const payload = fixture();
     const facility = payload.data[0].tracks.filter((raw: { tkCode: string }) => raw.tkCode.startsWith('FPX_C_'));
