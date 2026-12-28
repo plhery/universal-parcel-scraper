@@ -228,8 +228,8 @@ export class BudgetExceededError extends CarrierError {
 
 /**
  * Request details kept on transport errors for diagnostics. On an error, credential headers
- * (authorization, cookies, keys, tokens), the address's user info, query values and fragment,
- * and the body read `[redacted]`.
+ * (authorization, cookies, keys, tokens), the address's user info and fragment, and the values of
+ * query and body fields named after a credential read `[redacted]`; the number and postcode stay.
  */
 export interface UpstreamRequestDiagnostics {
   url: string;
@@ -256,7 +256,7 @@ function kindForStatus(status: number): CarrierErrorKind {
 export class UpstreamHttpError extends CarrierError {
   /** Always present for HTTP errors; narrowed from the optional base field. */
   declare readonly status: number;
-  /** Credential header values and the response address's query read `[redacted]`; `body_excerpt` is read by name. */
+  /** Credential header values and the response address's credential parameters read `[redacted]`; `body_excerpt` is read by name. */
   readonly diagnostics?: UpstreamHttpDiagnostics;
   readonly request?: UpstreamRequestDiagnostics;
 

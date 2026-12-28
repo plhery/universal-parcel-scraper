@@ -10,9 +10,10 @@
  * Records carry errors as thrown. The transport's errors, wherever they sit in a
  * `cause` chain or an aggregate, keep no credential in an enumerable field:
  * credential headers (authorization, cookies, keys, tokens), an address's user
- * info, query values and fragment, and request bodies read `[redacted]`, and a
- * reply's body is read by name but left out of serialization. Fields an adapter
- * adds to its own errors are its own to keep clean.
+ * info and fragment, and the values of query and body fields named after a
+ * credential read `[redacted]` (errors/redaction.ts), and a reply's body is read
+ * by name but left out of serialization. The number and postcode asked with stay
+ * readable. Fields an adapter adds to its own errors are its own to keep clean.
  */
 import { carrierErrorKind, errorTypeOf, type CarrierErrorKind } from '../errors/index.js';
 

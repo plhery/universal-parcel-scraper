@@ -8,7 +8,7 @@ export interface UpstreamHttpDiagnostics {
   content_type: string;
   /** On an error, credential header values (cookies, authorization, keys, tokens) read `[redacted]`. */
   headers: Record<string, string>;
-  /** On an error, its user info, query values and fragment read `[redacted]`. */
+  /** On an error, its user info, fragment and credential parameters' values read `[redacted]`. */
   response_url: string;
   status_text: string;
   server?: string;
