@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { withReturnStates } from '../../core/status/returnState.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, RONGDING_API, RONGDING_CALLBACK, RongdingTracker, rongdingLookupUrl } from './adapter.js';
@@ -112,6 +114,28 @@ describe('Rongding Supply Chain tracking lookup', () => {
     await expect(lookup('', { status: 429, headers: { 'retry-after': '7' } })).rejects.toMatchObject({ kind: 'rate_limited' });
   });
 
+  it('asks a busy tenant again after a pause, twice at most, while the budget leaves time for an answer', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance', 'Date'] });
+    try {
+      const busy = '{"success":0,"cnmessage":"服务忙，请稍后重试","enmessage":"The service is busy, please try again later"}';
+      const lookup = async (replies: string[], budgetMs: number) => {
+        const fetcher = vi.fn<typeof fetch>();
+        for (const reply of replies) fetcher.mockResolvedValueOnce(response(reply));
+        const settled = new RongdingTracker({ fetcher }).fetch(NUMBER, { budgetMs }).then((result) => result.destination_country, (error: { kind: string }) => error.kind);
+        await vi.advanceTimersByTimeAsync(budgetMs);
+        return [await settled, fetcher.mock.calls.length];
+      };
+      expect(await lookup([busy, raw('delivered')], 15_000)).toEqual(['US', 2]);
+      expect(await lookup([busy, busy, raw('delivered')], 15_000)).toEqual(['US', 3]);
+      expect(await lookup([busy, busy, busy, raw('delivered')], 15_000)).toEqual(['indeterminate', 3]);
+      expect(await lookup([busy, raw('delivered')], 3_000)).toEqual(['indeterminate', 1]);
+      // Any other refusal stands.
+      expect(await lookup(['{"success":0,"enmessage":"Try again later"}', raw('delivered')], 15_000)).toEqual(['indeterminate', 1]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('retries only a request that fails to reach the site', async () => {
     const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('synthetic network'))
       .mockResolvedValueOnce(response(raw('delivered')));
@@ -165,5 +189,45 @@ describe('Rongding Supply Chain tracking lookup', () => {
       expect(statusMapAnswer({ carrier: 'rongding', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'rongding', providerCode: null, description: 'Parcel received by the recipient.' })).toEqual({ kind: 'unknown' });
+  });
+
+  it("reads the European line's last mile in the words Cainiao's tracker shows, its way back included", () => {
+    const row = (at: string, offset: string, code: string | null, wording: string) =>
+      ({ track_occur_date: at, gmt_offset: offset, track_code: code, track_location: '', track_description_en: wording, track_description: wording });
+    const step = (wording: string, note = wording) => `${wording}, Carrier note: ${note}`;
+    const sentBack = 'Returned due to reasons such as (misplaced to the wrong site, damaged, undeliverable, etc.)';
+    const rows = [
+      row('2026-03-30 09:00:00', '+02:00', null, step('Carrier update', 'Parcel returned arrived at local transit.')),
+      row('2026-03-20 10:02:00', '+01:00', 'DDAB', step('Delivery failed')),
+      row('2026-03-20 10:01:58', '+01:00', null, step('Delivery failed', 'return')),
+      row('2026-03-20 10:01:00', '+01:00', 'DDAA', step('Carrier update', sentBack)),
+      row('2026-03-18 10:00:00', '+01:00', 'DDAB', step('Carrier update', 'LAST_MILE_EXCEPTION_RETURN_CALLBACK')),
+      row('2026-03-17 10:00:00', '+01:00', 'CN6', step('Received by local delivery company')),
+      row('2026-03-16 10:00:00', '+01:00', 'CN3', step('Shipment on the way')),
+      row('2026-03-15 10:00:00', '+01:00', 'CN5', step('Awaiting for transit to final delivery office', 'Package arrived at facility of the local delivery company')),
+      row('2026-03-14 10:00:00', '+01:00', 'CN4', step('Departed from transit country/region', 'Depart from transit country or district')),
+      row('2026-03-13 10:00:00', '+01:00', 'CN2', step('Leaving transit country/region', 'Parcel outbound from transit facility')),
+      row('2026-03-12 10:00:00', '+01:00', 'CN1', step('Arrived in transit country/region', 'Arrive attransit country or district.')),
+      row('2026-03-11 10:00:00', '+01:00', 'ACC', 'Awaiting Customs Clearance'),
+    ];
+    const result = parseRongding(changed((item) => { item.destination_country = 'FR'; item.details = rows; }), NUMBER);
+    expect(result.events!.map((event) => [event.stage, event.stage_source, event.description,
+      scanTemplate('rongding', { providerCode: event.provider_code ?? null, description: event.description!, stage: event.stage })?.id])).toEqual([
+      ['exception', 'carrier_map', 'Parcel returned arrived at local transit.', 'returning_to_sender'],
+      ['failed_attempt', 'carrier_map', 'Delivery failed', 'delivery_failed'],
+      ['failed_attempt', 'carrier_map', 'Delivery failed', 'delivery_failed'],
+      ['exception', 'carrier_map', sentBack, undefined],
+      ['exception', 'carrier_map', sentBack, undefined],
+      ['in_transit', 'carrier_map', 'Received by local delivery company', 'handed_to_local_carrier'],
+      ['in_transit', 'carrier_map', 'Shipment on the way', 'on_the_way'],
+      ['in_transit', 'carrier_map', 'Awaiting for transit to final delivery office', 'ready_for_transport'],
+      ['in_transit', 'carrier_map', 'Departed from transit country/region', 'departed_transit_country'],
+      ['in_transit', 'carrier_map', 'Leaving transit country/region', 'leaving_transit_country'],
+      ['in_transit', 'carrier_map', 'Arrived in transit country/region', 'arrived_transit_country'],
+      ['customs', 'carrier_map', 'Awaiting Customs Clearance', 'in_customs'],
+    ]);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_update: '2026-03-30T09:00:00+02:00', destination_country: 'FR' });
+    // Sent back up its own line, a parcel can start again; the return's own row is the way back to the sender.
+    expect(withReturnStates(result).events!.map((event) => event.return_state)).toEqual(['under_way', ...Array.from({ length: 11 }, () => undefined)]);
   });
 });

@@ -94,6 +94,28 @@ describe('Xingyou tracking lookup', () => {
     await expect(lookup('', { status: 429, headers: { 'retry-after': '7' } })).rejects.toMatchObject({ kind: 'rate_limited' });
   });
 
+  it('asks a busy tenant again after a pause, twice at most, while the budget leaves time for an answer', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance', 'Date'] });
+    try {
+      const busy = '{"success":0,"cnmessage":"服务忙，请稍后重试","enmessage":"The service is busy, please try again later"}';
+      const lookup = async (replies: string[], budgetMs: number) => {
+        const fetcher = vi.fn<typeof fetch>();
+        for (const reply of replies) fetcher.mockResolvedValueOnce(response(reply));
+        const settled = new XingyouTracker({ fetcher }).fetch(NUMBER, { budgetMs }).then((result) => result.destination_country, (error: { kind: string }) => error.kind);
+        await vi.advanceTimersByTimeAsync(budgetMs);
+        return [await settled, fetcher.mock.calls.length];
+      };
+      expect(await lookup([busy, jsonp(raw('in-transit'))], 15_000)).toEqual(['US', 2]);
+      expect(await lookup([busy, busy, jsonp(raw('in-transit'))], 15_000)).toEqual(['US', 3]);
+      expect(await lookup([busy, busy, busy, jsonp(raw('in-transit'))], 15_000)).toEqual(['indeterminate', 3]);
+      expect(await lookup([busy, jsonp(raw('in-transit'))], 3_000)).toEqual(['indeterminate', 1]);
+      // Any other refusal stands.
+      expect(await lookup(['{"success":0,"enmessage":"Try again later"}', jsonp(raw('in-transit'))], 15_000)).toEqual(['indeterminate', 1]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('retries only a request that fails to reach the site', async () => {
     const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('synthetic network'))
       .mockResolvedValueOnce(response(jsonp(raw('in-transit'))));

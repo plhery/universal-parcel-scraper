@@ -4,6 +4,9 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent } from '../../core/result/index.js';
+import type { StepContext } from '../../core/runner/index.js';
+import { firstAttemptMs } from '../../core/runner/networkRetry.js';
+import { paused } from '../../core/runner/pause.js';
 import type { ClassifiedWording, Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -59,6 +62,32 @@ export function rtb56Json(body: string, callback: string, provider: string): unk
   }
 }
 
+/** A tenant too busy to look, "The service is busy, please try again later": it says nothing about the parcel. */
+export class Rtb56BusyError extends IndeterminateError {}
+const BUSY_PAUSE_MS = 2_000;
+const BUSY_RETRIES = 2;
+/** The time a request after a pause needs: a tenant answers within a second or two. */
+const BUSY_ANSWER_MS = 2_000;
+
+/**
+ * `read`, sent again while the tenant is busy, as it asks. It is so in spells of a second or a few, whatever the
+ * lookup's own pace, so up to two more requests follow, each after a pause, when the time left is enough for an
+ * answer. Every request gets half of that time, which leaves the other half for the retry after one that hangs.
+ */
+export async function pastRtb56Busy<T>({ signal, remainingMs }: Pick<StepContext, 'signal' | 'remainingMs'>,
+  read: (timeoutMs: number) => Promise<T>): Promise<T> {
+  const started = performance.now();
+  const left = () => remainingMs - (performance.now() - started);
+  for (let retries = BUSY_RETRIES; ; retries -= 1) {
+    try {
+      return await read(firstAttemptMs(left()));
+    } catch (error) {
+      if (!(error instanceof Rtb56BusyError) || retries === 0 || left() < BUSY_PAUSE_MS + BUSY_ANSWER_MS
+        || !await paused(BUSY_PAUSE_MS, signal)) throw error;
+    }
+  }
+}
+
 /** An optional text field; anything but a string is a changed reply. */
 export function rtb56Text(row: Record<string, unknown>, key: string, provider: string, maxLength = 300): string {
   const value = row[key];
@@ -79,6 +108,7 @@ export function rtb56Entry(payload: unknown, number: string, provider: string): 
     if (/No query to track information|未查询到轨迹信息/i.test(message)) throw new NotFoundError(provider, `${provider} has no parcel under this number`);
     // The answer to a lookup whose key does not match its request.
     if (/Parameter error|参数错误/i.test(message)) throw new SchemaError(provider, `${provider} refused the lookup request`);
+    if (/service is busy|服务忙/i.test(message)) throw new Rtb56BusyError(provider, `${provider} is too busy to look`);
     throw new IndeterminateError(provider, `${provider} did not complete the lookup`);
   }
   if (payload.success !== 1 || !Array.isArray(payload.data)) throw new SchemaError(provider, `${provider} returned an invalid reply`);

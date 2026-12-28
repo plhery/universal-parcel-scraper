@@ -13,8 +13,10 @@ digits and HM.
    adapter sends the same request as [YYpost's](../yypost/README.md), through the module the
    platform's adapters share, with no referring page: the tenant answers a bare `null` to one. The
    host answers plain HTTP only.
-2. `retry`: one more read when the first fails to connect or hangs. The first gets half of the
-   budget.
+   The tenant is often too busy to look for a moment and asks for another try, so up to two more
+   requests follow, two seconds apart, while the budget leaves time for an answer.
+2. `retry`: one more read when the first fails to connect or hangs. Each request before it gets half
+   of the time left.
 
 - Only the entry whose `server_hawbcode` is the whole number asked is read.
 - The tracker's unknown-number answer is a not-found. Its "Parameter error" is a schema failure,
@@ -37,6 +39,11 @@ digits and HM.
   "Shipping Label Created" moves nothing. USPS's rows, copied on a line USPS delivers, carry English
   alone too; its acceptance takes the parcel over from the line, so it is in transit. Another US
   network's copied rows read the same way, its facility's receipt whatever code names the facility.
+- On the European line, the rows from the gateway on state the offset of Central Europe, and the last
+  mile's are Cainiao's steps with the courier's note after them, mostly the step again. They are read
+  in the words Cainiao's own tracker shows: the step alone, or the note where the step is only "Carrier
+  update". A parcel that last mile sends back up its line can start again, so it reads as a problem;
+  the returned parcel's own row reads as its way back to the sender.
 - `channel_hawbcode` is the delivering network's number, which becomes `delivery_tracking_number`.
   When it is SwiftX's by its own rule and `last_delivery_name` names no other network, the result
   names SwiftX.

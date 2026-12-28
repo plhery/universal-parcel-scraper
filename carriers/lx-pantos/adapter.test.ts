@@ -159,10 +159,29 @@ describe('LX Pantos tracker', () => {
   it('rejects scans for another shipment or with unreadable clocks', () => {
     const edited = (edit: (rows: Record<string, unknown>[]) => void) => { const rows = scans(); edit(rows); return rows; };
     expect(() => parsePantos(shipment(), edited(rows => { rows[0]!.hblNo = 'PJP000000001'; }))).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parsePantos(shipment(), edited(rows => { rows[0]!.eventDt = '202602301135'; }))).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parsePantos(shipment(), edited(rows => { delete rows[0]!.eventDt; }))).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parsePantos(shipment(), edited(rows => { Object.assign(rows[0]!, { eventDt: '20260230', evntDt: 'Feb 30, 2026' }); })))
+      .toThrow(expect.objectContaining({ kind: 'schema', message: 'LX Pantos returned an unreadable scan clock (99999999 aaa 99, 9999)' }));
     expect(() => parsePantos(shipment(), edited(rows => { rows[0]!.evntDesc = ''; }))).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parsePantos(shipment(), { list: [] })).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('reads a scan by the clock the page shows when the other is missing, and the newest by the search\'s', () => {
+    const edited = (edit: (rows: Record<string, unknown>[]) => void) => { const rows = scans(); edit(rows); return parsePantos(shipment(), rows); };
+    const whole = parsePantos(shipment(), scans());
+    for (const missing of [null, undefined, '', '20260430']) {
+      expect(edited(rows => { for (const row of rows) row.eventDt = missing; }), String(missing)).toEqual(whole);
+    }
+    expect(edited(rows => { Object.assign(rows[0]!, { eventDt: null, evntDt: null }); })).toEqual(whole);
+  });
+
+  it('leaves out a row without any clock, which could be a step still to come', () => {
+    const rows = scans();
+    Object.assign(rows.find(row => row.evntCd === 'ARR')!, { eventDt: null, evntDt: '' });
+    const result = parsePantos(shipment(), [{ ...rows[0], evntCd: 'DOFF', evntDesc: 'Destination Local Office', eventDt: null, evntDt: null }, ...rows]);
+    expect(result.events!.map(event => event.provider_code)).toEqual(scans().map(row => row.evntCd).filter(code => code !== 'ARR'));
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-04-30T11:35:00' });
+    // With no dated row at all, the search's newest scan is the history.
+    expect(parsePantos(shipment(), scans().slice(1).map(row => ({ ...row, eventDt: null, evntDt: null }))).events).toEqual([result.events![0]]);
   });
 
   it('classifies a code it does not map by the shared rules for its wording', () => {

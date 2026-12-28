@@ -2,10 +2,10 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { RTB56_REDIRECTS, rtb56Json, rtb56LookupUrl } from '../yypost/rtb56.js';
+import { pastRtb56Busy, RTB56_REDIRECTS, rtb56Json, rtb56LookupUrl } from '../yypost/rtb56.js';
 import { CARRIER, normalizeXingyouNumber, parseXingyou, PROVIDER, XINGYOU_MAX_BYTES } from './parser.js';
 
 /** Xingyou's tenant of the rtb56 platform, the one its site named; it answers plain HTTP only. */
@@ -34,11 +34,11 @@ export class XingyouTracker {
       if (response.status !== 200) throw new TransportError(PROVIDER, 'Xingyou tracking lookup is unavailable', { status: response.status });
       return parseXingyou(rtb56Json(decodeText(bytes), XINGYOU_CALLBACK, PROVIDER), number);
     };
-    // A request that fails to reach the site, or hangs, gets one more try: the
-    // first gets half of the budget, so the retry fits in the rest.
+    // The tenant is often busy for a moment, and is asked again. A request that fails to reach the
+    // site, or hangs, gets one more try: the first gets half of the budget, so the retry fits in the rest.
     return runSteps({ carrier: CARRIER, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: (step) => pastRtb56Busy(step, (timeoutMs) => read(step.signal, timeoutMs)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
     ]);
   }

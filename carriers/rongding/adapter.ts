@@ -2,10 +2,10 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { RTB56_REDIRECTS, rtb56Json, rtb56LookupUrl } from '../yypost/rtb56.js';
+import { pastRtb56Busy, RTB56_REDIRECTS, rtb56Json, rtb56LookupUrl } from '../yypost/rtb56.js';
 import { CARRIER, normalizeRongdingNumber, parseRongding, PROVIDER, RONGDING_MAX_BYTES } from './parser.js';
 
 /** The rtb56 tenant whose tracking page Rongding's site links to; it answers plain HTTP only. */
@@ -34,11 +34,11 @@ export class RongdingTracker {
       if (response.status !== 200) throw new TransportError(PROVIDER, 'Rongding tracking lookup is unavailable', { status: response.status });
       return parseRongding(rtb56Json(decodeText(bytes), RONGDING_CALLBACK, PROVIDER), number);
     };
-    // A request that fails to reach the site, or hangs, gets one more try: the
-    // first gets half of the budget, so the retry fits in the rest.
+    // The tenant is often busy for a moment, and is asked again. A request that fails to reach the
+    // site, or hangs, gets one more try: the first gets half of the budget, so the retry fits in the rest.
     return runSteps({ carrier: CARRIER, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: (step) => pastRtb56Busy(step, (timeoutMs) => read(step.signal, timeoutMs)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
     ]);
   }

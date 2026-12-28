@@ -17,7 +17,9 @@ USPS deliver the parcels. Tracked through its tenant of the rtb56 tracking platf
   serves the company. The tenant answers only plain HTTP.
 - A number with no waybill is HTTP 200 with `"success":0` and "No query to track information",
   which is not found. Any other message is inconclusive, and a 404 or a redirect is a moved route.
-- A lookup sent right after another gets "The service is busy", which is inconclusive.
+- The tenant is often too busy to look for a moment ("The service is busy, please try again later"), so
+  up to two more requests follow, two seconds apart, while the budget leaves time for an answer. Still
+  busy is inconclusive.
 - Only the entry whose `server_hawbcode` is the whole number asked is read; the merchant's
   reference never is.
 

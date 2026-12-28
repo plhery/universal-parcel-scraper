@@ -7,7 +7,7 @@
   "body.list[].polNm": "The country it left from, for which a result has no field.",
   "body.list[].soNo": "LX Pantos's own order number.",
   "body[].evntCd2": "The scan's code (`evntCd`) again, or `DTL` on the two delivery scans.",
-  "body[].evntDt": "The clock of `eventDt` again, which is read.",
+  "body[].evntDt": "The clock of `eventDt` again, read when that one is missing.",
   "body[].evntDt2": "The clock of `eventDt` again, which is read.",
   "body[].mblNo": "The master bill, which names every shipment flown under it.",
   "body[].trkType": "A bare letter, the same on every scan, which the reply doesn't explain.",

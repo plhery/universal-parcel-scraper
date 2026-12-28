@@ -14,7 +14,10 @@ The search already gives a shipment's newest scan. When that is "Label Created",
 it, so the adapter reads the parcel from the search alone: the tracker can take the whole deadline to
 answer that such a parcel's history is empty. Any other empty history is read as that newest scan too.
 
-The scans carry the wall clock of the country they name, without a zone, so they stay local clocks.
+The scans carry the wall clock of the country they name, without a zone, so they stay local clocks. Each
+gives it twice, and either form is read. The page shows a row that has none without a clock; the adapter
+dates it when it is the newest scan, whose clock the search gives, and leaves any other out, since nothing
+says that the step has happened.
 The search's row adds the recipient's romanized name, the destination country and the Korean courier
 that delivers the parcel. That courier and its number are handed on only when the courier's own rules
 offer the number.
