@@ -81,7 +81,7 @@ describe('BestFulfill Packet tracking', () => {
     const result = await carrier(replying(() => json(fixture()))).track({ number: NUMBER });
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
-      last_update: '2026-01-12T13:03:18-05:00', destination_country: 'US', delivery_tracking_number: '9200000000000000000001',
+      last_update: '2026-01-12T13:03:18-05:00', delivered_at: '2026-01-12T13:03:18-05:00', destination_country: 'US', delivery_tracking_number: '9200000000000000000001',
     });
     const events = result.events ?? [];
     expect(events).toHaveLength(11);
@@ -264,6 +264,15 @@ it('keeps a distinct last-mile number when the history is empty', () => {
     expect(() => parseBestfulfill({ ...parcel, localNumber }, NUMBER))
       .toThrow(expect.not.objectContaining({ deliveryTrackingNumber: expect.any(String) }));
   }
+});
+
+it('says where the last-mile carrier left the parcel, to its owner alone', () => {
+  const read = (content: string, status: string) => parseBestfulfill({ ...fixture(), events: [{ time: '2026-01-12T13:03:18-05:00', location: '', status, content }] }, NUMBER);
+  const left = read('Delivered, Front Door/Porch', 'Delivered_Other');
+  expect(left).toMatchObject({ current_stage: 'delivered', delivery_note: 'Front Door/Porch' });
+  expect(viewerText({ ...left, events: [], last_status_text: null })).not.toContain('Porch');
+  expect(read('Delivered', 'Delivered_Other')).not.toHaveProperty('delivery_note');
+  expect(read('Out for Delivery', 'OutForDelivery_Other')).not.toHaveProperty('delivered_at');
 });
 
 it('names the courier of J&T Express Mexico\'s round, and nobody for a site\'s code', () => {

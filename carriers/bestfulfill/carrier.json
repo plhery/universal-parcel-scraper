@@ -35,7 +35,9 @@
     "delivery_tracking_number",
     "eta",
     "courier_name",
-    "courier_phone"
+    "courier_phone",
+    "delivered_at",
+    "delivery_note"
   ],
   "portal": {
     "url": "https://www.bestfulfillpacket.com/track?number={trackingNumber}",
@@ -51,7 +53,9 @@
       "eta",
       "eta_window",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "delivered_at",
+      "delivery_note"
     ],
     "scraped": [
       "status",
@@ -64,7 +68,9 @@
       "eta",
       "eta_window",
       "driver_name",
-      "driver_phone"
+      "driver_phone",
+      "delivered_at",
+      "delivery_note"
     ],
     "discarded": [
       "origin"

@@ -8,6 +8,7 @@ import { standingReturn } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { bestfulfillEnglish, bestfulfillStage } from './status.js';
 
 export const PROVIDER = 'BestFulfill Packet';
@@ -112,12 +113,16 @@ export function parseBestfulfill(payload: unknown, raw: string): CarrierResult {
   if (!newest) throw new NoHistoryError(PROVIDER, 'BestFulfill Packet has no scans for the shipment yet', {
     reason: 'listed', ...(partner && partner !== number ? { deliveryTrackingNumber: partner } : {}),
   });
+  // Where the last-mile carrier left the parcel, as a scan copied from USPS, GOFO or SpeedX says it.
+  const leftAt = stage === 'delivered' ? hualeiLeftAt(current!.description) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     expected_delivery: stage === 'out_for_delivery' ? roundDelivery(events) : null,
+    ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(partner && partner !== number ? { delivery_tracking_number: partner } : {}),
     ...roundCourierFields(events),
