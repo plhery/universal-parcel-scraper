@@ -417,6 +417,21 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['已打包', { status: 'in_transit', stage: 'in_transit' }],
   ['空运预报', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed From Origin', { status: 'in_transit', stage: 'in_transit' }],
+  // China Post's flight in Yanwen's own English on a line to Brazil: the airline's receipt, then the departure under LH20
+  // and the landing under LH30.
+  ['Airline receiving', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departure by airline', { status: 'in_transit', stage: 'in_transit' }],
+  ['Aircraft arrival', { status: 'in_transit', stage: 'in_transit' }],
+  // That line's rows as 17TRACK translates them. China Post's hand-over to the carrier and export customs' presentation
+  // and release read as its own map reads them. So do Correios' transfer, its receipt at the sending post's export unit
+  // and the declaration it sends to Brazil's customs; the posting it names is Yanwen's hand-over, not the acceptance.
+  ['Delivered to the carrier for transportation', { status: 'in_transit', stage: 'in_transit' }],
+  ['Sent to export customs', { status: 'in_transit', stage: 'customs' }],
+  ['Export Customs/Release', { status: 'in_transit', stage: 'in_transit' }],
+  ['Posted object', { status: 'in_transit', stage: 'in_transit' }],
+  ['Object received at the export unit in the country of origin', { status: 'in_transit', stage: 'in_transit' }],
+  ['Object in transfer - please wait', { status: 'in_transit', stage: 'in_transit' }],
+  ['Information sent for analysis by the customs authority/consenting bodies', { status: 'in_transit', stage: 'customs' }],
   ['Flight Arrived', { status: 'in_transit', stage: 'in_transit' }],
   ['Shipment Received at Customs Facility', { status: 'in_transit', stage: 'customs' }],
   ['Shipment Released by Customs', { status: 'in_transit', stage: 'in_transit' }],
@@ -605,6 +620,12 @@ const czechDepotRelayedStage = (normalized: string): Stage | undefined =>
 // in at Buffalo china warehouse: […]") and its distribution centre by its city's code ("JHB DC received the parcel"), and
 // Early Bird's terminal in Sweden ("Your package has arrived at the terminal in Early Bird …").
 const PLACED_ON_THE_WAY: readonly RegExp[] = [
+  // China Post's offices as 17TRACK translates its scans, in [] or bare: the arrival, the sorting, the departure and the
+  // closing of the export dispatch (已出口直封).
+  /^mail arrives at \[[^\]]{1,80}\]$/u,
+  /^the mail has been sorted and ready to be sent out in the .{1,120}$/u,
+  /^the mail leaves (?:the )?\[[^\]]{1,120}\] and is being sent to (?:the next station|\[[^\]]{1,80}\])$/u,
+  /^\[[^\]]{1,80}\] has been exported to the direct seal$/u,
   /^scanned in at buffalo china warehouse: ?\[[^\]]{1,40}\]$/u,
   /^[a-z]{2,10} dc received the parcel$/u,
   /^your package has arrived at the terminal in .{1,80}\.$/u,

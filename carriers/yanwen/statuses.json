@@ -3439,6 +3439,149 @@
       "note": "A partner's record of the order's data, relayed while Yanwen still has the parcel: a notice that keeps the stage before it."
     },
     {
+      "wording": "Airline receiving",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The airline receiving China Post's item, in Yanwen's own English.",
+      "template": "handed_to_airline"
+    },
+    {
+      "wording": "Departure by airline",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The same flight's departure, under Yanwen's LH20 milestone.",
+      "template": "flight_departed"
+    },
+    {
+      "wording": "Aircraft arrival",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The same flight's landing, under Yanwen's LH30 milestone.",
+      "template": "flight_landed"
+    },
+    {
+      "wording": "Mail arrives at […]",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "China Post's office receiving the item (邮件到达【…】), as 17TRACK translates it with the office in square brackets.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "The mail has been sorted and ready to be sent out in the …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "China Post's office sorting the item for dispatch (邮件已在【…】完成分拣，准备发出), as 17TRACK translates it.",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "The mail leaves the […] and is being sent to […]",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "China Post's office sending the item on (邮件离开【…】，正在发往【…】), as 17TRACK translates it.",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "The mail leaves the […] and is being sent to the next station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The same departure without the next office.",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "The mail leaves […] and is being sent to the next station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The same departure, without the article 17TRACK writes before some offices.",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "[…] has been exported to the direct seal",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "China Post's exchange office closing the item into an export dispatch (已出口直封), as 17TRACK translates it.",
+      "template": "ready_for_transport"
+    },
+    {
+      "wording": "Delivered to the carrier for transportation",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "China Post handing the item to the carrier that flies it (已交承运商运输), as 17TRACK translates it: never the parcel's delivery.",
+      "template": "handed_to_carrier"
+    },
+    {
+      "wording": "Sent to export customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "China Post presenting the item to export customs (送交出口海关), as 17TRACK translates it and as China Post's map reads it.",
+      "template": "export_customs"
+    },
+    {
+      "wording": "Export Customs/Release",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Export customs releasing the item (出口海关/放行), as 17TRACK translates it.",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Posted object",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Correios' record of the posting (Objeto postado), as 17TRACK translates it, hours after China Post took the parcel from Yanwen's batch: a hand-over on the way, not the parcel's acceptance."
+    },
+    {
+      "wording": "Object received at the export unit in the country of origin",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Correios' record of the sending post's office of exchange (Objeto recebido na unidade de exportação no país de origem), as 17TRACK translates it, before the flight to Brazil.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Object in transfer - please wait",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Correios' transfer (Objeto em transferência - por favor aguarde), as 17TRACK translates it.",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Information sent for analysis by the customs authority/consenting bodies",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Correios' record of the declaration sent to Brazil's customs (Informações enviadas para análise da autoridade aduaneira/órgãos anuentes), as 17TRACK translates it and as Correios' map reads it.",
+      "template": "customs_data_sent"
+    },
+    {
       "wording": "空运预报",
       "language": "zh",
       "stage": "in_transit",

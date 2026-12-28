@@ -638,6 +638,25 @@ describe('Yanwen result projection', () => {
     expect(yanwenStatus('快件到达分拨中心【SAMPLE DC】，等待派送')).toBeUndefined();
   });
 
+  it("reads China Post's flight in Yanwen's own English, and China Post's and Correios' rows as 17TRACK translates them, as those posts' maps do", () => {
+    for (const [wording, stage] of [
+      ['Airline receiving', 'in_transit'], ['Departure by airline', 'in_transit'], ['Aircraft arrival', 'in_transit'],
+      ['Mail arrives at [Sample International Exchange Bureau, Sample Province]', 'in_transit'],
+      ['The mail has been sorted and ready to be sent out in the Sample Business Department of Sample City', 'in_transit'],
+      ['The mail leaves the [Sample Business Department of Sample City] and is being sent to [Sample International]', 'in_transit'],
+      ['The mail leaves [Sample International Exchange Bureau] and is being sent to the next station', 'in_transit'],
+      ['[Sample International Exchange Bureau] has been exported to the direct seal', 'in_transit'],
+      ['Delivered to the carrier for transportation', 'in_transit'], ['Sent to export customs', 'customs'], ['Export Customs/Release', 'in_transit'],
+      ['Posted object', 'in_transit'], ['Object received at the export unit in the country of origin', 'in_transit'],
+      ['Object in transfer - please wait', 'in_transit'],
+      ['Information sent for analysis by the customs authority/consenting bodies', 'customs']] as const) {
+      expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    }
+    // An office's departure with another ending names no stage.
+    expect(yanwenStatus('The mail leaves the [Sample Office] and is being sent back')).toBeUndefined();
+  });
+
   it("reads China Post's domestic scans as China Post's map does, its receipt as Yanwen's hand-over and the security check's return as an exception", () => {
     for (const [wording, stage] of [['中国邮政已收取邮件', 'in_transit'], ['邮件到达【示例市处理中心】', 'in_transit'],
       ['邮件离开【示例市处理中心】，正在发往下一站', 'in_transit'], ['【示例市处理中心】退回，备注:安检退回', 'exception'],

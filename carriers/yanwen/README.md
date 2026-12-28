@@ -37,13 +37,14 @@ Information input and a label created in the seconds after Yanwen's pickup scan
 are its intake, so they read as accepted rather than as an announcement.
 China Post's domestic scans, which Yanwen relays in Chinese, read as China
 Post's map reads them; a centre's security-check return is an exception the
-centre deals with before it sends the parcel on. China Post's receipt follows
-Yanwen's outbound scan, so it is a hand-over in transit. J&T Express
-Australia's scans, relayed with its customer service line, read as J&T's map
-reads them, except its pickup after Yanwen's batch handover at the destination
-port: that is a hand-over in transit too, as is InPost's "Parcel Picked Up"
-before Yanwen's outbound scan, and Yanwen's "Despatched and en route to
-Inpost" after it. YWE's scans in the United States, relayed
+centre deals with before it sends the parcel on. 17TRACK's English copy of
+those scans, and of Correios' on the lines to Brazil, reads the same way. China
+Post's receipt follows Yanwen's outbound scan, so it is a hand-over in transit.
+J&T Express Australia's scans, relayed with its customer service line, read as
+J&T's map reads them, except its pickup after Yanwen's batch handover at the
+destination port: that is a hand-over in transit too, as is InPost's "Parcel
+Picked Up" before Yanwen's outbound scan, and Yanwen's "Despatched and en route
+to Inpost" after it. YWE's scans in the United States, relayed
 without YWE's codes, read as YWE's map reads them, its hub's receipt of the
 container and of the parcel as that handover, in transit. So are Poste Italiane's
 first scan and DHL eCommerce's distribution centre receipt after the handover. iMile's scans in Germany, relayed without iMile's
