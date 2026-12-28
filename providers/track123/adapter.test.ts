@@ -334,4 +334,13 @@ describe('Track123 public courier history', () => {
     await expect(tracker.track({ number: NUMBER, carrier: 'fedex' })).rejects.toThrow(/Incomplete/);
     await expect(tracker.track({ number: NUMBER, carrier: 'example-carrier' })).rejects.toThrow(/named carrier/);
   });
+  it('is still reading the courier when the time ends with a poll on its way', async () => {
+    const reading = fixture(); reading.data.landWaybillLists[0]!.querying = true;
+    const query = { url: TRACK123_QUERY, status: 200, trackingNumberSubmitted: NUMBER, body: JSON.stringify(reading) };
+    const poll = { url: TRACK123_POLL, status: 0, trackingNumberSubmitted: NUMBER, body: null, error: 'track123-request-pending' };
+    const lookup = (capturedResponses: object[]) => adapter({ trawl: { scrape: async () => ({ capturedResponses }) } as unknown as TrawlClient,
+      env: {}, recorder: NOOP_RECORDER, browserExecutablePath: null }).track({ number: NUMBER, carrier: 'fedex' });
+    await expect(lookup([query, poll])).rejects.toMatchObject({ kind: 'indeterminate', reason: 'lookup_pending' });
+    await expect(lookup([poll])).rejects.toThrow(/Incomplete/);
+  });
 });

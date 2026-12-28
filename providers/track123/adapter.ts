@@ -179,7 +179,7 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
   if (shipment.trackingNo !== number || shipment.localProviderCode !== code) {
     throw new SchemaError(SOURCE, 'The shipment does not match the requested number and courier');
   }
-  if (shipment.querying !== false) throw new IndeterminateError(SOURCE, 'The provider is still retrieving history', { reason: 'query_pending' });
+  if (shipment.querying !== false) throw new IndeterminateError(SOURCE, 'The provider is still retrieving history', { reason: 'lookup_pending' });
   if (!Array.isArray(shipment.localDetails) || shipment.localDetails.length > 1000) throw new SchemaError(SOURCE, 'Invalid tracking history');
   if (!shipment.localDetails.length) {
     // Track123 marks a courier site it could not read; that empty answer is about the courier, not the parcel.
@@ -248,7 +248,8 @@ export const adapter: AdapterFactory = environment => ({
         { provider: SOURCE, timeoutMs: remainingMs, maxBytes: 5_000_000, fetcher: environment.fetcher, signal, captureWindow: 'last' });
         const entries = page.capturedResponses.filter(row => [TRACK123_QUERY, TRACK123_POLL].includes(row.url)
           && row.trackingNumberSubmitted === number);
-        const last = entries.at(-1);
+        // The browser runs out of time while a poll is on its way: the reply before it said that Track123 was still reading.
+        const last = entries.at(-1)?.error === 'track123-request-pending' ? entries.at(-2) ?? entries.at(-1) : entries.at(-1);
         if (!last) throw new ChallengeError(SOURCE, 'The public page did not complete guest tracking', { reason: 'guest_verification' });
         if ([401, 403].includes(last.status)) throw new ChallengeError(SOURCE, 'The guest tracking request was challenged');
         if (last.status >= 400) throw new UpstreamHttpError(SOURCE, last.status);
