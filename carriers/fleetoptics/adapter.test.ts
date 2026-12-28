@@ -256,12 +256,24 @@ describe('FleetOptics HTTP adapter', () => {
 });
 
 describe('FleetOptics numbers', () => {
-  it('claims the seven shippers’ layouts and leaves the package IDs unclaimed', () => {
+  it('claims the listed shippers’ layouts and leaves the package IDs unclaimed', () => {
     for (const number of [DELIVERED, IN_TRANSIT, OUT, UNKNOWN]) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'fleetoptics', confidence: 'high' });
     }
     for (const number of ['FABC0000000', 'SON10000000000']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('fleetoptics');
+    }
+  });
+
+  it('claims year, month and a padded serial behind any three-letter shipper code', () => {
+    for (const number of ['FABC260100000000001', 'FXYZ2612000000000001']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'fleetoptics', confidence: 'high' });
+      expect(normalizeFleetopticsNumber(number), number).toBe(number);
+    }
+    // No such month, a serial without its padding, another first letter, a digit too few and one too many.
+    for (const number of ['FABC261300000000001', 'FABC261212345678901', 'GABC261200000000001', 'FABC26120000000001', 'FABC261200000000000001']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('fleetoptics');
+      expect(detectCarrierMatch(number).carrier, number).not.toBe('fleetoptics');
     }
   });
 });

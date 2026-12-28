@@ -118627,6 +118627,14 @@
     ]
   },
   {
+    "input": "FCMP261200002191801",
+    "carrier": "fleetoptics",
+    "confidence": "high",
+    "candidates": [
+      "fleetoptics"
+    ]
+  },
+  {
     "input": "FCT1331382558750932992",
     "carrier": "unknown",
     "confidence": "none",
@@ -118728,6 +118736,14 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "FDYN261100002133437",
+    "carrier": "fleetoptics",
+    "confidence": "high",
+    "candidates": [
+      "fleetoptics"
+    ]
   },
   {
     "input": "FDYNS00000003ZY5",
@@ -119184,6 +119200,14 @@
   },
   {
     "input": "FONSP00001696441",
+    "carrier": "fleetoptics",
+    "confidence": "high",
+    "candidates": [
+      "fleetoptics"
+    ]
+  },
+  {
+    "input": "FPRD2611000001204854",
     "carrier": "fleetoptics",
     "confidence": "high",
     "candidates": [

@@ -114,6 +114,11 @@
       "id": "fleetoptics-1",
       "pattern": "^F(?:OAESH\\d{7}|ONSP\\d{11}|DAV\\d{16}|DYNS[0-9A-Z]{11}|CLR\\d{12}|SLS\\d{15}|EPO\\d{15})$",
       "confidence": "high"
+    },
+    {
+      "id": "fleetoptics-2",
+      "pattern": "^F[A-Z]{3}2\\d(?:0[1-9]|1[0-2])0000\\d{7,8}$",
+      "confidence": "high"
     }
   ]
 }

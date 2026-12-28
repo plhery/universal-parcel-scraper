@@ -15,8 +15,8 @@ export const PROVIDER = 'FleetOptics';
 export const FLEETOPTICS_MAX_BYTES = 1024 * 1024;
 export const FLEETOPTICS_ZONE = 'America/Toronto';
 // F, the shipper's code and a run of digits, sometimes with letters, as on the
-// seven shippers' labels the tracker shows; a SON package ID, which the tracker
-// files as the parcel's own barcode.
+// labels the tracker shows; a SON package ID, which the tracker files as the
+// parcel's own barcode.
 const NUMBER = /^(?:F[A-Z]{3,5}\d[0-9A-Z]{6,15}|SON1\d{10})$/;
 // The labels the page puts after each clock: the zone of the parcel's destination.
 const ZONES: Readonly<Record<string, string>> = { ET: FLEETOPTICS_ZONE, MT: 'America/Edmonton', PT: 'America/Vancouver' };

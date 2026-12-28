@@ -56,13 +56,16 @@ British Columbia. Tracked through the lookup its tracking page makes.
 ## Numbers
 
 FleetOptics labels carry `F`, a code for the shipper and a run of digits, sometimes with
-letters: archived lookups on the tracker show seven shipper codes with fixed lengths, which
-`fleetoptics-1` claims. Other shippers' codes and lengths are not known, so the rule covers
-only these; the adapter also takes `F`, three to five letters and seven to sixteen letters and
-digits starting with a digit. The tracker files some retailers' package IDs, `SON1` and ten
-digits, as the parcel's own barcode, and the adapter takes them; they name the shipper rather
-than the carrier and stay unclaimed. The samples and their sources are in
-[`numbers.json`](numbers.json).
+letters. In the usual layout the code has three letters, the digits begin with the year and
+month (`2612`), and a serial number padded with zeros follows. Archived lookups on the tracker
+show it under unrelated codes, so `fleetoptics-2` claims it whatever the three letters are.
+`fleetoptics-1` lists the other codes with their lengths, since nothing in those numbers but
+the code names FleetOptics. The adapter also takes `F`, three to five letters and seven to
+sixteen letters and digits starting with a digit.
+
+The tracker files some retailers' package IDs, `SON1` and ten digits, as the parcel's own
+barcode, and the adapter takes them; they name the shipper rather than the carrier and stay
+unclaimed. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
