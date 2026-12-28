@@ -79,8 +79,9 @@ The tracking API and the global page give DHL's delivery estimate (`estimatedTim
 kept as its day until the shipment is delivered or goes back. The mobile API gives the same
 estimate as `eddDate` and `eddTime`, the instant the day ends at the destination, on the UTC
 clock the request asks for (`timezoneOffset`). `direct` reads the destination's day from it. A
-service with a guaranteed hour, such as 10:30, gives that hour instead, which stays an instant;
-any other clock is named in `unread_estimates`.
+service with a guaranteed hour, such as 10:30, gives that hour instead, which stays an instant.
+A day alone comes with "by End of Day" for its clock and is read as it stands; any other clock is
+named in `unread_estimates`.
 
 A shipment awaiting collection (`CC`) has no `pickup_point`: guests are given the ServicePoint's town,
 which can have several, and no id, name or address.

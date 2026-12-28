@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
-import { sinceLastMove } from '../../core/result/courier.js';
+import { courierFields, sinceLastMove, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, isoTime } from '../../core/time/index.js';
@@ -12,7 +12,7 @@ import { placesForEvents } from '../../places/index.js';
 import { mainZone } from '../../places/zones.js';
 import { imileCountryClock } from './clock.js';
 import { IMILE_SUPPORT, imilePutOff, imileReturnStart, imileStage, imileVendor } from './status.js';
-import { DESK_RECEIVER, IMILE_AT_STATION, driverContact, imileDisplayWording, PLACE_RECEIVER, withoutContacts, withoutOperator } from './wording.js';
+import { assignedDriver, DESK_RECEIVER, IMILE_AT_STATION, driverContact, imileDisplayWording, PLACE_RECEIVER, withoutContacts, withoutOperator } from './wording.js';
 
 export const PROVIDER = 'iMile';
 // A long history is a few kilobytes.
@@ -63,6 +63,18 @@ const RECEIVER = /\s*[,，;；]?\s*(?:\bby|\bReceiver Type\s*[:：]?)\s*【([^�
 
 function tidy(text: string): string {
   return clean(text.replace(/\s+([,，;；.。])/g, '$1')).replace(/^[\s,，;；]+|[\s,，;；]+$/g, '');
+}
+
+/**
+ * The driver of the parcel's round, unless it has moved on since: the phone the round's scan gives, or else the driver
+ * its station named right before it. A second round after that one can be another driver's.
+ */
+function roundDriver(newestFirst: readonly CarrierEvent[]): NamedCourier | undefined {
+  const leg = sinceLastMove(newestFirst);
+  const rounds = leg.filter((event) => event.stage === 'out_for_delivery');
+  const phone = rounds.map((event) => driverContact(event.description ?? '')?.phone).find(Boolean);
+  if (phone) return { phone };
+  return rounds.length === 1 ? assignedDriver(newestFirst[leg.length]?.description ?? '') : undefined;
 }
 
 /** A receiver type that names where the courier left the parcel, such as a mail box. */
@@ -295,12 +307,11 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
     ? newestFirst.find((event) => event.stage === 'delivered' && event.stage_source !== 'none') : undefined;
   const signedBy = delivered ? receivers.get(delivered) ?? '' : '';
   const left = delivered ? places.get(delivered) ?? '' : '';
-  const driver = sinceLastMove(newestFirst).filter((event) => event.stage === 'out_for_delivery').map((event) => driverContact(event.description ?? '')?.phone).find(Boolean);
   return {
     ...summary,
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(left ? { delivery_note: left } : {}),
-    ...(driver ? { courier_phone: driver } : {}),
+    ...courierFields([roundDriver(newestFirst)]),
     ...(resolved ? { canonical_tracking_number: answered } : {}),
     ...lastMile(newestFirst, number, normalizeTrackingNumber(text(shipment, 'lmWaybillNo', 64)).toUpperCase()),
     expected_delivery: summary.current_stage === 'delivered' || summary.current_stage === 'returned' ? null : scheduledDay(placed),

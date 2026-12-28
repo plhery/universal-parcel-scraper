@@ -14,6 +14,8 @@ const ACTIVITIES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['shipment is at a ups freight location', 'in_transit'],
   ['departure', 'in_transit'],
   ['shipment has arrived at a service center.', 'in_transit'],
+  // Freight across the border, let in by the country it goes to.
+  ['released by clearing agency. now in-transit for delivery', 'in_transit'],
   ['a delivery appointment has been scheduled with the consignee.', 'in_transit'],
   ['sent email. tforce freight is attempting to obtain appointment information', 'in_transit'],
   // A warning of a late delivery; the freight stays at the center until it departs.

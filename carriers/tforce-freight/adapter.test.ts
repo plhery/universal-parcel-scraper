@@ -361,6 +361,7 @@ describe('TForce Freight status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'tforce-freight', providerCode: null, description: NOT_DELIVERED }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'tforce-freight', providerCode: null, description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
+    expect(tforceFreightStage('RELEASED BY CLEARING AGENCY. NOW IN-TRANSIT FOR DELIVERY')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // The tracker has no codes.
     expect(statusMap.stage('DEPARTURE', 'departure')).toBeUndefined();
     expect(tforceFreightStage('Synthetic note')).toBeNull();

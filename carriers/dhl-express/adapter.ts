@@ -196,10 +196,11 @@ const DAY_END_MINUTES: ReadonlySet<number> = new Set([59, 29, 14, 44]);
  * (`timezoneOffset`), UTC. Most are the end of the day at the destination, whose zone the reply does not name, and give
  * the global page's day: "2026-12-23" and "04:59 am" end the 22nd in New York, "2026-12-29" and "12:59 pm" the 29th in
  * Sydney. New Zealand's day ends first, at 10:59 am. A service with a guaranteed hour (9:00, 10:30 or 12:00) gives that
- * hour, on a quarter of the UTC hour everywhere: "09:30 am" is 10:30 in Paris. It stays an instant. Another clock is
- * left unread.
+ * hour, on a quarter of the UTC hour everywhere: "09:30 am" is 10:30 in Paris. It stays an instant. A day alone comes
+ * with "by End of Day" for its clock and is the day itself. Another clock is left unread.
  */
 function mobileEstimate(date: unknown, time: unknown): string | null {
+  if (/^by end of day$/i.test(clean(time, 20))) return estimatedDay(date);
   const at = DateTime.fromFormat(`${clean(date, 20)} ${clean(time, 20)}`, 'yyyy-MM-dd h:mm a', { zone: 'utc', locale: 'en' });
   if (!at.isValid) return null;
   if (DAY_END_MINUTES.has(at.minute)) return at.minus({ hours: 10, minutes: 59 }).toISODate();

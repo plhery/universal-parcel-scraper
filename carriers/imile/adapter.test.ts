@@ -204,6 +204,32 @@ describe('iMile HTTP adapter', () => {
     }
   });
 
+  it('names the driver a station gave the parcel to for the round right after it, and for no later one', () => {
+    const parsed = (change: (rows: Row[]) => void) => parseImile(changed('delivered', (shipment) => {
+      const rows = shipment.trackInfos;
+      const assigned = rows.findIndex((row) => String(row.content).startsWith('Your order has assigned delivery'));
+      shipment.trackInfos = rows.slice(assigned - 1);
+      Object.assign(shipment.trackInfos[0]!, { content: 'Shipment out for delivery.' });
+      Object.assign(shipment.trackInfos[1]!, { content: 'Dispatch assigned to DA (DA：Sample Driver, Tel：+00 500000002)' });
+      change(shipment.trackInfos);
+    }), DELIVERED);
+    const result = parsed(() => {});
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Driver', courier_phone: '+00 500000002' });
+    expect(result.events![1]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map', description: 'Dispatch assigned to DA (DA：Sample Driver, Tel：+00 500000002)' });
+    expect(viewerText(result)).not.toMatch(/Sample Driver|500000002/);
+    expect(scanTemplate('imile', { providerCode: '1003', description: result.events![1]!.description! })).toEqual({ id: 'driver_assigned', language: 'en' });
+    // A name without its phone.
+    const unphoned = parsed((rows) => { rows[1]!.content = 'Dispatch assigned to DA (DA：Sample Driver)'; });
+    expect(unphoned).toMatchObject({ courier_name: 'Sample Driver' });
+    expect(unphoned).not.toHaveProperty('courier_phone');
+    // Assigned, and not out yet; then a round of a later day, whose driver nobody names.
+    for (const change of [(rows: Row[]) => { rows.shift(); }, (rows: Row[]) => { rows.unshift({ ...rows[0]!, time: '2026-05-20 09:00:00' }); }]) {
+      const other = parsed(change);
+      expect(other).not.toHaveProperty('courier_name');
+      expect(other).not.toHaveProperty('courier_phone');
+    }
+  });
+
   it('keeps the delivery, who took it and the driver’s phone, without its proof or the repeated scan', () => {
     const result = parseImile(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

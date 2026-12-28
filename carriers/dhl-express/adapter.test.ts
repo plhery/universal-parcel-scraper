@@ -518,6 +518,11 @@ describe('DHL mobile API', () => {
       expect(result.expected_delivery).toBe(`2026-12-22T${at}:00Z`);
       expect(result).not.toHaveProperty('unread_estimates');
     }
+    // A day alone, with words for its clock.
+    const day = estimated('2027-01-05', 'by End of Day');
+    expect(day.expected_delivery).toBe('2027-01-05');
+    expect(day).not.toHaveProperty('unread_estimates');
+    expect(estimated('2027-02-30', 'by End of Day')).toMatchObject({ expected_delivery: null, unread_estimates: ['eddDate', 'eddTime'] });
     // Another clock is named, not guessed.
     expect(estimated('2026-12-23', '11:07 am')).toMatchObject({ expected_delivery: null, unread_estimates: ['eddDate', 'eddTime'] });
     expect(estimated('2026-12-23', '')).toMatchObject({ expected_delivery: null, unread_estimates: ['eddDate'] });

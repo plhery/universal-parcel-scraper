@@ -90,6 +90,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['item flight landing', 'in_transit'],
   ['noa-notification of arrival from gha', 'in_transit'],
   ['inbound to customs temporary warehouse', 'customs'],
+  // The cargo tallied there, days after a clearance and a hand-over the line had already announced: still in the customs warehouse.
+  ['the cargo is being counted in the customs warehouse.', 'customs'],
   ['released from import customs', 'in_transit'],
   ['prepared for last mile handover', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],

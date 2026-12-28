@@ -1,3 +1,4 @@
+import type { NamedCourier } from '../../core/result/courier.js';
 import { clean } from '../../core/transport/text.js';
 
 // A name iMile opens a scan with, in 【】 and sometimes also in <>: "【<BOG>】 Clearance start.".
@@ -32,6 +33,16 @@ export function driverContact(wording: string): { sentence: string; phone: strin
   const contact = CONTACT.exec(wording);
   const phone = contact?.[0].match(PHONE)?.[0].trim();
   return phone ? { sentence: wording.slice(0, contact!.index), phone } : undefined;
+}
+
+// The driver a station gives the parcel to, in brackets: "Dispatch assigned to DA (DA：<name>, Tel：<phone>)".
+const ASSIGNED = /\bDispatch assigned to DA\s*[(（]\s*DA\s*[:：]\s*([^()（）,，]{2,60}?)\s*(?:[,，]\s*Tel\s*[:：]([^()（）]*))?[)）]/i;
+
+/** The driver a scan names as its station gives them the parcel, with their phone when it has one. */
+export function assignedDriver(wording: string): NamedCourier | undefined {
+  const [, name, contact] = ASSIGNED.exec(wording) ?? [];
+  const phone = contact?.match(PHONE)?.[0].trim();
+  return name ? { name, ...(phone ? { phone } : {}) } : undefined;
 }
 
 /** A receiver type naming where the courier left the parcel rather than who took it. */

@@ -11,8 +11,8 @@ describe('TForce Freight live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'tforce-freight', source: 'tforce-freight' });
     expect(answer.attempts[0]).toMatchObject({ source: 'tforce-freight', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan keeps its service center's wall clock, without an offset, and its city.
-    expect(answer.result.events.every((event) => event.description && event.location && !event.time
+    // Every scan keeps its service center's wall clock and its city, which dates it.
+    expect(answer.result.events.every((event) => event.description && event.location && event.time
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(String(event.local_time)))).toBe(true);
     expect(answer.result.events.every((event) => event.stage)).toBe(true);
   }, 75_000);

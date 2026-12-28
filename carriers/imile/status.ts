@@ -183,6 +183,9 @@ const OPENINGS: readonly (readonly [RegExp, Stage | null])[] = [
   [HAND_OVER, 'in_transit'],
   [/^flight schedule etd\b/, null],
   [SCHEDULED, null],
+  // The driver named before the parcel leaves the station, with their name and phone in brackets, as in Peru:
+  // "Dispatch assigned to DA (DA：<name>, Tel：<phone>)".
+  [/^dispatch assigned to da\b/, 'in_transit'],
   [/^the driver failed to deliver\b/, 'failed_attempt'],
   // The return starting, with iMile's reason in brackets: "Start returning，reason:[Three delivery attempts failed]".
   [RETURN_START, 'exception'],

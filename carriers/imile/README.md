@@ -135,7 +135,9 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   "DA Lack of capacity") tried no door: it is a delay, and the attempt's end after it shows as the
   parcel back at the delivery station.
 - Delivery runs keep the driver's phone ("You can contact him by clicking +966 …"), also given as
-  `courier_phone`, in brackets after a sentence worded in another language, and lose iMile's customer service hotline or bracketed contact ("(iMile Customer Service, Tel: …)"), Brazilian deliveries and returns lose iMile's
+  `courier_phone`, in brackets after a sentence worded in another language, and lose iMile's customer service hotline or bracketed contact ("(iMile Customer Service, Tel: …)"). A station that names the driver as it gives them the parcel
+  ("Dispatch assigned to DA (DA：…, Tel：…)", in Peru) gives `courier_name` and `courier_phone` for the round
+  right after it, not for a later one, which can be another driver's. Brazilian deliveries and returns lose iMile's
   support contacts, and a hub's handling scans ("Bag/Pallet[…]is offloaded.Trunk UUID …") lose
   the staff member they end with ("The Operator is …") and the bag's and the trunk run's own numbers; a row stored
   with them or with that contact keeps its place once read without it. A delivery keeps who took the parcel in its wording, and the delivery scan's

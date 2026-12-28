@@ -63,6 +63,7 @@
     "location",
     "eta",
     "destination_country",
+    "courier_name",
     "courier_phone",
     "delivery_note"
   ],
@@ -82,6 +83,7 @@
       "signatory",
       "contact_details",
       "payment_details",
+      "courier_name",
       "driver_phone",
       "delivery_note"
     ],
@@ -94,6 +96,7 @@
       "eta",
       "signatory",
       "contact_details",
+      "courier_name",
       "driver_phone",
       "delivery_note"
     ],

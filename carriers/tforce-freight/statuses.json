@@ -1,11 +1,12 @@
 {
   "carrier": "tforce-freight",
   "entries": [
-    {"wording": "SHIPMENT HAS BEEN PICKED-UP.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The driver picked the freight up from the shipper."},
-    {"wording": "SHIPMENT IS AT A TFORCE FREIGHT LOCATION", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the origin service center after the pickup."},
+    {"wording": "SHIPMENT HAS BEEN PICKED-UP.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The driver picked the freight up from the shipper.", "template": "picked_up"},
+    {"wording": "SHIPMENT IS AT A TFORCE FREIGHT LOCATION", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the origin service center after the pickup.", "template": "arrived_facility"},
     {"wording": "SHIPMENT IS AT A UPS FREIGHT LOCATION", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of the tracker of UPS Freight, TForce Freight's former name."},
-    {"wording": "DEPARTURE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Left a service center."},
-    {"wording": "SHIPMENT HAS ARRIVED AT A SERVICE CENTER.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At a service center on the way, or at the one that delivers."},
+    {"wording": "DEPARTURE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Left a service center.", "template": "departed_facility"},
+    {"wording": "SHIPMENT HAS ARRIVED AT A SERVICE CENTER.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At a service center on the way, or at the one that delivers.", "template": "arrived_facility"},
+    {"wording": "RELEASED BY CLEARING AGENCY. NOW IN-TRANSIT FOR DELIVERY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "Freight across the border, let in by the country it goes to, a day after its last center before the border.", "template": "customs_cleared"},
     {"wording": "A DELIVERY APPOINTMENT HAS BEEN SCHEDULED WITH THE CONSIGNEE.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Comes before the delivery run, and is sometimes recorded after the delivery."},
     {"wording": "SENT EMAIL. TFORCE FREIGHT IS ATTEMPTING TO OBTAIN APPOINTMENT INFORMATION", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An email asking the consignee for a delivery appointment."},
     {"wording": "OUT FOR DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "On the delivery run."},
