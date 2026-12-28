@@ -563,6 +563,7 @@ describe('classifyWording', () => {
     expect(wordingStage('Colis en cours de livraison au point de retrait')).toBe('in_transit');
     expect(wordingStage('Votre Colissimo ne peut pas vous être livré, il sera mis à disposition dans votre point de retrait EXEMPLE.')).toBe('in_transit');
     expect(wordingStage('Destinataire absent. Votre colis sera mis à disposition dans votre bureau de poste.')).toBe('failed_attempt');
+    expect(wordingStage('Colis livré, la preuve de livraison sera mise à disposition en ligne')).toBe('delivered');
     expect(wordingStage('Colis mis à disposition du vendeur suite à un retour')).toBe('returned');
     // A carrier collecting the parcel is no pickup by the recipient, as DHLink words the hand-over after clearance.
     expect(wordingStage('Awaiting pickup by local carrier')).not.toBe('ready_for_pickup');
