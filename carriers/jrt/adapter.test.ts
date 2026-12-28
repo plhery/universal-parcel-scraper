@@ -1092,6 +1092,9 @@ describe('JRT tracking adapter', () => {
       'Slow cargo sorting has resulted in delayed pickup. We have followed up for prompt handling.']) {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'customs' });
     }
+    // A departure put off over the holidays, between the clearance and the last mile.
+    expect(answer('The shipment departure has been delayed because of public holidays in the destination country.'))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     // The rows at the port of departure read alike whatever day, with its year or as month.day, they book: the arrival
     // at the port moves the parcel, the flight booked alone is a notice.
     for (const description of ['货物到达口岸，预计2026/11/17号航班起飞', '货物到达口岸,预计2027/1/3号航班起飞']) {

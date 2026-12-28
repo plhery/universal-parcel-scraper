@@ -2363,6 +2363,7 @@
       "firstSeen": "2026-12-22",
       "template": "flight_landed"
     },
+    {"wording": "The shipment departure has been delayed because of public holidays in the destination country.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "Written after the clearance and before the hand-over to the last mile: the goods wait over the holidays, still on their way.", "template": "delayed"},
     {
       "wording": "Delivered to service provider",
       "language": "en",
