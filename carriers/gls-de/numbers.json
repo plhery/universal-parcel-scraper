@@ -784,6 +784,41 @@
         ]
       },
       "note": "A GLS Track ID from a public Paketda question. GLS's group tracking overview returned its status history without a postcode."
+    },
+    {
+      "number": "469899999847",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-de",
+          "fedex",
+          "gls-ch",
+          "mondial-relay",
+          "gls-fr",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "gls-at",
+          "gls-nl",
+          "gls-pl",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending",
+          "vinted-go"
+        ]
+      },
+      "note": "Made-up parcel number under 46 whose last digit also passes FedEx's check. Its serial sits far beyond the range in use."
     }
   ]
 }

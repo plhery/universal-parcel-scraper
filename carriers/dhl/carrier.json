@@ -203,6 +203,13 @@
       "checksum": "sscc"
     },
     {
+      "id": "dhl-012-17-35",
+      "pattern": "^(?:17|35)\\d{10}$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "identcode"
+    },
+    {
       "id": "dhl-7",
       "pattern": "^\\d{12}$",
       "confidence": "low",

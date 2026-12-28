@@ -132,7 +132,8 @@ learns that DHL holds the parcel behind one.
 - Twelve-digit parcel numbers are Identcodes, closed by Deutsche Post's check
   digit (weights 4 and 9 from the left, mod 10). FedEx, Japan Post, Sagawa and
   others also use twelve digits, so a passing check only adds DHL to the
-  suggestions. Recognition asks DHL about these through the direct session alone: DHL's
+  suggestions. `dhl-012-17-35` offers DHL first for those opening with 17 or 35: FedEx's check
+  digit passes for some of them by chance, and FedEx has no numbers there. Recognition asks DHL about these through the direct session alone: DHL's
   explicit no-data answer is unknown, and a rejected session stays inconclusive rather than
   opening the browser. Of the other numbers it only suggests, recognition asks DHL about Conrad's
   SSCCs alone.

@@ -2086,6 +2086,19 @@ describe('checksum rejections', () => {
     expect(checksumRejections('')).toEqual([]);
   });
 
+  it('reads twelve digits first by DHL under 17 and 35 and by GLS Germany under 46, unless only FedEx\'s check digit passes', () => {
+    // Made-up numbers that pass FedEx's check digit too.
+    for (const [number, carrier] of [['179899999910', 'dhl'], ['359899999409', 'dhl'], ['469899999847', 'gls-de']] as const) {
+      const match = detectCarrierMatch(number);
+      expect(match, number).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: [carrier] });
+      expect(match.candidates.slice(0, 2), number).toEqual([carrier, 'fedex']);
+    }
+    // One that fails GLS's, and a DHL number under another opening.
+    expect(detectCarrierMatch('469899999994').candidates).not.toContain('gls-de');
+    expect(detectCarrierMatch('469899999994').preferred).toEqual(['fedex']);
+    expect(detectCarrierMatch('349899999739').preferred).toEqual(['fedex']);
+  });
+
   it('judges each number on its own check digit', () => {
     // The same 12 digits fail Yamato's mod 7 with one last digit and FedEx's check with the next.
     expect(checksumRejections('123456789012').map(({ rule }) => rule)).toContain('yamato-1');

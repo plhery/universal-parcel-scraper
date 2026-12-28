@@ -27,7 +27,8 @@ optional for theirs.
 - A GLS parcel number is 11 digits, printed with a check digit as a 12th
   (weights 3, 1, 3, … from the right, plus one). Nine other carriers share
   the 12-digit shape, so detection offers GLS for it only when that digit
-  passes. GLS numbers are never 13 or 14 digits. GLS Netherlands' 14-digit
+  passes. GLS Germany comes first for those opening with 46, where FedEx's
+  check digit also passes by chance. GLS numbers are never 13 or 14 digits. GLS Netherlands' 14-digit
   parcel numbers reach this adapter for a parcel sent from there, and are read
   with the postcode as in [gls-ch](../gls-ch/README.md).
 - GLS Denmark prints its own numbers: twelve digits from `0`, ending in a GS1 check digit, the

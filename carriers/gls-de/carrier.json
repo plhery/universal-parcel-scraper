@@ -180,6 +180,13 @@
       "confidence": "low"
     },
     {
+      "id": "gls-de-012-46",
+      "pattern": "^46\\d{10}$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "gls"
+    },
+    {
       "id": "gls-de-2",
       "pattern": "^\\d{12}$",
       "confidence": "low",

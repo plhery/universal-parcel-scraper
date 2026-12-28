@@ -655,6 +655,65 @@
         "confidence": "high"
       },
       "note": "DHL parcel from Germany to Austria, held in Salzburg as damaged; its poster gives the number. 4PX, which hands some of its parcels to DHL under this prefix, is listed as an origin."
+    },
+    {
+      "number": "179899999910",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "fedex",
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "Made-up Identcode under 17 whose last digit also passes FedEx's check. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "359899999409",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "fedex",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "Made-up Identcode under 35 whose last digit also passes FedEx's check. Its serial sits far beyond the range in use."
     }
   ]
 }

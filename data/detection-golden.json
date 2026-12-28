@@ -31357,6 +31357,9 @@
       "sending",
       "vinted-go"
     ],
+    "preferred": [
+      "dhl"
+    ],
     "asked": [
       "dhl",
       "gls-fr",
@@ -31796,6 +31799,9 @@
       "sagawa",
       "sending"
     ],
+    "preferred": [
+      "dhl"
+    ],
     "asked": [
       "dhl",
       "japan-post",
@@ -31860,6 +31866,36 @@
     "confidence": "low",
     "candidates": [
       "seur"
+    ]
+  },
+  {
+    "input": "179899999910",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "fedex",
+      "dpd-fr",
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sending"
+    ],
+    "preferred": [
+      "dhl"
+    ],
+    "asked": [
+      "dhl",
+      "brt"
     ]
   },
   {
@@ -55436,6 +55472,9 @@
       "sagawa",
       "sending"
     ],
+    "preferred": [
+      "dhl"
+    ],
     "asked": [
       "dhl",
       "purolator",
@@ -55644,6 +55683,35 @@
       "tnt",
       "tforce-freight",
       "xpo-ltl"
+    ]
+  },
+  {
+    "input": "359899999409",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "fedex",
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sending"
+    ],
+    "preferred": [
+      "dhl"
+    ],
+    "asked": [
+      "dhl",
+      "brt"
     ]
   },
   {
@@ -63689,6 +63757,44 @@
       "tnt",
       "tforce-freight",
       "xpo-ltl"
+    ]
+  },
+  {
+    "input": "469899999847",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-de",
+      "fedex",
+      "gls-ch",
+      "mondial-relay",
+      "gls-fr",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "gls-at",
+      "gls-nl",
+      "gls-pl",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sending",
+      "vinted-go"
+    ],
+    "preferred": [
+      "gls-de"
+    ],
+    "asked": [
+      "gls-de",
+      "gls-fr",
+      "gls-ch",
+      "vinted-go",
+      "brt"
     ]
   },
   {

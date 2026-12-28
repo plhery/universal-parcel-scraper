@@ -955,6 +955,12 @@
         "preferred": true
       },
       {
+        "pattern": "^(?:17|35)\\d{10}$",
+        "confidence": "low",
+        "checksum": "identcode",
+        "preferred": true
+      },
+      {
         "pattern": "^\\d{12}$",
         "confidence": "low",
         "checksum": "identcode"
@@ -1500,6 +1506,12 @@
       {
         "pattern": "^(?:(?=[A-Z0-9]{8}$)(?=.*[A-Z])[A-Z0-9]{8}|\\d{11})$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^46\\d{10}$",
+        "confidence": "low",
+        "checksum": "gls",
+        "preferred": true
       },
       {
         "pattern": "^\\d{12}$",
