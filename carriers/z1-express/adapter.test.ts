@@ -101,6 +101,27 @@ describe('Z1 Express pages', () => {
     expect(result.events![0]).toMatchObject({ description: 'Delivery attempted, nobody at home', provider_code: '转运中(尾程单号轨迹内容)', location: 'US', stage: 'failed_attempt' });
   });
 
+  it('leaves the tracker’s label and the country’s code out of a partner’s wording outside the United States', () => {
+    const result = parseZ1(withLines(
+      "2026-07-26 04:10:00.0 We're processing your parcel at our hub,运输途中-尾程到达-GB",
+      "2026-07-27 04:10:00.0 Your parcel is at the delivery depot and we'll let you know when it's out for delivery,运输途中-转运中(尾程单号轨迹内容)-GB",
+      '2026-07-28 04:10:00.0 FR, Votre envoi est en transit sur nos plateformes logistiques.,运输途中-尾程到达-FR',
+      '2026-07-28 23:10:00.0 FR, Votre envoi est en cours de traitement sur le site de tri local.,运输途中-转运中(尾程单号轨迹内容)-FR',
+      '2026-07-29 07:10:00.0 FR, Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.,null-转运中(尾程单号轨迹内容)-FR',
+      '2026-07-30 07:10:00.0 DE, Loaded on Vehicle,null-转运中(尾程单号轨迹内容)-FR'), SAMPLE);
+    expect(result.events!.map(({ description, location, stage }) => [description, location, stage])).toEqual([
+      // Another country's code than the row's own may say something, so it stays.
+      ['DE, Loaded on Vehicle', 'FR', 'in_transit'],
+      ['Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.', 'FR', 'out_for_delivery'],
+      ['Votre envoi est en cours de traitement sur le site de tri local.', 'FR', 'in_transit'],
+      ['Votre envoi est en transit sur nos plateformes logistiques.', 'FR', 'in_transit'],
+      ["Your parcel is at the delivery depot and we'll let you know when it's out for delivery", 'GB', 'in_transit'],
+      ["We're processing your parcel at our hub", 'GB', 'in_transit'],
+    ]);
+    expect(result.events!.slice(1).every((event) => event.stage_source === 'carrier_map')).toBe(true);
+    expect(result.events![1]!.original_description).toBe('FR, Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.,null-转运中(尾程单号轨迹内容)-FR');
+  });
+
   it('refuses a page for another number, and a changed page', () => {
     expect(() => parseZ1(fixture('delivered'), 'ZY2600505069205539')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseZ1(fixture('not-found'), 'ZY2600505069205539')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

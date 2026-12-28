@@ -637,6 +637,14 @@
       "note": "InPost's note on a parcel to the UK that the recipient's account settings apply: not a scan."
     },
     {
+      "wording": "Your parcel will be delivered to your chosen InPost Locker. We will send you a collection code when your parcel can be collected",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "InPost's note on a parcel to the UK of the locker the recipient chose, before WanbExpress's sorting centre takes it in: not a scan."
+    },
+    {
       "wording": "Parcel handed to DPD",
       "language": "en",
       "stage": "in_transit",

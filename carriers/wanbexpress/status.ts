@@ -101,11 +101,13 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['shipment data uploaded', 'registered'],
   ['processed', null],
   // InPost's lines on a parcel to the UK before WanbExpress's sorting centre takes it in: the parcel on its
-  // way to InPost and expected from its sender, then the parcel in hand, and a note on the recipient's account settings.
+  // way to InPost and expected from its sender, then the parcel in hand, and notes on the recipient's account settings
+  // and on the locker they chose.
   ['your parcel is on its way to inpost. please check back for updates', 'registered'],
   ["we're expecting your parcel from your sender. we will provide updates here once we receive it", 'registered'],
   ['we have your parcel. please check back for updates', 'accepted'],
   ["we'll apply your my account preferences to this parcel delivery", null],
+  ['your parcel will be delivered to your chosen inpost locker. we will send you a collection code when your parcel can be collected', null],
   // DHL's note, relayed without a code between the flight's departure and arrival, that the recipient chose a preferred
   // place for the parcel: an instruction, not a scan.
   ['a preferred location was designated as a reception option for this shipment.', null],

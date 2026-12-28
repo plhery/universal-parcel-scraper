@@ -375,13 +375,14 @@ describe('WanbExpress', () => {
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: "Order information received. We're expecting your parcel to arrive with us." }))
       .toEqual({ kind: 'mapped', stage: 'registered' });
     // InPost's lines on a parcel to the UK before the sorting centre has it: announced, then in hand, and a
-    // note on the recipient's account that moves nothing.
+    // note on the recipient's account that moves nothing, nor does the one on the locker they chose.
     expect(wanbStage(null, 'Your parcel is on its way to InPost. Please check back for updates')).toBe('registered');
     expect(wanbStage(null, "We're expecting your parcel from your sender. We will provide updates here once we receive it")).toBe('registered');
     expect(wanbStage(null, 'We have your parcel. Please check back for updates')).toBe('accepted');
     expect(wanbStage(null, "We'll apply your My Account preferences to this parcel delivery")).toBeNull();
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: "We'll apply your My Account preferences to this parcel delivery" }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+    expect(wanbStage(null, 'Your parcel will be delivered to your chosen InPost Locker. We will send you a collection code when your parcel can be collected')).toBeNull();
     // A partner's missed round, the parcel left at a parcel shop, its sorting centre without a code, its pre-advice in other
     // words, and its courier's call to the recipient, which moves nothing.
     expect(wanbStage('LastMileDeliveryTried', 'Consignee absent, Consignee could not be found.')).toBe('failed_attempt');

@@ -72,8 +72,8 @@ preparing the parcel, takes the stage of the shared map (`SHARED_WORDINGS`). DHL
 parcel it delivers in Germany come in DHL's English, some with their UTF-8 read as Latin-1
 upstream ("KÃ¶ln"), which the parser puts right. InPost's lines on a parcel to the UK come before
 the sorting centre's receipt: the parcel on its way to InPost reads as registered, InPost's "We
-have your parcel" as accepted, and its note that the recipient's account settings apply moves
-nothing. WanbExpress files some lines from before the run under the run's code
+have your parcel" as accepted, and its notes that the recipient's account settings apply
+and on the locker they chose move nothing. WanbExpress files some lines from before the run under the run's code
 (`LastMileDeliveryReady`): iMile naming the delivery associate, Relay's "Scheduled for
 delivery", its route booked for a parcel in the UK, and "Preparing for delivery" at GOFO's depot in the
 Netherlands, minutes before its round. Their words keep them in transit, as they do USPS's post office

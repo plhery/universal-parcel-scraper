@@ -416,6 +416,13 @@ describe('17FEIA HTTP adapter', () => {
     }), RELAYED, Date.parse('2026-03-13T20:00:00+08:00'));
     expect(truck.events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
     expect(truck).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    // And a scan put off over Christmas.
+    const christmas = parseSeventeenFeia(changed('dhl-relayed', (order) => {
+      order.currentOrderTrackInfos.splice(9, 0, { status: '因圣诞假期导致上网延迟',
+        description: 'Scan delayed due to Christmas holiday; estimated scan on: 2026-03-14 16:30:00', createTime: '2026-03-13 09:00:00', timeZone: '+01:00', country: '' });
+    }), RELAYED, Date.parse('2026-03-13T20:00:00+08:00'));
+    expect(christmas.events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
+    expect(christmas).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
   });
 
   it('hands over to a partner only through the table, with a number of the partner’s own', () => {

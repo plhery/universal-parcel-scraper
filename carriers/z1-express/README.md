@@ -29,6 +29,8 @@ page on Z1's site.
   hyphen the location; the rest is the wording. A row of another shape keeps its whole text.
 - Rows the tracker copies from GOFO open with the station's town and state, which join the
   location, and end with the tracker's own Chinese label, which only `original_description` keeps.
+  So do the rows of partners in other countries, which name no town; La Poste's open with the
+  country's code, which the location has already.
 - Rows keep the tracker's order, which is the order it wrote them, newest first, even where a
   clock is earlier than the row before it, as when import clearance opens before the flight
   leaves.
@@ -39,7 +41,7 @@ page on Z1's site.
   not a UTC copy of a China clock. The catalog's zone is China's for rows that name no place.
 - The status map reads each step's name, and the wording under the steps that hold more than
   one stage: 包裹清关, clearance whether it starts or ends, and 转运中(尾程单号轨迹内容), under
-  which every GOFO row is copied.
+  which the delivering partner's rows are copied.
 
 ## Numbers
 

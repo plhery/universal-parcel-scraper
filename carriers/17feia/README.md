@@ -62,8 +62,8 @@ Tracked through the lookup its tracking page makes.
 - The estimated departure of a flight or a ship, written before it leaves, the estimated landing
   at the clearance port, written while the flight is in the air, and the estimated arrival at the
   destination port, written while the ship sails, are no scans: the adapter drops them.
-  Rows dated after the read are dropped too. A delayed flight is no movement: the row keeps the
-  stage of the row before it.
+  Rows dated after the read are dropped too. A delayed flight or truck, or a scan put off over
+  Christmas, is no movement: the row keeps the stage of the row before it.
 - Some orders go to Europe by truck, through Kazakhstan, Russia and Belarus, some on to the United
   Kingdom. The row for the road leg to the border names an estimated arrival at the exit port in
   its wording, not as its time. A border row names no place, but its label and wording name the

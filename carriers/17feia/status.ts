@@ -105,8 +105,10 @@ export const ESTIMATE_LABELS: ReadonlySet<string> = new Set([ESTIMATE_LABEL, OLD
 const FLIGHT_DELAY_LABEL = '航班延误';
 /** The truck's exit from China delayed, with the new estimate in its wording: the row keeps that stage too. */
 const TRUCK_DELAY_LABEL = '出境口岸卡车出境延误，预计出境时间';
+/** A scan put off over Christmas, with its new date in the wording. */
+const CHRISTMAS_DELAY_LABEL = '因圣诞假期导致上网延迟';
 /** The delays that move nothing. */
-export const DELAY_LABELS: ReadonlySet<string> = new Set([FLIGHT_DELAY_LABEL, TRUCK_DELAY_LABEL]);
+export const DELAY_LABELS: ReadonlySet<string> = new Set([FLIGHT_DELAY_LABEL, TRUCK_DELAY_LABEL, CHRISTMAS_DELAY_LABEL]);
 /** The order data, the one row that comes without a label. */
 const DATA_WORDING = 'item information received.';
 
@@ -168,5 +170,6 @@ export const statusMap: CarrierStatusMap = {
     { code: PORT_ESTIMATE_LABEL, note: 'An estimated arrival at the destination port written while the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: FLIGHT_DELAY_LABEL, note: 'A delayed flight, not a movement: the parcel keeps the stage it had.' },
     { code: TRUCK_DELAY_LABEL, note: "The truck's exit from China delayed, with a new estimate: not a movement, so the parcel keeps the stage it had." },
+    { code: CHRISTMAS_DELAY_LABEL, note: 'A scan put off over the Christmas holiday, with its new date: not a movement, so the parcel keeps the stage it had.' },
   ],
 };
