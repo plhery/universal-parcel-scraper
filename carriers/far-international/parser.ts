@@ -68,6 +68,12 @@ function place(text: string): string {
   return isFarPlaceholder(read) ? '' : BARE_AIRPORT.get(read) ?? read;
 }
 
+/** InPost can name its depot again after its sentence, in brackets: "… at your delivery depot (SAMPLETON SERVICE CENTRE)". */
+function withoutPlace(wording: string, location: string): string {
+  const named = `(${location})`;
+  return location && wording.toUpperCase().endsWith(named.toUpperCase()) ? wording.slice(0, -named.length).trim() || wording : wording;
+}
+
 /**
  * The page can list one scan twice for some days, with one clock under two offsets an hour apart, before it
  * keeps one of them. The copy whose offset more of the parcel's other scans state stays, else the first listed.
@@ -125,14 +131,14 @@ export function parseFar(html: string, raw: string): CarrierResult {
     const shown = clean(cells[3], 300);
     // A row without wording says nothing.
     if (!shown) continue;
-    const wording = BILINGUAL.exec(shown)?.[1]?.trim() || shown;
+    const location = place(cells[1]!);
+    const wording = withoutPlace(BILINGUAL.exec(shown)?.[1]?.trim() || shown, location);
     const worded = farStage(wording);
     // Who took a delivery stays in its wording; the rest is staged again without them.
     const signer = worded?.stage === 'delivered' ? RECEIVER.exec(wording) : null;
     const bare = signer ? clean(wording.slice(0, signer.index), 300) : '';
     const staged = bare ? farStage(bare) ?? worded : worded;
     const description = wording;
-    const location = place(cells[1]!);
     const key = JSON.stringify([time.time ?? time.local_time, location, description]);
     if (seen.has(key)) continue;
     seen.add(key);

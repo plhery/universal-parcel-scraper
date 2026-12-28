@@ -20,7 +20,8 @@ adapter reads FAR's own results page for its waybills.
 - FAR's line to Britain leaves the zone column empty too, but its page is on Beijing's clock
   throughout, InPost's depots included: a delivery comes eight hours after the clock its round is
   due at. A page without zones that has a scan at one of those depots ("… SERVICE CENTRE") is read
-  at +08:00.
+  at +08:00. A depot named again in brackets after InPost's sentence is the scan's place, so the
+  wording leaves it out.
 - Newer parcels show "【H】" as the place of their China leg: a place of one letter names nothing
   and is left out. Import steps in Argentina stand at `EZE` alone, Buenos Aires's airport: it
   gets the country every other place names. The country where the parcel is imported, handed
