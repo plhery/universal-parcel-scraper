@@ -1504,6 +1504,7 @@ describe('classifyWording', () => {
       ['Sending the package from Poland', 'in_transit'],
       // Israel Post's English history of an EMS item from abroad, as Ship24 relays it.
       ['The EMS item was sent by the sender via the postal unit in Japan.', 'accepted'],
+      ['The EMS item was sent by the sender via the postal unit in Japan. For additional information regarding the EMS item, please call Customer Relations at 000-00-0000000.', 'accepted'],
       ['Notification has been received regarding the EMS item being shipped to Israel', 'in_transit'],
       // Russian Post's operations, as a provider words them.
       ['Processing: Left pickup location', 'in_transit'], ['Export of international mail', 'in_transit'],

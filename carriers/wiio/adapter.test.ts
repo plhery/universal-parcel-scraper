@@ -4,6 +4,7 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, WiioTracker } from './adapter.js';
 import { parseWiioPage, parseWiioTrack, WIIO_ORIGIN } from './parser.js';
@@ -91,6 +92,46 @@ describe('Wiio tracking adapter', () => {
       { at: '2026-03-09T21:42:31', description: 'In transit', location: 'Sample Town', stage: 'in_transit' },
       { at: '2026-03-08T16:17:25', description: 'Released from customs', location: 'LHR', stage: 'in_transit' },
     ]);
+  });
+
+  it('reads J&T Express Germany’s rows at the offset they are copied on, its depot in the town they name, and its return there by the round before', () => {
+    const payload = structuredClone(fixture('track')) as { data: Record<string, unknown>[] }[];
+    const record = payload[0]!.data[0]!, rows = record.trackDetails as Record<string, string>[];
+    const row = (track_date: string, track_location: string, track_content: string) => ({ ...rows[0]!, track_content, track_date, track_location,
+      track_createdate: '2026-03-10 18:00:00', track_signdate: '', track_signperson: '' });
+    const depot = 'Ihre Sendung ist zu [C BAW000] zurückgekehrt';
+    Object.assign(record, { consigneeCountry: 'DE', trackContent: depot, trackDate: '2026-03-10 13:40:10', trackDetails: [
+      row('2026-03-10 13:40:10', 'C BAW000', depot),
+      row('2026-03-10 09:12:20', 'C BAW000', '【Musterstadt, Stadt】[C BAW000] [Business closed]'),
+      row('2026-03-09 15:30:40', 'C BAW000', depot),
+      row('2026-03-09 06:20:30', 'C BAW000', 'Die Sendung von 【C BAW000】 in 【Musterstadt, Stadt】 ist unterwegs zur Zustellung Bei Problemen oder Beschwerden rufen Sie bitte an'),
+      row('2026-03-09 02:10:50', 'C BAW000', depot),
+      row('2026-03-08 23:30:10', 'Muster HUB', '【Musterkreis】Die Sendung hat【Muster HUB】verlassen Weiterversand nach【C BAW000】'),
+      row('2026-03-08 14:05:20', 'Muster HUB', '【Musterkreis】Die Sendung ist bei【Muster HUB】 angekommen'),
+      row('2026-03-07 11:22:30', 'AMS', 'Received by local courier'),
+      row('2026-03-07 09:00:40', 'AMS', 'In clearance process by the customs'),
+      ...rows.slice(6),
+    ] });
+    const result = parseWiioTrack(payload, NUMBER, READ_AT)!;
+    expect(result.events!.slice(0, 9).map(({ time, local_time, location, stage }) => [time ?? local_time, location, stage])).toEqual([
+      ['2026-03-10T15:40:10+01:00', 'Musterstadt, DE', 'failed_attempt'],
+      ['2026-03-10T11:12:20+01:00', 'Musterstadt, DE', 'failed_attempt'],
+      ['2026-03-09T17:30:40+01:00', 'Musterstadt, DE', 'failed_attempt'],
+      ['2026-03-09T08:20:30+01:00', 'Musterstadt, DE', 'out_for_delivery'],
+      ['2026-03-09T04:10:50+01:00', 'Musterstadt, DE', 'in_transit'],
+      ['2026-03-09T01:30:10+01:00', 'Muster HUB', 'in_transit'],
+      ['2026-03-08T16:05:20+01:00', 'Muster HUB', 'in_transit'],
+      ['2026-03-07T11:22:30', 'AMS', 'in_transit'],
+      ['2026-03-07T09:00:40', 'AMS', 'customs'],
+    ]);
+    expect(Date.parse(result.events![3]!.time!)).toBe(Date.parse('2026-03-09T06:20:30-01:00'));
+    expect(result.current_stage).toBe('failed_attempt');
+    const texts = result.events!.slice(0, 9).map(({ description, stage }) => scanTemplate('wiio', { description: description!, stage })?.id);
+    expect(texts).toEqual(['returned_to_depot', undefined, 'returned_to_depot', 'out_for_delivery', 'returned_to_depot', 'departed_facility', 'arrived_facility', 'handed_to_local_carrier', 'in_customs']);
+    // The return is a gap for the map alone, which sees no scan before it.
+    expect(statusMapAnswer({ carrier: 'wiio', providerCode: null, description: depot })).toMatchObject({ kind: 'intentional_gap' });
+    expect(statusMapAnswer({ carrier: 'wiio', providerCode: null, description: '【Musterstadt,DE】Out for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'wiio', providerCode: null, description: '[C BAW000] [Business closed]' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {

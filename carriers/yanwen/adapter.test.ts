@@ -353,6 +353,13 @@ describe('Yanwen result projection', () => {
       ['2026-12-20T02:17:59-05:00', 'America/Toronto', 'place'],
       ['2026-12-16T15:36:00-05:00', undefined, undefined],
     ]);
+    // YWE's scans are at the instant its own tracker gives, whose offset is no hour ahead at a town on Central time.
+    const central: Row[] = [
+      ['2026-12-20', '08:15:00 [GMT-05]', 'Oklahoma City, OK, US', 'Parcel is out for delivery.'],
+      ['2026-12-16', '15:36:00 [GMT-05]', '', 'Batch delivery to carrier', 'LH40'],
+    ];
+    expect(history(central, undefined, 'US').events![0]).toMatchObject({ time: '2026-12-20T08:15:00-06:00', time_zone: 'America/Chicago' });
+    expect(history(central, undefined, 'US', 'YWE00001563351639').events![0]!.time).toBe('2026-12-20T08:15:00-05:00');
     // A row without a place at the instant of such a scan goes with it, and the delivering post's own notices keep their
     // wall clock on the post's clock, before the hand-over too. Another partner's row without a place stays.
     expect(times('CA', [

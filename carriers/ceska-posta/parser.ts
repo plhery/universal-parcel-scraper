@@ -19,6 +19,8 @@ const MAX_EVENTS = 100;
 // A row's state code, kept as written: some, such as Hz, have a lower-case letter.
 const CODE = /^-?[A-Za-z0-9]{1,4}$/;
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+// The day of the delivery is written the Czech way beside the rows' dates: "5.3.2026".
+const CZECH_DAY = /^(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})$/;
 // Rows the service adds to every answer, which are not scans: a line pointing
 // to the customer line, no record for the number, and a type it does not show.
 const INFO = '-1';
@@ -66,7 +68,7 @@ function rowOf(value: unknown, index: number): Row {
 function deliveryEstimate(attributes: Record<string, unknown>):
 Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from' | 'unread_estimates' | 'unread_estimate_values'> {
   const { dorucovaniDate: date, dorucovaniOd: from, dorucovaniDo: to } = attributes;
-  const match = DAY.exec(clean(date, 20));
+  const match = DAY.exec(clean(date, 20).replace(CZECH_DAY, (_, d: string, month: string, year: string) => `${year}-${month.padStart(2, '0')}-${d.padStart(2, '0')}`));
   const day = match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
   const [start, end] = [from, to].map((hour) => (day ? zonedTime(`${day} ${clean(hour, 20)}`, 'yyyy-MM-dd HH:mm', ZONE) : null));
   if (start && end && start.timestamp < end.timestamp) return { expected_delivery: end.iso, expected_delivery_from: start.iso };

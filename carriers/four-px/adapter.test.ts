@@ -5,6 +5,7 @@ import { readLateRegistrations } from '../../core/result/registration.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { readNewestStage } from '../../core/result/unstaged.js';
 import { adapter, FourPxTracker, parse } from './adapter.js';
 import { fourPxStatus, statusMap } from './status.js';
@@ -188,6 +189,12 @@ describe('4PX result projection', () => {
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
     expect(returned.events!.map(({ stage }) => stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'exception']);
     for (const field of ['delivered_at', 'delivery_carrier', 'delivery_tracking_number', 'courier_name']) expect(returned).not.toHaveProperty(field);
+    // Its round reads as the round to the sender, whatever centre and courier the sentence names, and its centres as centres.
+    const text = (description: string, stage: 'returned' | 'out_for_delivery') => scanTemplate('four-px', { providerCode: 'FPX_O_REA', description, stage })?.id;
+    const round = '【示例市】您的快件已到达示例网点，正在为您派件，快递员示例';
+    expect(text(round, 'returned')).toBe('out_for_delivery_to_sender');
+    expect(text(round, 'out_for_delivery')).toBe('out_for_delivery');
+    expect(text('您的快件离开【示例市】，已发往【示例区】', 'returned')).toBe('departed_facility');
     // Its pickup is already the sender's.
     expect(read(back[2], handed, refused)).toMatchObject({ current_stage: 'returned' });
     // Another scan of 4PX's sends the parcel out again, with the courier's number.

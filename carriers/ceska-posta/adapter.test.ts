@@ -151,6 +151,9 @@ describe('Česká pošta tracking adapter', () => {
     const expected = { dorucovaniDate: '2026-03-05', dorucovaniOd: '08:00', dorucovaniDo: '12:30' };
     expect(onItsWay(expected)).toMatchObject({ current_stage: 'out_for_delivery',
       expected_delivery_from: '2026-03-05T08:00:00+01:00', expected_delivery: '2026-03-05T12:30:00+01:00' });
+    // The live service writes this day the Czech way.
+    expect(onItsWay({ dorucovaniDate: '5.03.2026', dorucovaniOd: '08:20', dorucovaniDo: '10:20' })).toMatchObject({
+      expected_delivery_from: '2026-03-05T08:20:00+01:00', expected_delivery: '2026-03-05T10:20:00+01:00' });
     const day = onItsWay({ dorucovaniDate: '2026-03-05' });
     expect(day.expected_delivery).toBe('2026-03-05');
     for (const field of ['expected_delivery_from', 'unread_estimates']) expect(day).not.toHaveProperty(field);

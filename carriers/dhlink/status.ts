@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { yweRelayedStage } from '../ywe/status.js';
 
 /**
  * DHLink's standard nodes, by the `nodeCode` a row carries. The warehouse
@@ -332,9 +333,10 @@ export function dhlinkWording(text: string): string {
 /** The same words of a normalized, lower-case wording; the whole of it when it holds nothing else. */
 const normalizedWords = (wording: string): string => normalizeStatusWording(dhlinkWording(normalizeStatusWording(wording).toUpperCase())) || normalizeStatusWording(wording);
 
+// YWE's scans, on a line to the US whose last leg it is, take YWE's own reading.
 function wordingStage(wording: string): Stage | undefined {
   const key = normalizedWords(wording);
-  return WORDINGS.get(key) ?? PATTERNS.find(([pattern]) => pattern.test(key))?.[1];
+  return WORDINGS.get(key) ?? PATTERNS.find(([pattern]) => pattern.test(key))?.[1] ?? yweRelayedStage(key);
 }
 
 // DHLink's own nodes in Chinese, in the English it words them in elsewhere: QG001 for China's export clearance.

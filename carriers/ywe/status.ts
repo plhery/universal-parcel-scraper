@@ -27,6 +27,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => e
 /** The stage YWE's map gives a wording, whatever hub, reason or place it names. */
 export const yweMappedStage = (wording: string): Stage | undefined => WORDINGS.get(key(normalizeStatusWording(wording)));
 
+/** The same stage for a scan another line copies in YWE's words: YWE's pickup is then a hand-over of a parcel already on its way. */
+export function yweRelayedStage(wording: string): Stage | undefined {
+  const stage = yweMappedStage(wording);
+  return stage === 'accepted' ? 'in_transit' : stage;
+}
+
 /** A scan's stage: the map, else the shared wording rules, else nothing. */
 export function yweStage(wording: string): ClassifiedWording | null {
   const mapped = yweMappedStage(wording);

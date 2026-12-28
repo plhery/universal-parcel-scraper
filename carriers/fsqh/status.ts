@@ -2,7 +2,7 @@ import type { Stage } from '../../core/status/index.js';
 import { englishHalf, englishHalves, statusWordings } from '../../core/status/english.js';
 import { TYPED_DAY } from '../../core/status/forecast.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { yweMappedStage } from '../ywe/status.js';
+import { yweRelayedStage } from '../ywe/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // A row in Chinese then in English is shown in English, so its half is listed too.
@@ -57,9 +57,8 @@ export const fsqhKey = (wording: string): string => {
 export function fsqhStage(_code: string | null, wording: string): Stage | undefined {
   const key = fsqhKey(wording);
   if (listed(key)) return WORDINGS.stage(key);
-  // YWE's scans, which the line copies in YWE's words after its own warehouse took the parcel: YWE's pickup is a hand-over.
-  const ywe = yweMappedStage(wording);
-  return ywe === 'accepted' ? 'in_transit' : ywe;
+  // YWE's scans, which the line copies in YWE's words after its own warehouse took the parcel.
+  return yweRelayedStage(wording);
 }
 
 /** The English the adapter shows for a row in Chinese, the flight rows with their day, or in both languages, its own half as written (`shown`). */

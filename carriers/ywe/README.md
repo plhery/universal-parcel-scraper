@@ -35,7 +35,8 @@ estimate, and so does the adapter, within the budget left. The history stands wi
   hubs went on moving the parcel after it.
 - A hub's receipt of the container and of the parcel is in transit, not an acceptance: every YWE
   parcel is flown in from China, already on its way, and the receipt is its handover from the line
-  that flew it in. Yanwen and Techlink relay these scans with the same stage.
+  that flew it in. The lines from China that copy YWE's scans read them through this map
+  (`yweRelayedStage`), where YWE's own pickup is a hand-over too.
 - A scan's place is its town, state and country. The street lines of a delivery or a failed attempt
   are the recipient's and become `receiver_address`. The proof-of-delivery photos, behind the recipient's ZIP
   code, and the driver's position, which the page asks for separately, are not read.

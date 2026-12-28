@@ -134,12 +134,12 @@ function postingOfficeZone(service: string, location: string, description: strin
 /**
  * Whether a scan is a copy of the postal union's record, by its event's name and its office's code. Posts can give their
  * own scans the union's names of the events at a town in capitals ("TOKYO", "NAGANO"), so a code counts when its country is on
- * the item's route, or anywhere for a transit office.
+ * the item's route, or anywhere for a transit office. A country's whole name is none: Japan Post's delivery at "FRANCE".
  */
 function unionRecord(service: string, location: string, description: string, route: ItemRoute): boolean {
   if (postingOfficeZone(service, location, description, route)) return true;
   const country = UNION_OFFICE.exec(location.trim())?.[1];
-  return country !== undefined && UNION_EVENT.test(description.trim()) && (route.countries.has(country) || TRANSIT_OFFICE.test(description));
+  return country !== undefined && !countryCode(location.trim()) && UNION_EVENT.test(description.trim()) && (route.countries.has(country) || TRANSIT_OFFICE.test(description));
 }
 
 /**

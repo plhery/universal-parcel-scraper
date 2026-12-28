@@ -376,6 +376,16 @@ describe('Postal Ninja result parsing', () => {
     expect(one(scans[0]!, 'RR123456785US')).toBe('2026-11-03T15:10:00');
     // A country whose post keeps several clocks leaves the wall clock alone.
     expect(one({ ...scans[5]!, loc: 'EXAMPLE CITY, UNITED STATES' })).toBe('2026-11-15T06:50:00');
+    // A delivery names its country alone. Six letters that open with that country's code are no office's code.
+    const delivery = (loc: string, destination: string) => {
+      const [event] = parsePostalNinjaResponse(postal(item, destination, [{ ds: 'Japan Post', dt: '2026-11-15T14:00:00', dsc: 'Final delivery', loc }]), item, 'UTC', 'japan-post').events!;
+      return event!.time ?? event!.local_time;
+    };
+    expect(delivery('GERMANY', 'DE')).toBe('2026-11-15T13:00:00.000Z');
+    expect(delivery('NORWAY', 'NO')).toBe('2026-11-15T13:00:00.000Z');
+    expect(delivery('GREECE', 'GR')).toBe('2026-11-15T12:00:00.000Z');
+    // France's post delivers overseas too: the wall clock, as on Japan Post's own tracker.
+    expect(delivery('FRANCE', 'FR')).toBe('2026-11-15T14:00:00');
   });
 
   it('gives Royal Mail\'s Australian and American scans, after it leaves the UK, the wall clock under Royal Mail\'s label', () => {

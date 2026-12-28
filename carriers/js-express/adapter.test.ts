@@ -909,8 +909,12 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressMappedStage('Ihre Sendung ist zu Sample HUB zurückgekehrt.')).toBeUndefined();
     // The same words at a delivering depot, named by its code, are the parcel there, about to go out.
     for (const site of ['C.BAW000', 'NRW000']) {
-      expect(jsExpressStage(`Ihre Sendung ist zu [${site}] zurückgekehrt.`, 'DRS'), site).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      const wording = `Ihre Sendung ist zu [${site}] zurückgekehrt.`;
+      expect(jsExpressStage(wording, 'DRS'), site).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DRS', description: wording }), site).toMatchObject({ kind: 'intentional_gap' });
     }
+    expect(scanTemplate('js-express', { providerCode: 'DRS', description: 'Ihre Sendung ist zu [C.BAW000] zurückgekehrt.', stage: 'failed_attempt' })?.id).toBe('returned_to_depot');
+    expect(scanTemplate('js-express', { providerCode: 'DDF', description: '【Sample District】[C.BAW000] [address not found]', stage: 'failed_attempt' })?.id).toBe('wrong_address');
     // Its record of the return at a site, whose names in 【】 follow the opening words.
     expect(jsExpressStage('Die Rücksendung wurde bei 【Sample District】【Sample HUB】 erfasst.', 'DRS')).toEqual({ stage: 'exception', source: 'carrier_map' });
   });
@@ -1956,17 +1960,19 @@ describe('JS Express tracking adapter', () => {
 describe('JS Express status vocabulary', () => {
   it('maps every wording it recorded to the stage recorded for it, and leaves records of data and forecasts out', () => {
     for (const entry of statuses.entries) {
-      const wording = normalizeStatusWording(entry.wording);
+      const description = entry.wording.replace('[C.…]', '[C.BAW000]'), wording = normalizeStatusWording(description);
       if (!('stage' in entry)) {
         expect(statusMap.stage(null, wording), entry.wording).toBeUndefined();
-        expect(statusMapAnswer({ carrier: 'js-express', description: entry.wording }), entry.wording).toMatchObject({ kind: 'intentional_gap' });
-        expect(jsExpressStage(entry.wording), entry.wording).toBeNull();
+        expect(statusMapAnswer({ carrier: 'js-express', description }), entry.wording).toMatchObject({ kind: 'intentional_gap' });
+        expect(jsExpressStage(description), entry.wording).toBeNull();
         continue;
       }
-      expect(jsExpressMappedStage(entry.wording), entry.wording).toBe(entry.stage);
+      expect(jsExpressMappedStage(description), entry.wording).toBe(entry.stage);
+      expect(jsExpressStage(description), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
+      // A parcel back at its depot reads by the scan before it, which the map alone does not see.
+      if (/ zu \[C\.BAW000\] zurück/.test(description)) continue;
       expect(statusMap.stage(null, wording), entry.wording).toBe(entry.stage);
-      expect(statusMapAnswer({ carrier: 'js-express', description: entry.wording }), entry.wording).toEqual({ kind: 'mapped', stage: entry.stage });
-      expect(jsExpressStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', description }), entry.wording).toEqual({ kind: 'mapped', stage: entry.stage });
     }
     expect(statusMap.gaps.every(gap => gap.wording && gap.note)).toBe(true);
     for (const wording of ['constructor', 'toString', 'Sample delivered note']) expect(jsExpressMappedStage(wording), wording).toBeUndefined();

@@ -382,6 +382,9 @@ describe('Asendia A1 status vocabulary', () => {
     // USPS's first scans of an item handed in at a Post Office in the United States.
     ['USPS TrackV2 API', '03', 'USPS in possession of item', 'in_transit', 'accepted'],
     ['USPS TrackV2 API', 'SF', 'Departed Post Office', 'in_transit', 'in_transit'],
+    ['USPS TrackV2 API', 'TM', 'Shipment Received, Package Acceptance Pending', 'in_transit', 'in_transit'],
+    ['USPS TrackV2 API', 'AP', 'Arrived', 'in_transit', 'in_transit'],
+    ['USPS TrackV2 API', 'AH', 'Departed', 'in_transit', 'in_transit'],
     ['USPS TrackV2 API', '10', 'Arrived at USPS Regional Origin Facility', 'in_transit', 'in_transit'],
     ['USPS TrackV2 API', 'T1', 'Departed USPS Regional Facility', 'in_transit', 'in_transit'],
     ['USPS TrackV2 API', 'NT', 'In Transit to Next Facility', 'in_transit', 'in_transit'],

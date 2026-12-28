@@ -205,6 +205,10 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   'arrived at usps regional facility': IN_TRANSIT,
   'processed through usps regional facility': IN_TRANSIT,
   'departed post office': IN_TRANSIT,
+  // USPS's acceptance still to come at its exchange office, then the flight's stops, as USPS's own map reads them.
+  'shipment received package acceptance pending': IN_TRANSIT,
+  arrived: IN_TRANSIT,
+  departed: IN_TRANSIT,
   'in transit to next facility': IN_TRANSIT,
   'received in destination province': IN_TRANSIT,
   'item received by carrier': IN_TRANSIT,

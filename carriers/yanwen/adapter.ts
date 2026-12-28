@@ -156,13 +156,15 @@ function onFrenchUtcClock(event: CarrierEvent): CarrierEvent {
  * not place there and a history without the hand-over stay as they come, but
  * for OCK's line to Canada, which Yanwen writes without one: its rows come
  * with the digits of OCK's own page, which are the town's clock, and those
- * that name no town, such as the landing in Toronto, are on Ontario's.
+ * that name no town, such as the landing in Toronto, are on Ontario's. YWE's
+ * scans come at the instant YWE's own tracker gives them, under its offset: at
+ * a town on Central time -05:00 in December is no hour ahead.
  */
 function onDestinationClock(events: CarrierEvent[], country: string, lastMile: string): CarrierEvent[] {
   const zone = countryTimeZone(country);
   const handOvers = events.flatMap((event) => event.provider_code === 'LH40' && !event.location && event.time ? [DateTime.fromISO(event.time).toMillis()] : []);
   const ock = country === 'CA' && OCK_NUMBER.test(lastMile);
-  if (!(handOvers.length || ock) || !/^[A-Z]{2}$/.test(country)) return events;
+  if (!(handOvers.length || ock) || !/^[A-Z]{2}$/.test(country) || YWE_NUMBER.test(lastMile)) return events;
   const from = ock ? -Infinity : Math.min(...handOvers);
   const townZone = (location: string, land: string): string | null => {
     const place = locatePlace(location, { countries: [land] });
@@ -227,8 +229,9 @@ function onImileAustraliaClock(events: CarrierEvent[], country: string): Carrier
     : event);
 }
 
-// OCK's numbers, which its line to Canada gives as the last mile's.
+// OCK's numbers, which its line to Canada gives as the last mile's, and YWE's in the United States.
 const OCK_NUMBER = /^OCK\d{11}$/;
+const YWE_NUMBER = /^YWE\d{14}$/;
 
 // The delivering posts' own notices, which name no place: Canada Post's, DHL's and Swiss Post's. Each post's tracker
 // gives the same notice at the same wall clock an hour behind the offset Yanwen states in winter, on Ottawa's clock for

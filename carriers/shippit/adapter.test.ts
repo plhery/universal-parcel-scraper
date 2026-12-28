@@ -142,6 +142,10 @@ describe('Shippit HTTP adapter', () => {
     expect(said('in_transit', 'Received at Destination Warehouse - Arrival Scan - Example City', { location: 'Example City' }).description)
       .toBe('Received at Destination Warehouse - Arrival Scan');
     expect(said('in_transit', 'In Transit - Example City', { location: 'Example Town' }).description).toBe('In Transit - Example City');
+    // A return whose words end with the place is a return as one that ends with the reason.
+    for (const words of ['Returned to Sender - Example Town', 'Returned to Sender - Returned to Sender - Example Town']) {
+      expect(said('in_transit', words, { location: 'Example Town' })).toMatchObject({ description: 'Returned to Sender', stage: 'exception', return_state: 'under_way' });
+    }
     expect(said('awaiting_collection', 'Status:Accepted by Newsagent; 4493:POPShop', { collectionPointName: '4493:Sample Newsagency', location: null }))
       .toMatchObject({ description: 'Accepted by Newsagent; 4493:POPShop', location: 'Sample Newsagency' });
     expect(said('insufficient_address', null)).toMatchObject({ description: 'Unable to deliver', stage: 'exception', address_problem: true });

@@ -205,6 +205,8 @@ export interface HualeiTenant {
    * the scan before it, with no source of its own, and decides no status.
    */
   readonly notice?: (code: string | null, wording: string) => boolean;
+  /** Reads the scans, newest first and staged, once more by the ones around them, in place. */
+  readonly reread?: (events: CarrierEvent[]) => void;
   /**
    * The tenant copies a partner's rows in a language whose letters GBK cannot hold, as Posti's
    * Finnish ä and ö: a question mark between two letters is such a letter, kept as the track
@@ -727,6 +729,7 @@ function scans(rows: readonly HualeiRow[], destination: string, lastMile: string
     else if (accepted && (event.stage === 'in_transit' || event.stage === 'customs')) moved = true;
     if (event.stage) before = event.stage as Stage;
   }
+  tenant.reread?.(events);
   // The steps held back, the earliest first, each once.
   held.sort((a, b) => (a.clock === b.clock ? b.index - a.index : a.clock < b.clock ? -1 : 1));
   const signer = unique.slice(0, sinceLastRound(events).length).find((entry, index) => entry.signer && events[index]!.stage === 'delivered')?.signer ?? '';

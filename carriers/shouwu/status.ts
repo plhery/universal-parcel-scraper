@@ -3,6 +3,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import { SUB_STAGES } from '../../providers/seventeentrack/status.js';
 import { withoutPartnerLink } from '../dhl/identity.js';
 import { imileLabelledStage, imileRelayedReturn, imileRelayedStage } from '../imile/status.js';
+import { yweRelayedStage } from '../ywe/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly code?: string; readonly wording?: string; readonly stage?: string | null }
@@ -183,12 +184,13 @@ const USPS_ON_THE_WAY = /^[a-z][a-z .,'-]{0,60}, [a-z]{2}, us, \d{5}(?:-\d{4})?,
  * Italy the delivering partner is iMile, whose rows open with its centre in 【】 ("【Milan center】Received."):
  * iMile's sentences read them. In Germany the line gives iMile's step label before its sentence ("Received,
  * 【Example DC Center】Your order has been received.", "Delivery, Your order has been shipped from 【…】."),
- * which iMile's labels read as other lines relaying iMile do.
+ * which iMile's labels read as other lines relaying iMile do. YWE's scans in the United States take YWE's own reading.
  */
 function mappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? withoutPartnerLink(wording))) ?? pipedDetail(wording) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
     ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording) ?? imileLabelledStage(wording)
-    ?? WORDINGS.get(unstopped(USPS_PLACE.exec(wording)?.[1] ?? '')) ?? (USPS_ON_THE_WAY.test(wording) ? 'in_transit' : undefined);
+    ?? WORDINGS.get(unstopped(USPS_PLACE.exec(wording)?.[1] ?? '')) ?? (USPS_ON_THE_WAY.test(wording) ? 'in_transit' : undefined)
+    ?? yweRelayedStage(wording);
 }
 
 // The line's milestone, a pipe, then the scan it stands for in the delivering carrier's words: "Shipment is out for

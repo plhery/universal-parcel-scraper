@@ -1182,6 +1182,45 @@
       "template": "departed_facility"
     },
     {
+      "code": "TM",
+      "wording": "Shipment Received, Package Acceptance Pending",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "USPS has the shipment the item came in, days after Asendia took the item in, and has not scanned the item itself yet.",
+      "template": "acceptance_pending"
+    },
+    {
+      "code": "AP",
+      "wording": "Arrived",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "USPS's scan at the airport, with the same words at the airport abroad.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "AT",
+      "wording": "Departed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The flight leaving, under AH at the airport abroad.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "AH",
+      "wording": "Departed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "template": "departed_facility"
+    },
+    {
       "code": "10",
       "wording": "Arrived at USPS Regional Origin Facility",
       "language": "en",

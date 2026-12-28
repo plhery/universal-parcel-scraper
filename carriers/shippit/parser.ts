@@ -79,17 +79,20 @@ function reportOf(row: unknown, isReturn: boolean): Report {
   // "4493:Sample Newsagency": the shop's number before its name.
   const point = text(row, 'collectionPointName', 120).replace(/^\d+:\s*/, '');
   const place = text(row, 'location', 120);
-  const written = withoutRepeats(text(row, 'description', 300).replace(/^Status:\s*/i, ''), place);
+  const words = text(row, 'description', 300).replace(/^Status:\s*/i, '');
+  // Read before the cut: the place can stand where the reason does, "Returned to Sender - Auckland".
+  const sentBack = SENT_BACK.test(words);
+  const written = withoutRepeats(words, place);
   const said = written === point || BARE_CODE.test(written) || MEASURED.test(written) ? '' : written;
   const label = shippitLabel(code, isReturn);
   const description = said || label || clean(code.replaceAll('_', ' '), 80);
-  const staged = SENT_BACK.test(said) ? { stage: 'exception', source: 'carrier_map' } : shippitStage(code, said);
+  const staged = sentBack ? { stage: 'exception', source: 'carrier_map' } : shippitStage(code, said);
   const location = place || point;
   return { code, point, timestamp: clock.timestamp, event: {
     time: clock.iso.replace(/\.\d+(?=[+-]|Z$)/, ''), description, provider_code: code,
     ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    ...(SENT_BACK.test(said) ? { return_state: 'under_way' as const } : {}),
+    ...(sentBack ? { return_state: 'under_way' as const } : {}),
     ...(code === 'insufficient_address' ? { address_problem: true as const } : {}),
   } };
 }

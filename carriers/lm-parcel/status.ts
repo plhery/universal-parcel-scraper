@@ -1,6 +1,7 @@
 import type { CarrierEvent } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { yweRelayedStage } from '../ywe/status.js';
 
 // Arrivals and departures, export clearance at the origin (670), flights and the hand-over to the local courier.
 const MOVEMENTS = new Set(['300', '400', '420', '500', '670', '700', '800', '1000', '1150']);
@@ -26,7 +27,8 @@ export function lmParcelStage(code: string | null, wording: string): Stage | und
       || scan === 'arrived at hub' || /^(?:accepted at|arrived at|departed) usps (?:.+ )?facility$/.test(scan)) return 'in_transit';
   }
   if (code === '1300' && /^(?:parcel has been )?delivered(?:[., ]|$)/.test(text)) return 'delivered';
-  return undefined;
+  // YWE's scans, its failed deliveries among them, as its own map reads them.
+  return code === null || isLastMileCode(code) ? yweRelayedStage(text) : undefined;
 }
 
 /** The last mile's codes, whose wording is the delivering carrier's own: what the map doesn't know is left to the shared rules. */

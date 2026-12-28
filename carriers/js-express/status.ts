@@ -5,6 +5,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import { chinaPostDestinationStage, chinaPostEnglish, chinaPostRelayedStage } from '../china-post/status.js';
 import { imileRelayedStage } from '../imile/status.js';
 import { phlpostRelayedStage } from '../phlpost/status.js';
+import { yweRelayedStage } from '../ywe/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly wording: string; readonly stage?: string; readonly english?: string; readonly unmapped?: boolean; readonly note?: string }
@@ -122,9 +123,11 @@ const COURIER_PICKUP_KEY = normalizeStatusWording('【】【】Your J&T Courier 
 // Its round can end with the number to call: "Die Sendung von 【…】 in 【…】 ist unterwegs zur Zustellung.Bei Problemen oder
 // Beschwerden rufen Sie bitte unsere Hotline an…".
 const HOTLINE = /(?<=ist unterwegs zur zustellung\.)bei problemen oder beschwerden rufen sie bitte unsere hotline an.*$/;
+// Its missed round names the depot by its code and the reason, each in square brackets: "【…】[C.BAW000] [address not found]".
+const MISSED_ROUND = /^【】\[c\.[a-z]{3}\d{3}\] (?=\[)/;
 const bracketedStage = (normalized: string): Stage | undefined => {
   if (!normalized.includes('【')) return undefined;
-  const emptied = normalized.replace(BRACKETED, '【】').replace(HOTLINE, '');
+  const emptied = normalized.replace(BRACKETED, '【】').replace(HOTLINE, '').replace(MISSED_ROUND, '【…】[c.…] ');
   return WORDINGS.stage(COURIER_PICKUP.test(emptied) ? COURIER_PICKUP_KEY : emptied);
 };
 
@@ -132,7 +135,10 @@ const bracketedStage = (normalized: string): Stage | undefined => {
 // "Ihre Sendung ist zu [Beispiel HUB] zurückgekehrt.". At a depot, named by its code ("[C.BAW000]"), the same words
 // are the parcel at the depot that delivers it, before its first round or back from one: it goes out again.
 const RETURNED_TO = /^(ihre sendung ist zu )\[([^\]]*)\]( zurückgekehrt\.?)$/;
-const DEPOT_CODE = /^(?:c\.)?[a-z]{3}\d{3}$/;
+// Wiio writes the code's stop as a space.
+const DEPOT_CODE = /^(?:c[. ])?[a-z]{3}\d{3}$/;
+const isDepotReturn = (normalized: string): boolean => DEPOT_CODE.test(RETURNED_TO.exec(normalized)?.[2] ?? '');
+const DEPOT_RETURN_NOTE = "J&T Express Germany's parcel back at the depot that delivers it: the adapter reads it by the scan before it, back from a round as the missed round, after a missed round or a problem as a notice, and in transit otherwise.";
 const returnedTo = (_: string, opening: string, site: string, end: string): string => `${opening}[${DEPOT_CODE.test(site) ? 'c.baw000' : ''}]${end}`;
 
 /**
@@ -143,7 +149,7 @@ const returnedTo = (_: string, opening: string, site: string, end: string): stri
 export function readJsExpressDepotReturns(events: readonly CarrierEvent[]): void {
   let previous: string | undefined;
   for (const event of [...events].reverse()) {
-    if (DEPOT_CODE.test(RETURNED_TO.exec(normalizeStatusWording(event.description ?? ''))?.[2] ?? '')) {
+    if (isDepotReturn(normalizeStatusWording(event.description ?? ''))) {
       if (previous === 'out_for_delivery') event.stage = 'failed_attempt';
       else if (previous === 'failed_attempt' || previous === 'exception') Object.assign(event, { stage: previous, stage_source: 'none' });
     }
@@ -180,7 +186,7 @@ const ipsStage = (normalized: string): Stage | undefined => {
 const ORIGIN_PORT = /^origin port warehouse receive\s*[,，]\s*flight schedule etd\b/;
 
 // iMile's scans as its destination courier, which open with the centre's name in 【】, take iMile's reading. China
-// Post's labels for the destination leg, in Chinese, take its reading too.
+// Post's labels for the destination leg, in Chinese, take its reading too, and so do YWE's scans in the United States.
 const mappedStage = (normalized: string): Stage | undefined =>
   WORDINGS.stage(normalized.replace(WAYBILL_REFERENCE, '$1').replace(CARRIER_REFERENCE, '$1').replace(SENT_TO, '$1 …')
     .replace(RETURNED_TO, returnedTo).replace(SORTING_CENTRE, '$1 … sorting centre.').replace(FACILITY_RECEIPT, '$1 ….')) ?? bracketedStage(normalized)
@@ -192,7 +198,8 @@ const mappedStage = (normalized: string): Stage | undefined =>
     ?? chinaPostRelayedStage(normalized)
     ?? chinaPostDestinationStage(normalized)
     ?? ipsStage(normalized)
-    ?? imileRelayedStage(normalized);
+    ?? imileRelayedStage(normalized)
+    ?? yweRelayedStage(normalized);
 
 /** The stage JS Express's map gives a row's wording. */
 export function jsExpressMappedStage(wording: string): Stage | undefined {
@@ -267,11 +274,13 @@ export function jsExpressStage(wording: string, code: string | null = null): Cla
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => isGap(wording) ? undefined : code === 'DSD' && deliveredBack(wording) ? 'returned' : mappedStage(wording) ?? codeStage(code, wording),
+  // The adapter stages a return to the depot by the scan before it, which a row does not keep.
+  stage: (code, wording) => isGap(wording) || isDepotReturn(wording) ? undefined : code === 'DSD' && deliveredBack(wording) ? 'returned' : mappedStage(wording) ?? codeStage(code, wording),
   gaps: GAPS,
   // A gap is one by its wording, whatever code the row carries.
   gapNote: (_code, wording) => GAP_NOTES.get(wording) ?? (REDELIVERY_BOOKED.test(wording) ? REDELIVERY_NOTE : undefined)
     ?? (DAY_SCHEDULED.test(wording) ? DAY_SCHEDULED_NOTE : undefined)
     ?? (SEA_FORECAST.test(wording) ? SEA_FORECAST_NOTE : undefined)
-    ?? (BARE_NUMBER.test(wording) ? BARE_NUMBER_NOTE : undefined),
+    ?? (BARE_NUMBER.test(wording) ? BARE_NUMBER_NOTE : undefined)
+    ?? (isDepotReturn(wording) ? DEPOT_RETURN_NOTE : undefined),
 };

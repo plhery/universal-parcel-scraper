@@ -26,6 +26,10 @@ README](../gzyl/README.md) describes.
   The rows it copies from the airline and the delivery carrier come to the minute on their own
   clocks and stay `local_time` too: on Beijing time, a delivery in the United Kingdom at 13:20 would
   fall before six in the morning there.
+- J&T Express Germany's rows, in German, are the exception among them: like the other lines' copies
+  ([copies.ts](../j-and-t-de/copies.ts)), they stand an hour behind UTC. A depot is named by its
+  code, so its place is the town its rows name, and a parcel back at the depot is read by the scan
+  before it, as a missed round after a round.
 - A place in brackets that opens a row (`【Langenhagen,DE】`) goes from its words, and is the row's
   place when the record gives none. The scan written twice in one second, as "In transit" and as
   "Shipment in transit. Thanks for your waiting.", counts once.

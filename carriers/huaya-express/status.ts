@@ -6,6 +6,7 @@ import { TYPED_DAY } from '../../core/status/forecast.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
 import { INPOST_NOTICE, inpostRelayedStage } from '../inpost/relayed.js';
+import { yweRelayedStage } from '../ywe/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 /** A row the map lists: one without a stage is a notice, and its note says why. */
@@ -82,11 +83,11 @@ const listed = <T>(map: ReadonlyMap<string, T>, wording: string): T | undefined 
 export const isHuayaNotice = (wording: string): boolean => listed(NOTICES, wording) !== undefined || inpostRelayedStage(wording) === null;
 
 /**
- * The stage Huaya Express's map gives a row, by its `normalizeStatusWording` wording, or InPost's for a row copied from InPost.
+ * The stage Huaya Express's map gives a row, by its `normalizeStatusWording` wording, or InPost's or YWE's for a row copied from them.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function huayaStage(_code: string | null, wording: string): Stage | undefined {
-  return listed(WORDINGS, wording) ?? inpostRelayedStage(wording) ?? undefined;
+  return listed(WORDINGS, wording) ?? inpostRelayedStage(wording) ?? yweRelayedStage(wording);
 }
 
 // DHL's sentences the tracker copies on the line into Germany, on DHL's wall clock where it scanned the parcel.

@@ -1270,7 +1270,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Israel Post's English history of an item from abroad, as Ship24 relays it: the item posted abroad, "The EMS item
   // was sent by the sender via the postal unit in Japan.", and the origin post's notice that it is on its way,
   // "Notification has been received regarding the EMS item being shipped to Israel".
-  if (/^the (?:ems |registered )?item was sent by the sender via the postal (?:unit|authority|service) in [a-z][a-z' ]{1,40}$/.test(text)) return 'accepted';
+  if (/^the (?:ems |registered )?item was sent by the sender via the postal (?:unit|authority|service) in [a-z][a-z' ]{1,40}(?:\. for additional information regarding the (?:ems |registered )?item, please call customer relations at [\d ]+)?$/.test(text)) return 'accepted';
   if (/^notification has been received regarding the (?:ems |registered )?item being shipped to [a-z][a-z' ]{1,40}$/.test(text)) return 'in_transit';
   // A vehicle load and a gateway scan prove handling, but do not name the delivery round. So does an
   // office of exchange taking in mail from abroad, as a provider words Magyar Posta's "A bejövő
