@@ -565,7 +565,8 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
     if (!isRecord(entry) || !isRecord(entry.order) || typeof entry.order.orderNo !== 'string') {
       throw new SchemaError(PROVIDER, 'Shouwu returned an invalid parcel');
     }
-    if (normalizeTrackingNumber(entry.order.orderNo) !== number) {
+    // As the reply writes it: a reader's slip is put right in the number asked, never in the one answered.
+    if (entry.order.orderNo.replace(/\s+/g, '').toUpperCase() !== number) {
       others += 1;
       continue;
     }

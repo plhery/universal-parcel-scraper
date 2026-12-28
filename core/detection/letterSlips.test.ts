@@ -38,6 +38,9 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
     ['tiptop', 'YNC999999999970CN', 'YHC999999999970CN'], ['feima', 'FM9999999970XN', 'FM9999999970CN'],
     ['shouwu', 'CN999999999970YQ', 'SWECN999999999970YQ'], ['huaya-express', 'HTTY999999999970GZ', 'HYYT999999999970GZ'],
     ['linhan', 'LHGL99999970CD', 'LHGJ99999970CD'],
+    // Digits in the closing letters or after them.
+    ['shouwu', 'SWECN999999999970Y4Y', 'SWECN999999999970YQ'], ['shouwu', 'swecn 9999 9999 9970 yq 12', 'SWECN999999999970YQ'],
+    ['shouwu', 'SWECN999999999970YQ1', 'SWECN999999999970YQ'],
   ];
   it.each(read)('reads as %s\'s %s: %s', (carrier, typed, waybill) => {
     expect(normalizeTrackingNumber(typed)).toBe(waybill);
@@ -61,6 +64,9 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
     'JSEJSE9999999970YQ',
     // A digit too few or too many is never made up.
     'SWECN99999999970Y', 'SWECN9999999999970Y', 'JRT999999970M', 'HYTY99999999970GZ',
+    'SWECN99999999970Y4Y', 'SWECN9999999999970YQ12',
+    // Digits behind the waybill that can be the next one's, and digits in another forwarder's closing letters.
+    'SWECN999999999970YQ123', 'GZXH9999999970YQ12',
     // An O or an I beside the digits, which can be one more digit.
     'JSEAB9999999970OYQ', 'GZXH9999999970IYQ', 'AMTSO999999970FS', 'SXW999999999970O',
     // The digits without any closing letter, which a shop's order number can be, and two slips at once.

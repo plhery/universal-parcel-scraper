@@ -4,7 +4,7 @@
  * What it is: the forwarders whose waybills open with a code only they use and close with fixed
  * letters, and the reading of such a waybill typed with a slip in those letters, or with its code typed
  * twice, its digits all there. The carriers' trackers know the number only with its letters right.
- * What it is not: no digit is added, left out or changed, and no carrier is looked up. A slip is read
+ * What it is not: none of the waybill's digits is added, left out or changed, and no carrier is looked up. A slip is read
  * only where no carrier's rule takes the number as typed, which letterSlips.test.ts checks against the catalog.
  */
 
@@ -90,8 +90,19 @@ const slippedTail = (typed: string, { tail, ownTail }: Layout): boolean => typed
 const slippedCode = (typed: string, { code, line, tailOnly, ownTail }: Layout): boolean => !line && !tailOnly && !/[OI]$/.test(typed)
   && ((code.length >= SHORTEST_CODE && movedLetter(typed, code)) || (ownTail === true && wrongLetter(typed, code)));
 
-/** The waybill with its letters put right, when it is a slip of SEEN_SLIPS or one of these layouts with one slip in its code or in its closing letters. */
+/**
+ * A Shouwu waybill with digits typed in its closing letters or after them: Y4Y, YQ12. The Y right behind the twelfth digit
+ * says that the waybill's own digits are all there.
+ */
+const DIGITS_IN_TAIL = /^(SWECN\d{12}Y)(?:\dY|Q\d{1,2})$/;
+
+/**
+ * The waybill with its letters put right, when it is a slip of SEEN_SLIPS or one of these layouts with one slip in its code
+ * or in its closing letters, or has digits among the closing letters.
+ */
 export function withLettersRight(number: string): string | undefined {
+  const digitsInTail = DIGITS_IN_TAIL.exec(number);
+  if (digitsInTail) return `${digitsInTail[1]}Q`;
   const [, start, digits, end] = /^([A-Z]{2,6})(\d{8,13})([A-Z]{0,4})$/.exec(number) ?? [];
   if (!start || !digits || end === undefined) return undefined;
   const seen = SEEN_SLIPS.find(([typed, length]) => typed[0] === start && length === digits.length && typed[1] === end);
