@@ -480,7 +480,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Collected by Carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel processed at the depot', { status: 'in_transit', stage: 'in_transit' }],
   ['This parcel is on its way to the courier', { status: 'in_transit', stage: 'in_transit' }],
-  ['The item has been received by the courier and will be out for delivery soon.', { status: 'in_transit', stage: 'in_transit' }],
+  // Evri's courier holding the parcel on the day of the round, as Evri's own tracker files it.
+  ['The item has been received by the courier and will be out for delivery soon.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Not Delivered - Business Closed', FAILED_ATTEMPT],
   // USPS's status between its facilities.
   ['In Transit, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],

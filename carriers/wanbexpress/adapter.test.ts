@@ -295,6 +295,8 @@ describe('WanbExpress', () => {
     expect(wanbStage('LastMileDeliveryReady', 'Scheduled for delivery')).toBe('in_transit');
     // GOFO's depot in the Netherlands prepares the parcel minutes before its round.
     expect(wanbStage('LastMileDeliveryReady', 'Preparing for delivery')).toBe('in_transit');
+    // Evri's van leaves for the courier at night, before the local depot takes the parcel in.
+    expect(wanbStage('LastMileDeliveryReady', 'This parcel is on its way to the courier')).toBe('in_transit');
     expect(wanbStage('LastMileOutForDelivery', 'Out for delivery with the courier')).toBe('out_for_delivery');
     expect(wanbStage(null, 'scheduled to <2031-04-23> .')).toBeNull();
     // The recipient's change of address, at the minute of a failed attempt, moves nothing either.
@@ -462,13 +464,15 @@ describe('WanbExpress', () => {
       point('2031-03-01T06:00:00Z', "Your parcel is at the delivery depot and we'll let you know when it's out for delivery,null"),
       point('2031-03-01T07:00:00Z', 'Your parcel is on its way to you today,'),
       point('2031-03-01T08:00:00Z', 'Your local courier will deliver your parcel between 13:05 and 14:05 today'),
+      point('2031-03-01T09:00:00Z', 'The item has been received by the courier and will be out for delivery soon.'),
+      point('2031-03-01T10:00:00Z', 'Delivery 09:00 - 11:00 today'),
       point('2031-03-02T06:00:00Z', 'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.'),
       point('2031-03-03T06:00:00Z', '保管中'),
       point('2031-03-03T07:00:00Z', '配達中'),
       point('2031-03-03T08:00:00Z', 'ETA of delivery'),
     ] } }, number);
     expect(events!.map(event => event.stage).reverse()).toEqual(
-      ['in_transit', 'out_for_delivery', 'out_for_delivery', 'out_for_delivery', 'in_transit', 'out_for_delivery', undefined]);
+      ['in_transit', 'out_for_delivery', 'out_for_delivery', 'out_for_delivery', 'out_for_delivery', 'out_for_delivery', 'in_transit', 'out_for_delivery', undefined]);
     expect(events!.map(event => event.description)).toContain('Your parcel is on its way to you today');
     expect(() => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: null, Metadata: null, TrackPoints: [
       point('2031-03-01T06:00:00Z', ' , ')] } }, number)).toThrow(expect.objectContaining({ kind: 'schema' }));

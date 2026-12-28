@@ -352,9 +352,9 @@ describe('YunExpress captured response projection', () => {
     expect(yunExpressStatus('We have received the details for this parcel and expect it to reach the Carrier network shortly'))
       .toEqual({ status: 'pending', stage: 'registered' });
     expect(yunExpressStatus('Collected by Carrier')).toEqual({ status: 'in_transit', stage: 'in_transit' });
-    // The courier has the parcel; the round has not started.
+    // The courier has the parcel on the day of the round.
     expect(yunExpressStatus('The item has been received by the courier and will be out for delivery soon.'))
-      .toEqual({ status: 'in_transit', stage: 'in_transit' });
+      .toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
     // The courier does not have it yet, and a round that found the business closed.
     expect(yunExpressStatus('The courier hasn’t received this parcel, please allow 24hrs for the courier to receive it'))
       .toEqual({ status: 'in_transit', stage: 'in_transit' });

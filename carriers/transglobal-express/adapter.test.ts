@@ -35,9 +35,9 @@ describe('Transglobal Express tracker', () => {
       delivery_carrier: 'evri-uk', delivery_tracking_number: 'H01I0A0009098020' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map(({ local_time, stage }) => [local_time, stage])).toEqual([
-      ['2026-10-23T08:34:00', 'in_transit'], ['2026-10-23T08:33:00', 'in_transit'],
+      ['2026-10-23T08:34:00', 'in_transit'], ['2026-10-23T08:33:00', 'out_for_delivery'],
       ['2026-10-22T23:39:00', 'in_transit'], ['2026-10-22T22:44:00', 'in_transit'], ['2026-10-22T20:40:00', 'in_transit'],
-      ['2026-10-21T08:51:00', 'in_transit'], ['2026-10-21T08:51:00', 'in_transit'], ['2026-10-21T03:03:00', 'in_transit'],
+      ['2026-10-21T08:51:00', 'in_transit'], ['2026-10-21T08:51:00', 'out_for_delivery'], ['2026-10-21T03:03:00', 'in_transit'],
       ['2026-10-20T22:58:00', 'in_transit'], ['2026-10-20T22:57:00', 'in_transit'], ['2026-10-20T15:53:00', 'in_transit'],
       ['2026-10-20T12:36:00', 'accepted'], ['2026-10-20T10:28:00', 'registered'],
     ]);

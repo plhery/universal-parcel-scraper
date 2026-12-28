@@ -208,6 +208,8 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ["we're processing your parcel at our hub", 'in_transit'],
   ["your parcel is at the delivery depot and we'll let you know when it's out for delivery", 'in_transit'],
   ['your parcel is on its way to you today', 'out_for_delivery'],
+  // Evri's courier holding the parcel on the day of the round, as Evri's own tracker files it.
+  ['the item has been received by the courier and will be out for delivery soon.', 'out_for_delivery'],
   // InPost's in the UK: its hub, a repackaging, the depot, the chosen locker still to be reached and a delay's notice.
   ['your parcel is at our national hub', 'in_transit'],
   ['your parcel has arrived at your delivery depot', 'in_transit'],
@@ -251,16 +253,16 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['this parcel has been dispatched from the hub', 'in_transit'],
 ]);
 
-// DPD's round in the UK with the hour it gives the recipient.
-const UK_ROUND_HOUR = /^your local courier will deliver your parcel between \d{1,2}:\d{2} and \d{1,2}:\d{2} today$/;
+// The round in the UK with the hours it gives the recipient: DPD's sentence, and Evri's in its long and its short words.
+const UK_ROUND_HOUR = /^(?:your local courier will deliver your parcel between \d{1,2}:\d{2} and|delivery \d{1,2}:\d{2} -) \d{1,2}:\d{2} today$/;
 
 // Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording
 // without iMile's 【】 station name in front: a round filed as waiting for collection, hours before its delivery, a
 // parcel filed as waiting for collection while the partner says it will tell when it is, or while USPS's delivering post
 // office takes it in before the round, and the courier's round filed as transit. Under the round's own code
 // (LastMileDeliveryReady) come lines from before it: iMile naming the delivery associate hours before the run, Relay's
-// route booked for the parcel, its code `scheduled`, sent in the small hours, and GOFO's depot in the Netherlands
-// preparing the parcel, minutes before its round.
+// route booked for the parcel, its code `scheduled`, sent in the small hours, GOFO's depot in the Netherlands
+// preparing the parcel, minutes before its round, and Evri's van leaving for the courier at night, before the local depot.
 const CODED: ReadonlyMap<string, Stage> = new Map(([
   ['LastMileWaitForCollection', 'out of delivery', 'out_for_delivery'],
   ['LastMileWaitForCollection', 'your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'in_transit'],
@@ -269,6 +271,7 @@ const CODED: ReadonlyMap<string, Stage> = new Map(([
   ['LastMileDeliveryReady', 'dispatch task assigned to da.', 'in_transit'],
   ['LastMileDeliveryReady', 'scheduled for delivery', 'in_transit'],
   ['LastMileDeliveryReady', 'preparing for delivery', 'in_transit'],
+  ['LastMileDeliveryReady', 'this parcel is on its way to the courier', 'in_transit'],
 ] as const).map(([code, wording, stage]) => [JSON.stringify([code, wording]), stage]));
 
 // A German last mile's hubs, in 【】 after its town: "【…】Die Sendung ist bei【…】 angekommen." and "【…】Die Sendung hat【…】

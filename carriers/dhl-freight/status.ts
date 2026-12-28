@@ -36,6 +36,8 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   ['shipment in warehouse - shipment prepared for export', 'in_transit'],
   // Sent straight from the shipper's terminal to the consignee, which can take days abroad.
   ['direct delivery', 'in_transit'],
+  // Out to the Service Point, where the receiver is told to collect it hours later: no round to the receiver.
+  ['your package is out for delivery. you will be notified when it is ready for pickup', 'in_transit'],
   ['out for delivery', 'out_for_delivery'],
   ['received by consignee', 'delivered'],
   // The consignee collected the goods, as at the terminal or a Service Point.

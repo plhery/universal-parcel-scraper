@@ -235,9 +235,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['the shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', 'in_transit'],
   ['the shipment has been processed in the delivery base.', 'in_transit'],
   ['the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.', 'out_for_delivery'],
-  // Evri's hub and its courier before the round, relayed with the apostrophes lost.
+  // Evri's hub and its courier on the day of the round, as Evri's own tracker files it, relayed with the apostrophes lost.
   ['were processing your parcel at our hub', 'in_transit'],
-  ['your item is now with your courier and will be out for delivery soon. well let you know once its on the way.', 'in_transit'],
+  ['your item is now with your courier and will be out for delivery soon. well let you know once its on the way.', 'out_for_delivery'],
   // PostNord's rows in Sweden, without a code or under IA and CA: its terminal taking the parcel in after the hand-off, the
   // terminal of the region that delivers it, its round, and the shop that keeps the parcel. PostNord's own codes on the
   // same rows say round and ready for pickup.

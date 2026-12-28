@@ -76,8 +76,9 @@ the sorting centre's receipt: the parcel on its way to InPost reads as registere
 have your parcel" as accepted, and its notes that the recipient's account settings apply
 and on the locker they chose move nothing. WanbExpress files some lines from before the run under the run's code
 (`LastMileDeliveryReady`): iMile naming the delivery associate, Relay's "Scheduled for
-delivery", its route booked for a parcel in the UK, and "Preparing for delivery" at GOFO's depot in the
-Netherlands, minutes before its round. Their words keep them in transit, as they do USPS's post office
+delivery", its route booked for a parcel in the UK, "Preparing for delivery" at GOFO's depot in the
+Netherlands, minutes before its round, and Evri's parcel on its way to the courier, hours before the
+local depot has it. Their words keep them in transit, as they do USPS's post office
 taking a parcel in before the round, which WanbExpress files as waiting for collection.
 The return codes go the other way: a scan that carries one is on the way back, whatever the partner's
 sentence says, an exception until its words say the sender has the parcel: DHL's "delivered directly

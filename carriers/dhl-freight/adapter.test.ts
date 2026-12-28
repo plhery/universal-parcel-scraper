@@ -153,6 +153,9 @@ describe('DHL Freight HTTP adapter', () => {
       service_name: 'DHL Servicepoint Domestic', pickup_point: 'EXEMPELBUTIKEN' });
     expect(servicePoint.events!.map((event) => [event.description, event.location, event.stage])).toEqual([
       ['Receiver notified', 'EXEMPELBUTIKEN, SE', 'ready_for_pickup'], ['Received at terminal', 'PROVSTAD, SE', 'in_transit']]);
+    // Out to the Service Point is no round to the receiver.
+    const out = parse(withRows(row('Your package is out for delivery. You will be notified when it is ready for pickup.', 'SE-PROVSTAD', '21.12.2026 08:00')), DELIVERED);
+    expect(out).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
     // A parcel sent back from there waits there no more.
     const back = withRows(row('Receiver notified', 'SE-EXEMPELBUTIKEN', '21.12.2026 10:28') + row('Received at terminal', 'SE-PROVSTAD', '28.12.2026 16:06'));
     expect(parse(back.replace('DHL Road Freight Standard', 'DHL Servicepoint Domestic'), DELIVERED)).not.toHaveProperty('pickup_point');

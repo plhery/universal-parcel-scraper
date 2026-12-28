@@ -1272,6 +1272,33 @@
       "note": "DPD's round in the UK, with the hour given to the recipient."
     },
     {
+      "wording": "Delivery … - … today",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Evri's round, with the hours given to the recipient, as Evri's own tracker files it.",
+      "template": "out_for_delivery_today"
+    },
+    {
+      "wording": "The item has been received by the courier and will be out for delivery soon.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Evri's courier holding the parcel on the day of the round, as Evri's own tracker files it.",
+      "template": "preparing_delivery"
+    },
+    {
+      "code": "LastMileDeliveryReady",
+      "wording": "This parcel is on its way to the courier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Evri's van leaving for the courier in the small hours, under the round's code, before the local depot takes the parcel in."
+    },
+    {
       "wording": "Your parcel is at our national hub",
       "language": "en",
       "stage": "in_transit",

@@ -12,7 +12,7 @@ const WORDINGS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^we've received this parcel at the hub and will be sorted to the customers delivery depot$/, 'in_transit'],
   [/^parcel processed at the (?:hub|depot)$/, 'in_transit'],
   [/^this parcel is on its way to the courier$/, 'in_transit'],
-  [/^the item has been received by the courier and will be out for delivery soon\.?$/, 'in_transit'],
+  [/^the item has been received by the courier and will be out for delivery soon\.?$/, 'out_for_delivery'],
   // Written minutes after the morning's receipt at the delivering depot: a day without a round, not a missed delivery.
   [/^we're unable to deliver this parcel today\. we will now deliver the next working day\.?$/, 'in_transit'],
 ];
