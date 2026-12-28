@@ -1136,6 +1136,9 @@ describe('Shouwu International stored scans', () => {
     const read = (wording: string) => parseShouwu(changed((traces) => { traces[0] = { ...traces[0]!, ...trace(1_776_009_600, wording, 'SAMPLE TOWN, MI 00000') }; }), DELIVERED);
     expect(read('Delivered, Front Door/Porch')).toMatchObject({ current_stage: 'delivered', delivery_note: 'Front Door/Porch' });
     expect(viewerText(read('Delivered, Front Door/Porch'))).not.toContain('Porch');
+    expect(read('Delivered. Position: Lobby')).toMatchObject({ current_stage: 'delivered', delivery_note: 'Lobby' });
+    expect(statusMap.stage(null, 'delivered. position: lobby')).toBe('delivered');
+    expect(statusMap.stage(null, 'delivered. position:')).toBeUndefined();
     expect(read('Delivered by post man')).not.toHaveProperty('delivery_note');
   });
 

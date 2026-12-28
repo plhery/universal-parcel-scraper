@@ -120,6 +120,8 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // GOFO's delivery with where it left the parcel, followed by its support line and phone number, which a reader is not
   // shown: "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at …".
   [/^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/, 'delivered'],
+  // SpeedX's delivery with where it left the parcel: "Delivered. Position: Lobby".
+  [/^delivered\. position: \S.{0,60}$/, 'delivered'],
   // A last mile's delivery with where it left the parcel in brackets, and its receipt naming its depot's code.
   [/^parcel has been delivered\.\s*\([^)]{1,60}\)$/, 'delivered'],
   [/^parcel received (?:by )?in [a-z0-9]{2,12}$/, 'in_transit'],

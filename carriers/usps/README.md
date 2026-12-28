@@ -211,6 +211,8 @@ Parsing, in order:
   origin post's electronic notice until USPS scans the item, past the origin post's later
   scans abroad and sometimes after the item arrives. While a scan is dated, the newest
   scan's wording is the status instead.
+- While US customs has the item, the current step "Inbound Into Customs" has no date: it is the
+  status and no scan. The step that ends it, "Inbound Out of Customs", is dated.
 - USPS rewords scans it already shows: an out-for-delivery scan's delivery window changes,
   and the newest place-less step's "In Transit, Arriving On Time" reads "In Transit to Next
   Facility" once a later step comes. The identity policy lets such a scan take over the row
