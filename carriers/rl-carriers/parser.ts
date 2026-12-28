@@ -5,7 +5,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, isoTime, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { rlStage, rlSummaryStage } from './status.js';
@@ -25,10 +25,16 @@ const TIME = /^(\d{1,2}):(\d{2}):(\d{2}) ([AP]M)$/;
 const ASP_DATE = /^\/Date\((\d{1,15})\)\/$/;
 const PICKED_UP = /^Picked Up in (.+)$/i;
 const DEPARTED = /^Departed (.+?) in route to .+$/i;
+const ROUND = /^Out for delivery(?: in (.+))?$/i;
 const ARRIVED = /^Arrived at (.+)$/i;
 const TERMINAL = /^(?:origin|destination) terminal$/i;
 // A terminal's town and state, which the page writes with or without spaces around the comma.
 const PLACE = /^([A-Z][A-Z .'-]*?) ?, ?([A-Z]{2})$/i;
+// The rows R+L's own system writes, on the East Coast's clock wherever the freight is: the pickup and the
+// delay filed with it, the origin terminal's arrival, each departure and the delivery round. An arrival at a
+// later terminal and the delivery are on the clock of the place, which the row names or its neighbours tell.
+const HOME_ZONE = 'America/New_York';
+const HOME_CLOCK = /^(?:Picked Up(?: in .+)?|Shipment Delayed|Arrived at origin terminal|Departed .+ in route to .+|Out for delivery(?: in .+)?)$/i;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 const POUNDS_TO_KG = 0.453_592_37;
@@ -82,9 +88,10 @@ function placeOf(value: string): string | undefined {
 }
 
 /**
- * One history row, in its whole wording. A pickup is located in the town it
- * names, a departure at the terminal it leaves and an arrival at the one it
- * reaches, unless the row names it only as the origin or destination terminal.
+ * One history row, in its whole wording. A pickup and a delivery round are
+ * located in the town they name, a departure at the terminal it leaves and an
+ * arrival at the one it reaches, unless the row names it only as the origin or
+ * destination terminal. A row on R+L's own clock is dated on it.
  */
 function scanOf(row: unknown): CarrierEvent {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'R+L Carriers returned an invalid history row');
@@ -92,12 +99,28 @@ function scanOf(row: unknown): CarrierEvent {
   const clock = clockOf(text(row, 'Date', 16), text(row, 'Time', 16));
   if (!status || !clock) throw new SchemaError(PROVIDER, 'R+L Carriers returned a history row without its status or clock');
   const description = status;
-  const left = (PICKED_UP.exec(status) ?? DEPARTED.exec(status))?.[1];
+  const left = (PICKED_UP.exec(status) ?? DEPARTED.exec(status) ?? ROUND.exec(status))?.[1];
   const arrived = ARRIVED.exec(status)?.[1];
   const location = left ? placeOf(left) : arrived && !TERMINAL.test(arrived) ? placeOf(arrived) : undefined;
   const staged = rlStage(status);
-  return { local_time: clock, description, ...(location ? { location } : {}),
+  const own = HOME_CLOCK.test(status) ? { time: isoTime(clock, HOME_ZONE)!.iso, time_zone: HOME_ZONE, time_zone_basis: 'carrier' } : {};
+  return { local_time: clock, ...own, description, ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+}
+
+/**
+ * The rows newest first. The page sorts them by their digits, oldest first, although they are on two clocks: west of
+ * the East Coast an arrival can be listed before the departure towards it, and a delivery before its round. Each is
+ * put where its own clock has it, read from the state of the town it names, else of the last terminal named before it;
+ * rows of one instant keep the page's order. Without a state, the page's order stands.
+ */
+function newestFirst(rows: readonly CarrierEvent[]): CarrierEvent[] {
+  let zone = HOME_ZONE;
+  const dated = rows.map((event, index) => {
+    zone = usStateTimeZone(event.location?.slice(-2)) ?? zone;
+    return { event, index, at: Date.parse(event.time ?? isoTime(event.local_time, zone)!.iso) };
+  });
+  return dated.sort((a, b) => b.at - a.at || b.index - a.index).map(({ event }) => event);
 }
 
 /** The estimated delivery day the summary shows, while the shipment is still to be delivered. */
@@ -175,12 +198,12 @@ export function parseRlCarriers(html: string, raw: string): CarrierResult {
 
   const rows = entry.History ?? [];
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'R+L Carriers returned an invalid history');
-  // Rows come oldest first. Their clocks have no offset, so the page's order
-  // stands, read newest first; identical rows are kept once.
-  const seen = new Set<string>();
+  const scans = (rows as unknown[]).map(scanOf);
+  // Identical rows are kept once, and a round listed twice, alone and with its town, with the town.
+  const seen = new Set(scans.filter((event) => event.location && event.stage === 'out_for_delivery')
+    .map((event) => JSON.stringify({ ...event, description: 'Out for delivery', location: undefined })));
   const events: CarrierEvent[] = [];
-  for (const row of [...(rows as unknown[])].reverse()) {
-    const event = scanOf(row);
+  for (const event of newestFirst(scans)) {
     const key = JSON.stringify(event);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -199,7 +222,7 @@ export function parseRlCarriers(html: string, raw: string): CarrierResult {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: newest?.description ?? summary,
-    last_update: null,
+    last_update: newest?.time ?? null,
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: expectedDay(text(detail, 'DeliveryDate', 32), current?.stage),
     ...(service ? { service_name: service } : {}),

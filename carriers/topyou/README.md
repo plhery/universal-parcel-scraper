@@ -40,7 +40,9 @@ clock, eight hours before iMile's instants, and so do GOFO's in the Netherlands 
 eight hours before GOFO's, CTT Express's in Spain ("Enviado, Tu envío está en camino") and Cainiao's there
 ("Sorting Center Outbound, Your shipment has been processed …"). DHL's sentences and headlines in Germany ("The shipment …", "Delivery not possible. …"), La Poste's in France and GOFO's in Italy stated
 `+08:00` match those carriers' own instants read as UTC too, and Landmark Global's in Belgium follow the
-hand-over only when read so. PostNL's and PostNord's in English ("The item …", "The parcel …") are on the same wall clock. A scan relayed from any of these carriers, by its wording, is read as UTC
+hand-over only when read so. PostNL's and PostNord's in English ("The item …", "The parcel …") are on the same wall clock. SpeedX's in the United States state
+`+08:00` eight hours before SpeedX's own instants and are told by their place, a town with its state and ZIP code, since TopYou's own scans
+name countries alone. A scan relayed from any of these carriers is read as UTC
 whatever it states, and so is the delivery carrier's "Delivered .", which comes without an offset at times. TopYou's own rows for the hand-over to the delivery carrier and the delivery ("Shipment is out
 for delivery", "Shipment delivered to customer") are written from that carrier's scans and state `+08:00` on a UTC
 wall clock too: each that had the delivery carrier's scan beside it, GOFO's in France and the Netherlands or

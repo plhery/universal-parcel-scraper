@@ -27,6 +27,9 @@ const wording: Record<string, ClassifiedStatus> = {
   // The parcel kept at an Aramex office for the customer to collect.
   'Shipment is Ready For Customer Pickup': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'The shipment is on its way to our Aramex facility': { status: 'in_transit', stage: 'in_transit' },
+  // An arrival at one of Aramex's facilities, worded without the leg, and a wait at the origin's before the departure.
+  'Shipment arrived at aramex facility': { status: 'in_transit', stage: 'in_transit' },
+  "There's a delay at the origin facility, the shipment will be updated on departure": { status: 'in_transit', stage: 'in_transit' },
   'The shipment has arrived at the Aramex office at the destination and is being prepared for customer pickup/delivery': { status: 'in_transit', stage: 'in_transit' },
   'The shipment has left the Aramex transit office and is now on its way to the final destination country': { status: 'in_transit', stage: 'in_transit' },
   'The shipment has reached Aramex transit office and is on its way to the final destination office': { status: 'in_transit', stage: 'in_transit' },

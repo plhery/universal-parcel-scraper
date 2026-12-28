@@ -13,8 +13,8 @@ describe('R+L Carriers live retrieval', () => {
     expect(answer.attempts[0]).toMatchObject({ source: 'rl-carriers', kind: 'ok' });
     expect(answer.result.current_stage).toBeDefined();
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Wall clocks only: R+L gives its rows no offset.
-    expect(answer.result.events.every(event => event.local_time && event.time === undefined && event.description)).toBe(true);
+    // R+L gives its rows no offset: each keeps its wall clock beside the instant deduced for it.
+    expect(answer.result.events.every(event => event.local_time && event.time && event.time_zone && event.description)).toBe(true);
     await expect(direct().recognize!(number)).resolves.toMatchObject({ known: true });
   });
 

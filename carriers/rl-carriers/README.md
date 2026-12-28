@@ -44,12 +44,20 @@ digits is not claimed either.
 
 - The tracer can answer a PRO with the shipment of another PRO, without a notice. The result then
   names that PRO as the canonical tracking number, and recognition leaves the number undecided.
-- Row clocks have no offset and are kept as local times. Which zone the history uses is not known.
-  The page lists rows oldest first; the result reverses that order and keeps identical rows once.
+- Row clocks have no offset and are on two clocks. Pickups, the origin terminal's arrival,
+  departures and the delivery round are on the East Coast's wherever the freight is: a shipment
+  delivered from Sacramento reaches its destination terminal at 12:36 AM and leaves for it at
+  1:18 AM, and one from Las Vegas reaches its origin terminal 2½ hours before it leaves at
+  12:12 AM. Later arrivals and the delivery are on the clock of the place. The adapter dates the
+  first and leaves the others as local times, dated from their town or the rows around them.
+- The page sorts rows by their digits, oldest first. The result puts them in the order they
+  happened, newest first, and keeps identical rows once.
+- The delivery round is listed only while it is under way, once alone and once with its town. The
+  one with the town is kept.
 - Rows are mapped by their wording in [status.ts](status.ts). A delay keeps the shipment in
   transit, as the page does. When the summary's status is further along than the rows, the
   summary decides.
-- Pickups are located in the town they name, departures at the terminal they leave, and arrivals
+- Pickups and rounds are located in the town they name, departures at the terminal they leave, and arrivals
   at the terminal they reach. The origin and destination terminals are not named by their rows.
 - The estimated delivery day is midnight on the East Coast. It is kept until the shipment is
   delivered. The weight is in pounds and is converted to kilograms.

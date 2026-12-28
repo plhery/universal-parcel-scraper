@@ -4,8 +4,10 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/index.js';
 import { adapter, RL_TRACING_URL, RlCarriersTracker, rlTracingUrl } from './adapter.js';
 import { normalizeRlNumber, parseRlCarriers, parseRlRefusal, rlSearchErrors } from './parser.js';
 import { rlScanStage, rlStage, rlSummaryStage, statusMap } from './status.js';
@@ -68,7 +70,7 @@ describe('R+L Carriers tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered shipment newest first, as wall clocks, with each row once and the terminals it passed', () => {
+  it('reads a delivered shipment newest first, each row once, with the terminals it passed and R+L’s own rows on the East Coast’s clock', () => {
     const result = parseRlCarriers(fixture('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -78,14 +80,18 @@ describe('R+L Carriers tracking adapter', () => {
       events: [
         { local_time: '2026-02-12T12:10:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-02-12T03:44:18', description: 'Arrived at destination terminal', stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-02-11T22:05:36', description: 'Departed OAK HOLLOW, TN in route to destination terminal', location: 'OAK HOLLOW, TN',
+        { local_time: '2026-02-11T22:05:36', time: '2026-02-11T22:05:36-05:00', time_zone: 'America/New_York', time_zone_basis: 'carrier',
+          description: 'Departed OAK HOLLOW, TN in route to destination terminal', location: 'OAK HOLLOW, TN',
           stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2026-02-10T09:27:51', description: 'Arrived at OAK HOLLOW , TN', location: 'OAK HOLLOW, TN',
           stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-02-10T01:48:13', description: 'Departed LAKEVIEW, KY in route to OAK HOLLOW , TN', location: 'LAKEVIEW, KY',
+        { local_time: '2026-02-10T01:48:13', time: '2026-02-10T01:48:13-05:00', time_zone: 'America/New_York', time_zone_basis: 'carrier',
+          description: 'Departed LAKEVIEW, KY in route to OAK HOLLOW , TN', location: 'LAKEVIEW, KY',
           stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-02-09T18:02:40', description: 'Arrived at origin terminal', stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-02-09T16:15:22', description: 'Picked Up in RIVERTON, KY', location: 'RIVERTON, KY', stage: 'accepted', stage_source: 'carrier_map' },
+        { local_time: '2026-02-09T18:02:40', time: '2026-02-09T18:02:40-05:00', time_zone: 'America/New_York', time_zone_basis: 'carrier',
+          description: 'Arrived at origin terminal', stage: 'in_transit', stage_source: 'carrier_map' },
+        { local_time: '2026-02-09T16:15:22', time: '2026-02-09T16:15:22-05:00', time_zone: 'America/New_York', time_zone_basis: 'carrier',
+          description: 'Picked Up in RIVERTON, KY', location: 'RIVERTON, KY', stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
     // The shipper's address, the bill-to party and the bill of lading stay behind.
@@ -104,11 +110,15 @@ describe('R+L Carriers tracking adapter', () => {
       events: [
         { local_time: '2026-07-16T11:30:09', description: 'Arrived at GAINESVILLE,GA', location: 'GAINESVILLE, GA',
           stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-07-15T02:05:44', description: 'Departed MESA VERDE,AZ in route to GAINESVILLE,GA', location: 'MESA VERDE, AZ',
+        { local_time: '2026-07-15T02:05:44', time: '2026-07-15T02:05:44-04:00', time_zone: 'America/New_York', time_zone_basis: 'carrier',
+          description: 'Departed MESA VERDE,AZ in route to GAINESVILLE,GA', location: 'MESA VERDE, AZ',
           stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-07-14T15:40:12', description: 'Arrived at origin terminal', stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-07-14T13:12:05', description: 'Picked Up in MESA VERDE, AZ', location: 'MESA VERDE, AZ', stage: 'accepted', stage_source: 'carrier_map' },
-        { local_time: '2026-07-14T13:12:05', description: 'Shipment Delayed', stage: 'in_transit', stage_source: 'carrier_map' },
+        { local_time: '2026-07-14T15:40:12', time: '2026-07-14T15:40:12-04:00', time_zone: 'America/New_York', time_zone_basis: 'carrier',
+          description: 'Arrived at origin terminal', stage: 'in_transit', stage_source: 'carrier_map' },
+        { local_time: '2026-07-14T13:12:05', time: '2026-07-14T13:12:05-04:00', time_zone: 'America/New_York', time_zone_basis: 'carrier',
+          description: 'Picked Up in MESA VERDE, AZ', location: 'MESA VERDE, AZ', stage: 'accepted', stage_source: 'carrier_map' },
+        { local_time: '2026-07-14T13:12:05', time: '2026-07-14T13:12:05-04:00', time_zone: 'America/New_York', time_zone_basis: 'carrier',
+          description: 'Shipment Delayed', stage: 'in_transit', stage_source: 'carrier_map' },
       ],
     });
     // The estimate is a day at midnight on the East Coast, in winter as in summer.
@@ -117,6 +127,45 @@ describe('R+L Carriers tracking adapter', () => {
     for (const value of ['/Date(1770876000000)/', '2026-02-12', '/Date(-1)/', null]) {
       const other = page(shipments('delayed').map((entry) => ({ ...entry, Detail: { ...entry.Detail, DeliveryDate: value } })));
       expect(parseRlCarriers(other, DELAYED).expected_delivery, String(value)).toBeNull();
+    }
+  });
+
+  it('puts rows on the East Coast’s clock and on the place’s in the order they happened, and shows the round with its town', () => {
+    // The page sorts them by their digits: the last arrival, on Pacific time, before the departure towards it.
+    const rows: Array<[string, string, string]> = [
+      ['03/02/2026', '04:00:00 PM', 'Picked Up in EXAMPLETON, CA'],
+      ['03/02/2026', '08:10:00 PM', 'Arrived at origin terminal'],
+      ['03/02/2026', '11:30:00 PM', 'Departed EXAMPLETON, CA in route to TESTBURG, NV'],
+      ['03/03/2026', '02:50:00 AM', 'Arrived at TESTBURG, NV'],
+      ['03/04/2026', '12:05:00 AM', 'Arrived at destination terminal'],
+      ['03/04/2026', '12:40:00 AM', 'Departed TESTBURG, NV in route to destination terminal'],
+      ['03/04/2026', '11:20:00 AM', 'Out for delivery'],
+      ['03/04/2026', '11:20:00 AM', 'Out for delivery in DEMOVILLE, CA'],
+    ];
+    const listing = (listed: typeof rows) => parseRlCarriers(deliveredWith((entry) => {
+      entry.Head.Status = 'In Transit';
+      entry.History = listed.map(([Date, Time, Status]) => ({ Date, Time, Status }));
+    }), DELIVERED);
+    const result = listing(rows);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
+      last_status_text: 'Out for delivery in DEMOVILLE, CA', last_update: '2026-03-04T11:20:00-05:00' });
+    // Read a minute after the round, which on Pacific time would still be three hours away.
+    const dated = dateLocalClocks('rl-carriers', result, Date.parse('2026-03-04T16:21:00Z'));
+    expect(dated.events!.map(({ description, time, location }) => [description, new Date(time!).toISOString().slice(0, 16), location])).toEqual([
+      ['Out for delivery in DEMOVILLE, CA', '2026-03-04T16:20', 'DEMOVILLE, CA'],
+      ['Arrived at destination terminal', '2026-03-04T08:05', undefined],
+      ['Departed TESTBURG, NV in route to destination terminal', '2026-03-04T05:40', 'TESTBURG, NV'],
+      ['Arrived at TESTBURG, NV', '2026-03-03T10:50', 'TESTBURG, NV'],
+      ['Departed EXAMPLETON, CA in route to TESTBURG, NV', '2026-03-03T04:30', 'EXAMPLETON, CA'],
+      ['Arrived at origin terminal', '2026-03-03T01:10', undefined],
+      ['Picked Up in EXAMPLETON, CA', '2026-03-02T21:00', 'EXAMPLETON, CA'],
+    ]);
+    // A round no row names the town of is shown as it is.
+    expect(listing(rows.slice(0, 7)).events![0]).toEqual({ local_time: '2026-03-04T11:20:00', time: '2026-03-04T11:20:00-05:00',
+      time_zone: 'America/New_York', time_zone_basis: 'carrier', description: 'Out for delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' });
+    for (const description of ['Out for delivery', 'Out for delivery in DEMOVILLE, CA']) {
+      expect(statusMapAnswer({ carrier: 'rl-carriers', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+      expect(scanTemplate('rl-carriers', { providerCode: null, description, stage: 'out_for_delivery' })?.id, description).toBe('out_for_delivery');
     }
   });
 
@@ -260,8 +309,8 @@ describe('R+L Carriers tracking adapter', () => {
   it('recognizes a PRO R+L knows, reads its notice and the check digit refusal as unknown, and leaves another PRO’s answer open', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(html(fixture('delivered'))).mockResolvedValueOnce(html(fixture('not-found')))
       .mockResolvedValueOnce(refused()).mockResolvedValueOnce(html(fixture('check-digit')));
-    // A local clock dates the last activity without an instant.
-    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-02-12T12:10:00', finished: true });
+    // The newest row with an instant of its own, the last departure, dates the last activity.
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-02-12T03:05:36.000Z', finished: true });
     await expect(carrier(fetcher).recognize!(ABSENT)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!(REFUSED)).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(4);
@@ -272,7 +321,7 @@ describe('R+L Carriers tracking adapter', () => {
     await expect(carrier(alias).track({ number: DELIVERED })).resolves.toMatchObject({ canonical_tracking_number: '900000002' });
     await expect(carrier(alias).recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'indeterminate' });
     // The tracer's own form of that PRO, with an I in front, is the PRO itself.
-    await expect(carrier(alias).recognize!('I900000002')).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-02-12T12:10:00', finished: true });
+    await expect(carrier(alias).recognize!('I900000002')).resolves.toEqual({ known: true, lastActivityAt: '2026-02-12T03:05:36.000Z', finished: true });
     expect(String(alias.mock.lastCall![0])).toBe(rlTracingUrl('900000002'));
     const none = vi.fn<typeof fetch>();
     for (const number of ['ZZ12345678', '12345678', 'ABC']) await expect(carrier(none).recognize!(number), number).resolves.toEqual({ known: false });

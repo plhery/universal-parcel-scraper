@@ -333,6 +333,25 @@ describe('TopYou HTTP adapter', () => {
       'ARRIVED IN YOUR REGION', 'Your package has been back to the sorting center, type: Incorrect address. Please check the email sent by GOFO'].every(isGofoRelay)).toBe(true);
   });
 
+  it('reads SpeedX’s scans it relays stated +08:00 on a UTC wall clock, told by the town and its ZIP code', () => {
+    const rows: Array<[string, string, string]> = [
+      ['2026/04/18 01:10:20', 'Processing at Origin Facility', 'Exampletown, OH 43001'],
+      ['2026/04/18 05:40:30', 'In transit to destination facility', 'Exampletown, OH 43001-1234'],
+      ['2026/04/18 09:15:00', 'Parcel in transit', 'United States,USA'],
+    ];
+    const relayed = changed('in-transit', (track) => {
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push(...rows.map(([changeDate, record, location], index) => ({ ...last, id: `90007${index}`, changeDate, location, record, status: '15' })));
+    });
+    expect(parseTopyou(relayed, IN_TRANSIT).events!.slice(0, 3)
+      .map(({ time, location, stage }) => [time, location, stage]))
+      .toEqual([['2026-04-18T09:15:00+08:00', undefined, 'in_transit'], ['2026-04-18T05:40:30Z', 'Exampletown, OH 43001-1234', 'in_transit'],
+        ['2026-04-18T01:10:20Z', 'Exampletown, OH 43001', 'in_transit']]);
+    for (const [, description] of rows.slice(0, 2)) {
+      expect(statusMapAnswer({ carrier: 'topyou', providerCode: '15', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+  });
+
   it('reads the scans it relays from DHL, La Poste, GOFO Italy and Landmark Global stated +08:00 on UTC wall clocks', () => {
     // DHL dates its loading 08:47:46+01:00; TopYou relays it as 07:47:00 "+08:00", eight hours before.
     const rows: Array<[string, string]> = [

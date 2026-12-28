@@ -7,6 +7,8 @@
     { "wording": "Arrived at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A terminal's town.", "template": "arrived_facility" },
     { "wording": "Arrived at destination terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "wording": "Shipment Delayed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The summary then calls the shipment Delayed and keeps its estimated delivery day." },
+    { "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The page lists a round only while it is under way.", "template": "out_for_delivery" },
+    { "wording": "Out for delivery in …", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The round again, with the town it delivers in.", "template": "out_for_delivery" },
     { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live" }
   ]
 }

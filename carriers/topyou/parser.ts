@@ -72,7 +72,7 @@ const UTC_MILESTONE = /^shipment (?:is out for delivery|delivered to customer)$/
  * +08:00 like TopYou's own, eight hours before iMile's and GOFO's, as did
  * CTT Express's in Spain. DHL's in Germany, La Poste's and GOFO's in Italy
  * stated +08:00 match those carriers'
- * own instants read as UTC too, and Cainiao's in Spain its own to the second. So a scan relayed from any of them is read as
+ * own instants read as UTC too, and Cainiao's in Spain and SpeedX's in the United States their own to the second. So a scan relayed from any of them is read as
  * UTC whatever it states, and so is TopYou's own hand-over to the delivery
  * carrier and its delivery. The delivery carrier's "Delivered ." is on a UTC
  * wall clock without an offset as well: DHL's own came at that instant.
@@ -114,6 +114,9 @@ function place(row: Record<string, unknown>, own: boolean): string {
   return location;
 }
 
+// The delivery carrier's town in the United States, "Exampletown, OH 43001", which SpeedX's scans name; TopYou's own name countries alone.
+const US_TOWN = /, [A-Z]{2} \d{5}(?:-\d{4})?$/;
+
 // A closing preposition whose place the tracker left empty, as "Departed from customs of ".
 const DANGLING = /\s+(?:of|to|in|at|from)$/i;
 
@@ -121,7 +124,7 @@ function projectRow(row: Record<string, unknown>): { key: string; clock: string;
   const description = withoutLastmile(text(row, 'record')).replace(DANGLING, '');
   if (!description) throw new SchemaError(PROVIDER, 'TopYou returned a scan without wording');
   const code = cleanScalar(row.status, 8);
-  const relayed = isRelayed(description);
+  const relayed = isRelayed(description) || US_TOWN.test(text(row, 'location', 120));
   const clock = scanClock(row, description, relayed || UTC_MILESTONE.test(description));
   // TopYou's own scans state China's offset; the delivery carriers' relayed scans state another or the same.
   const location = place(row, text(row, 'timeZone', 8) === OWN_OFFSET && !relayed) || imileRelayDepot(description);

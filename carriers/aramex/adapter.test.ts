@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { adapter, AramexTracker } from './adapter.js';
 import { aramexDetailUrl, normalizeAramexNumber, parseAramex } from './parser.js';
@@ -100,6 +101,14 @@ describe('Aramex direct tracking', () => {
   it('stages the departure from a transit office towards the destination office in transit', () => {
     expect(classifyAramexStatus('The shipment has left the Aramex transit office and is on its way to our Aramex destination office')?.stage)
       .toBe('in_transit');
+  });
+  it('stages an arrival worded without its leg and a wait at the origin facility in transit, in words of their own', () => {
+    for (const [description, id] of [['Shipment arrived at aramex facility', 'arrived_facility'],
+      ["There's a delay at the origin facility, the shipment will be updated on departure", 'delayed']] as const) {
+      expect(classifyAramexStatus(description)?.stage, description).toBe('in_transit');
+      expect(statusMap.stage(null, description.toLowerCase()), description).toBe('in_transit');
+      expect(scanTemplate('aramex', { providerCode: null, description, stage: 'in_transit' })?.id, description).toBe(id);
+    }
   });
   it("keeps the customer's delivery instructions a note that stages nothing", () => {
     const wording = 'The customer has shared new delivery instructions and the status will be updated once shipment is out for delivery';

@@ -11,6 +11,7 @@ const SCANS: readonly (readonly [RegExp, Stage])[] = [
   [/^arrived at .+$/, 'in_transit'],
   [/^departed .+ in route to .+$/, 'in_transit'],
   [/^shipment delayed$/, 'in_transit'],
+  [/^out for delivery(?: in .+)?$/, 'out_for_delivery'],
   [/^delivered$/, 'delivered'],
 ];
 
