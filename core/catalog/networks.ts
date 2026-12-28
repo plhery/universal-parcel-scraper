@@ -19,6 +19,10 @@ const OWN_SYSTEMS: ReadonlySet<string> = new Set(['gls-ca', 'gls-us']);
 // recognition, from DPD's current country for the parcel, names the network.
 export const GROUP_LOOKUP_BRANDS: readonly string[] = ['dpd'];
 
+// Brands whose networks each know the whole group's parcel numbers, runs of digits. One that names the
+// network it comes from is asked first of the network in the caller's own country. A Track ID isn't.
+export const SHARED_NUMBER_BRANDS: readonly string[] = ['gls'];
+
 /** The multi-network brand a catalog carrier belongs to ("dpd" for `dpd-fr`), if any. */
 export function carrierBrand(id: string): string | undefined {
   if (OWN_SYSTEMS.has(id)) return undefined;

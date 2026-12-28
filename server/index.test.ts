@@ -153,7 +153,7 @@ describe('tracking HTTP API', () => {
     const registry = new AdapterRegistry({ factories: { posti: adapter('posti', posti), chronopost: adapter('chronopost', chronopost) },
       carriers: { posti: 'posti', chronopost: 'chronopost' } }, { trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
     const url = await started({ tracker: createTracker({ registry, providers: [] }) });
-    const s10 = { number: 'RR123456799FI' };
+    const s10 = { number: 'CC123456799FI' };
     for (let repeat = 0; repeat < 2; repeat++) {
       expect(await (await post(url, s10)).json()).toMatchObject({ carrier: 'posti', source: 'posti', attempts: [{ source: 'posti', kind: 'ok' }] });
     }

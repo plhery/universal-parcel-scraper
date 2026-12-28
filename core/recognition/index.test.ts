@@ -62,6 +62,20 @@ describe('recognition candidates', () => {
     }
   });
 
+  it('asks the GLS network of the caller\'s country before GLS Germany, where a number from 46 comes from', () => {
+    // Synthetic, with GLS's check digit: every GLS network knows such a number.
+    const number = '469899999847';
+    for (const [country, own] of [['FR', 'gls-fr'], ['AT', 'gls-at'], ['CH', 'gls-ch'], ['PL', 'gls-pl']] as const) {
+      expect(recognitionAskedCarriers(number, { countryHint: country }).slice(0, 2), country).toEqual([own, 'gls-de']);
+      const known = recognitionCandidates(number, { countryHint: country }).filter(({ carrier }) => [own, 'gls-de'].includes(carrier))
+        .map(({ carrier, ...rest }) => outcome(carrier, 'known', rest));
+      expect(settleRecognition(known, now), country).toEqual({ carrier: own, choices: [] });
+    }
+    for (const country of [undefined, 'DE', 'IT', 'US']) expect(recognitionAskedCarriers(number, { countryHint: country })[0]).toBe('gls-de');
+    // A French Track ID stays GLS France's first: the group's other networks need not know it.
+    expect(recognitionAskedCarriers('00A1B2C3', { countryHint: 'CH' })[0]).toBe('gls-fr');
+  });
+
   it('asks GLS Poland and GLS Austria about the 12-digit form with the others only for a caller in their country', () => {
     // Synthetic: the same parcel number printed with its GLS check digit. A Polish or Austrian
     // caller's network is asked first and tracks without the postcode GLS Germany requires.

@@ -16,7 +16,7 @@ import { repairedWaybills } from '../detection/letterRepairs.js';
 import { isPhoneNumber } from '../detection/phone.js';
 import { restsOnCheckDigit, ruleFits } from '../detection/rules.js';
 import { CARRIER_DEFINITIONS, carrierAdapter, isAutomaticCarrier, requiredRequirements } from './definitions.js';
-import { carrierBrand, GROUP_LOOKUP_BRANDS } from './networks.js';
+import { carrierBrand, GROUP_LOOKUP_BRANDS, SHARED_NUMBER_BRANDS } from './networks.js';
 import { followsPartnerShape } from './origins.js';
 import type { CarrierInputField } from './types.js';
 
@@ -27,7 +27,7 @@ export interface RecognitionCandidate {
   carrier: string;
   /** The first input the carrier needs before it can track, if any. */
   needsInput: CarrierInputField | null;
-  /** A preferred detection rule backs it with number evidence. */
+  /** A preferred detection rule backs it with number evidence, or the network of its brand the number comes from. */
   preferred: boolean;
   /**
    * When its preference rests on a check digit alone, its rule taking any run
@@ -235,10 +235,14 @@ export function recognitionCandidates(
   // A check digit other candidates' numbers pass too tells them apart from the rest, not from each other.
   const peers = (carrier: string) => checks.get(carrier) === 'backs'
     ? asked.filter((other) => other !== carrier && checks.get(other)) : [];
+  // A rule can prefer the network a parcel comes from while the caller's own knows it too.
+  const preferredBrands = new Set(preferred.map(carrierBrand).filter((brand) => brand && SHARED_NUMBER_BRANDS.includes(brand)));
+  const backed = (carrier: string) => preferred.includes(carrier)
+    || (bareRun && countryScore(carrier) === 2 && preferredBrands.has(carrierBrand(carrier)));
   const score = (carrier: string) => [
     lastResort.has(carrier) ? 0 : 1,
     carrier === options.hint ? 1 : 0,
-    preferred.includes(carrier) ? 1 : 0,
+    backed(carrier) ? 1 : 0,
     countryScore(carrier),
     priorityScore(carrier),
     checks.get(carrier) ? 1 : 0,
@@ -259,7 +263,7 @@ export function recognitionCandidates(
       return {
         carrier,
         needsInput: requiredRequirements(carrier, number)[0]?.field ?? null,
-        preferred: preferred.includes(carrier),
+        preferred: backed(carrier),
         ...(shared.length ? { checkDigitPeers: shared } : {}),
         ...(match ? { countryMatch: match === 2 ? 'home' : 'served' } : {}),
         ...(outsiders.has(carrier) ? { outsideCountry: true as const } : {}),
