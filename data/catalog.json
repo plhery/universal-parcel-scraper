@@ -44228,6 +44228,11 @@
         "pattern": "^DSV\\d{7}$",
         "confidence": "low",
         "preferred": true
+      },
+      {
+        "pattern": "^4025714595\\d{10}$",
+        "confidence": "low",
+        "preferred": true
       }
     ]
   },
@@ -153632,6 +153637,10 @@
         "pattern": "^\\d{16}$",
         "confidence": "low",
         "servedCountryLookupsOnly": true
+      },
+      {
+        "pattern": "^26\\d{14}$",
+        "confidence": "low"
       }
     ]
   },

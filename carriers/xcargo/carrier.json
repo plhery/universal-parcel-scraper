@@ -60,6 +60,11 @@
       "pattern": "^\\d{16}$",
       "confidence": "low",
       "servedCountryLookupsOnly": true
+    },
+    {
+      "id": "xcargo-26",
+      "pattern": "^26\\d{14}$",
+      "confidence": "low"
     }
   ]
 }

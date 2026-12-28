@@ -58,11 +58,12 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "dsv",
           "usps",
           "nz-post"
         ]
       },
-      "note": "TrackingMore lists it as an example on its DSV page; it is not described as a live shipment."
+      "note": "TrackingMore lists it as an example on its DSV page; it is not described as a live shipment, and DSV's tracker has no history for it. That tracker answers other shipment numbers that open with the same ten digits."
     },
     {
       "number": "ERF26391597",

@@ -235,6 +235,15 @@
     "reason": "Only the broad NZ Post and USPS 20-digit candidates remain. Direct tracking must confirm the carrier."
   },
   {
+    "shape": "4025714595 and ten digits",
+    "carriers": [
+      "nz-post",
+      "usps",
+      "dsv"
+    ],
+    "reason": "USPS and NZ Post take any twenty digits by low rules. These are a GS1 shipment number behind its 402 mark, and DSV's tracker answers numbers with this company prefix, so DSV comes first and nobody is selected."
+  },
+  {
     "shape": "AJ, a six-digit date and nine digits ending in a French postcode range",
     "carriers": [
       "anjun",

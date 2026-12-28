@@ -15,10 +15,12 @@ shared platform do not establish X-Cargo ownership, so recognition knows only a 
 ## Numbers
 
 References are sixteen digits without a check digit, a length other carriers'
-low rules take too. X-Cargo's low rule therefore serves Colombia only: with a
-Colombian country hint recognition asks X-Cargo first, and a lookup from another
-country, or one without a hint, leaves it out unless a provider names it. Only
-Colombian lookups have found its references.
+low rules take too. X-Cargo's low rule for the length therefore serves Colombia only:
+with a Colombian country hint recognition asks X-Cargo first, and a lookup from another
+country, or one without a hint, leaves it out unless a provider names it. Lookups from
+abroad have found references that open with 26, so a second low rule has recognition ask
+about those wherever the lookup comes from. Correos Express opens references with 26 too, so
+the opening names neither carrier.
 
 Only the exact HTTP404 missing-record envelope establishes absence. An empty
 history, unsupported group, refusal or malformed reply remains a separate failure.

@@ -130,6 +130,12 @@
       "pattern": "^DSV\\d{7}$",
       "confidence": "low",
       "preferred": true
+    },
+    {
+      "id": "dsv-gsin",
+      "pattern": "^4025714595\\d{10}$",
+      "confidence": "low",
+      "preferred": true
     }
   ]
 }

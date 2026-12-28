@@ -123,8 +123,10 @@ SSCC behind its `00` with a valid check digit: the SSCC carries the GS1 company 
 issued it, usually the shipper, so it names no carrier, and the user picks DSV. The shorter STTs
 share their layout with other carriers and are not offered, except `DSV` and seven digits: myDSV's
 search knows shipments by numbers of that layout, which name DSV, so it is offered for them with
-low confidence. A link names DSV whatever the number: myDSV's search with `query`, and the former DB
-Schenker tracker with `refNumber`, as DSV's header form and Self-services open it on
+low confidence. It is offered the same way for twenty digits that open with `402`, the GS1 mark
+of a shipment number, and the company prefix `5714595`, which its tracker answers; another prefix
+behind `402` is another company's number. A link names DSV whatever the number: myDSV's search
+with `query`, and the former DB Schenker tracker with `refNumber`, as DSV's header form and Self-services open it on
 `www.dsv.com/mydsv/tracking-public` and `mydsv.dsv.com/app/tracking-public`. A parcel's link opens
 that tracker, which shows myDSV's shipments too, while myDSV's search finds no STT and no SSCC.
 
