@@ -118,8 +118,14 @@ function entry(code: string, group: string, wording: string) {
   return group.toUpperCase() === found.group && wording.toUpperCase() === found.wording ? found : undefined;
 }
 
+/**
+ * SEUR's status "Entrega parcial", whose code and sentence are not seen yet: some pieces of a shipment are delivered and
+ * others still to come (https://www.packlink.com/ca-ES/blog/estados-envio-seur/).
+ */
+const PARTIAL = /\bparcial/i;
+
 export function classifySeurStatus(code: string, group: string, wording: string): ClassifiedStatus | undefined {
-  return entry(code, group, wording)?.mapped ?? undefined;
+  return entry(code, group, wording)?.mapped ?? (PARTIAL.test(`${group} ${wording}`) ? inTransit : undefined);
 }
 
 /** Whether the scan is one of SEUR's delay notices, which keep the stage the parcel had, under a code seen or not. */

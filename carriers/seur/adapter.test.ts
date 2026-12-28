@@ -314,6 +314,9 @@ describe('SEUR simplified anonymous tracking', () => {
       expect(parseSeur({ ...fixture, num_bultos: pieces }, NUMBER)).toEqual(single);
       expect(parseSeur({ ...fixture, num_bultos: pieces, bultos: [{ peso: 1 }, { peso: 2 }] }, NUMBER)).toEqual(single);
     }
+    // Some of the pieces delivered is no delivery. Synthetic: SEUR's code and sentence for it are not seen yet.
+    const partial = { ...fixture.situaciones[0], cod_situacion: 'LL099', grupo_situacion: 'ENTREGADO', descripcion_situacion: 'EL ENVÍO HA SIDO ENTREGADO PARCIALMENTE.' };
+    expect(parseSeur({ ...fixture, num_bultos: 2, situaciones: [partial, ...fixture.situaciones] }, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     for (const pieces of [{}, [null], [{ peso: 1 }, { peso: 2 }]]) expect(() => parseSeur({ ...fixture, bultos: pieces }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     for (const pieces of [null, [], [{ peso: 1.2 }]]) expect(parseSeur({ ...fixture, bultos: pieces }, NUMBER).status).toBe('delivered');
     expect(() => parseSeur({ ...fixture, situaciones: [] }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
