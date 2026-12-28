@@ -320,6 +320,13 @@ describe('YunExpress captured response projection', () => {
     // A corrected address before the parcel sets off gives the return up: the next round is the recipient's.
     const again = payload(['2026-03-30T12:00:00', 'Out for Delivery'], ['2026-03-29T12:00:00', 'Address Corrected'], ...back.slice(3));
     expect(again).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    for (const wording of ['Address Corrected', 'Address Corrected.']) {
+      const corrected = payload(['2026-03-29T12:00:00', wording], ...back.slice(3));
+      expect(corrected, wording).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+      expect(corrected.events![0]!.return_state, wording).toBeUndefined();
+      // Once the parcel is on its way back, it stays so.
+      expect(payload(['2026-03-31T12:00:00', wording], ...back), wording).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    }
   });
 
   it("names no place for DPD's data record, relayed with the depot that will receive the parcel", () => {

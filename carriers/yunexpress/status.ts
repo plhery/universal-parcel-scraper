@@ -347,6 +347,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // The same code for an address its driver could not deliver to; the parcel then waits until someone adds details.
   ['Delivery Exception, Incorrect/Insufficient Address.', FAILED_ATTEMPT],
   ['Incorrect/Insufficient Address, Additional Details Required for Delivery.', { status: 'exception', stage: 'exception' }],
+  // The address put right moves the parcel on, as GOFO's map reads its code 225.
+  ['Address Corrected', { status: 'in_transit', stage: 'in_transit' }],
+  ['Address Corrected.', { status: 'in_transit', stage: 'in_transit' }],
   // GOFO's return: started at the station, booked there, then under way. YunExpress's processing centre in the
   // destination country takes the parcel back for the sender.
   ['Return Initiated', { status: 'exception', stage: 'exception' }],

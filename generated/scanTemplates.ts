@@ -11877,6 +11877,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "91 - doručena": ["delivered","cs"],
       "accepted at usps facility": ["arrived_facility","en"],
+      "address corrected.": ["delivery_address_changed","en"],
       "arrival": ["arrived_facility","en"],
       "arrived": ["arrived_facility","en"],
       "arrived at carrier regional destination facility": ["arrived_facility","en"],
