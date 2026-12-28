@@ -135,6 +135,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Manifest created', { status: 'in_transit', stage: 'in_transit' }],
   // DHL's own line once Yanwen's facility has sent the parcel on to it.
   ['The shipment is in transit to DHL', { status: 'in_transit', stage: 'in_transit' }],
+  // DHL's round in Germany, in the words its own map reads as out for delivery.
+  ['The shipment has been loaded onto the delivery vehicle', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // DHL eCommerce's distribution centre in the United States taking the parcel in after Yanwen's batch handover at
   // the destination port, a handover rather than the parcel's acceptance, then leaving it.
   ['PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', { status: 'in_transit', stage: 'in_transit' }],

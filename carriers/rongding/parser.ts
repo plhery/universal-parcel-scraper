@@ -5,9 +5,8 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { withoutCarrierNote } from '../aliexpress/status.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
-import { rongdingStage, statusMap } from './status.js';
+import { rongdingStage, shownRongdingWording, statusMap } from './status.js';
 
 export const PROVIDER = 'Rongding Supply Chain';
 export const CARRIER = 'rongding';
@@ -18,23 +17,10 @@ const ONWARD = /^[A-Z0-9]{6,40}$/;
 // The delivering networks the line was seen handing parcels to, by the name the record gives them in `last_delivery_name`.
 const PARTNERS: Readonly<Record<string, string>> = { swiftx: 'swiftx' };
 
-// Cainiao's action for a last mile that sends a parcel back up its own line, which the tracker can give as the
-// note in place of the sentence Cainiao writes for it.
-const SENT_BACK_ACTION = 'LAST_MILE_EXCEPTION_RETURN_CALLBACK';
-const SENT_BACK = 'Returned due to reasons such as (misplaced to the wrong site, damaged, undeliverable, etc.)';
-
-/**
- * A row in the words Cainiao's own tracker shows. On the European line the last mile's rows are Cainiao's steps
- * with the courier's note after them, mostly the step again: "Shipment on the way, Carrier note: Shipment on the
- * way", "Carrier update, Carrier note: …".
- */
+/** A row in the words Cainiao's own tracker shows (`shownRongdingWording`). */
 function shownRow(row: unknown): unknown {
   if (!isRecord(row)) return row;
-  const shown = (value: unknown) => {
-    if (typeof value !== 'string') return value;
-    const wording = withoutCarrierNote(value);
-    return wording === SENT_BACK_ACTION ? SENT_BACK : wording;
-  };
+  const shown = (value: unknown) => typeof value === 'string' ? shownRongdingWording(value) : value;
   return { ...row, track_description_en: shown(row.track_description_en), track_description: shown(row.track_description) };
 }
 

@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { withoutCarrierNote } from '../aliexpress/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly wording: string; readonly stage?: string; readonly unmapped?: boolean; readonly note?: string }
@@ -21,9 +22,24 @@ const GAP_WORDINGS = new Set(GAPS.map((gap) => gap.wording));
 // A last-mile network's facility taking the parcel in, named by a code that varies: "Parcel received by ABC01.".
 const FACILITY_RECEIPT = /^parcel received by [a-z]{2,6}\d{1,3}\.?$/;
 
-/** The map's stage for a wording, null for one that moves nothing. */
+// Cainiao's action for a last mile that sends a parcel back up its own line, which the tracker can give as the
+// note in place of the sentence Cainiao writes for it.
+const SENT_BACK_ACTION = /^last_mile_exception_return_callback$/i;
+const SENT_BACK = 'Returned due to reasons such as (misplaced to the wrong site, damaged, undeliverable, etc.)';
+
+/**
+ * A scan's wording as Cainiao's own tracker shows it. On the European line the last mile's rows are Cainiao's steps
+ * with the courier's note after them, mostly the step again: "Shipment on the way, Carrier note: Shipment on the
+ * way", "Carrier update, Carrier note: …".
+ */
+export function shownRongdingWording(wording: string): string {
+  const shown = withoutCarrierNote(wording);
+  return SENT_BACK_ACTION.test(shown) ? SENT_BACK : shown;
+}
+
+/** The map's stage for a wording, with the courier's note after it or without, null for one that moves nothing. */
 function mappedStage(wording: string): Stage | null | undefined {
-  const text = normalizeStatusWording(wording);
+  const text = normalizeStatusWording(shownRongdingWording(wording));
   if (GAP_WORDINGS.has(text)) return null;
   return WORDINGS.get(text) ?? (FACILITY_RECEIPT.test(text) ? 'in_transit' : undefined);
 }

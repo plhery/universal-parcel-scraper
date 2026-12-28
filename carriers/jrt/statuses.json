@@ -1968,6 +1968,15 @@
       "template": "collected_from_terminal"
     },
     {
+      "wording": "Already shipped",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Sent on from the destination airport after the import clearance and the pickup there, before FedEx collects the parcel.",
+      "template": "shipped"
+    },
+    {
       "wording": "拉脱维亚边境办理入境手续",
       "language": "zh",
       "english": "At the Latvian border, completing the entry formalities",

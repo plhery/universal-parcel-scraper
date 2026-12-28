@@ -386,6 +386,9 @@ describe('Yanwen result projection', () => {
     expect(times('CA', ock)?.at(-2)).toBe('2026-12-19T05:57:00-04:00');
     expect(times('DE', [['2026-12-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL'],
       ['2026-07-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL']])).toEqual(['2026-12-16T12:45:19+01:00', '2026-07-16T12:45:19+02:00']);
+    // DHL's round comes the same way.
+    expect(times('DE', [['2026-12-16', '09:20:30 [GMT+02]', '', 'The shipment has been loaded onto the delivery vehicle']])).toEqual(['2026-12-16T09:20:30+01:00']);
+    expect(statusMap.stage(null, normalizeStatusWording('The shipment has been loaded onto the delivery vehicle'))).toBe('out_for_delivery');
     // iMile's plain rows in Australia come at +00:00 with the digits of Brisbane's clock, on which its bracketed rows are stated.
     const imile: Row[] = [
       ['2026-12-17', '22:33:33 [GMT+00]', 'Coffs Harbour Station', 'Out for delivery'],

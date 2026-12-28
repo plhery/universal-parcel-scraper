@@ -4,7 +4,9 @@ import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly code: string; readonly wording: string; readonly stage: string }
 const ENTRIES: readonly Entry[] = statuses.entries;
-const key = (code: string, wording: string) => `${code}\n${normalizeStatusWording(wording)}`;
+// The label the tracker writes after a partner's wording, "null" when it has none, which rows stored with it keep.
+export const Z1_LABEL = /,\s*(?:null|[^,]{0,20}\p{Script=Han}[^,]{0,20})$/u;
+const key = (code: string, wording: string) => `${code}\n${normalizeStatusWording(wording.replace(Z1_LABEL, ''))}`;
 
 /** Each step's name with the wording seen under it, as `statuses.json` records them. */
 const BY_ROW: ReadonlyMap<string, Stage> = new Map(ENTRIES.map((entry) => [key(entry.code, entry.wording), entry.stage as Stage]));
@@ -30,9 +32,14 @@ const BY_STEP: ReadonlyMap<string, Stage> = new Map([
   ['妥投', 'delivered'],
 ] as const);
 
+/** Evri's round with the hours it gives the recipient, copied under the step of the partner's rows. */
+const EVRI_WINDOW = /^转运中\(尾程单号轨迹内容\)\nyour local courier will deliver your parcel between (?:\d{1,2}:\d{2}|…) and (?:\d{1,2}:\d{2}|…) today$/;
+
 /** The stage Z1's map gives a row by its step's name and its wording. */
 export function z1MappedStage(code: string | null, wording: string): Stage | undefined {
-  return code ? BY_ROW.get(key(code, wording)) ?? BY_STEP.get(code) : undefined;
+  if (!code) return undefined;
+  const row = key(code, wording);
+  return BY_ROW.get(row) ?? (EVRI_WINDOW.test(row) ? 'out_for_delivery' : BY_STEP.get(code));
 }
 
 /** A row's stage: the map, else the shared wording rules, else nothing. */

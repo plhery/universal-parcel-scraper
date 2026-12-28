@@ -995,6 +995,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment information received": ["shipment_info_received","en"],
       "shipment received, package acceptance pending": ["acceptance_pending","en"],
       "sorted by asendia": ["processed_sorting_center","en"],
+      "transport to delivery centre": ["to_next_facility","en"],
       "usps in possession of item": ["received_by_carrier","en"],
     },
   },
@@ -2148,6 +2149,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     both: {
       "G01D360V en proceso de entrega": ["preparing_delivery","es"],
       "H010940V absent recipient. the shipment will be available for collection in the relevant post office": ["failed_to_pickup_point","en"],
+      "H01B120V in delivery": ["delivery_failed","en"],
       "H01B240V in delivery": ["delivery_failed_next_day","en"],
       "H01C120V in delivery": ["ready_for_pickup","en"],
       "H020000V in delivery": ["out_for_delivery","en"],
@@ -6126,6 +6128,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "jrt": {
     wordings: {
       "accepted at usps facility": ["arrived_facility","en"],
+      "already shipped": ["shipped","en"],
       "arrived at destination airport": ["arrived_destination_airport","en"],
       "arrived at fedex hub": ["arrived_facility","en"],
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
@@ -9363,6 +9366,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered by post man": ["delivered","en"],
       "delivered to customer at pick up point": ["collected_by_recipient","en"],
       "delivered to letterbox": ["delivered_mailbox","en"],
+      "delivered to the delivery provider's warehouse; awaiting scanning": ["handed_to_local_carrier","en"],
       "delivered, in/at mailbox": ["delivered_mailbox","en"],
       "delivery attempt unsuccessful delivery attempt failure,address is unknown / wrong": ["wrong_address","en"],
       "delivery attempt unsuccessful delivery attempt failure,wrong phone number": ["phone_number_wrong","en"],
@@ -9779,6 +9783,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "arrived at local facility": ["arrived_facility","en"],
       "arrived at regional distribution center": ["arrived_facility","en"],
+      "at local fedex facility": ["arrived_facility","en"],
       "delivered to last mile supplier": ["handed_to_local_carrier","en"],
       "delivery_exception": ["delivery_problem","en"],
       "departed from local facility": ["departed_facility","en"],
@@ -9786,6 +9791,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "departed from regional distribution center": ["departed_facility","en"],
       "handedover to last mile carrier": ["handed_to_local_carrier","en"],
       "item in delivery": ["out_for_delivery","en"],
+      "on the way": ["on_the_way","en"],
       "package in transit": ["on_the_way","en"],
       "package received": ["received_by_carrier","en"],
       "ready for pickup": ["ready_for_pickup","en"],
@@ -11737,6 +11743,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "tendered to delivery service provider, allow 1-3 days for updates for packages within the us": ["handed_to_local_carrier","en"],
       "the recipient has selected a packstation as the new delivery address.": ["redirected_to_locker","en"],
       "the shipment arrived in the region of recipient and will be transported to the delivery base in the next step.": ["arrived_delivery_region","en"],
+      "the shipment has been loaded onto the delivery vehicle": ["out_for_delivery","en"],
       "undeliverable - apartment no answer": ["recipient_absent","en"],
       "vehicle arrives at the cargo terminal": ["arrived_facility","en"],
       "votre colis est pris en charge par colis privé. il va être expédié vers notre agence régionale de distribution": ["handed_to_local_carrier","fr"],
@@ -12213,7 +12220,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "votre envoi est en transit sur nos plateformes logistiques.": ["on_the_way","fr"],
       "votre envoi est sur son site de distribution. nous le préparons pour le mettre en livraison.": ["preparing_delivery","fr"],
       "we're processing your parcel at our hub": ["processing_at_facility","en"],
+      "your item is now with your courier and will be out for delivery soon. we'll let you know once it's on the way.": ["preparing_delivery","en"],
       "your parcel is at the delivery depot and we'll let you know when it's out for delivery": ["arrived_delivery_depot","en"],
+    },
+    patterns: {
+      "your local courier will deliver your parcel between .+ and .+ today": ["out_for_delivery_today","en"],
     },
   },
   "zeleris": {
@@ -12494,6 +12505,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "almacén de origen: procesado": ["processing_at_facility","es"],
   "almacén de origen: recibido en warehouse de origen": ["received_by_carrier","es"],
   "almacenado temporalmente": ["on_hold","es"],
+  "already shipped": ["shipped","en"],
   "alta en la unidad de reparto": ["arrived_delivery_depot","es"],
   "ams, customs clearance agent received the shipment in destination country": ["in_customs","en"],
   "an aramex delivery champion has the shipment and is expected to reach the customer's doorstep shortly": ["out_for_delivery","en"],
@@ -13368,6 +13380,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivered to the carrier for transportation": ["handed_to_carrier","en"],
   "delivered to the courier": ["arrived_delivery_depot","en"],
   "delivered to the customs terminal": ["customs_warehouse","en"],
+  "delivered to the delivery provider's warehouse; awaiting scanning": ["handed_to_local_carrier","en"],
   "delivered to the letterbox": ["delivered_mailbox","en"],
   "delivered to the local post office for delivery": ["handed_to_local_carrier","en"],
   "delivered to the locker": ["ready_at_locker","en"],

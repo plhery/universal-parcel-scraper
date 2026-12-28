@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, usStateTimeZone } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/text.js';
 import { readDhlRoundLoading } from '../dhl/loading.js';
-import { statusMap, z1Stage } from './status.js';
+import { statusMap, Z1_LABEL, z1Stage } from './status.js';
 
 export const PROVIDER = 'z1-express';
 // A result page is about 30 kB, most of it the site's chrome.
@@ -23,9 +23,6 @@ const NO_DATA = /^暂无数据[，,]\s*请稍后查询/;
 // A partner's row in the United States, as the tracker copies it: its town and state, its wording, and the
 // tracker's own label for it, "null" when it has none. "Carteret,NJ, Arrived at GOFO Regional Hub,到达目的国".
 const US_PARTNER = /^([^,]{1,40}),\s*([A-Z]{2}),\s*(.{1,200}),\s*(null|[^,]{0,20}\p{Script=Han}[^,]{0,20})$/u;
-// The same label after a partner's wording elsewhere, whose row names no town: La Poste's opens with the country's
-// code instead. "FR, Votre envoi est en transit sur nos plateformes logistiques.,运输途中".
-const LABEL = /,\s*(?:null|[^,]{0,20}\p{Script=Han}[^,]{0,20})$/u;
 const HAN = /\p{Script=Han}/u;
 const MAX_ROWS = 300;
 
@@ -58,7 +55,9 @@ function scanOf(text: string): Scan {
   const partner = US_PARTNER.exec(wording);
   const town = partner && usStateTimeZone(partner[2]) ? `${partner[1]!.trim()}, ${partner[2]}` : '';
   const location = [town, where].filter(Boolean).join(', ');
-  const bare = wording.replace(LABEL, '').trim();
+  // The same label after a partner's wording elsewhere, whose row names no town: La Poste's opens with the country's
+  // code instead. "FR, Votre envoi est en transit sur nos plateformes logistiques.,运输途中".
+  const bare = wording.replace(Z1_LABEL, '').trim();
   const own = /^[A-Z]{2}$/.test(where) && bare.startsWith(`${where},`) ? bare.slice(3).trim() : bare;
   return {
     description: town ? partner![3]!.trim() : own || wording, provider_code: code,

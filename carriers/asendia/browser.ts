@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { BudgetExceededError, ChallengeError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { explicitOffsetTime, mislabeledLocalTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 
@@ -12,6 +12,16 @@ import { classifyAsendiaStatus } from './status.js';
 
 const PROVIDER = 'Asendia';
 const MAX_BYTES = 1_000_000;
+const DUTCH_PLACE = /,\s*NETHERLANDS$/i;
+
+/**
+ * A scan's instant. Dutch scans carry the Netherlands' wall clock under a UTC label: the portal lists them before the
+ * time that label gives. Any other label is kept.
+ */
+function scanTime(stamp: string, place: string): ParsedTime | null {
+  const labelled = explicitOffsetTime(stamp);
+  return labelled?.iso.endsWith('Z') && DUTCH_PLACE.test(place) ? mislabeledLocalTime(stamp, 'Europe/Amsterdam') : labelled;
+}
 
 /** The portal may disclose a summary while requiring recipient verification for scans. */
 export function parseAsendiaGlobalResponse(payload: unknown, raw: string): CarrierResult {
@@ -41,7 +51,8 @@ export function parseAsendiaGlobalResponse(payload: unknown, raw: string): Carri
     const description = clean(scan.labelBC, 500) || clean(scan.harmonized_label, 500);
     const stamp = clean(scan.event_time, 64);
     if (!description || !stamp) throw new SchemaError(PROVIDER, 'Asendia returned an incomplete global scan');
-    const instant = explicitOffsetTime(stamp);
+    const location = clean(scan.location_name, 200);
+    const instant = scanTime(stamp, location);
     const wall = instant ? null : DateTime.fromISO(stamp, { zone: 'UTC' });
     if (!instant && (!wall?.isValid || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(stamp))) {
       throw new SchemaError(PROVIDER, 'Asendia returned an invalid global scan clock');
@@ -49,7 +60,7 @@ export function parseAsendiaGlobalResponse(payload: unknown, raw: string): Carri
     const classified = classifyAsendiaStatus(description);
     const event: CarrierEvent = {
       ...(instant ? { time: instant.iso } : { local_time: wall!.toFormat("yyyy-MM-dd'T'HH:mm:ss") }),
-      description, location: clean(scan.location_name, 200),
+      description, location,
       ...(classified.status !== 'unknown' ? { stage: classified.stage } : {}),
     };
     const key = JSON.stringify(event);

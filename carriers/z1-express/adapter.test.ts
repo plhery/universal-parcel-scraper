@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, z1TrackerUrl } from './adapter.js';
 import { normalizeZ1Number, parseZ1 } from './parser.js';
@@ -120,6 +121,19 @@ describe('Z1 Express pages', () => {
     ]);
     expect(result.events!.slice(1).every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result.events![1]!.original_description).toBe('FR, Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.,null-转运中(尾程单号轨迹内容)-FR');
+  });
+
+  it("reads Evri's courier holding the parcel and its round with the hours as out for delivery, with the tracker's label or without", () => {
+    const step = '转运中(尾程单号轨迹内容)';
+    const courier = "Your item is now with your courier and will be out for delivery soon. We'll let you know once it's on the way.";
+    const round = 'Your local courier will deliver your parcel between 14:30 and 16:30 today';
+    const result = parseZ1(withLines(`2026-07-28 06:10:00.0 ${courier},运输途中-${step}-GB`, `2026-07-28 08:10:00.0 ${round},null-${step}-GB`), SAMPLE);
+    expect(result.events!.slice(0, 2).map(({ description, stage, stage_source }) => [description, stage, stage_source,
+      scanTemplate('z1-express', { providerCode: step, description: description!, stage })?.id])).toEqual([
+      [round, 'out_for_delivery', 'carrier_map', 'out_for_delivery_today'], [courier, 'out_for_delivery', 'carrier_map', 'preparing_delivery']]);
+    for (const description of [round, `${round},null`, courier, `${courier},运输途中`]) {
+      expect(statusMapAnswer({ carrier: 'z1-express', providerCode: step, description }), description).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    }
   });
 
   it('refuses a page for another number, and a changed page', () => {

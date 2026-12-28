@@ -172,6 +172,8 @@ describe('Correos Spain response parsing', () => {
       last_status_text: 'In delivery', pickup_point: 'OFICINA EXAMPLE' });
     expect(statusMap.stage('H01C120V', 'In delivery')).toBe('ready_for_pickup');
     expect(statusMap.stage('H020000V', 'In delivery')).toBe('out_for_delivery');
+    // The same event with the measure that sends the item out again.
+    expect(statusMap.stage('H01B120V', 'In delivery')).toBe('failed_attempt');
   });
 
   it('reads a locker with no room as no attempt, the parcel sent on to an office and held there, and customs awaiting documents', () => {

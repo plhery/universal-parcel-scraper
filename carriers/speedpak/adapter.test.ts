@@ -183,6 +183,18 @@ describe('SpeedPAK response projection', () => {
     }
   });
 
+  it("reads FedEx's scans, relayed in its words, as FedEx's map does", () => {
+    for (const description of ['At local FedEx facility', 'On the way']) {
+      const payload = fixture();
+      payload.result.waybills[0].traces[0] = { eventDesc: description, oprTimestamp: 1767362400000 };
+      payload.result.waybills[0].lastStatus = description;
+      expect(parseSpeedpak(payload, NUMBER).events?.[0], description).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+      for (const carrier of ['speedpak', 'fedex']) {
+        expect(statusMapAnswer({ carrier, providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      }
+    }
+  });
+
   it("reads the hand-over to the last-mile carrier and its local facility, after the import clearance, as in transit, not the round or the delivery", () => {
     for (const description of ['Your package has been handed over to the courier supplier', 'Delivered to Local Facility', 'Delivered to last mile supplier']) {
       const payload = fixture();

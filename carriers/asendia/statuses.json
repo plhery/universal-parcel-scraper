@@ -803,6 +803,15 @@
       "template": "processing_at_facility"
     },
     {
+      "wording": "Transport to delivery centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The global portal's, without a code: from the import clearance on to the delivery centre, as code TRANSPDEST.",
+      "template": "to_next_facility"
+    },
+    {
       "wording": "Departed Asendia facility",
       "language": "en",
       "stage": "in_transit",

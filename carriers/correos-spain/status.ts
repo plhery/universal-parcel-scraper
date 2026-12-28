@@ -107,6 +107,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'H01R420V': { status: 'exception', stage: 'failed_attempt' },
   // The same relayed event: not delivered for reasons outside the post's control, to be tried again the next working day.
   'H01B240V': { status: 'exception', stage: 'failed_attempt' },
+  // The same relayed event and measure (B, another round), with C's reason above: the addressee absent.
+  'H01B120V': { status: 'exception', stage: 'failed_attempt' },
   // Recorded straight after the parcel went out for delivery.
   'H01R424V': { status: 'exception', stage: 'failed_attempt' },
   // Held at the office for the recipient to collect: observed live.

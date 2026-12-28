@@ -1207,6 +1207,7 @@ describe('JRT tracking adapter', () => {
     for (const description of ['货物电子信息已经收到', 'The electronic cargo information has been received']) {
       expect(statusMapAnswer({ carrier: 'jrt', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'registered' });
     }
+    expect(statusMapAnswer({ carrier: 'jrt', providerCode: null, description: 'Already shipped' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(adapter(environment(vi.fn<typeof fetch>()))).toMatchObject({ id: 'jrt', recordsSteps: true, steps: ['direct', 'retry'] });
     expect(carrier.portal.url).toBe('http://106.53.64.22:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');

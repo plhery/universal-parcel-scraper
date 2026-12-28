@@ -1421,6 +1421,15 @@
       "note": "GOFO's line haul between its hubs."
     },
     {
+      "wording": "The shipment has been loaded onto the delivery vehicle",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "DHL's round in Germany, relayed without a place on DHL's wall clock an hour ahead of Germany's winter offset.",
+      "template": "out_for_delivery"
+    },
+    {
       "wording": "Loaded onto a vehicle",
       "language": "en",
       "stage": "in_transit",

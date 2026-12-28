@@ -30,6 +30,9 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'Delivered to Local Facility': { status: 'in_transit', stage: 'in_transit' },
   // The same hand-over in other words, hours after the destination hub's arrival: to the carrier, not the recipient.
   'Delivered to last mile supplier': { status: 'in_transit', stage: 'in_transit' },
+  // FedEx's own scans on the parcels it carries, relayed in its words at its instants.
+  'At local FedEx facility': { status: 'in_transit', stage: 'in_transit' },
+  'On the way': { status: 'in_transit', stage: 'in_transit' },
   // Evri's delivery depot, before its round.
   'Processed at Depot': { status: 'in_transit', stage: 'in_transit' },
   'Arrived At The Delivery Company': { status: 'in_transit', stage: 'in_transit' },

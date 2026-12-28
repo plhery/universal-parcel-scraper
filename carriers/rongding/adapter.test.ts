@@ -227,6 +227,9 @@ describe('Rongding Supply Chain tracking lookup', () => {
       ['customs', 'carrier_map', 'Awaiting Customs Clearance', 'in_customs'],
     ]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_update: '2026-03-30T09:00:00+02:00', destination_country: 'FR' });
+    // The map reads a row as the tracker sends it, the note after its step, the same way.
+    expect(rows.map((sent) => statusMapAnswer({ carrier: 'rongding', providerCode: sent.track_code, description: sent.track_description_en })))
+      .toEqual(result.events!.map((event) => ({ kind: 'mapped', stage: event.stage })));
     // Sent back up its own line, a parcel can start again; the return's own row is the way back to the sender.
     expect(withReturnStates(result).events!.map((event) => event.return_state)).toEqual(['under_way', ...Array.from({ length: 11 }, () => undefined)]);
   });

@@ -149,6 +149,8 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   clock. The check-in `FullTrack API` relays from there takes the first one's digits for local time
   and comes seven or eight hours after it, and UPU's posting has the same digits as a local time.
   Offsets are kept as sent.
+- The global portal's scans in the Netherlands carry the local wall clock labelled UTC, so they are read on
+  Amsterdam's clock: the portal lists them before the time the label gives.
 - A structural change to `main.js` fails as schema drift.
 
 ## Testing
