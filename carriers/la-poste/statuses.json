@@ -152,6 +152,15 @@
       "note": "Group AARIINS, code AG1, after \"La distribution à domicile est actuellement suspendue sur votre secteur\": the pickup code announcing the way to the point, so the wording outranks the code."
     },
     {
+      "code": "AARIINS/AG1",
+      "wording": "Votre Colissimo ne peut pas vous être livré, il sera mis à disposition dans votre point de retrait <point>.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The pickup code announcing the point the parcel is sent to; its arrival there is a scan of its own."
+    },
+    {
       "wording": "vous attend dans votre point de retrait",
       "language": "fr",
       "stage": "ready_for_pickup",

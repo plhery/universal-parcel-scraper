@@ -119,7 +119,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "After a missed delivery, sent on to a GLS point; the point's name follows."
+      "note": "After a missed delivery, sent on to a GLS point; the point's name follows. The same sentence comes under picked, the collection's code."
     },
     {
       "code": "receivedOnParcel",

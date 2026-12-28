@@ -79,15 +79,16 @@ export const CODE_STATUSES = new Map<string, CarrierStatus>([
 
 /**
  * `AG1` arrives under several groups (`DISMAD`, `DISINS`, none for Chronopost)
- * and with several sentences, and always means the parcel waits at its pickup
- * point; `DO1` is the entry into customs, `DO3` an item customs holds (`DO2` is the release).
+ * and with several sentences, and means the parcel waits at its pickup point,
+ * but for `ROUTED_TO_POINT`; `DO1` is the entry into customs, `DO3` an item customs holds (`DO2` is the release).
  */
 const PICKUP_CODE = 'AG1';
 /**
  * `AG1` can also announce the way to the point: "La distribution à domicile est actuellement suspendue sur votre
- * secteur. Votre colis va être acheminé vers votre point de retrait habituel." The parcel is not there yet.
+ * secteur. Votre colis va être acheminé vers votre point de retrait habituel.", or "Votre Colissimo ne peut pas vous
+ * être livré, il sera mis à disposition dans votre point de retrait". The parcel is not there yet.
  */
-const ROUTED_TO_POINT = /\b(?:va|vont|sera|seront|doit|doivent) (?:etre )?achemine(?:e|s|es)? vers\b/;
+const ROUTED_TO_POINT = /\b(?:va|vont|sera|seront|doit|doivent) (?:etre )?(?:achemine(?:e|s|es)? vers|mis(?:e|es)? a disposition dans)\b/;
 const CUSTOMS_CODES = new Set(['DO1', 'DO3']);
 /** "Non distribuable": no attempt that a next round follows, so not `PB1`'s failed attempt. */
 const UNDELIVERABLE_CODE = 'ND1';
@@ -187,10 +188,11 @@ export function eventStage(group: string, code: string, label: string): Stage {
   if (normalizedGroup === 'RETOUR' || normalizedCode === RETURN_CODE || value.includes('retour')) return 'exception';
   // The pickup point the recipient chose is unavailable, though the sentence names the choice of a pickup point.
   if (normalizedGroup === POINT_UNAVAILABLE_GROUP) return 'exception';
+  if (normalizedCode === PICKUP_CODE && normalizedGroup !== 'DISMAD' && worded !== 'failed_attempt' && ROUTED_TO_POINT.test(value)) return 'in_transit';
   // A missed delivery announces the pickup point the parcel is sent to next.
   if (worded !== 'failed_attempt' && (
     normalizedGroup === 'DISMAD'
-    || (normalizedCode === PICKUP_CODE && !ROUTED_TO_POINT.test(value))
+    || normalizedCode === PICKUP_CODE
     || worded === 'ready_for_pickup'
     || ['disponible au point de retrait', 'disponible en point relais', 'attend au relais']
       .some((term) => value.includes(term))

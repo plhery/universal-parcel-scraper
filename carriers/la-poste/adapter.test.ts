@@ -1442,6 +1442,9 @@ describe('La Poste status vocabulary', () => {
     const routed = 'La distribution à domicile est actuellement suspendue sur votre secteur. Votre colis va être acheminé vers votre point de retrait habituel.';
     expect(eventStage('AARIINS', 'AG1', routed)).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'la-poste', providerCode: 'AARIINS/AG1', description: routed })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    const announced = 'Votre Colissimo ne peut pas vous être livré, il sera mis à disposition dans votre point de retrait EXEMPLE.';
+    expect(eventStage('AARIINS', 'AG1', announced)).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'la-poste', providerCode: 'AARIINS/AG1', description: announced })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(eventStage('DISINS', 'AG1', 'Votre colis est disponible dans votre point de retrait.')).toBe('ready_for_pickup');
   });
 });

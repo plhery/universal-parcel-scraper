@@ -163,6 +163,10 @@ describe('GLS Spain direct tracking', () => {
     for (const sentence of ['Holiday', 'Next day scheduled delivery', 'Next day scheduled delivery (Example)']) {
       expect(glsSpainStage('incidence', sentence), sentence).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
+    // Sent on to a GLS point: the collection's code can carry the sentence too.
+    for (const code of ['incidence', 'picked']) {
+      expect(glsSpainStage(code, 'Shipment redirected to GLS Point Example'), code).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
     expect(glsSpainStage('incidence', 'Something new')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(glsSpainStage('pickupIncidence', 'Absent')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(glsSpainStage('incidence', 'Delivery point non available (Closed)')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
