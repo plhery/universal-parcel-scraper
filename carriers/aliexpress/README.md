@@ -243,6 +243,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
 - The last-mile gateway's failed round, and some couriers', have a standard wording without a
   reason ("Delivery Failed") while their own wording gives it, in brackets after a sentence or as
   the courier's note alone: the scan is worded with both.
+- A recipient's own return has a number of its own and stays in their country. Its scans come under return
+  codes (`RT_CARRIER_PICKUP`, `RT_SIGNIN`), and its "Package delivered" is the return warehouse signing for
+  it: the parcel reads as returned, not delivered.
 - The return leaving the consolidation warehouse comes worded as an unfilled template key and
   the return's number. It is shown in Cainiao's wording for the same return leaving the warehouse.
 - Rows under a `_CALLBACK` action worded "Operate success" or "preMainCode:…" are answers between Cainiao's

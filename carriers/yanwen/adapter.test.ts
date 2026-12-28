@@ -1030,6 +1030,36 @@ describe('Yanwen result projection', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
+  it("reads Morning Global's and MailAmericas' relayed scans as their maps do, Morning Global's hand-over after customs as transit", () => {
+    for (const [wording, stage] of [
+      ['Handed Over for Delivery', 'in_transit'],
+      ['Customs Cleared', 'in_transit'],
+      ['Customs Clearance Begins', 'customs'],
+      ['Arrive Destination', 'in_transit'],
+      ['Flight Departure to Destination', 'in_transit'],
+      ['Collection', 'in_transit'],
+      ['Undelivered and Exceptions - Under return process at destination', 'exception'],
+      ['Received by Destination Customs', 'customs'],
+      ['Released', 'in_transit'],
+      ['Hand over to Last Mile Provider', 'in_transit'],
+      ['Received at Branch', 'in_transit'],
+      ['In distribution with postman', 'out_for_delivery'],
+      ['Returned for failed delivery', 'exception'],
+    ] as const) {
+      expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    }
+    const result = history([
+      ['2026-11-08', '08:06:19 [GMT+00]', '', 'Handed Over for Delivery'],
+      ['2026-11-08', '07:59:46 [GMT+00]', '', 'Customs Cleared'],
+      ['2026-11-08', '07:55:25 [GMT+00]', '', 'Customs Clearance Begins'],
+      ['2026-11-06', '18:27:00 [GMT+00]', '', 'Arrive Destination', 'LH30'],
+      ['2026-11-01', '19:42:10 [GMT+08]', '', 'Collection'],
+    ], undefined, 'US');
+    expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'customs', 'in_transit', 'in_transit']);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it("reads iMile's relayed scans in Germany as iMile's map does", () => {
     for (const [wording, stage] of [
       ['【Example DC】Parcel shipped to【Example DS】.', 'in_transit'],

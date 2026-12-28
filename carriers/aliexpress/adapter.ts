@@ -484,6 +484,8 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
       // The code keys the app's review of a scan the map does not stage.
       ...(/^[A-Z0-9_]{1,64}$/.test(code) ? { provider_code: code } : {}),
       ...(stage ? { stage } : {}),
+      // Cainiao's return codes name the way back whatever their words say ("Local Sorting Center inbound/Local").
+      ...(stage === 'exception' && code.startsWith('RT_') ? { return_state: 'under_way' as const } : {}),
     };
   });
   // A row that moves nothing has no stage of its own, so it adds no step: the parcel stays at the scan before it.

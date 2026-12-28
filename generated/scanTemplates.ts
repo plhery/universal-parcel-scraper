@@ -416,6 +416,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "TD_TRANSWH_OUTBOUND saliendo del país/región de tránsito": ["leaving_transit_country","es"],
       "TD_TRANSWH_OUTBOUND transitland/-region wurde verlassen": ["leaving_transit_country","de"],
     },
+    codes: {
+      "RT_CARRIER_PICKUP": ["returning_to_sender","en"],
+    },
     wordings: {
       "a quitté l'entrepôt": ["departed_facility","fr"],
       "a quitté la douane": ["customs_cleared","fr"],
@@ -1834,6 +1837,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "chukou1": {
     wordings: {
+      "arrived export airport.": ["arrived_origin_airport","en"],
       "customs declaration completed": ["customs_cleared","en"],
       "item inbound in sorting center.": ["arrived_sorting_center","en"],
       "item outbound in sorting center.": ["departed_sorting_center","en"],
@@ -9907,11 +9911,16 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "spx-sg": {
+    codes: {
+      "F164": ["arrived_sorting_center","en"],
+    },
     wordings: {
       "[spx express] parcel is out for delivery": ["out_for_delivery","en"],
       "sender is preparing to ship your parcel": ["sender_preparing","en"],
+      "the parcel has departed from origin sorting center malaysia": ["departed_sorting_center","en"],
     },
     patterns: {
+      "the parcel has arrived at origin sorting center malaysia : .+": ["arrived_sorting_center","en"],
       "\\[.+\\] parcel has arrived at sorting facility": ["arrived_sorting_center","en"],
     },
   },
@@ -11485,6 +11494,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrival at the collection/delivery point": ["arrived_delivery_depot","en"],
       "arrival in destination country": ["arrived_destination_country","en"],
       "arrival scan": ["arrived_facility","en"],
+      "arrive destination": ["arrived_destination_country","en"],
       "arrive hub": ["arrived_facility","en"],
       "arrived at customs clearance warehouse": ["customs_warehouse","en"],
       "arrived at delivery centre": ["arrived_delivery_depot","en"],
@@ -11507,6 +11517,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "completed unloading at delivery location": ["delivered","en"],
       "completion of customs clearance process": ["customs_cleared","en"],
       "custom clearance in process - import": ["import_customs_started","en"],
+      "customs clearance begins": ["in_customs","en"],
       "customs clearance completed": ["customs_cleared","en"],
       "customs clearance started": ["in_customs","en"],
       "customs cleared": ["customs_cleared","en"],
@@ -11528,6 +11539,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "event of delivery: arrival at post office": ["arrived_delivery_depot","en"],
       "expected delivery date updated": ["delivery_date_updated","en"],
       "export customs/release": ["export_customs_cleared","en"],
+      "flight departure to destination": ["flight_departed","en"],
+      "handed over for delivery": ["handed_to_local_carrier","en"],
       "import customs inspection": ["customs_inspection","en"],
       "in transit - arrival": ["arrived_facility","en"],
       "in transit to next facility, arriving late": ["delayed","en"],
@@ -11567,9 +11580,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "processed through usps sort facility": ["processed_sorting_center","en"],
       "processing information input": ["being_processed","en"],
       "received at warehouse": ["arrived_facility","en"],
+      "received by destination customs": ["in_customs","en"],
       "received data": ["shipment_data_received","en"],
       "received from prior carrier": ["handed_to_local_carrier","en"],
       "received noa": ["awaiting_terminal_pickup","en"],
+      "released": ["import_customs_cleared","en"],
       "sent to export customs": ["export_customs","en"],
       "shipment delayed": ["delayed","en"],
       "shipment delayed,incorrect address": ["address_incomplete","en"],
@@ -16468,6 +16483,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the parcel has been successfully delivered": ["delivered","en"],
   "the parcel has been successfully delivered to a safe location": ["delivered_safe_place","en"],
   "the parcel has been successfully delivered to the recipient": ["delivered","en"],
+  "the parcel has departed from origin sorting center malaysia": ["departed_sorting_center","en"],
   "the parcel has left the parcel center": ["departed_sorting_center","en"],
   "the parcel has now cleared customs": ["customs_cleared","en"],
   "the parcel has reached the parcel center": ["arrived_sorting_center","en"],

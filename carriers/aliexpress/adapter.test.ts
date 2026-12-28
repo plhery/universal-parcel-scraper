@@ -1173,6 +1173,12 @@ describe('Cainiao projection', () => {
     const sentBack = journey(['RT_EX_SIGNED', 'RT_EX_PICKUP', 'RT_CW_OUTBOUND', 'CW_INBOUND_FAILURE', 'CW_SIGN_IN_SUCCESS', 'PU_PICKUP_SUCCESS']);
     expect(sentBack).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(sentBack.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'in_transit', 'accepted']);
+    // A recipient's own return, inside their country: "Package delivered" there is the return warehouse signing for it.
+    const ownReturn = journey(['RT_SIGNIN', 'RT_CARRIER_PICKUP']);
+    expect(ownReturn).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(ownReturn).not.toHaveProperty('delivered_at', expect.any(String));
+    expect(ownReturn.events?.map((event) => event.stage)).toEqual(['returned', 'exception']);
+    expect(ownReturn.events?.[1]).toMatchObject({ return_state: 'under_way' });
     // A parcel the airline would not take turns back at the departure hub: a problem, then the way back, not transit.
     const turned = journey(['RT_WH_HO_OUT', 'RT_LH_HO', 'LH_HO_AIRLINE_FAILURE', 'LH_HO_IN_SUCCESS', 'SC_OUTBOUND_SUCCESS', 'PU_PICKUP_SUCCESS']);
     expect(turned).toMatchObject({ status: 'exception', current_stage: 'exception' });

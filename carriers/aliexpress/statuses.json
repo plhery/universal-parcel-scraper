@@ -2525,6 +2525,22 @@
       "template": "returned_to_sender"
     },
     {
+      "code": "RT_CARRIER_PICKUP",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "\"Local Sorting Center inbound/Local\", the first scan of a recipient's return, which has a number of its own and stays in their country, under Cainiao's status RETURN: the way back.",
+      "template": "returning_to_sender"
+    },
+    {
+      "code": "RT_SIGNIN",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "\"Package delivered\", the end of that return, in the group \"Order being returned\": the return warehouse signed for it, not the recipient."
+    },
+    {
       "code": "RT_LH_HO",
       "wording": "Package returning",
       "language": "en",

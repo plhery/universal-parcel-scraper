@@ -195,6 +195,10 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['RT_CW_OUTBOUND', 'exception'],
   ['RT_EX_PICKUP', 'exception'],
   ['RT_EX_SIGNED', 'exception'],
+  // A recipient's return under a number of its own, inside their country (Cainiao's `RETURN`): collected at the local
+  // sorting centre, then signed for at the return warehouse as "Package delivered" (`RT_SIGNIN`, returned below).
+  ['RT_CARRIER_PICKUP', 'exception'],
+  ['RT_SIGNIN', 'exception'],
   // The way back from the departure hub after a failed hand-over to the airline: "Package returning" there,
   // then "Package returning. Departed from warehouse.".
   ['RT_LH_HO', 'exception'],
@@ -240,7 +244,7 @@ export function cainiaoActionStage(code: string): Stage | undefined {
   // Cainiao's last-mile gateway words it "Delivery Attempt Failure" in its
   // `delivery_failed` group (seen live through Ecoscooting, another client).
   if (['GTMS_DEL_FAILURE', 'GTMS_RE_DELIVERING', 'LM_DELIVERY_FAILURE', 'PUDO_DELIVERY_FAILURE'].includes(code)) return 'failed_attempt';
-  if (code === 'RT_INBOUND' || code === 'RT_EX_SIGNED') return 'returned';
+  if (['RT_INBOUND', 'RT_EX_SIGNED', 'RT_SIGNIN'].includes(code)) return 'returned';
   const status = CAINIAO_ACTION_STATUS.get(code);
   return status ? cainiaoStageByStatus()[status] : undefined;
 }

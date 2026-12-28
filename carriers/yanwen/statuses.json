@@ -2637,6 +2637,60 @@
       "template": "departed_facility"
     },
     {
+      "wording": "Flight Departure to Destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Morning Global's flight on its line from China, as its own map reads it.",
+      "template": "flight_departed"
+    },
+    {
+      "wording": "Arrive Destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The flight's arrival, under Yanwen's LH30 milestone.",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "Customs Clearance Begins",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "The import clearance on Morning Global's line, before its Customs Cleared.",
+      "template": "in_customs"
+    },
+    {
+      "wording": "Handed Over for Delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Morning Global's hand-over to its delivery partner, minutes after customs: neither an acceptance nor a round.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "wording": "Received by Destination Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "MailAmericas' AD-1, relayed without its code, after the airline's hand-over.",
+      "template": "in_customs"
+    },
+    {
+      "wording": "Released",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "MailAmericas' AD-3, customs letting the parcel go, minutes after it received it.",
+      "template": "import_customs_cleared"
+    },
+    {
       "wording": "收货扫描",
       "language": "zh",
       "stage": "in_transit",

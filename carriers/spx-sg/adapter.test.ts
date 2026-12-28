@@ -58,6 +58,21 @@ describe('SPX Express Singapore HTTP adapter', () => {
     expect(parseSpxSg(fixture('delivered'), DELIVERED_SLS)).toEqual(result);
   });
 
+  it('reads the sorting centre of the country a parcel comes from as transit', () => {
+    const value = fixture('delivered');
+    const origin = value.data.sls_tracking_info.records.find((row) => row.tracking_code === 'F000')!;
+    const since = (origin.actual_time as number);
+    value.data.sls_tracking_info.records = [
+      { ...origin, tracking_code: 'F166', description: 'The parcel has departed from origin sorting center Malaysia', actual_time: since + 7200 },
+      { ...origin, tracking_code: 'F164', description: 'The parcel has arrived at origin sorting center Malaysia : Sample Hub', actual_time: since + 3600 },
+      origin,
+    ];
+    const result = parseSpxSg(value, DELIVERED);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(result.events!.map((event) => [event.provider_code, event.stage, event.stage_source]))
+      .toEqual([['F166', 'in_transit', 'carrier_map'], ['F164', 'in_transit', 'carrier_map'], ['F000', 'registered', 'carrier_map']]);
+  });
+
   it('leaves a parcel dropped off when a pickup planned for it collects nothing, and registered when none was dropped off', () => {
     const at = (dropped: boolean) => {
       const value = fixture('delivered');

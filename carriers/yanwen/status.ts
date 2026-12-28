@@ -6,6 +6,8 @@ import { classifyStatus as colisPriveStatus } from '../colis-prive/status.js';
 import { imileRelayedStage } from '../imile/status.js';
 import { withoutCourtesy } from '../j-and-t-au/identity.js';
 import { J_AND_T_AU_HOTLINE, jAndTAuRelayedStage } from '../j-and-t-au/status.js';
+import { mailamericasMappedStage } from '../mailamericas/status.js';
+import { morningGlobalMappedStage } from '../morning-global/status.js';
 import { yweMappedStage } from '../ywe/status.js';
 
 const WORDING = new Map<string, ClassifiedStatus>([
@@ -583,6 +585,33 @@ export const yanwenWording = (description: string): string => withoutCourtesy(re
 // read as YWE's own map reads them, its hub's receipt of the container and of the parcel as that handover, in transit.
 const yweRelayedStage = (wording: string): Stage | undefined => yweMappedStage(wording);
 
+// Morning Global's scans on its lines from China, after Yanwen's batch delivery to it, read as Morning Global's own map
+// reads them: its collection there is that hand-over, in transit, and its record of the order names no step here.
+const morningGlobalRelayedStage = (normalized: string): Stage | undefined => {
+  const stage = morningGlobalMappedStage(normalized);
+  return stage === 'registered' ? undefined : stage === 'accepted' ? 'in_transit' : stage;
+};
+
+// MailAmericas' scans on its lines, relayed by their words alone, without the leg that heads them and its code: each is
+// read by that code, as MailAmericas' own map does.
+const MAILAMERICAS_CODES: ReadonlyMap<string, string> = new Map([
+  ['received at hub', 'HB-1'], ['processed in hub', 'HB-2'], ['dispatched from hub', 'HB-3'],
+  ['transshipment - transfer', 'TD-3'],
+  ['customs reception and presentation', 'AR-2'],
+  ['received by destination customs', 'AD-1'], ['delayed by customs review', 'AD-2'], ['released', 'AD-3'],
+  ['hand over to last mile provider', 'AD-7'],
+  ['container reception', 'WI-2'], ['package reception at intermediate warehouse', 'WI-3'],
+  ['deliver to distributor', 'RC-0'], ['received by last mile provider', 'RC-1'], ['sorting center', 'RC-2'],
+  ['transit to the destination office', 'RC-3'],
+  ['container entry to branch', 'LM-0'], ['received at branch', 'LM-1'], ['in distribution with postman', 'LM-2'],
+  ['delivery attempt', 'LM-3'], ['ready for pick up in delivery office', 'LM-4'], ['returned for failed delivery', 'LM-5'],
+  ['recipient absent', 'LM-7'], ['wrong delivery address', 'LM-9'], ['package checked', 'LM-12'],
+]);
+const mailamericasRelayedStage = (normalized: string): Stage | undefined => {
+  const code = MAILAMERICAS_CODES.get(normalized);
+  return code ? mailamericasMappedStage(code) : undefined;
+};
+
 // DAO's scans in Danish on a line into Denmark, after Yanwen's batch handover: sorted at one of its terminals, then on
 // the way to the daoSHOP that will hold the parcel, which DAO's own tracker gives as Shop/16 and Shop/23.
 const DAO_RELAYED: readonly (readonly [RegExp, Stage])[] = [
@@ -657,7 +686,7 @@ const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
 const relayedStage = (normalized: string): Stage | undefined => chinaPostRelayedStage(normalized) ?? jAndTAuRelayedStage(normalized)
   ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized)
   ?? forwarderRelayedStage(normalized) ?? czechDepotRelayedStage(normalized) ?? pickupPointRelayedStage(normalized)
-  ?? placedRelayedStage(normalized);
+  ?? placedRelayedStage(normalized) ?? morningGlobalRelayedStage(normalized) ?? mailamericasRelayedStage(normalized);
 
 function relayedStatus(description: string): ClassifiedStatus | undefined {
   const stage = relayedStage(normalizeStatusWording(description));

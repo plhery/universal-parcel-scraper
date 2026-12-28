@@ -13,8 +13,8 @@ describe('Chukou1 live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'chukou1', source: 'chukou1' });
     expect(answer.attempts[0]).toMatchObject({ source: 'chukou1', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan keeps its place's wall clock, to the minute, without an offset.
-    expect(answer.result.events.every((event) => event.description && !event.time
+    // Every scan keeps its place's wall clock, to the minute: an instant beside it is the one deduced from that place.
+    expect(answer.result.events.every((event) => event.description && (!event.time || event.time_zone)
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(String(event.local_time)))).toBe(true);
     // Chukou1's own scans put their place apart from the wording the map stages.
     expect(answer.result.events.some((event) => event.location && event.stage_source === 'carrier_map')).toBe(true);

@@ -25,6 +25,7 @@ export const SPX_CODES: ReadonlyMap<string, Stage> = new Map([
   ['F101', 'in_transit'], // An order for a parcel SPX already moved ahead of it.
   ['F106', 'accepted'], // Packed by the driver at the seller's.
   ['F110', 'in_transit'], ['F199', 'in_transit'], // On the way to SPX's warehouse abroad.
+  ['F164', 'in_transit'], ['F166', 'in_transit'], // In and out of a sorting centre in the seller's country.
   ['F200', 'in_transit'], ['F206', 'in_transit'], ['F210', 'in_transit'], ['F219', 'in_transit'], ['F230', 'in_transit'], ['F239', 'in_transit'],
   ['F299', 'in_transit'], // Warehouse abroad.
   ['F300', 'in_transit'], // With the forwarder.
