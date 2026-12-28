@@ -241,13 +241,14 @@ describe('Maritime-Ontario TM4Web adapter', () => {
   it('rejects what is not an F and seven digits, bills of lading and purchase orders among them, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     for (const number of ['', 'F', 'F000000', 'F00000000', '0000000', '00000000', 'G0000000', 'FF0000000', 'BOL0000000', 'PO0000000',
-      `F${'0'.repeat(70)}`, 'Ｆ０００００００']) {
+      `F${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: DELIVERED }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeMaritimeOntarioNumber('f1234568')).toBe(DELIVERED);
     expect(normalizeMaritimeOntarioNumber(' F-000 0000 ')).toBe(IN_TRANSIT);
+    expect(normalizeMaritimeOntarioNumber('Ｆ０００００００')).toBe(IN_TRANSIT);
   });
 
   it('answers a number filed under Maritime-Ontario, and leaves freight bills unclaimed', async () => {

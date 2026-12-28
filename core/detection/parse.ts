@@ -11,11 +11,11 @@ import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { matchesDomain, trackingLinkRules, type TrackingLinkRule } from '../catalog/linkRules.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../catalog/postcode.js';
-import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, isCompactDate, isDateToken, isDayBeforeNumber, keywordNumberMatchInText, numberBesideName, numberOfNamed, recognizedNumberInScan, withoutLabelledDates, type CandidateScan } from './candidates.js';
+import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, isCompactDate, isDateToken, isDayBeforeNumber, keywordNumberMatchInText, numberBesideName, numberOfNamed, postalNumberBeforeWord, recognizedNumberInScan, withoutLabelledDates, type CandidateScan } from './candidates.js';
 import { pathCarriedAddress } from './carriedAddress.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
-import { dashReadings, plainText } from './plainText.js';
+import { besideDash, dashReadings, holdsDashApart, holdsLongDash, plainText, withoutMarksInNumbers } from './plainText.js';
 import { ruleFits } from './rules.js';
 import { isHostName, validTrackingNumber } from './valid.js';
 import type { TrackingInputMatch } from './types.js';
@@ -307,17 +307,35 @@ function numberEnteredWhole(entered: string): TrackingInputMatch | undefined {
  * A long dash parts a number from what follows it, unless a carrier knows only the two together, or knows them better.
  */
 export function parseTrackingInput(raw: string): TrackingInputMatch {
-  const text = plainText(raw);
+  const read = readDashes(plainText(raw));
+  const joined = read.confidence === 'high' ? undefined : withoutMarksInNumbers(raw);
+  if (joined === undefined) return read;
+  const whole = readDashes(plainText(joined));
+  return whole.confidence === 'high' || !read.trackingNumber ? whole : read;
+}
+
+/** A dash that doesn't stand beside the number is another thing's: hours, days, a price, a phone's number. */
+function readDashes(text: string): TrackingInputMatch {
   const readings = dashReadings(text);
-  if (!readings) return readPlainText(text);
-  const parted = readPlainText(readings.parted);
+  if (!readings) return readPlainText(text, holdsDashApart(text));
+  const standing = readPlainText(text, true);
+  const apart = standing.trackingNumber !== '' && !besideDash(text, standing.trackingNumber);
+  if (apart && standing.confidence === 'high') return standing;
+  const dashed = readBothWays(readings);
+  const another = dashed.confidence === 'high' && !normalizeTrackingNumber(dashed.trackingNumber).includes(normalizeTrackingNumber(standing.trackingNumber));
+  return apart && !another ? standing : dashed;
+}
+
+function readBothWays({ parted: apart, joined: together }: { parted: string; joined: string }): TrackingInputMatch {
+  const parted = readPlainText(apart);
   const holdsDash = parted.trackingNumber.includes('\n');
   if (parted.confidence === 'high' && !holdsDash) return parted;
-  const joined = readPlainText(readings.joined);
+  const joined = readPlainText(together);
   return !parted.trackingNumber || holdsDash || joined.confidence === 'high' || (joined.confidence === 'low' && parted.confidence === 'none') ? joined : parted;
 }
 
-function readPlainText(plain: string): TrackingInputMatch {
+/** With `dashesApart`, an entry is no number whole that holds a long dash. */
+function readPlainText(plain: string, dashesApart = false): TrackingInputMatch {
   const input = plain.trim().replace(COPIED, '');
   if (!input) {
     return {
@@ -353,10 +371,13 @@ function readPlainText(plain: string): TrackingInputMatch {
 
   // An entry that holds its number whole keeps the groups it prints apart: "Sendungsnummer 0034 0434 …".
   const whole = numberEnteredWhole(text);
-  if (whole) return whole;
+  if (whole && !(dashesApart && holdsLongDash(whole.trackingNumber))) return whole;
 
   const labelled = keywordNumberMatchInText(text);
   if (labelled) return labelled;
+
+  const item = postalNumberBeforeWord(text);
+  if (item) return trackingMatch(item, 'text');
 
   return {
     trackingNumber: '',

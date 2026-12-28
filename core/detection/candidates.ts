@@ -10,7 +10,7 @@ import type { CarrierId } from '../../generated/catalog.js';
 import { calendarDay } from '../time/day.js';
 import { brandCarrierIds, carrierIdFromName, isKnownCarrierName } from '../catalog/hints.js';
 import { isAmazonTrackingNumber } from './amazon.js';
-import { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
+import { POSTAL_NUMBER_BEFORE_WORD, TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
 import { detectCarrierMatch, namedOnlyCarriers } from './detect.js';
 import { isValidDhlIdentcode } from './identcode.js';
 import type { CarrierDetection, TrackingInputMatch } from './types.js';
@@ -118,6 +118,17 @@ export function followsTaxLabel(text: string, index: number): boolean {
  */
 function headOfLongerIdentifier(text: string, end: number, candidate: string): boolean {
   return /^-\d/.test(text.slice(end, end + 2)) && isAmazonTrackingNumber(candidate);
+}
+
+/**
+ * A postal number with the small word behind it as its country, for a text nothing else is read from:
+ * "RR 123 456 785 de ist unterwegs".
+ */
+export function postalNumberBeforeWord(text: string): string | undefined {
+  for (const match of text.matchAll(POSTAL_NUMBER_BEFORE_WORD)) {
+    if (!followsTaxLabel(text, match.index) && detectCarrierMatch(match[0]).confidence === 'high') return match[0];
+  }
+  return undefined;
 }
 
 /** The first candidate in the text that one carrier claims confidently. */

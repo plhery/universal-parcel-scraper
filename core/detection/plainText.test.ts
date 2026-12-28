@@ -29,10 +29,26 @@ describe('plain numbers and texts', () => {
 
   it('reads a number whose own groups a mark or a long dash parts', () => {
     for (const [text, number] of [
-      ['Tracking number: 1234\u200b5678\u200b91', '1234567891'],  ['Tracking number: 1Z999AA1–0123–4567–84', '1Z999AA10123456784'],
+      ['Tracking number: 1234\u200b5678\u200b91', '1234567891'], ['Tracking number: 1Z999AA1–0123–4567–84', '1Z999AA10123456784'],
       ['Air waybill 810–12345675', '81012345675'],
     ] as const) expect(normalizeTrackingNumber(parseTrackingInput(text).trackingNumber), text).toBe(number);
     expect(parseTrackingInput('1234–5678–91').trackingNumber).toBe('1234-5678-91');
+  });
+
+  it('reads a number as if a long dash elsewhere in the text were not there', () => {
+    for (const text of [
+      'Tracking number: 1234567891 Mo–Fr 9–17 Uhr', 'Mo–Fr 9–17 Uhr. Sendungsnummer 1234567891', 'Tracking number: 1234567891 2–4 days',
+      'Tracking number: 1234567891 – 24.12.2026', 'Sendungsnummer 1234567891 24–26.12.2026',
+    ]) expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: '1234567891' });
+    for (const text of ['1Z999AA10123456784 9–17 Uhr', '1Z999AA10123456784–24.12.2026', '1Z999AA10123456784 24–26.12.2026', '1Z999AA10123456784–2026-12-24']) {
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: '1Z999AA10123456784', carrier: 'ups', confidence: 'high' });
+    }
+  });
+
+  it('takes no day behind a dash for a part of the number', () => {
+    for (const text of ['123456789012–24.12.2026', '123456789012–2026-12-24', '123456789012 24–26.12.2026', '123456789012–12月24日']) {
+      expect(parseTrackingInput(text).trackingNumber, text).toBe('123456789012');
+    }
   });
 
   it('has a number read whole however it was copied', () => {

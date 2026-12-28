@@ -1372,7 +1372,8 @@ describe('the detection engine', () => {
     for (const [groups, number, carrier] of [
       ['Z 123 4567 890', 'Z1234567890', 'packeta'], ['RA 00012345678', 'RA00012345678', 'poste-italiane'],
       ['YT 2512 3456 7890 1234', 'YT2512345678901234', 'yunexpress'], ['3S ABCD 123456789', '3SABCD123456789', 'spring-gds'],
-      ['6A 12345 67890 5', '6A12345678905', 'la-poste'],
+      ['6A 12345 67890 5', '6A12345678905', 'la-poste'], ['9400 1112 0255 5500 0000 08', '9400111202555500000008', 'usps'],
+      ['4209 0210 9400 1112 0255 5500 0000 08', '420902109400111202555500000008', 'usps'],
     ] as const) {
       for (const text of [`Tracking number: ${groups}`, `Hello,\nTracking number: ${groups} for your 2 orders`, `Tracking number: ${groups} 12 boxes`]) {
         const read = parseTrackingInput(text);
@@ -1403,6 +1404,11 @@ describe('the detection engine', () => {
       ['Your parcel RR123456785 DE has left', 'RR123456785 DE'], ['Your parcel rr123456785de has left', 'rr123456785de'],
       ['Your parcel rr123456785 fr has left', 'rr123456785 fr'], ['rr 123 456 785 de', 'rr 123 456 785 de'],
       ['Suivi : RR 123 456 785 fr', 'RR 123 456 785 fr'], ['tracking number rr123456785 de, thanks', 'rr123456785 de'],
+      // Typed in small letters, or with one capital, the number has its country before any word.
+      ['rr123456785 DE Correos', 'rr123456785 DE'], ['Rr 123 456 785 DE Delivered today', 'Rr 123 456 785 DE'],
+      ['rr123456785 SE Postnord', 'rr123456785 SE'], ['rr123456785 de ist unterwegs', 'rr123456785 de'], ['RR123456785 De ist unterwegs', 'RR123456785 De'],
+      // In capitals too where nothing else can be read.
+      ['RR123456785 de ist unterwegs', 'RR123456785 de'], ['Paket RR 123 456 785 de ist da', 'RR 123 456 785 de'],
     ] as const) expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: number, confidence: 'high' });
   });
 

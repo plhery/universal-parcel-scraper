@@ -13,7 +13,7 @@ import { AMAZON_NUMBER_PATTERN } from './amazon.js';
 // White space inside one line: a number does not go on after a line break where a list or an address starts.
 const SPACE = '[^\\S\\r\\n]';
 // A date after a space: "DE 24.12.2026", "1234567899 2026-12-24", "1234567899 12月24日".
-const DATE = '(?:(?:\\d{1,2}\\.\\d{1,2}\\.\\d{4}|\\d{1,2}-\\d{1,2}-\\d{4}|\\d{4}-\\d{1,2}-\\d{1,2})(?!\\d)|\\d{1,2}月)';
+export const DATE = '(?:(?:\\d{1,2}\\.\\d{1,2}\\.\\d{4}|\\d{1,2}-\\d{1,2}-\\d{4}|\\d{4}-\\d{1,2}-\\d{1,2})(?!\\d)|\\d{1,2}月)';
 // Amazon's digits can be printed in groups. Groups that go on after the tenth digit are a bank account's
 // ("DE89 3704 0044 0532 …"), and a date after a country's letters is a scan's.
 const AMAZON_TEXT_PATTERN = `(?![A-Z]{2}${SPACE}*${DATE})${AMAZON_NUMBER_PATTERN.slice(1, -1).replaceAll('[0-9]', `(?:(?:[.-]|${SPACE})*[0-9])`)}`
@@ -24,6 +24,9 @@ const AMAZON_TEXT_PATTERN = `(?![A-Z]{2}${SPACE}*${DATE})${AMAZON_NUMBER_PATTERN
 const DIGIT_GROUPS = `(?:(?:[.-]|${SPACE}(?<![0-9]{10}${SPACE})(?![0-9]{10}|${DATE}))?\\d)`;
 // Country codes that are small words in a sentence about a parcel.
 const COUNTRY_WORDS = 'al|am|ao|as|at|au|be|by|de|do|er|es|et|il|in|is|it|je|la|me|my|na|ne|no|nu|pm|se|so|to|va|ve|za';
+
+/** A postal number in capitals, then a small word that is a country's code too, then another word. */
+export const POSTAL_NUMBER_BEFORE_WORD = new RegExp(`\\b[A-Z]{2}\\s*\\d(?:[\\s.-]?\\d){8}\\s+(?:${COUNTRY_WORDS})(?= +[A-Za-z])`, 'g');
 
 export const TRACKING_CANDIDATE_PATTERNS = [
   // A country's two letters set apart from Amazon's digits are capitals and no abbreviation: "es" in
@@ -44,13 +47,13 @@ export const TRACKING_CANDIDATE_PATTERNS = [
   new RegExp(`\\b1Z(?:[A-Z0-9]{16}|(?:${SPACE}?[A-Z0-9]){8}(?:${SPACE}?\\d){8})\\b`, 'gi'),
   /\b1G[A-Z0-9]{10}\b/gi,
   /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}[A-Z]{2}\b/gi,
-  /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}\s+[A-Z]{2}\b/g,
-  // In small letters after a space, a country's code can be a word that others follow: "RR123456785 de Correos",
-  // "YW123456785 is on its way".
-  new RegExp(`\\b[A-Z]{2}\\s*\\d(?:[\\s.-]?\\d){8}\\s+(?!(?:${COUNTRY_WORDS}) +[a-z])[A-Z]{2}\\b`, 'gi'),
+  // After a space, two small letters behind a number in capitals can be a word that others follow: "RR123456785 de Correos",
+  // "YW123456785 is on its way". Behind a number typed in small letters they are its country.
+  /\b(?![A-Z]{2})[A-Za-z]{2}\s*\d(?:[\s.-]?\d){8}\s+[A-Za-z]{2}\b/g,
+  new RegExp(`\\b[A-Z]{2}\\s*\\d(?:[\\s.-]?\\d){8}\\s+(?!(?:${COUNTRY_WORDS}) +[A-Za-z])[A-Za-z]{2}\\b`, 'g'),
   /\b(?:JJD|JVGL)[A-Z0-9]{8,}\b/gi,
-  // USPS prints its 22 digits in fours.
-  new RegExp(`\\b9\\d{3}(?:${SPACE}\\d{4}){4}${SPACE}\\d{2}\\b`, 'g'),
+  // USPS prints its 22 digits in fours, and its barcode's 420 and ZIP Code before them.
+  new RegExp(`\\b(?:420\\d${SPACE}\\d{4}${SPACE}(?:\\d{4}${SPACE})?)?9\\d{3}(?:${SPACE}\\d{4}){4}${SPACE}\\d{2}\\b`, 'g'),
   new RegExp(`\\b\\d${DIGIT_GROUPS}{9,19}\\b`, 'g'),
   // Let catalog rules claim other complete identifiers without copying their shapes here.
   /\b[A-Z0-9]{4,40}\b/gi,

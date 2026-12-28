@@ -200,12 +200,13 @@ describe('Midland Transport HTTP adapter', () => {
 
   it('rejects what is not a sixteen-digit number, and pre-aborted lookups, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['', '123456789012345', '12345678901234567', 'A234567890123456', `${'0'.repeat(70)}`, '１２３４５６７８９０１２３４５６']) {
+    for (const number of ['', '123456789012345', '12345678901234567', 'A234567890123456', `${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: DELIVERED }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeMidlandNumber('1234-5670-9012-3457')).toBe(DELIVERED);
+    expect(normalizeMidlandNumber('１２３４５６７８９０１２３４５６')).toBe('1234567890123456');
   });
 
   it('answers a number filed under Midland Transport, and leaves sixteen digits unclaimed', async () => {
