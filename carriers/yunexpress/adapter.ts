@@ -11,6 +11,7 @@ import { isDayAhead, isEmptyDate, windowEstimate } from '../../core/result/windo
 import { runSteps } from '../../core/runner/index.js';
 import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
+import type { ReturnTripScan } from '../../core/status/statusMap.js';
 import { countryCode, explicitOffsetTime, EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { clean, type TrawlClient, type TrawlScrapeResponse } from '../../core/transport/index.js';
@@ -21,6 +22,7 @@ import { hasSeveralClocks, keepsZone, mainZone } from '../../places/zones.js';
 import { chinaPostAirline, chinaPostDestinationScan } from '../china-post/status.js';
 import { readDhlRoundLoading } from '../dhl/loading.js';
 import { emileStage } from '../emile/status.js';
+import { endsGofoReturn, startsGofoReturn } from '../gofo/status.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
@@ -373,6 +375,12 @@ function contactPartner(notes: unknown, reference: string, country: string): str
 // A partner's return: La Poste's of a parcel nobody collected abroad, or one said without its reason.
 const SENT_BACK = /^(?:returned \(unclaimed item\)|shipment has been returned to sender\.?)$/i;
 
+const gofoStep = (event: CarrierEvent): ReturnTripScan => ({ code: null, wording: event.description ?? '' });
+const startsReturn = (event: CarrierEvent): boolean => SENT_BACK.test(event.description ?? '') || startsGofoReturn(null, event.description ?? '');
+/** Whether a scan gives a return up: GOFO can deliver the parcel it was about to send back, another last mile was not seen to. */
+const endsReturn = (event: CarrierEvent, since: readonly CarrierEvent[]): boolean =>
+  startsGofoReturn(null, since[0]?.description ?? '') && endsGofoReturn(gofoStep(event), since.map(gofoStep));
+
 /**
  * The page's "Estimated delivery time", from `etdFormDate`, spelled so, to `etdToDate`. The page also shows one end alone.
  * It prints both as they come, so a form this cannot read is named as unread.
@@ -501,7 +509,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   }
   if (decider?.stage_source === 'none' && current) current = { status: current.status, stage: decider.stage as ClassifiedStatus['stage'] };
   // A last mile sending the parcel back moves it on with the words of the way out.
-  if (readReturnLeg(events, (event) => SENT_BACK.test(event.description ?? '')) && decider && current && !SENT_BACK.test(decider.description ?? '')) {
+  if (readReturnLeg(events, startsReturn, endsReturn) && decider && current && !startsReturn(decider)) {
     const stage = returnLegStage(current.stage);
     current = { status: languageStageStatus(stage), stage };
   }

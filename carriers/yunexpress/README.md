@@ -148,7 +148,8 @@ sentence names it.
 
 A last mile that sends the parcel back ("Returned (Unclaimed item)") moves it on with the words of
 the way out: those scans are the way back, an exception as its start is, and the delivery that ends it
-is the parcel returned.
+is the parcel returned. GOFO's return ("Return Initiated") reads so too, until GOFO gives it up as its
+own map tells.
 iMile's lines, which open with its centre in 【】, read as iMile's map reads them,
 except a run that ended before it reached the parcel ("<Route not completed>"), which
 tried no door and is a delay, as WanbExpress reads it. The parcel back at the station

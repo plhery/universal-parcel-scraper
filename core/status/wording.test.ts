@@ -949,6 +949,7 @@ describe('classifyWording', () => {
       ['Su envío ha llegado al centro de distribución y será entregado mañana', 'in_transit'],
       ['A encomenda chegou ao centro de distribuição e será entregue amanhã', 'in_transit'],
       ['Pendiente de entrega', 'in_transit'],
+      ['In attesa di consegna secondo i tempi previsti', 'in_transit'],
       ['Estará disponible para recoger mañana', 'in_transit'],
       ['En breve podrás recoger tu envío. Recibirás una notificación con los detalles', 'in_transit'],
       ['Ya puedes recoger tu envío', 'ready_for_pickup'],

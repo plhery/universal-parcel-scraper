@@ -4,6 +4,7 @@
     {"wording": "Waybill created. Tracking will update upon carrier receipt.", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The waybill's data, the record's first row, before the warehouse in Shenzhen takes the parcel in: a record of data, not a movement."},
     {"wording": "Ground handling and cargo sorting in progress", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The cargo handled and sorted at the airport on the way."},
     {"wording": "create, Shipment order created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The onward network's shipment order, recorded once the parcel has left the warehouse."},
+    {"wording": "Warehouse picked up", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "YYpost's collection of the parcel for its warehouse in Shenzhen, hours before it is put into storage there.", "template": "picked_up"},
     {"wording": "Has been put into storage", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Taken into YYpost's warehouse in Shenzhen.", "template": "received_by_carrier"},
     {"wording": "Has left the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_facility"},
     {"wording": "Export customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "export_customs_cleared"},

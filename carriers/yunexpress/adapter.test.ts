@@ -299,6 +299,29 @@ describe('YunExpress captured response projection', () => {
     expect(payload(...back.slice(1))).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
+  it("reads GOFO's scans after it started a return as the way back, up to YunExpress's processing centre, unless GOFO gives it up", () => {
+    const payload = (...scans: [string, string][]) => {
+      const reply = fixture();
+      const item = reply.ResultList[0];
+      item.TrackData.ProcessGroupList.splice(0, 0, ...scans.map(([date, content]) => ({ ProcessDetailList: [{ ProcessDate: date, ProcessContent: `${content}----Exampletown, NC`, IsSignature: false, Comments: [], marks: [] }] })));
+      Object.assign(item.TrackInfo.LastTrackEvent, { ProcessDate: scans[0]![0], ProcessContent: scans[0]![1], ProcessLocation: 'Exampletown, NC' });
+      return withReturnStates(parse(reply, NUMBER));
+    };
+    const back: [string, string][] = [['2026-03-30T09:00:00', 'Departed GOFO Regional Hub'], ['2026-03-29T10:00:00', 'In Transit, Return in Progress'],
+      ['2026-03-28T10:30:00', 'Return to Sender Processed'], ['2026-03-28T10:00:00', 'Return Initiated'],
+      ['2026-03-27T10:00:00', 'Incorrect/Insufficient Address, Additional Details Required for Delivery.'],
+      ['2026-03-26T15:00:00', 'Delivery Exception, Incorrect/Insufficient Address.'], ['2026-03-26T09:00:00', 'Out for Delivery']];
+    const moving = payload(...back);
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(moving.events!.slice(0, 7).map((event) => event.stage)).toEqual(['exception', 'exception', 'exception', 'exception', 'exception', 'failed_attempt', 'out_for_delivery']);
+    expect(moving.events!.slice(0, 5).map((event) => event.return_state)).toEqual(['under_way', 'under_way', 'under_way', 'under_way', undefined]);
+    const returned = payload(['2026-04-02T09:00:00', 'Returned shipment has been received by processing center'], ...back);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    // A corrected address before the parcel sets off gives the return up: the next round is the recipient's.
+    const again = payload(['2026-03-30T12:00:00', 'Out for Delivery'], ['2026-03-29T12:00:00', 'Address Corrected'], ...back.slice(3));
+    expect(again).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+  });
+
   it("names no place for DPD's data record, relayed with the depot that will receive the parcel", () => {
     const reply = fixture();
     const item = reply.ResultList[0];
@@ -1142,6 +1165,9 @@ describe('YunExpress captured response projection', () => {
     }
     // GOFO's missed round at a closed business, Royal Mail's notice of the sender's despatch and Colissimo's sort into the round.
     for (const [description, stage] of [['Delivery Exception, Business Closed. Please contact the sender.', 'failed_attempt'],
+      ['Delivery Exception, Business Closed.', 'failed_attempt'], ['Delivery Exception, Incorrect/Insufficient Address.', 'failed_attempt'],
+      ['Incorrect/Insufficient Address, Additional Details Required for Delivery.', 'exception'],
+      ['Returned shipment has been received by processing center', 'returned'],
       ['Sender has despatched item', 'registered'], ['Delivered,handed_to_customer', 'delivered'], ['Delivered,pod_upload', 'delivered'],
       ['Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.', 'out_for_delivery']] as const) {
       expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });

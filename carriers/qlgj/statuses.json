@@ -361,6 +361,15 @@
       "template": "import_customs_cleared"
     },
     {
+      "wording": "Truck dispatch and delivery to service provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "After the import clearance, the truck taking the parcel to the delivering carrier: no round to the recipient.",
+      "template": "to_delivery_company"
+    },
+    {
       "wording": "In transit，Cargo is loaded and shipped to the carrier.",
       "language": "en",
       "stage": "in_transit",

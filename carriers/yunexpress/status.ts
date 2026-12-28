@@ -343,6 +343,16 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // GOFO's round that found the business closed, with its request to contact the sender: a missed delivery, as GOFO's
   // map reads its code 206, another round after it.
   ['Delivery Exception, Business Closed. Please contact the sender.', FAILED_ATTEMPT],
+  ['Delivery Exception, Business Closed.', FAILED_ATTEMPT],
+  // The same code for an address its driver could not deliver to; the parcel then waits until someone adds details.
+  ['Delivery Exception, Incorrect/Insufficient Address.', FAILED_ATTEMPT],
+  ['Incorrect/Insufficient Address, Additional Details Required for Delivery.', { status: 'exception', stage: 'exception' }],
+  // GOFO's return: started at the station, booked there, then under way. YunExpress's processing centre in the
+  // destination country takes the parcel back for the sender.
+  ['Return Initiated', { status: 'exception', stage: 'exception' }],
+  ['Return to Sender Processed', { status: 'exception', stage: 'exception' }],
+  ['In Transit, Return in Progress', { status: 'exception', stage: 'exception' }],
+  ['Returned shipment has been received by processing center', { status: 'exception', stage: 'returned' }],
   ["Votre colis est en transit sur nos plateformes logistiques.", { status: 'in_transit', stage: 'in_transit' }],
   ["Votre Colissimo est en transit sur nos plateformes logistiques.", { status: 'in_transit', stage: 'in_transit' }],
   // Colissimo's sort into the round at its delivery site, as La Poste reads its code MD1.

@@ -135,6 +135,8 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
     case 'in transito presso il centro di lavorazione internazionale':
     // The delivering office preparing the parcel for a round, with the movement in transit at the same time.
     case 'in lavorazione per la consegna':
+    // SDA's row in a provider's copy, at the delivering office before the round.
+    case 'in attesa di consegna secondo i tempi previsti':
       return { status: 'in_transit', stage: 'in_transit' };
     // Held for checks on the parcel, with or without the delivery they hold up. No round failed: they come before any.
     case 'sono in corso verifiche sulla spedizione':
