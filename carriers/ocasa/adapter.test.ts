@@ -157,6 +157,8 @@ describe('OCASA tracking adapter', () => {
     await expect(harness().carrier.track({ number: EC })).resolves.toMatchObject({ current_stage: 'delivered', canonical_tracking_number: DELIVERED });
     const missing = { ...notFound, cabecera: { ...notFound.cabecera, nroSeguimiento: EC } };
     expect(() => parseOcasa(missing, EC)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    const unscanned = { ...notFound, cabecera: { ...notFound.cabecera, nroSeguimiento: DELIVERED } };
+    expect(() => parseOcasa(unscanned, EC)).toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));
   });
 
   it('has the browser service open the page for the whole number and reads the lookup it captured', async () => {

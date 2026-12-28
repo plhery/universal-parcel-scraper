@@ -128,8 +128,8 @@ export function parseOcasa(data: unknown, raw: string): CarrierResult {
   const address = clean(header.domicilio_Destino, 400);
   const rows = rowsOf(data);
   if (!rows.length) {
-    // A shipment the header describes exists, even without an event yet.
-    if (sender || recipient || address || clean(header.estado, 16)) throw new NoHistoryError(PROVIDER);
+    // A shipment the header describes exists, even without an event yet, and so does a package it names the shipment of.
+    if (named !== number || sender || recipient || address || clean(header.estado, 16)) throw new NoHistoryError(PROVIDER);
     throw new NotFoundError(PROVIDER);
   }
 

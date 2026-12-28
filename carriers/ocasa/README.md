@@ -14,8 +14,9 @@ its tracker's own lookup.
 - The API answers a token it does not accept with HTTP 400, which is a challenge. So plain HTTP
   finds nothing, and OCASA is not asked when a number without a carrier is recognized.
 - A number the tracker does not hold comes back alone in an otherwise empty reply, which is the
-  only missing shipment. A reply that names a sender, a recipient or an address without an event is
-  a shipment without history. Rate limits and other HTTP errors keep their own failure kinds.
+  only missing shipment. A reply that names a sender, a recipient, an address or the shipment behind
+  a package without an event is a shipment without history. Rate limits and other HTTP errors keep
+  their own failure kinds.
 - The reply must name the number asked. For an `EC2` or `EC3` number it names the Mercado Libre
   shipment behind it instead, eleven digits, which becomes `canonical_tracking_number`. The browser
   service hands back only the reply to a request for the whole number asked, so the two belong together.
