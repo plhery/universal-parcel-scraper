@@ -23,7 +23,10 @@ One step, `trawl`, with a 30 s budget:
    number, offered nothing to submit and stays no history.
 3. Bodies are parsed newest first. Shipment code 100 means 17TRACK is still polling, so
    the loop continues and remembers the last typed failure.
-4. A completed, identity-matched `NotFound` with no rows becomes `NotFoundError`.
+4. A completed, identity-matched `NotFound` with no rows becomes `NotFoundError`. Another
+   completed reply without a scan to place is an answer about the number too, whatever the
+   polling replies before it: `no_usable_scan`, or `undated_history` when the zone of
+   the latest scan's clock is not known.
 5. If nothing parses, the last typed lookup failure is thrown, so a verification wall
    is never reported as an empty capture. Without one, the error says what happened:
    `capture_missing` (nothing captured), `capture_unreadable` (unreadable body) or
@@ -35,7 +38,8 @@ One step, `trawl`, with a 30 s budget:
    in [carriers.ts](carriers.ts) and the first answer has no history, is still polling when
    the page settles, or has none from that carrier, the page is loaded again with 17TRACK's
    key for it (`&fc={key}`), as a visitor picks a carrier on the page. That answer is kept when it has at least as many dated
-   scans; otherwise the first one stands. It needs 5 s of the budget left. 17TRACK reads some
+   scans; otherwise the first one stands. An `undated_history` stands without a second load, since the carrier's older scans
+   would hide the latest one. It needs 5 s of the budget left. 17TRACK reads some
    carriers for longer than a lookup lasts, SkyPostal for one, and has the history for a later
    ask: when the first answer found nothing, such a lookup ends as pending (`lookup_pending`),
    not as one without history.
@@ -81,6 +85,11 @@ service's address has spent it, every USPS number answers 402, while a fresh add
 gets history. It is inconclusive (`IndeterminateError`, reason `usps_quota`), not lookup
 unavailable: it says nothing about the shipment, and other carriers are not capped, so a
 host that cooled 17TRACK down for a transport failure would lose it for every carrier.
+
+Shipment code 403 refuses a guest the carrier 17TRACK picked for the number, Royal Mail's most
+of all, and comes back on every ask. It is no history (`NoHistoryError`, reason
+`carrier_refused`), not an outage, for the same reason as the USPS cap.
+[Routing](../COVERAGE.md) does not ask 17TRACK about Royal Mail's own numbers.
 
 Routing needs these distinctions for its cooldowns. Sentry keeps `reason`,
 `providerCode` and `meta.message` (truncated to 120 characters), because code 400 is

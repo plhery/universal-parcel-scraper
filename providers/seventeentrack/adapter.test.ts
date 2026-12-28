@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { carrierErrorKind } from '../../core/errors/index.js';
+import { carrierErrorKind, NoHistoryError } from '../../core/errors/index.js';
 import { hasPrivateDeliveryDetails } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
@@ -2710,6 +2710,10 @@ describe('17TRACK result parsing', () => {
     // The USPS cap is an answer, not an outage: a cooldown for it would cost every other carrier.
     expect(thrown(() => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 402, shipment: null }] }, number)))
       .toMatchObject({ name: 'SeventeenTrackQuotaError', kind: 'indeterminate', reason: 'usps_quota', providerCode: 402 });
+    // So is its refusal of the carrier it picked.
+    const refused = thrown(() => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 403, carrier: 11031, shipment: null }] }, number));
+    expect(refused).toBeInstanceOf(NoHistoryError);
+    expect(refused).toMatchObject({ name: 'SeventeenTrackRefusedCarrierError', kind: 'indeterminate', reason: 'carrier_refused', providerCode: 403 });
   });
 
   it.each([
@@ -2873,6 +2877,29 @@ describe('17TRACK carrier choice', () => {
     await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'skypostal')).resolves.toMatchObject({ reported_carriers: ['Correios Brazil'] });
   });
 
+  it('asks for the filed carrier when the first answer holds no usable scan of another carrier, or refuses that one', async () => {
+    const refused = (carrier: number) => ({ meta: { code: 200 }, shipments: [{ number, code: 403, carrier, shipment: null }] });
+    for (const first of [reply(100005, 'GLS', []), refused(100005)]) {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(captured(first))
+        .mockResolvedValueOnce(captured(reply(GLS_FR, 'GLS (FR)', [20, 19]), { url: chosen }));
+      await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'gls-fr')).resolves.toMatchObject({ reported_carriers: ['GLS (FR)'] });
+    }
+    // An answer about the filed carrier itself stands.
+    for (const [first, reason] of [[reply(GLS_FR, 'GLS (FR)', []), 'no_usable_scan'], [refused(GLS_FR), 'carrier_refused']] as const) {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => captured(first));
+      await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'gls-fr')).rejects.toMatchObject({ reason });
+      expect(fetcher).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('leaves a history whose latest scan has no clock inconclusive: the filed carrier\'s older scans don\'t stand in for it', async () => {
+    const first = { meta: { code: 200 }, shipments: [{ number, code: 200, shipment: { latest_status: { status: 'InTransit', sub_status: 'InTransit_Other' },
+      tracking: { providers: [{ provider: { key: 100001, name: 'DHL Express' }, events: [{ ...postalScan('InTransit_Other'), location: 'EXAMPLE HUB' }] }] } } }] };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(captured(first)).mockResolvedValue(captured(reply(GLS_FR, 'GLS (FR)', [19]), { url: chosen }));
+    await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'gls-fr')).rejects.toMatchObject({ reason: 'undated_history' });
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
   it('names Loggi for its codes, which 17TRACK reads as nobody\'s', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(captured(noHistory()))
       .mockResolvedValueOnce(captured(reply(100457, 'Loggi Express BR', [20]), { url: `https://t.17track.net/en#nums=${number}&fc=100457` }));
@@ -2924,6 +2951,21 @@ describe('17TRACK browser capture', () => {
     fetcher.mockResolvedValue(captured(postalHistory([{ ...postalScan('InTransit_Other'), time_utc: 'broken' }])));
     await expect(tracker(fetcher).fetch(number)).rejects.toMatchObject({ kind: 'schema' });
   });
+  it('answers with the completed reply, not with the polling before it, when that reply holds no scan to place', async () => {
+    const polling = { url: API, status: 200, body: JSON.stringify({ meta: { code: 200 }, shipments: [{ number, code: 100, shipment: null }] }) };
+    const after = (reply: Payload) => vi.fn<typeof fetch>().mockResolvedValue(captured(null, { capturedResponses: [polling, polling,
+      { url: API, status: 200, body: JSON.stringify(reply) }] }));
+    const answer = tracker(after(postalHistory([], 'InfoReceived'))).fetch(number);
+    await expect(answer).rejects.toBeInstanceOf(NoHistoryError);
+    await expect(answer).rejects.toMatchObject({ reason: 'no_usable_scan' });
+    const unplaced = { meta: { code: 200 }, shipments: [{ number, code: 200, shipment: { latest_status: { status: 'InTransit', sub_status: 'InTransit_Other' },
+      tracking: { providers: [{ provider: { key: 100001, name: 'DHL Express' }, events: [{ ...postalScan('InTransit_Other'), location: 'EXAMPLE HUB' }] }] } } }] };
+    await expect(tracker(after(unplaced)).fetch(number)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'undated_history' });
+    // A USPS cap is no answer about the number.
+    await expect(tracker(after({ meta: { code: 200 }, shipments: [{ number, code: 402, shipment: null }] })).fetch(number))
+      .rejects.toMatchObject({ reason: 'usps_quota' });
+  });
+
   it('asks the browser service for the page and reads its captured API response', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(captured(delivered));
     await expect(tracker(fetcher, 'http://browser.test/v1').fetch(number)).resolves.toMatchObject({ tracking_provider: '17TRACK' });

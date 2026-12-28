@@ -17,7 +17,7 @@ import { deliveryForecastRemainder, englishReturnStage } from '../../core/status
 import { STAGES as CATALOG_STAGES, type Stage } from '#catalog';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import { IndeterminateError, InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
+import { InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
 import { PROGRESS } from '../../core/result/partial.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { isPostiAbroadLabel } from '../../carriers/posti/identity.js';
@@ -1928,8 +1928,8 @@ export function result(events: CarrierEvent[], source: UniversalSource, preserve
   if (!unique.length && written.size) {
     throw new NoHistoryError(source, `${source} relays only a timeline written to a schedule`, { reason: 'written_ahead' });
   }
-  // A well-formed reply with no scan left after notices proves nothing about the parcel.
-  if (!unique.length) throw new IndeterminateError(source, 'No usable tracking events');
+  // A well-formed reply with no scan left after notices proves nothing about the parcel. It is the provider's answer all the same, no outage.
+  if (!unique.length) throw new NoHistoryError(source, 'No usable tracking events', { reason: 'no_usable_scan' });
   const currentEvent = deliveryKept(unique);
   const current = currentEvent?.stage as Stage | undefined;
   // Unknown wording can be displayed, but must not imply movement.

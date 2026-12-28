@@ -42,7 +42,8 @@ step runs only when a browser could fix the direct failure:
   out of it. [coverage.json](../coverage.json) records these couriers as `subscriber_only`,
   so routing does not ask Ship24 for their parcels.
 - So is a parcel Ship24 knows but has no scans for after the refresh (`NoHistoryError`),
-  has yet to query the carriers for, or holds no usable scan for (`IndeterminateError`).
+  or holds no usable scan for (the same, reason `no_usable_scan`), or has yet to query the
+  carriers for (`IndeterminateError`).
 - So is a direct request that times out (`transport`): Ship24 was still querying the
   carriers, and the page would wait on the same query.
 

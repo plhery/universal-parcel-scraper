@@ -243,6 +243,7 @@
       "SeventeenTrackLookupError",
       "SeventeenTrackNoHistoryError",
       "SeventeenTrackQuotaError",
+      "SeventeenTrackRefusedCarrierError",
       "SeventeenTrackVerificationError",
       "TRAWL_TRANSPORT_ALLOWANCE_MS",
       "TrackingCaptureError",

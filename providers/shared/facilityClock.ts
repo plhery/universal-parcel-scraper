@@ -33,6 +33,6 @@ export class LatestScan {
   }
 
   check(): void {
-    if (this.unplaced) throw new IndeterminateError(this.source, `${this.source} cannot place the latest ${this.network} scan`);
+    if (this.unplaced) throw new IndeterminateError(this.source, `${this.source} cannot place the latest ${this.network} scan`, { reason: 'undated_history' });
   }
 }

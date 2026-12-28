@@ -56,6 +56,7 @@ function answer(error: unknown): { outcome: string; error: string } {
   const kind = carrierErrorKind(error);
   // Scans without an instant: the provider has a history the library does not use.
   const outcome = (error as { reason?: unknown }).reason === 'undated_history' ? 'undated'
+    : (error as { reason?: unknown }).reason === 'carrier_refused' ? 'refused'
     : kind === 'not_found' || error instanceof NoHistoryError ? 'no_history'
       : kind === 'input_required' ? 'postcode_prompt'
         : kind === 'invalid_input' ? 'refused'

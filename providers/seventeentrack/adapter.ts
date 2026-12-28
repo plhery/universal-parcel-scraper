@@ -124,10 +124,25 @@ export class SeventeenTrackQuotaError extends IndeterminateError {
   }
 }
 
+/**
+ * Shipment code 403: 17TRACK gives a guest no history of the carrier it picked for the number (Royal Mail's, among
+ * others), and answers the same however often it is asked. Like a reply without history, it describes the number's
+ * carrier: a host that cooled the provider down for it would lose it for every other carrier.
+ */
+export class SeventeenTrackRefusedCarrierError extends NoHistoryError {
+  override readonly reason = 'carrier_refused';
+  readonly providerCode = 403;
+  constructor() {
+    super(SOURCE, describeLookup('carrier_refused', 403));
+    this.name = 'SeventeenTrackRefusedCarrierError';
+  }
+}
+
 /** Structured replies without usable history; polling may still produce a later success. */
-export function isSeventeenTrackLookupError(error: unknown): error is SeventeenTrackLookupError | SeventeenTrackNoHistoryError | SeventeenTrackQuotaError | SeventeenTrackVerificationError {
-  return error instanceof SeventeenTrackLookupError || error instanceof SeventeenTrackNoHistoryError
-    || error instanceof SeventeenTrackQuotaError || error instanceof SeventeenTrackVerificationError;
+export function isSeventeenTrackLookupError(error: unknown): error is SeventeenTrackLookupError | SeventeenTrackNoHistoryError | SeventeenTrackQuotaError
+  | SeventeenTrackRefusedCarrierError | SeventeenTrackVerificationError {
+  return error instanceof SeventeenTrackLookupError || error instanceof SeventeenTrackNoHistoryError || error instanceof SeventeenTrackQuotaError
+    || error instanceof SeventeenTrackRefusedCarrierError || error instanceof SeventeenTrackVerificationError;
 }
 
 function lookupError(code: number, providerMessage?: string): Error {
@@ -1281,6 +1296,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       throw new SeventeenTrackNoHistoryError();
     }
     if (code === 402) throw new SeventeenTrackQuotaError();
+    if (code === 403) throw new SeventeenTrackRefusedCarrierError();
     throw new SeventeenTrackLookupError(code === 100 ? 'lookup_pending' : 'lookup_unavailable', code);
   }
   if (matches.length !== 1 || !isRecord(matches[0]) || matches[0].code !== 200 || !isRecord(matches[0].shipment)) {
@@ -1606,22 +1622,36 @@ export interface SeventeenTrackOptions {
 /** Below this, a second browser lookup cannot finish: one takes seconds even when 17TRACK answers at once. */
 const MIN_CARRIER_LOOKUP_MS = 5_000;
 
-type Outcome = { result: CarrierResult } | { error: unknown };
+/** `read` lists 17TRACK's keys of the carriers a reply without a result is about. */
+type Outcome = { result: CarrierResult } | { error: unknown, read?: readonly number[] };
 
 const settled = (outcome: Outcome): CarrierResult => {
   if ('error' in outcome) throw outcome.error;
   return outcome.result;
 };
 
+/** The carriers of the matching shipment: those whose history it holds, or else the one 17TRACK picked. */
+function carriersRead(payload: unknown, number: string): number[] {
+  const shipments = isRecord(payload) && Array.isArray(payload.shipments) ? payload.shipments : [];
+  return shipments.filter((entry): entry is Record<string, unknown> => isRecord(entry) && entry.number === number).flatMap((entry) => {
+    const tracking = isRecord(entry.shipment) ? entry.shipment.tracking : null;
+    const providers: unknown[] = isRecord(tracking) && Array.isArray(tracking.providers) ? tracking.providers : [];
+    return providers.length ? providers.map((leg) => isRecord(leg) && isRecord(leg.provider) ? leg.provider.key : null) : [entry.carrier];
+  }).filter((key): key is number => typeof key === 'number');
+}
+
 /**
  * Whether 17TRACK's own detection left the carrier out: no history, still
- * polling when the page settled, or scans from other carriers only.
+ * polling when the page settled, or only other carriers' scans, even if none
+ * of them is usable or 17TRACK refuses guests that carrier.
  */
 function missesCarrier(outcome: Outcome, keys: readonly number[]): boolean {
   if ('error' in outcome) {
     const { error } = outcome;
-    return error instanceof NotFoundError || error instanceof SeventeenTrackNoHistoryError
-      || (error instanceof SeventeenTrackLookupError && error.reason === 'lookup_pending');
+    if (error instanceof NotFoundError || error instanceof SeventeenTrackNoHistoryError
+      || (error instanceof SeventeenTrackLookupError && error.reason === 'lookup_pending')) return true;
+    // Not after a latest scan without an instant: the carrier's own, older scans must not stand in for it.
+    return error instanceof NoHistoryError && !outcome.read?.some((key) => keys.includes(key));
   }
   return !outcome.result.events?.some(({ reporting_carrier_key: key }) => typeof key === 'number' && keys.includes(key));
 }
@@ -1631,7 +1661,7 @@ export class SeventeenTrackTracker {
 
   /**
    * `carrier` is the catalog carrier the parcel is filed under. When 17TRACK's own
-   * detection finds no history, is still polling, or finds only another carrier's,
+   * detection finds no history, is still polling, or picks only other carriers,
    * the lookup is asked again for that carrier, as a visitor picks one on the page. That answer wins
    * when it has at least as many dated scans. While 17TRACK still reads that carrier, a lookup whose
    * detection found nothing ends as pending.
@@ -1649,11 +1679,11 @@ export class SeventeenTrackTracker {
       run: async ({ remainingMs, signal }) => {
         const started = performance.now();
         const detected: Outcome = await this.lookup(number, postcode, null, remainingMs, signal)
-          .then((result) => ({ result }), (error: unknown) => ({ error }));
+          .catch((error: unknown) => ({ error }));
         const left = remainingMs - (performance.now() - started);
         if (!keys || !missesCarrier(detected, keys) || left < MIN_CARRIER_LOOKUP_MS || signal.aborted) return settled(detected);
         try {
-          const hinted = await this.lookup(number, postcode, keys[0], left, signal);
+          const hinted = settled(await this.lookup(number, postcode, keys[0], left, signal));
           const dated = datedScans(hinted).length;
           if (dated > 0 && ('error' in detected || dated >= datedScans(detected.result).length)) return hinted;
         } catch (error) {
@@ -1667,22 +1697,23 @@ export class SeventeenTrackTracker {
   }
 
   /** One page load, with 17TRACK's carrier `key` chosen or left to its detection. */
-  private async lookup(number: string, postcode: string | null, key: number | null, remainingMs: number, signal: AbortSignal): Promise<CarrierResult> {
+  private async lookup(number: string, postcode: string | null, key: number | null, remainingMs: number, signal: AbortSignal): Promise<Outcome> {
     const capture: CaptureSpec = {
       source: SOURCE, apiUrl: API_URL, budgetMs: remainingMs, fetcher: this.options.fetcher, signal,
       url: `https://t.17track.net/en#nums=${number}${key ? `&fc=${key}` : ''}${postcode ? `&trawl-postcode=${encodeURIComponent(postcode)}` : ''}`,
     };
     const page = await loadCapture(this.options.trawl ?? null, capture);
-    let pending: Error | undefined;
+    let pending: Outcome | undefined;
     for (const body of capturedBodies(page, capture)) {
+      let payload: unknown;
       try {
-        const payload: unknown = JSON.parse(body);
+        payload = JSON.parse(body);
         // Old browser-service builds ignore the private input marker. Never
         // report that a supplied postcode was tried without a bound request,
         // unless the reply's form has no postcode field to take it.
         const submitted = page.capturedResponses.some(entry => entry.body === body && entry.postcodeSubmitted === true);
         if (postcode && !submitted && offersPostcode(payload, number)) {
-          try { return parse17TrackResponse(payload, number); }
+          try { return { result: parse17TrackResponse(payload, number) }; }
           catch (error) {
             if (error instanceof InputRequiredError || error instanceof SeventeenTrackNoHistoryError) {
               throw new TransportError(SOURCE, '17TRACK browser service did not submit the delivery postcode', { reason: 'postcode_not_submitted' });
@@ -1690,15 +1721,15 @@ export class SeventeenTrackTracker {
             throw error;
           }
         }
-        return parse17TrackResponse(payload, number, postcode);
+        return { result: parse17TrackResponse(payload, number, postcode) };
       } catch (error) {
         // Continue past polling replies and unrelated/demo numbers, but retain
         // the latest structured failure if no matching history follows.
-        if (isSeventeenTrackLookupError(error) || error instanceof NotFoundError || error instanceof SchemaError
-          || error instanceof InputRequiredError || error instanceof TransportError) pending ??= error;
+        if (isSeventeenTrackLookupError(error) || error instanceof IndeterminateError || error instanceof NotFoundError || error instanceof SchemaError
+          || error instanceof InputRequiredError || error instanceof TransportError) pending ??= { error, read: carriersRead(payload, number) };
       }
     }
-    throw pending ?? captureFailure(page, capture);
+    return pending ?? { error: captureFailure(page, capture) };
   }
 }
 

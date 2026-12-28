@@ -138,6 +138,7 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   chain moves on. The error names the carrier the provider read (`discoveredCarrier`), which can
   be asked for its own history. UPU is exempt, because its local clocks are by design, and so is the
   history of a carrier that dates its scans by the day alone (`dateOnlyScans`), as Loggi does.
+  An adapter gives the same reason, without a carrier, when only the latest scan has no instant.
 - `fetchSource()` reads one scan an answer gives twice in one minute, once to the minute and
   once to the second in the same words and place or with one place left out, as its copy to the
   second ([ARCHITECTURE.md](../ARCHITECTURE.md)), as when YFH's scans come at :00 with their place

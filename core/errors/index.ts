@@ -80,6 +80,7 @@ export class IndeterminateError extends CarrierError {
   /**
    * With the reason `undated_history`, the carrier a universal provider names for the number, as a result's
    * `discovered_carrier` does: no scan of its history has a date, but the carrier it read can be asked for its own.
+   * Absent when only the latest scan has none.
    */
   readonly discoveredCarrier?: string;
 

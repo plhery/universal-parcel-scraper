@@ -55,7 +55,7 @@ import { withOneWording } from './shared/restated.js';
 import { withScopedWording } from './shared/scoped.js';
 import { withoutScriptCopies } from './shared/scripts.js';
 
-export { parse17TrackResponse, SeventeenTrackLookupError, SeventeenTrackNoHistoryError, SeventeenTrackQuotaError, SeventeenTrackVerificationError } from './seventeentrack/adapter.js';
+export { parse17TrackResponse, SeventeenTrackLookupError, SeventeenTrackNoHistoryError, SeventeenTrackQuotaError, SeventeenTrackRefusedCarrierError, SeventeenTrackVerificationError } from './seventeentrack/adapter.js';
 export { parsePostalNinjaResponse } from './postal-ninja/adapter.js';
 export { parseShip24Response } from './ship24/adapter.js';
 export { TrackingCaptureError } from './shared/capture.js';

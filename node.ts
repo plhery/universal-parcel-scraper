@@ -6,7 +6,7 @@ export * from './core/telemetry/index.js';
 export * from './core/transport/index.js';
 export { REGISTRY } from '#registry';
 export { UniversalTracker, UniversalTrackingError } from './providers/universal.js';
-export { TrackingCaptureError, SeventeenTrackLookupError, SeventeenTrackNoHistoryError, SeventeenTrackQuotaError, SeventeenTrackVerificationError } from './providers/universal.js';
+export { TrackingCaptureError, SeventeenTrackLookupError, SeventeenTrackNoHistoryError, SeventeenTrackQuotaError, SeventeenTrackRefusedCarrierError, SeventeenTrackVerificationError } from './providers/universal.js';
 export { amazonShippingEligibility } from './carriers/amazon-shipping/eligibility.js';
 export {
   RetryRouteTrial, memoryRetryRouteTrialStore, type RetryRouteAssignment, type RetryRouteAttempt, type RetryRouteLease, type RetryRouteReservation,

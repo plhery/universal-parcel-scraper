@@ -991,7 +991,7 @@ describe('Ship24 anonymous HTTP tracking', () => {
     fetcher.mockResolvedValueOnce(reply({ data: { tracking_number: number,
       events: [{ timestamp: '2026-09-10T10:00:00+02:00', status: 'Tracking number not found' }] } }));
     await expect(tracker.fetch(number)).rejects.toMatchObject({ kind: 'indeterminate', message: 'No usable tracking events' });
-    expect(steps.map(({ step, outcome, errorType }) => [step, outcome, errorType])).toEqual([['direct', 'indeterminate', 'IndeterminateError']]);
+    expect(steps.map(({ step, outcome, errorType }) => [step, outcome, errorType])).toEqual([['direct', 'indeterminate', 'NoHistoryError']]);
   });
 
   it('asks Ship24 to query the carriers again when the stored parcel says so, as the web app does', async () => {
