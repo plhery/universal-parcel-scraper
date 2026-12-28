@@ -65,7 +65,9 @@ the same tracker, are scanned and lose nothing. A provider's copies lose the com
 
 AnserX's numbers are `BTY`, `CN`, ten digits and `YQ`, seen in an address of AnserX's own
 tracker and in reviews. The tracker calls these BTY numbers its own, so rule `anserx-1` claims the layout
-with high confidence. Delivery carriers' numbers stay with their carrier.
+with high confidence. Delivery carriers' numbers stay with their carrier. A waybill typed
+with BYTCN, or with an O for a zero, is read as printed
+([`letterSlips.ts`](../../core/detection/letterSlips.ts)): BYT's own numbers go on with digits.
 
 ## Links
 

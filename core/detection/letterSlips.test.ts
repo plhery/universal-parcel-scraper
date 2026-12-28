@@ -37,7 +37,9 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
     ['wanbexpress', 'WNBA9999999970YQ', 'WNBAA9999999970YQ'], ['jrt', 'JRT9999999970PP', 'JRT9999999970MM'],
     ['tiptop', 'YNC999999999970CN', 'YHC999999999970CN'], ['feima', 'FM9999999970XN', 'FM9999999970CN'],
     ['shouwu', 'CN999999999970YQ', 'SWECN999999999970YQ'], ['huaya-express', 'HTTY999999999970GZ', 'HYYT999999999970GZ'],
-    ['linhan', 'LHGL99999970CD', 'LHGJ99999970CD'],
+    ['linhan', 'LHGL99999970CD', 'LHGJ99999970CD'], ['anserx', 'bytcn 9999 9999 70 yq', 'BTYCN9999999970YQ'],
+    // An O typed for a zero among AnserX's digits, its code right or its T and Y swapped.
+    ['anserx', 'BTYCNO999999970YQ', 'BTYCN0999999970YQ'], ['anserx', 'bytcn o999 9999 7o yq', 'BTYCN0999999970YQ'],
     // Digits in the closing letters or after them.
     ['shouwu', 'SWECN999999999970Y4Y', 'SWECN999999999970YQ'], ['shouwu', 'swecn 9999 9999 9970 yq 12', 'SWECN999999999970YQ'],
     ['shouwu', 'SWECN999999999970YQ1', 'SWECN999999999970YQ'],
@@ -62,6 +64,9 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
     // A code typed twice before another length, other closing letters or another code stays.
     '4PX4PX300152166217CN', '4PX4PX3001521662170', '4PX4XP3001521662170CN', 'GZXHGZXH999999970YQ', 'GZXHSWECN999999999970YQ',
     'JSEJSE9999999970YQ',
+    // BYT's own numbers, AnserX's letters with one TopYou's waybills hold, around another count of digits or before another
+    // country's letters.
+    'BYT99999999999970', 'BTYZCN9999999970YQ', 'BYTCN999999970YQ', 'BYTCNO99999970YQ', 'BYTUS9999999970YQ', 'BYTUSO999999970YQ',
     // A digit too few or too many is never made up.
     'SWECN99999999970Y', 'SWECN9999999999970Y', 'JRT999999970M', 'HYTY99999999970GZ',
     'SWECN99999999970Y4Y', 'SWECN9999999999970YQ12',

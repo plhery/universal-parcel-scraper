@@ -58,6 +58,7 @@ export const SEEN_SLIPS: readonly (readonly [typed: readonly [string, string], d
   [['YNC', 'CN'], 12, ['YHC', 'CN']], // TipTop
   [['FM', 'XN'], 10, ['FM', 'CN']], // Feima
   [['LHGL', 'CD'], 8, ['LHGJ', 'CD']], // LinHan
+  [['BYTCN', 'YQ'], 10, ['BTYCN', 'YQ']], // AnserX
 ];
 
 /** Closing letters naming where the parcel leaves from (China, Guangzhou, Chengdu) or its service (HD): another letter can name another. */

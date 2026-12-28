@@ -134,7 +134,9 @@ function slipRead(number: string): string | undefined {
  * letter O before eight digits stands for those two zeros: no carrier issues TYZR, two letters and
  * nine or eight digits before YQ, and TopYou's tracker knows the number with the zeros. Its waybills open with
  * TYZRB and those zeros, so an I or a V for the Y there is that letter misread: no carrier issues TIZRB or TVZRB, ten
- * digits and YQ, and TopYou's tracker knows the number with the Y. Nor does any carrier issue 4PX, thirteen
+ * digits and YQ, and TopYou's tracker knows the number with the Y. AnserX's waybills, BTYCN, ten digits and
+ * YQ, hold only digits between their letters, so a letter O among them is a zero typed as a letter, also when the
+ * code's T and Y are swapped: no carrier issues such a number. Nor does any carrier issue 4PX, thirteen
  * digits and C: it is a 4PX number typed without its last N when its GS1 check digit holds, and
  * 4PX's tracker knows it with the N. A waybill whose
  * letters are all one forwarder's own, as Shouwu's SWECN, twelve digits and YQ, typed with a slip in those
@@ -251,6 +253,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (topYouZeros) return `${topYouZeros[1]}00${topYouZeros[2]}YQ`;
   const topYouLetter = /^T[IV]ZRB(00\d{8}YQ)$/.exec(value);
   if (topYouLetter) return `TYZRB${topYouLetter[1]}`;
+  const anserX = /^B(?:TY|YT)CN([\dO]{10})YQ$/.exec(value);
+  if (anserX?.[1]!.includes('O')) return `BTYCN${anserX[1]!.replace(/O/g, '0')}YQ`;
   if (/^4PX\d{13}C$/.test(value) && CHECKSUMS['gs1-digits'](value)) return `${value}N`;
   const lettersRight = withLettersRight(value) ?? withCodeOnce(value) ?? slipRead(value);
   if (lettersRight) return lettersRight;
