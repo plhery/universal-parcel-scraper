@@ -38,6 +38,8 @@ recognition asks the shipmentpointer. No rule claims Dachser's consignment numbe
   every query key allowlisted, no duplicates, no control characters, values ≤256 characters.
   `numeroUnico` must match the parcel's number (after stripping spaces, dots, dashes), and it
   needs a `hash` or a `clave` plus 8-digit `fecha`.
+  It gives the link back in one form: no slash after the path, the bare number, its access
+  parameters without percent-encoding.
 - The host's `carriers.ts` calls the validator when a parcel is created or edited, so a bad
   link is rejected at entry. It throws `TypeError`, which the API boundary turns into a 400.
 - Never write the URL to logs, issues, metrics, fixtures or docs. Tests use a made-up number

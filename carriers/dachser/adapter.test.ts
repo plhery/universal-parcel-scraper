@@ -37,6 +37,26 @@ describe('Dachser capability URL', () => {
       .toThrow('unsupported parameter');
   });
 
+  it('keeps one form of a link, however its path, number and access parameters were written', () => {
+    const page = 'https://customeriberia.dachser.com/customerarea/utilidades/seguimiento-publico/detalle';
+    const key = 'numeroUnico=12345678&fecha=20260513&clave=TESTKEY9';
+    for (const written of [
+      `${page}/?${key}`,
+      `https://customeriberia.dachser.com:443/customerarea/utilidades/seguimiento%2Dpublico/detalle?${key}`,
+      `${page}?numeroUnico=1234-5678&fecha=20260513&clave=TESTKEY9`,
+      `${page}?numeroUnico=12345678%20&fecha=20260513&clave=TESTKEY9`,
+      `${page}?numeroUnico=12345678&fecha=20260513&clave=%54ESTKEY9`,
+      `${page}?numero%55nico=12345678&fecha=20260513&clave=TESTKEY9`,
+    ]) expect(validateDachserTrackingUrl(written, WRONG_DACHSER_NUMBER), written).toBe(`${page}?${key}`);
+    // The number beside the link may be written with its separators too.
+    expect(validateDachserTrackingUrl(`${page}?${key}`, '1234 5678')).toBe(`${page}?${key}`);
+    // What is already in that form keeps its other parameters as they were pasted.
+    const pasted = `${page}?cliente=generico&referencia=A/B%20C&${key}`;
+    expect(validateDachserTrackingUrl(pasted, WRONG_DACHSER_NUMBER)).toBe(pasted);
+    expect(validateDachserTrackingUrl(pasted.replace('=12345678', '=1234.5678'), WRONG_DACHSER_NUMBER))
+      .toBe(`${page}?cliente=generico&referencia=A%2FB+C&${key}`);
+  });
+
   it('rejects a link that is not the shipment\'s as invalid input before any request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     const tracker = new DachserTracker({ fetcher });

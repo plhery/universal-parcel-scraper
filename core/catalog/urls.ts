@@ -427,6 +427,11 @@ export function validatePlanzerDeliveryUrl(rawUrl: string, trackingNumber: strin
   return readPlanzerDeliveryUrl(rawUrl, trackingNumber).url;
 }
 
+/**
+ * A Dachser shipment's public detail link, bound to its number, in one form however it was
+ * written: no slash after the path, the bare number, nothing percent-encoded in the access
+ * parameters. A consumer can then store the link beside its number and compare the two as text.
+ */
 export function validateDachserTrackingUrl(rawUrl: string, trackingNumber: string): string {
   const value = rawUrl.trim();
   if (value.length < 1 || value.length > 4_096) {
@@ -488,6 +493,13 @@ export function validateDachserTrackingUrl(rawUrl: string, trackingNumber: strin
   url.protocol = 'https:';
   url.hostname = DACHSER_HOST;
   url.port = '';
+  url.pathname = DACHSER_PAGE_PATH;
+  // Written again only when one of these is spelled another way: the rest of the query stays as pasted.
+  values.set('numeroUnico', normalizeTrackingNumber(trackingNumber));
+  const written = url.search.slice(1).split('&');
+  if (['numeroUnico', 'hash', 'clave', 'fecha'].some((name) => values.has(name) && !written.includes(`${name}=${values.get(name)}`))) {
+    url.search = new URLSearchParams([...values]).toString();
+  }
   return url.toString();
 }
 
