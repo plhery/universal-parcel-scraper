@@ -1,0 +1,118 @@
+{
+  "tracking_id": "SBAAAAQLVSXJ8P296",
+  "lastmile_carrier": "OnTrac",
+  "lastmile_service_level": "Ground",
+  "carrier_tracking_number": "D10017361016869",
+  "lastmile_tracking_url": "https://www.ontrac.com/tracking/?number=D10017361016869",
+  "eta": "2026-05-15T18:00:00Z",
+  "last_updated": "2026-05-15T16:10:14Z",
+  "location": "SAINT PETERSBURG, FL, 33714, US, United States",
+  "banner": {
+    "display_name": "Delivered",
+    "message": "The package has been successfully delivered to the recipient.",
+    "severity": "info"
+  },
+  "timeline": [
+    {
+      "display_name": "Order Created",
+      "display_order": 1.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Order Processing",
+      "display_order": 2.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "In Transit",
+      "display_order": 3.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "display_order": 4.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Delivered",
+      "display_order": 5.0,
+      "status": "current"
+    }
+  ],
+  "history": [
+    {
+      "display_name": "Delivered",
+      "message": "Your package has been delivered",
+      "timestamp": "2026-05-15T16:10:14Z",
+      "location": "SAINT PETERSBURG, FL, 33714, US, United States"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "message": "Your package is out for delivery",
+      "timestamp": "2026-05-15T14:33:21Z",
+      "location": "TAMPA, FL, 33619, US, United States"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "message": "Your package has been loaded onto a vehicle",
+      "timestamp": "2026-05-15T14:05:39Z",
+      "location": "TAMPA, FL, 33619, US, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Package received by your local OnTrac facility and is processing for delivery, see Estimated Delivery Date",
+      "timestamp": "2026-05-15T09:42:15Z",
+      "location": "TAMPA, FL, 33619, US, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Your package has been received and is on its way to your OnTrac Facility, see Estimated Delivery Date",
+      "timestamp": "2026-05-13T21:53:56Z",
+      "location": "DAYTON, NJ, 08810, US, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed from ShipBob Facility",
+      "timestamp": "2026-05-13T00:57:04.6Z",
+      "location": "4779 Hanoverville Road, Suite 200, Bethlehem, PA, 18020, USA, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed from ShipBob Facility",
+      "timestamp": "2026-05-13T00:57:04.6Z",
+      "location": "4779 Hanoverville Road, Suite 200, Bethlehem, PA, 18020, USA, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at ShipBob Facility",
+      "timestamp": "2026-05-12T12:41:57.427Z",
+      "location": "4779 Hanoverville Road, Suite 200, Bethlehem, PA, 18020, USA, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed from ShipBob Facility",
+      "timestamp": "2026-05-07T08:23:57.675Z",
+      "location": "28010 Eucalyptus Ave, Building #1, Moreno Valley, CA, 92555, USA, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at ShipBob Facility",
+      "timestamp": "2026-05-07T04:16:06.07Z",
+      "location": "28010 Eucalyptus Ave, Building #1, Moreno Valley, CA, 92555, USA, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed from ShipBob Facility",
+      "timestamp": "2026-05-06T22:50:11.845Z",
+      "location": "2140 E University Dr, Rancho Dominguez, CA, 90220, USA, US"
+    },
+    {
+      "display_name": "Order Processing",
+      "message": "The package data was sent to OnTrac, but we have yet to receive the package from the sender. Tracking will update once it arrives. Please contact the sender for more information",
+      "timestamp": "2026-05-06T19:06:02Z",
+      "location": "Rancho Dominguez, CA, US"
+    }
+  ],
+  "support_contact_number": "+1 (800) 334-5000",
+  "support_email_address": "webcustomerservice@ontrac.com"
+}

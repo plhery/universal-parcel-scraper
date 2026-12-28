@@ -1,0 +1,118 @@
+{
+  "tracking_id": "SBAAAAQMDLB51P290",
+  "lastmile_carrier": "GOFO",
+  "lastmile_service_level": "GOFO Parcel Pickup",
+  "carrier_tracking_number": "GFUS01083700318465",
+  "lastmile_tracking_url": "https://www.gofo.com/us/track?searchID=GFUS01083700318465",
+  "eta": null,
+  "last_updated": "2026-11-18T16:33:43Z",
+  "location": "Lubbock, TX, US",
+  "banner": {
+    "display_name": "Delivered",
+    "message": "The package has been successfully delivered to the recipient.",
+    "severity": "info"
+  },
+  "timeline": [
+    {
+      "display_name": "Order Created",
+      "display_order": 1.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Order Processing",
+      "display_order": 2.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "In Transit",
+      "display_order": 3.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "display_order": 4.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Delivered",
+      "display_order": 5.0,
+      "status": "current"
+    }
+  ],
+  "history": [
+    {
+      "display_name": "Delivered",
+      "message": "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 949 688-6032 or cs@mail.gofo.com",
+      "timestamp": "2026-11-18T16:33:43Z",
+      "location": "Lubbock, TX, US"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "message": "Out for Delivery",
+      "timestamp": "2026-11-18T13:53:56Z",
+      "location": "Lubbock"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at GOFO Delivery Station",
+      "timestamp": "2026-11-18T13:43:56Z",
+      "location": "Lubbock"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "In Transit to Next Facility",
+      "timestamp": "2026-11-18T12:21:04Z",
+      "location": "Lubbock"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed GOFO Regional Hub",
+      "timestamp": "2026-11-18T00:57:29Z",
+      "location": "Lewisville"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Loaded on Vehicle",
+      "timestamp": "2026-11-18T00:52:18Z",
+      "location": "Lewisville, TX, 75067"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at GOFO Regional Hub",
+      "timestamp": "2026-11-17T14:59:34Z",
+      "location": "Lewisville"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "In Transit to Next Facility",
+      "timestamp": "2026-11-17T12:08:02Z",
+      "location": "Lewisville"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed GOFO Regional Hub",
+      "timestamp": "2026-11-16T09:34:32Z",
+      "location": "Vernon"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Loaded on Vehicle",
+      "timestamp": "2026-11-16T09:34:29Z",
+      "location": "Vernon, CA, 90058"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at GOFO Regional Hub",
+      "timestamp": "2026-11-16T05:41:54Z",
+      "location": "Vernon"
+    },
+    {
+      "display_name": "Order Created",
+      "message": "Shipping Label Created",
+      "timestamp": "2026-11-14T16:34:56Z",
+      "location": "Ontario, CA, US"
+    }
+  ],
+  "support_contact_number": "(949) 688-6032",
+  "support_email_address": "cs@mail.gofo.com"
+}

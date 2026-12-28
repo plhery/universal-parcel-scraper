@@ -572,6 +572,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "shadowfax": 595,
   "shengtu": 94,
   "shipblu": 789,
+  "shipbob": 546,
   "shipentegra": 833,
   "shipglobal-in": 758,
   "shipglobal-us": 83,

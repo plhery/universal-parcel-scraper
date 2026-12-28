@@ -1,0 +1,32 @@
+{
+  "carrier": "shipbob",
+  "entries": [
+    { "code": "Order Created", "wording": "Order Created", "language": "en", "stage": "registered", "confirmedBy": "live" },
+    { "code": "Order Processing", "wording": "Order Processing", "language": "en", "stage": "registered", "confirmedBy": "live" },
+    { "code": "Order Packed", "wording": "Order Packed", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "Packed at ShipBob's warehouse; the last-mile carrier does not have it yet." },
+    { "code": "In Transit", "wording": "In Transit", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
+    { "code": "Out For Delivery", "wording": "Out For Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live" },
+    { "code": "Delivered", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live" },
+    { "code": "Delivery Attempt Failed", "wording": "Delivery Attempt Failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle" },
+    { "code": "Exception", "wording": "Exception", "language": "en", "stage": "exception", "confirmedBy": "bundle" },
+    { "wording": "Shipment picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "picked_up", "note": "Amazon Shipping's PickupDone, in words." },
+    { "wording": "Arrived at APC.", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier", "note": "APC Postal Logistics receives the parcel from ShipBob." },
+    { "wording": "Accepted at USPS Facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier" },
+    { "wording": "Package accepted at courier partner", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "handed_to_local_carrier", "note": "OSM Worldwide, which has had the parcel, hands it to USPS." },
+    { "wording": "Arrived at GOFO Regional Origin Hub", "language": "en", "stage": "accepted", "confirmedBy": "prior-art", "template": "received_by_carrier", "note": "As GOFO's own tracker words it." },
+    { "wording": "Held for pickup at the local facility", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "prior-art", "template": "ready_for_pickup", "note": "As OnTrac's own tracker words it." },
+    { "wording": "Waiting for collection from Parcelshop", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "prior-art", "template": "ready_at_shop", "note": "As SpeedX's own tracker words it." },
+    { "wording": "Delivered to PUDO", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "prior-art", "template": "at_parcel_shop", "note": "SpeedX left the parcel at a parcelshop, where it waits for the recipient." },
+    { "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "template": "shipment_info_received" },
+    { "wording": "Arrived at ShipBob Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility" },
+    { "wording": "Departed from ShipBob Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility" },
+    { "wording": "Arrived at carrier facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility", "note": "Amazon Shipping's ArrivedAtCarrierFacility, in words." },
+    { "wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility" },
+    { "wording": "Arrived at OSM facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility" },
+    { "wording": "Departed OSM facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility" },
+    { "wording": "Package arrived at courier partner", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility" },
+    { "wording": "Package left courier partner and is on its way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility" },
+    { "wording": "Package out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery" },
+    { "wording": "Your package has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "template": "delivered" }
+  ]
+}

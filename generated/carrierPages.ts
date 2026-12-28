@@ -3462,6 +3462,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"shipa":{"trackingSearchUrl":"https://shipa.com/track/","helpUrl":"https://shipa.com/help-center/"}',
   '"shipagent-in":{"trackingSearchUrl":"https://www.shipagent.in/track"}',
   '"shipblu":{"trackingSearchUrl":"https://go.shipblu.com/en/","helpUrl":"https://support.shipblu.com/en"}',
+  '"shipbob":{"trackingSearchUrl":"https://track.shipbob.com/"}',
   '"shipentegra":{"trackingSearchUrl":"https://track.shipentegra.com/","helpUrl":"https://www.shipentegra.com/iletisim"}',
   '"shipgce":{"trackingSearchUrl":"https://express.shipgce.com/postcheck.htm","helpUrl":"https://express.shipgce.com/news.htm?key=help17"}',
   '"shipglobal-in":{"trackingSearchUrl":"https://shipglobal.in/tracking/","helpUrl":"https://shipglobal.in/contact/"}',

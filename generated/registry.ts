@@ -2474,6 +2474,7 @@ import { adapter as ship2u } from '../carriers/ship2u/adapter.js';
 import { adapter as shipa } from '../carriers/shipa/adapter.js';
 import { adapter as shipagentIn } from '../carriers/shipagent-in/adapter.js';
 import { adapter as shipblu } from '../carriers/shipblu/adapter.js';
+import { adapter as shipbob } from '../carriers/shipbob/adapter.js';
 import { adapter as shipentegra } from '../carriers/shipentegra/adapter.js';
 import { adapter as shipgce } from '../carriers/shipgce/adapter.js';
 import { adapter as shipglobalIn } from '../carriers/shipglobal-in/adapter.js';
@@ -5822,6 +5823,7 @@ export const REGISTRY: RegistryDefinition = {
     "shipa": shipa,
     "shipagent-in": shipagentIn,
     "shipblu": shipblu,
+    "shipbob": shipbob,
     "shipentegra": shipentegra,
     "shipgce": shipgce,
     "shipglobal-in": shipglobalIn,
@@ -10783,6 +10785,7 @@ export const REGISTRY: RegistryDefinition = {
     "shipa": "shipa",
     "shipagent-in": "shipagent-in",
     "shipblu": "shipblu",
+    "shipbob": "shipbob",
     "shipby": "universal",
     "shipentegra": "shipentegra",
     "shipgate": "universal",

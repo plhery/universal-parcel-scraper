@@ -1,0 +1,92 @@
+{
+  "id": "shipbob",
+  "displayName": "ShipBob",
+  "aliases": [
+    "ShipBob Inc"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#175cff"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "shipbob",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 546
+    }
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "offset_timestamps",
+    "delivered_at",
+    "sender_name",
+    "service_name",
+    "eta",
+    "eta_window",
+    "delivery_note",
+    "delivery_carrier",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://track.shipbob.com/tracking/{trackingNumber}",
+    "searchUrl": "https://track.shipbob.com/",
+    "canaryUrl": "https://track.shipbob.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "sender_name",
+      "service_name",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "eta"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "sender_name",
+      "service_name",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "eta",
+      "eta_window",
+      "delivery_note",
+      "offset_timestamps",
+      "delivered_at"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "weight",
+      "recipient_name",
+      "signatory"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "track.shipbob.com"
+      ],
+      "path": "^/(?:tracking/)?([Ss][Bb][A-Za-z0-9]{15})/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "shipbob-1",
+      "pattern": "^SBA[A-Z0-9]{10}P\\d{3}$",
+      "confidence": "high"
+    }
+  ]
+}

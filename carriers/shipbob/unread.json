@@ -1,0 +1,18 @@
+{
+  "banner.display_name": "The page's headline, the newest scan's step again.",
+  "banner.message": "The page's sentence for the headline.",
+  "banner.severity": "The headline's colour.",
+  "brand_image_url": "The shop's logo.",
+  "brand_url": "The shop's site; its name is read.",
+  "effective_version": "The version of the shop's dress for the page.",
+  "favicon_url": "The shop's icon.",
+  "is_branded_tracking_enabled": "Whether the shop pays for the dress; its name comes either way.",
+  "last_updated": "The newest scan's time again.",
+  "location": "The newest scan's place again.",
+  "statusCode": "The HTTP status of a refusal again; its message is read.",
+  "support_contact_number": "The last-mile carrier's customer service, not a person on the round.",
+  "support_email_address": "The last-mile carrier's customer service, not a person on the round.",
+  "timeline[].display_name": "The page's progress bar, which the scans' own steps tell.",
+  "timeline[].display_order": "The page's progress bar, which the scans' own steps tell.",
+  "timeline[].status": "The page's progress bar, which the scans' own steps tell."
+}

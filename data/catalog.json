@@ -126299,6 +126299,40 @@
     ],
     "detectionRules": []
   },
+  "shipbob": {
+    "displayName": "ShipBob",
+    "color": "#175cff",
+    "aliases": [
+      "ShipBob Inc"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shipbob",
+      "recognitionRank": 546
+    },
+    "canaryUrl": "https://track.shipbob.com/",
+    "trackingUrlTemplate": "https://track.shipbob.com/tracking/{trackingNumber}",
+    "trackingSearchUrl": "https://track.shipbob.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "track.shipbob.com"
+        ],
+        "path": "^/(?:tracking/)?([Ss][Bb][A-Za-z0-9]{15})/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^SBA[A-Z0-9]{10}P\\d{3}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "shipby": {
     "displayName": "Shipby",
     "color": "#333333",

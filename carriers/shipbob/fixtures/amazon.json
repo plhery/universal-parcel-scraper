@@ -1,0 +1,172 @@
+{
+  "tracking_id": "SBAAAAQM52MP9P294",
+  "lastmile_carrier": "Amazon Shipping",
+  "lastmile_service_level": "Amazon Shipping Ground",
+  "carrier_tracking_number": "TBA337160023322",
+  "lastmile_tracking_url": "https://track.amazon.com/tracking/TBA337160023322",
+  "eta": "2026-12-08T04:00:00Z",
+  "last_updated": "2026-12-07T18:33:48Z",
+  "location": "Palm Coast, FL, US",
+  "banner": {
+    "display_name": "Delivered",
+    "message": "The package has been successfully delivered to the recipient.",
+    "severity": "info"
+  },
+  "timeline": [
+    {
+      "display_name": "Order Created",
+      "display_order": 1.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Order Processing",
+      "display_order": 2.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "In Transit",
+      "display_order": 3.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "display_order": 4.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Delivered",
+      "display_order": 5.0,
+      "status": "current"
+    }
+  ],
+  "history": [
+    {
+      "display_name": "Delivered",
+      "message": "Delivered, DeliveredToPorch",
+      "timestamp": "2026-12-07T18:33:48Z",
+      "location": "Palm Coast, FL, US"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "message": "OutForDelivery",
+      "timestamp": "2026-12-07T13:52:30Z",
+      "location": "DAYTONA BEACH FL US"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "message": null,
+      "timestamp": "2026-12-07T13:52:30Z",
+      "location": "DAYTONA BEACH, FL, 32117, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "ArrivedAtCarrierFacility, ArrivedAtLocalFacility",
+      "timestamp": "2026-12-06T23:58:22Z",
+      "location": "DAYTONA BEACH FL US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": null,
+      "timestamp": "2026-12-06T23:58:22Z",
+      "location": "DAYTONA BEACH, FL, 32117, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed",
+      "timestamp": "2026-12-06T20:44:19Z",
+      "location": "JACKSONVILLE FL US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": null,
+      "timestamp": "2026-12-06T20:44:19Z",
+      "location": "JACKSONVILLE, FL, 32221-8118, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "ArrivedAtCarrierFacility",
+      "timestamp": "2026-12-06T17:05:13Z",
+      "location": "JACKSONVILLE FL US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": null,
+      "timestamp": "2026-12-06T17:05:13Z",
+      "location": "JACKSONVILLE, FL, 32221-8118, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed",
+      "timestamp": "2026-12-06T01:26:18Z",
+      "location": "MOUNT JULIET TN US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": null,
+      "timestamp": "2026-12-06T01:26:18Z",
+      "location": "MOUNT JULIET, TN, 37122-1512, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "ArrivedAtCarrierFacility",
+      "timestamp": "2026-12-05T20:07:20Z",
+      "location": "MOUNT JULIET TN US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": null,
+      "timestamp": "2026-12-05T20:07:20Z",
+      "location": "MOUNT JULIET, TN, 37122-1512, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed",
+      "timestamp": "2026-12-05T05:02:36Z",
+      "location": "Crest Hill IL US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": null,
+      "timestamp": "2026-12-05T05:02:36Z",
+      "location": "Crest Hill, IL, 60441, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "ArrivedAtCarrierFacility",
+      "timestamp": "2026-12-05T00:25:01Z",
+      "location": "Crest Hill IL US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "PickupDone",
+      "timestamp": "2026-12-05T00:25:01Z",
+      "location": "Crest Hill IL US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": null,
+      "timestamp": "2026-12-05T00:25:01Z",
+      "location": "Crest Hill, IL, 60441, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": null,
+      "timestamp": "2026-12-05T00:25:01Z",
+      "location": "Crest Hill, IL, 60441, US"
+    },
+    {
+      "display_name": "Order Processing",
+      "message": "ReadyForReceive",
+      "timestamp": "2026-12-03T15:25:00Z",
+      "location": "St. Charles, IL, US"
+    },
+    {
+      "display_name": "Order Processing",
+      "message": null,
+      "timestamp": "2026-12-03T15:25:00Z",
+      "location": "St. Charles, IL, US"
+    }
+  ],
+  "support_contact_number": null,
+  "support_email_address": null
+}

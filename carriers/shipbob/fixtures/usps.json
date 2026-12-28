@@ -1,0 +1,124 @@
+{
+  "tracking_id": "SBAAAAQL3VN9YP292",
+  "lastmile_carrier": "USPS",
+  "lastmile_service_level": "Ground Advantage",
+  "carrier_tracking_number": "9300120845500073554009",
+  "lastmile_tracking_url": "https://tools.usps.com/go/TrackConfirmAction!input.action?tRef=qt&tLc=0&tLabels=9300120845500073554009",
+  "eta": "2026-09-12T21:15:00Z",
+  "last_updated": "2026-09-12T18:59:52Z",
+  "location": "ABILENE, TX, 79602, USA, United States",
+  "banner": {
+    "display_name": "Delivered",
+    "message": "The package has been successfully delivered to the recipient.",
+    "severity": "info"
+  },
+  "timeline": [
+    {
+      "display_name": "Order Created",
+      "display_order": 1.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Order Processing",
+      "display_order": 2.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "In Transit",
+      "display_order": 3.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "display_order": 4.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Delivered",
+      "display_order": 5.0,
+      "status": "current"
+    }
+  ],
+  "history": [
+    {
+      "display_name": "Delivered",
+      "message": "Delivered, In/At Mailbox",
+      "timestamp": "2026-09-12T18:59:52Z",
+      "location": "ABILENE, TX, 79602, USA, United States"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "message": "Out for Delivery, Expected Delivery Between 12:15pm and 4:15pm",
+      "timestamp": "2026-09-12T11:10:00Z",
+      "location": "ABILENE, TX, 79602, USA, United States"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "message": "Out for Delivery",
+      "timestamp": "2026-09-12T11:10:00Z",
+      "location": "ABILENE, TX, 79602, USA, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at Post Office",
+      "timestamp": "2026-09-12T09:00:56Z",
+      "location": "ABILENE, TX, 79601, USA, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at USPS Facility",
+      "timestamp": "2026-09-11T14:30:42Z",
+      "location": "ABILENE TX DISTRIBUTION CENTER, Texas, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed USPS Facility",
+      "timestamp": "2026-09-11T11:05:42Z",
+      "location": "DALLAS, TX, 75211, USA, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed USPS Facility",
+      "timestamp": "2026-09-11T08:27:51Z",
+      "location": "DALLAS, TX, 75211, USA, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed USPS Facility",
+      "timestamp": "2026-09-11T03:29:52Z",
+      "location": "DALLAS, TX, 75211, USA, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at USPS Facility",
+      "timestamp": "2026-09-11T02:56:40Z",
+      "location": "DALLAS, TX, 75211, USA, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at USPS Facility",
+      "timestamp": "2026-09-09T05:07:10Z",
+      "location": "PORTLAND, OR, 97215, USA, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Accepted at USPS Facility",
+      "timestamp": "2026-09-09T04:07:10Z",
+      "location": "PORTLAND, OR, 97215, USA, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Accepted at USPS Facility",
+      "timestamp": "2026-09-09T03:52:10Z",
+      "location": "PORTLAND, OR, 97230, USA, United States"
+    },
+    {
+      "display_name": "Order Processing",
+      "message": "Shipping Label Created",
+      "timestamp": "2026-09-08T13:32:59Z",
+      "location": "Portland, OR, US"
+    }
+  ],
+  "support_contact_number": "+1 (800) 275-8777",
+  "support_email_address": null
+}

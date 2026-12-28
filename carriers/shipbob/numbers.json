@@ -1,0 +1,594 @@
+{
+  "carrier": "shipbob",
+  "records": [
+    {
+      "number": "SBAAAAQHBXFNXP211",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250624144112/https://track.shipbob.com/SBAAAAQHBXFNXP211",
+        "date": "2025-06-24",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An OSM Worldwide parcel, listed without a scan. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQJ1HYGDP244",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20251210173415/https://track.shipbob.com/SBAAAAQJ1HYGDP244",
+        "date": "2025-12-10",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An Amazon Shipping parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQK4A6ETP255",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260428232014/https://track.shipbob.com/SBAAAAQK4A6ETP255",
+        "date": "2026-04-28",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A Cirro parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQK5VHFXP296",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260404173556/https://track.shipbob.com/SBAAAAQK5VHFXP296",
+        "date": "2026-04-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An Amazon Shipping parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQL1T7DTP205",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260903024922/https://track.shipbob.com/SBAAAAQL1T7DTP205",
+        "date": "2026-09-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A SpeedX parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQL3VN9YP292",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260908144157/https://track.shipbob.com/tracking/SBAAAAQL3VN9YP292",
+        "date": "2026-09-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A USPS parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQL736TSP242",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260828154427/https://track.shipbob.com/tracking/SBAAAAQL736TSP242",
+        "date": "2026-08-28",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A UniUni parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQL7FTT3P245",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260826192607/https://track.shipbob.com/SBAAAAQL7FTT3P245",
+        "date": "2026-08-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A USPS parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQL9DWEXP278",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260804190859/https://track.shipbob.com/SBAAAAQL9DWEXP278",
+        "date": "2026-08-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An OnTrac parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQLE6PLBP219",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260715002707/https://track.shipbob.com/tracking/SBAAAAQLE6PLBP219",
+        "date": "2026-07-15",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A USPS parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQLEW3QQP293",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260713043452/https://track.shipbob.com/tracking/SBAAAAQLEW3QQP293",
+        "date": "2026-07-13",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An OSM Worldwide parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQLG6LBUP288",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260720170659/https://track.shipbob.com/tracking/SBAAAAQLG6LBUP288",
+        "date": "2026-07-20",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An Amazon Shipping parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQLHRRDFP245",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260706223143/https://track.shipbob.com/tracking/SBAAAAQLHRRDFP245",
+        "date": "2026-07-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A Cirro parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQLNM945P221",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260609232308/https://track.shipbob.com/tracking/SBAAAAQLNM945P221",
+        "date": "2026-06-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A Cirro parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQLVSXJ8P296",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260511180340/https://track.shipbob.com/SBAAAAQLVSXJ8P296",
+        "date": "2026-05-11",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An OnTrac parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQM52MP9P294",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261205132952/https://track.shipbob.com/tracking/SBAAAAQM52MP9P294",
+        "date": "2026-12-05",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An Amazon Shipping parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQM5MBV6P265",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261211213926/https://track.shipbob.com/tracking/SBAAAAQM5MBV6P265",
+        "date": "2026-12-11",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A UniUni parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQM6D8DFP238",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261204022201/https://track.shipbob.com/tracking/SBAAAAQM6D8DFP238",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A SpeedX parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQM6D8E6P278",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261202025249/https://track.shipbob.com/tracking/SBAAAAQM6D8E6P278",
+        "date": "2026-12-02",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A SpeedX parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQM6XMDVP223",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261202004135/https://track.shipbob.com/SBAAAAQM6XMDVP223",
+        "date": "2026-12-02",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An Amazon Shipping parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMBE2FDP240",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261202212627/https://track.shipbob.com/SBAAAAQMBE2FDP240",
+        "date": "2026-12-02",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An Amazon Shipping parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMBRL4TP276",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261208181542/https://track.shipbob.com/SBAAAAQMBRL4TP276",
+        "date": "2026-12-08",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A GOFO parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMCJPJLP261",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261202183040/https://track.shipbob.com/SBAAAAQMCJPJLP261",
+        "date": "2026-12-02",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A SpeedX parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMDLB51P290",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261118154241/https://track.shipbob.com/tracking/SBAAAAQMDLB51P290",
+        "date": "2026-11-18",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A GOFO parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQME7KRBP279",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261115002720/https://track.shipbob.com/SBAAAAQME7KRBP279",
+        "date": "2026-11-15",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A USPS parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQME7KRCP259",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261116202518/https://track.shipbob.com/SBAAAAQME7KRCP259",
+        "date": "2026-11-16",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A USPS parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMGYHEWP214",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261117210823/https://track.shipbob.com/tracking/SBAAAAQMGYHEWP214",
+        "date": "2026-11-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A SpeedX parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMNJH23P243",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261017114336/https://track.shipbob.com/SBAAAAQMNJH23P243",
+        "date": "2026-10-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An OnTrac parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMNLX4WP226",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261029144243/https://track.shipbob.com/SBAAAAQMNLX4WP226",
+        "date": "2026-10-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "An APC Postal Logistics parcel, on its way. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMT9HMMP232",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261015202234/https://track.shipbob.com/tracking/SBAAAAQMT9HMMP232",
+        "date": "2026-10-15",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A GOFO parcel, delivered. ShipBob’s tracker answers it."
+    },
+    {
+      "number": "SBAAAAQMVWNXAP241",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260918180703/https://track.shipbob.com/SBAAAAQMVWNXAP241",
+        "date": "2026-09-18",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shipbob",
+        "confidence": "high"
+      },
+      "note": "A GOFO parcel, delivered. ShipBob’s tracker answers it."
+    }
+  ]
+}

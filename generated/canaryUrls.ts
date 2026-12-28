@@ -3107,6 +3107,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"shipa":"https://tracking.shipadelivery.com/"',
   '"shipagent-in":"https://www.shipagent.in/track"',
   '"shipblu":"https://go.shipblu.com/en/"',
+  '"shipbob":"https://track.shipbob.com/"',
   '"shipentegra":"https://track.shipentegra.com/"',
   '"shipgce":"https://express.shipgce.com/postcheck.htm"',
   '"shipglobal-in":"https://shipglobal.in/"',

@@ -1,0 +1,112 @@
+{
+  "tracking_id": "SBAAAAQMNLX4WP226",
+  "lastmile_carrier": "APC LAX",
+  "lastmile_service_level": "Standard",
+  "carrier_tracking_number": "16889P1014260002740419",
+  "lastmile_tracking_url": "https://app.flavorcloud.com/brandedTracking?tracking_number=16889P1014260002740419",
+  "eta": "2026-11-04T17:39:14Z",
+  "last_updated": "2026-10-27T16:21:00Z",
+  "location": "Ho Chi Minh City, Ho Chi Minh City (HCMC), Vietnam",
+  "banner": {
+    "display_name": "In Transit",
+    "message": "Your package is making its way to you! It’s currently in transit and will arrive soon.",
+    "severity": "info"
+  },
+  "timeline": [
+    {
+      "display_name": "Order Created",
+      "display_order": 1.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "Order Processing",
+      "display_order": 2.0,
+      "status": "completed"
+    },
+    {
+      "display_name": "In Transit",
+      "display_order": 3.0,
+      "status": "current"
+    },
+    {
+      "display_name": "Out For Delivery",
+      "display_order": 4.0,
+      "status": "pending"
+    },
+    {
+      "display_name": "Delivered",
+      "display_order": 5.0,
+      "status": "pending"
+    }
+  ],
+  "history": [
+    {
+      "display_name": "In Transit",
+      "message": "On the way.",
+      "timestamp": "2026-10-27T16:21:00Z",
+      "location": "Ho Chi Minh City, Ho Chi Minh City (HCMC), Vietnam"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "On the way.",
+      "timestamp": "2026-10-26T23:30:00Z",
+      "location": "Eifuku, Tokyo, Japan"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "On the way.",
+      "timestamp": "2026-10-25T17:32:00Z",
+      "location": "Los Angeles, California, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "On the way.",
+      "timestamp": "2026-10-25T15:23:00Z",
+      "location": "Los Angeles, California, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "On the way.",
+      "timestamp": "2026-10-24T19:00:00Z",
+      "location": "Los Angeles, California, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "On the way.",
+      "timestamp": "2026-10-24T18:59:00Z",
+      "location": "Bell Gardens, CA, US"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "On the way.",
+      "timestamp": "2026-10-24T17:44:00Z",
+      "location": "Los Angeles, California, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Departed APC facility, on the way.",
+      "timestamp": "2026-10-22T03:34:55Z",
+      "location": "Bell, California, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Order processed and ready for export at APC.",
+      "timestamp": "2026-10-22T00:39:14Z",
+      "location": "Bell, California, United States"
+    },
+    {
+      "display_name": "In Transit",
+      "message": "Arrived at APC.",
+      "timestamp": "2026-10-21T01:22:25Z",
+      "location": "Bell, California, United States"
+    },
+    {
+      "display_name": "Order Processing",
+      "message": "Label created.",
+      "timestamp": "2026-10-14T13:50:26Z",
+      "location": "North Las Vegas, NV, US"
+    }
+  ],
+  "support_contact_number": "+1 (888) 413-7300",
+  "support_email_address": null
+}
