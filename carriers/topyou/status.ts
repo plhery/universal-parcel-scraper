@@ -4,11 +4,16 @@ import { HANDOVER_WORDS } from '../../core/status/handover.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import type { CarrierEvent } from '../../core/result/index.js';
 import { classifyCttExpressStatus } from '../ctt-express/status.js';
+import dhl from '../dhl/statuses.json' with { type: 'json' };
 import { imileLabelledStage, imilePutOff } from '../imile/status.js';
 import { IMILE_AT_STATION, imileSentenceDepot } from '../imile/wording.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
+// DHL's sentences as DHL's own list stages them, without its announcement and its acceptance: TopYou relays those after
+// the flight, when the parcel has long been on its way.
+const DHL_WORDINGS = statusWordings(dhl.entries.flatMap(({ wording, stage }) => (
+  wording && stage && stage !== 'registered' && stage !== 'accepted' ? [{ wording, stage }] : [])));
 
 /**
  * TopYou's scan status codes, as its tracker labels them. 15 also marks the
@@ -153,13 +158,16 @@ export const startsCttReturn = (wording: string): boolean => cttScan(wording)?.c
 // Other delivery carriers' scans TopYou relays: DHL's sentences in English or German, La Poste's in French,
 // CTT Express's delivery in Spanish, Cainiao's label and sentence in Spain, Landmark Global's in Belgium, PostNL's and PostNord's in English and a
 // pickup point's notice. TopYou's own say "Shipment …", without an article. DHL's headlines on the way to a shop name no
-// shipment: "Delivery not possible. Forwarding in postal retail outlet", "Ready for pickup next business day".
+// shipment: "Delivery not possible. Forwarding in postal retail outlet", "Ready for pickup next business day". Nor do its
+// sentences about the recipient, a surcharge, an address error or the customs process, and its summary "Lagerfrist überschritten".
 const CARRIER_RELAY = new RegExp(`^(?:${[
   '(?:the|your|the international) shipment\\b.*', 'the (?:item|parcel|recipient)\\b.*', 'delivery not possible\\b.*',
   '(?:ready|available) for pickup (?:next business day|shortly)\\.?', 'arrived and ready for pickup soon\\.?',
   'unfortunately delivery of the shipment\\b.*', 'consignment received at the postnl acceptance centre', 'item is nested to commercial bag',
   'shipment ready for collection from packstation\\.?', 'a preferred location was designated\\b.*',
-  '(?:die|ihre) sendung\\b.*', '(?:votre|vos) (?:envoi|colis)\\b.*', 'entregado, (?:tu|el) envío\\b.*',
+  '(?:die|ihre) sendung\\b.*', 'die auslandssendung\\b.*', 'der (?:empfänger|zollabfertigungsprozess)\\b.*',
+  'leider war eine zustellung der sendung\\b.*', 'due to an? (?:surcharge|address error), the shipment\\b.*', 'lagerfrist überschritten\\.?',
+  '(?:abholung aus|pickup from) packstation\\b.*', 'the customs clearance process for import\\b.*', 'this shipment will be handed over the local customs office\\b.*', '(?:votre|vos) (?:envoi|colis)\\b.*', 'entregado, (?:tu|el) envío\\b.*',
   '[a-z][a-z ]{2,40}, your shipment\\b.*',
   'grouped at landmark facility', 'outgoing scan at facility', 'in transit', 'out for delivery \\(on the way\\)',
 ].join('|')})$`, 'i');
@@ -173,9 +181,13 @@ export const isRelayed = (wording: string): boolean => isImileRelay(wording) || 
 /** Whether the scan is the delivery carrier's delivery, on a UTC wall clock with or without an offset. */
 export const isRelayedDelivery = (wording: string): boolean => RELAYED_DELIVERY.test(wording.trim());
 
+/** The stage DHL's own list gives a sentence TopYou relays from it word for word, or undefined for any other scan. */
+const dhlStage = (wording: string): Stage | undefined => (CARRIER_RELAY.test(wording.trim())
+  ? DHL_WORDINGS.stage(normalizeStatusWording(wording)) : undefined);
+
 /**
  * A scan's stage: its wording in TopYou's map, then CTT Express's label, then a delivered or returned
- * code, then iMile's map for a scan relayed from iMile, then the shared
+ * code, then DHL's list or iMile's map for a scan relayed from either, then the shared
  * wording rules, then its code. Null for a scan without a stage, or one of
  * iMile's that moves nothing.
  */
@@ -183,7 +195,8 @@ export function topyouStage(code: string, wording: string): ClassifiedWording | 
   const decided = WORDINGS.stage(normalizeStatusWording(wording.replace(LASTMILE, '')))
     ?? (AT_PICKUP_POINT.test(wording.trim()) || AT_SHOP.test(wording.trim()) ? 'ready_for_pickup' : undefined)
     ?? cttScan(wording)?.stage
-    ?? (DECISIVE.has(code) ? CODES.get(code) : undefined);
+    ?? (DECISIVE.has(code) ? CODES.get(code) : undefined)
+    ?? dhlStage(wording);
   const relayed = decided ? undefined : imileRelayStage(wording);
   if (relayed === null) return null;
   const mapped = decided ?? relayed;

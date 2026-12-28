@@ -12,7 +12,7 @@
     {"wording": "Xác nhận đến bưu gửi theo túi, Arrival at PO by Postbag", "stage": "in_transit", "language": "vi", "confirmedBy": "live"},
     {"wording": "Đã đến bưu cục (Arrival at PO)", "stage": "in_transit", "language": "vi", "confirmedBy": "live"},
     {"code": "EDG", "wording": "Đã giao bưu tá phát - Item out for physical delivery", "stage": "out_for_delivery", "language": "vi", "confirmedBy": "live"},
-    {"wording": "Routed", "language": "vi", "confirmedBy": "live", "unmapped": true, "note": "The item joins a delivery round, at the same second as its out-for-delivery scan; it moves nothing on its own."},
+    {"wording": "Routed", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "The item joins a delivery round, at the same second as its out-for-delivery scan; it moves nothing on its own."},
     {"code": "EMH", "wording": "Phát không thành công (Attempted / Unsuccessful delivery)", "stage": "failed_attempt", "language": "vi", "confirmedBy": "live", "note": "The delivery table gives the reason, such as the recipient being away; the adapter does not read it."},
     {"code": "EMI", "wording": "Phát thành công (Delivered)", "stage": "delivered", "language": "vi", "confirmedBy": "live"},
     {"wording": "Đã thu tiền khách hàng", "language": "vi", "confirmedBy": "live", "unmapped": true, "note": "The cash-on-delivery amount taken from the recipient, beside the delivery scan; it moves nothing."},

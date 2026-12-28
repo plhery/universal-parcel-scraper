@@ -87,7 +87,9 @@ wording under 35 that no rule knows is an exception. iMile's scans, in Germany, 
 a comma and iMile's sentence ("Delivery, Our delivery associate is out for delivery."), and iMile's
 own map stages the sentence, whose depot is the scan's place when TopYou gives none. CTT Express's, in Spain, come as CTT's label alone or before a comma and CTT's sentence,
 and CTT's own map stages the label. After its "En devolución" the parcel goes back to the sender, so a delivery then is
-the return's end. The end of iMile's attempt after the driver's reason is that attempt told again, and
+the return's end. A sentence of DHL's that DHL's own list of wordings has is staged as there, so a round
+DHL missed for its own reasons is transit. DHL's announcement and its acceptance are not: TopYou relays them
+after the flight. The end of iMile's attempt after the driver's reason is that attempt told again, and
 after "Route not completed" it is the parcel back at the station, as in iMile's own results. DPD's scans in Austria come in DPD Austria's English wording, up to
 its notice that a parcel left at a Pickup parcelshop was not collected, a problem before DPD sends
 it back. On a line a post delivers, the first-mile warehouse's outbound scan

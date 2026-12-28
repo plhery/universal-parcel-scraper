@@ -6,6 +6,7 @@ import { carrierDefinition, CARRIERS } from '../../core/catalog/index.js';
 import { detectCarrier, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/index.js';
 import { REGISTRY } from '../../generated/registry.js';
 import { EmsTracker, normalizeEmsTrackingNumber, parse } from './adapter.js';
 
@@ -47,6 +48,106 @@ describe('EMS result projection', () => {
     expect(result.last_update_local).toBe('2026-09-01T09:00:00');
     expect(result.events?.every(event => !event.time)).toBe(true);
     expect(result.last_status_text).toBe('Held for export customs inspection');
+  });
+
+  describe('on the last leg in the United States', () => {
+    const history = (...rows: readonly (readonly [time: string, wording: string, place: string])[]) => {
+      const $ = load(fixture());
+      $('tbody').html(rows.map(([time, wording, place]) => `<tr><td>${time}</td><td>${wording}</td><td>${place}</td></tr>`).join(''));
+      return parse($.html(), NUMBER);
+    };
+    const clocks = (result: ReturnType<typeof parse>) => dateLocalClocks('ems', result).events!.map((event) => [event.location, event.time, event.time_zone]).reverse();
+
+    it('dates a scan placed at a ZIP code alone on its state\'s clock, and places USPS\'s bare "JAMAICA" in New York', () => {
+      const result = history(
+        ['Sep 16, 2026, 4:24 PM', 'Posted', 'IN226010'],
+        ['Sep 20, 2026, 12:50 PM', 'Departed from export office', 'Delhi'],
+        ['Sep 23, 2026, 5:43 PM', 'Arrived at destination import office', 'John F. Kennedy Apt/New York'],
+        ['Sep 23, 2026, 5:43 PM', 'Presented to import customs', 'John F. Kennedy Apt/New York'],
+        ['Sep 24, 2026, 2:39 AM', 'Arrived at sorting center', 'JAMAICA'],
+        ['Sep 25, 2026, 12:24 PM', 'Delivery attempted', '60601'],
+        ['Sep 25, 2026, 3:48 PM', 'Available for pick-up at collection point', 'PCF - 94103'],
+        ['Sep 26, 2026, 12:15 PM', 'Delivered', '94103'],
+      );
+      // The adapter dates the ZIP codes alone: a town's clock is for the facade, which knows places.
+      expect(result).toMatchObject({ status: 'delivered', last_update: '2026-09-26T12:15:00-07:00', last_update_local: '2026-09-26T12:15:00' });
+      expect(result.events!.filter(({ time }) => time).map(({ location, time_zone_basis }) => [location, time_zone_basis])).toEqual([
+        ['94103', 'place'], ['PCF - 94103', 'place'], ['60601', 'place'],
+      ]);
+      expect(clocks(result)).toEqual([
+        ['IN226010', '2026-09-16T16:24:00+05:30', 'Asia/Kolkata'],
+        ['Delhi', '2026-09-20T12:50:00+05:30', 'Asia/Kolkata'],
+        ['John F. Kennedy Apt/New York', '2026-09-23T17:43:00-04:00', 'America/New_York'],
+        ['John F. Kennedy Apt/New York', '2026-09-23T17:43:00-04:00', 'America/New_York'],
+        ['JAMAICA, NY', '2026-09-24T02:39:00-04:00', 'America/New_York'],
+        ['60601', '2026-09-25T12:24:00-05:00', 'America/Chicago'],
+        ['PCF - 94103', '2026-09-25T15:48:00-07:00', 'America/Los_Angeles'],
+        ['94103', '2026-09-26T12:15:00-07:00', 'America/Los_Angeles'],
+      ]);
+    });
+
+    it('leaves a ZIP code of a state on two clocks to the scans around it', () => {
+      const result = history(
+        ['Dec 7, 2026, 5:43 PM', 'Arrived at destination import office', 'Los Angeles'],
+        ['Dec 9, 2026, 8:50 AM', 'Arrived at sorting center', 'KNOXVILLE'],
+        ['Dec 9, 2026, 9:10 AM', 'Out for delivery', '37919'],
+      );
+      expect(result).toMatchObject({ last_update: null, last_update_local: '2026-12-09T09:10:00' });
+      expect(clocks(result).slice(1)).toEqual([
+        ['KNOXVILLE', '2026-12-09T08:50:00-05:00', 'America/New_York'], ['37919', '2026-12-09T09:10:00-05:00', 'America/New_York'],
+      ]);
+    });
+
+    it('reads Jamaica as the country on an item sent there', () => {
+      const result = history(
+        ['Jul 2, 2026, 7:10 PM', 'Departed from export office', 'Delhi'],
+        ['Jul 6, 2026, 9:30 AM', 'Arrived at destination import office', 'Kingston'],
+        ['Jul 7, 2026, 8:05 AM', 'Arrived at post office', 'JAMAICA'],
+      );
+      expect(clocks(result).slice(1)).toEqual([
+        ['Kingston', '2026-07-06T09:30:00-05:00', 'America/Jamaica'], ['JAMAICA', '2026-07-07T08:05:00-05:00', 'America/Jamaica'],
+      ]);
+      // From there to the United States, the place of its posting keeps the name for the country.
+      const sent = history(
+        ['Jul 2, 2026, 7:10 PM', 'Posted', 'JAMAICA'],
+        ['Jul 6, 2026, 9:30 AM', 'Arrived at destination import office', 'John F. Kennedy Apt/New York'],
+        ['Jul 7, 2026, 8:05 AM', 'Arrived at sorting center', 'JAMAICA'],
+      );
+      expect(sent.events!.map(({ location }) => location)).toEqual(['JAMAICA', 'John F. Kennedy Apt/New York', 'JAMAICA']);
+    });
+
+    it('leaves five digits that are no ZIP code to the scans around them: before the import, and in another country', () => {
+      const france = history(
+        ['Dec 2, 2026, 9:54 AM', 'Posted', '30408'],
+        ['Dec 3, 2026, 8:19 PM', 'Departed from export office', 'Dubai'],
+        ['Dec 5, 2026, 10:41 AM', 'Arrived at destination import office', 'Charles-de-gaulle Apt/paris'],
+        ['Dec 7, 2026, 8:02 AM', 'Arrived at post office', '75951'],
+        ['Dec 7, 2026, 11:01 AM', 'Delivered', '75951'],
+      );
+      expect(france.last_update).toBeNull();
+      expect(france.events!.some(({ time }) => time)).toBe(false);
+      expect(clocks(france).map(([, , zone]) => zone)).toEqual(['Asia/Dubai', 'Asia/Dubai', 'Europe/Paris', 'Europe/Paris', 'Europe/Paris']);
+      const arrived = history(
+        ['Dec 2, 2026, 9:54 AM', 'Posted', '30408'],
+        ['Dec 5, 2026, 10:41 AM', 'Arrived at destination import office', 'John F. Kennedy Apt/New York'],
+      );
+      expect(arrived.events!.some(({ time }) => time)).toBe(false);
+      // Sent back, it is out of the United States again.
+      const back = history(
+        ['Dec 5, 2026, 10:41 AM', 'Arrived at destination import office', 'John F. Kennedy Apt/New York'],
+        ['Dec 7, 2026, 11:01 AM', 'Delivery attempted', '94103'],
+        ['Dec 12, 2026, 10:41 AM', 'Departed from export office', 'John F. Kennedy Apt/New York'],
+        ['Dec 15, 2026, 11:01 AM', 'Delivered', '94000'],
+      );
+      expect(back.events!.map(({ time }) => time)).toEqual([undefined, undefined, '2026-12-07T11:01:00-08:00', undefined]);
+      // Import scans in two countries say nothing about the scans after them.
+      const two = history(
+        ['Dec 5, 2026, 10:41 AM', 'Arrived at destination import office', 'John F. Kennedy Apt/New York'],
+        ['Dec 6, 2026, 10:41 AM', 'Arrived at destination import office', 'Charles-de-gaulle Apt/paris'],
+        ['Dec 7, 2026, 11:01 AM', 'Delivered', '75951'],
+      );
+      expect(two.events!.some(({ time }) => time)).toBe(false);
+    });
   });
 
   it('rejects wrong or duplicate result identities even when the form echoes the request', () => {

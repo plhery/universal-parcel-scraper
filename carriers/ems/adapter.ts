@@ -5,7 +5,9 @@ import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.j
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isoTime, usStateTimeZone, usZipState } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded } from '../../core/transport/index.js';
+import { otherRegionZones } from '../../places/zones.js';
 import { emsStatus } from './status.js';
 
 const ENDPOINT = 'https://items.ems.post/api/publicTracking/track';
@@ -23,11 +25,41 @@ export function normalizeEmsTrackingNumber(raw: string): string {
 }
 
 function wallTime(raw: string): string {
-  // UTC is used only to validate calendar fields. The portal supplies no zone;
-  // never emit a fabricated offset or reorder cross-border scans by wall time.
+  // UTC is used only to validate calendar fields. The portal supplies no zone:
+  // an offset comes only from a scan's own place, and wall times never reorder cross-border scans.
   const parsed = DateTime.fromFormat(raw, 'LLL d, yyyy, h:mm a', { locale: 'en-US', zone: 'UTC' });
   if (!parsed.isValid) throw new SchemaError('EMS', 'EMS returned an invalid event date');
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+}
+
+// The scans at the office where the item enters the country it is addressed to.
+const IMPORT_SCAN = /^(?:(?:Arrived|Held) at|Departed from) destination import office$|^(?:Presented to|Released from) import customs$/;
+// USPS's International Service Centers, where the United States' import scans are made ("John F. Kennedy Apt/New York").
+const US_IMPORT_OFFICE = /\b(?:New York|Miami|Chicago|Los Angeles)\b/i;
+
+// A place that is a ZIP code alone, or a post office's counter by its ZIP code ("PCF - 33626").
+const ZIP_PLACE = /^(?:PCF - )?(\d{5})$/;
+
+/**
+ * USPS's scans, those since the import on an item that came in through one of its centers, at places only USPS writes so.
+ * A ZIP code alone names no town to date the scan by and gives the clock of its state, where all of the state keeps one;
+ * elsewhere the facade reads the scan by those around it. "JAMAICA" alone is the center at JFK, in New York. Before the
+ * import, on an item to another country and once an item sent back leaves again, five digits are that country's postcode
+ * or post office, as Paris' 75951 or an Emirates office's 30408. On an item from Jamaica, it is the country.
+ */
+function readUspsPlaces(newestFirst: readonly CarrierEvent[]): CarrierEvent[] {
+  const imports = newestFirst.filter(({ description }) => IMPORT_SCAN.test(description!));
+  const entry = imports.length && imports.every(({ location }) => US_IMPORT_OFFICE.test(location!)) ? newestFirst.indexOf(imports.at(-1)!) : 0;
+  const sentBack = (index: number) => newestFirst.slice(index, entry).some(({ description }) => /\bexport\b/.test(description!));
+  const fromJamaica = newestFirst.slice(entry).some(({ location }) => location === 'JAMAICA');
+  return newestFirst.map((event, index) => {
+    if (index >= entry || sentBack(index)) return event;
+    if (event.location === 'JAMAICA' && !fromJamaica) return { ...event, location: 'JAMAICA, NY' };
+    const state = usZipState(ZIP_PLACE.exec(event.location!)?.[1]);
+    const zone = state && !otherRegionZones('US', state).length ? usStateTimeZone(state) : null;
+    const time = zone ? isoTime(event.local_time!, zone) : null;
+    return time ? { ...event, time: time.iso, time_zone: zone!, time_zone_basis: 'place' } : event;
+  });
 }
 
 /** Project only the requested result table; form inputs and other items prove nothing. */
@@ -56,7 +88,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     && clean(noResults.text()) === 'There were no results found.') throw new NotFoundError('EMS');
   if (rows.length === 0 || rows.length > 500 || noResults.length) throw new SchemaError('EMS', 'EMS returned incomplete tracking history');
 
-  const events: CarrierEvent[] = [];
+  const rowsNewestFirst: CarrierEvent[] = [];
   const seen = new Set<string>();
   // EMS presents oldest first. Reversal preserves its sequence for equal times
   // and for international legs whose local clocks cannot be compared safely.
@@ -71,15 +103,16 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const status = emsStatus(description);
-    events.push({ local_time: time, description, location, ...(status ? { stage: status.stage } : {}) });
+    rowsNewestFirst.push({ local_time: time, description, location, ...(status ? { stage: status.stage } : {}) });
   }
+  const events = readUspsPlaces(rowsNewestFirst);
   const latest = events[0]!;
   const status = emsStatus(latest.description!);
   return {
     status: status?.status ?? 'unknown',
     ...(status ? { current_stage: status.stage } : {}),
     last_status_text: latest.description,
-    last_update: null,
+    last_update: latest.time ?? null,
     last_update_local: latest.local_time,
     expected_delivery: null,
     events: events.slice(0, 100),

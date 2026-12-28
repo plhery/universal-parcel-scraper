@@ -82,7 +82,7 @@
     {"wording": "Held at Post Office, At Customer Request", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_for_pickup"},
     {"wording": "Shipment Received, Package Acceptance Pending", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "USPS has the shipment the item came in and has not scanned the item itself yet: it has left its sender.", "template": "acceptance_pending"},
     {"wording": "Notice Left (Receptacle Full/Item Oversized)", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "notice_left"},
-    {"wording": "Departed Post Office, <town>", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
+    {"wording": "Departed Post Office, <town>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
     {"wording": "Processing at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
     {"wording": "Notice Left (No Authorized Recipient Available)", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "absent_notice_left"}
   ]

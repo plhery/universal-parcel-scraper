@@ -362,6 +362,8 @@ describe('TopYou HTTP adapter', () => {
     expect(['Available for pickup shortly', 'Arrived and ready for pickup soon', 'The recipient was not present. The recipient has been notified.',
       'Delivery not possible. Pickup information will follow by mail', 'The international shipment has been processed in the export parcel center',
       'Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.'].every(isRelayed)).toBe(true);
+    expect(['The customs clearance process for import into the destination country/region has been completed.',
+      'Der Zollabfertigungsprozess für den Import ins Zielland/Zielgebiet wurde abgeschlossen.'].every(isRelayed)).toBe(true);
     // PostNL's and PostNord's scans in English are the delivery carrier's too.
     expect(['The item is pre-advised to PostNL', 'Consignment received at the PostNL Acceptance Centre', 'Item is nested to commercial bag',
       'The parcel has arrived at Sample Butik.'].every(isRelayed)).toBe(true);
@@ -373,6 +375,35 @@ describe('TopYou HTTP adapter', () => {
     });
     expect(parseTopyou(delivered, IN_TRANSIT)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-04-19T11:11:00Z' });
     expect(parseTopyou(delivered, IN_TRANSIT).events![0]).not.toHaveProperty('local_time');
+  });
+
+  it('stages a sentence of DHL\'s as DHL\'s own list does, but for its announcement and its acceptance', () => {
+    const stage = (wording: string, code = '15') => topyouStage(code, wording)?.stage;
+    for (const [wording, expected] of [
+      ['Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.', 'in_transit'],
+      ['The shipment was misrouted and could not be delivered. The shipment will be readdressed and forwarded to the recipient.', 'in_transit'],
+      ['The recipient could not be found at the address on the shipment.', 'failed_attempt'],
+      ['The recipient of the shipment is unknown. The shipment will be stored.', 'exception'],
+      ['Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.', 'exception'],
+      ['Die Sendung liegt zur Abholung in einem ParcelShop/in der Postfiliale bereit.', 'ready_for_pickup'],
+      ['Der Empfänger konnte unter der Adresse auf der Sendung nicht gefunden werden.', 'failed_attempt'],
+      ['Leider war eine Zustellung der Sendung nicht möglich. Die Sendung geht zurück zum Absender.', 'exception'],
+      ['Due to a surcharge, the shipment could not be delivered and is being stored.', 'customs'],
+      ['Lagerfrist überschritten', 'exception'],
+      ['This shipment will be handed over the local Customs Office. The consignee will be notified.', 'customs'],
+      ['Pickup from Packstation / DeinFach locker', 'delivered'],
+    ] as const) {
+      expect(statusMapAnswer({ carrier: 'dhl', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: expected });
+      expect(stage(wording), wording).toBe(expected);
+    }
+    // TopYou relays them after the flight.
+    expect(stage('Die Sendung wurde von DHL abgeholt.')).toBe('in_transit');
+    expect(stage('Die Sendung wurde vom Absender zur Abholung durch DHL bereitgestellt.')).toBe('in_transit');
+    // A wording DHL's list shares with TopYou's own scans is TopYou's.
+    expect(stage('Inbound in sorting center')).toBe('accepted');
+    // TopYou's code for the end of the journey stands over a sentence, and another carrier's sentence is not DHL's.
+    expect(stage('The recipient could not be found at the address on the shipment.', '30')).toBe('delivered');
+    expect(stage('Your shipment delivery attempt failed [Recipient address unknown/incorrect]')).toBe('failed_attempt');
   });
 
   it('reads its own end of the clearance on China’s clock when it comes without an offset', () => {
