@@ -208,7 +208,7 @@ Providers joined by a dot have equally full history for the carrier and share it
 | FedEx | Ordertracker · Track123 → Ship24 · 17TRACK → Postal Ninja |
 | USPS | 17TRACK → Ordertracker → Ship24 |
 | Amazon Shipping | Ship24 → 17TRACK → Postal Ninja |
-| Royal Mail | 17TRACK → Postal Ninja |
+| Royal Mail | Postal Ninja |
 | Swiss Post | Ship24 · 17TRACK → Postal Ninja |
 | La Poste / Colissimo | Ordertracker · 17TRACK → Ship24 · Track123 → Postal Ninja |
 | DPD Switzerland | 17TRACK → Ship24 → Postal Ninja |
@@ -222,6 +222,7 @@ Providers joined by a dot have equally full history for the carrier and share it
 | Hermes Germany | Ship24 · 17TRACK → Postal Ninja |
 | Evri International | Track123 → Ship24 · 17TRACK |
 | Chronopost | Ordertracker · 17TRACK → Ship24 |
+| Mondial Relay | Ship24 |
 | InPost | Ship24 → 17TRACK |
 | PostNL | Ship24 → 17TRACK → Postal Ninja |
 | Canada Post | Ordertracker → Ship24 · 17TRACK · Track123 |
@@ -315,6 +316,10 @@ about an XYL-Ships parcel: they relay only the rows its route template writes, w
 holds back as written ahead, so no parcel kept a row of theirs. Nor about an Onlog Express
 parcel: Ship24 and 17TRACK do not list the carrier, and neither had history for a parcel Onlog
 tracks. Ship24 is not asked about a GZYL parcel: it returned none of their histories, while
-17TRACK answered for most of the same parcels. This evidence is about the numbers
-these carriers issue. A number that has none of their shapes was filed under the wrong carrier,
-and the providers are asked about it as usual.
+17TRACK answered for most of the same parcels. Nor is it asked about those of Anjun, J&T China,
+J&T Mexico, JCEX, Meiteshun, Shouwu, SkyPostal, SPX Express Brazil and Xinghe Freight, which it
+did not find in any of a host's many lookups, nor 17TRACK about Mondial Relay's. 17TRACK refuses
+guests Royal Mail's numbers ([code 403](seventeentrack/README.md#provider-codes)), so it is not
+asked about those either. This evidence is about the numbers these carriers issue. A number that
+has none of their shapes was filed under the wrong carrier, and the providers are asked about it as
+usual.

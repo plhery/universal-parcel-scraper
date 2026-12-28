@@ -104,6 +104,18 @@ describe('universal discovery chain', () => {
     expect(universalPlan({ carriers: ['gzyl'], trackingNumber: issued }).sources).toEqual(['17TRACK']);
     expect(universalPlan({ carriers: ['gzyl'], trackingNumber: issued, enablePostalNinja: true }).sources).not.toContain('Ship24');
     expect(universalPlan({ carriers: ['usps', 'gzyl'], trackingNumber: issued }).sources).toContain('Ship24');
+    expect(universalPlan({ carriers: ['mondial-relay'], trackingNumber: '12345678' }).sources).toEqual(['Ship24']);
+    expect(universalPlan({ carriers: ['mondial-relay'], trackingNumber: number }).sources).toContain('17TRACK');
+    // Royal Mail's own numbers, which 17TRACK refuses guests, and another post's filed under it.
+    expect(universalPlan({ carriers: ['royal-mail'], trackingNumber: 'RN000000005GB' }).sources).not.toContain('17TRACK');
+    expect(universalPlan({ carriers: ['royal-mail'], trackingNumber: 'RN000000005GB', enablePostalNinja: true }).sources).toEqual(['Postal Ninja', 'UPU']);
+    expect(universalPlan({ carriers: ['royal-mail'], trackingNumber: 'RN000000005CN' }).sources).toEqual(['17TRACK', 'UPU']);
+    const own = { anjun: 'AJ260101000000000', 'j-and-t-cn': 'JT0000000000000', 'j-and-t-mx': 'JMX000000000000', jcex: 'JCZ0000000000DH', mtscn: 'AMTS000000000FS',
+      shouwu: 'SWECN999999999980YQ', skypostal: 'SP00000000000BR', 'spx-br': 'BR000000000000X', 'xinghe-freight': 'GZXH9999999980YQ' };
+    for (const [carrier, trackingNumber] of Object.entries(own)) {
+      expect(universalPlan({ carriers: [carrier], trackingNumber }).sources, carrier).toEqual(['17TRACK']);
+      expect(universalPlan({ carriers: [carrier], trackingNumber: 'RN000000005CN' }).sources, carrier).toContain('Ship24');
+    }
   });
 
   it('asks the providers about a number filed under a carrier none has answered for that this carrier does not issue', () => {

@@ -164,10 +164,10 @@ const CARRIERS: ReadonlySet<string> = new Set(CARRIER_IDS.filter((carrier) => ca
 
 /**
  * Providers that returned no history for any of a carrier's parcels, though asked about
- * many, and that are no longer asked about them; `all` when no provider answered. A copy of
- * the rows a carrier writes ahead, which the history sets aside, is no history either. The
- * evidence is in COVERAGE.md. A consumer's own counts (`observed`) do the same for the
- * carriers it follows.
+ * many, or that refuse guests its numbers, and that are no longer asked about them; `all`
+ * when no provider answered. A copy of the rows a carrier writes ahead, which the history
+ * sets aside, is no history either. The evidence is in COVERAGE.md. A consumer's own counts
+ * (`observed`) do the same for the carriers it follows.
  */
 const UNANSWERED: Readonly<Record<string, 'all' | readonly Source[]>> = {
   'flash-courier': 'all',
@@ -175,7 +175,18 @@ const UNANSWERED: Readonly<Record<string, 'all' | readonly Source[]>> = {
   'j-and-t-de': 'all',
   'onlog-express': 'all',
   'xyl-ships': 'all',
+  anjun: ['Ship24'],
   gzyl: ['Ship24'],
+  'j-and-t-cn': ['Ship24'],
+  'j-and-t-mx': ['Ship24'],
+  jcex: ['Ship24'],
+  'mondial-relay': ['17TRACK'],
+  mtscn: ['Ship24'],
+  'royal-mail': ['17TRACK'],
+  shouwu: ['Ship24'],
+  skypostal: ['Ship24'],
+  'spx-br': ['Ship24'],
+  'xinghe-freight': ['Ship24'],
 };
 
 /**
