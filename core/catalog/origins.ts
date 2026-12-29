@@ -31,8 +31,9 @@ const PARTNER_NUMBER_SHAPES: ReadonlyMap<string, RegExp> = new Map([
   ['cacesa', /^CN(?:ESP|PRT)\d{20}$/],
   // The barcodes of the network's members, which EURODIS's page follows from one member to the other.
   ['eurodis', /^(?:158|563)\d{21}$/],
-  // Post Haste's labels on imports, which Freightways Global's page reads from the day they are allocated abroad.
-  ['freightways-global', /^PHC\d{9}$/],
+  // Post Haste's labels on imports, which Freightways Global's page reads from the day they are allocated abroad, and the
+  // barcodes of the parcels under them and under New Zealand Couriers' labels: the label and two digits.
+  ['freightways-global', /^(?:PHC\d{9}|(?:NZC|PHC)\d{11})$/],
   // Aramex New Zealand's labels on the parcels SXW Express brings from China, which Aramex reads only from their customs clearance on.
   ['sxw-express', /^MX\d{10}$/],
   // DPD's and SEUR's numbers on the Colissimo parcels La Poste hands over to them abroad, which hold La Poste's own number.

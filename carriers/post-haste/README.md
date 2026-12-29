@@ -73,7 +73,9 @@ too (`post-haste-2`), beside [Freightways Global](../freightways-global/README.m
 whose page reads such import labels before they reach New Zealand, and
 Purolator and TNT Australia, whose three letters and nine digits it shares. Most such numbers
 are import labels, so none is preferred, and Freightways Global, which holds the journey from
-abroad, takes a parcel both know. A lookup from another country asks neither.
+abroad, takes a parcel both know. A lookup from another country asks neither. The barcode of a parcel adds two
+digits to the label, which the adapter leaves out; no other carrier shares that layout, so `post-haste-parcel` suggests
+both from any country.
 
 ## Links
 

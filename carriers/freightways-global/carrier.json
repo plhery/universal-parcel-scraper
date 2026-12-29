@@ -28,7 +28,7 @@
     ],
     "recognition": {
       "rank": 668,
-      "pattern": "^(?:\\d{0,12}PHC\\d{9}|GSS\\d{14})$"
+      "pattern": "^(?:\\d{0,12}PHC\\d{9}|(?:NZC|PHC)\\d{9}(?:0[1-9]|[1-9]\\d)|GSS\\d{14})$"
     }
   },
   "capabilities": [
@@ -117,6 +117,11 @@
       "pattern": "^\\d{1,12}PHC\\d{9}$",
       "confidence": "low",
       "servedCountriesOnly": true
+    },
+    {
+      "id": "freightways-global-parcel",
+      "pattern": "^(?:NZC|PHC)\\d{9}(?:0[1-9]|[1-9]\\d)$",
+      "confidence": "low"
     },
     {
       "id": "freightways-global-2",

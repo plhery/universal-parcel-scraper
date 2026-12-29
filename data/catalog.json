@@ -56343,7 +56343,7 @@
       "mode": "automatic",
       "adapter": "freightways-global",
       "recognitionRank": 668,
-      "recognitionPattern": "^(?:\\d{0,12}PHC\\d{9}|GSS\\d{14})$"
+      "recognitionPattern": "^(?:\\d{0,12}PHC\\d{9}|(?:NZC|PHC)\\d{9}(?:0[1-9]|[1-9]\\d)|GSS\\d{14})$"
     },
     "canaryUrl": "https://freightwaysglobal.co.nz/",
     "trackingUrlTemplate": "https://track.fgmailconnect.co.nz/?id={trackingNumber}",
@@ -56376,6 +56376,10 @@
         "pattern": "^\\d{1,12}PHC\\d{9}$",
         "confidence": "low",
         "servedCountriesOnly": true
+      },
+      {
+        "pattern": "^(?:NZC|PHC)\\d{9}(?:0[1-9]|[1-9]\\d)$",
+        "confidence": "low"
       },
       {
         "pattern": "^GSS\\d{14}$",
@@ -103436,7 +103440,7 @@
         }
       ],
       "recognitionRank": 589,
-      "recognitionPattern": "^NZC\\d{9}$"
+      "recognitionPattern": "^NZC\\d{9}(?:0[1-9]|[1-9]\\d)?$"
     },
     "canaryUrl": "https://nzcouriers.co.nz/tools/track-a-parcel/",
     "trackingUrlTemplate": "https://nzcouriers.co.nz/track?query={trackingNumber}",
@@ -103491,6 +103495,10 @@
     "detectionRules": [
       {
         "pattern": "^NZC\\d{9}$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^NZC\\d{9}(?:0[1-9]|[1-9]\\d)$",
         "confidence": "low"
       }
     ]
@@ -111899,7 +111907,7 @@
         }
       ],
       "recognitionRank": 692,
-      "recognitionPattern": "^(?:[A-Z]{3}[A-IK-TV-Y]\\d{7}|PHC\\d{9})$"
+      "recognitionPattern": "^(?:[A-Z]{3}[A-IK-TV-Y]\\d{7}|PHC\\d{9}(?:0[1-9]|[1-9]\\d)?)$"
     },
     "canaryUrl": "https://posthaste.co.nz/tools/track/",
     "trackingUrlTemplate": "https://posthaste.co.nz/track?query={trackingNumber}",
@@ -111962,6 +111970,10 @@
         "pattern": "^PHC\\d{9}$",
         "confidence": "low",
         "servedCountriesOnly": true
+      },
+      {
+        "pattern": "^PHC\\d{9}(?:0[1-9]|[1-9]\\d)$",
+        "confidence": "low"
       }
     ]
   },

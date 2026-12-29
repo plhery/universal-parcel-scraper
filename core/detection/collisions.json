@@ -14532,6 +14532,22 @@
     "reason": "New Zealand Couriers' labels, which DAI Post prints on its parcels to New Zealand and follows from abroad. DAI Post's rule lists it first; recognition asks both, and New Zealand Couriers knows only the labels its own network picked up."
   },
   {
+    "shape": "NZC and eleven digits",
+    "carriers": [
+      "freightways-global",
+      "nz-couriers"
+    ],
+    "reason": "The barcode of a parcel under a New Zealand Couriers label: the label and two digits that count the parcel. Freightways Global's page holds an import's way from abroad, New Zealand Couriers' lookup the part of its own network; recognition asks both and takes the page when both know the label."
+  },
+  {
+    "shape": "PHC and eleven digits",
+    "carriers": [
+      "freightways-global",
+      "post-haste"
+    ],
+    "reason": "The barcode of a parcel under a Post Haste import label: the label and two digits that count the parcel. Freightways Global's page holds the journey from abroad, Post Haste's lookup the part in New Zealand; recognition asks both and takes the page when both know the label."
+  },
+  {
     "shape": "LP, nine digits with their S10 check digit and PP",
     "carriers": [
       "chronopost",

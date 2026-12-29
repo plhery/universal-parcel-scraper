@@ -230,6 +230,22 @@
         ]
       },
       "note": "The Internet Archive holds the tracker's link with this number. Post Haste's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PHC99999999801",
+      "role": "full_barcode",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-29",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "freightways-global",
+          "post-haste"
+        ]
+      },
+      "note": "Made-up number in the layout of a parcel's barcode under a Post Haste import label, as Freightways Global's page lists it: the label and two digits that count the parcel."
     }
   ]
 }

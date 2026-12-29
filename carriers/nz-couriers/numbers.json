@@ -225,6 +225,22 @@
         ]
       },
       "note": "Made-up number in the layout of a parcel New Zealand Couriers' lookup followed from its own pickup to delivery: NZC and nine digits."
+    },
+    {
+      "number": "NZC99999999801",
+      "role": "full_barcode",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-29",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "freightways-global",
+          "nz-couriers"
+        ]
+      },
+      "note": "Made-up number in the layout of the barcode on a parcel New Zealand Couriers' lookup followed to its delivery: the label, NZC and nine digits, and two digits that count the parcel."
     }
   ]
 }

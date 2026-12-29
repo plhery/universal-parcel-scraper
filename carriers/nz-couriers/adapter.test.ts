@@ -249,6 +249,19 @@ describe('New Zealand Couriers HTTP adapter', () => {
     await expect(carrier(vi.fn<typeof fetch>().mockImplementation(async () => empty())).recognize!(number)).resolves.toEqual({ known: false });
   });
 
+  it('asks for the label of a parcel’s barcode, which adds two digits to it, and says which label it read', async () => {
+    const label = 'NZC999999998', fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(changed('delivered', (body, scans) => {
+      body.shortConsignmentId = label;
+      for (const scan of scans) scan.carrierName = 'NZCouriers';
+    })));
+    await expect(carrier(fetcher).track({ number: `${label}01` })).resolves.toMatchObject({ current_stage: 'delivered', canonical_tracking_number: label });
+    await expect(carrier(fetcher).track({ number: label })).resolves.not.toHaveProperty('canonical_tracking_number');
+    await expect(carrier(fetcher).recognize!(`${label}01`)).resolves.toMatchObject({ known: true });
+    expect(new Set(fetcher.mock.calls.map(([url]) => String(url)))).toEqual(new Set([`${NZ_COURIERS_API}?query=${label}`]));
+    expect(recognitionAskedCarriers(`${label}01`)).toEqual(['freightways-global', 'nz-couriers']);
+    await expect(carrier(fetcher).track({ number: `${label}00` })).rejects.toMatchObject({ kind: 'invalid_input' });
+  });
+
   it('rejects numbers the tracker does not read and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     for (const number of ['00000000', '000000000', 'ZZ 0000000', 'ZZ12345', 'ZZZZ123', 'ZZZZ000000', 'ZZZZZZZ012345', 'ZZ0123456789', 'ZZZ1234567890', 'ZZ1234567890123',

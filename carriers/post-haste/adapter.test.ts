@@ -256,6 +256,12 @@ describe('Post Haste numbers', () => {
     }
   });
 
+  it('is suggested and asked beside Freightways Global about the barcode of a PHC label’s parcel, which adds two digits', () => {
+    expect(detectCarrierMatch('PHC99999999801')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['freightways-global', 'post-haste'], preferred: [] });
+    expect(recognitionAskedCarriers('PHC99999999801')).toEqual(expect.arrayContaining(['post-haste', 'freightways-global']));
+    expect(postHasteQuery('PHC99999999801')).toMatchObject({ kind: 'consignment', number: 'PHC999999998' });
+  });
+
   it('asks Post Haste about PHC and nine digits, first in New Zealand and with no country', () => {
     expect(recognitionAskedCarriers('PHC999999998')[0]).toBe('post-haste');
     expect(recognitionAskedCarriers('PHC999999998', { countryHint: 'NZ' })[0]).toBe('post-haste');

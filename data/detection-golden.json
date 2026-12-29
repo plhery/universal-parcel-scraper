@@ -134334,6 +134334,19 @@
     ]
   },
   {
+    "input": "NZC97468251101",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "freightways-global",
+      "nz-couriers"
+    ],
+    "asked": [
+      "freightways-global",
+      "nz-couriers"
+    ]
+  },
+  {
     "input": "NZC999999980",
     "carrier": "unknown",
     "confidence": "low",
@@ -134362,6 +134375,19 @@
     ],
     "asked": [
       "dai-post",
+      "nz-couriers"
+    ]
+  },
+  {
+    "input": "NZC99999999801",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "freightways-global",
+      "nz-couriers"
+    ],
+    "asked": [
+      "freightways-global",
       "nz-couriers"
     ]
   },
@@ -136518,6 +136544,19 @@
       "freightways-global",
       "tnt-au",
       "purolator"
+    ]
+  },
+  {
+    "input": "PHC99999999801",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "freightways-global",
+      "post-haste"
+    ],
+    "asked": [
+      "post-haste",
+      "freightways-global"
     ]
   },
   {

@@ -24,7 +24,7 @@
     ],
     "recognition": {
       "rank": 692,
-      "pattern": "^(?:[A-Z]{3}[A-IK-TV-Y]\\d{7}|PHC\\d{9})$"
+      "pattern": "^(?:[A-Z]{3}[A-IK-TV-Y]\\d{7}|PHC\\d{9}(?:0[1-9]|[1-9]\\d)?)$"
     },
     "requirements": [
       {
@@ -145,6 +145,11 @@
       "pattern": "^PHC\\d{9}$",
       "confidence": "low",
       "servedCountriesOnly": true
+    },
+    {
+      "id": "post-haste-parcel",
+      "pattern": "^PHC\\d{9}(?:0[1-9]|[1-9]\\d)$",
+      "confidence": "low"
     }
   ]
 }

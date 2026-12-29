@@ -1,6 +1,6 @@
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
-import { isFreightwaysGlobalReference } from '../../core/detection/freightwaysGlobal.js';
+import { freightwaysLabelOf, isFreightwaysGlobalReference } from '../../core/detection/freightwaysGlobal.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -27,8 +27,8 @@ export function normalizeFreightwaysGlobalNumber(raw: string): string {
   return number;
 }
 export function freightwaysGlobalUrl(number: string): string {
-  // The account is already in the caller's reference; restore only its separator.
-  const value = normalizeFreightwaysGlobalNumber(number).replace(/^(\d+)((?:NZC|PHC)\d{9})$/, '$1-$2');
+  // The page finds a label, not the barcode of its parcel. The account is already in the caller's reference; restore only its separator.
+  const value = freightwaysLabelOf(normalizeFreightwaysGlobalNumber(number)).replace(/^(\d+)((?:NZC|PHC)\d{9})$/, '$1-$2');
   return `https://track.fgmailconnect.co.nz/?${new URLSearchParams({ id: value })}`;
 }
 /** A scan's wording up to a link, the part before a phone number and who received or signed, which stages it, and the people and the spot it names. */
@@ -47,7 +47,7 @@ function place(value: string): string {
   return /[<>@]|https?:|\d{7,}|\bphone\b/i.test(text) ? '' : text;
 }
 export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult {
-  const number = normalizeFreightwaysGlobalNumber(raw), $ = load(html);
+  const asked = normalizeFreightwaysGlobalNumber(raw), number = freightwaysLabelOf(asked), $ = load(html);
   // A scan's delivery photos sit in its activity cell as thumbnails; they are not kept.
   $('script,style,template,.event-attachments').remove();
   const headings = $('h3').filter((_, el) => /^Tracking:/.test($(el).text().trim()));
@@ -129,7 +129,7 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}), ...(stage === 'delivered' && spot ? { delivery_note: spot } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     service_name: service, weight_kg: Number(weight[1]), destination_country: 'NZ',
-    ...(number !== labels[0] ? { canonical_tracking_number: labels[0] } : {}),
-    ...(delivers ? { delivery_carrier: 'post-haste', ...(number !== labels[0] ? { delivery_tracking_number: labels[0] } : {}) } : {}),
+    ...(asked !== labels[0] ? { canonical_tracking_number: labels[0] } : {}),
+    ...(delivers ? { delivery_carrier: 'post-haste', ...(asked !== labels[0] ? { delivery_tracking_number: labels[0] } : {}) } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

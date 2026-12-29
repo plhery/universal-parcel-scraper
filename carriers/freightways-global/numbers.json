@@ -267,6 +267,22 @@
         ]
       },
       "note": "Made-up number in the layout of a label a New Zealand reader typed with the sender's account number before PHC and nine digits, which this tracker answered with the import's label; no public page shows one."
+    },
+    {
+      "number": "NZC97468251101",
+      "role": "full_barcode",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-29",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "freightways-global",
+          "nz-couriers"
+        ]
+      },
+      "note": "Made-up number in the layout of a parcel's barcode as this tracker's page lists it, the label and two digits that count the parcel, which a reader typed."
     }
   ]
 }

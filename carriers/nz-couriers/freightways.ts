@@ -9,6 +9,7 @@ import { DateTime } from 'luxon';
 import { accepted, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { readFreightwaysTrackingUrl } from '../../core/catalog/urls.js';
+import { freightwaysLabelOf } from '../../core/detection/freightwaysGlobal.js';
 import { isValidSscc, normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
@@ -90,11 +91,12 @@ const withoutZeros = (value: string) => value.replace(/^0+/, '');
  * the receiver site asks it. A ticket, label or SSCC goes as the tracking page
  * sends it: without the number's leading zeros, except in a 20-digit barcode.
  * A customer printed label's consignment number goes whole, after the ticket
- * its layout may also fit, which the lookup then does not hold. Anything else
- * is not a number the network's tracker reads.
+ * its layout may also fit, which the lookup then does not hold, and without the
+ * two digits a parcel's barcode counts the parcel with. Anything else is not a
+ * number the network's tracker reads.
  */
 export function freightwaysQueries(network: FreightwaysNetwork, raw: string, account?: string): FreightwaysQuery[] {
-  const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  const number = raw.length <= 64 ? freightwaysLabelOf(normalizeTrackingNumber(raw)) : '';
   const ticket = network.ticket.exec(number);
   const query = ticket ? withoutZeros(ticket[2]!) : network.label.test(number) ? withoutZeros(number) : isValidSscc(number) ? number : '';
   const queries: FreightwaysQuery[] = [];
@@ -356,6 +358,7 @@ export class FreightwaysTracker {
     const { provider } = network;
     const account = trackingUrl ? accountOf(network, raw, trackingUrl) : undefined;
     const queries = freightwaysQueries(network, raw, account);
+    const barcode = normalizeTrackingNumber(raw), label = freightwaysLabelOf(barcode);
     /** One lookup's consignment, or null when the lookup does not hold the number. */
     const lookup = async (asked: FreightwaysQuery, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult | null> => {
       const { response, bytes } = await fetchBounded(freightwaysLookupUrl(network, asked), { signal, headers: {
@@ -380,7 +383,7 @@ export class FreightwaysTracker {
       const deadline = Date.now() + remainingMs;
       for (const asked of queries) {
         const result = await lookup(asked, signal, deadline - Date.now());
-        if (result) return result;
+        if (result) return label === barcode ? result : { ...result, canonical_tracking_number: label };
       }
       throw new NotFoundError(provider);
     };

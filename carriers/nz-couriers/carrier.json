@@ -24,7 +24,7 @@
     ],
     "recognition": {
       "rank": 589,
-      "pattern": "^NZC\\d{9}$"
+      "pattern": "^NZC\\d{9}(?:0[1-9]|[1-9]\\d)?$"
     },
     "requirements": [
       {
@@ -136,6 +136,11 @@
     {
       "id": "nz-couriers-1",
       "pattern": "^NZC\\d{9}$",
+      "confidence": "low"
+    },
+    {
+      "id": "nz-couriers-parcel",
+      "pattern": "^NZC\\d{9}(?:0[1-9]|[1-9]\\d)$",
       "confidence": "low"
     }
   ]

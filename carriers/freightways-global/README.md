@@ -16,6 +16,11 @@ fourteen digits, is asked about in New Zealand too. GoSweetSpot runs the page an
 shippers' jobs the same way, such as domestic NZ Couriers tickets, so a job shown without an import
 label is not this carrier's. Recognition reads a search that finds no shipment as unknown.
 
+The barcode on a parcel is its label and two digits that count the parcel. The page finds only the label, so the
+adapter asks for that and names it as the canonical number. No other carrier shares the longer layout, so
+`freightways-global-parcel` suggests this page for both labels' barcodes and recognition asks it, beside New Zealand
+Couriers or Post Haste; when both know the label, this page's longer history is taken.
+
 All history rows are read, including the hidden parcel-detail rows used for identity checks.
 Delivery photos are dropped from the scan they sit in. Customs-data notices are administrative. A scan's wording and place are kept as the page shows them,
 up to a link; a scan is staged without the recipient, signatory or phone number its wording names, and the

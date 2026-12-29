@@ -81,7 +81,9 @@ track-a-parcel page gives the samples, and archived lookups on the tracker give 
 Post Haste, another Freightways brand, prints tickets in the same layout, and eight or nine
 digits are shared by many carriers, so no rule claims them. `nz-couriers-1` suggests the carrier
 for `NZC` and nine digits, a label [DAI Post](../dai-post/README.md) prints on its imports too and
-is listed first for. No rule claims other consignment numbers: New Zealand Couriers'
+is listed first for. The barcode on a parcel adds two digits that count the parcel; the lookup finds only the
+label, so the adapter asks for that, and `nz-couriers-parcel` suggests the carrier for the barcode, beside
+[Freightways Global](../freightways-global/README.md), whose page holds an import's way from abroad. No rule claims other consignment numbers: New Zealand Couriers'
 [integration guide](https://help.nzcouriers.co.nz/how-to-integrate-tracking-onto-your-website)
 calls it the customer's own identifier, and other carriers' consignments share its letters and
 digits.

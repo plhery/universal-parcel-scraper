@@ -109,6 +109,20 @@ describe('Freightways Global inbound history', () => {
     expect(() => parseFreightwaysGlobal(html.replace('PHC99900010701', 'PHC99900010801'), LABEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseFreightwaysGlobal(html.replace('<br>0004321-PHC999000107', '<br>0004321-NZC999000107'), LABEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
+  it('reads the barcode of a label\'s parcel, the label and two digits, as the label, and asks the page for the label', async () => {
+    const BARCODE = NUMBER + '01', whole = parseFreightwaysGlobal(fixture(), NUMBER);
+    expect(parseFreightwaysGlobal(fixture(), BARCODE)).toEqual({ ...whole, canonical_tracking_number: NUMBER });
+    expect(freightwaysGlobalUrl(BARCODE)).toBe(freightwaysGlobalUrl(NUMBER));
+    expect(detectCarrierMatch(BARCODE)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['freightways-global', 'nz-couriers'], preferred: [] });
+    for (const countryHint of [undefined, 'NZ', 'CN']) expect(recognitionAskedCarriers(BARCODE, { countryHint })).toEqual(['freightways-global', 'nz-couriers']);
+    // The page holds the way from abroad, New Zealand Couriers' lookup its own part.
+    const known = recognitionCandidates(BARCODE).map((candidate) => ({ ...candidate, status: 'known' as const, lastActivityAt: '2026-07-04T00:00:00Z' }));
+    expect(settleRecognition(known, new Date('2026-07-05T00:00:00Z'))).toEqual({ carrier: 'freightways-global', choices: [] });
+    for (const near of [NUMBER + '00', NUMBER + '1', NUMBER + '011']) expect(detectCarrierMatch(near).candidates, near).not.toContain('freightways-global');
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(fixture(), { status: 200, headers: { 'Content-Type': 'text/html' } }));
+    await expect(adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null, fetcher }).recognize!(BARCODE, {})).resolves.toMatchObject({ known: true });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it('reads a delivery whose scan shows photos without the thumbnails', () => {
     const photo = '<div class="event-attachments"><div class="thumbnail"><a href="https://example.invalid/photo"><span class="thumbnail-view-icon">+</span></a></div></div>';
     expect(parseFreightwaysGlobal(fixture().replace('<td>Delivered</td>', `<td> Delivered ${photo}</td>`), NUMBER)).toMatchObject({ status: 'delivered', last_status_text: 'Delivered' });
