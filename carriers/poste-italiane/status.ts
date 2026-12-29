@@ -167,12 +167,19 @@ export function posteItalianeUncollected(wording: string, waited: boolean): Clas
     : undefined;
 }
 
-// The page's label over a movement, which 17TRACK writes before the movement's own sentence.
-const LABEL = /^(?:presa in carico|in transito|in consegna|consegnata|(?:in restituzione|resa) al mittente), (?=\S)/u;
+// The page's label over a movement, which 17TRACK writes before the movement's own sentence. The return's label stays:
+// it starts the way back, whatever the sentence after it says.
+const LABEL = /^(presa in carico|in transito|in consegna|consegnata), (?=\S)/u;
 
-/** The stage of a movement as 17TRACK copies it, under its milestone: "In transito, la spedizione è in transito". */
+/**
+ * The stage of a movement as 17TRACK copies it, under its milestone: "In transito, la spedizione è in transito". Registered
+ * mail gives only the end of a sentence, which the milestone begins ("In consegna, in data"), as in Poste's own answer.
+ */
 export function posteItalianeRelayedStage(wording: string): Stage | undefined {
-  return classifyPosteItalianeStatus(normalizePosteItalianeWording(wording).replace(LABEL, ''))?.stage;
+  const value = normalizePosteItalianeWording(wording);
+  const label = LABEL.exec(value)?.[1];
+  const said = label ? value.slice(label.length + 2) : value;
+  return classifyPosteItalianeStatus(label && FRAGMENT.test(said) ? `${label} ${said.replace(/\s*\bin data$/u, '')}` : said)?.stage;
 }
 
 const KEEPERS = new Map([

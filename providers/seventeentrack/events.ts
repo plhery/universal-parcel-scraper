@@ -79,10 +79,6 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   // of Shouwu's own answer.
   const shouwu = operator.reporting_carrier_key === SHOUWU && parsed.stage === 'in_transit' ? shouwuStage(parsed.description ?? '') : null;
   if (shouwu?.source === 'carrier_map' && shouwu.stage === 'accepted') Object.assign(parsed, { stage: 'accepted', stage_source: 'carrier_map' });
-  // 17TRACK keeps a round's code on Poste Italiane's movements after it, a parcel in transit again or held for the
-  // sender's instructions: Poste's own map reads its sentences.
-  const poste = operator.reporting_carrier_key === POSTE_ITALIANE ? posteItalianeRelayedStage(parsed.description ?? '') : undefined;
-  if (poste && poste !== parsed.stage) Object.assign(parsed, { stage: poste, stage_source: 'carrier_map' });
   // Its wording, not the code of the delivery round or of the delivery, stages a leg between offices.
   if (roundCodeOnLineHaul(code, parsed.description) || deliveryCodeOnLeg(code, parsed.description) || endCodeOnJourney(code, parsed.description)) {
     Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
@@ -114,6 +110,12 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   if (movingCodeAtPickupPoint(code, parsed.description) || deliveryCodeAtPickupPoint(code, parsed.description)) {
     Object.assign(parsed, { stage: 'ready_for_pickup', stage_source: 'wording:language' });
   }
+  // 17TRACK keeps a round's code on Poste Italiane's movements after it, a parcel in transit again or held for the
+  // sender's instructions: Poste's own map reads its sentences, after every rule above. The return's codes stay, since
+  // Poste words the way back, and the sender's delivery, as the way out.
+  const poste = operator.reporting_carrier_key === POSTE_ITALIANE && !code.startsWith('Exception_Return')
+    ? posteItalianeRelayedStage(parsed.description ?? '') : undefined;
+  if (poste && poste !== parsed.stage) Object.assign(parsed, { stage: poste, stage_source: 'carrier_map' });
   // Swiss Post's "Registered" under generic transit is the sender's data before Swiss Post has the item, as its own
   // REGISTERED status reads. Refine only that operator's precise label; keep its original code.
   if (code === 'InTransit_Other' && operator.reporting_carrier === 'Swiss Post' && text(raw.description).toLowerCase() === 'registered') {

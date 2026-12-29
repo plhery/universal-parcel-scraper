@@ -305,6 +305,9 @@ describe('Poste Italiane response parsing', () => {
     expect(posteItalianeRelayedStage('In consegna, consegna non andata a buon fine per destinatario assente.')).toBe('failed_attempt');
     expect(posteItalianeRelayedStage('In transito')).toBe('in_transit');
     expect(posteItalianeRelayedStage('Resa al mittente')).toBe('exception');
+    expect(posteItalianeRelayedStage('In restituzione al mittente, la spedizione è in transito')).toBe('exception');
+    expect(posteItalianeRelayedStage('In consegna, in data')).toBe('out_for_delivery');
+    expect(posteItalianeRelayedStage('Consegnata, con successo in data')).toBe('delivered');
     expect(posteItalianeRelayedStage('Presa in carico')).toBeUndefined();
     expect(posteItalianeRelayedStage('In consegna, cambio disposizioni di consegna')).toBeUndefined();
   });

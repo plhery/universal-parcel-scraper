@@ -681,6 +681,20 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(109999, 'Example Express', movements.slice(1, 2)), number)).toMatchObject({ events: [{ stage: 'out_for_delivery' }] });
   });
 
+  it("keeps the return's codes on Poste Italiane's movements, and begins registered mail's fragments with the milestone", () => {
+    const stages = (...rows: Array<[string, string]>) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key: 9071, name: 'Poste Italiane' }, events:
+        rows.map(([sub_status, description], index) => ({ time_iso: `2026-12-0${9 - index}T09:00:00+01:00`, sub_status, description, location: 'ESEMPIO (RM)', stage: null })) }] } } }] }, number)
+      .events!.map(({ stage }) => stage);
+    // Poste words the way back, and the sender's delivery, as the way out: only the code tells them apart.
+    expect(stages(['Exception_Returned', 'Consegnata, la spedizione è stata consegnata'], ['Exception_Returning', 'In transito, la spedizione è in transito'],
+      ['Exception_Returning', 'Resa al mittente'], ['InTransit_Other', 'In transito, la spedizione è in transito'])).toEqual(['returned', 'exception', 'exception', 'in_transit']);
+    expect(stages(['Delivered_Other', 'Consegnata, in data'], ['OutForDelivery_Other', 'In consegna, in data'], ['InTransit_Other', 'In consegna, in data'], ['InTransit_Other', 'In transito, in data']))
+      .toEqual(['delivered', 'out_for_delivery', 'out_for_delivery', 'in_transit']);
+    // On its way to the point, which the shared rules read as waiting there.
+    expect(stages(['InTransit_Other', 'In transito, a breve disponibile per il ritiro'])).toEqual(['in_transit']);
+  });
+
   it("reads DobroPost's record of a parcel its customer announced as registered, with or without a code", () => {
     const announced = 'Виртуальная посылка';
     const result = parse17TrackResponse(postalHistory([postalScan('', announced)]), number);
