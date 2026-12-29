@@ -46,5 +46,9 @@ export const asksForDuties = (wording: string): boolean => /^payment (?:requeste
 
 /** What the map says about one scan: Evri's labels carry no code, and the courier's comment can follow in brackets. */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => (evriStatus(wording) ?? evriStatus(wording.replace(/ \(.*\)$/, '')))?.stage, gaps: [],
+  stage: (_code, wording) => (evriStatus(wording) ?? evriStatus(wording.replace(/ \(.*\)$/, '')))?.stage,
+  gaps: [{
+    wording: 'attempted processing',
+    note: 'Written in the same second as the request for the duty, before it was paid: an attempt and no movement, so the parcel keeps the stage of the scan before it.',
+  }],
 };

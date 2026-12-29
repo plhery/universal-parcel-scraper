@@ -33,6 +33,9 @@ through that service.
 - The courier's scan carries the planned delivery window, which the page shows under it. While
   that scan is the newest, the window gives `expected_delivery_from` and `expected_delivery` on
   its day in Polish time.
+- A change of the delivery day (`UD`) moves nothing, so it has no stage. The day it names gives
+  `expected_delivery` until a later round, delivery or change; a change that names no day
+  gives none.
 - Locations are the FedEx branches and hubs that scanned the parcel. The weight is the
   shipment's total.
 - The name on a delivery scan's `signature` becomes `signed_by`. The proof of delivery, which
@@ -41,7 +44,7 @@ through that service.
 
 ## Limitations
 
-- No delivery estimate before the courier's scan, and no service, sender or recipient.
+- No delivery estimate before the courier's scan or a changed day, and no service, sender or recipient.
 - The service drops old histories, so a number delivered long ago answers as unknown.
 
 ## Numbers

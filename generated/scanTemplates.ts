@@ -1867,6 +1867,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived export airport.": ["arrived_origin_airport","en"],
       "customs declaration completed": ["customs_cleared","en"],
       "item inbound in sorting center.": ["arrived_sorting_center","en"],
+      "item is ready for departure.": ["awaiting_flight","en"],
       "item outbound in sorting center.": ["departed_sorting_center","en"],
       "item received by logistics centre": ["received_by_carrier","en"],
       "item was sent out from logistics centre": ["departed_facility","en"],
@@ -3790,6 +3791,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "przesyłka doręczona do odbiorcy.": ["delivered_to_recipient","pl"],
       "przesyłka wydana do doręczenia kurierowi fedex.": ["out_for_delivery","pl"],
+      "zmiana terminu doręczenia. doręczenie planowane w dniu:": ["delivery_date_updated","pl"],
+    },
+    patterns: {
+      "zmiana terminu doręczenia\\. doręczenie planowane w dniu: .+": ["delivery_date_updated","pl"],
     },
   },
   "feima": {
@@ -17755,6 +17760,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "zeitpunkt der aufgabe ihrer sendung": ["received_by_carrier","de"],
   "zending aangemaakt": ["shipment_info_received","nl"],
   "zending nog niet ontvangen of verwerkt": ["awaiting_delivery_company","nl"],
+  "zmiana terminu doręczenia. doręczenie planowane w dniu:": ["delivery_date_updated","pl"],
   "zoll wurde verlassen": ["customs_cleared","de"],
   "zollabfertigungsstatus aktualisiert. hinweis - der zollabfertigungsprozess kann beginnen, während sich die sendung auf dem weg zum zielort befindet": ["customs_status_updated","de"],
   "zollprozess ist abgeschlossen. in folge wird die sendung zugestellt": ["customs_cleared","de"],

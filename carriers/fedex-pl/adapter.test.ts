@@ -103,6 +103,35 @@ describe('FedEx Poland HTTP adapter', () => {
     }
   });
 
+  it('gives the day a changed delivery names, until a later round or change', () => {
+    const change = (day: string, eventDate = '2026-07-08T09:10:00+0200') => (shipment: Shipment) => {
+      shipment.events.unshift({ ...shipment.events[0], eventDate, eventCode: 'UD', argsExtra: null,
+        eventName: `Zmiana terminu doręczenia. Doręczenie planowane w dniu: ${day}` });
+    };
+    const planned = parseFedexPl(changed('in-transit', change('10-07-2026')), IN_TRANSIT);
+    expect(planned).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-07-10',
+      last_status_text: 'Zmiana terminu doręczenia. Doręczenie planowane w dniu: 10-07-2026' });
+    expect(planned.events![0]).toMatchObject({ provider_code: 'UD' });
+    expect(planned.events![0]).not.toHaveProperty('stage');
+    expect(planned).not.toHaveProperty('expected_delivery_from');
+    // A day before the scan, one that does not exist and none at all give no estimate.
+    for (const day of ['07-07-2026', '31-06-2026', '']) {
+      expect(parseFedexPl(changed('in-transit', change(day)), IN_TRANSIT).expected_delivery, day).toBeNull();
+    }
+    // A later change without a day withdraws the first; the courier's window replaces it.
+    expect(parseFedexPl(changed('in-transit', (shipment) => {
+      change('10-07-2026', '2026-07-08T02:00:00+0200')(shipment);
+      change('')(shipment);
+    }), IN_TRANSIT).expected_delivery).toBeNull();
+    const round = (shipment: Shipment) => { change('10-07-2026', '2026-07-08T02:00:00+0200')(shipment); outForDelivery(shipment); };
+    expect(parseFedexPl(changed('in-transit', round), IN_TRANSIT).expected_delivery).toBe('2026-07-08T15:00:00+02:00');
+    // Back at the branch after a round, the day named before it no longer holds.
+    expect(parseFedexPl(changed('in-transit', (shipment) => {
+      round(shipment);
+      shipment.events.unshift({ ...shipment.events[2], eventDate: '2026-07-08T16:05:00+0200', eventCode: 'SM', eventName: 'Przesyłka w oddziale FedEx.' });
+    }), IN_TRANSIT)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
+  });
+
   it('takes the overall status’s word for a delivery the scans do not stage', () => {
     const result = parseFedexPl(changed('delivered', (shipment) => {
       Object.assign(shipment.events[0]!, { eventCode: 'ZZ', eventName: 'Synthetic note' });
@@ -252,9 +281,10 @@ describe('FedEx Poland status vocabulary', () => {
         continue;
       }
       if (entry.unmapped) {
-        expect(statusMap.stage(entry.code ?? null, entry.wording.toLowerCase()), entry.wording).toBeUndefined();
-        expect(fedexPlStage(entry.code ?? '', entry.wording), entry.wording).toBeNull();
-        expect(statusMapAnswer({ carrier: 'fedex-pl', providerCode: entry.code ?? null, description: entry.wording }), entry.wording)
+        const wording = entry.wording.replace('…', '10-07-2026');
+        expect(statusMap.stage(entry.code ?? null, wording.toLowerCase()), entry.wording).toBeUndefined();
+        expect(fedexPlStage(entry.code ?? '', wording), entry.wording).toBeNull();
+        expect(statusMapAnswer({ carrier: 'fedex-pl', providerCode: entry.code ?? null, description: wording }), entry.wording)
           .toMatchObject({ kind: 'intentional_gap' });
         continue;
       }
@@ -263,6 +293,8 @@ describe('FedEx Poland status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'fedex-pl', providerCode: 'AV', description: 'Nieudana próba doręczenia. Przesyłka awizowana.' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'fedex-pl', providerCode: 'UD', description: 'Zmiana terminu doręczenia. Doręczenie planowane w dniu: 10-07-2026' }))
+      .toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'fedex-pl', providerCode: 'ZZ', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     // A code the map does not know is staged by the service's wording, then by the shared rules.
     expect(fedexPlStage('ZZ', 'Zwrot przesyłki do nadawcy.')).toEqual({ stage: 'returned', source: 'carrier_map' });

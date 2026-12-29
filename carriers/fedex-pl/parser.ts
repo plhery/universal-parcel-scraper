@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { fedexPlStage, fedexPlSummaryStage } from './status.js';
+import { changedDeliveryDay, fedexPlStage, fedexPlSummaryStage } from './status.js';
 
 export const PROVIDER = 'FedEx Poland';
 export const FEDEX_PL_ZONE = 'Europe/Warsaw';
@@ -88,6 +88,15 @@ function deliveryWindow(scan: Scan): Pick<CarrierResult, 'expected_delivery' | '
   return { expected_delivery_from: from.toISO({ suppressMilliseconds: true }), expected_delivery: to.toISO({ suppressMilliseconds: true }) };
 }
 
+/** The day the newest change of the delivery day names, until a later round or delivery, or the day, has passed it. */
+function plannedDay(scans: readonly Scan[]): string | null {
+  const at = scans.findIndex(({ event }) => changedDeliveryDay(event.description!) !== undefined);
+  const written = at < 0 ? null : changedDeliveryDay(scans[at]!.event.description!);
+  if (!written || scans.slice(0, at).some(({ event }) => event.stage && event.stage !== 'in_transit')) return null;
+  const day = firstOccurrence(DateTime.fromFormat(written, 'dd-MM-yyyy', { zone: FEDEX_PL_ZONE }));
+  return day.isValid && day.endOf('day').toMillis() >= scans[0]!.timestamp ? day.toISODate() : null;
+}
+
 /**
  * The reply of the tracking service's `/info` for one number with HTTP 200.
  * The service answers an unknown number with an empty HTTP 204, which the
@@ -137,7 +146,7 @@ export function parseFedexPl(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
     last_status_text: newest.event.description!,
     last_update: newest.event.time!,
-    expected_delivery: window?.expected_delivery ?? null,
+    expected_delivery: window?.expected_delivery ?? (stage === 'delivered' || stage === 'returned' ? null : plannedDay(scans)),
     ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),

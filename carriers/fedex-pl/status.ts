@@ -13,6 +13,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['SR.P', 'in_transit'],
   ['WG.S', 'in_transit'],
   ['WE', 'in_transit'],
+  ['SM', 'in_transit'], // Back at the branch after a round the changed delivery day stopped.
   ['WK', 'out_for_delivery'], // Given to a courier for delivery.
   ['AV', 'failed_attempt'], // Not delivered; a notice was left.
   ['DS', 'delivered'],
@@ -39,6 +40,16 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
 /** An instruction to change the delivery date: a request, not a movement. */
 const RESCHEDULED = 'dyspozycja zmiany terminu doręczenia';
 
+/** The delivery day changed: "Doręczenie planowane w dniu: 09-07-2026", or no day after the colon. */
+const DAY_CHANGED = /^zmiana terminu doręczenia\. doręczenie planowane w dniu:(?: ?(\d{2}-\d{2}-\d{4}))?\.?$/;
+const DAY_CHANGED_NOTE = 'The delivery day changed: no movement, so the parcel keeps the stage of the scan before it.';
+
+/** The day a change of the delivery day names, as "09-07-2026"; null when it names none, undefined for another scan. */
+export function changedDeliveryDay(wording: string): string | null | undefined {
+  const match = DAY_CHANGED.exec(normalizeStatusWording(wording));
+  return match ? match[1] ?? null : undefined;
+}
+
 /**
  * The shipment's overall `status`, which the page lists beside the number.
  * Other words are not read.
@@ -63,7 +74,7 @@ export function fedexPlSummaryStage(status: string): Stage | undefined {
 export function fedexPlStage(code: string, wording: string): ClassifiedWording | null {
   const mapped = fedexPlMappedStage(code, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (normalizeStatusWording(wording).replace(/\.$/, '') === RESCHEDULED) return null;
+  if (normalizeStatusWording(wording).replace(/\.$/, '') === RESCHEDULED || changedDeliveryDay(wording) !== undefined) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -73,4 +84,5 @@ export const statusMap: CarrierStatusMap = {
   gaps: [
     { wording: RESCHEDULED, note: 'An instruction to change the delivery date, which the former tracker listed among the scans; it moves nothing.' },
   ],
+  gapNote: (_code, wording) => (DAY_CHANGED.test(wording) ? DAY_CHANGED_NOTE : undefined),
 };

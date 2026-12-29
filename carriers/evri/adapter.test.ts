@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { adapter, EvriTracker, normalizeEvriNumber, parse } from './adapter.js';
 import { evriPartner } from './parser.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
@@ -26,6 +27,11 @@ describe('Evri International parser', () => {
     for (const [index, description] of [[2, 'Payment Reminder'], [3, 'Payment Requested']] as const) {
       expect(waiting.events![index]).toMatchObject({ description, stage: 'customs', recipient_action: 'duties' });
     }
+    // Evri's try to send the parcel on before the duty is paid hides no request.
+    const tried = parse(html.replace('<td>Customs cleared</td>', '<td>Payment Requested</td>').replace('<td>In customs</td>', '<td>Attempted Processing</td>'), NUMBER);
+    expect(tried.events![2]).toMatchObject({ stage: 'customs', recipient_action: 'duties' });
+    expect(tried.events![3]).not.toHaveProperty('stage');
+    expect(statusMapAnswer({ carrier: 'evri', providerCode: null, description: 'Attempted Processing' })).toMatchObject({ kind: 'intentional_gap' });
     const paid = parse(html.replace('<td>Customs cleared</td>', '<td>Payment Receipt</td>'), NUMBER);
     expect(paid.events![2]).toMatchObject({ description: 'Payment Receipt', stage: 'in_transit' });
     expect(paid.events!.some((event) => event.recipient_action)).toBe(false);
