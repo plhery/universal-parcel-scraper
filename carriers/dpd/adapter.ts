@@ -19,7 +19,7 @@ import { decodeText, fetchBounded, parseJsonBytes, userAgentOf, type TrawlClient
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { DPD_DE_SESSION_OPENING, DpdOtherCountryError, sharedDpdAppService, type DpdParcelShop } from '../dpd-de/service.js';
 import {
-  API_LABELS, NOTICE_SCANS, PROOF_OF_DELIVERY_SCAN, apiStage, apiStatus, startsReturn, wordedScanStage, wordingStatus,
+  API_LABELS, NOTICE_SCANS, PROOF_OF_DELIVERY_SCAN, apiStage, apiStatus, isInstructedScan, startsReturn, wordedScanStage, wordingStatus,
 } from './status.js';
 
 // Protocol provenance:
@@ -655,8 +655,10 @@ export function parseDPDTrackingApi(
   }
   const summary = events.find((event) => !NOTICE_SCANS.has(event.provider_code ?? ''));
   // The enumeration can stay on the round after its driver left the parcel at a pickup point, where it then waits,
-  // and on the return after the sender got the parcel back.
+  // and on the return after the sender got the parcel back. It counts a parcel taken off the round for the recipient's
+  // own instruction as a failed delivery too, though no door was tried.
   const stage = declared === 'out_for_delivery' && summary?.stage === 'ready_for_pickup' ? 'ready_for_pickup'
+    : declared === 'failed_attempt' && summary && isInstructedScan(summary.provider_code ?? '', summary.description ?? '') ? 'in_transit'
     : goesBack && summary?.stage === 'returned' ? 'returned' : declared;
   // Without a stage from the enumeration, the summary's own stage is the parcel's: its wording alone
   // can read otherwise, a hand-off between units as acceptance, a hand-in at a pickup point as transit.

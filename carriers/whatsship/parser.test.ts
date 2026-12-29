@@ -517,6 +517,8 @@ describe('WhatsShip public order-reference parser', () => {
       ['01-10T09:00', 'accepted', 'carrier_map'], ['01-10T09:00', undefined, undefined], ['01-10T15:30', 'in_transit', 'carrier_map'], ['01-11T08:00', 'in_transit', 'carrier_map'],
       ['01-12T10:00', undefined, undefined], ['01-12T10:01', undefined, undefined], ['01-13T02:10', 'registered', 'carrier_map'], ['01-13T20:05', 'in_transit', 'carrier_map'],
       ['01-14T09:20', 'in_transit', 'carrier_map'], ['01-14T21:00', 'in_transit', 'carrier_map'], ['01-14T22:00', 'in_transit', 'carrier_map']]);
+    expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Item was released by Customs and is now with Canada Post for processing' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     const dated = (from: Record<string, unknown>[]) => parseWhatsShip(reply(from), NUMBER).events!.find(({ description }) => description === 'Electronic information submitted by shipper');
     expect(dated(rows)).toMatchObject({ time: '2026-01-13T02:10:05-05:00', time_zone: 'America/Toronto', time_zone_basis: 'carrier' });
     // On another line, or with another offset, the notice keeps what the feed says.

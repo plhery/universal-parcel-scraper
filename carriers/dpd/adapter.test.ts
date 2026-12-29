@@ -1211,6 +1211,22 @@ describe('DPD status vocabulary', () => {
     expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([['DLW', 'in_transit'], ['DLS', 'in_transit']]);
   });
 
+  it('keeps a parcel taken off its round for the recipient\'s own instruction on its way, though DPD\'s status word says failed', () => {
+    const stageAfter = (...last: Record<string, string>[]) => parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      status: { description: 'UNSUCCESSFUL_DELIVERY_ATTEMPT' },
+      parcelHistory: [],
+      parcelEvents: [
+        { date: '2026-07-16', time: '06:10:00', city: 'Example', country: 'DE', eventType: 'DLO', translation: 'Your parcel is out for delivery' }, ...last],
+    }, TRACKING_NUMBER, true).current_stage;
+    const at = (time: string, eventType: string, translation: string) => ({ date: '2026-07-16', time, city: 'Example', country: 'DE', eventType, translation });
+    expect(stageAfter(at('09:20:00', 'DEX', 'Your delivery has been scheduled according to your instructions'))).toBe('in_transit');
+    expect(stageAfter(at('09:20:00', 'DEX', "We couldn't deliver your parcel, it will soon be available at a retrieval point"))).toBe('failed_attempt');
+    // A door tried after the instruction is a failed round.
+    expect(stageAfter(at('09:20:00', 'DEX', 'Your delivery has been scheduled according to your instructions'),
+      at('15:40:00', 'DLR', "We couldn't deliver your parcel and had to return it to the depot"))).toBe('failed_attempt');
+  });
+
   it('treats a failed attempt as a retry and a return as an exception', () => {
     expect(apiStatus('UNSUCCESSFUL_DELIVERY_ATTEMPT', '', true)).toBe('in_transit');
     expect(apiStatus('RETURN_TO_SENDER', '', true)).toBe('exception');

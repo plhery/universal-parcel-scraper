@@ -17,6 +17,7 @@
     {"code": "A", "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"code": "R", "wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live"},
     {"code": "R", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live"},
+    {"code": "PR", "wording": "Entregado con provisional EN", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "At the minute and place of R: the delivery recorded on a provisional receipt. The wording comes in Spanish in the English reply too.", "template": "delivered"},
     {"code": "EB", "wording": "Delivered to mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "After the round, in place of R: the parcel left in the recipient's mailbox."},
     {"code": "PC", "wording": "Delivered, POD pending", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Can come early: a later delivery round or failed attempt shows the parcel was still on its way."},
     {"code": "NH", "wording": "The delivery could not be made due to consignee absent", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "template": "recipient_absent"},

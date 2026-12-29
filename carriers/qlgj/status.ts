@@ -38,13 +38,18 @@ const GOFO_DELIVERED = /^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for 
 const DEPARTED_DAY = /^(the flight has departed) [a-z]{3,9}[.?？]? ?\d{1,2}\.?$/;
 const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received the shipment in desti?nation country\.?)$/;
 
+// The English row of 快件到达作业中心, at the same second: an operations centre taking in a parcel the line already has. Other
+// lines write the same words for their first receipt and share a text for it, which an entry in statuses.json would take away.
+const AT_CENTRE = 'package received and scanned at warehouse';
+
 const key = (wording: string): string => wording.replace(ECHOED, '$1').replace(GOFO_DELIVERED, 'delivered, …. for delivery issues & tracking support, contact gofo at …').replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
   .replace(FLIGHT_DAY_ZH, '$1…日$2').replace(LOADED_FLIGHT, '$1…号$2').replace(AIRPORT, '$1…$2').replace(AT_AIRPORT, '$1…$2…$3').replace(USPS_SENTENCE, '$1…').replace(BRACKETED, '【…】')
   .replace(DEPARTED_DAY, '$1 …').replace(AGENT_AIRPORT, '…$1');
 
 /** The stage Qilin's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
 export function qlgjStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.stage(key(wording));
+  const row = key(wording);
+  return row === AT_CENTRE ? 'in_transit' : WORDINGS.stage(row);
 }
 
 /** The English the adapter shows for a row the line words only in Chinese. */

@@ -379,7 +379,7 @@ describe('Česká pošta status vocabulary', () => {
     expect(statusMap.stage(null, 'the consignment is being delivered.')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'ceska-posta', providerCode: 'P2', description: 'The consignment was deposited to Balíkovna.' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
-    for (const code of ['42', '43', 'QB', '88']) {
+    for (const code of ['-H', '42', '43', 'QB', '88']) {
       expect(statusMapAnswer({ carrier: 'ceska-posta', providerCode: code, description: 'Any wording' }), code).toMatchObject({ kind: 'intentional_gap' });
     }
   });

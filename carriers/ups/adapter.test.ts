@@ -548,6 +548,7 @@ describe('UPS structured response', () => {
       // A facility's arrival scan during that hold, and a round the weather ended, with another the next business day.
       ['F0', 'Arrival Scan', 'in_transit'],
       ['7W', 'We’re sorry, severe weather has delayed your package. Your delivery has been rescheduled for the next business day.', 'in_transit'],
+      ['PZ', 'Severe weather conditions have delayed delivery / Delivery will be delayed by one business day.', 'in_transit'],
       // The receiver's request done: the parcel waits at a UPS location.
       ['VM', 'The package is being held for pickup as the receiver requested. Pickup must be made within 5 business days.', 'ready_for_pickup'],
       // UPS's own P.O. box correction and its own processing delay: the parcel goes on.

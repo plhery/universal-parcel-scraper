@@ -565,6 +565,11 @@ describe('Foshan Qianhe tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Votre colis est en transit sur nos plateformes logistiques.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The clearance waits for customs to reopen after a holiday, on whatever day the line types.
+    for (const day of ['1-02', '01/02', '2031-01-02']) {
+      expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: `Due to Christmas holiday, customs clearance time: ${day}` }), day)
+        .toEqual({ kind: 'mapped', stage: 'customs' });
+    }
     // GOFO's driver out with the parcel after its regional destination facility.
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'The driver is out for delivery' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });

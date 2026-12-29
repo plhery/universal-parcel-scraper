@@ -173,13 +173,13 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // dispatch on time (4K, its departure scan next, and 2Z with a business day's delay), a railroad's mechanical
   // failure delaying the delivery (23), a mechanical failure's delay with the delivery date to follow (CQ), a
   // possible delay for a required x-ray inspection, a security screening rather than customs (G9), a missed
-  // transfer time that may delay the package (CL), and severe weather ending the round, with a new one the next
-  // business day (7W).
+  // transfer time that may delay the package (CL), severe weather ending the round, with a new one the next
+  // business day (7W), and severe weather's delay of a business day (PZ).
   ['18', 'in_transit'], ['Q5', 'in_transit'], ['E3', 'in_transit'], ['2U', 'in_transit'], ['RF', 'in_transit'],
   ['DJ', 'in_transit'], ['RY', 'in_transit'], ['8Y', 'in_transit'], ['C5', 'in_transit'], ['3C', 'in_transit'], ['UK', 'in_transit'], ['3B', 'in_transit'], ['2Y', 'in_transit'],
   ['08', 'in_transit'], ['C6', 'in_transit'], ['17', 'in_transit'], ['DU', 'in_transit'], ['6E', 'in_transit'], ['AZ', 'in_transit'],
   ['4K', 'in_transit'], ['2Z', 'in_transit'], ['23', 'in_transit'], ['CQ', 'in_transit'], ['G9', 'in_transit'],
-  ['CL', 'in_transit'], ['7W', 'in_transit'],
+  ['CL', 'in_transit'], ['7W', 'in_transit'], ['PZ', 'in_transit'],
   // Address corrections, redirects and receiver requests, including a
   // delivery to an access point that is still pending or only confirmed, and
   // one to the receiver's address instead of the access point, the receiver's request for another day, and the parcel

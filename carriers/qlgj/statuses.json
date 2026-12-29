@@ -1170,6 +1170,32 @@
       "template": "awaiting_delivery_company"
     },
     {
+      "wording": "Package departed from the warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The parcel leaving a warehouse of the line in China.",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Package handed over to airline",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The same hand-over as \"Handed over to airline.\", in other words.",
+      "template": "handed_to_airline"
+    },
+    {
+      "wording": "Delivery service provider awaits scanning",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "With the delivering carrier, before its first scan."
+    },
+    {
       "wording": "The customs clearance has been completed and is awaiting delivery to the service provider",
       "language": "en",
       "stage": "in_transit",

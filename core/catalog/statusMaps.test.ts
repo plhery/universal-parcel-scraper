@@ -2104,8 +2104,8 @@ describe("universal providers' answers", () => {
   });
 
   it("read Česká pošta's English as its own map does when an aggregator relays it", () => {
-    // Its whole-answer notices and the courier's position beside an attempt are not relayed as steps.
-    const relayed = ceskaPosta.entries.filter((entry) => entry.language === 'en' && !['-3', '-4', 'QB'].includes(entry.code));
+    // Its whole-answer notices, the Czech number of an item from abroad and the courier's position beside an attempt are not relayed as steps.
+    const relayed = ceskaPosta.entries.filter((entry) => entry.language === 'en' && !['-3', '-4', '-H', 'QB'].includes(entry.code));
     expect(relayed.length).toBeGreaterThan(10);
     for (const entry of relayed) {
       const expected = 'stage' in entry && entry.stage ? mapped(entry.stage) : expect.objectContaining({ kind: 'intentional_gap' });

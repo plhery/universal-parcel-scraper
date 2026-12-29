@@ -185,12 +185,15 @@ const INSTRUCTED: ReadonlySet<string> = new Set(([
 // there: its size, weight or packing is not what DPD carries.
 const NOT_TO_STANDARDS = normalizeStatusWording('There is an issue with your parcel, it does not conform to our standards');
 
+/** Whether a scan takes the parcel off its round, or holds it, for the recipient's own instruction. */
+export const isInstructedScan = (code: string, wording: string): boolean => INSTRUCTED.has(`${code} ${normalizeStatusWording(wording)}`);
+
 /** The stage for a guest API scan code read with its wording, or null when the code is not mapped. */
 export function wordedScanStage(code: string, wording: string): Stage | null {
   const normalized = normalizeStatusWording(wording);
   if (code === 'DLW' && normalized === WAITING_AT_DEPOT) return 'in_transit';
   if (code === 'SPX' && normalized === NOT_TO_STANDARDS) return 'exception';
-  if (INSTRUCTED.has(`${code} ${normalized}`)) return 'in_transit';
+  if (isInstructedScan(code, wording)) return 'in_transit';
   return scanStage(code);
 }
 

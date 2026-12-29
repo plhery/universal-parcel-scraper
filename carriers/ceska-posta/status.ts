@@ -75,6 +75,7 @@ export const RETURN_STARTS: ReadonlySet<string> = new Set(['95', '96', '97', '98
 const NOTICES = new Map<string, string>([
   ['42', 'A text message to the recipient.'],
   ['43', 'An email to the recipient.'],
+  ['-H', 'The Czech number given to an item from abroad.'],
   ['QB', 'The clock of a delivery attempt; the courier\'s position beside it is not read.'],
 ]);
 
