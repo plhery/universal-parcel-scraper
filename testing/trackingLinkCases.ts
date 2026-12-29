@@ -3,7 +3,7 @@ import type { CarrierId } from '../generated/catalog.js';
 export interface TrackingLinkCase {
   carrier: CarrierId;
   provider?: string;
-  /** Synthetic and validly shaped; never a real parcel. */
+  /** Synthetic and validly shaped, or a public sample of `numbers.json` where the page says nothing of an unknown number. */
   number: string;
   /** Final address after redirects. */
   route: RegExp;
@@ -3234,10 +3234,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'skyking', number: '999999999',
     route: /^https:\/\/skyking\.co\/track\?cno=999999999$/,
     marker: /No Tracking Information Available/ },
-  // The page looks up the number in its address and shows it under its package details, found or not.
-  { carrier: 'tracx-logis', number: 'QSP000000001',
-    route: /^https:\/\/www\.tracxlogis\.com\/tracking\?trackingNo=QSP000000001$/,
-    marker: /Tracking Parcel|Package Info/ },
+  // The page says nothing about a number it does not know, so this is a public sample of `numbers.json`.
+  { carrier: 'tracx-logis', number: 'QSP178047147',
+    route: /^https:\/\/www\.tracxlogis\.com\/tracking\?trackingNo=QSP178047147$/,
+    marker: /Shipment Status[\s\S]*Tracking History/i },
   // The search page sends the number in its address to the tracker's summary lookup and lists it with the notice for an unknown one.
   { carrier: 'airpak-express', number: '999999999990',
     route: /^https:\/\/tracking\.airpak-express\.com\/go\/plm-tracking_search\?stid=airpak&cn=999999999990$/,
@@ -6523,8 +6523,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'afrex-express', number: 'AFX000000',
     route: /^https:\/\/afrex\.co\.tz\/track\?tracking=AFX000000$/,
     marker: /Shipment Not Found|Shipment Timeline/, forwarding: { notFound: /Shipment Not Found/i } },
-  { carrier: 'mercury-express-zm', number: '0000000000',
-    route: /^https:\/\/www\.mercury\.co\.zm\/mes\/index\/trackshipment\/\?barcode=&waybill=0000000000$/,
+  // The server fails with HTTP 500 on a waybill of ten zeros and answers any other.
+  { carrier: 'mercury-express-zm', number: 'TEST0000000199',
+    route: /^https:\/\/www\.mercury\.co\.zm\/mes\/index\/trackshipment\/\?barcode=&waybill=TEST0000000199$/,
     marker: /Assinged To Driver For Delivery/ },
   // Platinum's page fills its form from the address and asks its API on load.
   { carrier: 'platinum-courier', number: 'ZZ-LSK-LCS-0',

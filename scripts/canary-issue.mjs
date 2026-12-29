@@ -64,7 +64,7 @@ const STATE = /<!-- canary-state\n([\s\S]*?)\n-->/;
 const DOWN = [
   /\bTimeoutError\b|\bTimeout \d+ms exceeded\b|\btimed out\b/i,
   /net::ERR_(?:CONNECTION|NAME|ADDRESS|TIMED_OUT|EMPTY_RESPONSE|SSL|CERT|HTTP2|QUIC|NETWORK|SOCKET|TUNNEL)/,
-  /\bwith HTTP 5\d\d\b|\breturned HTTP 5\d\d\b|^HTTP 5\d\d$/,
+  /\bwith HTTP 5\d\d\b|\breturned HTTP 5\d\d\b|^HTTP 5\d\d$| · HTTP 5\d\d\b/,
   // The probe found a server's own error page behind another status.
   /^HTTP \d{3}, an error page: 5\d\d\b/,
   /\bUpstreamNetworkError\b|\bBudgetExceededError\b/,

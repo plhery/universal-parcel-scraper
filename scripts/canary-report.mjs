@@ -61,8 +61,10 @@ export default class CanaryReporter {
     let gated = 0;
     // An assertion on a lookup's promise names the lookup's own error only in
     // its cause, past the point where the message shortens it.
-    // A lookup that no source answered names how each failed only in its attempts.
+    // A lookup that no source answered names how each failed only in its attempts, and an error whose message calls a tracker
+    // unavailable keeps the HTTP status beside it.
     const reason = (error) => `${error?.name ?? 'Error'}: ${error?.message ?? 'failed'}`
+      + (Number.isInteger(error?.status) && !String(error.message).includes(String(error.status)) ? ` · HTTP ${error.status}` : '')
       + (error?.cause?.name && error.cause.message ? ` · caused by ${error.cause.name}: ${error.cause.message}` : '')
       + (Array.isArray(error?.attempts) && error.attempts.length
         ? ` · sources: ${error.attempts.map((attempt) => `${attempt?.source} ${attempt?.kind}`).join(', ')}` : '');

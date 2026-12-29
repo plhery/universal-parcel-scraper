@@ -22,7 +22,7 @@ describe('Global Express Logistics live retrieval', () => {
 
   it('still answers a number it does not hold with HTTP 404 and a message naming it', async () => {
     const response = await fetch(`${LOOKUP}${FOREIGN}`, { headers: { Accept: 'application/json', Referer: PAGE } });
-    expect(response.status).toBe(404);
+    expect(response.status, `The lookup answered with HTTP ${response.status}`).toBe(404);
     const body = await response.json() as { message?: string };
     expect(body.message).toMatch(new RegExp(`could not find a parcel with tracking number ${FOREIGN}\\b`, 'i'));
   }, 45_000);

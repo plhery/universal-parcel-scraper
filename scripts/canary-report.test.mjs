@@ -31,6 +31,9 @@ test('lists failed and inconclusive checks but counts gated ones', (t) => {
           state: 'failed', errors: [{ name: 'AssertionError', message: 'promise rejected "UpstreamHttpError: Hermes tracking return… { …(7) }" instead of resolving',
             cause: { name: 'UpstreamHttpError', message: 'Hermes tracking returned HTTP 400' } }],
         });
+        yield testCase('Tracker > retrieves the parcel', {
+          state: 'failed', errors: [{ name: 'TransportError', message: 'Example tracker is unavailable', status: 502 }],
+        });
         yield testCase('BGY > retrieves the history', {
           state: 'failed', errors: [{ name: 'TrackingError', message: 'No enabled source returned tracking history',
             attempts: [{ source: 'bgy', kind: 'transport', durationMs: 900 }, { source: 'Ship24', kind: 'not_found', durationMs: 400 }] }],
@@ -44,12 +47,12 @@ test('lists failed and inconclusive checks but counts gated ones', (t) => {
   }], []);
 
   const summary = fs.readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8');
-  assert.match(summary, /^### Adapters\n\n1 passed · 4 failed · 1 unverified · 1 not run/);
+  assert.match(summary, /^### Adapters\n\n1 passed · 5 failed · 1 unverified · 1 not run/);
   assert.match(summary, /\| ❌ failed \| PostNL > maps a wrong number to a 404 \| `AssertionError: expected 429 to be \\\| 404` \|/);
   assert.match(summary, /\| ⚠️ unverified \| UPS > opens a tracking page \| `Carrier bot protection` \|/);
   assert.doesNotMatch(summary, /FedEx|CTT/);
   assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'),
-    /^failures<<(EOF_[\w-]+)\n- `PostNL > maps a wrong number to a 404`: AssertionError: expected 429 to be \\\| 404\n- `Hermes > returns a delivered order`: AssertionError: promise rejected "UpstreamHttpError: Hermes tracking return… \{ …\(7\) \}" instead of resolving · caused by UpstreamHttpError: Hermes tracking returned HTTP 400\n- `BGY > retrieves the history`: TrackingError: No enabled source returned tracking history · sources: bgy transport, Ship24 not_found\n- `carriers\/ctt\/adapter\.live\.test\.ts > reads an unknown waybill as not found`: AssertionError: expected TransportError\n\1\n$/);
+    /^failures<<(EOF_[\w-]+)\n- `PostNL > maps a wrong number to a 404`: AssertionError: expected 429 to be \\\| 404\n- `Hermes > returns a delivered order`: AssertionError: promise rejected "UpstreamHttpError: Hermes tracking return… \{ …\(7\) \}" instead of resolving · caused by UpstreamHttpError: Hermes tracking returned HTTP 400\n- `Tracker > retrieves the parcel`: TransportError: Example tracker is unavailable · HTTP 502\n- `BGY > retrieves the history`: TrackingError: No enabled source returned tracking history · sources: bgy transport, Ship24 not_found\n- `carriers\/ctt\/adapter\.live\.test\.ts > reads an unknown waybill as not found`: AssertionError: expected TransportError\n\1\n$/);
 });
 
 test('names the output of a split job after its part', () => {

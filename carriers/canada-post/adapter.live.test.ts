@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { adapter } from './adapter.js';
 import { carrierErrorKind } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import vintedGo from '../vinted-go/numbers.json' with { type: 'json' };
 
 const NUMBER = process.env.CANADA_POST_LIVE_TRACKING_NUMBER?.trim();
 const NOTICE = process.env.CANADA_POST_LIVE_NOTICE_NUMBER?.trim();
+// A public Vinted Go sample: Canada Post has parcels booked under numbers of zeros.
+const FOREIGN = vintedGo.records.find(({ number }) => /^\d{16}$/.test(number))!.number;
 const native = () => adapter({ trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
 
 describe('Canada Post anonymous native history', () => {
@@ -27,7 +30,7 @@ describe('Canada Post anonymous native history', () => {
     expect(result.events?.length).toBeGreaterThan(0);
   });
 
-  it.each(['0000000000000001', '000000000000000', '0000000000000'])('keeps no-history control %s inconclusive', async number => {
+  it.each([FOREIGN, '000000000000000', '0000000000000'])('keeps no-history control %s inconclusive', async number => {
     try { await native().track({ number }, { budgetMs: 20_000 }); expect.fail('expected inconclusive history'); }
     catch (error) {
       expect(carrierErrorKind(error)).toBe('indeterminate');

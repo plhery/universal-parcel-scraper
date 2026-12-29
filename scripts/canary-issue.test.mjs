@@ -31,6 +31,7 @@ test('tells a carrier that does not answer from a check that changed', () => {
     'TypeError', 'TimeoutError', 'HTTP 503', 'HTTP 200, an error page: 503 Service Temporarily Unavailable',
     'AssertionError: expected UpstreamNetworkError: Asendia UK tracker … { …(6) } to match object { name: \'NotFoundError\', …(1) }',
     'AssertionError: promise rejected "UpstreamHttpError: Example tracking return… { …(7) }" instead of resolving · caused by UpstreamHttpError: Example tracking returned HTTP 502',
+    'TransportError: Example tracker is unavailable · HTTP 502',
     'TrackingError: No enabled source returned tracking history · sources: bmxps transport',
     'TrackingError: No enabled source returned tracking history · sources: bgy budget, Ship24 transport',
   ]) assert.equal(carrierDown(reason), true, reason);
@@ -40,6 +41,7 @@ test('tells a carrier that does not answer from a check that changed', () => {
     'AssertionError: promise rejected "UpstreamHttpError: Hermes tracking return… { …(7) }" instead of resolving · caused by UpstreamHttpError: Hermes tracking returned HTTP 400',
     'AssertionError: expected ChallengeError: lbc-express requires a br… { …(5) } to match object { kind: \'indeterminate\' }',
     'TrackingError: No enabled source returned tracking history',
+    'TransportError: Example tracker is unavailable · HTTP 404',
     'TrackingError: No enabled source returned tracking history · sources: ecl challenge',
     'TrackingError: No enabled source returned tracking history · sources: bgy transport, Ship24 not_found',
   ]) assert.equal(carrierDown(reason), false, reason);
