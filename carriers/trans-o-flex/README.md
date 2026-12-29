@@ -48,7 +48,9 @@ The tracker is the web version of the trans-o-flex insight receiver app. Its gue
 progress step from 10 to 50 and their scans, newest first. Scan clocks are the tracker's own
 wall clock in Germany, read as Europe/Berlin unless the reply states an offset. The step gives
 the status; a scan with delivery code 40, 41 or 42 gives the delivery time, as the tracker's
-"Zugestellt am" does, and the delivery window gives the expected day and its hours. The `receiver` block gives the
+"Zugestellt am" does, and the delivery window gives the expected day and its hours. A shipment the
+sender announced and trans-o-flex has not received holds one row, code `DEFAULT`, dated at the lookup itself: the adapter
+reads its words as the shipment's state, `registered`, and lists no scan. The `receiver` block gives the
 recipient's name, street with house number, postcode, town and country, and `sender` the shipper's name. The service
 is read from `serviceMask`, a row of ones and zeros, by the places the tracker's script looks at (ThermoMed, Ambient,
 Plus8 to Plus17).

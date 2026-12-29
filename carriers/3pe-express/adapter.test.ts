@@ -65,6 +65,7 @@ describe('3PE Express', () => {
     expect(stage('LD', '已装上递送车辆')).toEqual(['out_for_delivery', 'LD', 'Loaded on Delivery Vehicle', '已装上递送车辆']);
     expect(stage('LD', 'Loaded on Vehicle')).toEqual(['in_transit', 'LD', 'Loaded on Vehicle', undefined]);
     // GOFO's hub, copied under the codes of a facility.
+    expect(stage('AL', 'Parcel received by transit facility.').slice(0, 1)).toEqual(['in_transit']);
     expect(stage('AL', 'Arrived at GOFO Regional Hub')).toEqual(['in_transit', 'AL', 'Arrived at GOFO Regional Hub', undefined]);
     expect(statusMap.stage('DF', 'departed gofo regional hub')).toBe('in_transit');
     // An agent's remark, "at the destination, the airline is still sorting the cargo".

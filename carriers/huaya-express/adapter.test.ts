@@ -564,7 +564,7 @@ describe('Huaya Express tracking adapter', () => {
     expect(readLateRegistrations(result).events![3]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     for (const [description, stage] of [['Pre-Shipment Info Sent To Example Country', 'registered'], ['Acceptance, Sent To Example Country', 'in_transit'],
       // A copy that drops the comma.
-      ['Acceptance  Sent To Example Country', 'in_transit'], ['Arrived At The Port Of Origin', 'in_transit']] as const) {
+      ['Linehaul pickup', 'in_transit'], ['Acceptance  Sent To Example Country', 'in_transit'], ['Arrived At The Port Of Origin', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: 'Carrier Tracking Number: ZZ000000000ZZ' }))

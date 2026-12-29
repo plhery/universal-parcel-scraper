@@ -202,6 +202,20 @@ describe('trans-o-flex tracking adapter', () => {
       delivered_at: '2026-03-12T10:41:00+01:00' });
   });
 
+  it('reads an announced shipment by its notice, never as a scan at the moment of the lookup', () => {
+    const notice = 'Wir haben Ihre Sendung noch nicht erhalten. Sobald wir Ihre Sendung erhalten haben, sehen Sie den Sendungsverlauf und alle weiteren Ereignisse an dieser Stelle.';
+    const row = { code: 'DEFAULT', date: '2026-03-10T09:15:22', location: '', description: notice };
+    const shipment = (list: unknown[], fields = {}) => ({ shipments: [{ refNumber: REF, sender: 'Beispiel Versand GmbH',
+      timeWindow: 'Zustelldatum: 11.03.2026', eventList: { list }, ...fields }] });
+    expect(parseTransOFlex(shipment([row]), REF)).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
+      last_status_text: notice, last_update: null, expected_delivery: '2026-03-11', sender_name: 'Beispiel Versand GmbH', summary_only: true, events: [] });
+    // A real scan or the tracker's step says more than the notice.
+    const scan = { code: 'KWE', date: '2026-03-10T21:40:00', location: 'Musterstadt', description: 'Sendung im Zustellzentrum eingetroffen' };
+    expect(parseTransOFlex(shipment([row, scan]), REF)).toMatchObject({ last_status_text: scan.description, events: [{ description: scan.description }] });
+    expect(parseTransOFlex(shipment([row], { progress: { code: 20 } }), REF)).toMatchObject({ current_stage: 'in_transit', events: [] });
+    expect(() => parseTransOFlex(shipment([{ ...row, description: 'Hinweis' }]), REF)).toThrow(expect.objectContaining({ reason: 'listed' }));
+  });
+
   it('keeps the one of several shipments that names the number, and calls any other answer ambiguous', () => {
     expect(parseTransOFlex(JSON.parse(fixture('several')), '9000000004')).toMatchObject({ current_stage: 'in_transit',
       last_status_text: 'Sendung ist unterwegs zum Zustellzentrum' });

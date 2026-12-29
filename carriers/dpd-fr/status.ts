@@ -82,6 +82,15 @@ function isShopCollectionNotice(value: string): boolean {
 }
 
 /**
+ * The notice that the recipient was told, reminded or could not be told that the parcel waits in the Pickup point, by its
+ * `comparableText` form. DPD can post it an hour after the recipient collected the parcel. One of them spells it
+ * "disponibilté".
+ */
+export function isAvailabilityNotice(value: string): boolean {
+  return includesAny(value, ['la disponibilite de son colis', 'la disponibilte de son colis']);
+}
+
+/**
  * The delivery put off by a working day, by its `comparableText` form: "La livraison de votre colis est reportée d'un
  * jour ouvré", not the warning that it may be ("Votre livraison risque d'être reportée d'un jour ouvré").
  */

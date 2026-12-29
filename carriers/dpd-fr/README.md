@@ -136,7 +136,8 @@ recognition reads the page alone.
   reads `failed_attempt`; the Pickup point's own row follows. The notices that the parcel waits
   there ("… avisé par SMS de la disponibilité de son colis dans le relais Pickup", which DPD spells
   "disponibilté", and "… ne peut être avisé … car l'envoi de l'e-mail ou SMS a échoué") read
-  `ready_for_pickup`. So does the driver's drop there ("Votre colis est livré en relais Pickup"),
+  `ready_for_pickup`, and keep a delivery that came before them: DPD can send one an hour after the
+  recipient collected the parcel. So does the driver's drop there ("Votre colis est livré en relais Pickup"),
   minutes before the row saying the parcel waits there: the recipient's collection is the delivery
   ("Votre colis est livré . Colis retiré sur présentation du QR code").
 - A staged newest row, a notice included, gives the result's `current_stage`: the result status

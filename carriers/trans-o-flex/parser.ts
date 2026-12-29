@@ -29,6 +29,8 @@ const SERVICES: readonly (readonly [number, string])[] = [[15, 'ThermoMed'], [23
 const NOT_FOUND = /keine Sendungsdaten gefunden/i;
 const ASKS_ADDRESS = /mehrfach vergeben|Postleitzahl und Hausnummer/i;
 const THROTTLED = /zu viele|too many|rate limit/i;
+// The code of the one row the service writes while it has not received the shipment: no scan, dated at the lookup itself.
+const ANNOUNCED = 'DEFAULT';
 const MAX_SHIPMENTS = 50;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -190,20 +192,23 @@ export function parseTransOFlex(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'trans-o-flex returned an unreadable history');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'trans-o-flex returned an oversized history');
 
+  const announced = (row: unknown): row is Record<string, unknown> => isRecord(row) && cleanScalar(row.code, 20) === ANNOUNCED;
+  const notice = textFromHtml(rows.find(announced)?.description, 200);
   const seen = new Set<string>();
-  const scans = rows.map(scan).map((event, index) => ({ event, index, timestamp: Date.parse(event.time) }))
+  const scans = rows.filter((row) => !announced(row)).map(scan).map((event, index) => ({ event, index, timestamp: Date.parse(event.time) }))
     .filter(({ event }) => {
       const key = JSON.stringify([event.time, event.description, event.location ?? '', event.provider_code ?? '']);
       return !seen.has(key) && Boolean(seen.add(key));
     });
   // Newest first, as the tracker lists them; scans at one instant keep the reply's order.
   const events = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index).map(({ event }) => event);
-  if (!events.length && !step) throw new NoHistoryError(PROVIDER, 'trans-o-flex lists the shipment without scans', { reason: 'listed' });
+  const awaited = events.length || step || !notice ? null : transOFlexStage(ANNOUNCED, notice);
+  if (!events.length && !step && !awaited) throw new NoHistoryError(PROVIDER, 'trans-o-flex lists the shipment without scans', { reason: 'listed' });
 
   // The tracker's step is the shipment's state; without one, the newest scan with a stage.
   const stagedScan = events.find((event) => event.stage);
   const staged = step ? { stage: step.stage, source: 'carrier_map' }
-    : stagedScan ? { stage: stagedScan.stage as Stage, source: stagedScan.stage_source! } : undefined;
+    : stagedScan ? { stage: stagedScan.stage as Stage, source: stagedScan.stage_source! } : awaited ?? undefined;
   const stage = staged ? staged.stage : undefined;
   const newest = events[0];
   // The tracker dates the delivery by the newest scan with a delivery code.
@@ -214,7 +219,7 @@ export function parseTransOFlex(payload: unknown, raw: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
-    last_status_text: newest?.description ?? step?.wording ?? null,
+    last_status_text: newest?.description ?? step?.wording ?? (notice || null),
     last_update: newest?.time ?? null,
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: expected,
@@ -222,6 +227,7 @@ export function parseTransOFlex(payload: unknown, raw: string): CarrierResult {
     ...(sender ? { sender_name: sender } : {}),
     ...(service ? { service_name: service } : {}),
     ...recipientOf(shipment),
+    ...(events.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

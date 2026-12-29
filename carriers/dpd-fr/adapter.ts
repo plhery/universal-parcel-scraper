@@ -21,7 +21,7 @@ import { PickupLocator } from '../la-poste/locator.js';
 import { dpdFranceGroupState } from './group.js';
 import { isDeliveryStatusCell } from './identity.js';
 import { DPD_FRANCE_LANGUAGES, dpdFranceWorded, dpdFranceWording } from './language.js';
-import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, isScheduleNotice, isSentBack, isSentOn, isTriedAgainNextWorkingDay, startsReturn, statusMap } from './status.js';
+import { classifyStatus, comparableText, includesAny, isAvailabilityNotice, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, isScheduleNotice, isSentBack, isSentOn, isTriedAgainNextWorkingDay, startsReturn, statusMap } from './status.js';
 
 // Protocol provenance:
 // - DPD France publishes a server-rendered recipient page rather than a
@@ -312,13 +312,26 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
   parsedEvents.sort((left, right) => (
     right.timestamp - left.timestamp || left.sourceIndex - right.sourceIndex
   ));
+  // In one minute the wait at the Pickup point comes before the collection that ends it, whichever DPD lists first.
+  parsedEvents.forEach((row, index) => {
+    let above = index;
+    while (row.event.stage === 'delivered' && parsedEvents[above - 1]?.timestamp === row.timestamp
+      && parsedEvents[above - 1]!.event.stage === 'ready_for_pickup') above -= 1;
+    if (above < index) parsedEvents.splice(above, 0, ...parsedEvents.splice(index, 1));
+  });
   // Oldest first: the notices to the recipient keep the stage of the scan before them, so they cannot
   // pull the parcel back. A return starts, and is given up when the parcel is sent on to a recipient after all.
   let previous: Stage | undefined;
   let returning = false;
-  for (const { event } of [...parsedEvents].reverse()) {
+  for (const row of [...parsedEvents].reverse()) {
+    const { event } = row;
     const text = comparableText(event.description ?? '');
     if (isRecipientNotice(text)) Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
+    // Told of the wait after the collection that ended it: the notice says nothing new, unless a second wait came between.
+    else if (previous === 'delivered' && isAvailabilityNotice(text)) {
+      Object.assign(event, { stage: previous, stage_source: 'none' });
+      row.status = 'unknown';
+    }
     else if (event.stage) previous = event.stage as Stage;
     if (startsReturn(text)) Object.assign(event, { return_state: 'under_way' });
     else if (returning && isSentOn(text)) Object.assign(event, { return_state: 'called_off' });
@@ -365,7 +378,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     .map(({ value }) => weightKg(value))
     .find((value) => value !== null) ?? null;
   const deliveredAt = status === 'delivered'
-    ? events.find((event) => event.stage === 'delivered')?.time
+    ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none')?.time
     : undefined;
   // The relay tab goes on naming the point after the parcel left it, for another round, for the depot's counter or back
   // to its sender.

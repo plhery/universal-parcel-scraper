@@ -205,7 +205,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['departed usps facility', 'in_transit'],
   // JiaYou's line to Canada, in the words of JiaYou's own tracker: its warehouse in China, the airport there, the flight,
   // the border's approval of the parcel's data and Canada Post's notice of the sender's, both before the landing, then the
-  // cargo terminal's notice and the collection there, and Canada Post's receipt of the parcel from customs, copied.
+  // cargo terminal's notice and the collection there, and Canada Post's receipt of the parcel from customs, copied, as are
+  // its plants' scans after JiaYou's hand-over.
   ['the package has arrived at the warehouse and scanning is complete', 'accepted'],
   ['the package has been sorted and sent from the warehouse', 'in_transit'],
   ['your parcel arrives at the airport of the country of origin', 'in_transit'],
@@ -216,6 +217,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['the freight station has issued a pick-up notice', 'in_transit'],
   ['your parcel has been collected from the airline', 'in_transit'],
   ['item was released by customs and is now with canada post for processing', 'in_transit'],
+  ['your package has been handed over to the courier supplier', 'in_transit'],
+  ['item processed', 'in_transit'],
   // An Australian last mile's rows, its places in Chinese brackets, read as an ellipsis: its centre sending the parcel to
   // the delivery station, the station giving it to a driver the afternoon before the round, then the round.
   ['【…】parcel shipped to【…】.', 'in_transit'],

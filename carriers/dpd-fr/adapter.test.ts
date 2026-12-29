@@ -349,6 +349,29 @@ describe('DPD France rendered tracking', () => {
     expect(statusMap.gapNote?.(null, normalizeStatusWording(wording))).toMatch(/Pickup point.*keeps the stage/);
   });
 
+  it('keeps a collected parcel delivered when DPD tells its recipient of the wait afterwards', () => {
+    const notice = 'Le destinataire est avisé par e-mail de la disponibilité de son colis dans le relais Pickup';
+    const waiting: Row = ['12/03/2026', '16:20', 'Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail', 'RELAIS EXEMPLE'];
+    const collected: Row = ['12/03/2026', '16:20', 'Votre colis est livré . Colis retiré et signé par le destinataire', ''];
+    const told: Row = ['12/03/2026', '17:25', notice, ''];
+    const read = (...outboundRows: Row[]) => parseDPDFranceTrackingHtml(trackingFixture({ outboundRows }), TEST_TRACKING_NUMBER);
+    // The wait and the collection in one minute, in either order on the page.
+    for (const result of [read(told, waiting, collected), read(told, collected, waiting)]) {
+      expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null });
+      expect(result.delivered_at).toContain('2026-03-12T16:20:00');
+      expect(result.events?.map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
+        ['delivered', 'none'], ['delivered', undefined], ['ready_for_pickup', undefined]]);
+    }
+    expect(read(waiting, collected)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // Before the collection the notice can be the only word of the wait, and a second wait stands after a delivery.
+    expect(read(told)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    const again: Row = ['13/03/2026', '08:05', waiting[2], waiting[3]];
+    const result = read(['13/03/2026', '08:10', notice, ''], again, collected, waiting);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(statusMap.stage(null, normalizeStatusWording(notice))).toBe('ready_for_pickup');
+  });
+
   it('reads a delay on the way, announced before any round, as transit, and the put-off notice after it too', () => {
     const rows: [string, string, string, string][] = [
       ['05/03/2026', '11:30', 'Le destinataire est informé par e-mail du report de sa livraison', ''],
