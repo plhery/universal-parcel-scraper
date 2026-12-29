@@ -17,8 +17,10 @@ import {
   SEARCHES_PER_MINUTE,
 } from './adapter.js';
 import { trackingLocationCountry, trackingPlace } from '../../places/trackingLocation.js';
-import { classifyPosteItalianeStatus, statusMap } from './status.js';
+import { classifyPosteItalianeStatus, posteItalianeRelayedStage, statusMap } from './status.js';
 import { sameInstantIdentityPolicy } from './identity.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withReturnTrip } from '../../providers/shared/returnTrip.js';
 import { TrawlClient, type TrawlCapturedResponse } from '../../core/transport/trawl.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fetchPosteItalianeInBrowser } from './browser.js';
@@ -273,6 +275,38 @@ describe('Poste Italiane response parsing', () => {
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(parsePosteItalianeTrackingResponse(parcel({ flagRitorno: false, listaMovimenti: history(trip(undefined)) }), TRACKING_NUMBER))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
+  it("reads a provider's copy of a return as the way back, and its delivery as the sender's", () => {
+    // Synthetic, newest first, with the stages the shared rules give the words.
+    const scan = (time: string, description: string, stage: string): CarrierEvent => ({ time, description, stage, stage_source: 'wording:language' });
+    const back = [scan('2026-12-04T09:20:00Z', 'la spedizione è in consegna', 'out_for_delivery'), scan('2026-12-03T06:10:00Z', 'la spedizione è in transito', 'in_transit')];
+    const out = [scan('2026-12-01T07:30:00Z', 'la spedizione è in transito', 'in_transit')];
+    const delivered = scan('2026-12-04T11:05:00Z', 'la spedizione è stata consegnata', 'delivered');
+    for (const start of ['in restituzione al mittente', 'Resa al mittente', 'in restituzione al mittente per scadenza dei termini di giacenza']) {
+      const history = [...back, scan('2026-12-02T10:00:00Z', start, 'exception'), ...out];
+      const underWay = withReturnTrip({ status: 'in_transit', current_stage: 'out_for_delivery', events: history }, 'poste-italiane');
+      expect(underWay, start).toMatchObject({ status: 'exception', current_stage: 'exception' });
+      expect(underWay.events!.map(({ stage }) => stage), start).toEqual(['exception', 'exception', 'exception', 'in_transit']);
+      expect(withReturnTrip({ status: 'delivered', current_stage: 'delivered', events: [delivered, ...history] }, 'poste-italiane'), start)
+        .toMatchObject({ status: 'exception', current_stage: 'returned', events: [{ stage: 'returned' }, {}, {}, {}, {}] });
+    }
+    // Postal Ninja words the start in English, which the shared rules read as the end.
+    expect(withReturnTrip({ status: 'exception', current_stage: 'returned', events: [scan('2026-12-02T10:00:00Z', 'RETURNED TO SENDER', 'returned'), ...out] }, 'poste-italiane'))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', events: [{ stage: 'exception' }, { stage: 'in_transit' }] });
+    // Without a return the delivery is the recipient's.
+    const plain: CarrierResult = { status: 'delivered', current_stage: 'delivered', events: [delivered, ...back, ...out] };
+    expect(withReturnTrip(plain, 'poste-italiane')).toBe(plain);
+  });
+
+  it('reads a movement under the milestone 17TRACK writes before it, and leaves the bare milestone of an intake', () => {
+    expect(posteItalianeRelayedStage('In transito, la spedizione è in transito')).toBe('in_transit');
+    expect(posteItalianeRelayedStage('In transito, a breve disponibile per il ritiro')).toBe('in_transit');
+    expect(posteItalianeRelayedStage('In consegna, consegna non andata a buon fine per destinatario assente.')).toBe('failed_attempt');
+    expect(posteItalianeRelayedStage('In transito')).toBe('in_transit');
+    expect(posteItalianeRelayedStage('Resa al mittente')).toBe('exception');
+    expect(posteItalianeRelayedStage('Presa in carico')).toBeUndefined();
+    expect(posteItalianeRelayedStage('In consegna, cambio disposizioni di consegna')).toBeUndefined();
   });
 
   it('maps documented wordings and reports unmapped ones as unknown', () => {

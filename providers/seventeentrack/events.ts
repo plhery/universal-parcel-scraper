@@ -11,11 +11,14 @@ import {
 } from './status.js';
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
 import { chinaPostRelayedStage } from '../../carriers/china-post/status.js';
+import { posteItalianeRelayedStage } from '../../carriers/poste-italiane/status.js';
 import { shouwuStage } from '../../carriers/shouwu/status.js';
 import { isJsExpressGap, jsExpressMappedStage, jsExpressStage } from '../../carriers/js-express/status.js';
 
 /** 17TRACK's key for Shouwu International, which it names SWE. */
 const SHOUWU = 190436;
+/** 17TRACK's key for Poste Italiane. */
+const POSTE_ITALIANE = 9071;
 /** 17TRACK's key for JS Express, which it names JS. */
 const JS_EXPRESS = 190199;
 
@@ -76,6 +79,10 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   // of Shouwu's own answer.
   const shouwu = operator.reporting_carrier_key === SHOUWU && parsed.stage === 'in_transit' ? shouwuStage(parsed.description ?? '') : null;
   if (shouwu?.source === 'carrier_map' && shouwu.stage === 'accepted') Object.assign(parsed, { stage: 'accepted', stage_source: 'carrier_map' });
+  // 17TRACK keeps a round's code on Poste Italiane's movements after it, a parcel in transit again or held for the
+  // sender's instructions: Poste's own map reads its sentences.
+  const poste = operator.reporting_carrier_key === POSTE_ITALIANE ? posteItalianeRelayedStage(parsed.description ?? '') : undefined;
+  if (poste && poste !== parsed.stage) Object.assign(parsed, { stage: poste, stage_source: 'carrier_map' });
   // Its wording, not the code of the delivery round or of the delivery, stages a leg between offices.
   if (roundCodeOnLineHaul(code, parsed.description) || deliveryCodeOnLeg(code, parsed.description) || endCodeOnJourney(code, parsed.description)) {
     Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });

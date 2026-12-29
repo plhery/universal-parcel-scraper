@@ -1,6 +1,7 @@
 {
   "carrier": "j-and-t-uk",
   "entries": [
+    {"wording": "The order data for this shipment has been sent electronically to J&T Express", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The sender's data, before the courier's pickup.", "template": "shipment_info_received"},
     {"wording": "The parcel has been successfully picked up and is being prepared for transportation", "stage": "accepted", "language": "en", "confirmedBy": "live", "template": "picked_up"},
     {"wording": "The parcel arrives at the distribution center and is prepared for transport to the next destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_facility"},
     {"wording": "The parcel is dispatched from the transit center to the next destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "to_next_facility"},

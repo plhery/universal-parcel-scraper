@@ -23,10 +23,11 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['PU_PICKUP_SUCCESS', { status: 'in_transit', stage: 'accepted' }],
   ['DEBUS', { status: 'in_transit', stage: 'in_transit' }],
   // The same centre bagging the parcel after its receipt, loading the bag onto a vehicle and sending it out, each
-  // stored under its own label: "已建包", "已上车", "已发出".
+  // stored under its own label: "已建包", "已上车", "已发出". Another centre sends it out under `GETON`.
   ['SETBAG', { status: 'in_transit', stage: 'in_transit' }],
   ['DDS', { status: 'in_transit', stage: 'in_transit' }],
   ['WHSM', { status: 'in_transit', stage: 'in_transit' }],
+  ['GETON', { status: 'in_transit', stage: 'in_transit' }],
   ['SENT_SCAN', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // The centre's delivery, "<centre>,签收成功": signed for.
   ['SIGN_01', { status: 'delivered', stage: 'delivered' }],

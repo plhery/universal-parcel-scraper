@@ -665,6 +665,22 @@ describe('17TRACK result parsing', () => {
       .toEqual(['in_transit', 'in_transit', 'registered']);
   });
 
+  it("reads Poste Italiane's movements by Poste's own map, under the page's milestone and a round's code kept after the round", () => {
+    const scan = (time_iso: string, sub_status: string, description: string, location: string) => ({ time_iso, sub_status, description, location, stage: null });
+    const reply = (key: number, name: string, events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'OutForDelivery' }, tracking: { providers: [{ provider: { key, name }, events }] } } }] });
+    const movements = [
+      scan('2026-12-05T08:16:00+01:00', 'OutForDelivery_Other', 'In transito, la spedizione è in attesa di istruzioni da parte del mittente per dati del destinatario errati', 'ESEMPIO (RM)'),
+      scan('2026-12-04T17:46:00+01:00', 'OutForDelivery_Other', 'In transito, la spedizione è in transito', 'ESEMPIO (RM)'),
+      scan('2026-12-04T09:21:00+01:00', 'OutForDelivery_Other', 'In consegna', 'ESEMPIO (RM)'),
+      scan('2026-12-03T10:05:00+01:00', 'InfoReceived', "Presa in carico, la spedizione è stata presa in carico da un nostro operatore presso l'Ufficio Postale", 'ESEMPIO (MI)'),
+      scan('2026-12-03T10:01:00+01:00', 'InTransit_PickedUp', 'Presa in carico', 'ESEMPIO (MI)')];
+    expect(parse17TrackResponse(reply(9071, 'Poste Italiane', movements), number)).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map',
+      events: [{ stage: 'exception' }, { stage: 'in_transit' }, { stage: 'out_for_delivery' }, { stage: 'accepted' }, { stage: 'accepted' }] });
+    // Another operator's same words keep 17TRACK's code.
+    expect(parse17TrackResponse(reply(109999, 'Example Express', movements.slice(1, 2)), number)).toMatchObject({ events: [{ stage: 'out_for_delivery' }] });
+  });
+
   it("reads DobroPost's record of a parcel its customer announced as registered, with or without a code", () => {
     const announced = 'Виртуальная посылка';
     const result = parse17TrackResponse(postalHistory([postalScan('', announced)]), number);

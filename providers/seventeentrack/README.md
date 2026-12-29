@@ -121,6 +121,8 @@ carrier.
   that, such wording is a later leg's pick-up, in transit. Shouwu's warehouse scans ("Arrival processing center",
   "Package processing completed"), which 17TRACK files under transport arrived and generic transit, are the
   acceptance, as Shouwu's own map reads them.
+  17TRACK keeps the round's code on Poste Italiane's movements after a round, such as "In transito, la
+  spedizione è in transito" (the page's milestone, then the movement). Poste's own map reads them there.
   "Goods issue at sender.", DPD's record of the sender's warehouse booking the parcel out, comes
   under generic transit too: it is registered, as DPD Germany's own map reads it.
   `InfoReceived` yields to scans 17TRACK files under it: Correios Brazil's posting ("Objeto

@@ -332,6 +332,15 @@
       "code": "WHSM"
     },
     {
+      "wording": "已发出",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "An overseas centre sending the parcel out, days after receiving it; stored under its label.",
+      "code": "GETON"
+    },
+    {
       "code": "171",
       "wording": "Unloaded at a sorting centre",
       "language": "en",

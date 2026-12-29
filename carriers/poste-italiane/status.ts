@@ -12,7 +12,7 @@
  * success vocabulary was confirmed against a real parcel on 2026-08-24; the
  * ASCII-apostrophe delivered variant was observed live on 2026-09-11.
  */
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { statusMap as sengiExpressStatusMap } from '../sengi-express/status.js';
 
@@ -167,6 +167,14 @@ export function posteItalianeUncollected(wording: string, waited: boolean): Clas
     : undefined;
 }
 
+// The page's label over a movement, which 17TRACK writes before the movement's own sentence.
+const LABEL = /^(?:presa in carico|in transito|in consegna|consegnata|(?:in restituzione|resa) al mittente), (?=\S)/u;
+
+/** The stage of a movement as 17TRACK copies it, under its milestone: "In transito, la spedizione è in transito". */
+export function posteItalianeRelayedStage(wording: string): Stage | undefined {
+  return classifyPosteItalianeStatus(normalizePosteItalianeWording(wording).replace(LABEL, ''))?.stage;
+}
+
 const KEEPERS = new Map([
   // A change to the delivery instructions: a notice, before or during a round, after a failed one or before any.
   ['cambio disposizioni di consegna',
@@ -194,4 +202,7 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => classifyPosteItalianeStatus(wording)?.stage ?? (code ? sengiExpressStatusMap.stage(code, wording) : undefined),
   gaps: [...KEEPERS].map(([wording, note]) => ({ wording, note })),
   gapNote: (_code, wording) => (DELAY.test(normalizePosteItalianeWording(wording)) ? DELAY_NOTE : undefined),
+  returnTrip: 'After "in restituzione al mittente" Poste words the movements, the round and the delivery on the way back as those on the way out; the delivery is the sender\'s.',
+  // Postal Ninja's English for the same movement, "RETURNED TO SENDER", comes at its minute, before the way back.
+  startsReturn: (_code, wording) => posteItalianeStartsReturn(wording) || wording === 'returned to sender',
 };

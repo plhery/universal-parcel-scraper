@@ -187,6 +187,8 @@ it is its receipt from that post and reads as transit.
 - Poste's [legend of its states](https://www.poste.it/cerca/views/risultati-spedizioni.html) gives the
   meaning of the page's own words. "Resa al mittente" there is a parcel Poste could not deliver, which
   it goes on following or does not give back, so it starts the return and is not its end.
+- A provider's copy has no return flag. Its scans after "in restituzione al mittente" or "Resa al
+  mittente" read as the way back (`returnTrip`), so the delivery that ends it is the sender's.
 - A post-office scan names its office, which becomes the event location with the office's town,
   province and postcode: `ROMA 99, ROMA (RM), 00100, IT`. A movement without a town field, as a
   Punto Poste's, ends its address in the town. An office called after its town is told once. Other scans keep `luogo` only when it

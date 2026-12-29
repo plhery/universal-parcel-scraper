@@ -5639,6 +5639,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "j-and-t-uk": {
     wordings: {
+      "the order data for this shipment has been sent electronically to j&t express": ["shipment_info_received","en"],
       "the parcel arrives at the distribution center and is prepared for transport to the next destination": ["arrived_facility","en"],
       "the parcel has been collected and is on its way": ["out_for_delivery","en"],
       "the parcel has been successfully delivered to a safe location.": ["delivered_safe_place","en"],
@@ -16938,6 +16939,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the malfunction resulted in the parcel lost of the order": ["lost","en"],
   "the notice of arrival has been received": ["flight_landed","en"],
   "the notification for delivery has been sent to the recipient": ["recipient_notified","en"],
+  "the order data for this shipment has been sent electronically to j&t express": ["shipment_info_received","en"],
   "the order information has been sent": ["shipment_info_received","en"],
   "the order is packed": ["processing_at_facility","en"],
   "the package has arrived at the airport and is waiting to be loaded for takeoff": ["arrived_origin_airport","en"],
