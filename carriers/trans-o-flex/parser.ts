@@ -192,7 +192,9 @@ export function parseTransOFlex(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'trans-o-flex returned an unreadable history');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'trans-o-flex returned an oversized history');
 
-  const announced = (row: unknown): row is Record<string, unknown> => isRecord(row) && cleanScalar(row.code, 20) === ANNOUNCED;
+  // Beside other rows, only its own words tell the notice: a scan under that code stays a scan.
+  const announced = (row: unknown): row is Record<string, unknown> => isRecord(row) && cleanScalar(row.code, 20) === ANNOUNCED
+    && (rows.length === 1 || transOFlexStage(ANNOUNCED, textFromHtml(row.description, 200))?.stage === 'registered');
   const notice = textFromHtml(rows.find(announced)?.description, 200);
   const seen = new Set<string>();
   const scans = rows.filter((row) => !announced(row)).map(scan).map((event, index) => ({ event, index, timestamp: Date.parse(event.time) }))

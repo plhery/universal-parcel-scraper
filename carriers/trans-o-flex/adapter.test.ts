@@ -213,6 +213,9 @@ describe('trans-o-flex tracking adapter', () => {
     const scan = { code: 'KWE', date: '2026-03-10T21:40:00', location: 'Musterstadt', description: 'Sendung im Zustellzentrum eingetroffen' };
     expect(parseTransOFlex(shipment([row, scan]), REF)).toMatchObject({ last_status_text: scan.description, events: [{ description: scan.description }] });
     expect(parseTransOFlex(shipment([row], { progress: { code: 20 } }), REF)).toMatchObject({ current_stage: 'in_transit', events: [] });
+    // Another row under the notice's code is a scan like any other.
+    expect(parseTransOFlex(shipment([{ ...row, date: '2026-03-11T11:10:00', description: 'Sendung zugestellt' }, scan]), REF))
+      .toMatchObject({ current_stage: 'delivered', events: [{ description: 'Sendung zugestellt', stage: 'delivered' }, { description: scan.description }] });
     expect(() => parseTransOFlex(shipment([{ ...row, description: 'Hinweis' }]), REF)).toThrow(expect.objectContaining({ reason: 'listed' }));
   });
 
