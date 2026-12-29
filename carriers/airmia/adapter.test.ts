@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter } from './adapter.js';
+import { parseHualeiTrack } from '../gzyl/hualei.js';
+import { adapter, TENANT } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'TEST0000000001';
@@ -33,6 +35,16 @@ describe('Airmia', () => {
       ['http://www.airmia.cn:8082/selectTrack.htm?documentCode=TEST0000000001', 'GET'], ['http://www.airmia.cn:8082/trackIndex.htm', 'POST'],
     ]);
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+  });
+
+  it('reads the landing, and keeps the stage of the scan before the platform’s note on the delivery number', () => {
+    const row = (content: string, clock: string) => ({ track_content: content, track_date: clock, track_createdate: '', track_location: '', track_kind: '', track_signperson: '' });
+    const record = [{ ack: 'true', data: [{ businessId: '1', businessStatusCode: 'TS', business_seqinvoicecode: UNKNOWN, consigneeCountry: 'DE', trackDetails: [
+      row('Parcel has arrived at the airport', '2026-02-11 16:43:29'), row('回传转单号=>成功[0]', '2026-02-11 08:52:17'),
+      row('Parcel received at Shenzhen Sorting Centre', '2026-02-10 13:08:51')] }] }];
+    expect(parseHualeiTrack(record, UNKNOWN, TENANT, Date.parse('2026-02-12T04:17:36Z'))!.events?.map(({ stage, stage_source }) => [stage, stage_source]))
+      .toEqual([['in_transit', 'carrier_map'], ['accepted', 'none'], ['accepted', 'carrier_map']]);
+    expect(statusMapAnswer({ carrier: 'airmia', providerCode: null, description: '回传转单号=>成功[0]' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

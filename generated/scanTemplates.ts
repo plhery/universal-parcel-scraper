@@ -389,6 +389,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "airmia": {
     wordings: {
       "linehaul agent, parcel departure in transit facility, parcel departure": ["departed_facility","en"],
+      "parcel has arrived at the airport": ["arrived_destination_airport","en"],
       "parcel received at shenzhen sorting centre": ["received_by_carrier","en"],
       "到达收货点": ["received_by_carrier","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
