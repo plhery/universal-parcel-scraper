@@ -284,6 +284,7 @@ describe('DealerSend status map', () => {
   it('reads DealerSend’s arrival at its origin facility as the acceptance, and a partner’s as transit', () => {
     expect(dealerSendStage('303fd7c9-ff3b-4f3a-b4e3-e76654052ed5', 'Arrived at origin facility')).toEqual({ stage: 'accepted', source: 'carrier_map' });
     expect(dealerSendStage('22', 'Arrived At Origin Facility')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(dealerSendStage('a077099c-ae0b-4da1-bb3c-25e853284457', 'Item is in transit.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // Without its code, as a provider relays it, the later reading stands; DealerSend's other words still read as its own.
     expect(dealerSendStage(null, 'Arrived at origin facility')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(dealerSendStage(null, 'Item depart from origin.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });

@@ -2352,6 +2352,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "dealersend": {
     wordings: {
       "delivered, front desk/reception/mail room": ["delivered_reception","en"],
+      "item is in transit.": ["on_the_way","en"],
     },
   },
   "dealfy": {
@@ -6755,6 +6756,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment information received": ["shipment_info_received","en"],
       "shipment received, package acceptance pending": ["acceptance_pending","en"],
       "shipping label created": ["label_created","en"],
+      "the delivery company is processing it": ["processing_at_facility","en"],
       "the goods are in transit": ["on_the_way","en"],
       "u.s. postal service, the goods are in transit": ["on_the_way","en"],
       "usps awaiting item, pre-shipment info sent to usps": ["awaiting_delivery_company","en"],
@@ -11538,6 +11540,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs clearance agent received the shipment in destination country.": ["customs_warehouse","en"],
       "customs clearance completed": ["customs_cleared","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
+      "delivery to local courier": ["handed_to_local_carrier","en"],
       "depart from the destination distribution center.": ["departed_sorting_center","en"],
       "departed usps facility": ["departed_facility","en"],
       "destination country customs clearance completed": ["import_customs_cleared","en"],
@@ -14792,6 +14795,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "item is being processed": ["processing_at_facility","en"],
   "item is cleared by customs": ["customs_cleared","en"],
   "item is in delivery transportation. the item is in vehicle on its way to the recipient": ["out_for_delivery","en"],
+  "item is in transit": ["on_the_way","en"],
   "item is nested to commercial bag": ["packed_for_transport","en"],
   "item is out for delivery": ["out_for_delivery","en"],
   "item is ready for a pick up. pickup details are available in the arrival notice": ["ready_for_pickup","en"],
@@ -16732,6 +16736,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the customs clearance process for import into the destination country/region has started. please find more information here": ["import_customs_started","en"],
   "the data of your delivery specifications has been transmitted": ["delivery_preference_set","en"],
   "the delivery address provided is incorrect. we are attempting to update the address, your delivery will be rescheduled": ["address_incomplete","en"],
+  "the delivery company is processing it": ["processing_at_facility","en"],
   "the delivery could not be made due to consignee absent": ["recipient_absent","en"],
   "the delivery of the shipment has been scheduled": ["delivery_scheduled","en"],
   "the delivery of the shipment item is in progress": ["out_for_delivery","en"],

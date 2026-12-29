@@ -615,9 +615,16 @@ describe('PostNL ambiguity and clock safety', () => {
     const fifteen = '3SABCD123456789';
     expect(() => parsePostNLTrackingResponse(response(fifteen, 'The shipment barcode was incorrect.'), fifteen)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parsePostNLTrackingResponse(response(fifteen, 'Synthetic note'), fifteen)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    // Parcel EU barcodes are thirteen characters, and the endpoint calls all of them incorrect, as it does fourteen-character ones.
-    for (const unreadable of ['3SABCD1234567', '3SABCD12345678', '3SABC123456789']) {
-      expect(() => parsePostNLTrackingResponse(response(unreadable, 'The shipment barcode was incorrect.'), unreadable)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // Parcel EU barcodes are thirteen characters, and the endpoint calls all of them incorrect, as it does fourteen-character
+    // ones: it says nothing about them, not even that PostNL lists them, and the domestic tracker can show them.
+    for (const unreadable of ['3SABCD1234567', '3SABCD12345678', '3SABC12345678', '3SABC1234567890']) {
+      expect(() => parsePostNLTrackingResponse(response(unreadable, 'The shipment barcode was incorrect.'), unreadable), unreadable)
+        .toThrow(expect.objectContaining({ kind: 'input_required', field: 'postcode' }));
+    }
+    // A layout the domestic tracker does not take either stays inconclusive, and is not told as listed.
+    for (const unreadable of ['3SABC123456789', 'CB999999980GB']) {
+      expect(() => parsePostNLTrackingResponse(response(unreadable, 'The shipment barcode was incorrect.'), unreadable), unreadable)
+        .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'tracker_not_listed' }));
     }
     // A 3S barcode sent within the Netherlands is on the domestic tracker only.
     for (const domestic of [fifteen, '3SABCD12345678', '3SABCD1234567']) {
@@ -1346,6 +1353,19 @@ describe('PostNL domestic tracker', () => {
     const tracker = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
     await expect(tracker.track({ number: fourteen, postcode: '1234AB' }, {})).resolves.toMatchObject({ status: 'out_for_delivery' });
     expect(String(fetcher.mock.calls[0]![0])).toBe(`https://jouw.postnl.nl/track-and-trace/api/trackAndTrace/${fourteen}-NL-1234AB?language=en`);
+  });
+
+  it('asks for the postcode of a barcode the international tracker cannot read, once neither tracker shows it', async () => {
+    const thirteen = '3SABCD1234567';
+    const incorrect = { data: { items: [{ item: thirteen, message: 'The shipment barcode was incorrect.', events: [] }] } };
+    const answering = (domestic: () => Response) => new PostNLTracker({ fetcher: vi.fn<typeof fetch>().mockImplementation(async (url) => (
+      domesticUrl(url) ? domestic() : String(url).endsWith('/token') ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(incorrect))) });
+    await expect(answering(() => jsonResponse({ colli: {} })).fetch(thirteen)).rejects.toMatchObject({ kind: 'input_required', field: 'postcode' });
+    // Nothing under the barcode and postcode: neither tracker says that PostNL lists the parcel.
+    await expect(answering(() => jsonResponse({ colli: {} })).fetch(thirteen, {}, '1234AB')).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    await expect(answering(() => jsonResponse({ colli: {} })).fetch(thirteen, {}, '10115')).rejects.toMatchObject({ kind: 'input_required', reason: 'postcode_mismatch' });
+    // The domestic tracker's own failure stands.
+    await expect(answering(() => new Response('', { status: 503 })).fetch(thirteen, {}, '1234AB')).rejects.toMatchObject({ kind: 'maintenance' });
   });
 
   it('asks the domestic tracker about a postal item from abroad only with its postcode', async () => {

@@ -98,7 +98,8 @@ it; everything user-facing says PostNL.
    - An empty history without that message is a `NoHistoryError`, inconclusive: PostNL lists
      mail from abroad it does not hold yet the same way. Duplicate matching identities are
      refused. HTTP 404/410 means the endpoint is unavailable, not the parcel missing.
-   - "Barcode was not found" for a `3S` barcode the domestic tracker takes, or for PostNL's own
+   - "Barcode was not found" for a `3S` barcode the domestic tracker takes, "barcode was incorrect"
+     for one the endpoint does not read (see Limitations), or "not found" for PostNL's own
      S10 number (ending `NL`, its check digit valid), asks for the delivery postcode: PostNL's
      international tracker holds neither parcels sent within the Netherlands nor items posted at
      PostNL's counters for abroad. With a postcode it takes, the domestic tracker has already been asked, so
@@ -226,7 +227,8 @@ it; everything user-facing says PostNL.
   it; universal providers can relay them.
 - The endpoint answers "The shipment barcode was incorrect." for 13- and 14-character `3S`
   barcodes, which are PostNL's (Parcel EU among them), and for 15-character ones without a
-  four-letter customer code. The lookup then stays inconclusive.
+  four-letter customer code. That says nothing about the parcel, so the lookup asks for the
+  postcode when the domestic tracker takes the barcode, and stays inconclusive otherwise.
 - The tracking endpoint admits 20 calls a minute on each of several backends, shared with
   every visitor of the site, so a lookup meets HTTP 429 whatever its own rate. Each backend
   keeps its own minute: the `Retry-After` of calls a few seconds apart jumps by tens of

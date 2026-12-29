@@ -38,11 +38,11 @@ describe('PostNL live tracking', () => {
     await expect(answer).rejects.toMatchObject({ kind: expect.stringMatching(/^(?:not_found|input_required)$/) });
   });
 
-  it('leaves a thirteen-character 3S barcode inconclusive', async (context) => {
+  it('asks the postcode of a thirteen-character 3S barcode', async (context) => {
     const answer = fetchPostNL(POSTNL_SHORT_BARCODE);
     const limited = await answer.then(() => null, (error: unknown) => error instanceof RateLimitedError && error.status === 429 ? error : null);
     if (limited) return context.skip('PostNL answered HTTP 429 to this network: the incorrect-barcode reading remains unverified');
-    await expect(answer).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(answer).rejects.toMatchObject({ kind: 'input_required', field: 'postcode' });
   });
 
   it.runIf(Boolean(number))('returns the history of a parcel dispatched through a consumer router', async () => {

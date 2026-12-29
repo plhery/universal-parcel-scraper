@@ -7,6 +7,7 @@
     {"code": "37BA6E40-CC95-427F-A451-1AD78622FECD", "wording": "Departed From Origin Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "5E1C335F-055B-44E9-809C-00E1DE46E0AD", "wording": "Item is ready for departure.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the airport in Hong Kong, before the flight."},
     {"code": "c6360598-8bb6-498d-9adb-b146a03f7121", "wording": "Item depart from origin.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The flight left Hong Kong."},
+    {"code": "a077099c-ae0b-4da1-bb3c-25e853284457", "wording": "Item is in transit.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-29", "template": "on_the_way"},
     {"code": "650145c1-4c46-46d1-a0c6-3723018d51f9", "wording": "Arrived at destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The landing, at the destination airport, before customs. Its clock is the airport's."},
     {"code": "2001", "wording": "The Shipping Label Has Been Created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The Canadian partner's label, written before DealerSend's facility has the parcel."},
     {"code": "6010", "wording": "Pre-Declaration Of The Item Has Been Received By Customs", "stage": "customs", "language": "en", "confirmedBy": "live"},

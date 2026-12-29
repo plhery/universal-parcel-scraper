@@ -95,7 +95,8 @@ const TOKEN_RENEWAL_MARGIN_MS = 5 * 60_000;
 // A barcode PostNL holds no shipment under. "Incorrect" says the same only for a
 // fifteen-character 3S barcode with a four-letter customer code, the layout the endpoint
 // reads: there it marks a code PostNL did not issue, such as DHL eCommerce's. The endpoint
-// calls every thirteen- and fourteen-character 3S barcode incorrect, PostNL's own Parcel EU ones included.
+// calls every thirteen- and fourteen-character 3S barcode incorrect, PostNL's own Parcel EU ones included:
+// it says nothing about those, and only the domestic tracker can show them.
 const NOT_FOUND_MESSAGE = /barcode was not found/i;
 const INCORRECT_MESSAGE = /barcode was incorrect/i;
 const READABLE_3S = /^3S[A-Z]{4}\d{9}$/;
@@ -304,9 +305,10 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
   }
   if (rawEvents.length > 500) throw new SchemaError(PROVIDER, 'PostNL returned excessive tracking history');
   const message = text(item.message);
-  if (rawEvents.length === 0 && NOT_FOUND_MESSAGE.test(message) && postedInTheNetherlands(requested)) {
-    // A 3S barcode sent within the Netherlands is only on the domestic tracker. So is an item posted at PostNL's counters
-    // for abroad, under PostNL's own S10 number.
+  const unread = INCORRECT_MESSAGE.test(message) && !READABLE_3S.test(requested);
+  if (rawEvents.length === 0 && ((NOT_FOUND_MESSAGE.test(message) && postedInTheNetherlands(requested)) || (unread && THREE_S.test(requested)))) {
+    // A 3S barcode sent within the Netherlands is only on the domestic tracker, and so is any the endpoint cannot read. So
+    // is an item posted at PostNL's counters for abroad, under PostNL's own S10 number.
     throw new InputRequiredError(PROVIDER, 'postcode', DOMESTIC_MESSAGE);
   }
   const sending = sendingNumber(requested);
@@ -322,8 +324,8 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
   // PostNL lists mail from abroad it does not hold yet the same way: an answer about the item, without scans.
   // It lists Sending's twelve digits from 78 so too, and only Sending's tracker holds their scans.
   if (rawEvents.length === 0) {
-    throw new NoHistoryError(PROVIDER, 'PostNL lists the item without scans',
-      { reason: 'listed', ...(sending || SENDING_NUMBER.test(requested) ? { deliveryCarrier: 'sending' } : {}),
+    throw new NoHistoryError(PROVIDER, unread ? 'PostNL\'s tracker does not read this barcode' : 'PostNL lists the item without scans',
+      { reason: unread ? 'tracker_not_listed' : 'listed', ...(sending || SENDING_NUMBER.test(requested) ? { deliveryCarrier: 'sending' } : {}),
         ...(sending ? { deliveryTrackingNumber: sending } : {}) });
   }
   const clocks = rawEvents.slice(0, 100).map(scanClock);
