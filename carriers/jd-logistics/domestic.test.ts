@@ -115,6 +115,18 @@ describe('JD domestic history', () => {
     expect(again).not.toHaveProperty('pickup_point');
   });
 
+  it('keeps a parcel with its sender while another courier is sought to collect it', () => {
+    const data = history();
+    data.obj[0]!.traceAllVoList[0]!.traceVoList = [
+      { operateMessage: '您的快件将由快递员示例上门取件，联系电话：10000000000', createTime: '2026-04-01 09:35:00', state: '200034' },
+      { operateMessage: '正在为您寻找更合适的快递员，如有疑问请联系【样本站】，营业部电话：10000000000', createTime: '2026-04-01 09:05:00', state: '200000' },
+      { operateMessage: '您已下单成功，由【样本站】为您服务，营业部电话： 10000000000', createTime: '2026-04-01 08:00:00', state: '200000' },
+    ] as never;
+    const result = parseJdDomestic(data, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'registered', current_stage_source: 'carrier_map' });
+    expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual(Array(3).fill(['registered', 'carrier_map']));
+  });
+
   it('stages Chinese scans by their state, the newest one setting the status, with the courier and a station\'s phone', () => {
     const data = history();
     data.obj[0]!.traceAllVoList[0]!.traceVoList = [

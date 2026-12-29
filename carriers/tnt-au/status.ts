@@ -2,22 +2,23 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-const entries = statuses.entries as readonly { wording: string; stage?: string }[];
+const entries = statuses.entries as readonly { wording: string; stage?: string; note?: string }[];
 
 /** The scan wordings of TNT Australia's tracker, which carry no code. Another wording falls to the shared wording rules. */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(entries.filter((entry) => entry.stage)
   .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
-// The delivery booking a business recipient asks for and TNT arranges. Neither moves the parcel;
-// the arrangement can come after the delivery.
-const NOTICES: ReadonlySet<string> = new Set(entries.filter((entry) => !entry.stage).map((entry) => normalizeStatusWording(entry.wording)));
+// The delivery booking a business recipient asks for and TNT arranges, which can come after the delivery, and the
+// driver's photo of the delivery, in its minute. None moves the parcel.
+const NOTICES: ReadonlyMap<string, string> = new Map(entries.filter((entry) => !entry.stage)
+  .map((entry) => [normalizeStatusWording(entry.wording), entry.note ?? '']));
 
 /** The stage TNT Australia's map gives a wording in `normalizeStatusWording` form; one it does not list has none. */
 export function tntAuMappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(wording);
 }
 
-/** Whether a wording is a notice about the delivery booking, which keeps the stage the parcel had. */
+/** Whether a wording is a notice, about the delivery booking or the delivery's photo, which keeps the stage the parcel had. */
 export function isTntAuNotice(wording: string): boolean {
   return NOTICES.has(normalizeStatusWording(wording));
 }
@@ -32,7 +33,5 @@ export function tntAuStage(wording: string): ClassifiedWording | null {
 
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => tntAuMappedStage(wording),
-  gaps: [...NOTICES].map((wording) => ({
-    wording, note: 'A notice about the delivery booking, not a scan: it keeps the stage the parcel already had.',
-  })),
+  gaps: [...NOTICES].map(([wording, note]) => ({ wording, note })),
 };

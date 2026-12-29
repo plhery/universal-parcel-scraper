@@ -107,6 +107,7 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
     'arrived at destination',
     'in transit',
     'transport to delivery centre',
+    'sorting in hub',
     'delivery delayed',
     'processed at',
     'processed in facility',

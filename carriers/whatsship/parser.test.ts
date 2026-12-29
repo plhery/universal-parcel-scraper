@@ -285,6 +285,17 @@ describe('WhatsShip public order-reference parser', () => {
     expect(parseWhatsShip(reply([raw({ ProcessContent: 'Synthetic unmapped step' })]), NUMBER)).toMatchObject({ status: 'unknown' });
   });
 
+  it("reads a code-less line into the United States up to USPS's own scans, whose acceptance is a hand-over", () => {
+    const row = (day: string, ProcessContent: string, TrackingStatus = 20) => ({ ProcessDate: `2026-01-${day}`, ProcessTimezone: 'UTC+00:00', ProcessContent, TrackingStatus, ProcessLocation: null });
+    const result = parseWhatsShip(reply([row('10T11:00:00', 'Parcel Data Received', 10), row('12T09:00:01', 'Parcel received at Sorting Centre.'),
+      row('12T09:00:03', 'Parcel information received', 10), row('14T08:10:00', 'Custom clearance completed'), row('15T10:20:00', 'Parcel has arrived at the airport'),
+      row('15T13:30:00', 'Customs clearance agent received the shipment in destination country.'), row('16T02:40:00', 'Depart from the destination distribution center.'),
+      row('17T01:15:00', 'Accepted at USPS Facility'), row('17T03:25:00', 'Arrived at USPS Facility'), row('17T06:35:00', 'Departed USPS Facility')]), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.map(event => event.stage)).toEqual([...Array<string>(7).fill('in_transit'), 'registered', 'in_transit', 'registered']);
+    expect(result.events!.every(event => event.stage_source === 'carrier_map')).toBe(true);
+  });
+
   it('reads a code-less feed dated with a space between the day and the time as its wall clock', () => {
     const raw = (ProcessDate: string, ProcessContent: string) => ({ ProcessDate, ProcessContent, TrackingStatus: 20, ProcessLocation: null });
     const result = parseWhatsShip(reply([raw('2026-01-10 01:27:00', 'Shipment information received'),

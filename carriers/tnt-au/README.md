@@ -28,8 +28,8 @@ Recognition asks the same page.
   keeps its day.
 - The scans carry no code; their wordings are mapped in [statuses.json](statuses.json), and another
   wording falls to the shared wording rules. A delivery booked in by the recipient adds
-  "Book-In Delivery Requested" and "Book-In Delivery Arranged", the latter also after the delivery;
-  they keep the stage the parcel had.
+  "Book-In Delivery Requested" and "Book-In Delivery Arranged", the latter also after the delivery,
+  and the driver's photo adds "Picture of Consignment"; they keep the stage the parcel had.
 - The estimated delivery is kept as a day until the consignment is delivered.
 
 ## Numbers

@@ -12,7 +12,7 @@ import { classifyAsendiaStatus } from './status.js';
 
 const PROVIDER = 'Asendia';
 const MAX_BYTES = 1_000_000;
-const DUTCH_PLACE = /,\s*NETHERLANDS$/i;
+const DUTCH_PLACE = /,\s*(?:NETHERLANDS|NL)$/i;
 
 /**
  * A scan's instant. Dutch scans carry the Netherlands' wall clock under a UTC label: the portal lists them before the

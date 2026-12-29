@@ -186,7 +186,7 @@ describe('TNT Australia tracking', () => {
 });
 
 describe('TNT Australia status map', () => {
-  it('stages every wording it lists and declares the booking notices, and the app reads them', () => {
+  it('stages every wording it lists and declares the notices, and the app reads them', () => {
     for (const entry of statuses.entries) {
       const stage = 'stage' in entry ? entry.stage : undefined;
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(stage);
@@ -195,6 +195,7 @@ describe('TNT Australia status map', () => {
     }
     expect(statusMapAnswer({ carrier: 'tnt-au', providerCode: null, description: 'Your shipment\'s with a driver' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'tnt-au', providerCode: null, description: 'Picture of Consignment' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'tnt-au', providerCode: null, description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
   });
 });

@@ -119,6 +119,10 @@ const CLEARING = /^\[[^\]]+\]\s*包裹清关中$/u;
 // recipient, under that same code.
 const COLLECT = /请凭取件码/u;
 
+// "您已下单成功，由【样本站】为您服务", "正在为您寻找更合适的快递员": the order placed, and another courier sought to collect the parcel,
+// which is still with its sender, under that same code too.
+const AWAITING_COLLECTION = /^(?:您已下单成功|正在为您寻找更合适的)/u;
+
 // "收件人地址休假停止办公，预计下次派送时间：…": the round found the recipient's address closed for a holiday, under the code of a
 // new round agreed with the recipient.
 const CLOSED_FOR_HOLIDAY = /^收件人地址休假停止办公/u;
@@ -133,6 +137,7 @@ export function jdLogisticsStatus(code: string | undefined, wording: string, sen
     ?? (CLOSED_FOR_HOLIDAY.test(value) ? { status: 'exception', stage: 'failed_attempt' } : undefined)
     ?? (code === '200000' && CLEARING.test(value) ? { status: 'in_transit', stage: 'customs' } : undefined)
     ?? (code === '200000' && COLLECT.test(sentence) ? WAITING : undefined)
+    ?? (code === '200000' && AWAITING_COLLECTION.test(value) ? { status: 'pending', stage: 'registered' } : undefined)
     ?? (code ? CODES.get(code) : undefined);
 }
 

@@ -409,6 +409,26 @@
     },
     {
       "code": "200000",
+      "wording": "您已下单成功，由【…】为您服务，营业部电话：…",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "shipment_info_received",
+      "note": "The order placed, with the branch that will collect the parcel."
+    },
+    {
+      "code": "200000",
+      "wording": "正在为您寻找更合适的快递员，如有疑问请联系【…】，营业部电话：…",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "awaiting_carrier_pickup",
+      "note": "Another courier is sought to collect the parcel from its sender: one is assigned (200034) minutes later, before the collection (200001)."
+    },
+    {
+      "code": "200000",
       "wording": "您的快件已到达【…】",
       "language": "zh",
       "stage": "in_transit",

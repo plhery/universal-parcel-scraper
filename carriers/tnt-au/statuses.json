@@ -9,6 +9,7 @@
     {"wording": "We've delivered your shipment", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"wording": "Your shipment was collected", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The recipient collected the parcel from the depot that held it. TNT's pickup from the sender is \"We've collected your shipment\"."},
     {"wording": "Book-In Delivery Requested", "language": "en", "confirmedBy": "live", "note": "The recipient asks for a booked delivery. A notice, not a scan: it keeps the stage the parcel had."},
-    {"wording": "Book-In Delivery Arranged", "language": "en", "confirmedBy": "live", "note": "TNT confirms the booked delivery, also after the delivery itself. A notice, not a scan: it keeps the stage the parcel had."}
+    {"wording": "Book-In Delivery Arranged", "language": "en", "confirmedBy": "live", "note": "TNT confirms the booked delivery, also after the delivery itself. A notice, not a scan: it keeps the stage the parcel had."},
+    {"wording": "Picture of Consignment", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The photo of the delivery, filed in the delivery's minute. A record, not a scan: it keeps the stage the parcel had."}
   ]
 }
