@@ -9,7 +9,7 @@ import type { DetectionConfidence } from '../detection/types.js';
  */
 export type ShopTrackingPlatform =
   | 'parcellab' | 'narvar' | 'aftership' | 'sendcloud' | 'parcelpanel' | 'manhattan' | 'shopify' | 'redirect' | 'amazon'
-  | 'shipup' | 'karla' | 'track123' | 'shipstation';
+  | 'shipup' | 'karla' | 'track123' | 'shipstation' | 'sevensenders';
 
 /** A link to a shop's tracking page, which names a parcel without being a carrier's link. */
 export interface ShopTrackingLink {
