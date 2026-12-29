@@ -1618,6 +1618,9 @@ describe('Royal Mail lookup steps', () => {
   it.each([
     [404, {errors: [{errorCode: 'E1142'}]}, 'IndeterminateError', 'portal_not_found'],
     [404, {errors: [{errorCode: 'E1283'}]}, 'IndeterminateError'],
+    [404, {errors: [{errorCode: 'E1284'}]}, 'NoHistoryError', 'listed'],
+    [404, {errors: [{errorCode: 'E1999'}]}, 'IndeterminateError'],
+    [404, {errors: [{errorCode: 'E0001'}]}, 'TransportError'],
     [403, {}, 'ChallengeError'],
     [429, {}, 'RateLimitedError'],
     [200, {errors: [{errorCode: 'E0015'}]}, 'ChallengeError'],

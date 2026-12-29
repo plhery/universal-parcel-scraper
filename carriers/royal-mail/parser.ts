@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 import { load } from '../../core/transport/html.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { waitingReason } from '../../core/result/waitingReason.js';
@@ -214,16 +214,24 @@ const hasCode = (errors: readonly unknown[], code: string) => errors.some(error 
   && (error.errorCode === code || error.code === code));
 
 /**
- * Royal Mail's answers about the reference itself, not a failing route, both under HTTP 404.
+ * Royal Mail's answers about the reference itself, not a failing route, all under HTTP 404.
  * E1142, "unable to confirm the status", is its reply for a reference it cannot locate, which
  * its tracking application files as not found; an item can be unknown until its first scan.
- * E1283 says the reference's service is not tracked. Both stay inconclusive.
+ * E1283 says the reference's service is not tracked. Both stay inconclusive. E1284 comes for an
+ * item it lists, a reference E1142 answered before, whose service "only provides delivery
+ * confirmation", until the first delivery attempt. Another E1 code is about the reference as
+ * well, where E0 codes are technical: it stays inconclusive and names no outage.
  */
 export function royalMailUnconfirmed(errors: readonly unknown[]): IndeterminateError | null {
   if (hasCode(errors, 'E1142')) {
     return new IndeterminateError('Royal Mail', 'Royal Mail could not confirm the tracking status', { reason: 'portal_not_found' });
   }
-  return hasCode(errors, 'E1283') ? new IndeterminateError('Royal Mail', 'Royal Mail does not track this service') : null;
+  if (hasCode(errors, 'E1283')) return new IndeterminateError('Royal Mail', 'Royal Mail does not track this service');
+  if (hasCode(errors, 'E1284')) {
+    return new NoHistoryError('Royal Mail', 'Royal Mail reports this item once it tries to deliver it', { reason: 'listed' });
+  }
+  const other = errors.map(error => isRecord(error) ? cleanScalar(error.errorCode ?? error.code) : '').find(code => /^E1\d{3}$/.test(code));
+  return other ? new IndeterminateError('Royal Mail', `Royal Mail answered ${other} for the reference`) : null;
 }
 
 /**

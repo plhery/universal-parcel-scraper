@@ -166,7 +166,10 @@ errors and confirmed answers. An unavailable browser fails fast.
 - Royal Mail's unable-to-confirm answer (E1142), its reply for a reference it cannot locate,
   remains inconclusive and carries `portal_not_found`: an item can be unknown until its first
   scan. Its answer that the reference's service is not tracked (E1283) is inconclusive too.
-  Another HTTP 404 does not establish parcel absence.
+  A service that only confirms the delivery shows nothing before the first attempt (E1284):
+  Royal Mail lists the item without a scan. Its other codes about the reference (E1 and three
+  digits) are inconclusive, not an endpoint out of order: one parcel's answer says nothing
+  about the next lookup. Another HTTP 404 does not establish parcel absence.
 - While the tracking application is down, its page answers 200 with a "Service temporarily
   unavailable" notice in place of the form. The lookup ends there at once as maintenance.
 

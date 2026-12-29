@@ -138,12 +138,14 @@ describe('Royal Mail browser response capture', () => {
     [403, {}, 'challenge'], [429, {}, 'rate_limited'], [500, {}, 'indeterminate'],
     [404, {}, 'transport'], [404, { errors: [{ errorCode: 'E1142' }] }, 'indeterminate', 'portal_not_found'],
     [404, { errors: [{ errorCode: 'E1283' }] }, 'indeterminate'], [404, { errors: [{ errorCode: 'E9999' }] }, 'transport'],
+    [404, { errors: [{ errorCode: 'E1284' }] }, 'indeterminate', 'listed'], [404, { errors: [{ errorCode: 'E1999' }] }, 'indeterminate'],
+    [404, { errors: [{ errorCode: 'E0001' }] }, 'transport'],
     [200, { error: 'unknown provider error' }, 'indeterminate'],
   ])('keeps HTTP %s failures distinct', async (status, body, kind, reason?: string) => {
     const h = harness();
     const result = h.capture(() => h.respond(body, { status, headers: { 'retry-after': '45' } }));
     await expect(result).rejects.toMatchObject({ kind, ...(status === 429 ? { retryAfterMs: 45_000 } : {}) });
-    // Only Royal Mail's answer for a reference it does not know is an answer about the parcel.
+    // Its answers for a reference it does not know, and for an item it holds and reports at the delivery, are about the parcel.
     expect((await result.catch((error: unknown) => error) as { reason?: string }).reason).toBe(reason);
   });
 
