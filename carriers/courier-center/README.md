@@ -20,8 +20,7 @@ over in Greece. Tracked through its tracking page's own result page.
 - Cloudflare in front of the site answers a burst of lookups with HTTP 429 and a `Retry-After`,
   reported as rate limited. Its browser check and block page are challenges. Every page of the
   site loads Cloudflare's challenge-platform script, so that script alone is no block.
-- Recognition makes the same request. No detection rule offers Courier Center, so preflight
-  does not ask it.
+- Recognition makes the same request.
 
 ## Notes
 
@@ -60,12 +59,13 @@ over in Greece. Tracked through its tracking page's own result page.
 
 ## Numbers
 
-Courier Center waybills seen in lookups archived from its tracker and in an aggregator's
-samples are twelve digits starting `013`. Twelve digits are shared with Speedex and other
-carriers, so no rule claims them, and the adapter takes any twelve digits. The tracker also
-answers DHL parcel numbers (`JJD` and eighteen digits) that Courier Center delivers, with its
-scans under the DHL number. Those stay with DHL, and the adapter does not take them. The
-samples and their sources are in [`numbers.json`](numbers.json).
+Courier Center waybills seen in lookups archived from its tracker and in an aggregator's samples
+are twelve digits starting `013`. Speedex and other carriers share them, so the rule for this
+opening is `servedCountryLookupsOnly`: recognition asks Courier Center about one only for a
+lookup from Greece, or when a provider names it. The adapter takes any twelve digits. The
+tracker also answers DHL parcel numbers (`JJD` and eighteen digits) that Courier Center
+delivers, with its scans under the DHL number. Those stay with DHL, and the adapter does not
+take them. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

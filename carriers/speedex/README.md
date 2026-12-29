@@ -13,8 +13,7 @@ DHL hands over in Greece. Tracked through the page its tracking search frames.
 - An unknown number is HTTP 200 with the notice "Δεν βρέθηκαν αποτελέσματα.", which the page
   reports as not found. A 404 or a redirect is a moved route.
 - The page must echo the number asked in its search field.
-- Recognition makes the same request. No detection rule offers Speedex, so preflight does not
-  ask it.
+- Recognition makes the same request.
 
 ## Notes
 
@@ -39,9 +38,11 @@ DHL hands over in Greece. Tracked through the page its tracking search frames.
 ## Numbers
 
 Speedex vouchers are twelve digits. Lookups archived from Speedex's tracker show them starting
-`01`, `04`, `05` and `70`. Twelve digits are shared with several carriers,
-Courier Center among them, so no rule claims them. The tracker also answers DHL parcel numbers
-(`JJD` and eighteen digits) that Speedex delivers in Greece; detection leaves those with DHL.
+`01`, `04`, `05` and `70`. Many carriers share twelve digits, and Courier Center's begin `013`,
+so the rule for these openings is `servedCountryLookupsOnly`: recognition asks Speedex about one
+only for a lookup from Greece, or when a provider names it. The tracker also answers DHL parcel
+numbers (`JJD` and eighteen digits) that Speedex delivers in Greece; detection leaves those with
+DHL.
 The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links

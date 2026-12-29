@@ -103,5 +103,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "courier-center-1",
+      "pattern": "^013\\d{9}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -313,10 +314,14 @@ describe('Courier Center HTTP adapter', () => {
 });
 
 describe('Courier Center numbers', () => {
-  it('claims no twelve-digit number, which other carriers issue too', () => {
-    for (const number of [DELIVERED, IN_TRANSIT, UNKNOWN]) {
-      const detected = detectCarrierMatch(number);
-      expect(detected.carrier === 'courier-center' && detected.confidence === 'high', number).toBe(false);
+  it('is asked about its waybills looked up from Greece only', () => {
+    for (const waybill of [DELIVERED, IN_TRANSIT, UNKNOWN]) {
+      expect(detectCarrierMatch(waybill), waybill).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['courier-center']) });
+      expect(recognitionAskedCarriers(waybill, { countryHint: 'GR' }), waybill).toContain('courier-center');
+      for (const hint of ['CY', 'CO', null]) expect(recognitionAskedCarriers(waybill, { countryHint: hint }), String(hint)).not.toContain('courier-center');
+    }
+    for (const near of ['01300000001', '0130000000171', '012000000017']) {
+      expect(detectCarrierMatch(near).candidates, near).not.toContain('courier-center');
     }
   });
 });

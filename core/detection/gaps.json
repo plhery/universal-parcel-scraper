@@ -948,12 +948,6 @@
     "reason": "The confirmed guide prefixes vary by branch. COTAXI remains an explicit selection while those prefixes are documented."
   },
   {
-    "carrier": "courier-center",
-    "pattern": "^\\d{12}$",
-    "kind": "by_design",
-    "reason": "Twelve digits are shared by several carriers, Speedex among them, and nothing in the number points to Courier Center."
-  },
-  {
     "carrier": "courier-it",
     "pattern": "^[A-Z]{2,3}\\d{6,9}$",
     "kind": "by_design",
@@ -4385,12 +4379,6 @@
     "pattern": "^OE\\d{11}$",
     "kind": "open",
     "reason": "One public Spedire shipment reference of this layout; the family is not established."
-  },
-  {
-    "carrier": "speedex",
-    "pattern": "^\\d{12}$",
-    "kind": "by_design",
-    "reason": "Twelve digits are shared by several carriers, Courier Center among them, and nothing in the number points to Speedex."
   },
   {
     "carrier": "speedy",

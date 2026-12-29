@@ -5053,6 +5053,34 @@
       "zto",
       "sending",
       "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "hanjin",
+      "lotte-global",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "Passing check digits add FedEx, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits that pass the FedEx and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "fedex",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
       "smsa-express",
       "interrapidisimo",
       "chilexpress",
@@ -5224,11 +5252,56 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "j-and-t-de",
       "cj-logistics",
       "today-kr"
     ],
     "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. J&T Express Germany's waybills typed without JTDE are twelve digits too, the third and fourth 0, and the number passes their check digit. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+  },
+  {
+    "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "j-and-t-de",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. J&T Express Germany's waybills typed without JTDE are twelve digits too, the third and fourth 0, and the number passes their check digit. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -5404,6 +5477,29 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express",
       "cj-logistics",
       "today-kr"
@@ -5435,6 +5531,33 @@
       "today-kr"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "hanjin",
+      "lotte-global",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits that pass the mod 7 check",
@@ -5868,6 +5991,34 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "hanjin",
+      "lotte-global",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express",
       "cj-logistics",
       "hanjin",
@@ -5903,6 +6054,35 @@
       "today-kr"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea."
+  },
+  {
+    "shape": "Twelve digits starting with 0, 1 or 250 that pass the mod 7 and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "hanjin",
+      "lotte-global",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits starting with 0, 1 or 250 that pass the mod 7 and Poste Italiane checks",
@@ -7523,6 +7703,29 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits that pass the FedEx check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "fedex",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express",
       "cj-logistics",
       "today-kr"
@@ -8203,6 +8406,38 @@
     "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
   },
   {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the GLS and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "gls-at",
+      "gls-pl",
+      "paquetexpress",
+      "gls-nl",
+      "interrapidisimo",
+      "chilexpress",
+      "vinted-go",
+      "cj-logistics",
+      "today-kr",
+      "courier-center",
+      "speedex"
+    ],
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70 and Courier Center's waybills 013, and recognition asks the two only for a lookup from Greece."
+  },
+  {
     "shape": "Twelve digits starting with 0, 1 or 250 that pass the GLS, Identcode and Purolator checks",
     "carriers": [
       "brt",
@@ -8558,11 +8793,82 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "courier-center",
+      "speedex"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70 and Courier Center's waybills 013, and recognition asks the two only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express",
       "cj-logistics",
       "today-kr"
     ],
     "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8586,6 +8892,30 @@
       "today-kr"
     ],
     "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "gls-de",
+      "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -8652,6 +8982,31 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "courier-center",
+      "speedex"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70 and Courier Center's waybills 013, and recognition asks the two only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "poste-italiane",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express",
       "cj-logistics",
       "today-kr"
@@ -8678,9 +9033,10 @@
       "gls-de",
       "chilexpress",
       "cj-logistics",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, passing DHL eCommerce Poland's check",
@@ -9302,11 +9658,61 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "courier-center",
+      "speedex"
+    ],
+    "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70 and Courier Center's waybills 013, and recognition asks the two only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the FedEx check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "fedex",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express",
       "cj-logistics",
       "today-kr"
     ],
     "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the FedEx check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "fedex",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "go-express",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits starting with 0, 1 or 250 that pass the FedEx and Poste Italiane checks",
@@ -9568,6 +9974,29 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits that pass the Identcode check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express",
       "cj-logistics",
       "today-kr"
@@ -9686,12 +10115,62 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Identcode check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "courier-center",
+      "speedex"
+    ],
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70 and Courier Center's waybills 013, and recognition asks the two only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Identcode check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dhl",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
       "gls-de",
       "chilexpress",
       "cj-logistics",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the Identcode and Poste Italiane checks",
@@ -9740,9 +10219,10 @@
       "chilexpress",
       "go-express",
       "cj-logistics",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+    "reason": "A passing Identcode check digit adds DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits starting with 20 that pass the Identcode check",
@@ -10291,6 +10771,55 @@
       "paquetexpress",
       "interrapidisimo",
       "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "courier-center",
+      "speedex"
+    ],
+    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70 and Courier Center's waybills 013, and recognition asks the two only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Purolator check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "purolator",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "A passing check digit adds Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the Purolator check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "purolator",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
       "go-express",
       "cj-logistics",
       "today-kr"
@@ -10430,12 +10959,37 @@
       "sending",
       "paquetexpress",
       "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "speedex"
+    ],
+    "reason": "A passing Saia check digit adds Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
+  },
+  {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250, with a 0 before the last, that pass the Saia check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "dpd-fr",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "saia",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
       "gls-de",
       "chilexpress",
       "cj-logistics",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "A passing Saia check digit adds Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+    "reason": "A passing Saia check digit adds Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. GLS takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the FedEx and Identcode checks",
@@ -10510,9 +11064,10 @@
       "interrapidisimo",
       "chilexpress",
       "cj-logistics",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "Passing check digits add FedEx, DHL and Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+    "reason": "Passing check digits add FedEx, DHL and Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "AA9{9}LT with a valid S10 check digit",
@@ -11045,9 +11600,11 @@
       "cj-logistics",
       "hanjin",
       "lotte-global",
-      "today-kr"
+      "today-kr",
+      "courier-center",
+      "speedex"
     ],
-    "reason": "courier-center numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea."
+    "reason": "courier-center numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70 and Courier Center's waybills 013, and recognition asks the two only for a lookup from Greece."
   },
   {
     "shape": "^\\d{15}$",
@@ -11264,9 +11821,10 @@
       "cj-logistics",
       "hanjin",
       "lotte-global",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea."
+    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number. GO! Express takes twelve digits with a 9 after the first three, and recognition asks it about them only for a lookup from a country it serves. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "^\\d{12}$",
@@ -13212,9 +13770,10 @@
       "cj-logistics",
       "hanjin",
       "lotte-global",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "sagawa-global numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea."
+    "reason": "sagawa-global numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "H and seven digits",
@@ -13501,9 +14060,10 @@
       "interrapidisimo",
       "chilexpress",
       "cj-logistics",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "domain-logistics numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+    "reason": "domain-logistics numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "^\\d{12}$",
@@ -13525,9 +14085,10 @@
       "interrapidisimo",
       "chilexpress",
       "cj-logistics",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "domain-logistics numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+    "reason": "domain-logistics numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "^\\d{12}$",
@@ -13549,9 +14110,10 @@
       "interrapidisimo",
       "chilexpress",
       "cj-logistics",
-      "today-kr"
+      "today-kr",
+      "speedex"
     ],
-    "reason": "domain-logistics numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+    "reason": "domain-logistics numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
   },
   {
     "shape": "^QS\\d{9}$",

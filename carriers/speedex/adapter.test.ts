@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -182,13 +183,23 @@ describe('Speedex HTTP adapter', () => {
     expect(normalizeSpeedexNumber('jjd 099999999999999980')).toBe(RETURNED);
   });
 
-  it('routes a number filed under Speedex to the adapter, and leaves twelve digits to the user', async () => {
+  it('is asked about its vouchers looked up from Greece only', () => {
+    for (const voucher of [DELIVERED, IN_TRANSIT, '010000000033', '040000000041']) {
+      expect(detectCarrierMatch(voucher), voucher).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['speedex']) });
+      expect(recognitionAskedCarriers(voucher, { countryHint: 'GR' }), voucher).toContain('speedex');
+      for (const hint of ['CY', 'CO', null]) expect(recognitionAskedCarriers(voucher, { countryHint: hint }), String(hint)).not.toContain('speedex');
+    }
+    for (const near of ['70000000001', '7000000000171', '020000000025', '710000000017']) {
+      expect(detectCarrierMatch(near).candidates, near).not.toContain('speedex');
+    }
+  });
+
+  it('routes a number filed under Speedex to the adapter', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => html(fixture('delivered')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: DELIVERED, carrier: 'speedex' }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'speedex', source: 'speedex', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.some(([url]) => String(url).startsWith(SPEEDEX_TRACKER))).toBe(true);
-    expect(detectCarrierMatch(DELIVERED).carrier).not.toBe('speedex');
   });
 });
 

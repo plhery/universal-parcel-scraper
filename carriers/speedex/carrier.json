@@ -94,5 +94,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "speedex-1",
+      "pattern": "^(?:0[145]|70)\\d{10}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

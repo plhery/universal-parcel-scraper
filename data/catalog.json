@@ -34930,7 +34930,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^013\\d{9}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "courier-connection": {
     "displayName": "The Courier Connection",
@@ -131768,7 +131774,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?:0[145]|70)\\d{10}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "speedpak": {
     "displayName": "SpeedPAK",
