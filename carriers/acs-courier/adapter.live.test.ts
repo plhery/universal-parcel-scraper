@@ -11,7 +11,8 @@ describe('ACS Courier live retrieval', () => {
     const answer = await createTracker({ providers: [] }).track({ number, carrier: 'acs-courier' });
     expect(answer).toMatchObject({ carrier: 'acs-courier', source: 'acs-courier', attempts: [{ source: 'acs-courier', kind: 'ok' }] });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    expect(answer.result.events.every(event => event.time === undefined
+    // The tracker dates the wall clocks by the scans' places.
+    expect(answer.result.events.every(event => (!event.time || event.time_zone_basis)
       && /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?$/.test(String(event.local_time)))).toBe(true);
     await expect(direct().recognize!(number)).resolves.toMatchObject({ known: true });
   });

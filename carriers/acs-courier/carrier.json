@@ -23,7 +23,8 @@
     "adapter": "acs-courier",
     "steps": [
       "direct",
-      "refresh"
+      "refresh",
+      "retry"
     ],
     "recognition": {
       "rank": 310

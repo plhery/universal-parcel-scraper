@@ -17,6 +17,11 @@ missing one; the `refresh` step then loads the page for a new key and asks once 
 key it refuses is a transport failure. Without the site's `Origin`, the API answers HTTP 404, so
 a 404 is a refused request, not a missing parcel.
 
+The API answers HTTP 429 now and then, to a search that comes half an hour after the last one
+too, so asking less often does not help. It names no wait and answers the next search a moment
+later. The `retry` step sends a throttled search once more after a second and a half, when the
+wait and a search fit in the budget; throttled again, it stays rate limited.
+
 The reply must hold exactly one parcel with the whole requested number. ACS answers every
 number; one it does not know comes back without status or scans and with a "shipment not
 found" note, which is not found. Blocked pages, HTTP errors and malformed replies keep their

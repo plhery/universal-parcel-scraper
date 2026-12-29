@@ -35,7 +35,10 @@ const site = (...answers: (() => Response)[]) => vi.fn<typeof fetch>(async input
 });
 const urls = (fetcher: ReturnType<typeof site>) => fetcher.mock.calls.map(([url]) => String(url));
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('ACS Courier HTTP adapter', () => {
   it("takes the key from the Cypriot tracker's page, then asks the search API for the whole number", async () => {
@@ -371,6 +374,26 @@ describe('ACS Courier HTTP adapter', () => {
       await expect(instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind });
       await expect(instance.recognize!(DELIVERED)).rejects.toMatchObject({ kind });
     });
+
+  it('sends a throttled search once more a second and a half later, with the key it has', async () => {
+    vi.useFakeTimers();
+    const once = site(() => problem(429), () => reply('delivered'));
+    const answer = carrier(once).track({ number: DELIVERED });
+    await vi.advanceTimersByTimeAsync(1_499);
+    expect(once).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(answer).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(urls(once)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`, `${ACS_SEARCH}${DELIVERED}`]);
+    // Throttled again, it stays so; without time for the wait and a search, it is not sent again.
+    const twice = site(() => problem(429));
+    const failure = expect(carrier(twice).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'rate_limited' });
+    await vi.advanceTimersByTimeAsync(1_500);
+    await failure;
+    expect(twice).toHaveBeenCalledTimes(3);
+    const short = site(() => problem(429));
+    await expect(carrier(short).track({ number: DELIVERED }, { budgetMs: 2_000 })).rejects.toMatchObject({ kind: 'rate_limited' });
+    expect(short).toHaveBeenCalledTimes(2);
+  });
 
   it('keeps a refused or changed tracking page apart from a missing parcel', async () => {
     const denied = '<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD><BODY>Reference&#32;&#35;18&#46;0 https&#58;&#47;&#47;errors&#46;edgesuite&#46;net</BODY></HTML>';

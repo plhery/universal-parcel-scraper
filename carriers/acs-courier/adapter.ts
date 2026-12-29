@@ -1,6 +1,7 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { carrierErrorKind, ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
+import { paused } from '../../core/runner/pause.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { ACS_MAX_BYTES, normalizeAcsNumber, parseAcs, PROVIDER } from './parser.js';
@@ -13,6 +14,10 @@ const PAGE_MAX_BYTES = 1_000_000;
 /** The page's key has lived about six minutes; reuse it for less. */
 const KEY_REUSE_MS = 4 * 60_000;
 const DEFAULT_BUDGET_MS = 15_000;
+/** The wait before a throttled search is sent again. The API names none, and refuses a lone search too, for a moment. */
+const THROTTLE_WAIT_MS = 1_500;
+/** What a search needs after a wait. */
+const REQUEST_MS = 1_000;
 
 /** The API refused a key this tracker had kept: a fresh page brings a new one. */
 class AcsKeyExpiredError extends IndeterminateError {
@@ -44,6 +49,11 @@ export class AcsCourierTracker {
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: step => this.lookup(number, step, false) },
       { id: 'refresh', recovers: error => error instanceof AcsKeyExpiredError, run: step => this.lookup(number, step, true) },
+      { id: 'retry', recovers: error => carrierErrorKind(error) === 'rate_limited', run: async step => {
+        // A wait that leaves no time for the search, or that the lookup's end cuts short, leaves the throttle as the answer.
+        if (THROTTLE_WAIT_MS + REQUEST_MS > step.remainingMs || !await paused(THROTTLE_WAIT_MS, step.signal)) throw step.previousError;
+        return this.lookup(number, { ...step, remainingMs: step.remainingMs - THROTTLE_WAIT_MS }, false);
+      } },
     ]);
   }
 
@@ -91,7 +101,7 @@ export class AcsCourierTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new AcsCourierTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
-  return { id: 'acs-courier', recordsSteps: true, steps: ['direct', 'refresh'],
+  return { id: 'acs-courier', recordsSteps: true, steps: ['direct', 'refresh', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
       () => accepted(() => normalizeAcsNumber(number))) };
