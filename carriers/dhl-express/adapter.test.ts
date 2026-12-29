@@ -387,6 +387,18 @@ describe('DHL Express projection', () => {
     expect(statusMapAnswer({ carrier: 'dhl-express', providerCode: null, description: ahead }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
+  it('keeps the stage a shipment had when DHL writes that nothing further comes under its waybill', () => {
+    const final = 'This is final status for this shipment tracking number.';
+    const web = payload(), rows = (...scans: [description: string, day: string][]) => scans.map(([description, day]) => (
+      { description, date: `Monday, October ${day}, 2026`, time: '11:20', location: 'EXAMPLE TOWN - FRANCE' }));
+    web.results[0]!.checkpoints = rows([final, '12'], ['Shipment picked up', '05']);
+    expect(parse(web, number)).toMatchObject({ current_stage: 'accepted', current_stage_source: 'none', last_status_text: final,
+      events: [{ stage: 'accepted', stage_source: 'none' }, { stage: 'accepted', stage_source: 'carrier_map' }] });
+    web.results[0]!.checkpoints = rows([final, '12'], ['Delivered', '05']);
+    expect(parse(web, number)).toMatchObject({ status: 'delivered', current_stage: 'delivered', events: [{ stage: 'delivered' }, { stage: 'delivered' }] });
+    expect(statusMapAnswer({ carrier: 'dhl-express', providerCode: 'CS', description: final }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+  });
   it('names the destination by the clearance notes, which only its facilities write, when DHL gives no code', () => {
     const ahead = 'Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.';
     const destination = (...notes: string[]) => {

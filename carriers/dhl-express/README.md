@@ -172,7 +172,9 @@ those pieces: it keeps that stage too, and the newest scan is where the shipment
 although DHL's headline stays "Delivered". So does the
 note that the clearance "may start while the shipment is in transit to the destination",
 which DHL writes at the destination's facilities from the pickup on: where no reply gives the
-consignee's country code, the note's facility names `destination_country`.
+consignee's country code, the note's facility names `destination_country`. "This is final status for
+this shipment tracking number" (code CS) keeps the stage too: nothing further comes under the waybill,
+and DHL does not say where the parcel is.
 
 "Shipment is on hold" comes without its reason, and most often is a pause at a facility: the
 next departure or round follows within the day, so a hold on the way keeps the parcel in

@@ -1333,7 +1333,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^京东快[递遞] ?已(?:收取快?件|取件)(?:[，,（(].*)?$|^[您你]的(?:生鲜|医药冷链)?快件已(?:由[^，,。；;]{0,40})?揽收完成[.。]?$/.test(text)) return 'accepted';
   // Before it, JD's courier assigned to collect, or a better one looked for, the sender changing the booking or still
   // packing, and a collection put off: the parcel is with its sender, as JD's map reads its own state 200034.
-  if (/^[您你]的快件(?:将由|已转由)(?:快[递遞]员|司机)[^，,。；;【】]{0,30}?上门取件|^寄件人已修改寄件信息[，,] ?预计取件时间|^正在为[您你]寻找更合适的快[递遞]员(?:$|[，,。])|^寄件人正在准备货物[，,] ?预计下次取件时间|^[您你]的快件因【[^【】]{1,40}】操作再取[，,] ?(?:预计)?下次(?:取件|揽收)时间/.test(text)) return 'registered';
+  if (/^[您你]的(?:生鲜|医药冷链)?快件(?:将由|已转由)(?:快[递遞]员|司机)[^，,。；;【】]{0,30}?上门取件|^寄件人已修改寄件信息[，,] ?预计取件时间|^正在为[您你]寻找更合适的快[递遞]员(?:$|[，,。])|^寄件人正在准备货物[，,] ?预计下次取件时间|^[您你]的快件因【[^【】]{1,40}】操作再取[，,] ?(?:预计)?下次(?:取件|揽收)时间/.test(text)) return 'registered';
   const chinese = chineseFinalStage(text);
   if (chinese) return chinese;
   // JD Express's arrival at a site, waiting to be loaded or not or with the site's phone, and its departure on the road

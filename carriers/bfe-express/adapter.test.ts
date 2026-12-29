@@ -192,6 +192,7 @@ describe('BFE Express tracking', () => {
       original_description: 'EXAMPLE CITY,EX,00000, Shipment Received' });
     expect(statusMapAnswer({ carrier: 'bfe-express', description: 'EXAMPLE CITY,EX,00000, Shipment Received' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'bfe-express', description: 'Shipping Label Created' })).toEqual({ kind: 'mapped', stage: 'registered' });
+    expect(statusMapAnswer({ carrier: 'bfe-express', description: 'Awaiting for customs inspection' })).toEqual({ kind: 'mapped', stage: 'customs' });
     // The delivery names the place of the round before it first, by its code.
     expect(bfeWording('ABC01, Entregado')).toEqual({ description: 'Entregado', location: 'ABC01', original_description: 'ABC01, Entregado' });
   });

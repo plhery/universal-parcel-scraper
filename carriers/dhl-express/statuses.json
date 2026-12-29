@@ -85,6 +85,15 @@
       "note": "Some pieces handed over while others are still on the way, and again in the minute the last is delivered: it keeps the stage of the scan before it."
     },
     {
+      "code": "CS",
+      "wording": "This is final status for this shipment tracking number.",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "DHL's word that nothing further comes under the waybill, which can follow the pickup. It does not say where the parcel is, so it keeps the stage of the scan before it."
+    },
+    {
       "wording": "Shipment is on hold",
       "language": "en",
       "stage": "exception",

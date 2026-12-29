@@ -937,6 +937,15 @@
       "template": "awaiting_carrier_pickup"
     },
     {
+      "wording": "您的生鲜快件将由快递员…上门取件…",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "awaiting_carrier_pickup",
+      "note": "The same for fresh goods (生鲜)."
+    },
+    {
       "wording": "您的快件将由司机…上门取件…",
       "language": "zh",
       "stage": "registered",

@@ -86,6 +86,10 @@ const PIECE_DELIVERY = 'partial delivery of one or more pieces of a multi-piece 
 // at the destination's facilities from the pickup on, while the parcel can still be in the origin country.
 const CLEARANCE_AHEAD = 'customs clearance status updated. note - the customs clearance process may start while the shipment is in transit to the destination.';
 
+// DHL's word, under its code CS, that nothing further comes under the waybill. It says neither where the parcel is nor
+// whether it was delivered, and can follow the pickup.
+const FINAL_STATUS = 'this is final status for this shipment tracking number.';
+
 /** Whether a checkpoint is the delivery of some of the shipment's pieces, which keeps the stage of the scan before it. */
 export function isDhlExpressPieceDelivery(description: string): boolean {
   return description.replace(/\s+/g, ' ').trim().toLowerCase() === PIECE_DELIVERY;
@@ -96,9 +100,14 @@ export function isDhlExpressClearanceAhead(description: string): boolean {
   return description.replace(/\s+/g, ' ').trim().toLowerCase().replace(/\.?$/, '.') === CLEARANCE_AHEAD;
 }
 
+/** Whether a checkpoint is DHL's word that nothing further comes under the waybill, which keeps the stage before it too. */
+export function isDhlExpressFinalStatus(description: string): boolean {
+  return description.replace(/\s+/g, ' ').trim().toLowerCase().replace(/\.?$/, '.') === FINAL_STATUS;
+}
+
 /** Whether a checkpoint moves nothing and keeps the stage of the scan before it. */
 export function isDhlExpressNotice(description: string): boolean {
-  return isDhlExpressPieceDelivery(description) || isDhlExpressClearanceAhead(description);
+  return isDhlExpressPieceDelivery(description) || isDhlExpressClearanceAhead(description) || isDhlExpressFinalStatus(description);
 }
 
 type Checkpoint = { description?: string; stage?: string; stage_source?: string; time?: string; local_time?: string };
@@ -138,7 +147,7 @@ function deliversPieces(events: readonly Checkpoint[], index: number): boolean {
 }
 
 /**
- * Events newest first, each delivery of some pieces and clearance note on the stage of the staged scan before it.
+ * Events newest first, each delivery of some pieces, clearance note and final status on the stage of the staged scan before it.
  * Run it after withHolds, so a note takes the stage its hold has in the history.
  */
 export function withPieceDeliveries<T extends Checkpoint>(events: T[]): T[] {
@@ -270,5 +279,7 @@ export const statusMap: CarrierStatusMap = {
     ? 'The delivery of some pieces of a multi-piece shipment, while others are on the way or in the minute the rest is delivered: the shipment keeps the stage it had.'
     : isDhlExpressClearanceAhead(english(wording))
       ? "The note that the destination's clearance may start while the parcel travels, written from the pickup on: the shipment keeps the stage it had."
-      : undefined),
+      : isDhlExpressFinalStatus(english(wording))
+        ? "DHL's word that nothing further comes under the waybill, without saying where the parcel is: the shipment keeps the stage it had."
+        : undefined),
 };
