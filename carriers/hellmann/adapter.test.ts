@@ -8,15 +8,92 @@ import { hellmannStage } from './status.js';
 
 const NUMBER = '00937284651028374650', OTHER = '00000000000000000017';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/summary.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+const steps = JSON.parse(readFileSync(new URL('./fixtures/steps.json', import.meta.url), 'utf8')) as Record<string, unknown> & { roadTransportPlanIcons: Record<string, unknown> };
 const parse = (value: unknown = fixture, number = NUMBER) => parseHellmannPackage(JSON.stringify(value), number);
 const page = () => new Response(JSON.stringify(fixture), { headers: { 'Content-Type': 'application/json' } });
 const make = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Hellmann anonymous road package summary', () => {
-  it('preserves the explicit current status and offset-free last-change clock without inventing scans', () => {
+  it('reads the dated steps of a shipment of several packages, each in the page\'s words and on its wall clock', () => {
+    const result = parse(steps);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: 'Your shipment has been delivered', last_update: null, last_update_local: '2026-02-10T08:58:00', expected_delivery: null });
+    // The drive to the region has no clock: the page shows it so, and no scan is made of it.
+    expect(result.events).toEqual([
+      { local_time: '2026-02-10T08:58:00', description: 'Your shipment has been delivered', stage: 'delivered', stage_source: 'carrier_map' },
+      { local_time: '2026-02-10T07:43:00', description: 'We’re delivering your shipment', stage: 'out_for_delivery', stage_source: 'carrier_map' },
+      { local_time: '2026-02-09T04:19:00', description: 'The shipment has arrived in your region', stage: 'in_transit', stage_source: 'carrier_map' },
+      { local_time: '2026-02-03T15:47:00', description: 'We have picked up your shipment', stage: 'accepted', stage_source: 'carrier_map' },
+      { local_time: '2026-02-03T11:21:34', description: 'Your shipment was announced digitally', stage: 'registered', stage_source: 'carrier_map' },
+    ]);
+    expect(result.summary_only).toBeUndefined();
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|56012345678|009372/);
+  });
+
+  /** The shipment before its delivery, with the steps after `last` still open. */
+  const before = (last: 'shipmentDischargedIcon' | 'shipmentOnRouteToConsigneeIcon', changed: Record<string, unknown> = {}, icons: Record<string, unknown> = {}) => {
+    const round = last === 'shipmentOnRouteToConsigneeIcon';
+    return { ...steps, roadStatusFilter: round ? 'IN_DELIVERY' : 'ON_SCHEDULE', estimatedDeliveryToday: null,
+      latestActualDateTime: round ? '2026-02-10T07:43:00' : '2026-02-09T04:19:00', ...changed, roadTransportPlanIcons: { ...steps.roadTransportPlanIcons,
+        ...(round ? {} : { shipmentOnRouteToConsigneeIcon: false, shipmentOnRouteToConsigneeIconDate: null }),
+        shipmentDeliveredIcon: false, shipmentDeliveredIconDate: null, ...icons } };
+  };
+
+  it('takes the stage from the last step the shipment has reached', () => {
+    expect(parse(before('shipmentDischargedIcon', { latestActualDateTime: '2026-02-09T16:32:00' })).last_update_local).toBe('2026-02-09T04:19:00');
+    expect(parse(before('shipmentDischargedIcon', { latestActualDateTime: null })).events).toHaveLength(3);
+    expect(parse(before('shipmentDischargedIcon'))).toMatchObject({ current_stage: 'in_transit', expected_delivery: null,
+      last_status_text: 'The shipment has arrived in your region', last_update_local: '2026-02-09T04:19:00' });
+    expect(parse(before('shipmentOnRouteToConsigneeIcon'))).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'We’re delivering your shipment' });
+    // A step without its clock still counts, and one whose clock can't be read is no scan.
+    const undated = parse(before('shipmentDischargedIcon', {}, { shipmentDischargedIconDate: '09.02.2026' }));
+    expect(undated).toMatchObject({ current_stage: 'in_transit', last_status_text: 'The shipment has arrived in your region' });
+    expect(undated.events).toHaveLength(2);
+  });
+
+  it('words the drive abroad as the page does, and names a step\'s place', () => {
+    const abroad = parse(before('shipmentDischargedIcon', { reportType: 'INTERNATIONAL' }, { shipmentOnRouteToDepotIconDate: '2026-02-04T18:36:00',
+      shipmentDischargedLocation: 'AT/LINZ', shipmentWasTakenOverLocation: 'OSNABRUECK' }));
+    expect(abroad.events?.map(event => [event.description, event.stage, event.location])).toEqual([
+      ['The shipment has arrived in the destination country', 'in_transit', 'LINZ, AT'],
+      ['We’re on the way to the destination country', 'in_transit', undefined],
+      ['We have picked up your shipment', 'accepted', undefined],
+      ['Your shipment was announced digitally', 'registered', undefined],
+    ]);
+  });
+
+  it('gives the announced delivery until the shipment is delivered', () => {
+    const due = (changed: Record<string, unknown>) => parse(before('shipmentOnRouteToConsigneeIcon', changed)).expected_delivery;
+    expect(due({ estimatedDeliveryToday: '08:27-09:27', edaPredictionDate: '2026-02-12' })).toBe('2026-02-10 08:27–09:27');
+    expect(due({ deliveryNotificationDate: '11022026 09:30-13:30' })).toBe('2026-02-11 09:30–13:30');
+    expect(due({ deliveryNotificationDate: '11022026', edaPredictionDate: '2026-02-12' })).toBe('2026-02-11');
+    expect(due({ edaPredictionDate: '2026-02-12T00:00:00', premiumServiceFixDate: '2026-02-13T00:00:00' })).toBe('2026-02-13');
+    expect(due({ edaPredictionDate: '2026-02-12' })).toBe('2026-02-12');
+    // The hours of today name no day before the delivery round has begun.
+    expect(parse(before('shipmentDischargedIcon', { estimatedDeliveryToday: '08:27-09:27' })).expected_delivery).toBeNull();
+    expect(parse({ ...steps, edaPredictionDate: '2026-02-12' }).expected_delivery).toBeNull();
+  });
+
+  it('does not call a package delivered when the shipment lacks one or went back', () => {
+    for (const missing of [{ shortageWasDelivered: true }, { shortageWillDelivered: true }, { shortageRedeliveryDate: '2026-02-12' }]) {
+      expect(parse({ ...steps, ...missing })).toMatchObject({ current_stage: 'in_transit', last_status_text: 'The shipment has been partly delivered',
+        events: expect.arrayContaining([expect.objectContaining({ local_time: '2026-02-10T08:58:00', stage: 'in_transit' })]) });
+      expect(parse({ ...steps, ...missing, collis: [{ nve: OTHER, status: 'IN_CLARIFICATION' }, { nve: NUMBER, status: 'DELIVERED' }] }))
+        .toMatchObject({ current_stage: 'delivered' });
+    }
+    expect(parse({ ...steps, returnShipmentOriginal: true })).toMatchObject({ current_stage: 'returned',
+      last_status_text: 'Your shipment has been returned to the sender' });
+  });
+
+  it('keeps a direct load, which goes by other steps, a current status alone', () => {
+    expect(parse({ ...before('shipmentOnRouteToConsigneeIcon'), roadProduct: 'DirectLoad' }))
+      .toMatchObject({ current_stage: 'unknown', last_status_text: 'IN_DELIVERY', events: [], summary_only: true });
+  });
+
+  it('gives a reply without clocks as a current status, and invents no scans', () => {
     const result = parse();
     expect(result).toMatchObject({ current_stage: 'delivered', status: 'delivered', summary_only: true,
-      last_status_text: 'DELIVERED', last_update: null, last_update_local: '2026-02-10T08:58:00', events: [], expected_delivery: null, service_name: 'Groupage' });
+      last_status_text: 'Your shipment has been delivered', last_update: null, last_update_local: '2026-02-10T08:58:00', events: [], expected_delivery: null, service_name: 'Groupage' });
     expect(result.delivered_at).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|56012345678|consignor|consignee|nve/);
   });
@@ -50,10 +127,11 @@ describe('Hellmann anonymous road package summary', () => {
   it('does not borrow a sibling package delivery from the shipment summary', () => {
     expect(() => parse({ ...fixture, collis: [{ nve: OTHER, status: 'DELIVERED' }, { nve: NUMBER, status: 'IN_TRANSIT' }] }))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parse({ ...fixture, collis: [{ nve: OTHER, status: 'IN_TRANSIT' }, { nve: NUMBER, status: 'DELIVERED' }] }))
+    expect(() => parse({ ...fixture, collis: [{ nve: OTHER, status: 'DELIVERED' }, { nve: NUMBER, status: null }] }))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parse({ ...fixture, collis: [{ nve: OTHER, status: 'DELIVERED' }, { nve: NUMBER, status: 'DELIVERED' }] }))
-      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const status of ['IN_TRANSIT', 'DELIVERED']) {
+      expect(parse({ ...fixture, collis: [{ nve: OTHER, status }, { nve: NUMBER, status: 'DELIVERED' }] })).toMatchObject({ current_stage: 'delivered' });
+    }
     expect(parse({ ...fixture, collis: [{ nve: NUMBER }] }))
       .toMatchObject({ current_stage: 'delivered', summary_only: true, events: [] });
     expect(() => parse({ ...fixture, collis: [{ nve: NUMBER, status: 'IN_TRANSIT' }] }))

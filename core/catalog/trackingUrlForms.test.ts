@@ -73,6 +73,8 @@ const LINKS: Array<[carrier: CarrierId, kept: string, link: string]> = [
   ['gogo-xpress', '0000ABCD0001', 'https://app.gogoxpress.com/track/0000-ABCD-0001'],
   ['gtl-goto', 'TKGTL0000000000A', 'https://gtl.id/tracking?tracking_number=TKGTL-0000000000A'],
   ['haba-trans', 'HTL20260001', 'https://haba-trans.ca/suivi/HTL-2026-0001'],
+  ['hellmann', '00000000000000000001', 'https://public-road.tracking.hellmann.net/search/road?hps.collino=00000000000000000001'],
+  ['hellmann', '00000001', 'https://public.tracking.hellmann.net/search/00000001'],
   ['inpost', 'JD0000000000000001', 'https://inpost.co.uk/tracking/result?parcel_code=JD0000000000000001'],
   ['inpost', 'JJD0000000000000001', 'https://inpost.co.uk/tracking/result?parcel_code=JJD0000000000000001'],
   ['inpost', '8YDR000000001', 'https://inpost.co.uk/tracking/result?parcel_code=8YDR000000001'],

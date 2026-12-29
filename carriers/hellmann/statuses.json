@@ -1,6 +1,16 @@
 {
   "carrier": "hellmann",
   "entries": [
-    { "wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live" }
+    {"wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Your shipment was announced digitally", "stage": "registered", "language": "en", "template": "shipment_info_received", "confirmedBy": "live"},
+    {"wording": "We have picked up your shipment", "stage": "accepted", "language": "en", "template": "picked_up", "confirmedBy": "live"},
+    {"wording": "We’re on the way to your region", "stage": "in_transit", "language": "en", "template": "on_the_way", "confirmedBy": "live"},
+    {"wording": "We’re on the way to the destination country", "stage": "in_transit", "language": "en", "template": "on_the_way", "confirmedBy": "bundle"},
+    {"wording": "The shipment has arrived in your region", "stage": "in_transit", "language": "en", "template": "arrived_delivery_depot", "confirmedBy": "live", "note": "The tracker's script also names this step \"Arrived at the Delivery Depot\"."},
+    {"wording": "The shipment has arrived in the destination country", "stage": "in_transit", "language": "en", "template": "arrived_destination_country", "confirmedBy": "bundle"},
+    {"wording": "We’re delivering your shipment", "stage": "out_for_delivery", "language": "en", "template": "out_for_delivery", "confirmedBy": "live", "note": "The page adds that the shipment is loaded into the delivery truck."},
+    {"wording": "Your shipment has been delivered", "stage": "delivered", "language": "en", "template": "delivered", "confirmedBy": "live"},
+    {"wording": "The shipment has been partly delivered", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "One or more packages are missing, and the reply doesn't say which."},
+    {"wording": "Your shipment has been returned to the sender", "stage": "returned", "language": "en", "template": "returned_to_sender", "confirmedBy": "bundle"}
   ]
 }

@@ -65577,6 +65577,12 @@
     },
     "canaryUrl": "https://www.hellmann.com/en/track-trace",
     "trackingUrlTemplate": "https://public.tracking.hellmann.net/search/{trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^00\\d{18}$",
+        "url": "https://public-road.tracking.hellmann.net/search/road?hps.collino={trackingNumber}"
+      }
+    ],
     "trackingSearchUrl": "https://www.hellmann.com/en/track-trace",
     "helpUrl": "https://www.hellmann.com/en/contact",
     "linkRules": [
@@ -65585,6 +65591,16 @@
           "public.tracking.hellmann.net"
         ],
         "path": "^/search/([^/?#]+)/?$"
+      },
+      {
+        "domains": [
+          "public-road.tracking.hellmann.net",
+          "public.tracking.hellmann.net"
+        ],
+        "pathPattern": "^/search/road/?$",
+        "params": [
+          "hps.collino"
+        ]
       }
     ],
     "detectionRules": []

@@ -1,0 +1,45 @@
+{
+  "internalShipmentId": "56012345678",
+  "depShipmentNumber": "SYNTHETIC-DEPOT-REFERENCE",
+  "roadStatusFilter": "DELIVERED",
+  "roadProduct": "Groupage",
+  "latestActualDateTime": "2026-02-10T08:58:00",
+  "roadTransportPlanIcons": {
+    "shipmentInDb": true,
+    "shipmentWasTakenOverIcon": true,
+    "shipmentOnRouteToDepotIcon": true,
+    "shipmentDischargedIcon": true,
+    "shipmentOnRouteToConsigneeIcon": true,
+    "shipmentDeliveredIcon": true,
+    "shipmentClosedByAnotherShipmentIcon": false,
+    "shipmentInDbDate": "2026-02-03T11:21:34",
+    "shipmentWasTakenOverIconDate": "2026-02-03T15:47:00",
+    "shipmentOnRouteToDepotIconDate": null,
+    "shipmentDischargedIconDate": "2026-02-09T04:19:00",
+    "shipmentOnRouteToConsigneeIconDate": "2026-02-10T07:43:00",
+    "shipmentDeliveredIconDate": "2026-02-10T08:58:00",
+    "shipmentWasTakenOverLocation": null,
+    "shipmentDischargedLocation": null
+  },
+  "collis": [
+    {
+      "nve": "00937284651028374650",
+      "status": null
+    },
+    {
+      "nve": "00937284651028374667",
+      "status": null
+    }
+  ],
+  "consignorReference": "SYNTHETIC PRIVATE REFERENCE",
+  "consigneeReference": "SYNTHETIC PRIVATE REFERENCE",
+  "estimatedDeliveryToday": "08:27-09:27",
+  "reportType": "NATIONAL",
+  "edaPredictionDate": null,
+  "deliveryNotificationDate": null,
+  "premiumServiceFixDate": null,
+  "returnShipmentOriginal": false,
+  "shortageWillDelivered": false,
+  "shortageWasDelivered": false,
+  "shortageRedeliveryDate": null
+}

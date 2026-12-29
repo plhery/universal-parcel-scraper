@@ -29,7 +29,7 @@
     },
     {
       "number": "00340997551002094961",
-      "role": "quarantined",
+      "role": "shipment",
       "evidence": "public_shipment_report",
       "source": {
         "url": "https://web.archive.org/web/20250711065615id_/https://public.tracking.hellmann.net/search/00340997551002094961",
@@ -39,10 +39,9 @@
       },
       "context": {
         "service": "Hellmann public tracking",
-        "reportedRole": "possible logistics-unit barcode",
-        "assessment": "scope_review"
+        "reportedRole": "package query",
+        "assessment": "confirmed"
       },
-      "quarantine": true,
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
@@ -55,7 +54,7 @@
           "dsv"
         ]
       },
-      "note": "The archived Hellmann search URL preserves this exact query. Its format matches an NVE shipping-unit barcode, whose issuer could be a shipper. The public HTML did not disclose a result."
+      "note": "The archived Hellmann search URL preserves this exact query. The road tracker finds it as one package of a shipment of several. An NVE names its issuer, not its carrier."
     },
     {
       "number": "00340997554002328852",
@@ -84,7 +83,7 @@
           "dsv"
         ]
       },
-      "note": "The archived road-package query is public. The current anonymous road API matches this whole NVE in its package list and supplies a delivered summary with a last-change clock, without a scan history. The NVE issuer alone does not establish carrier ownership."
+      "note": "The archived road-package query is public. The current anonymous road API matches this whole NVE in its package list and supplies the shipment's dated steps. The NVE issuer alone does not establish carrier ownership."
     }
   ]
 }

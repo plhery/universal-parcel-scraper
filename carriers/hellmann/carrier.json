@@ -23,28 +23,41 @@
     "localClocks": true
   },
   "capabilities": [
+    "history",
+    "eta",
+    "eta_window",
     "service_name"
   ],
   "portal": {
     "url": "https://public.tracking.hellmann.net/search/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^00\\d{18}$",
+        "url": "https://public-road.tracking.hellmann.net/search/road?hps.collino={trackingNumber}"
+      }
+    ],
     "searchUrl": "https://www.hellmann.com/en/track-trace",
     "helpUrl": "https://www.hellmann.com/en/contact",
     "canaryUrl": "https://www.hellmann.com/en/track-trace",
     "shows": [
-      "Current road package status",
-      "Last-change clock",
+      "status",
+      "history",
+      "eta",
+      "eta_window",
       "service_name"
     ],
     "scraped": [
-      "Current road package status",
-      "Last-change clock",
+      "status",
+      "history",
+      "eta",
+      "eta_window",
       "service_name"
     ],
     "discarded": [
       "Shipment references and cargo details"
     ],
     "unavailable": [
-      "Dated scan history"
+      "location"
     ]
   },
   "links": [
@@ -53,6 +66,16 @@
         "public.tracking.hellmann.net"
       ],
       "path": "^/search/([^/?#]+)/?$"
+    },
+    {
+      "domains": [
+        "public-road.tracking.hellmann.net",
+        "public.tracking.hellmann.net"
+      ],
+      "pathPattern": "^/search/road/?$",
+      "params": [
+        "hps.collino"
+      ]
     }
   ],
   "detection": []
