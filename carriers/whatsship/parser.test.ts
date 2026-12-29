@@ -511,6 +511,10 @@ describe('WhatsShip public order-reference parser', () => {
     // On another line, or with another offset, the notice keeps what the feed says.
     expect(dated([rows[0]!, notice])!.time).toBe('2026-01-13T02:10:05+08:00');
     expect(dated([...rows.slice(0, 2), { ...notice, ProcessTimezone: '-08:00' }])!.time).toBe('2026-01-13T02:10:05-08:00');
+    // A list that also holds a row without an offset is read in the feed's order, which the moved notice would leave behind the next row.
+    const mixed = [...rows.slice(0, 7), row('2026-01-13T10:00:00', 'Your parcel arrives at the airport of the country of origin'), ...rows.slice(7),
+      { ...row('2026-01-15T09:00:00', 'Item processed'), ProcessTimezone: '' }];
+    expect(dated(mixed)!.time).toBe('2026-01-13T02:10:05+08:00');
     // The number and the booked flight are left without a stage on purpose; other words about a number stay unread.
     for (const description of ['New tracking number assigned 0000000000000000', 'Your parcel is expected to take off at 2026-01-13 20:00:00',
       'Your parcel is expected to arrive at the destination airport at 2026-01-14 09:00:00']) {

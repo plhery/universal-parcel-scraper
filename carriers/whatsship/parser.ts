@@ -217,7 +217,8 @@ const CANADA_POST_ZONE = 'America/Toronto';
  * offset behind them as behind JiaYou's own rows: the notice goes on Toronto's clock, as JiaYou's adapter dates it.
  */
 function canadaPostNotice(scans: Scan[]): Scan[] {
-  if (!scans.some(({ event }) => JIAYOU_NUMBER.test(event.description ?? ''))) return scans;
+  // A list that also holds wall clocks is read in the feed's own order, which a moved notice would break.
+  if (scans.some(({ local }) => local) || !scans.some(({ event }) => JIAYOU_NUMBER.test(event.description ?? ''))) return scans;
   return scans.map((scan) => {
     const { event } = scan;
     const copied = event.time?.endsWith('+08:00') && !event.provider_code && CANADA_POST_NOTICE.test(event.description ?? '');
