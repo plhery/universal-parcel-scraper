@@ -26,7 +26,10 @@ CAPTCHA or browser is needed.
   maps them, and the departure written as the goods leaving the warehouse (`货物离开`) with its
   place. The rows copied from USPS keep USPS's wording. The map lists those seen, which read in
   transit, USPS's acceptance included: it comes after the flight, when USPS takes the parcel
-  over from the line. Other copied rows are staged by the shared wording rules. The map also
+  over from the line. USPS's "Returned to Sender" starts the way back rather than ends it: the
+  scans after it are the return under way and a delivery is the sender's, until a new shipping
+  label shows that the sender sends the parcel again on the same record. Other copied rows are
+  staged by the shared wording rules. The map also
   lists two rows of a line that copies its own English scans, which those rules leave unstaged:
   its collection after the warehouse's receipt and its hand-over to the local courier, both
   transit.

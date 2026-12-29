@@ -193,6 +193,8 @@ export interface HualeiTenant {
    * until the delivery, which is the sender's. Without it, a return's start is a `returned` row, and so are the moves after it.
    */
   readonly returnArrives?: true;
+  /** With `returnArrives`, the words of a row that ends the way back: the sender sends the parcel again. */
+  readonly sentAgain?: RegExp;
   /**
    * The number a row's wording says the parcel goes on under, as BYT's "the new tracking number
    * is …": on a record that holds no delivery carrier's number, the newest such row gives it, and a
@@ -756,12 +758,13 @@ const BACK_WITH_SHIPPER = /\brec(?:ei|ie)ved by (?:the )?(?:shipper|sender)\b/i;
  * reads as returned, a move or a delivery is the parcel going, or delivered, back to the sender,
  * and is returned too, until the shipper has it. A tenant whose rows say when the sender has it
  * (`returnArrives`) starts the way back on a problem that says so, whose moves are the return under
- * way, but for a delivery within hours of it with no move between, the recipient's. A return the
+ * way, but for a delivery within hours of it with no move between, the recipient's. A row that
+ * says the parcel is sent again (`sentAgain`) ends that way back. A return the
  * shipper received with a scan after it is the parcel held back at the origin and sent again: a
  * problem on the way, not the parcel's end, so that the app does not hold the return over the
  * journey that follows. A return only the shared wording rules read starts none.
  */
-function returnStages(events: readonly CarrierEvent[], { returnArrives }: HualeiTenant): Array<Pick<CarrierEvent, 'stage' | 'return_state'> | undefined> {
+function returnStages(events: readonly CarrierEvent[], { returnArrives, sentAgain }: HualeiTenant): Array<Pick<CarrierEvent, 'stage' | 'return_state'> | undefined> {
   const stages: Array<Pick<CarrierEvent, 'stage' | 'return_state'> | undefined> = events.map(() => undefined);
   let back = false;
   let going = false;
@@ -770,6 +773,7 @@ function returnStages(events: readonly CarrierEvent[], { returnArrives }: Hualei
     const { stage, stage_source: source, description } = events[index]!;
     if (back && stage && RETURN_LEG.has(stage)) stages[index] = { stage: 'returned' };
     else if (going && stage === 'delivered' && announced && eventClock(events[index]!) - eventClock(announced) < SAME_ROUND_MS) going = false;
+    else if (going && sentAgain?.test(description ?? '')) going = false;
     else if (going && stage && stage !== 'returned') {
       stages[index] = onReturnLeg(stage as Stage);
       announced = undefined;

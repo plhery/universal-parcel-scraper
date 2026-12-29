@@ -26,4 +26,13 @@ export function kunExpressStage(_code: string | null, wording: string): Stage | 
 // Rows the map lists without a stage: a copied row left with its place alone.
 const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
 
-export const statusMap: CarrierStatusMap = { stage: kunExpressStage, gaps: GAPS };
+// USPS's rows that start the parcel's way back to its sender.
+const RETURN_STARTS: ReadonlySet<string> = new Set(['returned to sender', 'return to sender processed']);
+
+export const statusMap: CarrierStatusMap = {
+  stage: kunExpressStage,
+  gaps: GAPS,
+  returnTrip: 'After a return USPS starts, its facility scans are the parcel on its way back to the sender, until a new label sends it again, as the adapter reads them.',
+  startsReturn: (_code, wording) => RETURN_STARTS.has(wording),
+  endsReturn: ({ wording }) => wording === 'shipping label created',
+};

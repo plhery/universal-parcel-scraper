@@ -398,7 +398,8 @@ describe('WanbExpress', () => {
     // DHL eCommerce's hand-over in the United States and USPS's sorting after it; then its post office takes the parcel in
     // before the round, under the code of a parcel that waits for its recipient.
     for (const wording of ['TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US',
-      'PROCESSED THROUGH USPS SORT FACILITY', 'DEPARTURE ORIGIN DHL ECOMMERCE FACILITY']) expect(wanbStage(null, wording), wording).toBe('in_transit');
+      'PROCESSED THROUGH USPS SORT FACILITY', 'DEPARTURE ORIGIN DHL ECOMMERCE FACILITY',
+      'ARRIVAL DESTINATION DHL ECOMMERCE FACILITY']) expect(wanbStage(null, wording), wording).toBe('in_transit');
     expect(wanbStage(null, 'LABEL CREATED')).toBe('registered');
     expect(wanbStage('LastMileWaitForCollection', 'ARRIVAL AT POST OFFICE')).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: 'Consignee Contacted' }))

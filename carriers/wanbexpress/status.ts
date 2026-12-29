@@ -241,9 +241,10 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // DHL eCommerce's hand-over to the American last mile, in its capitals, and USPS's sorting after it.
   ['tendered to delivery service provider, allow 1-3 days for updates for packages within the us', 'in_transit'],
   ['processed through usps sort facility', 'in_transit'],
-  // DHL eCommerce's departure from the facility that took the parcel in, and its label, written as the sorting centre
+  // DHL eCommerce's way between its facilities, and its label, written as the sorting centre
   // receives the parcel in China.
   ['departure origin dhl ecommerce facility', 'in_transit'],
+  ['arrival destination dhl ecommerce facility', 'in_transit'],
   ['label created', 'registered'],
   ['your parcel has been assigned to a delivery driver', 'in_transit'],
   ['dispatch to', 'in_transit'],

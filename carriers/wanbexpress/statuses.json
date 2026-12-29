@@ -1744,6 +1744,15 @@
       "template": "departed_facility"
     },
     {
+      "wording": "ARRIVAL DESTINATION DHL ECOMMERCE FACILITY",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "DHL eCommerce's arrival at its facility nearest the recipient, before USPS has the parcel, relayed without a code.",
+      "template": "arrived_facility"
+    },
+    {
       "wording": "LABEL CREATED",
       "language": "en",
       "stage": "registered",

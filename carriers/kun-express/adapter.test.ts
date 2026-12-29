@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { withReturnTrip } from '../../providers/shared/returnTrip.js';
 import { adapter, KunExpressTracker } from './adapter.js';
 import { KUN_EXPRESS_ORIGIN, kunExpressClock, parseKunExpressPage, parseKunExpressTrack, repeatsKunExpressRow, splitKunExpressRow } from './parser.js';
 import { statusMap } from './status.js';
@@ -171,6 +173,51 @@ describe('Kun Express tracking adapter', () => {
       track_location: 'US', track_content: `, -> ${explanation}` });
     const event = parseKunExpressTrack(payload, NUMBER, READ_AT)!.events!.find((scan) => scan.local_time === '2026-03-09T09:00:00');
     expect(event).toMatchObject({ description: explanation, location: 'US', stage: 'exception', stage_source: 'carrier_map' });
+  });
+
+  describe('after USPS starts a return', () => {
+    const read = (scans: [clock: string, place: string, wording: string][]) => {
+      const payload = fixture('track');
+      const record = payload[0].data[0];
+      record.trackDetails = scans.map(([track_date, track_location, track_content], index) => (
+        { ...record.trackDetails[0], track_id: String(2000200 + index), track_kind: '', track_date, track_createdate: '2026-03-20 09:00:00', track_location, track_content }));
+      return withReturnStates(parseKunExpressTrack(payload, NUMBER, Date.parse('2026-04-01T00:00:00Z'))!);
+    };
+    const stages = (result: ReturnType<typeof read>) => result.events!.map(({ description, stage, return_state }) => [description, stage, return_state]);
+    const start: [string, string, string][] = [
+      ['2026-03-06 10:15:00', 'EXAMPLE CA DISTRIBUTION CENTER', 'Departed USPS Facility'],
+      ['2026-03-05 15:40:00', 'SAMPLETOWN, CA, 00003', 'Return to Sender Processed'],
+      ['2026-03-05 09:20:00', 'SAMPLETOWN, CA, 00003', 'Returned to Sender'],
+      ['2026-03-05 09:05:00', 'SAMPLETOWN, CA, 00003', 'Arrived at Post Office'],
+    ];
+
+    it('reads the scans as the way back and the delivery as the sender’s', () => {
+      const back = read(start);
+      expect(back).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map' });
+      expect(stages(back)).toEqual([['Departed USPS Facility', 'exception', 'under_way'], ['Return to Sender Processed', 'exception', 'under_way'],
+        ['Returned to Sender', 'exception', 'under_way'], ['Arrived at Post Office', 'in_transit', undefined]]);
+      expect(read([['2026-03-10 11:30:00', 'EXAMPLE CITY, NY, 00004', 'Delivered, In/At Mailbox'], ...start])).toMatchObject({ current_stage: 'returned' });
+    });
+
+    it('ends the way back at a new label: the sender sends the parcel again, and the delivery is the recipient’s', () => {
+      const again = read([
+        ['2026-03-14 11:30:00', 'SAMPLETOWN, CA, 00003', 'Delivered, In/At Mailbox'],
+        ['2026-03-11 18:10:00', 'EXAMPLE CITY, NY, 00004', 'Shipment Received, Package Acceptance Pending'],
+        ['2026-03-10 11:30:00', 'EXAMPLE CITY, NY, 00004', 'Shipping Label Created'],
+        ['2026-03-08 06:25:00', 'US', 'On the Way'], ...start]);
+      expect(again).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+      expect(stages(again).slice(0, 5)).toEqual([['Delivered, In/At Mailbox', 'delivered', undefined],
+        ['Shipment Received, Package Acceptance Pending', 'in_transit', undefined], ['Shipping Label Created', 'registered', undefined],
+        ['On the Way', 'exception', 'under_way'], ['Departed USPS Facility', 'exception', 'under_way']]);
+    });
+
+    it('reads a provider’s copy the same way', () => {
+      const scan = (description: string, stage: string) => ({ description, stage, stage_source: 'wording' });
+      const copy = [scan('Delivered', 'delivered'), scan('Departed USPS Facility', 'in_transit'), scan('Returned to Sender', 'exception')];
+      const provided = (events: typeof copy) => withReturnTrip({ carrier_name: 'Provider', status: 'delivered', events }, 'kun-express').events!.map(({ stage }) => stage);
+      expect(provided(copy)).toEqual(['returned', 'exception', 'exception']);
+      expect(provided([copy[0]!, scan('Shipping Label Created', 'registered'), ...copy.slice(1)])).toEqual(['delivered', 'registered', 'in_transit', 'exception']);
+    });
   });
 
   it('takes a wording that ends with another after a comma as that scan again, at one clock and place only', () => {

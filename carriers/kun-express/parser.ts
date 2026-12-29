@@ -75,9 +75,12 @@ const FORECAST_STEP = /^on the way, in transit(?: to next facility)?, arriving (
 /** Copied again after a later scan, that step has no forecast: the row without one is the scan as USPS keeps it. */
 const repeatsForecastStep = (wording: string, other: string): boolean => FORECAST_STEP.test(wording) && BETWEEN_SITES.test(other);
 
+// USPS's label for a parcel that came back: the sender sends it again on the same record.
+const NEW_LABEL = /^shipping label created$/i;
+
 // The departure from its origin warehouse, which a record can carry again weeks after USPS's delivery.
 export const KUN_EXPRESS: HualeiTenant = { carrier: 'kun-express', provider: PROVIDER, origin: KUN_EXPRESS_ORIGIN, stage: kunExpressStage,
-  split: splitKunExpressRow, clock: kunExpressRowClock, departure: 'SHIPMENT',
+  split: splitKunExpressRow, clock: kunExpressRowClock, departure: 'SHIPMENT', returnArrives: true, sentAgain: NEW_LABEL,
   repeats: (wording, other) => repeatsKunExpressRow(wording, other) || repeatsUspsFacilityStep(wording, other) || repeatsForecastStep(wording, other) };
 
 /** The track interface's reply, or null when it holds no row for the number. */
