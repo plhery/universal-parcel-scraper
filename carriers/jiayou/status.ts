@@ -33,12 +33,17 @@ export const statusMap: CarrierStatusMap = {
   gapNote,
 };
 
+/** Whether the map leaves the row out on purpose: a notice that moves nothing. */
+export function isJiayouNotice(wording: string): boolean {
+  const key = normalizeStatusWording(wording);
+  return !mapped(key) && (GAPS.some((gap) => gap.wording === key) || gapNote(null, key) !== undefined);
+}
+
 /** A row's stage: the map's, none for a notice it leaves out on purpose, else the shared wording rules'. */
 export function jiayouStage(wording: string): ClassifiedWording | null {
-  const key = normalizeStatusWording(wording);
-  const stage = mapped(key);
+  const stage = mapped(normalizeStatusWording(wording));
   if (stage) return { stage, source: 'carrier_map' };
-  if (GAPS.some((gap) => gap.wording === key) || gapNote(null, key) !== undefined) return null;
+  if (isJiayouNotice(wording)) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }

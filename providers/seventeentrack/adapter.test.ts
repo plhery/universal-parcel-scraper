@@ -1281,7 +1281,23 @@ describe('17TRACK result parsing', () => {
     expect(parsed.events?.map((event) => [event.time ?? `local ${event.local_time}`, event.stage])).toEqual([
       ['2026-05-14T16:10:00.000Z', 'in_transit'], ['2026-05-13T23:20:00.000Z', 'in_transit'], ['local 2026-05-13T03:40:00', 'in_transit'],
       ['2026-05-12T18:05:00.000Z', 'in_transit'], ['2026-05-11T13:15:00.000Z', 'in_transit'],
-      ['2026-05-10T00:30:08.000Z', 'registered'], ['2026-05-10T00:30:00.000Z', 'registered']]);
+      ['2026-05-10T00:30:08.000Z', 'pending'], ['2026-05-10T00:30:00.000Z', 'registered']]);
+    expect(parsed.current_stage).toBe('in_transit');
+  });
+
+  it("leaves UniUni's notice on JiaYou's copy without a stage, so it never takes a parcel under way back to registered", () => {
+    const row = (date: string, time: string, description: string, location: string, sub_status = 'InTransit_Other') => ({
+      time_iso: `${date}T${time}+08:00`, time_utc: null, time_raw: { date, time, timezone: null }, description, location, stage: null, sub_status });
+    const read = (day: string) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key: 190274, name: 'JIAYOU EXP', country: 'CN' }, events: [
+        row('2026-05-12', '07:48:00', 'Your parcel is being sent to destination airport', 'China'),
+        row(day, '06:35:13', 'Shipping information received. Your parcel is on its way to UniUni for delivery to you', 'UNI DATA CENTER', 'InfoReceived'),
+        row('2026-05-11', '05:49:00', 'Your package has completed export customs clearance', 'China'),
+      ] }] } } }] }, number);
+    // On UTC the notice is the newest scan, hours after the flight's.
+    expect(read('2026-05-12')).toMatchObject({ current_stage: 'in_transit', last_update: '2026-05-12T06:35:13.000Z' });
+    // A day the calendar lacks refuses the reply, as any row's does.
+    expect(() => read('2026-02-30')).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it("keeps the wall clocks of Suhu's rows at the destination, which 17TRACK labels with Beijing's +08:00", () => {

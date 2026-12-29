@@ -151,7 +151,9 @@ function settleApproval(events: readonly CarrierEvent[], readAt: number): void {
  */
 export function jiayouCopyClocks(rows: readonly { local: string | null; place: string; description: string }[],
   readAt: number): readonly ({ zone: string; basis: ZoneBasis } | null)[] {
-  const events = rows.map(({ local, place, description }): CarrierEvent => {
+  const events = rows.map(({ local: written, place, description }): CarrierEvent => {
+    // A day the calendar lacks is no clock: the copy's reader refuses that row itself.
+    const local = isoTime(written, 'UTC') ? written : null;
     const named = NO_PLACE.test(place) ? '' : place.trim();
     const clock = clockOf(named, description);
     const instant = local && clock ? isoTime(local, clock.zone) : null;

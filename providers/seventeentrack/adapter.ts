@@ -43,7 +43,7 @@ import { HYWL_CHINA_ZONE, hywlInChina } from '../../carriers/hywl/clock.js';
 import { shouwuCopyAbroad } from '../../carriers/shouwu/parser.js';
 import { cneAirportAbroad } from '../../carriers/cne/clock.js';
 import { jiayouCopyClocks } from '../../carriers/jiayou/parser.js';
-import { jiayouStage } from '../../carriers/jiayou/status.js';
+import { isJiayouNotice, jiayouStage } from '../../carriers/jiayou/status.js';
 import { firstLineInChina } from '../../carriers/first-line/clock.js';
 import { threePeRemark } from '../../carriers/3pe-express/status.js';
 import { SEVENTEENFEIA_HOME_ZONE, seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
@@ -1574,6 +1574,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       if (!parsed || jsContradicted[index] || (reported.key === DHL_ECOMMERCE_US && !parsed.location && DHL_ECOMMERCE_EN_ROUTE.test(parsed.description ?? ''))) continue;
       const jiayouStep = jiayou === undefined ? null : jiayouStage(parsed.description ?? '');
       if (jiayouStep?.source === 'carrier_map') Object.assign(parsed, { stage: jiayouStep.stage, stage_source: jiayouStep.source });
+      // A notice its map leaves out, such as UniUni's that it expects the parcel, moves nothing, whatever 17TRACK files it under.
+      else if (jiayou !== undefined && isJiayouNotice(parsed.description ?? '')) Object.assign(parsed, { stage: 'pending', stage_source: 'none' });
       // China Post words its labels in Chinese only, on its own leg and on a forwarder's that relays them: they
       // show in English where it is known, staged as the Chinese was, with the place left to the location, or
       // taken from the label's 【】 where none is given or the location tells a step.
