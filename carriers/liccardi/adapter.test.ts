@@ -428,6 +428,12 @@ describe('Liccardi through the browser service', () => {
       Object.assign(tracking, { codEvento: null, descEvento: null, dateTimeEv: null });
     })) })]);
     await expect(unscanned.carrier.recognizeWithBrowser!(IN_TRANSIT)).resolves.toEqual({ known: true, lastActivityAt: null });
+    // A shipment only registered yet, whose summary's event is all it has.
+    const registered = make([captured({ body: JSON.stringify(changed('in-transit', (tracking) => {
+      tracking.colli[0]!.esiti = [];
+      Object.assign(tracking, { codEvento: 50, descEvento: 'DATI SPEDIZIONE TRASMESSI A LICCARDI', dateTimeEv: '2026-05-18T07:39:51Z' });
+    })) })]);
+    await expect(registered.carrier.recognizeWithBrowser!(IN_TRANSIT)).resolves.toEqual({ known: true, lastActivityAt: '2026-05-18T07:39:51.000Z' });
     const unknown = make([captured({ status: 404, body: text('not-found') })]);
     await expect(unknown.carrier.recognizeWithBrowser!(IN_TRANSIT)).resolves.toEqual({ known: false, lastActivityAt: null });
     await expect(make([]).carrier.recognizeWithBrowser!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });

@@ -143,6 +143,12 @@ function heldWithoutHistory(error: unknown): boolean {
   return false;
 }
 
+/** When the shipment last moved, or null. */
+function activityOf(result: CarrierResult): string | null {
+  const updated = Date.parse(result.last_update ?? '');
+  return Number.isFinite(updated) ? new Date(updated).toISOString() : null;
+}
+
 /**
  * Whether Liccardi holds the number. The service answers an unknown one with its own 404, so a
  * shipment it returns is held even before its parcels' first scan, with a summary event or none.
@@ -154,8 +160,7 @@ export async function recognizeLiccardi(tracker: LiccardiTracker, number: string
     const answer = await recognizeFromLookup(async () => (result = await tracker.fetch(number, context, { browser: false })),
       () => accepted(() => normalizeLiccardiNumber(number)));
     if (answer.known || !result) return answer;
-    const updated = Date.parse(result.last_update ?? '');
-    return { known: true, lastActivityAt: Number.isFinite(updated) ? new Date(updated).toISOString() : null };
+    return { known: true, lastActivityAt: activityOf(result) };
   } catch (error) {
     if (heldWithoutHistory(error)) return { known: true, lastActivityAt: null };
     throw error;
@@ -170,8 +175,12 @@ export async function recognizeLiccardiPage(tracker: LiccardiTracker, number: st
   previous?: unknown): Promise<BrowserRecognition> {
   if (['rate_limited', 'schema', 'invalid_input'].includes(carrierErrorKind(previous) ?? '')) throw previous;
   if (!accepted(() => normalizeLiccardiNumber(number))) return { known: false, lastActivityAt: null };
+  let result: CarrierResult | undefined;
   try {
-    return await recognizeFromBrowserLookup(() => tracker.page(number, context));
+    const answer = await recognizeFromBrowserLookup(async () => (result = await tracker.page(number, context)));
+    if (answer.known || !result) return answer;
+    // A shipment with its summary's event alone is held as over HTTP, with no history to reuse.
+    return { known: true, lastActivityAt: activityOf(result) };
   } catch (error) {
     if (heldWithoutHistory(error)) return { known: true, lastActivityAt: null };
     throw error;
