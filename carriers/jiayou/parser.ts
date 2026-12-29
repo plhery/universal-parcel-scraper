@@ -7,6 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { canadaProvinceTimeZone, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import type { ZoneBasis } from '../../places/clocks.js';
 import { jiayouStage, statusMap } from './status.js';
 
 export const PROVIDER = 'JiaYou Express';
@@ -142,6 +143,25 @@ function settleApproval(events: readonly CarrierEvent[], readAt: number): void {
     if (!instant || instant.timestamp > readAt + CLOCK_SKEW_MS) return;
     Object.assign(approval, { time: instant.iso, time_zone: landed!.time_zone, time_zone_basis: 'neighbour' });
   });
+}
+
+/**
+ * The clocks of the rows of a copy of JiaYou's history, listed newest first, as this parser reads JiaYou's own. Null for
+ * a row that keeps its wall clock alone. 17TRACK labels every row with China's offset, those in Canada included.
+ */
+export function jiayouCopyClocks(rows: readonly { local: string | null; place: string; description: string }[],
+  readAt: number): readonly ({ zone: string; basis: ZoneBasis } | null)[] {
+  const events = rows.map(({ local, place, description }): CarrierEvent => {
+    const named = NO_PLACE.test(place) ? '' : place.trim();
+    const clock = clockOf(named, description);
+    const instant = local && clock ? isoTime(local, clock.zone) : null;
+    return { description, ...(local ? { local_time: local } : {}), ...(named ? { location: named } : {}),
+      ...(instant ? { time: instant.iso, time_zone: clock!.zone, time_zone_basis: clock!.basis } : {}) };
+  });
+  const dated = events.filter((event) => event.local_time).reverse();
+  settleNotices(dated, readAt);
+  settleApproval(dated, readAt);
+  return events.map((event) => event.time && event.time_zone && event.time_zone_basis ? { zone: event.time_zone, basis: event.time_zone_basis as ZoneBasis } : null);
 }
 
 function eventsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {

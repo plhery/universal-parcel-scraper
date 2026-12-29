@@ -1264,6 +1264,26 @@ describe('17TRACK result parsing', () => {
       '2026-05-11T19:30:00.000Z', '2026-05-10T15:15:00.000Z']);
   });
 
+  it("reads JiaYou's rows in Canada on their own clocks, which 17TRACK labels with Beijing's +08:00", () => {
+    // So read, UniUni's receipt came fifteen hours early, before the flight had landed.
+    const row = (date: string, time: string, description: string, location = '', sub_status = 'InTransit_Other') => ({
+      time_iso: `${date}T${time}+08:00`, time_utc: null, time_raw: { date, time, timezone: null }, description, location, stage: null, sub_status });
+    const parsed = parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key: 190274, name: 'JIAYOU EXP', country: 'CN' }, events: [
+        row('2026-05-14', '09:10:00', 'Parcel received by UniUni', 'Delta BC Canada'),
+        row('2026-05-13', '16:20:00', 'Your parcel has been released by customs', 'Vancouver'),
+        row('2026-05-13', '03:40:00', 'Your parcel has arrived at the destination airport', 'Canada'),
+        row('2026-05-12', '11:05:00', "Your parcel's electronic customs clearance data has been approved by CBSA", 'Canada'),
+        row('2026-05-11', '21:15:00', 'The package has been sorted and sent from the warehouse', 'Dongguan'),
+        row('2026-05-09', '20:30:08', 'shipping information received. your parcel is on its way to uniuni for delivery to you', '', 'InfoReceived'),
+        row('2026-05-10', '08:30:00', 'Parcel data received', '', 'InfoReceived'),
+      ] }] } } }] }, number);
+    expect(parsed.events?.map((event) => [event.time ?? `local ${event.local_time}`, event.stage])).toEqual([
+      ['2026-05-14T16:10:00.000Z', 'in_transit'], ['2026-05-13T23:20:00.000Z', 'in_transit'], ['local 2026-05-13T03:40:00', 'in_transit'],
+      ['2026-05-12T18:05:00.000Z', 'in_transit'], ['2026-05-11T13:15:00.000Z', 'in_transit'],
+      ['2026-05-10T00:30:08.000Z', 'registered'], ['2026-05-10T00:30:00.000Z', 'registered']]);
+  });
+
   it("keeps the wall clocks of Suhu's rows at the destination, which 17TRACK labels with Beijing's +08:00", () => {
     // So read, the Amsterdam scans came seven hours early; the rows in China keep 17TRACK's reading.
     const row = (date: string, time: string, description: string, location: string) => ({

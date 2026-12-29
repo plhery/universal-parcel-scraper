@@ -7,6 +7,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { readLateRegistrations } from '../../core/result/registration.js';
 import { withReturnStates } from '../../core/status/returnState.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -187,6 +188,12 @@ it("reads DPD's Predict notice without the recipient's e-mail address, as a noti
 it("reads CTT Express's customer service case as a notice, not a scan", () => {
   expect(statusMap.stage(null, 'cambio nueva fecha de entrega')).toBeUndefined();
   expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: 'Cambio nueva fecha de entrega' })).toMatchObject({ kind: 'intentional_gap' });
+});
+
+it("reads CTT Express's record that the promised day passed as the parcel on its way, not a failed round", () => {
+  const description = 'Entrega dia siguiente por fecha de compromiso expirada';
+  expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  expect(scanTemplate('shouwu', { providerCode: null, description, stage: 'in_transit' })?.id).toBe('delivery_postponed_next_day');
 });
 
 it('shows a relayed sentence without the country before it and Shouwu’s label after it, and lets the row stored with them keep its identity', () => {

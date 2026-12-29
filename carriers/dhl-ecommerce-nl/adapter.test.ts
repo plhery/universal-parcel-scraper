@@ -161,6 +161,23 @@ describe('DHL eCommerce Netherlands parser', () => {
     }
   });
 
+  it("leaves out the sender's data the gateway files after its first scans", () => {
+    const at = (...codes: string[]) => {
+      const payload = clone();
+      delete (payload[0] as { deliveredAt?: string }).deliveredAt;
+      const scan = payload[0]!.events[0]!;
+      payload[0]!.events = codes.map((status, index) => ({ ...scan, category: 'DATA_RECEIVED', status,
+        timestamp: `2026-04-01T10:0${index}:00Z`, localTimestamp: `2026-04-01T12:0${index}:00+02:00` }));
+      return parseDhlEcommerceNl(payload, NUMBER);
+    };
+    const late = at('PARCEL_SORTED_AT_HUB', 'PRENOTIFICATION_RECEIVED');
+    expect(late).toMatchObject({ current_stage: 'in_transit', last_update: '2026-04-01T10:00:00Z' });
+    expect(late.events!.map((event) => event.provider_code)).toEqual(['PARCEL_SORTED_AT_HUB']);
+    // Before any scan it is the parcel announced, however often the gateway says so.
+    expect(at('LEG_CREATED', 'PRENOTIFICATION_RECEIVED', 'DATA_RECEIVED_WITH_PREFIX_LABEL', 'PARCEL_SORTED_AT_HUB').events!.map((event) => event.stage))
+      .toEqual(['in_transit', 'registered', 'registered', 'registered']);
+  });
+
   it('reads the scans after a parcel was sent back as the way back, until it is with its sender', () => {
     const at = (...codes: string[]) => {
       const payload = clone();

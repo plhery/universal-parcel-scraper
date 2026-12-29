@@ -52,6 +52,8 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
   second shipment, a return (`RETOUR`) created at the second of the relabelling scan, and that
   match alone binds it to the parcel. Its scans are the way back and its delivery is the parcel
   returned; the new label's announcement is left out.
+- The gateway can file the sender's data minutes after it sorted the parcel. Its text, "Shipment not yet
+  received or processed", would then deny the scan before it, so an announcement after a scan is left out.
 - A delivery or a return to the sender stays the current stage when a notice
   follows it. The notice of the delivery's hours moves no parcel that the courier
   has or has left at a pickup point.

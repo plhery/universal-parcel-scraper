@@ -180,6 +180,13 @@ describe('JiaYou Express', () => {
     }
   });
 
+  it("reads its own sentences under a provider's code", () => {
+    const answer = (description: string) => statusMapAnswer({ carrier: 'jiayou', providerCode: 'InTransit_Other', description });
+    expect(answer('Your package has completed export customs clearance')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(answer('Your parcel is expected to take off at 2026-08-27 07:00:00')).toMatchObject({ kind: 'intentional_gap' });
+    expect(answer('A sentence JiaYou has not written')).toEqual({ kind: 'unknown' });
+  });
+
   it("reads Canada Post's rows JiaYou copies, from the customs release to the delivery to a shared mailbox", () => {
     const answer = (description: string) => statusMapAnswer({ carrier: 'jiayou', providerCode: null, description });
     expect(['Item was released by Customs and is now with Canada Post for processing', 'Item processed', 'Item arrived', 'Item departed',

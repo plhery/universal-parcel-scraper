@@ -63,7 +63,8 @@ learns that DHL holds the parcel behind one.
 ## Notes
 
 - `JVGL` numbers belong to [DHL eCommerce Netherlands](../dhl-ecommerce-nl/README.md):
-  this endpoint answers them as another DHL service.
+  this endpoint answers them as another DHL service, but one that DHL Paket
+  delivers in Germany with DHL Paket's own scans.
 - `JD01` piece identifiers belong to [DHL Express](../dhl-express/README.md):
   this endpoint answers them as another DHL service too. Typed with the
   label's `(J)`, as `JJD0146`, they go to DHL Express as well: this endpoint

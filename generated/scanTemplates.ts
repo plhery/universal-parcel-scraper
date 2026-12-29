@@ -9394,6 +9394,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "despatched from sorting facility": ["departed_sorting_center","en"],
       "destination country customs clearance completed": ["import_customs_cleared","en"],
       "during transportation": ["on_the_way","en"],
+      "entrega dia siguiente por fecha de compromiso expirada": ["delivery_postponed_next_day","es"],
       "export clearance": ["export_customs","en"],
       "export clearance completed": ["export_customs_cleared","en"],
       "export customs clearance completed": ["export_customs_cleared","en"],

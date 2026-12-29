@@ -16,6 +16,8 @@ const MAX_EVENTS = 100;
 const NOT_FOUND = 'No parcel found for the given key(s)';
 /** The scan that gives a parcel a new label for its way back. */
 const RELABELED = 'PARCEL_RELABELED_FOR_RETURN_TO_SHIPPER';
+/** The sender's data, which the page words as "Shipment not yet received or processed". */
+const ANNOUNCED: readonly string[] = ['PRENOTIFICATION_RECEIVED', 'DATA_RECEIVED_WITH_PREFIX_LABEL'];
 /** Stages that end a parcel's journey; a later notice or reminder does not undo them. */
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
 /** The destinations that are a pickup point; the others are the recipient's address, a neighbour, a depot or the sender. */
@@ -203,6 +205,8 @@ export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): Carrie
     if (seen.has(key)) continue;
     seen.add(key);
     const { description, stage: listed } = dhlEcommerceNlStatus(row.status, row.category);
+    // The gateway can file the sender's data after its first scans: a parcel it has sorted is no longer "not yet received".
+    if (ANNOUNCED.includes(row.status) && events.some((event) => event.stage && event.stage !== 'registered')) continue;
     const before = events.at(-1)?.stage;
     const kept = !returning && keepsStage(row.status, before);
     const mapped = kept ? before : listed;

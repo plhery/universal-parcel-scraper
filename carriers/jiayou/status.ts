@@ -23,12 +23,12 @@ const TEMPLATE_GAPS: readonly (readonly [RegExp, string])[] = ENTRIES.flatMap((e
   ? [[pattern(entry.wording), entry.note ?? ''] as const] : []);
 
 const mapped = (wording: string): Stage | undefined => TEMPLATES.find(([template]) => template.test(wording))?.[1];
-const gapNote = (code: string | null, wording: string): string | undefined =>
-  code ? undefined : TEMPLATE_GAPS.find(([template]) => template.test(wording))?.[1];
+const gapNote = (_code: string | null, wording: string): string | undefined => TEMPLATE_GAPS.find(([template]) => template.test(wording))?.[1];
 
 export const statusMap: CarrierStatusMap = {
   wholeWording: true,
-  stage: (code, wording) => (code ? undefined : mapped(wording)),
+  // A code beside a row is a provider's own (17TRACK's `InTransit_Other`): JiaYou's sentence says the step.
+  stage: (_code, wording) => mapped(wording),
   gaps: GAPS,
   gapNote,
 };
