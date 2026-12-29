@@ -864,9 +864,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'rincos', number: '82000000000000',
     route: /^https:\/\/www\.rincos\.asia\/out\/TraceInfo_kr\.do\?SCGBN=20&P_VAL=82000000000000$/,
     marker: /Rincos Tracking No\./ },
+  // The page takes the number out of its address and lists it with its answer.
   { carrier: 'shipter', number: 'H3ZZ071934KR',
-    route: /^https:\/\/www\.shipter\.kr\/tracking\/H3ZZ071934KR$/,
-    marker: /Tracking No|검색 결과가 존재하지 않습니다/ },
+    route: /^https:\/\/www\.shipter\.kr\/tracking\/\?lang=en(?:#track=H3ZZ071934KR)?$/,
+    marker: /No tracking records found yet/, forwarding: { notFound: /No tracking records found yet/ } },
   { carrier: 'dex-pk', number: 'PK-DEX748316205',
     route: /^https:\/\/www\.dex\.com\.pk\/tracking\?references=PK-DEX748316205$/,
     marker: /YOUR RESULTS/i },

@@ -1612,8 +1612,10 @@ describe('Shipter, Tonda Global, Liuchen, EAC and LBTX', () => {
   });
 
   it('reads their tracker links and names', () => {
-    expect(parseTrackingInput('https://www.shipter.kr/tracking/H3AU100017KR'))
-      .toMatchObject({ trackingNumber: 'H3AU100017KR', carrier: 'shipter', source: 'link' });
+    for (const link of ['https://www.shipter.kr/tracking/?lang=en#track=H3AU100017KR', 'https://www.shipter.kr/tracking/#track=H3AU100017KR',
+      'https://www.shipter.kr/tracking/H3AU100017KR']) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: 'H3AU100017KR', carrier: 'shipter', source: 'link' });
+    }
     expect(parseTrackingInput('https://shiptertracking.com/trackingResult/H3AU100017KR'))
       .toMatchObject({ trackingNumber: 'H3AU100017KR', carrier: 'shipter', source: 'link' });
     expect(parseTrackingInput('https://www.tarrive.com/track?q=TD1000000017'))

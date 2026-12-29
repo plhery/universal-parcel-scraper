@@ -25,6 +25,13 @@ capped history stays partial so an enabled provider can complete it. The deliver
 number is `delivery_tracking_number`. Its label can join several partners, so no partner is
 named with it, and a partner's number never becomes a canonical Shipter number.
 
+## Links
+
+`shipter.kr/tracking/` opens one parcel from `#track=<number>` and removes it from its address once read.
+`lang` gives the page in English, Korean, Chinese or Russian. The site answers its earlier
+`shipter.kr/tracking/<number>` with its home page. Shared links of that form, and
+`shiptertracking.com/trackingResult/<number>`, still give their number.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/shipter`, with `SHIPTER_TRACKING_NUMBER` and optionally

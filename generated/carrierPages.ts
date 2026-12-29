@@ -3472,7 +3472,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"shippit":{"trackingSearchUrl":"https://www.shippit.com/track-your-package","helpUrl":"https://packagehelp.shippit.com/en/"}',
   '"shiprocket":{"trackingSearchUrl":"https://www.shiprocket.in/shipment-tracking/","helpUrl":"https://www.shiprocket.in/contact/"}',
   '"shipshopus":{"trackingSearchUrl":"https://shipshopus.com/index.php/tracking/","helpUrl":"https://shipshopus.com/index.php/contact/"}',
-  '"shipter":{"trackingSearchUrl":"https://www.shipter.kr/tracking"}',
+  '"shipter":{"trackingSearchUrl":"https://www.shipter.kr/tracking/?lang=en"}',
   '"shipways-in":{"trackingSearchUrl":"https://app.shipways.in/track/"}',
   '"shipx-asia":{"trackingSearchUrl":"https://shipx.asia/toolkit/shipment-tracker","helpUrl":"https://shipx.asia/contact-us"}',
   '"shipzii":{"trackingSearchUrl":"https://shipezii.com/tracking.html"}',

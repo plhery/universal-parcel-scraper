@@ -126832,15 +126832,25 @@
       "recognitionRank": 727
     },
     "canaryUrl": "https://www.shipter.kr/",
-    "trackingUrlTemplate": "https://www.shipter.kr/tracking/{trackingNumber}",
-    "trackingSearchUrl": "https://www.shipter.kr/tracking",
+    "trackingUrlTemplate": "https://www.shipter.kr/tracking/?lang=en#track={trackingNumber}",
+    "trackingSearchUrl": "https://www.shipter.kr/tracking/?lang=en",
+    "pageLanguages": [
+      {
+        "en": "?lang=en",
+        "ko": "?lang=ko",
+        "ru": "?lang=ru",
+        "zh": "?lang=zh"
+      }
+    ],
     "linkRules": [
       {
         "domains": [
           "www.shipter.kr",
           "shipter.kr"
         ],
-        "path": "^/tracking/([A-Za-z0-9]+)/?$"
+        "pathPattern": "^/tracking(?:/[A-Za-z0-9]+)?/?$",
+        "path": "^/tracking/([A-Za-z0-9]+)/?$",
+        "fragment": "^track=([A-Za-z0-9]+)$"
       },
       {
         "domains": [

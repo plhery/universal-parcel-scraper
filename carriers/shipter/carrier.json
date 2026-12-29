@@ -35,8 +35,16 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "url": "https://www.shipter.kr/tracking/{trackingNumber}",
-    "searchUrl": "https://www.shipter.kr/tracking",
+    "url": "https://www.shipter.kr/tracking/?lang=en#track={trackingNumber}",
+    "searchUrl": "https://www.shipter.kr/tracking/?lang=en",
+    "languages": [
+      {
+        "en": "?lang=en",
+        "ko": "?lang=ko",
+        "ru": "?lang=ru",
+        "zh": "?lang=zh"
+      }
+    ],
     "canaryUrl": "https://www.shipter.kr/",
     "shows": [
       "status",
@@ -65,7 +73,9 @@
         "www.shipter.kr",
         "shipter.kr"
       ],
-      "path": "^/tracking/([A-Za-z0-9]+)/?$"
+      "pathPattern": "^/tracking(?:/[A-Za-z0-9]+)?/?$",
+      "path": "^/tracking/([A-Za-z0-9]+)/?$",
+      "fragment": "^track=([A-Za-z0-9]+)$"
     },
     {
       "domains": [
