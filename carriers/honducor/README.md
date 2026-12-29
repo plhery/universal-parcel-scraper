@@ -22,5 +22,5 @@ inconclusive, so enabled providers can still answer.
 Run live retrieval with `HONDUCOR_TEST_NUMBER` set outside Git:
 
 ```sh
-npm run test:live -- carriers/honducor/adapter.live.test.ts
+npm run test:carriers:live -- carriers/honducor/adapter.live.test.ts
 ```

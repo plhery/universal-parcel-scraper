@@ -16,5 +16,5 @@ The adapter omits postcodes and does not infer delivery from the ambiguous close
 Run live retrieval with `XLS_FUTAR_TEST_NUMBER` set outside Git:
 
 ```sh
-npm run test:live -- carriers/xls-futar/adapter.live.test.ts
+npm run test:carriers:live -- carriers/xls-futar/adapter.live.test.ts
 ```

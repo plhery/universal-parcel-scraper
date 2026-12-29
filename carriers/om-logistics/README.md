@@ -34,4 +34,4 @@ them. Explicit carrier selection and named handoffs can use the native adapter.
 
 ## Testing
 
-`OM_LOGISTICS_TRACKING_NUMBER=… OM_LOGISTICS_UNKNOWN_NUMBER=… npm run test:live -- carriers/om-logistics/adapter.live.test.ts`
+`OM_LOGISTICS_TRACKING_NUMBER=… OM_LOGISTICS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/om-logistics/adapter.live.test.ts`

@@ -32,4 +32,4 @@ is published. A standalone CDEK waybill belongs with [CDEK](../cdek/README.md).
 
 ## Testing
 
-`ZES_EXPRESS_TRACKING_NUMBER=… ZES_EXPRESS_UNKNOWN_NUMBER=… npm run test:live -- carriers/zes-express/adapter.live.test.ts`
+`ZES_EXPRESS_TRACKING_NUMBER=… ZES_EXPRESS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/zes-express/adapter.live.test.ts`

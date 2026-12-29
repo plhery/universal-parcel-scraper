@@ -11,5 +11,5 @@ No login, phone input or API key is required. Number shape alone establishes no 
 ## Testing
 
 ```sh
-TRAMACO_NUMBER=… npm run test:live -- carriers/tramaco/adapter.live.test.ts
+TRAMACO_NUMBER=… npm run test:carriers:live -- carriers/tramaco/adapter.live.test.ts
 ```

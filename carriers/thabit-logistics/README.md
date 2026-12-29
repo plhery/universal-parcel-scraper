@@ -9,5 +9,5 @@ Known administrative updates preserve the preceding physical milestone; unsuppor
 ## Testing
 
 ```sh
-THABIT_NUMBER=… npm run test:live -- carriers/thabit-logistics/adapter.live.test.ts
+THABIT_NUMBER=… npm run test:carriers:live -- carriers/thabit-logistics/adapter.live.test.ts
 ```
