@@ -158,6 +158,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['delivery postponed until the following working day', 'in_transit'],
   ['your shipment is on its way to the recipient', 'out_for_delivery'],
   ["we missed you; we'll try again", 'failed_attempt'],
+  // Observation code Y02: the round abroad (Y05) that found nobody.
+  ['we missed you; shipment not delivered', 'failed_attempt'],
   // Observation code Y01: the round ended without a delivery, the address being wrong.
   ['shipment not delivered; incorrect address', 'failed_attempt'],
   // Observation code K70: nobody took the parcel at the door, so it goes to a PostNL point; then the driver hands it to
@@ -213,8 +215,8 @@ export function postNLDomesticNotice(description: string): boolean {
 /**
  * The domestic tracker's notices that name no step. The adapter leaves out the PIOS and RCS notices and the
  * observation labelled "empty", which rows stored before still show, and keeps the others without a stage: the apology
- * for a new delivery time (Y07), at the minute of the round, the first estimate of the delivery time (A18), seconds after the sorting, the recipient's
- * change of the delivery (A94), which can come before PostNL has the parcel, and the note that the parcel gets a new
+ * for a new delivery time (Y07 and Y08), at the minute of the round or after it, the first estimate of the delivery
+ * time (A18), seconds after the sorting, the recipient's change of the delivery (A94), which can come before PostNL has the parcel, and the note that the parcel gets a new
  * label (P12), in the second of a sorting, after which it goes on under its original number.
  */
 const DOMESTIC_NOTES = new Map<string, string>([
@@ -222,7 +224,7 @@ const DOMESTIC_NOTES = new Map<string, string>([
   ['pios notice', "PostNL's PIOS notice (observation code A04), in the second of its receipt of the parcel: it names no step, so it keeps the stage of the scan before it."],
   ['rcs notice', "PostNL's RCS notice (observation code K50), seconds after its receipt of the parcel at the depot: it names no step, so it keeps the stage of the scan before it."],
   ['empty', 'An observation PostNL labels "empty" (observation code K33), seconds after its receipt of the parcel at the depot: it names no step, so it keeps the stage of the scan before it.'],
-  ['sorry, delivery time has been updated', "PostNL's notice of a new delivery time (observation code Y07), at the minute of the round: not a scan, so it keeps the stage of the scan before it."],
+  ['sorry, delivery time has been updated', "PostNL's notice of a new delivery time (observation codes Y07 and Y08), at the minute of the round or after it: not a scan, so it keeps the stage of the scan before it."],
   ['initial calculation of eta', "PostNL's first estimate of the delivery time (observation code A18), seconds after the sorting: a forecast, not a scan, so it keeps the stage of the scan before it."],
   ['delivery changed by customer', "The recipient's change of the delivery (observation code A94), which can come while PostNL still expects the parcel: an instruction, not a scan, so it keeps the stage of the scan before it."],
   ['shipment to be relabelled due to incorrect data. please use the original (3s) tracking code only',

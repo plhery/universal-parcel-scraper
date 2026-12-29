@@ -523,6 +523,15 @@
       "note": "A label of PostNL's domestic tracker, with observation code Y10, on a parcel it delivers abroad, after a round; written with a straight or curly apostrophe."
     },
     {
+      "wording": "We missed you; shipment not delivered",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "A label of PostNL's domestic tracker, with observation code Y02, on a parcel it delivers abroad: the round (Y05) found nobody, and the parcel goes out again another day.",
+      "template": "delivery_failed"
+    },
+    {
       "wording": "Shipment not delivered; incorrect address",
       "language": "en",
       "stage": "failed_attempt",

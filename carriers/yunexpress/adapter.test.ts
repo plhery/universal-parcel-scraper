@@ -420,6 +420,8 @@ describe('YunExpress captured response projection', () => {
     expect(yunExpressStatus('The driver is out for delivery')?.stage).toBe('out_for_delivery');
     expect(['Sort - loaded to trailer', 'Arrived at depot', 'Driver enroute'].map((wording) => yunExpressStatus(wording)?.stage))
       .toEqual(['in_transit', 'in_transit', 'out_for_delivery']);
+    // PostNL's sorting centre after the hand-over to it.
+    expect(yunExpressStatus('The item is at the local sorting centre')?.stage).toBe('in_transit');
     // A European last-mile carrier's steps after the flight, and its return of an unclaimed item.
     expect(['Departure transit facility', 'Sorting in hub', 'Transport to destination', 'Returned (Unclaimed item)']
       .map((wording) => statusMap.stage(null, wording.toLowerCase()))).toEqual(['in_transit', 'in_transit', 'in_transit', 'exception']);

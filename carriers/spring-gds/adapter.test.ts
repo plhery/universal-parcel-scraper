@@ -971,6 +971,7 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage('X04', 'Shipment has been released from customs and forwarded to the addressee')).toBe('in_transit');
     expect(statusMap.stage('Y05', 'Your shipment is on its way to the recipient')).toBe('out_for_delivery');
     for (const missed of ['We missed you; we’ll try again', "We missed you; we'll try again"]) expect(statusMap.stage('Y10', missed)).toBe('failed_attempt');
+    expect(statusMap.stage('Y02', 'We missed you; shipment not delivered')).toBe('failed_attempt');
     // A round that ended without a delivery on a wrong address.
     expect(statusMap.stage('Y01', 'Shipment not delivered; incorrect address')).toBe('failed_attempt');
     // PostNL's receipt in its shorter words, and a missed delivery whose parcel the driver then leaves at a PostNL point.
@@ -1068,7 +1069,8 @@ describe('PostNL domestic tracker', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Sorry, delivery time has been updated' });
     expect(result.events?.map((event) => [event.provider_code, event.stage]))
       .toEqual([['Y07', undefined], ['B01', 'in_transit'], ['J42', 'in_transit'], ['B01', 'accepted']]);
-    for (const [providerCode, description] of [['K50', 'RCS notice'], ['K33', 'empty'], ['Y07', 'Sorry, delivery time has been updated'], ['A04', 'PIOS notice'],
+    for (const [providerCode, description] of [['K50', 'RCS notice'], ['K33', 'empty'], ['Y07', 'Sorry, delivery time has been updated'], ['Y08', 'Sorry, delivery time has been updated'],
+      ['A04', 'PIOS notice'],
       ['A18', 'Initial calculation of ETA'], ['A94', 'Delivery changed by customer'],
       ['P12', 'Shipment to be relabelled due to incorrect data. Please use the original (3S) tracking code only']] as const) {
       expect(statusMapAnswer({ carrier: 'spring-gds', providerCode, description }), description)
