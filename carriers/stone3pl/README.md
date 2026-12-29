@@ -33,7 +33,9 @@ bucket establishes no information. An empty history without it is inconclusive.
   destination scans included; `createTracker()` dates them on a deduced zone,
   as it does for every carrier with local clocks. The rows it copies from DHL eCommerce in the
   United States and from J&T Express Germany have their digits in UTC, as those partners' own
-  trackers show: they are instants, on the town's clock or Berlin's. The line writes the row about
+  trackers show: they are instants, on the town's clock or Berlin's. J&T Express Australia's have
+  Brisbane's digits at every site: its own tracker gives the instants they name there. The site before
+  the sentence becomes the scan's location. The line writes the row about
   J&T's order data itself, as it receives the parcel in China, so that one stays a local time. Beside a
   row that names its town, the line's own rows before the landing are dated on China's clock:
   DHL eCommerce's label and its wait for the parcel are no landing, though they name its town.

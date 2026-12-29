@@ -26,6 +26,7 @@ const RULES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^received at warehouse\b/, 'in_transit'],
   [/^shipment forwarded to destination\b/, 'in_transit'],
   [/^received on destination\b/, 'in_transit'],
+  [/^arrive at last facility\b/, 'in_transit'],
   [/^received at\b/, 'in_transit'],
   [/\bconsignee unknown\b|^cneee unknown\b/, 'failed_attempt'],
   [/\bbox undel/, 'failed_attempt'],

@@ -285,6 +285,39 @@ describe('SHENGAO tracking adapter', () => {
     expect(statusMap.stage(null, 'arrive airport of destination ,us,arrive airport of destination')).toBe('in_transit');
   });
 
+  it('shows once each row of a history the line wrote a second time, to the minute and with its places in the words alone', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const landed = 'Shipment has arrived in the destination region and is awaiting customs clearance.';
+    const rows: Array<[string, string, string]> = [
+      ['2026-03-08 09:20:41', landed, 'US'],
+      ['2026-03-08 09:20:00', `US,${landed}`, ''],
+      ['2026-03-06 08:10:25', 'Handover to airline,CN,Handover to airline', 'CN'],
+      ['2026-03-06 08:10:00', 'Handover to airline,CN,Handover to airline', ''],
+      ['2026-03-05 13:30:12', 'Pick Up,SZX', 'SZX'],
+      ['2026-03-05 13:30:00', 'Pick Up,SZX', ''],
+      ['2026-03-05 11:15:00', 'Operation center out of warehouse', ''],
+      // Its only copy, in another minute than the airline's: it stays.
+      ['2026-03-04 16:45:00', 'Handover to airline,CN,Handover to airline', ''],
+    ];
+    record.trackDetails = rows.map(([date, content, location], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_content: content, track_kind: '', track_location: location }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: 'US' });
+    const result = parseShengaoTrack(payload, NUMBER, READ_AT)!;
+    expect(result).toMatchObject({ current_stage: 'customs', last_status_text: landed });
+    expect(result.events!.map(({ time, description, location, stage }) => [time, description, location, stage])).toEqual([
+      ['2026-03-08T09:20:41+08:00', landed, 'US', 'customs'],
+      ['2026-03-06T08:10:25+08:00', 'Handover to airline', 'CN', 'in_transit'],
+      ['2026-03-05T13:30:12+08:00', 'Pick Up', 'SZX', 'in_transit'],
+      ['2026-03-05T11:15:00+08:00', 'Operation center out of warehouse', undefined, 'in_transit'],
+      ['2026-03-04T16:45:00+08:00', 'Handover to airline,CN,Handover to airline', undefined, 'in_transit'],
+    ]);
+    // The row as an earlier release stored it, by the map.
+    expect(statusMapAnswer({ carrier: 'shengao', description: `US,${landed}` })).toEqual({ kind: 'mapped', stage: 'customs' });
+    expect(statusMap.stage(null, 'us,synthetic step')).toBeUndefined();
+  });
+
   it('gives JFK its city back, which the line writes without its first word', () => {
     const payload = fixture('track');
     const record = payload[0].data[0];

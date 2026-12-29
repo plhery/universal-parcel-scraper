@@ -6,6 +6,7 @@ import { DPD_DE_DAY_ANNOUNCEMENT } from '../dpd-de/status.js';
 const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_S_OK', { status: 'delivered', stage: 'delivered' }],
   ['FPX_S_OKSC', { status: 'delivered', stage: 'delivered' }], // Against a signature.
+  ['FPX_S_OKCC', { status: 'delivered', stage: 'delivered' }], // The recipient took it.
   ['FPX_D_SD', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // Yunda's courier setting out with the parcel, on 4PX's line into China.
   ['FPX_D_OFD', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
@@ -272,6 +273,7 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   // Emile's problem without a remark and its delay on the way, in Canada, beside its own coded copies (60, 69).
   ['delivery exception', 'exception'],
   ['delivery may be delayed due.parcel delayed', 'in_transit'],
+  ['delivery may be delayed due.processing', 'in_transit'],
   // J&T Malaysia taking the parcel over for the last mile: a hand-over, not its acceptance.
   ['package is received by j&t', 'in_transit'],
 ]);

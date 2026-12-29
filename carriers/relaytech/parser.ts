@@ -23,8 +23,9 @@ const SLUG = /^[a-z0-9]+(?:[-_][a-z0-9]+)+$/;
 const SELLER_COLLECTION = 'return_to_sender_customer_collection';
 const COLLECTION = new Set(['customer_collection', SELLER_COLLECTION]);
 // The collection's steps: the last one says whether the parcel still goes to the shop, or to the recipient's address after all.
-const TO_THE_DOOR = 'collection_expired_converted_to_delivery';
-const COLLECTION_STEPS = new Set(['preparing_customer_collection', 'awaiting_customer_collection', TO_THE_DOOR]);
+// The collection's time ran out, or the recipient took it back.
+const TO_THE_DOOR = new Set(['collection_expired_converted_to_delivery', 'home_delivery_restored']);
+const COLLECTION_STEPS = new Set(['preparing_customer_collection', 'awaiting_customer_collection', ...TO_THE_DOOR]);
 const REATTEMPT = new Set(['delivery_failed_will_reattempt', 'reattempting_delivery']);
 const ZONE = 'Europe/London';
 const SETTLED: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'exception', 'ready_for_pickup']);
@@ -137,7 +138,7 @@ function nothingToCollect(data: Record<string, unknown>, stage: Stage | undefine
   if (sellerCollects(data, events)) return code(data, 'viewer') === 'destination';
   const current = code(data, 'delivery_status');
   const step = COLLECTION_STEPS.has(current) ? current : events.find((event) => COLLECTION_STEPS.has(event.provider_code ?? ''))?.provider_code;
-  return stage === 'returned' || step === TO_THE_DOOR;
+  return stage === 'returned' || TO_THE_DOOR.has(step ?? '');
 }
 
 /** The shop a parcel sent for collection waits at: its name, then its address. */

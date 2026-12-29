@@ -227,9 +227,9 @@ describe('JNE status vocabulary', () => {
 
   it('reads the way to the recipient in the reader’s language', () => {
     expect(['SHIPMENT RECEIVED AT', 'RECEIVED AT SORTING CENTER', 'PROCESSED AT SORTING CENTER', 'PROCESSED AT TRANSIT',
-      'RECEIVED AT WAREHOUSE', 'PROCESS AND FORWARD TO', 'RECEIVED AT', 'WITH DELIVERY COURIER']
+      'RECEIVED AT WAREHOUSE', 'PROCESS AND FORWARD TO', 'RECEIVED AT', 'ARRIVE AT LAST FACILITY', 'WITH DELIVERY COURIER']
       .map((description) => scanTemplate('jne', { providerCode: null, description, stage: jneMappedStage(description)! })?.id))
       .toEqual(['received_by_carrier', 'arrived_sorting_center', 'processed_sorting_center', 'processing_at_facility',
-        'arrived_facility', 'to_next_facility', 'arrived_facility', 'out_for_delivery']);
+        'arrived_facility', 'to_next_facility', 'arrived_facility', 'arrived_delivery_depot', 'out_for_delivery']);
   });
 });

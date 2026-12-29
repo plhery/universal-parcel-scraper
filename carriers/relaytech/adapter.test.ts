@@ -228,6 +228,11 @@ describe('Relay HTTP adapter', () => {
       expect(result, steps.join()).not.toHaveProperty('pickup_point');
       expect(result, steps.join()).not.toHaveProperty('pickup_deadline');
     }
+    // The recipient took the collection back: "Delivering to your address".
+    const home = then({}, 'preparing_customer_collection', 'home_delivery_restored');
+    expect(home).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(home).not.toHaveProperty('pickup_point');
+    expect(then({}, 'home_delivery_restored', 'preparing_customer_collection')).toMatchObject({ pickup_point: expect.stringMatching(/^Example Collection Shop\n/) });
     // Sent to a shop again after that.
     expect(then({}, door, 'awaiting_customer_collection')).toMatchObject({ pickup_point: expect.stringMatching(/^Example Collection Shop\n/), pickup_deadline: expect.any(String) });
     // "Your order is ready for seller's collection at …": the shop is the seller's, who can ask with their own postcode.

@@ -52,10 +52,14 @@ const ECHOED = /^(.+?)\s*[(（]中文[:：][^()（）]*[)）]$/u;
 // A partner's row with its place and the same words again after it: "Handover to airline,CN,Handover to airline".
 const REPEATED = /^(.+?)\s*,[^,]{2,30},\1$/u;
 
+// The country's code a line writes before its landing: "US,Shipment has arrived in the destination region …".
+const LANDED_IN = /^[a-z]{2},(?=shipment has arrived in the destination region\b)/;
+
 /** The key a row's `normalizeStatusWording` wording is mapped under, without its echo: a day the flight's rows name, or an airport or its code, becomes an ellipsis. */
 const scanKey = (wording: string): string => wording
   .replace(ECHOED, '$1')
   .replace(REPEATED, '$1')
+  .replace(LANDED_IN, '')
   .replace(BOOKED_TAKE_OFF, '航空排航，预计…号起飞: flight scheduled, expected to take off on the …')
   .replace(STOPOVER, '航班二程中转，预计当地时间…号到达目的地：the flight has a stopover on the second leg and is expected to arrive at the destination on the … local time.')
   .replace(ESTIMATED_DAY, '$1…')

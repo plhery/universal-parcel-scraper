@@ -1,6 +1,7 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { countryCode } from '../../core/time/index.js';
+import { J_AND_T_AU_HOTLINE, jAndTAuRelayedStage } from '../j-and-t-au/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 type Entry = { code?: string; wording: string; stage?: string };
@@ -63,11 +64,24 @@ export function stone3plPlaced(wording: string): { place: string; words: string 
   return WORDINGS.has(normalizeStatusWording(words)) ? { place, words } : undefined;
 }
 
+// The J&T Express Australia site the line writes before that partner's sentence: "SITE The parcel is dispatched from …".
+const J_AND_T_AU_SITE = /^([^,;:【】]{1,40}?) (?=(?:the|your|we) )/i;
+
+/** One of J&T Express Australia's scans the line copies: the site before it, and its sentence without the service line. */
+export function jAndTAuCopy(wording: string): { site: string; words: string } | undefined {
+  const [head = '', site = ''] = J_AND_T_AU_SITE.exec(wording) ?? [];
+  const words = wording.slice(head.length).replace(J_AND_T_AU_HOTLINE, '.');
+  return site && jAndTAuRelayedStage(words) ? { site, words } : undefined;
+}
+
 /** A wording's stage by the map: the whole wording, else what follows the place it names first. */
 export function stone3plStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
   const whole = WORDINGS.get(normalized) ?? PATTERNS.find(([pattern]) => pattern.test(normalized))?.[1];
   if (whole) return whole;
+  // J&T Australia's pickup is the line's hand-over to it, not the parcel's acceptance.
+  const australian = jAndTAuCopy(wording);
+  if (australian) return jAndTAuRelayedStage(australian.words);
   const [, head, tail] = PLACE_HEAD.exec(wording) ?? [];
   const words = stone3plPlaced(wording)?.words ?? (head && isPlace(head) ? tail : undefined);
   return words ? WORDINGS.get(normalizeStatusWording(words)) : undefined;

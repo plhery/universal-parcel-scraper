@@ -842,6 +842,15 @@
       "note": "The same partner's office taking the parcel in, hours after Yanwen's batch handover and minutes before its departure scan."
     },
     {
+      "wording": "Redelivery Scheduled for Next Business Day",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "USPS's row after its round: it ended without a delivery and goes out again on the next business day.",
+      "template": "delivery_failed_next_day"
+    },
+    {
       "wording": "Unsuccessful Delivery,Routed to office",
       "language": "en",
       "stage": "failed_attempt",

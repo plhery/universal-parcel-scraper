@@ -15,6 +15,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['received_from_shipper', 'in_transit'], // At Relay's sorting warehouse.
   ['scheduled', 'in_transit'], // Given a delivery route.
   ['collection_expired_converted_to_delivery', 'in_transit'], // Not collected in time; it goes to the recipient's address instead.
+  ['home_delivery_restored', 'in_transit'], // The collection asked for is off; it goes to the recipient's address after all.
   ['out_for_delivery', 'out_for_delivery'],
   ['delivered', 'delivered'],
   ['awaiting_customer_collection', 'ready_for_pickup'], // Waiting at the shop.

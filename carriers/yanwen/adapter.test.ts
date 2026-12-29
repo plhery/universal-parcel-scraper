@@ -594,6 +594,14 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("reads USPS's round that ends with the next one booked as a failed attempt, as USPS's own map does", () => {
+    const wording = 'Redelivery Scheduled for Next Business Day';
+    expect(yanwenStatus(wording)?.stage).toBe('failed_attempt');
+    for (const carrier of ['yanwen', 'usps']) {
+      expect(statusMapAnswer({ carrier, providerCode: null, description: wording }), carrier).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
+  });
+
   it("reads a destination agent's dotted codes: its import declaration as customs, the clearance and the release to the last mile as transit", () => {
     for (const [wording, stage] of [['customs.declared', 'customs'], ['customs.cleared', 'in_transit'], ['lastmile.released', 'in_transit']] as const) {
       expect(yanwenStatus(wording)?.stage, wording).toBe(stage);

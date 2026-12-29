@@ -113,6 +113,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at USPS Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   // The addressee is not known at the address: the round ends without a delivery, as USPS's own map reads it.
   ['Addressee Unknown', { status: 'exception', stage: 'failed_attempt' }],
+  // The round ending without a delivery and the next one on the next business day, as USPS's own map reads it.
+  ['Redelivery Scheduled for Next Business Day', { status: 'exception', stage: 'failed_attempt' }],
   // USPS sending the parcel back to its sender after a delivery it took back, with the reason it gives: the way back
   // starts (`yanwenSentBack`), as USPS's own map reads every return to sender.
   ['Return to Sender', { status: 'exception', stage: 'exception' }],

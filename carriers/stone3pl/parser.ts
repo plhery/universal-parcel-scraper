@@ -9,7 +9,8 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../j-and-t-de/copies.js';
-import { stone3plPlaced, stone3plScanStage } from './status.js';
+import { relaysJAndTAu } from '../j-and-t-au/status.js';
+import { jAndTAuCopy, stone3plPlaced, stone3plScanStage } from './status.js';
 
 export const PROVIDER = 'Stone3PL';
 const NUMBER = /^(?=.*\d)[A-Z0-9]{4,40}$/;
@@ -120,10 +121,26 @@ function copiedAt(local: string, description: string): Pick<CarrierEvent, 'time'
   return time ? { time } : null;
 }
 
+// J&T Express Australia's own tracker gives the instants the copies' digits name on this clock, ten hours ahead of UTC all
+// year, at Sydney's sites too.
+const J_AND_T_AU_ZONE = 'Australia/Brisbane';
+
+/** A scan the line copies from J&T Express Australia: its sentence at its site, dated there, on the site's own clock where it is known. */
+function australianCopy(local: string, description: string): Pick<CarrierEvent, 'time' | 'location' | 'description'> | null {
+  const copy = jAndTAuCopy(description);
+  if (!copy) return null;
+  const place = locatePlace(copy.site, { countries: ['AU'] });
+  const zone = (place?.country === 'AU' && placeTimeZone(place)) || J_AND_T_AU_ZONE;
+  return { time: DateTime.fromISO(`${local}+10:00`).setZone(zone).toISO({ suppressMilliseconds: true })!, location: copy.site, description: copy.words };
+}
+
 function scans(value: unknown, destination: boolean): CarrierEvent[] {
   const events: CarrierEvent[] = [];
   const rows: string[] = [];
-  for (const raw of scanRows(value, destination)) {
+  const history = scanRows(value, destination);
+  // J&T Australia's when one row is in its own words, not only in a sentence other carriers write too.
+  const australian = relaysJAndTAu(history.map(raw => jAndTAuCopy(isRecord(raw) ? stone3plWording(text(raw, 'text', 2000)) : '')?.words ?? ''));
+  for (const raw of history) {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'Stone3PL returned an invalid scan');
     const timestamp = text(raw, 't_time', 80);
     const wording = text(raw, 'text', 2000);
@@ -135,10 +152,10 @@ function scans(value: unknown, destination: boolean): CarrierEvent[] {
     if (!description) continue;
     rows.push(local);
     const staged = stone3plScanStage(description);
-    const copied = copiedAt(local, description);
+    const copied = (australian ? australianCopy(local, description) : null) ?? copiedAt(local, description);
     // A row copied from YunExpress opens with its place, whose clock it is on: "TOWN, STATE NAME, CC Start Customs Clearance".
     const placed = copied ? undefined : stone3plPlaced(description);
-    events.push({ ...(copied ?? { local_time: local, ...(placed ? { location: placed.place } : {}) }), description: placed?.words ?? description,
+    events.push({ description: placed?.words ?? description, ...(copied ?? { local_time: local, ...(placed ? { location: placed.place } : {}) }),
       ...(providerCode === undefined ? {} : { provider_code: String(providerCode) }),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }

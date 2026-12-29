@@ -855,10 +855,12 @@ describe('4PX result projection', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
-  it("reads Emile's round that found the business closed, its problem and its delay as Emile's own map does", () => {
+  it("reads Emile's round that found the business closed, its problem, its delays and its delivery as Emile's own map does", () => {
     for (const [tkCode, tkDesc, stage, emile] of [['FPX_D_FDNR', 'Delivery exception.business closed', 'failed_attempt', 'DELIVERY EXCEPTION (BUSINESS CLOSED)'],
       ['', 'Delivery exception', 'exception', 'DELIVERY EXCEPTION'],
-      ['', 'Delivery may be delayed due.parcel delayed', 'in_transit', 'DELIVERY MAY BE DELAYED DUE (Parcel delayed)']] as const) {
+      ['', 'Delivery may be delayed due.parcel delayed', 'in_transit', 'DELIVERY MAY BE DELAYED DUE (Parcel delayed)'],
+      ['', 'Delivery may be delayed due.processing', 'in_transit', 'DELIVERY MAY BE DELAYED DUE (Processing)'],
+      ['FPX_S_OKCC', 'Delivered.receiver picked up', 'delivered', 'DELIVERED (Receiver picked up)']] as const) {
       const payload = fixture(); Object.assign(payload.data[0].tracks[0], { tkCode, tkDesc });
       expect(parse(payload, NUMBER).events?.[0], tkDesc).toMatchObject({ stage, stage_source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'four-px', providerCode: tkCode || null, description: tkDesc }), tkDesc).toEqual({ kind: 'mapped', stage });

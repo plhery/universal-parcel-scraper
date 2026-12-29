@@ -2571,6 +2571,16 @@
       "template": "returning_to_sender"
     },
     {
+      "code": "RT_WH_OUTBOUND",
+      "wording": "Package returned to warehouse. Outbound success.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The return leaving the warehouse in the country of departure, after the sorting centre there could not send the parcel out: not transit toward the recipient.",
+      "template": "returning_to_sender"
+    },
+    {
       "code": "SC_HO_OUT_SUCCESS",
       "wording": "Departed from departure country/region sorting center",
       "language": "en",

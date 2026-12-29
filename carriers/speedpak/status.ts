@@ -34,6 +34,7 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'Shipment information sent to FedEx': { status: 'pending', stage: 'registered' },
   'Picked up': { status: 'in_transit', stage: 'accepted' },
   'Arrived at FedEx hub': { status: 'in_transit', stage: 'in_transit' },
+  'Departed FedEx hub': { status: 'in_transit', stage: 'in_transit' },
   'At local FedEx facility': { status: 'in_transit', stage: 'in_transit' },
   'Left FedEx origin facility': { status: 'in_transit', stage: 'in_transit' },
   'On the way': { status: 'in_transit', stage: 'in_transit' },

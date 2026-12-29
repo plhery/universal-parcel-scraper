@@ -241,6 +241,30 @@ describe('Stone3PL', () => {
       ['2030-01-21T11:22:33', 'registered'], ['2030-01-21T11:22:33', 'accepted']]);
   });
 
+  it("reads J&T Express Australia's scans at the site they open with, on the clock J&T's own tracker gives them", () => {
+    const read = (rows: ReadonlyArray<readonly [string, string]>) => parseStone3pl(changed(row => {
+      row.track_last = rows.map(([t_time, text]) => ({ t_time, text, status: 1 })); row.track_info = [];
+    }), NUMBER);
+    const picked = 'The parcel has been successfully picked up and is being prepared for transportation.';
+    const sent = 'The parcel is dispatched from the transit center to the next destination';
+    const result = read([['2030-01-22 15:40:12', `EXAMPLE.HUB ${sent}`], ['2030-01-22 10:05:06', `SYDNEY-HUB ${sent}`],
+      ['2030-01-22 08:07:09', `EXAMPLE.HUB ${picked} Customer service:130000`],
+      ['2030-01-21 13:14:15', 'SYDNEY, NEW SOUTH WALES, AU Delivered to local carrier']]);
+    expect(result.events!.map(event => [event.time ?? event.local_time, event.location, event.description, event.stage])).toEqual([
+      ['2030-01-22T15:40:12+10:00', 'EXAMPLE.HUB', sent, 'in_transit'], ['2030-01-22T11:05:06+11:00', 'SYDNEY-HUB', sent, 'in_transit'],
+      // J&T's pickup is the line's hand-over to it, as in the row before, not the parcel's acceptance.
+      ['2030-01-22T08:07:09+10:00', 'EXAMPLE.HUB', picked, 'in_transit'],
+      ['2030-01-21T13:14:15', 'SYDNEY, NEW SOUTH WALES, AU', 'Delivered to local carrier', 'in_transit']]);
+    expect(result.events!.every(event => event.stage_source === 'carrier_map')).toBe(true);
+    // The rows as an earlier release stored them, by the map.
+    for (const description of [`EXAMPLE.HUB ${sent}`, `EXAMPLE.HUB ${picked} Customer service:130000`, 'SYDNEY, NEW SOUTH WALES, AU Delivered to local carrier']) {
+      expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // A sentence other carriers write too is no word of J&T's: its row keeps its clock and words.
+    expect(read([['2030-01-22 15:40:12', 'EXAMPLE.HUB Your parcel has been delivered.']]).events![0])
+      .toMatchObject({ local_time: '2030-01-22T15:40:12', description: 'EXAMPLE.HUB Your parcel has been delivered.', stage: 'delivered' });
+  });
+
   it('reads the rows it copies from YunExpress without the place they open with, on that place\'s clock', () => {
     const rows: ReadonlyArray<readonly [string, string]> = [['2030-01-27 11:20:30', 'SYDNEY, NEW SOUTH WALES, AU Collected at Cargo Terminal'],
       ['2030-01-26 19:10:00', 'AU International flight has arrived'],

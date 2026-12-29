@@ -1,4 +1,4 @@
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { hualeiBritishClock, hualeiColissimoClock, isHualeiDelivererScan } from '../gzyl/europe-rows.js';
 import { dateHualeiGofoRows, isHualeiSwiftxRow, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
@@ -49,8 +49,22 @@ function wordedOnce(result: CarrierResult): CarrierResult {
   return { ...result, events, ...(result.last_status_text && place ? { last_status_text: wordsOnce(result.last_status_text, place) } : {}) };
 }
 
-/** What SHENGAO's rows need once read: GOFO's dated on its stations' clocks, JFK's city, and a partner's words shown once. */
-export const shengaoRows = (result: CarrierResult): CarrierResult => wordedOnce(placed(dateHualeiGofoRows(result)));
+/** The minute of a row's clock. */
+const minuteOf = (event: CarrierEvent): string => (event.time ?? event.local_time ?? '').slice(0, 16);
+
+/**
+ * The rows without the copies of a history the line wrote a second time, to the minute and with each place in the words
+ * alone: "Handover to airline,CN,Handover to airline" beside "Handover to airline" at "CN", seconds later in the minute.
+ */
+function writtenOnce(result: CarrierResult): CarrierResult {
+  const rows = result.events ?? [];
+  const events = rows.filter((event) => event.location || !rows.some((other) => other.location && minuteOf(other) === minuteOf(event)
+    && event.description !== other.description && wordsOnce(event.description ?? '', other.location) === other.description));
+  return { ...result, events };
+}
+
+/** What SHENGAO's rows need once read: GOFO's dated on its stations' clocks, JFK's city, a partner's words shown once and each row once. */
+export const shengaoRows = (result: CarrierResult): CarrierResult => writtenOnce(wordedOnce(placed(dateHualeiGofoRows(result))));
 
 /** The track interface's reply, or null when it holds no row for the number. */
 export function parseShengaoTrack(payload: unknown, number: string, readAt?: number): CarrierResult | null {

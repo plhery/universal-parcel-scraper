@@ -1198,6 +1198,10 @@ describe('Cainiao projection', () => {
     const turned = journey(['RT_WH_HO_OUT', 'RT_LH_HO', 'LH_HO_AIRLINE_FAILURE', 'LH_HO_IN_SUCCESS', 'SC_OUTBOUND_SUCCESS', 'PU_PICKUP_SUCCESS']);
     expect(turned).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(turned.events?.map((event) => event.stage)).toEqual(['exception', 'exception', 'exception', 'in_transit', 'in_transit', 'accepted']);
+    // So does one the departure country's sorting centre could not send out: back at the warehouse, it leaves for the seller.
+    const back = journey(['RT_WH_OUTBOUND', 'SC_OUTBOUND_FAILURE', 'SC_INBOUND', 'PU_PICKUP_SUCCESS']);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events?.[0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
   });
 
   it("words a step the reply leaves as an unfilled template key as Cainiao words that step", () => {

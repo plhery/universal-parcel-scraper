@@ -12,6 +12,7 @@
     {"wording": "RECEIVED AT WAREHOUSE", "stage": "in_transit", "language": "en", "template": "arrived_facility", "confirmedBy": "source", "note": "Arrived at the JNE warehouse nearest the destination. Listed in a tracking site's JNE status table."},
     {"wording": "SHIPMENT FORWARDED TO DESTINATION", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "Listed in a tracking site's JNE status table."},
     {"wording": "RECEIVED ON DESTINATION", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "In the destination city, not yet out for delivery. Listed in a tracking site's JNE status table."},
+    {"wording": "ARRIVE AT LAST FACILITY", "stage": "in_transit", "language": "en", "template": "arrived_delivery_depot", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "At the JNE station that delivers, before its courier takes the parcel out; the brackets name the station."},
     {"wording": "WITH DELIVERY COURIER", "stage": "out_for_delivery", "language": "en", "template": "out_for_delivery", "confirmedBy": "source", "note": "Listed in a tracking site's JNE status table."},
     {"wording": "DELIVERED TO", "stage": "delivered", "language": "en", "confirmedBy": "source", "note": "Followed by the recipient's name on the tracker. Listed in a tracking site's JNE status table."},
     {"wording": "CNEEE UNKNOWN (Consignee Unknown)", "stage": "failed_attempt", "language": "en", "confirmedBy": "source", "note": "The recipient is not known at the address. Listed in a tracking site's JNE status table."},
