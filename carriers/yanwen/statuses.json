@@ -2151,6 +2151,15 @@
       "note": "The last mile's round."
     },
     {
+      "wording": "Out for delivery (On the way)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The Belgian last mile's round, written the morning of the day and again as its postman starts, before the delivery.",
+      "template": "out_for_delivery"
+    },
+    {
       "wording": "Picked up by last mile carrier",
       "language": "en",
       "stage": "in_transit",

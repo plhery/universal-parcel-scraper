@@ -31,6 +31,9 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   // The same hand-over in other words, hours after the destination hub's arrival: to the carrier, not the recipient.
   'Delivered to last mile supplier': { status: 'in_transit', stage: 'in_transit' },
   // FedEx's own scans on the parcels it carries, relayed in its words at its instants.
+  'Shipment information sent to FedEx': { status: 'pending', stage: 'registered' },
+  'Picked up': { status: 'in_transit', stage: 'accepted' },
+  'Arrived at FedEx hub': { status: 'in_transit', stage: 'in_transit' },
   'At local FedEx facility': { status: 'in_transit', stage: 'in_transit' },
   'Left FedEx origin facility': { status: 'in_transit', stage: 'in_transit' },
   'On the way': { status: 'in_transit', stage: 'in_transit' },

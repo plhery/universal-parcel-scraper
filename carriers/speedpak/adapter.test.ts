@@ -184,13 +184,14 @@ describe('SpeedPAK response projection', () => {
   });
 
   it("reads FedEx's scans, relayed in its words, as FedEx's map does", () => {
-    for (const description of ['At local FedEx facility', 'Left FedEx origin facility', 'On the way']) {
+    for (const [description, stage] of [['Shipment information sent to FedEx', 'registered'], ['Picked up', 'accepted'], ['Arrived at FedEx hub', 'in_transit'],
+      ['At local FedEx facility', 'in_transit'], ['Left FedEx origin facility', 'in_transit'], ['On the way', 'in_transit']] as const) {
       const payload = fixture();
       payload.result.waybills[0].traces[0] = { eventDesc: description, oprTimestamp: 1767362400000 };
       payload.result.waybills[0].lastStatus = description;
-      expect(parseSpeedpak(payload, NUMBER).events?.[0], description).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+      expect(parseSpeedpak(payload, NUMBER).events?.[0], description).toMatchObject({ stage, stage_source: 'carrier_map' });
       for (const carrier of ['speedpak', 'fedex']) {
-        expect(statusMapAnswer({ carrier, providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+        expect(statusMapAnswer({ carrier, providerCode: null, description }), `${carrier} ${description}`).toEqual({ kind: 'mapped', stage });
       }
     }
   });

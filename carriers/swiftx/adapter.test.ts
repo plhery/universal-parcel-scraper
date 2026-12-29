@@ -365,6 +365,9 @@ describe('SwiftX status map', () => {
     for (const { code } of statusMap.gaps) expect(recorded.has(code!), code).toBe(true);
     for (const code of ['constructor', 'toString', 'delivered']) expect(swiftxScanStage(code, 'Delivered'), code).toBeUndefined();
     expect(swiftxStage('NEW_CODE', 'Delivered')).toMatchObject({ stage: 'delivered' });
+    // A partner's catch-all code says nothing: the wording does.
+    expect(swiftxScanStage('other', 'Package missing')).toBe('exception');
+    expect(swiftxScanStage('other', 'Synthetic wording')).toBeUndefined();
     expect(swiftxStage('PICKUP_FAILED', 'Scheduled pickup failed')).toBe('quiet');
     expect(statusMapAnswer({ carrier: 'swiftx', providerCode: null, description: 'Delivered' })).toEqual({ kind: 'unknown' });
   });

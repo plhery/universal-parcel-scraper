@@ -44,8 +44,12 @@ const QUIET: Readonly<Record<string, string>> = {
   PICKUP_FAILED: 'A scheduled pickup at the shipper did not happen: the parcel stays where it was.',
 };
 
+/** The catch-all code of a parcel a partner's system files: the scan's wording alone says the step. */
+const UNNAMED = 'other';
+
 /** The stage the map gives a code and its wording, if it knows one. */
 export function swiftxScanStage(code: string, wording: string): Stage | undefined {
+  if (code === UNNAMED) return WORDINGS.get(normalizeStatusWording(wording));
   if (code === 'DELIVERY_FAILED' && normalizeStatusWording(wording) === MISSING) return 'exception';
   return Object.hasOwn(SCANS, code) ? SCANS[code] : undefined;
 }
