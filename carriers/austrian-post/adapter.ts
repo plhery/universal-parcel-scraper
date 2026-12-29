@@ -111,15 +111,19 @@ function estimateOf(range: unknown): Estimate | null {
 /**
  * Its 22-digit parcels, the 24-digit EURODIS barcodes of parcels it sends
  * abroad, the JJATA plates of parcels it sends to Germany, S10 items, its own
- * and those other posts send to Austria, and the 14-digit numbers of the
- * Hermes Austria parcels it delivers.
+ * and those other posts send to Austria, the 14-digit numbers of the
+ * Hermes Austria parcels it delivers, and one sender's references.
  */
 /** The plate from DHL's range on a parcel Austrian Post sends to Germany. */
 const JJATA_PLATE = /^JJATA\d{16}$/;
+/** A sender's own reference, known to stand for one parcel. The reply names the parcel by Austrian Post's number alone. */
+const SENDER_REFERENCE = /^ZOUS\d{11}$/;
+/** Austrian Post's own number of a parcel: its 22 digits, or the S10 number of one it sends abroad. */
+const ownNumber = (number: string): boolean => /^\d{22}$/.test(number) || (number.endsWith('AT') && isValidS10TrackingNumber(number));
 
 export function normalizeAustrianPostNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
-  if (!/^(?:\d{14}|\d{22}|\d{24}|JJATA\d{16})$/.test(number) && !isValidS10TrackingNumber(number)) {
+  if (!/^(?:\d{14}|\d{22}|\d{24}|JJATA\d{16})$/.test(number) && !SENDER_REFERENCE.test(number) && !isValidS10TrackingNumber(number)) {
     throw new InvalidInputError(PROVIDER, 'Austrian Post requires a 14-, 22- or 24-digit number, a JJATA plate or a valid S10 postal identifier');
   }
   return number;
@@ -193,7 +197,8 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
   // other, beside Austrian Post's own 22-digit number. Its scans are the ones a provider gives for the plate asked, to the
   // second, so the plate binds the reply and stays the parcel's number.
   const secondPlate = JJATA_PLATE.test(number) && JJATA_PLATE.test(own) && /^\d{22}$/.test(clean(parcel.originalIdentityCode, 64));
-  if (!secondPlate && ![own, parcel.activeIdentityCode, parcel.originalIdentityCode].some((code) => clean(code, 64) === number)) {
+  const byReference = SENDER_REFERENCE.test(number) && ownNumber(own);
+  if (!secondPlate && !byReference && ![own, parcel.activeIdentityCode, parcel.originalIdentityCode].some((code) => clean(code, 64) === number)) {
     throw new SchemaError(PROVIDER, 'Austrian Post returned a different shipment');
   }
   if (!Array.isArray(parcel.sendungsEvents) || parcel.sendungsEvents.length > 500) throw new SchemaError(PROVIDER, 'Austrian Post returned invalid tracking history');

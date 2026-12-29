@@ -10,6 +10,13 @@ Post's. A parcel it sends to Germany can carry a plate from DHL's number range,
 `JJATA` and sixteen digits ([Paketda](https://www.paketda.de/news-oesterreich-20191002.html)),
 which its tracker follows beside its own 22-digit number.
 
+A sender that announces its parcels can have them found by its own reference
+([Business Cockpit](https://assets.post.at/-/media/Dokumente/De/Hidden-Pages/Welcomebox/Business-Cockpit.pdf)).
+The public read answers one, but names the parcel by Austrian Post's number alone, so nothing in the reply shows
+that the reference was the one asked. The adapter therefore takes only the reference of a sender whose layout is
+known, `ZOUS` and eleven digits, and gives the number of the reply as the canonical one. Detection does not suggest
+Austrian Post for it: a caller or a provider names it.
+
 ## How it works
 
 `direct` queries the public endpoint once and requires the returned item number

@@ -267,6 +267,27 @@ describe('Austrian Post public tracking', () => {
     expect(() => parseAustrianPostResponse(ownOnly, second)).toThrow('Austrian Post returned a different shipment');
   });
 
+  it("finds a parcel by its sender's reference and gives the number Austrian Post tracks it under", () => {
+    const reference = 'ZOUS00000000000';
+    for (const own of [NUMBER, 'CA999999995AT']) {
+      const payload = fixture();
+      Object.assign(payload.data.einzelsendung, { sendungsnummer: own, activeIdentityCode: own, originalIdentityCode: own });
+      expect(parseAustrianPostResponse(payload, reference)).toMatchObject({ current_stage: 'delivered', canonical_tracking_number: own });
+      // Any other number still has to be one the reply names.
+      expect(() => parseAustrianPostResponse(payload, ABROAD)).toThrow('Austrian Post returned a different shipment');
+    }
+    const foreign = fixture();
+    for (const own of ['', '1', 'CA999999994AT', INBOUND]) {
+      foreign.data.einzelsendung.sendungsnummer = own;
+      expect(() => parseAustrianPostResponse(foreign, reference), own).toThrow('Austrian Post returned a different shipment');
+    }
+    expect(() => parseAustrianPostResponse({ data: { einzelsendung: null } }, reference)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(normalizeAustrianPostNumber(reference.toLowerCase())).toBe(reference);
+    for (const near of [reference.slice(0, -1), `${reference}0`, reference.replace('ZOUS', 'ZOUT'), `X${reference}`]) {
+      expect(() => normalizeAustrianPostNumber(near), near).toThrow(InvalidInputError);
+    }
+  });
+
   it('follows an item another post sends to Austria from its posting abroad to the letterbox', () => {
     const result = parseAustrianPostResponse(inbound(), INBOUND);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'eingeworfen',
