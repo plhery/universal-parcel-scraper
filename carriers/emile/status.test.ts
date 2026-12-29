@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createTracker } from '../../facade/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { scanTemplate } from '../../core/status/templates.js';
 import { emileStage, statusMap } from './status.js';
 
 const number = 'EM000000000001CA';
@@ -54,8 +55,14 @@ describe('Emile status vocabulary', () => {
     expect(delivered.events[0]).toMatchObject({ description: 'DELIVERED', stage: 'delivered', stage_source: 'carrier_map' });
   });
 
-  it('reads a courier not let into the building as a failed attempt, and any other delivery exception as one', () => {
-    expect(emileStage('DELIVERY EXCEPTION (Exampleville; APARTMENT ENTRY FAILED)')).toBe('failed_attempt');
+  it('reads a visit that found the door closed as a failed attempt, and any other delivery exception as an exception', () => {
+    for (const label of ['DELIVERY EXCEPTION (Exampleville; APARTMENT ENTRY FAILED)', 'DELIVERY EXCEPTION (Exampleville; BUSINESS CLOSED)',
+      'DELIVERY EXCEPTION (BUSINESS CLOSED)', 'DELIVERY EXCEPTION (Exampleville; Meuble fermé)']) {
+      expect(emileStage(label), label).toBe('failed_attempt');
+      expect(scanTemplate('emile', { providerCode: null, description: label, stage: 'failed_attempt' })?.id, label).toBe('delivery_failed');
+    }
+    expect(scanTemplate('emile', { providerCode: '60', description: 'DELIVERY EXCEPTION', stage: 'exception' })?.id).toBe('delivery_problem');
+    expect(scanTemplate('emile', { providerCode: '69', description: 'DELIVERY MAY BE DELAYED DUE (processing)', stage: 'in_transit' })?.id).toBe('delivery_may_be_delayed');
     for (const label of ['DELIVERY EXCEPTION', 'DELIVERY EXCEPTION (Exampleville)', 'DELIVERY EXCEPTION (Exampleville; SAMPLE REMARK)']) {
       expect(emileStage(label), label).toBe('exception');
     }

@@ -19,6 +19,7 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_D_BH', { status: 'exception', stage: 'failed_attempt' }], // Outside the recipient's business hours.
   // The partner's delivery failed, the recipient unavailable, after its round started: the parcel goes on the next day.
   ['FPX_D_FDNC', { status: 'exception', stage: 'failed_attempt' }],
+  ['FPX_D_FDNR', { status: 'exception', stage: 'failed_attempt' }], // The round found the business closed.
   // The partner's decision to send the parcel back for that address: the return is under way, not yet with the sender.
   ['FPX_M_PRTS', { status: 'exception', stage: 'exception' }],
   // The returned parcel is back at 4PX in the country it left.
@@ -268,6 +269,9 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   ['departed usps facility', 'in_transit'],
   // Česká pošta's text message that the time to collect the parcel is running out: the parcel waits at its post office.
   ['sms alert for the addressee - forthcoming end of collection time.', 'ready_for_pickup'],
+  // Emile's problem without a remark and its delay on the way, in Canada, beside its own coded copies (60, 69).
+  ['delivery exception', 'exception'],
+  ['delivery may be delayed due.parcel delayed', 'in_transit'],
   // J&T Malaysia taking the parcel over for the last mile: a hand-over, not its acceptance.
   ['package is received by j&t', 'in_transit'],
 ]);

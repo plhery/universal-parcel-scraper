@@ -66,6 +66,7 @@ describe('Freightways Global inbound history', () => {
     expect(received('Delivered Recipient: SAMPLE PERSON Signed by: SAMPLE NEIGHBOUR')).toMatchObject({ receiver_name: 'SAMPLE PERSON', signed_by: 'SAMPLE NEIGHBOUR' });
     expect(received('Delivered to letterbox').signed_by).toBeUndefined();
     expect(received('Delivered to rural depot').current_stage).toBeUndefined();
+    expect(received('Held for Customs Clearance')).toMatchObject({ status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map' });
     // The rural hand-over point, days before the contractor's delivery.
     const rural = received('Delivered. This parcel has reached the rural/non-urban hand-over point. Please allow an additional 1-2 working days for delivery.');
     expect(rural).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });

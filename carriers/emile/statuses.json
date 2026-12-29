@@ -231,7 +231,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The round's courier was not let into the building; a RE-DELIVERY ATTEMPT follows. The remark follows the milestone in brackets, after the town where the scan names one.",
-      "code": "63"
+      "code": "63",
+      "template": "delivery_failed"
+    },
+    {
+      "wording": "DELIVERY EXCEPTION (…; APARTMENT ENTRY FAILED)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivery_failed"
+    },
+    {
+      "wording": "DELIVERY EXCEPTION (BUSINESS CLOSED)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The round's courier found the business closed, hours after the round began.",
+      "template": "delivery_failed"
+    },
+    {
+      "wording": "DELIVERY EXCEPTION (…; BUSINESS CLOSED)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "delivery_failed"
+    },
+    {
+      "wording": "DELIVERY EXCEPTION (…; Meuble fermé)",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The same in Montreal: the round found the building closed, and Emile gave the parcel to a driver again.",
+      "template": "delivery_failed"
     },
     {
       "wording": "DELIVERY EXCEPTION, WAIT FOR INFORMATION CONFIRMATION",
@@ -366,6 +401,14 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
+      "template": "delivery_may_be_delayed"
+    },
+    {
+      "wording": "DELIVERY MAY BE DELAYED DUE (…)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
       "template": "delivery_may_be_delayed"
     },
     {

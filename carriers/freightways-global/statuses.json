@@ -41,6 +41,15 @@
       "template": "handed_to_local_carrier"
     },
     {
+      "wording": "Held for Customs Clearance",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The parcel at New Zealand's customs, before their release.",
+      "template": "in_customs"
+    },
+    {
       "wording": "Customs cleared in NZ",
       "stage": "in_transit",
       "language": "en",

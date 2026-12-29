@@ -855,6 +855,17 @@ describe('4PX result projection', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
+  it("reads Emile's round that found the business closed, its problem and its delay as Emile's own map does", () => {
+    for (const [tkCode, tkDesc, stage, emile] of [['FPX_D_FDNR', 'Delivery exception.business closed', 'failed_attempt', 'DELIVERY EXCEPTION (BUSINESS CLOSED)'],
+      ['', 'Delivery exception', 'exception', 'DELIVERY EXCEPTION'],
+      ['', 'Delivery may be delayed due.parcel delayed', 'in_transit', 'DELIVERY MAY BE DELAYED DUE (Parcel delayed)']] as const) {
+      const payload = fixture(); Object.assign(payload.data[0].tracks[0], { tkCode, tkDesc });
+      expect(parse(payload, NUMBER).events?.[0], tkDesc).toMatchObject({ stage, stage_source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'four-px', providerCode: tkCode || null, description: tkDesc }), tkDesc).toEqual({ kind: 'mapped', stage });
+      expect(statusMapAnswer({ carrier: 'emile', providerCode: null, description: emile }), emile).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it("reads Ecoscooting's last mile relayed without a code, and DHL's way to DHL under FPX_O_TD", () => {
     for (const [tkDesc, stage] of [['Your shipment has been processed at sorting center and ready for shipping', 'in_transit'],
       ['Your shipment has been accepted by delivery carrier', 'in_transit'], ['Your shipment is out for delivery', 'out_for_delivery'],
