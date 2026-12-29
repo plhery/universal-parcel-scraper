@@ -26,12 +26,27 @@ describe('Cathay Cargo air waybills', () => {
   it('reads a waybill that left Hong Kong, by its actual clocks', () => {
     const result = parseCathay(page, WAYBILL);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Departure Flight CX901',
-      last_update: null, last_update_local: '2024-10-16T09:05:00', weight_kg: 479, history_truncated: true });
+      last_update: null, last_update_local: '2024-10-16T09:05:00', weight_kg: 479, destination_country: 'PH', history_truncated: true });
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.provider_code, event.stage])).toEqual([
       ['2024-10-16T09:05:00', 'Departure Flight CX901', 'HKG', 'DEP', 'in_transit'],
       ['2024-10-15T03:44:00', 'Received from Shipper', 'HKG', 'RCS', 'accepted'],
     ]);
     expect(dateLocalClocks('cathay-cargo', result).events![0]).toMatchObject({ time: '2024-10-16T09:05:00+08:00', time_zone_basis: 'place' });
+  });
+
+  it('reads goods off a flight by their receipt, in the column after the pieces and the weight', () => {
+    const row = (...cells: string[]) => `<tr>${cells.map((cell) => `<td scope="col"><p>${cell}</p></td>`).join('')}</tr>`;
+    const landed = (receipt: string, flight = 'CX904') => `<table><tr><td></td><td><h3 class="mB0">Received from Flight (RCF)</h3></td></tr>${row('Arrived On', 'Pieces', 'Received Wt', 'Received On')}${
+      row(`<strong>${flight}</strong><span>16 OCT 2024 </span>`, '6', '479.0', receipt)}</table>`;
+    const receipt = '16 OCT 2024 <span>18:20</span>';
+    const result = parseCathay(shipment(landed(receipt), section('Departure Flight (DEP)', ['CX901|17 OCT 2024 |09:00 (STD)', '6', '479.0'], ['|17 OCT 2024 |09:05 (ATD)'])), WAYBILL);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Departure Flight CX901', weight_kg: 479 });
+    expect(result.events!.map((event) => [event.local_time, event.description, event.provider_code, event.stage])).toEqual([
+      ['2024-10-17T09:05:00', 'Departure Flight CX901', 'DEP', 'in_transit'],
+      ['2024-10-16T18:20:00', 'Received from Flight CX904', 'RCF', 'in_transit'],
+    ]);
+    expect(parseCathay(shipment(landed(receipt)), WAYBILL)).toMatchObject({ current_stage: 'in_transit', last_update_local: '2024-10-16T18:20:00' });
+    expect(() => parseCathay(shipment(landed('')), WAYBILL)).toThrow(expect.objectContaining({ reason: 'listed' }));
   });
 
   it('delivers a waybill once every piece is, over its flights', () => {

@@ -27,15 +27,15 @@ request with a nonce that the service gives only to its page, so the adapter doe
 - Each milestone has a section headed by its Cargo-IMP code, which [statuses.json](statuses.json) files. The clocks are
   Hong Kong's.
 - A flight has a planned and an actual clock. Only the actual one makes an event, so a waybill that has a planned flight
-  alone is listed without a history.
+  alone is listed without a history. Goods off a flight are dated by their receipt, which has a column of its own.
 - A waybill delivered in parts is delivered once its delivered pieces reach its total, as on
   [Biman's tracker](../biman-bangladesh/README.md).
 
 ## Limitations
 
 - The history stops when the goods leave Hong Kong. It is marked partial, so enabled universal providers can complete it.
-- Public samples all leave Hong Kong. Arrivals, notices and deliveries rest on the Cargo-IMP codes and synthetic pages.
-- Origin, destination and pieces are not kept.
+- Public samples all leave Hong Kong. Arrivals, notices and deliveries there rest on the Cargo-IMP codes and synthetic pages.
+- Origin and pieces are not kept. The destination airport gives the country alone, where the country has one clock.
 
 ## Testing
 
