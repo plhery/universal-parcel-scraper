@@ -117,6 +117,9 @@ describe('Seven Senders tracking pages', () => {
     expect(given('lost', '2030-06-04T07:29:31+02:00')).toEqual({ trackingNumber: UPS, carrier: 'ups', confidence: 'high' });
     expect(sevenSendersReplyOrder(reply('completed', shipment(DHL, {}, 'delivery-success'), shipment(UPS, {}, 'delivery-active')))).toMatchObject({ stage: 'out_for_delivery' });
     expect(sevenSendersReplyOrder(reply('refunded'))).toBeUndefined();
+    // A label made before the order was cancelled, and a parcel whose latest event shows no stage.
+    expect(sevenSendersReplyOrder(reply('cancelled', shipment('', {}, 'new')))).toEqual({ stage: 'cancelled', stageAt: '2030-06-03T14:21:53.000Z' });
+    expect(sevenSendersReplyOrder(reply('completed', shipment('', {}, 'lost')))).toEqual({ stage: 'delivered', stageAt: '2030-06-03T14:21:53.000Z' });
     expect(sevenSendersReplyOrder(null)).toBeUndefined();
   });
 });

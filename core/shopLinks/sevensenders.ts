@@ -123,13 +123,16 @@ export function sevenSendersReplyParcels(reply: unknown): ShopLinkParcel[] | Sho
   return read.shipments.length || (stage && stage !== 'delivered') ? 'no_tracking_yet' : 'not_found';
 }
 
-/** Where the page's reply places the order: at its least advanced shipment, or, before the first, as the order says. */
+/**
+ * Where the page's reply places the order: at its least advanced shipment, or as the order says where none shows a
+ * stage. A cancelled order is cancelled, whatever its shipments show.
+ */
 export function sevenSendersReplyOrder(reply: unknown): ShopOrder | undefined {
   const read = replyOrder(reply);
   if (typeof read === 'string') return undefined;
-  if (read.shipments.length) return shopOrder(orderStage(read.shipments.map(shipmentStage)));
   const stage = orderStageOf(read.order.icon);
-  return stage && shopOrder({ stage, stageAt: read.order.date });
+  const shipped = orderStage(read.shipments.map(shipmentStage));
+  return shipped.stage && stage !== 'cancelled' ? shopOrder(shipped) : stage && shopOrder({ stage, stageAt: read.order.date });
 }
 
 export async function resolveSevenSendersLink(link: ShopTrackingLink, options: ShopLinkResolveOptions = {}): Promise<ShopLinkResolution> {
