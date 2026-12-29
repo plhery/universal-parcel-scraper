@@ -131677,7 +131677,8 @@
       "AL",
       "ME",
       "RS",
-      "AO"
+      "AO",
+      "TZ"
     ],
     "selectable": true,
     "timezone": "Africa/Lagos",
@@ -131713,7 +131714,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^(?:AE|AO|EG|GH|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{9}[ER]$",
+        "pattern": "^(?:AE|AL|AO|EG|GH|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|TZ|UG|ZA|ZM)\\d{9}[ER]$",
         "confidence": "high"
       }
     ]

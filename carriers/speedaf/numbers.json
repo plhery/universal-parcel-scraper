@@ -860,6 +860,30 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of an Angolan one: AO, nine digits and R. Speedaf's tracker answers a number in this layout as its own; no public page shows one. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "AL999999980R",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-29",
+      "expect": {
+        "carrier": "speedaf",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of an Albanian one: AL, nine digits and R. Speedaf's tracker answers a number in this layout as its own; no public page shows one. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "TZ999999980R",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-29",
+      "expect": {
+        "carrier": "speedaf",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a Tanzanian one: TZ, nine digits and R. Speedaf's tracker answers a number in this layout as its own; no public page shows one. Its serial sits far beyond the range in use."
     }
   ]
 }

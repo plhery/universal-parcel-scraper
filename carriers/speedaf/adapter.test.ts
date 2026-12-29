@@ -407,9 +407,11 @@ describe('Speedaf numbers', () => {
     }
   });
 
-  it('detects nine digits and R after AO as Speedaf, as its tracker answers an Angolan number', () => {
-    expect(detectCarrierMatch('AO999999980R')).toMatchObject({ carrier: 'speedaf', confidence: 'high' });
-    for (const other of ['AO99999998R', 'AO9999999800R', 'AO999999980']) {
+  it('detects nine digits and R after AL, AO and TZ as Speedaf, as its tracker answers such numbers', () => {
+    for (const number of ['AL999999980R', 'AO999999980R', 'TZ999999980R']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'speedaf', confidence: 'high' });
+    }
+    for (const other of ['AO99999998R', 'AO9999999800R', 'AO999999980', 'AL99999998R', 'TZ9999999800R']) {
       expect(detectCarrierMatch(other), other).not.toMatchObject({ carrier: 'speedaf', confidence: 'high' });
     }
   });
