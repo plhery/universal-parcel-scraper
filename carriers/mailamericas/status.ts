@@ -64,9 +64,9 @@ export function mailamericasMappedStage(code: string): Stage | undefined {
 }
 
 // Tax ID checks (SM), notices (AV), the record of a prepaid duty (AD-4,
-// seen while the parcel was still at the origin warehouse) and a delivery
-// moved to a later round (LM-11) move nothing: each keeps the stage of the scan before it.
-const NOTICE = /^(?:SM-|AV-|AD-4$|LM-11$)/i;
+// seen while the parcel was still at the origin warehouse), a wait at the
+// origin warehouse (WH-4) and a delivery moved to a later round (LM-11) move nothing: each keeps the stage of the scan before it.
+const NOTICE = /^(?:SM-|AV-|AD-4$|WH-4$|LM-11$)/i;
 
 /** A scan's stage: its code, else the shared wording rules, else nothing. */
 export function mailamericasStage(code: string, wording: string): ClassifiedWording | null {
@@ -85,6 +85,7 @@ export const statusMap: CarrierStatusMap = {
     { code: 'SM-4', note: 'A check of the buyer\'s tax ID; the parcel moves on whatever it says, so it keeps the stage of the scan before it.' },
     { code: 'SM-9', note: 'The buyer\'s details form received, logged again every half hour while the parcel moves on; it moves nothing and keeps the stage of the scan before it.' },
     { code: 'AD-4', note: 'The import duty recorded as paid, which can come while the parcel is still at the origin warehouse; it moves nothing and keeps the stage of the scan before it.' },
+    { code: 'WH-4', note: 'The parcel waiting at the origin warehouse, between its reception and its dispatch: it moves nothing and keeps the stage of the scan before it. A parcel retained there is told by the summary, not by the scan.' },
     { code: 'AV-1', note: 'A notice that adds information to the history; it moves nothing and keeps the stage of the scan before it.' },
     { code: 'LM-11', note: 'The delivery moved to a later round, logged after a round or beside the next one, which can deliver; it names no attempt, moves nothing and keeps the stage of the scan before it.' },
   ],

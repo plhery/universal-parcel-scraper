@@ -333,6 +333,19 @@ describe('PostNord direct tracking', () => {
     value.receiver.address.countryCode = 'FI';
     value.items[0].deliveryInformation.estimatedTimeOfArrival = '2026-07-05T21:00:00.000Z';
     expect(parsePostnord(value, NUMBER).expected_delivery).toBe('2026-07-06');
+    // "Estimated delivery today", over EN_ROUTE's heading: the evening hour behind it is not shown, and the newest scan names the stage.
+    value.receiver.address.countryCode = 'DK';
+    value.items[0].deliveryInformation = { estimatedTimeOfArrival: '2026-01-06T18:30:00.000Z', daysLeft: 0 };
+    value.items[0].status = { code: 'DELIVERY_TODAY', header: 'The shipment item is under transportation' };
+    const today = parsePostnord(value, NUMBER);
+    expect(today).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: '2026-01-06' });
+    expect(today).not.toHaveProperty('unread_estimates');
+    const round = structuredClone(value);
+    round.items[0].events.push(payload().items[0].events[2]);
+    expect(parsePostnord(round, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
+      last_status_text: 'The delivery of the shipment item is in progress.', expected_delivery: '2026-01-06' });
+    value.receiver.address.countryCode = 'FI';
+    value.items[0].deliveryInformation = { estimatedTimeOfArrival: '2026-07-05T21:00:00.000Z', daysLeft: 2 };
     // The page leaves the day out under any other state, and a day of another shape is none.
     value.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation' };
     expect(parsePostnord(value, NUMBER)).toMatchObject({ expected_delivery: null,

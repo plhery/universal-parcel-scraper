@@ -67,6 +67,7 @@
     {"code": "WH-1", "wording": "Almacén de origen: Recibido en Warehouse de Origen", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
     {"code": "WH-3", "wording": "Almacén de origen: Procesado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility"},
     {"code": "WI-3", "wording": "WI – Warehouse intermedio: Recepción de paquete en Warehouse Intermedio", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "WH-4", "wording": "Almacén de origen: En Espera", "language": "es", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "Waiting at the origin warehouse between its reception and its dispatch. The parcel moved on; one retained there is told by the summary."},
     {"code": "WH-2", "wording": "Almacén de origen: Despachado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"code": "WI-2", "wording": "WI – Warehouse intermedio: Recepción de contenedor", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {

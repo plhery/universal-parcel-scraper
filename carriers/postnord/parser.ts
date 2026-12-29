@@ -33,6 +33,8 @@ export function normalizePostnordNumber(raw: string): string {
 
 /** The milestones EN_ROUTE covers, from the sender's drop-off to the delivery in progress, one that failed included. */
 const EN_ROUTE_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'failed_attempt']);
+/** The states under which the page shows the estimated day: "Estimated 2 days left" and "Estimated delivery today". */
+const DAY_STATES: ReadonlySet<string> = new Set(['ESTIMATED_DELIVERY_DAYS', 'DELIVERY_TODAY']);
 
 /**
  * The scan that made the parcel available at its service point, while it waits
@@ -267,13 +269,13 @@ export function parsePostnord(payload: unknown, number: string, readAt = new Dat
   const back = events.slice(0, returnedAt + 1).some((event) => event.stage === 'returned');
   const header = clean(item.status.header, 500);
   // EN_ROUTE's heading, "The shipment item is under transportation", labels every
-  // milestone of the code, a drop-off by the sender among them: the newest scan
-  // names the milestone. STOPPED's, "The shipment item has been stopped during
+  // milestone of the code, a drop-off by the sender among them, and the states
+  // of an estimated day: the newest scan names the milestone. STOPPED's, "The shipment item has been stopped during
   // transport", labels a hold for a booked delivery like a real trouble: its
   // scan says which, or a newer one that gives customs as the reason, such as
   // the import charge asked for, and an item put in store keeps the stage it had.
   const heading = header.replace(/\.$/, '');
-  const newest = (code === 'EN_ROUTE' && heading === 'The shipment item is under transportation'
+  const newest = ((code === 'EN_ROUTE' || DAY_STATES.has(code)) && heading === 'The shipment item is under transportation'
     && scans[0]!.mapped && EN_ROUTE_STAGES.has(scans[0]!.mapped.stage))
     || (code === 'STOPPED' && heading === 'The shipment item has been stopped during transport'
       && (scans[0]!.event.provider_code === code || scans[0]!.mapped?.stage === 'customs'))
@@ -297,9 +299,9 @@ export function parsePostnord(payload: unknown, number: string, readAt = new Dat
   // The country the page shows beside a scan stands for its place where it names none, but is no pickup point.
   for (const { event, country } of scans) if (!event.location && country) event.location = countryName(country, 'en');
   const service = clean(payload.serviceName, 80);
-  // The page gives an estimated day under this state alone.
+  // The page gives an estimated day under these states alone.
   const information = isRecord(item.deliveryInformation) ? item.deliveryInformation : {};
-  const estimate = code === 'ESTIMATED_DELIVERY_DAYS' ? statedDay(information.estimatedTimeOfArrival, destination) : null;
+  const estimate = DAY_STATES.has(code) ? statedDay(information.estimatedTimeOfArrival, destination) : null;
   const pieces = payload.items.map((piece) => (piece as Record<string, unknown>).itemId);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: (newest ? '' : header) || events[0]!.description, last_update: events[0]!.time ?? null,

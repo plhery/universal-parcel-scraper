@@ -125,6 +125,13 @@ describe('MailAmericas HTTP adapter', () => {
     expect(claim).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     const held = parseMailamericas(changed('in-transit', (data) => { data.isRetainedAtOrigin = true; }), IN_TRANSIT);
     expect(held).toMatchObject({ current_stage: 'exception', expected_delivery: '2026-06-02' });
+    // A wait at the origin warehouse is no trouble of its own: the parcel keeps the reception it stands on.
+    const waiting = parseMailamericas(changed('in-transit', (data) => {
+      const received = data.events.find((scan) => scan.code === 'WH-1')!;
+      data.events = [{ ...received, status: 'Almacén de origen', code: 'WH-4', description: 'En Espera', location: '', time: '16:30' }, received];
+    }), IN_TRANSIT);
+    expect(waiting.current_stage).toBe('accepted');
+    expect(waiting.events!.map((event) => [event.provider_code, event.stage])).toEqual([['WH-4', undefined], ['WH-1', 'accepted']]);
     // A round brought back to the branch (DV-1) goes out again, though the summary reads returned.
     const brought = (code: string) => parseMailamericas(changed('delivered', (data) => {
       data.status = 'returned';

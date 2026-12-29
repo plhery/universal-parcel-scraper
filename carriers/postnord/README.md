@@ -75,9 +75,10 @@ only. "Attended" asks for a person at the address, not for a signature, and is n
 Sender references and the planned place of delivery (`deliveryTo`) are excluded. `isPayableCustomsVat`, behind the page's customs and VAT button, gives no amount
 and is not read.
 
-Days come as an instant, midnight or noon of the country of delivery, and are read on its clock. The estimated
-day (`estimatedTimeOfArrival`) is read under the state that shows it on the page, `ESTIMATED_DELIVERY_DAYS`, and
-named as an unread estimate under any other.
+Days come as an instant, midnight, noon or an evening hour of the country of delivery, and are read on its clock. The
+estimated day (`estimatedTimeOfArrival`) is read under the states that show it on the page, `ESTIMATED_DELIVERY_DAYS`
+("Estimated 2 days left") and `DELIVERY_TODAY` ("Estimated delivery today"), and named as an unread estimate under any
+other. The page shows no hour, so none is kept. Both states carry EN_ROUTE's heading, and the newest scan names the stage.
 
 A parcel waiting at a service point gets that point as its pickup point: the shipment's
 `servicePoint` record, which the widget shows under a parcel ready for pickup, gives its
