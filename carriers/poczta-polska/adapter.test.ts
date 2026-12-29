@@ -249,12 +249,12 @@ describe('Poczta Polska identity-bound scans', () => {
   ];
 
   it('keeps a finished item delivered when its round is written down after the delivery', () => {
-    const late = (code: string, finished: boolean) => {
+    const late = (code: string, finished: boolean, time = '2026-01-06T15:30:00') => {
       const value = payload();
       const office = { name: 'Example Post Office', officeType: 'UP' };
       value.mailInfo.finished = finished;
       value.mailInfo.events = [...value.mailInfo.events.slice(0, 2), value.mailInfo.events.at(-1),
-        { ...scan(code, 'In delivery', 'DOR', '2026-01-06T15:30:00'), postOffice: office }];
+        { ...scan(code, 'In delivery', 'DOR', time), postOffice: office }];
       return normalizeCarrierResult(parsePocztaPolska(value, NUMBER));
     };
     for (const code of ['P_WD', 'P_WDML']) {
@@ -264,6 +264,10 @@ describe('Poczta Polska identity-bound scans', () => {
       expect(told.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
         [code, 'delivered', 'none'], ['P_D', 'delivered', undefined], ['P_NAD', 'accepted', undefined], ['P_REJ_KN1', 'registered', undefined]]);
     }
+    // Written down late with its own clock, before the delivery, it stays the round.
+    const before = late('P_WD', true, '2026-01-06T08:00:00');
+    expect(before).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-06T12:00:00+01:00' });
+    expect(before.events?.[0]).toMatchObject({ provider_code: 'P_WD', stage: 'out_for_delivery' });
     // An item not finished is out on a new round.
     const again = late('P_WD', false);
     expect(again).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update: '2026-01-06T15:30:00+01:00' });
