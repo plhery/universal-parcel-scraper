@@ -233,7 +233,7 @@ describe('mailing tools\' click redirects', () => {
   });
 });
 
-describe("Narvar's click links", () => {
+describe("SparkPost's click links and Budbee's short links", () => {
   // The click link of a Narvar email button, in the shape of github.com/mwstowe/foff-milter's Duluth Trading email,
   // with made-up values: it redirects to the tracking page, whose token names the numbers.
   const CLICK = 'https://cta.narvar.com/f/a/AbCdEfGhIjKlMnOpQrStUv~~/AAG0DBA~/RgRnQuhNP0QkaHR0cHM6';
@@ -249,6 +249,36 @@ describe("Narvar's click links", () => {
       platform: 'narvar', shop: 'acme', status: 'resolved', parcels: [{ trackingNumber: UPS_NUMBER, carrier: 'ups', confidence: 'high', courierCode: 'ups' }],
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the same path on a shop\'s own host, by its three tokens', () => {
+    const path = '/f/a/AbCdEfGhIjKlMnOpQrStUv~~/AAG0DBA~/RgRnQuhNP0QkaHR0cHM6';
+    for (const click of [`https://links.shop.example${path}`, `https://links.shop.example${path.replaceAll('~', '%7E')}`]) {
+      expect(shopTrackingLink(click), click).toBeUndefined();
+      expect(shopTrackingLink(click, 'Spåra ditt paket'), click).toEqual({ platform: 'redirect', url: click });
+      expect(shopTrackingLink(click, 'Unsubscribe'), click).toBeUndefined();
+    }
+    for (const other of ['/f/a/', '/f/a/track', '/f/a/AbCdEf~~/AAG0DBA~/RgRnQuhN', '/f/a/AbCdEfGhIjKlMnOpQrStUv/AAG0DBA/RgRnQuhN',
+      '/f/a/AbCdEfGhIjKlMnOpQrStUv~~/AAG0DBA~/', `/en${path}`]) {
+      expect(shopTrackingLink(`https://links.shop.example${other}`, 'Track your parcel'), other).toBeUndefined();
+    }
+  });
+
+  it('asks for the short link a click redirect hands over to without the query the shop added', async () => {
+    const click = 'https://links.shop.example/f/a/AbCdEfGhIjKlMnOpQrStUv~~/AAG0DBA~/RgRnQuhNP0QkaHR0cHM6';
+    const short = 'https://budbee.com/s/aB3dE6F';
+    const opened = 'https://tracking.budbee.com/AB1CD2EF3?auth=SYNTHETIC-CODE';
+    const { urls, fetcher } = recording({ [click]: to(`${short}?lid=1&utm_source=shop&utm_medium=email`), [short]: to(`${opened}&utm_source=shop`) });
+    await expect(resolveShopTrackingLink({ platform: 'redirect', url: click }, { fetcher })).resolves.toEqual({
+      platform: 'redirect', status: 'resolved',
+      parcels: [{ trackingNumber: 'AB1CD2EF3', carrier: 'budbee', confidence: 'high', trackingUrl: `${opened}&utm_source=shop` }],
+    });
+    expect(urls()).toEqual([click, short]);
+    expect(shopTrackingLink(`${short}?utm_source=shop`)).toEqual({ platform: 'redirect', url: short });
+    for (const other of ['https://budbee.com/', 'https://budbee.com/s/', 'https://budbee.com/s/a/b', 'https://budbee.com/customer-service/',
+      'https://budbee.com.example/s/aB3dE6F']) {
+      expect(shopTrackingLink(other), other).toBeUndefined();
+    }
   });
 
   it('follows Budbee\'s short link, words or not, to the link that opens the parcel', async () => {

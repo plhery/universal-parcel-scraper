@@ -52,10 +52,10 @@ No reply to an accepted link has been seen: a locker's history and what a door d
 the tracker's script reads them. A door delivery Budbee refuses under its
 number alone ends as `input_required` for the link.
 
-Budbee's messages carry a `bdb.ee` short link, which does not name the parcel, so it is not a
-tracking-URL input. The [shop link reader](../../core/shopLinks) follows its redirect and gives the
-parcel with the complete link, when that is where it leads. Where a valid short link leads has not
-been seen.
+Budbee's messages carry a `bdb.ee` short link and shops' emails a `budbee.com/s/` one. Neither names
+the parcel, so they are not a tracking-URL input. The [shop link reader](../../core/shopLinks)
+follows the redirect and gives the parcel with the complete link, when that is where it leads. It
+leaves out the short link's query, since Budbee refuses one with a shop's own `utm_source`.
 
 ## Links
 

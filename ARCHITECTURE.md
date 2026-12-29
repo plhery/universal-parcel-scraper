@@ -751,7 +751,7 @@ the carrier left to the number.
 A shipping email's tracking button often opens a mailing tool's click redirect instead (Emarsys'
 `nrd.php`, SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com`, Klaviyo's
 `klclick`, Salesforce Marketing Cloud's `?qs=`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
-Attentive's `/e/c/`, Narvar's `cta.narvar.com/f/a/`, the `/lnk/` links that end with their address in base64, as DHL eCommerce's
+Attentive's `/e/c/`, SparkPost's `/f/a/`, as Narvar's emails carry it, the `/lnk/` links that end with their address in base64, as DHL eCommerce's
 notifications do,
 and parcelLab's click counter on `versand-status.de`).
 Every link of such an email, unsubscribing included, goes through it, so `shopTrackingLink`

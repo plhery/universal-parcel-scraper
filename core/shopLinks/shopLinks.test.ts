@@ -362,7 +362,7 @@ describe('shop tracking-page links', () => {
     }
     for (const other of ['https://narvar.com.example.org/acme/tracking/ups?tracking_numbers=1', 'https://example.org/apps/parcelpanelx?nums=1',
       'https://example.org/apps/aftershipping/1Z999AA10123456784', 'https://example.org/blog/apps/aftership/1Z999AA10123456784',
-      'https://cta.narvar.com/f/a/AbCdEf~~/AAG0DBA~/RgRnQuhN',
+      'https://cta.narvar.com/f/a/AbCdEfGhIjKlMnOpQrStUv~~/AAG0DBA~/RgRnQuhN',
       'https://example.org/collections/apps/parcelpanel?nums=1', 'https://example.org/en-us/x/apps/parcelpanel?nums=1',
       'https://www.sendcloud.sc/forward?code=1', 'https://shipping-portal.com.example.org/tracking/?tracking_number=1']) {
       expect(shopTrackingLink(other), other).toBeUndefined();

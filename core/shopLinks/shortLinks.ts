@@ -16,10 +16,13 @@ const AIRMEE_CODE = /^(?=[A-F]*\d)[0-9A-F]{6}$/;
 
 /**
  * A carrier's short link that writes nothing into itself and redirects to the parcel's page: Budbee's messages link
- * `bdb.ee/<code>`, which Budbee documents as its tracking link, so it is one whatever its words.
+ * `bdb.ee/<code>`, which Budbee documents as its tracking link, and shops' emails `budbee.com/s/<code>`, so either is
+ * one whatever its words.
  */
 export function redirectingShortLink(url: URL): boolean {
-  return url.hostname.toLowerCase() === 'bdb.ee' && /^\/[A-Za-z0-9_-]{4,40}\/?$/.test(url.pathname);
+  const host = url.hostname.toLowerCase();
+  return (host === 'bdb.ee' && /^\/[A-Za-z0-9_-]{4,40}\/?$/.test(url.pathname))
+    || (host === 'budbee.com' && /^\/s\/[A-Za-z0-9_-]{4,40}\/?$/.test(url.pathname));
 }
 
 /** The number four URL-safe base64 characters write. */

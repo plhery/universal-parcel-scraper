@@ -3,7 +3,7 @@
  * address, which counts the click and redirects to the carrier's or the shop platform's page: Emarsys' `nrd.php`,
  * SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com/track/click`, Klaviyo's `klclick`, Salesforce
  * Marketing Cloud's `?qs=` on its `click.` hosts and `exct.net`, Amazon SES' `awstrack.me` and `/CL0/`, Shopify's `/_t/c/`,
- * Attentive's `/e/c/` on its `attentivemail.com` hosts, Narvar's `cta.narvar.com/f/a/`, the `/lnk/` links of DHL eCommerce's notification emails, on `secure.dhlecommerce.nl`, and parcelLab's click
+ * Attentive's `/e/c/` on its `attentivemail.com` hosts, SparkPost's `/f/a/` on the sender's host, as Narvar's `cta.narvar.com`, the `/lnk/` links of DHL eCommerce's notification emails, on `secure.dhlecommerce.nl`, and parcelLab's click
  * counter, `parcel-api.versand-status.de/click/<id>/forward`.
  * Such a link is taken only with its words, and only when they read like tracking or like viewing the order and
  * nothing in it reads like unsubscribing. Its redirects are followed with no cookie and no body read, up to the first address that is no
@@ -11,7 +11,7 @@
  * as Salesforce's subscription centre, ends there without requesting it. Amazon SES, the `/lnk/` links and parcelLab's counter write the address
  * into the link, which is read with no request; a shop platform's page so written is that platform's link, words or not.
  * A carrier's short link that writes its parcel's code, as Airmee's `airm.ee`, is read the same way (shortLinks.ts).
- * One that redirects to the parcel's page, as Budbee's `bdb.ee`, is followed like a click redirect, words or not.
+ * One that redirects to the parcel's page, as Budbee's, is followed like a click redirect, words or not.
  */
 import { pathCarriedAddress } from '../detection/carriedAddress.js';
 import { parcelLabClickDestination } from './parcellab.js';
@@ -22,6 +22,10 @@ import type { ShopLinkFailure, ShopLinkResolveOptions, ShopTrackingLink } from '
 const MOST_HOPS = 4;
 
 const under = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
+
+// SparkPost's click link, on whatever host the sender gave it: three tokens in URL-safe base64 whose padding is `~`,
+// the first of sixteen bytes and the second of five, `/f/a/<22>~~/<7>~/<the address, encrypted>`.
+const SPARKPOST_CLICK = /^\/f\/a\/[\w-]{22}(?:~|%7E){2}\/[\w-]{7}(?:~|%7E)\/[\w-]/i;
 
 /** Whether an address is a mailing tool's click redirect, by its host and path alone. */
 function clickRedirect(url: URL): boolean {
@@ -35,7 +39,7 @@ function clickRedirect(url: URL): boolean {
     || carriedDestination(url) !== undefined // Amazon SES
     || /^\/_t\/c\/./.test(path) // Shopify
     || (under(host, 'attentivemail.com') && /^\/e\/c\/./.test(path)) // Attentive
-    || (host === 'cta.narvar.com' && /^\/f\/a\/./.test(path)) // Narvar
+    || SPARKPOST_CLICK.test(path) // SparkPost, Narvar
     || redirectingShortLink(url); // Budbee
 }
 
@@ -126,6 +130,9 @@ export async function followRedirectLink(link: ShopTrackingLink, options: ShopLi
   let url = new URL(link.url);
   try {
     for (let hops = 0; clickRedirect(url); hops++) {
+      // Budbee refuses its short link when a shop's mail added its own `utm_source`.
+      const short = carrierShortLink(url);
+      if (short) url = new URL(short.url);
       // A link worded like tracking can still redirect to unsubscribing: each address on the way is read again.
       if (unsubscribing(url)) return { reason: 'unsupported' };
       const carried = carriedDestination(url);
