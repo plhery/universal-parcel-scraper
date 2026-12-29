@@ -731,6 +731,15 @@
       "note": "A row naming only the country, China, without a place or a move, minutes before the booked flight's day: the parcel keeps the stage of the scan before it."
     },
     {
+      "wording": "The shipment arrived in the region of recipient and will be transported to the delivery base in the next step",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "DHL's parcel centre near the recipient, before the delivery base, copied without DHL's full stop.",
+      "template": "arrived_delivery_region"
+    },
+    {
       "wording": "Expected flight date is …",
       "language": "en",
       "stage": null,

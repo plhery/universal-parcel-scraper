@@ -451,5 +451,10 @@ describe('SHENGAO tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'shengao', description: 'XXX, Customs clearance agent received the shipment in destnation country.' }))
       .toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Released from customs: customs cleared.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The wait for the import clearance, the release before the hand-over, and the deliverer's pickup, cut or whole.
+    expect(statusMapAnswer({ carrier: 'shengao', description: '包裹已抵达目的国家等待清关' })).toEqual({ kind: 'mapped', stage: 'customs' });
+    for (const description of ['包裹已清关完成等待交付邮局', 'Package picked up by last-mile carrie', 'Package picked up by last-mile carrier']) {
+      expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 });

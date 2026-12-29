@@ -663,7 +663,9 @@ describe('HuaHan status map', () => {
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'ZZ', description: 'Departed from origin facility' })).toEqual({ kind: 'unknown' });
     // The postal line's sorting centre in China, after HuaHan accepted the parcel, and DHL Paket's first parcel center.
     for (const [code, description] of [[null, 'sorting centre, Item received'], ['ND', 'sorting centre, Item in transit'],
-      [null, 'sorting centre, Item dispatched.'], ['IA', 'The shipment has been processed in the parcel center of origin']] as const) {
+      [null, 'sorting centre, Item dispatched.'], ['IA', 'The shipment has been processed in the parcel center of origin'],
+      // The line to DHL, with and without DHL's full stop.
+      ['ND', 'The shipment is in transit to DHL.'], ['ND', 'The shipment is in transit to DHL']] as const) {
       expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     // DHL's record that a redirection was cancelled moves nothing.

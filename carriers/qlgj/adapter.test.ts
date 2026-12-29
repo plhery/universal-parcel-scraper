@@ -269,6 +269,8 @@ describe('Qilin International tracking adapter', () => {
       ['AMS, Customs clearance agent received the shipment in destination country.', 'customs'],
       // An operations centre in China, between the line's site and the flight.
       ['快件到达作业中心', 'in_transit'], ['快件离开作业中心', 'in_transit'],
+      // DHL's parcel centre near the recipient, copied without DHL's full stop.
+      ['The shipment arrived in the region of recipient and will be transported to the delivery base in the next step', 'in_transit'],
       // USPS's rows on the American last mile, echoed, one with USPS's sentence naming the facility, day and time.
       ['Accepted at USPS Facility(中文:Accepted at USPS Facility)', 'in_transit'],
       ['Arrived at USPS Facility(中文:Arrived at USPS Facility)', 'in_transit'],

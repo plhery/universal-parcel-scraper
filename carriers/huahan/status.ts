@@ -41,6 +41,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arriving at airport operation center waiting for flight.', 'in_transit'],
   // The line to DHL, relayed under ND, and the hand-over to the service provider's warehouse (交仓), under IA.
   ['the shipment is in transit to dhl.', 'in_transit'],
+  ['the shipment is in transit to dhl', 'in_transit'],
   ['transferred to service provider(交仓）', 'in_transit'],
   ['we will pick up your parcel from the sender soon.', 'registered'],
   // CTT Express's notice of the parcel coming, relayed while HuaHan still has it in China, alone or after its international
