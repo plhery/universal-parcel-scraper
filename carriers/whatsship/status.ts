@@ -192,12 +192,14 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['parcel is leaving airport, parcel leaving port', 'in_transit'],
   // The same line into the United States: the parcel's data filed again as the centre takes it in, a clearance done before
   // the transit facility, the airport after it, the customs broker taking the parcel in there, as INBOUND_CCA, and the
-  // distribution centre sending it on to USPS, whose scans follow, copied: its acceptance is a hand-over on the way.
+  // distribution centre sending it on and handing it over to USPS, whose scans follow, copied: its acceptance is a
+  // hand-over on the way.
   ['parcel information received', 'registered'],
   ['custom clearance completed', 'in_transit'],
   ['parcel has arrived at the airport', 'in_transit'],
   ['customs clearance agent received the shipment in destination country.', 'in_transit'],
   ['depart from the destination distribution center.', 'in_transit'],
+  ['in transit, cargo is handed over to delivery network.', 'in_transit'],
   ['accepted at usps facility', 'in_transit'],
   ['arrived at usps facility', 'in_transit'],
   ['departed usps facility', 'in_transit'],

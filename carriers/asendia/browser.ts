@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { BudgetExceededError, ChallengeError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { explicitOffsetTime, mislabeledLocalTime, type ParsedTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime, mislabeledLocalTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 
@@ -12,15 +12,29 @@ import { classifyAsendiaStatus } from './status.js';
 
 const PROVIDER = 'Asendia';
 const MAX_BYTES = 1_000_000;
-const DUTCH_PLACE = /,\s*(?:NETHERLANDS|NL)$/i;
+// A place in the country, as the portal writes one: "Town,COUNTRY", "Town, XX" or "Town, XX,TOWN".
+const DUTCH_PLACE = /,\s*(?:NETHERLANDS|NL)(?:,|$)/i;
+const FRENCH_PLACE = /,\s*(?:FRANCE|FR)(?:,|$)/i;
+/** The countries whose scans carry their own wall clock. */
+const LOCAL_CLOCKS = [[DUTCH_PLACE, 'Europe/Amsterdam'], [FRENCH_PLACE, 'Europe/Paris']] as const;
 
 /**
- * A scan's instant. Dutch scans carry the Netherlands' wall clock under a UTC label: the portal lists them before the
- * time that label gives. Any other label is kept.
+ * A scan's instant. Scans in the Netherlands and in France carry the wall clock there under a UTC label: the portal
+ * lists them before the time that label gives. Any other label is kept.
  */
 function scanTime(stamp: string, place: string): ParsedTime | null {
   const labelled = explicitOffsetTime(stamp);
-  return labelled?.iso.endsWith('Z') && DUTCH_PLACE.test(place) ? mislabeledLocalTime(stamp, 'Europe/Amsterdam') : labelled;
+  const zone = labelled?.iso.endsWith('Z') ? LOCAL_CLOCKS.find(([country]) => country.test(place))?.[1] : undefined;
+  return zone ? mislabeledLocalTime(stamp, zone) : labelled;
+}
+
+/**
+ * Whether a scan is in the Netherlands on a parcel for another country, which enters Europe there. The portal can word
+ * its move between two sites there "Out for delivery" and call the parcel "In Delivery" before the destination country
+ * has it: the parcel is on its way, not on its delivery round.
+ */
+function atTransitHub(scan: CarrierEvent | undefined, destination: string | null): boolean {
+  return destination !== null && destination !== 'NL' && DUTCH_PLACE.test(scan?.location ?? '');
 }
 
 /** The portal may disclose a summary while requiring recipient verification for scans. */
@@ -43,6 +57,8 @@ export function parseAsendiaGlobalResponse(payload: unknown, raw: string): Carri
   if (parcel.events !== undefined && (!Array.isArray(parcel.events) || parcel.events.length > 500)) {
     throw new SchemaError(PROVIDER, 'Asendia returned an invalid global history');
   }
+  const country = clean(parcel.destination_country_name, 100);
+  const destination = countryCode(country);
   const scans = Array.isArray(parcel.events) ? (parcel.events as unknown[]).slice().reverse() : [];
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
@@ -63,15 +79,18 @@ export function parseAsendiaGlobalResponse(payload: unknown, raw: string): Carri
       description, location,
       ...(classified.status !== 'unknown' ? { stage: classified.stage } : {}),
     };
+    if (event.stage === 'out_for_delivery' && atTransitHub(event, destination)) event.stage = 'in_transit';
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   if (events.length && events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
-  const current = classifyAsendiaStatus(wording.replaceAll('_', ' '));
-  const country = clean(parcel.destination_country_name, 100);
+  const reported = classifyAsendiaStatus(wording.replaceAll('_', ' '));
+  // Before the destination country has the parcel, its newest scan says where it is.
+  const ahead = reported.stage === 'out_for_delivery' && atTransitHub(events[0], destination);
+  const current = ahead ? { status: 'in_transit', stage: 'in_transit' } as const : reported;
   return {
     status: current.status, ...(current.status !== 'unknown' ? { current_stage: current.stage } : {}),
-    last_status_text: wording, last_update: events[0]?.time ?? null,
+    last_status_text: ahead ? events[0]!.description : wording, last_update: events[0]?.time ?? null,
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     ...(country ? { destination_country_name: country } : {}),
     ...asendiaRecipient(parcel),

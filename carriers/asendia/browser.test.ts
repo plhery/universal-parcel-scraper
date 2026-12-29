@@ -63,6 +63,34 @@ describe('Asendia global portal', () => {
     expect(result.events!.map(event => [event.time, event.stage])).toEqual([['2026-07-09T02:15:00+02:00', 'in_transit'], ['2026-07-08T09:15:00+02:00', 'in_transit'],
       ['2026-01-07T09:15:00+01:00', 'in_transit'], ['2026-01-06T09:15:00+01:00', 'in_transit'], ['2026-01-05T08:00:00Z', 'in_transit']]);
   });
+  it("reads a scan in France on France's clock when it is labelled UTC, however the portal writes the place", () => {
+    const at = (event_time: string, location_name: string, harmonized_label = 'Transport') => ({ event_time, harmonized_label, location_name });
+    const result = parseAsendiaGlobalResponse({ context_code: 1000, data: [{ ...parcel(), events: [
+      at('2026-01-06T08:20:00Z', 'Example,FRANCE'), at('2026-01-07T08:20:00Z', 'Example, FR'), at('2026-01-08T08:20:00+01:00', 'Example, FR'),
+      at('2026-01-09T08:20:00Z', 'Francheville, BE'), at('2026-07-09T08:20:00Z', 'Example, FR,EXAMPLE', 'Sorting in hub'),
+    ] }] }, number);
+    expect(result.events!.map(event => [event.time, event.description, event.stage])).toEqual([['2026-07-09T08:20:00+02:00', 'Sorting in hub', 'in_transit'],
+      ['2026-01-09T08:20:00Z', 'Transport', 'in_transit'], ['2026-01-08T08:20:00+01:00', 'Transport', 'in_transit'],
+      ['2026-01-07T08:20:00+01:00', 'Transport', 'in_transit'], ['2026-01-06T08:20:00+01:00', 'Transport', 'in_transit']]);
+  });
+  it('reads a parcel for another country as on its way while the portal calls it out for delivery in the Netherlands', () => {
+    const at = (event_time: string, location_name: string, harmonized_label: string) => ({ event_time, harmonized_label, location_name });
+    const read = (events: unknown[], country: string | undefined = 'France', status = 'In Delivery') => {
+      const result = parseAsendiaGlobalResponse({ context_code: 1000, data: [{ ...parcel(), status, destination_country_name: country, events }] }, number);
+      return [result.status, result.current_stage, result.last_status_text, ...result.events!.map(event => event.stage)];
+    };
+    const transport = at('2026-01-06T15:00:00Z', 'Example,NETHERLANDS', 'Transport to delivery centre');
+    const round = at('2026-01-06T18:00:00Z', 'Example,NETHERLANDS', 'Out for delivery');
+    expect(read([transport])).toEqual(['in_transit', 'in_transit', 'Transport to delivery centre', 'in_transit']);
+    expect(read([transport, round])).toEqual(['in_transit', 'in_transit', 'Out for delivery', 'in_transit', 'in_transit']);
+    // The destination country's own round, a Dutch parcel's, one whose destination the portal does not name, and any other status.
+    expect(read([transport, round, at('2026-01-08T08:00:00Z', 'Example, FR', 'Out for delivery')]))
+      .toEqual(['out_for_delivery', 'out_for_delivery', 'In Delivery', 'out_for_delivery', 'in_transit', 'in_transit']);
+    expect(read([transport, round], 'Netherlands')).toEqual(['out_for_delivery', 'out_for_delivery', 'In Delivery', 'out_for_delivery', 'in_transit']);
+    expect(read([transport, round], '')).toEqual(['out_for_delivery', 'out_for_delivery', 'In Delivery', 'out_for_delivery', 'in_transit']);
+    expect(read([transport, round], 'France', 'Delivered')).toEqual(['delivered', 'delivered', 'Delivered', 'in_transit', 'in_transit']);
+    expect(read([])).toEqual(['out_for_delivery', 'out_for_delivery', 'In Delivery']);
+  });
   it('rejects empty or malformed history clocks instead of losing scans', () => {
     for (const events of [null, [{}], [{ event_time: 'invalid', harmonized_label: 'Delivered' }]]) {
       expect(() => parseAsendiaGlobalResponse({ context_code: 1000, data: [{ ...parcel(), events }] }, number))

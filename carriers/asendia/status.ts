@@ -100,6 +100,8 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
   ])) return { status: 'pending', stage: 'registered' };
   // The parcel's intake, as the A1 platform's code CHECKIN reads it.
   if (value === 'check in asendia facility') return { status: 'in_transit', stage: 'accepted' };
+  // The delivering carrier moving the parcel between its sites: the whole wording, as "transport" alone says no more.
+  if (value === 'transport') return { status: 'in_transit', stage: 'in_transit' };
   if (includesAny(value, [
     'handed to asendia',
     'departed from asendia',

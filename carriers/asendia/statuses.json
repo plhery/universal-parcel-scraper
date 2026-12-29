@@ -812,6 +812,15 @@
       "template": "to_next_facility"
     },
     {
+      "wording": "Transport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The global portal's, without a code: the delivering carrier moving the parcel on, between its arrival and the sorting in its hub.",
+      "template": "on_the_way"
+    },
+    {
       "wording": "Sorting in hub",
       "language": "en",
       "stage": "in_transit",
@@ -963,7 +972,9 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-09-22",
-      "note": "A1 partner scan wording (Broadreach B12, USPS DG), matched exactly."
+      "note": "A1 partner scan wording (Broadreach B12, USPS DG), matched exactly. The global portal's in the Netherlands on a parcel for another country is in transit.",
+      "template": "out_for_delivery",
+      "templateAt": {"in_transit": "on_the_way"}
     },
     {
       "wording": "customs released",
