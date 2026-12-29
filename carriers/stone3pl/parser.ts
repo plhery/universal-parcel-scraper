@@ -9,7 +9,7 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../j-and-t-de/copies.js';
-import { stone3plScanStage } from './status.js';
+import { stone3plPlaced, stone3plScanStage } from './status.js';
 
 export const PROVIDER = 'Stone3PL';
 const NUMBER = /^(?=.*\d)[A-Z0-9]{4,40}$/;
@@ -135,7 +135,10 @@ function scans(value: unknown, destination: boolean): CarrierEvent[] {
     if (!description) continue;
     rows.push(local);
     const staged = stone3plScanStage(description);
-    events.push({ ...(copiedAt(local, description) ?? { local_time: local }), description,
+    const copied = copiedAt(local, description);
+    // A row copied from YunExpress opens with its place, whose clock it is on: "TOWN, STATE NAME, CC Start Customs Clearance".
+    const placed = copied ? undefined : stone3plPlaced(description);
+    events.push({ ...(copied ?? { local_time: local, ...(placed ? { location: placed.place } : {}) }), description: placed?.words ?? description,
       ...(providerCode === undefined ? {} : { provider_code: String(providerCode) }),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }

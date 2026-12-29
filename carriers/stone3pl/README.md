@@ -37,6 +37,8 @@ bucket establishes no information. An empty history without it is inconclusive.
   J&T's order data itself, as it receives the parcel in China, so that one stays a local time. Beside a
   row that names its town, the line's own rows before the landing are dated on China's clock:
   DHL eCommerce's label and its wait for the parcel are no landing, though they name its town.
+- The rows it copies from YunExpress open with their place, `TOWN, STATE NAME, CC` or the country's code
+  alone. The place becomes the scan's location, whose clock the row is on, and leaves its words.
 - The scan's wording establishes its milestone. Numeric status 1 also appears
   on electronic pre-advice. Some scans name a place before their wording
   (`PLACE, Arrived at origin facility`, or DHL eCommerce's `TOWN, ST, US PROCESSED`);
@@ -55,7 +57,7 @@ bucket establishes no information. An empty history without it is inconclusive.
 
 ## Limitations
 
-- No ETA is invented, and a location only read from DHL eCommerce's rows, which open with their town. Phone numbers stay in a scan's words. A delivery keeps the signer it
+- No ETA is invented, and a location only read from DHL eCommerce's and YunExpress's rows, which open with it. Phone numbers stay in a scan's words. A delivery keeps the signer it
   names, which is also read as who signed for the parcel, and so does a row that says nothing else.
 
 ## Testing

@@ -1,5 +1,7 @@
+import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamNetworkError } from '../../core/errors/index.js';
@@ -134,7 +136,7 @@ describe('DHL Express projection', () => {
     const result = parse(web, number);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivered' });
     expect(result.signed_by).toBeUndefined();
-    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'accepted']);
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'in_transit', 'accepted']);
     expect(result.events?.map((event) => event.return_state)).toEqual([undefined, 'under_way', undefined, undefined]);
     const started = payload();
     started.results[0]!.checkpoints = web.results[0]!.checkpoints.slice(1);
@@ -168,7 +170,7 @@ describe('DHL Express projection', () => {
     expect(read.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'out_for_delivery', 'accepted']);
     expect(read.events?.[1]).toMatchObject({ return_state: 'under_way' });
   });
-  it('reads a hold written in the same minute as a clearance step as that customs hold, beside the wait for transport as transit, and a hold alone as a problem', () => {
+  it('reads a hold written in the same minute as a clearance step, or after it, as that customs hold, and beside the wait for transport as transit', () => {
     const web = payload();
     web.results[0]!.checkpoints = [
       { description: 'Clearance Event', date: 'Tuesday, October 13, 2026', time: '01:33', location: 'EXAMPLE CITY - PORTUGAL' },
@@ -176,7 +178,7 @@ describe('DHL Express projection', () => {
       { description: 'Shipment is on hold', date: 'Monday, October 12, 2026', time: '05:45', location: 'EXAMPLE CITY - PORTUGAL' },
       { description: 'Processed for clearance at EXAMPLE CITY - PORTUGAL', date: 'Monday, October 12, 2026', time: '01:52', location: 'EXAMPLE CITY - PORTUGAL' },
     ];
-    expect(parse(web, number).events?.map((event) => event.stage)).toEqual(['customs', 'customs', 'exception', 'customs']);
+    expect(parse(web, number).events?.map((event) => event.stage)).toEqual(['customs', 'customs', 'customs', 'customs']);
     const unified = unifiedPayload();
     const hold = { description: 'Shipment is on hold', statusCode: 'transit', status: 'OH', timestamp: '2026-10-13T01:33:00+01:00' };
     unified.shipments[0]!.status = hold;
@@ -194,6 +196,43 @@ describe('DHL Express projection', () => {
     ];
     expect(parse(waiting, number).events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit']);
   });
+  it('reads a hold on the way as a pause, and a second one with nothing moving since the first as a problem', () => {
+    const HOLD = 'Shipment is on hold', PROCESSED = 'Processed at EXAMPLE HUB - GERMANY', DEPARTED = 'Shipment has departed from a DHL facility EXAMPLE HUB - GERMANY';
+    const ATTEMPT = 'Delivery attempted but no response at Consignee address', OUT = 'Shipment is out with courier for delivery', PICKED = 'Shipment picked up';
+    // Newest first, a day apart. DHL's headline repeats the newest scan, with its time or without.
+    const rows = (steps: readonly string[]) => steps.map((description, at) => ({ description, statusCode: 'transit', timestamp: `2026-10-${String(20 - at)}T09:00:00+02:00` }));
+    const unified = (steps: readonly string[], timed = true) => {
+      const body = unifiedPayload(), events = rows(steps);
+      Object.assign(body.shipments[0]!, { status: timed ? events[0] : { ...events[0], timestamp: undefined }, events });
+      return parseUnified(body, number);
+    };
+    const web = (steps: readonly string[]) => {
+      const body = payload();
+      body.results[0]!.checkpoints = steps.map((description, at) => ({ description, date: DateTime.fromISO(`2026-10-${20 - at}`).toFormat('cccc, LLLL dd, yyyy'), time: '09:00', location: 'EXAMPLE HUB - GERMANY' }));
+      return parse(body, number);
+    };
+    for (const [steps, stages] of [
+      [[HOLD, PROCESSED, PICKED], ['in_transit', 'in_transit', 'accepted']],
+      [[HOLD, PICKED], ['in_transit', 'accepted']],
+      [[HOLD, ATTEMPT, OUT, PICKED], ['in_transit', 'failed_attempt', 'out_for_delivery', 'accepted']],
+      [[HOLD, HOLD, PROCESSED, PICKED], ['exception', 'in_transit', 'in_transit', 'accepted']],
+      [[HOLD, HOLD, HOLD, PROCESSED, PICKED], ['exception', 'exception', 'in_transit', 'in_transit', 'accepted']],
+      // The parcel moved between the two.
+      [[HOLD, DEPARTED, HOLD, PROCESSED, PICKED], ['in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted']],
+      [[HOLD, 'Returned to shipper', PROCESSED, PICKED], ['exception', 'exception', 'in_transit', 'accepted']],
+      [[HOLD, 'Shipment information received'], ['exception', 'registered']],
+      [['Please contact DHL', HOLD, PROCESSED, PICKED], ['exception', 'in_transit', 'in_transit', 'accepted']],
+    ] as const) {
+      for (const read of [unified(steps), unified(steps, false), web(steps)]) {
+        expect(read.events?.map((event) => event.stage), steps.join(' < ')).toEqual(stages);
+        expect(read.current_stage, steps.join(' < ')).toBe(stages[0]);
+        expect(read.status).toBe(stages[0] === 'exception' ? 'exception' : 'in_transit');
+      }
+    }
+    // Readers of other languages see a delay on the way, customs, or a hold where it is one.
+    const text = (stage: string) => scanTemplate('dhl-express', { providerCode: 'OH', description: HOLD, stage })?.id;
+    expect(['in_transit', 'customs', 'exception'].map(text)).toEqual(['delayed', 'in_customs', 'on_hold']);
+  });
   it('keeps a payment of the fees on the stage before it, or in customs when it ends a hold there', () => {
     const paid = 'Payment is received and recorded for shipment related fees';
     const day = (description: string, date: string, time: string) => ({ description, date, time, location: 'EXAMPLE CITY - SWITZERLAND' });
@@ -210,7 +249,7 @@ describe('DHL Express projection', () => {
     ];
     const result = parse(web, number);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: paid });
-    expect(result.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'out_for_delivery', 'in_transit', 'customs', 'exception', 'in_transit', 'accepted', 'accepted']);
+    expect(result.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'out_for_delivery', 'in_transit', 'customs', 'in_transit', 'in_transit', 'accepted', 'accepted']);
     const unified = unifiedPayload();
     const payment = { description: paid, statusCode: 'transit', status: 'PY', timestamp: '2026-10-05T13:20:00-04:00' };
     unified.shipments[0]!.status = payment;
@@ -271,7 +310,7 @@ describe('DHL Express projection', () => {
       expect(read, order[0]!.description).toMatchObject({ status: 'in_transit', current_stage: 'customs' });
       expect(read.events?.slice(0, 3).map((event) => event.stage)).toEqual(['customs', 'customs', 'customs']);
     }
-    // A hold alone stays a problem, and the note after it says so too.
+    // A hold with no scan before it to say where the parcel stood is a problem, and the note after it says so too.
     const alone = payload();
     alone.results[0]!.checkpoints = [
       { description: ahead, date: 'Tuesday, November 24, 2026', time: '15:37', location: 'EXAMPLE CITY - FRANCE' }, pair[0]!,

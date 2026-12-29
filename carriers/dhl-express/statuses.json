@@ -90,8 +90,9 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "A hold alone is a problem. Written in the same minute as a Clearance event, a pair DHL repeats each day the parcel waits in clearance, it is that customs hold (see the adapter).",
-      "template": "on_hold"
+      "note": "DHL gives no reason. The adapter reads one on the way as a pause until the next departure or round, in transit, and one after a customs step as a customs hold. A second one with nothing moving since the first stays a problem.",
+      "template": "on_hold",
+      "templateAt": { "in_transit": "delayed", "customs": "in_customs" }
     },
     {
       "wording": "Delivery attempted but no response at Consignee address",

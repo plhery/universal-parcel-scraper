@@ -16,7 +16,7 @@ import { DhlTrackingApi, isMissingShipment } from './api.js';
 import { facilityZone } from './clock.js';
 import { DHL_EXPRESS_LANGUAGES, dhlExpressWorded } from './language.js';
 import { DhlMobileApi, MobilePacedError } from './mobile.js';
-import { clearanceDestination, dhlExpressStage, inTimeOrder, isDhlExpressNotice, isDhlExpressPieceDelivery, isPiecesHeadline, withCustomsHolds, withPayments, withPieceDeliveries, withReturnDeliveries } from './status.js';
+import { clearanceDestination, dhlExpressStage, inTimeOrder, isDhlExpressNotice, isDhlExpressPieceDelivery, isPiecesHeadline, withHolds, withPayments, withPieceDeliveries, withReturnDeliveries } from './status.js';
 
 const PROVIDER = 'DHL Express';
 const BROWSER_API = 'https://www.dhl.com/utapi';
@@ -147,8 +147,8 @@ function unifiedResult(shipment: Record<string, unknown>): CarrierResult {
       ...(typeof row.status === 'string' ? { provider_code: row.status.slice(0, 100) } : {}) };
   };
   const destination = isRecord(shipment.destination) && isRecord(shipment.destination.address) ? shipment.destination.address : {};
-  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withCustomsHolds(inTimeOrder(shipment.events.map(event))), destination.countryCode)));
-  const headline = withPayments(withReturnDeliveries(withCustomsHolds([event(shipment.status), ...events]), destination.countryCode))[0]!;
+  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withHolds(inTimeOrder(shipment.events.map(event))), destination.countryCode)));
+  const headline = withPayments(withReturnDeliveries(withHolds([event(shipment.status), ...events]), destination.countryCode))[0]!;
   const status = isPiecesHeadline(headline, events) ? events[0]! : headline;
   const current = isDhlExpressNotice(status.description ?? '')
     ? { ...status, stage: events.find((row) => !isDhlExpressNotice(row.description ?? ''))?.stage ?? 'registered', stage_source: 'none' } : status;
@@ -240,7 +240,7 @@ export function parse(payload: unknown, raw: string): CarrierResult {
   });
   const named = scans[headlineScan(shipment, shipment.checkpoints)];
   const ordered = inTimeOrder(scans);
-  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withCustomsHolds(ordered), shipment.consigneeCountryCode)));
+  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withHolds(ordered), shipment.consigneeCountryCode)));
   const headline = events[named ? ordered.indexOf(named) : 0]!;
   const current = isPiecesHeadline({ ...headline, stage: 'delivered' }, events) ? events[0]! : headline;
   const status: CarrierStatus = current.stage === 'delivered' ? 'delivered' : current.stage === 'out_for_delivery' ? 'out_for_delivery'

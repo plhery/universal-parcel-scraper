@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 type Entry = { code?: string; wording: string; stage?: string };
@@ -47,22 +48,29 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
 const FORECAST = /^expected (?:container loading from|departure time:|arrival time at destination country:) \S.*$/;
 const FORECAST_NOTE = 'The day the line expects the container loaded, or the vessel to leave or arrive: a forecast, so it keeps the stage of the scan before it.';
 
-// The place some scans name before their wording: "PLACE, Arrived at origin facility", or DHL eCommerce's town, state and
-// country in the United States: "TOWN, ST, US PROCESSED".
+// The place some scans name before their wording: "PLACE, Arrived at origin facility".
 const PLACE_HEAD = /^([^,\d]{2,40}), (.+)$/;
-const US_PLACE_HEAD = /^([^,\d]{2,40}), [a-z]{2}, [a-z]{2} (.+)$/i;
+// A country's code, after a town and its state or alone, as in the rows copied from DHL eCommerce in the United States
+// ("TOWN, ST, US PROCESSED") and from YunExpress ("TOWN, STATE NAME, CC Start Customs Clearance").
+const COUNTRY_HEAD = /^((?:[^,\d]{2,40}, ){0,2}([a-z]{2})) (\S.*)$/i;
+// A head the shared rules read, as "Returned, …", is no place.
+const isPlace = (head: string) => head.trim().split(/\s+/).length <= 3 && classifyWording(head).source === 'none';
 
-/**
- * A wording's stage by the map: the whole wording, else what follows the place it names first. A head
- * the shared rules read, as "Returned, …", is no place, so the wording is not read without it.
- */
+/** The place a wording of the map opens with, up to its country's code, and the wording after it. */
+export function stone3plPlaced(wording: string): { place: string; words: string } | undefined {
+  const [, place, country, words] = COUNTRY_HEAD.exec(wording) ?? [];
+  if (!place || !country || !words || !countryCode(country) || !isPlace(place.split(',')[0]!)) return undefined;
+  return WORDINGS.has(normalizeStatusWording(words)) ? { place, words } : undefined;
+}
+
+/** A wording's stage by the map: the whole wording, else what follows the place it names first. */
 export function stone3plStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
   const whole = WORDINGS.get(normalized) ?? PATTERNS.find(([pattern]) => pattern.test(normalized))?.[1];
   if (whole) return whole;
-  const [, head, tail] = US_PLACE_HEAD.exec(wording) ?? PLACE_HEAD.exec(wording) ?? [];
-  if (!head || !tail || head.trim().split(/\s+/).length > 3 || classifyWording(head).source !== 'none') return undefined;
-  return WORDINGS.get(normalizeStatusWording(tail));
+  const [, head, tail] = PLACE_HEAD.exec(wording) ?? [];
+  const words = stone3plPlaced(wording)?.words ?? (head && isPlace(head) ? tail : undefined);
+  return words ? WORDINGS.get(normalizeStatusWording(words)) : undefined;
 }
 
 export function stone3plScanStage(text: string): ClassifiedWording | null {

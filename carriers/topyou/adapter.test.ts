@@ -5,6 +5,7 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { trackingLanguageStage } from '../../core/status/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -662,6 +663,10 @@ describe('TopYou status vocabulary', () => {
       + `If you have any questions, please contact the pickup point at ${point}.`;
     expect(topyouStage('20', notice('【】'))).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
     expect(topyouStage('20', notice('【Sample Point】'))).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
+    // Ecoscooting's arrival at the pickup point, after a label.
+    const inbound = 'PUDO Inbound Success, Your shipment has arrived at parcelshop and you‘ll receive pickup instructions shortly';
+    expect(topyouStage('20', inbound)).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
+    expect(scanTemplate('topyou', { providerCode: '20', description: inbound, stage: 'ready_for_pickup' })?.id).toBe('pickup_ready_soon');
   });
 
   it('reads PostNord’s shop that keeps the parcel, by its name, as waiting there, and its terminal as on the way', () => {

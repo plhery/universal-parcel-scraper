@@ -216,6 +216,9 @@ describe('Next Smart Ship status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: 'The shipment is in transit to DHL' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: 'A preferred location was designated as a reception option for this shipment.' }))
       .toMatchObject({ kind: 'intentional_gap' });
+    // DHL's first parcel centre in Germany, with its town's letters misread by the feed.
+    const centre = parseNextSmartShip(reply({ status: 'TRACK_STATUS_IN_TRANSIT', items: [item('[KÃ¶ln, Germany] The shipment has been processed in the parcel center of origin', '2026-11-20T10:00:00Z')] }), OTHER);
+    expect(centre.events).toMatchObject([{ description: 'The shipment has been processed in the parcel center of origin', location: 'Köln, Germany', stage: 'in_transit', stage_source: 'carrier_map' }]);
     // CTT Express's own record that the promised day has passed: no one has been at the door.
     const late = 'Entrega dia siguiente por fecha de compromiso expirada';
     expect(statusMapAnswer({ carrier: 'next-smart-ship', providerCode: null, description: late })).toEqual({ kind: 'mapped', stage: 'in_transit' });

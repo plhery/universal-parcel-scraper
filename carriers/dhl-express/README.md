@@ -172,12 +172,16 @@ those pieces: it keeps that stage too, and the newest scan is where the shipment
 although DHL's headline stays "Delivered". So does the
 note that the clearance "may start while the shipment is in transit to the destination",
 which DHL writes at the destination's facilities from the pickup on: where no reply gives the
-consignee's country code, the note's facility names `destination_country`. A hold
-written in the same minute as a "Clearance Event", a pair DHL repeats each day the
-parcel waits in clearance, is that customs hold; one in the same minute as "Scheduled to
-depart on the next planned movement" is that routine wait, in transit; a hold alone is a
-problem. Holds are read before the notes, so a note after a customs hold stays in customs
-whichever of the minute's two scans DHL lists first.
+consignee's country code, the note's facility names `destination_country`.
+
+"Shipment is on hold" comes without its reason, and most often is a pause at a facility: the
+next departure or round follows within the day, so a hold on the way keeps the parcel in
+transit. One written in the same minute as a "Clearance Event", a pair DHL repeats each day the
+parcel waits in clearance, or after a customs step, is that customs hold. A second hold with
+nothing moving since the first is a problem, and so is one before DHL has the parcel or right
+after the return to the shipper starts. Holds are read before the notes, so a note after a customs
+hold stays in customs whichever of the minute's two scans DHL lists first.
+
 "Returned to shipper" starts the way back, an exception. A delivery after it hands the parcel
 back to the shipper, so it is the return's end, `returned`, rather than the consignee's
 delivery, unless it is in another country than the pickup, the consignee's where DHL names it: the shipper then sent the parcel again under

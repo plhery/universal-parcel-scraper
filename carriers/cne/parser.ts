@@ -7,7 +7,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
-import { clean, cleanScalar } from '../../core/transport/text.js';
+import { clean, cleanScalar, repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { imileRelayedStage } from '../imile/status.js';
@@ -203,7 +203,8 @@ export function cneScanStage(description: string, code: string): { stage: Stage;
 function scan(raw: unknown, portugal: boolean, imile: boolean): CarrierEvent {
   if (!isRecord(raw) || !clean(raw.details, 1000)) throw new SchemaError(PROVIDER, 'CNE returned an invalid movement');
   const description = clean(raw.details, 1000), clock = clean(raw.date, 64);
-  const location = clean(raw.place, 200), code = cleanScalar(raw.state);
+  // CNE shows a partner's town with its letters misread ("KÃ¶ln").
+  const location = clean(typeof raw.place === 'string' ? repairMisreadUtf8(raw.place) : '', 200), code = cleanScalar(raw.state);
   const mapped = cneScanStage(description, code);
   return { description, ...(location ? { location } : {}), ...scanClock(clock, description, location, portugal, imile),
     ...(mapped ? { stage: mapped.stage, stage_source: mapped.source } : {}),

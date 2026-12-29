@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { EXCEPTION_STATUS, nextSmartShipCurrentStage, nextSmartShipStage, nextSmartShipSummary } from './status.js';
 
@@ -50,7 +50,8 @@ function scanOf(item: unknown, index: number): Scan | null {
   const description = clean(place ? content.slice(place[0].length) : content, 500);
   // A line left empty says nothing to keep.
   if (!description) return null;
-  const location = place && !ROLE.test(place[1]!) ? clean(place[1], 120) : '';
+  // The feed copies DHL's town with its letters misread ("KÃ¶ln").
+  const location = place && !ROLE.test(place[1]!) ? clean(repairMisreadUtf8(place[1]!), 120) : '';
   const staged = nextSmartShipStage(description);
   return { index, at: clock.timestamp, event: {
     time: clock.iso, description, ...(location ? { location } : {}),

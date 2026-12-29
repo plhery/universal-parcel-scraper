@@ -33,6 +33,7 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   // The hand-over to an agent that delivers for DHL, without its code (FD).
   ['forwarded to a third party agent', 'in_transit'],
   ['shipment is out with courier for delivery', 'out_for_delivery'],
+  // A problem by its words alone. The history says when it is a pause on the way or a customs hold (`withHolds`).
   ['shipment is on hold', 'exception'],
   // DHL needs more of the consignee's details, such as a fuller address, before it can deliver.
   ['further consignee information needed', 'exception'],
@@ -138,7 +139,7 @@ function deliversPieces(events: readonly Checkpoint[], index: number): boolean {
 
 /**
  * Events newest first, each delivery of some pieces and clearance note on the stage of the staged scan before it.
- * Run it after withCustomsHolds, so a note never takes a customs hold's raw problem stage.
+ * Run it after withHolds, so a note takes the stage its hold has in the history.
  */
 export function withPieceDeliveries<T extends Checkpoint>(events: T[]): T[] {
   const read = [...events];
@@ -187,41 +188,59 @@ export function withReturnDeliveries<T extends { description?: string; provider_
 
 const PAID = 'payment is received and recorded for shipment related fees';
 const HELD: ReadonlySet<string | undefined> = new Set(['customs', 'exception', 'failed_attempt']);
+const ON_HOLD = 'shipment is on hold';
+
+const checkpointWording = (event: { description?: string }) => (event.description ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 
 /**
- * Events newest first, a payment of the fees keeping the stage of the scan before it. It ends a wait in customs, whose
- * clearance completes next, but the recipient can also pay before the parcel leaves or once the courier has it.
+ * Events newest first, a payment of the fees keeping the stage of the scan before it. It ends a hold or a wait in customs,
+ * whose clearance completes next, but the recipient can also pay before the parcel leaves or once the courier has it.
  */
 export function withPayments<T extends { description?: string; stage?: string }>(events: T[]): T[] {
   const read = [...events];
   for (let index = read.length - 1; index >= 0; index--) {
-    if ((read[index]!.description ?? '').replace(/\s+/g, ' ').trim().toLowerCase() !== PAID) continue;
-    const before = read.slice(index + 1).find((event) => !isDhlExpressNotice(event.description ?? ''))?.stage;
-    if (before && !HELD.has(before)) read[index] = { ...read[index]!, stage: before };
+    if (checkpointWording(read[index]!) !== PAID) continue;
+    const before = read.slice(index + 1).find((event) => !isDhlExpressNotice(event.description ?? ''));
+    if (before?.stage && !HELD.has(before.stage) && checkpointWording(before) !== ON_HOLD) read[index] = { ...read[index]!, stage: before.stage };
   }
   return read;
 }
 
-const ON_HOLD = 'shipment is on hold';
 const CLEARANCE_STEP = 'clearance event';
 const WAIT_STEP = 'scheduled to depart on the next planned movement';
+// Where DHL has the parcel and moves it on: a hold there waits for the next departure or round.
+const WITH_DHL: ReadonlySet<string | undefined> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt']);
 
 /**
- * Events newest first, a hold written in the same minute as a clearance step read as that customs hold. DHL
- * repeats the pair each day the parcel waits in clearance, so the hold alone would set the parcel to a problem
- * and back each day. A hold written in the same minute as the routine wait for the next planned movement is
- * that wait: in transit.
+ * Events newest first, each hold on the stage its history gives it. DHL writes a hold without its reason. Most are a pause
+ * at a facility until the next transport, over within the day. One in the minute of a clearance step, or after it, is that
+ * customs hold: DHL repeats the pair each day the parcel waits in clearance. One in the minute of the wait for the next
+ * planned movement is that wait. A second hold with nothing moving since the first is a problem, and so is one before DHL
+ * has the parcel or once its way there is over.
  */
-export function withCustomsHolds<T extends { description?: string; stage?: string; stage_source?: string; time?: string | null; local_time?: string }>(events: T[]): T[] {
+export function withHolds<T extends { description?: string; stage?: string; stage_source?: string; time?: string | null; local_time?: string }>(events: T[]): T[] {
   const clock = (event: T) => event.time ?? event.local_time ?? '';
-  const wording = (event: T) => (event.description ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
-  const at = (step: string) => new Set(events.filter((event) => wording(event) === step && clock(event)).map(clock));
+  const at = (step: string) => new Set(events.filter((event) => checkpointWording(event) === step && clock(event)).map(clock));
   const [clearance, waiting] = [at(CLEARANCE_STEP), at(WAIT_STEP)];
-  return events.map((event) => {
-    if (wording(event) !== ON_HOLD) return event;
-    if (clearance.has(clock(event))) return { ...event, stage: 'customs', stage_source: 'carrier_map' };
-    return waiting.has(clock(event)) ? { ...event, stage: 'in_transit', stage_source: 'carrier_map' } : event;
-  });
+  const read = [...events];
+  let before: string | undefined;
+  // The hold the parcel stands on since its last movement. DHL's headline repeats the newest scan, at times without its time.
+  let held: { at: string; stage: string } | undefined;
+  for (let index = read.length - 1; index >= 0; index--) {
+    const event = read[index]!, wording = checkpointWording(event), time = clock(event);
+    if (wording !== ON_HOLD) {
+      if (isDhlExpressNotice(event.description ?? '')) continue;
+      held = undefined;
+      if (wording !== PAID) before = event.stage;
+      continue;
+    }
+    const paired = clearance.has(time) ? 'customs' : waiting.has(time) ? 'in_transit' : undefined;
+    const repeated = held && (!time || held.at === time) ? held.stage : undefined;
+    const stage = paired ?? repeated ?? (before === 'customs' ? 'customs' : !held && WITH_DHL.has(before) ? 'in_transit' : 'exception');
+    if (!paired) held = { at: time, stage };
+    read[index] = { ...event, stage, stage_source: 'carrier_map' };
+  }
+  return read;
 }
 
 /** The checkpoint's stage from DHL's own wording, if the wording is one of DHL's checkpoints. */

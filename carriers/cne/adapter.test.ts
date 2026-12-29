@@ -84,6 +84,11 @@ describe('CNE response projection', () => {
     }
   });
 
+  it("reads a partner's town whose letters the feed misread", () => {
+    const payload = fixture(); payload.trackingEventList.at(-1).place = 'KÃ¶ln';
+    expect(parseCne(payload, NUMBER).events?.[0]).toMatchObject({ location: 'Köln' });
+  });
+
   it('uses explicit instants without borrowing older clocks or changing source order', () => {
     const payload = fixture(); delete payload.Response_Info.status;
     payload.trackingEventList.at(-1).details = 'Delivered';

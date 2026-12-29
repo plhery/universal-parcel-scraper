@@ -5,7 +5,9 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { recognitionCandidates } from '../../core/recognition/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, STONE3PL_API, Stone3plTracker } from './adapter.js';
 import { normalizeStone3plNumber, parseStone3pl, stone3plSigner, stone3plWording } from './parser.js';
 import { stone3plStage } from './status.js';
@@ -237,6 +239,40 @@ describe('Stone3PL', () => {
       ['2030-01-22T14:20:00+01:00', 'delivered'], ['2030-01-22T09:10:00+01:00', 'out_for_delivery'], ['2030-01-22T05:01:19+01:00', 'in_transit'],
       // The order's data goes to J&T as the line receives the parcel, on the line's clock.
       ['2030-01-21T11:22:33', 'registered'], ['2030-01-21T11:22:33', 'accepted']]);
+  });
+
+  it('reads the rows it copies from YunExpress without the place they open with, on that place\'s clock', () => {
+    const rows: ReadonlyArray<readonly [string, string]> = [['2030-01-27 11:20:30', 'SYDNEY, NEW SOUTH WALES, AU Collected at Cargo Terminal'],
+      ['2030-01-26 19:10:00', 'AU International flight has arrived'],
+      ['2030-01-26 17:05:10', 'SYDNEY, NEW SOUTH WALES, AU Clearance processing completed - Import'],
+      ['2030-01-26 16:50:10', 'SYDNEY, NEW SOUTH WALES, AU Arrived at the warehouse of Customs Broker'],
+      ['2030-01-26 16:05:10', 'SYDNEY, NEW SOUTH WALES, AU Start Customs Clearance'],
+      ['2030-01-25 21:30:00', 'International flight has departed'],
+      ['2030-01-25 14:20:00', 'Mainland China, CN Clearance processing completed - Export'],
+      ['2030-01-25 08:40:00', 'Mainland China, CN The country of origin commences customs declaration.'],
+      ['2030-01-24 21:15:00', 'Mainland China, CN Arrived at origin facility'], ['2030-01-24 14:00:00', 'Shipment information received']];
+    const result = parseStone3pl(changed(row => {
+      row.track_last = []; row.track_info = rows.map(([t_time, text]) => ({ t_time, text, status: 1 }));
+    }), NUMBER);
+    const dated = dateLocalClocks('stone3pl', result, Date.parse('2030-01-28T00:00:00Z'));
+    expect(dated.events!.map(event => [event.time, event.location, event.description, event.stage])).toEqual([
+      ['2030-01-27T11:20:30+11:00', 'SYDNEY, NEW SOUTH WALES, AU', 'Collected at Cargo Terminal', 'in_transit'],
+      ['2030-01-26T19:10:00+11:00', 'AU', 'International flight has arrived', 'in_transit'],
+      ['2030-01-26T17:05:10+11:00', 'SYDNEY, NEW SOUTH WALES, AU', 'Clearance processing completed - Import', 'in_transit'],
+      ['2030-01-26T16:50:10+11:00', 'SYDNEY, NEW SOUTH WALES, AU', 'Arrived at the warehouse of Customs Broker', 'customs'],
+      ['2030-01-26T16:05:10+11:00', 'SYDNEY, NEW SOUTH WALES, AU', 'Start Customs Clearance', 'customs'],
+      ['2030-01-25T21:30:00+08:00', undefined, 'International flight has departed', 'in_transit'],
+      ['2030-01-25T14:20:00+08:00', 'Mainland China, CN', 'Clearance processing completed - Export', 'in_transit'],
+      ['2030-01-25T08:40:00+08:00', 'Mainland China, CN', 'The country of origin commences customs declaration.', 'in_transit'],
+      ['2030-01-24T21:15:00+08:00', 'Mainland China, CN', 'Arrived at origin facility', 'in_transit'],
+      ['2030-01-24T14:00:00+08:00', undefined, 'Shipment information received', 'registered'],
+    ]);
+    expect(result.events!.every(event => event.stage_source === 'carrier_map')).toBe(true);
+    expect(result.events!.filter(event => !scanTemplate('stone3pl', { providerCode: '1', description: event.description!, stage: event.stage! }))
+      .map(event => event.description)).toEqual(['Arrived at origin facility']);
+    // The whole sentence, as an earlier release kept it, reads the same.
+    expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description: 'sydney, new south wales, au start customs clearance' })).toEqual({ kind: 'mapped', stage: 'customs' });
+    expect(['In Start Customs Clearance today', 'Returned, AU Customs Cleared', 'XQ Start Customs Clearance'].map(stone3plStage)).toEqual([undefined, undefined, undefined]);
   });
 
   it('works through the public tracker with universal providers disabled', async () => {
