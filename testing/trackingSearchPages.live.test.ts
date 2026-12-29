@@ -4,7 +4,7 @@ import { CARRIERS } from '../core/catalog/index.js';
 import type { CarrierId } from '../generated/catalog.js';
 import { firstVisitReloads } from './trackingLinkCases.js';
 import { landedAddress, searchPageVerdict } from './trackingLinkProbe.js';
-import { countNumberFields, FIELD_SELECTOR, NUMBER_FIELD_SCRIPT, searchFieldReveals, uncheckedSearchPages } from './trackingSearchPages.js';
+import { countNumberFields, FIELD_SELECTOR, NUMBER_FIELD_SCRIPT, pagesOfPart, searchFieldReveals, uncheckedSearchPages } from './trackingSearchPages.js';
 
 const RENDER_WINDOW_MS = 15_000;
 
@@ -45,7 +45,7 @@ describe('carrier search pages (rendered at phone size)', () => {
 
   // The app links these pages when a shared parcel hides its number, and it is
   // read mostly on phones, where some trackers drop the field they show on a desktop.
-  it.for(searchPages)('$name shows a field for the number', { timeout: RENDER_WINDOW_MS + 60_000, concurrent: true }, async ({ url, reveal, revisit }, context) => {
+  it.for(pagesOfPart(searchPages, process.env.CANARY_PART))('$name shows a field for the number', { timeout: RENDER_WINDOW_MS + 60_000, concurrent: true }, async ({ url, reveal, revisit }, context) => {
     const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['iPhone 15'];
     const phoneContext = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, locale: 'en-US' });
     const page = await phoneContext.newPage();

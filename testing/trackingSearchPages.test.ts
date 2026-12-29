@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CARRIERS } from '../core/catalog/index.js';
 import type { CarrierId } from '../generated/catalog.js';
 import {
-  carriersWithoutSearchPage, countNumberFields, FIELD_SELECTOR, NUMBER_FIELD_SCRIPT, searchFieldReveals, uncheckedSearchPages,
+  carriersWithoutSearchPage, countNumberFields, FIELD_SELECTOR, NUMBER_FIELD_SCRIPT, pagesOfPart, searchFieldReveals, uncheckedSearchPages,
 } from './trackingSearchPages.js';
 
 /** The fields the check counts in a page body. A field is laid out unless it is marked hidden. */
@@ -21,6 +21,12 @@ function numberFields(body: string): number {
 
 describe('carrier search pages', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('shares the pages out between the canary\'s runners, each page to one of them', () => {
+    const pages = ['a', 'b', 'c', 'd', 'e'];
+    expect([pagesOfPart(pages, '1/2'), pagesOfPart(pages, '2/2'), pagesOfPart(pages)]).toEqual([['a', 'c', 'e'], ['b', 'd'], pages]);
+    for (const part of ['3/2', '0/2', '1']) expect(() => pagesOfPart(pages, part), part).toThrow(/CANARY_PART/);
+  });
 
   it('counts a tracking field, including the editable box a tag widget draws over its text area', () => {
     expect(numberFields('<input type="text" placeholder="Tracking number">')).toBe(1);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { JOBS, QUIET, carrierDown, clearedQuarantine, countLine, main, nextState, parseFailures, plan as planRun, readLookAgain, readQuarantine, readState, renderBody, runLine, sections, tally, verdict } from './canary-issue.mjs';
+import { JOBS, PARTS, QUIET, carrierDown, clearedQuarantine, countLine, main, nextState, parseFailures, plan as planRun, readLookAgain, readQuarantine, readState, renderBody, runLine, sections, tally, verdict } from './canary-issue.mjs';
 
 const runUrl = 'https://github.com/example/carriers/actions/runs/100';
 const link = check => `UI tracking links (rendered public pages) > ${check} opens a tracking page`;
@@ -12,6 +12,10 @@ const needsWith = (jobs = {}) => ({
   gate: { result: 'success' }, probe: { result: 'skipped' }, adapters: { result: 'success' },
   'tracking-links': { result: 'success' }, 'search-pages': { result: 'skipped' }, ...jobs,
 });
+/** What the two parts of the search pages leave: each its status, and its failures when it had any. */
+const searchParts = (...parts) => Object.fromEntries(parts.flatMap(({ status, failures }, index) => [
+  ...status ? [[`status_${index + 1}`, status]] : [], ...failures ? [[`failures_${index + 1}`, lines(failures)]] : []]));
+const searchPage = carrier => `carrier search pages (rendered at phone size) > ${carrier} shows a field for the number`;
 const linksFailing = (...failures) => needsWith({ 'tracking-links': { result: 'failure', outputs: { failures: lines(failures) } } });
 const empty = { checks: {}, asked: {} };
 const plan = options => planRun(options).actions;
@@ -24,14 +28,14 @@ test('tells a carrier that does not answer from a check that changed', () => {
     'AssertionError: Expected a rendered tracker on its known route, not a homepage/error/challenge; landed on https://nrg-tk.pro/client/tracking/#1 with HTTP 503, titled "Unavailable": expected \'broken\' to be \'tracking-page\'',
     'Error: page.goto: net::ERR_CERT_DATE_INVALID at https://example.com/tracking/ Call log: - navigating to "https://example.com/tracking/"',
     'Error: page.goto: net::ERR_CONNECTION_REFUSED at https://example.com/',
-    'TypeError', 'TimeoutError', 'HTTP 503',
+    'TypeError', 'TimeoutError', 'HTTP 503', 'HTTP 200, an error page: 503 Service Temporarily Unavailable',
     'AssertionError: expected UpstreamNetworkError: Asendia UK tracker … { …(6) } to match object { name: \'NotFoundError\', …(1) }',
     'AssertionError: promise rejected "UpstreamHttpError: Example tracking return… { …(7) }" instead of resolving · caused by UpstreamHttpError: Example tracking returned HTTP 502',
     'TrackingError: No enabled source returned tracking history · sources: bmxps transport',
     'TrackingError: No enabled source returned tracking history · sources: bgy budget, Ship24 transport',
   ]) assert.equal(carrierDown(reason), true, reason);
   for (const reason of [
-    changed, 'HTTP 404',
+    changed, 'HTTP 404', 'HTTP 200, an error page: 404 – Not Found',
     'AssertionError: Expected a rendered tracker on its known route, not a homepage/error/challenge; landed on https://example.com/x with HTTP 404, titled "Not found": expected \'broken\' to be \'tracking-page\'',
     'AssertionError: promise rejected "UpstreamHttpError: Hermes tracking return… { …(7) }" instead of resolving · caused by UpstreamHttpError: Hermes tracking returned HTTP 400',
     'AssertionError: expected ChallengeError: lbc-express requires a br… { …(5) } to match object { kind: \'indeterminate\' }',
@@ -77,10 +81,39 @@ test('keeps the record of a job that said nothing about its checks', () => {
   assert.equal(Object.keys(nextState(weekly, linksFailing(...flood.slice(0, 81)), '2026-11-04').checks['tracking-links']).length, 81);
   const network = nextState(weekly, linksFailing(...flood), '2026-11-04');
   assert.deepEqual(Object.keys(network.checks['tracking-links']), ['The job']);
-  const pages = count => needsWith({ 'search-pages': { result: 'failure', outputs: { failures: lines(Array.from({ length: count },
-    (_, index) => [`carrier search pages (rendered at phone size) > carrier-${index} shows a field for the number`, changed])) } } });
+  const pages = count => {
+    const failures = Array.from({ length: count }, (_, index) => [searchPage(`carrier-${index}`), changed]);
+    return needsWith({ 'search-pages': { result: 'success',
+      outputs: searchParts({ status: '1', failures: failures.slice(0, 40) }, { status: '1', failures: failures.slice(40) }) } });
+  };
   assert.equal(Object.keys(nextState(empty, pages(81), '2026-11-09').checks['search-pages']).length, 81);
   assert.deepEqual(Object.keys(nextState(empty, pages(251), '2026-11-09').checks['search-pages']), ['The job']);
+});
+
+test('puts the parts of a split job together, and trusts them only when each one finished', () => {
+  const search = (result, ...parts) => needsWith({ 'search-pages': { result, outputs: searchParts(...parts) } });
+  const [first, second] = [[searchPage('seur'), changed], [searchPage('jcex'), timeout]];
+  const both = nextState(empty, search('success', { status: '1', failures: [first] }, { status: '1', failures: [second] }), '2026-11-02');
+  assert.deepEqual(Object.keys(both.checks['search-pages']), [searchPage('seur'), searchPage('jcex')]);
+  // A part that passed leaves its status alone, and its check is cleared.
+  const cleared = nextState(both, search('success', { status: '0' }, { status: '1', failures: [second] }), '2026-11-09');
+  assert.deepEqual(Object.keys(cleared.checks['search-pages']), [searchPage('jcex')]);
+  assert.deepEqual(nextState(both, search('success', { status: '0' }, { status: '0' }), '2026-11-09').checks, {});
+  // One part ran out of time, broke, or failed without naming a check: the other's list would clear its checks.
+  for (const [result, reason, part] of [['cancelled', /Ran out of time/, {}], ['failure', /Failed before reporting/, {}],
+    ['success', /Failed before reporting/, {}], ['success', /Failed before reporting/, { status: '1' }]]) {
+    const { 'The job': broken, ...kept } = nextState(both, search(result, { status: '1', failures: [first] }, part), '2026-11-09',
+      new Set(result === 'cancelled' ? ['search-pages'] : [])).checks['search-pages'];
+    assert.match(broken.reason, reason);
+    assert.deepEqual(kept, both.checks['search-pages']);
+  }
+  // The weekly job is skipped on other days.
+  assert.deepEqual(nextState(both, needsWith(), '2026-11-03').checks, both.checks);
+});
+
+test('counts a carrier down up to its last failure, not over days its job said nothing', () => {
+  const down = (last, days) => ({ asked: {}, checks: { 'search-pages': { [searchPage('jcex')]: { reason: timeout, down: true, since: '2026-11-02', last, days } } } });
+  assert.deepEqual([down('2026-11-09', 2), down('2026-11-16', 3)].map(state => sections(state, '2026-11-20').longDown.length), [0, 1]);
 });
 
 test('leaves quarantined checks out of the count of failures at once', () => {
@@ -259,7 +292,7 @@ test('writes to the open issue before a closed one', () => {
 test('leaves the issue alone after a superseded run, and reads a job that ran out of time', () => {
   const issues = [{ number: 12, title: 'Daily carrier canary failures', state: 'open', body: '' }];
   const needs = needsWith({ 'search-pages': { result: 'cancelled' } });
-  const jobs = '1 success Rendered UI tracking links\n2 cancelled Carrier search pages at phone size\n';
+  const jobs = '1 success Rendered UI tracking links\n2 success Carrier search pages at phone size (part 1 of 2)\n3 cancelled Carrier search pages at phone size (part 2 of 2)\n';
   const superseded = fakeGh({ issues, jobs, annotations: 'The operation was canceled.' });
   assert.deepEqual(main({ env: env(needs), gh: superseded.gh, today: '2026-11-04', quarantine: {}, report: notRed }), []);
   assert.deepEqual(superseded.writes(), []);
@@ -278,7 +311,7 @@ test('creates the first issue and closes it by the number it was given', () => {
 
 test('fits a broad outage into an issue while retaining check history', () => {
   const failures = lines(Array.from({ length: 75 }, (_, i) => [link('carrier-' + i), changed.repeat(2)]));
-  const jobs = Object.fromEntries(['adapters', 'tracking-links', 'search-pages'].map(job => [job, { result: 'failure', outputs: { failures } }]));
+  const jobs = Object.fromEntries(['adapters', 'tracking-links', 'help-pages'].map(job => [job, { result: 'failure', outputs: { failures } }]));
   const state = nextState(empty, jobs, '2026-11-15');
   const body = renderBody(state, '2026-11-15', runUrl);
   assert.ok(body.length <= 65_536);
@@ -403,7 +436,16 @@ test('names each job as its workflow does, and hands every one of them to the is
   const monthly = workflow('carrier-phone-links');
   for (const [job, name] of Object.entries(JOBS)) {
     const file = job === 'phone-links' ? monthly : daily;
-    assert.ok(file.includes(`\n  ${job}:\n    name: ${name}\n`), job);
+    const parts = PARTS[job];
+    assert.ok(file.includes(`\n  ${job}:\n    name: ${name}${parts ? ` (part \${{ matrix.part }} of ${parts})` : ''}\n`), job);
+    if (parts) {
+      const [text] = new RegExp(`\\n {2}${job}:\\n(?: {4}.*\\n)*`).exec(file);
+      const numbers = Array.from({ length: parts }, (_, index) => index + 1);
+      assert.ok(text.includes(`\n        part: [${numbers.join(', ')}]\n`), job);
+      for (const part of numbers) for (const output of [`failures_${part}`, `status_${part}`]) assert.match(text, new RegExp(`\\n {6}${output}: \\$\\{\\{ steps\\.\\w+\\.outputs\\.${output} \\}\\}\\n`));
+      assert.ok(text.includes(`\n          CANARY_PART: \${{ matrix.part }}/${parts}\n`), job);
+      assert.ok(text.includes('echo "status_${{ matrix.part }}=$status"'), job);
+    }
     assert.equal(new RegExp(`\\n {2}${job}:\\n(?: {4}.*\\n)*? {4}continue-on-error: true\\n`).test(file), QUIET.has(job), job);
   }
   assert.deepEqual(/\n {4}needs: \[gate, ([^\]]+)\]/.exec(daily)[1].split(', '), Object.keys(JOBS).filter(job => job !== 'phone-links'));

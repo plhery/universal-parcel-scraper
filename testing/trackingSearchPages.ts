@@ -46,6 +46,17 @@ export function countNumberFields(elements: Element[]): number {
 }
 
 /**
+ * The pages one of the canary's runners opens: `part` is "1/2" for the first of two, and nothing for all of them.
+ * Each takes every other page, so both get their share of a slow neighbourhood of the list.
+ */
+export function pagesOfPart<T>(pages: readonly T[], part?: string): T[] {
+  if (!part) return [...pages];
+  const [number = 0, parts = 0] = /^([1-9])\/([1-9])$/.exec(part)?.slice(1).map(Number) ?? [];
+  if (!number || number > parts) throw new Error(`CANARY_PART reads "1/2" for the first of two parts, not ${JSON.stringify(part)}`);
+  return pages.filter((_, index) => index % parts === number - 1);
+}
+
+/**
  * The same count as a script for the page, finding the fields with the page's own DOM in the
  * document and its open shadow roots. Playwright's locators need builtins the page may have
  * replaced: AirZeta's and Asiana Cargo's portal defines its own global Map, so every locator there

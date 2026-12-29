@@ -35,6 +35,8 @@ export const JOBS = {
   'page-links': 'Carrier links in the reader\'s language',
   'phone-links': 'Carrier links on a phone',
 };
+/** Jobs the workflow splits over several runners: part 1 leaves its results as `failures_1` and `status_1`. */
+export const PARTS = { 'search-pages': 2 };
 /**
  * Jobs whose failures only stand in the issue's body: they send no comment, neither open nor hold open the issue, and never
  * turn a run red. A page in the wrong language or cramped on a phone can wait for the next look at the list.
@@ -63,6 +65,8 @@ const DOWN = [
   /\bTimeoutError\b|\bTimeout \d+ms exceeded\b|\btimed out\b/i,
   /net::ERR_(?:CONNECTION|NAME|ADDRESS|TIMED_OUT|EMPTY_RESPONSE|SSL|CERT|HTTP2|QUIC|NETWORK|SOCKET|TUNNEL)/,
   /\bwith HTTP 5\d\d\b|\breturned HTTP 5\d\d\b|^HTTP 5\d\d$/,
+  // The probe found a server's own error page behind another status.
+  /^HTTP \d{3}, an error page: 5\d\d\b/,
   /\bUpstreamNetworkError\b|\bBudgetExceededError\b/,
   // The reachability probe names only the error of a request that got no answer.
   /^[A-Za-z]*Error$/,
@@ -116,6 +120,19 @@ function failing(previous, reason, today) {
 }
 
 /**
+ * What a job reported. The parts of a split job count together, and only when every one of them finished, with its status and
+ * the checks behind a failure: a list missing one part's checks would clear them as passed.
+ */
+function reported(job, { result, outputs } = {}) {
+  if (!PARTS[job]) return outputs;
+  const parts = Array.from({ length: PARTS[job] }, (_, index) => index + 1);
+  const [statuses, failures] = ['status', 'failures'].map(name => parts.map(part => outputs?.[`${name}_${part}`] ?? ''));
+  const finished = statuses.every((status, index) => status === '0' || (status && failures[index]));
+  if (!finished) return { status: result === 'success' ? 'none' : undefined };
+  return { status: statuses.find(status => status !== '0') ?? '0', failures: failures.join('\n') };
+}
+
+/**
  * Merges a run into the record. A job that reported replaces its checks: those
  * it no longer lists passed. A job that was skipped, ran out of time or failed
  * before reporting keeps its record, since it says nothing about them; the
@@ -127,7 +144,8 @@ export function nextState(previous, needs, today, timedOut = new Set(), quaranti
   const checks = {};
   for (const job of Object.keys(JOBS)) {
     const recorded = previous.checks[job] ?? {};
-    const { result, outputs } = needs[job] ?? {};
+    const { result } = needs[job] ?? {};
+    const outputs = reported(job, needs[job]);
     const failures = parseFailures(outputs?.failures);
     const counted = failures.filter(({ check }) => !quarantine[job]?.[check] && !region[job]?.[check]).length;
     // On main a job's checks leave it green, and the exit status of its checks says whether they failed.
@@ -210,7 +228,8 @@ export function sections(state, today, quarantine = {}, region = {}) {
       const why = quarantine[job]?.[check];
       if (why) groups.quarantined.push({ ...item, quarantine: why });
       else if (entry.down && region[job]?.[check]) groups.region.push({ ...item, regionOnly: region[job][check] });
-      else if (entry.down) groups[entry.days >= 2 && daysBetween(entry.since, today) >= (LONG_DOWN[job] ?? LONG_DOWN_DAYS) ? 'longDown' : 'down'].push(item);
+      // Up to its last failure: a job that did not run, or did not finish, says nothing about the days since.
+      else if (entry.down) groups[entry.days >= 2 && daysBetween(entry.since, entry.last) >= (LONG_DOWN[job] ?? LONG_DOWN_DAYS) ? 'longDown' : 'down'].push(item);
       else groups[entry.days >= (LOOK_DAYS[job] ?? LOOK_DAYS.default) ? 'look' : 'recent'].push(item);
     }
   }
@@ -380,11 +399,13 @@ function timedOutJobs(gh, repo, runId, needs) {
     .split('\n').map(line => /^(\d+) (\S+) (.+)$/.exec(line)).filter(Boolean).map(([, id, conclusion, name]) => ({ id, conclusion, name }));
   const timedOut = new Set();
   for (const job of cancelled) {
-    const run = jobs.find(item => item.name === JOBS[job] && item.conclusion === 'cancelled');
+    // GitHub lists each part of a split job.
+    const runs = jobs.filter(item => (PARTS[job] ? item.name.startsWith(`${JOBS[job]} (`) : item.name === JOBS[job]) && item.conclusion === 'cancelled');
     // A job that runs out of time ends cancelled, like the jobs of a
     // superseded run; only its annotation tells them apart.
-    const annotations = run ? gh(['api', `repos/${repo}/check-runs/${run.id}/annotations`, '--jq', '.[].message']) : '';
-    if (!/exceeded the maximum execution time/.test(annotations)) return null;
+    const late = runs.some(run => /exceeded the maximum execution time/
+      .test(gh(['api', `repos/${repo}/check-runs/${run.id}/annotations`, '--jq', '.[].message'])));
+    if (!late) return null;
     timedOut.add(job);
   }
   return timedOut;

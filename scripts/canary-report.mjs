@@ -22,6 +22,8 @@ function code(text) {
 }
 
 /**
+ * `CANARY_PART`, "1/2" for the first of two runners sharing a job's checks, names that part's own output,
+ * since GitHub keeps one value of an output for the whole matrix.
  * @param {{ title: string, totals: string, rows: { result: 'failed' | 'unverified', check: string, reason: string }[] }} report
  * @param {Record<string, string | undefined>} [env]
  */
@@ -40,7 +42,8 @@ export function writeCanaryReport({ title, totals, rows }, env = process.env) {
   if (env.GITHUB_OUTPUT && failures.length) {
     const delimiter = `EOF_${randomUUID()}`;
     const lines = failures.map((row) => `- \`${cell(row.check)}\`: ${cell(row.reason)}`);
-    fs.appendFileSync(env.GITHUB_OUTPUT, `failures<<${delimiter}\n${lines.join('\n')}\n${delimiter}\n`);
+    const part = env.CANARY_PART ? `_${env.CANARY_PART.split('/')[0]}` : '';
+    fs.appendFileSync(env.GITHUB_OUTPUT, `failures${part}<<${delimiter}\n${lines.join('\n')}\n${delimiter}\n`);
   }
 }
 

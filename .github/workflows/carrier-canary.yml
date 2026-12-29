@@ -200,16 +200,25 @@ jobs:
           if [ "$GITHUB_REF" != refs/heads/main ]; then exit "$status"; fi
 
   search-pages:
-    name: Carrier search pages at phone size
+    name: Carrier search pages at phone size (part ${{ matrix.part }} of 2)
     # The pages a shared parcel links to when it hides its number. They change
-    # rarely, so a weekly look is enough.
+    # rarely, so a weekly look is enough. Rendering them keeps the runner's
+    # processor busy, and a slow runner takes twice as long as a quick one, so
+    # two runners take every other page each. Every part leaves its results
+    # under its own names: jobs of one matrix overwrite each other's outputs.
     needs: gate
     if: ${{ needs.gate.outputs.run == 'true' && needs.gate.outputs.weekly == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     outputs:
-      failures: ${{ steps.search.outputs.failures }}
-      status: ${{ steps.search.outputs.status }}
+      failures_1: ${{ steps.search.outputs.failures_1 }}
+      status_1: ${{ steps.search.outputs.status_1 }}
+      failures_2: ${{ steps.search.outputs.failures_2 }}
+      status_2: ${{ steps.search.outputs.status_2 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -222,14 +231,14 @@ jobs:
       - name: Find the number field on each search page
         id: search
         env:
-          CANARY_SUMMARY_TITLE: Carrier search pages at phone size
-        # Eight pages at once: the list is nearly three times the tracking
-        # links', and a timed-out job reports none of its checks.
+          CANARY_SUMMARY_TITLE: Carrier search pages at phone size (part ${{ matrix.part }} of 2)
+          CANARY_PART: ${{ matrix.part }}/2
+        # Eight pages at once: a timed-out job reports none of its checks.
         run: |
           # On main the report job judges the run, as for the probe.
           status=0
           npm run test:search-pages -- --retry.count 1 --retry.delay 70000 --maxConcurrency 8 || status=$?
-          echo "status=$status" >>"$GITHUB_OUTPUT"
+          echo "status_${{ matrix.part }}=$status" >>"$GITHUB_OUTPUT"
           if [ "$GITHUB_REF" != refs/heads/main ]; then exit "$status"; fi
 
   help-pages:

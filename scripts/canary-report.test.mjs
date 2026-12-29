@@ -52,6 +52,12 @@ test('lists failed and inconclusive checks but counts gated ones', (t) => {
     /^failures<<(EOF_[\w-]+)\n- `PostNL > maps a wrong number to a 404`: AssertionError: expected 429 to be \\\| 404\n- `Hermes > returns a delivered order`: AssertionError: promise rejected "UpstreamHttpError: Hermes tracking return… \{ …\(7\) \}" instead of resolving · caused by UpstreamHttpError: Hermes tracking returned HTTP 400\n- `BGY > retrieves the history`: TrackingError: No enabled source returned tracking history · sources: bgy transport, Ship24 not_found\n- `carriers\/ctt\/adapter\.live\.test\.ts > reads an unknown waybill as not found`: AssertionError: expected TransportError\n\1\n$/);
 });
 
+test('names the output of a split job after its part', () => {
+  const env = { ...githubFiles(), CANARY_PART: '2/2' };
+  writeCanaryReport({ title: 'Pages', totals: '1/2', rows: [{ result: 'failed', check: 'A > b', reason: 'HTTP 404' }] }, env);
+  assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^failures_2<<(EOF_[\w-]+)\n- `A > b`: HTTP 404\n\1\n$/);
+});
+
 test('writes nothing outside GitHub Actions and no output without failures', () => {
   assert.doesNotThrow(() => writeCanaryReport({ title: 'Probe', totals: '1/1', rows: [] }, {}));
   const env = githubFiles();
