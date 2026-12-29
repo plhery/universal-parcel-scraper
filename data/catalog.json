@@ -14970,6 +14970,10 @@
         "confidence": "high"
       },
       {
+        "pattern": "^AJ\\d{15}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^KW\\d{13}BR$",
         "confidence": "low"
       }

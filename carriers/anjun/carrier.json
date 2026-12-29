@@ -122,6 +122,11 @@
       "confidence": "high"
     },
     {
+      "id": "anjun-aj-undated",
+      "pattern": "^AJ\\d{15}$",
+      "confidence": "low"
+    },
+    {
       "id": "anjun-kw",
       "pattern": "^KW\\d{13}BR$",
       "confidence": "low"

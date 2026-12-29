@@ -103,11 +103,13 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
 
 ## Numbers
 
-Anjun numbers are `AJ`, a six-digit date (`yymmdd`) and nine digits. Complaints and aggregator
-samples give this shape and Anjun's tracker knows each of them, so `anjun-aj` claims it. Parcels
-for Brazil also carry `KW`, thirteen digits and `BR`, which Anjun's tracker answered with their
-scans. iMile's parcels carry the same reference and no public page shows one, so `anjun-kw` only
-suggests Anjun and recognition asks both trackers. The samples and their sources are in
+Most Anjun numbers are `AJ`, a six-digit date (`yymmdd`) and nine digits. Complaints and
+aggregator samples give this shape and Anjun's tracker knows each of them, so `anjun-aj` claims
+it. Its tracker also lists parcels whose fifteen digits hold no date, which no public page shows:
+`anjun-aj-undated` only suggests Anjun for those, and recognition asks its tracker. Parcels for
+Brazil also carry `KW`, thirteen digits and `BR`, which Anjun's tracker answered with their scans.
+iMile's parcels carry the same reference and no public page shows one, so `anjun-kw` only suggests
+Anjun and recognition asks both trackers. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Links

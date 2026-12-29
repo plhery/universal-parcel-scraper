@@ -677,9 +677,19 @@ describe('Anjun numbers', () => {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'anjun', confidence: 'high' });
       expect(recognitionAskedCarriers(number), number).not.toContain('anjun');
     }
-    for (const number of ['AJ261301000000101', 'AJ260132000000101', 'AJ260300000000101', 'AJ2603010000001', 'AK260301000000101']) {
+    for (const number of ['AJ2603010000001', 'AJ2603010000001010', 'AK260301000000101']) {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('anjun');
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('anjun');
     }
+  });
+
+  it('suggests Anjun for AJ and fifteen digits without a date, and asks its tracker', () => {
+    for (const number of ['AJ269900000000901', 'AJ261301000000101', 'AJ260132000000101', 'AJ260300000000101']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['anjun'] });
+      expect(recognitionAskedCarriers(number), number).toEqual(['anjun']);
+    }
+    // Colis Privé's composites can end in the postcode of the address: it is asked too, for France.
+    expect(recognitionAskedCarriers('AJ269900000075001')).toEqual(expect.arrayContaining(['anjun', 'colis-prive']));
   });
 
   it('suggests Anjun beside iMile for KW, thirteen digits and BR, which both trackers answer', () => {

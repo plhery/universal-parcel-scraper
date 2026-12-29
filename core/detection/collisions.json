@@ -244,12 +244,12 @@
     "reason": "USPS and NZ Post take any twenty digits by low rules. These are a GS1 shipment number behind its 402 mark, and DSV's tracker answers numbers with this company prefix, so DSV comes first and nobody is selected."
   },
   {
-    "shape": "AJ, a six-digit date and nine digits ending in a French postcode range",
+    "shape": "AJ and fifteen digits ending in a French postcode range",
     "carriers": [
       "anjun",
       "colis-prive"
     ],
-    "reason": "Colis Privé accepts generic seventeen-character composites; the Anjun rule is the only high-confidence one."
+    "reason": "Colis Privé accepts generic seventeen-character composites. Anjun's rule is high where a date follows the letters, and only a suggestion where none does."
   },
   {
     "shape": "AA9{10}",
