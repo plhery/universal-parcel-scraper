@@ -144,6 +144,26 @@ describe('Take Send HTTP adapter', () => {
     ]);
   });
 
+  it('reads the scans copied from GOFO France on UTC at their towns, beside GOFO’s data row alone', () => {
+    const row = (index: string, sdate: string, place: string, intro: string) =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
+    const DATA = row('g', '2026-02-02 09:10:11', 'FR', 'Your package is being prepared by the sender and will be handed over to us soon');
+    const read = (data: string) => parseTakesend(fixture('in-transit').replace('UNITED STATES', 'FRANCE').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/,
+      row('0', '2026-02-11 15:20:30', 'Lyon', 'Arrived at sorting center')
+      + row('a', '2026-02-11 12:00:05', 'EXEMPLE SUR RIEN', 'Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.')
+      + row('b', '2026-02-11 06:30:40', 'EXEMPLE SUR RIEN', 'The driver is out for delivery')
+      + row('c', '2026-02-10 17:05:06', 'Lyon', 'Arrived at GOFO Regional Destination Facility')
+      + row('d', '2026-02-10 03:04:05', 'Paris', 'The package left sorting center') + data), NUMBER).events!
+      .map((event) => [event.time, event.time_zone_basis, event.location, event.stage]);
+    expect(read(DATA).slice(0, 6)).toEqual([
+      ['2026-02-11T15:20:30+00:00', 'carrier', 'Lyon', 'in_transit'], ['2026-02-11T12:00:05+00:00', 'carrier', 'EXEMPLE SUR RIEN', 'failed_attempt'],
+      ['2026-02-11T06:30:40+00:00', 'carrier', 'EXEMPLE SUR RIEN', 'out_for_delivery'], ['2026-02-10T17:05:06+00:00', 'carrier', 'Lyon', 'in_transit'],
+      ['2026-02-10T03:04:05+00:00', 'carrier', 'Paris', 'in_transit'], ['2026-02-02T09:10:11+00:00', 'carrier', 'FR', 'registered'],
+    ]);
+    // Without that row the same words are another carrier's, at its town's own clock.
+    expect(read('')[0]).toEqual(['2026-02-11T15:20:30+01:00', 'place', 'Lyon', 'in_transit']);
+  });
+
   it('reads China Post’s copies of the destination post’s scans on that post’s clock and by China Post’s map', () => {
     const row = (index: string, sdate: string, intro: string) =>
       `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="" intro="${intro}" statusname="" statusnameus="" />`;

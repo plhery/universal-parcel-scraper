@@ -39,7 +39,9 @@ Italy's clock, though the parcel is still in China: Poste's own tracker gives it
 The rows another line's
 tracker words, from "Parcel Data Received" to "accepted by delivery carrier", are on UTC: the first
 came eight hours to the second before Take Send's own row, the last at the instant the delivering
-carrier's tracker states with its offset. UPS's scans name their place in brackets behind the words
+carrier's tracker states with its offset. So are GOFO France's scans, copied in GOFO's English beside
+its data row: GOFO's own tracker has each an hour later, on Paris time. UPS's scans name their place
+in brackets behind the words
 ("Arrived at Facility[…, Germany]") and have UPS's own digits: they take that place and its clock, the
 label's row too, dated while the parcel is still in China. The airline's
 "Shipment Ready for Pick-up" is its cargo ready for the line's agent at the destination airport,

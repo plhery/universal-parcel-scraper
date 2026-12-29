@@ -54,6 +54,15 @@ describe('Asendia global portal', () => {
     expect(result.last_update_local).toBe('2026-01-02T11:00:00'); expect(result.summary_only).toBeUndefined();
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
+  it('reads the data, the label and the manifest sent before Asendia has the parcel as registered', () => {
+    const at = (event_time: string, harmonized_label: string) => ({ event_time, harmonized_label, location_name: '' });
+    const result = parseAsendiaGlobalResponse({ context_code: 1000, data: [{ ...parcel(), status: 'Pending', events: [
+      at('2026-01-05T08:00:00Z', 'Electronic notification received'), at('2026-01-05T08:00:00Z', 'Label printed'),
+      at('2026-01-05T17:30:00Z', 'Manifest created'), at('2026-01-06T09:15:00Z', 'Check-in Asendia facility')] }] }, number);
+    expect(result.events!.map(({ description, stage }) => [description, stage]).sort()).toEqual([
+      ['Check-in Asendia facility', 'accepted'], ['Electronic notification received', 'registered'],
+      ['Label printed', 'registered'], ['Manifest created', 'registered']]);
+  });
   it("reads a scan in the Netherlands on Amsterdam's clock when it is labelled UTC, and keeps any other label", () => {
     const at = (event_time: string, location_name: string) => ({ event_time, harmonized_label: 'Transport to delivery centre', location_name });
     const result = parseAsendiaGlobalResponse({ context_code: 1000, data: [{ ...parcel(), events: [

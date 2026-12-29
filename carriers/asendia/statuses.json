@@ -1297,6 +1297,33 @@
       "template": "shipment_info_received"
     },
     {
+      "wording": "Electronic notification received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "Global portal: the shipment's data, at the instant of A1's code 1.",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Label printed",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "Global portal: the label, at the instant of A1's code 1.1.",
+      "template": "label_created"
+    },
+    {
+      "wording": "Manifest created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "Global portal: the sender's manifest, at the instant of A1's code 1.2, before Asendia has the parcel.",
+      "template": "shipment_info_received"
+    },
+    {
       "wording": "Manifest received",
       "language": "en",
       "stage": "registered",

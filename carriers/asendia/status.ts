@@ -92,12 +92,16 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
   ])) return { status: 'out_for_delivery', stage: 'out_for_delivery' };
   if (includesAny(value, [
     'information received',
+    'electronic notification received',
     'shipment created',
     'label created',
     'label creation',
+    'label printed',
     'pre advised',
     'pre advice',
   ])) return { status: 'pending', stage: 'registered' };
+  // The sender's manifest, before Asendia has the parcel, as A1's code 1.2 ("Manifest to Asendia created").
+  if (value === 'manifest created') return { status: 'pending', stage: 'registered' };
   // The parcel's intake, as the A1 platform's code CHECKIN reads it.
   if (value === 'check in asendia facility') return { status: 'in_transit', stage: 'accepted' };
   // The delivering carrier moving the parcel between its sites: the whole wording, as "transport" alone says no more.

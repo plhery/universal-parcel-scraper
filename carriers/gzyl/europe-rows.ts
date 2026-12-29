@@ -9,6 +9,10 @@ const GOFO_FRANCE_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carri
 const GOFO_FRANCE_DATA = /^your package is being prepared by the sender and will be handed over to us soon\.?$/i;
 const GOFO_FRANCE_SCAN = /^(?:arrived at sorting center|the package left sorting center|arrived at gofo regional destination facility|the driver is out for delivery|delivery failed, type: .*|your package has been back to the sorting center, type: .*|delivered by\b.*)$/i;
 
+/** Whether a record's row, by its words alone, is one copied from GOFO France: its data row, or a scan beside that row. */
+export const isGofoFranceRow = (words: string, record: readonly string[]): boolean => GOFO_FRANCE_DATA.test(words.trim())
+  || (GOFO_FRANCE_SCAN.test(words.trim()) && record.some((other) => GOFO_FRANCE_DATA.test(other.trim())));
+
 /**
  * GOFO France's clock for a row a tracker copies from it, null for another row: GOFO France's own reply gives the
  * same scan at the same digits to the second on Paris time. Its data row names no place, its scans a town in France.
@@ -16,10 +20,7 @@ const GOFO_FRANCE_SCAN = /^(?:arrived at sorting center|the package left sorting
  */
 export function hualeiGofoFranceClock({ content, location }: HualeiRow, rows: readonly HualeiRow[] = []): HualeiZoneClock | null {
   const words = content.trim();
-  if (!location.trim()) {
-    return GOFO_FRANCE_DATA.test(words) || (GOFO_FRANCE_SCAN.test(words) && rows.some((row) => GOFO_FRANCE_DATA.test(row.content.trim())))
-      ? GOFO_FRANCE_CLOCK : null;
-  }
+  if (!location.trim()) return isGofoFranceRow(words, rows.map((row) => row.content)) ? GOFO_FRANCE_CLOCK : null;
   if (!GOFO_FRANCE_SCAN.test(words)) return null;
   const place = locatePlace(location, { countries: ['FR'] });
   return place?.country === 'FR' && place.precision === 'city' ? GOFO_FRANCE_CLOCK : null;

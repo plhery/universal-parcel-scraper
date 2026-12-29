@@ -10,6 +10,7 @@ import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js'
 import { clean } from '../../core/transport/text.js';
 import { airportTimeZone, locatePlace } from '../../places/index.js';
 import { chinaClock } from '../china-post/parser.js';
+import { isGofoFranceRow } from '../gzyl/europe-rows.js';
 import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace } from '../china-post/status.js';
@@ -28,7 +29,8 @@ const NO_PLACE = /^(?:take ?send(?: logistics)?|null|-|linehaul agent)$/i;
 const PLACE_BEHIND = /^([^[\]]+?)\s*\[([^[\]]{2,80})\]$/;
 // The rows another line's tracker words, from its data to the hand-over abroad, which Take Send copies on UTC: the
 // record of the data came eight hours to the second before Take Send's own row of it, and the delivering carrier's
-// acceptance at the digits its own tracker's +01:00 gives in UTC.
+// acceptance at the digits its own tracker's +01:00 gives in UTC. GOFO France's scans, which it copies in GOFO's English at
+// their towns (`isGofoFranceRow`), are on UTC as well: GOFO's own tracker gives each of them an hour later on Paris time.
 const RELAYED_ON_UTC = /^(?:parcel data received|registered parcel data, parcel not dispatched yet|parcel (?:received|processed|departure) (?:at|in) .{1,40} sorting centre\.?|customs declaration completed|custom clearance completed|parcel (?:departure in transit facility|is leaving airport|arrives at airport)\b.{0,40}|your shipment has been accepted by delivery carrier)$/i;
 
 /** A Take Send number: TS and thirteen digits, in capitals. */
@@ -156,6 +158,7 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
   const landed = scans.filter(({ description, place }) => abroad(place) && takesendStage(description)?.stage !== 'registered')
     .map(({ local }) => local).sort()[0];
   const country = countryCode(attribute(track, 'country', 80));
+  const words = scans.map(({ description }) => description);
   const postAbroad = chinaPostDestinationRows(scans.map(({ description, local }) => ({ wording: description, wall: Date.parse(`${local}Z`) })));
   const rows: CarrierEvent[] = scans.map(({ description, place, local }, index) => {
     if (!description) throw new SchemaError(PROVIDER, 'Take Send returned an empty scan');
@@ -163,7 +166,7 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
     const deliverer = !place && landed !== undefined && local > landed && !/\p{Script=Han}/u.test(description);
     const notice = country === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(local) : null;
     const dated = notice ? { local_time: local, ...notice } : !place && postAbroad.has(index) ? destinationPostClock(local, description, country)
-      : RELAYED_ON_UTC.test(description) ? { local_time: local, time: `${local}+00:00`, time_zone: 'UTC', time_zone_basis: 'carrier' }
+      : RELAYED_ON_UTC.test(description) || isGofoFranceRow(description, words) ? { local_time: local, time: `${local}+00:00`, time_zone: 'UTC', time_zone_basis: 'carrier' }
       : deliverer ? { local_time: local } : scanClock(local, place);
     return { ...dated, description,
       ...(place && !NO_PLACE.test(place) ? { location: place } : {}),
