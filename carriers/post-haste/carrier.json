@@ -50,6 +50,12 @@
   ],
   "portal": {
     "url": "https://posthaste.co.nz/track?query={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(PHC\\d{9})(?:0[1-9]|[1-9]\\d)$",
+        "number": "$1"
+      }
+    ],
     "searchUrl": "https://posthaste.co.nz/tools/track/",
     "helpUrl": "https://help.posthaste.co.nz/category/receiving-parcels/",
     "canaryUrl": "https://posthaste.co.nz/tools/track/",

@@ -50,6 +50,12 @@
   ],
   "portal": {
     "url": "https://nzcouriers.co.nz/track?query={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^(NZC\\d{9})(?:0[1-9]|[1-9]\\d)$",
+        "number": "$1"
+      }
+    ],
     "searchUrl": "https://nzcouriers.co.nz/tools/track-a-parcel/",
     "helpUrl": "https://help.nzcouriers.co.nz/receiving-parcels",
     "canaryUrl": "https://nzcouriers.co.nz/tools/track-a-parcel/",

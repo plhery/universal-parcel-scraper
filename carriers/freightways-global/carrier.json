@@ -46,6 +46,12 @@
   ],
   "portal": {
     "url": "https://track.fgmailconnect.co.nz/?id={trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^((?:NZC|PHC)\\d{9})(?:0[1-9]|[1-9]\\d)$",
+        "number": "$1"
+      }
+    ],
     "searchUrl": "https://track.fgmailconnect.co.nz/",
     "helpUrl": "https://freightwaysglobal.co.nz/contact/",
     "canaryUrl": "https://freightwaysglobal.co.nz/",

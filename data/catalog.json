@@ -56347,6 +56347,12 @@
     },
     "canaryUrl": "https://freightwaysglobal.co.nz/",
     "trackingUrlTemplate": "https://track.fgmailconnect.co.nz/?id={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^((?:NZC|PHC)\\d{9})(?:0[1-9]|[1-9]\\d)$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://track.fgmailconnect.co.nz/",
     "helpUrl": "https://freightwaysglobal.co.nz/contact/",
     "linkRules": [
@@ -103444,6 +103450,12 @@
     },
     "canaryUrl": "https://nzcouriers.co.nz/tools/track-a-parcel/",
     "trackingUrlTemplate": "https://nzcouriers.co.nz/track?query={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(NZC\\d{9})(?:0[1-9]|[1-9]\\d)$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://nzcouriers.co.nz/tools/track-a-parcel/",
     "helpUrl": "https://help.nzcouriers.co.nz/receiving-parcels",
     "linkRules": [
@@ -111911,6 +111923,12 @@
     },
     "canaryUrl": "https://posthaste.co.nz/tools/track/",
     "trackingUrlTemplate": "https://posthaste.co.nz/track?query={trackingNumber}",
+    "trackingUrlForms": [
+      {
+        "pattern": "^(PHC\\d{9})(?:0[1-9]|[1-9]\\d)$",
+        "number": "$1"
+      }
+    ],
     "trackingSearchUrl": "https://posthaste.co.nz/tools/track/",
     "helpUrl": "https://help.posthaste.co.nz/category/receiving-parcels/",
     "linkRules": [
