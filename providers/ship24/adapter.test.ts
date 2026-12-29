@@ -474,7 +474,7 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     expect(feed('dhl-express-tracking', 'DHL Express', [['2026-11-09T09:00:00+09:00', '']])).toEqual(['2026-11-09T00:00:00.000Z']);
   });
 
-  it('reads the row Cainiao dates without an offset on the offset of the scan before it, not on the carrier\'s clock', () => {
+  it('reads the one row Cainiao dates without an offset, its notice to the last mile, on Beijing\'s clock', () => {
     // Synthetic: Ecoscooting's clock is UTC; Cainiao's last-mile forecast follows a sorting centre's departure in China.
     const courier = { crawler_code: 'cainiao-tracking', country_code: 'CN', translation: { name: 'Cainiao' } };
     const read = (rows: [string, string][]) => parseShip24Response({ data: { tracking_number: number, couriers: [courier], origin_country_code: 'CN', destination_country_code: 'PT',
@@ -483,11 +483,12 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     expect(read([['2026-12-05T18:05:00+01:00', 'Departed from customs'], ['2026-12-02T07:46:46', 'Carrier update'],
       ['2026-12-02T07:46:08+08:00', '[Example Town] Departed from sorting center']])).toEqual([
       ['Departed from customs', '2026-12-05T17:05:00.000Z', undefined, undefined],
-      ['Carrier update', '2026-12-01T23:46:46.000Z', 'Etc/GMT-8', 'neighbour'],
+      ['Carrier update', '2026-12-01T23:46:46.000Z', 'Asia/Shanghai', 'carrier'],
       ['Departed from sorting center', '2026-12-01T23:46:08.000Z', undefined, undefined]]);
-    // Before every scan with an offset, it takes the first one's.
-    expect(read([['2026-12-02T07:46:08+08:00', 'Departed from sorting center'], ['2026-12-01T09:00:00', 'Carrier update']])[1]!.slice(1))
-      .toEqual(['2026-12-01T01:00:00.000Z', 'Etc/GMT-8', 'neighbour']);
+    // In the destination country too, whose offset the scans around it state.
+    expect(read([['2026-12-05T18:05:00+01:00', 'Departed from customs'], ['2026-12-06T00:46:46', 'Carrier update'],
+      ['2026-12-05T17:46:08+01:00', 'Import customs clearance complete']]).map(([, time]) => time))
+      .toEqual(['2026-12-05T17:05:00.000Z', '2026-12-05T16:46:46.000Z', '2026-12-05T16:46:08.000Z']);
   });
 
   it('reads DHL\'s group feed on the destination\'s clock from the shipment\'s arrival there, as DHL\'s own adapter places it', () => {
