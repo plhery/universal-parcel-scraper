@@ -27,7 +27,7 @@ that carrier's number.
   The other scans stay `local_time`.
 - `deliveryDate` is the current estimate until the parcel is delivered, and `estDeliveryDate` the first one.
 - A parcel sent back can be answered with the headline `Returned` and no scans. It is reported by that status
-  alone.
+  alone. The headline `Canceled` sets the stage too, also beside scans.
 - The recipient's state and ZIP code, the seller and a required signature are read. The reply also names the
   driver with a phone number and the coordinates of the doorstep, none of which the page shows, so they are
   left out.

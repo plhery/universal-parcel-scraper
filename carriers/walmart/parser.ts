@@ -95,9 +95,9 @@ export function parseWalmart(payload: unknown, raw: string): CarrierResult {
   if (!isRecord(payload) || typeof payload.trackingNumber !== 'string') throw new SchemaError(PROVIDER, 'Walmart returned a reply without a parcel');
   if (payload.trackingNumber !== number) throw new IndeterminateError(PROVIDER, 'Walmart answered for another parcel');
   const headline = text(payload, 'statusMessage', 200);
-  // The headline alone tells a return: the reply of a parcel sent back can hold no scan and no `returned`.
+  // The headline alone tells a return or a cancellation: the reply of a parcel sent back can hold no scan and no `returned`.
   const settled: Stage | undefined = payload.returned === true || headline === 'Returned' ? 'returned'
-    : payload.delivered === true ? 'delivered' : undefined;
+    : payload.delivered === true ? 'delivered' : headline === 'Canceled' ? 'exception' : undefined;
   const parties = partiesOf(payload);
 
   const events = rowsOf(payload).map((row) => eventOf(row, text(payload, 'destState', 40)));

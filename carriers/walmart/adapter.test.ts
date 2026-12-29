@@ -113,6 +113,15 @@ describe('Walmart HTTP adapter', () => {
     }
   });
 
+  it('reads a canceled parcel by its headline, with its scans and without', () => {
+    expect(parseWalmart(changed('returned', (payload) => { payload.statusMessage = 'Canceled'; }), RETURNED))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Canceled', summary_only: true, events: [] });
+    expect(parseWalmart(before(1, (payload) => { payload.statusMessage = 'Canceled'; }), DELIVERED))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    // Any other headline leaves the stage to the scans.
+    expect(parseWalmart(before(1, (payload) => { payload.statusMessage = 'Delayed'; }), DELIVERED)).toMatchObject({ current_stage: 'out_for_delivery' });
+  });
+
   it('refuses a changed reply, another parcel\'s, and one that lists a parcel without a scan', () => {
     const kind = (payload: unknown, number = DELIVERED) => { try { parseWalmart(payload, number); return 'read'; } catch (error) { return (error as { kind: string }).kind; } };
     expect(kind(reply('delivered'), IN_TRANSIT)).toBe('indeterminate');
