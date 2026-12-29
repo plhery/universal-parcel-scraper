@@ -48,7 +48,8 @@ asks for the recipient's phone number before it shows a parcel.
 
 `jne-1` claims JNE Trucking's `JT` and eleven digits, a shape only La Poste's broad
 two-character rule also takes, at low confidence. `jne-2` suggests JNE for `TKP`
-and ten digits, the waybills Tokopedia prints for its sellers, and preflight asks the gateway. Other
+and ten digits, the waybills Tokopedia prints for its sellers, and preflight asks the gateway. `jne-3`
+does the same for `CM` and eleven digits, which the gateway answers with JNE's own scans. Other
 marketplaces print their own letters, which the adapter takes when it is asked. The regular fifteen- or sixteen-digit resi is
 shared with many carriers, so no rule claims it; the adapter still reads one when it is asked.
 The samples and their sources are in [`numbers.json`](numbers.json).
