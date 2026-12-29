@@ -2,6 +2,7 @@
 import { DateTime } from 'luxon';
 import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { colissimoBarcodeParcelNumber } from '../../core/detection/colissimo.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { s10CheckDigit } from '../../core/detection/s10CheckDigit.js';
 import { CarrierError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
@@ -279,8 +280,10 @@ export class LaPosteTrackingError extends CarrierError {
   }
 }
 
+/** The number as the feed knows it. A Colissimo label's whole barcode is asked as the parcel number it holds. */
 export function normalizeLaPosteTrackingNumber(raw: string): string {
-  const value = raw.toLocaleUpperCase('en-US').replace(/[\s.-]/g, '');
+  const typed = raw.toLocaleUpperCase('en-US').replace(/[\s.-]/g, '');
+  const value = colissimoBarcodeParcelNumber(typed) ?? typed;
   const domestic = /^[A-Z0-9]{2}\d{11}$/.test(value);
   const international = /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(value);
   const numericMail = /^\d{14,15}$/.test(value);

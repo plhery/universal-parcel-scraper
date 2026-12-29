@@ -20,7 +20,8 @@ with those prefixes, so its rules leave them to China Post.
 
 The long barcode on a Colissimo label holds the postcode, the parcel number without its key, a service and
 a country, as [Colissimo's label note](https://www.colissimo.entreprise.laposte.fr/sites/default/files/2021-03/note-format-GeoLabel-national_2.1_ELA.pdf)
-sets out. The feed knows only the parcel number, so its characters read as that number with its key.
+sets out. The feed knows only the parcel number, so its characters read as that number with its key, in
+the adapter too: a barcode kept whole is asked as its parcel number.
 
 Printed control suffixes are preserved in requests and checked against the
 returned shipment identity. A Smart Data number typed without its optional

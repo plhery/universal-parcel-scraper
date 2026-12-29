@@ -155,6 +155,9 @@ describe('La Poste tracking input', () => {
     expect(normalizeLaPosteTrackingNumber('87 0012 3456 7890')).toBe('87001234567890');
     expect(normalizeLaPosteTrackingNumber('87 0999 9999 99980')).toBe('870999999999980');
     expect(normalizeLaPosteTrackingNumber('88 0012 3456 7890a')).toBe('88001234567890A');
+    // The barcode of Colissimo's label note, whole: the postcode and the service around the parcel number are left out.
+    expect(normalizeLaPosteTrackingNumber('0010 000 119V 0000 1481 95 226 250 w')).toBe('9V00001481952');
+    expect(() => normalizeLaPosteTrackingNumber('0010000119V0000148195226250A')).toThrow('supported 13-');
 
     const page = new URL(laPosteTrackingUrl(TRACKING_NUMBER));
     expect(page.origin).toBe('https://www.laposte.fr');
