@@ -49,6 +49,9 @@ const CAINIAO_ABROAD = new RegExp(`^(?:${[
   'arrived at local delivery center',
 ].join('|')})$`, 'i');
 
+/** A step's wording once where Track123 joins it to itself: "Received by warehouse,Received by warehouse". */
+const once = (wording: string): string => wording.replace(/^([^,]{4,}),\s?\1$/, '$1');
+
 function cainiaoAbroad(wording: string): boolean {
   return wording.split(',').some((part) => CAINIAO_ABROAD.test(part.trim()));
 }
@@ -213,7 +216,7 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
     const zone = home === undefined ? placed?.zone : home;
     const chosen = zone ? firstOccurrence(DateTime.fromISO(wall, { zone })).toFormat('ZZ') : home === null || placed === null ? null : given;
     const offset = chosen && DateTime.fromISO(wall + chosen, { setZone: true }).toMillis() > readAt + CLOCK_SKEW_MS ? null : chosen;
-    const event = localEvent(offset ? wall + offset : wall, text(raw.eventDetail) || text(raw.desc));
+    const event = localEvent(offset ? wall + offset : wall, once(text(raw.eventDetail) || text(raw.desc)));
     if (!event) continue;
     // China Post words its labels in Chinese only: they show in English where it is known, staged as China Post's map
     // reads the Chinese, which the shared rules can read otherwise (the wait at the origin's customs), with the place left to the location, or taken from the label's 【】 where none is given or the location tells

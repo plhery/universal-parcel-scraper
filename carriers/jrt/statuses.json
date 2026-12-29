@@ -2348,6 +2348,15 @@
       "note": "The day after the landing, before the line collects the goods for the customs clearance."
     },
     {
+      "wording": "The last mile depot is congested. We are urging the courier station to complete scanning and transfer.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The parcel waits at the delivering company's depot, before its scan there.",
+      "template": "delayed"
+    },
+    {
       "code": "ARRIVAL",
       "wording": "Arrived at the receiving point",
       "language": "en",

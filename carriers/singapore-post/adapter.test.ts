@@ -178,6 +178,17 @@ describe('Singapore Post result projection', () => {
     expect(result.events!.slice(0, 2).map((event) => event.stage)).toEqual(['in_transit', 'customs']);
   });
 
+  it("reads a collection point's scan as an item waiting for its recipient, and Indonesia's as its post collecting it from the customs", () => {
+    const at = (country: string) => {
+      const payload = fixture();
+      payload.items[0].events.unshift({ ...payload.items[0].events[0], eventDescription: 'CP',
+        statusDescription: `Receive item at collection point for pick-up (Country: ${country})`, date: '2026-03-14T08:51:00+08:00' });
+      return parse(payload, NUMBER).current_stage;
+    };
+    expect(at('TR')).toBe('ready_for_pickup');
+    expect(at('ID')).toBe('in_transit');
+  });
+
   it("reads SingPost's scans under 17TRACK's codes by their wording, and no other wording", () => {
     const stage = (code: string, wording: string) => statusMap.stage(code, wording);
     expect(stage('InTransit_Arrival', 'arrival at destination post (country: th)')).toBe('in_transit');

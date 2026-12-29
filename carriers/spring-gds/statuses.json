@@ -824,6 +824,16 @@
       "template": "processing_at_facility"
     },
     {
+      "code": "H03",
+      "wording": "Shipment not collected, return to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "A label of PostNL's domestic tracker, after the reminders of a parcel waiting at a PostNL outlet: nobody collected it, and it goes back.",
+      "template": "returning_to_sender"
+    },
+    {
       "code": "3055/undelivered",
       "wording": "The item is unclaimed and will be returned to sender",
       "language": "en",

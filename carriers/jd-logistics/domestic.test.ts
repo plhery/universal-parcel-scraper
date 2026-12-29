@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { adapter, JdLogisticsTracker } from './adapter.js';
-import { jdDomesticBrowser, jdPhoneDigits, jdRoute, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK, JD_DOMESTIC_TRACK_NEW, JD_PHONE_REST_MS, parseJdDomestic } from './domestic.js';
+import { jdDomesticBrowser, jdDomesticLookup, jdPhoneDigits, jdRoute, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK, JD_DOMESTIC_TRACK_NEW, JD_PHONE_REST_MS, parseJdDomestic } from './domestic.js';
 import { UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
@@ -405,6 +405,24 @@ describe('JD domestic recovery boundaries', () => {
       await expect(tracker.fetch({ number: NUMBER })).rejects.toMatchObject({ kind: 'challenge', reason: 'verification_unreadable' });
       expect(scrape).toHaveBeenCalledTimes(opened);
     }
+  });
+
+  it('opens the page once more when it never loaded, with the time left, and no third time', async () => {
+    const hung = { tier: 3, statusCode: 0, capturedResponses: [{ url: 'https://www.jdl.com/orderSearch/', status: 0, error: 'jd-domestic-navigation' }] } as never;
+    const signal = new AbortController().signal;
+    const { trawl, scrape } = client();
+    scrape.mockResolvedValueOnce(hung);
+    expect((await jdDomesticLookup(trawl, NUMBER, signal, 45_000)).events).toHaveLength(2);
+    expect(scrape).toHaveBeenCalledTimes(2);
+    scrape.mockClear().mockResolvedValue(hung);
+    await expect(jdDomesticLookup(trawl, NUMBER, signal, 45_000)).rejects.toMatchObject({ kind: 'transport' });
+    expect(scrape).toHaveBeenCalledTimes(2);
+    // Too little time for another load, and a page that answered with an error of its own, are not tried again.
+    scrape.mockClear();
+    await expect(jdDomesticLookup(trawl, NUMBER, signal, 14_000)).rejects.toMatchObject({ kind: 'transport' });
+    scrape.mockResolvedValue({ tier: 3, statusCode: 502, capturedResponses: [{ url: 'https://www.jdl.com/orderSearch/', status: 502, error: 'jd-domestic-navigation' }] } as never);
+    await expect(jdDomesticLookup(trawl, NUMBER, signal, 45_000)).rejects.toMatchObject({ kind: 'transport' });
+    expect(scrape).toHaveBeenCalledTimes(2);
   });
 
   it('an older browser service or failed page setup stays a transport failure, not a false site challenge', async () => {

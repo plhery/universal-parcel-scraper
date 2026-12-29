@@ -539,8 +539,23 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Delivery depot inbound', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery tour scan', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Shipment rerouted to pick up point/parcel locker for the given day via FlexDel surface', { status: 'in_transit', stage: 'in_transit' }],
+  // Its depot has more parcels than its rounds take: the parcel waits there for a later one, and no courier tried.
+  ['Delivery depot capacity issue', { status: 'in_transit', stage: 'in_transit' }],
   ['EXOshop took from the driver', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Handover to EXOshop', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // DPD Hungary's scans under DPD's own names for them, after YunExpress has handed the parcel over: DPD's pickup from the
+  // line, which is not the parcel's acceptance, its hub and its depot. A round that did not deliver brings the parcel back
+  // ("Driver's return"), and the depot stores it, notes an irregular arrival or puts it back in the flow ("System
+  // return", which is no return to the sender) until the next round, which may leave it at a pickup shop.
+  ['Pick-up', { status: 'in_transit', stage: 'in_transit' }],
+  ['HUB scan', { status: 'in_transit', stage: 'in_transit' }],
+  ['Inbound', { status: 'in_transit', stage: 'in_transit' }],
+  ['Inbound exception', { status: 'in_transit', stage: 'in_transit' }],
+  ['Warehouse', { status: 'in_transit', stage: 'in_transit' }],
+  ['System return', { status: 'in_transit', stage: 'in_transit' }],
+  ['Driver’s return', { status: 'in_transit', stage: 'in_transit' }],
+  ['Not delivered', FAILED_ATTEMPT],
+  ['Delivered by driver to DPD ParcelShop', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // Royal Mail's scans at its distribution centre on the outward leg and at its inward mail centre, by hand.
   ['Outward RDC - Handheld Acceptance', { status: 'in_transit', stage: 'in_transit' }],
   ['Inward MC - Handheld Acceptance', { status: 'in_transit', stage: 'in_transit' }],
@@ -691,6 +706,7 @@ const NOTICES = new Map(([
   ['Scheduled delivery date', 'A note of the delivery day, not a movement: the parcel keeps the stage it had.'],
   ['Expected delivery date updated', "Canada Post's note of a new delivery day, not a movement: the parcel keeps the stage it had."],
   ['Consignee e-mail address changed, Flex Del', "Express One Hungary's note of the recipient's new e-mail address, not a movement: the parcel keeps the stage it had."],
+  ['Consignee phone number changed, Flexdel', "Express One Hungary's note of the recipient's new phone number, not a movement: the parcel keeps the stage it had."],
   ['POD available', "DPD's proof of the scan before it, a delivery or a failed attempt: the parcel keeps the stage it had."],
   ['The recipient has selected a retail outlet as the new delivery address.', "DHL Paket's record of the recipient's choice of an outlet, not a movement: the parcel keeps the stage it had."],
   ['Status updated', "A relayed row that names no step, beside the last mile's label and the sea leg: not a movement, so the parcel keeps the stage it had."],

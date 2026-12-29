@@ -8,6 +8,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { Stage } from '../../core/status/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, fetchPostNL, mergePostNLTrackers, parsePostNLDomesticResponse, parsePostNLTrackingResponse, PostNLTracker } from './adapter.js';
@@ -1035,6 +1036,16 @@ describe('PostNL domestic tracker', () => {
     expect(outlet.events?.map((event) => [event.provider_code, event.stage])).toEqual([['A25', undefined], ['J02', 'ready_for_pickup'], ['B01', 'accepted']]);
     expect(statusMapAnswer({ carrier: 'spring-gds', providerCode: 'A25', description: 'Reminder service notifications (2)' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+  });
+
+  it('reads a parcel nobody collected at its PostNL outlet as on its way back, from the scan that says so', () => {
+    const result = withReturnStates(parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 4, message: 'Synthetic phase' }, observations: [
+      { observationDate: '2026-05-20T09:05:00+02:00', observationCode: 'H03', description: 'Shipment not collected, return to sender' },
+      { observationDate: '2026-05-12T09:32:00+02:00', observationCode: 'J02', description: 'Shipment to be collected at PostNL outlet' },
+      { observationDate: '2026-05-11T22:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+    ] })), barcode));
+    expect(result.events?.map((event) => [event.provider_code, event.stage, event.return_state]))
+      .toEqual([['H03', 'exception', 'under_way'], ['J02', 'ready_for_pickup', undefined], ['B01', 'accepted', undefined]]);
   });
 
   it('leaves out the marks that say nothing to a reader and keeps the stage of the scan before a notice that names no step', () => {

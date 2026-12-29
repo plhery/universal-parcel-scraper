@@ -193,19 +193,35 @@ const EVERY_GUEST = 'every guest';
 const phoneRests = new Map<string, number>();
 const phoneHolds = new HoldKind('jd-logistics-phone-asked', rest);
 
+/** JD's page did not load in the browser's time for it: nothing was asked yet, neither the search nor its puzzle. */
+class PageNotLoadedError extends TransportError {
+  constructor() { super(PROVIDER, 'JD domestic page did not load in the browser service'); }
+}
+/** The time a second load needs to be worth it: a lookup that works takes 11 to 20 seconds in the browser. */
+const SECOND_LOAD_MS = 15_000;
+
 function rest(tag: string, until: number): void {
   phoneRests.delete(tag);
   phoneRests.set(tag, Math.min(until, Date.now() + JD_PHONE_REST_MS));
   if (phoneRests.size > PHONE_RESTS_KEPT) phoneRests.delete(phoneRests.keys().next().value!);
 }
 
-/** The domestic page's answer, without a browser read while the page asks every guest for phone digits or has refused these. */
+/**
+ * The domestic page's answer, without a browser read while the page asks every guest for phone digits or has refused these.
+ * JD's page now and then hangs for the 20 seconds the browser gives it, and loads at the next try: it is opened once more
+ * when the lookup has the time.
+ */
 export async function jdDomesticLookup(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number,
   digits?: string): Promise<CarrierResult> {
   const tag = serviceTag(digits ? `${number} ${digits}` : EVERY_GUEST);
   if ((phoneRests.get(tag) ?? 0) > Date.now()) throw digits ? digitsRefused() : phoneAsked();
+  const started = Date.now();
   try {
-    return await jdDomesticBrowser(trawl, number, signal, remainingMs, digits);
+    return await jdDomesticBrowser(trawl, number, signal, remainingMs, digits).catch((error: unknown) => {
+      const left = remainingMs - (Date.now() - started);
+      if (!(error instanceof PageNotLoadedError) || left < SECOND_LOAD_MS) throw error;
+      return jdDomesticBrowser(trawl, number, signal, left, digits);
+    });
   } catch (error) {
     if (error instanceof InputRequiredError || (!digits && error instanceof IndeterminateError && error.reason === 'phone_required')) {
       const until = Date.now() + JD_PHONE_REST_MS;
@@ -251,6 +267,7 @@ export async function jdDomesticBrowser(trawl: TrawlClient, number: string, sign
     // The page asks for the last four digits of the recipient's or sender's phone, even for a number JD never issued:
     // the guest search says nothing about the parcel without them.
     if (marker?.error === 'jd-domestic-phone_required') throw phoneAsked();
+    if (marker?.error === 'jd-domestic-navigation' && !marker.status) throw new PageNotLoadedError();
     if (!marker || !['jd-domestic-unreadable', 'jd-domestic-stale_puzzle', 'jd-domestic-guest_session_changed', 'jd-domestic-verification_refused'].includes(marker.error ?? '')) {
       throw new TransportError(PROVIDER, 'JD domestic browser service did not prepare tracking');
     }

@@ -1217,6 +1217,16 @@ describe('YunExpress captured response projection', () => {
     }
   });
 
+  it("reads DPD Hungary's scan names: its pickup after the hand-over, its depot after a missed round, and the pickup shop", () => {
+    for (const [description, stage] of [['Pick-up', 'in_transit'], ['HUB scan', 'in_transit'], ['Inbound', 'in_transit'], ['Not delivered', 'failed_attempt'],
+      ['Driver\u2019s return', 'in_transit'], ['Inbound exception', 'in_transit'], ['Warehouse', 'in_transit'], ['System return', 'in_transit'],
+      ['Delivered by driver to DPD ParcelShop', 'ready_for_pickup'], ['Delivery depot capacity issue', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description: 'Consignee phone number changed, Flexdel' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage it had') });
+  });
+
   it('takes the status from the latest code when the newest wording is new, without staging it', () => {
     const payload = fixture();
     const item = payload.ResultList[0];

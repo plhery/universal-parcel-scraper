@@ -123,6 +123,9 @@ describe('Track123 public courier history', () => {
       localDetails: today.map((words) => row('2026-01-07 15:48:00', '2026-01-07 07:48:00', words)) }] } };
     expect(parseTrack123Response(abroad, NUMBER, 'cainiao', Date.parse('2026-01-09T00:00:00Z')).events!
       .map(({ time, local_time }) => time ?? local_time)).toEqual(today.map(() => '2026-01-07T15:48:00'));
+    // A step joined to itself is told once.
+    expect(events.map(({ description }) => description)).toEqual(['Received by local delivery company,【Example City】', 'Import customs clearance complete',
+      'Arrived at linehaul office,Arrived at linehual office', 'Departed from departure country/region,Left from departure country/region', 'Departed from sorting center']);
     // Its leg in China, up to the departing flight, keeps the offset Track123 gives.
     expect(events.slice(3)).toMatchObject([{ time: '2026-01-05T16:28:00.000Z' }, { time: '2026-01-04T18:26:22.000Z' }]);
   });
