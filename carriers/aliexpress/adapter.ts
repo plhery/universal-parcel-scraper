@@ -223,7 +223,9 @@ const AMERICAN_LABEL = /^(?:GMT|UTC)\s*-\d/i;
  * hours later than its own. Into Switzerland, customs' scans keep summer's "GMT+2" in winter beside the
  * delivering carrier's "GMT+1" of the same second, and take that. Into Canada, the flight out of China
  * came labelled "GMT-5", read so half a day after the read that returned it: it leaves the airport it was
- * handed to the airline at, so it takes that scan's "GMT+8", unless the parcel landed in between.
+ * handed to the airline at, so it takes that scan's "GMT+8", unless the parcel landed in between. The
+ * landing's own label holds, so the two are compared as instants: a landing whose local digits read
+ * earlier than the departure's still comes half a day after it.
  */
 function onSharedClock(scan: JsonObject, scans: readonly JsonObject[]): JsonObject {
   const code = cainiaoActionCode(scan.actionCode);
@@ -235,11 +237,16 @@ function onSharedClock(scan: JsonObject, scans: readonly JsonObject[]): JsonObje
     return twin ? { ...scan, timeZone: twin.timeZone } : scan;
   }
   if (code === 'LH_DEPART' && AMERICAN_LABEL.test(label)) {
-    const before = scans.map((other) => ({ other, code: cainiaoActionCode(other.actionCode), at: wallClock(text(other.timeStr).trim()) }))
-      .filter((step) => (step.code === 'LH_HO_AIRLINE' || step.code === 'LH_ARRIVE') && step.at <= clock)
-      .reduce<{ other: JsonObject; code: string; at: number } | null>((last, step) => (last && last.at >= step.at ? last : step), null);
-    return before?.code === 'LH_HO_AIRLINE' && BEIJING_LABEL.test(text(before.other.timeZone).trim())
-      ? { ...scan, timeZone: before.other.timeZone } : scan;
+    const handover = scans.filter((other) => cainiaoActionCode(other.actionCode) === 'LH_HO_AIRLINE' && wallClock(text(other.timeStr).trim()) <= clock)
+      .reduce<JsonObject | null>((last, other) => (last && wallClock(text(last.timeStr).trim()) >= wallClock(text(other.timeStr).trim()) ? last : other), null);
+    if (!handover || !BEIJING_LABEL.test(text(handover.timeZone).trim())) return scan;
+    const departed = { ...scan, timeZone: handover.timeZone };
+    const [handed, left] = [Date.parse(scanTime(handover)), Date.parse(scanTime(departed))];
+    const landed = scans.some((other) => {
+      const at = cainiaoActionCode(other.actionCode) === 'LH_ARRIVE' ? Date.parse(scanTime(other)) : Number.NaN;
+      return at > handed && at <= left;
+    });
+    return landed ? scan : departed;
   }
   if (!code.startsWith('GTMS_') || !BEIJING_LABEL.test(label)) return scan;
   const labels = new Set(scans.filter((other) => Math.abs(wallClock(text(other.timeStr).trim()) - clock) <= ONE_STEP_MS)

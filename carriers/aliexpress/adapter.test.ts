@@ -788,8 +788,11 @@ describe('Cainiao projection', () => {
     expect(out.events?.map((event) => event.time)).toEqual(['2026-06-12T19:40:00+08:00', '2026-06-12T14:25:00+08:00', '2026-06-11T01:20:30+08:00']);
     expect(out.last_update).toBe('2026-06-12T19:40:00+08:00');
     // The arrival keeps its own label, and so does a flight on from where the parcel landed, or one without a handover in China.
-    const landed = scan('LH_ARRIVE', '2026-06-12 18:30:00', 'GMT-5');
+    const landed = scan('LH_ARRIVE', '2026-06-12 02:10:00', 'GMT-5');
     expect(read(scan('LH_ARRIVE', '2026-06-13 02:10:00', 'GMT-5'), departed, handed).events?.map((event) => event.time?.slice(-6))).toEqual(['-05:00', '+08:00', '+08:00']);
+    // Landed the same evening by its local clock, half a day after the departure.
+    expect(read(departed, scan('LH_ARRIVE', '2026-06-12 18:30:00', 'GMT-5'), handed).events?.map((event) => event.time))
+      .toEqual(['2026-06-12T19:40:00+08:00', '2026-06-12T18:30:00-05:00', '2026-06-12T14:25:00+08:00']);
     expect(read(departed, landed, handed).events?.[0]?.time).toBe('2026-06-12T19:40:00-05:00');
     expect(read(departed, { ...handed, timeZone: 'GMT-5' }).events?.[0]?.time).toBe('2026-06-12T19:40:00-05:00');
     expect(read(departed).events?.[0]?.time).toBe('2026-06-12T19:40:00-05:00');
