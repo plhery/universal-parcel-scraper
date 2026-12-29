@@ -762,6 +762,14 @@ describe('HuaHan status map', () => {
       expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
       expect(huahanStage('', description), description).toEqual({ stage, source: 'carrier_map' });
     }
+    // SpeedX's facilities, relayed without a code, are staged as SpeedX's own map stages its codes for them.
+    for (const [code, description] of [['52002', 'Processing at Origin Facility'], ['57112', 'In transit to destination facility'], ['57113', 'Processing at Transit Facility'],
+      ['57101', 'Arrival at Destination Facility'], ['57102', 'Processing at Designated Facility']] as const) {
+      const own = statusMapAnswer({ carrier: 'speedx', providerCode: code, description });
+      expect(own, description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description }), description).toEqual(own);
+      expect(huahanStage('', description), description).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
     // iMile's receipt in a city in China after HuaHan's departure, under IA, is a hand-over on the way, not the acceptance;
     // its departure follows without a code.
     for (const [code, description] of [['IA', 'Your order has been received at 【Sample City】.'], [null, 'Your order has been shipped from 【Sample City】.']] as const) {

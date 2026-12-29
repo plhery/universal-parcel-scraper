@@ -531,6 +531,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Your parcel has cleared customs.', { status: 'in_transit', stage: 'in_transit' }],
   ['International inbound accepted', { status: 'in_transit', stage: 'in_transit' }],
   ['On Board - The parcel is on board the courier vehicle', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // Its hand-over to the rural partner, then that partner's round, as its own map reads their codes RUR and RUO.
+  ['Your parcel has been processed into the rural network for final mile delivery which may take an additional 2 to 3 business days.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Your parcel is now onboard with our rural contractor', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['We have delivered your item and left in your letterbox, please contact your local Regional Franchisee for any enquiries', { status: 'delivered', stage: 'delivered' }],
   ['We have delivered your item and left at your front door, please contact your local Regional Franchisee for any enquiries', { status: 'delivered', stage: 'delivered' }],
   // Australia Post's rows on a parcel handed to it.
