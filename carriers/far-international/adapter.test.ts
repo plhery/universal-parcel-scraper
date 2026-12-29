@@ -144,6 +144,9 @@ describe('FAR International HTTP adapter', () => {
     // 11:15 in Britain, within those hours.
     expect(read(row('2026-03-10 19:15:00', DEPOT, '', 'Your parcel has been delivered to a safe place'), ...british, notice))
       .toMatchObject({ status: 'delivered', delivered_at: '2026-03-10T19:15:00+08:00', destination_country: 'GB' });
+    // The same delivery with the place it was left at.
+    const left = read(row('2026-03-10 19:15:00', DEPOT, '', 'Your parcel has been delivered to a safe place (garden shed)'), ...british, notice);
+    expect(left.events![0]).toMatchObject({ description: 'Your parcel has been delivered to a safe place (garden shed)', stage: 'delivered', stage_source: 'carrier_map' });
     // A depot named again in brackets after the sentence is the scan's place; another name there stays.
     const arrived = (name: string) => read(row('2026-03-10 09:05:15', '【SAMPLETON SERVICE CENTRE (INPOST)】', '', `Your parcel has arrived at your delivery depot (${name})`), notice).events![0];
     expect(arrived('SAMPLETON SERVICE CENTRE (INPOST)')).toMatchObject({ description: 'Your parcel has arrived at your delivery depot',

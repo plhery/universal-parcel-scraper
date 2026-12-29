@@ -3709,6 +3709,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your parcel is with one of our drivers for delivery": ["out_for_delivery","en"],
       "进口清关完成": ["import_customs_cleared","zh"],
     },
+    patterns: {
+      "your parcel has been delivered to a safe place \\(.+\\)": ["delivered_safe_place","en"],
+    },
   },
   "fastway-za": {
     wordings: {

@@ -18,6 +18,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['registered', /^out for collection$/],
   // BUFFALO's row between the order and its shipping: the sender puts the order's details right.
   ['registered', /^client correct the information$/],
+  // A Chinese line's order announced (预报), as Postal Ninja puts it into English; so are the five steps after it below.
+  ['registered', /^order submission forecast$/],
   // Royal Mail's collection booked for an item, spelt as Royal Mail writes it.
   ['registered', /^collection request succ?ess?fully booked for item$/],
   // Joom Logistics' warehouse in China checking an order in, then receiving it, as Joom's own map reads both.
@@ -29,6 +31,7 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // La Poste's drop-off at one of its points, in a provider's English.
   ['accepted', /^your package has been dropped off at a postal point$/],
   ['accepted', /^(?:the item was received for shipping|ingreso a(?:l correo| correo uruguayo)|recevoir les envois du client \(otb\))$/],
+  ['accepted', /^already placed in warehouse$/],
   // The line's pickup at the sender's warehouse, with the place Ship24 adds after four dashes.
   ['accepted', /^pick up at shipper['’]s warehouse(?:-{4}.{1,60})?$/],
   // Its notice of arrival at the destination, then the last mile's receipt of the parcel from the line, as YunExpress's own
@@ -41,6 +44,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // A line's freight: the air waybill it goes under, its notice of arrival, the cargo terminal's intake and the last mile's
   // collection there; and a last mile's hub.
   ['in_transit', /^(?:the item is tied to a mawb and ready for shipment|received noa|inbound|local courier pickup|hub scan)$/],
+  // A Chinese line's parcel leaving its warehouse, past the port, and its flight, in Postal Ninja's English.
+  ['in_transit', /^(?:out of the warehouse|passed through port|has taken off|has landed)$/],
   // POS Indonesia's step with the scan after it: the parcel leaving, reaching or handled at a hub or a branch.
   ['in_transit', /^on shipping \| paket (?:keluar dari|tiba di|diproses di) \S.{0,60}$/],
   // La Poste's way to its platform in a provider's English, New Zealand's release of an import, FAR International's hand-over

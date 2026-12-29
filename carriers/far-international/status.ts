@@ -17,7 +17,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => e
 // InPost's round in Britain with the hours it is due between, which the map holds as ellipses.
 const DUE = /^(your parcel is with one of our drivers for delivery \(due between )\d{1,2}:\d{2} ?- ?\d{1,2}:\d{2}\)$/;
 
-const mappedStage = (wording: string): Stage | undefined => WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(DUE, '$1… - …)'));
+// Its delivery to a safe place, with a few words of the place in brackets.
+const SAFE_PLACE = /^(your parcel has been delivered to a safe place )\(.+\)$/;
+
+const mappedStage = (wording: string): Stage | undefined => WORDINGS.get(wording)
+  ?? WORDINGS.get(wording.replace(DUE, '$1… - …)').replace(SAFE_PLACE, '$1(…)'));
 
 /** A scan's stage: the map, else the shared wording rules, else nothing. */
 export function farStage(wording: string): ClassifiedWording | null {
