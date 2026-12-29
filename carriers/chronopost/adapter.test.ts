@@ -986,8 +986,8 @@ describe('Chronopost direct tracking', () => {
     expect(detectCarrierMatch('MK999999998FR')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('MK999999998FR')[0]).toBe('chronopost');
     for (const other of ['MK99999998FR', 'MK9999999998FR', 'ML999999998FR', 'MK999999998FX']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
-    // FL, HY, MP and NX too: Chronopost's own tracker answered one of each.
-    for (const prefix of ['FL', 'HY', 'MP', 'NX']) {
+    // FL, HY, MC, MP, NX and SA too: Chronopost's own tracker answered one of each.
+    for (const prefix of ['FL', 'HY', 'MC', 'MP', 'NX', 'SA']) {
       expect(detectCarrierMatch(`${prefix}999999998FR`)).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
       expect(recognitionAskedCarriers(`${prefix}999999998FR`)[0]).toBe('chronopost');
     }

@@ -134033,6 +134033,17 @@
     ]
   },
   {
+    "input": "MC999999998FR",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chronopost"
+    ],
+    "asked": [
+      "chronopost"
+    ]
+  },
+  {
     "input": "MCGIXV4676",
     "carrier": "unknown",
     "confidence": "none",
@@ -145101,6 +145112,17 @@
     "confidence": "high",
     "candidates": [
       "shengao"
+    ]
+  },
+  {
+    "input": "SA999999998FR",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chronopost"
+    ],
+    "asked": [
+      "chronopost"
     ]
   },
   {

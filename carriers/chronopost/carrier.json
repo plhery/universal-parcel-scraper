@@ -223,6 +223,16 @@
       "id": "chronopost-hy",
       "pattern": "^HY\\d{9}FR$",
       "confidence": "low"
+    },
+    {
+      "id": "chronopost-mc",
+      "pattern": "^MC\\d{9}FR$",
+      "confidence": "low"
+    },
+    {
+      "id": "chronopost-sa",
+      "pattern": "^SA\\d{9}FR$",
+      "confidence": "low"
     }
   ]
 }

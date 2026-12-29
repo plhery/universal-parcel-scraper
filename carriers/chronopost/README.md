@@ -78,7 +78,7 @@ does behind XM, XR, XU or PC. Behind any other two letters a passing character o
 Chronopost: its tracker answers parcels with letters such as AH, DM and SG, and one number of
 another carrier in 36 passes by chance. Without the character, the tracker answers other letters too,
 for a parcel filed under Chronopost: no rule suggests it, as many forwarders' numbers have that
-shape. FL, GC, GL, HY, MK, MP, NT or NX, nine digits and FR without an S10 check digit suggest
+shape. FL, GC, GL, HY, MC, MK, MP, NT, NX or SA, nine digits and FR without an S10 check digit suggest
 Chronopost: its own tracker answers them, so the failed digit is no typo.
 EE, EL, GC, GL, KU, NT or NX, or two letters of which the first is A, D, F, M, P or X, nine digits and
 FR with the check digit select Chronopost (`chronopost-el`, `chronopost-fr`), not La Poste as other

@@ -2136,6 +2136,14 @@
       {
         "pattern": "^HY\\d{9}FR$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^MC\\d{9}FR$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^SA\\d{9}FR$",
+        "confidence": "low"
       }
     ]
   },
