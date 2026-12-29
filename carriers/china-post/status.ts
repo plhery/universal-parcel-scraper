@@ -596,6 +596,9 @@ export function chinaPostCountry(name: string): string | undefined {
   return COUNTRY_BY_NAME.get(name.trim());
 }
 
+/** A country's English name by its code. */
+export const chinaPostCountryName = (country: string): string => ENGLISH_REGIONS.of(country) ?? country;
+
 /** A place, with a country China Post names in Chinese (日本) in English. */
 export function chinaPostPlace(place: string): string {
   const country = chinaPostCountry(place);

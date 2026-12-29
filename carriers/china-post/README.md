@@ -2,9 +2,9 @@
 
 Tracks China Post's postal items (S10 numbers, those issued in China ending in `CN`)
 through the guest trace API of China Post's EMS app. The adapter takes S10 numbers issued abroad too: the app
-holds those China Post carries, such as a commercial import it delivers within China or a consignment
-handed to another post's network, and has "no information" on the rest, after which no browser is
-asked. Detection offers China Post for one such shape, `BZ…US` (`china-post-bz-us`), beside USPS, and
+holds those China Post carries, such as an item another post sends to China, a commercial import it delivers
+within China or a consignment handed to another post's network, and has "no information" on the rest, after
+which no browser is asked. The hand-off from the sending post asks it about mail to China. Detection offers China Post for one such shape, `BZ…US` (`china-post-bz-us`), beside USPS, and
 recognition asks. EMS items issued in China
 (`E…CN`) are detected as China Post and read here too; the
 [EMS adapter](../ems/README.md) reads the EMS Cooperative's tracker when EMS is
@@ -180,6 +180,9 @@ the destination it names, except Argentina's, which are on UTC
 ([Correo Argentino](../correo-argentino/README.md)), and Réunion's, which are on Paris's clock as in
 [La Poste's own tracker](../la-poste/README.md), under an office named Réunion, France or nothing. A scan under one of these codes can come without an office first: it is read and placed at the
 destination too, except a transit office's and the handover (488, 489, 538), which another country can write.
+An item another post issued opens with that post's acceptance, collection (464) and departure from its office of exchange
+(494), on its own wall clock to the minute: they are placed in its country and dated there, by the office's country code or
+office of exchange code. An import China Post took in itself keeps China's.
 The web preview dates the destination post's scans on China's clock too: on that post's own, a
 delivery or a round would fall after the preview showed it. A line can give a scan's day alone, at
 midnight sharp: the row keeps the day without an hour. Because one history mixes these clocks, the catalog

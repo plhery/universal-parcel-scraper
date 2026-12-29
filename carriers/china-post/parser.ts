@@ -9,7 +9,7 @@ import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { argentinaInwardZone } from '../correo-argentino/clock.js';
 import { chinaPostHandover, chinaPostReceiverTown, sentAbroad } from './details.js';
-import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStandingLabel, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
+import { chinaPostAirline, chinaPostCountry, chinaPostCountryName, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStandingLabel, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
 export const PROVIDER = 'China Post';
 const SUCCESS = '000000';
@@ -174,14 +174,26 @@ function scanLocation(value: unknown): string | undefined {
 function atDestination(scan: Record<string, unknown>, destination: string | undefined): boolean {
   const office = clean(scan.orgName, 100);
   if (!destination || chinaPostAirline(office)) return false;
-  const code = cleanScalar(scan.orgCode, 8).toUpperCase();
-  if (!office && !code) {
+  if (!office && !cleanScalar(scan.orgCode, 8)) {
     const operation = cleanScalar(scan.operationCode, 16);
     return DESTINATION_CLOCK.has(operation) && !ALSO_IN_TRANSIT.has(operation);
   }
-  const country = chinaPostCountry(office);
-  return code === destination || (/^[A-Z]{5}[A-Z0-9]$/.test(code) && code.startsWith(destination)) || country === destination
-    || (destination === 'RE' && country === 'FR');
+  return officeOf(scan, destination) || (destination === 'RE' && chinaPostCountry(office) === 'FR');
+}
+
+/** Whether a record's office is a country's: by the country's code, an office of exchange code that starts with it, or its name. */
+function officeOf(record: Record<string, unknown>, country: string): boolean {
+  const code = cleanScalar(record.orgCode, 8).toUpperCase();
+  return code === country || (/^[A-Z]{5}[A-Z0-9]$/.test(code) && code.startsWith(country))
+    || chinaPostCountry(clean(record.orgName, 100)) === country;
+}
+
+/**
+ * The country of the post that issued an item from abroad, by the code its number ends with. The app copies that post's
+ * acceptance, collection (464) and departure from its office of exchange (494) on that post's own wall clock, to the minute.
+ */
+function issuedIn(number: string): string | undefined {
+  return /^[A-Z]{2}\d{9}(?!CN$)([A-Z]{2})$/.exec(number)?.[1];
 }
 
 /**
@@ -235,12 +247,16 @@ function scanCount(value: unknown): number | undefined {
  * The acceptance the collector record dates, for a history whose older scans
  * guests do not receive. Only its time and office are read.
  */
-function acceptanceScan(collector: unknown, oldest: CarrierEvent): CarrierEvent | undefined {
+function acceptanceScan(collector: unknown, oldest: CarrierEvent, issuer: string | undefined): CarrierEvent | undefined {
   if (!isRecord(collector)) return undefined;
   const time = wallClock(collector.opTime);
   // Acceptance precedes every later scan; an equal or later clock is not one.
   if (!time || !oldest.local_time || time >= oldest.local_time) return undefined;
   const location = scanLocation(collector.orgName);
+  // The post abroad that issued the number took the item in: its wall clock stays alone, for its country to date.
+  if (issuer && officeOf(collector, issuer)) {
+    return { local_time: time, description: chinaPostEnglish(ACCEPTED)!, location: chinaPostCountryName(issuer), stage: 'accepted', stage_source: 'carrier_map' };
+  }
   return { ...chinaClock(time), description: chinaPostEnglish(ACCEPTED)!, ...(location ? { location } : {}), stage: 'accepted', stage_source: 'carrier_map' };
 }
 
@@ -272,6 +288,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
 
   const country = clean(mail.receiverCountryName, 80);
   const destination = country ? chinaPostCountry(country) : undefined;
+  const issuer = issuedIn(number);
   const kept: Scan[] = [];
   const seen = new Set<string>();
   let town: string | undefined;
@@ -293,18 +310,20 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     // The request for its taxes (562) and the item kept at the delivery office (490) name no office, and a row stored
     // before their clock was the destination's shows none.
     const unplaced = (code === '562' || code === '490') && !clean(scan.orgName, 100) && !cleanScalar(scan.orgCode, 8);
-    const location = placeOfScan(scan, local && !unplaced ? country : undefined);
+    const sender = !local && Boolean(issuer) && officeOf(scan, issuer!);
+    const location = placeOfScan(scan, local && !unplaced ? country : sender ? chinaPostCountryName(issuer!) : undefined);
     const coded = chinaPostStatus(code, state);
     // A delivery logged after the item went back to its sender, as at an office in China for an item bound abroad,
     // is that return delivered, not the item reaching its addressee.
     const status = coded?.stage === 'delivered' && returnedAt >= 0 && scans.length - 1 - newerScans > returnedAt
       ? chinaPostStatus(RETURNED_TO_SENDER, '') : coded;
-    // The destination post's own scan keeps its wall clock alone, for its place to date, unless that post keeps another clock.
+    // The destination post's own scan keeps its wall clock alone, for its place to date, unless that post keeps another
+    // clock, and so does the scan of the post abroad that issued the number.
     const time = scanTime(scan.time);
     const landing = landings.get(scans.length - 1 - newerScans);
     const inward = inwardZone(destination, time);
     const clock = local && DESTINATION_CLOCK.has(code) ? { local_time: time, ...(inward ? { ...zoned(time, inward), time_zone_basis: 'carrier' as const } : {}) }
-      : landing ? { local_time: time, ...zoned(time, landing), time_zone_basis: 'destination' as const } : chinaClock(time);
+      : sender ? { local_time: time } : landing ? { local_time: time, ...zoned(time, landing), time_zone_basis: 'destination' as const } : chinaClock(time);
     // The label shows in English where one is known; the code and state label stage it.
     town ??= chinaPostReceiverTown(clean(scan.arrivalCity, 100), destination);
     const event: CarrierEvent = { ...clock, description: chinaPostEnglish(description) ?? description, ...(CONTACT.test(text) ? { original_description: text } : {}), ...(location ? { location } : {}),
@@ -324,7 +343,7 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
   // history. Without a usable count, a full guest window may hide older scans.
   const count = scanCount(mail.mailInfoCount);
   const hidden = count === undefined ? scans.length >= GUEST_SCANS : count > scans.length;
-  const acceptance = count !== undefined && count > scans.length ? acceptanceScan(mail.collector, events.at(-1)!) : undefined;
+  const acceptance = count !== undefined && count > scans.length ? acceptanceScan(mail.collector, events.at(-1)!, issuer) : undefined;
   const newest = events.slice(0, acceptance ? MAX_EVENTS - 1 : MAX_EVENTS);
   const truncated = hidden || newest.length < events.length;
   const service = clean(mail.productName, 80);

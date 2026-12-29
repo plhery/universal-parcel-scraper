@@ -74,6 +74,18 @@ describe('general delivery handoff candidates', () => {
       expect(carrierErrorKind(error), `${carrier} ${number}`).not.toBe('invalid_input');
     }
   });
+  it('asks China Post about the items other posts send to China, by the destination or the country they are looked up from', () => {
+    for (const [carrier, number] of [['japan-post', 'EN123456785JP'], ['royal-mail', 'LT123456785GB'], ['korea-post', 'EB123456785KR'],
+      ['australia-post', 'RR123456785AU'], ['usps', 'UA123456785US'], ['dhl', 'CA123456785DE']] as const) {
+      const chinaPost = { carrier: 'china-post', number, basis: 'destination' };
+      expect(deliveryHandoff(carrier, number, { destination_country: 'CN' }), number).toEqual(chinaPost);
+      expect(deliveryHandoff(carrier, number, {}, 'CN'), number).toEqual(chinaPost);
+    }
+    // China Post's own item, at home or without a destination, is not asked of China Post again.
+    expect(deliveryHandoff('china-post', 'RR123456785CN', { destination_country: 'CN' })).toBeNull();
+    expect(deliveryHandoff('china-post', 'RR123456785CN', {}, 'CN')).toBeNull();
+    expect(deliveryHandoff('china-post', 'RR123456785CN', {}, 'US')?.carrier).toBe('usps');
+  });
   it('hands no post a waybill that only takes the S10 layout', () => {
     // Morning Global's BR…MG waybill passing the check digit, and Madagascar's own item.
     expect(deliveryHandoff('morning-global', 'BR123456785MG', { destination_country: 'CA' })).toBeNull();

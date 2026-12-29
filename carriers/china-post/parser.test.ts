@@ -513,6 +513,37 @@ describe('China Post trace projection', () => {
     expect(result.last_update).toBe('2026-09-03T13:10:00+09:00');
   });
 
+  it("keeps the sending post's scans of an item from abroad on that post's clock, and China Post's own on China's", () => {
+    const from = (abroad: string, collector: Record<string, string>, scans: Record<string, string>[], count: number) => {
+      const payload = edit('delivered', (mail) => {
+        const base = scan(mail, 0);
+        mail.mailNo = abroad;
+        mail.receiverCountryName = '';
+        mail.mailInfoCount = count;
+        mail.collector = { ...mail.collector as Record<string, unknown>, ...collector };
+        mail.mailInfos = scans.map((row) => ({ ...base, ...row }));
+      });
+      return dateLocalClocks('china-post', parseChinaPostTraces(payload, abroad)).events
+        ?.map((event) => [event.provider_code ?? '', event.time ?? `local ${event.local_time}`, event.location, event.stage]);
+    };
+    const landed = { operationCode: '954', operation: '到达【示例航空中心】', stateDesc: '运送中', orgCode: '20130900', orgName: '示例航空中心', time: '2026-09-04 21:10:00' };
+    // The acceptance the app keeps from the sending post's record.
+    expect(from('EM999999995JP', { orgCode: 'JP', orgName: '日本', opTime: '2026-09-01 15:20:00' }, [landed], 5)).toEqual([
+      ['954', '2026-09-04T21:10:00+08:00', '示例航空中心', 'in_transit'], ['', '2026-09-01T15:20:00+09:00', 'Japan', 'accepted']]);
+    // Its collection and its office of exchange, named by the code alone.
+    const sent = [{ operationCode: '464', operation: '【示例】已收件', stateDesc: '已揽收', orgCode: 'GB', orgName: '英国', time: '2026-09-01 16:05:00' },
+      { operationCode: '494', operation: '离开境外出口互换局', stateDesc: '运送中', orgCode: 'GBLALA', orgName: '', time: '2026-09-02 09:12:00' }];
+    expect(from('RX999999995GB', { orgCode: 'GB', orgName: '英国', opTime: '2026-09-01 16:05:00' }, [...sent, landed], 3)).toEqual([
+      ['954', '2026-09-04T21:10:00+08:00', '示例航空中心', 'in_transit'], ['494', '2026-09-02T09:12:00+01:00', 'United Kingdom', 'in_transit'],
+      ['464', '2026-09-01T16:05:00+01:00', 'United Kingdom', 'accepted']]);
+    // A country with several clocks: the shared step picks one, as for any place that names the country alone.
+    expect(from('RX999999995AU', { orgCode: 'AU', orgName: '澳大利亚', opTime: '2026-09-01 11:30:00' }, [landed], 4)).toEqual([
+      ['954', '2026-09-04T21:10:00+08:00', '示例航空中心', 'in_transit'], ['', '2026-09-01T11:30:00+10:00', 'Australia', 'accepted']]);
+    // An import China Post itself took in keeps China's.
+    expect(from('BZ999999995US', { orgCode: '51000000', orgName: '示例营业部', opTime: '2026-09-03 10:00:00' }, [landed], 4)).toEqual([
+      ['954', '2026-09-04T21:10:00+08:00', '示例航空中心', 'in_transit'], ['', '2026-09-03T10:00:00+08:00', '示例营业部', 'accepted']]);
+  });
+
   it("dates a landing in Australia or New Zealand on that country's clock, and a stop on the way on China's", () => {
     const landing = (country: string, flights: [string, string][]) => parseChinaPostTraces(edit('delivered', (mail) => {
       mail.receiverCountryName = country;

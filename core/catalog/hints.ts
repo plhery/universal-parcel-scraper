@@ -127,14 +127,16 @@ const knownNames = () =>
 // it follows EMS and ECO POST items sent from abroad, and dates scans to the
 // day. Poșta Moldovei follows mail from abroad under the sending post's number,
 // relays that post's scans beside its own, and keeps each office's wall clock;
-// its lookup opens a browser. La Poste is also the post of France's overseas
+// its lookup opens a browser. China Post's app holds the items other posts send to China
+// under their own numbers, from its first scan on, and has no information on the rest; it
+// answers with its newest scans, on Beijing time. La Poste is also the post of France's overseas
 // departments and collectivities and of Monaco, and USPS that of the United States'
 // territories: a parcel to one of them carries its own country code. The host
 // also checks adapter availability and required inputs before making a request.
 const NATIONAL_POSTS: ReadonlyMap<string, CarrierId> = new Map([
   ['AM', 'haypost'], ['AR', 'correo-argentino'], ['AT', 'austrian-post'], ['AU', 'australia-post'], ['BD', 'bangladesh-post'],
   ['BE', 'bpost'], ['BG', 'bulgarian-posts'], ['BR', 'correios-br'], ['BY', 'belpost'], ['CA', 'canada-post'],
-  ['CH', 'swiss-post'], ['CO', '4-72'], ['CU', 'correos-cuba'], ['CY', 'cyprus-post'], ['CZ', 'ceska-posta'], ['DE', 'dhl'], ['DK', 'postnord'], ['DZ', 'algerie-poste'],
+  ['CH', 'swiss-post'], ['CN', 'china-post'], ['CO', '4-72'], ['CU', 'correos-cuba'], ['CY', 'cyprus-post'], ['CZ', 'ceska-posta'], ['DE', 'dhl'], ['DK', 'postnord'], ['DZ', 'algerie-poste'],
   ['EE', 'omniva'], ['EG', 'egypt-post'], ['ES', 'correos-spain'], ['FI', 'posti'], ['FO', 'posta-faroe'], ['FR', 'la-poste'],
   ['GB', 'royal-mail'], ['GR', 'elta'], ['HR', 'hrvatska-posta'], ['HU', 'magyar-posta'], ['ID', 'pos-indonesia'], ['IE', 'an-post'], ['IL', 'israel-post'], ['IS', 'posturinn'],
   ['IT', 'poste-italiane'], ['JO', 'jordan-post'], ['JP', 'japan-post'], ['KE', 'posta-kenya'], ['KG', 'kyrgyz-post'], ['LT', 'lietuvos-pastas'],
