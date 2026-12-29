@@ -116,6 +116,8 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^arrived at [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
   // The airline receiving the parcel at the airport it names: "Received by Carrier SHENZHEN AIRPORT".
   [/^received by carrier [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
+  // A last mile's delivery in person, with who took the parcel in brackets and the last mile's note after it.
+  [/^package delivered, ?in person\b/, 'delivered'],
   // A last mile's delivery to the letterbox, followed by its delivery note and its contact details.
   [/^delivered by mailbox(?:, |$)/, 'delivered'],
   // GOFO's delivery with where it left the parcel, followed by its support line and phone number, which a reader is not
@@ -203,12 +205,13 @@ function pipedDetail(wording: string): Stage | undefined {
   return detail === undefined ? undefined : WORDINGS.get(unstopped(detail));
 }
 
-function withoutCarrierNote(wording: string): Stage | undefined {
-  return WORDINGS.get(unstopped(wording.replace(CARRIER_NOTE, '')));
-}
+// The last mile's own note appended to a scan: "Arrived at pick-up point. …, Carrier note: …". The line into Europe sets a
+// milestone's description apart the same way, or by a space alone, as the map has it.
+const CARRIER_NOTE = /, carrier note: (.*)$/;
 
-// The last mile's own note appended to a scan: "Arrived at pick-up point. …, Carrier note: …".
-const CARRIER_NOTE = /, carrier note: .*$/;
+function withoutCarrierNote(wording: string): Stage | undefined {
+  return WORDINGS.get(unstopped(wording.replace(CARRIER_NOTE, ''))) ?? WORDINGS.get(unstopped(wording.replace(CARRIER_NOTE, ' $1')));
+}
 
 // The French last mile's sentence, which Shouwu gives after the country's code and before its own Chinese
 // label: "FR, Votre envoi a été distribué dans la boîte à lettres.,签收…", or with its delivery label 签收 before

@@ -517,7 +517,8 @@ describe('Postal Ninja result parsing', () => {
       { ds: 'Cainiao', dt: '2026-08-05T16:46:11', dsc: 'Package is ready for shipping from the warehouse' },
       { ds: 'Cainiao', dt: '2026-08-05T22:14:52', dsc: 'Received by logistics company' },
       { ds: 'Cainiao', dt: '2026-08-05T23:37:10', dsc: 'Processing at the sorting center' },
-    ]), item, 'America/Sao_Paulo', 'correios-br'))).toEqual(['2026-08-05T15:37:10.000Z', '2026-08-05T14:14:52.000Z', '2026-08-05T08:46:11.000Z']);
+      { ds: 'Cainiao', dt: '2026-08-05T20:12:30', dsc: 'Processing at the warehouse' },
+    ]), item, 'America/Sao_Paulo', 'correios-br'))).toEqual(['2026-08-05T15:37:10.000Z', '2026-08-05T14:14:52.000Z', '2026-08-05T12:12:30.000Z', '2026-08-05T08:46:11.000Z']);
   });
 
   it('reads the newer translations of Cainiao\'s steps in China on China\'s clock, and its bare notice on that of the scan before it', () => {

@@ -453,6 +453,13 @@ const DAI_POST = 100790;
 const QUICK_RABBIT = 101309;
 
 /**
+ * 17TRACK's carrier 100218, Venipak, shows the wall clocks of Venipak's page, those of the Baltic countries it delivers in,
+ * and labels them +01:00 in winter: read as labeled, its scans came an hour late. Its rows are read on Vilnius's clock,
+ * which Riga and Tallinn keep too.
+ */
+const VENIPAK = 100218;
+
+/**
  * 17TRACK's carrier 101108, DPD Group, shows DPD Germany's wall clocks (`time_raw` has no zone) and labels them +00:00:
  * DPD's data centre booked a parcel's order and its goods issue an hour after DPD Germany's own rows of them. A row is
  * read on the clock of the country its place ends with, and one that names none, as the data centre's, on Germany's.
@@ -1395,6 +1402,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const jsContradicted = jsExpressContradictedRows(jsRows);
     const daiPost = reported.key === DAI_POST;
     const quickRabbit = reported.key === QUICK_RABBIT;
+    const venipak = reported.key === VENIPAK;
     const dpdGroup = reported.key === DPD_GROUP;
     const usps = reported.key === USPS;
     const uspsBound = usps ? recipientCountry(shipment) : null;
@@ -1527,13 +1535,13 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const named = ctt ? cttSiteZone(text(raw.location), countries) : null;
       const intake = ctt && !text(raw.location) ? agencyIntake(wallMillis(raw), agencyScans) : null;
       const site = named ?? intake;
-      // A facility's clock, CTT's, A1's UTC, NZ Post's, Poland Post's, FIC's partner's, Correos de El Salvador's, Correos de Chile's, Anjun Express's, Neighbour Express's, Purolator's, Shiprocket's, DAI Post's, Quick Rabbit's, Juxi Express's partner's abroad or an origin post's, on which 17TRACK puts one offset for the whole parcel.
+      // A facility's clock, CTT's, A1's UTC, NZ Post's, Poland Post's, FIC's partner's, Correos de El Salvador's, Correos de Chile's, Anjun Express's, Neighbour Express's, Purolator's, Shiprocket's, DAI Post's, Quick Rabbit's, Venipak's, Juxi Express's partner's abroad or an origin post's, on which 17TRACK puts one offset for the whole parcel.
       // Correios Brazil's copy of the sending post's scan, which 17TRACK labels with Brasília's offset, and Correos de México's at the tracker's digits.
       // PostNL's UTC records and copies of the destination post's scans, Aramex's rows and the delivering carrier's rows SDH relays,
       // which 17TRACK labels with its carrier's offset,
       // and DHL Paket's rows abroad, under Germany's.
       const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || landed !== undefined || postOffice !== undefined || own || chile
-        || anjunExpress || neighbourExpress || purolator || shiprocket || daiPost || quickRabbit || dpdGroup || sent !== undefined || sending !== undefined || alibabaAbroad !== undefined || mexican !== undefined
+        || anjunExpress || neighbourExpress || purolator || shiprocket || daiPost || quickRabbit || venipak || dpdGroup || sent !== undefined || sending !== undefined || alibabaAbroad !== undefined || mexican !== undefined
         || copied !== undefined || japanCountry !== undefined || korean !== undefined || postnlUtc || postnlArrived || aramexZone || sdhTown || dhlAbroad !== undefined || jiayou !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted || miami[index] ? null : seasonZone(raw, labelled, now);
@@ -1554,7 +1562,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? (chinaPostBound === 'AR' ? at(argentinaInwardZone(wall), 'carrier') : null) ?? at(inbound, 'destination') : landed ? at(landed, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
         : aramexZone ? at(aramexZone, 'place') : sdhTown ? at(sdhTown, 'place') : dhlAbroad !== undefined ? at(dhlAbroad, 'place') : jiayou !== undefined ? jiayou
         : polish ? at(polish, left && !beforePoland ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
-        : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier') : dpdGroup ? dpdGroupClock(raw.location)
+        : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier') : venipak ? at('Europe/Vilnius', 'carrier') : dpdGroup ? dpdGroupClock(raw.location)
         : chile ? at(facilityZone(text(raw.location)), 'place') ?? at('America/Santiago', 'carrier')
         : anjunExpress ? at(anjunExpressZone(text(raw.location)), 'place')
         : neighbourExpress ? at(neighbourExpressZone(text(raw.location)), 'place')

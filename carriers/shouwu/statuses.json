@@ -208,6 +208,15 @@
       "template": "delivered"
     },
     {
+      "wording": "Package delivered,in person (…), Carrier note: Package delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The last mile's delivery in person, with who took the parcel in brackets.",
+      "template": "delivered_to_recipient"
+    },
+    {
       "wording": "Package delivered",
       "stage": "delivered",
       "language": "en",
@@ -492,6 +501,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
       "note": "The last mile's departure from that centre, on to its transit facility."
+    },
+    {
+      "wording": "Parcel departed from the transit facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "The partner's departure from its transit facility in China, after the export declaration.",
+      "template": "departed_facility"
     },
     {
       "wording": "Parcel received by transit facility.",
@@ -1511,6 +1529,15 @@
       "note": "A line's milestone title, which Shouwu repeats as its description on the line into Europe and the adapter reads once: a movement between facilities."
     },
     {
+      "wording": "Arrived in transit country/region, Carrier note: Arrive at transit country or district.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "A line's milestone title with its description after \"Carrier note:\", as Shouwu relays them on the line into Europe: arrival in a transit country.",
+      "template": "arrived_transit_country"
+    },
+    {
       "wording": "Leaving transit country/region Parcel outbound from transit facility",
       "stage": "in_transit",
       "language": "en",
@@ -1520,12 +1547,30 @@
       "template": "leaving_transit_country"
     },
     {
+      "wording": "Leaving transit country/region, Carrier note: Parcel outbound from transit facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "A line's milestone title with its description after \"Carrier note:\", as Shouwu relays them on the line into Europe: the parcel leaves a transit facility.",
+      "template": "departed_facility"
+    },
+    {
       "wording": "Departed from transit country/region Depart from transit country or district",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
       "note": "A line's milestone title followed by its description, as Shouwu relays them on the line into Europe: departure from a transit country.",
+      "template": "departed_transit_country"
+    },
+    {
+      "wording": "Departed from transit country/region, Carrier note: Depart from transit country or district",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "A line's milestone title with its description after \"Carrier note:\", as Shouwu relays them on the line into Europe: departure from a transit country.",
       "template": "departed_transit_country"
     },
     {
@@ -1543,6 +1588,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
       "note": "A line's milestone title followed by its description, as Shouwu relays them on the line into Europe: the delivering carrier's facility, before its receipt.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Awaiting for transit to final delivery office, Carrier note: Package arrived at facility of the local delivery company",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "A line's milestone title with its description after \"Carrier note:\", as Shouwu relays them on the line into Europe: the delivering carrier's facility, before its receipt.",
       "template": "arrived_facility"
     },
     {

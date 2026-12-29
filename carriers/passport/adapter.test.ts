@@ -134,10 +134,10 @@ describe('Passport tracking page', () => {
       scan('Received at origin processing center', 'Mar 02', '11:53', 'SAMPLEBURG, CA, US'),
     ), DELIVERED, READ_AT);
     expect(result.events?.map((event) => [event.time ?? event.local_time, event.stage])).toEqual([
-      ['2026-03-05T10:45:00', 'in_transit'], ['2026-03-03T20:06:00Z', 'in_transit'], ['2026-03-02T19:01:00Z', 'accepted'],
+      ['2026-03-05T10:45:00+01:00', 'in_transit'], ['2026-03-03T20:06:00Z', 'in_transit'], ['2026-03-02T19:01:00Z', 'accepted'],
       ['2026-03-02T11:53:00Z', 'accepted'],
     ]);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: null, last_update_local: '2026-03-05T10:45:00' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-03-05T10:45:00+01:00', last_update_local: '2026-03-05T10:45:00' });
     // A bare country is no scan place, a place with a digit is one; an unknown wording stays unstaged.
     const quiet = parsePassport(history(scan('Teleported', 'Mar 05', '10:45', 'GB'), scan('Shipped from origin processing center', 'Mar 03', '20:06', 'DOCK 4, US')),
       DELIVERED, READ_AT);
@@ -172,6 +172,32 @@ describe('Passport tracking page', () => {
     expect(parsePassport(shipment(history(...rows), (data) => { data.tracking_code = number; data.country_to = 'MX'; }), number,
       Date.parse('2026-03-06T13:30:00Z')).events?.[0]).not.toHaveProperty('time');
     expect(read('SV', READ_AT).events?.[0]).not.toMatchObject({ time_zone_basis: 'destination' });
+  });
+
+  it('reads PostNL’s steps in the Netherlands on Amsterdam’s clock and its processing record on UTC, not on the clock of the centre before them', () => {
+    const number = 'PG1000000006FR';
+    const rows = [
+      scan('The item is out for delivery', 'Mar 09', '09:12'),
+      scan('The item has arrived in the country of destination', 'Mar 08', '07:40'),
+      scan('The item is on transport to the country of destination', 'Mar 07', '05:10'),
+      scan('The item is processed at the postnl sorting center', 'Mar 06', '20:24'),
+      scan('The item is being processed', 'Mar 06', '09:50'),
+      scan('Consignment received at the postnl acceptance centre', 'Mar 06', '10:44'),
+      scan('The shipment is handed over in bulk final acceptance of the item to be confirmed', 'Mar 05', '15:45'),
+      scan('Shipped from origin processing center', 'Mar 03', '20:06', 'EXAMPLEVILLE, NJ, US'),
+    ];
+    const read = (readAt: number) => dateLocalClocks('passport', parsePassport(
+      shipment(history(...rows), (data) => { data.tracking_code = number; data.country_to = 'FR'; }), number, readAt), readAt).events!;
+    expect(read(READ_AT).map((event) => [event.time, event.time_zone_basis, event.stage, event.stage_source])).toEqual([
+      ['2026-03-09T09:12:00+01:00', 'destination', 'out_for_delivery', 'carrier_map'],
+      ['2026-03-08T07:40:00+01:00', 'destination', 'in_transit', 'carrier_map'],
+      ['2026-03-07T05:10:00+01:00', 'carrier', 'in_transit', 'carrier_map'],
+      ['2026-03-06T20:24:00+01:00', 'carrier', 'in_transit', 'carrier_map'],
+      ['2026-03-06T09:50:00Z', undefined, 'in_transit', 'carrier_map'],
+      ['2026-03-06T10:44:00+01:00', 'carrier', 'in_transit', 'carrier_map'],
+      ['2026-03-05T15:45:00+01:00', 'carrier', 'in_transit', 'carrier_map'],
+      ['2026-03-03T20:06:00Z', undefined, 'in_transit', 'carrier_map'],
+    ]);
   });
 
   it('counts a page only when its shipment is the number asked for', () => {

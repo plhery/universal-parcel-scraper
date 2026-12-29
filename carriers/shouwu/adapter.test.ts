@@ -131,6 +131,25 @@ it('reads a pickup point arrival whatever carrier note follows it', () => {
   }
 });
 
+it("reads a milestone's description after a carrier note as it does behind the milestone, and a delivery in person", () => {
+  for (const [wording, stage, template] of [
+    ['Arrived in transit country/region, Carrier note: Arrive at transit country or district.', 'in_transit', 'arrived_transit_country'],
+    ['Leaving transit country/region, Carrier note: Parcel outbound from transit facility', 'in_transit', 'departed_facility'],
+    ['Departed from transit country/region, Carrier note: Depart from transit country or district', 'in_transit', 'departed_transit_country'],
+    ['Awaiting for transit to final delivery office, Carrier note: Package arrived at facility of the local delivery company', 'in_transit', 'arrived_facility'],
+    ['Parcel departed from the transit facility', 'in_transit', 'departed_facility'],
+    ['Package delivered,In person (Jane Example), Carrier note: Package delivered', 'delivered', 'delivered_to_recipient'],
+  ] as const) {
+    const event = parseShouwu(changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording))), DELIVERED).events![0]!;
+    expect(event, wording).toMatchObject({ description: wording, stage, stage_source: 'carrier_map' });
+    expect(scanTemplate('shouwu', { providerCode: null, description: wording, stage })?.id, wording).toBe(template);
+  }
+  // A title the map knows only with its description reads the same behind the note.
+  expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null,
+    description: 'Arrived in transit country/region, Carrier note: Arrive attransit country or district.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  expect(shouwuStage('Example milestone, Carrier note: Example words')?.source).not.toBe('carrier_map');
+});
+
 it('keeps one copy of a scan the reply lists with its place and without', () => {
   const rows = (...traces: Row[]) => parseShouwu(changed((list) => list.splice(0, list.length, ...traces)), DELIVERED).events
     ?.map(({ description, location }) => [description, location]);

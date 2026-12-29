@@ -10,7 +10,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { PASSPORT_UTC_PARTNERS, passportOwnWording, passportStage } from './status.js';
+import { PASSPORT_UTC_PARTNERS, passportStage, passportWordingZone } from './status.js';
 
 export const PROVIDER = 'Passport';
 export const PASSPORT_ORIGIN = 'https://track.passportglobal.com';
@@ -137,20 +137,25 @@ function eventOf(row: Row, after: number, utcPartner: boolean): CarrierEvent {
   return {
     // Passport's own scans and the partners it converts carry its UTC clock; it
     // labels the other partners' wall clocks as UTC too, so only their wall clock is kept.
-    ...(passportOwnWording(row.description) || utcPartner ? { time: `${wall}Z` } : { local_time: wall }),
+    ...(passportWordingZone(row.description) === 'UTC' || utcPartner ? { time: `${wall}Z` } : { local_time: wall }),
     description: row.description,
     ...(row.place ? { location: row.place } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
 }
 
-/** MailAmericas's rows in the destination country on its clock, which no place of theirs names; one that would be after the lookup stays local. */
+/**
+ * PostNL's steps in the Netherlands on Amsterdam's clock, and MailAmericas's rows in the destination country on that
+ * country's: no place of theirs names it. One that would be after the lookup stays local.
+ */
 function onLineClock(event: CarrierEvent, country: string, readAt: number): CarrierEvent {
-  const zone = LINE_ZONES.get(country);
-  if (!zone || !event.local_time || event.location || !LINE_AT_DESTINATION.test(event.description!)) return event;
+  if (!event.local_time || event.location) return event;
+  const postnl = passportWordingZone(event.description!);
+  const zone = postnl ?? (LINE_AT_DESTINATION.test(event.description!) ? LINE_ZONES.get(country) : undefined);
+  if (!zone) return event;
   const read = firstOccurrence(DateTime.fromISO(event.local_time, { zone }));
   const time = read.toMillis() <= readAt ? read.toISO({ suppressMilliseconds: true }) : null;
-  return time ? { ...event, time, time_zone: zone, time_zone_basis: 'destination' } : event;
+  return time ? { ...event, time, time_zone: zone, time_zone_basis: postnl ? 'carrier' : 'destination' } : event;
 }
 
 /** The estimate the page shows, a day or a range, while the parcel is on its way. */

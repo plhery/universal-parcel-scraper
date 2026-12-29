@@ -103,6 +103,8 @@ describe('Yilong Logistics tracking adapter', () => {
 
   it('maps every wording it lists by wording alone, and the app reads the map', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    // SwiftX's delivery, copied after its round.
+    expect(statusMap.stage(null, 'delivered')).toBe('delivered');
     expect(statusMapAnswer({ carrier: 'yilong-logistics', providerCode: 'ARRIVAL', description: 'Package received and scanned at warehouse' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'yilong-logistics', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });

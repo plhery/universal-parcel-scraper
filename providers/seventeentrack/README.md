@@ -386,6 +386,9 @@ carrier.
 - Quick Rabbit's leg (carrier key 101309) shows the clocks Quick Rabbit's page shows, and
   17TRACK labels them `-04:00`. Its rows are read on Madrid's clock, as the
   [Quick Rabbit adapter](../../carriers/quick-rabbit/README.md) reads them.
+- Venipak's leg (carrier key 100218) shows the Baltic wall clocks of
+  [Venipak's](../../carriers/venipak/README.md) page, and 17TRACK labels them `+01:00` in winter.
+  Its rows are read on Vilnius's clock.
 - NZ Post's leg (carrier key 14061) shows NZ Post's wall clocks, and 17TRACK labels them
   with New Zealand's offset on the day it looks: in October it put `+13:00` on August
   scans, when New Zealand kept `+12:00` (checked 2026-10-10). That leg's `time_raw` is read

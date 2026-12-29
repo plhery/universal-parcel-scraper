@@ -84,6 +84,36 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['return-destruction. package ready for destroy', 'exception'],
 ]);
 
+// PostNL's steps in the Netherlands on parcels Passport sends through it, before the destination's post: a step on the way
+// here, where PostNL's own map reads its acceptance.
+const POSTNL_STEPS = new Set([
+  'the shipment is handed over in bulk final acceptance of the item to be confirmed',
+  'consignment received at the postnl acceptance centre',
+  'the item is received by postnl',
+  'the item is at the postnl sorting center',
+  'the item is processed at the postnl sorting center',
+  'the item is on transport to the country of destination',
+]);
+// PostNL's record of the processing, which its own feed keeps on UTC.
+const POSTNL_PROCESSING = 'the item is being processed';
+// PostNL's sentences as Passport relays them, the destination post's scans it copies included.
+const POSTNL: ReadonlyMap<string, Stage> = new Map([
+  ...[...POSTNL_STEPS, POSTNL_PROCESSING].map((wording): [string, Stage] => [wording, 'in_transit']),
+  ['the consignment has arrived in the country of destination', 'in_transit'],
+  ['the item has arrived in the country of destination', 'in_transit'],
+  ['the item is at customs', 'customs'],
+  ['the item is being processed by customs', 'customs'],
+  ['the item is released by customs', 'in_transit'],
+  ['the item has been processed in the country of destination', 'in_transit'],
+  ['the item has arrived at the domestic sorting centre', 'in_transit'],
+  ['the item is at the local sorting centre', 'in_transit'],
+  ['the item is out for delivery', 'out_for_delivery'],
+  ['the item could not be delivered and addressee is notified to pickup the item', 'failed_attempt'],
+  ['the item is available at the pickup point', 'ready_for_pickup'],
+  ['the item is collected at the pick-up point', 'delivered'],
+  ['the item has been delivered successfully', 'delivered'],
+]);
+
 // The page writes its apostrophes curly; a straight one reads the same.
 const wordingOf = (description: string) => normalizeStatusWording(description.replaceAll("'", '’'));
 
@@ -93,15 +123,20 @@ const wordingOf = (description: string) => normalizeStatusWording(description.re
  */
 export const PASSPORT_UTC_PARTNERS: ReadonlySet<string> = new Set(['uniuni', 'fleetoptics', 'dai-post']);
 
-/** Whether a scan is in Passport's own wording, which keeps Passport's UTC clock. */
-export function passportOwnWording(description: string): boolean {
-  return OWN.has(wordingOf(description));
+/**
+ * The clock a scan's words tell: UTC for Passport's own scans and PostNL's processing record, Amsterdam's for PostNL's
+ * steps in the Netherlands, whose digits PostNL's own tracker gives Amsterdam's offset. Null for any other scan.
+ */
+export function passportWordingZone(description: string): 'UTC' | 'Europe/Amsterdam' | null {
+  const wording = wordingOf(description);
+  if (OWN.has(wording) || wording === POSTNL_PROCESSING) return 'UTC';
+  return POSTNL_STEPS.has(wording) ? 'Europe/Amsterdam' : null;
 }
 
 /** The stage the map gives a wording, if it knows it. */
 export function passportScanStage(description: string): Stage | undefined {
   const wording = wordingOf(description);
-  return OWN.get(wording) ?? RELAYED.get(wording);
+  return OWN.get(wording) ?? RELAYED.get(wording) ?? POSTNL.get(wording);
 }
 
 /**

@@ -31,9 +31,11 @@ the merchant tracking page Passport's tracker opens.
   centre, are UTC, as are the rows it relays from UniUni, FleetOptics and Parcel Right (DAI Post's
   Australian brand, named as DAI Post), which it converts.
   Other partners' rows, such as Royal Mail's and PostNL's, are their wall clocks under the UTC
-  label, so they are kept in `local_time`. MailAmericas's, on parcels to Latin America, are on the
-  destination's clock from customs to the delivery office, as its own tracker gives them; they name
-  no place there, and the scans before them are in Miami.
+  label, so they are kept in `local_time`. PostNL's steps in the Netherlands are on Amsterdam's
+  clock and its processing record is UTC, as PostNL's own tracker dates the same scans.
+  MailAmericas's, on parcels to Latin America, are on the destination's clock from customs to the
+  delivery office, as its own tracker gives them; they name no place there, and the scans before
+  them are in Miami.
 - Rows the page marks "Estimated" fill a milestone Passport did not scan, and are not read.
 - The local delivery partner is `delivery_carrier` when its name and link agree on a carrier of
   the catalog, and its number is `delivery_tracking_number` when it differs from Passport's. A USPS
@@ -62,8 +64,9 @@ lookups used `track.passportshipping.com/{number}`, which forwards there. Mercha
 ## Limitations
 
 - Passport drops shipments after a few years; they read as not found.
-- Partners' clocks other than UniUni's, FleetOptics', Parcel Right's and MailAmericas's have no offset. Parcel Right's, as
-  Passport converts them, can be an hour off, as Queensland's are.
+- Partners' clocks other than UniUni's, FleetOptics', Parcel Right's, MailAmericas's and PostNL's
+  have no offset. Parcel Right's, as Passport converts them, can be an hour off, as Queensland's
+  are.
 - No weight, recipient name or proof of delivery, and the shop only on a page that names it.
 
 ## Testing

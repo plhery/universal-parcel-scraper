@@ -1141,6 +1141,19 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, [row('2026-10-25', '23:07:00')]), number).events?.[0]?.time).toBe('2026-10-26T03:07:00.000Z');
   });
 
+  it('reads Venipak\'s rows on Vilnius\'s clock, not under the +01:00 17TRACK adds', () => {
+    const row = (date: string, time: string, description: string) => ({
+      time_iso: `${date}T${time}+01:00`, time_utc: null, time_raw: { date, time, timezone: null },
+      description, location: null, stage: null, sub_status: 'InTransit_Other' });
+    const reply = (key: number, events: unknown[]) => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key, name: 'Venipak' }, events }] } } }] });
+    const rows = [row('2026-12-11', '08:40:00', 'The parcel is out for delivery'), row('2026-07-10', '16:30:00', 'At terminal, EXAMPLE')];
+    expect(parse17TrackResponse(reply(100218, rows), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-12-11T06:40:00.000Z', 'Europe/Vilnius', 'carrier'], ['2026-07-10T13:30:00.000Z', 'Europe/Vilnius', 'carrier']]);
+    // Another feed keeps 17TRACK's reading.
+    expect(parse17TrackResponse(reply(100999, rows), number).events?.[0]?.time).toBe('2026-12-11T07:40:00.000Z');
+  });
+
   it('reads CTT\'s rows at a CTT Express agency, and the acceptance as it takes the parcel in, on Madrid\'s clock', () => {
     const row = (date: string, time: string, description: string, location: string | null) => ({
       time_iso: `${date}T${time}+00:00`, time_utc: null, time_raw: { date, time, timezone: null },
