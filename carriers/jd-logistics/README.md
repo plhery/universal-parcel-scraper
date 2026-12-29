@@ -63,7 +63,8 @@ The domestic page displays `createTime`, otherwise `trackDay` with `trackTime`. 
 explicit offset keeps its instant. A clock without an offset stays local; the page's language
 does not establish its zone. The page lists scans oldest first, and they are read newest first:
 mainland China keeps one clock, so local clocks sort as they are. Clocks stop at the minute: a centre's
-arrival and departure of one minute read with the departure as the newer, whichever JD lists first. A scan shows JD's sentence with
+arrival and departure of one minute read with the departure as the newer, whichever JD lists first, and so do
+a warehouse's or shop's packing, the collection and the parcel's first departure, in that order. A scan shows JD's sentence with
 the courier of the round (`courier_name`, `courier_phone`), the station's phone, who took the parcel
 (`signed_by`, until the parcel moves on or goes out again) and the place or person it was handed to; the sender's address on the courier's collection (`取件地址`), JD's notice about hidden
 numbers and its thanks are left out. Its place is the site the sentence says the parcel

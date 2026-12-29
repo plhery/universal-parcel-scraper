@@ -127,6 +127,25 @@ describe('JD domestic history', () => {
     expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual(Array(3).fill(['registered', 'carrier_map']));
   });
 
+  it("keeps an order JD's own warehouse readies with its sender until it is handed over, and orders one minute's scans by the way", () => {
+    const data = history();
+    const read = (...rows: [string, string, string][]) => {
+      data.obj[0]!.traceAllVoList[0]!.traceVoList = rows.map(([time, state, operateMessage]) => ({ operateMessage, createTime: `2026-04-01 ${time}:00`, state })) as never;
+      return parseJdDomestic(data, NUMBER);
+    };
+    const readied: [string, string, string][] = [['09:10', '10014', '您的货物已下发库房，等待生产'], ['09:10', '10010', '您的订单将下传示例仓库，准备出库'],
+      ['09:20', '10015', '您的订单已经打印完成'], ['09:40', '10016', '拣货完成'], ['10:25', '10018', '打包完成']];
+    expect(read(...readied)).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map' });
+    const left = read(...readied, ['10:25', '10019', '您的订单已从库房发货交接'], ['10:25', '10017', '扫描完成'],
+      ['10:26', '10054', '您的快件已离开【样本接货仓】，正在发往下一站【样本分拣中心】的路上'], ['10:26', '200001', '您的快件已揽收完成']);
+    expect(left).toMatchObject({ current_stage: 'in_transit' });
+    expect(left.events!.map(event => [event.provider_code, event.stage])).toEqual([['10054', 'in_transit'], ['200001', 'accepted'], ['10019', 'in_transit'],
+      ['10018', 'registered'], ['10017', 'registered'], ['10016', 'registered'], ['10015', 'registered'], ['10014', 'registered'], ['10010', 'registered']]);
+    // Packed by the shop, under the code of every other move.
+    const packed = read(['10:26', '200001', '您的快件已揽收完成'], ['10:26', '200000', '打包完成']);
+    expect(packed.events!.map(event => [event.provider_code, event.stage])).toEqual([['200001', 'accepted'], ['200000', 'registered']]);
+  });
+
   it('stages Chinese scans by their state, the newest one setting the status, with the courier and a station\'s phone', () => {
     const data = history();
     data.obj[0]!.traceAllVoList[0]!.traceVoList = [

@@ -23,6 +23,9 @@ const CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // Take Send writes its own name in the place column of its own scans; it is no place.
 // Neither are its placeholders and its word for the line's agent.
 const NO_PLACE = /^(?:take ?send(?: logistics)?|null|-|linehaul agent)$/i;
+// A scan of the carrier that delivers, UPS, copied at that carrier's digits with its place behind the words and none in the
+// place column: "Arrived at Facility[Example Town, Germany]".
+const PLACE_BEHIND = /^([^[\]]+?)\s*\[([^[\]]{2,80})\]$/;
 // The rows another line's tracker words, from its data to the hand-over abroad, which Take Send copies on UTC: the
 // record of the data came eight hours to the second before Take Send's own row of it, and the delivering carrier's
 // acceptance at the digits its own tracker's +01:00 gives in UTC.
@@ -109,6 +112,14 @@ function placeCountry(place: string): string | null {
   return countryCode(place) ?? countryCode(/^([a-z]{2}),/i.exec(place)?.[1]) ?? locatePlace(place)?.country ?? null;
 }
 
+/** A scan's words and its place: the place column's, or the one behind the words where they name one a map knows. */
+function wordsAndPlace(item: Cheerio<Element>): { description: string; place: string } {
+  const words = attribute(item, 'intro') || attribute(item, 'statusnameus') || attribute(item, 'statusname');
+  const place = attribute(item, 'place', 200);
+  const [, description, behind] = place && !NO_PLACE.test(place) ? [] : PLACE_BEHIND.exec(words) ?? [];
+  return behind && placeCountry(behind) ? { description: description!, place: behind } : { description: words, place };
+}
+
 /** The earliest instant a scan's clock can mean: its time, or its wall clock in the zone furthest ahead. */
 const earliest = (event: CarrierEvent): number => Date.parse(event.time ?? `${event.local_time}+14:00`);
 
@@ -141,20 +152,14 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
   // after the hand-over in Paris): read on Beijing's clock they came seven hours before the same scans with their offset.
   // They keep the wall clock, for the facade to date by the scan before them. A record of the shipment's data placed abroad
   // is not the parcel there.
-  const worded = (item: Cheerio<Element>): string => attribute(item, 'intro') || attribute(item, 'statusnameus') || attribute(item, 'statusname');
-  const landed = items.toArray().map((element) => $(element)).filter((item) => abroad(attribute(item, 'place', 200))
-    && takesendStage(worded(item))?.stage !== 'registered')
-    .map((item) => clock(attribute(item, 'sdate', 32))).sort()[0];
+  const scans = items.toArray().map((element) => ({ ...wordsAndPlace($(element)), local: clock(attribute($(element), 'sdate', 32)) }));
+  const landed = scans.filter(({ description, place }) => abroad(place) && takesendStage(description)?.stage !== 'registered')
+    .map(({ local }) => local).sort()[0];
   const country = countryCode(attribute(track, 'country', 80));
-  const postAbroad = chinaPostDestinationRows(items.toArray().map((element) => $(element))
-    .map((item) => ({ wording: worded(item), wall: Date.parse(`${clock(attribute(item, 'sdate', 32))}Z`) })));
-  const rows: CarrierEvent[] = items.toArray().map((element, index) => {
-    const item = $(element);
-    const description = worded(item);
+  const postAbroad = chinaPostDestinationRows(scans.map(({ description, local }) => ({ wording: description, wall: Date.parse(`${local}Z`) })));
+  const rows: CarrierEvent[] = scans.map(({ description, place, local }, index) => {
     if (!description) throw new SchemaError(PROVIDER, 'Take Send returned an empty scan');
-    const place = attribute(item, 'place', 200);
     const staged = takesendStage(description);
-    const local = clock(attribute(item, 'sdate', 32));
     const deliverer = !place && landed !== undefined && local > landed && !/\p{Script=Han}/u.test(description);
     const notice = country === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(local) : null;
     const dated = notice ? { local_time: local, ...notice } : !place && postAbroad.has(index) ? destinationPostClock(local, description, country)

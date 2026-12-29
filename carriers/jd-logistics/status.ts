@@ -74,6 +74,10 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['200034', { status: 'pending', stage: 'registered' }],
   // That courier could not reach the sender: another time is set, and the parcel is still with the sender.
   ['200053', { status: 'pending', stage: 'registered' }],
+  // JD's own warehouse readies an order it ships for a shop: the order goes down to it, its goods are set aside, it is
+  // printed, picked, checked and packed. The parcel then leaves the warehouse (10019), minutes before its collection (200001).
+  ...['10010', '10014', '10015', '10016', '10017', '10018'].map((code): [string, ClassifiedStatus] => [code, { status: 'pending', stage: 'registered' }]),
+  ['10019', MOVING],
   ['200001', { status: 'in_transit', stage: 'accepted' }],
   ['200077', MOVING],
   ['200019', MOVING],
@@ -123,6 +127,9 @@ const COLLECT = /请凭取件码/u;
 // which is still with its sender, under that same code too.
 const AWAITING_COLLECTION = /^(?:您已下单成功|正在为您寻找更合适的)/u;
 
+// "打包完成": packed by the shop, minutes to an hour before the collection, under that same code.
+const PACKED_BY_SENDER = /^打包完成$/u;
+
 // "收件人地址休假停止办公，预计下次派送时间：…": the round found the recipient's address closed for a holiday, under the code of a
 // new round agreed with the recipient.
 const CLOSED_FOR_HOLIDAY = /^收件人地址休假停止办公/u;
@@ -137,7 +144,7 @@ export function jdLogisticsStatus(code: string | undefined, wording: string, sen
     ?? (CLOSED_FOR_HOLIDAY.test(value) ? { status: 'exception', stage: 'failed_attempt' } : undefined)
     ?? (code === '200000' && CLEARING.test(value) ? { status: 'in_transit', stage: 'customs' } : undefined)
     ?? (code === '200000' && COLLECT.test(sentence) ? WAITING : undefined)
-    ?? (code === '200000' && AWAITING_COLLECTION.test(value) ? { status: 'pending', stage: 'registered' } : undefined)
+    ?? (code === '200000' && (AWAITING_COLLECTION.test(value) || PACKED_BY_SENDER.test(value)) ? { status: 'pending', stage: 'registered' } : undefined)
     ?? (code ? CODES.get(code) : undefined);
 }
 

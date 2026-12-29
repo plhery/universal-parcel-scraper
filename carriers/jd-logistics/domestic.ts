@@ -70,6 +70,9 @@ function clock(row: Record<string, unknown>): { time?: string; local_time?: stri
   throw new SchemaError(PROVIDER, 'JD domestic history has an invalid scan clock');
 }
 
+/** How far a scan has the parcel, for scans of one minute: with its sender, collected, or on its way. */
+const reach = ({ stage }: CarrierEvent): number => stage === 'registered' ? 0 : stage === 'accepted' ? 1 : 2;
+
 const CENTRE_SCAN = /已(到达|离开)【([^】]+)】/;
 /** JD dates scans to the minute and can list a centre's departure before its arrival there: of the two, the departure is newer. */
 function leavesAfterArriving(newestFirst: CarrierEvent[]) {
@@ -136,8 +139,9 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
   if (events.every(event => contacts.has(event) && !event.stage)) throw new IndeterminateError(PROVIDER, 'JD domestic tracking returned a known shipment without scans');
   // The page lists scans oldest first. Explicit instants sort exactly; JD's domestic network keeps
   // mainland China's single clock, so wall clocks without an offset sort as they are.
-  if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
-  else if (events.every(event => event.local_time)) events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
+  // JD can list a parcel's departure before its collection or its packing of the same minute.
+  if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!) || reach(b) - reach(a));
+  else if (events.every(event => event.local_time)) events.sort((a, b) => b.local_time!.localeCompare(a.local_time!) || reach(b) - reach(a));
   leavesAfterArriving(events);
   const seen = new Set<string>();
   const unique = events.filter(event => { const key = JSON.stringify(event); if (seen.has(key)) return false; seen.add(key); return true; });

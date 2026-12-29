@@ -109,6 +109,22 @@ describe('Take Send HTTP adapter', () => {
     expect(early!.time).toBe('2026-12-05T09:00:00+08:00');
   });
 
+  it('reads UPS’s scans, which name their place behind the words, at that place and on its clock', () => {
+    const row = (index: string, sdate: string, intro: string, place = '') =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
+    const relayed = fixture('in-transit').replace('UNITED STATES', 'GERMANY').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-11-19 16:05:00', 'Departed from Facility[Koeln, Germany]')
+      + row('a', '2026-11-19 11:25:00', 'Arrived at Facility[Koeln, Germany]', 'null') + row('b', '2026-11-16 21:30:00', '清关放行，预计当地时间11月19号交 UPS')
+      + row('c', '2026-11-10 09:12:00', 'Shipper created a label, UPS has not received the package yet.[Germany]') + row('d', '2026-11-10 08:00:00', 'Packaged[1]'));
+    const result = dateLocalClocks('takesend', parseTakesend(relayed, NUMBER));
+    expect(result.events!.slice(0, 5).map((event) => [event.time, event.time_zone_basis, event.location, event.description, event.stage])).toEqual([
+      ['2026-11-19T16:05:00+01:00', 'place', 'Koeln, Germany', 'Departed from Facility', 'in_transit'],
+      ['2026-11-19T11:25:00+01:00', 'place', 'Koeln, Germany', 'Arrived at Facility', 'in_transit'],
+      ['2026-11-16T21:30:00+08:00', 'carrier', undefined, '清关放行，预计当地时间11月19号交 UPS', 'in_transit'],
+      ['2026-11-10T09:12:00+01:00', 'place', 'Germany', 'Shipper created a label, UPS has not received the package yet.', 'registered'],
+      ['2026-11-10T08:00:00+08:00', 'carrier', undefined, 'Packaged[1]', result.events![4]!.stage],
+    ]);
+  });
+
   it('reads the rows another line’s tracker words on UTC, and takes a placeholder in the place column for no place', () => {
     const row = (index: string, sdate: string, place: string, intro: string) =>
       `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;

@@ -408,6 +408,85 @@
       "note": "Left the collecting service station for the next site (已离开【…】，正在发往下一站)."
     },
     {
+      "code": "10010",
+      "wording": "您的订单将下传…仓库，准备出库",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "sender_preparing",
+      "note": "The order goes down to JD's own warehouse, which ships it for the shop; the warehouse's city stands before 仓库."
+    },
+    {
+      "code": "10014",
+      "wording": "您的货物已下发库房，等待生产",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "sender_preparing",
+      "note": "The warehouse has the order and will set its goods aside."
+    },
+    {
+      "code": "10015",
+      "wording": "您的订单已经打印完成",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "sender_preparing",
+      "note": "The warehouse has printed the order."
+    },
+    {
+      "code": "10016",
+      "wording": "拣货完成",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "sender_preparing",
+      "note": "The goods are picked."
+    },
+    {
+      "code": "10017",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "sender_preparing",
+      "note": "The goods are checked (扫描完成), in the minute they are packed."
+    },
+    {
+      "code": "10018",
+      "wording": "打包完成",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "sender_preparing",
+      "note": "The goods are packed."
+    },
+    {
+      "code": "10019",
+      "wording": "您的订单已从库房发货交接",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "handed_to_carrier",
+      "note": "The parcel leaves the warehouse and is handed to the transport, minutes before JD's collection (200001)."
+    },
+    {
+      "code": "200000",
+      "wording": "打包完成",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "template": "sender_preparing",
+      "note": "Packed by the shop, minutes to an hour before the collection."
+    },
+    {
       "code": "200000",
       "wording": "您已下单成功，由【…】为您服务，营业部电话：…",
       "language": "zh",
