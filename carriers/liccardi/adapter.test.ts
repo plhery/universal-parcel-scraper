@@ -4,6 +4,7 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient, type TrawlCapturedResponse } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
@@ -401,7 +402,7 @@ describe('Liccardi through the browser service', () => {
     await expect(new LiccardiTracker({ fetcher: refused(), trawl }).fetch(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
   });
 
-  it('does not ask the browser service for a number the lookup does not know, nor for recognition', async () => {
+  it('does not ask the browser service for a number the lookup does not know, nor for HTTP recognition', async () => {
     const { trawl, scrape } = setup([captured()]);
     const unknown = vi.fn<typeof fetch>().mockResolvedValue(reply(text('not-found'), 404));
     await expect(new LiccardiTracker({ fetcher: unknown, trawl }).fetch(UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
@@ -409,6 +410,35 @@ describe('Liccardi through the browser service', () => {
     await expect(make(refused()).recognize!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
     await expect(make(refused()).recognize!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
     expect(scrape).not.toHaveBeenCalled();
+  });
+
+  it('recognizes on the tracking page the shipment the refused lookup could not confirm', async () => {
+    const make = (entries: TrawlCapturedResponse[]) => {
+      const { trawl, scrape } = setup(entries);
+      return { scrape, carrier: adapter({ env: {}, fetcher: refused(), trawl, browserExecutablePath: null, recorder: NOOP_RECORDER }) };
+    };
+    expect(recognitionCandidates(IN_TRANSIT_LABEL, { phase: 'browser' })[0]?.carrier).toBe('liccardi');
+    const held = make([captured()]);
+    const lookup = await held.carrier.recognize!(IN_TRANSIT).catch((error: unknown) => error);
+    await expect(held.carrier.recognizeWithBrowser!(IN_TRANSIT, {}, lookup)).resolves.toMatchObject({ known: true,
+      lastActivityAt: expect.any(String), result: { current_stage: 'out_for_delivery' } });
+    expect(held.scrape.mock.calls.map(([request]) => request.url)).toEqual([`https://my.liccarditrasporti.com/segui?ldv=${IN_TRANSIT}`]);
+    const unscanned = make([captured({ body: JSON.stringify(changed('in-transit', (tracking) => {
+      tracking.colli = [];
+      Object.assign(tracking, { codEvento: null, descEvento: null, dateTimeEv: null });
+    })) })]);
+    await expect(unscanned.carrier.recognizeWithBrowser!(IN_TRANSIT)).resolves.toEqual({ known: true, lastActivityAt: null });
+    const unknown = make([captured({ status: 404, body: text('not-found') })]);
+    await expect(unknown.carrier.recognizeWithBrowser!(IN_TRANSIT)).resolves.toEqual({ known: false, lastActivityAt: null });
+    await expect(make([]).carrier.recognizeWithBrowser!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
+    // A throttle, a malformed reply and a number the tracker does not take leave the page unopened.
+    const spared = make([captured()]);
+    for (const failure of [new RateLimitedError('Liccardi'), new SchemaError('Liccardi')]) {
+      await expect(spared.carrier.recognizeWithBrowser!(IN_TRANSIT, {}, failure)).rejects.toBe(failure);
+    }
+    await expect(spared.carrier.recognizeWithBrowser!('SAMPLETRACKING')).resolves.toEqual({ known: false, lastActivityAt: null });
+    expect(spared.scrape).not.toHaveBeenCalled();
+    await expect(carrier(vi.fn<typeof fetch>()).recognizeWithBrowser!(IN_TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
   });
 
   it('sends the configured proxy with the browser service\'s read, and refuses one that is not an HTTP(S) origin at setup', async () => {

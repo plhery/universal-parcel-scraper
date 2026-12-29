@@ -27,6 +27,9 @@
     "browser": true,
     "recognition": {
       "rank": 704
+    },
+    "browserRecognition": {
+      "rank": 704
     }
   },
   "capabilities": [

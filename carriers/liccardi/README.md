@@ -22,7 +22,7 @@ refused.
    only the fields the parser reads. `LICCARDI_BROWSER_PROXY_URL`, an HTTP(S) proxy origin,
    opens that whole context on the proxy: SafeLine refuses the service's datacenter address and
    lets an Italian residential one through. After a refusal the direct steps rest and lookups go
-   straight to the browser step; recognition reads the lookup only.
+   straight to the browser step.
 
 - An unknown number is HTTP 404 with the message `Shipment not found`. Any other 404, a 410 or
   a redirect is a moved route.
@@ -33,7 +33,9 @@ refused.
   thirteen (`courierLdv`). The reply must give back the whole number asked; one for a number
   that only starts the same is inconclusive.
 - Recognition asks the same lookup. The service answers an unknown number with its own 404, so
-  a shipment it returns is known even before its parcels' first scan.
+  a shipment it returns is known even before its parcels' first scan. Where the lookup is refused,
+  browser recognition opens the tracking page as the `trawl` step does: a label's thirteen digits
+  name no carrier by themselves, so a refused lookup alone would leave its reader without one.
 
 ## Notes
 

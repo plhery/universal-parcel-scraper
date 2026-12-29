@@ -89260,6 +89260,7 @@
       "mode": "automatic",
       "adapter": "liccardi",
       "recognitionRank": 704,
+      "browserRecognitionRank": 704,
       "browser": true
     },
     "canaryUrl": "https://www.liccarditrasporti.com/",

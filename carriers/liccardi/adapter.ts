@@ -1,4 +1,4 @@
-import { accepted, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type BrowserRecognition, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, carrierErrorKind, ChallengeError, NoHistoryError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { DirectRest } from '../../core/runner/directRest.js';
@@ -66,14 +66,25 @@ export class LiccardiTracker {
     browserProxy?: string | null; } = {}) {}
 
   private async browser(number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+    const trawl = this.options.trawl;
+    if (!trawl) throw new ChallengeError(PROVIDER, 'Liccardi needs the browser service');
     const timeoutMs = Math.floor(remainingMs);
     if (timeoutMs <= 5000) throw new BudgetExceededError(PROVIDER, timeoutMs);
-    const page = await this.options.trawl!.scrape({
+    const page = await trawl.scrape({
       url: `${LICCARDI_PAGE}?${new URLSearchParams({ ldv: number })}`, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs - 2000,
       captureResponses: [LICCARDI_API], ...(this.options.browserProxy ? { proxy: this.options.browserProxy } : {}),
     }, { provider: PROVIDER, signal, timeoutMs, maxBytes: 4_000_000, requireSolved: false, captureWindow: 'last',
       allowHttpStatuses: [SAFELINE_CHECK], fetcher: this.options.fetcher });
     return parseLiccardiCapture(page.capturedResponses, number);
+  }
+
+  /** The shipment from the tracking page in the browser service alone, for a number the lookup met a check on. */
+  async page(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const number = normalizeLiccardiNumber(raw);
+    return runSteps({ carrier: 'liccardi', budgetMs: context.budgetMs ?? 45_000, signal: context.signal,
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [
+      { id: 'trawl', run: ({ signal, remainingMs }) => this.browser(number, signal, remainingMs) },
+    ]);
   }
 
   /** The shipment, from the lookup, or with `browser` from the tracking page in the browser service once the lookup meets a check. */
@@ -139,12 +150,28 @@ function heldWithoutHistory(error: unknown): boolean {
 export async function recognizeLiccardi(tracker: LiccardiTracker, number: string, context?: TrackingContext): Promise<Recognition> {
   let result: CarrierResult | undefined;
   try {
-    // Recognition reads the lookup only, never the browser service.
+    // HTTP recognition reads the lookup only; the page answers in the browser phase.
     const answer = await recognizeFromLookup(async () => (result = await tracker.fetch(number, context, { browser: false })),
       () => accepted(() => normalizeLiccardiNumber(number)));
     if (answer.known || !result) return answer;
     const updated = Date.parse(result.last_update ?? '');
     return { known: true, lastActivityAt: Number.isFinite(updated) ? new Date(updated).toISOString() : null };
+  } catch (error) {
+    if (heldWithoutHistory(error)) return { known: true, lastActivityAt: null };
+    throw error;
+  }
+}
+
+/**
+ * Whether the tracking page shows a shipment for the number, once the lookup met the firewall. A
+ * throttle, a malformed reply or a refused number from the lookup stands, and the page is not asked.
+ */
+export async function recognizeLiccardiPage(tracker: LiccardiTracker, number: string, context?: TrackingContext,
+  previous?: unknown): Promise<BrowserRecognition> {
+  if (['rate_limited', 'schema', 'invalid_input'].includes(carrierErrorKind(previous) ?? '')) throw previous;
+  if (!accepted(() => normalizeLiccardiNumber(number))) return { known: false, lastActivityAt: null };
+  try {
+    return await recognizeFromBrowserLookup(() => tracker.page(number, context));
   } catch (error) {
     if (heldWithoutHistory(error)) return { known: true, lastActivityAt: null };
     throw error;
@@ -161,5 +188,6 @@ export const adapter: AdapterFactory = (environment) => {
     id: 'liccardi', recordsSteps: true, steps: ['direct', 'retry', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeLiccardi(tracker, number, context),
+    recognizeWithBrowser: (number, context, previous) => recognizeLiccardiPage(tracker, number, context, previous),
   };
 };
