@@ -177,6 +177,7 @@
     {"wording": "Onboard for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "out_for_delivery", "note": "Copied from Australia Post's record."},
     {"wording": "Delivered - Left in a safe place", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "delivered_safe_place", "note": "Copied from Australia Post's record."},
     {"wording": "Delivered, Garage / Other Door / Other Location at Address", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Copied from USPS's record."},
+    {"wording": "Delivered, Door/Yard.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-29", "template": "delivered_door", "note": "Copied from GOFO's record in the United States."},
     {"wording": "Delivered, Left with Individual", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "delivered", "note": "Copied from USPS's record, with its sentence after the arrow."},
     {"wording": "On the way to the airline company", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "to_airport"},
     {"wording": "The goods have completed customs clearance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "customs_cleared"},

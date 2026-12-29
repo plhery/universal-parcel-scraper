@@ -261,6 +261,8 @@ describe('Lingdong International tracking adapter', () => {
       expect(result.current_stage, wording).toBe('delivered');
       expect(result.events![0], wording).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
     }
+    // GOFO's delivery in the United States names the spot.
+    expect(statusMap.stage(null, 'delivered, door/yard.')).toBe('delivered');
     // A delivery the map does not list keeps to the shared rules.
     expect(statusMap.stage(null, `Delivered by Sample Robot, PIN: No, Door NO: -. ${contact}`)).toBeUndefined();
   });

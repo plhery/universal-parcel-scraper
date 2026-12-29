@@ -36,6 +36,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['your parcel has been assigned to a delivery driver', 'in_transit'],
   // UniUni's driver on the round, between the driver's assignment and the delivery.
   ['parcel is out for delivery', 'out_for_delivery'],
+  // Royal Mail's delivery office, the morning of the round.
+  ['out for delivery - package is enroute to delivery. parcel out for delivery', 'out_for_delivery'],
   ['received from prior carrier', 'in_transit'],
   // Canada's clearance and line haul, then FleetOptics' terminal scan, its driver's round and the delivery.
   ['customs cleared', 'in_transit'],
