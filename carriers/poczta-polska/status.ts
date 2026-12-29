@@ -33,13 +33,14 @@ const CODES: Record<string, ClassifiedStatus> = {
   // A notice left, with the item at the office or due for another round, and an attempt that failed
   // or was made at the sender's request: Poczta Polska's event list names each.
   P_A: { status: 'exception', stage: 'failed_attempt' },
-  P_PA: { status: 'exception', stage: 'failed_attempt' },
   P_ADR: { status: 'exception', stage: 'failed_attempt' },
   P_APP: { status: 'exception', stage: 'failed_attempt' },
   P_ND: { status: 'exception', stage: 'failed_attempt' },
   P_ZPNP: { status: 'exception', stage: 'failed_attempt' },
   P_NDB: { status: 'exception', stage: 'exception' },
   P_KWD: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  // The second notice, days after the first and with no round between: the list words it "item can be collected at the post office".
+  P_PA: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   P_DKAO: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   P_PWP: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // The way back to the sender starts; the sender's delivery ends it.
@@ -88,6 +89,11 @@ export const statusMap: CarrierStatusMap = {
  */
 export function startsPocztaPolskaReturn(code: string, state: string): boolean {
   return code === 'P_NDZ' || code === 'P_ZZP' || state === 'ZW';
+}
+
+/** The round, under either of its codes. */
+export function isPocztaPolskaRound(code: string): boolean {
+  return code === 'P_WD' || code === 'P_WDML';
 }
 
 /** An item's departure from Poland. */

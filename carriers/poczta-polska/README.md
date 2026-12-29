@@ -48,7 +48,9 @@ Specific scan codes determine progress, as Poczta Polska's
 [events list](https://www.poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf)
 defines them, by its Polish names where the English ones mislead: `P_DKAOD`, "Item can be collected", waits for its delivery. An attempted delivery (`P_ND`) can carry the broader “in delivery”
 state as its name, so that state does not override the scan. A forwarding after an attempt
-(`P_NDD`) is the item leaving the office for another round, the attempt having its own row. The one
+(`P_NDD`) is the item leaving the office for another round, the attempt having its own row. The second
+notice (`P_PA`, "Second unsuccessful (physical) delivery") follows no round: the list says the item can be
+collected at the office, so it waits there. The one
 state read on its own is “returned”: from that scan on, the item travels back,
 its movements and rounds are the return under way, an exception, and a final delivery means
 the sender has it again. So does an item sent abroad from its arrival at Poland's office of
@@ -70,7 +72,9 @@ it, except a Sunday of an office with hours for trading Sundays (`sundayTrade`),
 An item from abroad arrives at an inward office of exchange and passes customs
 before delivery. Its collection at the office is a delivery. A customs
 settlement can follow days later: it books the duty collected at delivery and
-moves nothing, so the scan before it stays current. A delivery scan at a Polish
+moves nothing, so the scan before it stays current. The round can be written down hours after the
+delivery it led to: while the service calls the item finished, a round listed after the scan that finished it
+keeps that scan's stage, where a round on an item not finished is a new one. A delivery scan at a Polish
 office dates the delivery.
 
 ## Limitations

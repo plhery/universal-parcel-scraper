@@ -10,7 +10,7 @@ import { isRecord } from '../../core/types.js';
 import { hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { pocztaPolskaPartnerClock, type PocztaPolskaPartnerClock } from './clock.js';
 import { isPocztaPolskaSystemOffice } from './identity.js';
-import { classifyPocztaPolskaStatus, entersPoland, leavesPoland, movesNothing, startsPocztaPolskaReturn } from './status.js';
+import { classifyPocztaPolskaStatus, entersPoland, isPocztaPolskaRound, leavesPoland, movesNothing, startsPocztaPolskaReturn } from './status.js';
 
 export function normalizePocztaPolskaNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/\s/g, '');
@@ -169,6 +169,14 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     return event;
   });
   if (!projected.length) throw new IndeterminateError('poczta-polska', 'Poczta Polska returned no parcel history');
+  // The post can write the round down hours after the delivery it led to. The item's own flag tells that round from a new
+  // one: while the item is finished, a round listed after the scan that finished it keeps that scan's stage and moves nothing.
+  const finish = item.finished === true
+    ? item.events.reduce((last: number, raw, index) => (isRecord(raw) && raw.finished === true ? index : last), -1) : -1;
+  const ended = projected[finish]?.stage;
+  const writtenLate = new Set(ended === 'delivered' || ended === 'returned'
+    ? projected.slice(finish + 1).filter(event => isPocztaPolskaRound(event.provider_code!)) : []);
+  for (const event of writtenLate) Object.assign(event, { stage: ended, stage_source: 'none' });
   // The widget's last source row is current, so the provider's order stands even
   // when every scan is dated: the clocks never reorder it.
   projected.reverse();
@@ -178,7 +186,7 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     if (seen.has(key)) return false;
     seen.add(key); return true;
   });
-  const latest = events.find(event => !movesNothing(event.provider_code!)) ?? events[0]!;
+  const latest = events.find(event => !movesNothing(event.provider_code!) && !writtenLate.has(event)) ?? events[0]!;
   const mapped = classifyPocztaPolskaStatus(latest.provider_code!);
   const current = mapped && latest.stage && latest.stage !== mapped.stage ? { status: 'exception' as const, stage: latest.stage } : mapped;
   const hours = current?.stage === 'ready_for_pickup' && latest.location ? officeHours(offices.get(latest)) : null;

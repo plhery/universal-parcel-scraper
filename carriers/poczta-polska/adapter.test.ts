@@ -248,6 +248,35 @@ describe('Poczta Polska identity-bound scans', () => {
     scan('P_KWD', 'Ready for pick-up at the Post Office', 'ODB', '2026-01-05T16:00:00'),
   ];
 
+  it('keeps a finished item delivered when its round is written down after the delivery', () => {
+    const late = (code: string, finished: boolean) => {
+      const value = payload();
+      const office = { name: 'Example Post Office', officeType: 'UP' };
+      value.mailInfo.finished = finished;
+      value.mailInfo.events = [...value.mailInfo.events.slice(0, 2), value.mailInfo.events.at(-1),
+        { ...scan(code, 'In delivery', 'DOR', '2026-01-06T15:30:00'), postOffice: office }];
+      return normalizeCarrierResult(parsePocztaPolska(value, NUMBER));
+    };
+    for (const code of ['P_WD', 'P_WDML']) {
+      const told = late(code, true);
+      expect(told, code).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Final delivery',
+        last_update: '2026-01-06T12:00:00+01:00', delivered_at: '2026-01-06T12:00:00+01:00' });
+      expect(told.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
+        [code, 'delivered', 'none'], ['P_D', 'delivered', undefined], ['P_NAD', 'accepted', undefined], ['P_REJ_KN1', 'registered', undefined]]);
+    }
+    // An item not finished is out on a new round.
+    const again = late('P_WD', false);
+    expect(again).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update: '2026-01-06T15:30:00+01:00' });
+    expect(again).not.toHaveProperty('delivered_at');
+    // Any other scan after the delivery is read as before.
+    expect(late('P_NDZ', true)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // On the way back, the sender has the item again.
+    const back = payload();
+    back.mailInfo.events = [scan('P_NDZ', 'Returned', 'ZW', '2026-01-05T09:00:00'),
+      { ...scan('P_D', 'Final delivery', 'DO', '2026-01-06T12:00:00'), finished: true }, scan('P_WD', 'In delivery', 'DOR', '2026-01-06T15:30:00')];
+    expect(parsePocztaPolska(back, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Final delivery' });
+  });
+
   it("reads the codes of Poczta Polska's events list, whose English names can mislead", () => {
     const after = (code: string, name: string, state: string) => {
       const value = payload();
@@ -406,10 +435,11 @@ describe('Poczta Polska identity-bound scans', () => {
     expect(parsePocztaPolska(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
-  it('reads a second failed delivery and has nothing to read for unregistered mail', () => {
-    const value = payload(); value.mailInfo.events = [...unclaimed(),
+  it('reads the second notice as the item still waiting at its office, and has nothing to read for unregistered mail', () => {
+    const value = payload(); value.mailInfo.finished = false; value.mailInfo.events = [...unclaimed(),
       scan('P_PA', 'Second unsuccessful (physical) delivery', 'AW', '2026-01-12T09:00:00')];
-    expect(parsePocztaPolska(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    expect(parsePocztaPolska(value, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
+      last_status_text: 'Second unsuccessful (physical) delivery', pickup_point: 'Example Post Office' });
     const unregistered = { number: NUMBER, mailStatus: 0, mailInfo: { typeOfMailCode: 'UNREGISTERED_MAIL_TYPE', finished: true } };
     expect(() => parsePocztaPolska(unregistered, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parsePocztaPolska({ ...unregistered, mailInfo: { typeOfMailCode: 'PRP', finished: true } }, NUMBER))

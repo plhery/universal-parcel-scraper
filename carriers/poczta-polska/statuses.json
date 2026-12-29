@@ -155,8 +155,10 @@
       "code": "P_PA",
       "wording": "Second unsuccessful (physical) delivery",
       "language": "en",
-      "stage": "failed_attempt",
-      "confirmedBy": "live"
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "The second notice of an item that waits at the office, days after the first (P_KWD) and with no round between. Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) words it whole: Second unsuccessful (physical) delivery - item can be collected at the post office (Powtórne awizo - przesyłka do odbioru w placówce).",
+      "template": "pickup_reminder"
     },
     {
       "code": "P_ADR",

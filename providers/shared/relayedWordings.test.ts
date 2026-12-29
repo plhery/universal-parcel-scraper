@@ -54,6 +54,7 @@ describe('whole sentences providers relay', () => {
     ['The consignee is informed by e-mail of the delivery of his parcel today', 'out_for_delivery'],
     ['The consignee is informed by SMS of the delivery of his parcel today', 'out_for_delivery'],
     ['Unsuccessful (physical) delivery', 'failed_attempt'],
+    ['Second unsuccessful (physical) delivery', 'ready_for_pickup'],
     ['CUSTOMER FAILED TO PICK UP PACKAGE', 'exception'],
     ['Importação não autorizada', 'exception'],
     ['Carrier received the shipment ,last mile number 6100000000000', 'registered'],
