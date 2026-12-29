@@ -235,6 +235,15 @@
     "reason": "Only the broad NZ Post and USPS 20-digit candidates remain. Direct tracking must confirm the carrier."
   },
   {
+    "shape": "Twenty digits outside the Planzer, DHL and Nordic ranges that are not a valid SSCC",
+    "carriers": [
+      "nz-post",
+      "usps",
+      "walmart"
+    ],
+    "reason": "Walmart's own deliveries are 555 and seventeen digits without a known check digit, which the broad NZ Post and USPS 20-digit rules also take. Direct tracking must confirm the carrier."
+  },
+  {
     "shape": "4025714595 and ten digits",
     "carriers": [
       "nz-post",

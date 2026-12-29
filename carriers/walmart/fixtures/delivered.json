@@ -1,0 +1,183 @@
+{
+  "S2S": false,
+  "carrier": "LMD_SAMEDAY",
+  "completionPercentage": "100",
+  "delayed": true,
+  "delivered": true,
+  "deliveryDate": "11-05-2026",
+  "destState": "WA",
+  "destZip": "98499",
+  "estDeliveryDate": "11-04-2026",
+  "freight": false,
+  "isTerminalStatus": true,
+  "itemIds": [
+    "9000000001"
+  ],
+  "orgState": "IL",
+  "orgZip": "60436",
+  "pastDeliveryDate": true,
+  "percentage": "100",
+  "renderFreightLink": true,
+  "renderTrackingLink": false,
+  "returned": false,
+  "showByEndOfDay": true,
+  "showTitle": true,
+  "sodRequired": false,
+  "statusCode": "500",
+  "statusMessage": "Delivered",
+  "supportUrl": "https://help.walmart.com/app/ask?theme=",
+  "thirdPartySeller": "Sample Outfitters",
+  "topLevelMessage": "Delivered",
+  "trackingNumber": "55500000000000000017",
+  "trackingUrl": "https://www.walmart.com/tracking?tracking_id=55500000000000000017",
+  "vulcanTrackingPercent": "100",
+  "deliveryId": "00000000-0000-4000-8000-000000000001",
+  "driverDetails": {
+    "name": "Sample Driver",
+    "phone": "5550100123"
+  },
+  "vulcanGenericStatus": "Delivered",
+  "trackingDetailList": [
+    {
+      "date": "11-05-2026",
+      "dateEventList": [
+        {
+          "eventDate": "11-05-2026",
+          "eventTime": "5:42 pm",
+          "message": "Delivered",
+          "status": "Delivered",
+          "statusDetail": "Delivered",
+          "vulcanMsg": "Delivered",
+          "statusCode": "500",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z",
+          "latitude": 47.0,
+          "longitude": -122.0
+        },
+        {
+          "eventDate": "11-05-2026",
+          "eventTime": "5:39 pm",
+          "message": "Arrived at customer location",
+          "status": "Arrived at Customer Location",
+          "vulcanMsg": "Arrived at customer location",
+          "statusCode": "495",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        },
+        {
+          "eventDate": "11-05-2026",
+          "eventTime": "3:16 pm",
+          "message": "Out for Delivery",
+          "status": "Out for Delivery",
+          "statusDetail": "Out for Delivery",
+          "vulcanMsg": "Out for Delivery",
+          "statusCode": "450",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        },
+        {
+          "eventDate": "11-05-2026",
+          "eventTime": "9:27 am",
+          "message": "Package Arrived at Local Walmart Facility",
+          "status": "Arrival Scan",
+          "statusDetail": "Arrival Scan",
+          "vulcanMsg": "Package Arrived at Local Walmart Facility",
+          "statusCode": "200",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        },
+        {
+          "eventDate": "11-05-2026",
+          "eventTime": "8:51 am",
+          "message": "Cargo Dropped Off at  Store",
+          "status": "Delivered at Hub",
+          "statusDetail": "Delivered at Hub",
+          "vulcanMsg": "Cargo Dropped Off at  Store",
+          "statusCode": "130",
+          "city": "LAKEWOOD",
+          "state": "WA",
+          "zip": "98499",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        },
+        {
+          "eventDate": "11-05-2026",
+          "eventTime": "7:33 am",
+          "message": "Cargo Recovered",
+          "status": "In Transit",
+          "statusDetail": "In Transit",
+          "vulcanMsg": "Cargo Recovered",
+          "statusCode": "202",
+          "city": "SEATTLE",
+          "state": "WA",
+          "zip": "98158",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        },
+        {
+          "eventDate": "11-05-2026",
+          "eventTime": "6:18 am",
+          "message": "Flight Landed",
+          "status": "Departure Scan",
+          "statusDetail": "Departure Scan",
+          "vulcanMsg": "Flight Landed",
+          "statusCode": "201",
+          "city": "SEATTLE",
+          "state": "WA",
+          "zip": "98158",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        },
+        {
+          "eventDate": "11-05-2026",
+          "eventTime": "4:07 am",
+          "message": "Flight Departed",
+          "status": "In Transit",
+          "statusDetail": "In Transit",
+          "vulcanMsg": "Flight Departed",
+          "statusCode": "202",
+          "city": "CHICAGO",
+          "state": "IL",
+          "zip": "60666",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        }
+      ]
+    },
+    {
+      "date": "11-04-2026",
+      "dateEventList": [
+        {
+          "eventDate": "11-04-2026",
+          "eventTime": "11:36 pm",
+          "message": "Arrived at Sort Facility",
+          "status": "Departure Scan",
+          "statusDetail": "Departure Scan",
+          "vulcanMsg": "Arrived at Sort Facility",
+          "statusCode": "201",
+          "city": "CHICAGO",
+          "state": "IL",
+          "zip": "60666",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        },
+        {
+          "eventDate": "11-04-2026",
+          "eventTime": "9:22 pm",
+          "message": "Cargo Picked Up From FC",
+          "status": "In Transit",
+          "statusDetail": "Picked Up",
+          "vulcanMsg": "Cargo Picked Up From FC",
+          "statusCode": "105",
+          "city": "JOLIET",
+          "state": "IL",
+          "zip": "60436",
+          "carrierEstimatedDelivery": "2026-11-06T01:42:29.000Z"
+        },
+        {
+          "eventDate": "11-04-2026",
+          "eventTime": "9:04 pm",
+          "message": "Package Shipped",
+          "status": "Package Shipped",
+          "statusDetail": "Package Shipped",
+          "vulcanMsg": "Package Shipped",
+          "statusCode": "0",
+          "city": "Joliet",
+          "state": "IL",
+          "zip": "60436"
+        }
+      ]
+    }
+  ]
+}

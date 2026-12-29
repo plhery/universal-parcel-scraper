@@ -1,0 +1,95 @@
+{
+  "S2S": false,
+  "carrier": "LMD_SAMEDAY",
+  "completionPercentage": "50",
+  "delayed": false,
+  "delivered": false,
+  "deliveryDate": "11-11-2026",
+  "destState": "WA",
+  "destZip": "98499",
+  "estDeliveryDate": "11-11-2026",
+  "freight": false,
+  "isTerminalStatus": false,
+  "itemIds": [
+    "9000000001"
+  ],
+  "orgState": "IL",
+  "orgZip": "60436",
+  "pastDeliveryDate": false,
+  "percentage": "50",
+  "renderFreightLink": true,
+  "renderTrackingLink": false,
+  "returned": false,
+  "showByEndOfDay": true,
+  "showTitle": true,
+  "sodRequired": true,
+  "statusCode": "267",
+  "statusMessage": "On its way",
+  "supportUrl": "https://help.walmart.com/app/ask?theme=",
+  "thirdPartySeller": "Walmart.com",
+  "topLevelMessage": "Arrives by",
+  "trackingNumber": "55500000000000000024",
+  "trackingUrl": "https://www.walmart.com/tracking?tracking_id=55500000000000000024",
+  "vulcanTrackingPercent": "50",
+  "vulcanGenericStatus": "In Transit",
+  "trackingDetailList": [
+    {
+      "date": "11-10-2026",
+      "dateEventList": [
+        {
+          "eventDate": "11-10-2026",
+          "eventTime": "8:14 am",
+          "message": "Shipment loaded at Walmart Facility",
+          "status": "Sort Center Shipment loaded",
+          "statusDetail": "Sort Center Shipment loaded",
+          "vulcanMsg": "Shipment loaded at Walmart Facility",
+          "statusCode": "267",
+          "city": "JOLIET",
+          "state": "IL",
+          "zip": "60436",
+          "carrierEstimatedDelivery": "2026-11-12T02:00:00.000Z"
+        },
+        {
+          "eventDate": "11-10-2026",
+          "eventTime": "2:47 am",
+          "message": "Processing at Walmart Facility",
+          "status": "SC Container Closed",
+          "statusDetail": "SC Container Closed",
+          "vulcanMsg": "Processing at Walmart Facility",
+          "statusCode": "261",
+          "city": "JOLIET",
+          "state": "IL",
+          "zip": "60436",
+          "carrierEstimatedDelivery": "2026-11-12T02:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "date": "11-09-2026",
+      "dateEventList": [
+        {
+          "eventDate": "11-09-2026",
+          "eventTime": "6:31 pm",
+          "message": "Trailer Arrived at Hub",
+          "status": "Delivered at Hub",
+          "statusDetail": "Delivered at Hub",
+          "vulcanMsg": "Trailer Arrived at Hub",
+          "statusCode": "130",
+          "carrierEstimatedDelivery": "2026-11-12T02:00:00.000Z"
+        },
+        {
+          "eventDate": "11-09-2026",
+          "eventTime": "4:12 am",
+          "message": "Package Shipped",
+          "status": "Package Shipped",
+          "statusDetail": "Package Shipped",
+          "vulcanMsg": "Package Shipped",
+          "statusCode": "0",
+          "city": "Joliet",
+          "state": "IL",
+          "zip": "60436"
+        }
+      ]
+    }
+  ]
+}

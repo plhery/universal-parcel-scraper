@@ -150244,6 +150244,46 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "walmart": {
+    "displayName": "Walmart",
+    "color": "#0053e2",
+    "aliases": [
+      "Walmart.com",
+      "Walmart Delivery"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "UTC",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "walmart",
+      "recognitionRank": 544,
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.walmart.com/tracking",
+    "trackingUrlTemplate": "https://www.walmart.com/tracking?tracking_id={trackingNumber}",
+    "helpUrl": "https://www.walmart.com/help/article/track-your-order/143cf6e1d8cb48e6a1ed840409881235",
+    "linkRules": [
+      {
+        "domains": [
+          "walmart.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "tracking_id"
+        ],
+        "ownNumbersOnly": true
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^555\\d{17}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "waltco": {
     "displayName": "Waltco",
     "color": "#374e5a",

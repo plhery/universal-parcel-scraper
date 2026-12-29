@@ -690,6 +690,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "volaris-cargo": 178,
   "vozovoz": 569,
   "vrl-logistics": 935,
+  "walmart": 544,
   "wanbexpress": 33,
   "westjet-cargo": 179,
   "whatsship": 695,

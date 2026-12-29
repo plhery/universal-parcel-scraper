@@ -3712,6 +3712,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"wallaby-express":"https://www.wallabyexpress.com/"',
   '"wallenius-wilhelmsen":"https://www.walleniuswilhelmsen.com/track-trace"',
   '"wallis-and-futuna-post":"https://www.spt.wf/"',
+  '"walmart":"https://www.walmart.com/tracking"',
   '"waltco":"https://waltco.e-courier.com/waltco/home/Wizard_tracking.asp"',
   '"wan-hai":"https://www.wanhai.com/views/cargoTrack/CargoTrack.xhtml"',
   '"wanbexpress":"https://tracking.wanbexpress.com/"',

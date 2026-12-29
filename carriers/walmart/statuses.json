@@ -1,0 +1,21 @@
+{
+  "carrier": "walmart",
+  "entries": [
+    { "code": "0", "wording": "Package Shipped", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "shipped", "note": "Walmart, or the seller, hands the parcel to Walmart's drivers. Alone or right before the pickup at the fulfillment center." },
+    { "code": "105", "wording": "Cargo Picked Up From FC", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "picked_up", "note": "FC is Walmart's fulfillment center." },
+    { "code": "130", "wording": "Trailer Arrived at Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility" },
+    { "code": "130", "wording": "Cargo Dropped Off at Store", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility", "note": "The store the round starts from, not a collection point: the parcel is scanned in at the local facility and goes out afterwards." },
+    { "code": "200", "wording": "Package Arrived at Local Walmart Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_delivery_depot" },
+    { "code": "201", "wording": "Arrived at Sort Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_sorting_center" },
+    { "code": "201", "wording": "Flight Landed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "flight_landed" },
+    { "code": "202", "wording": "Flight Departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "flight_departed" },
+    { "code": "202", "wording": "Cargo Recovered", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "collected_from_terminal", "note": "Collected from the airline after the flight landed." },
+    { "code": "261", "wording": "Processing at Walmart Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "processing_at_facility" },
+    { "code": "267", "wording": "Shipment loaded at Walmart Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "loaded_on_vehicle", "note": "Loaded at the sort center for the local facility, before the delivery round." },
+    { "code": "450", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery" },
+    { "code": "495", "wording": "Arrived at customer location", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The driver is at the address, moments before the delivery." },
+    { "code": "500", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "template": "delivered" },
+    { "wording": "Returned", "language": "en", "stage": "returned", "confirmedBy": "live", "note": "The headline of a reply without scans." },
+    { "wording": "Canceled", "language": "en", "stage": "exception", "confirmedBy": "bundle", "template": "shipment_cancelled", "note": "A headline in the page's script." }
+  ]
+}

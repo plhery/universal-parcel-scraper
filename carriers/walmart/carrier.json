@@ -1,0 +1,97 @@
+{
+  "id": "walmart",
+  "displayName": "Walmart",
+  "aliases": [
+    "Walmart.com",
+    "Walmart Delivery"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0053e2"
+  },
+  "selectable": true,
+  "timezone": "UTC",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "walmart",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 544
+    },
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "eta",
+    "sender_name",
+    "receiver_address",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://www.walmart.com/tracking?tracking_id={trackingNumber}",
+    "helpUrl": "https://www.walmart.com/help/article/track-your-order/143cf6e1d8cb48e6a1ed840409881235",
+    "canaryUrl": "https://www.walmart.com/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "sender_name",
+      "delivery_instructions",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "provider_code",
+      "delivered_at",
+      "sender_name",
+      "recipient_address",
+      "destination_country",
+      "delivery_instructions"
+    ],
+    "discarded": [
+      "progress_rail",
+      "driver_name",
+      "driver_phone",
+      "coordinates"
+    ],
+    "unavailable": [
+      "weight",
+      "recipient_name",
+      "signatory",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "walmart.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "tracking_id"
+      ],
+      "ownNumbersOnly": true
+    }
+  ],
+  "detection": [
+    {
+      "id": "walmart-1",
+      "pattern": "^555\\d{17}$",
+      "confidence": "low"
+    }
+  ]
+}

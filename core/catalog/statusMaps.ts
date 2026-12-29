@@ -1109,6 +1109,7 @@ import { statusMap as vrlLogistics } from '../../carriers/vrl-logistics/status.j
 import { statusMap as vtFreightExpress } from '../../carriers/vt-freight-express/status.js';
 import { statusMap as wanbexpress } from '../../carriers/wanbexpress/status.js';
 import { statusMap as wahana } from '../../carriers/wahana/status.js';
+import { statusMap as walmart } from '../../carriers/walmart/status.js';
 import { statusMap as wedo } from '../../carriers/wedo/status.js';
 import { statusMap as weWorldExpress } from '../../carriers/we-world-express/status.js';
 import { statusMap as westernPost } from '../../carriers/western-post/status.js';
@@ -2123,7 +2124,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'ubi-smart-parcel': ubiSmartParcel, 'ukp-worldwide': ukpWorldwide, ukrposhta, unieuro,
   'united-delivery-service': unitedDeliveryService, uniuni, 'unipost-express': unipostExpress, upaya, ups, 'ural-express': uralExpress, urbano, 'urbano-ar': urbanoAr, urvaam, usps,
   'uzbekistan-post': uzbekistanPost, valmo, 'vasp-expresso': vaspExpresso, vdtrack, veho, veloces, venipak, 'via-cargo': viaCargo, viadireta, viapost, 'viet-an-express': vietAnExpress, 'viettel-post': viettelPost, 'vitran-express': vitranExpress, vnlin, vnpost,
-  vimenpaq, 'vinted-go': vintedGo, vipex, vozovoz, 'vrl-logistics': vrlLogistics, 'vt-freight-express': vtFreightExpress, vyang, wahana, wanbexpress, wedo, 'we-world-express': weWorldExpress, 'western-post': westernPost, whistl, 'whiz-delivery': whizDelivery, wiio, winit, 'wld-express': wldExpress, wokexp, wooliiporter, 'x-express-rs': xExpressRs, 'xde-logistics': xdeLogistics, xdp, xgs, 'xinghe-freight': xingheFreight, xingyunyi, xlcourier, 'xpo-ltl': xpoLtl, 'xpress-courier-link': xpressCourierLink, xpressbees, 'xs-express': xsExpress, 'xyl-ships': xylShips,
+  vimenpaq, 'vinted-go': vintedGo, vipex, vozovoz, 'vrl-logistics': vrlLogistics, 'vt-freight-express': vtFreightExpress, vyang, wahana, walmart, wanbexpress, wedo, 'we-world-express': weWorldExpress, 'western-post': westernPost, whistl, 'whiz-delivery': whizDelivery, wiio, winit, 'wld-express': wldExpress, wokexp, wooliiporter, 'x-express-rs': xExpressRs, 'xde-logistics': xdeLogistics, xdp, xgs, 'xinghe-freight': xingheFreight, xingyunyi, xlcourier, 'xpo-ltl': xpoLtl, 'xpress-courier-link': xpressCourierLink, xpressbees, 'xs-express': xsExpress, 'xyl-ships': xylShips,
   'jet-global': jetGlobal,
   'srh-express': srhExpress,
   yalidine, yamato, yanwen, 'yaoqi-logistics': yaoqiLogistics, ycex, 'ycs-logistics': ycsLogistics, ydh, 'yilong-logistics': yilongLogistics, 'yibai-supply-chain': yibaiSupplyChain, ywycgj, zjhcexp, 'youbang-express': youbangExpress, yto, yunexpress, yunda, yusuda, 'yuxin-logistics': yuxinLogistics, 'hainan-airlines-cargo': hainanAirlinesCargo, ywbz, ywe, yypost, zto, 'zto-freight': ztoFreight, 'zto-international': ztoInternational,

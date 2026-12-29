@@ -4135,6 +4135,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"wallaby-express":{"trackingSearchUrl":"https://www.wallabyexpress.com/trajectory/","helpUrl":"https://www.wallabyexpress.com/contact/"}',
   '"wallenius-wilhelmsen":{"trackingSearchUrl":"https://www.walleniuswilhelmsen.com/track-trace","helpUrl":"https://www.walleniuswilhelmsen.com/ocean-support/customer-service"}',
   '"wallis-and-futuna-post":{"helpUrl":"https://www.spt.wf/"}',
+  '"walmart":{"helpUrl":"https://www.walmart.com/help/article/track-your-order/143cf6e1d8cb48e6a1ed840409881235"}',
   '"waltco":{"trackingSearchUrl":"https://waltco.e-courier.com/waltco/home/Wizard_tracking.asp"}',
   '"wan-hai":{"trackingSearchUrl":"https://www.wanhai.com/views/cargoTrack/CargoTrack.xhtml","helpUrl":"https://www.wanhai.com/views/faq/Faq.xhtml?file_num=67064&parent_id=67334&top_file_num=64735"}',
   '"wanbexpress":{"trackingSearchUrl":"https://tracking.wanbexpress.com/"}',

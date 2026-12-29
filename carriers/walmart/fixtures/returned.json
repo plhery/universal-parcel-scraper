@@ -1,0 +1,20 @@
+{
+  "S2S": false,
+  "carrier": "LMD_SameDay",
+  "completionPercentage": "100",
+  "delayed": true,
+  "delivered": false,
+  "deliveryDate": "11-02-2026",
+  "estDeliveryDate": "11-02-2026",
+  "itemIds": [
+    "9000000002"
+  ],
+  "pastDeliveryDate": true,
+  "percentage": "100",
+  "showByEndOfDay": true,
+  "statusMessage": "Returned",
+  "supportUrl": "https://help.walmart.com/app/ask?theme=",
+  "thirdPartySeller": "Walmart.com",
+  "topLevelMessage": "Arrives by",
+  "trackingNumber": "55500000000000000031"
+}

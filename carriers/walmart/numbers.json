@@ -1,0 +1,23 @@
+{
+  "carrier": "walmart",
+  "gap": "No public page shows a whole number of Walmart's own deliveries.",
+  "records": [
+    {
+      "number": "55500000000000000017",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-29",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "usps",
+          "nz-post",
+          "walmart"
+        ]
+      },
+      "note": "Made-up number in the shape of parcels the app tracked with Walmart: 555 and seventeen digits, which Walmart's own tracker answered with its drivers' scans. Its serial sits far below the range in use."
+    }
+  ]
+}

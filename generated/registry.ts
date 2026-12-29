@@ -2955,6 +2955,7 @@ import { adapter as waihangInternational } from '../carriers/waihang-internation
 import { adapter as waikaiInternational } from '../carriers/waikai-international/adapter.js';
 import { adapter as walkerLogistics } from '../carriers/walker-logistics/adapter.js';
 import { adapter as walleniusWilhelmsen } from '../carriers/wallenius-wilhelmsen/adapter.js';
+import { adapter as walmart } from '../carriers/walmart/adapter.js';
 import { adapter as waltco } from '../carriers/waltco/adapter.js';
 import { adapter as wanHai } from '../carriers/wan-hai/adapter.js';
 import { adapter as wanbexpress } from '../carriers/wanbexpress/adapter.js';
@@ -6305,6 +6306,7 @@ export const REGISTRY: RegistryDefinition = {
     "waikai-international": waikaiInternational,
     "walker-logistics": walkerLogistics,
     "wallenius-wilhelmsen": walleniusWilhelmsen,
+    "walmart": walmart,
     "waltco": waltco,
     "wan-hai": wanHai,
     "wanbexpress": wanbexpress,
@@ -11608,6 +11610,7 @@ export const REGISTRY: RegistryDefinition = {
     "wallaby-express": "universal",
     "wallenius-wilhelmsen": "wallenius-wilhelmsen",
     "wallis-and-futuna-post": "universal",
+    "walmart": "walmart",
     "waltco": "waltco",
     "wan-hai": "wan-hai",
     "wanbexpress": "wanbexpress",
