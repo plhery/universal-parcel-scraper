@@ -19,8 +19,9 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const GONE = [404, 410];
 // Yii's answer to a post whose token does not match the session.
 const REFUSED = 400;
-// The form's token, as the page writes it in its meta tag and in the form's hidden field: base64, in either alphabet.
-const TOKEN = /<meta\s+name="csrf-token"\s+content="([A-Za-z0-9+/_=-]{16,200})"|name="_csrf"\s+value="([A-Za-z0-9+/_=-]{16,200})"/;
+// The form's token, as the page writes it in its meta tag and in the form's hidden field: base64, where the site's
+// framework, Yii, puts a dot for each plus sign, or in the alphabet for addresses.
+const TOKEN = /<meta\s+name="csrf-token"\s+content="([A-Za-z0-9+./_=-]{16,200})"|name="_csrf"\s+value="([A-Za-z0-9+./_=-]{16,200})"/;
 // The session and token cookies the page sets.
 const COOKIE = /^(?:PHPSESSID|_csrf)=[^\s;,]{1,512}/;
 // Bot checks a firewall could put in place of a reply.
