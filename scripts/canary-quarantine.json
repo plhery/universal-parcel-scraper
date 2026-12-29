@@ -5,6 +5,7 @@
     "bmxps (www.bmxps.com)": "BMXPS's site serves an expired TLS certificate, so browsers refuse the page.",
     "boyuan (www.boyuangyl.com)": "Boyuan Supply Chain's site resets every TLS connection; the tracker its adapter reads is on another host.",
     "cps-lastmile (cpslastmile.com)": "CPS Last Mile's site serves an expired TLS certificate, so browsers refuse the page.",
+    "envialia (app.ontime.es)": "Ontime's tracking host answers every address with its server's error page, 500 Invalid Path behind HTTP 200, as it does the adapter's lookups.",
     "gigantexpress (gigantexpress.pt)": "Gigantexpress's site answers HTTP 404 for every page, its home page included.",
     "hey-couriers (heycouriers.com.au)": "Hey Couriers' site serves an expired TLS certificate, so browsers refuse the page; the interface its adapter reads is on another host.",
     "jingguang-logistics (www.jgwl.cn)": "Jingguang Logistics' host resets every TLS connection, so the page never opens.",
@@ -16,6 +17,8 @@
     "Azerpost live guest tracking > answers a well-formed unknown code with a clean not-found": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
     "Azerpost live guest tracking > reads the history of the newest confirmed public record": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
     "Canada Air Express live retrieval > reads the waybill’s rows": "The only public sample, the waybill kuaidi100's Canada Air Express page gives as an example, has aged out: the waybill page now answers it as unknown, as it does an invented number.",
+    "Kuaiyi Logistics live retrieval > reads an unknown waybill as not found": "Kuaiyi Logistics's server refuses every connection, from Europe and Hong Kong as from GitHub's runners.",
+    "Kuaiyi Logistics live retrieval > retrieves the waybill history with providers disabled": "Kuaiyi Logistics's server refuses every connection, from Europe and Hong Kong as from GitHub's runners.",
     "carriers/gdkl/adapter.live.test.ts > reads an unknown waybill as not found": "Kuailong Logistics rebuilt its site without the waybill page: the old query address now opens the new home page, and the page it served answers HTTP 404.",
     "carriers/gdkl/adapter.live.test.ts > reads the rows of a Kuailong Logistics waybill": "Kuailong Logistics rebuilt its site without the waybill page: the old query address now opens the new home page, and the page it served answers HTTP 404.",
     "ED POST live retrieval > reads an unknown number as not found": "From data centres in the United States, the canary's runner among them, ED POST's tracker answers the search with its empty form, leaving the number out, while Peek's host in Germany and a home network get the page that reads it as unknown.",
@@ -37,6 +40,7 @@
     "UI tracking links (rendered public pages) > bmxps opens a tracking page": "BMXPS's site serves an expired TLS certificate, so browsers refuse the page.",
     "UI tracking links (rendered public pages) > gigantexpress opens a tracking page": "Gigantexpress's site answers HTTP 404 for every page, its home page included.",
     "UI tracking links (rendered public pages) > huanfang-xingtong opens a tracking page": "Huanfang Xingtong's tracker on port 8082 does not answer.",
+    "UI tracking links (rendered public pages) > jdy-logistics opens a tracking page": "JDY Logistics's tracking server answers no connection, from Europe as from GitHub's runners.",
     "UI tracking links (rendered public pages) > jitong-express opens a tracking page": "Jitong Express's tracker sends every lookup, its own form's included, to the member sign-in page.",
     "UI tracking links (rendered public pages) > optimus-courier opens a tracking page": "Optimus Courier's cached tracking page carries an expired session token and answers every lookup with 'Sesiune invalida'.",
     "UI tracking links (rendered public pages) > safeway-express-cargo opens a tracking page": "Safe Way's rebuilt tracker fails its own lookup with HTTP 500 and shows its unavailable screen."
@@ -59,7 +63,8 @@
     "carrier search pages (rendered at phone size) > quanmin-jiyun shows a field for the number": "Quanmin Jiyun's tracking page, www.hkallup.com/postdh.php, sends every visitor to its sign-in page, on the desktop and the phone site alike.",
     "carrier search pages (rendered at phone size) > safexpress shows a field for the number": "Safexpress's home page, an Angular app that draws its tracking field from scripts, renders without the field on GitHub's runners while it shows it from European networks.",
     "carrier search pages (rendered at phone size) > uparcel shows a field for the number": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200.",
-    "carrier search pages (rendered at phone size) > cs-logistics shows a field for the number": "CS Logistics' client portal answers every visit with its own error page, whatever the network."
+    "carrier search pages (rendered at phone size) > cs-logistics shows a field for the number": "CS Logistics' client portal answers every visit with its own error page, whatever the network.",
+    "carrier search pages (rendered at phone size) > xinglian-international shows a field for the number": "Xinglian International's phone page works, with its field and its answer to a number, but always answers with HTTP 500."
   },
   "help-pages": {
     "carrier help pages (a plain request, then a browser) > uparcel links a help page that answers": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200."

@@ -22,9 +22,9 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://post.magnit.ru/tracking/",
+    "searchUrl": "https://post.magnit.ru/c2c/#tracking",
     "helpUrl": "https://post.magnit.ru/",
-    "canaryUrl": "https://post.magnit.ru/tracking/",
+    "canaryUrl": "https://post.magnit.ru/c2c/",
     "shows": [],
     "scraped": [],
     "discarded": [],

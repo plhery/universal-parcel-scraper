@@ -2263,7 +2263,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"maersk-ecommerce":"https://www.maersk.com/tracking/parcel"',
   '"magf-transportes":"https://magftransportes.com/pt/tracking"',
   '"magic-trans":"https://magic-trans.ru/otsledit-gruz/"',
-  '"magnit-post":"https://post.magnit.ru/tracking/"',
+  '"magnit-post":"https://post.magnit.ru/c2c/"',
   '"magnum-transportation":"https://magnumlog.com/track-shipment"',
   '"magyar-posta":"https://www.posta.hu/nyomkovetes/nyitooldal"',
   '"mahex":"https://mahex.com/tracking"',

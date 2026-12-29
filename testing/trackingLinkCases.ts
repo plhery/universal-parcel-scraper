@@ -1998,7 +1998,8 @@ const firstCases: TrackingLinkCase[] = [
   // Its first page posts the browser's details, then the same address answers; an unknown reference gets a notice that leaves it out.
   { carrier: 'dachser', number: '00359999999999999997',
     route: /^https:\/\/elogistics\.dachser\.com\/shpdl\/\S*$/,
-    marker: /No consignments have been found|shipmentpointer/i, renderTimeoutMs: 20_000 },
+    marker: /No consignments have been found|shipmentpointer/i, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /No consignments have been found for your entry/ } },
   // The server renders the shipment into the page; an unknown waybill gets a notice that leaves the number out.
   { carrier: 'go-express', number: '999999999999',
     route: /^https:\/\/www\.general-overnight\.com\/deu_de\/versenden\/sendungsverfolgung\.html\?reference=999999999999$/,
@@ -2478,10 +2479,11 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'pdu', number: 'CO00000001PD',
     route: /^https:\/\/www\.pduni\.com\/MV\/en\/customer-services\/waybill-inquiry$/,
     marker: /Waybill Tracking|Please enter waybill number|运单查询/, forwarding: 'none' },
-  // The order search looks the number in its address up on load, and lists it with a notice when no order has it.
+  // The order search looks the number in its address up on load. For a number no order has, its own script stops on an
+  // error before it draws the notice, and the page keeps the count of numbers it took from the address.
   { carrier: 'asiafly', number: 'C1100000000017',
     route: /^https:\/\/www\.asiaflyexp\.com\/order-search\.html\?no=C1100000000017$/,
-    marker: /No record found for this tracking number/ },
+    marker: /No record found for this tracking number|Detected 1 tracking number\b/ },
   // The home page carries the waybill form; its link holds no number.
   { carrier: 'suhu', number: 'SUH0000000000002AB',
     route: /^https:\/\/www\.suhusupplychain\.com\/$/,
@@ -5379,10 +5381,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'skynet-pk', number: '000000000001',
     route: /^https:\/\/www\.snwwe\.com\/pk-en\/track-shipment\?AWB=000000000001$/,
     marker: /Shipment Number\s*000000000001/ },
-  // The tracker reads the number from its address, looks it up on load and shows the service's answer.
+  // The tracker reads the number from its address, looks it up on load and says when it finds none.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,
-    marker: /NOT_FOUND: shipment tracking not found!/ },
+    marker: /We can.t find this number/ },
   // The tracker looks up the last part of its address on load.
   { carrier: 'spaceship', number: 'SS0000000000199',
     route: /^https:\/\/ship\.spaceshipapp\.com\/track\/SS0000000000199$/,

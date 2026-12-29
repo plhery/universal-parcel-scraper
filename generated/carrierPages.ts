@@ -2529,7 +2529,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"maersk-ecommerce":{"trackingSearchUrl":"https://www.maersk.com/tracking/parcel"}',
   '"magf-transportes":{"trackingSearchUrl":"https://magftransportes.com/pt/tracking"}',
   '"magic-trans":{"trackingSearchUrl":"https://magic-trans.ru/otsledit-gruz/","helpUrl":"https://magic-trans.ru/kontakty/"}',
-  '"magnit-post":{"trackingSearchUrl":"https://post.magnit.ru/tracking/","helpUrl":"https://post.magnit.ru/"}',
+  '"magnit-post":{"trackingSearchUrl":"https://post.magnit.ru/c2c/#tracking","helpUrl":"https://post.magnit.ru/"}',
   '"magnum-transportation":{"trackingSearchUrl":"https://magnumlog.com/track-shipment","helpUrl":"https://magnumlog.com/contact"}',
   '"magyar-posta":{"trackingSearchUrl":"https://www.posta.hu/nyomkovetes/nyitooldal","helpUrl":"https://www.posta.hu/ugyfelszolgalat"}',
   '"mahang-international":{"trackingSearchUrl":"http://www.mahangguoji.com/","helpUrl":"http://www.mahangguoji.com/Contact/contact.html"}',

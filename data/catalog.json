@@ -93696,8 +93696,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://post.magnit.ru/tracking/",
-    "trackingSearchUrl": "https://post.magnit.ru/tracking/",
+    "canaryUrl": "https://post.magnit.ru/c2c/",
+    "trackingSearchUrl": "https://post.magnit.ru/c2c/#tracking",
     "helpUrl": "https://post.magnit.ru/",
     "linkRules": [],
     "detectionRules": []

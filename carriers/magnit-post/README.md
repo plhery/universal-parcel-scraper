@@ -17,14 +17,13 @@ public number to check its replies against, there is no adapter.
 
 ## Leads
 
-The page calls `GET https://b2b-api.magnit.ru/api/v1/magnit-post/orders/track` with `orderId` and
-`phoneSuffix`, the four phone digits. A found order redirects to its details page; an unknown one
-answers 404.
+The page calls `POST https://post.magnit.ru/api/tracking` with a JSON body of `orderId` and
+`phoneSuffix`, the four phone digits. An unknown order answers 404 with the code `order_not_found`.
 
 ## Links
 
 The tracker needs the phone digits with the number, so no address opens one parcel and the catalog
-sends people to the tracking page.
+sends people to the tracking form on the service's page.
 
 ## Testing
 
