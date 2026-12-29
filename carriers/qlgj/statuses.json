@@ -1045,6 +1045,22 @@
       "note": "Copied from DHL in Germany: its first parcel centre, after the hand-over to it."
     },
     {
+      "wording": "The shipment has been loaded onto the delivery vehicle",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "Copied from DHL in Germany: its round."
+    },
+    {
+      "wording": "The shipment has been successfully delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-29",
+      "note": "Copied from DHL in Germany: its delivery."
+    },
+    {
       "wording": "The flight has landed and is awaiting panel removal",
       "language": "en",
       "stage": "in_transit",
