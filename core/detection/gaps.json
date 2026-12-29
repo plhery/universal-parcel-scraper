@@ -4308,7 +4308,7 @@
     "carrier": "skynet-worldwide",
     "pattern": "^\\d{11,12}$",
     "kind": "by_design",
-    "reason": "Eleven or twelve bare digits are printed by many carriers and nothing in the number points to SkyNet."
+    "reason": "Eleven or twelve bare digits are printed by many carriers and nothing in the number points to SkyNet, apart from the prefix its rule offers."
   },
   {
     "carrier": "skyquick",

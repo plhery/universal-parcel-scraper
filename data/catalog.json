@@ -129549,6 +129549,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "skynet-worldwide",
+      "recognitionRank": 876,
       "localClocks": true
     },
     "canaryUrl": "https://tracking.skynetexpress.com/go/plm-tracking",
@@ -129573,7 +129574,14 @@
         "query": "^(?=(?:[^&]*&)*stid=skynet(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^714\\d{9}$",
+        "confidence": "low",
+        "checksum": "mod7",
+        "lastResort": true
+      }
+    ]
   },
   "skypostal": {
     "displayName": "SkyPostal",

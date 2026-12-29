@@ -1,6 +1,6 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory } from '../../core/adapter/index.js';
 import { GetOnlineTracker } from './getonline.js';
-import { SKYNET } from './parser.js';
+import { normalizeSkynetNumber, SKYNET } from './parser.js';
 
 export { SKYNET_TRACKER } from './parser.js';
 
@@ -13,5 +13,6 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'skynet-worldwide', recordsSteps: true, steps: ['direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeSkynetNumber(number))),
   };
 };

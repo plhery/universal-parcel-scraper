@@ -587,6 +587,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "shunbang-express": 582,
   "skroutz-last-mile": 913,
   "skyking": 792,
+  "skynet-worldwide": 876,
   "skypostal": 729,
   "skyquick": 689,
   "slgtrax": 561,

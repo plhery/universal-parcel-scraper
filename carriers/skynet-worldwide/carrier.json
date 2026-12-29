@@ -32,7 +32,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 876
+    }
   },
   "capabilities": [
     "history",
@@ -96,5 +99,13 @@
       "query": "^(?=(?:[^&]*&)*stid=skynet(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "skynet-worldwide-awb",
+      "pattern": "^714\\d{9}$",
+      "confidence": "low",
+      "checksum": "mod7",
+      "lastResort": true
+    }
+  ]
 }

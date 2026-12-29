@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -14,6 +15,8 @@ import { viewerText } from '../../testing/viewerText.js';
 const IN_TRANSIT = '000000000001';
 const DELIVERED = '000000000002';
 const UNKNOWN = '000000000003';
+// The prefix of its current air waybills, with made-up digits and their check digit.
+const AIR_WAYBILL = '714000000011';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const reply = (body: string, init: ResponseInit = {}) => new Response(body, { ...init, headers: { 'Content-Type': 'text/html; charset=utf-8', ...init.headers } });
@@ -207,9 +210,34 @@ describe('SkyNet Worldwide Express HTTP adapter', () => {
 
 describe('SkyNet Worldwide Express numbers', () => {
   it('claims no bare twelve digits: other carriers print them too', () => {
-    const match = detectCarrierMatch('711000000001');
-    expect(match.carrier).not.toBe('skynet-worldwide');
-    expect(match.candidates).not.toContain('skynet-worldwide');
+    // Another prefix, and its own with a wrong check digit.
+    for (const number of ['711000000001', '714000000012']) {
+      const match = detectCarrierMatch(number);
+      expect(match.carrier, number).not.toBe('skynet-worldwide');
+      expect(match.candidates, number).not.toContain('skynet-worldwide');
+    }
+  });
+
+  it('is offered its current prefix beside the others, and asked once they have missed the number', () => {
+    const match = detectCarrierMatch(AIR_WAYBILL);
+    expect(match).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(match.candidates).toContain('skynet-worldwide');
+    const asked = recognitionCandidates(AIR_WAYBILL);
+    expect(asked.find(({ carrier: id }) => id === 'skynet-worldwide')).toMatchObject({ lastResort: true });
+    expect(recognitionAskedCarriers(AIR_WAYBILL)).not.toContain('skynet-worldwide');
+  });
+
+  it('recognizes a known air waybill by its last scan and an unknown one by the tracker’s notice', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => reply(fixture(String(url).endsWith(DELIVERED) ? 'delivered' : 'not-found')));
+    // Its later scans in Canada are wall clocks, so the last one that is an instant dates it.
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2025-10-26T00:30:00.000Z', finished: true });
+    await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+    const refused = vi.fn<typeof fetch>().mockResolvedValue(reply('', { status: 429 }));
+    await expect(carrier(refused).recognize!(AIR_WAYBILL)).rejects.toMatchObject({ kind: 'rate_limited' });
+    // A run of zeros is refused without a request.
+    const silent = vi.fn<typeof fetch>();
+    await expect(carrier(silent).recognize!('000000000000')).resolves.toEqual({ known: false });
+    expect(silent).not.toHaveBeenCalled();
   });
 });
 

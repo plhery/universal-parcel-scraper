@@ -18,7 +18,7 @@ mix the two. Tracked through the network's tracking page.
 - Every scan must name the number asked.
 - The request and the parser serve the other couriers on GETOnline too, each under its own
   `stid`, from [`getonline.ts`](getonline.ts).
-- There is no recognition: no detection rule offers SkyNet, so preflight never asks it.
+- Recognition is that same lookup, asked about the numbers the rule below offers.
 
 ## Notes
 
@@ -45,8 +45,11 @@ mix the two. Tracked through the network's tracking page.
 ## Numbers
 
 SkyNet air waybills are mostly twelve digits, some with leading zeros; aggregators also show
-eleven digits and lettered labels that may belong to Skynet Malaysia. None of these points to
-SkyNet alone, so no rule claims them, and the gap is declared in
+eleven digits and lettered labels that may belong to Skynet Malaysia. On most of the twelve-digit
+ones the last digit is the first eleven modulo 7, as on the numbers of Yamato, Sagawa and Japan
+Post, so the shape cannot name SkyNet. A low rule offers it those that begin with `714`, as current
+air waybills do, as a last resort: recognition asks SkyNet only once every other candidate has
+missed the number. The rest is a gap declared in
 [`gaps.json`](../../core/detection/gaps.json). The samples and their sources are in
 [`numbers.json`](numbers.json).
 
