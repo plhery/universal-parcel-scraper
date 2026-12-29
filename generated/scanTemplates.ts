@@ -1895,6 +1895,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "運輸途中": ["on_the_way","zh-Hant"],
       "郵件投遞中": ["out_for_delivery","zh-Hant"],
     },
+    patterns: {
+      "投遞不成功／郵件轉運中 \\(.+\\)": ["delivery_failed","zh-Hant"],
+      "投遞不成功 \\(.+\\)": ["delivery_failed","zh-Hant"],
+    },
   },
   "ciblex": {
     wordings: {
@@ -4052,6 +4056,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the flight has arrived": ["flight_landed","en"],
       "the goods have been collected and customs clearance is being arranged": ["in_customs","en"],
       "the shipment has arrived in the destination country/destination area.": ["arrived_destination_country","en"],
+      "the shipment has been processed in the parcel center of origin": ["processed_sorting_center","en"],
       "出口申报完成": ["export_customs_cleared","zh"],
       "国内清关完成": ["export_customs_cleared","zh"],
       "国内退件": ["returning_to_sender","zh"],
@@ -6486,6 +6491,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your order has been received.": ["arrived_facility","en"],
       "your order has been shipped from imile köln dc center.": ["departed_facility","en"],
       "your package is being prepared by the sender and will be handed over to us soon": ["sender_preparing","en"],
+      "your parcel is transiting through our logistics platforms.": ["on_the_way","en"],
       "中转站转运中": ["on_the_way","zh"],
       "出口报关放行": ["export_customs_cleared","zh"],
       "到达待取": ["ready_for_pickup","zh"],
@@ -17890,6 +17896,8 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "承運商已承攬，運輸途中": ["on_the_way","zh"],
   "投递失败": ["delivery_failed","zh"],
   "投遞不成功": ["delivery_failed","zh-Hant"],
+  "投遞不成功 ()": ["delivery_failed","zh-Hant"],
+  "投遞不成功／郵件轉運中 ()": ["delivery_failed","zh-Hant"],
   "报关中": ["export_customs_started","zh"],
   "报关已放行": ["export_customs_cleared","zh"],
   "报关已放行等待号航班起飞 customs released,awaiting departure on flight of the": ["export_customs_cleared","zh"],

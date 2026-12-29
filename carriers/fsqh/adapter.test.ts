@@ -505,6 +505,30 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(sameInstantIdentityPolicy('fsqh', { supportsScanMatching: true })).toMatchObject({ matchWallClock: true });
   });
 
+  it('dates DHL’s English scans in Germany, and in the destination once the parcel is there', () => {
+    const rows: Array<[string, string]> = [
+      ['2026-05-24 13:05:00', 'The shipment has arrived in the destination country/destination area.'],
+      ['2026-05-23 01:20:00', 'The international shipment has been processed in the export parcel center'],
+      ['2026-05-22 09:41:17', 'The shipment has been processed in the parcel center of origin'],
+      ['2026-05-20 20:10:09', 'The instruction data for this shipment have been provided by the sender to DHL electronically'],
+      ['2026-05-20 18:10:26', 'The electronic information of the goods has been received.'],
+    ];
+    const dated = (country: string) => {
+      const payload = JSON.parse(own('track.json'));
+      const record = payload[0].data[0];
+      const template = record.trackDetails[0];
+      record.trackDetails = rows.map(([date, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+        track_createdate: '2026-05-25 09:00:00', track_location: '', track_kind: '', track_content: content }));
+      Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '', consigneeCountry: country });
+      return parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!.events!.map((event) => [event.time, event.time_zone, event.time_zone_basis, event.stage]);
+    };
+    const before = [['2026-05-23T01:20:00+02:00', 'Europe/Berlin', 'carrier', 'in_transit'], ['2026-05-22T09:41:17+02:00', 'Europe/Berlin', 'carrier', 'in_transit'],
+      ['2026-05-20T20:10:09+08:00', undefined, undefined, 'registered'], ['2026-05-20T18:10:26+08:00', undefined, undefined, 'registered']];
+    expect(dated('GB')).toEqual([['2026-05-24T13:05:00+01:00', 'Europe/London', 'destination', 'in_transit'], ...before]);
+    // A record without its destination: DHL's own country.
+    expect(dated('')).toEqual([['2026-05-24T13:05:00+02:00', 'Europe/Berlin', 'carrier', 'in_transit'], ...before]);
+  });
+
   it('leaves the hand-off open for a number no partner claims', () => {
     const payload = JSON.parse(own('track.json'));
     payload[0].data[0].business_channeltransfercode = 'EM000000000CA';

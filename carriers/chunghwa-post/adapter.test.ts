@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { adapter, ChunghwaPostTracker, normalizeChunghwaPostNumber, parseChunghwaPost } from './adapter.js';
 import { ChunghwaPostOcr } from './ocr.js';
 import { statusMap } from './status.js';
@@ -40,6 +42,11 @@ describe('Chunghwa Post international tracking', () => {
       ['delivered', '投遞成功'], ['failed_attempt', '投遞不成功 (收件人不在 (1); 招領中)'], ['accepted', '交寄郵件']]);
     expect(result.events!.some((event) => event.return_state)).toBe(false);
     expect(statusMap.stage('H', '投遞不成功 (收件人不在 (1); 招領中)')).toBe('failed_attempt');
+    // The round that failed, worded with the item being sent on, and the text a reader of another language gets.
+    for (const description of ['投遞不成功／郵件轉運中 (不在; 暫存招領)', '投遞不成功 (退回原寄局)']) {
+      expect(statusMapAnswer({ carrier: 'chunghwa-post', providerCode: 'H', description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+      expect(scanTemplate('chunghwa-post', { providerCode: 'H', description, stage: 'failed_attempt' }), description).toEqual({ id: 'delivery_failed', language: 'zh-Hant' });
+    }
     // Before the delivery, no one took it; a delivery can leave the name out.
     expect(read(missed, posted)).not.toHaveProperty('signed_by');
     expect(read({ ...signed, SIGNAME: '' }, posted)).not.toHaveProperty('signed_by');

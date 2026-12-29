@@ -1,4 +1,5 @@
 import { usStateTimeZone } from '../../core/time/index.js';
+import { isHualeiDhlGermanRow, isHualeiDhlRow } from '../gzyl/dhl-rows.js';
 import { isHualeiAirAgentRow } from '../gzyl/europe-rows.js';
 import { hualeiGofoStationClock, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import type { HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
@@ -7,6 +8,7 @@ import { repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.
 import { uspsPartnerZone } from '../usps/clock.js';
 import { yweMappedStage } from '../ywe/status.js';
 import { airportTimeZone } from '../../places/index.js';
+import { mainZone } from '../../places/zones.js';
 import { fsqhEnglish, fsqhStage, isFsqhNotice } from './status.js';
 
 export const PROVIDER = 'FSQH';
@@ -86,6 +88,19 @@ function uspsClock(row: HualeiRow, rows: readonly HualeiRow[], lastMile: string)
 const LA_POSTE_SCAN = /^votre (?:colis|colissimo|envoi) (?!.*\bconfié)/iu;
 const LA_POSTE_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carrier' };
 
+const DHL_ANNOUNCEMENT = /^the instruction data\b/i;
+const DHL_CLOCK: HualeiZoneClock = { zone: 'Europe/Berlin', basis: 'carrier' };
+/**
+ * The clock of a row copied from DHL without a place, null for another row. DHL's own answer gives the same digits on
+ * the clock of the country it scanned the parcel in: Germany's, and the destination's once the parcel is there. Its
+ * announcement is no scan: like La Poste's label, it can be on the tracker's own clock.
+ */
+function dhlClock({ content, location }: HualeiRow, destination: string): HualeiZoneClock | null {
+  if (location.trim() || !isHualeiDhlRow(content) || DHL_ANNOUNCEMENT.test(content.trim())) return null;
+  const zone = isHualeiDhlGermanRow(content) || !/^[A-Z]{2}$/.test(destination) ? null : mainZone(destination);
+  return zone ? { zone, basis: 'destination' } : DHL_CLOCK;
+}
+
 // The flight's landing in Europe, worded in Chinese at a country's code ("航班落地，清关中" at "NL").
 const isLandingAbroad = ({ content, location }: HualeiRow): boolean => content.trim().startsWith('航班落地') && /^(?!CN$)[A-Z]{2}$/.test(location.trim());
 
@@ -145,7 +160,7 @@ const isPlatformAirportRow = ({ location }: HualeiRow, rows: readonly HualeiRow[
  * partner's row less than twelve hours after its clock: a record copies all of that partner's rows on one clock, so
  * they are all on the platform's. A GOFO row under a town alone is on its station's clock, and a round on that of the
  * station that sent it out. La Poste's scans keep La Poste's own French clock, though the line copies them without
- * a place. The air agent's rows abroad are on the platform's (`isHualeiAirAgentRow`). The landing in Europe the line
+ * a place, and so do DHL's (`dhlClock`). The air agent's rows abroad are on the platform's (`isHualeiAirAgentRow`). The landing in Europe the line
  * words in Chinese is on the clock of the country it names: on Beijing's, the flight from China would last
  * four hours. A US partner's order is on its town's clock: the line's own row of it, "Shipment information received",
  * gives the same instant to the second on Beijing's. YWE's scans are on its hub's clock (`yweClock`).
@@ -162,6 +177,8 @@ function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[], destination: stri
   const gofo = hualeiGofoStationClock(row, rows);
   if (gofo) return rows.some(isPlatformUsCopy) ? 'platform' : gofo;
   if (!location.trim() && LA_POSTE_SCAN.test(content.trim())) return LA_POSTE_CLOCK;
+  const dhl = dhlClock(row, destination);
+  if (dhl) return dhl;
   if (isLandingAbroad(row)) return 'wall';
   return !location.trim() || inChina(row) || isHualeiAirAgentRow(row) || isPlatformAirportRow(row, rows, destination) ? 'platform' : 'wall';
 }
