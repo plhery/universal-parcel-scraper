@@ -2187,12 +2187,6 @@
   },
   {
     "carrier": "hepsijet",
-    "pattern": "^\\d{14}$",
-    "kind": "by_design",
-    "reason": "Fourteen digits are shared by several carriers and the same shape is quoted for Kolay Gelsin."
-  },
-  {
-    "carrier": "hepsijet",
     "pattern": "^\\d{12}$",
     "kind": "by_design",
     "reason": "Twelve digits are shared by several Turkish carriers and nothing in the number points to HepsiJET."

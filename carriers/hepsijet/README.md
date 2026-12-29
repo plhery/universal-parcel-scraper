@@ -63,8 +63,10 @@ twelve letters and digits, `KJET` codes, merchant prefixes such as `ITX`, `GLV` 
 followed by digits, `HM` codes ending `TR`, and plain runs of twelve or fourteen digits.
 Prefixes belong to merchants and digit runs are shared with other carriers, so no rule claims
 them, but `hepsijet-1` suggests HepsiJET for two prefixes every known number of which it carried:
-`ITX` with fifteen digits and `CPR` with eleven to thirteen. The adapter takes eight to thirty
-letters and digits.
+`ITX` with fifteen digits and `CPR` with eleven to thirteen. `hepsijet-2` does so for fourteen
+digits that begin with `6275`, the run every known one of that length comes from. The numbers
+rise slowly, so the rule has to take the next run once labels show it. The adapter takes eight
+to thirty letters and digits.
 
 ## Links
 

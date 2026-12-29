@@ -95,6 +95,11 @@
       "id": "hepsijet-1",
       "pattern": "^(?:CPR\\d{11,13}|ITX\\d{15})$",
       "confidence": "low"
+    },
+    {
+      "id": "hepsijet-2",
+      "pattern": "^6275\\d{10}$",
+      "confidence": "low"
     }
   ]
 }

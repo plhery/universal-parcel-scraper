@@ -3013,6 +3013,31 @@
     "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too."
   },
   {
+    "shape": "14 digits from 6275",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
+      "dpd-at",
+      "dpd-group",
+      "hepsijet"
+    ],
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too. HepsiJET's own fourteen digits begin with 6275, and its low rule takes those alone."
+  },
+  {
     "shape": "14 digits",
     "carriers": [
       "brt",
@@ -3112,6 +3137,32 @@
       "dpd-group"
     ],
     "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too."
+  },
+  {
+    "shape": "14 digits from 6275",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
+      "dpd-at",
+      "dpd-group",
+      "hepsijet"
+    ],
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too. HepsiJET's own fourteen digits begin with 6275, and its low rule takes those alone."
   },
   {
     "shape": "14 digits",
@@ -3964,6 +4015,34 @@
     "reason": "Fourteen digits starting with 80 whose GS1 check digit passes fit Russian Post's preferred low rule, as well as DPD's low rules and those of BRT, SEUR, Ciblex, Delhivery, DHL eCommerce UK, Hermes Germany and GLS Netherlands. Russian Post comes first, but the number stays a low-confidence suggestion; HTTP recognition must confirm which carrier knows it. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too. Hermes Austria prints Hermes's fourteen digits too, so its low rule takes those that pass the Hermes check."
   },
   {
+    "shape": "14 digits from 6275 that pass the GS1 and Hermes checks",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "hermes-de",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "jadlog",
+      "gls-nl",
+      "russian-post",
+      "dpd-pl",
+      "dpd-at",
+      "dpd-group",
+      "hermes-at",
+      "hepsijet"
+    ],
+    "reason": "Fourteen digits whose GS1 check digit passes fit Russian Post's low rule for domestic parcels, as well as DPD's low rules and those of BRT, SEUR, Ciblex, Delhivery, DHL eCommerce UK, Hermes Germany and GLS Netherlands. The number stays a low-confidence suggestion; HTTP recognition must confirm which carrier knows it. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too. Hermes Austria prints Hermes's fourteen digits too, so its low rule takes those that pass the Hermes check. HepsiJET's own fourteen digits begin with 6275, and its low rule takes those alone."
+  },
+  {
     "shape": "14 digits",
     "carriers": [
       "brt",
@@ -4073,6 +4152,35 @@
       "hermes-at"
     ],
     "reason": "Fourteen digits starting with 80 whose GS1 check digit passes fit Russian Post's preferred low rule, as well as DPD's low rules and those of BRT, SEUR, Ciblex, Delhivery, DHL eCommerce UK and Hermes Germany. Russian Post comes first, but the number stays a low-confidence suggestion; HTTP recognition must confirm which carrier knows it. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too. Hermes Austria prints Hermes's fourteen digits too, so its low rule takes those that pass the Hermes check."
+  },
+  {
+    "shape": "14 digits from 6275 that pass the GS1 and Hermes checks",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "hermes-de",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "russian-post",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
+      "dpd-at",
+      "dpd-group",
+      "hermes-at",
+      "hepsijet"
+    ],
+    "reason": "Fourteen digits whose GS1 check digit passes fit Russian Post's low rule for domestic parcels, as well as DPD's low rules and those of BRT, SEUR, Ciblex, Delhivery, DHL eCommerce UK and Hermes Germany. The number stays a low-confidence suggestion; HTTP recognition must confirm which carrier knows it. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too. Hermes Austria prints Hermes's fourteen digits too, so its low rule takes those that pass the Hermes check. HepsiJET's own fourteen digits begin with 6275, and its low rule takes those alone."
   },
   {
     "shape": "14 digits",

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -309,6 +310,13 @@ describe('HepsiJET HTTP adapter', () => {
     expect(parseTrackingInput(`https://www.hepsijet.com/gonderi-takibi/${DELIVERED}`)).toMatchObject({ trackingNumber: DELIVERED, carrier: 'hepsijet' });
     // Merchants print their own codes, so no rule claims a bare number.
     expect(detectCarrierMatch(DELIVERED).candidates).not.toContain('hepsijet');
+  });
+
+  it('is offered and asked for fourteen digits of its own run, without claiming them', () => {
+    const own = '62750000000019';
+    expect(detectCarrierMatch(own)).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['hepsijet', 'dpd']) });
+    expect(recognitionCandidates(own, { countryHint: 'TR' }).map((candidate) => candidate.carrier)[0]).toBe('hepsijet');
+    for (const other of ['62850000000019', '6275000000001', '627500000000190']) expect(detectCarrierMatch(other).candidates, other).not.toContain('hepsijet');
   });
 });
 

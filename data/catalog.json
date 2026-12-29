@@ -66167,6 +66167,10 @@
       {
         "pattern": "^(?:CPR\\d{11,13}|ITX\\d{15})$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^6275\\d{10}$",
+        "confidence": "low"
       }
     ]
   },
