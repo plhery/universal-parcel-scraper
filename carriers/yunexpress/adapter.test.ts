@@ -1208,6 +1208,10 @@ describe('YunExpress captured response projection', () => {
         .toEqual(statusMapAnswer({ carrier: 'aramex-nz', providerCode: code, description: 'In transit with our freight partners' }));
     }
     expect(yunExpressStatus('Your parcel is now onboard with our rural contractor')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
+    // DPD's parcel held at the depot for the pickup point its recipient chose, staged as DPD's own code for it.
+    const retrieval = 'Your parcel will be delivered to a retrieval point according to your instructions';
+    expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description: retrieval }))
+      .toEqual(statusMapAnswer({ carrier: 'dpd', providerCode: 'DLW', description: retrieval }));
     // A British last mile's national hub, named in brackets.
     expect(yunExpressStatus('At national hub (Example Hub)')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // The last mile's processing and its hub abroad, and Czech Post's intake after the hand-over and its entry for

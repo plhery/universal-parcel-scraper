@@ -24,6 +24,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['262', 'in_transit'], // Scheduled for Delivery, at the delivering station.
   ['1556', 'customs'], // Received from Airline by Customs Agent: with the agent who clears it, before the release (37).
   ['1557', 'in_transit'], // Received from Customs Agent: back with SkyNet after the release.
+  ['1558', 'in_transit'], // Collected by Courier Provider: fetched from the bonded warehouse after the release (37), before SkyNet's hub (4).
 ]);
 
 // The number SkyNet puts on every scan of the partner network that carries the parcel on: its words decide.

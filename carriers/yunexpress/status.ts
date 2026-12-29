@@ -336,6 +336,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // DPD's drop at a pickup point in the Baltics, and the parcel waiting there, as DPD's own map reads them.
   ['Your parcel has been delivered to the retrieval point, it will soon be available for collection', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Your parcel is available at the retrieval point', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // Held at DPD's depot to go on to the point its recipient chose.
+  ['Your parcel will be delivered to a retrieval point according to your instructions', { status: 'in_transit', stage: 'in_transit' }],
   // GLS's data record before the hand-over, as GLS's own maps read it.
   ['The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.', { status: 'pending', stage: 'registered' }],
   // GOFO's line haul between its facilities, relayed without the next one.

@@ -33,6 +33,8 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['receive item at delivery office', 'in_transit'],
   // Kept at the office for its round. An item to collect has an event of its own, below.
   ['hold item at point of delivery', 'in_transit'],
+  // Its "EN PODER DEL CARTERO" in the posts' words, at the same minute.
+  ['send item out for physical delivery', 'out_for_delivery'],
   ['record item customs information', 'customs'],
   ['send item to customs', 'customs'],
   // Customs holding the item, at the minute of the origin post's own hold by its export customs.

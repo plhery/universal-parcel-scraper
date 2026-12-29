@@ -10,6 +10,7 @@
     {"code": "37", "wording": "Released from Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "1556", "wording": "Received from Airline by Customs Agent", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The agent who clears the parcel has it from the airline, before the release (37)."},
     {"code": "1557", "wording": "Received from Customs Agent", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "SkyNet has the parcel back from the customs agent, after the release.", "template": "back_from_customs"},
+    {"code": "1558", "wording": "Collected by Courier Provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The parcel fetched from the bonded warehouse after its release (37), on its way to SkyNet's hub (4).", "template": "collected_for_transport"},
     {"code": "262", "wording": "Scheduled for Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "At the delivering station, booked on a delivery round."},
     {"code": "15", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"code": "18", "wording": "Attempted Delivery - No One Available/Home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},

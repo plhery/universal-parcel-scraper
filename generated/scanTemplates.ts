@@ -2130,6 +2130,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "llegada del país": ["arrived_destination_country","es"],
       "record item customs information (inb)": ["in_customs","en"],
       "record item reason for retention by customs (otb)": ["in_customs","en"],
+      "send item out for physical delivery (inb)": ["out_for_delivery","en"],
     },
   },
   "correo-uruguayo": {
@@ -9812,6 +9813,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "skynet-worldwide": {
     wordings: {
       "arrived hub": ["arrived_facility","en"],
+      "collected by courier provider": ["collected_for_transport","en"],
       "received at depot": ["arrived_facility","en"],
       "received at local depot": ["arrived_delivery_depot","en"],
       "received from customs agent": ["back_from_customs","en"],
@@ -13370,6 +13372,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "collect for pick up": ["ready_for_pickup","en"],
   "collect for pickup": ["ready_for_pickup","en"],
   "collected at cargo terminal": ["collected_from_terminal","en"],
+  "collected by courier provider": ["collected_for_transport","en"],
   "collected by the courier": ["picked_up","en"],
   "collected by the customs agent": ["collected_from_terminal","en"],
   "collected from airport terminal": ["collected_from_terminal","en"],
@@ -16352,6 +16355,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "send express item to customs": ["in_customs","en"],
   "send it to the next stop": ["to_next_facility","en"],
   "send item abroad (edi-received)": ["departed_origin_country","en"],
+  "send item out for physical delivery (inb)": ["out_for_delivery","en"],
   "send item out of sorting centre (inb)": ["departed_sorting_center","en"],
   "send item to customs (inb)": ["in_customs","en"],
   "send item to customs (otb)": ["export_customs_started","en"],
