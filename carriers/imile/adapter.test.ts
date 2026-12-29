@@ -771,6 +771,47 @@ describe('iMile HTTP adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it('sends no more than eight lookups in any minute, and the ninth once the first is a minute old', async () => {
+    vi.useFakeTimers();
+    const sent: number[] = [];
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => {
+      sent.push(Date.now());
+      return reply(fixture('in-transit'));
+    });
+    const lookup = (budgetMs = 20_000) => new ImileTracker({ fetcher }).fetch(IN_TRANSIT, { budgetMs }, { cainiao: false });
+    for (let index = 0; index < 8; index += 1) {
+      await lookup();
+      await vi.advanceTimersByTimeAsync(6_000);
+    }
+    // Thirteen seconds before the first of the eight leaves the minute: too long for recognition, which sends nothing.
+    await expect(lookup(3_000)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 13_000 });
+    expect(sent).toHaveLength(8);
+    // Two checks wait for it, and the second for the second of the eight.
+    const waiting = Promise.all([lookup(), lookup()]);
+    await vi.advanceTimersByTimeAsync(12_999);
+    expect(sent).toHaveLength(8);
+    await vi.advanceTimersByTimeAsync(6_001);
+    await expect(waiting).resolves.toHaveLength(2);
+    expect(sent.slice(8).map((at) => at - sent[0]!)).toEqual([61_000, 67_000]);
+  });
+
+  it('gives back the place in the minute of a lookup that sent nothing', async () => {
+    vi.useFakeTimers();
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('in-transit')));
+    const tracker = new ImileTracker({ fetcher });
+    await tracker.fetch(IN_TRANSIT, {}, { cainiao: false });
+    for (let index = 0; index < 8; index += 1) {
+      const left = new AbortController();
+      const lookup = expect(tracker.fetch(IN_TRANSIT, { signal: left.signal }, { cainiao: false })).rejects.toThrow();
+      await vi.advanceTimersByTimeAsync(10);
+      left.abort(new Error('left'));
+      await lookup;
+    }
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(tracker.fetch(IN_TRANSIT, { budgetMs: 3_000 }, { cainiao: false })).resolves.toBeDefined();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("waits for recognition's turn behind a parcel's check out of its whole budget", async () => {
     vi.useFakeTimers();
     const sent: number[] = [];

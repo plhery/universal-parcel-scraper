@@ -20,13 +20,15 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
    its answer to the one before it, with HTTP 429, `TRACK_QUERY_RATE_LIMIT` and a `Retry-After`
    of 30 seconds, though it answers again a second later; recognition's read and the lookup
    after it come that close, and so do two parcels' checks. iMile counts that second from its
-   answer, not from the request: a lookup sent 1.1 seconds after one that took half a second
-   was refused. So the lookups sent through one fetcher, by every tracker in the process, take
-   turns 1.1 seconds apart and 1.1 seconds after iMile's last answer. The wait comes out of the
-   whole budget, and the request gets half of what is left, at least a second, so recognition's
-   three seconds still fit a lookup waiting behind a parcel's check. One whose turn leaves no
-   second for its request fails as our own pacing (`self_paced`), with the wait, and sends
-   nothing. A read throttled again stays rate limited.
+   answer, not from the request: a lookup sent 1.1 seconds after one that took half a second was
+   refused. So the lookups sent through one fetcher, by every tracker in the process, take turns
+   1.1 seconds apart and 1.1 seconds after iMile's last answer. iMile also answers an address
+   only eight lookups in any minute, however far apart, and refuses the next the same way until
+   the oldest of the eight is a minute old, so a ninth lookup waits for that. The wait comes out
+   of the whole budget, and the request gets half of what is left, at least a second, so
+   recognition's three seconds still fit a lookup waiting behind a parcel's check. One whose
+   turn leaves no second for its request fails as our own pacing (`self_paced`), with the wait,
+   and sends nothing. A read throttled again stays rate limited.
 3. `cainiao`: once iMile has answered with scans, Cainiao's
    `GET https://global.cainiao.com/global/detail.json?mailNos={number}&lang=en-US`, read as the
    AliExpress adapter reads it, within the same pacing. For a parcel Cainiao carries out of China, it has the pickup,

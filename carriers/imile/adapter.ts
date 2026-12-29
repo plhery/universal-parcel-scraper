@@ -64,14 +64,20 @@ const REQUEST_MS = 1_000;
 // so that its own do not meet that throttle: iMile counts its second from its answer, so a lookup
 // sent 1.1 seconds after a slow one went out was refused.
 const TURN_MS = 1_100;
+// iMile answers an address eight lookups in any minute, however far apart they come, and refuses the
+// next with the same throttle until the oldest of the eight is a minute old.
+const WINDOW_READS = 8;
+// That minute, and a second for the time a lookup takes to reach iMile.
+const WINDOW_MS = 61_000;
 
 /**
- * When each transport may next send iMile a lookup (`next`), and not before iMile's last answer to
- * it has rested (`rested`). iMile judges an address, so every tracker in the process that sends
- * through the same fetcher takes turns: two parcels' checks, and recognition's read and the lookup
- * after it. A restart forgets them.
+ * When each transport may next send iMile a lookup (`next`), not before iMile's last answer to it
+ * has rested (`rested`), and when the lookups of the last minute went out or will (`sent`, oldest
+ * first). iMile judges an address, so every tracker in the process that sends through the same
+ * fetcher takes turns: two parcels' checks, and recognition's read and the lookup after it. A
+ * restart forgets them.
  */
-interface Turn { next: number; rested: number }
+interface Turn { next: number; rested: number; sent: { at: number }[] }
 const turns = new WeakMap<object, Turn>();
 const GLOBAL_FETCH = {};
 
@@ -109,15 +115,18 @@ function unknownToCainiao(fetcher: typeof fetch | undefined): Map<string, number
 }
 
 function selfPaced(waitMs: number): RateLimitedError {
-  return new RateLimitedError(PROVIDER, waitMs, 'iMile was asked less than a second ago; no lookup until its turn', { reason: 'self_paced' });
+  return new RateLimitedError(PROVIDER, waitMs, 'iMile was asked too lately or too often; no lookup until its turn', { reason: 'self_paced' });
 }
 
 function turnOf(fetcher: typeof fetch | undefined): Turn {
   const key = transportOf(fetcher) ?? GLOBAL_FETCH;
   let turn = turns.get(key);
-  if (!turn) turns.set(key, turn = { next: 0, rested: 0 });
+  if (!turn) turns.set(key, turn = { next: 0, rested: 0, sent: [] });
   return turn;
 }
+
+/** When the lookup at `index` of the transport's last ones fits iMile's minute: once the eighth before it has left it. */
+const windowOpens = ({ sent }: Turn, index: number): number => index < WINDOW_READS ? 0 : sent[index - WINDOW_READS]!.at + WINDOW_MS;
 
 /**
  * Waits for the transport's next turn and takes it; the time waited. An answer that came during
@@ -126,17 +135,26 @@ function turnOf(fetcher: typeof fetch | undefined): Turn {
  */
 async function takeTurn(turn: Turn, signal: AbortSignal, timeoutMs: number): Promise<number> {
   const started = Date.now();
-  let wait = Math.max(0, turn.next - started, turn.rested - started);
+  while (turn.sent.length && turn.sent[0]!.at <= started - WINDOW_MS) turn.sent.shift();
+  let wait = Math.max(0, turn.next - started, turn.rested - started, windowOpens(turn, turn.sent.length) - started);
   if (wait > 0 && wait + REQUEST_MS > timeoutMs) throw selfPaced(wait);
-  turn.next = started + wait + TURN_MS;
-  while (wait > 0) {
-    const now = Date.now();
-    // A wait the lookup's end cuts short leaves the pacing as the answer; the turn stays taken.
-    if (!await paused(wait, signal)) throw selfPaced(Math.max(1, now + wait - Date.now()));
-    wait = Math.max(0, turn.rested - Date.now());
-    if (wait === 0) break;
-    if (Date.now() - started + wait + REQUEST_MS > timeoutMs) throw selfPaced(wait);
-    turn.next = Math.max(turn.next, Date.now() + wait + TURN_MS);
+  const own = { at: started + wait };
+  turn.sent.push(own);
+  turn.next = own.at + TURN_MS;
+  try {
+    while (wait > 0) {
+      const now = Date.now();
+      if (!await paused(wait, signal)) throw selfPaced(Math.max(1, now + wait - Date.now()));
+      wait = Math.max(0, turn.rested - Date.now(), windowOpens(turn, turn.sent.indexOf(own)) - Date.now());
+      if (wait === 0) break;
+      if (Date.now() - started + wait + REQUEST_MS > timeoutMs) throw selfPaced(wait);
+      own.at = Date.now() + wait;
+      turn.next = Math.max(turn.next, own.at + TURN_MS);
+    }
+  } catch (error) {
+    // It sent nothing, so it leaves its place in the minute.
+    turn.sent.splice(turn.sent.indexOf(own), 1);
+    throw error;
   }
   return Date.now() - started;
 }
