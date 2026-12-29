@@ -111,11 +111,14 @@ describe('GLS Hungary retrieval', () => {
     await expect(new GLSHungaryTracker({ fetcher: page200 }).fetch('1000000001')).rejects.not.toMatchObject({ kind: 'not_found' });
   });
 
-  it('recognizes a parcel past pre-advice, and a number GLS does not know as unknown', async () => {
+  it('recognizes a parcel from its announcement on, and a number GLS does not know as unknown', async () => {
     const make = (response: Response) => adapter({ fetcher: vi.fn().mockResolvedValue(response), env: {}, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null });
     await expect(make(json({ tuStatus: [row('1000000001', 'DELIVERED')] })).recognize!('1000000001'))
       .resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-01-02T00:00:00', finished: true });
-    await expect(make(json({ tuStatus: [row('1000000001', 'PREADVICE')] })).recognize!('1000000001')).resolves.toMatchObject({ known: false });
+    await expect(make(json({ tuStatus: [row('1000000001', 'PREADVICE')] })).recognize!('1000000001'))
+      .resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-01-02T00:00:00' });
+    // An announcement without its day could be another carrier's number under an old label.
+    await expect(make(json({ tuStatus: [row('1000000001', 'PREADVICE', { date: '' })] })).recognize!('1000000001')).resolves.toMatchObject({ known: false });
     await expect(make(json({ lastError: 'E000' }, 404)).recognize!('1000000001')).resolves.toEqual({ known: false });
     const unused = vi.fn();
     const instance = adapter({ fetcher: unused, env: {}, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null });
@@ -130,6 +133,11 @@ describe('GLS Hungary retrieval', () => {
       lastActivityAt: null, ...await make(date).recognize!('3400000001') }], new Date('2026-11-23T12:00:00Z')).carrier;
     await expect(settle('2026-11-02')).resolves.toBe('gls-hu');
     await expect(settle('2026-07-02')).resolves.toBeUndefined();
+    const announced = async (date: string) => settleRecognition([{ carrier: 'gls-hu', needsInput: null, preferred: false, status: 'known', lastActivityAt: null,
+      ...await adapter({ fetcher: vi.fn().mockResolvedValue(json({ tuStatus: [row('3400000001', 'PREADVICE', { date })] })),
+        env: {}, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null }).recognize!('3400000001') }], new Date('2026-11-23T12:00:00Z')).carrier;
+    await expect(announced('2026-11-22')).resolves.toBe('gls-hu');
+    await expect(announced('2026-07-02')).resolves.toBeUndefined();
     // Without a day the answer has no clock, as before.
     await expect(make('soon').recognize!('3400000001')).resolves.toEqual({ known: true, lastActivityAt: null, finished: true });
   });

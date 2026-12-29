@@ -68,7 +68,8 @@ otherwise, or without a country, only once every other candidate has missed it.
 The overview dates a parcel only by the day GLS first had its data, which stays the same from
 pre-advice to delivery. Recognition gives that day as the answer's local clock, so a consumer
 sets aside a parcel quiet for two months or more rather than file another carrier's number
-under it. A pre-advised parcel, not yet handed to GLS, is not known.
+under it. A parcel announced and not yet handed to GLS is known by that day too, since GLS answers
+a number it does not hold with its 404.
 
 ## Limitations
 

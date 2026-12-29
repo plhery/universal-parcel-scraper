@@ -106,18 +106,21 @@ export class GLSNationalTracker {
   /**
    * Whether the network knows the number. Its digits are other carriers' numbers too, and GLS knows
    * another parcel under some of them: the answer gives the parcel's day, the overview's only clock,
-   * so a consumer sets aside a parcel quiet for two months or more.
+   * so a consumer sets aside a parcel quiet for two months or more. GLS answers a number it does
+   * not hold with its 404, so a parcel announced and not scanned yet is known too, by the same day.
    */
   async recognize(raw: string, context: TrackingContext = {}): Promise<Recognition> {
-    const seen: { day?: string | null } = {};
+    const seen: { day?: string | null; announced?: boolean } = {};
     const answer = await recognizeFromLookup(async () => {
       const number = normalizeGLSNationalNumber(this.network, raw);
       const payload = await this.overview(number, lookupBudget(context, TIMEOUT_MS));
       seen.day = glsNationalParcelDay(this.network, payload, number);
-      return parseGLSNationalOverview(this.network, payload, number);
+      const result = parseGLSNationalOverview(this.network, payload, number);
+      seen.announced = result.current_stage === 'registered';
+      return result;
     }, () => accepted(() => normalizeGLSNationalNumber(this.network, raw)));
-    return answer.known && seen.day && !answer.lastActivityAt && !answer.lastActivityLocal
-      ? { ...answer, lastActivityLocal: `${seen.day}T00:00:00` } : answer;
+    return (answer.known || seen.announced) && seen.day && !answer.lastActivityAt && !answer.lastActivityLocal
+      ? { ...answer, known: true, lastActivityLocal: `${seen.day}T00:00:00` } : answer;
   }
 
   private async overview(number: string, budget: LookupBudget): Promise<unknown> {
