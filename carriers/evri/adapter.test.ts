@@ -110,6 +110,7 @@ describe('Evri International parser', () => {
     ['Out for delivery', 'out_for_delivery', 'out_for_delivery'],
     ['Ready for collection', 'in_transit', 'ready_for_pickup'],
     ['Returned to sender', 'exception', 'returned'],
+    ['Return to sender', 'exception', 'exception'],
     ['Carrier label error', 'exception', 'exception'],
     ['Delivery Attempted', 'exception', 'failed_attempt'],
     ['Delivery awaiting collection', 'in_transit', 'ready_for_pickup'],
@@ -127,6 +128,17 @@ describe('Evri International parser', () => {
     const page = html.replace(/(<strong>Current Status:<\/strong>\s*)Delivery Attempted/, '$1Created');
     expect(page).not.toBe(html);
     expect(parse(page, NUMBER)).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery Attempted (No answer at the door)' });
+  });
+
+  it('reads the newest scan where the status field stays at "Return in Transit" after a round or a delivery', () => {
+    const page = html.replace(/(<strong>Current Status:<\/strong>\s*)Delivery Attempted/, '$1Return in Transit')
+      .replace('<td>Customs cleared</td>', '<td>Return to sender</td>');
+    const shown = (newest: string) => parse(page.replaceAll('<td>Delivery Attempted</td>', `<td>${newest}</td>`).replace('<td>No answer at the door</td>', '<td></td>'), NUMBER);
+    expect(shown('Delivered')).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered' });
+    expect(shown('Out for delivery')).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Out for delivery' });
+    // A movement after the announced return is its way back until a scan says otherwise.
+    expect(shown('In transit')).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return in Transit' });
+    expect(shown('Delivered').events![2]).toMatchObject({ stage: 'exception' });
   });
 
   it('reads the delivery estimate a comment states, and nothing else in the comments', () => {
@@ -191,6 +203,7 @@ describe('Evri International delivery partners', () => {
     for (const [label, number, carrier] of [
       ['Spring Clear Parcel', 'CI000000005NL', 'spring-gds'], ['Spring Clear Packet', 'CI000000005NL', 'spring-gds'],
       ['Bring PUDO', '73999999999999985', 'bring-posten'], ['Sese CA', '7999999999999980', 'canada-post'],
+      ['PostNL Packet', 'CI000000005NL', 'spring-gds'],
       ['DHL Kleinpaket', '00340434999999999993', 'dhl'], ['Exelot Expedite Lite PUDO', 'XLT999999980', 'exelot'],
     ] as const) {
       expect(parse(partner(label, number), NUMBER), label).toMatchObject({ delivery_carrier: carrier, delivery_tracking_number: number });
@@ -215,7 +228,7 @@ describe('Evri International delivery partners', () => {
   it('maps each label to an automatic catalog carrier with its own adapter', () => {
     for (const label of ['Paack 48H', 'Colis Prive', 'Hermes HSI Courier', 'GLS Italy', 'DHL Connect', 'Spring Tracked',
       'Cross Border Connect SpeedX', 'Mondial Point Relais delivery PUDO', 'Smart Kargo - OSM Expedited',
-      'Spring Clear Parcel', 'Spring Clear Packet', 'Bring PUDO', 'Sese CA', 'DHL Kleinpaket', 'Exelot Expedite Lite PUDO']) {
+      'Spring Clear Parcel', 'Spring Clear Packet', 'PostNL Packet', 'Bring PUDO', 'Sese CA', 'DHL Kleinpaket', 'Exelot Expedite Lite PUDO']) {
       const carrier = evriPartner(label);
       expect(carrier, label).toBeDefined();
       const definition = CARRIER_DEFINITIONS[carrier as keyof typeof CARRIER_DEFINITIONS];
@@ -241,6 +254,13 @@ describe('Evri International delivery partners', () => {
       ['Customs cleared', ''], ['In customs', ''], ['Cross Docked', 'NL']]);
     expect(dateLocalClocks('evri', parse(page, NUMBER)).events!.slice(0, 2).map(({ time }) => time))
       .toEqual(['2026-06-08T12:08:00-06:00', '2026-06-08T11:51:00-06:00']);
+    // PostNL's own line too, whose post abroad can announce a return before it delivers the parcel after all.
+    const announced = placed(page.replace('Spring Tracked', 'PostNL Packet').replace('<td>Customs cleared</td>', '<td>Return to sender</td>'));
+    expect(announced.slice(1, 4)).toEqual([['At the local depot', 'MX'], [expect.stringMatching(/^Return to sender/), 'MX'], ['In customs', '']]);
+    // Until then a movement after it can be the parcel's way back.
+    const goingBack = placed(page.replace('Spring Tracked', 'PostNL Packet').replaceAll('<td>Delivery Attempted</td>', '<td>In transit</td>')
+      .replace('<td>At the local depot</td>', '<td>Return to sender</td>'));
+    expect(goingBack.slice(0, 2)).toEqual([['In transit', ''], ['Return to sender (AT LOCAL DEPOT)', 'MX']]);
     // Not a parcel sent back, nor another partner's.
     expect(placed(page.replace('<td>At the local depot</td>', '<td>Returned to sender</td>'))[0]![1]).toBe('');
     expect(placed(page.replace('Spring Tracked', 'GLS Italy'))[0]![1]).toBe('');

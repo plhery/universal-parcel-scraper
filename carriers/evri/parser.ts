@@ -5,7 +5,7 @@ import { ChallengeError, InvalidInputError, NotFoundError, SchemaError } from '.
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { asksForDuties, evriStatus } from './status.js';
+import { asksForDuties, evriStatus, goesBack } from './status.js';
 
 export const PROVIDER = 'Evri International';
 
@@ -14,7 +14,8 @@ export const PROVIDER = 'Evri International';
  * Carrier field prints them, by lower-case label. A label names one catalog
  * network; one missing here gives no delivery partner. OSM Worldwide hands its
  * parcels to USPS, whose barcode Carrier Tracking holds, and Sese hands those for
- * Canada to Canada Post, whose number it holds.
+ * Canada to Canada Post, whose number it holds. The catalog's PostNL carries
+ * Spring's lines and its own, PostNL Packet.
  */
 const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['smart kargo - osm expedited', 'usps'],
@@ -28,6 +29,7 @@ const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['spring tracked', 'spring-gds'],
   ['spring clear parcel', 'spring-gds'],
   ['spring clear packet', 'spring-gds'],
+  ['postnl packet', 'spring-gds'],
   ['bring pudo', 'bring-posten'],
   ['sese ca', 'canada-post'],
   ['exelot expedite lite pudo', 'exelot'],
@@ -62,6 +64,8 @@ function commentEstimate(comment: string): string | null {
 
 // Scans at the recipient's door or their collection point, whose comment is the courier's.
 const COMMENTED = new Set(['delivered', 'failed_attempt', 'ready_for_pickup', 'exception']);
+// The scans of a parcel its courier had at the door or at a collection point, or gave back.
+const LAST_STEPS = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
 const letters = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 /** The courier's comment on a delivery, a missed one or a parcel to collect, unless it only repeats the event or states an estimate. */
@@ -169,8 +173,9 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
   const latest = events[0]!;
   const current = fields.get('Current Status:');
   if (!current) throw new SchemaError(PROVIDER, 'Evri returned no current status');
-  // The field can stay at "Created" while the parcel moves on: its newest scan then tells more.
-  const ahead = evriStatus(current)?.stage === 'registered' && latest.stage !== undefined;
+  // The field can stay at "Created" while the parcel moves on, or at "Return in Transit" when the post abroad delivers it
+  // after all: its newest scan then tells more.
+  const ahead = goesBack(current) ? LAST_STEPS.has(latest.stage ?? '') : evriStatus(current)?.stage === 'registered' && latest.stage !== undefined;
   const status = evriStatus(ahead ? newestLabel : current);
   const weight = /^(\d+(?:\.\d+)?)\s*kg$/.exec(fields.get('Weight:') ?? '');
   const finished = ['delivered', 'returned'].includes(status?.stage ?? '') || ['delivered', 'returned'].includes(latest.stage ?? '');
@@ -235,18 +240,22 @@ function utcLegInstants(result: CarrierResult): CarrierResult {
   return instants;
 }
 
-// The scans of the last leg, which are made in the destination country.
-const LAST_LEG = /^(?:At the local depot|Out for delivery|Delivery Attempted|Delivery awaiting collection|Delivered)\b/;
+// The scans of the last leg, which are made in the destination country. A return is announced there too.
+const LAST_LEG = /^(?:At the local depot|Out for delivery|Delivery Attempted|Return to sender|Delivery awaiting collection|Delivered)\b/;
 
 /**
- * The newest-first reply of a parcel Spring takes abroad. Its scans often name no place: those without one, from the
- * first of the last leg on, are in the destination country and on its clock.
+ * The newest-first reply of a parcel PostNL takes abroad, Spring's lines among them. Its scans often name no place:
+ * those without one, from the first of the last leg on, are in the destination country and on its clock.
  */
 function placeSpringLeg(result: CarrierResult): CarrierResult {
   const country = result.destination_country, events = result.events ?? [];
   if (!country || events.some((event) => event.stage === 'returned')) return result;
-  const first = events.reduce((last, event, index) => LAST_LEG.test(event.description ?? '') ? index : last, -1);
-  return { ...result, events: events.map((event, index) => index <= first && !event.location ? { ...event, location: country } : event) };
+  const lastLeg = events.flatMap(({ description }, index) => LAST_LEG.test(description ?? '') ? [index] : []);
+  const newest = lastLeg[0], first = lastLeg.at(-1);
+  if (newest === undefined || first === undefined) return result;
+  // After an announced return the parcel can already be on its way back, unless a round or a delivery follows.
+  const until = events[newest]!.stage === 'exception' ? newest : 0;
+  return { ...result, events: events.map((event, index) => index >= until && index <= first && !event.location ? { ...event, location: country } : event) };
 }
 
 /** Evri's own lookup: the reply must be the parcel with this Evri barcode. */

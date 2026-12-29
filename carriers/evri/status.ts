@@ -33,6 +33,10 @@ const STATUSES: Record<string, ClassifiedStatus> = {
   'ready for collection': { status: 'in_transit', stage: 'ready_for_pickup' },
   'delivery awaiting collection': { status: 'in_transit', stage: 'ready_for_pickup' },
   'delivered': { status: 'delivered', stage: 'delivered' },
+  // The delivering post's return, announced: a round or a delivery can still follow.
+  'return to sender': { status: 'exception', stage: 'exception' },
+  // Only seen in the Current Status field, for that return.
+  'return in transit': { status: 'exception', stage: 'exception' },
   'returned to sender': { status: 'exception', stage: 'returned' },
 };
 
@@ -40,6 +44,9 @@ export function evriStatus(wording: string): ClassifiedStatus | undefined {
   const key = wording.trim().toLowerCase();
   return Object.hasOwn(STATUSES, key) ? STATUSES[key] : undefined;
 }
+
+/** Whether the wording says that the parcel is on its way back to its sender. */
+export const goesBack = (wording: string): boolean => /^return (?:to sender|in transit)$/i.test(wording.trim());
 
 /** Whether a scan asks the recipient for the import duties, which Evri collects before the parcel leaves. */
 export const asksForDuties = (wording: string): boolean => /^payment (?:requested|reminder)$/i.test(wording.trim());

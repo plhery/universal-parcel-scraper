@@ -202,6 +202,8 @@
       "firstSeen": "2026-11-13",
       "note": "On a parcel Paack delivers, after Arrived In Country. Its comment relays Paack's appointment rescheduling: the delivery day or slot has changed. No courier run followed that day: the parcel waits at the depot."
     },
+    {"wording": "Return to sender", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The post abroad announces the return, over a wrong address for instance, which the comment says. It can still deliver the parcel after it. \"Returned to sender\" is the end of the return.", "template": "returning_to_sender"},
+    {"wording": "Return in Transit", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The Current Status field of a parcel whose return was announced. It can stay there after the delivery: a round, a wait or a delivery that is the newest scan then tells more."},
     {"wording": "Export customs clearance complete", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Payment Requested", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The duty to pay before the parcel leaves the country: its comment says \"Payment requested at LHR\".", "template": "duties_due"},
     {"wording": "Payment Reminder", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The duty asked for isn't paid yet, and Evri holds the parcel until its recipient pays.", "template": "duties_due"},

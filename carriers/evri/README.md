@@ -58,8 +58,14 @@ International first for a `C` in the sixth place.
   scans from "Arrived In Country" on carry the digits of its own UTC instants, so they become
   instants and the newest gives `last_update`, as in [Paack](../paack/README.md)'s lookup of
   the same reply.
-- Spring's scans of the delivery often name no place. They are on the destination's clock, hours
-  from the Dutch hub's, so from the local depot on they are placed in the Destination field's country.
+- PostNL carries "PostNL Packet" and Spring's lines abroad: the result names it for both.
+  Its scans of the delivery often name no place. They are on the destination's clock, not the Dutch
+  hub's, so from the first scan of the last leg on (the local depot, a round, a return announced
+  there) they are placed in the Destination field's country. The movements after an announced
+  return are placed only once a round or a delivery follows.
+- "Return to sender" announces a return, and the post abroad can still deliver the parcel to its
+  recipient. The Current Status field then stays at "Return in Transit", so a round, a wait or a
+  delivery that is the newest scan decides instead.
 - Because of that, the host first checks universal providers for a dated
   timeline and uses this result as the fallback. It can establish initial
   progress but can't overwrite a richer summary, and it doesn't feed the

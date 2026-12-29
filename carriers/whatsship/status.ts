@@ -96,6 +96,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['released from import customs', 'in_transit'],
   ['prepared for last mile handover', 'in_transit'],
   ['delivery to local courier', 'in_transit'],
+  // GOFO's sorting centre in France, taking the parcel over after that hand-over.
+  ['arrived at sorting center', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],
   // The order rows of a feed numbered G26 and 950: the order's data, then the courier's collection from the sender.
   ['order information has been received.', 'registered'],
