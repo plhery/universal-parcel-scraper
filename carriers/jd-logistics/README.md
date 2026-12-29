@@ -110,7 +110,9 @@ carries epoch milliseconds and a declared fixed offset (`UTC+3`). It is dated, i
 only when the epoch reads as its wall clock there. Every country its place fields name must
 also have a single zone known here, and that zone must keep that offset at that wall clock,
 neither skipping nor repeating it. In the United States any of the country's zones will do: the
-delivering carrier's own copies of the same scans show the offset JD declares there is the site's. Beside the shared single-zone table, the parser knows Saudi
+delivering carrier's own copies of the same scans show the offset JD declares there is the site's.
+A scan declared in UTC is an instant in any country read here: JD's distribution centres in Germany file
+some of theirs so, and read as local clocks they would stand before the warehouse's departure. Beside the shared single-zone table, the parser knows Saudi
 Arabia, Kuwait, Qatar, Bahrain, Oman, Egypt and Macau, so a Saudi scan is dated at +3 and
 stays local at +8. Another country spanning several zones (Australia, Indonesia,
 Brazil), one not known here, or a country field read neither way keeps the clock local. So does

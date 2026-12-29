@@ -139,6 +139,18 @@ describe('JD Logistics international projection', () => {
       expect(result.last_update_local).toBeUndefined();
     });
 
+    it('dates a scan declared in UTC as that instant in a country that keeps another clock, when its country is read', () => {
+      const centre = { operationCode: 'DMSCR', routeCityName: 'Example City', routeProvinceName: 'Germany' };
+      const result = parse(
+        scan('2026-11-03 09:20:00', 'UTC+0', '2026-11-03T09:20:00Z', { ...centre, operatorDesc: 'Your package has been unloaded at【Example Distribution Centre】' }),
+        scan('2026-11-03 10:15:00', 'UTC+1', '2026-11-03T10:15:00+01:00', { ...centre, operationCode: '3052', operatorDesc: 'Departed from Warehouse.' }),
+      );
+      expect(result.events?.map(event => [event.time, event.provider_code])).toEqual([['2026-11-03T09:20:00Z', 'DMSCR'], ['2026-11-03T10:15:00+01:00', '3052']]);
+      // An epoch that reads the digits on the local clock is no UTC scan, and an unread place keeps its clock local.
+      expect(parse(scan('2026-11-03 09:20:00', 'UTC+0', '2026-11-03T09:20:00+01:00', centre)).events?.[0]).toMatchObject({ local_time: '2026-11-03T09:20:00' });
+      expect(parse(scan('2026-11-03 09:20:00', 'UTC+0', '2026-11-03T09:20:00Z', { routeCityName: 'Shanghai' })).events?.[0]).toMatchObject({ local_time: '2026-11-03T09:20:00' });
+    });
+
     it('dates a Saudi scan only at the offset Saudi Arabia keeps', () => {
       const saudi = { routeCityName: 'Example Province', routeProvinceName: 'Saudi Arabia' };
       expect(parse(scan('2026-09-03 10:00:00', 'UTC+3', '2026-09-03T10:00:00+03:00', saudi)).events?.[0]?.time).toBe('2026-09-03T10:00:00+03:00');

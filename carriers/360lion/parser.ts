@@ -165,21 +165,24 @@ export function parseLion(data: unknown, rawNumber: string): CarrierResult {
 
   // The group says where the parcel stands; one still moving takes its newest scan's later stage. A
   // delivery stands only while no newer scan may have undone it (`leadingScan`).
-  const newest = leadingScan(events, statusMap)?.stage as Stage | undefined;
+  const lead = leadingScan(events, statusMap);
+  const newest = lead?.stage as Stage | undefined;
   const moving = new Set<Stage>(['customs', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'exception']);
-  const stage = group === 'IN_TRANSIT' ? (newest && moving.has(newest) ? newest : 'in_transit')
-    : group === 'PRECESSING' ? (newest ?? 'registered')
-      : group === 'WARNING' || !filed ? newest : filed.stage;
+  const later = group === 'IN_TRANSIT' && newest !== undefined && moving.has(newest);
+  const stage = later || group === 'WARNING' || !filed ? newest : group === 'PRECESSING' ? newest ?? 'registered' : filed.stage;
   if (!stage && !events.some(event => event.stage)) {
     throw new SchemaError(PROVIDER, filed ? '360Lion filed a parcel under "Pre-alert" without a scan that says where it stands'
       : '360Lion filed a parcel under no group without a scan that says where it stands');
   }
   const lastMile = lastMileNumber(listed, number);
+  // Over a stage its newest scan sets against the group, the card's own status can say another thing, as
+  // "Delivery Exception" over a parcel waiting at a shop: that scan gives the text too.
   const stated = clean(parcel.lastTrackStatusEn, 120);
+  const card = stated && !/^未知$/.test(stated) ? stated : filed?.en;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
   const summary = { status: stage ? languageStageStatus(stage) : 'unknown' as const,
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: stated && !/^未知$/.test(stated) ? stated : filed?.en ?? events[0]?.description ?? null, ...(group ? { provider_code: group } : {}),
+    last_status_text: (later || group === 'WARNING' ? lead?.description : undefined) ?? card ?? events[0]?.description ?? null, ...(group ? { provider_code: group } : {}),
     ...(destination ? { destination_country: destination } : {}), ...(lastMile ? { delivery_tracking_number: lastMile } : {}) };
   if (!events.length) return { ...summary, last_update: null, expected_delivery: null, summary_only: true, events: [] };
   return { ...summary, last_update: events[0]!.time ?? null, expected_delivery: null, ...(delivered ? { delivered_at: delivered } : {}),

@@ -91,12 +91,13 @@ function scanLocation(node: Record<string, unknown>): string {
 
 // JD declares each scan's zone as a fixed offset: "UTC+3", "UTC+8".
 const DECLARED_ZONE = /^(?:UTC|GMT)(?:([+-])(\d{1,2})(?::?(\d{2}))?)?$/i;
+const UTC_OFFSET = '+00:00';
 
 /** A declared zone as an ISO offset ("+03:00") within the offsets clocks use; null otherwise. */
 function declaredOffset(value: unknown): string | null {
   const zone = DECLARED_ZONE.exec(clean(value, 16));
   if (!zone) return null;
-  if (!zone[1]) return '+00:00';
+  if (!zone[1]) return UTC_OFFSET;
   const [hours, minutes] = [Number(zone[2]), Number(zone[3] ?? 0)];
   const signed = (zone[1] === '-' ? -1 : 1) * (hours * 60 + minutes);
   if (minutes > 59 || signed > 14 * 60 || signed < -12 * 60) return null;
@@ -118,6 +119,8 @@ function declaredInstant(node: Record<string, unknown>, wall: string): ParsedTim
  * offset at that wall clock, neither skipped nor repeated there. Another
  * country spanning several zones, one not known here, a country field read
  * neither way, or a place naming no country read here keeps the clock local.
+ * A scan declared in UTC tells its instant in whichever country it was made: JD's
+ * distribution centres in Germany file some of theirs so, beside scans on the local clock.
  * Only a scan with no place at all is dated on the two fields alone.
  */
 function scanInstant(node: Record<string, unknown>, wall: string): ParsedTime | null {
@@ -126,6 +129,7 @@ function scanInstant(node: Record<string, unknown>, wall: string): ParsedTime | 
   const { written, provinceText, cityText, country, province, city } = placeCountries(node);
   if (written && !country) return null;
   if (!country && !province && !city && (provinceText || cityText)) return null;
+  if (declaredOffset(node.timeZone) === UTC_OFFSET) return instant;
   for (const code of [country, province, city]) {
     if (!code) continue;
     if (!zonesOf(code).some(zone => {

@@ -168,8 +168,12 @@ describe('360Lion guest adapter', () => {
     // Left at a shop after its last round, which 360Lion files there too.
     const shop = filed('WARNING', p => { p.trackItemList.unshift(
       scan({ occurDate: '2026-03-15 12:00:00', trackCode: 'WSD37', oriDescription: 'Disponible en tienda(Paquete disponible para entrega en tienda a cliente.)' }),
-      scan({ occurDate: '2026-03-14 12:00:00', trackCode: 'WSD06' })); });
-    expect(shop).toMatchObject({ current_stage: 'ready_for_pickup', events: [{ stage: 'ready_for_pickup', stage_source: 'carrier_map' }, { stage: 'out_for_delivery' }, ...shop.events!.slice(2)] });
+      scan({ occurDate: '2026-03-14 12:00:00', trackCode: 'WSD06' })); p.lastTrackStatusEn = 'Delivery Exception'; });
+    // The scan that sets the stage gives the text: the card's own status is about the round before it.
+    expect(shop).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Disponible en tienda(Paquete disponible para entrega en tienda a cliente.)', events: [{ stage: 'ready_for_pickup', stage_source: 'carrier_map' }, { stage: 'out_for_delivery' }, ...shop.events!.slice(2)] });
+    const incident = (groupCode: string) => filed(groupCode, p => {
+      p.trackItemList.unshift(scan({ trackCode: 'WSD25', oriDescription: 'Incidencia de entrega(Dirección incorrecta)' })); p.lastTrackStatusEn = 'Delivery Exception'; });
+    for (const groupCode of ['IN_TRANSIT', 'WARNING']) expect(incident(groupCode)).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Incidencia de entrega(Dirección incorrecta)' });
     for (const unread of ['ALL', 'LOST', 'in_transit', '', 5]) expect(() => filed(unread as string)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     // The page files a parcel out for delivery under no group: its scans decide, as under "Pre-alert".
     const unfiled = (edit: (parcel: ReturnType<typeof fixture>) => void = () => {}) => parseLion(changed(p => { delete p.groupCode; edit(p); }).data, NUMBER);
