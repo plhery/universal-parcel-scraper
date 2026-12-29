@@ -757,6 +757,11 @@ describe('HuaHan status map', () => {
         .toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'CB', description: 'Out for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    // GOFO's station before the round, and the round that found the business closed.
+    for (const [description, stage] of [['Arrived at GOFO Delivery Station', 'in_transit'], ['Delivery Exception, Business Closed.', 'failed_attempt']] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+      expect(huahanStage('', description), description).toEqual({ stage, source: 'carrier_map' });
+    }
     // iMile's receipt in a city in China after HuaHan's departure, under IA, is a hand-over on the way, not the acceptance;
     // its departure follows without a code.
     for (const [code, description] of [['IA', 'Your order has been received at 【Sample City】.'], [null, 'Your order has been shipped from 【Sample City】.']] as const) {

@@ -1176,6 +1176,9 @@ describe('JCEX status vocabulary', () => {
     // The code decides, whatever the wording.
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'InTransit_Other', description: 'Synthetic note' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'Exception_Returned', description: 'Synthetic note' })).toEqual({ kind: 'mapped', stage: 'returned' });
+    // GOFO's round that found the business closed is a missed delivery; another row under the code stays a problem.
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'Exception_Other', description: 'Delivery Exception, Business Closed.' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'Exception_Other', description: 'Synthetic note' })).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'SYNTHETIC', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     // Rows filed without a code: the line haul leaving China, the flight's manifest, the truck transfer at the destination,
     // and USPS's arrival with its name left out.

@@ -427,6 +427,7 @@ describe('YunExpress captured response projection', () => {
       .map((wording) => yunExpressStatus(wording)?.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'out_for_delivery']);
     // Yuntrack's capitals and spacing vary; the wording does not.
     expect(yunExpressStatus('arrived at  SORT facility ')?.stage).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description: 'Change tracking number and relabel' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(yunExpressStatus('Delivered')).toBeUndefined();
   });
 

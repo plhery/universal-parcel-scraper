@@ -4868,6 +4868,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "accepted at usps facility": ["arrived_facility","en"],
       "arrived at destination airport": ["arrived_destination_airport","en"],
+      "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
       "arrived at gofo regional hub": ["arrived_facility","en"],
       "arrived at origin facility": ["received_by_carrier","en"],
       "arrived at overseas processing center.": ["arrived_facility","en"],
@@ -4879,6 +4880,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs clearance in the destination country has been completed": ["import_customs_cleared","en"],
       "customs cleared.": ["customs_cleared","en"],
       "data processed": ["shipment_data_received","en"],
+      "delivery exception, business closed.": ["delivery_failed","en"],
       "departed from airport of origin": ["flight_departed","en"],
       "departed from origin facility": ["departed_facility","en"],
       "departed gofo regional hub": ["departed_facility","en"],
@@ -5720,6 +5722,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs processing": ["in_customs","en"],
       "customs released": ["customs_cleared","en"],
       "delivered, left with individual": ["delivered","en"],
+      "delivery exception, business closed.": ["delivery_failed","en"],
       "delivery updated, delivery updated, scheduled for next business day": ["delivery_date_updated","en"],
       "delivery, your order has assigned delivery driver.": ["driver_assigned","en"],
       "departed from operations center": ["departed_facility","en"],

@@ -231,6 +231,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrived at gofo regional hub', 'in_transit'],
   ['loaded on vehicle', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],
+  // GOFO's station before its round, and the round that found the business closed, a missed delivery as GOFO's map reads it.
+  ['arrived at gofo delivery station', 'in_transit'],
+  ['delivery exception, business closed.', 'failed_attempt'],
   // A service point sending the parcel on, then DHL Paket's region, delivery base and round, as its own map reads them.
   ['in transit, departure from service point', 'in_transit'],
   ['the shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', 'in_transit'],
