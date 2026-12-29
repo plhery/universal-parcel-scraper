@@ -88,13 +88,17 @@ function deliveryWindow(scan: Scan): Pick<CarrierResult, 'expected_delivery' | '
   return { expected_delivery_from: from.toISO({ suppressMilliseconds: true }), expected_delivery: to.toISO({ suppressMilliseconds: true }) };
 }
 
-/** The day the newest change of the delivery day names, until a later round or delivery, or the day, has passed it. */
-function plannedDay(scans: readonly Scan[]): string | null {
+/**
+ * What the newest change of the delivery day says, until a later round or delivery, or the day, has passed it: the day
+ * it names, or, naming none, that the day or window given before no longer holds.
+ */
+function changedDay(scans: readonly Scan[]): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_withdrawn'> {
   const at = scans.findIndex(({ event }) => changedDeliveryDay(event.description!) !== undefined);
-  const written = at < 0 ? null : changedDeliveryDay(scans[at]!.event.description!);
-  if (!written || scans.slice(0, at).some(({ event }) => event.stage && event.stage !== 'in_transit')) return null;
+  if (at < 0 || scans.slice(0, at).some(({ event }) => event.stage && event.stage !== 'in_transit')) return { expected_delivery: null };
+  const written = changedDeliveryDay(scans[at]!.event.description!);
+  if (!written) return { expected_delivery: null, expected_delivery_withdrawn: true };
   const day = firstOccurrence(DateTime.fromFormat(written, 'dd-MM-yyyy', { zone: FEDEX_PL_ZONE }));
-  return day.isValid && day.endOf('day').toMillis() >= scans[0]!.timestamp ? day.toISODate() : null;
+  return { expected_delivery: day.isValid && day.endOf('day').toMillis() >= scans[0]!.timestamp ? day.toISODate() : null };
 }
 
 /**
@@ -146,8 +150,7 @@ export function parseFedexPl(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
     last_status_text: newest.event.description!,
     last_update: newest.event.time!,
-    expected_delivery: window?.expected_delivery ?? (stage === 'delivered' || stage === 'returned' ? null : plannedDay(scans)),
-    ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}),
+    ...(window ?? (stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : changedDay(scans))),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(weight ? { weight_kg: weight } : {}),

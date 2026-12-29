@@ -122,7 +122,14 @@ describe('FedEx Poland HTTP adapter', () => {
     expect(parseFedexPl(changed('in-transit', (shipment) => {
       change('10-07-2026', '2026-07-08T02:00:00+0200')(shipment);
       change('')(shipment);
-    }), IN_TRANSIT).expected_delivery).toBeNull();
+    }), IN_TRANSIT)).toMatchObject({ expected_delivery: null, expected_delivery_withdrawn: true });
+    // So does one written while the courier has the parcel, whose window an earlier answer gave.
+    const stopped = parseFedexPl(changed('in-transit', (shipment) => {
+      outForDelivery(shipment);
+      change('', '2026-07-08T11:00:00+0200')(shipment);
+    }), IN_TRANSIT);
+    expect(stopped).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null, expected_delivery_withdrawn: true });
+    expect(planned).not.toHaveProperty('expected_delivery_withdrawn');
     const round = (shipment: Shipment) => { change('10-07-2026', '2026-07-08T02:00:00+0200')(shipment); outForDelivery(shipment); };
     expect(parseFedexPl(changed('in-transit', round), IN_TRANSIT).expected_delivery).toBe('2026-07-08T15:00:00+02:00');
     // Back at the branch after a round, the day named before it no longer holds.

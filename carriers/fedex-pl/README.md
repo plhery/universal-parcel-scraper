@@ -35,7 +35,7 @@ through that service.
   its day in Polish time.
 - A change of the delivery day (`UD`) moves nothing, so it has no stage. The day it names gives
   `expected_delivery` until a later round, delivery or change; a change that names no day
-  gives none.
+  gives none and withdraws the day or window before it (`expected_delivery_withdrawn`).
 - Locations are the FedEx branches and hubs that scanned the parcel. The weight is the
   shipment's total.
 - The name on a delivery scan's `signature` becomes `signed_by`. The proof of delivery, which
