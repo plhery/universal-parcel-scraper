@@ -25,10 +25,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -57,10 +59,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -89,10 +93,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -123,10 +129,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -156,10 +164,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -188,10 +198,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -221,10 +233,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -253,10 +267,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -287,11 +303,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's MNG Kargo page, which now lists DHL eCommerce Türkiye, calls it the parcel's tracking number."
@@ -323,11 +343,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows the parcel returned to its sender."
@@ -360,10 +382,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows the parcel returned to its sender."
@@ -394,10 +418,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows the parcel as delivered."
@@ -428,10 +454,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows a failed delivery."
@@ -464,12 +492,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. DHL eCommerce Türkiye's own tracker shows the parcel under way."

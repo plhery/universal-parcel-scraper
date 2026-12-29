@@ -29,11 +29,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "SiCepat's reply to a complaint on Media Konsumen gives it as the parcel's resi."
@@ -66,11 +68,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "SiCepat's reply to a complaint on Media Konsumen gives it as the parcel's resi."
@@ -102,11 +106,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "SiCepat's reply to a complaint on Media Konsumen gives it as the parcel's resi."
@@ -139,12 +145,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "SiCepat's reply to a complaint on Media Konsumen gives it as the parcel's resi."
@@ -182,16 +190,20 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "metropolitan-warehouse",
           "paquetexpress",
           "sagawa",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },

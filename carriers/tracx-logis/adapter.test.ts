@@ -125,6 +125,11 @@ describe('TracX Logis tracking adapter', () => {
     expect(handed('Sagawa', '100000000005')).toEqual([undefined, '100000000005']);
     expect(handed('Sample Courier', '100000000004')).toEqual([undefined, '100000000004']);
     expect(handed('EPOST', 'LP000000014KR')).toEqual(['korea-post', 'LP000000014KR']);
+    expect(handed('CJGLS', '600012345678')).toEqual(['cj-logistics', '600012345678']);
+    expect(handed('HANJIN', '412345678905')).toEqual(['hanjin', '412345678905']);
+    expect(handed('LOTTE', '300000000005')).toEqual(['lotte-global', '300000000005']);
+    // Hanjin's and Lotte's waybills end in a check digit.
+    expect(handed('HANJIN', '412345678906')).toEqual([undefined, '412345678906']);
     expect(handed('Sagawa', '')).toEqual([undefined, undefined]);
     expect(handed(null, null)).toEqual([undefined, undefined]);
     expect(handed('Sagawa', 'N/A')).toEqual([undefined, undefined]);

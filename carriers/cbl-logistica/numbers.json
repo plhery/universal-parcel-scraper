@@ -56,11 +56,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An open-source client for CBL's customer web service recorded this status reply from CBL's test account; it gives this as the carrier number of a newly registered shipment."

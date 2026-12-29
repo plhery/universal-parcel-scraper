@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on To-Day's own tracker shows the parcel picked up, passing a To-Day station and out for delivery."
@@ -62,10 +64,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived page on To-Day's tracker for this waybill's building-access instructions; it shows no history."
@@ -96,11 +100,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived page on To-Day's tracker for this waybill's building-access instructions; it shows no history."

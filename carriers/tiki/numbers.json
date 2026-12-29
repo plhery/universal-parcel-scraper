@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An opened capture of TIKI's mobile tracker shows this REG resi in eight pieces, from data entry in Denpasar through Palembang to delivery; sender and receiver details were not copied."
@@ -65,11 +67,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An opened capture of TIKI's mobile tracker shows this REG resi in several pieces, from data entry in Jakarta Pusat to arrival at TIKI Manado; sender and receiver details were not copied."
@@ -102,10 +108,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on TIKI's mobile tracker; the capture was not opened. TIKI's tracking service shows it in several pieces, all delivered."
@@ -136,10 +144,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on TIKI's own tracker; the opened capture shows the number filled into the search form, but the history was not visible. TIKI's tracking service shows it delivered."
@@ -173,6 +183,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -180,6 +191,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -211,10 +223,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "TIKI's reply on Media Konsumen gives it as the resi of a pickup order it cancelled and refunded. TIKI's tracking service shows its data entry, then the shipment cancelled."
@@ -245,10 +259,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Media Konsumen letter gives it as the resi a TIKI courier messaged about. TIKI's tracking service shows failed deliveries for an incomplete address and a return to the sender."
@@ -283,6 +299,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -290,6 +307,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },

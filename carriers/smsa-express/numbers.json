@@ -27,11 +27,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "ParcelPanel's SMSA Express page offers it to try. SMSA's tracker answers it as a parcel from Kuwait delivered in Saudi Arabia."
@@ -62,12 +64,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "The archived lookup on SMSA's current tracker shows a domestic shipment through sorting facilities, out for delivery and delivered."
@@ -100,12 +104,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "The archived lookup on SMSA's tracker shows the shipment picked up in Jeddah, through the Jeddah and Riyadh hubs and delivered."
@@ -137,11 +145,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "The archived lookup on SMSA's Arabic tracker shows the shipment collected in Jeddah, through two hubs and waiting at a branch for collection."
@@ -177,15 +187,19 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
           "smsa-express",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -217,11 +231,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
@@ -252,11 +268,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
@@ -287,11 +305,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
@@ -322,11 +342,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
@@ -358,11 +380,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
@@ -393,11 +417,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
@@ -428,12 +454,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "j-and-t-de",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
@@ -465,11 +493,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
@@ -500,11 +530,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows. SMSA Express's own tracker answers it with 16 scans to its delivery."
@@ -536,12 +568,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "j-and-t-de",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "The README of an open-source client for SMSA's web service uses it as the AWB its tracking and status calls take."
@@ -575,11 +609,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."

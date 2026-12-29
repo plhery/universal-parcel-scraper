@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for 宇航通物流. Shanghai Aerospace Logistics' tracker answers it with a parcel picked up in Shanghai and carried by DHL Express through Singapore to Australia, where it was delivered."

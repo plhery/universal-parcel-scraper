@@ -29,10 +29,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "ShipBlu's own API collection, published on its developer documentation site, uses it as the tracking_number filter in the delivery-orders request; no history is shown."

@@ -23,10 +23,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to Purolator, which stays one candidate among several."
@@ -52,10 +54,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to Purolator, which stays one candidate among several."
@@ -82,10 +86,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to Purolator, which stays one candidate among several."
@@ -202,10 +208,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "context": {
@@ -238,10 +246,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Twelve-digit PIN in a public bug report about Purolator's shipping site. Purolator's tracker returns a label-only shipment."
@@ -274,11 +284,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A twelve-digit Purolator PIN whose tracking page the Wayback Machine archived. Purolator's tracker returns its history, with delays in its own network."
@@ -311,10 +323,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A twelve-digit Purolator PIN whose tracking page the Wayback Machine archived. Purolator's tracker returns its history."
@@ -461,10 +475,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A twelve-digit Purolator PIN starting with a 6, whose tracking page the Wayback Machine archived. Purolator's tracker returns its history, from pickup to delivery."
@@ -499,6 +515,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -506,6 +523,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -538,10 +556,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A twelve-digit PIN starting with a 6 that passes the Luhn check, archived on Purolator's tracking page with a ship date years old. Purolator's tracker no longer finds it."
@@ -593,11 +613,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Purolator's own tracker answers it with 5 scans on its way."
@@ -629,11 +651,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Purolator's own tracker answers it with 5 scans on its way."
@@ -665,11 +689,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. Purolator's own tracker shows the parcel as delivered after a failed delivery, a wait at a pickup point and a reported problem."
@@ -701,10 +727,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A customer review gives this number. Purolator's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."

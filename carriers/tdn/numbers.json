@@ -27,11 +27,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on TDN's own tracker shows this expedition's coded history from registration at the origin branch to delivery with proof of delivery confirmed."
@@ -62,11 +64,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on TDN's own tracker shows this expedition as delivered, with the branch and the time."

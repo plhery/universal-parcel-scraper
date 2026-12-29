@@ -180,10 +180,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An opened capture of TForce Logistics' own tracker shows this package with its scans out for delivery in Toronto; a shipper's twelve-digit package ID."

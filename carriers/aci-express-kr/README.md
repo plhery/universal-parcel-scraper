@@ -38,8 +38,8 @@ Post or CJ Logistics for delivery. Tracked through its e-commerce tracking page.
 - The popup words the arrival at Incheon as arrived (expected), so the arrival can be the
   scheduled landing.
 - Korea Post carries the parcel on under the same thirteen-digit number, which its rules claim,
-  so the parcel is handed to it under that number. The page does not show CJ Logistics'
-  waybill, and CJ's rules claim no number, so a CJ parcel has no hand-off.
+  so the parcel is handed to it under that number. CJ Logistics has a waybill of its own, which
+  the page does not show, so a CJ parcel has no hand-off.
 - The recipient's masked name is read as `receiver_name`, and the line under the delivering
   carrier's scans naming who took a delivered parcel as `signed_by`. The last column of Korea
   Post's scans names the postman of the round. The delivery's outcome beside it and the driver

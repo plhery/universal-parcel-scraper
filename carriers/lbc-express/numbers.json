@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Ship24's LBC Express page prints it as an example; LBC's own tracking shows it delivered, with its cash-on-delivery payment claimed after."
@@ -62,10 +64,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Ship24's LBC Express page prints it as an example; LBC's own tracking shows it delivered, with its cash-on-delivery payment claimed after."
@@ -102,6 +106,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -109,6 +114,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -134,11 +140,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Synthetic tracking-number shape for offline detection and transport tests. Its serial sits far beyond the range in use."
@@ -170,6 +178,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -177,6 +186,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -206,10 +216,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Publicly reported shipment number. LBC's tracker returns its history."
@@ -241,10 +253,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An LBC tracking link archived by the Wayback Machine. LBC's tracker returns its history."
@@ -374,10 +388,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The source attributes this identifier to LBC; the public page echoes it without usable scans. Carrier confirmation remains unresolved."
@@ -442,10 +458,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The source attributes this identifier to LBC; the public page echoes it without usable scans. Carrier confirmation remains unresolved."
@@ -555,10 +573,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. LBC Express's own tracker answers it with 10 scans to its delivery, past a pickup point."

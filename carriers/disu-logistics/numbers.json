@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's D速 page lists. Disu's tracker answers it with a parcel taken in, through the Tianjin and Zhengzhou hubs and on its way from Xi'an."
@@ -62,10 +64,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's D速 page lists. Disu's tracker answers it with a parcel taken in and sorted through Tianjin, Zhengzhou and Xi'an."
@@ -98,11 +102,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's D速 page lists. Disu's tracker answers it with a parcel taken in for a Shandong account, through Jining, Zhongshan and Zhanjiang, left at a pickup station in Maoming and collected."
@@ -133,10 +141,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's D速 page lists. Disu's tracker answers it with a parcel through Jiaxing, Zhengzhou and Hebi, left at a pickup point in Xinxiang and collected."
@@ -167,10 +177,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's D速 page lists. Disu's tracker answers it with a parcel through Jiaxing, Tianjin and Shenyang, left with a gatekeeper and delivered."
@@ -201,11 +213,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's D速 page lists. Disu's tracker answers it with a parcel through Guangzhou and Dongguan, redelivered at the recipient's request and delivered in Shenzhen."

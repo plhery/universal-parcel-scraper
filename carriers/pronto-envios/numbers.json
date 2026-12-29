@@ -31,6 +31,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -38,6 +39,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -68,11 +70,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The native history includes the carrier’s completed delivery scan."
@@ -104,10 +108,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The native history confirms the same guide with dated distribution and handling events."

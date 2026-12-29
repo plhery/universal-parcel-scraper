@@ -30,11 +30,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The archived Chilexpress tracking page shows this transport order with its delivery history. Twelve digits."
@@ -141,11 +145,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An open-source Chilexpress scraper keeps a saved copy of the tracker's result page for this number as its test fixture."
@@ -178,11 +186,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A later fixture of the same open-source scraper, a saved copy of the tracker's result page for this number."
@@ -216,11 +228,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up on Chilexpress's own tracking page, as an archived address shows; the capture was not opened."
@@ -253,11 +269,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up on Chilexpress's own tracking page, as an archived address shows; the capture was not opened."
@@ -329,14 +349,18 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -483,11 +507,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up on Chilexpress's help-centre tracking page, as an archived address shows; the capture was not opened."
@@ -585,11 +613,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A reclamos.cl complaint about a late delivery by Chilexpress quotes this transport order, which the help centre's tracking knows. Twelve digits."
@@ -620,11 +652,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A reclamos.cl complaint about a delivery to another address by Chilexpress quotes this transport order, which the help centre's tracking knows. Twelve digits."
@@ -655,11 +691,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A reclamos.cl complaint about a parcel sent back by Chilexpress quotes this transport order, which the help centre's tracking knows. Twelve digits."
@@ -690,11 +730,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A reclamos.cl complaint about a parcel that was not delivered by Chilexpress quotes this transport order, which the help centre's tracking knows. Twelve digits."
@@ -729,14 +773,18 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },

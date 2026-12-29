@@ -97,10 +97,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Opened from a Paquetexpress SMS link to its own tracker, as the archived address shows; the capture was not opened."
@@ -133,10 +135,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Opened from a Paquetexpress SMS link to its own tracker, as the archived address shows; the capture was not opened."
@@ -315,10 +319,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up through Paquetexpress's own history service, as an archived reply shows: a parcel collected and on its way."
@@ -506,11 +512,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up through Paquetexpress's own history service, as an archived reply shows: a parcel collected and on its way."
@@ -662,10 +670,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up through Paquetexpress's own history service, as an archived reply shows: a parcel collected and on its way."
@@ -698,10 +708,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026. Paquetexpress's history service knows it."
@@ -735,10 +747,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026. Paquetexpress's own tracker answers it with 14 scans to its delivery."
@@ -771,10 +785,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026. Paquetexpress's own tracker answers it with 12 scans to its delivery."
@@ -832,10 +848,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026. Paquetexpress's own tracker answers it with 11 scans to its delivery."
@@ -869,11 +887,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026. Paquetexpress's history service knows it."
@@ -907,10 +929,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "urlscan.io holds a capture of the tracker's link with this number. Paquetexpress's own tracker shows the parcel as delivered after a failed delivery."
@@ -942,10 +966,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The Internet Archive holds the tracker's link with this number. Paquetexpress's own tracker shows the parcel as delivered after a wait at a pickup point."
@@ -1001,10 +1027,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up through Paquetexpress's own history service: the tracking code of the parcel on guía MTY01WE5940906."

@@ -30,11 +30,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent as the track parameter to Deprisa's own tracker on deprisa.com, as an archived address shows; the capture was not opened."
@@ -66,10 +70,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent as the track parameter to Deprisa's own tracker on deprisa.com, as an archived address shows; the capture was not opened."
@@ -100,10 +106,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent as the track parameter to Deprisa's own tracker on deprisa.com, as an archived address shows; the capture was not opened."
@@ -134,10 +142,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent as the track parameter to Deprisa's own tracker on deprisa.com, as an archived address shows; the capture was not opened."
@@ -168,10 +178,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent as the track parameter to Deprisa's own tracker on deprisa.com, as an archived address shows; the capture was not opened."
@@ -204,11 +216,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The opened archived reply of Deprisa's own tracking API (services.deprisa.com, called by its tracker) returns this guía with a DEPRISA MERCANCIAS history from creation in Bogotá to delivery in Cali."
@@ -239,11 +255,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent as the track parameter to Deprisa's own tracker on deprisa.com; the opened capture echoes it as the guía number, but the history loads by script and is not in the capture."

@@ -82,10 +82,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Publicly reported shipment number; the attribution was not independently verified. The source attributes it to MRW, which stays one candidate among several."
@@ -297,12 +299,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Public report names this carrier; shipment identity remains unconfirmed."
@@ -335,11 +339,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Twelve-digit shipment number a review quotes; MRW's tracker returned its history, with a breakdown of each parcel's scans under some rows."

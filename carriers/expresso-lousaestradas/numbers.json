@@ -29,10 +29,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Portal da Queixa complaint about Lousaestradas gives it as the complainant's lost parcel. Expresso Lousaestradas' tracking page finds no shipment under it; the firm's other portal, lousaestradas.pt, was not asked.",
@@ -65,10 +67,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Portal da Queixa complaint about Lousaestradas gives it as the complainant's parcel. Expresso Lousaestradas' tracking page finds no shipment under it; the firm's other portal, lousaestradas.pt, was not asked.",

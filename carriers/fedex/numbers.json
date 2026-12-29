@@ -42,10 +42,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to FedEx, which stays one candidate among several."
@@ -72,11 +74,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Publicly reported FedEx shipment; detection lists FedEx among several twelve-digit candidates."
@@ -103,10 +107,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Publicly reported FedEx shipment; detection lists FedEx among several twelve-digit candidates."
@@ -132,10 +138,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to FedEx, which stays one candidate among several."
@@ -179,10 +187,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Open-source project example, not a real shipment. The twelve-digit tracking number inside the source's 34-digit FedEx Express label barcode, which is a record of its own. FedEx stays one candidate among several."
@@ -208,11 +218,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Open-source project example, not a real shipment. The twelve-digit tracking number inside the source's 32-digit FedEx ASTRA label barcode, which is a record of its own. FedEx stays one candidate among several."
@@ -281,6 +293,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -288,6 +301,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -322,10 +336,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer explicitly publishes FedEx tracking number in international customs report."
@@ -799,10 +815,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An international FedEx parcel reported in a review. FedEx tracking needs the browser service, so it was not checked here."
@@ -837,6 +855,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -845,6 +864,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -878,10 +898,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A FedEx tracking link archived by the Wayback Machine. FedEx tracking needs the browser service, so it was not checked here."
@@ -913,10 +935,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A FedEx tracking link archived by the Wayback Machine. FedEx tracking needs the browser service, so it was not checked here."
@@ -949,10 +973,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A FedEx tracking link archived by the Wayback Machine. FedEx tracking needs the browser service, so it was not checked here."
@@ -984,10 +1010,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A FedEx tracking link archived by the Wayback Machine. FedEx tracking needs the browser service, so it was not checked here."
@@ -1019,10 +1047,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A FedEx tracking link archived by the Wayback Machine. FedEx tracking needs the browser service, so it was not checked here."
@@ -1054,10 +1084,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A 12-digit FedEx number published with spaces in an archived FedEx tracking link."
@@ -1089,11 +1121,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A 12-digit FedEx number published with spaces in an archived FedEx tracking link."

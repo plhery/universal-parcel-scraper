@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -203,7 +205,25 @@ describe('Lotte Global Logistics HTTP adapter', () => {
     await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeLotteNumber('2000 0000 0012')).toBe(DELIVERED);
-    expect(carrier(fetcher)).not.toHaveProperty('recognize');
+  });
+
+  it('is asked about twelve digits looked up from Korea only', () => {
+    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['lotte-global']) });
+    expect(recognitionAskedCarriers(DELIVERED, { countryHint: 'KR' })).toContain('lotte-global');
+    for (const hint of ['JP', 'US', null]) {
+      expect(recognitionAskedCarriers(DELIVERED, { countryHint: hint }), String(hint)).not.toContain('lotte-global');
+    }
+    for (const near of ['200000000013', '20000000001', '2000000000120']) expect(detectCarrierMatch(near).candidates, near).not.toContain('lotte-global');
+  });
+
+  it('recognizes a known waybill and an unknown one, and asks nothing for a number Lotte does not issue', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(fixture('delivered'))).mockResolvedValueOnce(reply(fixture('not-found')))
+      .mockResolvedValueOnce(reply(fixture('maintenance')));
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-05-13T05:21:00.000Z', finished: true });
+    await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+    await expect(carrier(fetcher).recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'maintenance' });
+    await expect(carrier(fetcher).recognize!('200000000013')).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
   it('takes the courier’s name and phone out of the wording', () => {

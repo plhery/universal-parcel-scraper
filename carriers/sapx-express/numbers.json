@@ -201,10 +201,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Media Konsumen letter gives it as the SAP Express resi of a bank card delivery. SAPX's reference lookup finds the delivery's resi under it and the resi tracker does not take it, so it is the sender's reference."

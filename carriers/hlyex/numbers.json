@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for Haolaiyun. Haolaiyun's tracking service answers it with a consignment collected and loaded by its Zhaoqing branch for Zhangzhou."

@@ -29,11 +29,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The example tracking number a tracking directory's Keke International page shows. Keke International's tracker answers it with a parcel sent from Yiwu and delivered in Australia by Team Global Express, whose number it is: Team Global Express's own tracker holds it with the same scans, and the line's own waybill is KK and eight digits."

@@ -416,6 +416,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "logoix": 869,
   "loomis-express": 285,
   "lot-cargo": 173,
+  "lotte-global": 548,
   "lx-pantos": 653,
   "m-and-p": 746,
   "m-one": 825,

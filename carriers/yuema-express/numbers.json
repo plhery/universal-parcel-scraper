@@ -28,11 +28,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "TrackShip's Yuema Express page gives it as a tracking code example. Yuema's tracker answers it with a parcel taken in at its San Diego store, flown from Los Angeles, cleared in China and delivered by SF Express under the number the tracker names."

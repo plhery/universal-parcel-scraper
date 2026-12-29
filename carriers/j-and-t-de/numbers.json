@@ -216,11 +216,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "j-and-t-de",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Made-up waybill typed without its letters, a shape readers gave and J&T's tracker answered with JTDE before it: twelve digits, the third and fourth 0, with J&T's check digit. Its serial sits far beyond the range in use."

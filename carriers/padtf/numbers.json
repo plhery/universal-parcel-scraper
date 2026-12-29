@@ -29,12 +29,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "j-and-t-de",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's PAD page lists. PAD's tracker answers it with a parcel collected by its Dacen branch, through the Dongguan hub and delivered by its Shiji branch."
@@ -66,10 +70,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's PAD page lists, from the 100 series. PAD's tracker answers it with a parcel collected in Longgang, through the Dongguan hub and delivered."
@@ -100,10 +106,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's PAD page lists. PAD's tracker answers it with a parcel through the Dongguan hub to Shanwei and delivered."

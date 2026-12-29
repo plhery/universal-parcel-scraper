@@ -32106,7 +32106,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{12}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "cj-packet": {
     "displayName": "CJ Packet",
@@ -64576,7 +64582,14 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{12}$",
+        "confidence": "low",
+        "checksum": "mod7",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "hanrun-logistics": {
     "displayName": "Hanrun Logistics",
@@ -92104,6 +92117,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "lotte-global",
+      "recognitionRank": 548,
       "localClocks": true
     },
     "canaryUrl": "https://www.lotteglogis.com/home/reservation/tracking/index",
@@ -92130,7 +92144,14 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{12}$",
+        "confidence": "low",
+        "checksum": "mod7",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "lousheng-international": {
     "displayName": "Lousheng International",
@@ -140563,7 +140584,13 @@
         "path": "^/track/(\\d{12})/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{12}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "todd-international": {
     "displayName": "TODD International Express",

@@ -27,10 +27,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "TrackShip's Maple Logistics page gives it as an example. Maple's tracker shows a delivered parcel with its steps, under this barcode and under its first eleven digits."
@@ -61,10 +63,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "TrackShip's Maple Logistics page gives it as an example. Maple's tracker shows a delivered parcel with its steps."
@@ -128,11 +132,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The Wayback Machine's capture index lists an address of Maple Logistics' old tracker carrying this barcode, whose check digit passes; the capture holds only a refusal, and the tracker no longer finds it."

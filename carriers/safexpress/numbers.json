@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint against Safexpress names this waybill in its title, as an archived copy shows; Safexpress's tracker finds it, delivered."
@@ -63,10 +65,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint against Safexpress names this waybill in its title, as an archived copy shows; Safexpress's tracker finds it, delivered."
@@ -102,6 +106,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -109,6 +114,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -142,10 +148,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint against Safexpress names this waybill in its title, as an archived copy shows; it was not looked up on Safexpress's tracker."
@@ -177,10 +185,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint against Safexpress names this waybill in its title, as an archived copy shows; it was not looked up on Safexpress's tracker."
@@ -212,10 +222,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint against Safexpress names this waybill in its title, as an archived copy shows; it was not looked up on Safexpress's tracker."
@@ -370,10 +382,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Safexpress's own tracker answers it with 14 scans to its delivery, past a failed delivery."
@@ -405,10 +419,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Safexpress's own tracker answers it with 16 scans to its delivery, past a failed delivery."
@@ -441,10 +457,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Safexpress's own tracker answers it with 12 scans to its delivery."
@@ -478,11 +496,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Safexpress's own tracker answers it with 12 scans to its delivery."
@@ -514,10 +536,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Safexpress's own tracker answers it with 10 scans to its delivery."
@@ -549,10 +573,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Safexpress's own tracker answers it with 12 scans to its delivery, past a failed delivery."

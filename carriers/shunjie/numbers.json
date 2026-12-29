@@ -27,10 +27,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for 顺捷速递, as does its page https://www.kuaidi100.com/all/shunjie.shtml. The firm's tracker answers it with a parcel flown from the US, cleared in China and delivered by SF Express under the waybill the hand-off row gives."

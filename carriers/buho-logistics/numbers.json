@@ -30,10 +30,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The published Paquetexpress tracking screenshot shows this as the tracking number and identifies Búho Logistics at collection. Búho's public tracker returned shipment history for the same number."

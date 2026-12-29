@@ -1,7 +1,9 @@
 import { createCipheriv, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, TODAY_PAGE, TODAY_PASSPHRASE, todayOpen, TodayTracker } from './adapter.js';
@@ -345,6 +347,15 @@ describe('To-Day HTTP adapter', () => {
     expect(fetcher.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
     expect(Date.now() - started).toBeGreaterThanOrEqual(50);
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('is asked about twelve digits looked up from Korea only', () => {
+    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['today-kr']) });
+    expect(recognitionAskedCarriers(DELIVERED, { countryHint: 'KR' })).toContain('today-kr');
+    for (const hint of ['JP', 'US', null]) {
+      expect(recognitionAskedCarriers(DELIVERED, { countryHint: hint }), String(hint)).not.toContain('today-kr');
+    }
+    for (const near of ['10000000001', '1000000000171']) expect(detectCarrierMatch(near).candidates, near).not.toContain('today-kr');
   });
 
   it('routes a number filed under To-Day to the adapter', async () => {

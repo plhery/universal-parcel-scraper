@@ -30,12 +30,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "metropolitan-warehouse",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "ParcelPanel's SkyNet Worldwide Express page offers it as a sample number. SkyNet Pakistan's tracking page answers it with a parcel collected in Karachi and delivered in Canada."
@@ -67,10 +71,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived SkyNet Pakistan tracker link. The tracking page now answers it with no service, destination or events, its answer for a number it holds nothing under."

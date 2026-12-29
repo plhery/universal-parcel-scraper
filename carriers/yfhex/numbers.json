@@ -52,10 +52,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A number kuaidi.com's YFHEX page lists. YFHEX's express lookup answers it with a parcel its Guangzhou station collected and handed to FedEx in Zhongshan, delivered in Busan."
@@ -90,11 +92,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A number kuaidi.com's YFHEX page lists. YFHEX's express lookup answers it with a parcel handed to FedEx in Zhongshan, delayed in Korean import clearance and delivered in Busan."
@@ -128,11 +134,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A number kuaidi.com's YFHEX page lists. YFHEX's express lookup answers it with a parcel its Shenzhen station sent through Hong Kong, Osaka, Anchorage and Memphis, delivered in Mexico."

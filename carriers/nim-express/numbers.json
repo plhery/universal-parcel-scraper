@@ -258,10 +258,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up on Nim Express's own tracker at nimexpress.com, as an archived address shows; the capture was not opened, and the tracker loads history by script, so the history is not visible."
@@ -295,11 +297,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up on Nim Express's own tracker at nimexpress.com, as an archived address shows; the capture was not opened, and the tracker loads history by script, so the history is not visible."

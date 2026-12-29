@@ -116,10 +116,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Şikayetvar complaint about Kargoist giving it as the tracking number of a parcel sent through a Kargoist branch."
@@ -174,10 +176,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Şikayetvar complaint about Kargoist giving it as the tracking number of a delayed Kargoist parcel."

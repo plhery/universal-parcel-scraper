@@ -101,11 +101,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on M&P's own tracking page shows the consignment in transit with its scan history."
@@ -136,10 +140,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent to M&P's own tracker on mulphilog.com, as an archived address shows; the capture was not opened."
@@ -196,10 +202,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A customer's Trustpilot review of M&P (mulphilog.com) gives it as the tracking ID of the parcel the review is about; M&P's tracker shows the consignment delivered with its scan history."

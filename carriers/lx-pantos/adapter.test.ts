@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -81,6 +82,16 @@ describe('LX Pantos tracker', () => {
     list.list[0].trkrSvcCd = 'E';
     list.list[0].refBlNoCnt = 2;
     expect(parsePantos(pantosShipment(list, NUMBER), scans()).delivery_tracking_number).toBeUndefined();
+  });
+
+  it.each([
+    ['K', 'cj-logistics', '600012345678'], ['H', 'hanjin', '412345678905'], ['V', 'today-kr', '300000000008'],
+  ])('hands a parcel of courier %s on to %s under its waybill', (code, carrier, waybill) => {
+    const list = listed();
+    Object.assign(list.list[0], { trkrSvcCd: code, refBlNo: waybill });
+    const result = parsePantos(pantosShipment(list, NUMBER), scans());
+    expect(result).toMatchObject({ delivery_carrier: carrier, delivery_tracking_number: waybill });
+    expect(deliveryHandoff('lx-pantos', NUMBER, result)).toEqual({ carrier, number: waybill, basis: 'partner' });
   });
 
   it('passes the courier fields the search gives on to the detail request', () => {

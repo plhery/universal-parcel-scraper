@@ -300,10 +300,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The tracker prints the voucher in this twelve-digit form, with a leading zero, in the opened capture of its own lookup."

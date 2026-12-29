@@ -20,7 +20,7 @@ formerly Hyundai Logistics. Tracked through the result page its tracking form op
   marked summary only.
 - The tracker answers HTTP 200 for every waybill. A 404 or a redirect is a moved page. While the
   site is down it serves a page titled 점검 중 (Under Construction).
-- No rule claims Lotte's numbers, so recognition never asks the adapter and it has none.
+- Recognition makes the same request.
 
 ## Notes
 
@@ -58,7 +58,8 @@ formerly Hyundai Logistics. Tracked through the result page its tracking form op
 
 The waybill (운송장번호) is a bare twelve-digit number ending in the mod-7 check digit described
 above. Yamato, Sagawa, Japan Post and other Korean carriers use the same check on twelve
-digits, so no rule claims these numbers. The samples and their sources are in
+digits, so its rule is `servedCountryLookupsOnly`: recognition asks Lotte about such a number
+only for a lookup from Korea, or when a provider names it. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Links

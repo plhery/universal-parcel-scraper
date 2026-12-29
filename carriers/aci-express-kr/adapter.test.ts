@@ -115,7 +115,7 @@ describe('ACI Express HTTP adapter', () => {
       ['2026-07-20T09:30:00', 'Shipment departed to Incheon International Airport', 'in_transit', null],
       ['2026-07-20', 'Shipment pick up and waiting at the origin airport', 'accepted', null],
     ]);
-    // CJ Logistics' rules take no ACI number, so the parcel is not handed to it.
+    // The page shows ACI's number, not CJ Logistics' waybill, so the parcel is not handed to it.
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(JSON.stringify(result)).not.toMatch(/박샘플|수령인|예시장치장센터|CJNEW/);

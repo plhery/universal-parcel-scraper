@@ -181,9 +181,10 @@ export function parseAciExpressKr(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  // The delivering carrier carries the parcel on under this number when its
-  // rules offer it: Korea Post's do for the thirteen-digit registered numbers.
-  const handoff = partner && (detectCarrierMatch(number).candidates as string[]).includes(partner)
+  // Korea Post carries the parcel on under this number when its rules offer it, as
+  // they do the thirteen-digit registered numbers. CJ Logistics has a waybill of its
+  // own, which the page does not show.
+  const handoff = partner === 'korea-post' && detectCarrierMatch(number).candidates.includes(partner)
     ? { delivery_carrier: partner, delivery_tracking_number: number } : {};
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

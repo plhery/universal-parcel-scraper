@@ -27,10 +27,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar's KargoTurk page quoting it as the parcel's tracking code; KargoTurk's own tracker knows it."
@@ -61,11 +63,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "j-and-t-de",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar's KargoTurk page quoting it as the parcel's tracking code; KargoTurk's own tracker knows it."
@@ -129,6 +133,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -137,6 +142,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },

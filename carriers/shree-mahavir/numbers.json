@@ -27,11 +27,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on Shree Mahavir's own tracker shows this consignment from Mumbai to Indore through its regional offices, a failed delivery attempt and RETURN TO ORIGIN."
@@ -65,6 +67,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -73,6 +76,7 @@
           "paquetexpress",
           "sending",
           "smsa-express",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -105,10 +109,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on Shree Mahavir's own tracker; the capture was opened but shows only the page shell, not the history. Its live lookup shows the booking office and an office to contact in place of a status."
@@ -139,11 +145,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on Shree Mahavir's own tracker; the capture was opened but shows only the page shell, not the history."
@@ -175,10 +183,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A merchant's courier tool quotes it as a docket line of a Shree Mahavir booking register; the live lookup on Shree Mahavir's own tracker shows its booking and transit scans."
@@ -210,10 +220,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A merchant's courier tool quotes it as a docket line of a Shree Mahavir booking register; the live lookup on Shree Mahavir's own tracker shows its booking and transit scans."

@@ -31,15 +31,19 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
+          "hanjin",
           "interrapidisimo",
           "j-and-t-cargo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -71,12 +75,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "j-and-t-cargo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "SkyNet Malaysia's guide to filling in its air waybill shows this number on a sample waybill."
@@ -108,12 +116,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "j-and-t-cargo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "SkyNet Malaysia's guide to filling in its air waybill shows this number on a sample waybill."

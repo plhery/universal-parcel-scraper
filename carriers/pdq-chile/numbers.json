@@ -27,10 +27,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The guide-number example of PDQ's tracking page, in the field it shows when a reference matches several shipments. PDQ's tracker knows it as a delivered shipment."
@@ -63,10 +65,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The format example PDQ's tracking page prints under its search box. Its digits are a placeholder that the tracker does not know."

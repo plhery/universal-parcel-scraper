@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on T-CAT's own tracker; the opened capture shows this twelve-digit number with its scans from collection to delivery."
@@ -65,6 +67,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -72,6 +75,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -103,10 +107,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on T-CAT's own tracker; the opened capture shows this twelve-digit number with its scans from collection to delivery."
@@ -138,10 +144,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on T-CAT's own tracker; the opened capture shows this twelve-digit number with its scans, including a rescheduled delivery, up to delivery."
@@ -172,11 +180,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on T-CAT's own tracker; the opened capture shows this twelve-digit number with its scans from collection to delivery."

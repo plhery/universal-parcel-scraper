@@ -22,11 +22,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Invented placeholder for a twelve-digit pro number; the public sample's tracker names its signer. Its serial sits far beyond the range in use."

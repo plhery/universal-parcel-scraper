@@ -30,11 +30,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on AfterShip's SkyNet Worldwide page. SkyNet's shared tracker answers it with a parcel from India to Melbourne, held at customs there and then sent out for delivery."
@@ -68,12 +72,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A customer gives it as the Skynet Express tracking number in a Trustpilot review of SkyNet Worldwide Express."
@@ -107,12 +115,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "metropolitan-warehouse",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "ParcelPanel's SkyNet Worldwide Express page offers it as a sample number to try."
@@ -145,12 +157,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Ship24's SkyNet tracking-number page lists it among its examples, in a list that mixes in marketplace labels of Skynet Malaysia, a separate company. SkyNet's own tracker knows it."
@@ -188,14 +202,18 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -286,12 +304,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "TrackingMore's Skynet page lists it as an example, but the page describes Skynet Malaysia, a separate company."
@@ -348,11 +370,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on SkyNet's former tracker at skynetworldwide.com; the capture shows this shipment's London scans and delivery in Spain."

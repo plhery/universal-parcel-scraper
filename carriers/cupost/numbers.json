@@ -29,10 +29,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived CUpost result shows the waybill in transit with relayed collection and terminal scans; the live tracker shows its delivery in CUpost's own summary."

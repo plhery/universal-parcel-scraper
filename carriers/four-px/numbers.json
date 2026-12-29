@@ -121,6 +121,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -128,6 +129,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -377,12 +379,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Made-up number in the shape of 4PX waybills the app tracked, which 4PX's own tracker answered. Its serial sits far beyond the range in use."
@@ -507,10 +513,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. 4PX's own tracker shows the parcel as delivered after a stay at customs and a wait at a pickup point."

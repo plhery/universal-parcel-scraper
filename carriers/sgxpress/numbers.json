@@ -30,12 +30,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "The example kuaidi100's SGXpress page gives. SGXpress's tracking page answers it with a parcel collected at its Tokyo warehouse, flown from Narita, cleared in China and delivered by Deppon."

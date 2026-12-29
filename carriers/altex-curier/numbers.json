@@ -27,11 +27,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "j-and-t-cargo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The carrier result identifies the exact AWB and returns dated native shipment events. The public tracker reads calendar days without scan times."

@@ -137,13 +137,17 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "dpex",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Looked up on Team Global Express's delivery page for JB Hi-Fi orders, as an archived address shows; the page draws the result with script, so the capture was not opened."
@@ -358,12 +362,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "metropolitan-warehouse",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A review of Team Global Express gives it as the consignment number."
@@ -635,10 +643,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A customer review gives this number. Team Global Express's own tracker shows the parcel under way after a failed delivery, a wait at a pickup point and a reported problem."
@@ -665,11 +675,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Made up, with a valid check digit, in the shape of parcels from China that Team Global Express's own tracker answered. No public page shows a whole number in this shape."

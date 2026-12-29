@@ -225,11 +225,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking number of a return sent with HepsiJET, next to a separate order number. HepsiJET's own tracker answers it with 5 scans to its receipt."

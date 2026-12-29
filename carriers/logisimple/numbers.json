@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Portal da Queixa complaint against Logisimple: the customer quotes this as the tracking number on Logisimple's site. Logisimple's own tracking page shows the shipment's history to its delivery."
@@ -62,10 +64,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Portal da Queixa complaint against Logisimple: the customer gives this as their order (encomenda) in a complaint about a missed delivery; it has the layout and the first digits of the confirmed number."

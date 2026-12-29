@@ -267,11 +267,16 @@ describe('Hanjin tracking adapter', () => {
     expect(slow.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
   });
 
-  it('routes a waybill to the adapter when the caller names Hanjin or pastes its link, which detection never offers', async () => {
-    for (const number of [DELIVERED, INTERNATIONAL]) {
-      expect(detectCarrierMatch(number).candidates).not.toContain('hanjin');
-      expect(recognitionAskedCarriers(number)).not.toContain('hanjin');
+  it('is asked about twelve digits looked up from Korea only', () => {
+    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['hanjin']) });
+    expect(recognitionAskedCarriers(DELIVERED, { countryHint: 'KR' })).toContain('hanjin');
+    for (const hint of ['JP', 'US', null]) {
+      expect(recognitionAskedCarriers(DELIVERED, { countryHint: hint }), String(hint)).not.toContain('hanjin');
     }
+    for (const near of ['400000000014', '40000000001', '4000000000013']) expect(detectCarrierMatch(near).candidates, near).not.toContain('hanjin');
+  });
+
+  it('routes a waybill to the adapter when the caller names Hanjin or pastes its link', async () => {
     for (const link of [`https://www.hanjin.com/kor/CMS/DeliveryMgr/WaybillResult.do?mCode=MN038&wblnum=${DELIVERED}&schLang=KR`,
       `http://www.hanjin.co.kr/Delivery_html/inquiry/result_waybill.jsp?wbl_num=${DELIVERED}`]) {
       expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: DELIVERED, carrier: 'hanjin', source: 'link' });

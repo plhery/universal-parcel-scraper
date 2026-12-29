@@ -284,11 +284,16 @@ describe('CJ Logistics HTTP adapter', () => {
     expect(slow.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
   });
 
-  it('routes a waybill to the adapter when the caller names CJ Logistics, which detection never offers', async () => {
-    for (const number of [DELIVERED, '0000000101']) {
-      expect(detectCarrierMatch(number)?.carrier, number).not.toBe('cj-logistics');
-      expect(recognitionAskedCarriers(number), number).not.toContain('cj-logistics');
+  it('is asked about twelve digits looked up from Korea only', () => {
+    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'unknown', candidates: expect.arrayContaining(['cj-logistics']) });
+    expect(recognitionAskedCarriers(DELIVERED, { countryHint: 'KR' })).toContain('cj-logistics');
+    for (const hint of ['JP', 'US', null]) {
+      expect(recognitionAskedCarriers(DELIVERED, { countryHint: hint }), String(hint)).not.toContain('cj-logistics');
     }
+    for (const near of ['0000000101', '0000000001010']) expect(detectCarrierMatch(near).candidates, near).not.toContain('cj-logistics');
+  });
+
+  it('routes a waybill to the adapter when the caller names CJ Logistics or pastes its link', async () => {
     for (const link of [`https://trace.cjlogistics.com/next/tracking.html?wblNo=${DELIVERED}`,
       `https://trace.cjlogistics.com/web/detail.jsp?slipno=${DELIVERED}`,
       `https://www.cjlogistics.com/ko/tool/parcel/tracking?gnbInvcNo=${DELIVERED}`]) {

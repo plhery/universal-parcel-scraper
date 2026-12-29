@@ -25,11 +25,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "TrackingMore lists it as an example on its Saia LTL Freight page; it is not described as a live shipment."
@@ -342,12 +344,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up on Saia's own tracer, as an archived reply shows: it answered for the first eleven digits with a shipment scheduled for delivery."
@@ -379,11 +383,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Looked up on Saia's own tracer, as an archived address shows; the capture holds only a redirect."

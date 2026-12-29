@@ -50,10 +50,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's Feibao page lists. Feibao's endpoint answers it with freight from a Beijing branch through the Beijing hub to Xinyi, signed for."
@@ -85,10 +87,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's Feibao page lists. Feibao's endpoint answers it with freight from Tongzhou through the Beijing hub to Chengdu, signed for."
@@ -142,10 +146,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's Feibao page lists. Feibao's endpoint answers it with freight from Harbin through the Guangzhou hub to Nanhai, signed for."

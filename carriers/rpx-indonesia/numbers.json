@@ -29,11 +29,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The AWB in the sample success reply of RPX's own getTracking API documentation, with one tracking event."
@@ -67,11 +71,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The AWB in the sample success reply of RPX's own shipment-creation API documentation."
@@ -103,10 +111,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The RPX AWB a shopper's complaint gives for an online order; RPX's tracking knows it, with a history from the shipper's booking to the delivery."
@@ -137,10 +147,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address on RPX's own corporate AWB print service returned a PDF for this AWB; the PDF was not opened, so no shipment history is visible."
@@ -173,12 +185,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address on RPX's own corporate AWB print service returned a PDF for this AWB; the PDF was not opened, so no shipment history is visible."
@@ -210,10 +226,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address on RPX's own corporate AWB print service returned a PDF for this AWB; the PDF was not opened, so no shipment history is visible."
@@ -244,10 +262,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address on RPX's own corporate AWB print service returned a PDF for this AWB; the PDF was not opened, so no shipment history is visible."
@@ -278,10 +298,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address on RPX's own corporate AWB print service returned a PDF for this AWB; the PDF was not opened, so no shipment history is visible."
@@ -315,6 +337,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -322,6 +345,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -353,10 +377,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address on RPX's own corporate AWB print service returned a PDF for this AWB; the PDF was not opened, so no shipment history is visible."
@@ -387,10 +413,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address on RPX's own corporate AWB print service; the capture shows the host's bot-protection page, so no shipment detail is visible."

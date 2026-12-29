@@ -23,12 +23,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Made-up number in the shape of the twelve-digit tracking numbers Metropolitan's own tracker checks and follows, a serial padded with zeros. Its serial sits far beyond the range in use."

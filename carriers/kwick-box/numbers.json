@@ -28,11 +28,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "j-and-t-cargo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "KwickBox's API reference, which its developer page loads, gives it as the example shipment number for the cancel request; the public tracker answers it not found."

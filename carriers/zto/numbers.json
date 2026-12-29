@@ -23,10 +23,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to ZTO Express, which stays one candidate among several."

@@ -29,10 +29,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A customer review gives this number for a parcel sent through Shiprocket. Amazon's Indian tracker answers it with its scans, up to the return to its seller."
@@ -57,10 +59,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Made-up number in the shape of an Amazon India waybill: twelve digits from 37 with a GS1 check digit, far from the serials in use."

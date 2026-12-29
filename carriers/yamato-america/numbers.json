@@ -31,12 +31,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Wayback captured the number in Yamato America's tracking URL, but did not preserve a shipment result. Lookup blocked by verification (HTTP 403 from the public tracker)."

@@ -67,10 +67,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Portal da Queixa complaint against Torrestir: the customer gives this as the delivery reference beside the tracking code; the tracker labels this kind of number 'Our Reference'."
@@ -104,11 +106,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Portal da Queixa complaint against Torrestir: the customer has waited since early June for the parcel with this number from Torrestir."
@@ -142,11 +148,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Portal da Queixa complaint against Torrestir: the customer quotes the claim file's subject, which gives this as the guia de transporte (GT)."
@@ -226,11 +234,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Portal da Queixa complaint against Torrestir: a Spanish shop gave this as the tracking code of a parcel sent 'through CBL/Torrestir', and Torrestir replied about the delivery; it may be the number of CBL Logística, the Spanish partner another complaint names, so its network is in doubt."

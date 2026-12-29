@@ -107,5 +107,13 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "hanjin-1",
+      "pattern": "^\\d{12}$",
+      "confidence": "low",
+      "checksum": "mod7",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

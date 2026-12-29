@@ -60,11 +60,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for 海联快递. Hailian's tracker now answers it with its empty tables, as for a number it does not know."

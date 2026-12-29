@@ -25,10 +25,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "TrackShip's Yadex page gives it as a tracking number example. Yadex's tracker answers it as a parcel through its network centre to the Huanjiao station in Dongguan, signed for there."

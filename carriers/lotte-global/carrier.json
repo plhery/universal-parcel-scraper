@@ -26,6 +26,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 548
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -99,5 +102,13 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "lotte-global-1",
+      "pattern": "^\\d{12}$",
+      "confidence": "low",
+      "checksum": "mod7",
+      "servedCountryLookupsOnly": true
+    }
+  ]
 }

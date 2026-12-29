@@ -887,12 +887,6 @@
     "reason": "Eight digits are shared by many carriers and nothing in the number points to CitySprint."
   },
   {
-    "carrier": "cj-logistics",
-    "pattern": "^\\d{12}$",
-    "kind": "by_design",
-    "reason": "CJ waybills are bare twelve digits without a check digit, a shape shared by many carriers."
-  },
-  {
     "carrier": "ck-line",
     "kind": "open",
     "reason": "The e-service confirms CK Line's bills and bookings, whose shapes no rule claims. Select CK Line explicitly."
@@ -2123,12 +2117,6 @@
   },
   {
     "carrier": "hanjin",
-    "pattern": "^\\d{12}$",
-    "kind": "by_design",
-    "reason": "Twelve digits with a mod-7 check digit are shared with Yamato, Sagawa, Japan Post and other Korean carriers, and nothing in the number points to Hanjin."
-  },
-  {
-    "carrier": "hanjin",
     "pattern": "^\\d{10}$",
     "kind": "by_design",
     "reason": "Ten digits are shared by many carriers and nothing in the number points to Hanjin."
@@ -2887,12 +2875,6 @@
     "pattern": "^[A-Z]{3}\\d{10}$",
     "kind": "by_design",
     "reason": "Los Dorados guides are a three-letter code and ten digits, the shape every ControlBox courier prints, so it cannot name Los Dorados; select the carrier to look a guide up."
-  },
-  {
-    "carrier": "lotte-global",
-    "pattern": "^\\d{12}$",
-    "kind": "by_design",
-    "reason": "Twelve digits with a mod-7 check digit are shared with Yamato, Sagawa, Japan Post and other Korean carriers, and nothing in the number points to Lotte."
   },
   {
     "carrier": "ltl-kr",
@@ -4765,12 +4747,6 @@
     "pattern": "^\\d{10}$",
     "kind": "by_design",
     "reason": "Ten digits are shared by DHL Express and several other carriers, and nothing in the number points to TMM Express."
-  },
-  {
-    "carrier": "today-kr",
-    "pattern": "^\\d{12}$",
-    "kind": "collision",
-    "reason": "To-Day waybills are bare twelve-digit numbers, a shape many carriers' rules already suggest."
   },
   {
     "carrier": "top-logistics-au",

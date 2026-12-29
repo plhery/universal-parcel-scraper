@@ -31,11 +31,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address of TA-Q-BIN Hong Kong's tracking page for this waybill; the tracker's status service returns its scans to delivery in Hong Kong."
@@ -69,11 +73,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived address of TA-Q-BIN Hong Kong's tracking page for this waybill; the capture holds only the page, and the tracker no longer finds it."

@@ -27,11 +27,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "j-and-t-my",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A shop-tracking service's page for J&T Express Malaysia gives it as its example. J&T Malaysia's own tracker answers it with its scans up to the delivery."
@@ -62,11 +64,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "j-and-t-my",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The same page's example on another visit. J&T Malaysia's own tracker answers it with its way to Sarawak, whose gateway repeats its scans."

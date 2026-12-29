@@ -168,11 +168,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The customer also names 44620855 for the same shipment; this pair does not follow the documented embedded shipment mapping. No conversion rule is inferred. Detection remains ambiguous."

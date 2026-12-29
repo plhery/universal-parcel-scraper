@@ -28,12 +28,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "j-and-t-de",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Saved Sagawa tracking page in an open-source tracker's fixtures, showing the parcel delivered. The project found it by querying numbers built with the mod 7 check digit."
@@ -68,11 +72,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Recipient quotes a Sagawa notice that gives this waybill number; not independently verified."
@@ -106,11 +114,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Recipient gives the number of a Sagawa parcel and says the lookup shows it shipped; not independently verified."
@@ -145,12 +157,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Buyer quotes a seller's message naming Sagawa's Hikyaku Takkyubin; not independently verified."
@@ -185,11 +201,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An answer pastes an Amazon shipping notice that names Sagawa; not independently verified."
@@ -221,11 +241,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Mail-parser fixture of Sagawa's delivery-complete notice."
@@ -258,11 +282,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Mail-parser fixture: a retailer's shipping notice names Sagawa and links its tracking site."
@@ -286,11 +314,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ],
         "not": [
           "japan-post",
@@ -321,12 +351,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Synthetic twelve-digit waybill in the form the official app accepts, with the mod 7 check digit. Shared numeric shapes do not select Sagawa. Its serial sits far beyond the range in use."
@@ -361,11 +395,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Sagawa tracking link archived by the Wayback Machine. The capture is Sagawa's own tracker showing the parcel in transit to the delivery office."
@@ -398,11 +436,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Sagawa tracking link archived by the Wayback Machine. The capture is Sagawa's own tracker showing the parcel delivered."
@@ -435,11 +477,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Sagawa tracking link archived by the Wayback Machine. The capture is Sagawa's own tracker showing the parcel in transit to the delivery office, with a delivery date and time slot."
@@ -473,11 +519,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Sagawa tracking link archived by the Wayback Machine. The capture is Sagawa's own tracker showing the parcel in transit to the delivery office."
@@ -513,15 +563,19 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -555,11 +609,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Sagawa tracking link archived by the Wayback Machine. The capture is Sagawa's own tracker showing the parcel in transit to the delivery office, with a delivery date."
@@ -592,12 +650,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Sagawa tracking link archived by the Wayback Machine. The capture is Sagawa's own tracker showing the parcel out for delivery."

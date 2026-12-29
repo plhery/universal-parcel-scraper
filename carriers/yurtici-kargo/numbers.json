@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -63,10 +65,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -98,10 +102,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -133,10 +139,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -168,10 +176,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -206,6 +216,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -214,6 +225,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -247,11 +259,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -283,10 +297,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -317,10 +333,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -354,12 +372,16 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
@@ -392,10 +414,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. Yurtiçi Kargo's own tracker shows the parcel stopped by a problem after a failed delivery."
@@ -426,11 +450,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. Yurtiçi Kargo's own tracker shows the parcel returned to its sender."
@@ -463,10 +489,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A public complaint gives this number. Yurtiçi Kargo's own tracker shows the parcel returned to its sender."

@@ -177,10 +177,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "T.S. Lines' reply for the container TSSU2130380, which pier2pier's T.S. Lines page lists among its recent searches, names this bill for the container's previous cycle. T.S. Lines' tracker returns its one container from Ningbo to Taichung, returned empty."
@@ -215,11 +217,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "T.S. Lines' reply for the container TSSU2065200, which pier2pier's T.S. Lines page lists among its recent searches, names this bill for the container's latest cycle. T.S. Lines' tracker returns its five containers loaded at Tianjin."
@@ -254,11 +260,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "T.S. Lines' reply for the container TSSU2065200, which pier2pier's T.S. Lines page lists among its recent searches, names this bill for the container's previous cycle. T.S. Lines' tracker returns its sixty containers, returned empty at Tianjin."

@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A customer's complaint about a payment card delivery names NCS as the courier together with this resi and says it could only be followed in the card issuer's app. NCS's card tracker finds it delivered."
@@ -64,10 +66,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The example result written into the source of NCS's card tracking page. The card tracker finds it, with a pickup, a data entry and a return to the bank."

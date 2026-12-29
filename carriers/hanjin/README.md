@@ -51,9 +51,10 @@ Hanjin waybills on its own tracker. Tracked through the result page of its track
 
 The waybills seen are twelve digits, and archived lookups on the former tracker also carry
 ten-digit ones. In all of them the last digit is the rest modulo 7, the check Yamato, Sagawa,
-Japan Post and other Korean carriers use too. Bare digits with that check are printed by many
-carriers, so no rule claims them: a caller names Hanjin or pastes its link. The samples and their
-sources are in [`numbers.json`](numbers.json).
+Japan Post and other Korean carriers use too. Many carriers print bare digits with that check, so
+the rule for twelve of them is `servedCountryLookupsOnly`: recognition asks Hanjin about one only
+for a lookup from Korea, or when a provider names it. The samples and their sources are in
+[`numbers.json`](numbers.json).
 
 ## Links
 

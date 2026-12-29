@@ -29,10 +29,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Archived lookup on Zajil's own tracker; the opened capture is the script page shell, so the history was not visible."
@@ -64,10 +66,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible."
@@ -283,10 +287,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Example shipment in the initial state of Zajil's tracking page script, shown as in transit from Jeddah to Riyadh; it may be a demonstration value."

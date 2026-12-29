@@ -27,10 +27,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A search index preserves the carrier’s direct tracking link. The official page formats the number with hyphens in the waybill field and leaves the shipment-event table empty."

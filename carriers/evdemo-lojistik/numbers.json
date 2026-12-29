@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on Evdemo Lojistik's own tracker shows this parcel registered in Kayseri for Istanbul. Evdemo Lojistik's tracker returns its history."
@@ -64,10 +66,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on Evdemo Lojistik's own tracker shows this parcel registered in Kayseri, at the departure distribution centre and then on its way to Antalya. Evdemo Lojistik's tracker returns its history."
@@ -99,10 +103,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on Evdemo Lojistik's own tracker shows this parcel announced and then registered in Kayseri for Konya. Evdemo Lojistik's tracker returns its history."
@@ -138,6 +144,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -145,6 +152,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -178,10 +186,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Şikayetvar complaint gives this as the tracking number of a parcel Evdemo Lojistik carried from Kayseri to Istanbul. Evdemo Lojistik's tracker returns its history."
@@ -213,10 +223,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Şikayetvar complaint gives this as the tracking number of a furniture parcel Evdemo Lojistik collected in Ankara. Evdemo Lojistik's tracker returns its history."
@@ -248,10 +260,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Şikayetvar complaint gives this number for a built-in appliance set Evdemo Lojistik delivered in Istanbul. Evdemo Lojistik's tracker returns its history."
@@ -287,6 +301,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -294,6 +309,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -328,11 +344,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Şikayetvar complaint gives this as the tracking number of an armchair Evdemo Lojistik delivered. Evdemo Lojistik's tracker returns its history."
@@ -364,10 +384,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Şikayetvar complaint gives this as the tracking number of a parcel Evdemo Lojistik carried from Kayseri to its Elazığ branch, separate from the marketplace order number. Evdemo Lojistik's tracker returns its history."
@@ -400,10 +422,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Şikayetvar complaint gives this as the tracking number of a furniture parcel Evdemo Lojistik held. Evdemo Lojistik's tracker returns its history."
@@ -435,10 +459,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A Şikayetvar complaint gives this as the tracking number of a bathroom cabinet sent with Evdemo Lojistik. Evdemo Lojistik's tracker returns its history."

@@ -30,11 +30,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "TrackShip's Xun Tian International page gives it as a tracking code example. The xtl tenant holds a delivered waybill under it, from the gateway in Guangzhou through Japanese customs to the delivery in Japan."

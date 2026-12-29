@@ -47,10 +47,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "JLog's tracking page gives it as its other input example; its tracker answers it with a test shipment awaiting collection."

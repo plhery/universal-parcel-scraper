@@ -27,10 +27,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "The example waybill kuaidi100's ZTO Freight page gives. ZTO Freight's tracker answers it with freight collected in Xuchang and signed for in Lu'an."
@@ -101,11 +103,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's ZTO Freight page lists among recent lookups. ZTO Freight's tracker answers it with freight from Shenzhen signed for in Qidong."
@@ -139,11 +145,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A waybill kuaidi.com's ZTO Freight page lists among recent lookups. ZTO Freight's tracker answers it with freight from Dongguan signed for in Shizuishan."

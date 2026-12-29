@@ -340,11 +340,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on Qxpress's own tracker, opened but without visible history; the twelve digits pass the mod 7 check Japanese domestic carriers use, and the tracker hands Japanese deliveries to Sagawa, so it may be a partner's number."
@@ -379,11 +383,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived lookup on Qxpress's own tracker, not opened; the twelve digits pass the mod 7 check Japanese domestic carriers use, and the tracker hands Japanese deliveries to Sagawa, so it may be a partner's number."

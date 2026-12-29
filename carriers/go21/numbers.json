@@ -20,12 +20,14 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go21",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Made-up number in the shape of one GO21's tracker returned: twelve digits from 292."

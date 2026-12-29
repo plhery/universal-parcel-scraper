@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Barcode returned in the 'Ajouter une commande' response example of First Delivery's own merchant API documentation (API v2.4)."
@@ -62,10 +64,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Barcode in the 'Consulter l'état d'une commande' request and response example of First Delivery's own merchant API documentation (API v2.4)."

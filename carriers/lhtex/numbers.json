@@ -25,11 +25,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Public shipment query archive attributed to LHT Express; the official guest endpoint confirms the whole waybill with dated delivery scans."

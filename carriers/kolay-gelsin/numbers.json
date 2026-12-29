@@ -90,10 +90,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A public shipment report confirmed by the official guest tracker with the same whole tracking number and reached dated milestones."
@@ -124,10 +126,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar's Kolay Gelsin page: a Trendyol order sent with Kolay Gelsin, quoted as the cargo tracking number."
@@ -160,11 +164,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar quoting it as the tracking number of a shipment belonging to Kolay Gelsin."
@@ -198,6 +206,7 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
@@ -205,6 +214,7 @@
           "lbc-express",
           "paquetexpress",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -236,10 +246,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar quoting it as the tracking number of a shipment sent with Kolay Gelsin."
@@ -270,10 +282,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Complaint on Şikayetvar quoting it as the tracking number of a Trendyol order handed to Kolay Gelsin."
@@ -303,10 +317,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar quoting it as the tracking number of a parcel Kolay Gelsin was delivering."
@@ -428,10 +444,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar's Sendeo page quoting it as a Sendeo tracking number; Sendeo's network now runs under Kolay Gelsin."
@@ -462,10 +480,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Customer complaint on Şikayetvar's Sendeo page quoting it as the tracking number of a Sendeo parcel; Sendeo's network now runs under Kolay Gelsin."

@@ -56,8 +56,9 @@ Tracked through the lookup its tracking page makes.
 
 To-Day's tracker takes a twelve-digit waybill, which it prints in groups of four, and archived
 lookups show that layout. Its search box also takes thirteen characters, the length of some
-partners' numbers. Twelve digits are a shape many carriers share, so no rule claims it: a lookup
-names To-Day or comes from its tracking link. The samples and their sources are in
+partners' numbers. Many carriers share twelve digits, so the rule for them is
+`servedCountryLookupsOnly`: recognition asks To-Day about such a number only for a lookup from
+Korea, or when a provider names it. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Links

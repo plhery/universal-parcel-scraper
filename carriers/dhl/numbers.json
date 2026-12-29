@@ -305,13 +305,17 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "go-express",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "today-kr"
         ]
       },
       "note": "Twelve-digit DHL parcel number given by a Paketda editor. Its last digit is the Identcode check (weights 4 and 9 from the left, mod 10), and DHL's recipient page returned its delivery to a business customer."
@@ -678,10 +682,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Made-up Identcode under 17 whose last digit also passes FedEx's check. Its serial sits far beyond the range in use."
@@ -707,10 +713,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Made-up Identcode under 35 whose last digit also passes FedEx's check. Its serial sits far beyond the range in use."

@@ -52,9 +52,10 @@ the lookups of its tracker on `trace.cjlogistics.com`.
 ## Numbers
 
 The waybill (운송장번호) is a bare twelve-digit number; the tracker also takes ten digits. The
-last digit is not a mod-7 check as with other Korean carriers, and bare twelve-digit numbers
-are printed by many carriers, so no rule claims them and detection never offers CJ Logistics.
-The samples and their sources are in [`numbers.json`](numbers.json).
+last digit is not a mod-7 check as with other Korean carriers, and many carriers print bare
+twelve-digit numbers, so the rule for them is `servedCountryLookupsOnly`: recognition asks
+CJ Logistics about one only for a lookup from Korea, or when a provider names it. Ten digits
+offer no rule. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

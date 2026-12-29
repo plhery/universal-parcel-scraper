@@ -29,10 +29,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Kuaidi100's carrier list gives it as the test number for 全网物流. Quanwang's tracker answers it as lamps taken in from their shipper, carried to Jiaxing and signed for."

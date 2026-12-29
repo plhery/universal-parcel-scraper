@@ -28,10 +28,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Cekidot's 21 Express tracking page offers it as the waybill to try. 21 Express's tracker answers it with a parcel picked up at Bekasi and received in Banjarnegara."
@@ -63,10 +65,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Cekidot's courier directory gives it in the 21 Express row. 21 Express's tracker answers it with a parcel picked up at Yogyakarta, a missed delivery and three delivery rounds before it was received near Bogor."

@@ -27,10 +27,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived reply of the lookup bridge on TCS's own site, captured with the lookup of this number on its tracker, lists the consignment from Karachi to Islamabad with its checkpoints."
@@ -63,11 +65,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived reply of the lookup bridge on TCS's own site, captured with the lookup of this number on its tracker, lists the consignment from Karachi with its booking date and an in-transit summary; it holds no checkpoints."
@@ -99,10 +105,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived reply of the lookup bridge on TCS's own site lists the consignment from Islamabad to Rawalpindi with its pickup and facility checkpoints."
@@ -141,14 +149,18 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "gls-at",
           "gls-nl",
           "gls-pl",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
           "sending",
+          "today-kr",
           "vinted-go"
         ]
       },
@@ -183,11 +195,15 @@
           "yamato",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
+          "hanjin",
           "interrapidisimo",
           "lbc-express",
+          "lotte-global",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived reply of the lookup bridge on TCS's own site lists the consignment within Karachi with its checkpoints up to out for delivery."
@@ -219,10 +235,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "An archived reply of the lookup bridge on TCS's own site, captured with the lookup of this number on its tracker, lists the consignment from Lahore to Karachi with its first checkpoints."
@@ -253,11 +271,13 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent to TCS's own tracker at tcsexpress.com/track/, as an archived address shows; the capture was not opened."
@@ -288,10 +308,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent to TCS's own tracker at tcsexpress.com/track/, as an archived address shows; the capture was not opened."
@@ -322,10 +344,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "Sent to TCS's own tracker at tcsexpress.com/track/, as an archived address shows; the capture was not opened."
@@ -459,10 +483,12 @@
           "zto",
           "j-and-t",
           "chilexpress",
+          "cj-logistics",
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "today-kr"
         ]
       },
       "note": "A customer's Trustpilot review of TCS gives it as the consignment booked from Karachi to Rawalpindi under the Time Choice service."
