@@ -13,6 +13,8 @@ const MAX_SCANS = 500;
 // Mandaê's own code (a store's letters and its item number, or a bare number) or the code of the
 // partner carrier that took the parcel; Rastreaê's search field takes either.
 const CODE = /^[A-Z0-9]{6,40}$/;
+// A code with its day and a counter after the store's letters, "BTON-2612080000002915": Rastreaê knows it only with its hyphen.
+const DATED = /^([A-Z]{4,5})(2\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{10})$/;
 const STATE = /^[A-Za-z]{1,40}$/;
 const ARRIVAL = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?(?:Z|[+-]\d{2}:\d{2})$/;
 // A partner's clock that lost its hour: a whole minute of the day's first hour, no higher than 23, as if the hour stood
@@ -21,7 +23,7 @@ const LOST_HOUR = /^(\d{4}-\d{2}-\d{2})T00:(?:[01]\d|2[0-3]):00(?:\.0+)?(?:Z|[+-
 // Places such a scan after its day's timed ones, among which Mandaê's hand-over to the partner is.
 const LATE_IN_DAY_MS = 23 * 3_600_000;
 // The scan that hands the parcel over names the partner carrier and its code for it.
-const POSTED = /\bpostada via .{1,60}? com o código ([A-Z0-9-]{4,40})\.?\s*$/i;
+const POSTED = /\bpostada via (?:.{1,60}? )?com o código ([A-Z0-9-]{4,40})\.?\s*$/i;
 // Mandaê's stock sentences, which say again what the scan's title says or name the partner's code.
 const STOCK = [
   /Muito bem! Sua entrega foi realizada e esperamos que goste do seu produto\./i,
@@ -29,7 +31,7 @@ const STOCK = [
   /Sua encomenda está sendo transferida de unidade de distribuição\.?/i,
   /Sua encomenda foi encaminhada para uma unidade da transportadora\.?/i,
   /Sua encomenda foi processada na unidade da transportadora\. Acompanhe as próximas atualizações\./i,
-  /^.*\bpostada via .{1,60}? com o código [A-Z0-9-]{4,40}\.?/i,
+  /^.*\bpostada via (?:.{1,60}? )?com o código [A-Z0-9-]{4,40}\.?/i,
 ];
 // States whose stage no scan carries: the parcel's end or a problem with it.
 const STATE_DECIDES = new Set<Stage>(['delivered', 'returned', 'exception', 'ready_for_pickup']);
@@ -38,6 +40,11 @@ export function normalizeMandaeNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (CODE.test(number)) return number;
   throw new InvalidInputError(PROVIDER, 'Mandaê tracks codes of six to forty letters and digits');
+}
+
+/** The code as Rastreaê writes it, which its page and its API ask for. */
+export function rastreaeCode(raw: string): string {
+  return normalizeMandaeNumber(raw).replace(DATED, '$1-$2');
 }
 
 /** An optional text field; anything but a string is a changed reply. */
@@ -97,7 +104,7 @@ function scanOf(row: unknown, hourless: boolean): Scan {
 export function parseMandae(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeMandaeNumber(rawNumber);
   if (!isRecord(payload) || !Array.isArray(payload.historico)) throw new SchemaError(PROVIDER, 'Mandaê returned an invalid reply');
-  const own = text(payload, 'codigoRastreamento', 60).toUpperCase();
+  const own = normalizeTrackingNumber(text(payload, 'codigoRastreamento', 60));
   if (!CODE.test(own)) throw new SchemaError(PROVIDER, 'Mandaê returned an invalid code');
   const state = text(payload, 'situacaoEncomenda', 60);
   if (state && !STATE.test(state)) throw new SchemaError(PROVIDER, 'Mandaê returned an invalid order state');

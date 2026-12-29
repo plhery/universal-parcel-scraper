@@ -22,7 +22,10 @@
     "steps": [
       "trawl"
     ],
-    "browser": true
+    "browser": true,
+    "browserRecognition": {
+      "rank": 126
+    }
   },
   "capabilities": [
     "history",
@@ -32,6 +35,12 @@
   ],
   "portal": {
     "url": "https://rastreae.com.br/resultado/{trackingNumber}",
+    "urlForms": [
+      {
+        "pattern": "^([A-Z]{4,5})(2\\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{10})$",
+        "number": "$1-$2"
+      }
+    ],
     "searchUrl": "https://rastreae.com.br/busca",
     "helpUrl": "https://mandaenuvemenvio.zendesk.com/hc/pt-br/sections/34305957068180-Informa%C3%A7%C3%B5es-para-o-destinat%C3%A1rio",
     "canaryUrl": "https://rastreae.com.br/busca",
@@ -65,7 +74,7 @@
       "domains": [
         "rastreae.com.br"
       ],
-      "path": "^/resultado/([A-Za-z0-9]+)/?$"
+      "path": "^/(?:resultado/)?((?=[A-Za-z-]*\\d)[A-Za-z0-9-]+)/?$"
     },
     {
       "domains": [
@@ -74,5 +83,24 @@
       "path": "^/rastreamento/([A-Za-z0-9]+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "mandae-1",
+      "pattern": "^(?:ARLSG|CREMO|FABR|FAUNA|GMGDC|NRSND|PUMA|UICA)\\d{9}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    },
+    {
+      "id": "mandae-2",
+      "pattern": "^(?:BDDRB|BZTP|DSDRK|DXMDC|EDCSO|HARTS|KONJC|MIOCA|PDISE|SESTN|THERA|TRAX)\\d{5,8}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    },
+    {
+      "id": "mandae-3",
+      "pattern": "^BTON2\\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{10}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    }
+  ]
 }

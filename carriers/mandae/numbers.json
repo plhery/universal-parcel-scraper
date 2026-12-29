@@ -16,7 +16,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived reply of Mandaê's Rastreaê tracking API for this code shows its history, handed to a partner carrier and moving between its hubs."
     },
@@ -35,7 +38,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived reply of Mandaê's Rastreaê tracking API for this code shows its history, handed to a partner carrier."
     },
@@ -54,7 +60,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived reply of Mandaê's Rastreaê tracking API for this code shows its history, from receipt at Mandaê to a partner carrier's unit."
     },
@@ -73,7 +82,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
     },
@@ -92,7 +104,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
     },
@@ -111,7 +126,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
     },
@@ -130,7 +148,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
     },
@@ -149,7 +170,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
     },
@@ -168,7 +192,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
     },
@@ -187,7 +214,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
     },
@@ -255,9 +285,256 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
       },
       "note": "An archived reply of Rastreaê's tracking API shows this code's history, posted via a partner carrier under the partner's own code."
+    },
+    {
+      "number": "ARLSG112881115",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20231128163530/https://rastreae.com.br/resultado/ARLSG112881115",
+        "date": "2023-11-28",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code, and Rastreaê's tracking API gives its history: handed to a partner carrier, then lost."
+    },
+    {
+      "number": "BDDRB145960",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230220020411/https://rastreae.com.br/resultado/BDDRB145960",
+        "date": "2023-02-20",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code, and Rastreaê's tracking API gives its history: delivered by a partner carrier."
+    },
+    {
+      "number": "BZTP026585",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250624183844/https://rastreae.com.br/resultado/BZTP026585",
+        "date": "2025-06-24",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae",
+          "team-global-express"
+        ]
+      },
+      "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code, and Rastreaê's tracking API gives its history: delivered by a partner carrier. The store's prefix has four letters."
+    },
+    {
+      "number": "CREMO754251960",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250904103025/https://rastreae.com.br/CREMO754251960",
+        "date": "2025-09-04",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code, and Rastreaê's tracking API gives its history: delivered by a partner carrier. The archived address has the code right after the host."
+    },
+    {
+      "number": "MIOCA082096",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250503164249/https://rastreae.com.br/resultado/MIOCA082096",
+        "date": "2025-05-03",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code, and Rastreaê's tracking API gives its history: delivered by a partner carrier."
+    },
+    {
+      "number": "SESTN85586",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20220419172133/https://rastreae.com.br/resultado/SESTN85586",
+        "date": "2022-04-19",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code, and Rastreaê's tracking API gives its history: delivered by a partner carrier. The store's prefix is followed by five digits."
+    },
+    {
+      "number": "BTON-2612080000002915",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261209153754/https://rastreae.api.mandae.com.br/v2/rastreamentos/BTON-2612080000002915",
+        "date": "2026-12-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "An archived reply of Rastreaê's tracking API shows this code handed to a partner carrier. Rastreaê knows the code only with its hyphen."
+    },
+    {
+      "number": "BTON-2612110000002969",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261211192759/https://rastreae.api.mandae.com.br/v2/rastreamentos/BTON-2612110000002969",
+        "date": "2026-12-11",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "An archived reply of Rastreaê's tracking API lists this code before its first scan, with a planned collection."
+    },
+    {
+      "number": "BTON-2612170000003116",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261217170335/https://rastreae.api.mandae.com.br/v2/rastreamentos/BTON-2612170000003116",
+        "date": "2026-12-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "An archived reply of Rastreaê's tracking API lists this code before its first scan, with a planned collection."
+    },
+    {
+      "number": "FAUNA999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "Made-up code with a store's prefix that Rastreaê's tracking API answered with a parcel of Mandaê's. No public page shows a whole code of this store. Its item number sits far beyond the range in use."
+    },
+    {
+      "number": "PUMA999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "Made-up code with a store's prefix that Rastreaê's tracking API answered with a parcel of Mandaê's. No public page shows a whole code of this store. Its item number sits far beyond the range in use."
+    },
+    {
+      "number": "TRAX999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-28",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mandae"
+        ]
+      },
+      "note": "Made-up code with a store's prefix that Rastreaê's tracking API answered with a parcel of Mandaê's. No public page shows a whole code of this store. Its item number sits far beyond the range in use."
     }
   ]
 }

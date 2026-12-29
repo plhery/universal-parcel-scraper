@@ -105797,6 +105797,14 @@
     "candidates": []
   },
   {
+    "input": "ARLSG112881115",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
+  },
+  {
     "input": "ARM0493138536",
     "carrier": "unknown",
     "confidence": "none",
@@ -107526,6 +107534,14 @@
     ]
   },
   {
+    "input": "BDDRB145960",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
+  },
+  {
     "input": "BDM000134200008479236",
     "carrier": "cst-italia",
     "confidence": "high",
@@ -108321,6 +108337,30 @@
     "candidates": []
   },
   {
+    "input": "BTON-2612080000002915",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
+  },
+  {
+    "input": "BTON-2612110000002969",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
+  },
+  {
+    "input": "BTON-2612170000003116",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
+  },
+  {
     "input": "BTPA00190F5N15U",
     "carrier": "unknown",
     "confidence": "low",
@@ -108707,6 +108747,18 @@
     "asked": [
       "china-post",
       "chronopost"
+    ]
+  },
+  {
+    "input": "BZTP026585",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae",
+      "team-global-express"
+    ],
+    "asked": [
+      "team-global-express"
     ]
   },
   {
@@ -112750,6 +112802,14 @@
     ]
   },
   {
+    "input": "CREMO754251960",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
+  },
+  {
     "input": "CRIN26062320118472",
     "carrier": "unknown",
     "confidence": "low",
@@ -114823,8 +114883,10 @@
   {
     "input": "DSDRK1126971",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "DSLAF1021401768YQ",
@@ -114991,8 +115053,10 @@
   {
     "input": "DXMDC12010277",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "DY0100067710244",
@@ -115700,8 +115764,10 @@
   {
     "input": "EDCSO02740934",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "EE 40002887 0 MZ",
@@ -118485,8 +118551,10 @@
   {
     "input": "FABR365422991",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "FAH2258122",
@@ -118546,6 +118614,14 @@
     "asked": [
       "team-global-express",
       "post-haste"
+    ]
+  },
+  {
+    "input": "FAUNA999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
     ]
   },
   {
@@ -120701,8 +120777,10 @@
   {
     "input": "GMGDC797353612",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "GO2S221596",
@@ -122444,8 +122522,10 @@
   {
     "input": "HARTS000924",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "HASLS21241201659",
@@ -127419,8 +127499,10 @@
   {
     "input": "KONJC085348",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "KORPNBO9596683",
@@ -131809,6 +131891,14 @@
     "candidates": []
   },
   {
+    "input": "MIOCA082096",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
+  },
+  {
     "input": "MK999999998FR",
     "carrier": "unknown",
     "confidence": "low",
@@ -133898,8 +133988,10 @@
   {
     "input": "NRSND591835040",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "NRT032506030001",
@@ -135619,8 +135711,10 @@
   {
     "input": "PDISE011983",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "PDN0013911461",
@@ -137700,6 +137794,14 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "PUMA999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "PWB999999970CN",
@@ -143087,6 +143189,14 @@
     ]
   },
   {
+    "input": "SESTN85586",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
+  },
+  {
     "input": "SEZZ9999999901YQ",
     "carrier": "unknown",
     "confidence": "low",
@@ -147434,8 +147544,10 @@
   {
     "input": "THERA047817",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "THG0012GB00602247001",
@@ -147771,6 +147883,14 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "TRAX999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "TRF0000009876543",
@@ -148813,8 +148933,10 @@
   {
     "input": "UICA000669563",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "mandae"
+    ]
   },
   {
     "input": "UJ173293206CN",

@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import {
   BudgetExceededError, ChallengeError, NoHistoryError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError,
 } from '../../core/errors/index.js';
@@ -6,7 +6,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, TrawlClient } from '../../core/transport/index.js';
-import { normalizeMandaeNumber, parseMandae, PROVIDER } from './parser.js';
+import { normalizeMandaeNumber, parseMandae, PROVIDER, rastreaeCode } from './parser.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { awsWafAction } from '../../core/transport/awsWaf.js';
 
@@ -15,11 +15,11 @@ export { normalizeMandaeNumber, parseMandae } from './parser.js';
 const MAX_REPLY_BYTES = 1_000_000;
 
 export function mandaeTrackingUrl(raw: string): string {
-  return `https://rastreae.com.br/resultado/${encodeURIComponent(normalizeMandaeNumber(raw))}`;
+  return `https://rastreae.com.br/resultado/${encodeURIComponent(rastreaeCode(raw))}`;
 }
 
 export function mandaeApiUrl(raw: string): string {
-  return `https://rastreae.api.mandae.com.br/v2/rastreamentos/${encodeURIComponent(normalizeMandaeNumber(raw))}`;
+  return `https://rastreae.api.mandae.com.br/v2/rastreamentos/${encodeURIComponent(rastreaeCode(raw))}`;
 }
 
 /** The page's own request for the whole code, with nothing added. */
@@ -78,5 +78,8 @@ export class MandaeTracker {
 
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new MandaeTracker({ trawl: environment.trawl, recorder: environment.recorder });
-  return { id: 'mandae', recordsSteps: true, steps: ['trawl'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'mandae', recordsSteps: true, steps: ['trawl'], track: (input, context) => tracker.fetch(input.number, context),
+    // The only step is the browser service's, so only browser recognition can ask Rastreaê about a code.
+    recognizeWithBrowser: (number, context) => accepted(() => normalizeMandaeNumber(number))
+      ? recognizeFromBrowserLookup(() => tracker.fetch(number, context)) : Promise.resolve({ known: false, lastActivityAt: null }) };
 };

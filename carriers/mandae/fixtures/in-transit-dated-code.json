@@ -1,0 +1,32 @@
+{
+  "codigoRastreamento": "BTON-2612080000002915",
+  "situacaoEncomenda": "Enviada",
+  "transportadora": "MAGALOG_HUB",
+  "associada": false,
+  "dataChegadaVendida": "2026-12-21T00:00:00-03:00",
+  "progresso": {
+    "alerta": false,
+    "marcadores": [
+      {
+        "mensagem": "Em separação",
+        "data": "2026-12-08T18:00:44.352-03:00"
+      },
+      {
+        "mensagem": "Em trânsito",
+        "data": "2026-12-08T19:51:10.702-03:00"
+      },
+      {
+        "mensagem": "Entrega",
+        "data": "2026-12-21T00:00:00-03:00"
+      }
+    ]
+  },
+  "historico": [
+    {
+      "descricao": "Encomenda encaminhada",
+      "complemento": "Sua encomenda foi postada via MATIAS_SC com o código 54620711",
+      "exibirAlerta": false,
+      "dataHora": "2026-12-08T19:51:10.702-03:00"
+    }
+  ]
+}

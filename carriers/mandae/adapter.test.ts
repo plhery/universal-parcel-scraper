@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import jtHub from './fixtures/delivered-jt-hub.json' with { type: 'json' };
+import datedCode from './fixtures/in-transit-dated-code.json' with { type: 'json' };
 import totalExpress from './fixtures/delivered-total-express.json' with { type: 'json' };
 import { adapter, MandaeTracker, mandaeApiUrl, mandaeTrackingUrl, parseMandae } from './adapter.js';
 import { MANDAE_EVENTS, MANDAE_ORDER_STATES, statusMap } from './status.js';
@@ -7,6 +8,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import type { AdapterEnvironment } from '../../core/adapter/index.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { parseTrackingInput } from '../../core/detection/parse.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -81,6 +83,22 @@ describe('Mandaê parser', () => {
     expect(() => parseMandae(totalExpress, PARTNER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('reads a code dated by its day, which Rastreaê writes with a hyphen', () => {
+    for (const asked of [datedCode.codigoRastreamento, datedCode.codigoRastreamento.replace('-', '')]) {
+      const result = parseMandae(datedCode, asked);
+      expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Encomenda encaminhada', expected_delivery: '2026-12-21' });
+      expect(result).not.toHaveProperty('canonical_tracking_number');
+    }
+    expect(parseMandae(datedCode, /com o código (\w+)/.exec(datedCode.historico[0]!.complemento)![1]!).canonical_tracking_number)
+      .toBe(datedCode.codigoRastreamento.replace('-', ''));
+  });
+
+  it('reads a hand-over that leaves the partner\'s name out', () => {
+    const complemento = 'Sua encomenda foi postada via  com o código ZZPARTNER01';
+    const result = parseMandae({ ...jtHub, situacaoEncomenda: 'Enviada', historico: [{ ...scans.at(-1)!, complemento }] }, 'ZZPARTNER01');
+    expect(result).toMatchObject({ canonical_tracking_number: NUMBER, last_status_text: 'Encomenda encaminhada' });
+  });
+
   it('lets a finished or troubled order state lead, and the scans otherwise', () => {
     expect(parseMandae({ ...jtHub, situacaoEncomenda: 'EmDevolucao' }, NUMBER).current_stage).toBe('exception');
     expect(parseMandae({ ...jtHub, situacaoEncomenda: 'DevolvidaParaRemetente' }, NUMBER)).toMatchObject({ status: 'exception',
@@ -119,6 +137,10 @@ describe('Mandaê parser', () => {
   it('treats a listed order without scans as no history and a changed reply as schema drift', () => {
     expect(() => parseMandae({ ...jtHub, situacaoEncomenda: 'Nova', historico: [] }, NUMBER))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+    // Before the first scan the milestones can hold a planned collection, which is no scan.
+    const planned = { alerta: false, marcadores: [{ mensagem: 'Coleta Prevista', data: '2026-10-20T14:00:00-03:00' }, { mensagem: 'Em trânsito' }, { mensagem: 'Entrega' }] };
+    expect(() => parseMandae({ codigoRastreamento: 'ZZZZ-2610209999999980', situacaoEncomenda: 'Nova', associada: false, progresso: planned, historico: [] },
+      'ZZZZ2610209999999980')).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
     const scan = scans[0]!;
     for (const payload of [null, {}, { ...jtHub, historico: {} }, { ...jtHub, historico: [null] }, { ...jtHub, historico: [{ ...scan, descricao: '' }] },
       { ...jtHub, historico: [{ ...scan, descricao: 3 }] }, { ...jtHub, historico: [{ ...scan, dataHora: '2026-10-27T15:25:57' }] },
@@ -154,6 +176,19 @@ describe('Mandaê browser adapter', () => {
     expect(options).toMatchObject({ timeoutMs: request.maxTimeout, requireSolved: false });
     expect(options.signal).toBeInstanceOf(AbortSignal);
     expect(mandaeTrackingUrl(` ${SYNTHETIC.toLowerCase()} `)).toBe(`https://rastreae.com.br/resultado/${SYNTHETIC}`);
+  });
+
+  it('asks with the hyphen of a code dated by its day', async () => {
+    const dated = 'ZZZZ-2610209999999980', plain = dated.replace('-', '');
+    const reply = JSON.stringify({ ...datedCode, codigoRastreamento: dated });
+    for (const typed of [dated, plain, dated.toLowerCase()]) {
+      const { scrape, tracker } = mock(response([capture({ url: mandaeApiUrl(plain), body: reply })]));
+      expect((await tracker.fetch(typed)).current_stage).toBe('in_transit');
+      expect(scrape.mock.calls[0]![0]).toMatchObject({ url: `https://rastreae.com.br/resultado/${dated}`,
+        captureResponses: [`https://rastreae.api.mandae.com.br/v2/rastreamentos/${dated}`] });
+    }
+    // No such day.
+    expect(mandaeTrackingUrl('ZZZZ2613209999999980')).toBe('https://rastreae.com.br/resultado/ZZZZ2613209999999980');
   });
 
   it('takes no other code\'s reply, and a page whose call was only challenged failed its check', async () => {
@@ -224,6 +259,34 @@ describe('Mandaê browser adapter', () => {
     expect(instance.id).toBe('mandae'); expect(instance.steps).toEqual(['trawl']);
     expect(await instance.track({ number: PARTNER })).toMatchObject({ status: 'delivered', canonical_tracking_number: NUMBER });
     expect(parseTrackingInput(mandaeTrackingUrl(SYNTHETIC))).toMatchObject({ carrier: 'mandae', trackingNumber: SYNTHETIC, source: 'link' });
+  });
+
+  it('reads the links Rastreaê sends on to its result page, and no other page of the site', () => {
+    const link = (path: string) => parseTrackingInput(`https://rastreae.com.br/${path}`);
+    expect(link('ZZTEST00000001')).toMatchObject({ carrier: 'mandae', trackingNumber: 'ZZTEST00000001', source: 'link' });
+    expect(link('resultado/ZZZZ-2610209999999980')).toMatchObject({ carrier: 'mandae', trackingNumber: 'ZZZZ-2610209999999980' });
+    for (const path of ['busca', 'resultado', 'resultado/busca', 'ajuda/duvidas', 'images/banner_2x.webp']) {
+      expect(link(path)?.carrier, path).not.toBe('mandae');
+    }
+  });
+
+  it('is offered for the codes of stores Rastreaê holds, with the digits they carry', () => {
+    for (const number of ['FAUNA999999980', 'TRAX999980', 'SESTN99980', 'BTON-2610209999999980']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ confidence: 'low', candidates: ['mandae'] });
+    }
+    for (const number of ['ZZZZ999999980', 'FAUNA99999980', 'FAUNA9999999980', 'TRAX999999980', 'BTON2613209999999980']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('mandae');
+    }
+  });
+
+  it('answers browser recognition from its page, and takes an order without scans for its own', async () => {
+    const instance = (body: unknown, status = 200) => adapter({ recorder: undefined,
+      trawl: mock(response([capture({ status, body: JSON.stringify(body) })])) } as unknown as AdapterEnvironment);
+    const ask = (body: unknown, status?: number) => instance(body, status).recognizeWithBrowser!(NUMBER, {});
+    expect(await ask(jtHub)).toMatchObject({ known: true });
+    expect(await ask({ ...jtHub, situacaoEncomenda: 'Nova', historico: [] })).toMatchObject({ known: true, lastActivityAt: null });
+    expect(await ask({ error: { code: '404' } }, 404)).toMatchObject({ known: false });
+    expect(await instance(jtHub).recognizeWithBrowser!('ab1', {})).toEqual({ known: false, lastActivityAt: null });
   });
 });
 

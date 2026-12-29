@@ -14188,6 +14188,14 @@
     "reason": "VDtrack issues VD and twelve digits to marketplace sellers, and ViaDireta prints the same layout in Portugal. Both rules are low confidence; VDtrack is listed and asked first, and ViaDireta is a last resort for lookups from outside Portugal."
   },
   {
+    "shape": "BZTP and six digits",
+    "carriers": [
+      "mandae",
+      "team-global-express"
+    ],
+    "reason": "BZTP is a Brazilian store's prefix that Mandaê's Rastreaê holds, and Team Global Express's own numbers can be a B, three letters and six digits. Both are low-confidence suggestions; recognition asks each carrier outside its own countries only after the others."
+  },
+  {
     "shape": "EC, two letters and seven digits",
     "carriers": [
       "e-cargo",

@@ -2992,12 +2992,6 @@
   },
   {
     "carrier": "mandae",
-    "pattern": "^[A-Z]{4,5}\\d{6,9}$",
-    "kind": "by_design",
-    "reason": "Mandaê codes are a store's own prefix and item number, a shape many carriers' references share."
-  },
-  {
-    "carrier": "mandae",
     "pattern": "^\\d{9}$",
     "kind": "by_design",
     "reason": "A bare nine-digit code is a generic numeric shape."

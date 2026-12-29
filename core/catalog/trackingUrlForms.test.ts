@@ -91,6 +91,7 @@ const LINKS: Array<[carrier: CarrierId, kept: string, link: string]> = [
   ['mbe-es', 'ES00000L00000000T1', 'https://www.mbe.es/es/tracking?c=ES0000-0L-00000000T1'],
   ['mbe-hr', 'HR00000L00000000T1', 'https://www.mbe.hr/tracking/?trackingNumber=HR0000-0L-00000000T1'],
   ['mbe-it', 'IT00000L00000000T1', 'https://www.mbe.it/it/tracking?c=IT0000-0L-00000000T1'],
+  ['mandae', 'ZZZZ2601019999999980', 'https://rastreae.com.br/resultado/ZZZZ-2601019999999980'],
   ['mhi', 'MHI000P000000001', 'https://www.trackmail.co.uk/?Tracking=MHI-000-P000000001&command=Track'],
   ['mhi', 'MHI000SHP000000001', 'https://www.trackmail.co.uk/?Tracking=MHI-000-SHP000000001&command=Track'],
   ['mondial-relay', '12123999990102', 'https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=121239999901'],
