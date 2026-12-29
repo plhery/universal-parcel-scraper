@@ -2223,12 +2223,6 @@
   },
   {
     "carrier": "hermes-at",
-    "pattern": "^\\d{14}$",
-    "kind": "collision",
-    "reason": "Hermes Austria prints Hermes's fourteen-digit parcel number, which Hermes Germany's checksum rule and the DPD networks' rules already suggest, and nothing in the number names the Austrian network."
-  },
-  {
-    "carrier": "hermes-at",
     "pattern": "^H\\d{19}$",
     "kind": "collision",
     "reason": "Hermes Germany's own H number, on a parcel it sends to Austria: its rule takes it, and Hermes Austria's tracker answers it too."

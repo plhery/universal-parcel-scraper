@@ -66218,7 +66218,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "hermes-at",
-      "recognitionRank": 876,
+      "recognitionRank": 547,
       "localClocks": true
     },
     "canaryUrl": "https://www.myhermes.at/sendungsverfolgung/",
@@ -66233,7 +66233,13 @@
         "path": "^/(?:sendungsverfolgung|en/tracking)/trackingnummer/([^/?#]+)/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{14}$",
+        "confidence": "low",
+        "checksum": "hermes"
+      }
+    ]
   },
   "hero-express": {
     "displayName": "Hero Express",

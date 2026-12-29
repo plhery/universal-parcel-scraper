@@ -19,8 +19,7 @@ both legs.
   means the route moved, not that the parcel is missing.
 - The page must list the number asked. A parcel from Germany can list Hermes Germany's H
   number beside Hermes's parcel number, and either opens it.
-- Recognition makes the same request and knows a parcel the page lists. No rule offers Hermes
-  Austria, so recognition is not asked about one.
+- Recognition makes the same request and knows a parcel the page lists.
 
 ## Notes
 
@@ -49,11 +48,14 @@ both legs.
 
 Parcels carry Hermes's fourteen-digit parcel number. Archived lookups on the tracker show it
 for parcels posted at Austrian PaketShops and for parcels coming from Germany, sometimes beside
-Hermes Germany's H number, which `hermes-de` claims. Hermes Germany's checksum rule and the DPD
-networks' rules already suggest fourteen digits and nothing in the number names the Austrian
-network, so no rule claims it for Hermes Austria and detection does not offer it. The tracker
-also answers for twenty-two-digit numbers, the length of Austrian Post's barcodes, which
-`austrian-post-1` suggests. The samples and their sources are in [`numbers.json`](numbers.json).
+Hermes Germany's H number, which `hermes-de` claims. Fourteen digits that pass the Hermes check
+are offered at low confidence beside Hermes Germany and the DPD networks, because nothing in the
+number names the Austrian network. A parcel posted in Austria for Germany can be missing from
+Hermes Germany's tracker, so recognition asks this one from every country. Both trackers know a
+parcel sent from Germany to Austria: a lookup from Austria files it here, one from Germany under
+`hermes-de`. The tracker also answers for twenty-two-digit numbers, the length of Austrian Post's
+barcodes, which `austrian-post-1` suggests. The samples and their sources are in
+[`numbers.json`](numbers.json).
 
 ## Links
 

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
-import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { recognizeAll, settleRecognition } from '../../core/recognition/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -16,6 +17,8 @@ const CROSS_BORDER = '10000000000002';
 const H_NUMBER = 'H1000000000000000002';
 const IN_BOX = '1000000000000000000003';
 const UNKNOWN = '10000000000004';
+// Passes the Hermes check, unlike the fixtures' made-up numbers.
+const CHECKED = '20000000000004';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const changed = (name: string, from: string | RegExp, to: string) => {
@@ -245,8 +248,24 @@ describe('Hermes Austria HTTP adapter', () => {
 });
 
 describe('Hermes Austria numbers', () => {
-  it('is never asked by recognition, since no rule offers Hermes Austria', () => {
-    for (const number of [DELIVERED, H_NUMBER, IN_BOX]) expect(recognitionAskedCarriers(number)).not.toContain('hermes-at');
+  it('is asked about fourteen digits with the Hermes check digit, from any country and after Hermes Germany', () => {
+    for (const countryHint of ['DE', 'AT', undefined]) {
+      const asked = recognitionCandidates(CHECKED, { countryHint }).map(({ carrier }) => carrier);
+      expect(asked).toContain('hermes-at');
+      if (countryHint !== 'AT') expect(asked.indexOf('hermes-at')).toBeGreaterThan(asked.indexOf('hermes-de'));
+    }
+    for (const number of ['20000000000005', H_NUMBER, IN_BOX]) expect(recognitionAskedCarriers(number)).not.toContain('hermes-at');
+  });
+
+  it('goes to one Hermes without a choice when both trackers know the parcel', async () => {
+    const now = new Date('2026-01-12T18:00:00Z');
+    const filed = async (countryHint: string) => {
+      const both = recognitionCandidates(CHECKED, { countryHint }).filter(({ carrier }) => carrier.startsWith('hermes-'));
+      return settleRecognition(await recognizeAll(both, async () => ({ known: true, lastActivityAt: '2026-01-12T13:05:10Z' }), 1000), now);
+    };
+    await expect(filed('AT')).resolves.toMatchObject({ carrier: 'hermes-at' });
+    await expect(filed('DE')).resolves.toMatchObject({ carrier: 'hermes-de' });
+    await expect(filed('FR')).resolves.toMatchObject({ carrier: 'hermes-de' });
   });
 });
 

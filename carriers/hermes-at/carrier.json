@@ -23,7 +23,7 @@
       "direct"
     ],
     "recognition": {
-      "rank": 876
+      "rank": 547
     },
     "localClocks": true
   },
@@ -81,5 +81,12 @@
       "path": "^/(?:sendungsverfolgung|en/tracking)/trackingnummer/([^/?#]+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "hermes-at-1",
+      "pattern": "^\\d{14}$",
+      "confidence": "low",
+      "checksum": "hermes"
+    }
+  ]
 }

@@ -316,7 +316,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "helthjem": 210,
   "hepsijet": 949,
   "hermes": 602,
-  "hermes-at": 876,
+  "hermes-at": 547,
   "hermes-de": 840,
   "hgd": 91,
   "hitch": 117,

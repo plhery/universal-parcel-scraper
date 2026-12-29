@@ -264,7 +264,7 @@ describe('recognition candidates', () => {
     // carriers' outside Brazil: it comes last, flagged. Delhivery and Ciblex are asked about such runs only for a
     // lookup from India or France: Ciblex's fourteen digits are DPD's too, so it comes last there.
     const candidates = recognitionCandidates('12345678901231');
-    expect(candidates.map((candidate) => candidate.carrier)).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-group', 'dpd-fr', 'dpd-pl', 'dpd-hu', 'jadlog']);
+    expect(candidates.map((candidate) => candidate.carrier)).toEqual(['hermes-de', 'hermes-at', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-group', 'dpd-fr', 'dpd-pl', 'dpd-hu', 'jadlog']);
     expect(candidates.filter((candidate) => candidate.outsideCountry).map((candidate) => candidate.carrier)).toEqual(['jadlog']);
     // In Brazil, Jadlog is asked with the others; Delhivery, named by the hint, is asked among the last resorts, and
     // Chronopost, SEUR and DPD Poland join it for fourteen digits outside their countries or ranges. DPD UK and DPD
@@ -462,11 +462,11 @@ describe('asking carriers', () => {
       if (carrier === 'seur' || carrier === 'brt') return { known: false };
       return new Promise(() => undefined);
     }, 20);
-    expect(started).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-group', 'dpd-fr', 'dpd-pl', 'dpd-hu']);
+    expect(started).toEqual(['hermes-de', 'hermes-at', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-group', 'dpd-fr', 'dpd-pl', 'dpd-hu']);
     expect(outcomes.map(({ carrier, status }) => [carrier, status])).toEqual([
-      ['hermes-de', 'failed'], ['dpd-be', 'failed'], ['dpd', 'known'], ['dpd-nl', 'failed'], ['dpd-de', 'failed'], ['chronopost', 'failed'], ['seur', 'unknown'], ['brt', 'unknown'], ['dpd-group', 'failed'], ['dpd-fr', 'failed'], ['dpd-pl', 'failed'], ['dpd-hu', 'failed'],
+      ['hermes-de', 'failed'], ['hermes-at', 'failed'], ['dpd-be', 'failed'], ['dpd', 'known'], ['dpd-nl', 'failed'], ['dpd-de', 'failed'], ['chronopost', 'failed'], ['seur', 'unknown'], ['brt', 'unknown'], ['dpd-group', 'failed'], ['dpd-fr', 'failed'], ['dpd-pl', 'failed'], ['dpd-hu', 'failed'],
     ]);
-    expect(outcomes[2]!.lastActivityAt).toBe('2026-09-09T08:00:00Z');
+    expect(outcomes[3]!.lastActivityAt).toBe('2026-09-09T08:00:00Z');
   });
   it('says why a check failed when it threw a carrier error, and nothing for a late answer', async () => {
     const outcomes = await recognizeAll(recognitionCandidates('12345678901231', { countryHint: 'FR' }), async (carrier) => {
