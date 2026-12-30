@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ChallengeError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter } from './adapter.js';
+import { adapter, CORREOS_CHILE_READS, CORREOS_CHILE_WINDOW_MS } from './adapter.js';
 import fixture from './fixtures/customs.json' with { type: 'json' };
 import { fetchCorreosChileInBrowser } from './browser.js';
 
@@ -65,6 +65,33 @@ it('keeps the plain read\'s challenge without a browser, a budget too short for 
   expect(fetchCorreosChileInBrowser).not.toHaveBeenCalled();
   vi.mocked(fetchCorreosChileInBrowser).mockRejectedValue(new ChallengeError('Correos de Chile'));
   await expect(tracker().carrier.track({ number })).rejects.toMatchObject({ kind: 'challenge' });
+});
+
+it('waits for its turn past the pace the portal takes, and without the time for it fails as our own pacing, browser and all', async () => {
+  vi.useFakeTimers();
+  try {
+    const h = tracker(true, 404);
+    vi.mocked(fetchCorreosChileInBrowser).mockRejectedValue(new ChallengeError('Correos de Chile'));
+    const track = (budgetMs?: number) => h.carrier.track({ number }, { budgetMs }).then(() => null, (error: unknown) => error);
+    for (let read = 0; read < CORREOS_CHILE_READS; read += 1) await track();
+    expect(h.fetcher).toHaveBeenCalledTimes(CORREOS_CHILE_READS);
+    vi.mocked(fetchCorreosChileInBrowser).mockClear();
+    await expect(track()).resolves.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: CORREOS_CHILE_WINDOW_MS });
+    expect(h.fetcher).toHaveBeenCalledTimes(CORREOS_CHILE_READS);
+    expect(fetchCorreosChileInBrowser).not.toHaveBeenCalled();
+    // Another transport reaches the portal from another address.
+    const other = tracker(true, 404);
+    await other.carrier.track({ number }).catch(() => undefined);
+    expect(other.fetcher).toHaveBeenCalledOnce();
+    // The turn that frees up in five seconds is waited for.
+    await vi.advanceTimersByTimeAsync(CORREOS_CHILE_WINDOW_MS - 5_000);
+    const waiting = track();
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(h.fetcher).toHaveBeenCalledTimes(CORREOS_CHILE_READS);
+    await vi.advanceTimersByTimeAsync(1_500);
+    await waiting;
+    expect(h.fetcher).toHaveBeenCalledTimes(CORREOS_CHILE_READS + 1);
+  } finally { vi.useRealTimers(); }
 });
 
 it('does not retry rate limits, missing resources, malformed replies or cancellation', async () => {

@@ -37,7 +37,10 @@ Its not-found notice and a shipment detail with an empty history carry the reaso
 
 Radware's bot check sends a plain read that calls itself Chrome to its validation host, from
 an address in Chile too. The same read under Firefox's name gets the page from many networks, so the
-adapter uses that name. Some networks are still sent to the check, or refused. Set
+adapter uses that name. Some networks are still sent to the check, or refused, and any address is once
+more than a few lookups come from it within two minutes; it then stays refused for about ten. The plain
+read so keeps a pace of its own, four lookups in two minutes. One more waits for its turn when it has the
+time, else it fails as our own pacing, which opens no browser. Set
 `CORREOS_CHILE_BROWSER_WS_ENDPOINT` to a private Playwright Chromium service and it takes over
 when the plain read is challenged, fails or lasts more than 22 seconds; an answer from the portal,
 its not-found notice included, needs no browser. The browser

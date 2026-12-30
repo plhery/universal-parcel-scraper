@@ -2,8 +2,10 @@ import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.j
 import { BudgetExceededError, ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
+import { ReadWindow } from '../../core/runner/readWindow.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded } from '../../core/transport/index.js';
+import { transportOf } from '../../core/transport/transportOf.js';
 import { normalizeCorreosChileNumber, parseCorreosChileBootstrap, parseCorreosChileTracking } from './parser.js';
 import { fetchCorreosChileInBrowser } from './browser.js';
 import { answerCorreosChileText } from './text-model.js';
@@ -18,6 +20,26 @@ const BOOTSTRAP_MAX_BYTES = 500_000;
 // The anonymous resource includes the full public branch list alongside the
 // requested shipment, even though only the shipment detail is projected.
 const TRACKING_MAX_BYTES = 6_000_000;
+// Radware refuses an address for about ten minutes once five to eight lookups came from it within two. One more than
+// these waits for its turn when that leaves the time of a slow read, whose reply is several megabytes.
+export const CORREOS_CHILE_READS = 4;
+export const CORREOS_CHILE_WINDOW_MS = 120_000;
+const READ_RESERVE_MS = 15_000;
+
+/** Each transport's reads, as every transport reaches the portal from an address of its own. */
+const windows = new WeakMap<typeof fetch, ReadWindow>();
+let transports = 0;
+
+function windowOf(fetcher: typeof fetch | undefined): ReadWindow {
+  const transport = transportOf(fetcher) ?? fetch;
+  let window = windows.get(transport);
+  if (!window) {
+    transports += 1;
+    window = new ReadWindow('Correos de Chile', `correos-chile ${transports}`, CORREOS_CHILE_READS, CORREOS_CHILE_WINDOW_MS);
+    windows.set(transport, window);
+  }
+  return window;
+}
 
 function anonymousSession(response: Response): string {
   const cookies = new Map<string, string>();
@@ -68,6 +90,8 @@ export class CorreosChileTracker {
         }
         return result;
       };
+      const turns = windowOf(this.options.fetcher);
+      if (!turns.tryTake()) await turns.take(shareMs, signal, READ_RESERVE_MS);
       const bootstrap = await read(PAGE, { headers: {
         'User-Agent': USER_AGENT,
         Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
