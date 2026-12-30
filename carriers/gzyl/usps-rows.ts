@@ -5,6 +5,7 @@ import { windowEstimate } from '../../core/result/window.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { USPS_FACILITY_KIND, uspsScanZone } from '../usps/clock.js';
+import { isUspsMissingMail } from '../usps/status.js';
 import type { HualeiRow, HualeiZoneClock } from './hualei.js';
 import { namesUsps } from './text.js';
 
@@ -38,6 +39,9 @@ const HOUR = '(\\d{1,2}:\\d{2} [ap]m)';
 const STATED = [new RegExp(` -> .*? on ${DAY} at ${HOUR}\\b`, 's'), new RegExp(` -> .*? at (?<hour>${HOUR.slice(1, -1)}) on (?<day>${DAY.slice(1, -1)})\\b`, 's')];
 const TO_THE_MINUTE = "yyyy-LL-dd'T'HH:mm";
 const minute = (time: string, zone: string): string => DateTime.fromISO(time, { setZone: true }).setZone(zone).toFormat(TO_THE_MINUTE);
+
+/** A row's status, without the sentence USPS adds after an arrow, normalized. */
+const statusOf = (wording: string): string => normalizeStatusWording(wording.split(' -> ')[0]!);
 
 /** The wall clock USPS's sentence states for its scan, to the minute; undefined for a row without one. */
 function statedMinute(wording: string): string | undefined {
@@ -106,23 +110,30 @@ export function hualeiUspsWallClock(row: HualeiRow, rows: readonly HualeiRow[], 
 /**
  * The clock of a USPS scan the platform wrote on Beijing time from another zone than its facility's, null for another
  * row: Eastern time, which some of its writes take for every facility, or Central time, which others take for those in
- * Florida and Indiana. The sentence USPS gives a scan states the facility's own wall clock, and so tells for the rows of
- * its write at that facility, and in all of Florida or Indiana. The rows a write gives to the second beside them are read right.
+ * Florida and Indiana. The sentence USPS gives a scan states the facility's own wall clock, and so tells for each row of
+ * that scan, whichever write gave it, and for the other rows of its own write at that facility, and in all of Florida or
+ * Indiana, unless that write reads another sentence there right: one write can list a scan twice, once from each zone. The
+ * rows a write gives to the second beside them are read right.
  */
 export function hualeiUspsMisreadClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
   const place = row.location.trim();
   const zone = row.written && !isEchoedRow(row.content) && TO_THE_MINUTE_CLOCK.test(row.clock.trim()) ? uspsScanZone(place) : null;
   if (!zone) return null;
-  for (const { content, clock, location, written } of rows) {
-    const beside = written === row.written && !isEchoedRow(content) && (location.trim() === place
-      || (centralState(place) !== undefined && centralState(location) === centralState(place) && uspsScanZone(location.trim()) === zone));
-    const stated = beside ? statedMinute(content) : undefined;
+  // The zone the platform took for the facility as it wrote a row, by the wall clock USPS states for that row's scan: null
+  // for the facility's own, undefined when the row is of another scan.
+  const taken = ({ clock }: HualeiRow, stated: string | undefined): string | null | undefined => {
     const platform = `${clock.trim().replace(' ', 'T')}+08:00`;
-    if (!stated || minute(platform, zone) === stated) continue;
-    const as = [EASTERN, CENTRAL].find((other) => minute(platform, other) === stated);
-    if (as) return { zone, basis: 'carrier', misread: { zone, as } };
-  }
-  return null;
+    if (!stated) return undefined;
+    return minute(platform, zone) === stated ? null : [EASTERN, CENTRAL].find((other) => minute(platform, other) === stated);
+  };
+  const stating = rows.filter(({ content }) => !isEchoedRow(content) && statedMinute(content));
+  const scan = stating.filter(({ content, location }) => location.trim() === place && statusOf(content) === statusOf(row.content));
+  const own = [row, ...scan].map(({ content }) => taken(row, statedMinute(content))).find((as) => as !== undefined);
+  const beside = stating.filter(({ location, written }) => written === row.written && (location.trim() === place
+    || (centralState(place) !== undefined && centralState(location) === centralState(place) && uspsScanZone(location.trim()) === zone)))
+    .map((other) => taken(other, statedMinute(other.content))).filter((as) => as !== undefined);
+  const as = own === undefined && !beside.includes(null) ? beside[0] : own;
+  return as ? { zone, basis: 'carrier', misread: { zone, as } } : null;
 }
 
 /**
@@ -131,7 +142,9 @@ export function hualeiUspsMisreadClock(row: HualeiRow, rows: readonly HualeiRow[
  * one scan at one minute the platform's own on Beijing time stays, or else the one to the minute, or else the one with the
  * sentence. A row whose instant shows, on Eastern time, the wall clock that a row of that status at that place, written at
  * another time, shows on the place's zone is a copy whose write took Eastern time for every facility, and goes; so does a
- * row in Florida or Indiana that shows on Central time the wall clock of a row known to be on the facility's.
+ * row in Florida or Indiana that shows on Central time the wall clock of a row known to be on the facility's. Of two such
+ * rows of one write the copy goes only where USPS's sentence on another scan told that this write took a wrong zone.
+ * USPS's request to look for the parcel, which has no place, is kept once as its scans are.
  */
 export function withoutHualeiUspsCopies(result: CarrierResult): CarrierResult {
   const events = result.events ?? [];
@@ -140,15 +153,19 @@ export function withoutHualeiUspsCopies(result: CarrierResult): CarrierResult {
     const [place, wording] = [withoutCountry(event.location), (event.description ?? '').replace(ECHO, '').trim()];
     const zone = place ? uspsScanZone(place) : null;
     const between = !place && BETWEEN_FACILITIES.test(wording);
-    if (!event.time || !(zone || between)) return null;
+    const status = statusOf(wording);
+    if (!event.time || !(zone || between || (!place && isUspsMissingMail(status)))) return null;
     const rank = [isEchoedRow(event.description), !TO_THE_MINUTE_CLOCK.test(event.time), !wording.includes(' -> ')].map(Number).join('');
     const [zip = ''] = ZIP.exec(place) ?? [];
-    return { event, index, zone, between, rank, time: event.time, zip, town: comparablePlace(place.replace(ZIP, '')), status: normalizeStatusWording(wording.split(' -> ')[0]!) };
+    return { event, index, zone, between, rank, time: event.time, zip, town: comparablePlace(place.replace(ZIP, '')), status };
   });
   type Scan = NonNullable<(typeof scans)[number]>;
   const same = (scan: Scan, other: Scan) => other !== scan && other.town === scan.town && (!scan.zip || !other.zip || other.zip === scan.zip)
     && (other.status === scan.status || (other.between && scan.between));
-  const misread = (scan: Scan, other: Scan, zone: string) => !scan.event.time_zone && other.event.written_at !== scan.event.written_at
+  // The writes of which a sentence told that they took a wrong zone for a facility.
+  const wrong = new Set(scans.flatMap((scan) => (scan?.event.time_zone && !isEchoedRow(scan.event.description) ? scan.event.written_at ?? [] : [])));
+  const misread = (scan: Scan, other: Scan, zone: string) => !scan.event.time_zone
+    && (other.event.written_at !== scan.event.written_at || wrong.has(scan.event.written_at ?? ''))
     && [EASTERN, ...(other.event.time_zone && centralState(scan.event.location) ? [CENTRAL] : [])].some((as) => as !== zone
       && minute(scan.time, as) === minute(other.time, zone));
   const copy = (scan: Scan | null | undefined) => Boolean(scan && scans.some((other) => other && same(scan, other)

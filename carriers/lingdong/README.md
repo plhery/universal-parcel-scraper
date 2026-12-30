@@ -54,8 +54,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   and a move between two facilities, listed under `US` alone, on that of the facility before it.
   Other writes take Eastern time for every facility, or Central time for those in Florida and
   Indiana, an hour off. Where USPS's sentence in the same write states the facility's clock
-  ("on … at 5:08 am"), the write's rows there are read on the zone it took. A row no sentence
-  tells is a copy when it shows, on the zone such a write takes, the clock another write's row of that
+  ("on … at 5:08 am"), the write's rows there are read on the zone it took, and a scan's other rows
+  by its own sentence. A row no sentence tells is a copy when it shows, on the zone such a write takes, the clock another write's row of that
   status at that place has on the place's zone. Of two rows of one scan at one minute, the
   platform's own on Beijing time is kept, so a scan already stored stays as it is.
 - GOFO's scans are not. The tracker copies them in GOFO's English under the town and its state's

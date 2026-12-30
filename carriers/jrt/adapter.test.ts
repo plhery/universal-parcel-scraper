@@ -517,6 +517,52 @@ describe('JRT tracking adapter', () => {
     ]);
   });
 
+  it('keeps a USPS scan once that one write lists twice, an hour apart, and USPS’s request to look for the parcel once, as a notice', () => {
+    // Live shape: the first write gives each scan at a facility on Central time from the facility's zone and from Eastern
+    // time, whichever of the two has USPS's sentence.
+    const [hub, office] = ['EXAMPLE HUB IL LOGISTICS CENTER', 'EXAMPLE TOWN, IL, 00000'];
+    const [first, second] = ['2026-03-07 12:20:09', '2026-03-10 09:41:27'];
+    const departed = `Departed USPS Facility -> Your item departed our USPS facility in ${hub} on March 5, 2026 at 9:20 pm. The item is currently in transit to the destination.`;
+    const arrived = `Arrived at USPS Facility -> Your item arrived at our ${hub} origin facility on March 5, 2026 at 2:35 pm. The item is currently in transit to the destination.`;
+    const request = 'Missing Mail Search Request Initiated, Missing Mail Search Request ID MRC 00 0000 0000';
+    const searched = `${request} -> A search has been initiated on your item as of 7:14 pm on March 9, 2026.`;
+    const read = (...rows: readonly (readonly [content: string, place: string, clock: string, written: string])[]) => {
+      const payload = fixture('track-gofo') as { data: { trackDetails: Record<string, string>[] }[] }[];
+      const details = payload[0]!.data[0]!.trackDetails;
+      details.splice(0, 1, ...rows.map(([content, place, clock, written]) =>
+        ({ ...details[0]!, track_content: content, track_location: place, track_date: clock, track_createdate: written })));
+      return dateLocalClocks('jrt', parseJrtTrack(payload, 'UP0000000000000004', Date.parse('2026-03-12T00:00:00Z'))!).events!
+        .filter(({ time }) => time! > '2026-03-05T12').map(({ time, description, stage, stage_source }) => [new Date(time!).toISOString().slice(5, 19), description, stage, stage_source]);
+    };
+    const accepted = [
+      ['Accepted at USPS Facility', office, '2026-03-06 03:05:19', first],
+      ['Accepted at USPS Facility', office, '2026-03-06 03:05:00', first],
+      ['Accepted at USPS Facility', office, '2026-03-06 02:05:00', first],
+    ] as const;
+    expect(read(
+      [request, '', '2026-03-10 08:14:19', second],
+      [searched, '', '2026-03-10 08:14:00', second],
+      ['Departed USPS Facility', hub, '2026-03-06 11:20:41', second],
+      ['Departed USPS Facility', hub, '2026-03-06 11:20:00', first],
+      [departed, hub, '2026-03-06 10:20:00', first],
+      ['Departed USPS Facility', hub, '2026-03-06 10:20:00', second],
+      ['Arrived at USPS Facility', hub, '2026-03-06 04:35:12', first],
+      ['Arrived at USPS Facility', hub, '2026-03-06 04:35:00', first],
+      [arrived, hub, '2026-03-06 04:35:00', first],
+      ['Arrived at USPS Facility', hub, '2026-03-06 03:35:00', first],
+      ...accepted)).toEqual([
+      ['03-10T00:14:00', searched, 'in_transit', 'none'],
+      ['03-06T03:20:00', departed, 'in_transit', 'carrier_map'],
+      ['03-05T20:35:00', arrived, 'in_transit', 'carrier_map'],
+      ['03-05T19:05:00', 'Accepted at USPS Facility', 'in_transit', 'carrier_map'],
+    ]);
+    // Where no sentence tells that the write took another zone, an acceptance an hour after another stays.
+    expect(read(...accepted).map(([time]) => time)).toEqual(['03-05T19:05:00', '03-05T18:05:00']);
+    for (const wording of [request, searched]) {
+      expect(statusMapAnswer({ carrier: 'jrt', providerCode: null, description: wording })).toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('request to look for the item') as string });
+    }
+  });
+
   it('reads UPS’s access point note on UPS’s wall clock, as its other rows', () => {
     const payload = fixture('track-ups') as { data: { consigneeCountry: string; trackDetails: Record<string, string>[] }[] }[];
     const record = payload[0]!.data[0]!;

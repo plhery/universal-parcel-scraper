@@ -7,6 +7,7 @@ import { isHualeiUpsRow } from '../gzyl/gofo-rows.js';
 import { isJtMexicoRow, jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
 import { imileLabelledStage } from '../imile/status.js';
 import { INPOST_NOTICE, inpostRelayedStage } from '../inpost/relayed.js';
+import { isUspsMissingMail, MISSING_MAIL_NOTE } from '../usps/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -101,6 +102,9 @@ const DELAYED_FLIGHT = dayRow(String.raw`^(航班延误[，,] ?预计)~(号飞�
 // for transport on 12/7. …".
 const CANCELLED_FLIGHT = dayRow(String.raw`^(货机故障临时取消，航班延误至)~(补运，给您带来不便，敬请谅解！ ?the cargo flight was temporarily cancelled due to aircraft malfunction\. shipment will be rescheduled for transport on )~(\. we apologize for any inconvenience caused!)$`);
 
+// USPS's request to look for the parcel names its number, and USPS's sentence can follow it after an arrow.
+const MISSING_MAIL_ID = /^(missing mail search request initiated, missing mail search request id ).*$/;
+
 /** Whether a row is one J&T Express Mexico wrote that the tracker copies, on J&T's clock in Mexico. */
 export const isJrtJtMexicoRow = isJtMexicoRow;
 
@@ -112,7 +116,7 @@ export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).repl
   .replace(SCHEDULED_FLIGHT, '$1…$2…').replace(LOADED_FLIGHT, '$1…月…日,$2…').replace(EXPECTED_FLIGHT, '$1…').replace(HANDED_TO_COURIER, '$1…').replace(NEW_ADDRESS, '$1…').replace(DELIVERY_WINDOW, '$1…').replace(SPANISH_FLIGHT, '$1…$2…').replace(FLIGHT_EN_ROUTE, '$1…')
   .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(ENTERED_EU, '已入欧盟，…').replace(BORDER_QUEUE, '拉脱维亚边境，排队待进入欧盟，…').replace(KAZAKH_TOWN, '$1…').replace(ROAD_REGION, (row, country: string) => (LISTED.has(row) ? row : `${country}…`)).replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…').replace(CANCELLED_FLIGHT, '$1…$2…$3')
   .replace(ETD_FLIGHT, '预计配载…航班（estimated flight departure time (etd:…)').replace(ETD_ENGLISH, '$1…$2').replace(RELEASED_HANDOVER_DAY, '已清关放行，预计…号交仓')
-  .replace(GOFO_SUPPORT, '$1 …');
+  .replace(GOFO_SUPPORT, '$1 …').replace(MISSING_MAIL_ID, '$1…');
 
 // USPS's status followed by its sentence, which names the time, day and town: "Departed Shipping Partner Facility -> Your
 // item departed a shipping partner facility at … in …". The status before the arrow takes its own entry, keyed as it is alone.
@@ -232,8 +236,8 @@ export const isJrtDhlGermanRow = (wording: string): boolean => DHL_GERMAN_ROW.te
 
 /**
  * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: a flight booked,
- * expected or delayed, before it flies, or a new delivery date. A forecast, not a movement, so it keeps the stage of
- * the scan before it.
+ * expected or delayed, before it flies, a new delivery date, or USPS's request to look for the parcel. No movement, so
+ * it keeps the stage of the scan before it.
  */
 export const isJrtFlightNotice = (wording: string): boolean => WORDINGS.unstaged(jrtScanKey(wording))
   || (WORDINGS.stage(jrtScanKey(wording)) === undefined && (HALVES.get(halfKey(wording)) === null || inpostRelayedStage(wording) === null));
@@ -241,7 +245,8 @@ export const isJrtFlightNotice = (wording: string): boolean => WORDINGS.unstaged
 const FLIGHT_NOTE = 'A flight booked, expected or delayed, before it flies, a new delivery date or a photo of the delivery: no movement, so the parcel keeps the stage of the scan before it.';
 
 export const statusMap: CarrierStatusMap = { stage: jrtStage, gaps: [],
-  gapNote: (_code, wording) => (!isJrtFlightNotice(wording) ? undefined : inpostRelayedStage(wording) === null ? INPOST_NOTICE : FLIGHT_NOTE) };
+  gapNote: (_code, wording) => (!isJrtFlightNotice(wording) ? undefined
+    : isUspsMissingMail(wording) ? MISSING_MAIL_NOTE : inpostRelayedStage(wording) === null ? INPOST_NOTICE : FLIGHT_NOTE) };
 
 /** Whether a DHL row's place is a country's code alone, in either case ("it"): the destination's, on every row, in Germany too. */
 export const isJrtDhlCountryCode = (wording: string, place: string): boolean =>

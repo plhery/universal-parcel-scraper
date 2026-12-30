@@ -818,6 +818,14 @@
       "template": "flight_landed"
     },
     {
+      "wording": "Missing Mail Search Request Initiated, Missing Mail Search Request ID …",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Copied from USPS, alone or with USPS's sentence after an arrow: the request to look for the parcel, whose number is read as an ellipsis. It moves nothing, so the parcel keeps the stage of the scan before it."
+    },
+    {
       "wording": "The NOA has been received",
       "language": "en",
       "stage": "in_transit",
