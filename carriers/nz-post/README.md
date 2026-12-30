@@ -17,7 +17,10 @@ that shape and the adapter sends it unchanged.
 
 Its twenty-digit labels share their shape with other carriers' SSCC labels and
 national numbers, so recognition asks NZ Post about twenty digits only for a
-lookup from New Zealand.
+lookup from New Zealand. A label is mostly an SSCC behind `00` with New
+Zealand's GS1 prefix, 940 to 942, after the extension digit. Such a number lists
+NZ Post first, and NZ Post is asked about it wherever the lookup comes from. It
+stays a suggestion: a New Zealand sender can print one for another carrier too.
 
 The short status and depot name provide the timeline. International mail scans
 carry their own EDIFACT codes; the border agency's hold is customs and its

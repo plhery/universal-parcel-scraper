@@ -80,6 +80,13 @@
       "checksum": "s10"
     },
     {
+      "id": "nz-post-sscc",
+      "pattern": "^00\\d94[0-2]\\d{14}$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "sscc"
+    },
+    {
       "id": "nz-post-2",
       "pattern": "^\\d{20}$",
       "confidence": "low",

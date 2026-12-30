@@ -5402,6 +5402,12 @@
         "checksum": "s10"
       },
       {
+        "pattern": "^00\\d94[0-2]\\d{14}$",
+        "confidence": "low",
+        "checksum": "sscc",
+        "preferred": true
+      },
+      {
         "pattern": "^\\d{20}$",
         "confidence": "low",
         "servedCountryLookupsOnly": true

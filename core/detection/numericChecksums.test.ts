@@ -158,6 +158,19 @@ describe('numeric checksum candidates', () => {
     expect(detectCarrierMatch('00312345670000000017').candidates).not.toContain('swiss-post-cargo');
   });
 
+  it('asks NZ Post first about an SSCC under a New Zealand GS1 prefix, wherever the lookup comes from', () => {
+    expect(isValidSscc('00794299999999990013')).toBe(true);
+    expect(detectCarrierMatch('00794299999999990013')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['nz-post'] });
+    for (const countryHint of ['NZ', 'GB', 'US', undefined]) {
+      expect(recognitionAskedCarriers('00794299999999990013', { countryHint })[0], countryHint).toBe('nz-post');
+    }
+    // A wrong check digit prefers nobody, and another country's prefix leaves NZ Post to lookups from New Zealand.
+    expect(detectCarrierMatch('00794299999999990011').preferred).toEqual([]);
+    expect(detectCarrierMatch('00312345679999999981').preferred).toEqual([]);
+    expect(recognitionAskedCarriers('00312345679999999981', { countryHint: 'GB' })).not.toContain('nz-post');
+    expect(recognitionAskedCarriers('00312345679999999981', { countryHint: 'NZ' })).toContain('nz-post');
+  });
+
   it('selects DHL for an SSCC under its own company prefixes and only suggests it below them', () => {
     expect(detectCarrierMatch('00340433830000000004')).toMatchObject({ carrier: 'dhl', confidence: 'high' });
     expect(detectCarrierMatch('00340433820000000005')).toMatchObject({ carrier: 'unknown', confidence: 'low' });

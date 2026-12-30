@@ -9902,7 +9902,7 @@
       "dachser",
       "dhl-ecommerce-nl"
     ],
-    "reason": "An SSCC behind the 00 identifier names its shipper, not its carrier. Swiss Post Cargo and DSV track them, and the broad NZ Post and USPS 20-digit candidates accept them too; anonymous recognition must establish the carrier. Dachser and DHL eCommerce Netherlands look up any shipper's SSCC too."
+    "reason": "An SSCC behind the 00 identifier names its shipper, not its carrier. Swiss Post Cargo and DSV track them, and the broad NZ Post and USPS 20-digit candidates accept them too; anonymous recognition must establish the carrier. New Zealand's GS1 prefix lists NZ Post first, whose labels nearly all carry it. Dachser and DHL eCommerce Netherlands look up any shipper's SSCC too."
   },
   {
     "shape": "9{20} behind the 00 identifier, under Team Global Express's GS1 company prefix with an extension other than 5",

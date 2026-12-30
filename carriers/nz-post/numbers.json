@@ -255,10 +255,10 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "nz-post",
           "swiss-post-cargo",
           "dachser",
           "usps",
-          "nz-post",
           "dhl-ecommerce-nl",
           "dsv"
         ]
@@ -341,10 +341,10 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "nz-post",
           "swiss-post-cargo",
           "dachser",
           "usps",
-          "nz-post",
           "dhl-ecommerce-nl",
           "dsv"
         ]
@@ -368,10 +368,10 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "nz-post",
           "swiss-post-cargo",
           "dachser",
           "usps",
-          "nz-post",
           "dhl-ecommerce-nl",
           "dsv"
         ]
@@ -452,10 +452,10 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "nz-post",
           "swiss-post-cargo",
           "dachser",
           "usps",
-          "nz-post",
           "dhl-ecommerce-nl",
           "dsv"
         ]
