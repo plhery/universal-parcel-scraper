@@ -102,8 +102,7 @@
     {
       "id": "dai-post-2",
       "pattern": "^0039358094\\d{10}$",
-      "confidence": "low",
-      "preferred": true,
+      "confidence": "high",
       "checksum": "sscc"
     }
   ]

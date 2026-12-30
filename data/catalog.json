@@ -37165,9 +37165,8 @@
       },
       {
         "pattern": "^0039358094\\d{10}$",
-        "confidence": "low",
-        "checksum": "sscc",
-        "preferred": true
+        "confidence": "high",
+        "checksum": "sscc"
       }
     ]
   },

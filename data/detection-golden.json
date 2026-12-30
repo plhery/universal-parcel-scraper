@@ -3285,218 +3285,74 @@
   },
   {
     "input": "00393580940154104992",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {
     "input": "00393580940183487318",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {
     "input": "00393580940185237713",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {
     "input": "00393580940185715150",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {
     "input": "00393580940186597045",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {
     "input": "00393580940186672087",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {
     "input": "00393580940191315535",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {
     "input": "00393580940204140215",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {
     "input": "00393580940206685028",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "dai-post",
+    "confidence": "high",
     "candidates": [
-      "dai-post",
-      "swiss-post-cargo",
-      "dachser",
-      "usps",
-      "nz-post",
-      "dhl-ecommerce-nl",
-      "dsv"
-    ],
-    "preferred": [
       "dai-post"
-    ],
-    "asked": [
-      "dai-post",
-      "dhl-ecommerce-nl",
-      "dachser",
-      "swiss-post-cargo",
-      "dsv"
     ]
   },
   {

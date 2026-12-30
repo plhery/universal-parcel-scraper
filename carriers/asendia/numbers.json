@@ -227,17 +227,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "Asendia USA's tracking returned this parcel's history, flown from London and ready for pickup in Australia through DAI Post. A last-mile partner's label number, not an Asendia format."
     },

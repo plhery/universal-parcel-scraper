@@ -60,8 +60,10 @@ digit 3 and the GS1 prefix 9358094 for Australia, `NZC` and nine digits for New 
 shippers' own references. `NZC` labels are New Zealand Couriers', whose other customers print them
 too, so `dai-post-1` lists DAI Post first and recognition asks both; Purolator's three-letter rule
 excludes `NZC`. [Freightways Global](../freightways-global/README.md), which delivers them in New
-Zealand, shows the same numbers on its own tracker. `dai-post-2` lists the SSCCs first among the
-SSCC candidates, so preflight asks this adapter. Shippers' references have no rule. Inputs other
+Zealand, shows the same numbers on its own tracker. `dai-post-2` selects DAI Post for the SSCCs
+under its prefix, though broader SSCC rules of other carriers fit them too: every public sample of
+the prefix was DAI Post's to deliver, whatever shop or carrier names the number, and a label its
+tracker has no scan of yet is still its own. Shippers' references have no rule. Inputs other
 than 8 to 40 letters and digits, with a digit, are invalid without a request, so a list of numbers
 is never sent.
 

@@ -16,17 +16,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "ParcelPanel's DAI Post page offered it as a sample to try. DAI Post's tracker returned its history, from Shenzhen to Sydney."
     },
@@ -45,17 +36,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "ParcelPanel's DAI Post page offered it as a sample to try. DAI Post's tracker returned its history, from Shenzhen to Brisbane."
     },
@@ -74,17 +56,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "An archived copy of DAI Post's own tracking page for the number. Its history runs from the United States through Japan to delivery in Australia."
     },
@@ -138,17 +111,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "Passport's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered."
     },
@@ -189,17 +153,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "urlscan.io holds a capture of the tracker's link with this number. DAI Post's own tracker shows the parcel as delivered after a stay at customs."
     },
@@ -217,17 +172,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "urlscan.io holds a capture of the tracker's link with this number. DAI Post's own tracker shows the parcel as delivered after a stay at customs."
     },
@@ -245,17 +191,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "A customer review gives this number. DAI Post's own tracker shows the parcel as delivered after a stay at customs, a failed delivery and a wait at a pickup point."
     },
@@ -273,17 +210,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dai-post",
-          "swiss-post-cargo",
-          "dachser",
-          "usps",
-          "nz-post",
-          "dhl-ecommerce-nl",
-          "dsv"
-        ]
+        "carrier": "dai-post",
+        "confidence": "high"
       },
       "note": "The Internet Archive holds the tracker's link with this number. DAI Post's own tracker shows the parcel stopped at the returns facility after a stay at customs and a failed delivery."
     }
