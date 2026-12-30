@@ -658,6 +658,15 @@ describe('HuaHan status map', () => {
     for (const [code, wording, stage] of relayed) {
       expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
+    // The English of a milestone HuaHan words in Chinese and English, alone.
+    for (const [wording, stage] of [
+      ['The package is shipped from the transfer warehouse to the airport Export customs clearance in progress', 'in_transit'],
+      ['The parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on 9', 'in_transit'],
+      ['Flight delayed; rebooked onto flight 9', 'in_transit'], ['Flight departure', 'in_transit'], ['Flight arrival', 'in_transit'],
+      ['Currently undergoing customs clearance in the destination country', 'customs'],
+    ] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'InTransit_Other', description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
     // HuaHan's own codes give the stage; one the map does not list is not read by its words.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'DF', description: 'Departed from origin facility' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: 'ZZ', description: 'Departed from origin facility' })).toEqual({ kind: 'unknown' });

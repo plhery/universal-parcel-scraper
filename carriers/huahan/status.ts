@@ -274,6 +274,13 @@ const uspsRelay = (event: string): RegExp => new RegExp(`^(?:[a-z][a-z ]{0,59}, 
 
 // Milestones in Chinese with the English after them, and lines with a day, a flight, a time or a place.
 const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
+  // The English alone of the milestones below, as a tracking provider gives it. The first is the declaration's sentence
+  // in the shared spelling (core/status/spelling.ts).
+  [/^the package has left the transfer warehouse for the airport, export customs clearance in progress$/, 'in_transit'],
+  [/^the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on \d{1,2}$/, 'in_transit'],
+  [/^flight delayed; rebooked onto flight \d{1,2}$/, 'in_transit'],
+  [/^flight (?:departure|arrival)$/, 'in_transit'],
+  [/^currently undergoing customs clearance in the destination country$/, 'customs'],
   // On the way to the airport with the export declaration under way, a routine step before the flight.
   [/^快件从转运仓发出至机场，出口报关中/, 'in_transit'],
   [/^快件抵达机场，预计\d{1,2}号航班飞/, 'in_transit'],
