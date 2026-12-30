@@ -22,10 +22,14 @@ so no found reply has been seen to build on.
 
 ## The script
 
-The copies universal providers relay are a script, not scans: on every parcel, whatever its country, each step stands
+Nearly all copies universal providers relay are a script, not scans: whatever the parcel's country, each step stands
 two days after the one before it, within Beijing's office hours and at no other parcel's time, down to a delivery
 round and a delivery. No delivering carrier is named and no number of one is given. So only the order's registration
 is kept ([`providers/shared/scripts.ts`](../../providers/shared/scripts.ts)).
+
+A second, rarer feed is kept whole: its steps come at any hour, hours or days apart. It opens with "Shipment accepted"
+and has no registration. It names the destination's network by the country's code alone ("AU Postal Area Facilities"),
+so nothing hands the parcel to a delivering carrier.
 
 ## Clocks
 

@@ -439,6 +439,15 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "GEODIS's round, as GEODIS's own map reads it. Lines from China, JS Express and Huayutong among them, write the words when the "
       + 'delivering network takes the parcel over, days before its round.',
   },
+  {
+    carrier: 'starintlship', wording: '… delivery in progress', stage: 'in_transit',
+    note: "The recipient's town before the words: the delivering network takes the parcel over. An arrival at a facility follows, so it is "
+      + 'not the round.',
+  },
+  {
+    carrier: 'starintlship', wording: '… leave it to the airline', stage: 'in_transit',
+    note: 'The hand-over to the airline at the origin, between the export release and the departure, after the place.',
+  },
 ];
 
 // A rule whose wording has ellipses reads any wording that fills each of them with a short run.

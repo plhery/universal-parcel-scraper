@@ -108,6 +108,22 @@ describe('provider copies of a one-batch script', () => {
     }
   });
 
+  it('keeps StarinTlship’s other feed, which opens with the acceptance and no registration', () => {
+    const row = (time: string, description: string, stage: string) => ({ time, description, stage, stage_source: 'carrier_map', reporting_carrier: 'StarinTiship' });
+    const accepted = row('2026-03-02T21:40:00+08:00', 'Shipment accepted', 'accepted');
+    const feed = [row('2026-03-05T04:12:00+08:00', 'Customs clearance in destination country completed', 'in_transit'),
+      row('2026-03-04T23:31:00+08:00', 'Arrive at your destination airport', 'in_transit'), accepted];
+    const copy = (events: CarrierResult['events']) => relayed({ reported_carriers: ['StarinTiship'], events });
+    expect(withoutScriptCopies(copy(feed), '17TRACK').events).toHaveLength(3);
+    // The script opens with the order's registration, and words its acceptance otherwise.
+    const registered = row('2026-03-01T10:00:00+08:00', 'Order information received', 'registered');
+    expect(withoutScriptCopies(copy([...feed, registered]), '17TRACK').events).toEqual([registered]);
+    expect(() => withoutScriptCopies(copy([feed[0]!, { ...accepted, description: 'Shipment accepted by carrier' }]), '17TRACK'))
+      .toThrow(expect.objectContaining({ reason: 'written_ahead' }));
+    // The same opening at another carrier on a script stays the script's.
+    expect(() => withoutScriptCopies(relayed({ events: [{ ...accepted, reporting_carrier: 'GZYL' }] }), '17TRACK')).toThrow(expect.objectContaining({ reason: 'written_ahead' }));
+  });
+
   it('sets aside the steps AnserX’s tracker computed, by their clocks, and keeps its other rows', () => {
     const row = (time: string, stage: string) => ({ time: `${time}+08:00`, description: `Synthetic ${stage}`, stage, stage_source: 'carrier_map' });
     // 119, then 248 hundredths of a day after the row before; the delivery carrier's scan between them stands at a time of its own.

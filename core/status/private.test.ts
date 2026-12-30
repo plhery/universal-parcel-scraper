@@ -315,6 +315,7 @@ describe('private delivery details', () => {
 
   it.each([
     'Exampletown Ohio 00000, Delivery in progress',
+    'Exampletown 0000 Delivery in progress',
     'Example Falls New Mexico 00000-0000, Delivery in progress',
     'Example Road New Brunswick A0A0A0, Delivery in progress',
     'Exampletown Ohio 00000, Accepted at logistics carrier Regional Destination Facility',

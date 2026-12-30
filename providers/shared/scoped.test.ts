@@ -118,6 +118,10 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage('HEAD_SIGN', { carrier: 'aliexpress', provider: 'Ship24' })).toBeUndefined();
     expect(scopedWordingStage('Carrier has returned the waybill', { carrier: 'aliexpress', provider: 'Ship24' })).toBeUndefined();
     expect(scopedWordingStage('The package has been shipped out', { carrier: 'aliexpress', provider: 'Ship24' })).toBeUndefined();
+    // StarinTlship's hand-overs, to the airline and to the delivering network.
+    for (const words of ['Hong Kong, Leave it to the airline', 'Exampletown 0000 Delivery in progress']) {
+      expect(scopedWordingStage(words, { carrier: 'starintlship', provider: '17TRACK' }), words).toBe('in_transit');
+    }
     // BUFFALO's own statuses, from any provider: the parcel gone from China, and its depot before the driver takes it.
     for (const provider of ['Ship24', '17TRACK']) {
       expect(scopedWordingStage('International Shipping', { carrier: 'buffalo-ex', provider })).toBe('in_transit');

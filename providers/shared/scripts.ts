@@ -19,6 +19,13 @@ import { plannedDelivery } from '../../core/result/written.js';
 const SCRIPTS: ReadonlySet<string> = new Set([...ONE_BATCH_SCRIPTS, ...TRACKING_BY_NOS_SCRIPTS, 'starintlship']);
 
 /**
+ * StarinTlship's other feed, whose steps come at any hour, hours or days apart: it opens with "Shipment accepted" and
+ * holds no order registration, with which its script always opens.
+ */
+const scannedFeed = (carrier: string, rows: readonly CarrierEvent[]): boolean => carrier === 'starintlship'
+  && !rows.some((event) => event.stage === 'registered') && rows.some((event) => /^\s*shipment accepted\s*$/i.test(event.description ?? ''));
+
+/**
  * The carriers whose clocks alone tell the rows a program wrote from the others: AnserX's computed steps, the hand-over
  * and delivery of TopYou's timer, and the warehouse's departure in TipTop's plan. Each picks them from the carrier's rows of an answer.
  */
@@ -57,10 +64,12 @@ export function withoutScriptCopies(result: CarrierResult, source: string): Carr
   const named = Array.isArray(result.reported_carriers) ? result.reported_carriers : [];
   const parcel = typeof result.discovered_carrier === 'string' && named.length <= 1 ? result.discovered_carrier : null;
   const carrierOf = (event: CarrierEvent) => typeof event.reporting_carrier === 'string' ? carrierIdFromName(event.reporting_carrier) ?? null : parcel;
-  const clocked = new Set([...CLOCKED_ROWS].flatMap(([carrier, pick]) => pick((result.events ?? []).filter((event) => carrierOf(event) === carrier))));
+  const rowsOf = (carrier: string) => (result.events ?? []).filter((event) => carrierOf(event) === carrier);
+  const clocked = new Set([...CLOCKED_ROWS].flatMap(([carrier, pick]) => pick(rowsOf(carrier))));
+  const scripts = new Set([...SCRIPTS].filter((carrier) => !scannedFeed(carrier, rowsOf(carrier))));
   const scripted = (event: CarrierEvent) => {
     const carrier = carrierOf(event);
-    return carrier !== null && (SCRIPTS.has(carrier) && event.stage !== 'registered' || clocked.has(event)
+    return carrier !== null && (scripts.has(carrier) && event.stage !== 'registered' || clocked.has(event)
       || PLANNED_DELIVERIES.has(carrier) && plannedDelivery(event)
       || TEMPLATE_ROWS.get(carrier)?.(event.description ?? '') === true);
   };
