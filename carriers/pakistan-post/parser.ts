@@ -16,8 +16,9 @@ export const PROVIDER = 'Pakistan Post';
 export const PAKISTAN_POST_MAX_BYTES = 2_000_000;
 
 const MAX_ROWS = 1000;
-// Domestic article numbers: three letters for the service, then eight digits.
-const DOMESTIC = /^[A-Z]{3}\d{8}$/;
+// Domestic article numbers: three letters for the service, then eight digits,
+// or nine once the service's serial has outgrown eight.
+const DOMESTIC = /^[A-Z]{3}\d{8,9}$/;
 // The tracker's answer for a number it holds no scans for.
 const NO_ROUTE = 'Route Not Found';
 const HEADING = 'Article Track Detail';
@@ -41,12 +42,12 @@ const LABELS: Readonly<Record<string, string>> = {
 /**
  * The tracker looks up S10 item codes, Pakistan Post's own ending PK and those
  * of the posts that send items to Pakistan, with a valid check digit, and the
- * domestic article numbers, such as RGL, UMS or PAR and eight digits.
+ * domestic article numbers, such as RGL, UMS or PAR and eight or nine digits.
  */
 export function normalizePakistanPostNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (isValidS10TrackingNumber(number) || DOMESTIC.test(number)) return number;
-  throw new InvalidInputError(PROVIDER, 'Pakistan Post tracks S10 item codes and domestic article numbers of three letters and eight digits');
+  throw new InvalidInputError(PROVIDER, 'Pakistan Post tracks S10 item codes and domestic article numbers of three letters and eight or nine digits');
 }
 
 /** A scan's wording, as the page writes it, without the bag it moved in. A reason follows a plain label. */

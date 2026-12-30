@@ -49,13 +49,17 @@ send to Pakistan, through the lookup its tracking page makes.
 International items carry UPU S10 numbers ending in `PK`. Items from abroad keep the number of
 the post that accepted them. The adapter takes S10 codes from any post with a valid check digit,
 and domestic article numbers of three letters for the service, such as `RGL`, `UMS` or `PAR`, and
-eight digits. Anything else is invalid without a request.
+eight or nine digits. The serial of `RGL` grows by millions a year, so it outgrows eight digits.
+Anything else is invalid without a request.
 
 S10 numbers stay with generic postal detection: the issuer of an S10 code does not establish who
 delivers it. A code ending `PK` only suggests Pakistan Post, which recognition asks first. An S10
-item from abroad bound for Pakistan is handed to Pakistan Post under the sending post's number. Domestic registered letters and parcels quoted by customers are `RGL` or `PAR`
-followed by eight digits; a low-confidence rule makes preflight ask Pakistan Post about them.
-The samples and their sources are in [`numbers.json`](numbers.json).
+item from abroad bound for Pakistan is handed to Pakistan Post under the sending post's number.
+
+Domestic registered letters and parcels quoted by customers are `RGL` or `PAR` followed by eight
+digits; a low-confidence rule makes preflight ask Pakistan Post about them. No public page shows
+one with nine digits, so those are looked up only when Pakistan Post is chosen. The samples and
+their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

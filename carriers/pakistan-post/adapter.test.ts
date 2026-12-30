@@ -216,13 +216,14 @@ describe('Pakistan Post tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit and domestic article numbers, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['ZZ000000015PK', 'ZZ00000001PK', 'ZZ000000014PKX', 'RGL0000001', 'RGL000000001', 'RG000000001', '12345678',
+    for (const number of ['ZZ000000015PK', 'ZZ00000001PK', 'ZZ000000014PKX', 'RGL0000001', 'RGL0000000001', 'RG000000001', '12345678',
       'SAMPLETRACKING', `RGL${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizePakistanPostNumber(' rgl-0000 0001 ')).toBe(DOMESTIC);
+    expect(normalizePakistanPostNumber('RGL 100 000 001')).toBe('RGL100000001');
     expect(normalizePakistanPostNumber('zz 000 000 028 gb')).toBe(INBOUND);
   });
 
