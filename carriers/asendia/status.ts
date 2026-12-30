@@ -78,6 +78,7 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
   if (includesAny(value, [
     'delivered',
     'collected by recipient',
+    'retrieved by consignee',
     'handed to recipient',
   ])) return { status: 'delivered', stage: 'delivered' };
   if (includesAny(value, [

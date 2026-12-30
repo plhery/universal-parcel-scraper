@@ -139,6 +139,15 @@
       "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded."
     },
     {
+      "wording": "Parcel retrieved by consignee",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Global portal: the recipient collected the parcel at the pickup point it waited at.",
+      "template": "collected_by_recipient"
+    },
+    {
       "wording": "handed to recipient",
       "language": "en",
       "stage": "delivered",

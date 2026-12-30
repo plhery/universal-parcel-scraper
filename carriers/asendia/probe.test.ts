@@ -97,6 +97,7 @@ describe('Asendia status vocabulary', () => {
     expect(comparableText('Arrived at destination')).toBe('arrived at destination');
     expect(classifyAsendiaStatus('Not delivered')).toEqual({ status: 'exception', stage: 'failed_attempt' });
     expect(classifyAsendiaStatus('Delivered')).toEqual({ status: 'delivered', stage: 'delivered' });
+    expect(classifyAsendiaStatus('Parcel retrieved by consignee')).toEqual({ status: 'delivered', stage: 'delivered' });
     expect(classifyAsendiaStatus('Held in customs')).toEqual({ status: 'in_transit', stage: 'customs' });
     expect(classifyAsendiaStatus('Cleared customs')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // The declaration's data sent once the parcel is on its master air waybill, as Asendia's summary words it.

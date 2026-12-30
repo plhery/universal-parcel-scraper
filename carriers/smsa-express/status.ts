@@ -24,6 +24,7 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['shipment departed smsa sorting facility', 'in_transit'],
   ['arrived hub facility', 'in_transit'],
   ['departed hub facility', 'in_transit'],
+  ['shipment arrived at transit hub and will continue to the next destination', 'in_transit'],
   ['shipment departed origin country', 'in_transit'],
   ['shipment departed at the border - in transit to destination', 'in_transit'],
   ['shipment arrived at destination country - under clearance process', 'customs'],

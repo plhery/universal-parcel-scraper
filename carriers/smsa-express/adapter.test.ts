@@ -474,7 +474,8 @@ describe('SMSA Express status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'smsa-express', providerCode: 'SMS', description: 'SMS sent to consignee' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     // The rerouting to another address and the parcel's way back through SMSA's facilities to it.
-    for (const [code, description] of [['DEX29', 'Shipmet Is Being Rerouted To New Address'], ['DEX14', 'Shipment Is Under Return Process To SMSA Facility']] as const) {
+    for (const [code, description] of [['DEX29', 'Shipmet Is Being Rerouted To New Address'], ['DEX14', 'Shipment Is Under Return Process To SMSA Facility'],
+      ['ST70', 'Shipment arrived at transit hub and will continue to the next destination']] as const) {
       expect(statusMapAnswer({ carrier: 'smsa-express', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     for (const wording of ['constructor', 'Delivered, Signed by:', 'Out for Delivery today']) {
