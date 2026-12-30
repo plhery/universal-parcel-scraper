@@ -20,6 +20,8 @@
     {"wording": "ITEM RE-ROUTED DUE TO PROCESSING ERROR; POSSIBLE DELAY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Canada Post sending a missorted item back on its way, as its own map reads it."},
     {"wording": "Package information is created in the system", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The destination courier's record of the parcel's data, written after the export release: it moves nothing, so the parcel keeps the stage of the scan before it."},
     {"wording": "SHIPPING INFORMATION RECEIVED", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Canada Post's receipt of the parcel's data, copied after the flight left: data, no scan, so the parcel keeps the stage of the scan before it."},
+    {"wording": "Shipment delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The delivering line's delivery, copied.", "template": "delivered"},
+    {"wording": "PHOTO AVAILABLE", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "Canada Post, relayed: the photo of the delivery can be seen. It moves nothing: it keeps the stage of the scan before it."},
     {"wording": "EXPECTED DELIVERY DATE UPDATED", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Canada Post's notice of a new delivery date: it moves nothing, so the parcel keeps the stage of the scan before it."}
   ]
 }

@@ -444,6 +444,12 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Airline receiving', { status: 'in_transit', stage: 'in_transit' }],
   ['Departure by airline', { status: 'in_transit', stage: 'in_transit' }],
   ['Aircraft arrival', { status: 'in_transit', stage: 'in_transit' }],
+  // The delivering post's own words on a line to Australia: China Post's two steps in the destination, then Australia
+  // Post's customs hold and its sorting, each read as that post's map reads it.
+  ['Arrive at the place of delivery', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrive at the processing center at the place of delivery', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived awaiting clearance (Inbound)', { status: 'in_transit', stage: 'customs' }],
+  ['Item processed at sorting facility', { status: 'in_transit', stage: 'in_transit' }],
   // That line's rows as 17TRACK translates them. China Post's hand-over to the carrier and export customs' presentation
   // and release read as its own map reads them. So do Correios' transfer, its receipt at the sending post's export unit
   // and the declaration it sends to Brazil's customs; the posting it names is Yanwen's hand-over, not the acceptance.

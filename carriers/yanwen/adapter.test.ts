@@ -680,6 +680,13 @@ describe('Yanwen result projection', () => {
       expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
     }
+    // China Post's two steps in the destination, then Australia Post's customs hold and its sorting.
+    for (const [wording, stage] of [['Arrive at the place of delivery', 'in_transit'],
+      ['Arrive at the processing center at the place of delivery', 'in_transit'],
+      ['Arrived awaiting clearance (Inbound)', 'customs'], ['Item processed at sorting facility', 'in_transit']] as const) {
+      expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    }
     // An office's departure with another ending names no stage.
     expect(yanwenStatus('The mail leaves the [Sample Office] and is being sent back')).toBeUndefined();
   });

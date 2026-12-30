@@ -64,8 +64,8 @@ Both rows name the destination country.
 ## Returns
 
 A cancelled export (出口國際郵件交寄註銷) is an exception: the item goes back to its sender, who
-posted it at the office where the tracker then delivers it. The moves and the round at Chunghwa
-Post's branches after it are the return under way, and their delivery is the item returned. A
+posted it at the office where the tracker then delivers it. The moves, the round and the wait to be
+collected at Chunghwa Post's branches after it are the return under way, and their delivery is the item returned. A
 fresh posting, an export or a scan abroad after it ends that reading.
 
 ## Numbers

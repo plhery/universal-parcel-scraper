@@ -199,8 +199,11 @@ describe('Chunghwa Post international tracking', () => {
     expect(result.events!.map((event) => [event.stage, event.provider_leg])).toEqual([['returned', 'return'],
       ['exception', 'return'], ['exception', undefined], ['in_transit', undefined], ['accepted', undefined]]);
     expect(statusMap.stage('0', '出口國際郵件交寄註銷')).toBe('exception');
+    // Kept at its office for the sender to collect, it is still on the way back.
+    host.ITEM.splice(0, 2, { EVCODE: 'G', STATUS: '郵件候領中', DATIME: on('10', '101500'), BRHNAT: '郵局', BRHNO: '000003' });
+    expect(parseChunghwaPost(payload, NUMBER).events![0]).toMatchObject({ stage: 'exception', provider_leg: 'return' });
     // On the way back, the cancellation leads.
-    host.ITEM.splice(0, 2);
+    host.ITEM.splice(0, 1);
     expect(parseChunghwaPost(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     // A fresh posting, an export or a scan abroad after it is the item sent on again.
     host.ITEM.unshift({ EVCODE: '9', STATUS: '投遞成功', DATIME: on('10', '101500'), BRHNAT: '德國', BRHNO: 'DEXXXA', POST_URL: 'https://post.example/' },

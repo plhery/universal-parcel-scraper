@@ -3076,6 +3076,10 @@ describe('declared status maps', () => {
     expect(answer('quick-fort', null, 'Consignment received at the local warehouse in,usa,Example Town.')).toEqual(mapped('accepted'));
     // Takesend's broker and clearance, TSJY's relayed flights, YWE's pickup and failed delivery, Pro Carrier's unloading.
     expect(answer('takesend', null, 'Customs broker picked it up')).toEqual(mapped('in_transit'));
+    expect(answer('takesend', null, '03/14已提柜至海外仓，待拆柜')).toEqual(mapped('in_transit'));
+    expect(answer('chunghwa-post', 'G', '郵件候領中')).toEqual(mapped('ready_for_pickup'));
+    expect(answer('tuodatong', null, 'Shipment delivered')).toEqual(mapped('delivered'));
+    expect(answer('tuodatong', null, 'PHOTO AVAILABLE')).toEqual(gap);
     expect(answer('takesend', null, 'The package has been cleared through customs')).toEqual(mapped('in_transit'));
     expect(answer('tsjy', null, '航班起飞 Flight departed')).toEqual(mapped('in_transit'));
     expect(answer('tsjy', null, '一程航班降落 Confirm the arrival information of the connecting flight.')).toEqual(mapped('in_transit'));

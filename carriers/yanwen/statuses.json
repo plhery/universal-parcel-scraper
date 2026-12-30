@@ -3652,6 +3652,42 @@
       "template": "flight_landed"
     },
     {
+      "wording": "Arrive at the place of delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "China Post's step in the destination, copied.",
+      "template": "arrived_delivery_region"
+    },
+    {
+      "wording": "Arrive at the processing center at the place of delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "China Post's sorting centre in the destination, copied.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "Arrived awaiting clearance (Inbound)",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Australia Post's customs hold on arrival, copied.",
+      "template": "in_customs"
+    },
+    {
+      "wording": "Item processed at sorting facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Australia Post's sorting, copied.",
+      "template": "processed_sorting_center"
+    },
+    {
       "wording": "Mail arrives at […]",
       "language": "en",
       "stage": "in_transit",

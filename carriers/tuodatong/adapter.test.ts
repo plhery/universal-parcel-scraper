@@ -170,7 +170,7 @@ describe('Tuodatong tracking adapter', () => {
     ]), NUMBER, READ_AT)!;
     expect(result.current_stage).toBe('in_transit');
     expect(result.events!.map((event) => [event.stage, event.stage_source])).toEqual([...Array(4).fill(['in_transit', 'none']), ['in_transit', 'carrier_map']]);
-    for (const [wording, notice] of [['EXPECTED DELIVERY DATE UPDATED', true], ['Customs Cleared', false], ['Some other row', false]] as const) {
+    for (const [wording, notice] of [['EXPECTED DELIVERY DATE UPDATED', true], ['PHOTO AVAILABLE', true], ['Shipment delivered', false], ['Customs Cleared', false], ['Some other row', false]] as const) {
       expect(TUODATONG.notice!(null, normalizeStatusWording(wording)), wording).toBe(notice);
     }
   });
