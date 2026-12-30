@@ -170,8 +170,8 @@ describe('Mandaê browser adapter', () => {
     const [request, options] = scrape.mock.calls[0]!;
     expect(request).toMatchObject({ url: `https://rastreae.com.br/resultado/${NUMBER}`, skipHttp: true, maxTier: 3,
       captureResponses: [`https://rastreae.api.mandae.com.br/v2/rastreamentos/${NUMBER}`] });
-    expect(request.maxTimeout).toBeGreaterThan(24_000);
-    expect(request.maxTimeout).toBeLessThanOrEqual(25_000);
+    expect(request.maxTimeout).toBeGreaterThan(35_000);
+    expect(request.maxTimeout).toBeLessThanOrEqual(36_000);
     expect(request.settleTimeout).toBeLessThanOrEqual(20_000);
     expect(options).toMatchObject({ timeoutMs: request.maxTimeout, requireSolved: false });
     expect(options.signal).toBeInstanceOf(AbortSignal);
@@ -230,7 +230,7 @@ describe('Mandaê browser adapter', () => {
     for (const input of ['ab12', 'ZZ/TEST/0001', 'Z'.repeat(41), SYNTHETIC.repeat(5)]) {
       await expect(tracker.fetch(input), input).rejects.toMatchObject({ kind: 'invalid_input' });
     }
-    await expect(tracker.fetch(NUMBER, { budgetMs: 15_000 })).rejects.toMatchObject({ kind: 'budget' });
+    await expect(tracker.fetch(NUMBER, { budgetMs: 9_500 })).rejects.toMatchObject({ kind: 'budget' });
     for (const budgetMs of [Infinity, 0, 60_001]) await expect(tracker.fetch(NUMBER, { budgetMs })).rejects.toBeInstanceOf(TypeError);
     const controller = new AbortController(); controller.abort(new Error('cancelled'));
     await expect(tracker.fetch(NUMBER, { signal: controller.signal })).rejects.toThrow('cancelled');
@@ -287,6 +287,15 @@ describe('Mandaê browser adapter', () => {
     expect(await ask({ ...jtHub, situacaoEncomenda: 'Nova', historico: [] })).toMatchObject({ known: true, lastActivityAt: null });
     expect(await ask({ error: { code: '404' } }, 404)).toMatchObject({ known: false });
     expect(await instance(jtHub).recognizeWithBrowser!('ab1', {})).toEqual({ known: false, lastActivityAt: null });
+  });
+
+  it('leaves the page most of the twenty seconds a browser recognition has, and names a page that ran out of them', async () => {
+    const { scrape } = mock();
+    const instance = adapter({ trawl: { scrape }, recorder: undefined } as unknown as AdapterEnvironment);
+    expect(await instance.recognizeWithBrowser!(NUMBER, { budgetMs: 20_000 })).toMatchObject({ known: true });
+    expect(scrape.mock.calls[0]![0].maxTimeout).toBeGreaterThan(17_000);
+    const slow = new TrawlClient('http://browser.invalid', async () => Response.json({ error: 'Scrape deadline exceeded', timings: [] }, { status: 500 }));
+    await expect(new MandaeTracker({ trawl: slow }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'budget' });
   });
 });
 

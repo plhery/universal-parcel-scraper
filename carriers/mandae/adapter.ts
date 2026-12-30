@@ -8,11 +8,14 @@ import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, TrawlClient } from '../../core/transport/index.js';
 import { normalizeMandaeNumber, parseMandae, PROVIDER, rastreaeCode } from './parser.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
+import { budgetWhenOutOfTime } from '../../core/transport/trawl.js';
 import { awsWafAction } from '../../core/transport/awsWaf.js';
 
 export { normalizeMandaeNumber, parseMandae } from './parser.js';
 
 const MAX_REPLY_BYTES = 1_000_000;
+/** The page answers after nine seconds, and after twice that when AWS WAF checks the browser again. */
+const PAGE_MIN_MS = 9_000;
 
 export function mandaeTrackingUrl(raw: string): string {
   return `https://rastreae.com.br/resultado/${encodeURIComponent(rastreaeCode(raw))}`;
@@ -38,16 +41,18 @@ export class MandaeTracker {
     const budgetMs = context.budgetMs ?? this.options.timeoutMs ?? 45_000;
     if (!Number.isFinite(budgetMs) || budgetMs <= 0 || budgetMs > 60_000) throw new TypeError('Mandaê budget must be between 1 and 60000 ms');
     context.signal?.throwIfAborted();
-    if (budgetMs <= TRAWL_TRANSPORT_ALLOWANCE_MS) throw new BudgetExceededError(PROVIDER, budgetMs);
     const trawl = this.options.trawl;
     if (!trawl) throw new ChallengeError(PROVIDER, 'Mandaê requires the browser tracking service');
     return runSteps({ carrier: 'mandae', budgetMs, signal: context.signal, recorder: this.options.recorder }, [{
       id: 'trawl', run: async ({ signal, remainingMs }) => {
-        const timeoutMs = Math.floor(remainingMs - TRAWL_TRANSPORT_ALLOWANCE_MS);
-        if (timeoutMs < 1) throw new BudgetExceededError(PROVIDER, budgetMs);
+        // Browser recognition has twenty seconds in all, so the reply's way back may take a tenth of a lookup's time.
+        const allowance = Math.min(TRAWL_TRANSPORT_ALLOWANCE_MS, Math.max(1_000, Math.floor(remainingMs / 10)));
+        const timeoutMs = Math.floor(remainingMs - allowance);
+        if (timeoutMs < PAGE_MIN_MS) throw new BudgetExceededError(PROVIDER, budgetMs);
         const page = await trawl.scrape({ url: mandaeTrackingUrl(number), skipHttp: true, maxTier: 3, maxTimeout: timeoutMs,
           captureResponses: [mandaeApiUrl(number)], settleTimeout: Math.min(timeoutMs, 20_000),
-        }, { provider: 'TRAWL while fetching Mandaê', timeoutMs, signal, maxBytes: 6_000_000, requireSolved: false, allowHttpStatuses: [404, 410] });
+        }, { provider: 'TRAWL while fetching Mandaê', timeoutMs, signal, maxBytes: 6_000_000, requireSolved: false, allowHttpStatuses: [404, 410] })
+          .catch(budgetWhenOutOfTime(PROVIDER, budgetMs));
         signal.throwIfAborted();
         if (![2, 3].includes(page.tier) || page.statusCode !== 200) throw new TransportError(PROVIDER, 'The browser service did not load Rastreaê');
         // AWS WAF answers the page's first call with a challenge (202); the page's script solves it and asks again.
