@@ -1551,6 +1551,8 @@ describe('Shouwu International status vocabulary', () => {
       ['Delivered by Mailbox, Example note: No. If you have any questions, please contact the carrier', 'delivered'],
       ['Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-0000', 'delivered'],
       ['Delivered, Front Door. For delivery issues and tracking support, contact GOFO', 'delivered'],
+      // GOFO in France waits for the address the recipient corrects, from the missed round to the sorting centre.
+      ...['Delivery failed, type', 'Your package has been back to the sorting center, type'].map((step) => [`${step}: Incorrect address or recipient has moved. Please check the email from GOFO to update your delivery details. If you have any questions, please contact GOFO at https://www.gofo.com/fr/.`, 'failed_attempt'] as const),
       ['Parcel received by local Facility', 'in_transit'], ['Parcel departed from facility.', 'in_transit'],
       ['Arrived at destination airport', 'in_transit'], ['Arrived at GOFO Regional Destination Facility', 'in_transit'],
       ['The driver is out for delivery', 'out_for_delivery'], ['Arrived At Warehouse', 'in_transit']] as const) {

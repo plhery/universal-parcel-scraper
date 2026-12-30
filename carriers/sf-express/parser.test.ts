@@ -190,6 +190,9 @@ describe('SF Express public route parsing', () => {
       'Affected by airline allocation resource, the reference transit time will be increased . Please wait patiently,thank you for your understanding!']) {
       expect(sfExpressEventStatus('72', '', remark), remark).toEqual({ stage: 'in_transit', status: 'in_transit' });
     }
+    // Or customs inspecting it.
+    expect(sfExpressEventStatus('72', '', 'The parcel is inspecting or waiting for inspection, please wait patiently, thank you for your understanding!'))
+      .toEqual({ stage: 'customs', status: 'in_transit' });
     expect(sfExpressEventStatus('72', '', 'Status updated')).toBeUndefined();
     // The return the customer asked for, accepted: an exception, whichever apostrophe the remark has.
     for (const remark of ['At the customer’s request, the shipment return application has been submitted and is currently under processing.',

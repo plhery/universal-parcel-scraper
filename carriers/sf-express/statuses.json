@@ -760,6 +760,16 @@
       "template": "delivery_may_be_delayed"
     },
     {
+      "code": "72",
+      "wording": "The parcel is inspecting or waiting for inspection, please wait patiently, thank you for your understanding!",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "After code 15's rows that customs requires an inspection, at the same service station: the parcel is still with customs.",
+      "template": "customs_inspection"
+    },
+    {
       "code": "605",
       "wording": "Under customs clearance, please wait patiently.",
       "language": "en",

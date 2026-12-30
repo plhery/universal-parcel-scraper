@@ -99,6 +99,8 @@ const FLIGHT_WAITS: readonly RegExp[] = [FLIGHT_QUEUE,
   /^Affected by airline allocation resource, the (?:reference )?transit time will be increased\b/i];
 // Code 77 also says that the papers the export or import needs are still missing or being checked: the parcel waits for customs.
 const CUSTOMS_PAPERS = /^Export or import needed information still waiting to be provided or checked\b/i;
+// Code 72 that the parcel is inspected or waits for its inspection, after code 15's "Customs requires inspection": customs has it.
+const CUSTOMS_INSPECTION = /^The parcel is inspecting or waiting for inspection\b/i;
 
 // Code 517 is read by its remark: the return the customer asked for, accepted, which SF arranges at its
 // current or next hub. Scans may still follow before the parcel turns back. The recipient's request to send
@@ -139,6 +141,7 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
   }
   if (code === '99') return NOTICES.find(([wording]) => wording.test(remark.trim()))?.[1];
   if (code === '77' && CUSTOMS_PAPERS.test(remark.trim())) return { stage: 'customs', status: 'in_transit' };
+  if (code === '72' && CUSTOMS_INSPECTION.test(remark.trim())) return { stage: 'customs', status: 'in_transit' };
   if (code === '77' || code === '72') return FLIGHT_WAITS.some((wording) => wording.test(remark.trim())) ? TRANSIT : undefined;
   if (code === '517') return REQUESTS.find(([wording]) => wording.test(remark.trim()))?.[1];
   if (code === '657') return CVS_REMARK.test(remark.trim()) ? LOCKER : undefined;

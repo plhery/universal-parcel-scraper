@@ -148,6 +148,10 @@ describe('CNE response projection', () => {
       ['En reparto. Tu envío está en reparto, se entregará en el día de hoy.', '2', 'out_for_delivery'],
       ['Entregado. Ya hemos entregado tu envío. ¿Qué te ha parecido nuestro servicio?', '3', 'delivered'],
       ['Incidencia en el reparto. Lo sentimos. No hemos podido realizar la entrega de tu envío. No pudimos contactar contigo', '9', 'failed_attempt'],
+      // YWE's scans in the United States, in its words.
+      ['Parcel received by Transit Facility.', '2', 'in_transit'], ['Parcel departed from Transit Facility.', '2', 'in_transit'],
+      ['In Transit to Next Facility.', '2', 'in_transit'], ['Parcel is out for delivery.', '2', 'out_for_delivery'],
+      ['Parcel has been delivered.(Front door)', '3', 'delivered'],
     ] as const) {
       const relayed = handoffFixture();
       relayed.trackingEventList.push({ date: '2026-02-11 09:00:00', details, place: '', state });
