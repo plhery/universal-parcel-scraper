@@ -16,8 +16,9 @@ describe('Ukrposhta status API live', () => {
   it.skipIf(!number)('returns history over plain HTTP', async () => {
     const result = normalizeCarrierResult(await direct().track({ number: number! }));
     expect(result.events?.length).toBeGreaterThan(0);
-    expect(result.events?.every(event => event.local_time)).toBe(true);
-    expect(result.last_update).toBeNull();
+    // A scan in Ukraine is dated on Kyiv time; one abroad keeps its wall clock.
+    expect(result.events?.every(event => event.time || event.local_time)).toBe(true);
+    expect(result.last_update).toBe(result.events?.[0]?.time ?? null);
   });
   it('keeps a synthetic unknown barcode inconclusive', async () => {
     await expect(direct().track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'indeterminate' });
@@ -28,8 +29,8 @@ describe('Ukrposhta native anonymous browser live', () => {
   it.skipIf(!executablePath || !number)('returns complete matching history', async () => {
     const result = normalizeCarrierResult(await browser().track({ number: number! }));
     expect(result.events?.length).toBeGreaterThan(0);
-    expect(result.events?.some(event => event.local_time || event.provider_time_text)).toBe(true);
-    expect(result.last_update).toBeNull();
+    expect(result.events?.some(event => event.time || event.local_time || event.provider_time_text)).toBe(true);
+    expect(result.last_update).toBe(result.events?.[0]?.time ?? null);
   });
   it.skipIf(!executablePath)('keeps an unbound synthetic unknown response inconclusive', async (context) => {
     const error: unknown = await browser().track({ number: UNKNOWN }).then(() => undefined, caught => caught);

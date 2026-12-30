@@ -222,6 +222,12 @@ export function parseUkrposhtaStatuses(payload: unknown, requested: string): Car
   return project(rows.sort((a, b) => b.step - a.step), number);
 }
 
+/** The portal's day alone, written as its midnight; a day with a time of its own, or none, is not read. */
+function estimatedDay(value: unknown): string | null {
+  const day = typeof value === 'string' ? /^(\d{4}-\d{2}-\d{2})(?: 00:00:00)?$/.exec(value.trim())?.[1] : undefined;
+  return day && DateTime.fromISO(day, { zone: 'UTC' }).isValid ? day : null;
+}
+
 export function parseUkrposhtaHistory(payload: unknown, overview: UkrposhtaOverview): CarrierResult {
   const data = envelope(payload);
   if (!isRecord(data.from_to) || !Array.isArray(data.result)) throw new SchemaError(PROVIDER, 'Ukrposhta omitted its parcel history');
@@ -257,8 +263,10 @@ export function parseUkrposhtaHistory(payload: unknown, overview: UkrposhtaOverv
   const result = project(rows, overview.number);
   // The town the parcel goes to; a return goes elsewhere.
   const town = result.events!.some(event => event.provider_leg === 'return') ? '' : text(data.from_to.city_to, 'destination town');
-  // A date the page does not show, named while the parcel is on its way there.
-  const open = !['delivered', 'returned'].includes(result.current_stage ?? '') && !result.events!.some(event => event.provider_leg === 'return');
-  return { ...result, ...(town ? { receiver_address: town } : {}), ...(open ? unreadEstimates({ 'from_to.RDDDATE': data.from_to.RDDDATE }) : {}) };
+  // The day Ukrposhta reckoned from the acceptance and the two postcodes, while the parcel is on its way there.
+  const open = !['ready_for_pickup', 'delivered', 'returned'].includes(result.current_stage ?? '') && !result.events!.some(event => event.provider_leg === 'return');
+  const expected = open ? estimatedDay(data.from_to.RDDDATE) : null;
+  return { ...result, ...(town ? { receiver_address: town } : {}),
+    ...(expected ? { expected_delivery: expected } : open ? unreadEstimates({ 'from_to.RDDDATE': data.from_to.RDDDATE }) : {}) };
 }
 
