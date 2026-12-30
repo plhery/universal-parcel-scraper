@@ -33,6 +33,7 @@ describe('private delivery details', () => {
     'Firma Example GmbH',
     'Shipping label created',
     'Arrived at Porte de Example hub',
+    'Your parcel has been left at a safe place (ATL)',
   ])('finds none in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
@@ -47,6 +48,7 @@ describe('private delivery details', () => {
     'Delivery address: 12 Sample Street',
     'Delivery note: leave it behind the shed',
     'Delivered to your safe place: porch',
+    'Your parcel has been delivered to a safe place (Ben Example)',
     'Left with the neighbour: Ben Example',
     'Destinataire : Ann Example',
     'Repartidor: Persona Ejemplo',

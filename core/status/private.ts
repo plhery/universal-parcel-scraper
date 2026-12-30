@@ -41,6 +41,8 @@ const NO_DETAIL = String.raw`(?!\s*(?:\p{L}{0,2}\*{2,}|\+?\d[\d -]{6,}|如有|�
 const LABELLED = new RegExp([
   String.raw`(?<![\p{L}\p{N}]|(?<!\p{L})by (?:the )?)(?:${PEOPLE})(?:['’]s)?(?: (?:name|details?|info(?:rmation)?|asignado|assigned))?(?:\s*[:：]|\s+(?:is\s+)?(?=[[【][^\]】]*[\]】](?!\s*[[【]))[[【])${NO_DETAIL}`,
   String.raw`(?<![\p{L}\p{N}])(?:neue )?(?:${DOORSTEP})\s*[:：]${NO_DETAIL}`,
+  // The same in brackets, "delivered to a safe place (…)", where a neighbour's name stands too. "ATL" is the authority to leave.
+  String.raw`\bsafe ?place\s*[(（](?!\s*ATL\s*[)）])${NO_DETAIL}`,
   String.raw`(?:${EASTERN})(?:姓名)?\s*[:：【[(（]${NO_DETAIL}`,
   // The keeper of the branch that holds the parcel, whom the recipient can call: Jańa Post's "Manager: 【…】, phone: 【…】".
   String.raw`(?<![\p{L}\p{N}])manager\s*[:：]\s*[[【]?${NO_DETAIL}`,
