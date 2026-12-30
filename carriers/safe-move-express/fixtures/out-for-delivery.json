@@ -1,0 +1,85 @@
+{
+  "AWBList": [
+    {
+      "AWBNo": "LK000001",
+      "Consignee": "SAMPLE RECIPIENT",
+      "ConsigneeCountry": "",
+      "Destination": "",
+      "LastStatus": "With Delivery Courier",
+      "Origin": "DUBAI",
+      "Pcs": 1,
+      "Pickupdate": "04/03/2026",
+      "Shipper": "SAMPLE SHOP",
+      "ShipperCountry": "",
+      "Weight": 1.25,
+      "trackList": [
+        {
+          "DeliveredTo": "",
+          "Location": "DELIVERY HUB",
+          "Remarks": "With Delivery Courier",
+          "Status": "WC",
+          "TransTime": "08:20",
+          "Transdate": "2026-03-07"
+        },
+        {
+          "DeliveredTo": "",
+          "Location": "DELIVERY HUB",
+          "Remarks": "In Transit",
+          "Status": "IT",
+          "TransTime": "18:45",
+          "Transdate": "2026-03-06"
+        },
+        {
+          "DeliveredTo": "",
+          "Location": "COLOMBO",
+          "Remarks": "Departed Facility",
+          "Status": "DF",
+          "TransTime": "16:10",
+          "Transdate": "2026-03-06"
+        },
+        {
+          "DeliveredTo": "",
+          "Location": "COLOMBO",
+          "Remarks": "Package Weighing Done",
+          "Status": "PW",
+          "TransTime": "11:35",
+          "Transdate": "2026-03-06"
+        },
+        {
+          "DeliveredTo": "",
+          "Location": "COLOMBO",
+          "Remarks": "Final-mile pickup",
+          "Status": "PU",
+          "TransTime": "11:30",
+          "Transdate": "2026-03-06"
+        },
+        {
+          "DeliveredTo": "",
+          "Location": "COLOMBO",
+          "Remarks": "Package Arrived Facility",
+          "Status": "PF",
+          "TransTime": "11:25",
+          "Transdate": "2026-03-06"
+        },
+        {
+          "DeliveredTo": "",
+          "Location": "COLOMBO",
+          "Remarks": "Shipment Label Created",
+          "Status": "IL",
+          "TransTime": "11:20",
+          "Transdate": "2026-03-06"
+        },
+        {
+          "DeliveredTo": "",
+          "Location": "DUBAI",
+          "Remarks": "Shipment Information Received",
+          "Status": "INF",
+          "TransTime": "20:05",
+          "Transdate": "2026-03-04"
+        }
+      ]
+    }
+  ],
+  "code": "1",
+  "description": "Success"
+}

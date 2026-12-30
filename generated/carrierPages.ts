@@ -3314,6 +3314,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"s7-cargo":{"trackingSearchUrl":"https://cargo.s7.ru/cargo-tracking"}',
   '"saco-shipping-line":{"trackingSearchUrl":"https://sacoshipping.com/track/","helpUrl":"https://sacoshipping.com/kontakt/"}',
   '"saetta-verde":{"trackingSearchUrl":"https://svlcrm.qstools.ch/"}',
+  '"safe-move-express":{"trackingSearchUrl":"https://smxcc.com/tracking","helpUrl":"https://smxcc.com/contact-us"}',
   '"safeway-express-cargo":{"trackingSearchUrl":"https://www.safewayxp.com/en/track/","helpUrl":"https://www.safewayxp.com/en/contact/"}',
   '"safexpress":{"trackingSearchUrl":"https://www.safexpress.com/","helpUrl":"https://www.safexpress.com/contact-us"}',
   '"safida":{"trackingSearchUrl":"http://1.14.153.52:8082/trackIndex.htm"}',

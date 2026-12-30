@@ -8994,6 +8994,16 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived": null,
     },
   },
+  "safe-move-express": {
+    wordings: {
+      "departed facility": ["departed_facility","en"],
+      "in transit": ["on_the_way","en"],
+      "package arrived facility": ["arrived_facility","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "shipment label created": ["label_created","en"],
+      "with delivery courier": ["out_for_delivery","en"],
+    },
+  },
   "sagawa": {
     wordings: {
       "【輸送中】 ただいま配達営業所へ輸送中です。": ["to_next_facility","ja"],
@@ -15417,6 +15427,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "package arrived at the final delivery station": ["arrived_delivery_depot","en"],
   "package arrived at transit hub": ["arrived_facility","en"],
   "package arrived at transit station": ["arrived_facility","en"],
+  "package arrived facility": ["arrived_facility","en"],
   "package arrived to preflight warehouse: lhr": ["received_by_carrier","en"],
   "package at pick-up location": ["ready_for_pickup","en"],
   "package being processed at carrier facility": ["processing_at_facility","en"],
@@ -16528,6 +16539,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "shipment is under customs review": ["in_customs","en"],
   "shipment is under return process to smsa facility": ["to_next_facility","en"],
   "shipment item undergoing clearance process": ["in_customs","en"],
+  "shipment label created": ["label_created","en"],
   "shipment left the transit country under customs control": ["departed_transit_country","en"],
   "shipment left the transit sorting center": ["departed_sorting_center","en"],
   "shipment left to local route for final delivery": ["out_for_delivery","en"],

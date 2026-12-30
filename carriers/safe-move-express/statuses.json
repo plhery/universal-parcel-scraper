@@ -1,0 +1,13 @@
+{
+  "carrier": "safe-move-express",
+  "entries": [
+    {"code": "INF", "wording": "Shipment Information Received", "language": "en", "stage": "registered", "confirmedBy": "live", "template": "shipment_info_received", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, as a parcel's first scan."},
+    {"code": "IL", "wording": "Shipment Label Created", "language": "en", "stage": "registered", "confirmedBy": "live", "template": "label_created", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, shortly before the parcel arrived at the facility."},
+    {"code": "PF", "wording": "Package Arrived Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com."},
+    {"code": "PU", "wording": "Final-mile pickup", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, at the facility the parcel had just arrived at and before it was weighed and left there: not the delivery round."},
+    {"code": "PW", "wording": "Package Weighing Done", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, at the facility before the parcel left it."},
+    {"code": "DF", "wording": "Departed Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com."},
+    {"code": "IT", "wording": "In Transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, at the delivery hub the evening before the delivery round."},
+    {"code": "WC", "wording": "With Delivery Courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, on the morning after the parcel reached the delivery hub. C3X's tracker, which has the same codes, shows it before a delivery that day."}
+  ]
+}

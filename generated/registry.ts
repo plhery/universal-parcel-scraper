@@ -2366,6 +2366,7 @@ import { adapter as rxo } from '../carriers/rxo/adapter.js';
 import { adapter as ryderLastMile } from '../carriers/ryder-last-mile/adapter.js';
 import { adapter as s7Cargo } from '../carriers/s7-cargo/adapter.js';
 import { adapter as sacoShippingLine } from '../carriers/saco-shipping-line/adapter.js';
+import { adapter as safeMoveExpress } from '../carriers/safe-move-express/adapter.js';
 import { adapter as safewayExpressCargo } from '../carriers/safeway-express-cargo/adapter.js';
 import { adapter as safexpress } from '../carriers/safexpress/adapter.js';
 import { adapter as safida } from '../carriers/safida/adapter.js';
@@ -5718,6 +5719,7 @@ export const REGISTRY: RegistryDefinition = {
     "ryder-last-mile": ryderLastMile,
     "s7-cargo": s7Cargo,
     "saco-shipping-line": sacoShippingLine,
+    "safe-move-express": safeMoveExpress,
     "safeway-express-cargo": safewayExpressCargo,
     "safexpress": safexpress,
     "safida": safida,
@@ -10610,6 +10612,7 @@ export const REGISTRY: RegistryDefinition = {
     "saee": "universal",
     "saetta-verde": "universal",
     "safe-arrival": "universal",
+    "safe-move-express": "safe-move-express",
     "safeway-express-cargo": "safeway-express-cargo",
     "safexpress": "safexpress",
     "safida": "safida",

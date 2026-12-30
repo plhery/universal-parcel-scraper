@@ -2984,6 +2984,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"saco-shipping-line":"https://sacoshipping.com/track/"',
   '"saee":"https://www.saee.sa/en/track-your-shipment"',
   '"saetta-verde":"https://www.saettaverde.ch/"',
+  '"safe-move-express":"https://smxcc.com/tracking"',
   '"safeway-express-cargo":"https://www.safewayxp.com/en/track/"',
   '"safexpress":"https://www.safexpress.com/"',
   '"sagawa":"https://www.sagawa-exp.co.jp/howto-search/"',

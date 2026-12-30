@@ -1,0 +1,20 @@
+{
+  "AWBList": [
+    {
+      "AWBNo": "",
+      "Consignee": "",
+      "ConsigneeCountry": "",
+      "Destination": null,
+      "LastStatus": "",
+      "Origin": null,
+      "Pcs": 0,
+      "Pickupdate": null,
+      "Shipper": "",
+      "ShipperCountry": "",
+      "Weight": 0,
+      "trackList": null
+    }
+  ],
+  "code": "1",
+  "description": "Success"
+}

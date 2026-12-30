@@ -1,0 +1,10 @@
+{
+  "AWBList[].Destination": "Where the parcel goes, which the reply leaves empty; the country is read from its own field.",
+  "AWBList[].LastStatus": "The newest scan's wording over again.",
+  "AWBList[].Origin": "Where the parcel was sent from, which its first scan tells.",
+  "AWBList[].Pcs": "How many pieces the waybill has.",
+  "AWBList[].Pickupdate": "The day the parcel was taken in, which its scans tell.",
+  "AWBList[].ShipperCountry": "The sender's country.",
+  "AWBList[].Weight": "A weight without a unit.",
+  "description": "The service's own word on the call, whose code is read."
+}

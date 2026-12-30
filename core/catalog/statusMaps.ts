@@ -903,6 +903,7 @@ import { statusMap as runnerExpress } from '../../carriers/runner-express/status
 import { statusMap as rxo } from '../../carriers/rxo/status.js';
 import { statusMap as saia } from '../../carriers/saia/status.js';
 import { statusMap as sagawa } from '../../carriers/sagawa/status.js';
+import { statusMap as safeMoveExpress } from '../../carriers/safe-move-express/status.js';
 import { statusMap as safexpress } from '../../carriers/safexpress/status.js';
 import { statusMap as sagawaGlobal } from '../../carriers/sagawa-global/status.js';
 import { statusMap as safewayExpressCargo } from '../../carriers/safeway-express-cargo/status.js';
@@ -2109,7 +2110,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'pro-carrier': proCarrier, 'prompt-xpress': promptXpress, proships, 'pts-worldwide-express': ptsWorldwideExpress, ptt, 'pullman-cargo': pullmanCargo, purolator, 'purolator-freight': purolatorFreight, pwb, 'quantium-solutions': quantiumSolutions,
   'quick-rabbit': quickRabbit, 'quicksilver-sa': quicksilverSa, quiqup, qwintry, raben, 'ram-hand-to-hand': ramHandToHand, recibelo, redpack, redur, 'rex-indonesia': rexIndonesia, redx, 'relais-colis': relaisColis, relaytech,
   rincos, 'riyu-logistics': riyuLogistics, rivigo, 'rl-carriers': rlCarriers, roadrunner, rodonaves, 'rohlig-suus': rohligSuus, 'ross-express': rossExpress, 'rozetka-delivery': rozetkaDelivery, 'royal-express-mm': royalExpressMm, 'royal-mail': royalMail,
-  'rpx-indonesia': rpxIndonesia, 'runner-express': runnerExpress, rxo, 'safeway-express-cargo': safewayExpressCargo, sagawa, safexpress, 'sagawa-global': sagawaGlobal, saia, sailpost, sameday, 'sapx-express': sapxExpress,
+  'rpx-indonesia': rpxIndonesia, 'runner-express': runnerExpress, rxo, 'safe-move-express': safeMoveExpress, 'safeway-express-cargo': safewayExpressCargo, sagawa, safexpress, 'sagawa-global': sagawaGlobal, saia, sailpost, sameday, 'sapx-express': sapxExpress,
   'sat-ukraine': satUkraine, 'saudi-post': saudiPost, 'sdh-express': sdhExpress, 'sdk-express': sdkExpress, seino, seko, sendex, sendle, sending, 'sengi-express': sengiExpress, serpost, servientrega, seur, 'sf-express': sfExpress, sfc, shadowfax, 'shaq-express': shaqExpress, shengao, 'shengfeng-logistics': shengfengLogistics, shenshijie, shilianxin, shipa, shipblu, shipbob, shipentegra, shiprocket, 'shipglobal-in': shipglobalIn, 'shipagent-in': shipagentIn, shippit, shipter, shouwu,
   'shree-anjani': shreeAnjani, 'shree-maruti': shreeMaruti, 'singapore-post': singaporePost, 'skroutz-last-mile': skroutzLastMile,
   skybox, skyking, 'skynet-in': skynetIn, 'skynet-sa': skynetSa, 'skynet-worldwide': skynetWorldwide, skypostal, skyquick, 'skyworld-air-cargo': skyworldAirCargo, slgtrax,

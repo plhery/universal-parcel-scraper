@@ -121361,6 +121361,50 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "safe-move-express": {
+    "displayName": "Safe Move Express",
+    "color": "#2e3192",
+    "aliases": [
+      "SMXpress",
+      "SMX",
+      "SMXCC",
+      "Safe Move Express Couriers"
+    ],
+    "countries": [
+      "AE",
+      "LK",
+      "BD"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Dubai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "safe-move-express",
+      "recognitionRank": 543,
+      "localClocks": true
+    },
+    "canaryUrl": "https://smxcc.com/tracking",
+    "trackingSearchUrl": "https://smxcc.com/tracking",
+    "helpUrl": "https://smxcc.com/contact-us",
+    "linkRules": [
+      {
+        "domains": [
+          "smxcc.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "track_id"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^LK\\d{6}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
+  },
   "safeway-express-cargo": {
     "displayName": "Safe Way Express Cargo",
     "color": "#15375b",

@@ -1996,6 +1996,17 @@
     "reason": "The GLS networks share one 8-character Track ID format; the number stays a low-confidence suggestion. Loggi's codes hold no run of five digits, so its rule leaves the shape."
   },
   {
+    "shape": "LK and six digits",
+    "carriers": [
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-nl",
+      "safe-move-express"
+    ],
+    "reason": "The GLS networks share one 8-character Track ID format; the number stays a low-confidence suggestion. Safe Move Express's waybill to Sri Lanka has the form too; recognition asks the courier first for a lookup from its own countries and after the GLS networks elsewhere."
+  },
+  {
     "shape": "eight characters mixing letters and digits, with a run of five digits",
     "carriers": [
       "gls-ch",

@@ -553,6 +553,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "rozetka-delivery": 744,
   "rpx-indonesia": 947,
   "russian-post": 782,
+  "safe-move-express": 543,
   "safeway-express-cargo": 77,
   "sagawa": 88,
   "sagawa-global": 749,
