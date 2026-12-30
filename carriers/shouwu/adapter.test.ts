@@ -1640,6 +1640,16 @@ describe('Shouwu International status vocabulary', () => {
     }
   });
 
+  it("reads DHL's round that found nobody in, and the parcel then kept for the recipient, as JRT's map does", () => {
+    for (const [wording, stage] of [['Movement / tour vehicle arrived', 'in_transit'], ['Not delivered-Consignee could not be reached', 'failed_attempt'],
+      ['Held for consignee collection', 'ready_for_pickup']] as const) {
+      expect(shouwuStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+      for (const carrier of ['shouwu', 'jrt'] as const) {
+        expect(statusMapAnswer({ carrier, providerCode: null, description: wording }), `${carrier}: ${wording}`).toEqual({ kind: 'mapped', stage });
+      }
+    }
+  });
+
   it("reads the last mile's round and its signed delivery in Chinese", () => {
     for (const [wording, stage] of [['已经在派送途中', 'out_for_delivery'], ['快件已经派送并签收', 'delivered']] as const) {
       expect(shouwuStage(wording), wording).toEqual({ stage, source: 'carrier_map' });

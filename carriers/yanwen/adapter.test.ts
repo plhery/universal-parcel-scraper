@@ -1035,6 +1035,28 @@ describe('Yanwen result projection', () => {
     expect(history(rows.slice(3), '运输途中', 'US').events?.map((event) => event.time)).toEqual(['2026-12-21T15:24:00-08:00', '2026-12-21T12:52:00-08:00']);
   });
 
+  it('reads a line that writes each scan with its group or its result, its data and its catch-all row as the intake', () => {
+    const rows: Row[] = [
+      ['2026-03-20', '10:00:00 [GMT-05]', '', 'International express_Clearance is completed'],
+      ['2026-03-20', '06:00:00 [GMT-05]', '', 'International express_Shipment Customs Update'],
+      ['2026-03-18', '21:00:00 [GMT-05]', '', 'Flight arrival_SUCCESS', 'LH30'],
+      ['2026-03-18', '11:00:00 [GMT+01]', '', 'Flight departure_SUCCESS', 'LH20'],
+      ['2026-03-13', '18:00:00 [GMT+08]', '', 'International express_Released by export customs'],
+      ['2026-03-13', '16:00:00 [GMT+08]', '', 'International express_Domestic customs clearance began'],
+      ['2026-03-12', '15:20:00 [GMT+08]', '', 'Outbound from the port center/transfer center_SUCCESS'],
+      ['2026-03-11', '15:10:00 [GMT+08]', '', 'Inbound in the port center/transfer center_SUCCESS'],
+      ['2026-03-10', '20:30:09 [GMT+08]', '', 'Hand over documents_Electronic data received'],
+      ['2026-03-10', '20:30:06 [GMT+08]', '', 'International express_Other status of international express mail'],
+      ['2026-03-10', '20:30:01 [GMT+08]', 'Example facility', 'Yanwen Pickup scan', 'PU10'],
+    ];
+    const result = history(rows, '运输途中', 'CO');
+    expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'customs', 'in_transit', 'in_transit', 'in_transit', 'customs',
+      'in_transit', 'in_transit', 'accepted', 'accepted', 'accepted']);
+    expect(history(rows.slice(1), '运输途中', 'CO')).toMatchObject({ current_stage: 'customs' });
+    expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description: 'International express_Other status of international express mail' }))
+      .toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it("keeps the day alone of the arrival at Australia's cargo terminal, which comes at midnight", () => {
     const events = history([
       ['2026-12-17', '00:00:00 [GMT+11]', '', 'Vehicle Arrives at the cargo terminal'],

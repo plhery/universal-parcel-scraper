@@ -13,6 +13,7 @@
     {"wording": "Last mile label is printed", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last-mile carrier's label printed: it moves nothing, so the parcel keeps the stage of the scan before it."},
     {"wording": "We have received information about your incoming item from the sender", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The destination post's notice that the sender announced the parcel, relayed while it is still in China: it moves nothing, so the parcel keeps the stage of the scan before it."},
     {"wording": "Package picked up by last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The last-mile carrier taking the parcel over: on the way."},
+    {"wording": "包裹交接给本地物流商处理，Received by local delivery company", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The parcel handed over to the local carrier after the import clearance, worded in both languages, as DHLink reads it: on the way.", "template": "handed_to_local_carrier"},
     {"wording": "We have your item and will process it for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The destination post's receipt of the parcel after import clearance, before its round."}
   ]
 }

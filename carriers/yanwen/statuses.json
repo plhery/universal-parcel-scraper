@@ -1811,6 +1811,94 @@
       "note": "The line's record of the parcel's posting: accepted."
     },
     {
+      "wording": "Hand over documents_Electronic data received",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The order's data on a line that writes each scan with its group or its result, in the seconds after Yanwen's pickup scan: the parcel is in Yanwen's hands and has not moved yet.",
+      "template": "shipment_data_received"
+    },
+    {
+      "wording": "International express_Other status of international express mail",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The same line's catch-all row, in the seconds after Yanwen's pickup scan: it names no step, so it keeps the stage the parcel already had."
+    },
+    {
+      "wording": "Inbound in the port center/transfer center_SUCCESS",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The port's centre in China receiving the parcel after Yanwen's facility sent it on.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Outbound from the port center/transfer center_SUCCESS",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The port's centre sending the parcel on, before the export clearance.",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "International express_Domestic customs clearance began",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "China's export clearance beginning, before its release and the flight.",
+      "template": "export_customs"
+    },
+    {
+      "wording": "International express_Released by export customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "China's export customs releasing the parcel, before the flight.",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Flight departure_SUCCESS",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "A flight leaving, under Yanwen's LH20 milestone; a line of several flights writes it again.",
+      "template": "flight_departed"
+    },
+    {
+      "wording": "Flight arrival_SUCCESS",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "A flight landing, under Yanwen's LH30 milestone; a line of several flights writes it again.",
+      "template": "flight_landed"
+    },
+    {
+      "wording": "International express_Shipment Customs Update",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The destination's customs working on the parcel after the last landing, before the clearance is completed.",
+      "template": "customs_status_updated"
+    },
+    {
+      "wording": "International express_Clearance is completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The destination's customs done with the parcel, which goes on its way.",
+      "template": "customs_cleared"
+    },
+    {
       "wording": "Closure posting list",
       "language": "en",
       "stage": "in_transit",
