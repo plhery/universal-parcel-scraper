@@ -74,7 +74,7 @@
       "pattern": "^[1-46]\\d{13}$",
       "confidence": "low",
       "checksum": "gs1",
-      "servedCountryLookupsOnly": true
+      "servedCountriesOnly": true
     },
     {
       "id": "russian-post-own",

@@ -81,9 +81,11 @@ shared with several carriers. Russian postcodes never start with 8, yet the numb
 first for those when the check digit passes. It stays a suggestion: the other carriers' numbers of
 that length are not ruled out. A number that starts with a Russian postcode's first digit (1, 2, 3,
 4 or 6) and passes the check digit is suggested too (`russian-post-domestic`); recognition asks
-Russian Post about it for a lookup from Russia, or when a provider names Russian Post
-(`servedCountryLookupsOnly`), since fourteen digits are DPD's and other carriers' elsewhere. The adapter accepts other domestic barcodes with a passing
-check digit when Russian Post is explicitly selected. Russian Post's tracker returns the journey
+Russian Post about it among the first for a lookup from Russia or from no known country, and for
+one from another country only once every other carrier has missed it (`servedCountriesOnly`):
+people follow parcels to Russia from abroad too, where fourteen digits are mostly DPD's or
+Hermes's. The adapter accepts other domestic barcodes with a passing check digit when Russian Post
+is explicitly selected. Russian Post's tracker returns the journey
 of the parcels, EMS, letter and registered items it sends abroad, so detection names it for
 [UPU S10](https://www.upu.int/UPU/media/upu/files/postalSolutions/programmesAndServices/standards/S10-12.pdf)
 codes ending RU that start C, E, L or R, as for the neighbouring posts. For the other RU codes the
