@@ -1,7 +1,7 @@
 # Tongxi Supply Chain
 
 Tracks shipments of TongXi (桐溪供应链, 深圳市桐溪供应链管理有限公司), a Shenzhen forwarder whose
-site is tongxiwl.com, on its lines into Europe.
+site is tongxiwl.com, on its lines into Europe and the United States.
 
 ## How it works
 
@@ -13,6 +13,10 @@ clocks and status map:
    row for the number, one POST of the same `documentCode` to `trackIndex.htm`, which settles
    not-found.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+For a parcel without a tracking number in TongXi's system yet, the interface holds no row and the
+page shows the shipper's reference alone, with the line's rows: it then answers the one number its
+form echoes.
 
 Recognition asks the same lookup: a row says TongXi holds the number.
 

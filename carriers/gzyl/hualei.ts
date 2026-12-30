@@ -1223,10 +1223,15 @@ function boundWaybill(html: string, number: string, tenant: HualeiTenant): PageW
   // The page shows one block per number its form echoes back, one per line: on
   // a tenant that hides the number it found an order by, a lone record answers
   // the only number echoed. So does it for a tenant's own number, as on the interface, once the
-  // delivery carrier's number has taken the tracking number, unless that is another of its own.
+  // delivery carrier's number has taken the tracking number, unless that is another of its own, and
+  // for a number the catalog's rules give the tenant while the order has no tracking number yet, as a new
+  // parcel, which the page shows under the shipper's reference alone.
   const echo = ($('input#codes').attr('value') ?? '').split(/[\r\n]+/).map(identity).filter(Boolean);
   const own = (value: string) => Boolean(tenant.ownNumber?.test(value));
-  const hides = (waybill: PageWaybill) => tenant.pageEcho || (own(number) && !own(identity(waybill.cells.get('跟踪号码') ?? '')));
+  const hides = (waybill: PageWaybill) => {
+    const tracking = identity(waybill.cells.get('跟踪号码') ?? '');
+    return tenant.pageEcho || (own(number) && !own(tracking)) || (!tracking && takes(tenant.carrier as CarrierId, identity(number), ''));
+  };
   const echoed = !bound.length && waybills.length === 1 && shown(waybills[0]!) && hides(waybills[0]!)
     && echo.length === 1 && echo[0] === identity(number);
   if (echoed) bound.push(waybills[0]!);

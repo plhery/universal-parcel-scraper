@@ -54,7 +54,9 @@ which takes HTTPS only, lists the carrier instead of probing it.
   fields that hold the number, a child parcel's list included, without their values, or failing
   that the shapes of the record's own numbers, letters and digits counted. Two orders under one reference stay
   inconclusive. [BYHD's](../byhd/README.md) page hides the number it found an order by, so there
-  a lone record counts for the one number the page's form echoes back. [JRT's](../jrt/README.md)
+  a lone record counts for the one number the page's form echoes back. So does an order the page
+  shows without a tracking number yet, under the shipper's reference alone, when the catalog's rules
+  give the tenant the number asked, as on [TongXi's](../tongxi/README.md). [JRT's](../jrt/README.md)
   interface stops returning JRT's own number once the delivering carrier's takes the tracking
   number, so there a lone record holding none of a JRT number counts for it, and so does a lone
   page waybill whose form echoes that number alone; [Lingdong's](../lingdong/README.md) tracker

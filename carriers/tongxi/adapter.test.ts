@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -107,6 +108,32 @@ describe('TongXi tracking adapter', () => {
     expect(fetcher.mock.calls[1]![0]).toEqual(new URL(`${TONGXI_ORIGIN}/trackIndex.htm`));
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST' });
     expect(() => parseHualeiPage(unknownPage(), UNKNOWN, TONGXI, READ_AT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+
+  it('reads the page of a parcel shown under the shipper’s reference alone, which echoes the one number it was asked', async () => {
+    const shown = (codes: string, tracking = '') => {
+      const $ = load(unknownPage());
+      $('body').append('<input type="hidden" id="codes">'); $('input#codes').attr('value', codes);
+      $('.div_cont .danhao').text('【SHOPREF0001】运单信息 件数:【1】');
+      const [reference, country, clock] = $('.menu_ ul').eq(1).children('li').toArray();
+      $(reference).text('SHOPREF0001'); $(country).text('ES'); $(clock).text('2026-11-20 17:26:41');
+      if (tracking) { $('.menu_ ul').eq(0).append('<li>跟踪号码</li>'); $('.menu_ ul').eq(1).append(`<li>${tracking}</li>`); }
+      $('.div_cont').append('<div class="difmeam"><table><tr><td>2026-11-20 17:26:41</td><td>DONGGUAN</td><td>Shipment departed from sort facility</td></tr>'
+        + '<tr><td>2026-11-19 09:13:27</td><td></td><td>Parcel Data Received</td></tr></table></div>');
+      return $.html();
+    };
+    const answers = (page: string) => vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page));
+    const result = await adapter(environment(answers(shown(`${UNKNOWN}\n`)))).track({ number: UNKNOWN });
+    expect(result).toMatchObject({ current_stage: 'in_transit', destination_country: 'ES',
+      events: [{ time: '2026-11-20T17:26:41+08:00', stage: 'in_transit' }, { time: '2026-11-19T09:13:27+08:00', stage: 'registered' }] });
+    expect(JSON.stringify(result)).not.toContain('SHOPREF0001');
+    await expect(adapter(environment(answers(shown(`${UNKNOWN}\n`)))).recognize!(UNKNOWN))
+      .resolves.toEqual({ known: true, lastActivityAt: '2026-11-20T09:26:41.000Z' });
+    // Two numbers echoed, another one, another order's tracking number or a number that is not TongXi's name no parcel.
+    for (const [page, number] of [[shown(`${UNKNOWN}\n${NUMBER}`), UNKNOWN], [shown(`${NUMBER}\n`), UNKNOWN],
+      [shown(`${UNKNOWN}\n`, NUMBER), UNKNOWN], [shown('TY0000000000000017\n'), 'TY0000000000000017']] as const) {
+      expect(() => parseHualeiPage(page, number, TONGXI, READ_AT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
   });
 
   it('recognizes by the same lookup', async () => {

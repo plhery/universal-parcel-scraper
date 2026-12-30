@@ -3,6 +3,8 @@
   "entries": [
     {"wording": "Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order's data, days before TongXi's first scan."},
     {"code": "ARRIVAL", "wording": "Shipment arrvied at TX origin facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan in TongXi's hands, at its Dongguan warehouse. The misspelling is the tracker's."},
+    {"wording": "Shipment received at warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan on the line to the United States."},
+    {"wording": "Shipment processing & scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The day after the warehouse received the parcel."},
     {"code": "SHIPMENT", "wording": "Shipment departed from sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Arrived at the first mile sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The line's warehouse in China, after TongXi's own departure scan."},
     {"wording": "Departed from the first mile sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
