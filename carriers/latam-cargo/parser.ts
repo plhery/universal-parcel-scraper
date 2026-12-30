@@ -52,6 +52,13 @@ export function isLatamNotFound(body: string): boolean {
   return alerts.length === 1 && NOT_FOUND.test(clean(alerts.text())) && !page('#statusTable').length;
 }
 
+const EMPTY_TAB = 'empty_reply';
+
+/** Whether a read failed because the tracker sent its tracking tab with nothing in it. */
+export function isLatamEmptyTab(error: unknown): boolean {
+  return error instanceof IndeterminateError && error.reason === EMPTY_TAB;
+}
+
 const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
 
 function wallClock(value: string): string | null {
@@ -73,6 +80,10 @@ export function parseLatam(body: string, rawNumber: string): CarrierResult {
   const { label } = normalizeLatamNumber(rawNumber);
   const page = load(body);
   const heading = clean(page('#nav-tracking p.txt-bold').first().text());
+  // Now and then the tab comes without a heading, a table or a word, for a document the next read shows whole.
+  if (!heading && page('#nav-tracking').length === 1 && !page('#statusTable').length) {
+    throw new IndeterminateError(PROVIDER, 'LATAM Cargo sent its tracking tab empty', { reason: EMPTY_TAB });
+  }
   if (!heading) return invalid('LATAM Cargo returned a reply without its tracking tab');
   if (heading.split(' ')[0] !== label) throw new IndeterminateError(PROVIDER, 'LATAM Cargo answered for another document');
   const table = page('#statusTable');

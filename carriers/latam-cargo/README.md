@@ -10,8 +10,9 @@ domestic courier and e-commerce shipments under service orders.
    `latamcargo.com/en/doTrackShipmentsAction`, the read the tracking page's script makes. It asks
    for an international air waybill (`MAWB`) first and, when the tracker knows none, for a Brazilian
    domestic service order (`SO`): each type finds only its own documents.
-2. `retry`: a read that fails to reach the tracker, or hangs, is made once more. The first try gets
-   half of the budget.
+2. `retry`: a read that fails to reach the tracker, or hangs, is made once more, and so is one that
+   brings the tracking tab empty: the tracker sends it so now and then for a document that the next
+   read shows whole. The first try gets half of the budget. A tab empty twice is inconclusive.
 
 - No session, token or CAPTCHA.
 - The reply is the page's tracking tab in ISO-8859-1. Its heading must name the document asked.

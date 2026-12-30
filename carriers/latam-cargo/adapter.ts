@@ -2,11 +2,11 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { ChallengeError, MaintenanceError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import {
-  isLatamBlocked, isLatamNotFound, LATAM_DOCUMENT_TYPES, LATAM_LOOKUP, LATAM_MAX_BYTES, normalizeLatamNumber, parseLatam, PROVIDER,
+  isLatamBlocked, isLatamEmptyTab, isLatamNotFound, LATAM_DOCUMENT_TYPES, LATAM_LOOKUP, LATAM_MAX_BYTES, normalizeLatamNumber, parseLatam, PROVIDER,
   type LatamDocumentType, type LatamWaybill,
 } from './parser.js';
 
@@ -59,12 +59,13 @@ export class LatamCargoTracker {
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const waybill = normalizeLatamNumber(raw);
-    // A read that fails to reach the lookup, or hangs, is sent once more: the first try gets half
-    // of the budget. An HTTP status or a reply is never sent again.
+    // A read that fails to reach the lookup, or hangs, or brings the tracking tab empty is made once
+    // more: the first try gets half of the budget. An HTTP status or another reply stands.
     return runSteps({ carrier: PROVIDER, budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => this.read(waybill, signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => this.read(waybill, signal, remainingMs)),
+      { id: 'retry', recovers: (error) => isNetworkFailure(error) || isLatamEmptyTab(error),
+        run: ({ signal, remainingMs }) => this.read(waybill, signal, remainingMs) },
     ]);
   }
 }

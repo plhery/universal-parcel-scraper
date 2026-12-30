@@ -15,6 +15,7 @@ const UNKNOWN = '957-00000011';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const DELIVERED = fixture('delivered-domestic');
 const NOT_FOUND = fixture('not-found');
+const EMPTY_TAB = fixture('empty-tab');
 // The tracker serves ISO-8859-1, as its header says.
 const page = (body: string, init: ResponseInit = {}) => new Response(Buffer.from(body, 'latin1'), {
   ...init, headers: { 'Content-Type': 'text/html;charset=ISO-8859-1', ...init.headers },
@@ -73,6 +74,7 @@ describe('LATAM Cargo replies', () => {
   it('reads a changed event table or a missing time as a malformed reply', () => {
     expect(() => parseLatam(DELIVERED.replace('<th>Actual Time</th>', '<th>Time</th>'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseLatam(DELIVERED.replace('26-Jul-2024 18:24', '26/07/2024'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseLatam(DELIVERED.replace('txt-bold', 'txt-strong'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it('maps every recorded code', () => {
@@ -108,6 +110,17 @@ describe('LATAM Cargo adapter', () => {
     await expect(carrier(refused).track({ number: SAMPLE })).rejects.toMatchObject({ kind: 'challenge' });
     const limited = vi.fn<typeof fetch>().mockResolvedValue(page('Too many requests', { status: 429 }));
     await expect(carrier(limited).track({ number: SAMPLE })).rejects.toMatchObject({ kind: 'rate_limited' });
+  });
+
+  it('asks once more when the tracking tab comes empty, and says nothing about the document when it does again', async () => {
+    const again = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(page(NOT_FOUND)).mockResolvedValueOnce(page(EMPTY_TAB))
+      .mockResolvedValueOnce(page(NOT_FOUND)).mockResolvedValueOnce(page(DELIVERED));
+    await expect(carrier(again).track({ number: SAMPLE })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(again).toHaveBeenCalledTimes(4);
+    const empty = vi.fn<typeof fetch>().mockImplementation(async () => page(EMPTY_TAB));
+    await expect(carrier(empty).track({ number: SAMPLE })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'empty_reply' });
+    expect(empty).toHaveBeenCalledTimes(2);
   });
 
   it('reads an unexpected page as a malformed reply', async () => {
