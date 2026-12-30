@@ -91,6 +91,15 @@ describe('TopYou TRAWL HTTP recovery', () => {
       if (statusCode === 429 || statusCode === 503) expect(error).toMatchObject({ retryAfterMs: 120_000 });
     });
 
+  it('reads an outage the service meets too as one, and its failure after a browser check as unclear', async () => {
+    const unreachable = () => new Response(JSON.stringify({ error: 'Max tier reached without success',
+      timings: [{ tier: 1, status: 'error' }] }), { status: 500 });
+    const down = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(unreachable());
+    await expect(setup(down).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'transport', message: 'TopYou could not be reached' });
+    const checked = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response('<html><title>Just a moment...</title></html>')).mockResolvedValueOnce(unreachable());
+    await expect(setup(checked).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'indeterminate' });
+  });
+
   it('keeps HTTP recognition independent of the configured service', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response('<html><title>Just a moment...</title></html>'));
     await expect(setup(fetcher).recognize!(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });

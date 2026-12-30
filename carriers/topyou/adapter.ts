@@ -46,7 +46,7 @@ export class TopyouTracker {
         run: ({ signal, remainingMs }) => read(signal, Math.min(15_000, remainingMs)) },
       { id: 'trawl', enabled: Boolean(this.options.trawl),
         recovers: error => isNetworkFailure(error) || carrierErrorKind(error) === 'challenge',
-        run: async ({ signal, remainingMs }) => {
+        run: async ({ signal, remainingMs, previousError }) => {
           const timeoutMs = Math.floor(Math.min(12_000, remainingMs - TRAWL_TRANSPORT_ALLOWANCE_MS));
           if (timeoutMs < 1) throw new BudgetExceededError(PROVIDER, remainingMs);
           // This alternative HTTP stack can reach TopYou after a refused local
@@ -58,6 +58,10 @@ export class TopyouTracker {
             fetcher: this.options.fetcher, maxBytes: TOPYOU_MAX_BYTES * 8 + 65_536 }).catch((error: unknown) => {
             if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) {
               throw new TransportError(PROVIDER, 'TopYou tracking lookup is unavailable', { status: error.status, cause: error });
+            }
+            // The service answers 500 when it reaches the tracker no more than the direct request did: an outage, no unclear answer.
+            if (error instanceof UpstreamHttpError && error.status === 500 && isNetworkFailure(previousError)) {
+              throw new TransportError(PROVIDER, 'TopYou could not be reached', { cause: error });
             }
             throw error;
           });

@@ -29,7 +29,8 @@ When the direct connection fails or returns a browser check, configured TRAWL re
 POST through its HTTP tier. It launches no browser and uses the same identity and scan parser.
 A reply that says the lookup was not completed, which the tracker sends after about four seconds, is
 asked for once more by the `retry` step. Other answers, rate limits and changed schemas are not repeated. HTTP recognition always
-uses the direct connection. A missing API route is a transport failure, not a missing parcel.
+uses the direct connection. A missing API route is a transport failure, not a missing parcel, and so
+is TRAWL's HTTP 500 after a failed direct connection: neither reached the tracker.
 
 TopYou's own scans carry `+08:00`. The delivery carrier's scans it relays, USPS's in the United
 States, come without an offset and keep their wall clock, which their place dates. GOFO's in France
