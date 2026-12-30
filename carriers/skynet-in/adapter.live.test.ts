@@ -18,7 +18,7 @@ describe('Skynet Express India live retrieval', () => {
     expect(events.length).toBeGreaterThan(0);
     // Wall clocks without an offset, each with its wording and label key.
     expect(events.every((event) => event.description && event.provider_code && /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?$/.test(event.local_time ?? '')
-      && event.time === undefined)).toBe(true);
+      && (!event.time || event.time_zone_basis))).toBe(true);
   }, 45_000);
 
   it('reads the service’s answer for an unknown number as not found', async () => {

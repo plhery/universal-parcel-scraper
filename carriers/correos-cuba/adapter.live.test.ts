@@ -16,7 +16,7 @@ describe('Correos de Cuba live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'correos-cuba', source: 'correos-cuba' });
     expect(answer.attempts[0]).toMatchObject({ source: 'correos-cuba', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    expect(answer.result.events.every(event => WALL_CLOCK.test(String(event.local_time)) && event.time === undefined)).toBe(true);
+    expect(answer.result.events.every(event => WALL_CLOCK.test(String(event.local_time)) && (!event.time || event.time_zone_basis))).toBe(true);
     await expect(direct().recognize!(number)).resolves.toMatchObject({ known: true });
   }, 60_000);
 

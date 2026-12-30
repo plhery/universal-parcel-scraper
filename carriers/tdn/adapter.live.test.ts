@@ -13,7 +13,7 @@ describe('TDN live retrieval', () => {
     expect(answer.result.events.length).toBeGreaterThan(0);
     // The status is a wall clock to the minute, without a zone.
     expect(answer.result.events.every((event) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(String(event.local_time))
-      && event.time === undefined && event.description)).toBe(true);
+      && (!event.time || event.time_zone_basis) && event.description)).toBe(true);
     await expect(direct().recognize!(process.env.TDN_TRACKING_NUMBER!)).resolves.toMatchObject({ known: true });
   }, 45_000);
 

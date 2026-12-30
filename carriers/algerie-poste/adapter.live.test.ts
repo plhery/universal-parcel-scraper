@@ -14,7 +14,7 @@ describe('Algérie Poste live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'algerie-poste', source: 'algerie-poste' });
     expect(answer.attempts[0]).toMatchObject({ source: 'algerie-poste', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    expect(answer.result.events.every(event => WALL_CLOCK.test(String(event.local_time)) && event.time === undefined)).toBe(true);
+    expect(answer.result.events.every(event => WALL_CLOCK.test(String(event.local_time)) && (!event.time || event.time_zone_basis))).toBe(true);
     await expect(direct().recognize!(number)).resolves.toMatchObject({ known: true });
   }, 45_000);
 

@@ -14,7 +14,7 @@ describe('OSM Worldwide live retrieval', () => {
     expect(answer.result.current_stage).toBeDefined();
     expect(answer.result.events.length).toBeGreaterThan(0);
     // Wall clocks only: OSM Worldwide gives its scans no offset.
-    expect(answer.result.events.every(event => event.local_time && event.time === undefined && event.description)).toBe(true);
+    expect(answer.result.events.every(event => event.local_time && (!event.time || event.time_zone_basis) && event.description)).toBe(true);
   });
 
   it.skipIf(!process.env.OSM_WORLDWIDE_UNKNOWN_NUMBER)('reads the service’s not-found for an unknown number as not found', async () => {

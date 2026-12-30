@@ -12,7 +12,7 @@ describe('Followmont live retrieval', () => {
     expect(answer.attempts[0]).toMatchObject({ source: 'followmont', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
     // Every scan has a code, its wording and a wall clock without an offset.
-    expect(answer.result.events.every((event) => event.description && event.provider_code && event.time === undefined
+    expect(answer.result.events.every((event) => event.description && event.provider_code && (!event.time || event.time_zone_basis)
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
   }, 45_000);
 

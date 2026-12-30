@@ -13,7 +13,7 @@ describe('Equick live retrieval', () => {
     expect(answer.result.events.length).toBeGreaterThan(0);
     // Scans are wall clocks to the second, without a zone.
     expect(answer.result.events.every((event) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time))
-      && event.time === undefined && event.description)).toBe(true);
+      && (!event.time || event.time_zone_basis) && event.description)).toBe(true);
     expect(answer.result.destination_country ?? answer.result.destination_country_name).toBeTruthy();
     await expect(direct().recognize!(process.env.EQUICK_TRACKING_NUMBER!)).resolves.toMatchObject({ known: true });
   }, 45_000);

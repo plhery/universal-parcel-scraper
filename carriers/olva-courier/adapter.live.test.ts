@@ -15,7 +15,7 @@ describe('Olva Courier live retrieval', () => {
     expect(answer.result.current_stage).toBeTruthy();
     // Every scan has a code, wording and a Peruvian wall clock without a zone.
     expect(answer.result.events.every((event) => event.description && event.provider_code
-      && WALL_CLOCK.test(String(event.local_time)) && event.time === undefined)).toBe(true);
+      && WALL_CLOCK.test(String(event.local_time)) && (!event.time || event.time_zone_basis))).toBe(true);
   }, 45_000);
 
   it.skipIf(!process.env.OLVA_COURIER_TRACKING_NUMBER)('recognizes the requested shipment', async () => {

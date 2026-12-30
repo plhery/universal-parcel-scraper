@@ -11,7 +11,7 @@ describe('Meest live retrieval', () => {
     const answer = await createTracker({ providers: [] }).track({ number, carrier: 'meest' });
     expect(answer).toMatchObject({ carrier: 'meest', source: 'meest', attempts: [{ source: 'meest', kind: 'ok' }] });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    expect(answer.result.events.every(event => event.time === undefined
+    expect(answer.result.events.every(event => (!event.time || event.time_zone_basis)
       && /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?$/.test(String(event.local_time)))).toBe(true);
     await expect(direct().recognize!(number)).resolves.toMatchObject({ known: true });
   });

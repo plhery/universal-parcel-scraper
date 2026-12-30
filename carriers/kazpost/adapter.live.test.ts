@@ -13,7 +13,7 @@ describe('Kazpost live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'kazpost', source: 'kazpost', attempts: [{ source: 'kazpost', kind: 'ok' }] });
     expect(answer.result.events.length).toBeGreaterThan(0);
     expect(answer.result.events.every(event => event.description && event.provider_code && WALL_CLOCK.test(String(event.local_time))
-      && event.time === undefined)).toBe(true);
+      && (!event.time || event.time_zone_basis))).toBe(true);
     await expect(direct().recognize!(number)).resolves.toMatchObject({ known: true });
   }, 45_000);
 

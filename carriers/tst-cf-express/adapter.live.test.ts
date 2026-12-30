@@ -10,11 +10,11 @@ describe('TST-CF Express live retrieval', () => {
     const answer = await createTracker({ providers: [] }).track({ number: process.env.TST_CF_EXPRESS_TRACKING_NUMBER!, carrier: 'tst-cf-express' });
     expect(answer).toMatchObject({ carrier: 'tst-cf-express', source: 'tst-cf-express' });
     expect(answer.attempts[0]).toMatchObject({ source: 'tst-cf-express', kind: 'ok' });
-    expect(answer.result).toMatchObject({ summary_only: true, last_update: null });
+    expect(answer.result).toMatchObject({ summary_only: true });
     expect(answer.result.current_stage).toBeTruthy();
     expect(answer.result.last_status_text).toBeTruthy();
-    // Every milestone is a wall clock or a day, never an invented offset.
-    expect(answer.result.events.every((event) => event.description && event.time === undefined
+    // Every milestone is a wall clock or a day; an instant says how its zone was chosen.
+    expect(answer.result.events.every((event) => event.description && (!event.time || event.time_zone_basis)
       && /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?$/.test(String(event.local_time)))).toBe(true);
     // Nobody is named.
     expect(answer.result.receiver_name ?? null).toBeNull();

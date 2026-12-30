@@ -12,7 +12,7 @@ describe('Bombino Express live retrieval', () => {
     expect(answer.attempts[0]).toMatchObject({ source: 'bombino', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
     // Every scan keeps its wall clock, without an offset.
-    expect(answer.result.events.every((event) => event.description && event.time === undefined
+    expect(answer.result.events.every((event) => event.description && (!event.time || event.time_zone_basis)
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
   }, 45_000);
 

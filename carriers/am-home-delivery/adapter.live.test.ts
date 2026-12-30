@@ -10,11 +10,10 @@ describe('AM Home Delivery live retrieval', () => {
     const answer = await createTracker({ providers: [] }).track({ number: process.env.AM_HOME_DELIVERY_TRACKING_NUMBER!, carrier: 'am-home-delivery' });
     expect(answer).toMatchObject({ carrier: 'am-home-delivery', source: 'am-home-delivery' });
     expect(answer.attempts[0]).toMatchObject({ source: 'am-home-delivery', kind: 'ok' });
-    expect(answer.result).toMatchObject({ last_update: null });
     expect(answer.result.current_stage).toBeTruthy();
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every event has its wording and a wall clock, never an invented offset.
-    expect(answer.result.events.every((event) => event.description && event.time === undefined
+    // Every event has its wording and a wall clock; an instant says how its zone was chosen.
+    expect(answer.result.events.every((event) => event.description && (!event.time || event.time_zone_basis)
       && /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:00)?$/.test(String(event.local_time)))).toBe(true);
     // No place keeps a ZIP code, and nobody is named.
     expect(answer.result.events.every((event) => !/\d/.test(event.location ?? ''))).toBe(true);

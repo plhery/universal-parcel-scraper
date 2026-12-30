@@ -10,11 +10,10 @@ describe('AIT Worldwide Logistics live retrieval', () => {
     const answer = await createTracker({ providers: [], trawlUrl: process.env.FLARESOLVERR_URL }).track({ number: process.env.AIT_WORLDWIDE_TRACKING_NUMBER!, carrier: 'ait-worldwide' });
     expect(answer).toMatchObject({ carrier: 'ait-worldwide', source: 'ait-worldwide' });
     expect(answer.attempts[0]).toMatchObject({ source: 'ait-worldwide', kind: 'ok' });
-    expect(answer.result).toMatchObject({ last_update: null });
     expect(answer.result.current_stage).toBeTruthy();
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every event has its code, its wording and a wall clock, never an invented offset or a place.
-    expect(answer.result.events.every((event) => event.description && event.provider_code && event.time === undefined
+    // Every event has its code, its wording, a wall clock and no place; an instant says how its zone was chosen.
+    expect(answer.result.events.every((event) => event.description && event.provider_code && (!event.time || event.time_zone_basis)
       && event.location === undefined && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
     // Appointments are estimates, and the page names no recipient or sender.
     expect(answer.result.events.some((event) => /APPOINTMENT/i.test(event.description ?? ''))).toBe(false);
