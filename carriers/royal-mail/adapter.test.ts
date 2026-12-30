@@ -674,6 +674,21 @@ describe('Royal Mail structured response', () => {
     ]);
   });
 
+  it("follows a delivery office's ZIP code with the country its scans abroad name when the reply names no destination", () => {
+    const events = (names: string) => parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: DELIVERED_NUMBER,
+      summary: { statusCategory: 'Ready for Delivery', statusDescription: '**Ready for Delivery**' },
+      events: [
+        { eventCode: 'EVKPD', eventName: '**Due to be delivered today**', eventDateTime: '2026-01-09T07:10:00-05:00', locationName: '99999' },
+        { eventCode: 'EVIIS', eventName: '**Item received at Sorting Office**', eventDateTime: '2026-01-07T07:10:00-05:00', locationName: names },
+        { eventCode: 'EVHOE', eventName: '**Item Leaving the UK**', eventDateTime: '2026-01-05T23:38:26+00:00', locationName: 'LANGLEY HWDC' },
+      ],
+    } }, DELIVERED_NUMBER).events!.map((event) => event.location);
+    expect(events('EXAMPLEVILLE, United States of America')).toEqual(['99999, US', 'EXAMPLEVILLE, United States of America', 'LANGLEY HWDC']);
+    // Without a scan that names the country, the code stays alone.
+    expect(events('EXAMPLEVILLE')[0]).toBe('99999');
+  });
+
   it("follows the half of a Canadian postcode with the country, on an item bound for Canada alone", () => {
     const place = (destinationCountryCode: string) => parseRoyalMailTrackingResponse({ mailPieces: {
       mailPieceId: DELIVERED_NUMBER,

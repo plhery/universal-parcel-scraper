@@ -307,8 +307,10 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
     const stage = royalMailScanStage(code, description);
     const timeText = cleanScalar(raw.eventDateTime, 64);
     const location = placeName(raw.locationName);
-    const place = scanPlace(raw.locationName, destinationCountry);
     const clock = abroadClock(timeText, location, description, abroadCountry, departure, leftUk);
+    // A delivery office's ZIP code alone says its zone only with its country, which the scans before it name when the
+    // reply names no destination.
+    const place = scanPlace(raw.locationName, destinationCountry ?? (clock && 'local_time' in clock && !location ? abroadCountry : null));
     if (clock && !abroad.has(timeText)) abroad.set(timeText, clock);
     const time = clock ? ('time' in clock ? clock.time : null) : eventTime(raw.eventDateTime);
     const event: CarrierEvent = {

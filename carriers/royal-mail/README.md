@@ -113,7 +113,9 @@ errors and confirmed answers. An unavailable browser fails fast.
   collected or goes back has none.
 - The postcode Royal Mail appends to a Post Office branch in brackets is a part of the
   scan's place of its own. A partner abroad can place a scan by its postcode alone, or by the
-  first half of a Canadian one, which is then followed by the destination country.
+  first half of a Canadian one, which is then followed by the destination country. When the reply
+  names no destination, a ZIP code is followed by the country its earlier scans abroad name:
+  its state's clock dates the scan, where the scan before it can be in another zone.
 - The arrival of mail from abroad can be told twice within seconds, as the centre's own receipt
   (`EVDAV`) and as the destination post's (`EVJOE`), under two names of one site. It is shown once,
   as the centre's.
