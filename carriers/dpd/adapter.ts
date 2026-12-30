@@ -631,8 +631,11 @@ export function parseDPDTrackingApi(
       Object.assign(event, { stage: previous, stage_source: 'none' });
       continue;
     }
-    if (previous === 'failed_attempt' && isBackAtDepot(event.provider_code ?? '', event.description ?? '')) Object.assign(event, { stage: previous, stage_source: 'none' });
+    const back = isBackAtDepot(event.provider_code ?? '', event.description ?? '');
+    if (previous === 'failed_attempt' && back) Object.assign(event, { stage: previous, stage_source: 'none' });
     else {
+      // Held at the depot straight from its round, with no scan of the miss: these words are the only ones that tell it.
+      if (event.provider_code === 'DLW' && back && previous === 'out_for_delivery') event.stage = 'failed_attempt';
       if (event.provider_code === 'ORI' && !event.stage && previous === 'registered') event.stage = 'accepted';
       if (event.provider_code === 'PKY' && event.stage === 'accepted' && previous !== 'registered') event.stage = 'in_transit';
       if (event.provider_code === 'PKO' && previous !== 'registered') event.stage = previous;

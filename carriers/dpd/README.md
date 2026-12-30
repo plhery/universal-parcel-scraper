@@ -95,7 +95,8 @@ signal.
   `AT_DELIVERY_CENTER`, not `UNSUCCESSFUL_DELIVERY_ATTEMPT`.
 - `DLR`, the parcel taken back to the depot, is a failed round. Right after a missed round (`DEX`),
   it ends that round and stays a notice on its stage rather than count as another attempt. So
-  does a `DLW` that says nobody was there or the premises were closed.
+  does a `DLW` that says nobody was there or the premises were closed; straight after a round (`DLO`)
+  whose miss was not scanned, it is the failed round itself.
 - `DEX` and `DLR` labelled as the recipient's instructions take the parcel off its round and back
   to the depot for the day or place the recipient asked for. No door was tried, so they read as in transit.
 - When DPD's unit in another country takes the parcel, the group's history

@@ -589,6 +589,15 @@ describe('WhatsShip public order-reference parser', () => {
     const notice = (from: Record<string, unknown>[]) => read(from).events!.find(({ description }) => description === nb.ProcessContent)!.time;
     expect(notice([rows[1]!, uniuni, { ...nb, ProcessDate: '2026-01-11T03:15:50' }])).toBe('2026-01-11T03:15:50Z');
     expect(notice(rows.slice(0, 2))).toBe('2026-01-10T22:15:41+08:00');
+    // The release that comes before the collection, and the rows from JiaYou's older words for the collection on, are in Canada
+    // too. A flight's booking is written in China, whatever country its row names.
+    const released = 'Your parcel has been released by customs';
+    const older = read([...rows.slice(0, 6), row('2026-01-14T09:10:00', released), row('2026-01-14T16:05:00', 'Your parcel had been recovery from Airline', 'Canada')]);
+    expect(older.events!.slice(0, 4).map(({ time }) => time)).toEqual(['2026-01-14T16:05:00-05:00', '2026-01-14T09:10:00-05:00', '2026-01-13T20:30:00-05:00', '2026-01-14T00:20:00+08:00']);
+    const later = read([...rows.slice(0, 6), row('2026-01-14T16:05:00', 'Your parcel had been recovery from Airline'), row('2026-01-14T17:25:00', 'Your parcel has arrived at customs inbound warehouse')]);
+    expect(later.events!.slice(0, 2).map(({ time }) => time)).toEqual(['2026-01-14T17:25:00-05:00', '2026-01-14T16:05:00-05:00']);
+    const booked = row('2026-01-12T10:01:00', 'Your parcel is expected to arrive at the destination airport at 2026-01-14 09:00:00', 'Canada');
+    expect(read([...rows.slice(0, 3), booked, ...rows.slice(4)]).events!.find(({ description }) => description === booked.ProcessContent)!.time).toBe('2026-01-12T10:01:00+08:00');
     for (const { ProcessContent: description } of [uniuni, nb]) {
       expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: String(description) })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage') });
     }

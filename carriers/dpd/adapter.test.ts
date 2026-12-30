@@ -419,6 +419,10 @@ describe('DPD verified guest payload', () => {
     expect(missed.events?.map((event) => [event.provider_code, event.stage, event.stage_source ?? null])).toEqual([
       ['DLW', 'failed_attempt', 'none'], ['DEX', 'failed_attempt', null], ['DLO', 'out_for_delivery', null], ['DLI', 'in_transit', null],
     ]);
+    // A round with no scan of its miss: the hold's words are the only ones that tell it.
+    const unscanned = read('AT_DELIVERY_CENTER', [...arrived], ['08:00:00', 'DLO', 'Your parcel is out for delivery'], ['17:20:00', 'DLW', held]);
+    expect(unscanned.current_stage).toBe('failed_attempt');
+    expect(unscanned.events?.map((event) => event.stage)).toEqual(['failed_attempt', 'out_for_delivery', 'in_transit']);
     // A hold that only waits for the next round moves the parcel on.
     const waiting = read('AT_DELIVERY_CENTER', ['12:00:00', 'DEX', "We couldn't deliver your parcel as you weren't there for delivery"],
       ['17:20:00', 'DLW', 'Your parcel is at our delivery depot, it will soon be on its way']);

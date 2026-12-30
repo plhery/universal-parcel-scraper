@@ -243,7 +243,10 @@ function partnerNotices(scans: Scan[]): Scan[] {
 }
 
 /** JiaYou's own rows after the landing, up to its hand-over to the line that delivers, and the first words of Canada Post's scans there. */
-const AFTER_LANDING = /^your (?:parcel has been collected from the airline|parcel has arrived at customs inbound warehouse|package has been handed over to the courier supplier)\b/i;
+const AFTER_LANDING = /^your (?:parcel (?:has been collected from the|had been recovery from) airline|parcel has arrived at customs inbound warehouse|package has been handed over to the courier supplier)\b/i;
+/** The release by Canada's border, which can come before that collection, and a flight's booking, which can name Canada and is written in China. */
+const RELEASED = /^your parcel has been released by customs\b/i;
+const BOOKED = /^your parcel (?:is|has) expected to\b/i;
 const CANADA_POST_SCAN = /^item (?:was released by customs|processed|in transit|arrived|departed|out for delivery)\b/i;
 
 /**
@@ -258,7 +261,8 @@ function rowsInCanada(scans: Scan[]): Scan[] {
   const first = scans.findIndex(({ event }) => AFTER_LANDING.test(event.description ?? '') || CANADA_POST_SCAN.test(event.description ?? ''));
   return scans.map((scan, at) => {
     const digits = digitsOf(scan);
-    if (!digits || !(/^canada$/i.test(scan.event.location ?? '') || (first >= 0 && at >= first))) return scan;
+    const wording = scan.event.description ?? '';
+    if (!digits || BOOKED.test(wording) || !(/^canada$/i.test(scan.event.location ?? '') || RELEASED.test(wording) || (first >= 0 && at >= first))) return scan;
     const event: CarrierEvent = { ...scan.event, local_time: digits };
     delete event.time;
     return { ...scan, at: isoTime(digits, TORONTO)?.timestamp ?? scan.at, event };
