@@ -1,8 +1,8 @@
 # Xinshu Logistics
 
 Tracks shipments of Xinshu Logistics (新树物流, XS Express, 深圳市新树国际物流科技有限公司), a Shenzhen
-cross-border forwarder whose site is xs-exp.com and whose US line hands parcels to USPS, on its own
-tenant of the Hualei (华磊) forwarder platform. The client is shared with
+cross-border forwarder whose site is xs-exp.com and whose US line hands parcels to USPS or SwiftX,
+on its own tenant of the Hualei (华磊) forwarder platform. The client is shared with
 [GZYL](../gzyl/README.md), whose README describes the platform; this carrier keeps its host, its
 clocks and its status map.
 
@@ -25,6 +25,9 @@ order without scans too.
 - The rows the tracker copies from USPS come to the minute on the facility's clock and keep it as
   a wall clock; the line's own rows come to the second on the platform's Beijing clock. This is
   Kun Express's reading ([kun-express/parser.ts](../kun-express/parser.ts)).
+- SwiftX delivers some parcels of the US line. The scans copied from its hubs come to the second on
+  the hub's clock, minutes before the platform writes them, and its label on -07:00, seconds after
+  the record of the order's data, as at [Benben](../benben/README.md).
 - USPS's copies end with their place in full, while the place field can hold the town alone: the
   wording ends where the place starts, and the place keeps its state and its ZIP code.
 - The line's own rows lead with the country's name (`China,Departed from sorting center`), which

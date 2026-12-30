@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, XsExpressTracker } from './adapter.js';
 import { parseXsExpressTrack, splitXsExpressRow, XS_EXPRESS_ORIGIN } from './parser.js';
 import { statusMap } from './status.js';
@@ -134,6 +135,25 @@ describe('Xinshu Logistics tracking adapter', () => {
       ['Parcel arrives at Airport, Parcel Arrival', 'in_transit'], ['InTransit, Parcel arrives at Airport, Parcel Arrival', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'xs-express', description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
+  });
+
+  it('keeps SwiftX’s scans on its hubs’ clocks and reads its label on -07:00', () => {
+    // Synthetic rows: the order's data and the label, the line's own first scan, and SwiftX's first hub.
+    const row = (track_id: string, track_date: string, track_createdate: string, track_content: string, track_location = '') =>
+      ({ business_id: '1', system_id: '1', track_id, track_date, track_createdate, track_content, track_location });
+    const reply = [{ ack: 'true', data: [{ trackingNumber: NUMBER, business_seqinvoicecode: NUMBER, consigneeCountry: 'US', trackDetails: [
+      row('5', '2026-10-21 04:40:00', '2026-10-21 18:05:20', 'Departed Origin Hub', 'US, LINDEN, EWR HUB'),
+      row('4', '2026-10-20 14:25:36', '2026-10-21 02:44:10', 'Arrived at Origin Hub', 'US, LINDEN, EWR HUB'),
+      row('3', '2026-10-06 16:10:25', '2026-10-06 16:10:25', 'Consignment Received At Transit Point', 'Shenzhen'),
+      row('2', '2026-10-02 09:30:12', '2026-10-06 16:10:25', 'Shipment information received.'),
+      row('1', '2026-10-01 18:30:17', '2026-10-08 11:20:30', 'Shipping Label Created'),
+    ] }] }];
+    const { events } = dateLocalClocks('xs-express', parseXsExpressTrack(reply, NUMBER, READ_AT)!);
+    expect(events!.map(({ time, stage, description }) => [time, stage, description])).toEqual([
+      ['2026-10-21T04:40:00-04:00', 'in_transit', 'Departed Origin Hub'], ['2026-10-20T14:25:36-04:00', 'in_transit', 'Arrived at Origin Hub'],
+      ['2026-10-06T16:10:25+08:00', 'accepted', 'Consignment Received At Transit Point'],
+      ['2026-10-01T18:30:17-07:00', 'registered', 'Shipping Label Created'], ['2026-10-02T09:30:12+08:00', 'registered', 'Shipment information received.'],
+    ]);
   });
 
   it('reads the partner’s row written once more after its kind of event as the same row', () => {
