@@ -38,12 +38,15 @@ Helthjem for it, nor for a shipment number under one.
 ## Notes
 
 The parcel and each scan carry one of the service's states, and each scan an event code, a clock
-with its offset and Norwegian wording. The adapter stages the parcel and each scan by its state and
-keeps state and code as `IN_TRANSIT/003`. Code 113 books the parcel on a night round the day
-before it. Helthjem files it as delivering, but no courier has the parcel yet, so the adapter stages
-it `in_transit`; its wording names the night, and the day that night ends on is the expected
-delivery while no scan but a terminal's has followed the booking. Code 057, filed as delivering
-too, says the night's courier did not take the parcel out, so it is `in_transit` as well. The
+with its offset and Norwegian wording. The adapter stages the parcel and each scan by its state, and
+by code and wording where they say more, and keeps state and code as `IN_TRANSIT/003`. Code 113
+books the parcel on a night round the day before it. Helthjem files it as delivering, but no courier
+has the parcel yet, so the adapter stages it `in_transit`; its wording names the night, and the day
+that night ends on is the expected delivery while no scan but a terminal's has followed the booking.
+Code 057, filed as delivering too, ends a night's round without a delivery, and only its wording
+says why. A courier who did not take the parcel out leaves it `in_transit`; one who did not find the
+way or a safe place to leave it missed the delivery, a `failed_attempt`. Code 028 announces another
+try after such a night: no courier has the parcel, so it keeps the stage of the scan before it. The
 parcel's state takes the stage of its newest scan in that state. The page hides the scans of its
 sorter, which it names `VestbySorter`; the adapter keeps them. A delivery is often scanned twice,
 seconds apart, and the first scan of the latest run is the delivery time.

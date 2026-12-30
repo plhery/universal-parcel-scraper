@@ -420,8 +420,9 @@ describe('status map answers', () => {
     expect(answer('allegro-one', null, 'recipient has refused to accept')).toEqual(mapped('failed_attempt'));
   });
 
-  it("answers Helthjem's night booking and missed night round by their event codes, not their delivering state", () => {
+  it("answers Helthjem's night booking and missed night round by their event codes, not their delivering state, and a missed delivery by its wording", () => {
     expect(answer('helthjem', 'DELIVERING/057', 'Budet fikk ikke med seg pakken din ut i natt.')).toEqual(mapped('in_transit'));
+    expect(answer('helthjem', 'DELIVERING/057', 'Budet fant dessverre ikke et trygt sted å levere pakken.')).toEqual(mapped('failed_attempt'));
     expect(answer('helthjem', 'DELIVERING/113', 'Planlagt levering natt til 24. oktober!')).toEqual(mapped('in_transit'));
   });
 

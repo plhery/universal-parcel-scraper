@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { helthjemCode, helthjemLabel, helthjemStage, STATE } from './status.js';
+import { helthjemCode, helthjemLabel, helthjemStage, isHelthjemNotice, STATE } from './status.js';
 
 export const PROVIDER = 'Helthjem';
 // A parcel's reply is a few kilobytes.
@@ -152,7 +152,7 @@ export function parseHelthjem(payload: unknown, rawNumber: string): CarrierResul
     const providerCode = helthjemCode(rowState, code);
     const description = (isRecord(row.message) ? clean(row.message.content, 300) : '') || helthjemLabel(rowState) || providerCode;
     const location = clean(row.location, 80);
-    const stage = helthjemStage(rowState, code);
+    const stage = helthjemStage(rowState, code, description);
     const event: CarrierEvent = { time: at.iso, description, ...(location ? { location } : {}), provider_code: providerCode,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(rowState === 'RETURN_TO_STORE' ? { return_state: 'under_way' as const } : {}) };
     const identity = JSON.stringify(event);
@@ -169,10 +169,18 @@ export function parseHelthjem(payload: unknown, rawNumber: string): CarrierResul
   scans.sort((left, right) => right.at - left.at || left.index - right.index);
   const events = scans.map(scan => scan.event);
   const newest = events[0];
+  // A notice keeps the stage of the scan before it.
+  let previous: Stage | undefined;
+  for (const event of [...events].reverse()) {
+    if (isHelthjemNotice(event.provider_code ?? null, event.description ?? '')) {
+      Object.assign(event, { stage: previous ?? 'in_transit', stage_source: 'none' });
+    }
+    previous = (event.stage as Stage | undefined) ?? previous;
+  }
 
   // The page headlines the parcel's state; the newest scan stands in without
-  // one, and the newest scan in that state for it, since its event code can
-  // say more than the state.
+  // one, and the newest scan in that state for it, since its event code and
+  // wording can say more than the state.
   const own = state ? scans.find(scan => scan.state === state)?.event.stage as Stage | undefined : undefined;
   const stateStage = !state ? undefined : own ?? helthjemStage(state);
   if (!newest && !state) throw new IndeterminateError(PROVIDER, 'Helthjem returned a parcel without a state or scans');

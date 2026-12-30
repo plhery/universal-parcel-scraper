@@ -130,6 +130,33 @@ describe('Helthjem tracking adapter', () => {
     }
   });
 
+  it('tells a missed delivery from a night the courier left the parcel behind, by the wording of one code', () => {
+    const scan = (apiKey: string, status: string, createdAt: string, content: string) => ({ apiKey, status, createdAt, location: null, message: { content } });
+    const lost = scan('057', 'DELIVERING', '2026-03-12T02:24:28+01:00', 'Vi klarte dessverre ikke å finne frem og behøver derfor litt mer informasjon.');
+    const unsafe = scan('057', 'DELIVERING', '2026-03-13T01:12:05+01:00', 'Budet fant dessverre ikke et trygt sted å levere pakken.');
+    const behind = scan('057', 'DELIVERING', '2026-03-13T02:40:51+01:00', 'Budet fikk ikke med seg pakken din ut i natt.');
+    const retry = (createdAt: string) => scan('028', 'DELIVERING', createdAt, 'Vi vil forsøke å levere pakken igjen neste mulige virkedag.');
+    const read = (...added: Row[]) => parseHelthjem(edited('delivered', parcel => {
+      parcel.status = 'DELIVERING';
+      parcel.events = [...added, ...parcel.events.slice(2)];
+    }), DELIVERED);
+    expect(read(lost)).toMatchObject({ current_stage: 'failed_attempt', last_status_text: lost.message.content, expected_delivery: null });
+    expect(read(unsafe, retry('2026-03-12T09:31:17+01:00'), lost)).toMatchObject({ current_stage: 'failed_attempt', last_status_text: unsafe.message.content });
+    // The notice of another try moves nothing: the parcel stays missed, or left behind, and no courier has it.
+    const missed = read(retry('2026-03-12T09:31:17+01:00'), lost);
+    expect(missed).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null, last_update: '2026-03-12T09:31:17+01:00' });
+    expect(missed.events!.slice(0, 2).map(event => [event.stage, event.stage_source])).toEqual([['failed_attempt', 'none'], ['failed_attempt', 'carrier_map']]);
+    const left = read(retry('2026-03-13T09:31:17+01:00'), behind);
+    expect(left.current_stage).toBe('in_transit');
+    expect(left.events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
+    // Alone, the notice still names no courier; another sentence of its code follows its state.
+    expect(parseHelthjem(edited('delivered', parcel => {
+      parcel.status = 'DELIVERING';
+      parcel.events = [retry('2026-03-12T09:31:17+01:00')];
+    }), DELIVERED).current_stage).toBe('in_transit');
+    expect(read(scan('028', 'DELIVERING', '2026-03-12T09:31:17+01:00', 'Synthetic scan')).current_stage).toBe('out_for_delivery');
+  });
+
   it('names the pickup point a parcel waits at with its address, places the scan made there, and sorts scans by clock', () => {
     const point = 'Example Kiosk Sampleby\nEXAMPLE ROAD 1\n0001 SAMPLEBY';
     const result = parseHelthjem(JSON.parse(text('pickup')), PICKUP);
@@ -373,10 +400,12 @@ describe('Helthjem tracking adapter', () => {
 describe('Helthjem status vocabulary', () => {
   it('records every state and code with the stage the map gives', () => {
     for (const entry of statuses.entries) {
-      expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.code).toBe(entry.stage);
+      expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
       const [state, event] = entry.code.split('/');
-      expect(helthjemStage(state!, event), entry.code).toBe(entry.stage);
+      expect(helthjemStage(state!, event, entry.wording), entry.wording).toBe(entry.stage);
     }
+    expect(statusMapAnswer({ carrier: 'helthjem', providerCode: 'DELIVERING/028', description: 'Vi vil forsøke å levere pakken igjen neste mulige virkedag.' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) as string });
     for (const code of ['constructor', 'toString', '__proto__', '013', '']) expect(statusMap.stage(code, ''), code).toBeUndefined();
     expect(statusMap.stage(null, 'levert')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'helthjem', providerCode: 'DELIVERING/113', description: 'Planlagt levering natt til 12. mars!' }))
