@@ -12,7 +12,7 @@ import { TrawlClient } from '../../core/transport/index.js';
 import { REGISTRY } from '../../generated/registry.js';
 import { adapter } from './adapter.js';
 import { CHINA_POST_APP_API, CHINA_POST_CHECK_PATH, CHINA_POST_TRACE_PATH } from './app.js';
-import { chinaPostCodeStatus, chinaPostEnglish, chinaPostRelayedRow, chinaPostRelayedStage, chinaPostStateStatus, statusMap } from './status.js';
+import { chinaPostAcceptedAbroad, chinaPostCodeStatus, chinaPostEnglish, chinaPostRelayedRow, chinaPostRelayedStage, chinaPostStateStatus, statusMap } from './status.js';
 import { CHINA_POST_WEB_FLAG, CHINA_POST_WEB_TRACE } from './web.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -454,6 +454,17 @@ describe('China Post adapter', () => {
     expect(chinaPostRelayedStage('离开境外出口互换局(尚未抵达中国邮政)')).toBe('in_transit');
     expect(chinaPostRelayedStage('已送交承运商')).toBe('in_transit');
     expect(chinaPostRelayedStage('境外进口取消失败')).toBeUndefined();
+  });
+
+  it('reads the acceptance of an item from abroad by the country it brackets', () => {
+    for (const wording of ['【英国】已收件', '【日本】已收件', '【韩国】已收寄']) {
+      expect(chinaPostRelayedStage(wording), wording).toBe('accepted');
+      expect(chinaPostEnglish(wording), wording).toBe('Accepted');
+    }
+    expect(chinaPostAcceptedAbroad('【英国】已收件')).toBe('GB');
+    // An office in China is no country, and a courier's own intake there is not China Post's scan.
+    expect(chinaPostAcceptedAbroad('【示例市】已收件')).toBeUndefined();
+    expect(chinaPostRelayedStage('【示例市】已收件')).toBeUndefined();
   });
 
   it('reads a transfer on the way relayed in Chinese in transit, with or without where', () => {

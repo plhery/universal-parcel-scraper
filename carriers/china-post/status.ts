@@ -266,6 +266,8 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['邮件正在派送中', 'Out for delivery'],
   ['…已妥投', 'Delivered'],
   ['…已收寄', 'Accepted'],
+  // The same on an item from abroad, as providers copy it with the country in brackets: "【英国】已收件".
+  ['…已收件', 'Accepted'],
   // An attempt, with what was done after it in brackets: "已试投/投递失败（/已通知客户）".
   ['已试投/投递失败', 'Delivery attempted, not delivered'],
 ];
@@ -404,10 +406,25 @@ export function chinaPostWholeLabel(text: string): boolean {
   return /[，,]/.test(text) && ENGLISH.has(text);
 }
 
+const relayedPatternStage = (text: string): Stage | undefined => RELAYED_STAGES.find(([pattern]) => pattern.test(text))?.[1];
+
 /** The stage of one of China Post's scans relayed in Chinese, or undefined for other wording. */
 export function chinaPostRelayedStage(wording: string): Stage | undefined {
   const text = wording.trim();
-  return RELAYED_STAGES.find(([pattern]) => pattern.test(text))?.[1];
+  return relayedPatternStage(text) ?? (chinaPostAcceptedAbroad(text) ? 'accepted' : undefined);
+}
+
+const ACCEPTANCE = new Set(['…已收寄', '…已收件']);
+
+/**
+ * The country whose post accepted an item from abroad, which China Post brackets in its copy of that scan
+ * ("【英国】已收件"). It keeps that post's wall clock: read on China's, an acceptance in Britain came eight hours before
+ * Royal Mail's own row of it, and one in Japan an hour after Japan Post's.
+ */
+export function chinaPostAcceptedAbroad(wording: string): string | undefined {
+  const place = ACCEPTANCE.has(chinaPostLabel(wording)) ? chinaPostLabelPlace(wording) : undefined;
+  const country = place === undefined ? undefined : chinaPostCountry(place);
+  return country === 'CN' ? undefined : country;
 }
 
 // The destination post's own scans, which China Post copies on that post's wall
@@ -550,7 +567,7 @@ const DELAY_NOTE = 'A notice that the weather or another cause may delay the ite
 // A scan 17TRACK relays under a code of its own keeps the English shown for its label ("Received by airline"): the
 // label's stage, unless two labels with the same English differ.
 const RELAYED_ENGLISH: ReadonlyMap<string, Stage | undefined> = LABELS.reduce((stages, [label, english]) => {
-  const stage = chinaPostRelayedStage(label.replaceAll('…', '【示例】'));
+  const stage = relayedPatternStage(label.replaceAll('…', '【示例】'));
   const key = normalizeStatusWording(english);
   return stage ? stages.set(key, stages.has(key) && stages.get(key) !== stage ? undefined : stage) : stages;
 }, new Map<string, Stage | undefined>());

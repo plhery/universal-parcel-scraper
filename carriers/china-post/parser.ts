@@ -3,13 +3,13 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, SchemaError, type CarrierError } from '../../core/errors/index.js';
 import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { argentinaInwardZone } from '../correo-argentino/clock.js';
 import { chinaPostHandover, chinaPostReceiverTown, sentAbroad } from './details.js';
-import { chinaPostAirline, chinaPostCountry, chinaPostCountryName, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStandingLabel, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
+import { chinaPostAcceptedAbroad, chinaPostAirline, chinaPostCountry, chinaPostCountryName, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStandingLabel, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
 export const PROVIDER = 'China Post';
 const SUCCESS = '000000';
@@ -129,6 +129,12 @@ export function chinaClock(local: string): Pick<CarrierEvent, 'local_time' | 'ti
 
 function zoned(local: string, zone: string): { time: string; time_zone: string } {
   return { time: firstOccurrence(DateTime.fromISO(local, { zone })).toISO({ suppressMilliseconds: true })!, time_zone: zone };
+}
+
+/** The clock of a scan the post of a country abroad made, or its wall clock alone where that country keeps several. */
+function clockAbroad(local: string, country: string): Pick<CarrierEvent, 'local_time' | 'time' | 'time_zone' | 'time_zone_basis'> {
+  const zone = countryTimeZone(country);
+  return { local_time: local, ...(zone ? { ...zoned(local, zone), time_zone_basis: 'place' as const } : {}) };
 }
 
 // The destination post's scans the app copies on that post's wall clock, to the
@@ -252,12 +258,16 @@ function acceptanceScan(collector: unknown, oldest: CarrierEvent, issuer: string
   const time = wallClock(collector.opTime);
   // Acceptance precedes every later scan; an equal or later clock is not one.
   if (!time || !oldest.local_time || time >= oldest.local_time) return undefined;
-  const location = scanLocation(collector.orgName);
-  // The post abroad that issued the number took the item in: its wall clock stays alone, for its country to date.
+  // The post abroad that issued the number took the item in, on its country's clock.
   if (issuer && officeOf(collector, issuer)) {
-    return { local_time: time, description: chinaPostEnglish(ACCEPTED)!, location: chinaPostCountryName(issuer), stage: 'accepted', stage_source: 'carrier_map' };
+    return { ...clockAbroad(time, issuer), description: chinaPostEnglish(ACCEPTED)!, location: chinaPostCountryName(issuer), stage: 'accepted', stage_source: 'carrier_map' };
   }
-  return { ...chinaClock(time), description: chinaPostEnglish(ACCEPTED)!, ...(location ? { location } : {}), stage: 'accepted', stage_source: 'carrier_map' };
+  const office = scanLocation(collector.orgName);
+  // An item from abroad names the country that accepted it, on that country's clock.
+  const country = office ? chinaPostCountry(office) : undefined;
+  const abroad = country !== undefined && country !== 'CN';
+  const location = office && abroad ? chinaPostPlace(office) : office;
+  return { ...(abroad ? clockAbroad(time, country) : chinaClock(time)), description: chinaPostEnglish(ACCEPTED)!, ...(location ? { location } : {}), stage: 'accepted', stage_source: 'carrier_map' };
 }
 
 /**
@@ -318,12 +328,13 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     const status = coded?.stage === 'delivered' && returnedAt >= 0 && scans.length - 1 - newerScans > returnedAt
       ? chinaPostStatus(RETURNED_TO_SENDER, '') : coded;
     // The destination post's own scan keeps its wall clock alone, for its place to date, unless that post keeps another
-    // clock, and so does the scan of the post abroad that issued the number.
+    // clock. The scan of the post abroad that issued the number is on its country's.
     const time = scanTime(scan.time);
     const landing = landings.get(scans.length - 1 - newerScans);
     const inward = inwardZone(destination, time);
-    const clock = local && DESTINATION_CLOCK.has(code) ? { local_time: time, ...(inward ? { ...zoned(time, inward), time_zone_basis: 'carrier' as const } : {}) }
-      : sender ? { local_time: time } : landing ? { local_time: time, ...zoned(time, landing), time_zone_basis: 'destination' as const } : chinaClock(time);
+    const accepted = chinaPostAcceptedAbroad(description);
+    const clock = accepted ? clockAbroad(time, accepted) : local && DESTINATION_CLOCK.has(code) ? { local_time: time, ...(inward ? { ...zoned(time, inward), time_zone_basis: 'carrier' as const } : {}) }
+      : sender ? clockAbroad(time, issuer!) : landing ? { local_time: time, ...zoned(time, landing), time_zone_basis: 'destination' as const } : chinaClock(time);
     // The label shows in English where one is known; the code and state label stage it.
     town ??= chinaPostReceiverTown(clean(scan.arrivalCity, 100), destination);
     const event: CarrierEvent = { ...clock, description: chinaPostEnglish(description) ?? description, ...(CONTACT.test(text) ? { original_description: text } : {}), ...(location ? { location } : {}),

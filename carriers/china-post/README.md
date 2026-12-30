@@ -182,7 +182,8 @@ the destination it names, except Argentina's, which are on UTC
 destination too, except a transit office's and the handover (488, 489, 538), which another country can write.
 An item another post issued opens with that post's acceptance, collection (464) and departure from its office of exchange
 (494), on its own wall clock to the minute: they are placed in its country and dated there, by the office's country code or
-office of exchange code. An import China Post took in itself keeps China's.
+office of exchange code, or by the country the acceptance names. An import China Post took in itself keeps China's.
+17TRACK and Track123 copy that acceptance with China's offset, and it is read the same way there.
 The web preview dates the destination post's scans on China's clock too: on that post's own, a
 delivery or a round would fall after the preview showed it. A line can give a scan's day alone, at
 midnight sharp: the row keeps the day without an hour. Because one history mixes these clocks, the catalog

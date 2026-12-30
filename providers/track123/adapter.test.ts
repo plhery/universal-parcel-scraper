@@ -250,6 +250,11 @@ describe('Track123 public courier history', () => {
     const [unplaced, origin] = parseTrack123Response(china(arrived, exported), NUMBER, 'china-post').events!;
     expect(unplaced).toMatchObject({ local_time: '2026-01-08T08:47:00' }); expect(unplaced).not.toHaveProperty('time');
     expect(origin).toMatchObject({ time: '2026-01-05T06:16:00.000Z' });
+    // The origin post's acceptance of an item from abroad is on that post's clock, whatever offset labels it.
+    expect(parseTrack123Response(china(exported, ['2026-01-04 17:58:00', '2026-01-04 09:58:00', '【英国】已收件']), NUMBER, 'china-post').events?.[1]).toMatchObject({
+      time: '2026-01-04T17:58:00.000Z', local_time: '2026-01-04T17:58:00', time_zone: 'Europe/London', time_zone_basis: 'place', description: 'Accepted', stage: 'accepted' });
+    const [, american] = parseTrack123Response(china(exported, ['2026-01-04 17:58:00', '2026-01-04 09:58:00', '【美国】已收件']), NUMBER, 'china-post').events!;
+    expect(american).toMatchObject({ local_time: '2026-01-04T17:58:00' }); expect(american).not.toHaveProperty('time');
     // A country on several clocks lends none.
     for (const row of parseTrack123Response(china(['2026-01-09 20:58:00', '2026-01-09 12:58:00', '离开【美国】处理中心'], arrived), NUMBER,
       'china-post').events!) {

@@ -2243,6 +2243,13 @@ describe('17TRACK result parsing', () => {
       .toBe('2026-08-14T04:47:00.000Z');
     expect(relayed.events?.find(e => e.description === "Arrival at the origin post's office of exchange")).toMatchObject({ time: '2026-08-05T18:09:00.000Z',
       time_zone: 'Pacific/Auckland', time_zone_basis: 'place' });
+    // China Post's copy of an acceptance abroad is on the clock of the country it brackets, or on its wall clock alone.
+    const accepted = (wording: string, item: string) => parse17TrackResponse(reply([{ provider: { key: 3011, name: 'China Post', country: 'CN' }, events: [
+      { ...row('2026-08-04', '13:56:00', '+08:00', wording), sub_status: 'InTransit_PickedUp' }] }], 'CN', item), item).events?.[0];
+    expect(accepted('【日本】已收件', 'ZZ123456785JP')).toMatchObject({ description: 'Accepted', stage: 'accepted', location: '日本',
+      time: '2026-08-04T04:56:00.000Z', time_zone: 'Asia/Tokyo', time_zone_basis: 'place' });
+    expect(accepted('【美国】已收件', 'ZZ123456785US')).toMatchObject({ description: 'Accepted', local_time: '2026-08-04T13:56:00' });
+    expect(accepted('【美国】已收件', 'ZZ123456785US')).not.toHaveProperty('time');
     // An airline scan naming a country lends it before the destination does, though a transit hub's can be the wrong one.
     expect(held(reply([nzLeg('Japan')], 'CN'))).toMatchObject({ time: '2026-08-14T03:47:00.000Z', time_zone: 'Asia/Tokyo', time_zone_basis: 'neighbour' });
     // A lender on several clocks leaves the wall time; with none at all, NZ Post's Auckland reading stays.

@@ -248,6 +248,23 @@ describe('China Post trace projection', () => {
     expect(JSON.stringify(parseChinaPostTraces(fixture('delivered'), NUMBER))).not.toMatch(/PRIVATE|99999999|00000001|10000000000/);
   });
 
+  it("dates an acceptance abroad on that country's clock, with the country in English", () => {
+    const accepted = (orgName: string) => parseChinaPostTraces(edit('delivered', (mail) => {
+      Object.assign(mail.collector as Record<string, unknown>, { orgName });
+    }), NUMBER).events?.[3];
+    expect(accepted('日本')).toEqual({ local_time: '2026-08-14T16:13:38', time: '2026-08-14T16:13:38+09:00', time_zone: 'Asia/Tokyo', time_zone_basis: 'place',
+      description: 'Accepted', location: 'Japan', stage: 'accepted', stage_source: 'carrier_map' });
+    // A country on several clocks leaves the wall clock.
+    expect(accepted('美国')).toEqual({ local_time: '2026-08-14T16:13:38', description: 'Accepted', location: 'United States', stage: 'accepted', stage_source: 'carrier_map' });
+    expect(accepted('中国')).toMatchObject({ time: '2026-08-14T16:13:38+08:00' });
+    // The scan itself, while it is among the newest: the country is in its text.
+    const [first] = parseChinaPostTraces(edit('delivered', (mail) => {
+      mail.mailInfos = [{ ...scan(mail, 0), operation: '【英国】已收件', orgName: '', orgCode: '' }];
+      delete mail.collector;
+    }), NUMBER).events!;
+    expect(first).toMatchObject({ description: 'Accepted', time_zone: 'Europe/London', time_zone_basis: 'place' });
+  });
+
   it('keeps domestic flight legs', () => {
     const result = parseChinaPostTraces(edit('customs', (mail) => {
       Object.assign(scan(mail, 1), { operationCode: '911', operation: '邮件已乘机由【示例市】飞往【示例二市】', stateDesc: '已起飞', orgName: '示例航站包件车间' });
