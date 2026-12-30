@@ -5,6 +5,7 @@ import { isPartialAnswer } from '../../core/result/partial.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, INTEREUROPA_FORM, intereuropaLookup, IntereuropaTracker, normalizeIntereuropaNumber, parseIntereuropaPage } from './adapter.js';
+import { statusMap } from './status.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const registered = fixture('registered.html');
@@ -53,6 +54,18 @@ describe('Intereuropa pages', () => {
     const alone = parseIntereuropaPage(withRows(fresh), NUMBER);
     expect(alone).toMatchObject({ status: 'unknown', events: [{ description: 'NEKI NOVI STATUS' }] });
     expect(alone).not.toHaveProperty('current_stage');
+  });
+
+  it('reads the English of a status in two languages, the first cut at its start', () => {
+    const both = (text: string) => [text, '1', '1,25', '06. 11. 2026 10:20:30', 'INTEREUROPA SAMOBOR'];
+    const result = parseIntereuropaPage(withRows(both('TAVLJENO#EN#DELIVERED'), CONFIRMED, REGISTERED), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered' });
+    expect(result.events![0]).toEqual({ time: '2026-11-06T10:20:30+01:00', description: 'Delivered', location: 'INTEREUROPA SAMOBOR',
+      stage: 'delivered', stage_source: 'carrier_map' });
+    // The words as they were shown before, in stored rows.
+    expect(statusMap.stage(null, 'tavljeno#en#delivered')).toBe('delivered');
+    expect(parseIntereuropaPage(withRows(both('NEKI STATUS#EN#SOME NEW STATUS'), CONFIRMED), NUMBER))
+      .toMatchObject({ last_status_text: 'SOME NEW STATUS', history_truncated: true, current_stage: 'registered' });
   });
 
   it('keeps one copy of a repeated status, orders them by their clocks and takes a weight they agree on', () => {

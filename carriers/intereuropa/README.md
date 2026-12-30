@@ -15,6 +15,8 @@ numbers are separate.
 - The page writes back the number it answered for, which must be the number asked.
 - It words the statuses in Croatian, and the adapter shows each in English (`statuses.json`), with the page's own words
   in `original_description`.
+- The delivery has come as `TAVLJENO#EN#DELIVERED`, a status in two languages whose first is cut at its start. Of such a
+  text the English is read and shown.
 - A status the map does not know is shown in the page's own words, without a stage, and the history is marked as not
   whole, so the universal providers are asked too: it could be the delivery. Add each new wording to `statuses.json`
   once an order shows what it means.

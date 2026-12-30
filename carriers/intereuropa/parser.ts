@@ -13,7 +13,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
-import { intereuropaEnglish, intereuropaStage } from './status.js';
+import { intereuropaEnglish, intereuropaStage, intereuropaWording } from './status.js';
 
 export const PROVIDER = 'Intereuropa';
 // The page is about 4 kB; a status or a piece adds a few hundred bytes.
@@ -81,11 +81,12 @@ export function parseIntereuropaPage(html: string, raw: string): CarrierResult {
     const key = JSON.stringify([wording, time.iso, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const listed = normalizeStatusWording(wording);
+    const own = intereuropaWording(wording);
+    const listed = normalizeStatusWording(own);
     const stage = intereuropaStage(listed);
     const english = intereuropaEnglish(listed);
-    kept.push({ at: time.timestamp, index, event: { time: time.iso, description: english ?? wording,
-      ...(english ? { original_description: wording } : {}), ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } });
+    kept.push({ at: time.timestamp, index, event: { time: time.iso, description: english ?? own,
+      ...(english && own === wording ? { original_description: wording } : {}), ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } });
   }
   // Newest first, as the page lists them; statuses of one second keep its order.
   kept.sort((a, b) => b.at - a.at || a.index - b.index);

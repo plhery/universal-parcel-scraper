@@ -5385,9 +5385,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "intereuropa": {
     wordings: {
       "arrived at the next terminal": ["arrived_facility","en"],
+      "delivered": ["delivered","en"],
       "departed for the next terminal": ["to_next_facility","en"],
       "dolazak ( terminal- terminal)": ["arrived_facility","hr"],
       "odlazak ( terminal - terminal)": ["to_next_facility","hr"],
+      "tavljeno#en#delivered": ["delivered","hr"],
     },
   },
   "international-bridge": {
@@ -10595,6 +10597,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment has been sorted and forwarded.": ["departed_sorting_center","en"],
       "the shipment has been successfully delivered": ["delivered","en"],
       "the shipment is in transit to dhl.": ["to_delivery_company","en"],
+      "unsuccessful delivery": ["delivery_failed","en"],
       "your item is with our courier for delivery. it should be with you today": ["out_for_delivery_today","en"],
       "your parcel has been collected": ["collected_by_recipient","en"],
       "your parcel has cleared customs.": ["customs_cleared","en"],
@@ -16869,6 +16872,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "tarea de entrega asignada al mensajero": ["driver_assigned","es"],
   "tarea de recolección asignada al mensajero correspondiente": ["awaiting_carrier_pickup","es"],
   "taşıyıcı dağıtıma çıktı": ["out_for_delivery","tr"],
+  "tavljeno#en#delivered": ["delivered","hr"],
   "tax id collected": ["tax_id_received","en"],
   "tax id: tax id ok": ["tax_id_received","en"],
   "taxes or duties to pay": ["duties_due","en"],
