@@ -21,12 +21,14 @@ const codes: Record<string, ClassifiedStatus> = {
   '1310': { status: 'in_transit', stage: 'in_transit' },
   '4020': { status: 'in_transit', stage: 'in_transit' },
   '4060': { status: 'in_transit', stage: 'in_transit' },
+  '4061': { status: 'in_transit', stage: 'in_transit' },
   '4300': { status: 'in_transit', stage: 'in_transit' },
   '7220': { status: 'in_transit', stage: 'in_transit' },
   '7520': { status: 'in_transit', stage: 'in_transit' },
   '7525': { status: 'in_transit', stage: 'in_transit' },
   '7810': { status: 'in_transit', stage: 'in_transit' },
   '4200': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  '4201': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // An address that needs correcting stops the parcel; once corrected it is
   // scheduled again, and a parcel the counter will hold is on its way there.
   '6500': { status: 'exception', stage: 'exception' },

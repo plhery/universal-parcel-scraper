@@ -1623,6 +1623,8 @@
     {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_origin_airport"},
     {"wording": "Clearance processing completed - Import", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Customs clearance is in progress", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "The delivery company is processing it", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The delivering carrier, unnamed, has the parcel: not a delivery round.", "template": "processing_at_facility"},
+    {"wording": "The post office is in operation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The post office in the United States has the parcel: not a delivery round."},
     {"wording": "Goods leaving the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility"},
     {"wording": "Arrive at the delivery location Picked up by Shipping Partner", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "The partner collecting the parcel in China after the order data and before its operation centre: the first scan in its hands, though it names a delivery location.", "template": "received_by_carrier"},
     {"wording": "Cargo leaving the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "Worded like \"Goods leaving the operation center\": the operation centre sending the parcel on towards its flight.", "template": "departed_facility"},

@@ -510,6 +510,14 @@
       "note": "iMile's driver's reason after a round out for delivery: the recipient's phone number was wrong, and the parcel went back to the station undelivered."
     },
     {
+      "wording": "<The company/store is closed>",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "iMile's driver's reason after a round out for delivery: the business was closed when the round reached it, as iMile's own code 1003 says."
+    },
+    {
       "wording": "Processing at sort facility",
       "stage": "in_transit",
       "language": "en",

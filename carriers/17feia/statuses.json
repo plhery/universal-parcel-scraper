@@ -70,6 +70,8 @@
     {"code": "运输途中", "wording": "Your parcel has arrived at our depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility", "note": "Relayed from DPD UK. Its other sentences are read by DPD UK's own map."},
     {"code": "运输途中", "wording": "Arrived at FedEx location", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "arrived_facility", "note": "Relayed from FedEx, in its words."},
     {"code": "运输途中", "wording": "Departed FedEx location", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "departed_facility", "note": "The same."},
+    {"code": "运输途中", "wording": "At local FedEx facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "arrived_facility", "note": "The same."},
+    {"code": "运输途中", "wording": "On FedEx vehicle for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "out_for_delivery", "note": "The same."},
     {"code": "出口报关放行", "wording": "Export cleared & released.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "export_customs_cleared"},
     {"code": "运输途中", "wording": "At parcel delivery centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"}
   ]

@@ -299,6 +299,7 @@ describe('17FEIA HTTP adapter', () => {
       ["We've received your order details, but have not yet received your parcel", 'in_transit'],
       ['Your parcel has been delivered', 'delivered'],
       ['Arrived at FedEx location', 'in_transit'], ['Departed FedEx location', 'in_transit'],
+      ['At local FedEx facility', 'in_transit'], ['On FedEx vehicle for delivery', 'out_for_delivery'],
     ] as const) {
       expect(seventeenFeiaStage('运输途中', wording), wording).toEqual({ stage, source: 'carrier_map' });
     }
