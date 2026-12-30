@@ -1,8 +1,9 @@
 import { DateTime } from 'luxon';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 
-// A scan's location: the country code and the offset of the scan's clock, as "CA (UTC-4)".
-const PLACE = /^([A-Z]{2})\s*\(UTC(?:([+-])(\d{1,2})(?::?(\d{2}))?)?\)$/;
+// A scan's location: the country code and the offset of the scan's clock, as "CA (UTC-4)", in quarters of an hour with a
+// decimal, as "LK (UTC+5.5)".
+const PLACE = /^([A-Z]{2})\s*\(UTC(?:([+-])(\d{1,2})(?::?(\d{2})|(\.(?:5|25|75)))?)?\)$/;
 
 /** A place as Morning Global writes it: the country code and the offset of the scan's clock, in minutes. */
 export interface MorningGlobalPlace {
@@ -13,7 +14,7 @@ export interface MorningGlobalPlace {
 /** The code and offset of a location written as Morning Global writes them, "CA (UTC-4)"; anything else is not one. */
 export function morningGlobalPlace(label: string): MorningGlobalPlace | null {
   const place = PLACE.exec(label.trim());
-  return place ? { code: place[1]!, minutes: (place[2] === '-' ? -1 : 1) * (Number(place[3] ?? 0) * 60 + Number(place[4] ?? 0)) } : null;
+  return place ? { code: place[1]!, minutes: (place[2] === '-' ? -1 : 1) * (Number(place[3] ?? 0) * 60 + Number(place[4] ?? 0) + Number(place[5] ?? 0) * 60) } : null;
 }
 
 /** Whether the offset is one a clock can have, from UTC-12 to UTC+14. */

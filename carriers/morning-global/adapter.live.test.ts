@@ -11,9 +11,9 @@ describe('Morning Global live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'morning-global', source: 'morning-global' });
     expect(answer.attempts[0]).toMatchObject({ source: 'morning-global', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // A scan has an instant with the offset its location names, or its wall clock to the minute.
+    // A scan has an instant with the offset its location names, or its wall clock to the minute, dated where its zone could be told.
     expect(answer.result.events.every((event) => event.description && (event.time
-      ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00[+-]\d{2}:\d{2}$/.test(String(event.time)) && !event.local_time
+      ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00[+-]\d{2}:\d{2}$/.test(String(event.time)) && Boolean(event.local_time) === Boolean(event.time_zone)
       : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(String(event.local_time))))).toBe(true);
     expect(answer.result.events.some((event) => event.time)).toBe(true);
   }, 45_000);

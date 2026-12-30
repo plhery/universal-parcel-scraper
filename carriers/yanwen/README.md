@@ -136,6 +136,9 @@ China Post's relay of the same round, and are read on Brisbane's clock too.
 Emile's scans keep Toronto's offset, which its feed states for every depot, and
 Ecoscooting's hub near Madrid, on the way to Portugal, comes under Lisbon's
 offset with the digits of Madrid's clock.
+Morning Global's steps come without a place at the destination's offset, cut to whole hours
+("[GMT+05]" for Sri Lanka). Their digits are the ones [its own page](../morning-global/README.md)
+gives: China's clock up to the flight, the destination's from the landing on.
 OCK's line to Canada comes without the hand-over scan: its parcels have OCK's
 number as the last mile's, and their rows an hour ahead keep the digits OCK's own
 page shows, on the town's clock, or Ontario's where they name none.

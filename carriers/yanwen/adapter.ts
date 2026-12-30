@@ -229,6 +229,27 @@ function onImileAustraliaClock(events: CarrierEvent[], country: string): Carrier
     : event);
 }
 
+// Morning Global's steps, on the line on which it takes Yanwen's parcels from the hub in China to the recipient: up to the
+// flight, then from the landing on.
+const MORNING_GLOBAL_LINE = /^depart hub$/i;
+const MORNING_GLOBAL_IN_CHINA = /^(?:order created|collection|arrive hub|depart hub|ready for departure|flight departure to destination)$/i;
+const MORNING_GLOBAL_ABROAD = /^(?:arrive destination|customs clearance begins|customs cleared|handed over for delivery|out for delivery|delivered)$/i;
+
+/**
+ * Yanwen states all of Morning Global's steps, which come without a place, at the destination's offset, cut to whole
+ * hours: "[GMT+05]" for Sri Lanka's +05:30. Their digits are the ones Morning Global's own page gives, on China's clock
+ * and then on the destination's.
+ */
+function onMorningGlobalClock(events: CarrierEvent[], country: string): CarrierEvent[] {
+  if (!events.some((event) => !event.location && MORNING_GLOBAL_LINE.test(event.description ?? ''))) return events;
+  const abroad = countryTimeZone(country);
+  return events.map((event) => {
+    if (event.location || !event.time) return event;
+    const zone = MORNING_GLOBAL_IN_CHINA.test(event.description ?? '') ? 'Asia/Shanghai' : MORNING_GLOBAL_ABROAD.test(event.description ?? '') ? abroad : null;
+    return zone ? { ...event, time: isoTime(DateTime.fromISO(event.time, { setZone: true }).toISO({ includeOffset: false }), zone)?.iso ?? event.time } : event;
+  });
+}
+
 // OCK's numbers, which its line to Canada gives as the last mile's, and YWE's in the United States.
 const OCK_NUMBER = /^OCK\d{11}$/;
 const YWE_NUMBER = /^YWE\d{14}$/;
@@ -488,7 +509,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (columns.length !== 5) throw new SchemaError('Yanwen', 'Yanwen returned an invalid parcel summary');
     columns.find('a').remove();
     const country = clean(columns.eq(3).text(), 8).toUpperCase();
-    const local = canadaPostOnTownClock(withoutUtcCopies(scanned), country);
+    const local = onMorningGlobalClock(canadaPostOnTownClock(withoutUtcCopies(scanned), country), country);
     const lastMile = clean(columns.eq(1).text(), 64).toUpperCase();
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
     const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(onImileAustraliaClock(onUpsHubClock(local), country), country, lastMile), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;

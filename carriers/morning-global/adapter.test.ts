@@ -127,6 +127,17 @@ describe('Morning Global HTTP adapter', () => {
     ]);
   });
 
+  it('reads an offset written with a decimal', () => {
+    const result = parseMorningGlobal(changed('in-transit', (shipment) => {
+      shipment.destination = '';
+      for (const [index, location] of ['LK (UTC+5.5)', 'NP (UTC+5.75)'].entries()) Object.assign(shipment.events.at(index - 2)!, { location });
+      shipment.events.at(-2)!.status = 'Arrive Destination';
+    }), IN_TRANSIT);
+    expect(result.events!.slice(0, 2).map((event) => [event.time, event.location])).toEqual([
+      ['2026-07-09T09:45:00+05:45', 'NP'], ['2026-07-08T06:40:00+05:30', 'LK']]);
+    expect(result).toMatchObject({ destination_country: 'LK' });
+  });
+
   it('reads an offset across a country of several zones as the reply gives it, and a place in another form as it is', () => {
     const result = parseMorningGlobal(changed('in-transit', (shipment) => {
       shipment.destination = 'Sampleland';

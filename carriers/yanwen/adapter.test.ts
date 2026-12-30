@@ -400,6 +400,19 @@ describe('Yanwen result projection', () => {
       .sort((one, other) => Date.parse(other) - Date.parse(one)));
     // Without iMile's hand-over in it, the history is another line's.
     expect(times('AU', imile.slice(0, 2))).toEqual(['2026-12-17T22:33:33Z', '2026-12-17T15:59:54Z']);
+    // Morning Global's steps come at the destination's offset, cut to whole hours, with the digits of China's clock up to the flight.
+    const morning: Row[] = [
+      ['2026-12-09', '10:20:00 [GMT+05]', '', 'Delivered', 'LM40'],
+      ['2026-12-08', '09:15:30 [GMT+05]', '', 'Customs Clearance Begins'],
+      ['2026-12-07', '23:10:00 [GMT+05]', '', 'Arrive Destination', 'LH30'],
+      ['2026-12-07', '19:40:00 [GMT+05]', '', 'Flight Departure to Destination'],
+      ['2026-12-04', '11:05:09 [GMT+05]', '', 'Depart Hub', 'LH20'],
+      ['2026-12-04', '08:30:00 [GMT+08]', '', 'Yanwen facility - Outbound'],
+    ];
+    expect(times('LK', morning)).toEqual(['2026-12-09T10:20:00+05:30', '2026-12-08T09:15:30+05:30', '2026-12-07T23:10:00+05:30', '2026-12-07T19:40:00+08:00',
+      '2026-12-04T11:05:09+08:00', '2026-12-04T08:30:00+08:00']);
+    // The same words on another line keep its clock.
+    expect(times('LK', morning.slice(0, 2))).toEqual(['2026-12-09T10:20:00+05:00', '2026-12-08T09:15:30+05:00']);
     // Swiss Post's scans of a letter to Switzerland too. Its notice of the letter, and the close of the posting list at the
     // same digits, are on the sender's Beijing clock, before the posting they announce.
     const letter: Row[] = [
