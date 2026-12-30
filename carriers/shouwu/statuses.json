@@ -2066,6 +2066,11 @@
     {"wording": "Parcel departure in … Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same centre sending the parcel on. Its pattern covers any town.", "template": "departed_sorting_center"},
     {"wording": "Shipment is in normal transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The line's word that nothing holds the parcel between two scans.", "template": "on_the_way"},
     {"wording": "Delivery attempted, recipient unavailable | Delivery not possible. Forwarding in postal retail outlet", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "failed_to_pickup_point"},
+    {"wording": "Departed from the operation facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "An agent's line in China, before the flight.", "template": "departed_facility"},
+    {"wording": "Departed from airport of the original country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The same line, as the flight leaves China.", "template": "flight_departed"},
+    {"wording": "Arrival at destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "arrived_destination_airport"},
+    {"wording": "Customs released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The import release at the destination airport.", "template": "customs_cleared"},
+    {"wording": "Hand over to last mile", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "handed_to_local_carrier"},
     {"wording": "Item inbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center"},
     {"wording": "【…】 Back at the delivery station.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "returned_to_depot"}
   ]

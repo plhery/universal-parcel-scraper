@@ -7,6 +7,7 @@
     {"wording": "Your shipment is due to be delivered to your ServicePoint on Wednesday 04th November 2026", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "Any weekday and date: the delivery planned at a ServicePoint after a missed delivery, before the parcel reaches it."},
     {"wording": "Your shipment is at the delivery depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_delivery_depot"},
     {"wording": "Your shipment is at the delivery location", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "Between the depot scan and the delivery round: not a delivery."},
+    {"wording": "At Delivery Location", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "Names no shipment. The same scan in fewer words, before the delivery round."},
     {"wording": "We're sorry but we haven't been able to deliver your shipment as our driver was unable to gain access to the delivery address", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-11-13"},
     {"wording": "Delayed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "Names no shipment. A delay on the way, after a missed delivery: the parcel moves on."},
     {"wording": "Your shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},

@@ -21,6 +21,7 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The partner's delivery failed, the recipient unavailable, after its round started: the parcel goes on the next day.
   ['FPX_D_FDNC', { status: 'exception', stage: 'failed_attempt' }],
   ['FPX_D_FDNR', { status: 'exception', stage: 'failed_attempt' }], // The round found the business closed.
+  ['FPX_D_FDWP', { status: 'exception', stage: 'failed_attempt' }], // DHL's failed round in Germany, whose parcel then goes to a Packstation.
   // The partner's decision to send the parcel back for that address: the return is under way, not yet with the sender.
   ['FPX_M_PRTS', { status: 'exception', stage: 'exception' }],
   // The returned parcel is back at 4PX in the country it left.
