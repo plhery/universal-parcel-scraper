@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { normalizeHellmannPlNumber, parseHellmannPl } from './parser.js';
@@ -34,6 +36,17 @@ describe('Hellmann Poland tracking', () => {
   it('leaves the goods with their sender while the car that collects them is on its way', () => {
     const result = parseHellmannPl(reworded('09.03.2026 10:17:23', '10.03.2026 08:05:41').replace('Shipment Order Created', 'A car was sent for pickup'), NUMBER);
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', last_status_text: 'A car was sent for pickup' });
+  });
+
+  it('keeps goods taken in at a branch on their way when a car sent for the pickup is dated after it', () => {
+    const page = reworded('09.03.2026 10:17:23', '10.03.2026 03:12:40').replace('Shipment Order Created', 'Accepted to the warehouse')
+      .replace('09.03.2026 10:17:23', '10.03.2026 08:05:41').replace('Shipment Order Approved/Confirmed', 'A car was sent for pickup');
+    const result = finishAdapterAnswer('hellmann-pl', parseHellmannPl(page, NUMBER));
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(result.events!.map(({ description, stage }) => [description, stage])).toEqual([
+      ['A car was sent for pickup', 'in_transit'], ['Accepted to the warehouse', 'accepted'],
+    ]);
+    expect(result.events!.map(event => scanTemplate('hellmann-pl', { ...event, description: event.description! })?.id)).toEqual(['on_the_way', 'received_by_carrier']);
   });
 
   it('gives a name nothing reads no stage', () => {

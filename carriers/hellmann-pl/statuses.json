@@ -22,7 +22,17 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-30",
       "template": "awaiting_carrier_pickup",
+      "templateAt": {"in_transit": "on_the_way"},
       "note": "The vehicle is on its way to the sender, who still has the goods."
+    },
+    {
+      "wording": "Accepted to the warehouse",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "received_by_carrier",
+      "note": "The first scan of the goods at one of Hellmann's branches. The tracker can list it after a car sent for the pickup, on an earlier clock."
     }
   ]
 }

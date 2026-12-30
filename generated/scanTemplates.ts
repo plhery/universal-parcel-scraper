@@ -4682,7 +4682,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "hellmann-pl": {
     wordings: {
-      "a car was sent for pickup": ["awaiting_carrier_pickup","en"],
+      "a car was sent for pickup": ["awaiting_carrier_pickup","en",{"in_transit":"on_the_way"}],
+      "accepted to the warehouse": ["received_by_carrier","en"],
       "shipment order created": ["shipment_info_received","en"],
     },
   },
@@ -12721,6 +12722,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "accepted by destination post for processing": ["handed_to_local_carrier","en"],
   "accepted for delivery": ["received_by_carrier","en"],
   "accepted for transportation by postal service": ["handed_to_local_carrier","en"],
+  "accepted to the warehouse": ["received_by_carrier","en"],
   "accettato per il trasporto da parte del servizio postale": ["handed_to_local_carrier","it"],
   "aceite - o envio foi aceite. o processo de envio foi iniciado": ["received_by_carrier","pt"],
   "aceptado para el transporte por servicio postal": ["handed_to_local_carrier","es"],
@@ -18397,6 +18399,7 @@ export const SITE_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = {
 
 /** The shared wordings one carrier or more means another step by: they say which only once the carrier is known. */
 export const CARRIER_BOUND_WORDINGS: ReadonlySet<string> = new Set([
+  "a car was sent for pickup",
   "anomalia operacional",
   "arrived",
   "arrived at post office",
