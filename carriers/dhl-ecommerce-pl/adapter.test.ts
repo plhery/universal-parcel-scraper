@@ -140,6 +140,18 @@ describe('DHL eCommerce Poland parser', () => {
     }
   });
 
+  it('takes a parcel the sentence says is on its way as in transit, though the timeline still stands on its first step', () => {
+    for (const title of ['The shipment is on its way', 'Przesyłka jest już w drodze']) {
+      const payload = clone();
+      Object.assign(shipment(payload), { status: 'TT_NEW_CODE', timelineStep: 'Sent', step: '', title, receiptDateUtc: null });
+      expect(parseDhlEcommercePl(payload, NUMBER), title).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: title });
+      expect(statusMapAnswer({ carrier: 'dhl-ecommerce-pl', description: title })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(dhlEcommercePlStatus('TT_NEW_CODE', 'Delivery', title).stage).toBe('out_for_delivery');
+      expect(dhlEcommercePlStatus('TT_NEW_CODE', 'None', title)).not.toHaveProperty('stage');
+    }
+    expect(dhlEcommercePlStatus('TT_NEW_CODE', 'Sent')).toEqual({ description: 'Posted', stage: 'registered' });
+  });
+
   it('leaves a redirect at the timeline\'s step, which can come before the parcel is posted', () => {
     const redirected = (timelineStep: string, dateOfPostingUtc: string | null = '2026-03-01T23:00:00Z') => {
       const payload = clone();

@@ -41,12 +41,14 @@ export interface DhlEcommercePlStatus { description: string; stage?: Stage }
 
 // The sentence for a parcel a DHL BOX locker or DHL POP point holds, which stays on the timeline's "For delivery".
 const WAITING = /^(?:Parcel is waiting to be collected|Przesyłka czeka na odbiór)\.?$/i;
+// The sentence for a parcel on its way, which can come while the timeline still stands on "Posted".
+const ON_ITS_WAY = /^(?:The shipment is on its way|Przesyłka jest już w drodze)\.?$/i;
 
 /** `text` is the sentence the answer carries for the status, when it has one. */
 export function dhlEcommercePlStatus(code: string, timelineStep: unknown, text = ''): DhlEcommercePlStatus {
   const known = CODES.get(code);
   const step = typeof timelineStep === 'string' && Object.hasOwn(TIMELINE, timelineStep) ? TIMELINE[timelineStep] : undefined;
-  const stage = known?.stage ?? (WAITING.test(text) ? 'ready_for_pickup' : step?.stage);
+  const stage = known?.stage ?? (WAITING.test(text) ? 'ready_for_pickup' : timelineStep === 'Sent' && ON_ITS_WAY.test(text) ? 'in_transit' : step?.stage);
   const words = code.replaceAll('_', ' ').toLowerCase();
   return { description: text || known?.wording || step?.wording || words.charAt(0).toUpperCase() + words.slice(1), ...(stage ? { stage } : {}) };
 }
@@ -125,20 +127,25 @@ const SCAN_STAGES: readonly [RegExp, Stage][] = [
   // The DHL BOX locker or DHL POP point holding the parcel for its recipient, with its address and hours.
   [/^(?:Shipment is waiting in|Przesyłka oczekuje na odbiór w) .{1,300}$/i, 'ready_for_pickup'],
   [WAITING, 'ready_for_pickup'],
+  [ON_ITS_WAY, 'in_transit'],
   // The sender's hand-in at a locker, before the courier's collection.
   [/^Shipment sent in DHL ParcelStation is waiting for courier pick-up\.?$/i, 'accepted'],
   // Its recipient collected the parcel from that locker or point.
-  [/^(?:Shipment collected from DHL (?:Parcelstation|POP|Point|BOX)\b|Przesyłka została odebrana z (?:Punktu|Automatu) DHL (?:POP|BOX)\b).{0,120}$/i, 'delivered'],
+  [/^(?:Shipment collected from DHL (?:Parcelstation|Parcelshop|POP|Point|BOX)\b|Przesyłka została odebrana z (?:Punktu|Automatu) DHL (?:POP|BOX)\b).{0,120}$/i, 'delivered'],
 ];
 
 // The sentence after a delivery that names who took the parcel.
 const RECEIVED_BY = /\s*(?:The (?:shipment|parcel) (?:was )?received by|Przesyłka odebrana przez)\b\s*([\s\S]*)$/i;
 
-/** One scan's words without the sentence that names who took the parcel, and that name. */
+// The thanks a collection can close with, after the name.
+const THANKS = /\s*(?:Thank you|Dziękujemy)\s*!?\s*$/i;
+
+/** One scan's words without the sentence that names who took the parcel, and that name. A number in its place names nobody. */
 export function dhlPolandReceiver(description: string): { words: string; signer: string } {
   const named = RECEIVED_BY.exec(description);
   if (!named) return { words: description, signer: '' };
-  return { words: description.slice(0, named.index).trim(), signer: named[1]!.replace(/[\s.:]+$/, '').replace(/^[\s.:]+/, '') };
+  const signer = named[1]!.replace(THANKS, '').replace(/[\s.:]+$/, '').replace(/^[\s.:]+/, '');
+  return { words: description.slice(0, named.index).trim(), signer: /\p{L}/u.test(signer) ? signer : '' };
 }
 
 // Where the parcel waits, "name:address", with the opening hours after it.

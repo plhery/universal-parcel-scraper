@@ -55,7 +55,9 @@ leaves out stays unknown.
 The API's status takes the stage of its code, else of its timeline step. A
 parcel a DHL BOX locker or DHL POP point holds stays on the step "For
 delivery"; its sentence, "Parcel is waiting to be collected" or "Przesyłka czeka
-na odbiór", reads as waiting for pickup. A redirect moves nothing and can come
+na odbiór", reads as waiting for pickup. A parcel whose sentence is "The shipment is
+on its way" or "Przesyłka jest już w drodze" is in transit even where the timeline
+still stands on "Posted". A redirect moves nothing and can come
 before the posting, so its code has no stage of its own. Without a posting date
 (`dateOfPostingUtc`) the parcel is not on its way, even where the timeline says
 `Route`.

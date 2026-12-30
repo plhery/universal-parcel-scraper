@@ -37,6 +37,18 @@ describe('DHL Poland browser history', () => {
     expect(parseDhlPolandHistory(polish, WAYBILL).events?.[0]?.description).toBe('Przesyłka doręczona do Odbiorcy.');
     expect(parseDhlPolandHistory(polish, WAYBILL)).not.toHaveProperty('signed_by');
   });
+  it('reads a parcel collected from a shop as delivered, and a number where the page names who took it as nobody', () => {
+    const collected = (by: string) => {
+      const payload = history();
+      payload.events[0]!.description = `Shipment collected from DHL Parcelshop. The shipment received by ${by}. Thank you!`;
+      return parseDhlPolandHistory(payload, WAYBILL);
+    };
+    const numbered = collected('000000000000000');
+    expect(numbered.events?.[0]).toMatchObject({ description: 'Shipment collected from DHL Parcelshop.', stage: 'delivered' });
+    expect(numbered).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(numbered)).not.toContain('000000000000000');
+    expect(collected('Jane Example')).toMatchObject({ signed_by: 'Jane Example', events: [{ stage: 'delivered' }, {}, {}] });
+  });
   it('names who took the newest delivery, not one before the parcel moved on', () => {
     const signed = (...descriptions: string[]) => parseDhlPolandHistory({ number: WAYBILL, events: descriptions.map((description, index) =>
       ({ date: '04.03.2026', time: `${String(20 - index)}:15`, location: '', description })) }, WAYBILL).signed_by;
