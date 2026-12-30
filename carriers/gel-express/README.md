@@ -25,6 +25,8 @@ gel-express.de.
 - The number alone shows the current status only. Earlier steps are icons on a progress rail
   without times, which the adapter does not read. The recipient's postcode opens more details and
   the safe-drop permission; the adapter does not ask for it.
+- A shipment GEL has not collected yet has its page with the status and its time empty and no step
+  lit on the rail: listed, without a scan.
 - The status time is a wall clock without a zone, read in Europe/Berlin.
 - The status carries wording only. The map holds the progress rail's steps and the wordings of
   the former tracker; only a delivery has been seen as a current status.

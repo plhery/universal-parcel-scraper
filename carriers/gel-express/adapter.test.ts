@@ -89,6 +89,18 @@ describe('GEL Express tracking adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('takes a shipment GEL has not collected yet as listed without a scan', () => {
+    const announced = (lit: string) => edit(($) => {
+      $('#tsnr').prev().text('Ihre Sendung wurde noch nicht zugestellt!');
+      $('.rightBox h4.red').first().text('');
+      $('.rightBox td').filter((_, td) => $(td).text().trim() === 'Status vom').next().text('');
+      $('img[id^="sStatusIcon"]').attr('class', 'Inactive').filter(`#${lit || 'none'}`).attr('class', 'Active');
+    });
+    expect(() => parseGel(announced(''), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+    // An empty status beside a step GEL says it made is a page the parser no longer reads.
+    expect(() => parseGel(announced('sStatusIconAbgeholt'), DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('keeps a browser check or a refusal apart from a missing parcel', async () => {
     const check = '<html><head><title>Just a moment...</title></head><body>_cf_chl_opt</body></html>';
     expect(() => parseGel(check, DELIVERED)).toThrow(expect.objectContaining({ kind: 'challenge' }));

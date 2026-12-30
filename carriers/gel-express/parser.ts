@@ -1,7 +1,7 @@
 import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -39,6 +39,15 @@ function fieldOf($: CheerioAPI, label: string): string | undefined {
 }
 
 /**
+ * Whether the page lists a shipment GEL has not collected yet: the status and its time are there with nothing in them, and
+ * no step of the progress rail is lit.
+ */
+function isAnnounced($: CheerioAPI, wording: string | undefined, clock: string | undefined): boolean {
+  const steps = $('img[id^="sStatusIcon"]');
+  return wording === '' && clock === '' && steps.length > 0 && !steps.is('.Active');
+}
+
+/**
  * The page GEL's tracker at gel-express.de/de/sendungsverfolgung renders for
  * one Sendungsnummer without the recipient's postcode: the shipment, then its
  * current status and when it was set. The page's form and its heading must
@@ -64,6 +73,9 @@ export function parseGel(html: string, raw: string): CarrierResult {
 
   const wording = fieldOf($, 'Aktueller Status');
   const clock = fieldOf($, 'Status vom');
+  if (isAnnounced($, wording, clock)) {
+    throw new NoHistoryError(PROVIDER, 'GEL Express lists the shipment without a status yet', { reason: 'listed' });
+  }
   if (!wording || !clock) throw new SchemaError(PROVIDER, 'GEL Express returned a shipment without its status');
   const match = CLOCK.exec(paddedDate(clock));
   const at = match ? firstOccurrence(DateTime.fromObject({ year: Number(match[3]), month: Number(match[2]), day: Number(match[1]),
