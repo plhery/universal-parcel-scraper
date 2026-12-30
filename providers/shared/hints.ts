@@ -186,10 +186,12 @@ export function universalCarrierHints(raw: unknown[], trackingNumber?: string): 
     const partner = named && trackingNumber ? partnerNumberOwner(named, trackingNumber) : undefined;
     // A brand's network none of whose rules fits the number names the network of the
     // brand the number points to: a provider files DPD UK's depot numbers under DPD France.
+    // So does a bare brand that is one network's own name: plain "Evri" is Evri UK, but
+    // Evri International for the barcodes whose sixth place is a C.
     const fits = own !== undefined && trackingNumber !== undefined
       && (fitting.includes(own) || NAMED_NUMBERS[own]?.(trackingNumber) === true);
     const brand = own ? carrierBrand(own) : undefined;
-    const sibling = !partner && brand && trackingNumber && !fits
+    const sibling = !partner && brand && trackingNumber && (!fits || brandCarrierIds(name).length)
       ? brandCarrierForNumber(brand, trackingNumber, leg) : undefined;
     const sister = !partner && !sibling && own && trackingNumber && !fits
       ? NAME_SISTERS[own]?.find((id) => fitting.includes(id) || NAMED_NUMBERS[id]?.(trackingNumber) === true) : undefined;
@@ -201,7 +203,7 @@ export function universalCarrierHints(raw: unknown[], trackingNumber?: string): 
     else if (!carrier) unmapped = true;
     else if (!refused.has(carrier)) {
       detected.add(carrier);
-      if (own && !sibling && !sister) inFull.add(carrier);
+      if (own && (!sibling || sibling === own) && !sister) inFull.add(carrier);
     }
   }
   // A name outside the catalog may be the number's owner, so it leaves no hint.

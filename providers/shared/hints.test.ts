@@ -138,8 +138,13 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['Evri Group', 'Cainiao'], 'LP00000000000001').discovered_carrier).toBe('aliexpress');
     // Without Cainiao another name is no reason to rule a network out.
     expect(universalCarrierHints(['Evri Group', 'Royal Mail'], barcode).discovered_carrier).toBeUndefined();
-    // Plain "Evri" is Evri UK's name; providers name Evri International in full.
+    // Plain "Evri" is Evri UK's name, unless the barcode backs Evri International.
     expect(universalCarrierHints(['Evri'], barcode).discovered_carrier).toBe('evri-uk');
+    expect(universalCarrierHints(['Evri'], 'H00A0A0000000002').discovered_carrier).toBe('evri-uk');
+    expect(universalCarrierHints(['Evri'], 'H00A0C0000000004').discovered_carrier).toBe('evri');
+    expect(universalCarrierHints(['Evri', 'GlobalEco'], 'H00A0C0000000004').discovered_carrier).toBe('evri');
+    expect(universalCarrierHints(['Evri UK'], 'H00A0C0000000004').discovered_carrier).toBe('evri-uk');
+    expect(universalCarrierHints(['Evri', 'Cainiao'], 'H00A0C0000000004').discovered_carrier).toBe('evri-uk');
   });
 
   it('reads a bare brand none of whose networks fits the number as a group name', () => {
