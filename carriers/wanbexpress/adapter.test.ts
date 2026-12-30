@@ -339,6 +339,8 @@ describe('WanbExpress', () => {
     // clearance, which carries the parcel on rather than accepting it.
     expect(wanbStage(null, 'processing center collecting')).toBe('in_transit');
     expect(wanbStage(null, 'Arrive dest customs')).toBe('customs');
+    // J&T Express Germany's parcel back at a hub after a round: it can go out again, and its return has rows of its own.
+    expect(wanbStage(null, 'Ihre Sendung ist zu [Sample HUB] zurückgekehrt.')).toBe('in_transit');
     // A connecting airport's uncoded copies of the line-haul's arrival and departure, and the last-mile partner's depot
     // receipt, carry the parcel on, and the app closes them by the map.
     for (const wording of ['Parcel arrives at Transit Airport, Parcel Arrival', 'Parcel is leaving Transit Airport, Parcel Leaving Port',

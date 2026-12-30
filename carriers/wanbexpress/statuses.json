@@ -974,6 +974,14 @@
       "firstSeen": "2026-12-21",
       "note": "The parcel leaving a hub for the next one."
     },
+    {
+      "wording": "Ihre Sendung ist zu [… HUB] zurückgekehrt.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "J&T Express Germany's parcel back at a hub after a round, relayed without a code: it can leave for the delivering depot again within minutes, and a return to the sender has rows of its own. JS Express gives the same words under its return code, on parcels that went back."
+    },
     {"code": "LastMileInTransit", "wording": "Parcel shipped to【…】.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_next_facility"},
     {
       "wording": "Registered parcel data, parcel not dispatched yet",

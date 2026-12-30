@@ -45,6 +45,16 @@ it('reads a parcel CTT holds at its operations centre as waiting there, not as a
   expect(fourPxStatus('FPX_D_FD', 'Delivery failed')).toMatchObject({ stage: 'failed_attempt' });
 });
 
+it("reads Matkahuolto's way to the pickup point by its words, not by the codes 4PX files them under", () => {
+  for (const [code, description, stage] of [['FPX_D_OFD', 'Waiting to be loaded for parcel point', 'in_transit'],
+    ['FPX_D_DIP', 'Loaded for delivery to parcel point', 'out_for_delivery'], ['FPX_O_RR', 'Received at parcel point', 'ready_for_pickup']] as const) {
+    expect(fourPxStatus(code, description), description).toMatchObject({ stage, source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'four-px', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
+  }
+  expect(fourPxStatus('FPX_D_OFD', 'Out for delivery')).toMatchObject({ stage: 'out_for_delivery' });
+  expect(fourPxStatus('FPX_O_RR', 'Consolidated')).toMatchObject({ stage: 'in_transit' });
+});
+
 it('reads a partner shipping label under the wording-dependent FPX_O_IRI code', () => {
   const wording = 'Shipping Label Created';
   const payload = fixture();

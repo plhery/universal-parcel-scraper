@@ -1265,7 +1265,7 @@ describe('Yanwen result projection', () => {
       expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
     // Canada's customs letting the parcel go after their examination, and Canada Post's new label on it.
-    for (const description of ['POST CUSTOMS EXAMINATION - GOODS RELEASED', 'LABEL CORRECTION APPLIED']) {
+    for (const description of ['POST CUSTOMS EXAMINATION - GOODS RELEASED', 'LABEL CORRECTION APPLIED', 'Shipment arrived to sorting hub']) {
       expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     for (const description of ['First arrival notification sent', 'Estimated Time of Departure2026-12-17 03:35:10']) {

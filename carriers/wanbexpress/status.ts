@@ -282,6 +282,9 @@ const CODED: ReadonlyMap<string, Stage> = new Map(([
 // A German last mile's hubs, in 【】 after its town: "【…】Die Sendung ist bei【…】 angekommen." and "【…】Die Sendung hat【…】
 // verlassen. Weiterversand nach【…】".
 const GERMAN_HUB = /^(?:【[^【】]{1,60}】 ?)?die sendung (?:ist bei ?【[^【】]{1,60}】 ?angekommen\.?|hat ?【[^【】]{1,60}】 ?verlassen\. weiterversand nach ?【[^【】]{1,60}】\.?)$/;
+// J&T Express Germany's parcel back at such a hub after a round: "Ihre Sendung ist zu [… HUB] zurückgekehrt.". It can leave
+// for the delivering depot again within minutes, and a return to the sender has rows of its own.
+const GERMAN_HUB_AGAIN = /^ihre sendung ist zu ?\[[^[\]]{1,60} hub\] ?zurückgekehrt\.?$/;
 
 /**
  * A scan's stage by its code, else by the partners' sentences: the tracker relays the last-mile
@@ -295,7 +298,7 @@ export function wanbStage(code: string | null, wording: string): Stage | null | 
   if (code && RETURN_CODES.has(code) && (RETURN_ARRIVED.has(normalized) || RETURN_DELIVERED.test(normalized))) return 'returned';
   if (code && Object.hasOwn(STAGES, code)) return STAGES[code];
   if (!code && UNCODED.has(normalized)) return UNCODED.get(normalized);
-  if (!code && GERMAN_HUB.test(normalized)) return 'in_transit';
+  if (!code && (GERMAN_HUB.test(normalized) || GERMAN_HUB_AGAIN.test(normalized))) return 'in_transit';
   if (!code && UK_ROUND_HOUR.test(normalized)) return 'out_for_delivery';
   return (code ? undefined : SHARED_WORDINGS.get(normalized)) ?? imileMappedStage('', wording);
 }

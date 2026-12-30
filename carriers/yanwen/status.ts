@@ -485,6 +485,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Departed warehouse', { status: 'in_transit', stage: 'in_transit' }],
   ['Received at warehouse', { status: 'in_transit', stage: 'in_transit' }],
   ['Shipment arrived to destination country', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment arrived to sorting hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Shipment released from the customs and is on the way', { status: 'in_transit', stage: 'in_transit' }],
   ['Shipment has left the transit hub and is moving forward', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at transit station', { status: 'in_transit', stage: 'in_transit' }],

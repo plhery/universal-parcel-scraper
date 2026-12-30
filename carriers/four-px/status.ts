@@ -120,6 +120,8 @@ const CODES = new Map<string, ClassifiedStatus>([
 // carried the parcel: hand-overs, not its acceptance. CTT's parcel waiting at its operations centre comes under 4PX's
 // failed delivery at the instant it arrives there, before any round. Ecoscooting's courier leaving the parcel at the pickup point
 // (PUDO_DELIVERY) comes under the shop's code before the shop checks it in, and tells the recipient to wait for that.
+// Matkahuolto's parcel waiting at its terminal for the van to the pickup point comes under 4PX's delivery code the day
+// before the round, that van under a code no source documents, and the point taking the parcel in under a depot's scan.
 const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit'],
   ['FPX_D_FAD\u0000配達中', 'out_for_delivery'], ['FPX_D_FAD\u0000your parcel is out for delivery', 'out_for_delivery'],
   ['FPX_O_MSCAN\u0000the shipment is in transit to dhl', 'in_transit'], ['FPX_O_TD\u0000the shipment is in transit to dhl', 'in_transit'],
@@ -127,6 +129,8 @@ const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit
   ['FPX_O_IRD\u0000accepted by evri gateway', 'in_transit'], ['FPX_O_IRO\u0000collected by evri', 'in_transit'],
   ['FPX_M_IT\u0000hldfr8 item has been held in the depot. please contact your local branch', 'exception'],
   ['FPX_M_IT\u0000item has been held in the depot. please contact your local branch', 'exception'],
+  ['FPX_D_OFD\u0000waiting to be loaded for parcel point', 'in_transit'], ['FPX_D_DIP\u0000loaded for delivery to parcel point', 'out_for_delivery'],
+  ['FPX_O_RR\u0000received at parcel point', 'ready_for_pickup'],
   ['FPX_D_SASPS\u0000your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'out_for_delivery']]);
 // Colissimo's record of the label for the last mile in France, copied hours before 4PX's pickup: the parcel is still
 // with the sender. 4PX writes the ô as "?". It comes without a code, or under a code that relays a partner's step.

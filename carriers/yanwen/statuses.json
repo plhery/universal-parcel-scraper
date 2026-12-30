@@ -3088,6 +3088,14 @@
       "note": "The arrival abroad."
     },
     {
+      "wording": "Shipment arrived to sorting hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "arrived_sorting_center"
+    },
+    {
       "wording": "Shipment released from the customs and is on the way",
       "language": "en",
       "stage": "in_transit",
