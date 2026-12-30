@@ -497,7 +497,9 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
       if (words.length < 1 || words.length > 2) throw new SchemaError('Yanwen');
       const description = yanwenWording(clean(words.last().text(), 500));
       if (!description) throw new SchemaError('Yanwen', 'Yanwen returned an empty scan');
-      const location = words.length === 2 ? place(clean(words.first().text(), 200).replace(/^\[|\]$/g, '')) : '';
+      const named = words.length === 2 ? clean(words.first().text(), 200).replace(/^\[|\]$/g, '') : '';
+      // A partner's remark can stand in the place too: "[ADDRESS AND POSTAL CODE DO NOT MATCH]" beside "DELIVERY EXCEPTION.ADDRESS AND …".
+      const location = named && description.toLowerCase().endsWith(`.${named.toLowerCase()}`) ? '' : place(named);
       const code = /\/([A-Z]{2}\d{2})\.png$/.exec(row.find('.cz_c img').attr('src') ?? '')?.[1];
       const key = JSON.stringify([time, description, location]);
       if (seen.has(key)) continue;

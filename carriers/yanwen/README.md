@@ -133,7 +133,8 @@ iMile dates every scan of its Australian network on Brisbane's clock, and Yanwen
 states the ones with the place in 【】 so. The plain ones ("Out for delivery" at
 "Coffs Harbour Station") come at +00:00 with the same digits, ten hours after
 China Post's relay of the same round, and are read on Brisbane's clock too.
-Emile's scans keep Toronto's offset, which its feed states for every depot, and
+Emile's scans keep Toronto's offset, which its feed states for every depot. Its
+remark comes after a full stop, and at times in the place too, where it is left out.
 Ecoscooting's hub near Madrid, on the way to Portugal, comes under Lisbon's
 offset with the digits of Madrid's clock.
 Morning Global's steps come without a place at the destination's offset, cut to whole hours

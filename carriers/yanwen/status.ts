@@ -3,6 +3,7 @@ import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../co
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { chinaPostRelayedStage } from '../china-post/status.js';
 import { classifyStatus as colisPriveStatus } from '../colis-prive/status.js';
+import { emileStage } from '../emile/status.js';
 import { imileRelayedStage } from '../imile/status.js';
 import { withoutCourtesy } from '../j-and-t-au/identity.js';
 import { J_AND_T_AU_HOTLINE, jAndTAuRelayedStage } from '../j-and-t-au/status.js';
@@ -711,13 +712,19 @@ const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
   return stage === 'accepted' ? 'in_transit' : stage;
 };
 
+// Emile's scans in Canada after Yanwen's batch handover, read as Emile's own map reads them. Yanwen writes after a full stop
+// the remark Emile's page has in brackets: "DELIVERY EXCEPTION.ADDRESS AND POSTAL CODE DO NOT MATCH".
+const EMILE = /^(?:arrive at the warehouse|(?:delivery exception|delivery may be delayed due)(?:[.,] ?\S.*)?)$/;
+const emileRelayedStage = (normalized: string): Stage | undefined => (EMILE.test(normalized)
+  ? emileStage(normalized.replace(/^(delivery exception|delivery may be delayed due)\. ?(.+)$/, '$1 ($2)')) : undefined);
+
 // China Post's domestic scans, which Yanwen relays in Chinese with the centre in 【】, read as China Post's own
 // map reads them: "邮件离开【…】，正在发往下一站" in transit, the security check's "【…】退回" an exception. Then J&T
-// Australia's, then YWE's, then iMile's in Germany, which open with iMile's centre in 【】 as iMile writes them.
+// Australia's, then YWE's, then iMile's in Germany, which open with iMile's centre in 【】 as iMile writes them, and the others above.
 const relayedStage = (normalized: string): Stage | undefined => chinaPostRelayedStage(normalized) ?? jAndTAuRelayedStage(normalized)
   ?? yweRelayedStage(normalized) ?? imileRelayedStage(normalized) ?? daoRelayedStage(normalized) ?? colisPriveRelayedStage(normalized)
   ?? forwarderRelayedStage(normalized) ?? czechDepotRelayedStage(normalized) ?? pickupPointRelayedStage(normalized)
-  ?? placedRelayedStage(normalized) ?? morningGlobalRelayedStage(normalized) ?? mailamericasRelayedStage(normalized);
+  ?? placedRelayedStage(normalized) ?? morningGlobalRelayedStage(normalized) ?? mailamericasRelayedStage(normalized) ?? emileRelayedStage(normalized);
 
 function relayedStatus(description: string): ClassifiedStatus | undefined {
   const stage = relayedStage(normalizeStatusWording(description));

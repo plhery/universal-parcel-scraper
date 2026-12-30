@@ -2388,6 +2388,40 @@
       "note": "A delivering partner's warning that the delivery may be late: it moves nothing, so the parcel keeps the stage it had."
     },
     {
+      "wording": "ARRIVE AT THE WAREHOUSE",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Emile's depot in Canada, after Yanwen's batch handover.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "DELIVERY EXCEPTION, WAIT FOR INFORMATION CONFIRMATION",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Emile holds the parcel until the information it needs is confirmed."
+    },
+    {
+      "wording": "DELIVERY EXCEPTION.ADDRESS AND POSTAL CODE DO NOT MATCH",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The same hold with Emile's remark, which its own page writes in brackets."
+    },
+    {
+      "wording": "DELIVERY MAY BE DELAYED DUE",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Emile's delay on the way, its reason cut.",
+      "template": "delivery_may_be_delayed"
+    },
+    {
       "wording": "DELIVERY MAY BE DELAYED DUE TO TRANSPORTATION DELAY",
       "language": "en",
       "confirmedBy": "live",

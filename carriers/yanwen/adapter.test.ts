@@ -890,6 +890,25 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("reads Emile's scans as Emile's own map does, its remark after a full stop, and not that remark as the place", () => {
+    const result = history([
+      ['2026-03-06', '09:10:00 [GMT-05]', '', 'DELIVERY MAY BE DELAYED DUE'],
+      ['2026-03-05', '18:02:11 [GMT-05]', 'ADDRESS AND POSTAL CODE DO NOT MATCH', 'DELIVERY EXCEPTION.ADDRESS AND POSTAL CODE DO NOT MATCH'],
+      ['2026-03-05', '17:40:00 [GMT-05]', '', 'DELIVERY EXCEPTION, WAIT FOR INFORMATION CONFIRMATION'],
+      ['2026-03-05', '06:20:30 [GMT-05]', 'EXAMPLE TOWN', 'ARRIVE AT THE WAREHOUSE'],
+      ['2026-03-02', '03:31:57 [GMT+08]', '', 'Shipment information received'],
+    ], '运输途中', 'CA');
+    expect(result.events?.slice(0, 4).map(({ location, stage }) => [location, stage])).toEqual([
+      ['', 'in_transit'], ['', 'exception'], ['', 'exception'], ['EXAMPLE TOWN', 'in_transit'],
+    ]);
+    for (const [wording, emile] of [['DELIVERY EXCEPTION.BUSINESS CLOSED', 'DELIVERY EXCEPTION (BUSINESS CLOSED)'],
+      ['DELIVERY EXCEPTION', 'DELIVERY EXCEPTION'], ['DELIVERY MAY BE DELAYED DUE.PROCESSING', 'DELIVERY MAY BE DELAYED DUE (PROCESSING)']] as const) {
+      const stage = statusMapAnswer({ carrier: 'emile', description: emile });
+      expect(stage, emile).toMatchObject({ kind: 'mapped' });
+      expect(statusMapAnswer({ carrier: 'yanwen', description: wording }), wording).toEqual(stage);
+    }
+  });
+
   it("keeps a partner's record of the order's data, after Yanwen's pickup or in its minute before it, on the stage before it", () => {
     const after = history([
       ['2026-03-04', '14:23:48 [GMT+08]', '', 'Processing information input'],
