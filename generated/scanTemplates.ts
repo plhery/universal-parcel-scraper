@@ -4686,6 +4686,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "accepted to the warehouse": ["received_by_carrier","en"],
       "loaded - transfer": ["loaded_on_vehicle","en"],
       "shipment order created": ["shipment_info_received","en"],
+      "transfer to hub accepted": ["arrived_facility","en"],
     },
   },
   "helthjem": {
@@ -17211,6 +17212,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "transfer departure": ["departed_facility","en"],
   "transfer merkezinde": ["at_sorting_center","tr"],
   "transfer sürecinde": ["on_the_way","tr"],
+  "transfer to hub accepted": ["arrived_facility","en"],
   "transfer to origin airport": ["to_airport","en"],
   "transfer to pickup parcelshop by dpd driver": ["to_pickup_point","en"],
   "transfer to the final service provider": ["handed_to_local_carrier","en"],

@@ -35,6 +35,15 @@
       "note": "Loaded at a branch for the line to the next one."
     },
     {
+      "wording": "Transfer to HUB accepted",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "arrived_facility",
+      "note": "The hub taking in the goods a branch loaded for it, not Hellmann's first receipt of them."
+    },
+    {
       "wording": "Accepted to the warehouse",
       "language": "en",
       "stage": "accepted",
