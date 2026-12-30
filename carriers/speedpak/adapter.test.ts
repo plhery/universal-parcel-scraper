@@ -185,7 +185,7 @@ describe('SpeedPAK response projection', () => {
 
   it("reads FedEx's scans, relayed in its words, as FedEx's map does", () => {
     for (const [description, stage] of [['Shipment information sent to FedEx', 'registered'], ['Picked up', 'accepted'], ['Arrived at FedEx hub', 'in_transit'], ['Departed FedEx hub', 'in_transit'],
-      ['At local FedEx facility', 'in_transit'], ['Left FedEx origin facility', 'in_transit'], ['On the way', 'in_transit']] as const) {
+      ['At local FedEx facility', 'in_transit'], ['Left FedEx origin facility', 'in_transit'], ['International shipment release - Import', 'in_transit'], ['At destination sort facility', 'in_transit'], ['On the way', 'in_transit']] as const) {
       const payload = fixture();
       payload.result.waybills[0].traces[0] = { eventDesc: description, oprTimestamp: 1767362400000 };
       payload.result.waybills[0].lastStatus = description;

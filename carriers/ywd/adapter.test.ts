@@ -151,6 +151,7 @@ describe('YWD tracking lookup', () => {
     expect(ywdStage('Arrived at Import Airport')).toMatchObject({ stage: 'in_transit' });
     expect(ywdStage('The package is being submitted for customs clearance', 'IMCS')).toEqual({ stage: 'customs', source: 'carrier_map' });
     expect(ywdStage('The package has been cleared through customs')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(ywdStage('Arrive at transit country or district.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(ywdStage('仓库作业')).toBeNull();
     expect(statusMap.stage('DF', 'Start Site Transport Shipment')).toBe('in_transit');
   });

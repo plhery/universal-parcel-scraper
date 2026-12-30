@@ -37,6 +37,8 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'Departed FedEx hub': { status: 'in_transit', stage: 'in_transit' },
   'At local FedEx facility': { status: 'in_transit', stage: 'in_transit' },
   'Left FedEx origin facility': { status: 'in_transit', stage: 'in_transit' },
+  'International shipment release - Import': { status: 'in_transit', stage: 'in_transit' },
+  'At destination sort facility': { status: 'in_transit', stage: 'in_transit' },
   'On the way': { status: 'in_transit', stage: 'in_transit' },
   // Evri's delivery depot, before its round.
   'Processed at Depot': { status: 'in_transit', stage: 'in_transit' },

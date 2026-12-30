@@ -1435,6 +1435,10 @@ describe('Shouwu International status vocabulary', () => {
     }
   });
 
+  it("reads the parcel checked in and verified at Shouwu's facility, before its sorting, as transit", () => {
+    for (const wording of ['Shipment Checked In and Verified', 'Shipment Sorting Completed']) expect(shouwuStage(wording)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+  });
+
   it("reads the export release as transit and the customs warehouse as customs", () => {
     expect(shouwuStage('Released From Export Customs')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(shouwuStage('Inbound to customs temporary warehouse')).toEqual({ stage: 'customs', source: 'carrier_map' });

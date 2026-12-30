@@ -104,7 +104,7 @@ const PUBLISHED_CODES: readonly (readonly [Stage, string])[] = [
   // At an access point or a UPS facility until the receiver collects it.
   ['ready_for_pickup', '5E E2 LZ UE'],
   // No one there or able to sign or pay, a place closed, or an access point that could not take the parcel.
-  ['failed_attempt', '2X 3L 52 55 5X 5Y 5Z 6Q 6R AY B1 C4 FM G7 G8 HQ KZ L1 YD ZM'],
+  ['failed_attempt', '2X 3J 3L 52 55 5X 5Y 5Z 6Q 6R AY B1 C4 FM G7 G8 HQ KZ L1 YD ZM'],
   // An address to correct or a receiver who can't be found there.
   ['exception', 'AA AC AF AK AV AW AX A5 C8 DW E1 FA H1 H2 H3 H4 YF 5U'],
   // Refused, the charges included.

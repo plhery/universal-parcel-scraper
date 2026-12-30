@@ -124,6 +124,9 @@ describe('UPS status vocabulary', () => {
     expect(codes.length).toBeGreaterThan(30);
     for (const { code, stage, wording } of codes) expect(upsActivityStage(code, wording), code).toBe(stage);
     for (const code of ['', 'XX', 'constructor', 'toString', '__proto__']) expect(upsActivityStage(code)).toBeUndefined();
+    // An access point closed when UPS came to leave the parcel there.
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: '3J', description: 'UPS Access Point™ location closed and package not delivered. Another attempt will be made to UPS Access Point™ location.' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     // The transfer to the export processing site, and the notice that the package is on its way after it.
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'JY', description: 'Transferred to Export Process Site' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'ups', providerCode: '4F', description: 'Your package is in transit.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
