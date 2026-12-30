@@ -73,11 +73,11 @@ const record = (value: unknown): Row => (isRecord(value) ? value : {});
 /**
  * The zone of an AMS eGroup scan. Shippit writes every time with the shop's offset, but AMS eGroup's digits are the clock
  * of the scan's place: with the offset, a round in New Zealand was still ahead when it was read. Its own warehouse is
- * "Sydney Australia"; a place in New Zealand is the town alone.
+ * "Sydney Australia"; a place in New Zealand is the town alone, and one with an Australian state is the shop's.
  */
 function amsZone(place: string, country: string): string | null {
   if (/^Sydney Australia$/i.test(place)) return 'Australia/Sydney';
-  return country === 'NZ' && place && !/\bAustralia$/i.test(place) ? 'Pacific/Auckland' : null;
+  return country === 'NZ' && place && !/(?:\bAustralia|, ?(?:ACT|NSW|NT|QLD|SA|TAS|VIC|WA))$/i.test(place) ? 'Pacific/Auckland' : null;
 }
 
 /** The order a report belongs to, as far as its reports are read by it. */

@@ -132,6 +132,8 @@ describe('Shippit HTTP adapter', () => {
     const rows = [
       { status: 'completed', datetime: '2026-11-12T15:20:00.000+10:00', location: 'Example Town', description: 'Delivered' },
       { status: 'in_transit', datetime: '2026-11-10T09:30:00.000+10:00', location: 'Sydney Australia', description: 'In Transit' },
+      // The courier found nobody at the shop.
+      { status: 'pickup_failed', datetime: '2026-11-09T17:40:00.000+10:00', location: 'Example Bay, QLD', description: null },
       { status: 'ready_for_pickup', datetime: '2026-11-09T16:40:12.000+10:00', location: 'Example Bay, QLD', description: null },
     ];
     const read = (courier: string, countryCode: string) => parseShippit(changed('delivered', ({ order, tracking }) => {
@@ -143,13 +145,14 @@ describe('Shippit HTTP adapter', () => {
     expect(result.events!.map(({ time, time_zone, time_zone_basis }) => [time, time_zone, time_zone_basis])).toEqual([
       ['2026-11-12T15:20:00+13:00', 'Pacific/Auckland', 'place'],
       ['2026-11-10T09:30:00+11:00', 'Australia/Sydney', 'place'],
+      ['2026-11-09T17:40:00+10:00', undefined, undefined],
       // Shippit's own step, at the shop.
       ['2026-11-09T16:40:12+10:00', undefined, undefined],
     ]);
     expect(result).toMatchObject({ delivered_at: '2026-11-12T15:20:00+13:00', last_update: '2026-11-12T15:20:00+13:00' });
     // Within Australia only its warehouse says its town's clock, and another courier's times stay as stated.
     expect(read('AMS eGroup', 'AU').events!.map(({ time }) => time)).toEqual([
-      '2026-11-12T15:20:00+10:00', '2026-11-10T09:30:00+11:00', '2026-11-09T16:40:12+10:00']);
+      '2026-11-12T15:20:00+10:00', '2026-11-10T09:30:00+11:00', '2026-11-09T17:40:00+10:00', '2026-11-09T16:40:12+10:00']);
     expect(read('Example Couriers', 'NZ').events!.map(({ time }) => time)).toEqual(rows.map(({ datetime }) => datetime.replace('.000', '')));
   });
 
