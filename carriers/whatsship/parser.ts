@@ -9,6 +9,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, trackingLanguageStage, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { movesNothing } from '../../core/result/unstaged.js';
+import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { calendarDay, countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -50,10 +51,11 @@ function offset(value: string): string {
   return result;
 }
 
-/** The scan code's step, or for a scan without one the step the map or its wording names. */
+/** The scan code's step, or for a scan without one the step the map or its wording names; none for a notice the map leaves out. */
 function scanStatus(code: string, description: string): (ClassifiedStatus & { source: 'carrier_map' | 'wording:language' }) | undefined {
   const mapped = whatsShipStatus(code || null, description);
   if (code || mapped) return mapped && { ...mapped, source: 'carrier_map' };
+  if (statusGapNote(statusMap, null, normalizeStatusWording(description))) return undefined;
   const stage = trackingLanguageStage(description);
   return stage && { stage, status: languageStageStatus(stage), source: 'wording:language' };
 }
@@ -207,45 +209,59 @@ function gofoInBritishColumbia(scans: Scan[]): Scan[] {
   return scans;
 }
 
-/** JiaYou's row for the last mile's number, and Canada Post's notice of the sender's data as JiaYou's feed copies it. */
+/** The rows only JiaYou's feed has: the last mile's number, and the notices of UniUni and Neighbour Express that they expect the parcel. */
 const JIAYOU_NUMBER = /^new tracking number assigned\b/i;
+const UNIUNI_NOTICE = /^shipping information received\. your parcel is on its way to uniuni\b/i;
+const NB_NOTICE = /^shipment data generated in nb system\b/i;
+/** Canada Post's notice of the sender's data, as JiaYou's feed copies it. */
 const CANADA_POST_NOTICE = /^electronic information submitted by shipper\.?$/i;
-const CANADA_POST_ZONE = 'America/Toronto';
+/** Toronto's clock: that of Canada Post's own answer and of Neighbour Express's depot. */
+const TORONTO = 'America/Toronto';
+
+/** Whether a list is JiaYou's feed, read by its instants: one that also holds wall clocks is read in its own order, which a moved row would break. */
+const fromJiaYou = (scans: readonly Scan[]) => !scans.some(({ local }) => local)
+  && scans.some(({ event }) => [JIAYOU_NUMBER, UNIUNI_NOTICE, NB_NOTICE].some((row) => row.test(event.description ?? '')));
+/** The digits of a row of that feed behind China's offset, which WhatsShip writes on all of them, or null. */
+const digitsOf = ({ event }: Scan) => (event.time?.endsWith('+08:00') && !event.provider_code ? event.time.slice(0, 19) : null);
 
 /**
- * JiaYou copies Canada Post's notice with the digits of Canada Post's own answer, Toronto's, and WhatsShip writes China's
- * offset behind them as behind JiaYou's own rows: the notice goes on Toronto's clock, as JiaYou's adapter dates it.
+ * JiaYou copies the notices of the lines that deliver in Canada with their own digits: Canada Post's on Toronto's clock and
+ * UniUni's on UTC, as JiaYou's adapter dates them. Neighbour Express's comes on either, and JiaYou's page tells them apart by a
+ * town WhatsShip drops: it goes on the clock that puts it beside UniUni's, as both hear of the parcel at once.
  */
-function canadaPostNotice(scans: Scan[]): Scan[] {
-  // A list that also holds wall clocks is read in the feed's own order, which a moved notice would break.
-  if (scans.some(({ local }) => local) || !scans.some(({ event }) => JIAYOU_NUMBER.test(event.description ?? ''))) return scans;
+function partnerNotices(scans: Scan[]): Scan[] {
+  if (!fromJiaYou(scans)) return scans;
+  const uniuni = scans.filter(({ event }) => UNIUNI_NOTICE.test(event.description ?? '')).map((scan) => isoTime(digitsOf(scan), 'UTC')?.timestamp ?? Number.NaN);
+  const zoneOf = (wording: string, digits: string) => (CANADA_POST_NOTICE.test(wording) ? TORONTO : UNIUNI_NOTICE.test(wording) ? 'UTC'
+    : NB_NOTICE.test(wording) ? ['UTC', TORONTO].find((zone) => uniuni.some((at) => Math.abs(isoTime(digits, zone)!.timestamp - at) <= SAME_MOMENT_MS)) : undefined);
   return scans.map((scan) => {
-    const { event } = scan;
-    const copied = event.time?.endsWith('+08:00') && !event.provider_code && CANADA_POST_NOTICE.test(event.description ?? '');
-    const own = copied ? isoTime(event.time!.slice(0, 19), CANADA_POST_ZONE) : null;
-    return own ? { ...scan, at: own.timestamp, event: { ...event, time: own.iso, time_zone: CANADA_POST_ZONE, time_zone_basis: 'carrier' } } : scan;
+    const digits = digitsOf(scan);
+    const zone = digits ? zoneOf(scan.event.description ?? '', digits) : undefined;
+    const own = zone ? isoTime(digits, zone) : null;
+    return own ? { ...scan, at: own.timestamp, event: { ...scan.event, time: own.iso, time_zone: zone, time_zone_basis: 'carrier' } } : scan;
   });
 }
 
-/** JiaYou's hand-over to the line that delivers in Canada, and the first words of Canada Post's scans there. */
-const HANDED_OVER = /^your package has been handed over to the courier supplier\b/i;
+/** JiaYou's own rows after the landing, up to its hand-over to the line that delivers, and the first words of Canada Post's scans there. */
+const AFTER_LANDING = /^your (?:parcel has been collected from the airline|parcel has arrived at customs inbound warehouse|package has been handed over to the courier supplier)\b/i;
 const CANADA_POST_SCAN = /^item (?:was released by customs|processed|in transit|arrived|departed|out for delivery)\b/i;
 
 /**
- * From the hand-over in Canada on, JiaYou's feed copies the delivering line's scans with the digits of the office that made
- * them (JiaYou's own page names its town), and dates the hand-over two minutes before the first of them. WhatsShip drops the
- * town and writes China's offset behind the digits, thirteen to sixteen hours early: these rows keep their wall clock alone, which
- * the host dates in Canada. They are placed among the others on Toronto's clock.
+ * JiaYou's rows in Canada have the digits of the place there: those that name the country alone, from the border's approval
+ * of the parcel's data on, and every row after its collection from the airline, the delivering line's among them, whose towns
+ * WhatsShip drops. It writes China's offset behind them, thirteen to sixteen hours early, so that a landing can stand before its
+ * take-off: these rows keep their wall clock alone, which the host dates in Canada. They are placed among the others on
+ * Toronto's clock.
  */
-function deliveredInCanada(scans: Scan[]): Scan[] {
-  if (scans.some(({ local }) => local) || !scans.some(({ event }) => JIAYOU_NUMBER.test(event.description ?? ''))) return scans;
-  const first = scans.findIndex(({ event }) => HANDED_OVER.test(event.description ?? '') || CANADA_POST_SCAN.test(event.description ?? ''));
-  if (first < 0 || listsNewestFirst(scans.map(({ event }) => event)) === true) return scans;
+function rowsInCanada(scans: Scan[]): Scan[] {
+  if (!fromJiaYou(scans) || listsNewestFirst(scans.map(({ event }) => event)) === true) return scans;
+  const first = scans.findIndex(({ event }) => AFTER_LANDING.test(event.description ?? '') || CANADA_POST_SCAN.test(event.description ?? ''));
   return scans.map((scan, at) => {
-    const { time, ...undated } = scan.event;
-    if (at < first || !time?.endsWith('+08:00') || undated.provider_code) return scan;
-    const wall = time.slice(0, 19);
-    return { ...scan, at: isoTime(wall, CANADA_POST_ZONE)?.timestamp ?? scan.at, event: { local_time: wall, ...undated } };
+    const digits = digitsOf(scan);
+    if (!digits || !(/^canada$/i.test(scan.event.location ?? '') || (first >= 0 && at >= first))) return scan;
+    const event: CarrierEvent = { ...scan.event, local_time: digits };
+    delete event.time;
+    return { ...scan, at: isoTime(digits, TORONTO)?.timestamp ?? scan.at, event };
   });
 }
 
@@ -313,7 +329,7 @@ export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResu
   }
   if (!item.OrderTrackingDetails.length) throw new NoHistoryError(PROVIDER, 'WhatsShip lists the order without scans', { reason: 'listed' });
   const seen = new Set<string>();
-  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(canadaPostNotice(deliveredInCanada(withKnownDoors(item.OrderTrackingDetails.map(scan))))))).map(({ event }) => event).filter(event => {
+  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(partnerNotices(rowsInCanada(withKnownDoors(item.OrderTrackingDetails.map(scan))))))).map(({ event }) => event).filter(event => {
     const key = JSON.stringify(event);
     if (seen.has(key)) return false;
     seen.add(key);

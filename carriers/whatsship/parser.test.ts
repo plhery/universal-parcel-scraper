@@ -514,8 +514,8 @@ describe('WhatsShip public order-reference parser', () => {
       row('2026-01-13T20:05:00', 'Your parcel is being sent to destination airport'), row('2026-01-14T09:20:00', 'Your parcel has arrived at the destination airport', 'Canada'),
       row('2026-01-14T21:00:00', 'The freight station has issued a pick-up notice', 'Canada'), row('2026-01-14T22:00:00', 'Your parcel has been collected from the airline', 'Canada')];
     const result = parseWhatsShip(reply(rows), NUMBER);
-    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_update: '2026-01-14T22:00:00+08:00' });
-    expect(result.events!.map(({ time, stage, stage_source: source }) => [time!.slice(5, 16), stage, source]).reverse()).toEqual([
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_update_local: '2026-01-14T22:00:00' });
+    expect(result.events!.map(({ time, local_time: local, stage, stage_source: source }) => [(time ?? local)!.slice(5, 16), stage, source]).reverse()).toEqual([
       ['01-10T09:00', 'accepted', 'carrier_map'], ['01-10T09:00', undefined, undefined], ['01-10T15:30', 'in_transit', 'carrier_map'], ['01-11T08:00', 'in_transit', 'carrier_map'],
       ['01-12T10:00', undefined, undefined], ['01-12T10:01', undefined, undefined], ['01-13T02:10', 'registered', 'carrier_map'], ['01-13T20:05', 'in_transit', 'carrier_map'],
       ['01-14T09:20', 'in_transit', 'carrier_map'], ['01-14T21:00', 'in_transit', 'carrier_map'], ['01-14T22:00', 'in_transit', 'carrier_map']]);
@@ -554,16 +554,46 @@ describe('WhatsShip public order-reference parser', () => {
       return finishAdapterAnswer('whatsship', parseWhatsShip(data, NUMBER));
     };
     const result = read(rows);
-    // The release comes hours after the airline's hand-over, though its digits are earlier; the office's town is not
-    // named, so Canada's main clock dates the rows.
+    // The offices' towns are not named, so Canada's main clock dates the rows.
     expect(result.events!.slice(0, 4).map(({ local_time: local, time, time_zone_basis: basis }) => [local ?? null, time, basis ?? null])).toEqual([
       ['2026-01-15T03:14:25', '2026-01-15T03:14:25-05:00', 'destination'], ['2026-01-15T03:12:25', '2026-01-15T03:12:25-05:00', 'destination'],
-      ['2026-01-14T18:41:10', '2026-01-14T18:41:10-05:00', 'destination'], [null, '2026-01-14T22:00:00+08:00', null]]);
+      ['2026-01-14T22:00:00', '2026-01-14T22:00:00-05:00', 'place'], ['2026-01-14T18:41:10', '2026-01-14T18:41:10-05:00', 'destination']]);
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Item processed', last_update: '2026-01-15T03:14:25-05:00' });
     // Another offset or a scan code is the feed's own, and so are such words on another line.
-    expect(read([...rows.slice(0, 5), { ...rows[5]!, ProcessTimezone: '-08:00' }]).events![0]!.time).toBe('2026-01-14T18:41:10-08:00');
+    expect(read([...rows.slice(0, 5), { ...rows[5]!, ProcessTimezone: '-08:00' }]).events![1]!.time).toBe('2026-01-14T18:41:10-08:00');
     expect(read([rows[0]!, ...rows.slice(2)]).events!.find(({ description }) => description === 'Item processed')!.time).toBe('2026-01-15T03:14:25+08:00');
-    expect(read(rows.slice(0, 5)).events!.every(({ local_time: local }) => local === undefined)).toBe(true);
+    // The rows before the flight are JiaYou's own, on China's clock.
+    expect(read(rows.slice(0, 5)).events!.map(({ time }) => time!.slice(-6))).toEqual(['-05:00', '-05:00', '+08:00', '+08:00', '+08:00']);
+  });
+
+  it("dates the notices of the lines that deliver for JiaYou in Canada, and lists a landing after its take-off", () => {
+    const row = (ProcessDate: string, ProcessContent: string, ProcessCountry = '') =>
+      scan({ ProcessDate, ProcessTimezone: '+08:00', TrackNodeCode: undefined, ProcessContent, ProcessCountry });
+    const uniuni = row('2026-01-11T03:15:42', 'Shipping information received. Your parcel is on its way to UniUni for delivery to you');
+    const nb = row('2026-01-10T22:15:41', 'shipment data generated in NB system');
+    const rows = [nb, row('2026-01-11T02:10:00', 'The package has arrived at the warehouse and scanning is complete'), uniuni,
+      row('2026-01-13T06:40:00', "Your parcel's electronic customs clearance data has been approved by CBSA", 'Canada'),
+      row('2026-01-13T20:30:00', 'Your parcel has arrived at the destination airport', 'Canada'), row('2026-01-14T00:20:00', 'Your parcel is being sent to destination airport'),
+      row('2026-01-14T16:05:00', 'Your parcel has been collected from the airline', 'Canada'), row('2026-01-14T17:25:00', 'Your parcel has arrived at customs inbound warehouse')];
+    const read = (from: Record<string, unknown>[]) => {
+      const data = reply(from);
+      data.Item.CountryCode = 'CA';
+      return finishAdapterAnswer('whatsship', parseWhatsShip(data, NUMBER));
+    };
+    const result = read(rows);
+    expect(result).toMatchObject({ current_stage: 'customs', current_stage_source: 'carrier_map', last_update: '2026-01-14T17:25:00-05:00' });
+    expect(result.events!.map(({ time, stage }) => [time, stage]).reverse()).toEqual([['2026-01-11T02:10:00+08:00', 'accepted'],
+      ['2026-01-10T22:15:41-05:00', undefined], ['2026-01-11T03:15:42Z', undefined], ['2026-01-13T06:40:00-05:00', 'in_transit'], ['2026-01-14T00:20:00+08:00', 'in_transit'],
+      ['2026-01-13T20:30:00-05:00', 'in_transit'], ['2026-01-14T16:05:00-05:00', 'in_transit'], ['2026-01-14T17:25:00-05:00', 'customs']]);
+    // Neighbour Express's notice also comes on UTC; without UniUni's beside it nothing tells which, and it keeps what the feed says.
+    const notice = (from: Record<string, unknown>[]) => read(from).events!.find(({ description }) => description === nb.ProcessContent)!.time;
+    expect(notice([rows[1]!, uniuni, { ...nb, ProcessDate: '2026-01-11T03:15:50' }])).toBe('2026-01-11T03:15:50Z');
+    expect(notice(rows.slice(0, 2))).toBe('2026-01-10T22:15:41+08:00');
+    for (const { ProcessContent: description } of [uniuni, nb]) {
+      expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: String(description) })).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage') });
+    }
+    // A Dutch last mile that does not have the parcel yet.
+    expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Shipment not yet received or processed' })).toEqual({ kind: 'mapped', stage: 'registered' });
   });
 
   it("reads the numbered feed's rounds as out for delivery and the signature after them as the delivery", () => {

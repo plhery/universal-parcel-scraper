@@ -207,9 +207,11 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['accepted at usps facility', 'in_transit'],
   ['arrived at usps facility', 'in_transit'],
   ['departed usps facility', 'in_transit'],
+  // A Dutch last mile's row beside its receipt of the parcel's data: it knows of the parcel and does not have it yet.
+  ['shipment not yet received or processed', 'registered'],
   // JiaYou's line to Canada, in the words of JiaYou's own tracker: its warehouse in China, the airport there, the flight,
   // the border's approval of the parcel's data and Canada Post's notice of the sender's, both before the landing, then the
-  // cargo terminal's notice and the collection there, and Canada Post's receipt of the parcel from customs, copied, as are
+  // cargo terminal's notice, the collection there and the bonded warehouse before the clearance, and Canada Post's receipt of the parcel from customs, copied, as are
   // its plants' scans after JiaYou's hand-over.
   ['the package has arrived at the warehouse and scanning is complete', 'accepted'],
   ['the package has been sorted and sent from the warehouse', 'in_transit'],
@@ -220,6 +222,7 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['your parcel has arrived at the destination airport', 'in_transit'],
   ['the freight station has issued a pick-up notice', 'in_transit'],
   ['your parcel has been collected from the airline', 'in_transit'],
+  ['your parcel has arrived at customs inbound warehouse', 'customs'],
   ['item was released by customs and is now with canada post for processing', 'in_transit'],
   ['your package has been handed over to the courier supplier', 'in_transit'],
   ['item processed', 'in_transit'],
@@ -247,6 +250,10 @@ const WEIGHT_CHECK_NOTE = "The warehouse checking the parcel's weight against th
 // JiaYou's number for the last mile, written seconds after its warehouse scans the parcel in.
 const NEW_NUMBER = /^new tracking number assigned\b/;
 const NEW_NUMBER_NOTE = "JiaYou's number for the last mile, written as its warehouse scans the parcel in: it moves nothing, so the parcel keeps the stage it had.";
+
+// The notices of UniUni and Neighbour Express that they expect the parcel, which JiaYou's feed copies.
+const PARTNER_NOTICE = /^shipping information received\. your parcel is on its way to uniuni\b|^shipment data generated in nb system$/;
+const PARTNER_NOTICE_NOTE = "The notice of the line that delivers in Canada that it expects the parcel, copied into JiaYou's rows: it moves nothing, so the parcel keeps the stage it had.";
 
 // The proof of a delivery already recorded, under OTHER.
 const PROOF_NOTE = "The proof of a delivery already recorded: a document, not a scan, so the parcel keeps the stage it had.";
@@ -288,6 +295,7 @@ export const statusMap: CarrierStatusMap = {
   gapNote: (code, wording) => (wording === WEIGHT_CHECK ? WEIGHT_CHECK_NOTE
     : code === 'OTHER' && wording === 'pod available' ? PROOF_NOTE
     : !code && NEW_NUMBER.test(wording) ? NEW_NUMBER_NOTE
+    : !code && PARTNER_NOTICE.test(wording) ? PARTNER_NOTICE_NOTE
     // The flight a parcel is booked on: "Your parcel is expected to take off at 2026-01-10 09:00:00".
     : !code && transportForecast(wording) ? TRANSPORT_FORECAST : undefined),
 };
