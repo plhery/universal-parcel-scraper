@@ -484,6 +484,15 @@
       "template": "delivery_address_changed"
     },
     {
+      "wording": "Preparing for customer collection",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Relayed without a code before the sorting centre's receipt: WanbExpress is about to collect the parcel from its customer, the sender; it is not waiting for its recipient.",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
       "wording": "Your parcel will soon be handed over to us! It is being prepared by the sender.",
       "language": "en",
       "stage": "registered",

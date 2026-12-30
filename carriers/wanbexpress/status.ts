@@ -100,6 +100,8 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['shipment data received', 'registered'],
   ['shipment data uploaded', 'registered'],
   ['processed', null],
+  // WanbExpress getting ready to collect from its customer, the sender: its sorting centre does not have the parcel yet.
+  ['preparing for customer collection', 'registered'],
   // InPost's lines on a parcel to the UK before WanbExpress's sorting centre takes it in: the parcel on its
   // way to InPost and expected from its sender, then the parcel in hand, and notes on the recipient's account settings
   // and on the locker they chose.

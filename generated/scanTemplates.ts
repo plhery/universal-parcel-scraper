@@ -11593,6 +11593,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel received at shenzhen sorting centre.": ["received_by_carrier","en"],
       "parcel received at sorting centre.": ["received_by_carrier","en"],
       "parcel received at yiwu sorting centre.": ["received_by_carrier","en"],
+      "preparing for customer collection": ["awaiting_carrier_pickup","en"],
       "preparing for delivery": ["delivery_in_preparation","en"],
       "processed through usps sort facility": ["processed_sorting_center","en"],
       "processing at designated facility": ["processing_at_facility","en"],
