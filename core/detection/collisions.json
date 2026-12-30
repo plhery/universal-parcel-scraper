@@ -13766,14 +13766,6 @@
     "reason": "A year digit, the day of the year, six digits and 0000 also fit DHL eCommerce's seventeen-digit rule. Both stay low-confidence suggestions and recognition confirms the carrier."
   },
   {
-    "shape": "Twenty-one digits in the Hermes Einrichtungs-Service delivery-note layout",
-    "carriers": [
-      "hermes",
-      "seur"
-    ],
-    "reason": "SEUR's twenty-one-digit references share the length. Both stay low-confidence suggestions and recognition confirms the carrier."
-  },
-  {
     "shape": "Fourteen digits led by 2 to 9 and their DPD check character",
     "carriers": [
       "chronopost",

@@ -34894,6 +34894,12 @@
     ]
   },
   {
+    "input": "199999999998020261015",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
     "input": "1999999999987",
     "carrier": "unknown",
     "confidence": "low",
@@ -76746,11 +76752,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "hermes",
-      "seur"
+      "hermes"
     ],
     "asked": [
-      "seur",
       "hermes"
     ]
   },
@@ -78227,11 +78231,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "hermes",
-      "seur"
+      "hermes"
     ],
     "asked": [
-      "seur",
       "hermes"
     ]
   },

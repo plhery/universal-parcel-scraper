@@ -848,6 +848,20 @@
         ]
       },
       "note": "A customer review gives this number. SEUR's own tracker shows the parcel stopped by a problem after a wait at a pickup point."
+    },
+    {
+      "number": "199999999998020261015",
+      "role": "negative",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none",
+        "not": [
+          "seur"
+        ]
+      },
+      "note": "Made-up twenty-one digits that end with a day but do not open with 0, as every shipment key of SEUR's does."
     }
   ]
 }

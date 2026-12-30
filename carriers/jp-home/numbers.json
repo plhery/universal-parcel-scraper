@@ -21,8 +21,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "hermes",
-          "seur"
+          "hermes"
         ]
       },
       "note": "The recipient reproduced this exact pair of digit groups as a single tracking reference naming JP HOME. It is unclear which part, if any, is the carrier-issued reference. Its public tracker requires the delivery postcode, which the source does not provide."

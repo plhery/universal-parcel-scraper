@@ -31,6 +31,18 @@ describe('continental shipment candidates', () => {
     }
   });
 
+  it("offers SEUR its twenty-one-digit key, which opens with 0 and ends with a day, and no other number of that length", () => {
+    for (const number of ['099999999998020261015', '099999999998020260131']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['seur'] });
+      expect(recognitionAskedCarriers(number), number).toEqual(['seur']);
+    }
+    // Not opening with 0, a month or a day that is none, no day at all.
+    for (const number of ['199999999998020261015', '099999999998020261315', '099999999998020261032', '099999999999999999980']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('seur');
+      expect(recognitionAskedCarriers(number), number).not.toContain('seur');
+    }
+  });
+
   it("offers SEUR a pickup's REC reference and asks it, and only that layout", () => {
     for (const number of ['REC999999999980', 'rec 0000 0000 0017']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['seur'] });

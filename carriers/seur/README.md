@@ -62,11 +62,13 @@ SEUR delivers by it, and answers the others as unknown. El Corte Inglés issues 
 `seur-6` and Paack's rule only suggest the two carriers, and recognition asks SEUR, which needs
 no postcode.
 
-A seven-digit number is the short expedition number inside SEUR's twenty-one-digit
-shipment key. SEUR reuses it: about a third of random seven-digit numbers find a recent
-shipment. Tracking accepts it, but recognition only asks SEUR for its fourteen, twenty-one
-and twenty-two-digit numbers, so a seven-digit hit never files someone else's number under
-SEUR. Fourteen digits are the DPD network's parcel numbers too: recognition asks SEUR about them
+SEUR's twenty-one-digit shipment key opens with 0 and ends with its year, month and day. `seur-2`
+suggests SEUR for that layout alone: other numbers of the length are mostly shops' order numbers.
+
+A seven-digit number is the short expedition number inside that key. SEUR reuses it: about a
+third of random seven-digit numbers find a recent shipment. Tracking accepts it, but recognition
+only asks SEUR for its fourteen, twenty-one and twenty-two-digit numbers, so a seven-digit hit
+never files someone else's number under SEUR. Fourteen digits are the DPD network's parcel numbers too: recognition asks SEUR about them
 beside the other carriers for a lookup from Spain or Portugal, and from elsewhere once the others
 miss them (`servedCountriesOnly`).
 
