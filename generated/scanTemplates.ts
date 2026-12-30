@@ -10804,6 +10804,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "sorting completed": ["processed_sorting_center","en"],
       "the electronic cargo information has been received": ["shipment_info_received","en"],
       "the package is waiting for processing at the station": ["arrived_delivery_depot","en"],
+      "the shipment has been processed in the parcel center of origin": ["processed_sorting_center","en"],
       "transporting to the next facility": ["to_next_facility","en"],
       "with the airline": ["handed_to_airline","en"],
       "到达寄达地": ["arrived_destination_country","zh"],

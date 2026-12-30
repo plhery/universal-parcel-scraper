@@ -82,6 +82,9 @@ describe('Tianhui Hengyuan tracking adapter', () => {
     const result = parseThhyTrack(track, NUMBER, Date.parse('2026-03-06T00:00:00Z'))!;
     expect(result.events?.slice(0, 2).map(({ description, location }) => [description, location])).toEqual([
       ['The shipment has been processed in the parcel center of origin', 'Germany'], ['The shipment is in transit to DHL', undefined]]);
+    for (const description of ['The shipment has been processed in the parcel center of origin', 'The shipment is in transit to DHL']) {
+      expect(statusMapAnswer({ carrier: 'thhy', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 
   it("keeps a partner line's landing at the destination's wall clock, after its take-off on Beijing's", () => {
