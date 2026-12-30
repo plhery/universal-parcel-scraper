@@ -152,6 +152,8 @@ describe('CNE response projection', () => {
       ['Parcel received by Transit Facility.', '2', 'in_transit'], ['Parcel departed from Transit Facility.', '2', 'in_transit'],
       ['In Transit to Next Facility.', '2', 'in_transit'], ['Parcel is out for delivery.', '2', 'out_for_delivery'],
       ['Parcel has been delivered.(Front door)', '3', 'delivered'],
+      // Its order, written once CNE ships the parcel, is no step back to the start.
+      ['Shipping Order Created.', '2', 'in_transit'],
     ] as const) {
       const relayed = handoffFixture();
       relayed.trackingEventList.push({ date: '2026-02-11 09:00:00', details, place: '', state });

@@ -190,9 +190,9 @@ export function cneScanStage(description: string, code: string): { stage: Stage;
   // iMile's scans in Germany, which open with the centre's name in 【】, as iMile's own map reads them.
   const imile = imileRelayedStage(description);
   if (imile) return { stage: imile, source: 'carrier_map' };
-  // So are YWE's scans in the United States.
+  // So are YWE's scans in the United States. Its order alone is a pre-advice, which CNE's code places below.
   const ywe = yweRelayedStage(description);
-  if (ywe) return { stage: ywe, source: 'carrier_map' };
+  if (ywe && ywe !== 'registered') return { stage: ywe, source: 'carrier_map' };
   const worded = classifyWording(label, 'pending');
   // CNE codes a partner's acceptance or pre-advice after the hand-off as
   // shipping: the parcel is in the middle of its journey, not starting it.
