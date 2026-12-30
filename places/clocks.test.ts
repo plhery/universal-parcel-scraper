@@ -274,6 +274,13 @@ describe('dateLocalClocks', () => {
     expect(dateLocalClocks('india-post', { status: 'in_transit', destination_country: 'JM', events: [
       { local_time: '2026-07-19T00:45:00', description: 'Arrived at sorting Centre', location: 'JAMAICA' },
     ] }).events![0]).toMatchObject({ time_zone: 'America/Jamaica' });
+    // "APO" alone, a military post office, takes the clock of the scans around it; it is Apartadó's airport only on a parcel of Colombia's.
+    const apo = (carrier: string, country: string) => dateLocalClocks(carrier, { status: 'in_transit', destination_country: country, events: [
+      { local_time: '2026-12-03T09:20:00', description: 'Arrived at Post Office', location: 'APO' },
+      { local_time: '2026-11-30T22:40:00', description: 'Arrived at facility', location: 'LONDON, GB' },
+    ] }).events![0];
+    expect(apo('usps', 'US')).toMatchObject({ time: '2026-12-03T09:20:00+00:00', time_zone_basis: 'neighbour' });
+    expect(apo('usps', 'CO')).toMatchObject({ time: '2026-12-03T09:20:00-05:00', time_zone: 'America/Bogota' });
     // JCEX and Juxi Express relay American lines whose hubs beside JFK bear the name.
     for (const carrier of ['jcex', 'juxi-express']) {
       expect(dateLocalClocks(carrier, { status: 'in_transit', destination_country: 'US', events: [

@@ -179,8 +179,11 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   // its code alone names. Read apart from its carrier, GOFO's hub in Vernon, California, was Vernon in British Columbia.
   // GLS's gateway abroad is on GLS's clock, not its town's, and iMile's centre in Manaus on Brasília's.
   const gateways = scans.map((event, at) => glsGatewayZone(text(event.location)) ?? carrierCountryClock(carrier, places[at]?.country ?? ''));
+  // "APO" alone is a military post office, as `locatePlace` reads it: Apartadó's airport only on a parcel of Colombia's.
+  const colombian = [reading.destinationCountry, ...(definition(carrier)?.countries ?? []), ...places.map((place) => place?.country)].includes('CO');
+  const airportZone = (location: string) => location === 'APO' && !colombian ? null : airportTimeZone(location);
   const own = places.map((place, at) => gateways[at] ?? stated(scans[at]!) ?? countrySiteZone(carrier, text(scans[at]!.location))
-    ?? (place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location))));
+    ?? (place ? zoneOf(place) : airportZone(text(scans[at]!.location))));
   // A registration in a country where the carrier does not work, the parcel's destination when it is known, is the
   // carrier that delivers there recording the parcel ahead of it, as DHL's record of the sender's data that lines from
   // China copy before the parcel leaves: that office's clock, which the paperwork it files beside it shares (UPS's note
