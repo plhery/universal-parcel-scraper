@@ -1,5 +1,5 @@
 import type { CarrierResult } from '../../core/result/index.js';
-import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
+import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { wokexpStage } from './status.js';
 
 export const PROVIDER = 'Wokexp';
@@ -11,13 +11,17 @@ const POSTE_ITALIANE_ROW = /^(?:consegnat[ae]|in consegna|in transito|in giacenz
 /** Whether a row is one the tracker copies from Poste Italiane, in Italian. */
 export const isWokexpPosteRow = (wording: string): boolean => POSTE_ITALIANE_ROW.test(wording.trim());
 
+// La Poste's sentences the tracker copies on the line to France: "Votre envoi vient d'arriver en France."
+const LA_POSTE_ROW = /^votre (?:colis|colissimo|envoi)\b/i;
+const LA_POSTE_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carrier' };
+
 /**
  * The forwarder's own rows are on the platform's Beijing clock. The rows it copies from Poste
  * Italiane keep Italy's wall clock: read on Beijing's, the parcel would go out for delivery at four
- * in the morning in Italy.
+ * in the morning in Italy. La Poste's, copied the same way, are on Paris's.
  */
-export function wokexpClock({ content }: HualeiRow): 'platform' | 'wall' {
-  return isWokexpPosteRow(content) ? 'wall' : 'platform';
+export function wokexpClock({ content }: HualeiRow): 'platform' | 'wall' | HualeiZoneClock {
+  return isWokexpPosteRow(content) ? 'wall' : LA_POSTE_ROW.test(content.trim()) ? LA_POSTE_CLOCK : 'platform';
 }
 
 /**

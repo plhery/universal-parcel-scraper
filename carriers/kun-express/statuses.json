@@ -58,6 +58,8 @@
     {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "SwiftX, the last mile, taking the parcel in at its first hub after the import clearance: a hand-over on the way.", "template": "arrived_facility"},
     {"wording": "Departed Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "SwiftX sending the parcel from there to the hub of the recipient's region.", "template": "departed_facility"},
     {"wording": "Arrived at Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "SwiftX's hub of the recipient's region, before its warehouse and round.", "template": "arrived_facility"},
-    {"wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-12-25", "note": "SwiftX's step after it, as its own tracker and the other lines that copy it list it.", "template": "departed_facility"}
+    {"wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-12-25", "note": "SwiftX's step after it, as its own tracker and the other lines that copy it list it.", "template": "departed_facility"},
+    {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "SwiftX's delivery warehouse, which the round leaves from.", "template": "arrived_facility"},
+    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "SwiftX's delivery, in the recipient's town.", "template": "delivered"}
   ]
 }

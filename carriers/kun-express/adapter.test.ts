@@ -286,6 +286,9 @@ describe('Kun Express tracking adapter', () => {
     for (const description of ['Accepted at USPS Facility', 'Arrived at USPS Facility', 'On the Way, Departed USPS Facility']) {
       expect(statusMapAnswer({ carrier: 'kun-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // SwiftX's rows: the warehouse its round leaves from, and its delivery.
+    expect(statusMapAnswer({ carrier: 'kun-express', providerCode: null, description: 'Arrived At Warehouse' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'kun-express', providerCode: null, description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     // USPS's round that could not deliver to the address is a missed delivery, as on USPS's own row.
     expect(statusMapAnswer({ carrier: 'kun-express', providerCode: null, description: 'Insufficient Address' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     // The import clearance under way is customs; once completed, the parcel goes on.

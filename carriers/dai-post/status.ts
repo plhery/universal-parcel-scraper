@@ -9,6 +9,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // The shipper's label data, before DAI Post holds the parcel.
   ['CI02', 'registered'],
+  // The shipper's request for the address label, before DAI Post has the parcel.
+  ['CI05', 'registered'],
   // The first scan at DAI Post's origin hub.
   ['OA01', 'accepted'],
   ['OP01', 'in_transit'],

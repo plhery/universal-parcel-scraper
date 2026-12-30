@@ -269,6 +269,8 @@ describe('DAI Post status vocabulary', () => {
       expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     }
     expect(daiPostStage(null)).toBeUndefined();
+    // The label is asked for before DAI Post has the parcel.
+    expect(statusMapAnswer({ carrier: 'dai-post', providerCode: 'CI05', description: 'Parcel address label requested' })).toEqual({ kind: 'mapped', stage: 'registered' });
     expect(statusMapAnswer({ carrier: 'dai-post', providerCode: 'FD21', description: 'Parcel available for collection' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
   });

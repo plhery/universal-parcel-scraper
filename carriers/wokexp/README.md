@@ -20,7 +20,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
 
 - The line's own rows, the landing at Amsterdam included, are on the platform's Beijing clock.
   The rows the tracker copies from Poste Italiane, in Italian, keep Italy's wall clock: read on
-  Beijing's, the parcel would go out for delivery at four in the morning in Italy.
+  Beijing's, the parcel would go out for delivery at four in the morning in Italy. La Poste's, in
+  French on the line to France, are copied the same way and read on Paris's.
 - Poste Italiane gives a scan twice, its category alone and followed by its sentence
   (`In consegna, la spedizione è in consegna`). At one clock and place, the longer row is that
   scan again and counts once.

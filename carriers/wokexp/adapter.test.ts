@@ -131,6 +131,18 @@ describe('Wokexp tracking adapter', () => {
       .rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
+  it('reads La Poste’s rows on the line to France on Paris’s clock', () => {
+    const reply = fixture('delivered');
+    const rows = reply[0].data[0].trackDetails as Record<string, unknown>[];
+    const row = (track_date: string, track_content: string) => ({ ...rows[0], track_date, track_createdate: '2025-07-10 09:00:00', track_content, track_location: 'FR', track_kind: '' });
+    reply[0].data[0].trackDetails = [row('2025-07-09 20:10:00', 'Votre envoi est en transit sur nos plateformes logistiques.'),
+      row('2025-07-09 13:05:00', 'Votre envoi vient d\'arriver en France.'), row('2025-07-07 09:30:00', 'Flight arrival')];
+    for (const newest of ['trackContent', 'trackDate', 'trackLocation']) delete reply[0].data[0][newest];
+    expect(parseWokexpTrack(reply, NUMBER, Date.parse('2025-07-10T04:00:00Z'))!.events).toMatchObject([
+      { time: '2025-07-09T20:10:00+02:00', time_zone: 'Europe/Paris', time_zone_basis: 'carrier', stage: 'in_transit' },
+      { time: '2025-07-09T13:05:00+02:00', stage: 'in_transit' }, { time: '2025-07-07T09:30:00+08:00' }]);
+  });
+
   it('maps every wording it lists, whatever the warehouse’s kind code', () => {
     for (const entry of statuses.entries) {
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);

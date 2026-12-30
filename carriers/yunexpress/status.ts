@@ -541,6 +541,11 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // Australia Post's rows on a parcel handed to it.
   ['Received by Australia Post for transportation to processing facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Item processed at sorting facility', { status: 'in_transit', stage: 'in_transit' }],
+  // The last mile in Chile: the waybill scanned at the airport's hub, the import clearance done, the waybill loaded on
+  // the lorry to a distribution centre, which is not the round.
+  ['Guía escaneada en HUB aeropuerto', { status: 'in_transit', stage: 'in_transit' }],
+  ['Customs clearance completed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Guía cargada en el camión en camino a centro de distribución', { status: 'in_transit', stage: 'in_transit' }],
   // Express One Hungary's hub, depot and round, then the pickup shop the recipient chose on the page of the delivery
   // notice: the round takes the parcel there, the shop takes it from the driver, and the recipient collects it.
   ['Hub inbound', { status: 'in_transit', stage: 'in_transit' }],
