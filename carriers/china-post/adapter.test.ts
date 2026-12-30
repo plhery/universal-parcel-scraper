@@ -12,7 +12,7 @@ import { TrawlClient } from '../../core/transport/index.js';
 import { REGISTRY } from '../../generated/registry.js';
 import { adapter } from './adapter.js';
 import { CHINA_POST_APP_API, CHINA_POST_CHECK_PATH, CHINA_POST_TRACE_PATH } from './app.js';
-import { chinaPostAcceptedAbroad, chinaPostCodeStatus, chinaPostEnglish, chinaPostRelayedRow, chinaPostRelayedStage, chinaPostStateStatus, statusMap } from './status.js';
+import { chinaPostAcceptedAbroad, chinaPostCodeStatus, chinaPostEnglish, chinaPostExportCustomsRows, chinaPostRelayedRow, chinaPostRelayedStage, chinaPostStateStatus, statusMap } from './status.js';
 import { CHINA_POST_WEB_FLAG, CHINA_POST_WEB_TRACE } from './web.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -464,6 +464,11 @@ describe('China Post adapter', () => {
     expect(chinaPostAcceptedAbroad('【英国】已收件')).toBe('GB');
     // An office in China is no country, and a courier's own intake there is not China Post's scan.
     expect(chinaPostAcceptedAbroad('【示例市】已收件')).toBeUndefined();
+    // The customs there, by the clock as written; without an acceptance abroad the release is China's own.
+    const rows = (...wordings: string[]) => wordings.map((wording, at) => ({ wording, wall: wordings.length - at, place: '' }));
+    expect([...chinaPostExportCustomsRows(rows('海关放行', '发送到境外海关部门', '【乌克兰】已收件'))]).toEqual([[1, 'UA'], [0, 'UA']]);
+    expect(chinaPostExportCustomsRows(rows('海关放行', '【示例市】已收件')).size).toBe(0);
+    expect(chinaPostExportCustomsRows(rows('海关放行', '【示例市】已到达', '【英国】已收件')).size).toBe(0);
     expect(chinaPostRelayedStage('【示例市】已收件')).toBeUndefined();
   });
 

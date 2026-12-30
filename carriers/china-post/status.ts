@@ -427,6 +427,26 @@ export function chinaPostAcceptedAbroad(wording: string): string | undefined {
   return country === 'CN' ? undefined : country;
 }
 
+// The export customs of an item from abroad, in words that name no place: the item sent to them, and their release.
+const EXPORT_CUSTOMS = new Set(['发送到境外海关部门', '海关放行']);
+
+/**
+ * The rows of the origin country's customs on an item from abroad, with that country: those between the acceptance
+ * there (`chinaPostAcceptedAbroad`) and the first scan placed in China. They too keep the origin post's wall clock: read on
+ * China's, Japan's came an hour after Japan Post's own rows of them and Ukraine's six hours before Ukrposhta's.
+ */
+export function chinaPostExportCustomsRows(rows: readonly { wording: string; wall: number; place: string }[]): Map<number, string> {
+  const found = new Map<number, string>();
+  let origin: string | undefined;
+  for (const [index, { wording, place }] of [...rows.entries()].filter(([, { wall }]) => Number.isFinite(wall)).sort(([, a], [, b]) => a.wall - b.wall)) {
+    const accepted = chinaPostAcceptedAbroad(wording);
+    if (accepted) origin = accepted;
+    else if (place || chinaPostLabelPlace(wording) !== undefined) origin = undefined;
+    else if (origin && EXPORT_CUSTOMS.has(chinaPostLabel(wording))) found.set(index, origin);
+  }
+  return found;
+}
+
 // The destination post's own scans, which China Post copies on that post's wall
 // clock (its parser reads them by code): the arrival in the country and at its
 // processing centre and import customs' presentation, hold, approval and release.

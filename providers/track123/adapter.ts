@@ -5,7 +5,7 @@ import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
-import { chinaPostAcceptedAbroad, chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace, chinaPostRelayedRow, chinaPostRelayedStage } from '../../carriers/china-post/status.js';
+import { chinaPostAcceptedAbroad, chinaPostCountry, chinaPostDestinationRows, chinaPostExportCustomsRows, chinaPostLabelPlace, chinaPostRelayedRow, chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { CORREOS_HOME_ZONE, correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { japanPostRegionZone } from '../../carriers/japan-post/clock.js';
 import { posteItalianeRelayedStage } from '../../carriers/poste-italiane/status.js';
@@ -137,13 +137,15 @@ type Abroad = { zone: string; basis: 'place' | 'neighbour' } | null;
  * otherwise keep their wall clock alone. A row the
  * destination post placed by its office in its own script, as Russian Post's "Москва 44", takes that town's clock
  * (`chinaPostOfficeAbroadZone`), as 17TRACK's copy of it does. The origin post's acceptance of an item from abroad
- * takes the clock of the country it names. Returns them by their index in the reply.
+ * takes the clock of the country it names, and so do the customs there (`chinaPostExportCustomsRows`). Returns them by
+ * their index in the reply.
  */
 function chinaPostAbroad(details: readonly unknown[]): Map<number, Abroad> {
   const rows = details.map((raw) => isRecord(raw) ? {
     wording: text(raw.eventDetail) || text(raw.desc),
     wall: typeof raw.eventTime === 'string' ? Date.parse(`${raw.eventTime.replace(' ', 'T')}Z`) : Number.NaN,
-  } : { wording: '', wall: Number.NaN });
+    place: text(raw.address).trim(),
+  } : { wording: '', wall: Number.NaN, place: '' });
   const found = [...chinaPostDestinationRows(rows)];
   const named = new Map(found.flatMap((index) => {
     const place = chinaPostLabelPlace(rows[index]!.wording);
@@ -156,8 +158,9 @@ function chinaPostAbroad(details: readonly unknown[]): Map<number, Abroad> {
     const zone = isRecord(raw) ? chinaPostOfficeAbroadZone(text(raw.address)) : undefined;
     return zone ? [[index, { zone, basis: 'place' } as const] as const] : [];
   }));
+  const customs = chinaPostExportCustomsRows(rows);
   const accepted = rows.flatMap(({ wording }, index): [number, Abroad][] => {
-    const country = chinaPostAcceptedAbroad(wording);
+    const country = chinaPostAcceptedAbroad(wording) ?? customs.get(index);
     const zone = country && countryTimeZone(country);
     return country ? [[index, zone ? { zone, basis: 'place' } : null]] : [];
   });

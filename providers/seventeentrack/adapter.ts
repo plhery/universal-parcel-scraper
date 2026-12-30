@@ -26,7 +26,7 @@ import { airportTimeZone, dateLocalClocks, locatePlace, placeTimeZone, type Zone
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import { mainZone } from '../../places/zones.js';
-import { chinaPostAcceptedAbroad, chinaPostDestinationRows, chinaPostLandings, chinaPostRelayedRow } from '../../carriers/china-post/status.js';
+import { chinaPostAcceptedAbroad, chinaPostDestinationRows, chinaPostExportCustomsRows, chinaPostLandings, chinaPostRelayedRow } from '../../carriers/china-post/status.js';
 import { chronopostOfficeLabel } from './chronopost.js';
 import { agencyIntake, agencyZone, cttSiteZone } from '../../carriers/ctt/clock.js';
 import { argentinaInwardZone } from '../../carriers/correo-argentino/clock.js';
@@ -1367,8 +1367,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     // 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock, and Argentina's are on UTC.
     const chinaPostBound = reported.key === CHINA_POST ? recipientCountry(shipment) : null;
     const inbound = !chinaPostBound ? null : chinaPostBound === 'RU' ? mainZone('RU') : countryTimeZone(chinaPostBound);
-    const chinaPostRows = chinaPostBound && chinaPostBound !== 'US' && provider.events.length <= MAX_EVENTS ? provider.events.map((raw: unknown) => (
-      isRecord(raw) ? { wording: text(raw.description), wall: wallMillis(raw) } : { wording: '', wall: Number.NaN })) : [];
+    const chinaPostAll = reported.key === CHINA_POST && provider.events.length <= MAX_EVENTS ? provider.events.map((raw: unknown) => (
+      isRecord(raw) ? { wording: text(raw.description), wall: wallMillis(raw), place: text(raw.location).trim() } : { wording: '', wall: Number.NaN, place: '' })) : [];
+    const chinaPostRows = chinaPostBound && chinaPostBound !== 'US' ? chinaPostAll : [];
+    const exportCustoms = chinaPostExportCustomsRows(chinaPostAll);
     const destination = chinaPostDestinationRows(chinaPostRows);
     const landings = chinaPostLandings(chinaPostRows, chinaPostBound);
     const salvador = reported.key === CORREO_EL_SALVADOR;
@@ -1457,8 +1459,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const landed = landings.get(index);
       // China Post's copy of the destination post's row, placed by its office abroad: that town's clock.
       const postOffice = reported.key === CHINA_POST && !arrived ? chinaPostOfficeAbroadZone(text(raw.location)) : undefined;
-      // Its copy of the origin post's acceptance of an item from abroad: that country's clock, or null for its wall clock alone.
-      const acceptedIn = reported.key === CHINA_POST ? chinaPostAcceptedAbroad(text(raw.description)) : undefined;
+      // Its copy of the origin post's acceptance of an item from abroad, and of the customs there: that country's clock, or null
+      // for its wall clock alone.
+      const acceptedIn = reported.key === CHINA_POST ? chinaPostAcceptedAbroad(text(raw.description)) ?? exportCustoms.get(index) : undefined;
       const accepted = acceptedIn && countryTimeZone(acceptedIn);
       // A post's inward scan: on an item it sends, the destination post's that it relays, on that country's clock, or null for its
       // wall clock alone; on an item from abroad, its own, on UTC, or on its country's clock before its adapter reads them so.

@@ -2250,6 +2250,13 @@ describe('17TRACK result parsing', () => {
       time: '2026-08-04T04:56:00.000Z', time_zone: 'Asia/Tokyo', time_zone_basis: 'place' });
     expect(accepted('【美国】已收件', 'ZZ123456785US')).toMatchObject({ description: 'Accepted', local_time: '2026-08-04T13:56:00' });
     expect(accepted('【美国】已收件', 'ZZ123456785US')).not.toHaveProperty('time');
+    // So are the customs there, until the item is scanned at an office in China, whose own release keeps China's clock.
+    const inward = parse17TrackResponse(reply([{ provider: { key: 3011, name: 'China Post', country: 'CN' }, events: [
+      row('2026-08-09', '10:20:00', '+08:00', '海关放行'), row('2026-08-08', '09:15:00', '+08:00', '【示例市】已到达', '示例市'),
+      row('2026-08-06', '15:30:00', '+08:00', '海关放行'), row('2026-08-05', '08:10:00', '+08:00', '发送到境外海关部门'),
+      row('2026-08-04', '13:56:00', '+08:00', '【日本】已收件')] }], 'CN', 'ZZ123456785JP'), 'ZZ123456785JP').events!;
+    expect(inward.map((event) => event.time)).toEqual(['2026-08-09T02:20:00.000Z', '2026-08-08T01:15:00.000Z',
+      '2026-08-06T06:30:00.000Z', '2026-08-04T23:10:00.000Z', '2026-08-04T04:56:00.000Z']);
     // An airline scan naming a country lends it before the destination does, though a transit hub's can be the wrong one.
     expect(held(reply([nzLeg('Japan')], 'CN'))).toMatchObject({ time: '2026-08-14T03:47:00.000Z', time_zone: 'Asia/Tokyo', time_zone_basis: 'neighbour' });
     // A lender on several clocks leaves the wall time; with none at all, NZ Post's Auckland reading stays.

@@ -255,6 +255,9 @@ describe('Track123 public courier history', () => {
       time: '2026-01-04T17:58:00.000Z', local_time: '2026-01-04T17:58:00', time_zone: 'Europe/London', time_zone_basis: 'place', description: 'Accepted', stage: 'accepted' });
     const [, american] = parseTrack123Response(china(exported, ['2026-01-04 17:58:00', '2026-01-04 09:58:00', '【美国】已收件']), NUMBER, 'china-post').events!;
     expect(american).toMatchObject({ local_time: '2026-01-04T17:58:00' }); expect(american).not.toHaveProperty('time');
+    // So is its customs' release, which names no place.
+    expect(parseTrack123Response(china(['2026-01-05 11:20:00', '2026-01-05 03:20:00', '海关放行'], ['2026-01-04 17:58:00', '2026-01-04 09:58:00', '【英国】已收件']),
+      NUMBER, 'china-post').events?.[0]).toMatchObject({ time: '2026-01-05T11:20:00.000Z', time_zone: 'Europe/London', time_zone_basis: 'place' });
     // A country on several clocks lends none.
     for (const row of parseTrack123Response(china(['2026-01-09 20:58:00', '2026-01-09 12:58:00', '离开【美国】处理中心'], arrived), NUMBER,
       'china-post').events!) {
