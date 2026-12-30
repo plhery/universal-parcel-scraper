@@ -75,6 +75,10 @@ describe('LATAM Cargo replies', () => {
     expect(() => parseLatam(DELIVERED.replace('<th>Actual Time</th>', '<th>Time</th>'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseLatam(DELIVERED.replace('26-Jul-2024 18:24', '26/07/2024'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseLatam(DELIVERED.replace('txt-bold', 'txt-strong'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    // A tab that holds words is no empty one: a notice, or a page changed throughout.
+    for (const tab of [EMPTY_TAB.replace('<div class="clearFloat"></div>', '<p>Sample notice</p>'), DELIVERED.replaceAll('txt-bold', 'txt-strong').replaceAll('statusTable', 'eventsTable')]) {
+      expect(() => parseLatam(tab, SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
   });
 
   it('maps every recorded code', () => {

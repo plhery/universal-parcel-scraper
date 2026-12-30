@@ -81,7 +81,7 @@ export function parseLatam(body: string, rawNumber: string): CarrierResult {
   const page = load(body);
   const heading = clean(page('#nav-tracking p.txt-bold').first().text());
   // Now and then the tab comes without a heading, a table or a word, for a document the next read shows whole.
-  if (!heading && page('#nav-tracking').length === 1 && !page('#statusTable').length) {
+  if (!heading && page('#nav-tracking').length === 1 && !page('#statusTable').length && !clean(page('#nav-tracking > div').first().text())) {
     throw new IndeterminateError(PROVIDER, 'LATAM Cargo sent its tracking tab empty', { reason: EMPTY_TAB });
   }
   if (!heading) return invalid('LATAM Cargo returned a reply without its tracking tab');
