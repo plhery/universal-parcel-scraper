@@ -2,10 +2,10 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { ChallengeError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { normalizeZtoFreightNumber, parseZtoFreight, PROVIDER, ZTO_FREIGHT_ENDPOINT, ZTO_FREIGHT_ORIGIN, ZTO_FREIGHT_PAGE, ztoFreightJson } from './parser.js';
+import { normalizeZtoFreightNumber, parseZtoFreight, PROVIDER, WaybillLeftOutError, ZTO_FREIGHT_ENDPOINT, ZTO_FREIGHT_ORIGIN, ZTO_FREIGHT_PAGE, ztoFreightJson } from './parser.js';
 
 const REDIRECTS = [301, 302, 303, 307, 308];
 
@@ -31,11 +31,13 @@ export class ZtoFreightTracker {
       if (response.status !== 200) throw new TransportError(PROVIDER, 'ZTO Freight tracking endpoint moved', { status: response.status });
       return parseZtoFreight(ztoFreightJson(decodeText(bytes)), number);
     };
-    // A read that fails to reach the tracker, or hangs, gets one more: the first gets half of the budget.
+    // A read that fails to reach the tracker, or hangs, gets one more: the first gets half of the
+    // budget. So does one that leaves the waybill out, since the site's other server may hold it.
     return runSteps({ carrier: 'zto-freight', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
+      { id: 'retry', recovers: (error) => isNetworkFailure(error) || error instanceof WaybillLeftOutError,
+        run: ({ signal, remainingMs }) => read(signal, remainingMs) },
     ]);
   }
 }

@@ -9,8 +9,12 @@ through the guest waybill search on its own site. ZTO Express parcels stay with 
 waybill search page makes once its slider is solved. The slider is checked in the browser
 only: the call needs no ticket, cookie or account. It does need the page's JSON content type,
 origin and address as referrer; without them the reply leaves every waybill out. The origin
-matters because fetch adds `Sec-Fetch-Mode`, which the tracker then expects to come with one. `retry` repeats
-the read once when the network fails.
+matters because fetch adds `Sec-Fetch-Mode`, which the tracker then expects to come with one.
+
+`retry` repeats the read once when the network fails, and when the reply leaves the waybill out.
+Two servers answer for the site by turns, and one of them can leave out every waybill, so a held
+one looks unknown there; the read that follows at once reaches the other. A waybill both leave out
+is not found.
 
 The page puts `ZY` in front of a waybill that starts with 2024, so the adapter does too. The
 reply must name the whole requested waybill.

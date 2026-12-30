@@ -95,6 +95,19 @@ describe('ZTO Freight guest adapter', () => {
     expect(() => parseZtoFreight({ meta: success, data: [held] }, '899999999990')).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('asks again when a reply leaves the waybill out, and calls it unknown when both do', async () => {
+    const byTurns = vi.fn<typeof fetch>().mockResolvedValueOnce(response(raw('not-found.json'))).mockResolvedValueOnce(response(raw('delivered.json')));
+    await expect(new ZtoFreightTracker({ fetcher: byTurns }).fetch(DELIVERED)).resolves.toMatchObject({ status: 'delivered' });
+    expect(byTurns).toHaveBeenCalledTimes(2);
+    const unknown = vi.fn<typeof fetch>().mockImplementation(async () => response(raw('not-found.json')));
+    await expect(new ZtoFreightTracker({ fetcher: unknown }).fetch('899999999990')).rejects.toMatchObject({ kind: 'not_found', name: 'NotFoundError' });
+    expect(unknown).toHaveBeenCalledTimes(2);
+    const refused = vi.fn<typeof fetch>().mockImplementation(async () => response(JSON.stringify({
+      meta: { success: true, code: 0, message: 'success' }, data: '单号不符合规则,请输入正确的单号' })));
+    await expect(new ZtoFreightTracker({ fetcher: refused }).fetch('ZY209999999993')).rejects.toMatchObject({ kind: 'not_found' });
+    expect(refused).toHaveBeenCalledOnce();
+  });
+
   it('requires the whole waybill and a valid history', () => {
     for (const reply of [edited('delivered.json', row => { row.billCode = '320104477918'; }),
       edited('delivered.json', row => { row.traces[0]!.scanDate = '2026-02-30 10:00:00'; }),

@@ -15,6 +15,14 @@ export const ZTO_FREIGHT_PAGE = `${ZTO_FREIGHT_ORIGIN}/billsearch.html`;
 // Bot checks a CDN or a cloud firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
 
+/**
+ * The reply left the waybill out without a word. The site answers from two servers by turns, and
+ * one of them leaves out every waybill, those the other holds included.
+ */
+export class WaybillLeftOutError extends NotFoundError {
+  constructor() { super(PROVIDER); }
+}
+
 export function normalizeZtoFreightNumber(raw: string): string {
   const number = ztoFreightWaybill(raw);
   if (!number) throw new InvalidInputError(PROVIDER);
@@ -92,7 +100,7 @@ export function parseZtoFreight(payload: unknown, raw: string): CarrierResult {
   const data = payload.data;
   // The tracker leaves `data` out for a waybill it does not hold, and answers a number its own
   // rule refuses with a sentence instead of a list.
-  if (data == null || Array.isArray(data) && !data.length) throw new NotFoundError(PROVIDER);
+  if (data == null || Array.isArray(data) && !data.length) throw new WaybillLeftOutError();
   if (typeof data === 'string') {
     if (/不符合规则/.test(data)) throw new NotFoundError(PROVIDER, 'ZTO Freight does not issue this waybill');
     throw new IndeterminateError(PROVIDER, 'ZTO Freight did not complete the lookup');
