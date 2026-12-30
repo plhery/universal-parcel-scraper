@@ -227,6 +227,28 @@ function canadaPostNotice(scans: Scan[]): Scan[] {
   });
 }
 
+/** JiaYou's hand-over to the line that delivers in Canada, and the first words of Canada Post's scans there. */
+const HANDED_OVER = /^your package has been handed over to the courier supplier\b/i;
+const CANADA_POST_SCAN = /^item (?:was released by customs|processed|in transit|arrived|departed|out for delivery)\b/i;
+
+/**
+ * From the hand-over in Canada on, JiaYou's feed copies the delivering line's scans with the digits of the office that made
+ * them (JiaYou's own page names its town), and dates the hand-over two minutes before the first of them. WhatsShip drops the
+ * town and writes China's offset behind the digits, thirteen to sixteen hours early: these rows keep their wall clock alone, which
+ * the host dates in Canada. They are placed among the others on Toronto's clock.
+ */
+function deliveredInCanada(scans: Scan[]): Scan[] {
+  if (scans.some(({ local }) => local) || !scans.some(({ event }) => JIAYOU_NUMBER.test(event.description ?? ''))) return scans;
+  const first = scans.findIndex(({ event }) => HANDED_OVER.test(event.description ?? '') || CANADA_POST_SCAN.test(event.description ?? ''));
+  if (first < 0 || listsNewestFirst(scans.map(({ event }) => event)) === true) return scans;
+  return scans.map((scan, at) => {
+    const { time, ...undated } = scan.event;
+    if (at < first || !time?.endsWith('+08:00') || undated.provider_code) return scan;
+    const wall = time.slice(0, 19);
+    return { ...scan, at: isoTime(wall, CANADA_POST_ZONE)?.timestamp ?? scan.at, event: { local_time: wall, ...undated } };
+  });
+}
+
 /** Stages that show the parcel has moved. A customs filing or a problem can come before it has. */
 const MOVED: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
 /** How long after the first movement an arrival is still that moment's record. */
@@ -291,7 +313,7 @@ export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResu
   }
   if (!item.OrderTrackingDetails.length) throw new NoHistoryError(PROVIDER, 'WhatsShip lists the order without scans', { reason: 'listed' });
   const seen = new Set<string>();
-  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(canadaPostNotice(withKnownDoors(item.OrderTrackingDetails.map(scan)))))).map(({ event }) => event).filter(event => {
+  const events = readLateArrivals(gofoInBritishColumbia(newestFirst(canadaPostNotice(deliveredInCanada(withKnownDoors(item.OrderTrackingDetails.map(scan))))))).map(({ event }) => event).filter(event => {
     const key = JSON.stringify(event);
     if (seen.has(key)) return false;
     seen.add(key);

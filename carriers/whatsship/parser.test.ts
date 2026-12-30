@@ -3,6 +3,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { withReturnStates } from '../../core/status/returnState.js';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { normalizeWhatsShipNumber, parseWhatsShip } from './parser.js';
@@ -537,6 +538,32 @@ describe('WhatsShip public order-reference parser', () => {
       expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage') });
     }
     expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Tracking number changed' })).toEqual({ kind: 'unknown' });
+  });
+
+  it("keeps the wall clock of the rows JiaYou's feed copies in Canada, without China's offset", () => {
+    const row = (ProcessDate: string, ProcessContent: string, ProcessCountry = '') =>
+      scan({ ProcessDate, ProcessTimezone: '+08:00', TrackNodeCode: undefined, ProcessContent, ProcessCountry });
+    const rows = [row('2026-01-10T09:00:00', 'The package has arrived at the warehouse and scanning is complete'),
+      row('2026-01-10T09:00:03', 'New tracking number assigned 0000000000000000'), row('2026-01-13T20:05:00', 'Your parcel is being sent to destination airport'),
+      row('2026-01-14T09:20:00', 'Your parcel has arrived at the destination airport', 'Canada'), row('2026-01-14T22:00:00', 'Your parcel has been collected from the airline', 'Canada'),
+      row('2026-01-14T18:41:10', 'Item was released by Customs and is now with Canada Post for processing'),
+      row('2026-01-15T03:12:25', 'Your package has been handed over to the courier supplier'), row('2026-01-15T03:14:25', 'Item processed')];
+    const read = (from: Record<string, unknown>[]) => {
+      const data = reply(from);
+      data.Item.CountryCode = 'CA';
+      return finishAdapterAnswer('whatsship', parseWhatsShip(data, NUMBER));
+    };
+    const result = read(rows);
+    // The release comes hours after the airline's hand-over, though its digits are earlier; the office's town is not
+    // named, so Canada's main clock dates the rows.
+    expect(result.events!.slice(0, 4).map(({ local_time: local, time, time_zone_basis: basis }) => [local ?? null, time, basis ?? null])).toEqual([
+      ['2026-01-15T03:14:25', '2026-01-15T03:14:25-05:00', 'destination'], ['2026-01-15T03:12:25', '2026-01-15T03:12:25-05:00', 'destination'],
+      ['2026-01-14T18:41:10', '2026-01-14T18:41:10-05:00', 'destination'], [null, '2026-01-14T22:00:00+08:00', null]]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Item processed', last_update: '2026-01-15T03:14:25-05:00' });
+    // Another offset or a scan code is the feed's own, and so are such words on another line.
+    expect(read([...rows.slice(0, 5), { ...rows[5]!, ProcessTimezone: '-08:00' }]).events![0]!.time).toBe('2026-01-14T18:41:10-08:00');
+    expect(read([rows[0]!, ...rows.slice(2)]).events!.find(({ description }) => description === 'Item processed')!.time).toBe('2026-01-15T03:14:25+08:00');
+    expect(read(rows.slice(0, 5)).events!.every(({ local_time: local }) => local === undefined)).toBe(true);
   });
 
   it("reads the numbered feed's rounds as out for delivery and the signature after them as the delivery", () => {
