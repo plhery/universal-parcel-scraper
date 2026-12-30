@@ -29,6 +29,9 @@ Shippit's own number. Tracked through that page.
 - The description is the courier's words, or the page's label for the status where they are missing,
   a card's number or a box measured again. A status said twice and the place the report names already, as
   AMS eGroup writes them ("In Transit - In Transit - …"), are said once.
+- Every time comes with the shop's offset. AMS eGroup's scans have the clock of their place under it, so
+  those in New Zealand and at its Sydney warehouse are dated by the place; no other courier's scans have
+  shown such a mistake.
 - An order can hold several parcels. Reports they share are kept once, and the order stands where its
   least advanced parcel does. The order's own state is not read: it can stay on "awaiting collection"
   after the parcels went back.

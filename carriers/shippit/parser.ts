@@ -5,7 +5,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { isDayAhead, windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { load } from '../../core/transport/html.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -41,6 +41,9 @@ const COURIERS: Readonly<Record<string, string>> = {
   hunter_express: 'hunter-express', new_zealand_post_express: 'nz-post', sing_post_express: 'singapore-post', teleport: 'teleport',
 };
 
+// Shippit's own steps, at the shop: every other report is the courier's.
+const SHOP_STEPS: ReadonlySet<string> = new Set(['order_placed', 'despatch_in_progress', 'ready_for_pickup']);
+
 /** The scans a page's estimate still stands under, as the page shows it. */
 const ESTIMATED: ReadonlySet<string> = new Set(['in_transit', 'with_customs', 'customs_on_hold', 'customs_awaiting_payment']);
 
@@ -67,29 +70,54 @@ function text(row: Row, key: string, maxLength: number): string {
 
 const record = (value: unknown): Row => (isRecord(value) ? value : {});
 
+/**
+ * The zone of an AMS eGroup scan. Shippit writes every time with the shop's offset, but AMS eGroup's digits are the clock
+ * of the scan's place: with the offset, a round in New Zealand was still ahead when it was read. Its own warehouse is
+ * "Sydney Australia"; a place in New Zealand is the town alone.
+ */
+function amsZone(place: string, country: string): string | null {
+  if (/^Sydney Australia$/i.test(place)) return 'Australia/Sydney';
+  return country === 'NZ' && place && !/\bAustralia$/i.test(place) ? 'Pacific/Auckland' : null;
+}
+
+/** The order a report belongs to, as far as its reports are read by it. */
+interface Order { isReturn: boolean; courier: string; country: string }
+
+type Clock = Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'>;
+
+/** A report's clock: the instant Shippit states, or the one its place's clock gives. */
+function reportClock(datetime: unknown, code: string, place: string, { courier, country }: Order): Clock & { timestamp: number } {
+  const stated = explicitOffsetTime(datetime);
+  if (!stated) throw new SchemaError(PROVIDER, 'Shippit returned an invalid report time');
+  const zone = /^AMS eGroup$/i.test(courier) && !SHOP_STEPS.has(code) ? amsZone(place, country) : null;
+  const whole = stated.iso.replace(/\.\d+(?=[+-]|Z$)/, '');
+  const placed = zone ? isoTime(whole.replace(/(?:[+-]\d{2}:\d{2}|Z)$/, ''), zone) : null;
+  return placed ? { timestamp: placed.timestamp, time: placed.iso, time_zone: zone!, time_zone_basis: 'place' }
+    : { timestamp: stated.timestamp, time: whole };
+}
+
 interface Report { event: CarrierEvent; timestamp: number; code: string; point: string }
 
 /** One report of the shop or the courier, with Shippit's status, the courier's words and a clock with its offset. */
-function reportOf(row: unknown, isReturn: boolean): Report {
+function reportOf(row: unknown, order: Order): Report {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Shippit returned an invalid report');
   const code = text(row, 'status', 80);
   if (!CODE.test(code)) throw new SchemaError(PROVIDER, 'Shippit returned a report without a status');
-  const clock = explicitOffsetTime(row.datetime);
-  if (!clock) throw new SchemaError(PROVIDER, 'Shippit returned an invalid report time');
   // "4493:Sample Newsagency": the shop's number before its name.
   const point = text(row, 'collectionPointName', 120).replace(/^\d+:\s*/, '');
   const place = text(row, 'location', 120);
+  const { timestamp, ...clock } = reportClock(row.datetime, code, place, order);
   const words = text(row, 'description', 300).replace(/^Status:\s*/i, '');
   // Read before the cut: the place can stand where the reason does, "Returned to Sender - Auckland".
   const sentBack = SENT_BACK.test(words);
   const written = withoutRepeats(words, place);
   const said = written === point || BARE_CODE.test(written) || MEASURED.test(written) ? '' : written;
-  const label = shippitLabel(code, isReturn);
+  const label = shippitLabel(code, order.isReturn);
   const description = said || label || clean(code.replaceAll('_', ' '), 80);
   const staged = sentBack ? { stage: 'exception', source: 'carrier_map' } : shippitStage(code, said);
   const location = place || point;
-  return { code, point, timestamp: clock.timestamp, event: {
-    time: clock.iso.replace(/\.\d+(?=[+-]|Z$)/, ''), description, provider_code: code,
+  return { code, point, timestamp, event: {
+    ...clock, description, provider_code: code,
     ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(sentBack ? { return_state: 'under_way' as const } : {}),
@@ -98,10 +126,10 @@ function reportOf(row: unknown, isReturn: boolean): Report {
 }
 
 /** A parcel's reports, newest first; reports of one instant keep the page's order. */
-function reportsOf(parcel: unknown, isReturn: boolean): Report[] {
+function reportsOf(parcel: unknown, order: Order): Report[] {
   if (!isRecord(parcel) || !Array.isArray(parcel.events)) throw new SchemaError(PROVIDER, 'Shippit returned a parcel without its reports');
   if (parcel.events.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Shippit returned an oversized history');
-  const reports = parcel.events.map((row, index) => ({ ...reportOf(row, isReturn), index }))
+  const reports = parcel.events.map((row, index) => ({ ...reportOf(row, order), index }))
     .sort((left, right) => right.timestamp - left.timestamp || left.index - right.index);
   // A round after the courier turned the parcel back is the sender's.
   readReturnLeg(reports.map(({ event }) => event), (event) => event.return_state === 'under_way');
@@ -205,7 +233,10 @@ export function parseShippit(html: string, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'Shippit returned an order without its parcels');
   }
   const isReturn = order.returnOrder === true;
-  const parcels = tracking.parcels.map((parcel) => reportsOf(parcel, isReturn));
+  const address = record(order.deliveryAddress);
+  const country = text(address, 'countryCode', 2).toUpperCase();
+  const courier = text(record(order.courier), 'name', 80);
+  const parcels = tracking.parcels.map((parcel) => reportsOf(parcel, { isReturn, courier, country }));
   const tracked = parcels.filter((reports) => reports.length);
   if (!tracked.length) throw new NoHistoryError(PROVIDER, 'Shippit lists the order but holds no report yet', { reason: 'listed' });
 
@@ -218,10 +249,7 @@ export function parseShippit(html: string, raw: string): CarrierResult {
   const last = Math.max(...tracked.map((one) => Date.parse(deliveryTime(one) ?? '')));
   const deliveredAt = stage === 'delivered' ? reports.find(({ event, timestamp }) => event.stage === 'delivered' && timestamp === last)?.event.time : undefined;
   const window = estimate(summary, order, trailing);
-  const address = record(order.deliveryAddress);
-  const country = text(address, 'countryCode', 2).toUpperCase();
   const receiver = [text(address, 'suburb', 80), text(address, 'state', 40), text(address, 'postcode', 20)].filter(Boolean).join(' ');
-  const courier = text(record(order.courier), 'name', 80);
   const shop = text(order, 'senderDisplayName', 120) || text(record(summary.merchant), 'name', 120);
   const point = stage === 'ready_for_pickup' || stage === 'delivered' ? trailing.find((report) => report.point)?.point : undefined;
   const left = stage === 'delivered' ? /^Delivered - (Left .+)$/i.exec(newest.description!)?.[1] : undefined;
