@@ -274,6 +274,12 @@ describe('dateLocalClocks', () => {
     expect(dateLocalClocks('india-post', { status: 'in_transit', destination_country: 'JM', events: [
       { local_time: '2026-07-19T00:45:00', description: 'Arrived at sorting Centre', location: 'JAMAICA' },
     ] }).events![0]).toMatchObject({ time_zone: 'America/Jamaica' });
+    // JCEX and Juxi Express relay American lines whose hubs beside JFK bear the name.
+    for (const carrier of ['jcex', 'juxi-express']) {
+      expect(dateLocalClocks(carrier, { status: 'in_transit', destination_country: 'US', events: [
+        { local_time: '2026-07-19T00:45:00', description: 'Arrived at the delivery station', location: 'Jamaica' },
+      ] }).events![0], carrier).toMatchObject({ time: '2026-07-19T00:45:00-04:00', time_zone: 'America/New_York' });
+    }
     expect(dateLocalClocks('dhl', { status: 'in_transit', destination_country: 'ES', events: [
       { local_time: '2026-10-25T10:55:00', description: 'Processed', location: 'JAMAICA' },
     ] }).events![0]).toMatchObject({ time_zone: 'America/Jamaica' });

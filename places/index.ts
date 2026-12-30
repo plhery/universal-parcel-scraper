@@ -1139,7 +1139,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // Chinese feeds part a place with a full-width comma ("，China"): read as a comma, not as a town's name (China, Maine).
   const text = countryLast(location?.replace(/，/gu, ',').trim() ?? '');
   // A military post office's base can be anywhere in its region (`militaryPostOffice`).
-  if (!text || militaryPostOffice(text)) return null;
+  // USPS also writes "APO" alone, the code of Apartadó's airport, which only a parcel of Colombia's can mean.
+  if (!text || militaryPostOffice(text) || (text === 'APO' && !hints.countries?.includes('CO'))) return null;
   const facility = facilityPlace(text);
   if (facility) return { place: facility, text: true };
   const centre = usCentre(text, hints);
