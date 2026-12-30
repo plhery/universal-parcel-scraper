@@ -24,6 +24,16 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 const AT_DELIVERY = 'DARV';
 const AT_DELIVERY_WORDING = /^at delivery(?::|$)/;
 
+// A delivery exception that names a holiday: the delivery waits for its end. Nobody tried to deliver and nothing is
+// wrong with the freight, so it stays in transit. Other delivery exceptions keep to the shared wording rules.
+const HOLIDAY_WORDING = /^delivery exception: holiday delay$/;
+
+/** The stage a scan's words give where its code alone does not say it. */
+function wordedStage(code: string, exceptionCode: string, wording: string): Stage | undefined {
+  if (arrivedForDelivery(code, exceptionCode, wording)) return 'out_for_delivery';
+  return code.toUpperCase() === 'DE' && HOLIDAY_WORDING.test(normalizeStatusWording(wording)) ? 'in_transit' : undefined;
+}
+
 function arrivedForDelivery(code: string, exceptionCode: string, wording: string): boolean {
   return code.toUpperCase() === 'AR' && (exceptionCode.toUpperCase() === AT_DELIVERY || AT_DELIVERY_WORDING.test(normalizeStatusWording(wording)));
 }
@@ -34,11 +44,11 @@ export function fedexFreightMappedStage(code: string): Stage | undefined {
 }
 
 /**
- * A scan's stage: its code, the driver's arrival at the consignee, else the
- * shared wording rules, else nothing.
+ * A scan's stage: its code, the driver's arrival at the consignee or a holiday's
+ * delay, else the shared wording rules, else nothing.
  */
 export function fedexFreightStage(code: string, exceptionCode: string, wording: string): ClassifiedWording | null {
-  const mapped = fedexFreightMappedStage(code) ?? (arrivedForDelivery(code, exceptionCode, wording) ? 'out_for_delivery' : undefined);
+  const mapped = fedexFreightMappedStage(code) ?? wordedStage(code, exceptionCode, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
@@ -46,8 +56,6 @@ export function fedexFreightStage(code: string, exceptionCode: string, wording: 
 
 /** What the map says about one scan by its code and wording; an arrival's exception code is not asked here, so its wording stands for it. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code
-    ? fedexFreightMappedStage(code) ?? (arrivedForDelivery(code, '', wording) ? 'out_for_delivery' : undefined)
-    : undefined),
+  stage: (code, wording) => (code ? fedexFreightMappedStage(code) ?? wordedStage(code, '', wording) : undefined),
   gaps: [],
 };

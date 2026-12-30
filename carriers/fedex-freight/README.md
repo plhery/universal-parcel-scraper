@@ -45,7 +45,8 @@ FedEx entry.
 - A scan's description is its status, then its details, such as
   `Shipment exception: Weather – Delay in transit`. Its `statusCD` stages it, as mapped in
   [status.ts](status.ts); a delivery is staged by its status alone. An arrival with the exception code
-  `DARV` is the driver at the consignee's site, so it counts as out for delivery.
+  `DARV` is the driver at the consignee's site, so it counts as out for delivery. A delivery exception
+  (`DE`) for a holiday is a delay, in transit; one for another reason is an exception.
 - `delivered_at` is the delivery scan's instant. The weight is the shipment's total in pounds,
   given in kilograms. The estimate is the day of `estDeliveryDt` and is dropped once the freight
   is delivered. The service and the destination's country come from the summary. With no scan

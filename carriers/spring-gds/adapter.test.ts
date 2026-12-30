@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { RateLimitedError, retryAfterMsOf } from '../../core/errors/index.js';
 import { deliveryHandoff, noHistoryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -1252,6 +1253,22 @@ describe('PostNL domestic tracker', () => {
     expect(held).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
     expect(held.events?.filter((event) => /^J[34]0$/.test(event.provider_code ?? '')).map((event) => [event.provider_code, event.stage, event.stage_source]))
       .toEqual([['J30', 'in_transit', 'carrier_map'], ['J40', 'in_transit', 'carrier_map']]);
+    // Abroad, the post there can report a delivery, take it back and deliver later the same day: the map stages both.
+    const twice = parsePostNLDomesticResponse(reply(collo({ isDelivered: true, deliveryDate: '2026-05-20T18:10:00+02:00', observations: [
+      { observationDate: '2026-05-20T18:10:00+02:00', observationCode: 'Z01', description: 'Yes! Your shipment has been delivered to the recipient' },
+      { observationDate: '2026-05-20T15:30:00+02:00', observationCode: 'Z01', description: 'Yes! Your shipment has been delivered to the recipient' },
+      { observationDate: '2026-05-04T09:00:00+02:00', observationCode: 'A71', description: 'Shipment registered' },
+    ] })), barcode, 'BR');
+    expect(twice).toMatchObject({ status: 'delivered' });
+    expect(twice.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['Z01', 'delivered', 'carrier_map'], ['Z01', 'delivered', 'carrier_map'], ['A71', 'registered', 'carrier_map']]);
+    // Registered again on the way, minutes before a second receipt: the finished answer keeps the parcel in transit.
+    const again = finishAdapterAnswer('spring-gds', parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 2, message: 'Synthetic phase' }, observations: [
+      { observationDate: '2026-05-06T21:04:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+      { observationDate: '2026-05-06T21:00:00+02:00', observationCode: 'A03', description: 'Shipment registered' },
+      { observationDate: '2026-05-05T12:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+    ] })), barcode));
+    expect(again.events?.map((event) => [event.provider_code, event.stage])).toEqual([['B01', 'in_transit'], ['A03', 'in_transit'], ['B01', 'accepted']]);
     // An analytics list of another shape leaves the reply's own list alone.
     for (const analyticsInfo of [{ allObservations: [null] }, { allObservations: {} }, 'Synthetic']) {
       expect(parsePostNLDomesticResponse(reply(collo({ analyticsInfo })), barcode).events?.map((event) => event.provider_code)).toEqual(['J05', 'J01', 'B01', 'A01']);

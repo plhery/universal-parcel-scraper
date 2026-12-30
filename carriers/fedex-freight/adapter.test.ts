@@ -140,6 +140,9 @@ describe('FedEx Freight tracking adapter', () => {
     }), DELIVERED).current_stage;
     expect(stageOf({ status: 'Synthetic', statusCD: 'od' })).toBe('out_for_delivery');
     expect(stageOf({ status: 'Synthetic arrival', statusCD: 'AR', statusExceptionCode: 'darv' })).toBe('out_for_delivery');
+    // A delivery that waits for the end of a holiday is a delay; another delivery exception keeps to its wording.
+    expect(stageOf({ status: 'Delivery exception', scanDetails: 'Holiday delay', statusCD: 'DE' })).toBe('in_transit');
+    expect(stageOf({ status: 'Delivery exception', scanDetails: 'Synthetic reason', statusCD: 'DE' })).toBe('exception');
     // Another arrival keeps to its wording; wording nobody knows gives no stage, and the next staged scan decides.
     expect(stageOf({ status: 'Package returned to sender', statusCD: 'AR', statusExceptionCode: 'XX' })).toBe('returned');
     const unknown = parseFedexFreight(delivered((payload) => {

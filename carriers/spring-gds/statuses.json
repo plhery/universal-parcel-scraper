@@ -906,6 +906,26 @@
       "template": "collected_by_recipient"
     },
     {
+      "code": "A71",
+      "wording": "Shipment registered",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "In the second of the item's pre-advice on the international tracker, before PostNL sorts it.",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "A03",
+      "wording": "Shipment registered",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "note": "Minutes before a depot's second receipt of the parcel: after the first receipt it is no step back, and the parcel stays in transit.",
+      "template": "shipment_info_received"
+    },
+    {
       "code": "A98",
       "wording": "PostNL has the shipment's data.",
       "language": "en",

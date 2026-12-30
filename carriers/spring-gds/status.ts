@@ -113,6 +113,9 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // Observation code A98: the sender's pre-advice, completed by PostNL, beside the announcement ("Pre-alerted shipment
   // enriched by PostNL management").
   ["postnl has the shipment's data", 'registered'],
+  // Observation code A71, in the second of the item's pre-advice on the international tracker, and A03, minutes before a
+  // depot's second receipt of the parcel, where a registration after a movement reads in transit.
+  ['shipment registered', 'registered'],
   ['shipment received by postnl', 'accepted'],
   // Observation code V50: PostNL's receipt in shorter words, after the pre-advice.
   ['received by postnl', 'accepted'],
@@ -131,6 +134,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // Observation code I01: the delivery, to the door or into a parcel locker; a locker's own notice (J23) follows it
   // minutes later, so a parcel put in a locker reads as ready for pickup.
   ['shipment delivered', 'delivered'],
+  // Observation code Z01: the delivery abroad, which the post there can report again after a round it took back.
+  ['yes! your shipment has been delivered to the recipient', 'delivered'],
   ['shipment can be collected at the parcel locker', 'ready_for_pickup'],
   ['shipment sorted in sorting centre', 'in_transit'],
   ['shipment has been sorted', 'in_transit'],
