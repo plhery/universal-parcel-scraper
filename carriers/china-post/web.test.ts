@@ -121,6 +121,8 @@ describe('China Post public web preview', () => {
       events: [{ description: 'Delivered', location: '武汉市' }] });
     expect(domestic('704', '已投至', `武汉市，您的快件已投至【丰巢快递柜】，${contact}`)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '丰巢快递柜',
       last_status_text: 'Awaiting collection' });
+    expect(domestic('704', '已代收', `武汉市，您的快件已代收【示例邮站签收】，${contact}`)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例邮站',
+      last_status_text: "Received on the recipient's behalf" });
     expect(domestic('747', '待取件', `武汉市，您的快件已派送至【示例超市(东门)】，自提点电话:10000000000，请您凭取件码领取快件，${contact}`))
       .toMatchObject({ pickup_point: '示例超市(东门)', current_stage: 'ready_for_pickup' });
     const round = domestic('702', '派送中', `武汉市，快件正在派送中，${contact}`);

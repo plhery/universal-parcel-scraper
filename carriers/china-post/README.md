@@ -210,7 +210,7 @@ in the country, which is one scan of its own (O_037).
 - who took a delivered parcel (`signed_by`: "已代收【…】", "签收人：…"), or where it was left (`delivery_note`: "已投至【…】");
 - the courier of the round and their phone, unless the item goes back to its sender. An item numbered `…CN` is
   sent abroad and has a round in China only on its way back, so it names none;
-- the shop, station or locker a parcel waits at (`pickup_point`: "已派送至【…】"), which ends with who took it
+- the shop, station or locker a parcel waits at (`pickup_point`: "已派送至【…】", or "已代收【…】" under the label 已代收), which ends with who took it
   once the parcel moves on or goes back. A parcel left (已投至) at such a place or with a collection code waits
   there, though its label is a delivery's;
 - each preview scan's place. Lines word it their own way: a town or an office ("Example Town DO"),

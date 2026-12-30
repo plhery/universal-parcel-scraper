@@ -17,10 +17,10 @@ export function chinaPostSigner(text: string): string | undefined {
 
 /**
  * The locker, shop or station a parcel waits at: "您的快件已派送至【示例超市(东门)】，自提点电话:…，请您凭取件码领取快件", or
- * "您的快件已投至【示例驿站】", read on a scan staged ready for pickup alone.
+ * "您的快件已投至【示例驿站】" or "您的邮件已代收【示例邮站签收】", read on a scan staged ready for pickup alone.
  */
 export function chinaPostPickupPoint(text: string): string | undefined {
-  return /已(?:投至|(?:派送|投递|送达?)至(?=.*(?:自提|取件|领取)))【([^【】]{1,100})】/u.exec(text)?.[1]?.trim() || undefined;
+  return /已(?:投至|代收|(?:派送|投递|送达?)至(?=.*(?:自提|取件|领取)))【([^【】]{1,100})】/u.exec(text)?.[1]?.trim().replace(/(?<=.)签收$/u, '') || undefined;
 }
 
 /** Where a delivery's text says the parcel was left: "您的快件已投至【家门口】" (at the front door). */

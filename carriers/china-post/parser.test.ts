@@ -91,6 +91,9 @@ describe('China Post trace projection', () => {
       expect(waiting.last_status_text, place).not.toBe('Delivered');
       expect(waiting).not.toHaveProperty('delivery_note');
     }
+    const kept = newest('704', '已代收', '您的邮件已代收【示例邮站签收】，如有疑问请电联快递员【示例，电话:10000000000】');
+    expect(kept).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', last_status_text: "Received on the recipient's behalf", pickup_point: '示例邮站' });
+    expect(kept).not.toHaveProperty('signed_by');
     expect(newest('704', '已签收', '您的邮件已签收【本人】')).not.toHaveProperty('delivery_note');
     const history = (...steps: ReadonlyArray<readonly [string, string, string]>) => parseChinaPostTraces(edit('delivered', (mail) => {
       const base = scan(mail, 2);

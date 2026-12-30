@@ -343,6 +343,16 @@
       "template": "delivered"
     },
     {
+      "wording": "已代收",
+      "language": "zh",
+      "english": "Received on the recipient's behalf",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "State label (stateDesc) of the delivery's own code, 704, on a parcel a post station took in for its recipient: 您的邮件已代收【…邮站签收】. China Post's own feed to the posts abroad calls it awaiting collection, and J&T China's and ZTO's maps read the same bare label so. The English is a plain rendering.",
+      "template": "received_for_recipient"
+    },
+    {
       "wording": "已退回",
       "language": "zh",
       "english": "Returned",

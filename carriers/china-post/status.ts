@@ -108,6 +108,9 @@ const STATES: Readonly<Record<string, ClassifiedStatus>> = {
   // Under the delivery's own code (704), left where the text says: "您的快件已投至【家门口】"
   // (`chinaPostStandingLabel` for a place to collect it from).
   '已投至': DELIVERED,
+  // Under that code too, taken in for the recipient by the station the text names, where it waits:
+  // "您的邮件已代收【示例邮站签收】". Somebody who took it at the door stands under 已签收.
+  '已代收': { status: 'in_transit', stage: 'ready_for_pickup' },
   '派件异常': EXCEPTION,
   // The web preview's label for a failed delivery, which the relayed feeds give as 投递失败.
   '派送异常': { status: 'exception', stage: 'failed_attempt' },
