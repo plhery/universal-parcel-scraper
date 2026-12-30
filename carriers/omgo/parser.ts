@@ -6,6 +6,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { readAgentAfterRelease } from '../four-px/customs.js';
 import { gofoPlace } from '../gofo-fr/parser.js';
 import { omgoStage } from './status.js';
 
@@ -113,6 +114,7 @@ export function parseOmgoTrackingJson(json: string, rawNumber: string): CarrierR
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
+  readAgentAfterRelease(events);
   const latest = events[0]!;
   const milestone = events.find(event => event.stage && event.stage !== 'pending');
   const stage = milestone?.stage as Stage | undefined;

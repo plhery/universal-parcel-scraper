@@ -210,6 +210,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   and take the stage PHLPost's map gives the event. China Post's posting among them is its receipt
   of the parcel JS Express collected days before, so it is in transit. China Post's labels for the
   destination leg in Chinese take the stage its map gives them.
+- The clearance agent's receipt after the import release is in transit, as at
+  [4PX](../four-px/README.md).
 - iMile's scans as the destination courier open with the centre's name in 【】, so each pair of
   centres makes a new wording. They take the stage iMile's own sentences give, as its adapter
   reads them. Its run that ended before it reached the parcel ("Route not completed", under `DDE`)

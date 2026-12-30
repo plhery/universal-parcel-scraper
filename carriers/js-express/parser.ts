@@ -13,6 +13,7 @@ import { readLateAcceptances } from '../../providers/shared/acceptance.js';
 import { countryZones, hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
+import { readAgentAfterRelease } from '../four-px/customs.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { isJAndTGermanyCopy, J_AND_T_GERMANY_DEPOT, jAndTGermanyCopyTime, jAndTGermanyDepotTowns, withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
 import { isMicroExpressCopy } from '../micro-express/copies.js';
@@ -627,6 +628,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   readImileStationReturns(events);
   // So is J&T Express Germany's parcel at its delivering depot: back from the round, the missed round.
   readJsExpressDepotReturns(events);
+  // The clearance agent's receipt once customs has released the parcel, in 4PX's words, holds it no longer.
+  readAgentAfterRelease(events);
 
   // Oldest first: the depot's receipt keeps the stage of the scan before it with no source of its own. Before a round
   // the parcel is in transit; after a missed delivery it is back from that round, waiting for the next one or for the

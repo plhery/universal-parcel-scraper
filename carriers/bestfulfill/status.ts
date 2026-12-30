@@ -2,6 +2,7 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { subStatusStage } from '../../providers/seventeentrack/status.js';
+import fourPx from '../four-px/statuses.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 
 // The office a round leaves from, which the delivering carrier's note names after its words: the map keys it as an ellipsis.
@@ -19,6 +20,16 @@ const NOTICES = ENTRIES.filter((entry) => !entry.stage)
   .map((entry) => ({ ...(entry.code ? { code: entry.code } : {}), wording: normalizeStatusWording(entry.wording), note: entry.note! }));
 const NOTICE_KEYS = new Set(NOTICES.map((notice) => key(notice.code ?? null, notice.wording)));
 
+// 4PX carries these parcels, and its sentences come word for word without its codes: one no entry above holds is read as
+// 4PX's map reads it, unless that depends on the code.
+const FOUR_PX = new Map<string, Stage | undefined>();
+for (const { wording, stage } of fourPx.entries as readonly { wording?: string; stage?: string | null }[]) {
+  if (!wording) continue;
+  const sentence = normalizeStatusWording(wording);
+  const read = (stage ?? undefined) as Stage | undefined;
+  FOUR_PX.set(sentence, FOUR_PX.has(sentence) && FOUR_PX.get(sentence) !== read ? undefined : read);
+}
+
 const WORDINGS = statusWordings(ENTRIES.map(({ wording, english, stage }) => ({ wording, stage: stage ?? null, ...(english ? { english } : {}) })));
 
 /** The English of a scan the feed gives in Chinese, in the words it gives the same scan in English; undefined for any other. */
@@ -28,8 +39,8 @@ export const bestfulfillEnglish = (wording: string): string | undefined => WORDI
 const subCode = (code: string): string => (code === 'InfoReceived_InfoReceived' ? 'InfoReceived' : code);
 
 /**
- * A scan's stage. BestFulfill files its scans and its partners' under
- * 17TRACK's sub-statuses, and the code decides where it is specific, with
+ * A scan's stage: the row's own entry, or 4PX's reading of its sentence. For the rest, BestFulfill files its scans and
+ * its partners' under 17TRACK's sub-statuses, and the code decides where it is specific, with
  * 17TRACK's safeguards: generic transit yields to any reading of the wording,
  * a delivery code counts only with wording read as a delivery, and a customs
  * code yields to wording that says customs is done. Otherwise
@@ -42,10 +53,12 @@ export function bestfulfillStage(code: string | null, wording: string): Classifi
   const seen = ROWS.get(key(code, normalizeStatusWording(wording)));
   if (seen) return { stage: seen, source: 'carrier_map' };
   if (NOTICE_KEYS.has(key(code, normalizeStatusWording(wording)))) return null;
-  const worded = classifyWording(wording, 'pending');
+  const relayed = FOUR_PX.get(normalizeStatusWording(wording));
+  const worded: ClassifiedWording = relayed ? { stage: relayed, source: 'carrier_map' } : classifyWording(wording, 'pending');
   if (code?.startsWith('OutForDelivery_') && worded.source !== 'none' && (worded.stage === 'in_transit' || worded.stage === 'accepted')) {
     return { stage: 'in_transit', source: 'carrier_map' };
   }
+  if (relayed) return worded;
   const coded = code ? subStatusStage(subCode(code), worded.source === 'none' ? 'pending' : worded.stage, wording) : undefined;
   // A customs code on a scan that says customs is done ("customs cleared") yields to the wording.
   if (coded && !(coded === 'customs' && worded.source !== 'none' && worded.stage !== 'customs')) return { stage: coded, source: 'carrier_map' };

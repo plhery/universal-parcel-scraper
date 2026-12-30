@@ -98,7 +98,9 @@ origin, a return. The courier in China that carries it there then adds its scans
 (`FPX_R_…`, `FPX_O_REA`): they stay the return until 4PX sends the parcel out again, and the courier's number is
 left out, since its own history would end delivered. Notices that move nothing, such as NZ Post's customs data processed
 (`FPX_I_DRR`), get no stage, so the scan
-before keeps its stage. Other unknown codes stay unstaged. A partner's qualifier left after an
+before keeps its stage. The clearance agent takes most parcels over from the airline hours after customs
+released them (`FPX_M_CRSD` after `FPX_I_RCUK`): such a receipt is in transit, and in customs only without a
+release before it. Other unknown codes stay unstaged. A partner's qualifier left after an
 underscore at the end of a wording, as DPD's (`…_nabn`), is dropped. A
 partner's pickup-shop record relayed in place of a wording (the shop's fields,
 then `_store_type;pudo_id;pudo_name;…`) is no scan: its shop name and town are

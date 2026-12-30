@@ -1170,6 +1170,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived processing center": ["arrived_facility","en"],
       "awaiting for transit to final delivery office, carrier note: package arrived at facility of the local delivery company": ["arrived_facility","en"],
       "consignment received at transit point": ["arrived_facility","en"],
+      "customs clearance agent received the shipment in destination country.": ["in_customs","en",{"in_transit":"customs_warehouse"}],
       "customs clearance completed": ["customs_cleared","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
       "depart from facility to service provider.": ["departed_facility","en"],
@@ -3979,7 +3980,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at post office": ["arrived_facility","en"],
       "cleared customs": ["customs_cleared","en"],
       "courier dispatch information received（收到提货通知）": ["awaiting_terminal_pickup","en"],
-      "customs clearance agent received the shipment in destination country.": ["in_customs","en"],
+      "customs clearance agent received the shipment in destination country.": ["in_customs","en",{"in_transit":"customs_warehouse"}],
       "customs clearance succeeded": ["customs_cleared","en"],
       "customs cleared in destination country": ["import_customs_cleared","en"],
       "customs data processed– shipment on route to destination country": ["to_destination_country","en"],
@@ -6471,7 +6472,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "consignee contacted": ["recipient_notified","en"],
       "consignee not at home": ["recipient_absent","en"],
       "courier is out for delivery": ["out_for_delivery","en"],
-      "customs clearance agent received the shipment in destination country.": ["in_customs","en"],
+      "customs clearance agent received the shipment in destination country.": ["in_customs","en",{"in_transit":"customs_warehouse"}],
       "customs clearance completed": ["customs_cleared","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
       "customs released from origin port": ["export_customs_cleared","en"],
@@ -7863,6 +7864,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "omgo": {
     wordings: {
       "arrived at transit airport": ["arrived_transit_airport","en"],
+      "customs clearance agent received the shipment in destination country.": ["in_customs","en",{"in_transit":"customs_warehouse"}],
       "customs declaration completed": ["export_customs_cleared","en"],
       "shipment depart from transit airport": ["departed_transit_airport","en"],
       "shipment information received": ["shipment_info_received","en"],

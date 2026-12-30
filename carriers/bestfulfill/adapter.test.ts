@@ -257,6 +257,20 @@ describe('BestFulfill Packet status map', () => {
   });
 });
 
+it("reads 4PX's sentences as 4PX's map does, and the clearance agent's receipt after the release as transit", () => {
+  const received = 'Customs clearance agent received the shipment in destination country.';
+  const released = 'Released from customs: customs cleared.';
+  const history = (...rows: string[]) => parseBestfulfill({ ...fixture(), events: rows.map((content, index) =>
+    ({ time: `2026-01-1${index}T10:00:00-05:00`, location: '', content, status: 'InTransit_Other' })) }, NUMBER);
+  expect(history(released, received)).toMatchObject({ current_stage: 'in_transit', last_status_text: received });
+  expect(history(received)).toMatchObject({ current_stage: 'customs' });
+  expect(history(received, released).events!.map((event) => event.stage)).toEqual(['in_transit', 'customs']);
+  for (const [wording, stage] of [['Customs clearance succeeded', 'in_transit'], ['Returned from overseas', 'returned'],
+    ['Hand over to airline failed-category restrictions: magnetic items', 'exception']] as const) {
+    expect(bestfulfillStage('InTransit_Other', wording), wording).toEqual({ stage, source: 'carrier_map' });
+  }
+});
+
 it('keeps a distinct last-mile number when the history is empty', () => {
   const number = '1Z' + '9'.repeat(15) + '2';
   const parcel = { ...fixture(), localNumber: number, events: [] };

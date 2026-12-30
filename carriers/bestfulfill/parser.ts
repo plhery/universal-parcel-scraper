@@ -8,6 +8,7 @@ import { standingReturn } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { readAgentAfterRelease } from '../four-px/customs.js';
 import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { bestfulfillEnglish, bestfulfillStage } from './status.js';
 
@@ -102,6 +103,7 @@ export function parseBestfulfill(payload: unknown, raw: string): CarrierResult {
   const events = payload.events.filter((scan) => !wordless(scan)).map(scanOf).map((event, index) => ({ event, index }))
     .sort((a, b) => Date.parse(b.event.time!) - Date.parse(a.event.time!) || b.index - a.index).map(({ event }) => event);
   readCourierBack(events);
+  readAgentAfterRelease(events);
   const newest = events[0];
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;

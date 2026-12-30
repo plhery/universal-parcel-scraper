@@ -30,7 +30,9 @@ tracking page on bestfulfillpacket.com asks.
   code yields to wording that says customs is done. BestFulfill files the last mile's whole leg
   under `OutForDelivery_Other`, from the hand-off to the delivery carrier on, so a scan there worded
   as an arrival, a departure or the partner's collection is in transit. The rows seen are in
-  [`statuses.json`](statuses.json).
+  [`statuses.json`](statuses.json). 4PX's sentences come word for word, so one not listed there is read as
+  [4PX's map](../four-px/statuses.json) reads it.
+- The customs agent's receipt after the import release is in transit, as at [4PX](../four-px/README.md).
 - The feed can turn a whole parcel to Chinese, the scans it gave in English before included. The
   Chinese it is known for is shown in the feed's own English for the same scan.
 - 4PX hands a parcel that did not go abroad back to its client, the sender, under the sub-status

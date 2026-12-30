@@ -23,6 +23,14 @@ describe('OMGO tracking parser', () => {
     expect(JSON.stringify(result)).not.toContain('shi-status');
   });
 
+  it("reads the clearance agent's receipt as transit once customs has released the parcel", () => {
+    const value = payload(), [newest, before] = value.data.tracking_data[0].trackHistory;
+    newest.message = 'Customs clearance agent received the shipment in destnation country.';
+    expect(parse(value).current_stage).toBe('customs');
+    before.message = 'Released from customs: customs cleared.';
+    expect(parse(value)).toMatchObject({ current_stage: 'in_transit', last_status_text: newest.message });
+  });
+
   it('keeps generic negative and empty history inconclusive', () => {
     expect(() => parseOmgoTrackingJson(fixture('unknown.json'), NUMBER))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));

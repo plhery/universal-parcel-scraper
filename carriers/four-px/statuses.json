@@ -67,7 +67,9 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28",
-      "template": "in_customs"
+      "template": "in_customs",
+      "templateAt": {"in_transit": "customs_warehouse"},
+      "note": "In transit after the import release, as most rows of it are: customs has cleared the parcel and the agent takes it over from the airline."
     },
     {
       "code": "FPX_M_ATA",

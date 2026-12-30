@@ -695,6 +695,13 @@ describe('JS Express tracking adapter', () => {
     }
   });
 
+  it("reads the clearance agent's receipt as transit once customs has released the parcel, and as customs before", () => {
+    const received = { ...row('2026-05-03 10:20:00', 'JFK', 'Customs clearance agent received the shipment in destnation country.'), code: 'OCP' } as Row;
+    const released = { ...row('2026-05-02 09:00:00', 'JFK', 'Released from customs: customs cleared.'), code: 'DCF' } as Row;
+    expect(parseJsExpress(withList([received, released]), DELIVERED)).toMatchObject({ current_stage: 'in_transit', events: [{ stage: 'in_transit' }, { stage: 'in_transit' }] });
+    expect(parseJsExpress(withList([received]), DELIVERED).current_stage).toBe('customs');
+  });
+
   it("reads the clearance agent's wait at the cargo terminal as transit and its pickup as customs, and a call to the recipient as moving nothing", () => {
     for (const [code, description, stage] of [
       ['OIT', 'Arrived at export center', 'in_transit'], ['OIT', 'Exports Center Sorting and Packing', 'in_transit'], ['OIT', 'Arrived at Origin Port', 'in_transit'],

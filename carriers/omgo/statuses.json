@@ -238,7 +238,9 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "The clearance agent at the destination airport taking the parcel, as 4PX's map reads the same row; the misspelling is the tracker's."
+      "note": "The clearance agent at the destination airport taking the parcel, as 4PX's map reads the same row; the misspelling is the tracker's. In transit when customs has released the parcel before.",
+      "template": "in_customs",
+      "templateAt": {"in_transit": "customs_warehouse"}
     },
     {
       "wording": "Arrive at overseas processing center",

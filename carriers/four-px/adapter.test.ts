@@ -144,6 +144,27 @@ describe('4PX result projection', () => {
       .toMatchObject({ current_stage: 'in_transit', codes: ['FPX_I_RCUK', 'FPX_I_PTCO'] });
   });
 
+  it("reads the clearance agent's receipt as transit once customs has released the parcel, and as customs before", () => {
+    const received = 'Customs clearance agent received the shipment in destnation country.';
+    const parsed = (...rows: Array<[code: string, wording: string]>) => {
+      const payload = fixture();
+      const last = payload.data[0].tracks.at(-1);
+      payload.data[0].tracks = [...rows.map(([tkCode, tkDesc], index) => ({ ...last, tkCode, tkDesc, tkDateStr: `2026-03-20 1${8 - index}:00:00`, tkLocation: '', tkTimezone: 'UTC+02:00' })), last];
+      const { current_stage, last_status_text, events } = parse(payload, NUMBER);
+      return { current_stage, last_status_text, stages: events!.slice(0, rows.length).map((event) => event.stage) };
+    };
+    const agent: [string, string] = ['FPX_M_CRSD', received], release: [string, string] = ['FPX_I_RCUK', 'Released from customs: customs cleared.'];
+    expect(parsed(agent, release)).toEqual({ current_stage: 'in_transit', last_status_text: received, stages: ['in_transit', 'in_transit'] });
+    // Two receipts in a row, and the airport terminal's under the same code.
+    expect(parsed(agent, ['FPX_M_CRSD', 'Collected from airport terminal'], release).stages).toEqual(['in_transit', 'in_transit', 'in_transit']);
+    expect(parsed(agent)).toMatchObject({ current_stage: 'customs', stages: ['customs'] });
+    expect(parsed(release, agent).stages).toEqual(['in_transit', 'customs']);
+    // Customs took the parcel up again after its release.
+    expect(parsed(agent, ['FPX_I_CC', 'Customs inspection.'], release).stages).toEqual(['customs', 'customs', 'in_transit']);
+    expect(scanTemplate('four-px', { providerCode: 'FPX_M_CRSD', description: received, stage: 'in_transit' })?.id).toBe('customs_warehouse');
+    expect(scanTemplate('four-px', { providerCode: 'FPX_M_CRSD', description: received, stage: 'customs' })?.id).not.toBe('customs_warehouse');
+  });
+
   it('retains clock uncertainty and provider order when an offset is absent', () => {
     const payload = fixture();
     payload.data[0].tracks[0].tkTimezone = null;

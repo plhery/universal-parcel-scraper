@@ -16,6 +16,7 @@ import { isRecord } from '../../core/types.js';
 import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
+import { readAgentAfterRelease } from './customs.js';
 import { fourPxStatus } from './status.js';
 
 const ENDPOINT = 'https://track.4px.com/track/v2/front/listTrackV3';
@@ -290,6 +291,8 @@ const AT_POINT = { status: 'out_for_delivery', stage: 'ready_for_pickup', source
 // newer: a parcel is there before it is released.
 const BONDED_ARRIVAL = 'FPX_I_PTCO';
 const RELEASED = 'FPX_I_RCUK';
+// The clearance agent taking the parcel over from the airline.
+const AGENT_RECEIPT = 'FPX_M_CRSD';
 
 /** The scans, newest first, with an arrival at the bonded warehouse put before the release of the same instant. */
 function releasedLast(events: CarrierEvent[]): CarrierEvent[] {
@@ -416,11 +419,13 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   }
   const scans = releasedLast(collectedByPartner(onOwnWinterClock(events.length ? events : desk, country)));
   readImileStationReturns(scans);
+  readAgentAfterRelease(scans, (scan) => scan.provider_code === AGENT_RECEIPT, (scan) => scan.provider_code === RELEASED);
   const handedBack = readCourierBack(scans);
   const latest = scans[0];
   if (!latest) throw new IndeterminateError('4PX', '4PX returned no parcel scans');
-  // A pickup by the next partner, or iMile's parcel back at its station with no attempt before.
-  const classified = latest.stage === 'in_transit' && (latest.provider_code === PICKED_UP || latest.provider_code === 'FPX_O_RR')
+  // A pickup by the next partner, the agent's receipt after the release, or iMile's parcel back at its station with no
+  // attempt before.
+  const classified = latest.stage === 'in_transit' && [PICKED_UP, AGENT_RECEIPT, 'FPX_O_RR'].includes(latest.provider_code ?? '')
     ? { status: 'in_transit' as const, stage: 'in_transit' as const, source: 'carrier_map' }
     : DELIVERED.has(latest.provider_code ?? '') && latest.stage === AT_POINT.stage ? AT_POINT
     : handedBack ? fourPxStatus(HANDED_BACK)
