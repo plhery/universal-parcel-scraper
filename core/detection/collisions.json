@@ -393,43 +393,12 @@
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps the U barcodes bpost issues for customs, which Landmark Global's tracker answers; recognition decides."
   },
   {
-    "shape": "9{18}",
+    "shape": "35, three digits, 0000 and nine digits",
     "carriers": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "aliexpress",
+      "ecoscooting"
     ],
-    "reason": "18-digit numbers are shared by bpost and Ecoscooting. Ecoscooting's postcode layout names it; any other 18-digit number stays a low-confidence suggestion."
-  },
-  {
-    "shape": "9{18}",
-    "carriers": [
-      "bpost",
-      "ecoscooting",
-      "ups",
-      "gls-es"
-    ],
-    "reason": "UPS's preferred rule takes 80 and sixteen digits, the sequence numbers Mail Innovations prints, which bpost and Ecoscooting match broadly; UPS comes first, and none is selected."
-  },
-  {
-    "shape": "9{18}",
-    "carriers": [
-      "bpost",
-      "ecoscooting",
-      "gls-es",
-      "aliexpress"
-    ],
-    "reason": "Ecoscooting's labels for Las Palmas, from 35, are listed without scans while Cainiao's tracker holds the parcel, so AliExpress is suggested beside Ecoscooting, which is preferred; recognition asks both."
-  },
-  {
-    "shape": "9{18}",
-    "carriers": [
-      "bpost",
-      "ecoscooting",
-      "gls-es",
-      "dhl"
-    ],
-    "reason": "DHL claims the 34043-prefixed 18-digit range that bpost, Ecoscooting and GLS Spain match broadly: an SSCC under DHL Paket's own GS1 prefixes typed without its 00. The DHL rule and its GS1 check digit decide."
+    "reason": "Ecoscooting's labels for Las Palmas are listed without scans while Cainiao's tracker holds the parcel, so AliExpress is suggested beside Ecoscooting and recognition asks both."
   },
   {
     "shape": "AA9{9}AA",
@@ -1895,46 +1864,6 @@
       "shadowfax"
     ],
     "reason": "La Poste accepts any two characters followed by 11 digits, which also covers the Shadowfax AWBs that print no merchant code; the Shadowfax rule decides."
-  },
-  {
-    "shape": "9{18}",
-    "carriers": [
-      "bpost",
-      "ecoscooting",
-      "quickpac",
-      "gls-es"
-    ],
-    "reason": "Quickpac claims the 44-prefixed 18-digit range that bpost and Ecoscooting match broadly; the Quickpac rule decides."
-  },
-  {
-    "shape": "9{18}",
-    "carriers": [
-      "bpost",
-      "ecoscooting",
-      "swiss-post",
-      "gls-es"
-    ],
-    "reason": "Swiss Post claims the 98/99-prefixed 18-digit range that bpost and Ecoscooting match broadly; the Swiss Post rule decides."
-  },
-  {
-    "shape": "9{18}",
-    "carriers": [
-      "bpost",
-      "ecoscooting",
-      "poczta-polska",
-      "gls-es"
-    ],
-    "reason": "An SSCC under Poczta Polska's GS1 prefix with a valid check digit is its barcode without the 00, which bpost and Ecoscooting match broadly; Poczta Polska is preferred and recognition asks it first."
-  },
-  {
-    "shape": "9{18}",
-    "carriers": [
-      "bpost",
-      "ecoscooting",
-      "paack",
-      "gls-es"
-    ],
-    "reason": "Paack's preferred rule takes 5340 and fourteen digits, which bpost and Ecoscooting match broadly; Paack comes first, and none is selected."
   },
   {
     "shape": "9{16}",
@@ -9941,36 +9870,20 @@
     "reason": "Evri's sixteen-character barcodes can be H and fifteen digits, the shape Hermes Germany's low rule takes, and a passing Evri check digit does not rule Hermes Germany out. All three rules are low, so recognition asks each carrier."
   },
   {
-    "shape": "9{18} starting with 370 or 373 that passes the GS1 check",
-    "carriers": [
-      "bpost",
-      "bring-posten",
-      "ecoscooting",
-      "gls-es"
-    ],
-    "reason": "Bring parcel SSCCs written without their 00 identifier fall in the 18-digit space bpost and Ecoscooting match broadly; Bring's rule lists it first and the number stays a low-confidence suggestion."
-  },
-  {
     "shape": "9{18} starting with 373 that passes the GS1 check",
     "carriers": [
-      "bpost",
       "bring-posten",
-      "ecoscooting",
-      "matkahuolto",
-      "gls-es"
+      "matkahuolto"
     ],
-    "reason": "Bring parcel SSCCs written without their 00 identifier fall in the 18-digit space bpost and Ecoscooting match broadly, and a Swedish prefix also fits Matkahuolto's rule, since its tracker answers SSCCs with or without their 00. Bring's rule lists it first and the number stays a low-confidence suggestion."
+    "reason": "Bring parcel SSCCs written without their 00 identifier can open with a Swedish prefix that also fits Matkahuolto's rule, since its tracker answers SSCCs with or without their 00. Bring's rule lists it first and the number stays a low-confidence suggestion."
   },
   {
     "shape": "9{18} starting with 37072476 that passes the GS1 check",
     "carriers": [
-      "bpost",
       "bring-posten",
-      "ecoscooting",
-      "helthjem",
-      "gls-es"
+      "helthjem"
     ],
-    "reason": "Helthjem's own SSCCs written without their 00 identifier also fit Bring's 370 rule and the broad bpost and Ecoscooting shapes. Helthjem issues every SSCC under its GS1 company prefix, so the prefix selects Helthjem."
+    "reason": "Helthjem's own SSCCs written without their 00 identifier also fit Bring's 370 rule. Helthjem issues every SSCC under its GS1 company prefix, so the prefix selects Helthjem."
   },
   {
     "shape": "9{17} starting with 70 that passes the GS1 check",
@@ -15119,16 +15032,6 @@
       "tuodatong"
     ],
     "reason": "Tuodatong's tracking numbers carry its initials; a tracking site named DHLink beside Tuodatong for one on an air line from China. Both rules are low-confidence: recognition asks both trackers, and Tuodatong's own knows parcels DHLink does not."
-  },
-  {
-    "shape": "181 and fifteen digits",
-    "carriers": [
-      "bpost",
-      "ecoscooting",
-      "spring-gds",
-      "gls-es"
-    ],
-    "reason": "bpost and Ecoscooting take any eighteen digits at low confidence; spring-gds-1810 adds PostNL for the series its international tracker answered for Italy. All three stay suggestions, and recognition asks PostNL, the only one whose recognition takes the series."
   },
   {
     "shape": "Five letters, nine digits and MT",

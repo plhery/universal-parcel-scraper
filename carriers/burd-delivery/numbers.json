@@ -16,12 +16,7 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "bpost",
-          "ecoscooting",
-          "gls-es"
-        ]
+        "confidence": "none"
       },
       "note": "An archived lookup on Burd's own tracking page; the tracking API reply archived with it (same number) shows the parcel registered."
     },
@@ -40,12 +35,7 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "bpost",
-          "ecoscooting",
-          "gls-es"
-        ]
+        "confidence": "none"
       },
       "note": "An archived reply of the status API that Burd's tracking page reads; it shows the parcel registered and received."
     }

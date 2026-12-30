@@ -34,9 +34,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bpost"
         ]
       },
       "note": "Publicly reported shipment number; the attribution was not independently verified. The source attributes it to bpost, which stays one candidate among several."
@@ -185,9 +183,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bpost"
         ]
       },
       "note": "Public report names this carrier; shipment identity remains unconfirmed."
@@ -273,9 +269,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bpost"
         ]
       },
       "note": "Official parcel-barcode example; the documented prefix prioritizes recognition without asserting shipment existence."

@@ -70,10 +70,11 @@ describe('continental shipment candidates', () => {
       expect(detected).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['bpost'] });
       expect(detected.candidates[0]).toBe('bpost');
       expect(recognitionAskedCarriers(number)[0]).toBe('bpost');
-      expect(detected.candidates.length).toBeGreaterThan(1);
+      // Eighteen digits with the prefix are bpost's alone; other carriers write twenty-four.
+      expect(detected.candidates.length > 1, number).toBe(number.length === 24);
     }
     for (const number of ['600000000000000000000001', '32320000000000001', '3232000000000000000000001']) {
-      expect(detectCarrierMatch(number).preferred).not.toContain('bpost');
+      expect(detectCarrierMatch(number).preferred ?? []).not.toContain('bpost');
     }
     // Four zeros after five digits is also Ecoscooting's postcode layout.
     expect(detectCarrierMatch('323200000000000001').preferred).toEqual(['bpost', 'ecoscooting']);
@@ -137,7 +138,7 @@ describe('continental shipment candidates', () => {
     for (const number of ['370001000000000003', '373001000000000004', '70000000000000003', '73400014000001233']) {
       const detected = detectCarrierMatch(number);
       expect(detected).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['bring-posten'] });
-      expect(detected.candidates.length).toBeGreaterThan(1);
+      expect(detected.candidates[0]).toBe('bring-posten');
       expect(recognitionAskedCarriers(number)[0]).toBe('bring-posten');
     }
     for (const number of ['370000000000000005', '371000000000000001', '70000000000000004', '71000000000000000', '73400014000001235']) {
@@ -478,11 +479,11 @@ describe('SHEIN package numbers Paack and Ecoscooting deliver in Spain', () => {
 });
 
 describe('Paack label numbers of eighteen digits', () => {
-  it('names Paack for 5340 and fourteen digits, and leaves other eighteen digits to the bare rules', () => {
+  it('names Paack for 5340 and fourteen digits, and suggests nobody for the rest of 53', () => {
     expect(detectCarrierMatch('534000000000000001')).toMatchObject({ carrier: 'paack', confidence: 'high' });
     // Paack needs the postcode, so recognition does not ask it.
     expect(recognitionAskedCarriers('534000000000000001')).not.toContain('paack');
-    expect(detectCarrierMatch('534100000000000001').candidates).toEqual(expect.arrayContaining(['bpost', 'ecoscooting']));
+    expect(detectCarrierMatch('534100000000000001')).toMatchObject({ carrier: 'unknown', confidence: 'none' });
     for (const number of ['534100000000000001', '53400000000000001', '5340000000000000001', '354000000000000001']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('paack');
     }
@@ -534,17 +535,24 @@ describe('Ecoscooting labels for Las Palmas', () => {
 });
 
 describe('GLS Spain parcel barcodes of eighteen digits', () => {
-  it('suggests GLS Spain for a bare eighteen-digit number, beside the other eighteen-digit rules, without asking it', () => {
-    const detected = detectCarrierMatch('6900 0000 0000 0000 13');
-    expect(detected).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['bpost', 'ecoscooting', 'gls-es'], preferred: [] });
-    // GLS Spain needs the delivery postcode, so recognition does not ask it.
-    expect(recognitionAskedCarriers('690000000000000013')).not.toContain('gls-es');
-    // A number a high rule names keeps that carrier alone.
-    for (const number of ['990000000000000000', '440000000000000000', '280010000000000000']) {
-      expect(detectCarrierMatch(number).candidates, number).not.toContain('gls-es');
+  it("suggests GLS Spain for a shipment's fourteen digits, the parcel's place and a check digit, without asking it", () => {
+    for (const number of ['319999999999980012', '6199 9999 9999 9800 20']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['gls-es'], preferred: [] });
+      // GLS Spain needs the delivery postcode, so recognition does not ask it.
+      expect(recognitionAskedCarriers(number), number).toEqual([]);
     }
-    for (const number of ['69000000000000001', '6900000000000000013', 'A69000000000000001']) {
+    // Ecoscooting's label from a postcode of the 31s keeps that carrier alone.
+    expect(detectCarrierMatch('310010000999001014')).toMatchObject({ carrier: 'ecoscooting', confidence: 'high', candidates: ['ecoscooting'] });
+    // A wrong check digit, a hundredth parcel, another opening, other lengths.
+    for (const number of ['319999999999980013', '319999999999981002', '699999999999980012', '31999999999998001', '3199999999999800120', 'A31999999999980012']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('gls-es');
+    }
+  });
+
+  it('suggests nobody for eighteen digits in no known layout, such as a shop order number', () => {
+    for (const number of ['690000000000000013', '001230000009999980', '639999999999999980']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+      expect(recognitionAskedCarriers(number), number).toEqual([]);
     }
   });
 });

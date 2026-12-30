@@ -376,7 +376,10 @@ describe('Ecoscooting direct retrieval', () => {
     }
     expect(fetcher).toHaveBeenCalledTimes(4);
     const patterns = metadata.detection.map(rule => new RegExp(rule.pattern));
-    for (const number of [NUMBER, PORTUGAL_NUMBER, SPAIN_NUMBER]) {
+    // Detection knows the label by its postcode and four zeros; the adapter takes any eighteen digits a reader files here.
+    expect(patterns.some(pattern => pattern.test(NUMBER))).toBe(false);
+    expect(normalizeEcoscootingNumber(NUMBER)).toBe(NUMBER);
+    for (const number of ['280010000999999980', PORTUGAL_NUMBER, SPAIN_NUMBER]) {
       expect(patterns.some(pattern => pattern.test(number)), number).toBe(true);
       expect(normalizeEcoscootingNumber(number)).toBe(number);
     }

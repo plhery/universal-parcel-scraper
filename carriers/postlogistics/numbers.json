@@ -45,12 +45,7 @@
       "shapeConfirmed": "2026-09-10",
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "bpost",
-          "ecoscooting",
-          "gls-es"
-        ]
+        "confidence": "none"
       },
       "note": "Invented placeholder used as a shape check. Filed under PostLogistics, which no rule claims. Its serial sits far beyond the range in use."
     },

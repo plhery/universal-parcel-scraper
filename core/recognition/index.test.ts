@@ -338,9 +338,10 @@ describe('recognition candidates', () => {
     expect(detectCarrierMatch('1234567890').candidates).not.toContain('tipsa');
     expect(recognitionCandidates('1234567890', { hint: 'tipsa' }).map(({ carrier }) => carrier)).not.toContain('tipsa');
     expect(recognitionCandidates('0123450123451234567890').map(({ carrier }) => carrier)).toContain('tipsa');
-    // bpost documents its numeric barcodes with their 3232 and 3299 prefixes; other digits stay a suggestion.
+    // bpost documents its numeric barcodes with their 3232 and 3299 prefixes; other runs of 24 digits stay a suggestion.
+    expect(detectCarrierMatch('000000000000000000000001').candidates).toContain('bpost');
+    expect(detectCarrierMatch('000000000000000001').candidates ?? []).not.toContain('bpost');
     for (const number of ['000000000000000001', '000000000000000000000001']) {
-      expect(detectCarrierMatch(number).candidates, number).toContain('bpost');
       expect(recognitionCandidates(number, { hint: 'bpost', countryHint: 'BE' }).map(({ carrier }) => carrier), number).not.toContain('bpost');
     }
   });

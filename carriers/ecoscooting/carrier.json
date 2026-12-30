@@ -99,11 +99,6 @@
       "confidence": "low"
     },
     {
-      "id": "ecoscooting-1",
-      "pattern": "^\\d{18}$",
-      "confidence": "low"
-    },
-    {
       "id": "ecoscooting-2",
       "pattern": "^CN(?:ESP|PRT)\\d{20}$",
       "confidence": "high"

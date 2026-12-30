@@ -300,10 +300,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bpost",
-          "ecoscooting",
           "bring-posten",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -326,10 +323,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bpost",
-          "ecoscooting",
           "bring-posten",
-          "gls-es",
           "matkahuolto"
         ]
       },

@@ -455,7 +455,7 @@
       "note": "An archived MyGLS tracking link, which carries this number and the delivery postcode. GLS Spain's own tracking showed the parcel's history with that postcode."
     },
     {
-      "number": "690000000000000013",
+      "number": "319999999999980012",
       "role": "shipment",
       "evidence": "synthetic",
       "derivedFrom": "donated_real",
@@ -464,12 +464,25 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bpost",
-          "ecoscooting",
           "gls-es"
         ]
       },
-      "note": "Made-up number in the shape of a parcel barcode GLS Spain's tracker answered for a parcel the app tracked: eighteen digits, with no check digit known."
+      "note": "Made-up number in the shape of a parcel barcode GLS Spain's tracker answered for a parcel the app tracked: the shipment's fourteen digits, here from 31, the parcel's place in the shipment and GS1's check digit."
+    },
+    {
+      "number": "619999999999980020",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-30",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-es"
+        ]
+      },
+      "note": "Made-up second parcel of a shipment whose fourteen digits open with 61. GLS Spain's web service documents the barcode (https://github.com/Comunitea/python-asm/blob/14a74605830fb683b84b397781631d32496e961c/doc/DOC_Shipment_English-OUT.xml): those fourteen digits, three for the parcel's place and a check digit."
     },
     {
       "number": "61771001452051",

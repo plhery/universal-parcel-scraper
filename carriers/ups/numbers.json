@@ -822,10 +822,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "ups",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "ups"
         ]
       },
       "quarantine": true,

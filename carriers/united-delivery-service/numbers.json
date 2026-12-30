@@ -73,12 +73,7 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "bpost",
-          "ecoscooting",
-          "gls-es"
-        ]
+        "confidence": "none"
       },
       "note": "An opened capture of UDS's own tracker shows this shipper barcode received at Lombard and delivered in Illinois."
     },
@@ -97,12 +92,7 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "bpost",
-          "ecoscooting",
-          "gls-es"
-        ]
+        "confidence": "none"
       },
       "note": "An opened capture of UDS's own tracker shows this shipper barcode received at Lombard and delivered in Illinois."
     },

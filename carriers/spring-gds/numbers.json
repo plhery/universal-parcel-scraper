@@ -663,10 +663,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "spring-gds",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "spring-gds"
         ]
       },
       "note": "Made-up number in the shape of a parcel for Italy that PostNL's international tracker answered: 1810 and fourteen digits. Its serial sits far beyond the range in use."
@@ -681,10 +678,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "spring-gds",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "spring-gds"
         ]
       },
       "note": "Made-up number in the shape of a later parcel for Italy that PostNL's international tracker answered: 1811 and fourteen digits. Its serial sits far beyond the range in use."

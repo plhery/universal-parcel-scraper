@@ -170,8 +170,9 @@
     },
     {
       "id": "gls-es-2",
-      "pattern": "^\\d{18}$",
-      "confidence": "low"
+      "pattern": "^(?:31|61)\\d{12}0\\d{3}$",
+      "confidence": "low",
+      "checksum": "gs1"
     },
     {
       "id": "gls-es-3",

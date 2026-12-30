@@ -1483,9 +1483,7 @@
         "confidence": "low",
         "candidates": [
           "aliexpress",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "ecoscooting"
         ]
       },
       "note": "Made-up Ecoscooting label for a Las Palmas postcode: 35, three digits, four zeros and a counter. Ecoscooting lists such labels without scans while AliExpress's tracker holds the parcel's history. Its counter sits far beyond the range in use."

@@ -108,10 +108,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "Parcel number in an open-source tracking cache test, beside its Bring tracking link. Bring's tracker returns its history."
@@ -131,10 +128,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "Parcel number in an open-source tracking resolver test, beside its Bring tracking link. Bring's tracker returns its history."
@@ -155,9 +149,6 @@
         "confidence": "low",
         "candidates": [
           "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -178,10 +169,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "Parcel number in a published test script, beside its Bring tracking link. Bring's tracker returns its history, with delay deviations and delivery changes."
@@ -201,10 +189,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A Posten tracking link in a published home automation configuration. Bring's tracker no longer returns it."
@@ -225,9 +210,6 @@
         "confidence": "low",
         "candidates": [
           "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -249,9 +231,6 @@
         "confidence": "low",
         "candidates": [
           "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -322,10 +301,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A Bring tracking link archived by the Wayback Machine. Bring's tracker returns its history."
@@ -359,10 +335,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A Bring tracking link archived by the Wayback Machine. Bring's tracker returns its history as one of two pieces of a consignment."
@@ -410,9 +383,6 @@
         "confidence": "low",
         "candidates": [
           "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -454,10 +424,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A Bring tracking link archived by the Wayback Machine. Bring's tracker returns its history."
@@ -508,10 +475,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A Posten tracking link archived by the Wayback Machine. Bring's tracker returns its history."
@@ -570,10 +534,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bpost",
-          "ecoscooting",
           "bring-posten",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -596,10 +557,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bpost",
-          "ecoscooting",
           "bring-posten",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -623,9 +581,6 @@
         "confidence": "low",
         "candidates": [
           "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -648,10 +603,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A customer review gives this number. Bring's own tracker shows the parcel returned to its sender."
@@ -673,10 +625,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A customer review gives this number. Bring's own tracker shows the parcel recalled by its sender after a wait at a pickup point."
@@ -698,10 +647,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A customer review gives this number. Bring's own tracker shows the parcel recalled by its sender after a wait at a pickup point."
@@ -724,9 +670,6 @@
         "confidence": "low",
         "candidates": [
           "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -750,9 +693,6 @@
         "confidence": "low",
         "candidates": [
           "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es",
           "matkahuolto"
         ]
       },
@@ -830,10 +770,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "bring-posten",
-          "bpost",
-          "ecoscooting",
-          "gls-es"
+          "bring-posten"
         ]
       },
       "note": "A customer review gives this number. Bring's own tracker shows the parcel stopped by a problem."

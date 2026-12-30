@@ -174,12 +174,8 @@
   {
     "input": "000000001035038511",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "000000001285693400141020",
@@ -534,12 +530,8 @@
   {
     "input": "000123450000000027",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "0001335246533A31LI2C401",
@@ -5597,12 +5589,8 @@
   {
     "input": "009000298400000001",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "00903289909999",
@@ -13199,22 +13187,14 @@
   {
     "input": "057450012594228154",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "057450014548803653",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "0580422728",
@@ -15784,12 +15764,8 @@
   {
     "input": "093003466387110001",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "093015503",
@@ -16369,12 +16345,8 @@
   {
     "input": "099999999999999980",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "0DDFD414157451255V",
@@ -24492,12 +24464,8 @@
   {
     "input": "120212210008415430",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "120212218233556",
@@ -32942,10 +32910,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "spring-gds",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "spring-gds"
     ],
     "asked": [
       "spring-gds"
@@ -33035,10 +33000,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "spring-gds",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "spring-gds"
     ],
     "asked": [
       "spring-gds"
@@ -53726,6 +53688,14 @@
     ]
   },
   {
+    "input": "319999999999980012",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-es"
+    ]
+  },
+  {
     "input": "31CA66270",
     "carrier": "unknown",
     "confidence": "none",
@@ -54531,9 +54501,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bpost"
     ],
     "preferred": [
       "bpost"
@@ -54587,9 +54555,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bpost"
     ],
     "preferred": [
       "bpost"
@@ -54603,9 +54569,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bpost"
     ],
     "preferred": [
       "bpost"
@@ -55714,12 +55678,8 @@
   {
     "input": "340633033158532559",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "3406790033802",
@@ -56455,9 +56415,7 @@
     "confidence": "low",
     "candidates": [
       "aliexpress",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "ecoscooting"
     ],
     "asked": [
       "ecoscooting",
@@ -58210,10 +58168,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58227,10 +58182,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58264,10 +58216,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58281,10 +58230,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58298,10 +58244,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58315,10 +58258,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58332,10 +58272,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58413,10 +58350,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58430,10 +58364,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58447,10 +58378,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58464,10 +58392,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58481,10 +58406,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "bring-posten"
     ],
     "preferred": [
       "bring-posten"
@@ -58888,9 +58810,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -58907,9 +58826,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -58926,9 +58842,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -58945,9 +58858,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -58964,9 +58874,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -58983,9 +58890,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -59002,9 +58906,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -59021,9 +58922,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -59148,9 +59046,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -59167,9 +59062,6 @@
     "confidence": "low",
     "candidates": [
       "bring-posten",
-      "bpost",
-      "ecoscooting",
-      "gls-es",
       "matkahuolto"
     ],
     "preferred": [
@@ -65758,10 +65650,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bpost",
-      "ecoscooting",
       "bring-posten",
-      "gls-es",
       "matkahuolto"
     ],
     "asked": [
@@ -65774,10 +65663,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bpost",
-      "ecoscooting",
       "bring-posten",
-      "gls-es",
       "matkahuolto"
     ],
     "asked": [
@@ -71676,12 +71562,8 @@
   {
     "input": "524100334574062301",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "52490878996",
@@ -74153,10 +74035,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bpost",
-      "ecoscooting",
       "bring-posten",
-      "gls-es",
       "matkahuolto"
     ],
     "asked": [
@@ -74169,10 +74048,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "bpost",
-      "ecoscooting",
       "bring-posten",
-      "gls-es",
       "matkahuolto"
     ],
     "asked": [
@@ -79181,6 +79057,14 @@
       "poste-italiane",
       "purolator",
       "brt"
+    ]
+  },
+  {
+    "input": "619999999999980020",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-es"
     ]
   },
   {
@@ -84201,16 +84085,6 @@
     ],
     "asked": [
       "packeta"
-    ]
-  },
-  {
-    "input": "690000000000000013",
-    "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
     ]
   },
   {
@@ -91155,12 +91029,8 @@
   {
     "input": "784050965450100001",
     "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "bpost",
-      "ecoscooting",
-      "gls-es"
-    ]
+    "confidence": "none",
+    "candidates": []
   },
   {
     "input": "78453456",
@@ -92771,10 +92641,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "ups",
-      "bpost",
-      "ecoscooting",
-      "gls-es"
+      "ups"
     ],
     "preferred": [
       "ups"

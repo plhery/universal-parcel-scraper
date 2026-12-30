@@ -26,8 +26,8 @@ numeric barcodes; only the batch service's explicit absence reply is negative.
 The [documented parcel prefixes](https://www.bpost.be/en/faq/what-does-barcode-look-and-where-can-i-find-it)
 prioritize recognition while retaining numeric ambiguity. bpost documents its
 eighteen- and twenty-four-digit barcodes only with those prefixes, so
-recognition asks bpost about no other run of digits, and those stay a
-suggestion.
+recognition asks bpost about no other run of digits, and other runs of
+twenty-four stay a suggestion.
 bpost does not name a `U` barcode ending in `BE`: bpost issues those only to
 clear customs and does not track them, so recognition does not ask bpost about them.
 [Landmark Global](../landmark-global/README.md)'s tracker answers them.

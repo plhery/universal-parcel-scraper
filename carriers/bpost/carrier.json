@@ -142,11 +142,6 @@
       "preferred": true
     },
     {
-      "id": "bpost-1",
-      "pattern": "^\\d{18}$",
-      "confidence": "low"
-    },
-    {
       "id": "bpost-2",
       "pattern": "^\\d{24}$",
       "confidence": "low"

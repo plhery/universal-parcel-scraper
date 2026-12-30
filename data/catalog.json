@@ -3359,10 +3359,6 @@
         "preferred": true
       },
       {
-        "pattern": "^\\d{18}$",
-        "confidence": "low"
-      },
-      {
         "pattern": "^\\d{24}$",
         "confidence": "low"
       },
@@ -4207,10 +4203,6 @@
       },
       {
         "pattern": "^35\\d{3}0000\\d{9}$",
-        "confidence": "low"
-      },
-      {
-        "pattern": "^\\d{18}$",
         "confidence": "low"
       },
       {
@@ -60387,8 +60379,9 @@
         "confidence": "low"
       },
       {
-        "pattern": "^\\d{18}$",
-        "confidence": "low"
+        "pattern": "^(?:31|61)\\d{12}0\\d{3}$",
+        "confidence": "low",
+        "checksum": "gs1"
       },
       {
         "pattern": "^61\\d{12}$",
