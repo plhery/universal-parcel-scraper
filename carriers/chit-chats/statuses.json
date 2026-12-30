@@ -10,7 +10,7 @@
     { "code": "pre_transit", "wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to a partner that has not scanned the parcel yet; Chit Chats no longer has it." },
     { "code": "in_transit", "wording": "Received from Chit Chats", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Canada Post's acceptance of the hand-over." },
     { "code": "in_transit", "wording": "Item available for pickup at Post Office", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "Canada Post holds the parcel; filed under in transit." },
-    { "code": "in_transit", "wording": "Notice card left indicating where and when to pick up item", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "Canada Post found no one home and left a card." },
+    { "code": "in_transit", "wording": "Notice card left indicating where and when to pick up item", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "Canada Post found no one home and left a card.", "template": "notice_left" },
     { "code": "in_transit", "wording": "Final Notice; Item will be returned to sender if not collected within 10 days", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "The parcel still waits at the post office; it is not a return." },
     { "code": "delivered", "stage": "delivered", "confirmedBy": "live", "note": "Every scan filed under it is a delivery, whatever the partner's wording." },
     { "code": "delivered", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live" },

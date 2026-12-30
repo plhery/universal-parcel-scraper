@@ -226,6 +226,7 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['item was released by customs and is now with canada post for processing', 'in_transit'],
   ['your package has been handed over to the courier supplier', 'in_transit'],
   ['item processed', 'in_transit'],
+  ['notice card left indicating where and when to pick up item', 'failed_attempt'],
   // An Australian last mile's rows, its places in Chinese brackets, read as an ellipsis: its centre sending the parcel to
   // the delivery station, the station giving it to a driver the afternoon before the round, then the round.
   ['【…】parcel shipped to【…】.', 'in_transit'],

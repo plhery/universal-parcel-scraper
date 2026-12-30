@@ -78,6 +78,7 @@ describe('Purolator direct tracking', () => {
     const scan = (code: string, description: string) => ({ dateTime: '2026-01-05 10:00:00', code, description, location: { city: 'Example City', provinceState: 'QC', countryCode: 'CA' } });
     for (const [code, description, status, stage] of [
       ['9000', 'Shipment delivered', 'delivered', 'delivered'],
+      ['9001', 'Shipment delivered', 'delivered', 'delivered'],
       ['3000', 'Shipper created a label', 'pending', 'registered'],
       ['2300', 'Picked up by Purolator', 'in_transit', 'accepted'],
       ['2385', 'Picking up from shipper location - pending arrival and induction at Purolator', 'in_transit', 'accepted'],

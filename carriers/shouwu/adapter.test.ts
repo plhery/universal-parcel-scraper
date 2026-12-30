@@ -1443,6 +1443,9 @@ describe('Shouwu International status vocabulary', () => {
   it('reads the order data and the booked delivery as registered, and the postal line through the offices of exchange as transit', () => {
     expect(shouwuStage('运单电子信息已收到')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(shouwuStage('The booking of the delivery is completed.')).toEqual({ stage: 'registered', source: 'carrier_map' });
+    // CTT Express waits for the parcel, whose data it has.
+    expect(shouwuStage('Pendiente de recepción en CTT Express, ya tenemos todos los detalles de tu envío. Te lo entregaremos muy pronto.'))
+      .toEqual({ stage: 'registered', source: 'carrier_map' });
     for (const wording of ['Arriving at the airport', 'Office of exchange pre-alert/posting', 'The flight has taken off', 'The flight arrives',
       'Customs clearance is completed', 'Received at office of exchange', 'Departed from office of exchange']) {
       expect(shouwuStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });

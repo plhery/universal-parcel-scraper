@@ -48,8 +48,9 @@ const codes: Record<string, ClassifiedStatus> = {
   '9620': { status: 'exception', stage: 'exception' },
   // 9000 is the delivery to the address, or to the counter that then holds the
   // parcel, which the parser tells by the pickup (9550) after it; 9500 is the
-  // collection there.
+  // collection there, and 9001 is worded as 9000 is.
   '9000': { status: 'delivered', stage: 'delivered' },
+  '9001': { status: 'delivered', stage: 'delivered' },
   '9500': { status: 'delivered', stage: 'delivered' },
 };
 

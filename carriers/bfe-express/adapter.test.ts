@@ -169,6 +169,8 @@ describe('BFE Express tracking', () => {
       ['ar, local comercial cerrado', 'failed_attempt'],
       ['ar, fallo en la entrega', 'failed_attempt'],
       ['ar, fallo en la entrega: destinatario no disponible', 'failed_attempt'],
+      ['ar, fallo en la entrega: dirección incorrecta', 'failed_attempt'],
+      ['fallo en la entrega: dirección incorrecta', 'failed_attempt'],
       ['abc01, entregado', 'delivered'],
       ['tu paquete está en viaje a oficina ejemplo', 'in_transit'],
       ['reparto en curso', 'out_for_delivery'],

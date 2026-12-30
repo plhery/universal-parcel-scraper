@@ -234,6 +234,7 @@
       "wording": "Notice card left indicating where and when to pick up item",
       "language": "en",
       "stage": "failed_attempt",
+      "template": "notice_left",
       "confirmedBy": "live",
       "note": "The scan type is Attempted; the item then goes to a post office for pickup."
     },
@@ -242,6 +243,7 @@
       "wording": "Notice card left indicating where and when to pick up item",
       "language": "en",
       "stage": "failed_attempt",
+      "template": "notice_left",
       "confirmedBy": "live",
       "note": "The scan type is Attempted; the item then goes to a post office for pickup."
     },
@@ -1177,6 +1179,7 @@
       "wording": "Notice card left indicating where and when to pick up item",
       "language": "en",
       "stage": "failed_attempt",
+      "template": "notice_left",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
     },
@@ -1185,6 +1188,7 @@
       "wording": "Notice card left indicating where and when to pick up item",
       "language": "en",
       "stage": "failed_attempt",
+      "template": "notice_left",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
     },
@@ -1193,6 +1197,7 @@
       "wording": "Notice card left indicating where and when to pick up item",
       "language": "en",
       "stage": "failed_attempt",
+      "template": "notice_left",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
     },
@@ -1201,6 +1206,7 @@
       "wording": "Notice card left indicating where and when to pick up item",
       "language": "en",
       "stage": "failed_attempt",
+      "template": "notice_left",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
     },

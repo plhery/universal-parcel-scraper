@@ -523,6 +523,9 @@ describe('WhatsShip public order-reference parser', () => {
       'Your package has been handed over to the courier supplier', 'Item processed']) {
       expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The card Canada Post's round left is the missed visit it is in Canada Post's own answer.
+    expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description: 'Notice card left indicating where and when to pick up item' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     const dated = (from: Record<string, unknown>[]) => parseWhatsShip(reply(from), NUMBER).events!.find(({ description }) => description === 'Electronic information submitted by shipper');
     expect(dated(rows)).toMatchObject({ time: '2026-01-13T02:10:05-05:00', time_zone: 'America/Toronto', time_zone_basis: 'carrier' });
     // On another line, or with another offset, the notice keeps what the feed says.

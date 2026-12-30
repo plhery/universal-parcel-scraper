@@ -2440,6 +2440,7 @@
       "wording": "Notice card left indicating where and when to pick up item",
       "language": "en",
       "stage": "failed_attempt",
+      "template": "notice_left",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
       "note": "The card the round left after missing the recipient, saying where to collect the item, hours after the round and days before the delivery."
