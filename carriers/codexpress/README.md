@@ -13,7 +13,8 @@ of CODExpress's own that relays each lookup to its Locate2u account.
 2. `retry`: a read that fails to reach the tracker, or hangs, is made once more. The first try gets
    half of the budget.
 
-- No session, token or CAPTCHA.
+- The lookup takes no session or token. The tracker can put Cloudflare's browser check in front of
+  it, which the adapter reports as a challenge; it has no browser step.
 - The host answers for CODExpress's account only, so a barcode another Locate2u customer issued is
   unknown to it.
 - A barcode the account does not hold gets HTTP 404 and "Tracking ID is invalid. Please use the

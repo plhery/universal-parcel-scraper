@@ -20,7 +20,7 @@ const DEFAULT_BUDGET_MS = 15_000;
 export class CodexpressTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  /** The post the tracking page's script makes. No session, token or CAPTCHA. */
+  /** The post the tracking page's script makes, without a session or token. */
   private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
     const { response, bytes } = await fetchBounded(CODEXPRESS_LOOKUP, { method: 'POST', signal, headers: {
       Accept: 'application/json', 'Content-Type': 'application/json', Referer: TRACKER_PAGE,
