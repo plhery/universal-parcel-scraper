@@ -970,6 +970,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "asendia": {
     wordings: {
       "arrived": ["arrived_facility","en"],
+      "arrived at delivery centre": ["arrived_delivery_depot","en"],
       "arrived at destination": ["arrived_destination_country","en"],
       "arrived at usps regional origin facility": ["arrived_facility","en"],
       "check-in asendia facility": ["received_by_carrier","en"],
@@ -4054,8 +4055,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "accepted at usps facility": ["arrived_facility","en"],
       "arranging a flight": ["awaiting_flight","en"],
+      "arrived at destination hub": ["arrived_facility","en"],
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
+      "arrived at origin hub": ["arrived_facility","en"],
       "arrived at the airport": ["arrived_origin_airport","en"],
+      "arrived at warehouse": ["arrived_facility","en"],
       "cleaning the guanzhong": ["in_customs","en"],
       "collected from the airport, customs clearance being arranged": ["in_customs","en"],
       "customs clearance completed": ["customs_cleared","en"],
@@ -4064,7 +4068,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs clearance is completed": ["customs_cleared","en"],
       "customs export clearance completed": ["export_customs_cleared","en"],
       "customs import clearance completed, awaiting pickup by local carrier": ["import_customs_cleared","en"],
+      "delivered": ["delivered","en"],
       "delivered, door/yard.": ["delivered_door","en"],
+      "departed destination hub": ["departed_facility","en"],
+      "departed origin hub": ["departed_facility","en"],
       "domestic customs clearance completed.": ["export_customs_cleared","en"],
       "domestic customs clearance in progress.": ["export_customs_started","en"],
       "export customs clearance completed": ["export_customs_cleared","en"],
@@ -12034,6 +12041,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "port of departure - departure": ["flight_departed","en"],
       "port of departure - received by carrier": ["handed_to_carrier","en"],
       "port of destination - arrival": ["arrived_destination_airport","en"],
+      "post customs examination - goods released": ["customs_cleared","en"],
       "pre-shipment, usps awaiting item": ["awaiting_delivery_company","en"],
       "processed through usps sort facility": ["processed_sorting_center","en"],
       "processing information input": ["being_processed","en"],

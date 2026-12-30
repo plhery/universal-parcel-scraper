@@ -67,7 +67,7 @@ describe('Asendia global portal', () => {
     const at = (event_time: string, location_name: string) => ({ event_time, harmonized_label: 'Transport to delivery centre', location_name });
     const result = parseAsendiaGlobalResponse({ context_code: 1000, data: [{ ...parcel(), events: [
       at('2026-01-05T08:00:00Z', 'KOREA (REPUBLIC OF)'), at('2026-01-06T09:15:00Z', 'Example,NETHERLANDS'), at('2026-01-07T09:15:00+01:00', 'Example,NETHERLANDS'),
-      at('2026-07-08T09:15:00Z', 'EXAMPLE, NETHERLANDS'), { ...at('2026-07-09T02:15:00Z', 'Example, NL'), harmonized_label: 'Sorting in hub' },
+      { ...at('2026-07-08T09:15:00Z', 'EXAMPLE, NETHERLANDS'), harmonized_label: 'Arrived at delivery centre' }, { ...at('2026-07-09T02:15:00Z', 'Example, NL'), harmonized_label: 'Sorting in hub' },
     ] }] }, number);
     expect(result.events!.map(event => [event.time, event.stage])).toEqual([['2026-07-09T02:15:00+02:00', 'in_transit'], ['2026-07-08T09:15:00+02:00', 'in_transit'],
       ['2026-01-07T09:15:00+01:00', 'in_transit'], ['2026-01-06T09:15:00+01:00', 'in_transit'], ['2026-01-05T08:00:00Z', 'in_transit']]);

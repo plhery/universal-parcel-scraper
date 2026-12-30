@@ -510,6 +510,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // Canada Post putting a missorted item back on its way, as its own map reads it, and another courier's round.
   ['Item re-routed due to processing error; possible delay', { status: 'in_transit', stage: 'in_transit' }],
   ['Out for delivery with our courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // Canada Post's new label at a processing plant, as its own map reads it, and Canada's customs releasing the parcel after
+  // their examination, which the feed writes after Canada Post's own scan of that release.
+  ['LABEL CORRECTION APPLIED', { status: 'in_transit', stage: 'in_transit' }],
+  ['POST CUSTOMS EXAMINATION - GOODS RELEASED', { status: 'in_transit', stage: 'in_transit' }],
   ['Item has been presented to Canada Border Services Agency for customs review', { status: 'in_transit', stage: 'customs' }],
   ['Detained by local customs for inspection', { status: 'in_transit', stage: 'customs' }],
   // Freightways Global's rows in New Zealand, as its own map reads them.

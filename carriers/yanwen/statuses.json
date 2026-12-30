@@ -500,6 +500,23 @@
       "note": "USPS's processing at one of its facilities on the way to the delivering office."
     },
     {
+      "wording": "POST CUSTOMS EXAMINATION - GOODS RELEASED",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Canada's customs releasing the parcel after their examination, written after Canada Post's own scan of that release: past customs, not held there.",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "LABEL CORRECTION APPLIED",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "A new label Canada Post put on the parcel at a processing plant, as its code 0198."
+    },
+    {
       "wording": "Item was released by Customs and is now with Canada Post for processing",
       "language": "en",
       "stage": "in_transit",

@@ -812,6 +812,15 @@
       "template": "to_next_facility"
     },
     {
+      "wording": "Arrived at delivery centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The global portal's, without a code: the delivering carrier's centre taking the parcel in, before its round.",
+      "template": "arrived_delivery_depot"
+    },
+    {
       "wording": "Transport",
       "language": "en",
       "stage": "in_transit",

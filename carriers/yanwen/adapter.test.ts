@@ -1264,6 +1264,10 @@ describe('Yanwen result projection', () => {
       ['Received at parcel point', 'ready_for_pickup'], ['Shipment Delayed,Incorrect Address', 'exception']] as const) {
       expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
+    // Canada's customs letting the parcel go after their examination, and Canada Post's new label on it.
+    for (const description of ['POST CUSTOMS EXAMINATION - GOODS RELEASED', 'LABEL CORRECTION APPLIED']) {
+      expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     for (const description of ['First arrival notification sent', 'Estimated Time of Departure2026-12-17 03:35:10']) {
       expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toMatchObject({ kind: 'intentional_gap' });
     }

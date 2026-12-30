@@ -577,6 +577,11 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Arrived at GOFO Delivery Station' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Delivered, Door/Yard.' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Out for Delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    // SwiftX's hubs, its delivery warehouse and its delivery, which the line copies.
+    for (const description of ['Arrived at Origin Hub', 'Departed Origin Hub', 'Arrived at Destination Hub', 'Departed Destination Hub', 'Arrived At Warehouse']) {
+      expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     // GOFO's delivery to the letterbox, whatever its note of the PIN and door number used and its contact line say.
     for (const description of ['Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）',
       'Delivered by Mailbox, PIN: 0000, Door NO: 00. If you have any questions, please contact Example.', 'Delivered by Mailbox.']) {
