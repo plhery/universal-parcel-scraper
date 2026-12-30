@@ -154708,10 +154708,23 @@
     ]
   },
   {
+    "input": "X1099999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dtdc",
+      "gls-it"
+    ],
+    "asked": [
+      "gls-it"
+    ]
+  },
+  {
     "input": "X2470246537",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "dtdc",
       "gls-it"
     ],
     "asked": [
@@ -154723,6 +154736,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "dtdc",
       "gls-it"
     ],
     "asked": [
@@ -154734,6 +154748,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "dtdc",
       "gls-it"
     ],
     "asked": [

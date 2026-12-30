@@ -6012,7 +6012,7 @@
       "mode": "automatic",
       "adapter": "dtdc",
       "browserRecognitionRank": 600,
-      "browserRecognitionPattern": "^(?:[ABCDHMPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
+      "browserRecognitionPattern": "^(?:[ABCDHMPRTUVX]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
     },
     "canaryUrl": "https://web.mydtdc.in/",
     "trackingUrlTemplate": "https://www.dtdc.com/track-your-shipment/?awb={trackingNumber}",
@@ -6039,7 +6039,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^[ABCDHMPRTUV]\\d{10}$",
+        "pattern": "^[ABCDHMPRTUVX]\\d{10}$",
         "confidence": "low"
       },
       {

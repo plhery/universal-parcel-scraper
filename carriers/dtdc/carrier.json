@@ -23,7 +23,7 @@
     ],
     "browserRecognition": {
       "rank": 600,
-      "pattern": "^(?:[ABCDHMPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
+      "pattern": "^(?:[ABCDHMPRTUVX]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
     }
   },
   "capabilities": [
@@ -88,7 +88,7 @@
     },
     {
       "id": "dtdc-3",
-      "pattern": "^[ABCDHMPRTUV]\\d{10}$",
+      "pattern": "^[ABCDHMPRTUVX]\\d{10}$",
       "confidence": "low"
     },
     {
