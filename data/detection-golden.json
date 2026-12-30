@@ -146789,6 +146789,14 @@
     ]
   },
   {
+    "input": "SLGT0EXAMPLE9",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "loggi"
+    ]
+  },
+  {
     "input": "SLX200058555GB",
     "carrier": "unknown",
     "confidence": "none",
@@ -149844,14 +149852,6 @@
     "confidence": "high",
     "candidates": [
       "ekart"
-    ]
-  },
-  {
-    "input": "TEST9EXAMPLE9",
-    "carrier": "unknown",
-    "confidence": "low",
-    "candidates": [
-      "loggi"
     ]
   },
   {

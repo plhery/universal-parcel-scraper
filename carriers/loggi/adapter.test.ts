@@ -207,14 +207,21 @@ describe('Loggi routing and transport', () => {
     expect(parseLoggi(html(data, { number: code }), code)).toMatchObject({ status: 'delivered' });
   });
 
-  it('accepts and binds the thirteen-character code of four letters, a digit, seven letters and a digit', () => {
-    const code = 'TEST9EXAMPLE9';
-    expect(normalizeLoggiNumber(' test9 example9 ')).toBe(code);
+  it('accepts and binds the thirteen-character code of SLG and ten letters and digits', () => {
+    const code = 'SLGT0EXAMPLE9';
+    expect(normalizeLoggiNumber(' slgt0 example9 ')).toBe(code);
     expect(loggiTrackingUrl(code)).toBe(`https://app.loggi.com/rastreador/${code}`);
-    expect(detectCarrierMatch(code)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['loggi'] });
+    // The ten characters after SLG are random, letters or digits at every place.
+    for (const label of [code, 'SLG9EXAMPLE99', 'SLGEXAMPLE9XX']) {
+      expect(detectCarrierMatch(label), label).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['loggi'] });
+      expect(recognitionCandidates(label, { phase: 'browser', countryHint: 'BR' }), label).toMatchObject([{ carrier: 'loggi' }]);
+    }
+    for (const label of ['SLG0000000000', 'SLGNOTANUMBER', 'SLGT0EXAMPLE', 'SLGT0EXAMPLE99', 'TEST9EXAMPLE9']) {
+      expect(detectCarrierMatch(label).candidates ?? [], label).not.toContain('loggi');
+    }
     const data = { ...shipment(), trackingCode: { loggi: code, correios: '$undefined' } };
     expect(parseLoggi(html(data, { number: code }), code)).toMatchObject({ status: 'delivered' });
-    expect(() => parseLoggi(html(data, { number: code }), 'TEST9EXAMPLF9')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseLoggi(html(data, { number: code }), 'SLGT0EXAMPLF9')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
   it('uses the supplied browser transport, cancellation signal and remaining budget', async () => {
@@ -250,8 +257,8 @@ describe('Loggi routing and transport', () => {
     expect(browser('BR')).toMatchObject({ carrier: 'loggi', countryMatch: 'home' });
     expect(browser('BR')?.lastResort).toBeUndefined();
     expect(browser('FR')).toMatchObject({ carrier: 'loggi', outsideCountry: true, lastResort: true });
-    expect(recognitionCandidates('TEST9EXAMPLE9', { phase: 'browser', countryHint: 'FR' })).toMatchObject([{ carrier: 'loggi' }]);
-    expect(recognitionCandidates('TEST9EXAMPLE9', { phase: 'browser', countryHint: 'FR' })[0]?.lastResort).toBeUndefined();
+    expect(recognitionCandidates('SLGT0EXAMPLE9', { phase: 'browser', countryHint: 'FR' })).toMatchObject([{ carrier: 'loggi' }]);
+    expect(recognitionCandidates('SLGT0EXAMPLE9', { phase: 'browser', countryHint: 'FR' })[0]?.lastResort).toBeUndefined();
   });
 
   it('preserves upstream refusals and rejects redirects to a different page', async () => {

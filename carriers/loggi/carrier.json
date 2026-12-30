@@ -90,7 +90,7 @@
     },
     {
       "id": "loggi-2",
-      "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$",
+      "pattern": "^SLG(?=[A-Z]*\\d)(?=\\d*[A-Z])[A-Z0-9]{10}$",
       "confidence": "low"
     },
     {
