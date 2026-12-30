@@ -19,7 +19,7 @@ import { decodeText, fetchBounded, parseJsonBytes, userAgentOf, type TrawlClient
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { DPD_DE_SESSION_OPENING, DpdOtherCountryError, sharedDpdAppService, type DpdParcelShop } from '../dpd-de/service.js';
 import {
-  API_LABELS, NOTICE_SCANS, PROOF_OF_DELIVERY_SCAN, apiStage, apiStatus, isInstructedScan, startsReturn, wordedScanStage, wordingStatus,
+  API_LABELS, NOTICE_SCANS, PROOF_OF_DELIVERY_SCAN, apiStage, apiStatus, isBackAtDepot, isInstructedScan, startsReturn, wordedScanStage, wordingStatus,
 } from './status.js';
 
 // Protocol provenance:
@@ -620,8 +620,8 @@ export function parseDPDTrackingApi(
   // moved the parcel, is DPD taking it over; after a collection or an import it moves the parcel on.
   // So does the collection scan (PKY) after the sender's hand-in at a pickup point: it is the
   // driver's collection from the point, beside DODEH. The collection to come (PKO) once the parcel has moved, as after
-  // that hand-in, leaves it at the stage it had: it waits at the point for the driver. The parcel taken back to the depot (DLR) right
-  // after a missed round is that round's end, not another attempt. SPL, worded like IN_TRANSIT, right
+  // that hand-in, leaves it at the stage it had: it waits at the point for the driver. The parcel taken back to the depot (DLR), or held
+  // there as nobody could take it (DLW), right after a missed round is that round's end, not another attempt. SPL, worded like IN_TRANSIT, right
   // after the origin depot's inbound scan is the parcel leaving that depot, as DPD's own status then
   // says: kept at the depot's stage, it would leave the parcel's in-transit status without a scan.
   let previous: Stage = 'registered';
@@ -631,7 +631,7 @@ export function parseDPDTrackingApi(
       Object.assign(event, { stage: previous, stage_source: 'none' });
       continue;
     }
-    if (event.provider_code === 'DLR' && previous === 'failed_attempt') Object.assign(event, { stage: previous, stage_source: 'none' });
+    if (previous === 'failed_attempt' && isBackAtDepot(event.provider_code ?? '', event.description ?? '')) Object.assign(event, { stage: previous, stage_source: 'none' });
     else {
       if (event.provider_code === 'ORI' && !event.stage && previous === 'registered') event.stage = 'accepted';
       if (event.provider_code === 'PKY' && event.stage === 'accepted' && previous !== 'registered') event.stage = 'in_transit';

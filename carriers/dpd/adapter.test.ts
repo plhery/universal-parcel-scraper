@@ -399,6 +399,34 @@ describe('DPD verified guest payload', () => {
     ]);
   });
 
+  it('reads a parcel held at the delivery depot as no missed round of its own, and as the end of one before it', () => {
+    const held = "Your parcel is being held at our delivery depot, you weren't there for delivery";
+    const read = (declared: string, ...scans: [time: string, code: string, wording: string][]) => parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      status: { description: declared },
+      parcelHistory: [],
+      parcelEvents: scans.map(([time, eventType, translation]) => ({ date: '2026-07-16', time, city: 'Example', country: 'DE', translation, eventType })),
+    }, TRACKING_NUMBER, true);
+    const arrived = ['02:00:00', 'DLI', 'Your parcel arrived at our delivery depot'] as const;
+
+    const untried = read('AT_DELIVERY_CENTER', [...arrived], ['09:20:00', 'DLW', held]);
+    expect(untried).toMatchObject({ current_stage: 'in_transit', last_status_text: held });
+    expect(untried.events?.map((event) => [event.provider_code, event.stage])).toEqual([['DLW', 'in_transit'], ['DLI', 'in_transit']]);
+
+    const missed = read('AT_DELIVERY_CENTER', [...arrived], ['08:00:00', 'DLO', 'Your parcel is out for delivery'],
+      ['12:00:00', 'DEX', "We couldn't deliver your parcel as you weren't there for delivery"], ['17:20:00', 'DLW', held]);
+    expect(missed.current_stage).toBe('failed_attempt');
+    expect(missed.events?.map((event) => [event.provider_code, event.stage, event.stage_source ?? null])).toEqual([
+      ['DLW', 'failed_attempt', 'none'], ['DEX', 'failed_attempt', null], ['DLO', 'out_for_delivery', null], ['DLI', 'in_transit', null],
+    ]);
+    // A hold that only waits for the next round moves the parcel on.
+    const waiting = read('AT_DELIVERY_CENTER', ['12:00:00', 'DEX', "We couldn't deliver your parcel as you weren't there for delivery"],
+      ['17:20:00', 'DLW', 'Your parcel is at our delivery depot, it will soon be on its way']);
+    expect(waiting.current_stage).toBe('in_transit');
+    // DPD's own word for a missed round still counts.
+    expect(read('UNSUCCESSFUL_DELIVERY_ATTEMPT', [...arrived], ['09:20:00', 'DLW', held]).current_stage).toBe('failed_attempt');
+  });
+
   it('reads a parcel left at a pickup point as waiting there while the status still names the round', () => {
     const scan = (time: string, eventType: string, translation: string) => ({
       date: '2026-07-16', time, city: 'Example', country: 'BE', translation, eventType,
@@ -1151,7 +1179,7 @@ describe('DPD status vocabulary', () => {
       'accepted', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'out_for_delivery', 'delivered',
     ]);
     expect(['DEX', 'DEXD', 'DLR', 'DLW', 'DEHD', 'DEHDY', 'DODEI', 'DOMSDLO', 'DODEY'].map(scanStage)).toEqual([
-      'failed_attempt', 'failed_attempt', 'failed_attempt', 'failed_attempt', 'ready_for_pickup', 'ready_for_pickup', 'ready_for_pickup', 'ready_for_pickup', 'delivered',
+      'failed_attempt', 'failed_attempt', 'failed_attempt', 'in_transit', 'ready_for_pickup', 'ready_for_pickup', 'ready_for_pickup', 'ready_for_pickup', 'delivered',
     ]);
     // A sender's hand-in at a pickup point, after the label data.
     expect(['CNP', 'DOPKY', 'DODEH', 'PKYD', 'ORS'].map(scanStage)).toEqual(['registered', 'accepted', 'in_transit', 'in_transit', 'in_transit']);
@@ -1179,10 +1207,10 @@ describe('DPD status vocabulary', () => {
     }
   });
 
-  it('reads a depot hold worded as a wait for the round as in transit, and with a closed premises as a failed round', () => {
+  it('reads a depot hold as in transit, whatever its reason', () => {
     expect(wordedScanStage('DLW', 'Your parcel is at our delivery depot, it will soon be on its way')).toBe('in_transit');
-    expect(wordedScanStage('DLW', 'Your parcel is being held at our delivery depot, your premises were closed')).toBe('failed_attempt');
-    expect(wordedScanStage('DLW', 'Synthetic hold reason')).toBe('failed_attempt');
+    expect(wordedScanStage('DLW', 'Your parcel is being held at our delivery depot, your premises were closed')).toBe('in_transit');
+    expect(wordedScanStage('DLW', 'Synthetic hold reason')).toBe('in_transit');
     // Held for the retrieval point the recipient chose: no door was tried.
     expect(wordedScanStage('DLW', 'Your parcel will be delivered to a retrieval point according to your instructions')).toBe('in_transit');
     expect(wordedScanStage('DLW', 'Your delivery has been scheduled according to your instructions')).toBe('in_transit');
@@ -1198,7 +1226,7 @@ describe('DPD status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'dpd-de', providerCode: 'DLW', description: 'Your parcel is at our delivery depot, it will soon be on its way' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'dpd-de', providerCode: 'DLW', description: 'Your parcel is being held at our delivery depot, your premises were closed' }))
-      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     const result = parseDPDTrackingApi({
       parcelNumber: TRACKING_NUMBER,
       status: { description: 'AT_DELIVERY_CENTER' },

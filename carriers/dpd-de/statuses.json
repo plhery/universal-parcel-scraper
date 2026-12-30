@@ -1156,6 +1156,15 @@
       "template": "arrived_delivery_depot"
     },
     {
+      "code": "DLW",
+      "wording": "Your parcel is being held at our delivery depot, you weren't there for delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Held at the depot, at the instant of AT_DELIVERY_CENTER in DPD's own history, which counts no failed round. Right after a missed round the adapter keeps it a notice on that round's stage."
+    },
+    {
       "code": "SPX",
       "wording": "Your parcel is on our premises, it will soon be on its way",
       "language": "en",

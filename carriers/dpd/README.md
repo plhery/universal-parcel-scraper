@@ -89,13 +89,13 @@ signal.
   point (`DOPKY`) and `DODEH`, it is the same collection from the point and reads as transit.
 - `PKO` announces that collection. Before anything moved the parcel it reads as registered; after the
   hand-in at a pickup point the parcel waits there, and it keeps the stage it had.
-- `DLW` holds the parcel at the delivery depot, and its label gives the reason.
-  Closed premises make it a failed round. Labelled like `DLQ`, the parcel waits
-  for a round, with none tried before it, and reads as in transit. Labelled as
-  the recipient's instruction to deliver to a retrieval point, it goes on to the
-  point the recipient chose and reads as in transit too.
+- `DLW` holds the parcel at the delivery depot, and its label gives the reason: a wait
+  for a round, the recipient's instruction, nobody there, or closed premises. It
+  reads as in transit whatever the reason: DPD's own status beside it is
+  `AT_DELIVERY_CENTER`, not `UNSUCCESSFUL_DELIVERY_ATTEMPT`.
 - `DLR`, the parcel taken back to the depot, is a failed round. Right after a missed round (`DEX`),
-  it ends that round and stays a notice on its stage rather than count as another attempt.
+  it ends that round and stays a notice on its stage rather than count as another attempt. So
+  does a `DLW` that says nobody was there or the premises were closed.
 - `DEX` and `DLR` labelled as the recipient's instructions take the parcel off its round and back
   to the depot for the day or place the recipient asked for. No door was tried, so they read as in transit.
 - When DPD's unit in another country takes the parcel, the group's history

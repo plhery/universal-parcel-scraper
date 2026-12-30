@@ -100,8 +100,9 @@ export function apiStage(description: unknown): Stage | null {
  * HUI, HUS, DLS and DLQ are the hub and delivery-depot scans a verified
  * domestic history lists between ORI and DLO, each labelled with one movement.
  * A Belgian history to Ireland adds HUO as the parcel leaves the hub.
- * A German history adds SPX before the line haul, the failed rounds DEX, DLR
- * and DLW, and the pickup-point scans: DEHD and DEHDY when the parcel reaches
+ * A German history adds SPX before the line haul, the failed rounds DEX and DLR,
+ * DLW at the instant of AT_DELIVERY_CENTER when the delivery depot holds the parcel,
+ * and the pickup-point scans: DEHD and DEHDY when the parcel reaches
  * the point, DODEI (twin AVAILABLE_FOR_COLLECTION) and the notice DOMSDLO when
  * it waits there, DODEY (twin DELIVERED) when the recipient collects it.
  * CRY confirms the collection the sender booked, before the driver comes for the parcel.
@@ -152,7 +153,7 @@ const SCAN_STAGES: Readonly<Record<string, Stage>> = {
   DEX: 'failed_attempt', // "We couldn't deliver your parcel, it will soon be available at a retrieval point"
   DEXD: 'failed_attempt', // "There was an issue to drop off your parcel due to a lack of space in the retrieval point"
   DLR: 'failed_attempt', // "We couldn't deliver your parcel and had to return it to the depot"
-  DLW: 'failed_attempt', // "Your parcel is being held at our delivery depot, your premises were closed"; see `wordedScanStage`
+  DLW: 'in_transit', // "Your parcel is being held at our delivery depot, you weren't there for delivery", twin AT_DELIVERY_CENTER
   DEHD: 'ready_for_pickup', // "Your parcel has been delivered to the retrieval point, it will soon be available for collection"
   DEHDY: 'ready_for_pickup', // "Your parcel has been delivered to the retrieval point"
   DODEI: 'ready_for_pickup', // "Your parcel is available at the retrieval point", twin AVAILABLE_FOR_COLLECTION
@@ -166,10 +167,6 @@ export function scanStage(code: string): Stage | null {
   return Object.hasOwn(SCAN_STAGES, code) ? SCAN_STAGES[code]! : null;
 }
 
-// DLW holds the parcel at the delivery depot and its wording gives the reason: "your premises were
-// closed" is a round that could not be made. Worded as DLQ is, the parcel waits there for a round,
-// none tried yet: German histories show it between the depot's sorting scans with no round before.
-const WAITING_AT_DEPOT = normalizeStatusWording('Your parcel is at our delivery depot, it will soon be on its way');
 // DEX and DLR worded as the recipient's instruction: the parcel taken off the round, then back at the depot, for the
 // day or place the recipient asked for, minutes after DPD received the instruction (MIA, MII) and before the window
 // DPD had emailed. DLW worded so holds the parcel at the depot, beside AT_DELIVERY_CENTER, to go on to the retrieval
@@ -188,11 +185,17 @@ const NOT_TO_STANDARDS = normalizeStatusWording('There is an issue with your par
 /** Whether a scan takes the parcel off its round, or holds it, for the recipient's own instruction. */
 export const isInstructedScan = (code: string, wording: string): boolean => INSTRUCTED.has(`${code} ${normalizeStatusWording(wording)}`);
 
+// DLW holds the parcel at the delivery depot, and so worded it names why: nobody there, or closed premises. With nobody
+// there DPD's own status is AT_DELIVERY_CENTER, not UNSUCCESSFUL_DELIVERY_ATTEMPT, and no round comes before the scan.
+const HELD_AT_DEPOT = /^your parcel is being held at our delivery depot\b/;
+
+/** Whether a scan takes the parcel back to the depot, or holds it there: after a missed round, the end of that round. */
+export const isBackAtDepot = (code: string, wording: string): boolean => code === 'DLR'
+  || (code === 'DLW' && HELD_AT_DEPOT.test(normalizeStatusWording(wording)));
+
 /** The stage for a guest API scan code read with its wording, or null when the code is not mapped. */
 export function wordedScanStage(code: string, wording: string): Stage | null {
-  const normalized = normalizeStatusWording(wording);
-  if (code === 'DLW' && normalized === WAITING_AT_DEPOT) return 'in_transit';
-  if (code === 'SPX' && normalized === NOT_TO_STANDARDS) return 'exception';
+  if (code === 'SPX' && normalizeStatusWording(wording) === NOT_TO_STANDARDS) return 'exception';
   if (isInstructedScan(code, wording)) return 'in_transit';
   return scanStage(code);
 }
