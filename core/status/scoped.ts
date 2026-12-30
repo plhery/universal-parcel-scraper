@@ -246,6 +246,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     carrier: 'alibaba-com-logistics', wording: '航班到达', stage: 'in_transit',
     note: "The line's flight landing, in Alibaba.com's Chinese as a provider relays it untranslated.",
   },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'customs clearance completed', stage: 'in_transit', overProviderCode: true,
+    note: "The line's import clearance done (清关完成): the package goes on to its last mile. 17TRACK can file it under its code "
+      + 'for a clearance still under way.',
+  },
   // The line's last steps, in the words results show for their Chinese.
   {
     carrier: 'alibaba-com-logistics', wording: 'the package has been booked on a flight', stage: 'in_transit',

@@ -75,6 +75,11 @@ describe('withOneWording', () => {
     const released = answer([{ ...generic('2026-03-05T08:40:00.000Z', '目的地清关完成'), stage: 'in_transit', provider_code: 'InTransit_CustomsReleased' }]);
     expect(withOneWording(released, '17TRACK').events).toMatchObject([{ description: 'Customs clearance at the destination is complete.',
       stage: 'in_transit', stage_source: 'carrier_map' }]);
+    // The clearance done, filed under the code for one still under way, is a release all the same; its start under that code is not.
+    const processing = (description: string): CarrierEvent => ({ ...generic('2026-03-05T08:40:00.000Z', description), stage: 'customs', provider_code: 'InTransit_CustomsProcessing' });
+    for (const [description, stage] of [['清关完成', 'in_transit'], ['Customs clearance completed', 'in_transit'], ['清关开始', 'customs']] as const) {
+      expect(read(answer([processing(description)]), '17TRACK').events, description).toMatchObject([{ stage }]);
+    }
     const other = answer([scan('2026-03-05T08:40:00.000Z', '清关开始')], { discovered_carrier: 'aliexpress', reported_carriers: ['Cainiao'] });
     expect(withOneWording(other, 'Ship24')).toBe(other);
     const lastMile = answer([{ ...scan('2026-03-05T08:40:00.000Z', '清关开始'), reporting_carrier: 'Chronopost' }]);
