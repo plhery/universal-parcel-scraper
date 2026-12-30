@@ -14,7 +14,7 @@ numbers and tracker; the Hellmann entry asks only the group's worldwide tracker.
 - For a number it doesn't know, the tracker shows its empty search page without a message. That does not prove the
   order is missing, so it is `indeterminate` (`portal_not_found`).
 - Events have a wall clock without a zone, read as Poland's. The branch is the place.
-- Only the names of a booked order are mapped. Any other name keeps the carrier's words and gets its stage from the
+- Only the names of a booked order and of the car sent to collect it are mapped. Any other name keeps the carrier's words and gets its stage from the
   shared wording rules, or none.
 
 ## Limitations

@@ -31,6 +31,11 @@ describe('Hellmann Poland tracking', () => {
     expect(result.events!.map(event => event.description)).toEqual(['Delivered', 'Shipment Order Approved/Confirmed']);
   });
 
+  it('leaves the goods with their sender while the car that collects them is on its way', () => {
+    const result = parseHellmannPl(reworded('09.03.2026 10:17:23', '10.03.2026 08:05:41').replace('Shipment Order Created', 'A car was sent for pickup'), NUMBER);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', last_status_text: 'A car was sent for pickup' });
+  });
+
   it('gives a name nothing reads no stage', () => {
     const result = parseHellmannPl(reworded('Shipment Order Approved/Confirmed', 'Zzyzx'), NUMBER);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Zzyzx' });

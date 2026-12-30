@@ -4682,6 +4682,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "hellmann-pl": {
     wordings: {
+      "a car was sent for pickup": ["awaiting_carrier_pickup","en"],
       "shipment order created": ["shipment_info_received","en"],
     },
   },
@@ -12648,6 +12649,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "91 - doručena": ["delivered","cs"],
   "a aguardar entrega no ponto de recolha": ["processed_sorting_center","pt"],
   "a bejövő küldemény átvétele a kicserélőben": ["arrived_destination_country","hu"],
+  "a car was sent for pickup": ["awaiting_carrier_pickup","en"],
   "a change of the delivery address has been requested": ["delivery_preference_set","en"],
   "a courier will pick up the parcel from the sender soon": ["awaiting_carrier_pickup","en"],
   "a deviation has been detected in the item's delivery. delivery may be delayed": ["delivery_may_be_delayed","en"],
