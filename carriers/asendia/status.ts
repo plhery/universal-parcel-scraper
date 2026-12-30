@@ -84,6 +84,7 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
     'ready for pickup',
     'ready for collection',
     'available for pickup',
+    'available at pick up point',
   ])) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
   if (includesAny(value, [
     'out for delivery',
@@ -139,12 +140,15 @@ const RETURNING: ClassifiedAsendiaStatus = { status: 'exception', stage: 'except
 const RETURNED: ClassifiedAsendiaStatus = { status: 'exception', stage: 'returned' };
 const DELIVERED: ClassifiedAsendiaStatus = { status: 'delivered', stage: 'delivered' };
 
+/** Asendia taking the parcel in at its facility, its first scan of it. */
+export const ASENDIA_PROCESSED: ClassifiedAsendiaStatus = { ...ACCEPTED };
+
 /** Asendia's own A1 scans (eventSource "A1 Imported Data", "A1 Sorted Data", …). */
 const A1_CODES: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   '1': REGISTERED,
   '1.1': REGISTERED,
   '1.2': REGISTERED,
-  '2': ACCEPTED,
+  '2': ASENDIA_PROCESSED,
   '2.1': IN_TRANSIT,
   '2.2': IN_TRANSIT,
   '2.3': IN_TRANSIT,

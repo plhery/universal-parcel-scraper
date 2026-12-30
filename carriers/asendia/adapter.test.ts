@@ -239,7 +239,8 @@ describe('Asendia A1 reply projection', () => {
       ['ARRHUB', 'in_transit'],
       ['2.2', 'in_transit'],
       ['2.1', 'in_transit'],
-      ['2', 'accepted'],
+      // Processed after its check-in.
+      ['2', 'in_transit'],
       ['CHECKIN', 'accepted'],
       ['1', 'registered'],
     ]);
@@ -261,7 +262,9 @@ describe('Asendia A1 reply projection', () => {
     // USPS "10" and "B1" are not Asendia's codes 1 or Broadreach's B-series: their wording alone stages them.
     expect(stageOf('10')).toBe('in_transit');
     expect(stageOf('B1')).toBeUndefined();
-    expect(stageOf('2')).toBe('accepted');
+    // USPS had accepted the parcel days before Asendia processed it.
+    expect(stageOf('OA')).toBe('accepted');
+    expect(stageOf('2')).toBe('in_transit');
     // USPS dates its notice of the label by the day alone, which A1 gives as midnight.
     expect(result.events?.at(-1)).toMatchObject({ provider_code: 'MA', local_time: '2026-03-27' });
     expect(result.events?.at(-1)).not.toHaveProperty('time');

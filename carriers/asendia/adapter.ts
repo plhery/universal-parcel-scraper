@@ -49,7 +49,7 @@ import { isRecord, type JsonObject } from '../../core/types.js';
 import { daiPostScanZone } from '../dai-post/clock.js';
 import { uspsScanZone } from '../usps/clock.js';
 import { uspsStage } from '../usps/status.js';
-import { classifyAsendiaA1Event, comparableText, type ClassifiedAsendiaStatus } from './status.js';
+import { ASENDIA_PROCESSED, classifyAsendiaA1Event, comparableText, type ClassifiedAsendiaStatus } from './status.js';
 import { asendiaBrowser } from './browser.js';
 import { ASENDIA_REFERENCE } from './probe.js';
 import { PageRest } from '../../core/runner/pageRest.js';
@@ -310,7 +310,21 @@ function parseEvents(details: JsonObject[]): ParsedEvent[] {
   }
   // A1 lists the newest event first; keep that order for equal instants.
   parsed.sort((left, right) => right.timestamp - left.timestamp || left.sourceIndex - right.sourceIndex);
-  return parsed.slice(0, MAX_EVENTS_TO_RETURN);
+  return processedOnTheWay(parsed).slice(0, MAX_EVENTS_TO_RETURN);
+}
+
+/**
+ * Asendia's processing scan is the acceptance only where nobody had the parcel before: one that USPS took in and carried
+ * to Asendia's facility, or that Asendia had checked in, is already on its way.
+ */
+function processedOnTheWay(newestFirst: readonly ParsedEvent[]): ParsedEvent[] {
+  const held = ({ classified, event }: ParsedEvent): boolean => {
+    const stage = classified?.stage ?? wordingStage(event.description ?? '');
+    return Boolean(stage) && stage !== 'registered';
+  };
+  return newestFirst.map((scan, index) => (scan.classified === ASENDIA_PROCESSED
+    && newestFirst.slice(index + 1).some((earlier) => earlier.timestamp < scan.timestamp && held(earlier))
+    ? { ...scan, classified: { status: 'in_transit', stage: 'in_transit' }, event: { ...scan.event, stage: 'in_transit' } } : scan));
 }
 
 /**

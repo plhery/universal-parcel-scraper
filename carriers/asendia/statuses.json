@@ -171,6 +171,15 @@
       "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded."
     },
     {
+      "wording": "Available at pick-up point",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "Global portal: the parcel waits for the recipient at a pickup point.",
+      "template": "ready_for_pickup"
+    },
+    {
       "wording": "out for delivery",
       "language": "en",
       "stage": "out_for_delivery",
@@ -1156,7 +1165,11 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "template": "being_processed"
+      "note": "In transit once somebody had taken the parcel in, as USPS on its way to Asendia's facility.",
+      "template": "being_processed",
+      "templateAt": {
+        "in_transit": "processing_at_facility"
+      }
     },
     {
       "code": "2.1",
