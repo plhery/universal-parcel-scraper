@@ -822,10 +822,13 @@ describe('same-instant identity policies', () => {
       { ...stored, location: '' },
       { ...stored, description: ' ' },
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
-    // A scan with no place is only the same scan in the same words.
+    // A scan with no place is the same scan in the same words, or a terminal arrival that gained its day.
     const unplaced = { ...stored, location: '' };
     expect(policy?.matches?.({ ...unplaced, description: ' the shipment has reached DHL terminal  in Example Town. ' }, unplaced)).toBe(true);
-    expect(policy?.matches?.({ ...incoming, location: '' }, unplaced)).toBe(false);
+    const blank = { ...unplaced, description: 'The shipment has reached DHL terminal.' };
+    const planned = { ...unplaced, stage: 'in_transit', description: 'The shipment has reached DHL terminal. Planned date of delivery to: 04-11-2026.' };
+    const blankSorting = { ...unplaced, stage: 'in_transit', description: 'The shipment is handled in Sorting Center' };
+    expect([planned, blankSorting].map((scan) => [blank, blankSorting].map((row) => policy?.matches?.(scan, row)))).toEqual([[true, false], [false, true]]);
     // Or the same scan in the page's other language, as its map reads both.
     const english = { ...unplaced, stage: 'delivered', description: 'Delivered to customer.' };
     expect(policy?.matches?.({ ...english, description: 'Przesyłka doręczona do Odbiorcy.' }, english)).toBe(true);
