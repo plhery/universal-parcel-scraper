@@ -19,7 +19,7 @@ function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   return read !== '' && (read === wording(stored.description) || read === wording(withoutRelayedPlace(stored.description.trim()))
     || read === wording(withoutRepeat(stored.description)) || read === wording(withoutRelayedLabel(stored.description))
     || read === wording(withoutOwnPlace(stored.description.trim(), storedPlace)))
-    && (place === '' || place === storedPlace || withoutPostcode(place) === storedPlace || (storedPlace === '' && (/\d/.test(place) || TOWN_AND_STATE.test(place))));
+    && (place === '' || place === storedPlace || withoutPostcode(place) === storedPlace || place === readPlace(storedPlace) || (storedPlace === '' && (/\d/.test(place) || TOWN_AND_STATE.test(place))));
 }
 
 /**

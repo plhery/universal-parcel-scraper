@@ -13,6 +13,7 @@ import { delayedFetcher } from '../../core/testing/hang.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/index.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { adapter, SHOUWU_API, SHOUWU_PAGE, ShouwuTracker } from './adapter.js';
 import { normalizeShouwuNumber, parseShouwu } from './parser.js';
@@ -1197,6 +1198,23 @@ describe('Shouwu International stored scans', () => {
     expect(statusMap.stage(null, 'delivered. position: lobby')).toBe('delivered');
     expect(statusMap.stage(null, 'delivered. position:')).toBeUndefined();
     expect(read('Delivered by post man')).not.toHaveProperty('delivery_note');
+  });
+
+  it('writes a town in the United States before its state, so that it is not read as the country of its name', () => {
+    const placed = (location: string) => parseShouwu(changed((traces) => {
+      traces.splice(0, traces.length, trace(1_776_009_600, 'customs released', location));
+    }), DELIVERED);
+    const result = placed('US,PA,Lebanon,17042');
+    expect(result.events![0]).toMatchObject({ location: 'Lebanon, PA, 17042', stage: 'in_transit' });
+    expect(dateLocalClocks('shouwu', result).events![0]).toMatchObject({ time_zone: 'America/New_York', time_zone_basis: 'place' });
+    expect(placed('PA,Lebanon,17042').events![0]!.location).toBe('Lebanon, PA, 17042');
+    // A province of China's, and a postcode of another state than the one named, stay as they are.
+    expect(placed('CN,GD,Guangzhou,510000').events![0]!.location).toBe('GD,Guangzhou,510000');
+    expect(placed('US,PA,Lebanon,37087').events![0]!.location).toBe('PA,Lebanon,37087');
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const scan = { stage: 'in_transit', description: 'customs released', location: 'Lebanon, PA, 17042', providerCode: '' };
+    expect(policy?.matches?.(scan, { ...scan, location: 'PA,Lebanon,17042' })).toBe(true);
+    expect(policy?.matches?.(scan, { ...scan, location: 'PA,York,17401' })).toBe(false);
   });
 
   it('reads USPS\'s rows without their own place before their wording, a post office\'s with its ZIP code apart, and lets the rows stored with it keep their identity', () => {

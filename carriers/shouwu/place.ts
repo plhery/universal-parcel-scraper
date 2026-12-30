@@ -1,4 +1,4 @@
-import { usStateTimeZone } from '../../core/time/index.js';
+import { usStateTimeZone, usZipState } from '../../core/time/index.js';
 
 // The country's code a facility's name can open with, as in "CN,SAMPLE Sort Facility", or the
 // empty one before a last mile's town, as in ",SAMPLE TOWN".
@@ -113,8 +113,16 @@ export function offsetPlace(location: string): { shown: string; state?: string; 
 // A facility's name written twice: "SAMPLE TX LOGISTICS CENTER SAMPLE TX LOGISTICS CENTER". A town can be two like words.
 const TWICE = /^((?:\S+ ){2,}\S+) \1$/;
 
-/** A row's place as it is read: without the offset after it, the country's code it opens with or its repeated name. */
-export const readPlace = (location: string): string => offsetPlace(location)?.shown ?? withoutCountryCode(location).replace(TWICE, '$1');
+// A place in the United States with its state first and its ZIP code last: "US,PA,Lebanon,17042". The state goes after the
+// town, as a town that has a country's name, like Lebanon or Peru, would otherwise be read as that country.
+const STATE_FIRST = /^(?:US, ?)?([A-Z]{2}), ?(\p{L}[\p{L}\p{M} .'’-]{0,59}), ?(\d{5}(?:-\d{4})?)$/u;
+function townFirst(location: string): string {
+  const [, state, town, zip] = STATE_FIRST.exec(location) ?? [];
+  return state && usZipState(zip) === state ? `${town}, ${state}, ${zip}` : location;
+}
+
+/** A row's place as it is read: without the offset after it, the country's code it opens with or its repeated name, a town before its state. */
+export const readPlace = (location: string): string => offsetPlace(location)?.shown ?? withoutCountryCode(townFirst(location)).replace(TWICE, '$1');
 
 /** A post office's place without its ZIP code: its town and state. */
 export const withoutZipCode = (location: string): string => POST_OFFICE.exec(location)?.[1] ?? location;

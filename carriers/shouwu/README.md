@@ -163,8 +163,9 @@ numbers `shouwu-1` offers.
   before the wording. A country's code it opens with, as in `CN,` before a sort facility, is left
   out, and so is the empty one, the bare comma, before a last mile's town. A post office's ZIP
   code after its town and state (`SAMPLE TOWN, MI 00000`) becomes a part of its own
-  (`SAMPLE TOWN, MI, 00000`), and an address stays as it is. A scan's clock is judged by a place
-  without a digit alone.
+  (`SAMPLE TOWN, MI, 00000`), and an address stays as it is. A state before its town
+  (`US,PA,Lebanon,17042`) goes after it, or the town would be read as the country of its name.
+  A scan's clock is judged by a place without a digit alone.
 - One agent files its rows under the recipient's town, the flight's take-off in China and its later
   landing included. A town both happen at is left out of the scans before the round: the map would
   show the parcel there before it flew.
