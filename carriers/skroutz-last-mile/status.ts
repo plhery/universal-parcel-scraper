@@ -17,6 +17,8 @@ const WORDING: readonly (readonly [RegExp, Stage])[] = [
   // Placed in a Skroutz Point locker for the recipient, who collects it later.
   [/^(?:delivered to|παράδοση σε) skroutz point$/, 'ready_for_pickup'],
   [/^(?:delivered|παραδόθηκε)$/, 'delivered'],
+  // The sender has it back.
+  [/^the shipment has been returned to the sender$/, 'returned'],
 ];
 
 /**
@@ -30,6 +32,7 @@ const STATES: ReadonlyMap<string, Stage> = new Map([
   ['ASSIGNED_TO_COURIER_FOR_DELIVERY', 'out_for_delivery'], // The next stop of the courier's round.
   ['AT_LOCKER', 'ready_for_pickup'], // In a Skroutz Point locker.
   ['DELIVERED', 'delivered'],
+  ['RETURNED_TO_SENDER', 'returned'],
 ]);
 
 /** The stage a wording gives, read in the form the app keys it on. */

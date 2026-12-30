@@ -4,6 +4,7 @@ import datedCode from './fixtures/in-transit-dated-code.json' with { type: 'json
 import totalExpress from './fixtures/delivered-total-express.json' with { type: 'json' };
 import { adapter, MandaeTracker, mandaeApiUrl, mandaeTrackingUrl, parseMandae } from './adapter.js';
 import { MANDAE_EVENTS, MANDAE_ORDER_STATES, statusMap } from './status.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
@@ -156,6 +157,10 @@ describe('Mandaê parser', () => {
       .map((entry) => [entry.wording, entry.stage]));
     expect(Object.entries(MANDAE_EVENTS).filter(([wording, stage]) => titles.get(wording) !== stage)).toEqual([]);
     expect(titles.size).toBe(Object.keys(MANDAE_EVENTS).length);
+    // Peek keeps the partner's detail in brackets after the title.
+    for (const [title, stage] of [['Problema operacional ou em rota', 'in_transit'], ['Destinatário ausente - Nova tentativa', 'failed_attempt']]) {
+      expect(statusMapAnswer({ carrier: 'mandae', providerCode: null, description: `${title} (Texto de exemplo)` }), title).toEqual({ kind: 'mapped', stage });
+    }
     const states = statuses.entries.filter((entry) => 'code' in entry && entry.code !== 'encomenda_enviada');
     expect(states).toHaveLength(16);
     expect(Object.fromEntries(states.filter((entry) => entry.stage).map((entry) => [entry.code, entry.stage]))).toEqual(MANDAE_ORDER_STATES);

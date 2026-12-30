@@ -240,6 +240,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Processed at the sorting center', { status: 'in_transit', stage: 'in_transit' }],
   // PostNL's, after the hand-over to it, as PostNL's own map reads it.
   ['The item is at the local sorting centre', { status: 'in_transit', stage: 'in_transit' }],
+  ['The item is at the local delivery office', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery planned at the CityHub', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery planned in the route of the courier', { status: 'in_transit', stage: 'in_transit' }],
   ['Entered into handheld device of the courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
@@ -739,6 +740,11 @@ const NOTICES = new Map(([
   ['Grouped at partner facility', "The destination partner's grouping of the parcel's record, written while the parcel is still in China: not a movement, so the parcel keeps the stage it had."],
 ] as const).map(([wording, note]) => [normalizeStatusWording(wording), note] as const));
 
+// DPD's e-mail to the recipient with the round's day and window, sent once the parcel is out.
+const DPD_WINDOW = /^we informed you via email that your parcel will be delivered on [^.]{5,40} between \d{1,2}:\d{2} [ap]m and \d{1,2}:\d{2} [ap]m\.?$/;
+const noticeNote = (wording: string): string | undefined => NOTICES.get(wording)
+  ?? (DPD_WINDOW.test(wording) ? "DPD's e-mail to the recipient with the day and the window of the round: not a movement, so the parcel keeps the stage it had." : undefined);
+
 const IMPORT_CLEARED = new Set(['Clearance processing completed - Import', 'Customs released - Import'].map(normalizeStatusWording));
 const BROKER_WAREHOUSE = normalizeStatusWording('Arrived at the warehouse of Customs Broker');
 
@@ -794,7 +800,7 @@ export function isYunExpressWarehousePickup(description: string): boolean {
 
 /** Whether the wording is a relayed notice the map gives no stage on purpose. */
 export function isYunExpressNotice(description: string): boolean {
-  return NOTICES.has(normalizeStatusWording(description));
+  return noticeNote(normalizeStatusWording(description)) !== undefined;
 }
 
 /** Yuntrack's scan wording, compared without case or repeated spaces. */
@@ -844,4 +850,5 @@ export function yunExpressCodeStatus(code: unknown): CarrierStatus | undefined {
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => yunExpressStatus(withoutParcelNumber(withoutMarkup(wording)))?.stage,
   gaps: [...NOTICES].map(([wording, note]) => ({ wording, note })),
+  gapNote: (_code, wording) => noticeNote(wording),
 };

@@ -90,7 +90,8 @@ describe('JCH tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'jch', providerCode: null, description: 'Released From Export Customs' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     for (const [description, stage, template] of [['Inbound to customs temporary warehouse', 'customs', 'customs_warehouse'],
-      ['Prepared for last mile handover', 'in_transit', 'ready_for_local_carrier'], ['Item has been collected', 'accepted', 'picked_up'],
+      ['Prepared for last mile handover', 'in_transit', 'ready_for_local_carrier'], ['Arrived at sorting center', 'in_transit', 'arrived_sorting_center'],
+      ['Item has been collected', 'accepted', 'picked_up'],
       ['Your package is being prepared by the sender and will be handed over to us soon', 'registered', 'sender_preparing']] as const) {
       expect(statusMapAnswer({ carrier: 'jch', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
       expect(scanTemplate('jch', { description, stage })?.id, description).toBe(template);

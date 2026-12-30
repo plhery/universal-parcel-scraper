@@ -268,6 +268,8 @@ describe('Skroutz Last Mile status vocabulary', () => {
     expect(statusMap.stage('SCANNED', 'the shipment is at slm hub δείγμα')).toBe('in_transit');
     expect(statusMap.stage('SCANNED', 'sample wording')).toBe('in_transit');
     expect(statusMap.stage('PICKED_UP', 'sample wording')).toBeUndefined();
+    // The end of the way back, by its state too when the reply words it in Greek alone.
+    expect(statusMap.stage('RETURNED_TO_SENDER', 'sample wording')).toBe('returned');
     expect(statusMap.stage(null, 'the shipment is at the sample point')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'skroutz-last-mile', providerCode: 'PICKED_UP', description: 'Sample wording' })).toEqual({ kind: 'unknown' });
   });

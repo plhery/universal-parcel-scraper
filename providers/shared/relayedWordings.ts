@@ -30,6 +30,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['accepted', /^国邮政已收取邮件$/u],
   // La Poste's drop-off at one of its points, in a provider's English.
   ['accepted', /^your package has been dropped off at a postal point$/],
+  // The sender's drop-off at Chronopost, as its own map reads it, under a provider that names no carrier.
+  ['accepted', /^colis depose par l['’]expediteur$/],
   ['accepted', /^(?:the item was received for shipping|ingreso a(?:l correo| correo uruguayo)|recevoir les envois du client \(otb\))$/],
   ['accepted', /^already placed in warehouse$/],
   // The line's pickup at the sender's warehouse, with the place Ship24 adds after four dashes.

@@ -127,6 +127,8 @@
     {"wording": "The shipment is being returned upon customer request.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The way back starts at the minute of the refusal: the sender does not have the parcel yet, and a delivery can still follow."},
     {"wording": "Parcel received by Transit Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_facility", "note": "A transit facility after the parcel left the first one."},
     {"wording": "Handed over to the last-mile carrier, awaiting pickup", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "handed_to_local_carrier", "note": "The last mile has yet to collect the parcel from CJ: it does not wait for its recipient."},
+    {"wording": "Handed over to the last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "handed_to_local_carrier"},
+    {"wording": "In transit - departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "departed_facility"},
     {"wording": "Parcel departed from Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "departed_facility"},
     {"wording": "In Transit to Next Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "to_next_facility"},
     {"wording": "Parcel departed from Transit Facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "departed_facility"},

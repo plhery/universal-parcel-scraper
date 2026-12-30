@@ -375,6 +375,16 @@ describe('YunExpress captured response projection', () => {
     expect(statusMap.gaps.some((gap) => gap.wording === normalizeStatusWording('ETA of delivery'))).toBe(true);
   });
 
+  it("reads DPD's e-mail of the round's day and window as a notice, whatever they are", () => {
+    for (const window of ['Monday, January 6, 2031 between 10:05 AM and 11:05 AM', 'Friday, February 14, 2031 between 9:30 AM and 12:30 PM']) {
+      const wording = `We informed you via email that your parcel will be delivered on ${window}`;
+      expect(yunExpressStatus(wording), window).toBeUndefined();
+      expect(isYunExpressNotice(wording), window).toBe(true);
+      expect(statusMapAnswer({ carrier: 'yunexpress', providerCode: null, description: wording }), window).toMatchObject({ kind: 'intentional_gap' });
+    }
+    expect(isYunExpressNotice('Your parcel will be delivered on Monday')).toBe(false);
+  });
+
   it("stages GLS's data record, its ParcelShop's scan and Intelcom's missort, and GLS's saved delivery option as a notice", () => {
     expect(yunExpressStatus('The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.'))
       .toEqual({ status: 'pending', stage: 'registered' });
@@ -422,6 +432,7 @@ describe('YunExpress captured response projection', () => {
       .toEqual(['in_transit', 'in_transit', 'out_for_delivery']);
     // PostNL's sorting centre after the hand-over to it.
     expect(yunExpressStatus('The item is at the local sorting centre')?.stage).toBe('in_transit');
+    expect(yunExpressStatus('The item is at the local delivery office')?.stage).toBe('in_transit');
     // A European last-mile carrier's steps after the flight, and its return of an unclaimed item.
     expect(['Departure transit facility', 'Sorting in hub', 'Transport to destination', 'Returned (Unclaimed item)']
       .map((wording) => statusMap.stage(null, wording.toLowerCase()))).toEqual(['in_transit', 'in_transit', 'in_transit', 'exception']);

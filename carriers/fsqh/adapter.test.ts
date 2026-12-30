@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { CARRIERS } from '../../core/catalog/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { wordedReturnState } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -576,6 +577,12 @@ describe('Foshan Qianhe tracking adapter', () => {
     // GOFO's driver out with the parcel after its regional destination facility.
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'The driver is out for delivery' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    // A European last mile's regional hub and sorting centre, which the line copies.
+    for (const [description, template] of [['Arrived at the regional hub', 'arrived_facility'], ['Arrived at the sorting center', 'arrived_sorting_center'],
+      ['Departed from the sorting center', 'departed_sorting_center']] as const) {
+      expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(scanTemplate('fsqh', { description, stage: 'in_transit' })?.id, description).toBe(template);
+    }
     // Its delivery station in the United States, then the round minutes later.
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Arrived at GOFO Delivery Station' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Delivered, Door/Yard.' })).toEqual({ kind: 'mapped', stage: 'delivered' });

@@ -65,6 +65,7 @@ describe('whole sentences providers relay', () => {
     ['Importação não autorizada', 'exception'],
     ['Carrier received the shipment ,last mile number 6100000000000', 'registered'],
     ['Your package has been dropped off at a postal point', 'accepted'],
+    ["Colis déposé par l'expéditeur", 'accepted'],
     ['Your package is being sent to the logistics platform', 'in_transit'],
     ['Your item has been cleared for import into its destination country', 'in_transit'],
     ['Delivery to local carrier', 'in_transit'],

@@ -21,6 +21,7 @@
     {"wording": "Released From Import Customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The destination's import clearance done: the parcel goes on."},
     {"wording": "Prepared for last mile handover", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "After the import clearance: ready for the delivery carrier in the destination country.", "template": "ready_for_local_carrier"},
     {"wording": "Delivery to local courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "Handed to the delivery carrier in the destination country."},
+    {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The delivery carrier's sorting centre.", "template": "arrived_sorting_center"},
     {"wording": "ARRIVE TRANSITHUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The delivery carrier's hub in Canada."},
     {"wording": "TASK ASSIGNED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The delivery carrier in Canada assigns the delivery, before sorting it to its round."},
     {"wording": "ORDER SORTED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18"},

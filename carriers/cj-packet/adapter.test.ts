@@ -395,6 +395,9 @@ describe('CJ Packet status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: 'Parcel electronic information received' }))
       .toEqual({ kind: 'mapped', stage: 'registered' });
+    for (const description of ['Handed over to the last-mile carrier', 'In transit - departure']) {
+      expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     // TechLink's booking-in, relayed, as TechLink reads it.
     expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: 'Parcel has been received and processed at original facility' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
