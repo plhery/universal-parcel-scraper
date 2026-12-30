@@ -20,6 +20,58 @@
       "note": "QQGYL sends the parcel on to the line that exports it."
     },
     {
+      "wording": "We've got your package.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "PDN Express's receipt in the Netherlands, copied by the line: the last mile taking the parcel over."
+    },
+    {
+      "wording": "Arrived at our facility.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "arrived_facility",
+      "note": "PDN Express's depot scan after its receipt, copied, as PDN's own map reads it."
+    },
+    {
+      "wording": "The package has been collected by the courier.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "PDN Express's courier loading the parcel for the round, copied: out for delivery follows."
+    },
+    {
+      "wording": "Your package is out for delivery.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "out_for_delivery",
+      "note": "PDN Express's round, copied."
+    },
+    {
+      "wording": "Your package has been delivered to the Front door.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "delivered_door",
+      "note": "PDN Express's delivery, copied."
+    },
+    {
+      "wording": "Arrived At The Delivery Company",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "handed_to_local_carrier",
+      "note": "The parcel reaching the last mile, before its receipt."
+    },
+    {
       "wording": "QQGYL The goods have been sent to the next station.",
       "language": "en",
       "stage": "in_transit",

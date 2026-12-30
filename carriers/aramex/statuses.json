@@ -66,6 +66,15 @@
       "note": "The origin office's receipt, worded without the country."
     },
     {
+      "wording": "Shipment received at Aramex origin sorting facility",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "received_by_carrier",
+      "note": "The origin sorting facility's receipt: at the minute of the origin office's, or the first scan of the parcel."
+    },
+    {
       "wording": "The shipment has left the Aramex origin office and is on its way to the destination office",
       "language": "en",
       "stage": "in_transit",

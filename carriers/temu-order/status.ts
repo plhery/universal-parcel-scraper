@@ -9,6 +9,8 @@ type Entry = { code: string; wording?: string; stage: string };
 const ENTRIES = statuses.entries as Entry[];
 // Temu's own steps, each worded one way.
 const WORDINGS = new Map(ENTRIES.flatMap((entry) => entry.wording ? [[normalizeStatusWording(entry.wording), entry.stage as Stage] as const] : []));
+/** The delivery carrier's waybill with its number after the wording: "Waybill Generated for …". */
+const WAYBILL_FOR = /^(waybill generated for) (?=[a-z-]*\d)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // The heading a step is filed under, for a scan of the delivery carrier's, which Temu relays in its words.
 const HEADINGS = new Map(ENTRIES.flatMap((entry) => entry.wording ? [] : [[entry.code, entry.stage as Stage] as const]));
 
@@ -23,7 +25,7 @@ const UNREACHED = /cannot be reached|no answer|not (?:at )?home|not available|un
  * parcel is, so its reason decides, and one that says nothing is an exception.
  */
 export function temuOrderStage(heading: string | null, wording: string): ClassifiedWording | null {
-  const own = WORDINGS.get(normalizeStatusWording(wording));
+  const own = WORDINGS.get(normalizeStatusWording(wording).replace(WAYBILL_FOR, '$1 …'));
   if (own) return { stage: own, source: 'carrier_map' };
   const issue = ISSUE.exec(wording.trim())?.[1];
   if (issue !== undefined) return { stage: UNREACHED.test(issue) ? 'failed_attempt' : 'exception', source: 'carrier_map' };

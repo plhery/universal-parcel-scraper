@@ -83,4 +83,5 @@ const SUMMARY_STAGE = new Map<string, Stage>(Object.entries(SUMMARY_STATUS).map(
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code === 'DELIVERED' && wording === 'delivered' ? 'delivered' : SUMMARY_STAGE.get(wording.replace(/\s*\([^()]*\)$/, ''))),
   gaps: [],
+  wholeWording: true,
 };

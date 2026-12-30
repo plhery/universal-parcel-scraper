@@ -25,6 +25,9 @@ offer the number.
 The tracker's "Destination Out for delivery" is the parcel leaving for that courier, whose own round comes a
 day or more later, so it reads as handed over and in transit.
 
+Rows copied from the delivering carrier, UPS for instance, all come under the code `ETC`, so they are read by their
+words, which the history alone gives.
+
 ## Numbers
 
 The search takes a house bill, the delivering courier's number or a master bill, up to 30 at once.

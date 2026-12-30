@@ -18,6 +18,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['registered', /^out for collection$/],
   // BUFFALO's row between the order and its shipping: the sender puts the order's details right.
   ['registered', /^client correct the information$/],
+  // The order's label printed, a second after "Order Created".
+  ['registered', /^order printed$/],
   // A Chinese line's order announced (预报), as Postal Ninja puts it into English; so are the five steps after it below.
   ['registered', /^order submission forecast$/],
   // Royal Mail's collection booked for an item, spelt as Royal Mail writes it.

@@ -5,8 +5,9 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
-// A flight row names the day it expects the flight, "预计10-22飞", in whatever layout its staff type it.
-const FLIGHT_DAY = new RegExp(String.raw`(预计)${TYPED_DAY}(飞)$`, 'u');
+// A flight row names the day it expects the flight, "预计10-22飞", in whatever layout its staff type it, or by the day of
+// the month alone, "已出货，预计30号航班".
+const FLIGHT_DAY = new RegExp(String.raw`(预计)(?:${TYPED_DAY}(飞)|\d{1,2}号(航班))$`, 'u');
 
 // The depot hand-over row starts with a month-day: "10-31 已交仓 留意官网更新", or "11-17 已全部交仓 留意官网更新"
 // once every parcel of the shipment is there.
@@ -20,7 +21,7 @@ const LINK = /\s*\([^()]*https?:\/\/[^()]*\)$/;
  * The key a row's `normalizeStatusWording` wording is mapped under: a flight's or a hand-over's day becomes an
  * ellipsis, and a relayed row's tracking link is left out.
  */
-export const mesoGlobalScanKey = (wording: string): string => wording.replace(FLIGHT_DAY, '$1…$2').replace(HANDED_OVER_DAY, '…$1')
+export const mesoGlobalScanKey = (wording: string): string => wording.replace(FLIGHT_DAY, '$1…$2$3').replace(HANDED_OVER_DAY, '…$1')
   .replace(LINK, '');
 
 // DHL relays the destination post's delivery run and delivery twice: in its own words to the minute, and

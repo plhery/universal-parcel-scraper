@@ -241,6 +241,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // PostNL's, after the hand-over to it, as PostNL's own map reads it.
   ['The item is at the local sorting centre', { status: 'in_transit', stage: 'in_transit' }],
   ['The item is at the local delivery office', { status: 'in_transit', stage: 'in_transit' }],
+  ['The item is out for delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Delivery planned at the CityHub', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery planned in the route of the courier', { status: 'in_transit', stage: 'in_transit' }],
   ['Entered into handheld device of the courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],

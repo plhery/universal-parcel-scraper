@@ -204,6 +204,22 @@ describe('LX Pantos tracker', () => {
     expect(pantosStage('ZZZZ', 'Something new')).toBeNull();
   });
 
+  it('reads a row copied from the delivering carrier by its words, as its code stands for any other step', () => {
+    const rows = scans().slice(0, 3);
+    ['Export Scan', 'The package is at the clearing agency awaiting final release.', 'Shipper created a label, UPS has not received the package yet.']
+      .forEach((evntDesc, index) => Object.assign(rows[index]!, { evntCd: 'ETC', evntDesc }));
+    const result = parsePantos(shipment(), rows);
+    expect(result.events!.map(event => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Export Scan', 'in_transit', 'carrier_map'],
+      ['The package is at the clearing agency awaiting final release.', 'customs', 'carrier_map'],
+      ['Shipper created a label, UPS has not received the package yet.', 'registered', 'carrier_map'],
+    ]);
+    expect(statusMap.stage('ETC', 'something else')).toBeUndefined();
+    // The search gives such a newest scan without its words, so it can't stand in for a history.
+    const listed = shipment();
+    expect(() => parsePantos({ ...listed, row: { ...listed.row, evntCd: 'ETC' } }, [])).toThrow('without a scan');
+  });
+
   it('rejects malformed input before any request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     await expect(new PantosTracker({ fetcher }).fetch('PJP1,PJP2')).rejects.toMatchObject({ kind: 'invalid_input' });

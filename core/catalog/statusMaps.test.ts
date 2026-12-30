@@ -30,6 +30,7 @@ describe('status map answers', () => {
   it('reads a relayed wording by a carrier\'s map only where the map reads wording without a code whole', () => {
     expect(relayedWordingStage('spring-gds', 'Driver is en route')).toBe('out_for_delivery');
     expect(relayedWordingStage('spring-gds', 'Example wording')).toBeUndefined();
+    expect(relayedWordingStage('pos-malaysia', 'Transfer in progress')).toBe('in_transit');
     // Royal Mail's map reads such wording by keywords: asked, it would read a redelivery request as an acceptance.
     expect(answer('royal-mail', null, 'Delivery request received')).toEqual(mapped('accepted'));
     expect(relayedWordingStage('royal-mail', 'Delivery request received')).toBeUndefined();

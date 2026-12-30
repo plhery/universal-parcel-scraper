@@ -148,6 +148,11 @@ describe('Meso-global tracking adapter', () => {
     }
     expect(statusMap.stage(null, '一程已落地 二程预计10.27飞')).toBe('in_transit');
     expect(mesoGlobalEnglish(null, '一程已落地 二程预计10-27飞')).toBe('First flight landed, connecting flight booked');
+    // Sent out for a flight whose day is still to come: the sending-out moves the parcel.
+    for (const wording of ['已出货，预计5号航班', '已出货，预计30号航班']) {
+      expect(statusMap.stage(null, wording), wording).toBe('in_transit');
+      expect(mesoGlobalEnglish(null, wording), wording).toBe('Sent out, flight booked');
+    }
     expect(statusMap.stage(null, '预计飞机')).toBeUndefined();
     expect(statusMap.stage(null, normalizeStatusWording('The shipment has arrived in the destination country/destination area. '
       + '(Homepage / online shipment tracking: https://post.example/tracking?id=EXAMPLE)'))).toBe('in_transit');
