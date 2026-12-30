@@ -132,4 +132,8 @@ export function classifyStatus(description: string): ClassifiedStatus {
 }
 
 /** What the map says about one scan: Colis Privé's rows carry no code, so their wording stages them. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => classifyStatus(wording).stage, gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => classifyStatus(wording).stage,
+  gaps: [{ wording: 'votre demande de mise en relais est confirmée',
+    note: "The recipient's request for a relay point, which Colis Privé confirms: it moves nothing, so the parcel keeps the stage of the scan before it." }],
+};

@@ -2056,6 +2056,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "votre colis est en cours de préparation par l'expéditeur. il nous sera confié prochainement.": ["sender_preparing","fr"],
       "votre colis est en transit vers colis privé": ["to_next_facility","fr"],
       "votre colis est pris en charge par colis privé. il va être expédié vers notre agence régionale de distribution.": ["received_by_carrier","fr"],
+      "votre demande de mise en relais est confirmée": ["redirected_to_pickup_point","fr"],
     },
   },
   "commercive-parcel": {
@@ -7399,6 +7400,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "mayiyinfu": {
     wordings: {
       "clearance has been completed and it is awaiting transfer.": ["customs_cleared","en"],
+      "departure from processing center": ["departed_sorting_center","en"],
       "the flight has arrived, customs clearance and unpacking are underway": ["in_customs","en"],
       "到达寄达地处理中心": ["arrived_sorting_center","zh"],
       "国内清关中": ["export_customs","zh"],
@@ -12139,6 +12141,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "arrived at warehouse": ["arrived_facility","en"],
       "delivered": ["delivered","en"],
+      "delivery not possible. forwarding in postal retail outlet": ["failed_to_pickup_point","en"],
       "flight arrived at destination country port": ["flight_landed","en"],
       "the shipment arrived in the region of recipient and will be transported to the delivery base in the next step.": ["arrived_delivery_region","en"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
@@ -17480,6 +17483,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "votre colissimo est pris en charge": ["received_by_carrier","fr"],
   "votre colissimo va bientôt nous être confié ! il est en cours de préparation chez votre expéditeur": ["sender_preparing","fr"],
   "votre demande d’envoi à partir de votre boîte aux lettres a bien été prise en compte": ["awaiting_carrier_pickup","fr"],
+  "votre demande de mise en relais est confirmée": ["redirected_to_pickup_point","fr"],
   "votre envoi a été déposé par l'expéditeur chez notre partenaire postal dans son pays d'origine": ["received_by_carrier","fr"],
   "votre envoi a été distribué": ["delivered","fr"],
   "votre envoi a été distribué dans la boîte à lettres": ["delivered_mailbox","fr"],

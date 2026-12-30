@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
   adapter,
@@ -199,6 +200,14 @@ describe('Colis Privé wording classifier', () => {
     const description = "Votre colis va être livré dans un autre relais. Vous serez informé de l'adresse et horaires par mail.";
     expect(classifyStatus(description)).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'colis-prive', description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
+  it('reads the relay point the recipient asked for as a notice on the scan before it', () => {
+    const description = 'Votre demande de mise en relais est confirmée';
+    expect(classifyStatus(description)).toEqual({ status: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'colis-prive', description }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    expect(scanTemplate('colis-prive', { providerCode: null, description, stage: 'accepted' })).toMatchObject({ id: 'redirected_to_pickup_point' });
   });
 
   it('leaves wording it does not know unmapped', () => {
