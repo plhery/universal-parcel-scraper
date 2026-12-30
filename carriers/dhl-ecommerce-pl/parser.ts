@@ -80,6 +80,19 @@ function planned(shipment: Record<string, unknown>): WindowEstimate {
   return { expected_delivery: from?.day ?? instant(shipment.deliveryDateUtc)?.day ?? null };
 }
 
+/**
+ * The latest day gone by that the answer gives a parcel DHL holds without a scan: its posting, or the day it was to be
+ * delivered or handed in by. Undefined while every day is still to come, or when the answer gives none.
+ */
+export function dhlEcommercePlBookedDay(payload: unknown, readAt = Date.now()): string | undefined {
+  const entry: unknown = Array.isArray(payload) ? payload[0] : undefined;
+  const shipment: unknown = isRecord(entry) && Array.isArray(entry.shipments) ? entry.shipments[0] : undefined;
+  if (!isRecord(shipment)) return undefined;
+  const today = DateTime.fromMillis(readAt, { zone: ZONE }).toISODate()!;
+  return [shipment.dateOfPostingUtc, shipment.deliveryUpToUtc, shipment.planOfDeliveryFromUtc, shipment.deliveryDateUtc]
+    .map((value) => instant(value)?.day).filter((day): day is string => day !== undefined && day <= today).sort().at(-1);
+}
+
 /** `language` words what the answer has no sentence for, and `readAt` is when it was read, in milliseconds. */
 export function parseDhlEcommercePl(payload: unknown, rawNumber: string, language: 'en' | 'pl' = 'en', readAt = Date.now()): CarrierResult {
   const number = normalizeDhlEcommercePlNumber(rawNumber);

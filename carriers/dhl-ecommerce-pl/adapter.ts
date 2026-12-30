@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -9,7 +9,7 @@ import type { TrawlClient } from '../../core/transport/trawl.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { isRecord } from '../../core/types.js';
 import { dhlPolandBrowser, type DhlPolandLanguage } from './browser.js';
-import { normalizeDhlEcommercePlNumber, parseDhlEcommercePl, parseDhlEcommercePlChallenge, parseDhlEcommercePlRejection,
+import { dhlEcommercePlBookedDay, normalizeDhlEcommercePlNumber, parseDhlEcommercePl, parseDhlEcommercePlChallenge, parseDhlEcommercePlRejection,
   type DhlEcommercePlChallenge } from './parser.js';
 
 const PROVIDER = 'DHL eCommerce Poland';
@@ -42,8 +42,9 @@ export class DhlEcommercePlTracker {
 
   /**
    * `language` words the portal's status and the history page's scans: Polish, or English for every other reader.
+   * `answered` is given the portal's answer once it is read as the parcel's.
    */
-  fetch(raw: string, context: TrackingContext = {}, language: DhlPolandLanguage = 'en') {
+  fetch(raw: string, context: TrackingContext = {}, language: DhlPolandLanguage = 'en', answered?: (payload: unknown) => void) {
     const number = normalizeDhlEcommercePlNumber(raw);
     const budgetMs = context.budgetMs ?? (this.options.trawl ? 65_000 : 15_000);
     let confirmed: CarrierResult | undefined;
@@ -98,6 +99,7 @@ export class DhlEcommercePlTracker {
       const alias = isRecord(shipment) ? shipment.shipmentNumber : undefined;
       waybill = typeof alias === 'string' && /^\d{11}$/.test(alias) ? alias : /^\d{11}$/.test(number) ? number : undefined;
       confirmed = result;
+      answered?.(payload);
       return result;
     };
     return runSteps({ carrier: 'dhl-ecommerce-pl', budgetMs, signal: context.signal,
@@ -116,11 +118,24 @@ export class DhlEcommercePlTracker {
   }
 }
 
+/**
+ * Whether DHL Poland holds the number. The portal answers one it does not hold with an empty list, so a parcel booked
+ * and not scanned yet is known too. The days of its answer tell an old label, which can be another carrier's number,
+ * from a new one.
+ */
+async function recognize(tracker: DhlEcommercePlTracker, number: string, context?: TrackingContext): Promise<Recognition> {
+  let booked: { day?: string } | undefined;
+  const answer = await recognizeFromLookup(
+    () => tracker.fetch(number, context, 'en', (payload) => { booked = { day: dhlEcommercePlBookedDay(payload) }; }),
+    () => accepted(() => normalizeDhlEcommercePlNumber(number)));
+  if (answer.known || !booked) return answer;
+  return { known: true, lastActivityAt: null, ...(booked.day ? { lastActivityLocal: `${booked.day}T00:00:00` } : {}) };
+}
+
 export const adapter: AdapterFactory = (environment) => {
   const options = { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent };
   const tracker = new DhlEcommercePlTracker({ ...options, trawl: environment.trawl });
   const http = new DhlEcommercePlTracker(options);
   return { id: 'dhl-ecommerce-pl', recordsSteps: true, steps: ['trawl', 'direct', 'retry'], track: (input, context) => tracker.fetch(input.number, context, readerLanguage(input, ['pl']) ?? 'en'),
-    recognize: (number, context) => recognizeFromLookup(() => http.fetch(number, context),
-      () => accepted(() => normalizeDhlEcommercePlNumber(number))) };
+    recognize: (number, context) => recognize(http, number, context) };
 };

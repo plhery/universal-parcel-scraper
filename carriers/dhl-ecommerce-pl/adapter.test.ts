@@ -11,7 +11,7 @@ import { viewerText } from '../../testing/viewerText.js';
 import fixture from './fixtures/delivered.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 import { DhlEcommercePlTracker, adapter, solveDhlEcommercePlChallenge } from './adapter.js';
-import { normalizeDhlEcommercePlNumber, parseDhlEcommercePl, parseDhlEcommercePlChallenge, parseDhlEcommercePlRejection } from './parser.js';
+import { dhlEcommercePlBookedDay, normalizeDhlEcommercePlNumber, parseDhlEcommercePl, parseDhlEcommercePlChallenge, parseDhlEcommercePlRejection } from './parser.js';
 import { dhlEcommercePlStatus, dhlPolandScanStage, statusMap } from './status.js';
 
 const NUMBER = 'JJD000039999999000000000000';
@@ -329,6 +329,23 @@ describe('DHL eCommerce Poland adapter', () => {
     await expect(unknown.recognize?.(WAYBILL)).resolves.toEqual({ known: false });
     await expect(unknown.track({ number: WAYBILL })).rejects.toMatchObject({ kind: 'not_found' });
     await expect(unknown.recognize?.('AD000000000000000')).resolves.toEqual({ known: false });
+  });
+
+  it('recognizes a parcel booked and not scanned yet, by the last day gone by that its answer gives', async () => {
+    const booked = (change: Record<string, unknown>) => {
+      const payload = clone();
+      Object.assign(shipment(payload), { status: 'TT_DWP_PUNKT', timelineStep: 'Sent', step: 'Posted', dateOfPostingUtc: null, receiptDateUtc: null, ...change });
+      return payload;
+    };
+    const answer = (change: Record<string, unknown>) => adapter(environment(portal(() => Response.json(booked(change))))).recognize?.(NUMBER);
+    await expect(answer({ deliveryUpToUtc: '2999-07-06T11:22:33Z' })).resolves.toEqual({ known: true, lastActivityAt: null });
+    // A label whose days are long past stays known, and its day lets a consumer set it aside.
+    await expect(answer({ deliveryUpToUtc: '2025-07-06T22:33:44Z' })).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2025-07-07T00:00:00' });
+    await expect(answer({ status: 'TT_DWP', timelineStep: 'None', dateOfPostingUtc: '2025-07-02T22:00:00Z' })).resolves.toMatchObject({ known: true, lastActivityLocal: '2025-07-03T00:00:00' });
+    const readAt = Date.parse('2026-07-04T10:20:30Z');
+    expect(dhlEcommercePlBookedDay(booked({ dateOfPostingUtc: '2026-07-02T22:00:00Z', deliveryUpToUtc: '2026-07-06T11:22:33Z' }), readAt)).toBe('2026-07-03');
+    expect(dhlEcommercePlBookedDay(booked({}), readAt)).toBeUndefined();
+    expect(dhlEcommercePlBookedDay([{ number: NUMBER, shipments: [] }], readAt)).toBeUndefined();
   });
 
   it('never reads a refusal, a rejected proof or a block page as a missing parcel', async () => {

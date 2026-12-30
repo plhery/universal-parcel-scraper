@@ -29,7 +29,9 @@ The browser step includes the API confirmation. If history retrieval fails,
 `direct` returns the confirmed summary with the browser failure recorded.
 Without TRAWL, `direct` asks only the API. A connection failure can retry the
 complete HTTP lookup with a fresh proof. HTTP recognition always uses this
-HTTP-only path.
+HTTP-only path. It also knows a parcel booked and not scanned yet, dated by the
+latest day gone by in the answer, so that an old label does not win over another
+carrier's parcel under the same digits.
 
 ## Data and limitations
 
