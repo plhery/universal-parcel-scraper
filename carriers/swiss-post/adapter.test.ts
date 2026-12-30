@@ -305,7 +305,11 @@ describe('Swiss Post event codes', () => {
     const untitled = parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'DELIVERED', title: '' } }), cancelled);
     expect(untitled).toMatchObject({ status: 'exception', current_stage: 'exception', global_status: 'DELIVERED' });
     expect(untitled).not.toHaveProperty('delivered_at');
-    expect(parseSwissPostShipment(item({ status: { status: 'DELIVERED' } }), [])).toMatchObject({ status: 'in_transit', summary_only: true });
+    // Without scans it says nothing at all; a badge that the item is sent back does.
+    expect(() => parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'DELIVERED', title: '' } }), []))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
+    expect(parseSwissPostShipment(item({ status: { status: 'DELIVERED' }, badges: [{ title: 'Return item' }] }), []))
+      .toMatchObject({ current_stage: 'returned', summary_only: true });
     expect(parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'DELIVERED', title: 'Delivered' } }), cancelled))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     // One that only says the item is under way leaves the problem.
@@ -871,6 +875,16 @@ describe('Swiss Post lookup', () => {
     const keyless = tracker({ search: () => Response.json({ mailpieces: [{ ...summary, mailpieceKey: null }] }) });
     await expect(keyless.tracker.fetch(SHIPMENT)).resolves.toMatchObject({ summary_only: true });
     expect(keyless.calls).toHaveLength(1);
+  });
+
+  it("fails with the item detail's own error when the summary is an export's DELIVERED that claims nothing", async () => {
+    const { summary } = outForDelivery();
+    const search = () => Response.json({ mailpieces: [{ ...summary, international: 'EXPORT', status: { status: 'DELIVERED', title: '' } }] });
+    const lookup = (reply: () => Response) => tracker({ search, step: /\/detail$/, reply }).tracker.fetch(SHIPMENT);
+    await expect(lookup(() => new Response('unavailable', { status: 500 }))).rejects.toMatchObject({ name: 'UpstreamHttpError', status: 500 });
+    await expect(lookup(() => new Response(OUTAGE_PAGE))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup(() => Response.json({ mailpieceId: SHIPMENT, events: [], status: { status: 'DELIVERED', title: '' } })))
+      .rejects.toMatchObject({ name: 'NoHistoryError', reason: 'listed' });
   });
 
   it('sends a call that hangs once more, inside the budget', async () => {

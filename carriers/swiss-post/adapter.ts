@@ -1,6 +1,6 @@
 import { load } from '../../core/transport/html.js';
 import { lookupBudget, readerLanguage, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
-import { IndeterminateError, MaintenanceError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { IndeterminateError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
@@ -374,15 +374,26 @@ function sentBack(item: JsonObject, globalStatus: string): boolean {
 }
 
 /**
+ * Whether an item's summary claims the status it gives. A delivered item's summary is titled ("Delivered",
+ * "Zugestellt"). An export whose import abroad was cancelled, or that came back, can read DELIVERED untitled: that
+ * claims no delivery.
+ */
+function claimsStatus(item: JsonObject): boolean {
+  const summary = record(item.status);
+  return text(summary.status, 100) !== 'DELIVERED' || Boolean(text(summary.title, 100) || text(summary.deliveredTimestamp, 100));
+}
+
+/** Whether an item's summary alone says where the shipment is: it claims its status, or a badge says the item is sent back. */
+const summaryTells = (item: JsonObject): boolean => claimsStatus(item) || sentBack(item, text(record(item.status).status, 100));
+
+/**
  * One item of the tracker's reply, `mailpieces[]` of the search or the item's own detail, and its
- * scans (the detail's `events`).
+ * scans (the detail's `events`). Without scans the summary is the answer, when it tells anything.
  */
 export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = []): CarrierResult {
   const summary = record(item.status);
   const globalStatus = text(summary.status, 100);
-  // A delivered item's summary is titled ("Delivered", "Zugestellt"). An export whose import abroad was
-  // cancelled, or that came back, can read DELIVERED untitled: that claims no delivery.
-  const claimed = globalStatus !== 'DELIVERED' || Boolean(text(summary.title, 100) || text(summary.deliveredTimestamp, 100));
+  const claimed = claimsStatus(item);
   let status: CarrierStatus = (claimed ? STATUS_MAP.get(globalStatus) : undefined) ?? 'in_transit';
   const destination = destinationCountry(item) ?? scannedDestination(item, rawEvents);
   const abroad = destination && destination !== 'CH' && text(item.international, 20) === 'EXPORT' ? destination : null;
@@ -410,6 +421,9 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
   const placed = new Set(events.filter((event) => event.location).map(scan));
   for (let index = events.length - 1; index >= 0; index -= 1) {
     if (!events[index]!.location && placed.has(scan(events[index]!))) events.splice(index, 1);
+  }
+  if (events.length === 0 && !summaryTells(item)) {
+    throw new NoHistoryError(PROVIDER, 'Swiss Post lists the shipment without its scans', { reason: 'listed' });
   }
   // The whole history is ordered before it is capped, so the newest scans are the ones kept.
   if (listsNewestFirst(events) === false) events.reverse();
@@ -574,8 +588,8 @@ export class SwissPostTracker {
 
   /**
    * An item with its scans, or null when it has no key or its call fails. The shipment's own call
-   * ends the lookup when it fails for lack of time, and a detail naming another item is refused;
-   * another record of the parcel is only left out.
+   * ends the lookup when it fails for lack of time or its summary tells nothing, and a detail naming
+   * another item is refused; another record of the parcel is only left out.
    */
   async #detail(item: JsonObject, language: SwissPostLanguage, budget: LookupBudget, shipment: boolean): Promise<JsonObject | null> {
     const key = text(item.mailpieceKey, 200);
@@ -585,8 +599,8 @@ export class SwissPostTracker {
       const payload = await this.#read(detailUrl(key), language, budget);
       if (isRecord(payload) && Array.isArray(payload.events)) detail = payload;
     } catch (error) {
-      // The search's summary is still useful when the item's own call fails.
-      if (shipment && ended(budget)) throw error;
+      // The search's summary is still useful when the item's own call fails, unless it tells nothing.
+      if (shipment && (ended(budget) || !summaryTells(item))) throw error;
       return null;
     }
     if (detail && comparableShipmentNumber(detail.mailpieceId) !== comparableShipmentNumber(item.mailpieceId)) {
