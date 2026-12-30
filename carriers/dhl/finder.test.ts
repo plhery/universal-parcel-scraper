@@ -31,12 +31,32 @@ describe('the hours DHL’s finder gives', () => {
     expect(at(BRANCH, place(), place({ locationType: 'PAKETSHOP' }))).toBeNull();
   });
 
-  it('keep a lunch break, a public holiday closed, and leave a time that can’t be read untold', () => {
+  it('keep a lunch break, a day of leave closed, and leave a time that can’t be read untold', () => {
     const times = [time(1, '14:00', '18:00'), time(1, '09:00', '12:30'), time(2, 'holiday', 'holiday'), time(3, '09:00', '18:30'), time(4, '9 Uhr', '18:30')];
     expect(week({ pfTimeinfos: times })).toEqual([[['09:00', '12:30'], ['14:00', '18:00']], [], DAY, null, [], [], []]);
   });
 
-  it('are none while the place is shut, has a remark or gives no time', () => {
+  it('have the days a remark closes the place on beside the ordinary week', () => {
+    const hinted = (content: string, readAt: string, other = content) => finderHours({ pfLocations: [place({ pfOtherinfos: [
+      { type: 'christmasHintDE', content: ' ' }, { type: 'strikeHintDE', content }, { type: 'strikeHintEN', content: other }] })] }, BRANCH, new Date(readAt));
+    const ordinary = [DAY, DAY, DAY, DAY, DAY, SATURDAY, []];
+    for (const readAt of ['2026-12-30T09:00:00Z', '2027-01-02T09:00:00Z']) {
+      expect(hinted('Geschlossen am 01.01.', readAt, 'Closed on 01.01.')).toMatchObject({ week: ordinary, days: { '2027-01-01': [] } });
+    }
+    expect(hinted('Geschlossen am 24.12., 25.12. und 26.12.', '2026-12-22T09:00:00Z')?.days).toEqual({ '2026-12-24': [], '2026-12-25': [], '2026-12-26': [] });
+    // A second remark of one kind counts too.
+    const both = (first: string, second: string) => finderHours({ pfLocations: [place({ pfOtherinfos: [first, second].map((content) => ({ type: 'strikeHintDE', content })) })] },
+      BRANCH, new Date('2026-12-30T09:00:00Z'));
+    expect(both('Geschlossen am 01.01.', 'Geschlossen am 06.01.')?.days).toEqual({ '2027-01-01': [], '2027-01-06': [] });
+    expect(both('Ein Hinweis', 'Geschlossen am 01.01.')).toBeNull();
+    // Any other sentence can change the week.
+    for (const other of ['Geschlossen am 24.12. ab 12 Uhr', 'Geschlossen am 24.12. - 02.01.', 'Geschlossen am 31.02.', 'Geöffnet am 24.12.']) {
+      expect(hinted(other, '2026-12-22T09:00:00Z')).toBeNull();
+      expect(hinted('Geschlossen am 24.12.', '2026-12-22T09:00:00Z', other)).toBeNull();
+    }
+  });
+
+  it('are none while the place is shut, has another remark or gives no time', () => {
     const info = (type: string, content: string) => ({ pfOtherinfos: [{ type, content }] });
     for (const shut of [info('nextAction_day', 'future'), info('strikeHintDE', 'Ein Hinweis'), info('christmasHintDE', 'Andere Zeiten'), { pfTimeinfos: [] }, { pfTimeinfos: null }]) {
       expect(week(shut)).toBeUndefined();

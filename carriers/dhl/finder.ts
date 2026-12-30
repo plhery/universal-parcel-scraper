@@ -2,6 +2,7 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
+import { calendarDay } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { clean, PROVIDER } from './record.js';
@@ -15,8 +16,10 @@ const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 const BRANCHES: ReadonlySet<string> = new Set(['RETAIL_OUTLET', 'PAKETSHOP', 'POSTBANK_FINANCE_CENTER']);
 /** The hours of a branch and of a Packstation. The rest are the last times to hand in a letter or a parcel. */
 const OPEN: ReadonlySet<string> = new Set(['OPENINGHOUR', 'ACCESS_TIME']);
-/** What the finder writes in place of a time on a public holiday. */
+/** What the finder writes in place of a time on a day the shop itself is closed, its leave for instance. */
 const HOLIDAY = 'holiday';
+/** What nearly every branch remarks in the days before a public holiday, in the field for a strike, its ordinary hours unchanged. */
+const CLOSED_ON = /^(?:Geschlossen am|Closed on) (\d\d\.\d\d\.(?:(?:, | und | and )\d\d\.\d\d\.)*)$/;
 
 // "Packstation 999\nTeststraße 9, 99999 Teststadt", "Filiale\nTeststraße 9, 99999 Teststadt".
 const POINT = /^(.+)\n(.+), (\d{5}) \S.*$/;
@@ -33,8 +36,28 @@ function search(point: string): { address: string; places: number } | null {
   return number ? { address: `${postcode}:${number}`, places: 1 } : { address: point.slice(name.length + 1), places: NEAREST };
 }
 
-/** A place's own remark, which can change its hours: a strike's, or Christmas opening times. */
-const remarked = (facts: Map<unknown, unknown>): boolean => [...facts].some(([type, content]) => /^(?:christmas|strike)Hint/.test(String(type)) && clean(content) !== '');
+/** The day of a date without its year that is nearest to the moment the finder was read. */
+function nearestDay(day: string, month: string, readAt: Date): string | null {
+  const away = (date: string) => Math.abs(Date.parse(date) - readAt.getTime());
+  return [-1, 0, 1].map((years) => calendarDay(readAt.getUTCFullYear() + years, Number(month), Number(day)))
+    .filter((date) => date !== null).sort((left, right) => away(left) - away(right))[0] ?? null;
+}
+
+/** The days a place's remarks close it on. Null when one says anything else: a strike, or other hours around Christmas. */
+function closedDays(facts: readonly (readonly [type: unknown, content: unknown])[], readAt: Date): Record<string, DayHours> | null {
+  const days: Record<string, DayHours> = {};
+  for (const [type, content] of facts) {
+    const remark = /^(?:christmas|strike)Hint/.test(String(type)) ? clean(content) : '';
+    if (!remark) continue;
+    const dates = [...(CLOSED_ON.exec(remark)?.[1] ?? '').matchAll(/(\d\d)\.(\d\d)\./g)].map(([, day = '', month = '']) => nearestDay(day, month, readAt));
+    if (!dates.length) return null;
+    for (const date of dates) {
+      if (!date) return null;
+      days[date] = [];
+    }
+  }
+  return days;
+}
 
 /** The hours in the finder's reply of the one place the point names, or null when it isn't sure which, or when it is open. */
 export function finderHours(reply: unknown, point: string, readAt = new Date()): PickupHours | null {
@@ -50,17 +73,19 @@ export function finderHours(reply: unknown, point: string, readAt = new Date()):
   });
   const [place] = places;
   if (!place || places.length > 1 || !Array.isArray(place.pfTimeinfos)) return null;
-  const facts = new Map((Array.isArray(place.pfOtherinfos) ? place.pfOtherinfos : []).filter(isRecord).map(({ type, content }) => [type, content]));
+  const told = (Array.isArray(place.pfOtherinfos) ? place.pfOtherinfos : []).filter(isRecord).map(({ type, content }) => [type, content] as const);
+  const facts = new Map(told);
   const inService = facts.get('packstation_betriebsstatus');
+  const days = closedDays(told, readAt);
   // A place that opens again later than tomorrow, or on no day, is shut for a time.
-  if (remarked(facts) || facts.get('nextAction_day') === 'future' || (typeof inService === 'string' && inService !== 'in Betrieb')) return null;
+  if (!days || facts.get('nextAction_day') === 'future' || (typeof inService === 'string' && inService !== 'in Betrieb')) return null;
   const times = place.pfTimeinfos.filter(isRecord).filter(({ type }) => OPEN.has(String(type)));
   const week = WEEKDAYS.map((weekday): DayHours | null => {
     const spans = times.filter((time) => time.weekday === weekday);
     return dayHours(spans.filter((span) => span.timeFrom !== HOLIDAY && span.timeTo !== HOLIDAY).map((span) => [span.timeFrom, span.timeTo]));
   });
   // A day without a time is one the place is closed, unless it has none on any.
-  return week.some((day) => day?.length) ? pickupHours({ time_zone: 'Europe/Berlin', read_at: readAt.toISOString(), week }) : null;
+  return week.some((day) => day?.length) ? pickupHours({ time_zone: 'Europe/Berlin', read_at: readAt.toISOString(), week, days }) : null;
 }
 
 /** Tells when the place a parcel waits at is open. The history and the place stand without it. */
