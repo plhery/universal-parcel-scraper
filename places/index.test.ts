@@ -701,7 +701,7 @@ describe('locatePlace', () => {
     for (const location of ['中国台湾', '臺灣']) expect(place(location), location).toMatchObject({ precision: 'country', country: 'TW' });
     // Countries by the names Chunghwa Post writes.
     for (const [location, country] of [['英國及北愛爾蘭', 'GB'], ['大陸地區', 'CN'], ['韓國', 'KR'], ['澳大利亞', 'AU'], ['多明尼加', 'DO'],
-      ['俄羅斯聯邦', 'RU'], ['荷蘭王國', 'NL']] as const) {
+      ['俄羅斯聯邦', 'RU'], ['俄罗斯联邦', 'RU'], ['荷蘭王國', 'NL']] as const) {
       expect(place(location), location).toMatchObject({ precision: 'country', country });
     }
     // A site abroad by its Chinese name with its English in brackets, which can open with the country's code.

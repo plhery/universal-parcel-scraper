@@ -255,6 +255,11 @@ describe('Track123 public courier history', () => {
       'china-post').events!) {
       expect(row).not.toHaveProperty('time'); expect(row).not.toHaveProperty('time_zone');
     }
+    // Russia, under its long name too, lends the clock most of it keeps, as 17TRACK's copies take.
+    expect(parseTrack123Response(china(['2026-01-09 20:58:00', '2026-01-09 12:58:00', '已到达【俄罗斯联邦】投递局'], ['2026-01-08 08:47:00', '2026-01-08 00:47:00', '离开【俄罗斯联邦】处理中心'],
+      exported), NUMBER, 'china-post').events).toMatchObject([
+      { time: '2026-01-09T17:58:00.000Z', local_time: '2026-01-09T20:58:00', time_zone: 'Europe/Moscow' },
+      { time: '2026-01-08T05:47:00.000Z', time_zone: 'Europe/Moscow', time_zone_basis: 'place' }, { time: '2026-01-05T06:16:00.000Z' }]);
     // The destination post's row placed by its office in its own script takes that town's clock; a place in Latin
     // letters keeps China's offset.
     const placed = (address: string) => {

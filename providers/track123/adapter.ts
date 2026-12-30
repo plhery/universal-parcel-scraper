@@ -13,6 +13,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { mainZone } from '../../places/zones.js';
 import { undatedDpdStep } from '../shared/dated.js';
 import { localEvent, numberOf, place, result, text } from '../shared/result.js';
 import { track123Carrier, track123CourierCode } from './couriers.js';
@@ -132,7 +133,8 @@ type Abroad = { zone: string; basis: 'place' | 'neighbour' } | null;
  * China Post's copies of the destination post's own scans (`chinaPostDestinationRows`) keep that post's wall clock,
  * and Track123 labels them +08:00, as 17TRACK does: a processing centre's arrival abroad came hours before 17TRACK's
  * copy, which reads it on the recipient country's clock. Track123 names no recipient country, so those rows take the
- * zone of the one country they name, where it keeps one clock, and otherwise keep their wall clock alone. A row the
+ * zone of the one country they name, where it keeps one clock, or Moscow's for Russia, as 17TRACK's copies do, and
+ * otherwise keep their wall clock alone. A row the
  * destination post placed by its office in its own script, as Russian Post's "Москва 44", takes that town's clock
  * (`chinaPostOfficeAbroadZone`), as 17TRACK's copy of it does. Returns them by their index in the reply.
  */
@@ -155,7 +157,8 @@ function chinaPostAbroad(details: readonly unknown[]): Map<number, Abroad> {
   }));
   return new Map([...found.map((index): [number, Abroad] => {
     const own = named.get(index);
-    const zone = countryTimeZone(own ?? lent);
+    const country = own ?? lent;
+    const zone = country === 'RU' ? mainZone(country) : countryTimeZone(country);
     return [index, zone ? { zone, basis: own ? 'place' : 'neighbour' } : null];
   }), ...offices]);
 }

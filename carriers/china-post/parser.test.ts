@@ -609,6 +609,7 @@ describe('China Post scan text', () => {
     expect(['美国', '日本', '巴西', '新西兰', '澳大利亚', '印度', '波兰', '英国', '德国', '香港', '中国香港特别行政区'].map(chinaPostCountry))
       .toEqual(['US', 'JP', 'BR', 'NZ', 'AU', 'IN', 'PL', 'GB', 'DE', 'HK', 'HK']);
     expect(chinaPostCountry('中华人民共和国')).toBe('CN');
+    expect(['俄罗斯', '俄罗斯联邦'].map(chinaPostCountry)).toEqual(['RU', 'RU']);
     expect(chinaPostCountry('欧盟')).toBeUndefined();
     expect(chinaPostCountry('未知地区')).toBeUndefined();
   });

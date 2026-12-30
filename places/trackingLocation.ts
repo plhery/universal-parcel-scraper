@@ -126,7 +126,7 @@ function namedCountry(name: string, display: boolean): string | null {
     // in names of its own.
     countryNames = new Map([['usa', 'US'], ['uk', 'GB'], ['中国台湾', 'TW'], ['中國台灣', 'TW'], ['中國臺灣', 'TW'], ['臺灣', 'TW'],
       ['英國及北愛爾蘭', 'GB'], ['大陸地區', 'CN'], ['韓國', 'KR'], ['大韓民國', 'KR'], ['澳大利亞', 'AU'],
-      ['多明尼加', 'DO'], ['俄羅斯聯邦', 'RU'], ['荷蘭王國', 'NL']]);
+      ['多明尼加', 'DO'], ['俄羅斯聯邦', 'RU'], ['俄罗斯联邦', 'RU'], ['荷蘭王國', 'NL']]);
     // Ukrposhta names countries in Ukrainian ("КИТАЙ", "Україна"), Russian carriers in Russian ("Россия"), Chinese posts in Chinese ("日本").
     for (const language of ['en', 'de', 'fr', 'it', 'es', 'pt', 'pl', 'uk', 'ru', 'zh', 'zh-Hant', 'ja']) {
       const names = new Intl.DisplayNames([language], { type: 'region' });

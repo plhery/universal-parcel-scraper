@@ -586,8 +586,8 @@ const COUNTRY_BY_NAME: ReadonlyMap<string, string> = new Map([
     .map((code) => [CHINESE_REGIONS.of(code) ?? code, code] as const)
     .filter(([name, code]) => name !== code),
   ['香港', 'HK'], ['中国香港', 'HK'], ['澳门', 'MO'], ['中国澳门', 'MO'], ['中国台湾', 'TW'],
-  // The short names China Post writes for a destination: 阿拉伯联合酋长国 as 阿联酋.
-  ['阿联酋', 'AE'],
+  // The names China Post writes for a destination, shorter or longer than Intl's: 阿拉伯联合酋长国 as 阿联酋, 俄罗斯 as 俄罗斯联邦.
+  ['阿联酋', 'AE'], ['俄罗斯联邦', 'RU'],
   // The recipient's country on an item it carries within China.
   ['中华人民共和国', 'CN'],
 ]);
