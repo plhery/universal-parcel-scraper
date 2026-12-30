@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { shipentegraStage, shipentegraSummaryStage } from './status.js';
+import { shipentegraGoesBack, shipentegraStage, shipentegraSummaryStage } from './status.js';
 
 export const PROVIDER = 'ShipEntegra';
 // A long history is a few kilobytes.
@@ -121,6 +121,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     local_time: local,
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(shipentegraGoesBack(description) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([local, description]), event };
 }

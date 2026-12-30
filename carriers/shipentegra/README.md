@@ -45,6 +45,8 @@ carrier for delivery abroad. Tracked through the lookup its tracking page makes.
   "Teslim alan" in a delivery scan is `signed_by`. A phone number stays in the wording too.
 - A partner can also give its own Spanish scans alone, without a sentence: its planned and made
   pickups and its branches' receipts, read by their opening words.
+- The partner Direct Link words its hub's receipt of an undelivered parcel with "(return)": from
+  that scan on the parcel is on its way back to the sender.
 - The tracker's status (`status_description`, else `realCarrierStatusDescription`) decides a
   delivery, a return or an exception, and stands in when no scan has a stage. Otherwise the
   newest scan with a stage decides.

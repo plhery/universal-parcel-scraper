@@ -444,6 +444,9 @@ describe('Foshan Qianhe tracking adapter', () => {
       expect(read(`通关放行，预计到港时间：${day}；Customs clearance, estimated arrival time：${day}`)[0], day).toBe('in_transit');
       expect(read(`已到港，安排航司提货中，预计配载航班：${day}；Arrived HK，flight schedule:${day}`)[0], day).toBe('in_transit');
     }
+    for (const row of ['航班起飞，预计航班落地时间（1 03）', '航班起飞，预计航班落地时间(1 03)']) {
+      expect(read(row), row).toEqual(['in_transit', 'Flight departed, expected to land on 1-03']);
+    }
     expect(read('航班启运')).toEqual(['in_transit', 'Flight departed']);
     expect(read('航班抵达，清关中')).toEqual(['customs', 'Flight arrived, customs clearance in progress']);
     expect(read('清关完成，待交仓')).toEqual(['in_transit', 'Customs clearance completed, awaiting handover to the warehouse']);

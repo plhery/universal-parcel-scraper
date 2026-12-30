@@ -12,7 +12,9 @@ const WORDINGS = statusWordings([...englishHalves(statuses.entries), ...statuses
 // full-width brackets, each listed apart.
 const AIRPORT = /^(arrived at us )[a-z]{2} .{1,80}( airport)$/;
 const WAREHOUSE = /^(your item arrived at us )[a-z]{2} .{1,80}( warehouse)$/;
-const FLIGHT = new RegExp(String.raw`^(航班起飞，预计航班落地时间)(?:\((${TYPED_DAY})\)|（(${TYPED_DAY})）)$`);
+// The staff type the landing day in any layout, or with a space: "（12 27）".
+const LANDING_DAY = String.raw`${TYPED_DAY}|\d{1,2} \d{1,2}`;
+const FLIGHT = new RegExp(String.raw`^(航班起飞，预计航班落地时间)(?:\((${LANDING_DAY})\)|（(${LANDING_DAY})）)$`);
 // The line to Britain books the parcel on a flight by its day, "预计安排2026-12-11 航班", and another line as month and day,
 // "预计配载2月28日航班". Their staff type the day, so any layout of it reads the same.
 const PLANNED = new RegExp(String.raw`^(预计安排|预计配载)(${TYPED_DAY}) ?航班$`);
@@ -65,7 +67,7 @@ export function fsqhStage(_code: string | null, wording: string): Stage | undefi
 export function fsqhEnglish(_code: string | null, wording: string, shown: string = wording): string | undefined {
   const flight = FLIGHT.exec(wording);
   const day = flight?.[2] ?? flight?.[3];
-  if (day) return `Flight departed, expected to land on ${day}`;
+  if (day) return `Flight departed, expected to land on ${day.replace(' ', '-')}`;
   const planned = PLANNED.exec(wording)?.[2]?.replace(/[年月]/g, '-').replace('日', '');
   return planned ? `Booked on the flight of ${planned}` : WORDINGS.english(fsqhKey(wording)) ?? englishHalf(shown);
 }

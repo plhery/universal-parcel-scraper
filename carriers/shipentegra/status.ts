@@ -2,6 +2,9 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 
+// The partner's name for its hub's receipt of a parcel on its way back.
+const BACK_AT_HUB = 'Item received at Direct Link HUB (return)';
+
 /**
  * The opening sentences of the tracker's scans, in the form the app keys
  * wording on. ShipEntegra words its own three scans; the line's partners'
@@ -47,6 +50,10 @@ const SENTENCES: readonly (readonly [string, Stage])[] = ([
   ['Arrival at delivery office', 'in_transit'],
   ['Order out for delivery', 'out_for_delivery'],
   ['Delivery attempt', 'failed_attempt'],
+  // The item held at the local post for its recipient.
+  ['Item arrival at collection for pick-up (by recipient)', 'ready_for_pickup'],
+  // The partner's hub taking back a parcel the local post did not deliver.
+  [BACK_AT_HUB, 'exception'],
 ] as const).map(([sentence, stage]) => [normalizeStatusWording(sentence), stage] as const);
 
 /** The stage of a scan that opens with one of the tracker's sentences. */
@@ -54,6 +61,11 @@ export function shipentegraMappedStage(wording: string): Stage | undefined {
   const value = normalizeStatusWording(wording);
   // The label scan is one word, which longer wording does not extend.
   return SENTENCES.find(([sentence]) => sentence === 'processing' ? value === sentence : value.startsWith(sentence))?.[1];
+}
+
+/** Whether a scan tells the parcel's way back to its sender, which the partner's own words mark with "(return)". */
+export function shipentegraGoesBack(wording: string): boolean {
+  return normalizeStatusWording(wording).startsWith(normalizeStatusWording(BACK_AT_HUB));
 }
 
 /** A scan's stage: its opening sentence, else the shared wording rules, else nothing. */

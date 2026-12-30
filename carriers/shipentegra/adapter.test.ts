@@ -189,6 +189,19 @@ describe('ShipEntegra HTTP adapter', () => {
     expect(unknown).not.toHaveProperty('current_stage');
   });
 
+  it('reads a parcel the partner took back at its hub as on its way to the sender, and one held for collection as waiting', () => {
+    const after = (event: string) => parseShipentegra(changed('in-transit', (body) => {
+      body.status_description = 'IN TRANSIT';
+      body.activities = [{ date: '2026-04-20 10:00', event }, { date: '2026-04-06 14:00', event: 'Delivery attempt' }];
+    }), IN_TRANSIT);
+    const back = after('Item received at Direct Link HUB (return)');
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(back.events!.map((event) => event.return_state ?? null)).toEqual(['under_way', null]);
+    const waiting = after('Item arrival at collection for pick-up (by recipient)');
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(waiting.events!.some((event) => event.return_state)).toBe(false);
+  });
+
   it('reads a history listed oldest first newest first, as the page shows it', () => {
     const result = parseShipentegra(changed('delivered', (body) => { body.activities.reverse(); }), DELIVERED);
     expect(result).toMatchObject({ last_update_local: '2026-05-14T13:05:00', current_stage: 'delivered' });
