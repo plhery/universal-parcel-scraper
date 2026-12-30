@@ -88,6 +88,7 @@ export const plainHttpFrontDoors = {
   huaxintai: "its tracker is Keppon's tracking page on se.keppon.cn:8057, served over plain HTTP only",
   'imx-logis': 'its site on www.imxlogis.com is served over plain HTTP only; its HTTPS answers with a certificate for another name',
   jdxexpress: 'its site on www.jdxexpress.com and its Changyunda FlowLink tracker on flowlinkjdxexpress.changyunda.cn are served over plain HTTP only; their HTTPS resets the connection',
+  jinyuxiang: 'its site on www.jinyuxiang.cn is served over plain HTTP only; its HTTPS port does not answer',
   'leda-express': 'its site and tracker on www.leda-express.com are served over plain HTTP only',
   ljs: 'its site on www.bt-exp.com and its Hualei tracker on 115.29.184.71:8082 are served over plain HTTP only',
   qingewuliu: 'its site and tracker on www.qingewuliu.cn are served over plain HTTP only',

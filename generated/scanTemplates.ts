@@ -6165,6 +6165,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "运输中": ["on_the_way","zh"],
     },
   },
+  "jinyuxiang": {
+    wordings: {
+      "order information received": ["shipment_info_received","en"],
+    },
+  },
   "jne": {
     wordings: {
       "arrive at last facility": ["arrived_delivery_depot","en"],

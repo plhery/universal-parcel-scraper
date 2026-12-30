@@ -366,6 +366,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "jiayang": 719,
   "jiayou": 609,
   "jingshengxin": 658,
+  "jinyuxiang": 511,
   "jitsu": 85,
   "jne": 588,
   "joom-logistics": 579,

@@ -1534,6 +1534,7 @@ import { adapter as jinxindaInternational } from '../carriers/jinxinda-internati
 import { adapter as jinyangcheng } from '../carriers/jinyangcheng/adapter.js';
 import { adapter as jinyangsheng } from '../carriers/jinyangsheng/adapter.js';
 import { adapter as jinyueFreight } from '../carriers/jinyue-freight/adapter.js';
+import { adapter as jinyuxiang } from '../carriers/jinyuxiang/adapter.js';
 import { adapter as jirehZeAl } from '../carriers/jireh-ze-al/adapter.js';
 import { adapter as jisuhangSupplyChain } from '../carriers/jisuhang-supply-chain/adapter.js';
 import { adapter as jisuyunda } from '../carriers/jisuyunda/adapter.js';
@@ -4887,6 +4888,7 @@ export const REGISTRY: RegistryDefinition = {
     "jinyangcheng": jinyangcheng,
     "jinyangsheng": jinyangsheng,
     "jinyue-freight": jinyueFreight,
+    "jinyuxiang": jinyuxiang,
     "jireh-ze-al": jirehZeAl,
     "jisuhang-supply-chain": jisuhangSupplyChain,
     "jisuyunda": jisuyunda,
@@ -9197,6 +9199,7 @@ export const REGISTRY: RegistryDefinition = {
     "jinyangcheng": "jinyangcheng",
     "jinyangsheng": "jinyangsheng",
     "jinyue-freight": "jinyue-freight",
+    "jinyuxiang": "jinyuxiang",
     "jireh-ze-al": "jireh-ze-al",
     "jisuhang-supply-chain": "jisuhang-supply-chain",
     "jisuyunda": "jisuyunda",

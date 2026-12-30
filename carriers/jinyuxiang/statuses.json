@@ -1,0 +1,8 @@
+{
+  "carrier": "jinyuxiang",
+  "entries": [
+    {"wording": "Order information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "shipment_info_received"},
+    {"wording": "Arrive at the cross border receiving point", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The script's first scan in the forwarder's hands; GZYL's map reads it."},
+    {"wording": "Goods leave the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The same script's next row."}
+  ]
+}

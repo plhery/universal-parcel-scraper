@@ -1,0 +1,118 @@
+{
+  "id": "jinyuxiang",
+  "displayName": "Jin Yu Xiang Logistics",
+  "aliases": [
+    "JYX",
+    "Jinyuxiang",
+    "金羽翔",
+    "广州金羽翔货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1c5a94"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jinyuxiang",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 511
+    }
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "service_name",
+    "destination_country",
+    "canonical_tracking_number",
+    "delivery_partner",
+    "delivery_tracking_number",
+    "delivered_at"
+  ],
+  "portal": {
+    "url": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://134.175.243.207:8082/trackIndex.htm",
+    "helpUrl": "http://www.jinyuxiang.cn/contact.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "parcel_count",
+      "weight",
+      "customer_reference",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "postcodes",
+      "signatory",
+      "signature",
+      "proof_of_delivery",
+      "payment_details",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "recipient_name",
+      "recipient_address",
+      "postcodes",
+      "signatory",
+      "delivered_at"
+    ],
+    "discarded": [
+      "parcel_count",
+      "weight",
+      "customer_reference",
+      "sender_name",
+      "signature",
+      "proof_of_delivery",
+      "payment_details"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "134.175.243.207"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ],
+      "ownNumbersOnly": true
+    }
+  ],
+  "detection": [
+    {
+      "id": "jinyuxiang-1",
+      "pattern": "^JYX\\d{10}YQ$",
+      "confidence": "low"
+    }
+  ]
+}

@@ -2148,6 +2148,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"jinyangcheng":{"trackingSearchUrl":"http://www.1hhz.com:8082/trackIndex.htm"}',
   '"jinyangsheng":{"trackingSearchUrl":"http://www.jys-56.com:8082/trackIndex.htm"}',
   '"jinyue-freight":{"trackingSearchUrl":"https://www.jinyuefreight.com/track","helpUrl":"https://www.jinyuefreight.com/contact"}',
+  '"jinyuxiang":{"trackingSearchUrl":"http://134.175.243.207:8082/trackIndex.htm","helpUrl":"http://www.jinyuxiang.cn/contact.html"}',
   '"jireh-ze-al":{"trackingSearchUrl":"https://cbone.controlbox.net/JIREHZEAL/cbone/app/rastreo/"}',
   '"jisuhang-supply-chain":{"trackingSearchUrl":"https://jshexpress.ollogistic.com/tracking"}',
   '"jisuyunda":{"trackingSearchUrl":"http://jisuyunda.jiyunamei.com:5903/track/ViewTrack"}',
