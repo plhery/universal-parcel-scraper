@@ -89,6 +89,10 @@ const ADDED_ROUND = 'shipment is out for delivery';
 const ADDED_ROUND_S = 2 * 3600;
 // How far a write time may stray from the clocks it is compared with.
 const CLOCK_SLACK_S = 600;
+// How long after its epoch a row's instant is when its digits are UTC's: a row on a clock in the United States comes hours later still.
+const UTC_BEHIND_S = 8 * 3600;
+// The state a last mile's town or facility in the United States names: "SAMPLE CITY, OK", "SAMPLE CITY OK DISTRIBUTION CENTER".
+const NAMED_STATE = /[ ,]([A-Z]{2})(?=$|[ ,])/g;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 /** The stages that bear out an Undelivered status: the round it failed, or what followed the failure. */
@@ -266,6 +270,21 @@ function earliestWallInstant(wall: string, location: string, destination: string
   return zones.length ? Math.min(...zones.map((zone) => firstOccurrence(DateTime.fromISO(wall, { zone })).toSeconds())) : null;
 }
 
+/** Whether a place is a town or a facility in the United States, by the state it names. */
+const inUsState = (place: string): boolean => [...place.matchAll(NAMED_STATE)].some(([, state]) => usStateTimeZone(state) !== null);
+
+/**
+ * Whether the back office takes a parcel's last mile in the United States at its instants: it wrote a row that names a
+ * town or a facility there within hours of its epoch, before the row's digits had come on any clock from UTC westwards.
+ * It writes a parcel's first rows a day late, when their write time says nothing: they are the same last mile's.
+ */
+function usLastMileOnEpoch(rows: readonly { row: Record<string, unknown>; clock: { seconds: number } | null; clockPlace: string }[], destination: string): boolean {
+  return destination === 'US' && rows.some(({ row, clock, clockPlace }) => {
+    const late = clock && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL' && inUsState(clockPlace) ? (writtenAt(row) ?? Infinity) - clock.seconds : Infinity;
+    return late >= -CLOCK_SLACK_S && late < UTC_BEHIND_S - CLOCK_SLACK_S;
+  });
+}
+
 /**
  * From when an agent's rows abroad are their place's wall clock though rows like them are the epoch's
  * instant (`onEpoch`): its flight's landing, once the epochs would have it land in Europe or America
@@ -436,6 +455,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   for (const { clock, description, location } of read) if (clock) told.set(description, [...told.get(description) ?? [], { seconds: clock.seconds, location }]);
   const landed = landingOnWall(read, destination);
   const timer = timerRows(read);
+  const usInstants = usLastMileOnEpoch(read, destination);
   const delivered = new Set(read.flatMap(({ clock, description }) => (clock && shouwuStage(description)?.stage === 'delivered' ? [clock.seconds] : [])));
   for (const { row, place, clock, description, location, clockPlace } of read) {
     // A row without wording or a time places nothing.
@@ -458,7 +478,8 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
       local_time: clock.wall,
       ...(notice ?? onOffset(place, clock.wall) ?? onDhlPaket(row, clock, description, location, destination) ?? (onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
         : (onEpoch(row, description, clockPlace) && !(clock.seconds >= landed && isAgents(description) && !writtenBeforeWallClock(row, clock, '', destination)))
-          || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {})),
+          || writtenBeforeWallClock(row, clock, clockPlace, destination)
+          || usInstants && (!clockPlace || clockPlace === 'US' || inUsState(clockPlace)) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL' ? onBackOffice(clock.seconds) : {})),
       ...(location ? { location } : {}),
       ...(handed ? { description: HANDOVER_WORDS, original_description: description } : { description }),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),

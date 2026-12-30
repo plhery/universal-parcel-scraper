@@ -808,6 +808,34 @@ describe('Shouwu International HTTP adapter', () => {
     ]);
   });
 
+  it('reads a US last mile’s rows at their epochs once one that names its town was written before its digits came there', async () => {
+    // Live shape: a day's first rows written together a day late, then each facility's scan minutes after its epoch.
+    const noon = 1775966400; // 12 April 2026, 12:00 on Beijing's clock, 23:00 the day before in Chicago.
+    const late = noon + 86_400;
+    const read = async (prompt: number, country = 'US') => {
+      const written = changed((traces, order) => {
+        order.countryCodeTwo = country;
+        traces.splice(0, traces.length, { ...trace(noon + 90_000, 'Out for Delivery', 'SAMPLE TOWN, OK'), createTs: noon + 90_000 + prompt },
+          { ...trace(noon + 87_000, 'Departed USPS Facility', 'EXAMPLE CITY OK DISTRIBUTION CENTER'), createTs: noon + 87_000 + prompt },
+          { ...trace(noon + 20_000, 'In Transit to Next Facility', 'US'), createTs: late },
+          { ...trace(noon, 'Departed USPS Facility', 'SAMPLE CITY IL DISTRIBUTION CENTER'), createTs: late },
+          { ...trace(noon - 172_800, 'Departed from export airport', 'Shanghai'), createTs: noon });
+      });
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === SHOUWU_API
+        ? reply(JSON.stringify(written)) : new Response('', { status: 503 })));
+      const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'shouwu' }, { budgetMs: 3000 });
+      return answer.result.events.map((event) => [event.time, event.time_zone_basis]);
+    };
+    const instants = [['2026-04-13T13:00:00+08:00', 'carrier'], ['2026-04-13T12:10:00+08:00', 'carrier'], ['2026-04-12T17:33:20+08:00', 'carrier'],
+      ['2026-04-12T12:00:00+08:00', 'carrier'], ['2026-04-10T12:00:00+08:00', 'place']];
+    expect(await read(120)).toEqual(instants);
+    // Written once the digits had come there, or on UTC's clock, they are that place's as before.
+    const digits = [['2026-04-13T13:00:00-05:00', 'place'], ['2026-04-13T12:10:00-05:00', 'place'], ['2026-04-12T17:33:20-05:00', 'neighbour'],
+      ['2026-04-12T12:00:00-05:00', 'place'], ['2026-04-10T12:00:00+08:00', 'place']];
+    expect(await read(14 * 3600)).toEqual(digits);
+    expect(await read(8 * 3600 + 60)).toEqual(digits);
+  });
+
   it('reads iMile’s rows six hours less from the write on that repeats them six hours later', async () => {
     // Live shape: iMile's scans in Europe went in on their own clock, then a day's batch gave them all again on Beijing's
     // with the summer offset, and every later row, the delivery among them, came on that clock alone.

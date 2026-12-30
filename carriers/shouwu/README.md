@@ -155,6 +155,10 @@ numbers `shouwu-1` offers.
   clock, unless even the earliest instant it stands for there comes after a newer row read at its
   epoch: customs written days late is then read at its epoch, not after the round out for
   delivery.
+- A US last mile's rows are wall clocks on most parcels, and the epoch's instant on some. A row that names
+  its town or facility tells: written less than eight hours after its epoch (`createTs`), it came before its
+  digits had on any clock from UTC westwards. Every row of the agent's feed in the United States or
+  without a place is then read at its epoch, those written in one batch a day late too.
 - A scan's place is `traceLocation`, which the page leaves out and Shouwu's own back office shows
   before the wording. A country's code it opens with, as in `CN,` before a sort facility, is left
   out, and so is the empty one, the bare comma, before a last mile's town. A post office's ZIP
