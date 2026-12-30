@@ -271,17 +271,20 @@ function uspsFeedOf(scans: readonly { local: string; description: string; locati
 
 /**
  * The zone each of JS Express's rows keeps as its own history reads it (`scanZone`), for a provider that relays the
- * rows with the offset JS Express states: USPS's feed to the second, labelled with the destination's offset, is on
- * UTC. Each row is its wall clock, its wording and its place, as the tracker gives them; null where the row's
- * reading settles no zone.
+ * rows with the offset JS Express states: USPS's feed to the second and the destination courier's record of the data
+ * (`partnerRecordInUtc`), labelled with the destination's offset, are on UTC. Each row is its wall clock, its wording
+ * and its place, as the tracker gives them; null where the row's reading settles no zone.
  */
 export function jsExpressRowZones(rows: readonly { local: string; status: string; address: string }[]): (string | null)[] {
   const scans = rows.map(({ local, status, address }) => ({ local, label: clean(address, 120), ...jsExpressScan(status, address) }));
   const straightship = scans.some((scan) => STRAIGHTSHIP.test(scan.description));
   const uspsFeed = uspsFeedOf(scans);
   const emile = relaysEmile(scans.map((scan) => scan.description));
-  return scans.map(({ local, description, location, label }) => description
-    ? scanZone(local, description, location, label, straightship, uspsFeed, emile) : null);
+  return scans.map((scan) => {
+    const { local, description, location, label } = scan;
+    if (!description) return null;
+    return partnerRecordInUtc(scan, scans) ? 'UTC' : scanZone(local, description, location, label, straightship, uspsFeed, emile);
+  });
 }
 
 /**

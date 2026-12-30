@@ -1206,6 +1206,10 @@ describe('JS Express tracking adapter', () => {
     // Listed again on the destination's clock, it is dated at the offset that copy states.
     expect(times([inbound, scan('2026-12-09 20:42:08', '', 'Data Received', '+02:00'), scan('2026-12-09 18:42:10', '', 'Data Received', '+02:00')], 'Romania')?.slice(1))
       .toEqual(['2026-12-09T20:42:08+02:00', '2026-12-09T18:42:10Z']);
+    // The same rows as 17TRACK relays them.
+    const zones = (...rows: [string, string, string][]) => jsExpressRowZones(rows.map(([local, address, status]) => ({ local, address, status })));
+    expect(zones(['2026-12-10T02:41:10', 'Example General Warehouse', 'Item inbound in sorting center.'], ['2026-12-09T18:42:10', '', 'Data Received'])[1]).toBe('UTC');
+    expect(zones(['2026-12-09T20:42:08', '', 'Data Received'], ['2026-12-09T18:42:10', '', 'Data Received'])).toEqual([null, 'UTC']);
     expect(times([inbound, scan('2026-12-09 18:42:10', 'Asendia Hong Kong', 'Label creation', '+08:00')], 'France')?.[1]).toBe('2026-12-09T18:42:10Z');
     // GOFO's label, before the parcel has its number and after.
     const label = scan('2026-12-09 10:42:10', '', 'Shipping Label Created', '-08:00');
