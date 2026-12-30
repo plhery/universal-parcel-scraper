@@ -10,6 +10,8 @@ Empty history is `NoHistoryError`, except when Track123 marks the courier's site
 
 China Post words its labels in Chinese only. They show the English China Post's adapter gives them, staged as the Chinese was, with the place left to the location, or taken from the label's 【】 where none is given, as 17TRACK's copies of them are.
 
+Poste Italiane gives registered mail only the end of a sentence ("in data"). Poste's own map reads what the shared rules leave open there; its intake of mail from abroad is a step on the way, as in Poste's adapter.
+
 Run the configured facade with a public reference supplied outside source:
 
 ```sh

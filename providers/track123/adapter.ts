@@ -8,6 +8,8 @@ import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
 import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace, chinaPostRelayedRow, chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { CORREOS_HOME_ZONE, correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { japanPostRegionZone } from '../../carriers/japan-post/clock.js';
+import { posteItalianeRelayedStage } from '../../carriers/poste-italiane/status.js';
+import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
@@ -193,6 +195,7 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
   }
   const wallClocks = mislabelled(code, shipment.localDetails);
   const abroad = code === 'china-post' ? chinaPostAbroad(shipment.localDetails) : new Map<number, Abroad>();
+  const abroadMail = isValidS10TrackingNumber(number) && !number.endsWith('IT');
   const events: CarrierEvent[] = [];
   // DPD's steps without a date have no place among its dated rows, so they are counted.
   const undatedSteps = new Set(shipment.localDetails.filter((raw) =>
@@ -218,6 +221,10 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
     const offset = chosen && DateTime.fromISO(wall + chosen, { setZone: true }).toMillis() > readAt + CLOCK_SKEW_MS ? null : chosen;
     const event = localEvent(offset ? wall + offset : wall, once(text(raw.eventDetail) || text(raw.desc)));
     if (!event) continue;
+    // Poste Italiane gives registered mail only the end of a sentence ("in data"), which Poste's own map reads where the
+    // shared rules read nothing. Mail from abroad was accepted by its sending post: Poste's intake is a step on its way.
+    const poste = code === 'poste-italiane' && event.stage_source === 'none' ? posteItalianeRelayedStage(event.description ?? '') : undefined;
+    if (poste) Object.assign(event, { stage: poste === 'accepted' && abroadMail ? 'in_transit' : poste, stage_source: 'carrier_map' });
     // China Post words its labels in Chinese only: they show in English where it is known, staged as China Post's map
     // reads the Chinese, which the shared rules can read otherwise (the wait at the origin's customs), with the place left to the location, or taken from the label's 【】 where none is given or the location tells
     // a step, as 17TRACK's copies of them are.

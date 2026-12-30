@@ -308,6 +308,24 @@ describe('Track123 public courier history', () => {
     expect(read('fedex').map(([description]) => description)).toEqual(
       ['货物电子信息已经收到', '启运【香港】', '送交出口海关', '邮件离开【示例中心】，正在发往下一站', '中国邮政已收取邮件']);
   });
+  it("reads the ends of Poste Italiane's sentences as Poste's own map does, and its intake of mail from abroad as a step on its way", () => {
+    const reply = (number: string, code: string) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: number, localProviderCode: code,
+      localProviderEnName: 'Sample', querying: false, nodeStatus: 'NORMAL_QUERY',
+      localDetails: ([['2026-01-08 08:00:00', 'la spedizione è in consegna'],
+        ['2026-01-07 10:00:00', 'in lavorazione per la consegna'], ['2026-01-06 10:00:00', 'in data'],
+        ['2026-01-05 10:00:00', 'da un nostro operatore']] as const).map(([eventTime, eventDetail]) => ({ trackingNo: number,
+        eventTime, timezone: '+01:00', eventDetail, address: '' })) }] } });
+    const read = (number: string, code = 'poste-italiane') => parseTrack123Response(reply(number, code), number, code, Date.parse('2026-02-01T00:00:00Z'));
+    const own = read('RR123456785IT');
+    expect(own.current_stage).toBe('out_for_delivery');
+    expect(own.events!.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      ['la spedizione è in consegna', 'out_for_delivery', 'wording:language'], ['in lavorazione per la consegna', 'in_transit', 'carrier_map'],
+      ['in data', 'in_transit', 'carrier_map'], ['da un nostro operatore', 'accepted', 'carrier_map'],
+    ]);
+    expect(read('RR123456785CN').events!.at(-1)).toMatchObject({ description: 'da un nostro operatore', stage: 'in_transit' });
+    // Another courier's rows in the same words stay unread.
+    expect(read('RR123456785IT', 'correos-spain').events!.at(-1)).toMatchObject({ stage: 'pending', stage_source: 'none' });
+  });
   it('is opt-in, and asked only about the carrier the lookup is for when its courier page is listed', () => {
     expect(universalPlan({ carriers: ['fedex'], trackingNumber: NUMBER }).sources).not.toContain('Track123');
     expect(universalPlan({ carriers: ['fedex'], trackingNumber: NUMBER, enableTrack123: true }).sources).toContain('Track123');

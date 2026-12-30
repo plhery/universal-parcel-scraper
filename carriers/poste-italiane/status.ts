@@ -68,7 +68,7 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
   if (value.startsWith('la spedizione è stata presa in carico presso il punto poste')
     || value.startsWith('la spedizione è stata presa in carico da un nostro operatore')
     || value.startsWith('presa in carico da un nostro operatore')
-    || value.startsWith('da un nostro operatore presso')) return { status: 'in_transit', stage: 'accepted' };
+    || value === 'da un nostro operatore' || value.startsWith('da un nostro operatore presso')) return { status: 'in_transit', stage: 'accepted' };
   // A purchase on poste.it, and the bare line, which names no intake.
   if (value.startsWith('la spedizione è stata presa in carico')
     || value === 'presa in carico a seguito di acquisto da poste.it'

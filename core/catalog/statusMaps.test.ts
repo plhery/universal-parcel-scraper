@@ -3078,6 +3078,7 @@ describe('declared status maps', () => {
     expect(answer('takesend', null, 'Customs broker picked it up')).toEqual(mapped('in_transit'));
     expect(answer('takesend', null, '03/14已提柜至海外仓，待拆柜')).toEqual(mapped('in_transit'));
     expect(answer('chunghwa-post', 'G', '郵件候領中')).toEqual(mapped('ready_for_pickup'));
+    expect(answer('poste-italiane', null, 'da un nostro operatore')).toEqual(mapped('accepted'));
     expect(answer('tuodatong', null, 'Shipment delivered')).toEqual(mapped('delivered'));
     expect(answer('tuodatong', null, 'PHOTO AVAILABLE')).toEqual(gap);
     expect(answer('takesend', null, 'The package has been cleared through customs')).toEqual(mapped('in_transit'));

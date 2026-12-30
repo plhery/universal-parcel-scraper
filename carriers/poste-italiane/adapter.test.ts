@@ -308,6 +308,8 @@ describe('Poste Italiane response parsing', () => {
     expect(posteItalianeRelayedStage('In restituzione al mittente, la spedizione è in transito')).toBe('exception');
     expect(posteItalianeRelayedStage('In consegna, in data')).toBe('out_for_delivery');
     expect(posteItalianeRelayedStage('Consegnata, con successo in data')).toBe('delivered');
+    // Track123 copies the end of the sentence without the milestone.
+    expect(posteItalianeRelayedStage('da un nostro operatore')).toBe('accepted');
     expect(posteItalianeRelayedStage('Presa in carico')).toBeUndefined();
     expect(posteItalianeRelayedStage('In consegna, cambio disposizioni di consegna')).toBeUndefined();
   });
