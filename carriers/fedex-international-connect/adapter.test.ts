@@ -237,6 +237,11 @@ describe('FedEx International Connect HTTP adapter', () => {
     expect(ficStage('299', 'ROUTED TO DESTINATION')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
+  it("reads the partner carrier's round that did not deliver as a failed attempt", () => {
+    expect(ficStage('285', 'DELIVERY ATTEMPTED')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    expect(ficStage(null, 'DELIVERY ATTEMPTED')).toBeNull();
+  });
+
   it('reads the arrival in the country as customs, and as transit inside the European Union', () => {
     const arrival = (origin: string, destination: string, hub: string) => {
       const number = `ZZZ0000${origin}00000000025`;

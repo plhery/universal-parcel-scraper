@@ -2994,6 +2994,8 @@ describe('declared status maps', () => {
     expect(answer('yanwen', null, 'Parcel received by UniUni')).toEqual(mapped('in_transit'));
     expect(answer('yunexpress', null, 'Loaded on Truck:Normal Status')).toEqual(mapped('out_for_delivery'));
     expect(answer('yunexpress', null, 'Shipment has been returned to sender.')).toEqual(mapped('exception'));
+    // Canada Post's wait at the post office, which YunExpress relays in capitals.
+    expect(answer('yunexpress', null, 'ITEM AVAILABLE FOR PICKUP AT POST OFFICE')).toEqual(mapped('ready_for_pickup'));
     expect(answer('jetspeed', null, 'Example Town,Example County,UNITED KINGDOM,AA1 1AA,Delivered 1 Example Road')).toEqual(mapped('delivered'));
     expect(answer('jetspeed', null, 'Consignment received at the local warehouse in,USA,EX.')).toEqual(mapped('accepted'));
     expect(answer('bfe-express', null, 'AR, El paquete está en el centro de distribución a la espera de ser recogido.')).toEqual(mapped('in_transit'));

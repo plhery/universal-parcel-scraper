@@ -430,6 +430,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Item in transit', { status: 'in_transit', stage: 'in_transit' }],
   ['Item departed', { status: 'in_transit', stage: 'in_transit' }],
   ['Item arrived', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item available for pickup at Post Office', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // The ocean line's vessel leaving the port of origin and reaching the port of destination.
   ['Ocean: Departure from port of origin', { status: 'in_transit', stage: 'in_transit' }],
   ['Ocean: Arrival at port of destination', { status: 'in_transit', stage: 'in_transit' }],
