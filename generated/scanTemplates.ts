@@ -1160,6 +1160,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "bestfulfill": {
     wordings: {
+      "arrival to the destination airport": ["arrived_destination_airport","en"],
       "arrived at destination country/region sorting center, carrier note: at destination country/region sorting center": ["at_sorting_center","en"],
       "arrived at origin facility": ["received_by_carrier","en"],
       "arrived export airport.": ["arrived_origin_airport","en"],
