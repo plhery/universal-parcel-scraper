@@ -37,6 +37,12 @@ requests are rejected by the site's protection.
 Its firewall now and then refuses the API call of a fresh browser and lets the next
 one through, so the `retry` step opens the page once more in a new browser.
 
+At times the tracker asks every visitor for a slide check before it answers: an HTTP 400 with its
+code `1003`, or `1004` for an answer it does not take. The adapter does not answer that check. It
+reports a challenge without a second browser, and after three refusals in a row its lookups leave the
+page for half an hour at a time ([PageRest](../../core/runner/pageRest.ts)), so the providers answer at
+once and one look now and then finds the tracker open again.
+
 Configure a Chromium executable for local browser capture. When no local
 executable is configured, the adapter can use a Trawl browser service that
 includes the [Yuntrack capture hook](../../trawl/tracking-capture.mjs).
@@ -47,7 +53,7 @@ The service replays a site's session at tier 2 only after a tier 3 page has save
 so the adapter allows tier 3. YunExpress's firewall often refuses the API call of that
 fresh page, which still saves the session, so after such a refusal the adapter reads
 once more.
-An interactive verification remains a challenge and falls back to the providers.
+An interactive verification there remains a challenge too.
 
 The response's latest-event record supplies an offset for that exact scan.
 Earlier scans often contain only local wall clocks, retained as `local_time`

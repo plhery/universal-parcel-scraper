@@ -18,18 +18,19 @@ const rests = new HoldKind('page-rest', (key, until) => {
 const ANSWERS: ReadonlySet<CarrierErrorKind> = new Set(['not_found', 'input_required', 'invalid_input']);
 
 /**
- * A carrier's page that a bot check can close to the browser service for hours, whoever is looked up. Each
- * lookup then spends the service's time on the same refusal. After `PAGE_REST_AFTER` refusals in a row the
+ * A carrier's page that a bot check can close to the browser service, or to a local browser, for hours, whoever is
+ * looked up. Each lookup then spends the browser's time on the same refusal. After `PAGE_REST_AFTER` refusals in a row the
  * carrier's lookups leave the page for `PAGE_REST_MS` and end at once with the check's failure, so a later
  * step or a provider has the time. The next lookup reads the page: an answer ends the spell, a refusal
- * starts another rest. Every tracker in the process that uses the service shares the count. A restart
+ * starts another rest. Every tracker in the process that uses the browser shares the count. A restart
  * forgets it unless the host keeps adapters' holds (`keepAdapterHolds`), which keep a running rest.
  */
 export class PageRest {
   readonly #key: string | null;
 
-  constructor(carrier: string, trawl: TrawlClient | null | undefined) {
-    const service = trawl?.endpoint?.href;
+  /** `browser` is the browser service, or the local browser's path or address for an adapter that reads the page with it. */
+  constructor(carrier: string, browser: TrawlClient | string | null | undefined) {
+    const service = typeof browser === 'string' ? browser : browser?.endpoint?.href;
     this.#key = service ? `${carrier} ${serviceTag(service)}` : null;
   }
 
@@ -49,7 +50,7 @@ export class PageRest {
 
   /** One read of the page, unless lookups leave it now; what it says of the check is kept. */
   async read<T>(provider: string, read: () => Promise<T>): Promise<T> {
-    if (this.resting) throw new ChallengeError(provider, `${provider} refused the browser service's last reads; its page is read again later`);
+    if (this.resting) throw new ChallengeError(provider, `${provider} refused the browser's last reads; its page is read again later`);
     try {
       const answer = await read();
       this.#answered();

@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/index.js';
 import { adapter, normalizeYunExpressNumber, parse, parseCaptured, YunExpressTracker, yunExpressTrackingUrl } from './adapter.js';
 import { InvalidInputError } from '../../core/errors/index.js';
+import { PAGE_REST_MS } from '../../core/runner/pageRest.js';
 import { recognitionCandidates } from '../../core/recognition/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -1386,7 +1387,7 @@ describe('YunExpress browser execution', () => {
         let respond: ((response: unknown) => unknown) | undefined;
         const page = { on: vi.fn((event: string, listener: (response: unknown) => unknown) => { if (event === 'response') respond = listener; }),
           goto: vi.fn(async () => {
-            await respond!({ url: () => API, status: () => status, headers: () => ({}), body: async () => Buffer.from(captured().capturedResponses[0]!.body!),
+            await respond!({ url: () => API, status: () => status, headers: () => ({}), text: async () => '', body: async () => Buffer.from(captured().capturedResponses[0]!.body!),
               request: () => ({ method: () => 'POST', postDataJSON: () => ({ NumberList: [NUMBER] }) }) });
             return { status: () => 200 };
           }) };
@@ -1414,6 +1415,52 @@ describe('YunExpress browser execution', () => {
       await expect(read()).rejects.toMatchObject({ status: 500 });
       expect(broken).toHaveBeenCalledOnce();
     } finally { broken.mockRestore(); }
+  });
+
+  it('reports the slide check the tracker asks every visitor for, without a second browser, and leaves the page for a while', async () => {
+    const reply = { status: 400, body: JSON.stringify({ Code: '1003', Display: '未传验证码' }) };
+    let answer = reply;
+    const launch = vi.spyOn(chromium, 'launch').mockImplementation(async () => {
+      let respond: ((response: unknown) => unknown) | undefined;
+      return { close: async () => {}, newPage: async () => ({ on: (event: string, listener: (response: unknown) => unknown) => { if (event === 'response') respond = listener; },
+        goto: async () => {
+          await respond!({ url: () => API, status: () => answer.status, headers: () => ({}), text: async () => answer.body, body: async () => Buffer.from(answer.body),
+            request: () => ({ method: () => 'POST', postDataJSON: () => ({ NumberList: [NUMBER] }) }) });
+          return { status: () => 200 };
+        } }) } as never;
+    });
+    const steps = vi.fn();
+    const read = () => new YunExpressTracker({ executablePath: '/synthetic/checked-chromium', recorder: { ...NOOP_RECORDER, step: steps } }).fetch(NUMBER);
+    const asked = { kind: 'challenge', status: 400, reason: 'verification_required', message: 'YunExpress asks every visitor for a slide check' };
+    try {
+      for (let index = 0; index < 3; index += 1) await expect(read()).rejects.toMatchObject(asked);
+      expect(launch).toHaveBeenCalledTimes(3);
+      // The rest: a lookup fails as the check does, without a browser or the firewall's second one.
+      await expect(read()).rejects.toMatchObject({ kind: 'challenge' });
+      expect(launch).toHaveBeenCalledTimes(3);
+      expect(steps.mock.calls.map(([event]) => event.step)).toEqual(Array.from({ length: 4 }, () => 'browser'));
+      vi.spyOn(Date, 'now').mockReturnValue(Date.now() + PAGE_REST_MS + 1);
+      answer = { status: 200, body: captured().capturedResponses[0]!.body! };
+      await expect(read()).resolves.toMatchObject({ current_stage: 'customs' });
+      await expect(read()).resolves.toMatchObject({ current_stage: 'customs' });
+      expect(launch).toHaveBeenCalledTimes(5);
+    } finally { vi.restoreAllMocks(); }
+  });
+
+  it("tells the slide check from another HTTP 400 in the browser service's capture, and reads neither again", async () => {
+    const refused = (body: string | null, base64Encoded = false) => ({ ...captured(), tier: 3,
+      capturedResponses: [{ ...captured().capturedResponses[0]!, status: 400, body, base64Encoded }] });
+    const check = JSON.stringify({ Code: '1004', Display: '验证码校验失败' });
+    for (const page of [refused(check), refused(Buffer.from(check).toString('base64'), true)]) {
+      expect(() => parseCaptured(page, NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge', reason: 'verification_required' }));
+    }
+    for (const body of [null, '', '<html></html>', JSON.stringify({ Code: '1002' }), 'null']) {
+      expect(() => parseCaptured(refused(body), NUMBER)).toThrow(expect.objectContaining({ name: 'UpstreamHttpError', status: 400 }));
+    }
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(refused(check))));
+    const tracker = new YunExpressTracker({ trawl: new TrawlClient('http://127.0.0.1:8192', fetcher) });
+    await expect(tracker.fetch(NUMBER, { budgetMs: 30_000 })).rejects.toMatchObject({ kind: 'challenge', status: 400 });
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 
   it('requests Trawl capture with a fresh page and bounded cancellation-aware timeout', async () => {

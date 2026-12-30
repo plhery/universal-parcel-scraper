@@ -9,6 +9,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { isDayAhead, isEmptyDate, windowEstimate } from '../../core/result/window.js';
 import { runSteps } from '../../core/runner/index.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import type { ReturnTripScan } from '../../core/status/statusMap.js';
@@ -553,19 +554,36 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), events: dated.slice(0, 100) };
 }
 
-/** A later captured reply is final; never silently reuse an earlier success. */
 /** Time a retry needs for tier 2 to replay the session a refused tier 3 page saved. */
 const TRAWL_RETRY_MS = 8_000;
 
+/** The tracker's codes for a lookup sent without its slide check's answer, and with one it does not take. */
+const CHECK_CODES: ReadonlySet<string> = new Set(['1003', '1004']);
+const CHECK_REASON = 'verification_required';
+
+/**
+ * A refused API call: the firewall's, or the tracker asking the visitor for its slide check, an HTTP 400 whose body
+ * carries its code. The adapter leaves that check alone.
+ */
+function refusal(status: number, body: string | null): ChallengeError | UpstreamHttpError {
+  if ([401, 403, 405].includes(status)) return new ChallengeError('YunExpress', 'YunExpress rejected the browser tracking request', { status });
+  let reply: unknown;
+  try { reply = body && body.length <= MAX_BYTES ? JSON.parse(body) : undefined; } catch { /* No reply of the tracker's. */ }
+  return isRecord(reply) && CHECK_CODES.has(clean(reply.Code, 8))
+    ? new ChallengeError('YunExpress', 'YunExpress asks every visitor for a slide check', { status, reason: CHECK_REASON })
+    : new UpstreamHttpError('YunExpress', status);
+}
+
+/** Whether the firewall refused a fresh browser, which the next one often passes, unlike the tracker's own check. */
+const firewallRefused = (error: unknown): boolean => error instanceof ChallengeError && error.reason !== CHECK_REASON;
+
+/** A later captured reply is final; never silently reuse an earlier success. */
 export function parseCaptured(page: TrawlScrapeResponse, number: string): CarrierResult {
   const capture = page.capturedResponses.filter((entry) => entry.url === API).at(-1);
   if (!capture) throw new TransportError('YunExpress', 'The browser service did not capture YunExpress history');
-  if (capture.status >= 400) {
-    if ([401, 403, 405].includes(capture.status)) throw new ChallengeError('YunExpress', 'YunExpress rejected the browser tracking request', { status: capture.status });
-    throw new UpstreamHttpError('YunExpress', capture.status);
-  }
-  if (capture.status !== 200 || capture.truncated || capture.error || capture.body === null || capture.body.length > MAX_BYTES) throw new IndeterminateError('YunExpress', 'The browser returned incomplete YunExpress history');
-  const body = capture.base64Encoded ? Buffer.from(capture.body, 'base64').toString('utf8') : capture.body;
+  const body = capture.body === null || !capture.base64Encoded ? capture.body : Buffer.from(capture.body, 'base64').toString('utf8');
+  if (capture.status >= 400) throw refusal(capture.status, body);
+  if (capture.status !== 200 || capture.truncated || capture.error || body === null || body.length > MAX_BYTES) throw new IndeterminateError('YunExpress', 'The browser returned incomplete YunExpress history');
   let payload: unknown;
   try { payload = JSON.parse(body); } catch (error) { throw new SchemaError('YunExpress', 'YunExpress returned unreadable tracking JSON', { cause: error }); }
   return parse(payload, number);
@@ -589,10 +607,7 @@ function localBrowser(number: string, executablePath: string, signal: AbortSigna
       try {
         const body = response.request().postDataJSON() as unknown;
         if (!isRecord(body) || !Array.isArray(body.NumberList) || body.NumberList.length !== 1 || body.NumberList[0] !== number) throw new SchemaError('YunExpress', 'The browser submitted a different parcel');
-        if (response.status() !== 200) {
-          if ([401, 403, 405].includes(response.status())) throw new ChallengeError('YunExpress', 'YunExpress rejected the browser tracking request', { status: response.status() });
-          throw new UpstreamHttpError('YunExpress', response.status());
-        }
+        if (response.status() !== 200) throw refusal(response.status(), await response.text().catch(() => null));
         if (Number(response.headers()['content-length']) > MAX_BYTES) throw new SchemaError('YunExpress', 'YunExpress returned excessive tracking data');
         const bytes = await response.body();
         if (bytes.length > MAX_BYTES) throw new SchemaError('YunExpress', 'YunExpress returned excessive tracking data');
@@ -617,18 +632,20 @@ export class YunExpressTracker {
     const budgetMs = context.budgetMs ?? 45_000;
     if (!Number.isFinite(budgetMs) || budgetMs <= 0) throw new TypeError('YunExpress timeout must be positive');
     if (!this.options.trawl && !this.options.executablePath) throw new ChallengeError('YunExpress', 'YunExpress requires a configured tracking browser');
-    const local = ({ signal, remainingMs }: { signal: AbortSignal; remainingMs: number }) =>
-      localBrowser(number, this.options.executablePath!, signal, Math.min(60_000, Math.max(1, Math.floor(remainingMs))));
+    // While the tracker asks every visitor for its check, or the firewall refuses every browser, lookups leave the page.
+    const rest = new PageRest('yunexpress', this.options.executablePath || this.options.trawl);
+    const local = ({ signal, remainingMs }: { signal: AbortSignal; remainingMs: number }) => rest.read('YunExpress', () =>
+      localBrowser(number, this.options.executablePath!, signal, Math.min(60_000, Math.max(1, Math.floor(remainingMs)))));
     return runSteps({ carrier: 'yunexpress', budgetMs, signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
       // The shared launcher serves a lookup for at most 60 s; a longer budget gives the browser that much.
       { id: 'browser', enabled: Boolean(this.options.executablePath), run: local },
       // YunExpress's firewall now and then refuses the API call of a fresh browser, and lets the next one through.
-      { id: 'retry', enabled: Boolean(this.options.executablePath), recovers: (error) => error instanceof ChallengeError, run: local },
+      { id: 'retry', enabled: Boolean(this.options.executablePath), recovers: (error) => firewallRefused(error) && !rest.resting, run: local },
       // Keep the local runtime primary. Service capture needs the matching
       // decoded-response hook and is used only without local Chromium. The
       // service skips tier 2 until it holds a session for the site, which only
       // a tier 3 page saves, so tier 3 is allowed.
-      { id: 'trawl', enabled: !this.options.executablePath && Boolean(this.options.trawl), run: async ({ signal, remainingMs }) => {
+      { id: 'trawl', enabled: !this.options.executablePath && Boolean(this.options.trawl), run: ({ signal, remainingMs }) => rest.read('YunExpress', async () => {
         const started = Date.now();
         const read = (budgetMs: number) => {
           const timeoutMs = Math.max(1, Math.min(25_000, Math.floor(budgetMs)));
@@ -641,11 +658,11 @@ export class YunExpressTracker {
           // YunExpress's firewall often refuses the API call of a fresh tier 3 page. The page
           // still leaves the service the site's session, and tier 2 replays it with that call.
           const left = remainingMs - (Date.now() - started);
-          if (!(error instanceof ChallengeError) || page.tier !== 3 || left < TRAWL_RETRY_MS) throw error;
+          if (!firewallRefused(error) || page.tier !== 3 || left < TRAWL_RETRY_MS) throw error;
           signal.throwIfAborted();
           return parseCaptured(await read(left), number);
         }
-      } },
+      }) },
     ]);
   }
 }

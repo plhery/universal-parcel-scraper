@@ -81,7 +81,17 @@ describe('PageRest', () => {
     expect(await reads(rest, 3, refused)).toBe(1);
   });
 
-  it('never rests without a browser service', async () => {
+  it('rests a page a local browser reads, by its path or address, which a saved rest does not hold', async () => {
+    const saved: AdapterHold[] = [];
+    await keepAdapterHolds({ load: async () => [], save: async (hold) => { saved.push(hold); } });
+    const rest = new PageRest('example', 'ws://browser.example.test/secret-path');
+    expect(await reads(rest, PAGE_REST_AFTER + 2, refused)).toBe(PAGE_REST_AFTER);
+    expect(new PageRest('example', '/synthetic/chromium').resting).toBe(false);
+    expect(saved).toHaveLength(1);
+    expect(JSON.stringify(saved)).not.toMatch(/example\.test|secret/);
+  });
+
+  it('never rests without a browser', async () => {
     const rest = new PageRest('example', null);
     expect(await reads(rest, 2 * PAGE_REST_AFTER, refused)).toBe(2 * PAGE_REST_AFTER);
     expect([rest.refusing, rest.resting]).toEqual([false, false]);

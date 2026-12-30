@@ -237,7 +237,7 @@ its own, and heard by the speech service `SPEECH_RECOGNITION_URL` names
 ([speech](core/transport/speech.ts)). Google refuses audio to an address that asks too often, so
 the carrier sets how many clips an address asks for in an hour and rests one Google refused.
 
-A bot check can also close a carrier's page to the browser service for hours, for every number. The
+A bot check can also close a carrier's page to the browser service, or to a local browser, for hours, for every number. The
 adapters of the pages this happened to read them through [PageRest](core/runner/pageRest.ts): after
 three refusals in a row the carrier's lookups leave the page for half an hour and fail at once as
 challenged, so the adapter's next step or a provider gets the time; the first lookup after that reads
