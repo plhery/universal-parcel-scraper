@@ -343,10 +343,11 @@ describe('DHL eCommerce Iberia parser', () => {
   it('accepts the numbers the portal answers and nothing else', () => {
     expect(normalizeDhlEcommerceEsNumber(' 28 9999 9980 ')).toBe(NUMBER);
     expect(normalizeDhlEcommerceEsNumber('es-9999998-0')).toBe('ES99999980');
+    expect(normalizeDhlEcommerceEsNumber('DE 9999 9987')).toBe('DE99999987');
     for (const number of ['280000000007', INBOUND, 'JJD00000000000000000001', '0099990099990000000001', 'JVGL9999999980', '3SABCD012345678']) {
       expect(normalizeDhlEcommerceEsNumber(number)).toBe(number);
     }
-    for (const number of ['', '   ', '12345678901', 'ES00000011', '00340434000000000000', '<script>']) {
+    for (const number of ['', '   ', '12345678901', 'ES000000110', 'E000000011', '00340434000000000000', '<script>']) {
       expect(() => normalizeDhlEcommerceEsNumber(number)).toThrow(InvalidInputError);
     }
   });

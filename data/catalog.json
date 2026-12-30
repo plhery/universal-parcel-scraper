@@ -39691,7 +39691,7 @@
         "lastResort": true
       },
       {
-        "pattern": "^[A-Z]{2}\\d{7}0$",
+        "pattern": "^(?:[A-Z]{2}\\d{7}0|DE\\d{8})$",
         "confidence": "low"
       },
       {

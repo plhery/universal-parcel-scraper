@@ -116813,6 +116813,21 @@
     ]
   },
   {
+    "input": "DE99999987",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl-ecommerce-es",
+      "gls-it",
+      "tnt-it"
+    ],
+    "asked": [
+      "gls-it",
+      "tnt-it",
+      "dhl-ecommerce-es"
+    ]
+  },
+  {
     "input": "DE99999990",
     "carrier": "unknown",
     "confidence": "low",

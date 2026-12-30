@@ -13149,13 +13149,13 @@
     "reason": "Some SCG Express numbers also pass Purolator's twelve-digit check, so Purolator joins the carriers whose rules take twelve digits and the mod 7 group; every rule is low-confidence, so recognition asks each of them. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea."
   },
   {
-    "shape": "Two letters, seven digits and a final zero",
+    "shape": "Two letters, seven digits and a final zero, or DE and eight digits",
     "carriers": [
       "dhl-ecommerce-es",
       "tnt-it",
       "gls-it"
     ],
-    "reason": "DHL eCommerce Spain's inbound aliases have the shape of TNT Italy's national waybills, two letters and eight digits; both stay low-confidence suggestions and carrier recognition asks each."
+    "reason": "DHL eCommerce Spain's inbound aliases have the shape of TNT Italy's national waybills, two letters and eight digits, and those of parcels from Germany end in any digit; both stay low-confidence suggestions and carrier recognition asks each."
   },
   {
     "shape": "L[AIEHNX] followed by eight digits",

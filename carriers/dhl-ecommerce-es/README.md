@@ -76,6 +76,9 @@ the gateway behind its customer tracking page. German DHL Paket is
 - When CTT Express delivers the parcel, its label code is passed on as the
   delivery partner's number. The handover is a row without a code that links
   to CTT Express's tracker, read as in transit.
+- A parcel from abroad also has a short number, two letters and eight digits. From Germany it is `DE`
+  and any eight digits; for other letters detection suggests this carrier only when the last is a 0,
+  since TNT Italy's and GLS Italy's numbers have the same shape.
 - Ten-digit numbers overlap with DHL Express and other carriers, so detection
   only suggests this carrier and the portal's answer attributes the parcel.
   Recognition asks it about them for a lookup from Spain or Portugal once the

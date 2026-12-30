@@ -27,7 +27,7 @@ const HEAD_OFFICE = new Set(['central', 'center', 'centro']);
  */
 export function normalizeDhlEcommerceEsNumber(raw: string): string {
   const number = raw.trim().toUpperCase().replace(/[\s.-]/g, '');
-  if (!/^(?:\d{10}|\d{12}|\d{22}|[A-Z]{2}\d{7}0|[A-Z]{2}\d{9}[A-Z]{2}|JJD[A-Z0-9]{8,30}|JVGL[A-Z0-9]{8,30}|3S[A-Z0-9]{9,18})$/.test(number)) {
+  if (!/^(?:\d{10}|\d{12}|\d{22}|[A-Z]{2}\d{8}|[A-Z]{2}\d{9}[A-Z]{2}|JJD[A-Z0-9]{8,30}|JVGL[A-Z0-9]{8,30}|3S[A-Z0-9]{9,18})$/.test(number)) {
     throw new InvalidInputError(PROVIDER, 'DHL eCommerce Iberia tracking requires a shipment number or a DHL parcel barcode');
   }
   return number;
