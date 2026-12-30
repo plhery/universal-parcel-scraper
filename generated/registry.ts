@@ -523,6 +523,7 @@ import { adapter as cmtExpress } from '../carriers/cmt-express/adapter.js';
 import { adapter as cnExpressZa } from '../carriers/cn-express-za/adapter.js';
 import { adapter as cne } from '../carriers/cne/adapter.js';
 import { adapter as cnkExpress } from '../carriers/cnk-express/adapter.js';
+import { adapter as cntoin } from '../carriers/cntoin/adapter.js';
 import { adapter as cnyt } from '../carriers/cnyt/adapter.js';
 import { adapter as codeTransport } from '../carriers/code-transport/adapter.js';
 import { adapter as codexpress } from '../carriers/codexpress/adapter.js';
@@ -3874,6 +3875,7 @@ export const REGISTRY: RegistryDefinition = {
     "cn-express-za": cnExpressZa,
     "cne": cne,
     "cnk-express": cnkExpress,
+    "cntoin": cntoin,
     "cnyt": cnyt,
     "code-transport": codeTransport,
     "codexpress": codexpress,
@@ -7599,7 +7601,7 @@ export const REGISTRY: RegistryDefinition = {
     "cnilink": "universal",
     "cnk-express": "cnk-express",
     "cnor": "universal",
-    "cntoin": "universal",
+    "cntoin": "cntoin",
     "cnw": "universal",
     "cnyt": "cnyt",
     "code-transport": "code-transport",

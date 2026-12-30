@@ -32929,11 +32929,19 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cntoin",
+      "recognitionRank": 538,
+      "localClocks": true
     },
     "trackingSearchUrl": "http://www.cntoin.com/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^B\\d{9,10}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      }
+    ]
   },
   "cnw": {
     "displayName": "CNW",

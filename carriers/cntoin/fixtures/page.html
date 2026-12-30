@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>CNTOIN 印度专线</title></head>
+<body>
+<div class="pycx"><span>邮编偏远查询：</span><input type="text" name="zipcode" placeholder="输入邮编"></div>
+<form name="form1" class="form" method="post" action="" onsubmit="Query(event,this,'cn');"><textarea name="query_number" placeholder="单号之间请用换行分隔, 一次可查询1至50条."></textarea><button type="submit">查询</button></form>
+<div class="result"></div>
+<script>
+async function Query(e, form, lang){
+	const number = form.elements['query_number'].value;
+	const res = await fyreq('query.php?meter=track_query&nonce=00000000000000000000&timestamp=1790000000&yztype=&sign=0000000000000000000000000000000000000000&sj='+Math.random(), {query_number:number});
+}
+async function pycx(e, lang){
+	const res = await fyreq('query.php?meter=pycx&nonce=00000000000000000000&timestamp=1790000000&yztype=&sign=0000000000000000000000000000000000000000&sj='+Math.random(), {zipcode:zipcode.val()});
+}
+</script>
+</body>
+</html>

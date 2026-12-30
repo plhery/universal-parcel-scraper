@@ -109140,6 +109140,7 @@
     "confidence": "low",
     "candidates": [
       "dtdc",
+      "cntoin",
       "gls-it"
     ],
     "asked": [
@@ -109244,6 +109245,19 @@
     ]
   },
   {
+    "input": "B1000000019",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dtdc",
+      "cntoin",
+      "gls-it"
+    ],
+    "asked": [
+      "gls-it"
+    ]
+  },
+  {
     "input": "B10010799111",
     "carrier": "unknown",
     "confidence": "low",
@@ -109255,6 +109269,15 @@
     "asked": [
       "bjs-home-delivery",
       "fastway-za"
+    ]
+  },
+  {
+    "input": "B105615218",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "australia-post",
+      "cntoin"
     ]
   },
   {
@@ -109349,6 +109372,7 @@
     "confidence": "low",
     "candidates": [
       "dtdc",
+      "cntoin",
       "gls-it"
     ],
     "asked": [
@@ -158752,7 +158776,8 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "australia-post"
+      "australia-post",
+      "cntoin"
     ]
   },
   {

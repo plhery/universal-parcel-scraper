@@ -1,4 +1,6 @@
 {
   "carrier": "cntoin",
-  "entries": []
+  "entries": [
+    {"wording": "Order Received", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier", "note": "The parcel taken in at CNTOIN's airport warehouse in China, at the minute the tracker gives as the time it received the goods (收货时间), the day after the order."}
+  ]
 }

@@ -1,5 +1,42 @@
 {
   "carrier": "cntoin",
-  "gap": "No public page shows a CNTOIN number.",
-  "records": []
+  "records": [
+    {
+      "number": "B105615218",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "http://www.cntoin.com/",
+        "date": "2026-12-30",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post",
+          "cntoin"
+        ]
+      },
+      "note": "The example beside the lookup box on CNTOIN's own page. Its tracker holds no history for it."
+    },
+    {
+      "number": "B1000000019",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-30",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dtdc",
+          "cntoin",
+          "gls-it"
+        ]
+      },
+      "note": "Made-up number in the shape of a waybill CNTOIN's own tracker answered with its intake."
+    }
+  ]
 }

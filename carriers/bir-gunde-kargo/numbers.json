@@ -20,7 +20,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "australia-post"
+          "australia-post",
+          "cntoin"
         ]
       },
       "note": "The customer quotes this lowercase tracking number in a complaint about a parcel at the carrier's İzmir Konak branch. The carrier's tracking page shows its dated movements."

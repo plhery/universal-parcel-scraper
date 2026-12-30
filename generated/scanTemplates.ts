@@ -2027,6 +2027,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "【.+】arrived\\.": ["arrived_facility","en"],
     },
   },
+  "cntoin": {
+    wordings: {
+      "order received": ["received_by_carrier","en"],
+    },
+  },
   "cnyt": {
     wordings: {
       "已送达": ["delivered","zh"],

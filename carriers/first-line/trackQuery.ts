@@ -1,8 +1,8 @@
 /**
- * The tracker software FIRST LINE's and OCK's sites run. `track.php` opens an anonymous PHP session and holds, in its
- * script, the lookup's address signed for that session (`query.php?meter=track_query&…&sign=…`). The script posts
- * `track_number` there with the session's cookies and the page as referrer, and reads the reply as `<kind>{FGF}<payload>`.
- * Each site has its own signature, cookies and reply, which its carrier reads.
+ * The tracker software FIRST LINE's, OCK's and CNTOIN's sites run. A page opens an anonymous PHP session and holds, in
+ * its script, the lookup's address signed for that session (`query.php?meter=track_query&…&sign=…`). The script posts
+ * the number there with the session's cookies and the page as referrer. FIRST LINE's and OCK's reply is
+ * `<kind>{FGF}<payload>`. Each site has its own signature, cookies and reply, which its carrier reads.
  */
 import { ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -13,6 +13,10 @@ export interface TrackQuerySite {
   provider: string;
   /** Its scheme and host, without a slash. */
   origin: string;
+  /** The page that opens the session, under the origin: `track.php` when left out. */
+  page?: string;
+  /** The field the number is posted in: `track_number` when left out. */
+  field?: string;
   /** The signed lookup address as the tracking page's script holds it, without its random `sj`. */
   lookup: RegExp;
   /** The cookies the page sets that the lookup needs, by name. */
@@ -23,7 +27,7 @@ export interface TrackQuerySite {
 }
 
 /** The site's tracking page, which opens the session and signs the lookup's address for it. */
-export const trackQueryPage = (site: TrackQuerySite): string => `${site.origin}/track.php`;
+export const trackQueryPage = (site: TrackQuerySite): string => `${site.origin}/${site.page ?? 'track.php'}`;
 
 const REDIRECTS = [301, 302, 303, 307, 308];
 // The tracker answers an unknown number in its reply: a missing route is not a missing waybill.
@@ -79,7 +83,7 @@ export async function readTrackQuery(site: TrackQuerySite, number: string, optio
   const lookup = trackQueryAddress(site, decodeText(page.bytes));
   const cookies = sessionCookies(site, page.response);
   signal.throwIfAborted();
-  const reply = await fetchBounded(`${site.origin}/${lookup}`, { method: 'POST', signal, body: new URLSearchParams({ track_number: number }).toString(), headers: {
+  const reply = await fetchBounded(`${site.origin}/${lookup}`, { method: 'POST', signal, body: new URLSearchParams({ [site.field ?? 'track_number']: number }).toString(), headers: {
     Accept: 'text/html, */*; q=0.01', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'User-Agent': userAgent,
     Cookie: cookies, 'X-Requested-With': 'XMLHttpRequest', Origin: site.origin, Referer: pageUrl,
   } }, { provider: site.provider, timeoutMs: left(), maxBytes: site.maxBytes, redirect: 'manual',

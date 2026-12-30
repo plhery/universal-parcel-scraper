@@ -132,6 +132,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "closer-logistics": 849,
   "cmt-express": 26,
   "cn-express-za": 619,
+  "cntoin": 538,
   "colis-prive": 740,
   "connect-couriers": 831,
   "consegnia": 57,

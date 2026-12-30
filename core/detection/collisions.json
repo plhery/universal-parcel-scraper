@@ -1781,6 +1781,23 @@
     "reason": "DTDC's letter and ten digits is also a GLS Italy number whose depot code has a digit. The number stays a low-confidence suggestion, and recognition asks GLS Italy."
   },
   {
+    "shape": "B and ten digits",
+    "carriers": [
+      "dtdc",
+      "gls-it",
+      "cntoin"
+    ],
+    "reason": "DTDC's letter and ten digits is also a GLS Italy number whose depot code has a digit. The number stays a low-confidence suggestion, and recognition asks GLS Italy. CNTOIN's waybills on its line to India have that form too, and recognition asks it only for a lookup from India or China."
+  },
+  {
+    "shape": "B and nine digits",
+    "carriers": [
+      "australia-post",
+      "cntoin"
+    ],
+    "reason": "CNTOIN's own page gives B and nine digits as its example, and Australia Post's ten-character consignments can open with a letter and two digits. Both rules are low-confidence, and recognition asks CNTOIN only for a lookup from India or China."
+  },
+  {
     "shape": "P and eight digits",
     "carriers": [
       "dtdc",
