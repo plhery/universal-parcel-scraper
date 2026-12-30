@@ -350,6 +350,8 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // DHL's hand-over to the partner that delivers the parcel, with the link it gives cut off ("… our logistics partner CTT.
   // You can check the delivery status here:"), as DHL eCommerce Spain's own map reads it: the hand-over, not a forecast.
   if (/^your shipment will be delivered by our logistics partner [a-z][a-z .&-]{1,30}\. you can check the delivery status here:?$/i.test(description)) return 'in_transit';
+  // J&T Express Germany's van loaded for the round in German, as its own map reads it, before the delivery it promises.
+  if (/^die sendung ist verladen und wird ihnen in kurze zugestellt[.!]?$/.test(french)) return 'out_for_delivery';
   // A delivery still to come is no movement; only the rest of the text counts.
   const reported = deliveryForecastRemainder(description);
   if (reported !== undefined) return reported ? sourceEventStage(reported, includeBroadMovement) : undefined;

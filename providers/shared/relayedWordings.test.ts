@@ -22,6 +22,8 @@ describe('whole sentences providers relay', () => {
     ['Out for Collection', 'registered'],
     ['INGRESO AL CORREO', 'accepted'],
     ['EN PODER DEL CARTERO', 'out_for_delivery'],
+    ['Die Sendung wird vom Umschlagzentrum an den nächsten Bestimmungsort versandt', 'in_transit'],
+    ['Die Sendung ist verladen und wird Ihnen in Kürze zugestellt', 'out_for_delivery'],
     ['TOKYO AB1 CD - item shipped', 'in_transit'],
     ['The item is tied to a MAWB and ready for shipment', 'in_transit'],
     ['Received NOA', 'in_transit'],

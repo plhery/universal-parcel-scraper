@@ -63,6 +63,9 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // SFC's local courier, InPost's hub in the UK, Ciblex's check, Colis Privé's driver receiving the parcel before the round,
   // an Italian line's weighing and departure.
   ['in_transit', /^(?:(?:delivery )?task assigned|[a-z]{2,5}dc received|local courier warehouse, received and ready for processing|the courier has received this parcel|your parcel is at our national hub|we have your item and will process it for delivery|your shipment is at the distribution center\. we are preparing it for delivery|the package has been received at the branch|colis controle(?: - \S.{0,60})?|colis recu par le distributeur|pesato|spedizione partita|center[ _]check[ _]weight)$/],
+  // J&T Express Germany's departure from its transit center in German, as its own map reads it, under a provider that
+  // names no carrier.
+  ['in_transit', /^die sendung wird vom umschlagzentrum an den nachsten bestimmungsort versandt$/],
   // YTO's overseas centres, which name themselves before the label, receiving a parcel.
   ['in_transit', /^[^,，【】]{1,60}[,，] ?已收入$/u],
   // JD's departure and its long haul, as `plainWords` leaves the sentences a provider cuts.

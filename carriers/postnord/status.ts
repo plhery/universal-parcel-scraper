@@ -44,6 +44,8 @@ const milestones = byWording({
   'Import Charge sent to recipient.': customs,
   // The locker would not take the item, which goes to a service point next.
   'Shipment item could not be delivered via parcel locker.': { status: 'exception', stage: 'failed_attempt' },
+  // It comes with "The shipment item has been delivered to a service point." and names the locker there.
+  'Parcel can be picked up in a parcel locker at the service point.': { status: 'in_transit', stage: 'ready_for_pickup' },
   // The driver could not reach the recipient about the delivery.
   "Driver's notification unsuccessful.": { status: 'exception', stage: 'failed_attempt' },
 });

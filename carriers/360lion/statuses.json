@@ -193,6 +193,16 @@
       "note": "The last mile's distribution centre (CEDI) receiving the parcel, minutes after its pickup from customs."
     },
     {
+      "code": "WSD66",
+      "wording": "Asignación al mensajero(…)",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The last mile's office giving the parcel to a courier, the sentence in brackets after the wording, before it leaves for the next office: no round yet.",
+      "template": "driver_assigned"
+    },
+    {
       "code": "WSDE01",
       "wording": "Incidente en transito",
       "stage": "exception",

@@ -134,8 +134,8 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   Transit, before the parcel reaches its delivery office. The end of an attempt ("Delivery attempt
   finished") after the driver's reason is that attempt, not another, and keeps its stage; alone
   it is the failed attempt. A round that ended before it reached the parcel ("Route not completed",
-  "DA Lack of capacity") tried no door: it is a delay, and the attempt's end after it shows as the
-  parcel back at the delivery station.
+  "DA Lack of capacity", "force majeure") tried no door: it is a delay, and the attempt's end after
+  it shows as the parcel back at the delivery station.
 - Delivery runs keep the driver's phone ("You can contact him by clicking +966 …"), also given as
   `courier_phone`, in brackets after a sentence worded in another language, and lose iMile's customer service hotline or bracketed contact ("(iMile Customer Service, Tel: …)"). A station that names the driver as it gives them the parcel
   ("Dispatch assigned to DA (DA：…, Tel：…)", in Peru) gives `courier_name` and `courier_phone` for the round

@@ -250,6 +250,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "360lion": {
     codes: {
       "DF": ["departed_facility","en"],
+      "WSD66": ["driver_assigned","es"],
     },
     wordings: {
       "a remessa foi desembaraçada pela aduana": ["customs_cleared","pt"],
@@ -286,6 +287,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     patterns: {
       "package left operation hub \\(lastmile tracking number .+ \\)": ["departed_facility","en"],
       "【.+】departed【.+】shipped for【.+】": ["departed_facility","en"],
+      "asignación al mensajero\\(.+\\)": ["driver_assigned","es"],
     },
   },
   "360zebra": {
@@ -8416,6 +8418,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivery option made by receiver.": ["delivery_preference_set","en"],
       "delivery was not possible. the recipient will get a notification with information on where the shipment item will be available for collection.": ["failed_to_pickup_point","en"],
       "import charge sent to recipient.": ["duties_due","en"],
+      "parcel can be picked up in a parcel locker at the service point.": ["ready_at_locker","en"],
       "shipment item undergoing clearance process": ["in_customs","en"],
       "the delivery of the shipment item is in progress.": ["out_for_delivery","en"],
       "the shipment item has arrived at the country of destination.": ["arrived_destination_country","en"],
@@ -15689,6 +15692,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "parcel arrives at transit airport, parcel arrival": ["arrived_transit_airport","en"],
   "parcel at delivery centre": ["arrived_delivery_depot","en"],
   "parcel at our warehouse": ["arrived_facility","en"],
+  "parcel can be picked up in a parcel locker at the service point": ["ready_at_locker","en"],
   "parcel collected by dpd driver": ["picked_up","en"],
   "parcel collected by pickup point": ["ready_at_shop","en"],
   "parcel consolidation completed": ["packed_for_transport","en"],

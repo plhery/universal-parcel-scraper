@@ -87,6 +87,7 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['clearance finished, shipment already uploaded to the truck, will be send to warehouse as soon', 'in_transit'],
   // The round put off, with no attempt reported.
   ['unforeseen circumstances', 'in_transit'],
+  ['force majeure', 'in_transit'],
   // Put off for want of drivers, too.
   ['da lack of capacity', 'in_transit'],
   // The driver's round that ended before it reached the parcel, "Ruta no Completada" and "Giro non ultimato" in its other
@@ -305,7 +306,7 @@ export function imileReturnStart(code: string, wording: string): boolean {
 
 /** Whether a scan puts the round off with no attempt at the door: its reason, without the brackets some lines keep. */
 export const imilePutOff = (wording: string): boolean => PUT_OFF.test(wording.trim());
-const PUT_OFF = /^<?(?:route not completed|unforeseen circumstances|da lack of capacity)>?\.?$/i;
+const PUT_OFF = /^<?(?:route not completed|unforeseen circumstances|force majeure|da lack of capacity)>?\.?$/i;
 
 // iMile's parcel back at its delivery station after a run, "【Erkelenz01】 Back To DS.", as lines relay it and results
 // put it in words.

@@ -99,6 +99,15 @@
       "note": "ANVISA, Brazil's health regulator, inspects the parcel during clearance."
     },
     {
+      "code": "LIB",
+      "wording": "Encomenda liberada pela ANVISA",
+      "stage": "in_transit",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "ANVISA's release of the parcel after its inspection (ANV); it comes with customs' own (CLA)."
+    },
+    {
       "code": "CLA",
       "wording": "Liberado",
       "stage": "in_transit",

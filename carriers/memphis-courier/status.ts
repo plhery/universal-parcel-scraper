@@ -22,6 +22,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['BRP', 'customs'],
   ['HOC', 'customs'],
   ['ANV', 'customs'],
+  // ANVISA's release, which comes with customs' own.
+  ['LIB', 'in_transit'],
   // Released by customs: the parcel moves on.
   ['CLA', 'in_transit'],
   ['DLV', 'delivered'],

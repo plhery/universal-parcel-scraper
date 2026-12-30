@@ -188,7 +188,7 @@ describe('iMile HTTP adapter', () => {
     // A round that ended before it reached the parcel tried no door: the end after it is the parcel back at the station,
     // the same row as the one stored in iMile's words.
     const reason = after.events![1]!;
-    for (const wording of ['Route not completed', 'DA Lack of capacity', 'Unforeseen circumstances']) {
+    for (const wording of ['Route not completed', 'DA Lack of capacity', 'Unforeseen circumstances', 'force majeure']) {
       const putOff = upTo('Delivery attempt finished', (rows) => { rows[1]!.content = wording; });
       expect(putOff, wording).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Back at the delivery station.' });
       // The driver of that round is no longer the parcel's.
