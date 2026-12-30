@@ -72,6 +72,8 @@ recipient's postcode.
   newest row says something else gives way to the newest row, as the status and its text. A
   banner the page's first row repeats stands: the page lists a scan recorded late, such as a
   delivery, above the rows already there, with the day of the scan, which can be before theirs.
+  The parcel's intake is the exception: Colis Privé can record it hours after the arrival at the
+  agency, and its banner then goes back to it while the parcel stays at the agency.
 - Wording only, no status codes. Exception and return phrases are checked before
   delivery ones, because "nous avons tenté de livrer" contains "livrer".
 - "subi un retard" is a delay with no attempt told, so it maps to `in_transit`.

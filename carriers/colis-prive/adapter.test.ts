@@ -447,6 +447,22 @@ describe('Colis Privé HTML normalization', () => {
     expect(read(missed, [['23/11/2026', missed], ['23/11/2026', round], ['23/11/2026', agency]]).events!.map((event) => event.description)).toEqual([missed, round, agency]);
   });
 
+  it("stays at the agency when the parcel's intake is recorded after its arrival there", () => {
+    const agency = 'Votre colis est arrivé sur notre agence régionale de distribution.';
+    const taken = 'Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.';
+    const partner = "Votre colis est arrivé chez le partenaire d'expédition de Colis Privé";
+    const read = (rows: Array<[string, string]>) => parseColisPriveTrackingHtml(trackingPage({ status: taken, rows }), PUBLIC_SYNTHETIC_CREDENTIAL);
+    // The page lists the late intake first and its banner goes back to it, on the day of the arrival or dated the day before.
+    for (const day of ['23/11/2026', '22/11/2026']) {
+      expect(read([[day, taken], ['23/11/2026', agency], ['20/11/2026', partner]])).toMatchObject({
+        status: 'in_transit', current_stage: 'in_transit', last_status_text: agency, last_update_local: '2026-11-23' });
+    }
+    // Without a later step the banner stands, and an intake after the parcel moved is a step on the way.
+    expect(read([['23/11/2026', taken], ['20/11/2026', "Votre colis est en cours de préparation par l'expéditeur"]])).toMatchObject({
+      current_stage: 'accepted', last_status_text: taken });
+    expect(read([['24/11/2026', taken], ['23/11/2026', agency]])).toMatchObject({ current_stage: 'in_transit', last_status_text: taken });
+  });
+
   it('gives way to the newest row when the banner repeats an older one', () => {
     const rows: Array<[string, string]> = [
       ['27/10/2026', 'Votre colis est en cours de distribution par le livreur'],

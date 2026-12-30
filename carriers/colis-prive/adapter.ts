@@ -176,9 +176,11 @@ function senderOf(heading: string): string {
   return /\p{L}/u.test(name) && !/^B2C$/i.test(name) ? name : '';
 }
 
+const TAKEN_IN = /est pris en charge par Colis Privé/i;
 /** The steps to the delivery in Colis Privé's words, first to last. */
 const STEPS = [/en cours de préparation par l'expéditeur/i, /arrivé chez le partenaire d'expédition/i, /en transit vers Colis Privé/i,
-  /est pris en charge par Colis Privé/i, /arrivé (?:sur|dans) notre agence/i, /en cours de (?:distribution|livraison) par le livreur/i, /a été livré/i];
+  TAKEN_IN, /arrivé (?:sur|dans) notre agence/i, /en cours de (?:distribution|livraison) par le livreur/i, /a été livré/i];
+const stepOf = (event: CarrierEvent): number => STEPS.findIndex((step) => step.test(event.description ?? ''));
 
 export function parseColisPriveTrackingHtml(
   html: string,
@@ -249,7 +251,7 @@ export function parseColisPriveTrackingHtml(
   for (let from = 0; from < parsedEvents.length;) {
     let to = from + 1;
     while (parsedEvents[to]?.timestamp === parsedEvents[from]!.timestamp) to += 1;
-    const day = parsedEvents.slice(from, to).map((row) => ({ row, step: STEPS.findIndex((step) => step.test(row.event.description ?? '')) }));
+    const day = parsedEvents.slice(from, to).map((row) => ({ row, step: stepOf(row.event) }));
     if (to - from > 1 && day.every(({ step }) => step >= 0) && new Set(day.map(({ step }) => step)).size === day.length) {
       parsedEvents.splice(from, to - from, ...day.sort((left, right) => right.step - left.step).map(({ row }) => row));
     }
@@ -267,15 +269,19 @@ export function parseColisPriveTrackingHtml(
   // while the newest row says something else gives way to that row. A banner
   // the page's first row repeats stands: Colis Privé lists a scan it records
   // late, such as the delivery, above the rows already there, with its day.
+  // Not so the parcel's intake, which it can record hours after the arrival
+  // at the agency: the parcel stays at the later step.
   const [newest, ...older] = parsedEvents;
   const shown = comparableText(statusText);
-  const lagging = newest?.event.stage && comparableText(newest.event.description ?? '') !== shown
-    && comparableText(listedFirst?.event.description ?? '') !== shown
-    && older.some(({ event }) => comparableText(event.description ?? '') === shown);
+  const says = (row: typeof newest, words: string): boolean => comparableText(row?.event.description ?? '') === words;
+  const takenInLate = newest && TAKEN_IN.test(statusText) && stepOf(newest.event) > STEPS.indexOf(TAKEN_IN);
+  const lagging = newest?.event.stage && !says(newest, shown) && (takenInLate || !says(listedFirst, shown))
+    && older.some((row) => says(row, shown));
   const summary = lagging ? newest.event.description! : statusText;
   const read = classifyStatus(summary);
-  const again = read.stage === 'accepted' && newest?.event.stage && comparableText(newest.event.description ?? '') === comparableText(summary);
-  const current = again ? { ...read, stage: newest.event.stage as Stage } : read;
+  // The intake reads as its row does: a first receipt, or a step on the way.
+  const taken = read.stage === 'accepted' && parsedEvents.find((row) => says(row, comparableText(summary)))?.event.stage;
+  const current = taken ? { ...read, stage: taken as Stage } : read;
   const status = current.status !== 'unknown'
     ? current.status
     : parsedEvents.find((event) => event.status !== 'unknown')?.status ?? 'unknown';
@@ -284,7 +290,7 @@ export function parseColisPriveTrackingHtml(
   const planned = parsedEvents.map(({ event }) => plannedDay(event.description ?? '')).find(Boolean) ?? null;
   // The page keeps the relay's block once the parcel is collected, sent back or sent on to another relay. The parcel is on
   // its way there while the drop-off is the last thing announced, before or during the courier's round.
-  const announced = parsedEvents.find(({ event }) => !STEPS.some((step) => step.test(event.description ?? '')));
+  const announced = parsedEvents.find(({ event }) => stepOf(event) < 0);
   const relayBound = stage === 'ready_for_pickup' || !(stage && SETTLED.has(stage))
     && /\bva etre prochainement depose\b/.test(comparableText(announced?.event.description ?? ''));
   const relay = $('.infosRelais').first();
