@@ -270,6 +270,18 @@ describe('Asendia A1 reply projection', () => {
     expect(result.events?.at(-1)).not.toHaveProperty('time');
   });
 
+  it('keeps its processing scan the acceptance after a row whose words nobody knows', () => {
+    const processedAfter = (words: string) => {
+      const payload = delivered('a1-usps-leg.json');
+      const processed = payload.trackingBrandedDetail.find((row) => row.eventCode === '2')!;
+      payload.trackingBrandedDetail = [processed, { ...processed, eventSource: 'USPS', eventCode: 'XX', eventDescription: words, eventOn: '2026-03-01T09:00:00Z' }];
+      return parseAsendiaA1TrackingResponse(payload, 'AHOY1X39DP45').events?.find((event) => event.provider_code === '2')?.stage;
+    };
+    expect(processedAfter('Accepted at USPS Origin Facility')).toBe('in_transit');
+    // USPS's notice of the item, before anybody had it.
+    expect(processedAfter('Origin Post is Preparing Shipment')).toBe('accepted');
+  });
+
   it("reads USPS's relayed clocks as the facility's local time, and its label rows and Asendia's own scans as labelled", () => {
     const result = parseAsendiaA1TrackingResponse(delivered('a1-usps-leg.json'), 'AHOY1X39DP45');
     expect(result).toMatchObject({ last_update: null, last_update_local: '2026-04-13T13:07:00' });

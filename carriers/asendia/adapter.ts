@@ -42,7 +42,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
-import { languageStageStatus, wordingStage, type Stage } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, wordingStage, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, type ParsedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
@@ -319,8 +319,10 @@ function parseEvents(details: JsonObject[]): ParsedEvent[] {
  */
 function processedOnTheWay(newestFirst: readonly ParsedEvent[]): ParsedEvent[] {
   const held = ({ classified, event }: ParsedEvent): boolean => {
-    const stage = classified?.stage ?? wordingStage(event.description ?? '');
-    return Boolean(stage) && stage !== 'registered';
+    // Words no rule knows, as USPS's "Origin Post is Preparing Shipment", don't say that anybody had it.
+    const worded = classifyWording(event.description ?? '', 'in_transit');
+    const stage = classified?.stage ?? (worded.source === 'none' ? undefined : worded.stage);
+    return stage !== undefined && stage !== 'registered';
   };
   return newestFirst.map((scan, index) => (scan.classified === ASENDIA_PROCESSED
     && newestFirst.slice(index + 1).some((earlier) => earlier.timestamp < scan.timestamp && held(earlier))
