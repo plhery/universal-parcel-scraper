@@ -4684,6 +4684,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "a car was sent for pickup": ["awaiting_carrier_pickup","en",{"in_transit":"on_the_way"}],
       "accepted to the warehouse": ["received_by_carrier","en"],
+      "loaded - transfer": ["loaded_on_vehicle","en"],
       "shipment order created": ["shipment_info_received","en"],
     },
   },
@@ -15130,6 +15131,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "llegada a oficina de cambio": ["arrived_destination_country","es"],
   "llegada al centro de procesamiento": ["arrived_sorting_center","es"],
   "llegada del país": ["arrived_destination_country","es"],
+  "loaded - transfer": ["loaded_on_vehicle","en"],
   "loaded at【】; departed for【】": ["departed_facility","en"],
   "loaded for transport": ["loaded_on_vehicle","en"],
   "loaded into a container": ["packed_for_transport","en"],

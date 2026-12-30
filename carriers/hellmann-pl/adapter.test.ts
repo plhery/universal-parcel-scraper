@@ -49,6 +49,12 @@ describe('Hellmann Poland tracking', () => {
     expect(result.events!.map(event => scanTemplate('hellmann-pl', { ...event, description: event.description! })?.id)).toEqual(['on_the_way', 'received_by_carrier']);
   });
 
+  it('reads goods loaded at a branch for the next one as on their way', () => {
+    const result = parseHellmannPl(reworded('09.03.2026 10:17:23', '10.03.2026 14:20:05').replace('Shipment Order Created', 'Loaded - transfer'), NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(scanTemplate('hellmann-pl', { description: 'Loaded - transfer', stage: 'in_transit' })?.id).toBe('loaded_on_vehicle');
+  });
+
   it('gives a name nothing reads no stage', () => {
     const result = parseHellmannPl(reworded('Shipment Order Approved/Confirmed', 'Zzyzx'), NUMBER);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Zzyzx' });
