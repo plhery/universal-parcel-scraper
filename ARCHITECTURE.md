@@ -767,6 +767,9 @@ the link rules, or, on a page of the carrier's own host no rule reads, by a numb
 carrier issues; a shop platform's link is resolved as above, and, when it names no parcel yet,
 comes back as the resolution's `link`, to resolve later in the redirect's place; any other page
 is unsupported.
+Budbee's short links (`bdb.ee/<code>`, `budbee.com/s/<code>`) and the delivery link of Zara's emails
+(`www.zara.com/integration/<digit>/tracking/<token>`) redirect to the parcel's page alone, so they are
+followed the same way whatever their words.
 bpost's emails link its tracker with the barcode encrypted (`itemCode2`): the resolver asks the
 tracker for that item and reads its barcode alone.
 Amazon SES, on `awstrack.me` or the sender's own host (`/CL0/<address>/`), the `/lnk/` links and parcelLab's counter write the address into the link, which is

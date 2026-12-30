@@ -11,7 +11,7 @@
  * as Salesforce's subscription centre, ends there without requesting it. Amazon SES, the `/lnk/` links and parcelLab's counter write the address
  * into the link, which is read with no request; a shop platform's page so written is that platform's link, words or not.
  * A carrier's short link that writes its parcel's code, as Airmee's `airm.ee`, is read the same way (shortLinks.ts).
- * One that redirects to the parcel's page, as Budbee's, is followed like a click redirect, words or not.
+ * One that redirects to the parcel's page, as Budbee's or Zara's delivery link, is followed like a click redirect, words or not.
  */
 import { pathCarriedAddress } from '../detection/carriedAddress.js';
 import { parcelLabClickDestination } from './parcellab.js';
@@ -40,7 +40,7 @@ function clickRedirect(url: URL): boolean {
     || /^\/_t\/c\/./.test(path) // Shopify
     || (under(host, 'attentivemail.com') && /^\/e\/c\/./.test(path)) // Attentive
     || SPARKPOST_CLICK.test(path) // SparkPost, Narvar
-    || redirectingShortLink(url); // Budbee
+    || redirectingShortLink(url); // Budbee, Zara
 }
 
 // A `/lnk/` link ends with its address in URL-safe base64, which starts `aHR0` for "http":
@@ -109,7 +109,7 @@ function unsubscribing(url: URL): boolean {
   return UNSUBSCRIBE_WORDS.test(address);
 }
 
-/** A carrier's own short link to its parcel's page, asked over https without what it may carry beside its code. */
+/** A carrier's or shop's own link that redirects to the parcel's page, asked over https without what it may carry beside its code. */
 export function carrierShortLink(url: URL): ShopTrackingLink | undefined {
   return redirectingShortLink(url) ? { platform: 'redirect', url: `https://${url.hostname.toLowerCase()}${url.pathname}` } : undefined;
 }

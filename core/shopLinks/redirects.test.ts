@@ -7,6 +7,7 @@ import { carriedLink, resolveShopTrackingLink, shopTrackingLink } from './index.
 const DHL = '00340000000000000001';
 const UPS = '1Z999AA10123456784';
 const HERMES = 'H1234567890123456';
+const CHRONOPOST = 'XU999999987FR';
 const EMARSYS = 'https://link.shop.example/u/nrd.php?p=Zm9vYmFy_1_2_3_4';
 const BRANDED = 'https://links.notifications.shop.example/ss/c/u001.abcDEF/4bc/xyz/h0/def';
 const SENDGRID = 'https://u1234567.ct.sendgrid.net/ls/click?upn=u001.abcdef-2BGHI';
@@ -301,5 +302,23 @@ describe("SparkPost's click links and Budbee's short links", () => {
     await expect(outcome(to('https://budbee.com/'))).resolves.toEqual({ platform: 'redirect', status: 'unresolved', reason: 'unsupported' });
     await expect(outcome(page())).resolves.toMatchObject({ reason: 'unsupported' });
     await expect(outcome(page(404))).resolves.toMatchObject({ reason: 'not_found' });
+  });
+
+  it('follows the delivery link of Zara\'s emails, words or not, to the carrier\'s page', async () => {
+    const link = `https://www.zara.com/integration/1/tracking/${'AbCdEfGh1jKlMn0p'.repeat(4)}`;
+    for (const written of [link, `${link}?utm_source=mail`]) {
+      expect(shopTrackingLink(written, 'Livraison'), written).toEqual({ platform: 'redirect', url: link });
+      expect(shopTrackingLink(written), written).toEqual({ platform: 'redirect', url: link });
+    }
+    for (const other of ['https://www.zara.com/fr/fr/user/order/99999999999', 'https://www.zara.com/integration/1/tracking/', 'https://www.zara.com/integration/1/tracking/help',
+      `${link}/return`, link.replace('www.zara.com', 'www.zara.com.example')]) {
+      expect(shopTrackingLink(other, 'Livraison'), other).toBeUndefined();
+    }
+    const opened = `https://www.chronopost.fr/expedier/inputLTNumbersNoJahia.do?lang=fr_FR&listeNumeros=${CHRONOPOST}`;
+    const { urls, fetcher } = recording({ [link]: to(opened) });
+    await expect(resolveShopTrackingLink({ platform: 'redirect', url: link }, { fetcher })).resolves.toMatchObject({
+      platform: 'redirect', status: 'resolved', parcels: [{ trackingNumber: CHRONOPOST, carrier: 'chronopost', confidence: 'high' }],
+    });
+    expect(urls()).toEqual([link]);
   });
 });
