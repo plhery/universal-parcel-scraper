@@ -44,6 +44,7 @@ describe('China Post app trace live', () => {
       expect(result.history_truncated).toBe(true);
       expect(result.events!.at(-1)).toMatchObject({ description: 'Accepted', stage: 'accepted' });
     }
+    expect(result.events?.every((event) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)) && (!event.time || event.time_zone_basis))).toBe(true);
     expect(result.last_update).toBe(result.events![0]!.time ?? null);
     expect(result.current_stage).toEqual(expect.any(String));
   });
