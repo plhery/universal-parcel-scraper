@@ -5943,6 +5943,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "200001": ["picked_up","zh"],
       "200019": ["departed_facility","zh"],
       "200034": ["awaiting_carrier_pickup","zh"],
+      "200036": ["awaiting_carrier_pickup","zh"],
       "200053": ["collection_failed","zh"],
       "200072": ["arrived_facility","zh"],
       "200074": ["flight_landed","zh"],

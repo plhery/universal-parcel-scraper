@@ -153,14 +153,15 @@ describe('JD domestic history', () => {
       { operateMessage: '您的快件正在派送中，请当面签收', trackDay: '2026-04-03', trackTime: '08:15', state: '11000' },
       { operateMessage: '您的快件已到达【示例站】，电话：10000000000', trackDay: '2026-04-03', trackTime: '06:47', state: '200000' },
       { operateMessage: '京东快件已取件', trackDay: '2026-04-01', trackTime: '10:05', state: 200001 },
+      { operateMessage: '您的快件已转由快递员示例，联系电话：10000000000，营业部电话：10000000000', trackDay: '2026-04-01', trackTime: '08:20', state: '200036' },
       { operateMessage: '您的快件将由京东小哥示例揽收', trackDay: '2026-04-01', trackTime: '06:05', state: '200034' },
     ] as never;
     const result = parseJdDomestic(data, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
     expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
-      ['10034', 'delivered'], ['11000', 'out_for_delivery'], ['200000', 'in_transit'], ['200001', 'accepted'], ['200034', 'registered']]);
+      ['10034', 'delivered'], ['11000', 'out_for_delivery'], ['200000', 'in_transit'], ['200001', 'accepted'], ['200036', 'registered'], ['200034', 'registered']]);
     expect(result.events?.[2]?.description).toBe('您的快件已到达【示例站】，电话：10000000000');
-    expect(result.events?.[4]?.description).toBe('您的快件将由京东小哥示例揽收');
+    expect(result.events?.[5]?.description).toBe('您的快件将由京东小哥示例揽收');
     for (const entry of statuses.entries) {
       if (/^\d+$/.test(entry.code ?? '') && entry.code!.length > 4) {
         expect(statusMapAnswer({ carrier: 'jd-logistics', providerCode: entry.code, description: ('wording' in entry && entry.wording) || '已到达' })).toEqual({ kind: 'mapped', stage: entry.stage });
@@ -238,6 +239,7 @@ describe('JD domestic history', () => {
       [`您的快件将由快递员${NAME}上门取件，联系电话：${PHONE}`, '您的快件将由快递员上门取件'],
       [`您的生鲜快件将由快递员${NAME}上门取件，联系电话：${PHONE}`, '您的生鲜快件将由快递员上门取件'],
       [`您的快件将由京东小哥${NAME}揽收`, '您的快件将由京东小哥揽收'],
+      [`您的快件已转由快递员${NAME}，联系电话：${PHONE}，营业部电话：${PHONE}`, '您的快件已转由快递员'],
       [`您的快件将由快递员${NAME}上门取件，取件地址：${ADDRESS}`, '您的快件将由快递员上门取件'],
       [`已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送，快递员电话：+86${PHONE}，营业部电话：+86${PHONE}`,
         '已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送'],

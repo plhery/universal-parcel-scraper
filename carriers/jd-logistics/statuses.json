@@ -372,6 +372,15 @@
       "note": "A courier is assigned to collect the parcel (您的快件将由快递员上门取件). The courier's name, between the role and the collection, and the phone after it are dropped."
     },
     {
+      "code": "200036",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-28",
+      "template": "awaiting_carrier_pickup",
+      "note": "The collection is passed on to another courier (您的快件已转由快递员…); the parcel is still with its sender until 200001. The courier's name and the phones after the role are dropped."
+    },
+    {
       "code": "200053",
       "language": "zh",
       "stage": "registered",

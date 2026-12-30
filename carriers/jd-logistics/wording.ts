@@ -49,6 +49,8 @@ const COURIER_ROLE = '快递员|京东小哥|快递小哥|揽收员|配送员';
 const ROLE_PHRASES: ReadonlyArray<readonly [RegExp, string]> = [
   // "您的快件将由快递员<name>上门取件，联系电话：<phone>": a courier is assigned to collect the parcel, or fresh goods ("您的生鲜快件将由…").
   [new RegExp(`^(您的(?:生鲜|医药冷链)?快件将由)(${COURIER_ROLE})[^，,。；;：:（(）)【】\\s]{0,16}?(上门取件|上门揽收|揽收|取件)`, 'u'), '$1$2$3'],
+  // "您的快件已转由快递员<name>，联系电话：<phone>，营业部电话：<phone>": the collection is passed on to another courier.
+  [new RegExp(`^(您的(?:生鲜|医药冷链)?快件已转由)(${COURIER_ROLE})`, 'u'), '$1$2'],
   // "已与收件人约定新的派送时间（<date> <time>），待再次派送，快递员电话：<phone>": a round agreed with the recipient.
   [/^(已与收件人约定(?:新|好|了)?的派送时间)([（(]\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}(?::\d{2})?)?(?: ?[-~至] ?\d{2}:\d{2})?[）)])?(，待再次派送)?/u, '$1$2$3'],
   // "快递员未成功联系上寄件人，预计下次取件时间：<date> <time>-<time>，快递员电话：<phone>": the courier could not reach the sender.
