@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { unreadEstimates } from '../../core/result/unread.js';
-import { dayStands } from '../../core/result/window.js';
+import { dayStands, windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
@@ -17,6 +17,8 @@ const NOT_FOUND = 'service.TrackAndTrace.ShipmentNotFound';
 const MAX_SCANS = 500;
 // The portal's type of the sender's entry in `addresses`.
 const SENDER = 4;
+// A clock of the delivery window, "08:00".
+const HOUR = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const SETTLED: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'ready_for_pickup']);
 // The scans after which a day that has passed no longer stands: a failed visit, a wait at a point, a problem.
 const ENDS: ReadonlySet<string | undefined> = new Set(['failed_attempt', 'ready_for_pickup', 'exception']);
@@ -74,7 +76,8 @@ function estimatedDay(payload: Record<string, unknown>, stage: Stage | undefined
 
 /**
  * The hours of the day's delivery, `timeWindow`, which the portal puts into the wording of the
- * `LoadingForDelivery.TimeWindow` scan. A window that is not two instants of that day is named as unread.
+ * `LoadingForDelivery.TimeWindow` scan: two clocks of that scan's day ("08:00" and "10:00"). Two instants of the day
+ * are read too; any other window is named as unread.
  */
 function deliveryWindow(payload: Record<string, unknown>, newest: CarrierEvent | undefined): Partial<CarrierResult> {
   if (newest?.provider_code !== 'LoadingForDelivery.TimeWindow' || !isRecord(payload.timeWindow)) return {};
@@ -84,6 +87,9 @@ function deliveryWindow(payload: Record<string, unknown>, newest: CarrierEvent |
   if (from && to && from.timestamp < to.timestamp && to.iso.slice(0, 10) === newest.time?.slice(0, 10)) {
     return { expected_delivery_from: from.iso, expected_delivery: to.iso };
   }
+  const day = newest.time?.slice(0, 10);
+  const [opens, closes] = [clean(window.from, 16), clean(window.to, 16)];
+  if (day && HOUR.test(opens) && HOUR.test(closes) && opens < closes) return { ...windowEstimate(`${day} ${opens}`, `${day} ${closes}`) };
   return unreadEstimates({ 'timeWindow.from': window.from, 'timeWindow.to': window.to });
 }
 

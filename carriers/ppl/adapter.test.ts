@@ -124,9 +124,16 @@ describe('PPL tracking through its tracking page’s service', () => {
     expect(missed.expected_delivery).toBeNull();
     expect(missed).not.toHaveProperty('expected_delivery_from');
     expect(onTheRound({ from: null, to: null }).expected_delivery).toBeNull();
+    // Two clocks, as the service words them, are hours of the round's day.
     const clocks = onTheRound({ from: '10:00', to: '12:00' });
-    expect(clocks).toMatchObject({ expected_delivery: null, unread_estimates: ['timeWindow.from', 'timeWindow.to'] });
-    expect(clocks).not.toHaveProperty('expected_delivery_from');
+    expect(clocks).toMatchObject({ expected_delivery: '2026-01-06 10:00–12:00' });
+    expect(clocks).not.toHaveProperty('unread_estimates');
+    expect(onTheRound({ from: '10:00', to: '12:00' }, row('NotDelivered.Close', '2026-01-06T11:00:00+01:00')).expected_delivery).toBeNull();
+    for (const window of [{ from: '12:00', to: '10:00' }, { from: '10 AM', to: '12 PM' }, { from: '10:00', to: '24:30' }]) {
+      const unread = onTheRound(window);
+      expect(unread, window.to).toMatchObject({ expected_delivery: null, unread_estimates: ['timeWindow.from', 'timeWindow.to'] });
+      expect(unread).not.toHaveProperty('expected_delivery_from');
+    }
   });
 
   it('names no sender when the reply gives none', () => {

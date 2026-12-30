@@ -36,7 +36,7 @@ the maintainer's approval. A rejected key is a challenge.
 - The expected day is kept only while the page itself shows it and the parcel is still on its
   way, also once the day has passed, until a visit fails, the parcel waits at a point or a problem
   comes. The hours come with the scan `LoadingForDelivery.TimeWindow`, whose wording the page
-  completes with them.
+  completes with them, as two clocks of that day.
 - Scan clocks carry their UTC offset. A clock without one stays unresolved text.
 - Numbers one apart both occur, so the last digit is no check digit. The first digit names the
   product, from 2 for export parcels to 9 for company pallets in PPL's API documentation, so
