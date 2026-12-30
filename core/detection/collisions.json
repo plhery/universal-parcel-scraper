@@ -605,6 +605,15 @@
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps the postal fallback for suffixes no carrier owns; the country-specific high-confidence rule decides."
   },
   {
+    "shape": "PR9{9}MG with a valid S10 check digit",
+    "carriers": [
+      "chronopost",
+      "intl-post",
+      "morning-global"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps the postal fallback for suffixes no carrier owns; the country-specific high-confidence rule decides. Morning Global numbers its own waybills with Madagascar's code, and some of them pass the check digit."
+  },
+  {
     "shape": "AA9{9}BN with a valid S10 check digit",
     "carriers": [
       "brunei-post",

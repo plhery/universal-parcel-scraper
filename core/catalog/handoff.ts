@@ -131,7 +131,7 @@ const INTERNATIONAL_S10 = /^[CEHLMQRUV]/;
 // China Post delivers them under a domestic number of its own, which the record names. LP Express, Lietuvos
 // paštas's parcel service, gives its own parcels CC, CH and HC numbers, which no post abroad knows.
 const OWN_S10_LAYOUTS: Readonly<Record<string, RegExp>> = {
-  'morning-global': /^BR\d{9}MG$/, 'm-one': /^[A-Z]{2}\d{9}RS$/, 'ttk-europe': /^TE\d{9}GB$/,
+  'morning-global': /^(?:B[RS]|PR)\d{9}MG$/, 'm-one': /^[A-Z]{2}\d{9}RS$/, 'ttk-europe': /^TE\d{9}GB$/,
   'lietuvos-pastas': /^(?:CC|CH|HC)\d{9}LT$/,
 };
 

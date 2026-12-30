@@ -1662,9 +1662,12 @@ describe('Morning Global waybills', () => {
   it('suggests Morning Global and AliExpress for BR, nine digits and MG that fail the S10 check, and asks both', () => {
     expect(detectCarrierMatch('BR000000017MG')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress', 'morning-global'] });
     expect(recognitionAskedCarriers('BR000000017MG')).toEqual(['morning-global', 'aliexpress']);
-    expect(recognitionAskedCarriers('BS000000017MG')).toEqual(['morning-global']);
+    for (const number of ['BS000000017MG', 'PR000000017MG']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['morning-global'] });
+      expect(recognitionAskedCarriers(number), number).toEqual(['morning-global']);
+    }
     expect(detectCarrierMatch('BR000000014MG').carrier).toBe('intl-post');
-    for (const number of ['BR00000017MG', 'BR0000000017MG', 'BX000000017MG', 'BR000000017MX', 'HK00000017PH01', 'HX000000017PH01', 'HK000000017P101']) {
+    for (const number of ['BR00000017MG', 'BR0000000017MG', 'BX000000017MG', 'PS000000017MG', 'BR000000017MX', 'HK00000017PH01', 'HX000000017PH01', 'HK000000017P101']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('morning-global');
       expect(detectCarrierMatch(number).carrier, number).not.toBe('morning-global');
     }

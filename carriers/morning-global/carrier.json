@@ -109,7 +109,7 @@
   "detection": [
     {
       "id": "morning-global-1",
-      "pattern": "^B[RS]\\d{9}MG$",
+      "pattern": "^(?:B[RS]|PR)\\d{9}MG$",
       "confidence": "low"
     },
     {

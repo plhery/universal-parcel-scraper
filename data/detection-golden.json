@@ -140113,6 +140113,17 @@
     ]
   },
   {
+    "input": "PR123456789MG",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "morning-global"
+    ],
+    "asked": [
+      "morning-global"
+    ]
+  },
+  {
     "input": "PR300009949MG",
     "carrier": "intl-post",
     "confidence": "high",
@@ -140120,7 +140131,8 @@
       "intl-post"
     ],
     "asked": [
-      "chronopost"
+      "chronopost",
+      "morning-global"
     ]
   },
   {

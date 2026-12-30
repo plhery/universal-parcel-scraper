@@ -59,8 +59,8 @@ through the lookup its tracker page makes.
 Two layouts were seen on the carrier's own tracker. One is `HK`, nine digits, the destination's
 two-letter code and two digits, which the older tracker page shows and the current one still
 answers; a low-confidence rule offers Morning Global for it, and recognition asks it. The
-current tracker shows `BR` or `BS`, nine digits and `MG`: the UPU S10 form with Madagascar's code,
-which Morning Global's waybills fail on the check digit. A low-confidence rule offers Morning Global for
+current tracker shows `BR`, `BS` or `PR`, nine digits and `MG`: the UPU S10 form with Madagascar's code,
+most of which fail its check digit. A low-confidence rule offers Morning Global for
 that layout, and recognition asks it. For `BR` it offers and asks AliExpress too: Cainiao's tracker
 shows the same scans and the earlier ones from its warehouse. A number of that form that passes the
 check is detected as postal, and recognition asks Morning Global about it too. Under Morning Global

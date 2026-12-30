@@ -87,8 +87,10 @@ describe('general delivery handoff candidates', () => {
     expect(deliveryHandoff('china-post', 'RR123456785CN', {}, 'US')?.carrier).toBe('usps');
   });
   it('hands no post a waybill that only takes the S10 layout', () => {
-    // Morning Global's BR…MG waybill passing the check digit, and Madagascar's own item.
-    expect(deliveryHandoff('morning-global', 'BR123456785MG', { destination_country: 'CA' })).toBeNull();
+    // Morning Global's waybills passing the check digit.
+    for (const number of ['BR123456785MG', 'BS123456785MG', 'PR123456785MG']) {
+      expect(deliveryHandoff('morning-global', number, { destination_country: 'CA' }), number).toBeNull();
+    }
     expect(deliveryHandoff('morning-global', 'BR123456785MG', {}, 'FR')).toBeNull();
     // M-ONE's parcel in Pošta Srbije's layout, which M-ONE delivers.
     expect(deliveryHandoff('m-one', 'PL123456785RS', { destination_country: 'RS' })).toBeNull();
