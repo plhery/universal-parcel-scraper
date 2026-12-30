@@ -877,6 +877,14 @@
       "note": "Relayed from Poste Italiane after the handover."
     },
     {
+      "wording": "In transit along Poste Italiane’s logistic network",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The parcel in Poste Italiane's network, relayed beside its first scan there."
+    },
+    {
       "wording": "TASK ASSIGNED",
       "stage": "in_transit",
       "language": "en",

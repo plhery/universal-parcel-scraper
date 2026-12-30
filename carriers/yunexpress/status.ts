@@ -252,6 +252,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Your shipment has been delivered to the postal operator of the country of destination and will be delivered in the coming days.', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel is handled', { status: 'in_transit', stage: 'in_transit' }],
   ['First parcel scan along Poste Italiane’s logistic network', { status: 'in_transit', stage: 'in_transit' }],
+  ['In transit along Poste Italiane’s logistic network', { status: 'in_transit', stage: 'in_transit' }],
   ['TASK ASSIGNED', { status: 'in_transit', stage: 'in_transit' }],
   ['OUTBOUND SCANNED', { status: 'in_transit', stage: 'in_transit' }],
   ['ORDER EXCEPTION RELEASED', { status: 'in_transit', stage: 'in_transit' }],
