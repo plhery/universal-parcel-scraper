@@ -48,7 +48,7 @@ const codes: Record<string, ClassifiedStatus> = {
   '9620': { status: 'exception', stage: 'exception' },
   // 9000 is the delivery to the address, or to the counter that then holds the
   // parcel, which the parser tells by the pickup (9550) after it; 9500 is the
-  // collection there, and 9001 is worded as 9000 is.
+  // collection there. A second round has codes of its own: 4061, 4201, then 9001, its 9000.
   '9000': { status: 'delivered', stage: 'delivered' },
   '9001': { status: 'delivered', stage: 'delivered' },
   '9500': { status: 'delivered', stage: 'delivered' },
@@ -58,10 +58,13 @@ export function classifyPurolatorStatus(code: string): ClassifiedStatus | undefi
   return Object.hasOwn(codes, code) ? codes[code] : undefined;
 }
 
+/** The codes of a delivery that can be the hand-over to a counter: the first round's, and the second's. */
+export const HANDED_OVER: ReadonlySet<string> = new Set(['9000', '9001']);
+
 /** The parser's wording for a delivery to the counter that then holds the parcel, which Purolator words as any other. */
 export const AT_COUNTER = 'Delivered to the pickup counter';
 
 /** What the map says about one scan: its code, as the parser stores it, and the wording of a delivery to the counter. */
-export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code === '9000' && normalizeStatusWording(wording) === normalizeStatusWording(AT_COUNTER) ? 'ready_for_pickup'
+export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code && HANDED_OVER.has(code) && normalizeStatusWording(wording) === normalizeStatusWording(AT_COUNTER) ? 'ready_for_pickup'
   : code ? classifyPurolatorStatus(code)?.stage : undefined),
   gaps: [{ code: '6600', note: "A label's new number, recorded minutes before the shipper's label: a notice, not a movement." }] };

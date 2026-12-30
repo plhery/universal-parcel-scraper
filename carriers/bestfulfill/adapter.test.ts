@@ -269,6 +269,11 @@ it("reads 4PX's sentences as 4PX's map does, and the clearance agent's receipt a
     ['Hand over to airline failed-category restrictions: magnetic items', 'exception']] as const) {
     expect(bestfulfillStage('InTransit_Other', wording), wording).toEqual({ stage, source: 'carrier_map' });
   }
+  // A code that says more than a sentence in transit keeps its say.
+  for (const [code, stage] of [['InTransit_Other', 'in_transit'], ['AvailableForPickup_Other', 'ready_for_pickup'],
+    ['DeliveryFailure_Other', 'failed_attempt'], ['Exception_Other', 'exception']] as const) {
+    expect(bestfulfillStage(code, 'Arrived at post office'), code).toEqual({ stage, source: 'carrier_map' });
+  }
 });
 
 it('keeps a distinct last-mile number when the history is empty', () => {

@@ -1,8 +1,12 @@
 import type { CarrierEvent } from '../../core/result/index.js';
+import { classifyWording } from '../../core/status/index.js';
 
 // The clearance agent's receipt and the import release in 4PX's sentences, which the lines on its feed's words repeat.
 const AGENT_RECEIPT = /^customs clearance agent received the shipment in desti?nation country\.?$/i;
 const IMPORT_RELEASE = /^released from customs: customs cleared\.?$/i;
+/** A step at customs, by its stage, or by its words where no map lists its code and it has none. */
+const atCustoms = (scan: CarrierEvent): boolean =>
+  (scan.stage ?? classifyWording(scan.description ?? '', 'pending').stage) === 'customs';
 const worded = (pattern: RegExp) => (scan: CarrierEvent): boolean => pattern.test((scan.description ?? '').trim());
 
 /**
@@ -16,7 +20,7 @@ export function readAgentAfterRelease(
 ): void {
   scans.forEach((scan, index) => {
     if (scan.stage !== 'customs' || !receipt(scan)) return;
-    const before = scans.slice(index + 1).find((older) => release(older) || (older.stage === 'customs' && !receipt(older)));
+    const before = scans.slice(index + 1).find((older) => release(older) || (atCustoms(older) && !receipt(older)));
     if (before && release(before)) Object.assign(scan, { stage: 'in_transit', stage_source: 'carrier_map' });
   });
 }

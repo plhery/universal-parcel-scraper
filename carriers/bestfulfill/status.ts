@@ -30,6 +30,9 @@ for (const { wording, stage } of fourPx.entries as readonly { wording?: string; 
   FOUR_PX.set(sentence, FOUR_PX.has(sentence) && FOUR_PX.get(sentence) !== read ? undefined : read);
 }
 
+// The codes that say more than a sentence in transit: a wait for collection, a missed delivery, a problem or the way back.
+const SAYS_MORE = /^(?:AvailableForPickup|DeliveryFailure|Exception|Returned)/;
+
 const WORDINGS = statusWordings(ENTRIES.map(({ wording, english, stage }) => ({ wording, stage: stage ?? null, ...(english ? { english } : {}) })));
 
 /** The English of a scan the feed gives in Chinese, in the words it gives the same scan in English; undefined for any other. */
@@ -58,7 +61,7 @@ export function bestfulfillStage(code: string | null, wording: string): Classifi
   if (code?.startsWith('OutForDelivery_') && worded.source !== 'none' && (worded.stage === 'in_transit' || worded.stage === 'accepted')) {
     return { stage: 'in_transit', source: 'carrier_map' };
   }
-  if (relayed) return worded;
+  if (relayed && !(relayed === 'in_transit' && code && SAYS_MORE.test(code))) return worded;
   const coded = code ? subStatusStage(subCode(code), worded.source === 'none' ? 'pending' : worded.stage, wording) : undefined;
   // A customs code on a scan that says customs is done ("customs cleared") yields to the wording.
   if (coded && !(coded === 'customs' && worded.source !== 'none' && worded.stage !== 'customs')) return { stage: coded, source: 'carrier_map' };

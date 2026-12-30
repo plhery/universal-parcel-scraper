@@ -67,6 +67,11 @@ describe('Purolator direct tracking', () => {
     expect(waiting).not.toHaveProperty('signed_by');
     expect(waiting.events![1]).toMatchObject({ provider_code: '9000', description: 'Delivered to the pickup counter', original_description: 'Shipment delivered', stage: 'ready_for_pickup' });
     expect(statusMap.stage('9000', waiting.events![1]!.description!)).toBe('ready_for_pickup');
+    // The same on a second round, whose codes end in 1.
+    const again = structuredClone(value);
+    again.shipment[0].package[0].events[1].code = '9001';
+    expect(parsePurolator(again, NUMBER).events![1]).toMatchObject({ provider_code: '9001', description: 'Delivered to the pickup counter', stage: 'ready_for_pickup' });
+    expect(statusMap.stage('9001', 'Delivered to the pickup counter')).toBe('ready_for_pickup');
     // The collection there is the delivery, and so is a 9000 nothing follows.
     events.unshift(scan('2026-01-04 14:00:00', '9500', 'Shipment delivered'));
     expect(parsePurolator(value, NUMBER).events!.slice(0, 3).map(({ stage }) => stage)).toEqual(['delivered', 'ready_for_pickup', 'ready_for_pickup']);

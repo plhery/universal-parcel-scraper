@@ -161,6 +161,9 @@ describe('4PX result projection', () => {
     expect(parsed(release, agent).stages).toEqual(['in_transit', 'customs']);
     // Customs took the parcel up again after its release.
     expect(parsed(agent, ['FPX_I_CC', 'Customs inspection.'], release).stages).toEqual(['customs', 'customs', 'in_transit']);
+    // Under a code the map doesn't list, whose scan has no stage.
+    expect(parsed(agent, ['FPX_I_XX', 'The shipment is held by customs.'], release).stages).toEqual(['customs', undefined, 'in_transit']);
+    expect(parsed(agent, ['FPX_I_XX', 'Arrived at the warehouse.'], release).stages).toEqual(['in_transit', undefined, 'in_transit']);
     expect(scanTemplate('four-px', { providerCode: 'FPX_M_CRSD', description: received, stage: 'in_transit' })?.id).toBe('customs_warehouse');
     expect(scanTemplate('four-px', { providerCode: 'FPX_M_CRSD', description: received, stage: 'customs' })?.id).not.toBe('customs_warehouse');
   });
