@@ -596,8 +596,8 @@ describe('locatePlace', () => {
   it("reads the state in the name of iMile Brazil's centres, on its Brazilian parcels", () => {
     const centres = (destinationCountry: string, carrier: string) => placesForEvents(['CDC-SP', 'RDC-BA1', 'DC-MT2', 'CDC-GU', 'DC-BA'],
       { destinationCountry, carriers: [carrier] }).map((found) => found && [found.country, found.precision, found.region]);
-    // Centres a public source places in a town are there: CDC-SP in Barueri, RDC-BA1 in Feira de Santana, CDC-GU in Guarulhos.
-    expect(centres('BR', 'imile')).toEqual([['BR', 'city', 'SP'], ['BR', 'city', 'BA'], ['BR', 'country', 'MT'], ['BR', 'city', 'SP'], ['BR', 'country', 'BA']]);
+    // A centre is in a town only where the code names it, CDC-GU in Guarulhos, or a public list gives its address.
+    expect(centres('BR', 'imile')).toEqual([['BR', 'country', 'SP'], ['BR', 'country', 'BA'], ['BR', 'country', 'MT'], ['BR', 'city', 'SP'], ['BR', 'country', 'BA']]);
     expect(centres('MX', 'imile')).toEqual([null, null, null, null, null]);
   });
 
@@ -672,8 +672,8 @@ describe('locatePlace', () => {
   it("puts SwiftX's hubs and warehouses in their towns, on its parcels and those of the lines that copy its scans", () => {
     const swiftx = (carrier: string) => placesForEvents(['LAX HUB', 'LA_TOK Warehouse', 'EWR HUB', 'EWR_PHL Warehouse', 'LAX HUB 91752'],
       { destinationCountry: 'US', carriers: [carrier] }).map((found) => found?.name);
-    expect(swiftx('swiftx')).toEqual(['Eastvale', 'Pacoima', 'Carteret', 'Riverton', 'Eastvale']);
-    expect(swiftx('js-express')).toEqual(['Eastvale', 'Pacoima', 'Carteret', 'Riverton', 'Eastvale']);
+    expect(swiftx('swiftx')).toEqual(['Eastvale', 'Tok', 'Carteret', 'Riverton', 'Eastvale']);
+    expect(swiftx('js-express')).toEqual(['Eastvale', 'Tok', 'Carteret', 'Riverton', 'Eastvale']);
     // Such a line's own parcel elsewhere never was in one.
     expect(placesForEvents(['LAX HUB'], { destinationCountry: 'GB', carriers: ['cne'] })).toEqual([null]);
     // Another line's hub of the same name stays at the airport.
