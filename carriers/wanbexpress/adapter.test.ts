@@ -426,8 +426,10 @@ describe('WanbExpress', () => {
     ]);
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: 'LastMileDeliveryFailed', description: 'Unfortunately, the delivery of the shipment was not possible.' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
-    expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: 'The shipment has been postponed and will probably be delivered on the next working day' }))
-      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    for (const description of ['The shipment has been postponed and will probably be delivered on the next working day',
+      'Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.']) {
+      expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
   });
 
   it('reads the way back by its codes whatever the partner words it as, a parcel lost, and a failed attempt before the parcel shop', () => {

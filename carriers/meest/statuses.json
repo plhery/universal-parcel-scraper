@@ -610,6 +610,15 @@
       "note": "The Ukrainian wording of the same row without a code."
     },
     {
+      "wording": "Відправлено зі складу",
+      "language": "uk",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "The same warehouse's dispatch in other words, also without a code.",
+      "template": "departed_facility"
+    },
+    {
       "wording": "Відправлено",
       "language": "uk",
       "stage": "in_transit",

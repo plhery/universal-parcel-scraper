@@ -462,6 +462,7 @@ describe('SMSA Express status vocabulary', () => {
     expect(smsaScanStage('  OUT  FOR DELIVERY ')).toBe('out_for_delivery');
     expect(smsaStage('Shipment Picked up from the shipper')).toEqual({ stage: 'accepted', source: 'carrier_map' });
     expect(smsaStage('Attempted Delivery - Consignee Address Is Incorrect')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    expect(smsaStage('Attempted Delivery - Consignee Conatct Number Is Incorrect')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     // The courier's collection from the retail centre after the pickup, before the origin facility.
     expect(statusMapAnswer({ carrier: 'smsa-express', providerCode: 'RTOPS', description: 'Collected from Retail' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     // Waiting at a branch for the recipient, whatever branch and map link follow.

@@ -435,6 +435,8 @@ describe('Meest HTTP adapter', () => {
     expect(american.events!.map(event => [event.stage, event.location])).toEqual([['in_transit', 'Port Reading, USA'], ['accepted', 'Port Reading, USA']]);
     const polish = parseMeest(answer(row('2026-01-06 13:14:37', 'Відправлено', 'VIDPRAVLENNYa Z VIDDILENNYa VYHIDNOGO OBMINU', '', '')), TRANSIT);
     expect(polish.events).toMatchObject([{ stage: 'in_transit', description: 'Відправлено (Departure from outward office of exchange)' }]);
+    const warehouse = parseMeest(answer(row('2026-01-06 18:20:00', 'Відправлено зі складу', '', '', '')), TRANSIT);
+    expect(warehouse.events).toMatchObject([{ stage: 'in_transit', stage_source: 'carrier_map', description: 'Відправлено зі складу' }]);
     const polonez = answer(row('2026-01-06 16:19:03', 'Shipped from New Jersey, USA', '', '', '')).replaceAll(TRANSIT, 'PIE123MP123456');
     expect(() => parseMeest(polonez, 'PIE123MP123456')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });

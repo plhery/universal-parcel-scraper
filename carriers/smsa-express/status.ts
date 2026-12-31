@@ -36,6 +36,8 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['attempted delivery - consignee no response', 'failed_attempt'],
   ['attempted delivery - consignee mobile off', 'failed_attempt'],
   ['attempted delivery - consignee address is incorrect', 'failed_attempt'],
+  // SMSA's spelling.
+  ['attempted delivery - consignee conatct number is incorrect', 'failed_attempt'],
   // The courier's call before the doorstep, which the recipient's phone did not take: written with the missed delivery.
   ['call attempt - consignee mobile off', 'failed_attempt'],
   // The parcel sent back to an SMSA facility after the recipient asked for another address, then on through the

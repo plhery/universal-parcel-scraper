@@ -302,6 +302,15 @@
       "note": "DHL holding the parcel at its delivery base for another day, after its arrival in the region and before the next loading: no round, so no attempt."
     },
     {
+      "wording": "Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.",
+      "language": "en",
+      "template": "delivery_postponed_next_day",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "DHL's round that missed the parcel for DHL's own reasons: a delay, not an attempt at the door."
+    },
+    {
       "wording": "The shipment has been loaded onto the delivery vehicle.",
       "language": "en",
       "stage": "out_for_delivery",

@@ -84,6 +84,8 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['the shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', 'in_transit'],
   // Held at the delivery base for another day: no round, so no attempt.
   ['the shipment has been postponed and will probably be delivered on the next working day', 'in_transit'],
+  // DHL's round that missed the parcel for DHL's own reasons: nobody came to the door, so no attempt either, as DHL's map has it.
+  ['your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. a new delivery attempt will be made on the next business day.', 'in_transit'],
   ['the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.', 'out_for_delivery'],
   // The same loading in WanbExpress's shorter English, at the second of DHL's German line for it.
   ['the shipment has been loaded onto the delivery vehicle.', 'out_for_delivery'],

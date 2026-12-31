@@ -113,12 +113,12 @@ export function meestStage(code: string): Stage | undefined {
 /**
  * Rows without a code, read by their wording: an American sender's dispatch to Meest ("Shipped from New Jersey, USA",
  * "Відправлено з Нью-Джерсі, США") and its receipt at the hub there before it, and a British or Polish sender's as
- * "Відправлено" alone. They come before Meest's first coded row and stay among the coded rows after it.
+ * "Відправлено" alone. "Відправлено зі складу" is the American warehouse sending it on. They come before Meest's first coded row and stay among the coded rows after it.
  */
 const CODELESS: readonly (readonly [RegExp, Stage])[] = [
   [/^отримання в hub\b/iu, 'accepted'],
   [/^shipped from /i, 'in_transit'],
-  [/^відправлено(?: з |$)/iu, 'in_transit'],
+  [/^відправлено(?: зі? |$)/iu, 'in_transit'],
 ];
 
 /** The stage of a row without a code, if its wording is one the map knows. */
