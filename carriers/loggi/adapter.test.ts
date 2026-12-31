@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch, parseTrackingInput, validTrackingNumber } from '../../core/detection/index.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { PAGE_REST_MS } from '../../core/runner/pageRest.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
@@ -77,6 +78,11 @@ describe('Loggi tracking data', () => {
       { description: 'Conferido', location: 'Cidade Exemplo - SP', stage: 'accepted' },
     ]);
     expect(statusMapAnswer({ carrier: 'loggi', description: 'Imprevisto na entrega (Entregue ao vizinho não foi possível)' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    // The reason alone, in the round's own row: a round that failed for the address, which someone has to correct.
+    const wrong = parseLoggi(html({ ...shipment(), status: 'Endereço errado',
+      history: [{ date: '12 mar, 2026', title: 'Endereço errado', description: null }, { date: '12 mar, 2026', title: 'Em rota', description: null }, ...before] }), NUMBER);
+    expect(wrong.events?.slice(0, 2)).toMatchObject([{ description: 'Endereço errado', stage: 'failed_attempt' }, { stage: 'out_for_delivery' }]);
+    expect(normalizeCarrierResult(wrong).events?.[0]).toMatchObject({ stage: 'failed_attempt', address_problem: true });
     for (const details of [undefined, null, '$undefined', { receiverName: null, deliveryNotes: '$undefined' }, { receiverName: '-', deliveryNotes: {} }]) {
       const plain = parseLoggi(html({ ...shipment(), details, history: [{ date: '12 mar, 2026', title: 'Entregue', description: null }] }), NUMBER);
       expect(plain.events?.[0]?.description).toBe('Entregue');

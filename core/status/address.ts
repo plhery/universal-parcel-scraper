@@ -103,6 +103,8 @@ const WORDINGS: readonly RegExp[] = [
   // MailAmericas, whose form the buyer fills in while the parcel is still with the seller.
   /^buyer info: (?:direccion no localizada|unlocatable address)$/,
   /^a entrega falhou: endereco de destinario errado(?:, endereco errado)?$/,
+  // Loggi's bare reason.
+  /^endereco errado$/,
   // Posts and parcel lines elsewhere.
   /^couldn't deliver your parcel due to incorrect address$/,
   /^delivery exception (?:—|-) incorrect address(?: - apartment\/suite number)?$/,

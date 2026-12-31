@@ -45,6 +45,9 @@
     {"wording": "Arrive at transit country or district.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "arrived_transit_country", "note": "The parcel at a stop on its way to the last mile, after the import clearance."},
     {"wording": "Parcel outbound from transit facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility", "note": "The parcel leaving that stop, hours after its arrival there."},
     {"wording": "The package has been cleared through customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "template": "customs_cleared", "note": "The end of that clearance, the next day: the parcel goes on."},
+    {"wording": "The package has been transferred to the service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_local_carrier", "note": "The hand-over to the last mile after the clearance."},
+    {"wording": "Arrived processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility", "note": "The last mile's processing centre, before its round."},
+    {"code": "OD", "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery", "note": "The last mile's round, the one later step seen with a code."},
     {"wording": "Leave the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The departure from the origin warehouse."}
   ]
 }

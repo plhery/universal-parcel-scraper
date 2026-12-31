@@ -254,6 +254,8 @@ describe('BestFulfill Packet status map', () => {
       expect(bestfulfillStage('OutForDelivery_Other', wording), wording).toEqual({ stage, source: expect.any(String) });
       if (stage === 'in_transit') expect(statusMap.stage('OutForDelivery_Other', wording), wording).toBe('in_transit');
     }
+    // SpeedX's facility, before its round, comes under the sub-status of a parcel on its way.
+    expect(bestfulfillStage('InTransit_Other', 'Processing at Designated Facility')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 });
 

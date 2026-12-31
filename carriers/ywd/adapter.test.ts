@@ -153,6 +153,10 @@ describe('YWD tracking lookup', () => {
     expect(ywdStage('The package has been cleared through customs')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(ywdStage('Arrive at transit country or district.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(ywdStage('Parcel outbound from transit facility')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    for (const wording of ['The package has been transferred to the service provider', 'Arrived processing center']) {
+      expect(ywdStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
+    expect(ywdStage('Out for delivery', 'OD')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
     expect(ywdStage('仓库作业')).toBeNull();
     expect(statusMap.stage('DF', 'Start Site Transport Shipment')).toBe('in_transit');
   });

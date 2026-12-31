@@ -6,9 +6,10 @@ interface Entry { readonly code?: string; readonly wording?: string; readonly st
 const ENTRIES: readonly Entry[] = statuses.entries;
 
 /**
- * YWD's first scans carry a code, whatever their wording; its later steps and
- * the line's partners' scans come without one, in English. The
- * map is the codes and wordings recorded in `statuses.json`.
+ * YWD's first scans carry a code, whatever their wording, and so does the last
+ * mile's round; its other later steps and the line's partners' scans come
+ * without one, in English. The map is the codes and wordings recorded in
+ * `statuses.json`.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entry.code && entry.stage)
   .map((entry) => [entry.code!, entry.stage as Stage]));
