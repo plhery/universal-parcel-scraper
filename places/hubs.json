@@ -388,6 +388,7 @@
   { "country": "DE", "names": ["Lauf a d Pegnitz"], "town": "Lauf an der Pegnitz", "latitude": 49.512, "longitude": 11.281, "source": "https://www.openstreetmap.org/node/240035687" },
   { "country": "DE", "carriers": ["dpd-de", "dpd", "dpd-at", "dpd-be", "dpd-nl", "dpd-pl", "dpd-fr", "chronopost"], "names": ["Neufahrn"], "town": "Neufahrn bei Freising", "latitude": 48.313, "longitude": 11.664, "source": "https://www.openstreetmap.org/node/8307099896" },
   { "country": "RO", "names": ["Rosiori de Vede"], "town": "Roșiorii de Vede", "latitude": 44.108, "longitude": 24.995, "source": "https://www.openstreetmap.org/node/140157011" },
+  { "country": "MX", "admin1": "09", "names": ["Benito Juárez International Airport", "Mexico City Benito Juárez International Airport", "Aeropuerto Internacional Benito Juárez"], "town": "Mexico City", "airport": "MEX" },
   { "country": "MX", "admin1": "09", "main": true, "names": ["Benito Juárez"], "town": "Benito Juárez", "latitude": 19.372, "longitude": -99.158, "source": "https://www.openstreetmap.org/relation/5605589" },
   { "country": "MX", "admin1": "15", "carriers": ["j-and-t-mx"], "names": ["La Paz"], "town": "La Paz", "latitude": 19.364, "longitude": -98.946, "source": "https://www.openstreetmap.org/relation/5605964" },
   { "country": "US", "carriers": ["dhlink"], "names": ["York, US"], "town": "New York", "latitude": 40.714, "longitude": -74.006, "source": "https://www.geonames.org/5128581" },

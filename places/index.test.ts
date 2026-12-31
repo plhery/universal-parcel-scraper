@@ -1268,6 +1268,8 @@ describe('locatePlace', () => {
     // Mexico City by its name of today: a borough of it is no town of the State of Mexico.
     expect(place('Benito Juárez, Ciudad de México', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.372, longitude: -99.158 });
     expect(place('Benito Juárez, CDMX', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.372, longitude: -99.158 });
+    // The airport of that name is not in the borough.
+    expect(place('Mexico City Benito Juárez International Airport', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.436, longitude: -99.07 });
     expect(place('Ciudad de México', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.428, longitude: -99.128 });
     // By its old name too, in whichever country the parcel is.
     expect(place('Distrito Federal', ['MX'])).toMatchObject({ precision: 'country', country: 'MX' });
