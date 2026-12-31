@@ -39,6 +39,26 @@ const QUIET: Readonly<Record<string, string>> = {
   730: 'Picture taken: a photo at the pickup or the delivery, next to the scan that records it.',
 };
 
+/** The wordings of the codes above that name one step alone, as a universal provider relays a scan: without its code. */
+const WORDINGS: Readonly<Record<string, Stage>> = {
+  'shipment created': 'registered',
+  'driver in route for pickup': 'registered',
+  'pickup of the parcel confirmed': 'accepted',
+  'parcel scanned': 'in_transit',
+  'parcel handed to partner - to final destination': 'in_transit',
+  'parcel out for delivery': 'out_for_delivery',
+  'delivery completed': 'delivered',
+  'deposited at pickup point': 'ready_for_pickup',
+  'collected from pickup point': 'delivered',
+  'return to sender': 'exception',
+};
+
+/** The wordings of the quiet codes. */
+const QUIET_WORDINGS: Readonly<Record<string, string>> = {
+  720: 'delivery notifications sent to the consignee',
+  730: 'picture taken',
+};
+
 /**
  * The state Nationex gives the shipment and each parcel, which its tracker
  * shows as the current step. Partial states belong to shipments of several
@@ -129,11 +149,13 @@ export function nationexStateRowStage(state: string, wording: string): Classifie
 }
 
 /**
- * What the map says about one scan or state row, by its code alone. State
- * names are words; the numeric states 500 and 501 are left to the parser, as
- * scan codes take numbers.
+ * What the map says about one scan or state row, by its code alone, or by its
+ * whole wording when it came without one. State names are words; the numeric
+ * states 500 and 501 are left to the parser, as scan codes take numbers.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? nationexScanStage(code) ?? (/^\D/.test(code) ? nationexStateStage(code) : undefined) : undefined),
-  gaps: Object.entries(QUIET).map(([code, note]) => ({ code, note })),
+  stage: (code, wording) => (code ? nationexScanStage(code) ?? (/^\D/.test(code) ? nationexStateStage(code) : undefined)
+    : Object.hasOwn(WORDINGS, wording) ? WORDINGS[wording] : undefined),
+  gaps: Object.entries(QUIET).flatMap(([code, note]) => [{ code, note }, { wording: QUIET_WORDINGS[code], note }]),
+  wholeWording: true,
 };

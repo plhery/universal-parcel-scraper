@@ -73,9 +73,10 @@ parcel in it and a parcel number only that parcel.
 
 ## Limitations
 
-Nationex's firewall refuses addresses in many countries with an HTTP 403 page, `Request Blocked:
-Policy Violation`, whatever the client, while Canada and the United States get in. The refusal
-reads as a challenge.
+Nationex's firewall refuses many addresses with an HTTP 403 page, `Request Blocked: Policy
+Violation`, whatever the client. The refusal reads as a challenge. Ship24 has the depot scans of a
+Nationex shipment once Nationex is named to it, so a parcel filed under Nationex still gets a
+history there; its rows come without codes and are read by their wording.
 
 Delivery-notice numbers and sender references are not tracked. Public replies list state changes,
 not depot scans, so events carry no place unless a state row names one. Nationex purges older

@@ -26,6 +26,7 @@ const COURIER_CODES: Readonly<Record<string, string>> = {
   'mailamericas': 'mailamericas', // MailAmericas
   'mainfreight': 'mainfreight', // Mainfreight
   'mondial-relay': 'mondialrelay', // Mondial Relay
+  'nationex': 'nationex', // Nationex
   'nova-poshta': 'nova-poshta', // Nova Poshta
   'packeta': 'packeta', // Packeta
   'ppl': 'ppl-cz', // PPL CZ (Professional Parcel Logistic)

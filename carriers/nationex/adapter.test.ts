@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
-import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { relayedWordingStage, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -534,6 +534,16 @@ describe('Nationex status vocabulary', () => {
       expect(nationexStateStage(code), code).toBeUndefined();
     }
     expect(statusMapAnswer({ carrier: 'nationex', providerCode: '150', description: 'Parcel scanned' })).toEqual({ kind: 'unknown' });
-    expect(statusMapAnswer({ carrier: 'nationex', providerCode: null, description: 'Parcel scanned' })).toEqual({ kind: 'unknown' });
+  });
+
+  it('reads a scan a universal provider relays without its code by its whole wording', () => {
+    for (const entry of statuses.entries) {
+      if (entry.note?.startsWith('A shipment state')) continue;
+      const stage = 'stage' in entry ? entry.stage : undefined;
+      expect(statusMapAnswer({ carrier: 'nationex', providerCode: null, description: entry.wording! }), entry.code)
+        .toEqual(stage ? { kind: 'mapped', stage } : { kind: 'intentional_gap', note: expect.any(String) });
+      expect(relayedWordingStage('nationex', entry.wording!), entry.code).toBe(stage);
+    }
+    expect(relayedWordingStage('nationex', 'Parcel scanned twice')).toBeUndefined();
   });
 });

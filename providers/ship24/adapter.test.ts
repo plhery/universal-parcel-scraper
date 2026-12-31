@@ -79,6 +79,21 @@ describe('Ship24 result parsing', () => {
     }
   });
 
+  it('reads Nationex\'s scans, which come once Nationex is named, by their wording', async () => {
+    const { tracker, fetcher } = fixture();
+    const courier = { crawler_code: 'nationex-tracking', country_code: null, translation: { name: 'Nationex' } };
+    fetcher.mockResolvedValueOnce(missing()).mockResolvedValueOnce(reply({ data: { tracking_number: number, couriers: [courier], events: [
+      { timestamp: '2026-10-07T04:17:39', status: 'Parcel scanned', courier }, { timestamp: '2026-10-06T14:23:51', status: 'Picture taken', courier },
+      { timestamp: '2026-10-06T14:23:18', status: 'Pickup of the parcel confirmed', courier },
+      { timestamp: '2026-10-06T09:41:07', status: 'Driver in route for pickup', courier },
+    ] } }));
+    const result = await tracker.fetch(number, undefined, null, undefined, 'nationex');
+    expect(body(fetcher.mock.calls[1])).toMatchObject({ to_check: ['nationex'] });
+    expect(result).toMatchObject({ current_stage: 'in_transit', reported_carriers: ['Nationex'] });
+    expect(result.events!.map((event) => [event.stage, event.time])).toEqual([['in_transit', '2026-10-07T08:17:39.000Z'],
+      ['pending', '2026-10-06T18:23:51.000Z'], ['accepted', '2026-10-06T18:23:18.000Z'], ['registered', '2026-10-06T13:41:07.000Z']]);
+  });
+
   it('leaves out the DPD group feed\'s placeless copy of a Jadlog scan at the same minute and stage', () => {
     const jadlog = { crawler_code: 'dpd-br-tracking', country_code: 'BR', translation: { name: 'DPD Brazil (Jadlog)' } };
     const dpd = { slug: 'dpd-tracking', crawler_code: 'dpd-tracking', country_code: null, translation: { name: 'DPD' } };
