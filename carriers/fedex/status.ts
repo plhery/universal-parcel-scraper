@@ -114,6 +114,8 @@ const EXCEPTION_TERMS = [
   'order cancelled',
 ];
 const READY_FOR_PICKUP_TERMS = ['ready for pickup', 'for recipient pickup', 'held at delivery office'];
+// A P.O. box parcel at the post office, for the recipient to collect there, though it comes as a delivery exception (DE).
+const AT_POST_OFFICE = /\bp\.? ?o\.? box package available for pickup\b/i;
 // Another carrier's hands, or a broker's, not the recipient's.
 const TO_CARRIER = /\bdelivered to (?:the )?interline carrier\b/i;
 const FOR_BROKER = /\bready for pickup by\b.*\bbroker\b/i;
@@ -165,6 +167,7 @@ export function fedexStage(text: string): Stage | null {
   if (fedexDateRequest(value) || TO_CARRIER.test(value)) return 'in_transit';
   if (FOR_BROKER.test(value)) return 'customs';
   if (value.includes('unable to hold at')) return 'exception';
+  if (AT_POST_OFFICE.test(value)) return 'ready_for_pickup';
   if (FAILED_ATTEMPT_TERMS.some((term) => value.includes(term))) return 'failed_attempt';
   if (READY_FOR_PICKUP_TERMS.some((term) => value.includes(term))) return 'ready_for_pickup';
   if (DELIVERED_TERMS.some((term) => value.includes(term))) return 'delivered';
@@ -204,6 +207,7 @@ export function fedexScanStage(code: string | null, wording: string): Stage | un
   if (RETURNED.test(wording)) return 'returned';
   if (code === 'DE' && (fedexDateRequest(wording) || STILL_COMING.test(wording))) return 'in_transit';
   if (code === 'DE' && HELD_BACK.test(wording)) return 'exception';
+  if (code === 'DE' && AT_POST_OFFICE.test(wording)) return 'ready_for_pickup';
   // The parcel handed to customs carries the code of any movement: "On the way — Package available for clearance".
   if (code === 'IT' && /\bpackage available for clearance\b/i.test(wording)) return 'customs';
   return (code && Object.hasOwn(FEDEX_CODE_STAGE, code) ? FEDEX_CODE_STAGE[code] : undefined) ?? fedexStage(wording) ?? undefined;

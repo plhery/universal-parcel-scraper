@@ -158,6 +158,7 @@ describe('FedEx status vocabulary', () => {
       ['DE', 'Delivery exception — Rerouted to revised delivery address', 'in_transit'],
       ['DE', 'Delivery exception — Unable to hold at FedEx facility for recipient pickup', 'exception'],
       ['DE', 'Delivery exception — Returned to facility for inspection', 'exception'],
+      ['DE', 'Delivery exception — P.O. Box package available for pickup at local Post Office', 'ready_for_pickup'],
       ['DE', 'Delivery exception — Refused by recipient', 'failed_attempt'],
       ['DE', 'Delivery Delay — Destination weather', 'exception'],
       ['OX', 'Shipment information sent to U.S. Postal Service', 'registered'],
@@ -168,6 +169,7 @@ describe('FedEx status vocabulary', () => {
     expect(fedexStage('Held at local facility for recipient pickup')).toBe('ready_for_pickup');
     expect(fedexStage('Unable to hold at FedEx facility for recipient pickup')).toBe('exception');
     expect(fedexStage('Clearance delay — Ready for pickup by Mexico broker')).toBe('customs');
+    expect(fedexStage('P.O. Box package available for pickup at local Post Office')).toBe('ready_for_pickup');
     expect(fedexStage('Shipment cancelled by sender')).toBe('exception');
   });
 
