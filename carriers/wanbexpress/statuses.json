@@ -1503,6 +1503,15 @@
       "note": "WanbExpress collecting the parcel from the sender, hours before its sorting centre's receipt."
     },
     {
+      "wording": "Arrived to HU HUB",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility",
+      "note": "The Hungarian partner's hub taking the parcel in, after the clearance, relayed without a code."
+    },
+    {
       "wording": "Arrived at GOFO Regional Hub",
       "language": "en",
       "stage": "in_transit",

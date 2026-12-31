@@ -344,7 +344,7 @@ describe('WanbExpress', () => {
     // A connecting airport's uncoded copies of the line-haul's arrival and departure, and the last-mile partner's depot
     // receipt, carry the parcel on, and the app closes them by the map.
     for (const wording of ['Parcel arrives at Transit Airport, Parcel Arrival', 'Parcel is leaving Transit Airport, Parcel Leaving Port',
-      'Shipment Received in Depot']) {
+      'Shipment Received in Depot', 'Arrived to HU HUB']) {
       expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: wording }), wording)
         .toEqual({ kind: 'mapped', stage: 'in_transit' });
     }

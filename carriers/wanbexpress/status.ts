@@ -178,6 +178,8 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // depot's departure (LastMileWarehouseDeparture): the journey goes on.
   ['processed at hub', 'in_transit'],
   ['shipment received', 'in_transit'],
+  // The Hungarian partner's hub taking the parcel in, after the clearance.
+  ['arrived to hu hub', 'in_transit'],
   // Landmark Global's facility sending the parcel on and grouping it with others, relayed without a code minutes after
   // its incoming scan there (SupplierAndLastMileReceive): the journey goes on.
   ['outgoing scan at facility', 'in_transit'],

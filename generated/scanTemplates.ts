@@ -11668,6 +11668,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrive dest customs": ["in_customs","en"],
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
       "arrived at gofo regional hub": ["arrived_sorting_center","en"],
+      "arrived to hu hub": ["arrived_facility","en"],
       "custom clearance completed": ["import_customs_cleared","en"],
       "custom clearance start": ["import_customs_started","en"],
       "customs clearance agent received the shipment in destination country.": ["in_customs","en"],
