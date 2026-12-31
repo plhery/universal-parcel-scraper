@@ -90,12 +90,16 @@ export function israelPostStage(code: string, status = ''): Stage | undefined {
 /**
  * Rows a universal provider relays in its own English, without the category: "The item has been shipped" is "הפריט נשלח" (2);
  * the arrival at the unit the parcel waits at and the message about it (4). "A delivery attempt was made" can be 4 or 34, so it
- * is left out.
+ * is left out. The notices of the inspection it holds a parcel for (44), and the release that leaves the taxes to the addressee
+ * (3), which the provider can leave in Hebrew.
  */
 const RELAYED: Readonly<Record<string, Stage>> = {
   'the item has been shipped': 'in_transit',
   'arrived at the unit for delivery to the recipient': 'ready_for_pickup',
   'arrival notification has been sent by sms': 'ready_for_pickup',
+  'at the end of the inspection we will update you on the progress of your shipment': 'customs',
+  'the shipment is being inspected as part of a routine procedure. we will update you with the progress of the test and its completion': 'customs',
+  'פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען': 'in_transit',
 };
 
 export const statusMap: CarrierStatusMap = {

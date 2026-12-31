@@ -79,12 +79,13 @@ function handoff(track: Cheerio<Element>, number: string): Pick<CarrierResult, '
  * that carrier's style ("Newark, NJ 07100 NJ 07100", "New York NY USA", "gb,example do"):
  * read on Beijing's, an arrival at a facility in Virginia came thirteen hours before a copy of the
  * same scan stating -05:00 at the same digits. A country with one clock dates them; another keeps
- * the wall clock alone, for the facade to date by its place.
+ * the wall clock alone, for the facade to date by its place. `home` is the country the parcel is in after its landing: a
+ * town no map places by its name alone is looked for there.
  */
-function scanClock(local: string, place: string): Pick<CarrierEvent, 'local_time' | 'time' | 'time_zone' | 'time_zone_basis'> {
+function scanClock(local: string, place: string, home: string | null = null): Pick<CarrierEvent, 'local_time' | 'time' | 'time_zone' | 'time_zone_basis'> {
   const airport = airportAt(place);
-  if (!abroad(place)) return chinaClock(local);
-  const zone = airport ?? countryTimeZone(placeCountry(place)!);
+  if (!abroad(place, home)) return chinaClock(local);
+  const zone = airport ?? countryTimeZone(placeCountry(place, home)!);
   const time = zone ? isoTime(local, zone) : null;
   return time ? { local_time: local, time: time.iso, time_zone: zone!, time_zone_basis: 'place' } : { local_time: local };
 }
@@ -106,12 +107,13 @@ function destinationPostClock(local: string, wording: string, destination: strin
 const airportAt = (place: string): string | null => (/^[A-Z]{3}$/.test(place) ? airportTimeZone(place) : null);
 
 /** Whether a scan's place is out of mainland China: an airport's code, or a place in another country. */
-const abroad = (place: string): boolean => airportAt(place) !== null || ![null, 'CN'].includes(placeCountry(place));
+const abroad = (place: string, home: string | null = null): boolean => airportAt(place) !== null || ![null, 'CN'].includes(placeCountry(place, home));
 
-/** The country a scan's place names: as a country, by the code before a comma ("gb,…"), or as a town. */
-function placeCountry(place: string): string | null {
+/** The country a scan's place names: as a country, by the code before a comma ("gb,…"), or as a town, a small one in `home` alone. */
+function placeCountry(place: string, home: string | null = null): string | null {
   if (!place) return null;
-  return countryCode(place) ?? countryCode(/^([a-z]{2}),/i.exec(place)?.[1]) ?? locatePlace(place)?.country ?? null;
+  return countryCode(place) ?? countryCode(/^([a-z]{2}),/i.exec(place)?.[1]) ?? locatePlace(place)?.country
+    ?? (home && !NO_PLACE.test(place) ? locatePlace(place, { countries: [home] })?.country : null) ?? null;
 }
 
 /** A scan's words and its place: the place column's, or the one behind the words where they name one a map knows. */
@@ -167,7 +169,7 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
     const notice = country === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(local) : null;
     const dated = notice ? { local_time: local, ...notice } : !place && postAbroad.has(index) ? destinationPostClock(local, description, country)
       : RELAYED_ON_UTC.test(description) || isGofoFranceRow(description, words) ? { local_time: local, time: `${local}+00:00`, time_zone: 'UTC', time_zone_basis: 'carrier' }
-      : deliverer ? { local_time: local } : scanClock(local, place);
+      : deliverer ? { local_time: local } : scanClock(local, place, landed !== undefined && local > landed ? country : null);
     return { ...dated, description,
       ...(place && !NO_PLACE.test(place) ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };

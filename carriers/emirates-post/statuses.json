@@ -14,7 +14,7 @@
     {"code": "P-51", "wording": "Ready for collection by customer", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live"},
     {"code": "P-14", "wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "P-53", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
-    {"code": "CLC12", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen on a domestic item."},
+    {"code": "CLC12", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen on a domestic item, and on an item sent abroad as Emirates Post's own record of the delivery the destination post scanned (P-53): added days later, at the same second and without a place."},
     {"code": "CLC14", "wording": "Unsuccessful delivery attempt", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},
     {"code": "CLC0", "wording": "Yet to be received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-23", "note": "Logged days before the counter takes the item: announced, not yet received."},
     {"code": "CLC55", "wording": "Received - shipment under processing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-23", "note": "Logged after the counter acceptance and its processing scan, before export customs.", "template": "processing_at_facility"},

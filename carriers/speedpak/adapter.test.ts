@@ -196,6 +196,16 @@ describe('SpeedPAK response projection', () => {
     }
   });
 
+  it("reads SwiftX's first hub, relayed in its words, as SwiftX's map does", () => {
+    const payload = fixture();
+    payload.result.waybills[0].traces[0] = { eventDesc: 'Arrived at Origin Hub', oprTimestamp: 1767362400000 };
+    payload.result.waybills[0].lastStatus = 'Arrived at Origin Hub';
+    expect(parseSpeedpak(payload, NUMBER).events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+    for (const [carrier, providerCode] of [['speedpak', null], ['swiftx', 'PICKUP_ARRIVAL_SCAN']] as const) {
+      expect(statusMapAnswer({ carrier, providerCode, description: 'Arrived at Origin Hub' }), carrier).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+  });
+
   it("reads the hand-over to the last-mile carrier and its local facility, after the import clearance, as in transit, not the round or the delivery", () => {
     for (const description of ['Your package has been handed over to the courier supplier', 'Delivered to Local Facility', 'Delivered to last mile supplier']) {
       const payload = fixture();

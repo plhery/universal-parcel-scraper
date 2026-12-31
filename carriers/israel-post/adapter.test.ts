@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { relayedWordingStage } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -78,6 +79,14 @@ describe('Israel Post guest tracking', () => {
     expect(result.current_stage).toBeUndefined();
     expect(result.events![0]!.stage).toBeUndefined();
     for (const entry of statuses.entries) expect(statusMap.stage(entry.code ?? null, entry.code ? entry.wording : normalizeStatusWording(entry.wording))).toBe(entry.stage);
+  });
+
+  it('reads its inspection notices and its release with taxes to pay as a provider relays them, without their category', () => {
+    for (const [wording, stage] of [
+      ['At the end of the inspection we will update you on the progress of your shipment', 'customs'],
+      ['The shipment is being inspected as part of a routine procedure. We will update you with the progress of the test and its completion', 'customs'],
+      ['פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען', 'in_transit'],
+    ] as const) expect(relayedWordingStage('israel-post', wording), wording).toBe(stage);
   });
 
   it('reads the information received about a parcel to be sent as registered', () => {

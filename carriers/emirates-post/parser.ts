@@ -57,6 +57,16 @@ function clockOf(value: unknown, location: string): Partial<CarrierEvent> {
   return { local_time, ...(instant ? { time: instant.iso, time_zone: EMIRATES_POST_ZONE, time_zone_basis: 'place' } : {}) };
 }
 
+/**
+ * The scans without Emirates Post's own record (`CLC12`) of a delivery abroad. It adds that record days after the destination
+ * post's delivery (`P-53`), at the same second and without a place: the same delivery told twice. A record alone stays.
+ */
+function withoutRepeatedDelivery(events: readonly CarrierEvent[]): CarrierEvent[] {
+  const clock = (event: CarrierEvent) => event.local_time ?? event.time;
+  const placed = new Set(events.filter((event) => event.provider_code === 'P-53' && event.location).map(clock));
+  return events.filter((event) => event.provider_code !== 'CLC12' || event.location || !placed.has(clock(event)));
+}
+
 /** Read only the single-number server-rendered lookup; omit the contact numbers and links. */
 export function parseEmiratesPost(html: string, raw: string): CarrierResult {
   const number = normalizeEmiratesPostNumber(raw);
@@ -87,7 +97,7 @@ export function parseEmiratesPost(html: string, raw: string): CarrierResult {
   const current = statusOf(item.lastStatus);
   const classified = emiratesPostStage(current.code, current.description);
   const seen = new Set<string>();
-  const events: CarrierEvent[] = [];
+  const listed: CarrierEvent[] = [];
   for (const value of item.events) {
     if (!isRecord(value)) throw new SchemaError(PROVIDER, 'Emirates Post returned an unreadable scan');
     const status = statusOf(value.status);
@@ -97,8 +107,9 @@ export function parseEmiratesPost(html: string, raw: string): CarrierResult {
       provider_code: status.code, ...(location && location !== 'NULL' ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); listed.push(event); }
   }
+  const events = withoutRepeatedDelivery(listed);
   const newest = events[0];
   if (!newest) throw new NoHistoryError(PROVIDER);
   const sender = nameOf(item.sender);

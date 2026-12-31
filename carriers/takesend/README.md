@@ -27,8 +27,9 @@ customs worked through the night. So do the airline's scans it places at an airp
 ("AMS"), which the airport's zone dates, and the delivering carrier's scans at a town abroad, named
 in its own style ("New York NY USA", a town with its state and ZIP Code, "gb," before a Royal Mail
 office): on Beijing's clock, an arrival in Virginia came thirteen hours before a copy of it stating
--05:00. A country with one clock dates them; the United States' wall clock is left to the shared
-clock stage, which dates it by the town or on the destination's. So are the rows in English without a
+-05:00. After the landing, a town too small to be known by its name alone is looked for in the
+destination country. A country with one clock dates them; the United States' wall clock is left to the
+shared clock stage, which dates it by the town or on the destination's. So are the rows in English without a
 place once a scan abroad came before them ("Arrived processing center"): they are the delivering
 network's, and the same scans with their offset have the same digits. On a line China Post carries,
 the tracker relays China Post's scans in Chinese, which China Post's map stages, and China Post copies

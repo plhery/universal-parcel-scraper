@@ -40,6 +40,8 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'International shipment release - Import': { status: 'in_transit', stage: 'in_transit' },
   'At destination sort facility': { status: 'in_transit', stage: 'in_transit' },
   'On the way': { status: 'in_transit', stage: 'in_transit' },
+  // SwiftX's first hub in the United States, at the second of SwiftX's own scan there, which its map reads the same.
+  'Arrived at Origin Hub': { status: 'in_transit', stage: 'in_transit' },
   // Evri's delivery depot, before its round.
   'Processed at Depot': { status: 'in_transit', stage: 'in_transit' },
   'Arrived At The Delivery Company': { status: 'in_transit', stage: 'in_transit' },

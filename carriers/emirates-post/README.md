@@ -35,6 +35,8 @@ Foreign and unidentified offices keep local time; the shared dater gives such a 
 neighbours' zone, else the UAE's. An offset the source states is preserved.
 The destination country comes from the wording that ends with where the item is sent ("Shipped
 to", "Arrived at"), when it names a country rather than a city.
+Emirates Post adds its own record of a delivery abroad (`CLC12`) days after the destination post's
+(`P-53`), at the same second and without a place. It is left out beside the scan it repeats.
 The sender's and the receiver's names are read when the page gives them. Contact numbers, reference
 fields and event links are omitted.
 

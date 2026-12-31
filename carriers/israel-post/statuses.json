@@ -218,6 +218,31 @@
       "template": "shipped"
     },
     {
+      "wording": "At the end of the inspection we will update you on the progress of your shipment",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The row of category 44, \"held for inspection\", in a universal provider's English, without its category."
+    },
+    {
+      "wording": "The shipment is being inspected as part of a routine procedure. We will update you with the progress of the test and its completion",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The inspection itself in a universal provider's English, among the same item's customs rows."
+    },
+    {
+      "wording": "פריט ההותר ע\"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "note": "The release of category 3 that leaves the taxes to the addressee, as a universal provider relays it: in Hebrew, without its category or the full stop.",
+      "template": "duties_due"
+    },
+    {
       "code": "33",
       "wording": "הפריט חזר מבדיקת היבוא",
       "stage": "in_transit",

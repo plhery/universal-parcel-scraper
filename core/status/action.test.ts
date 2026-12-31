@@ -116,6 +116,7 @@ describe('recipient actions', () => {
       'dpd-uk duties: The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver',
       'epost-global duties: Duty &/or tax fees requested',
       'israel-post duties: פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.',
+      'israel-post duties: פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען',
       'jcex documents: Communication with the addressee about the consignment being deposited in interim warehouse - asked to prove the value of the goods.',
       'kazpost duties: Customs payment required',
       'la-poste duties: Les formalités d’importation de votre envoi sont terminées et il sera livré contre paiement de droits et taxes de douane.',

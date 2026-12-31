@@ -5440,6 +5440,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "התקבל מידע על חבילה המיועדת להישלח": ["shipment_info_received","he"],
       "מועבר להמשך מיון": ["to_next_facility","he"],
       "נמסר ליעדו": ["delivered","he"],
+      "פריט ההותר ע\"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען": ["duties_due","he"],
       "פריט ההותר ע\"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.": ["duties_due","he"],
       "פריט נמצא בתהליך שחרור מהמכס חסרה הצהרת מכס": ["customs_documents_missing","he"],
       "פריט נקלט במרכז מיון.": ["arrived_sorting_center","he"],
@@ -10020,6 +10021,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "arrived at fedex hub": ["arrived_facility","en"],
       "arrived at local facility": ["arrived_facility","en"],
+      "arrived at origin hub": ["arrived_facility","en"],
       "arrived at regional distribution center": ["arrived_facility","en"],
       "at destination sort facility": ["arrived_sorting_center","en"],
       "at local fedex facility": ["arrived_facility","en"],
@@ -10693,6 +10695,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the driver is out for delivery": ["out_for_delivery","en"],
       "the item is at the shippers warehouse": ["sender_preparing","en"],
       "the item is pre-advised.": ["awaiting_delivery_company","en"],
+      "the package is in transit": ["on_the_way","en"],
       "the package left sorting center": ["departed_sorting_center","en"],
       "中国邮政已收取邮件": ["handed_to_local_carrier","zh"],
       "出口报关放行，航班已起飞，待航班抵达": ["flight_departed","zh"],

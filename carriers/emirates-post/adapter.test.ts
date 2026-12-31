@@ -99,6 +99,22 @@ describe('Emirates Post page projection', () => {
     expect(result.events![1]).not.toHaveProperty('time');
   });
 
+  it("leaves out Emirates Post's own record of the delivery the destination post scanned, and keeps it alone", () => {
+    const own = scan('05/04/2026 12:05:00 PM', 'CLC12', 'Delivered', 'NULL');
+    const read = (events: ReturnType<typeof scan>[]) => {
+      const data = item(); data.lastStatus = status('CLC12'); data.events = events;
+      const result = parseEmiratesPost(page(document(data)), NUMBER);
+      expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-04-05T12:05:00' });
+      return result.events!.map((event) => [event.provider_code, event.location]);
+    };
+    const abroad = scan('05/04/2026 12:05:00 PM', 'P-53', 'Delivered', 'BIRMINGHAM');
+    expect(read([own, abroad])).toEqual([['P-53', 'BIRMINGHAM']]);
+    // At another second, or at a place, the record is a delivery of its own.
+    expect(read([own])).toEqual([['CLC12', undefined]]);
+    expect(read([own, scan('05/04/2026 12:04:00 PM', 'P-53', 'Delivered', 'BIRMINGHAM')])).toHaveLength(2);
+    expect(read([scan('05/04/2026 12:05:00 PM', 'CLC12', 'Delivered', 'Ajman'), abroad])).toHaveLength(2);
+  });
+
   it('reads a booking whose code is two words', () => {
     const booked = item(DOMESTIC);
     booked.lastStatus = status('CLC4', 'International Dispatch');

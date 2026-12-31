@@ -91,6 +91,20 @@ describe('Take Send HTTP adapter', () => {
     ]);
   });
 
+  it('looks for a town no map knows by its name alone in the destination country, once the parcel has landed', () => {
+    const row = (index: string, sdate: string, place: string, intro: string) =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
+    const abroad = fixture('in-transit').replace('UNITED STATES', 'ITALY').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-09-12 05:10:00', 'CASTEL SAN PIETRO TERME', 'The package is in transit')
+      + row('a', '2026-09-11 09:20:00', 'Linehaul Agent', 'Leaving Scan')
+      + row('b', '2026-09-10 14:00:00', 'MXP', 'The package has been transferred to the service provider')
+      + row('c', '2026-09-08 09:00:00', 'CASTEL SAN PIETRO TERME', 'Leaving Scan'));
+    const result = dateLocalClocks('takesend', parseTakesend(abroad, NUMBER));
+    expect(result.events!.slice(0, 4).map((event) => [event.time, event.time_zone_basis, event.stage])).toEqual([
+      ['2026-09-12T05:10:00+02:00', 'place', 'in_transit'], ['2026-09-11T09:20:00+08:00', 'carrier', 'in_transit'],
+      ['2026-09-10T14:00:00+02:00', 'place', 'in_transit'], ['2026-09-08T09:00:00+08:00', 'carrier', 'in_transit'],
+    ]);
+  });
+
   it('reads the delivering network’s rows without a place on the clock of the scan abroad before them', () => {
     const row = (index: string, sdate: string, place: string, intro: string) =>
       `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
