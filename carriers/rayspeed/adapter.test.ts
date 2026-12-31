@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NotFoundError } from '../../core/errors/index.js';
 import { parseTracking } from './parser.js';
+import { stageForWording } from './status.js';
 
 const found = readFileSync(new URL('./fixtures/collected.json', import.meta.url), 'utf8');
 const missing = readFileSync(new URL('./fixtures/missing.json', import.meta.url), 'utf8');
@@ -24,6 +25,29 @@ describe('RaySpeed Asia guest history', () => {
     expect(bound('MALAYSIA WEST')).toMatchObject({ destination_country: 'MY' });
     expect(bound('SINGAPORE')).toMatchObject({ destination_country: 'SG' });
     expect(bound('SAMPLE TOWN')).not.toHaveProperty('destination_country');
+  });
+
+  it('reads the scans it copies from SPX, with a hub or a reason after a colon', () => {
+    const reply = JSON.parse(found);
+    const rows = reply.RAY8991695905349.data;
+    const scans = [
+      ['Parcel has been delivered', 'delivered'],
+      ['Parcel has departed from sorting facility', 'in_transit'],
+      ['Parcel has arrived at sorting facility: ABC sorting centre', 'in_transit'],
+      ['Pickup attempt was unsuccessful: Not ready', 'in_transit'],
+      ['Shipment is on customs clearance process', 'customs'],
+    ] as const;
+    const at = (index: number) => {
+      reply.RAY8991695905349.data = [
+        ...scans.slice(index).map(([details], row) => ({ awb: 'RAY8991695905349', details, date: `September 4, 2025 - ${20 - row}:07` })),
+        ...rows.slice(6),
+      ];
+      return parseTracking(JSON.stringify(reply), 'RAY8991695905349');
+    };
+    scans.forEach(([, stage], index) => expect(at(index)).toMatchObject({ current_stage: stage }));
+    expect(at(0).events?.slice(0, 5).map((event) => event.stage)).toEqual(scans.map(([, stage]) => stage));
+    // SPX's own words for a step it says in one word are not a parcel's sentence.
+    expect(stageForWording('received')).toBeUndefined();
   });
 
   it('requires the exact waybill even on the empty answer', () => {

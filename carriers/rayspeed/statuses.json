@@ -38,6 +38,19 @@
       "stage": "customs"
     },
     {
+      "wording": "Shipment is on customs clearance process",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "customs"
+    },
+    {
+      "wording": "Pickup attempt was unsuccessful",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit",
+      "note": "SPX's sentence, with the reason after a colon: its driver did not get the parcel from RaySpeed, which has it."
+    },
+    {
       "wording": "shipment information received",
       "language": "en",
       "confirmedBy": "live",

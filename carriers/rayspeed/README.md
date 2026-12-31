@@ -8,6 +8,9 @@ Scans keep the carrier's local date and clock. Day-only notices keep their preci
 and the adapter leaves the proof-of-delivery attachments outside the result. The scans
 repeat the destination, whose country is read; `MALAYSIA WEST` and `MALAYSIA EAST` are Malaysia.
 
+SPX can deliver RaySpeed's parcels in Malaysia. RaySpeed then copies SPX's sentences into the history
+without their codes, and they take the stages of [SPX Malaysia's](../spx-my/README.md) map.
+
 Waybills are RAY and thirteen digits, which rule `rayspeed-1` suggests RaySpeed Asia for.
 
 Set `RAYSPEED_TRACKING_NUMBER` and run
