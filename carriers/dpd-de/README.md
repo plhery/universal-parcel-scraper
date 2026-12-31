@@ -250,8 +250,8 @@ whose Pickup shops `getParcelShopByID` also knows.
   town on their own lines. The address comes from `getParcelShopByID` for that
   PUDO id and must name the same one. Without it the name stands alone. With the
   postcode the guest API answers, whose scans carry the same id. The
-  shop's phone and coordinates are not read. A delivered parcel
-  has none, collected there or not.
+  shop's phone and coordinates are not read. A parcel collected there keeps the
+  shop, except in the guest API's answer; one brought to the door has none.
 - The same answer gives the shop's opening hours. A weekday has two openings, and one the shop
   doesn't have reads 00:00 to 00:00. `HolidayList` holds the closures a shop announced, first and last
   day included; many shops announce none, so a public holiday missing there says nothing.

@@ -1,7 +1,9 @@
 import { DateTime } from 'luxon';
 import { CarrierError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
+import { broughtToAddress } from '../../core/status/deliveredTo.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, isoTime, zonedTime } from '../../core/time/index.js';
@@ -12,6 +14,10 @@ import {
   children, DpdAppService, DpdOtherCountryError, invalid, one, optional, PostcodeRejected, scalar, SessionExpired, type DpdDePartner,
 } from './service.js';
 import { DPD_DE_APP_DEPOT_SCAN, DPD_DE_DAY_ANNOUNCEMENT, dpdDeAppScanStage, dpdDeScanKey, isDpdDeAppNotice } from './status.js';
+
+/** How long the shop's record is waited for at most, and what of the lookup's time is kept to answer without it. */
+const SHOP_MS = 5_000;
+const ANSWER_MS = 500;
 
 /** The app's progress rail: one coarse state for the whole parcel. */
 export const DPD_DE_APP_RAIL: Readonly<Record<string, ClassifiedStatus>> = {
@@ -262,7 +268,7 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
   return reply(tracking, rows, events, announced, shop);
 }
 
-/** The result of a reply whose scans come oldest first, and the PUDO id of the shop holding the parcel, else empty. */
+/** The result of a reply whose scans come oldest first, and the PUDO id of the shop it names as its pickup point, else empty. */
 function reply(
   tracking: XmlNode, rows: readonly XmlNode[], scans: readonly CarrierEvent[], announced: string | null, shop: ReturnType<typeof shopOf>,
 ): { result: CarrierResult; shop: string } {
@@ -282,8 +288,10 @@ function reply(
   const kilograms = Number(scalar(order, 'Weight', 16).replace(',', '.'));
   const dimensions = dimensionsOf(order);
   const deliveredAt = status === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
-  // The shop holding the parcel, while it waits there.
-  const pickup = stage === 'ready_for_pickup' ? shop : undefined;
+  // The shop holding the parcel, or that it was collected from.
+  const collected = stage === 'delivered' && !broughtToAddress(events.find(event => event.stage === 'delivered')?.description)
+    && lastMovement(events.slice(events.findIndex(event => event.stage === 'delivered') + 1)) === 'ready_for_pickup';
+  const pickup = stage === 'ready_for_pickup' || collected ? shop : undefined;
   // A wording the map does not know that names who took the parcel is no milestone: the shared rules would read a
   // delivery in it that the map did not.
   for (const event of events) {
@@ -364,10 +372,11 @@ export class DpdDeAppClient {
           // The scans name the shop without its address and hours, which the shop's own record adds.
           // Without it, the parcel is found all the same and its pickup point keeps the name alone.
           options.stop?.throwIfAborted();
-          const point = shop ? await this.#service.parcelShop(shop, { signal: options.signal, timeoutMs: left() }) : undefined;
+          const spare = Math.min(SHOP_MS, left() - ANSWER_MS);
+          const point = shop && spare > 0 ? await this.#service.parcelShop(shop, { signal: options.signal, timeoutMs: spare }) : undefined;
           if (point) {
             result.pickup_point = `${result.pickup_point}\n${point.address}`;
-            if (point.hours) result.pickup_hours = point.hours;
+            if (point.hours && result.current_stage === 'ready_for_pickup') result.pickup_hours = point.hours;
           }
           if (verified !== undefined) result.dpd_postcode_verified = verified;
           return result;

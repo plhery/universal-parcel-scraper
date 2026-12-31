@@ -572,7 +572,7 @@ describe('DPD Germany app projection', () => {
     ['05.01.2026', '13:34', 'Delivered by driver to DPD Pickup parcelshop/ station.', 'Musterstadt (DE)', ['999', 'DE00001|Kiosk Muster']],
   ];
 
-  it('names the shop holding the parcel and its address only while it waits there', async () => {
+  it('names the shop holding the parcel and its address while it waits there and once it was collected', async () => {
     // The rail keeps its handover state after the pickup too, so the scans decide.
     const waiting = lookup('HANDOVER_TO_PARCELSHOP', atShop);
     expect(await waiting.result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
@@ -591,9 +591,21 @@ describe('DPD Germany app projection', () => {
         ['06.01.2026', '09:57', wording, 'Musterstadt (DE)', ['999', 'DE00001|Kiosk Muster']]]);
       expect(await collected.result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-06T09:57:00+01:00' });
       expect((await collected.result).events?.[0]).toMatchObject({ description: wording, stage: 'delivered', stage_source: 'carrier_map' });
-      expect((await collected.result).pickup_point).toBeUndefined();
-      expect(collected.calls.map(call => call.operation)).not.toContain('getParcelShopByID');
+      expect((await collected.result).pickup_point).toBe('Kiosk Muster\nMusterstr. 1\n00000 Musterstadt');
+      expect(await collected.result).not.toHaveProperty('pickup_hours');
     }
+  });
+
+  it.each([
+    ['delivered straight to the door', 'delivered', []],
+    ['taken out again after it waited at a shop', 'delivered', [...atShop, ['06.01.2026', '08:10', 'Out for delivery.', 'Musterstadt (DE)']]],
+    ['sent back after it waited at a shop', 'returned', [...atShop, ['06.01.2026', '10:39', 'Pick-up from the Pickup parcelshop by DPD driver', 'Musterstadt (DE)']]],
+  ] satisfies Array<[string, string, Row[]]>)('names and asks for no shop on a parcel %s', async (_, stage, rows) => {
+    const last = stage === 'delivered' ? 'Delivered.' : 'Delivered. (Return to sender)';
+    const { calls, result } = lookup('DELIVERED', [['05.01.2026', '07:30', 'Out for delivery.', 'Musterstadt (DE)'], ...rows, ['06.01.2026', '14:10', last, 'Musterstadt (DE)']]);
+    expect(await result).toMatchObject({ current_stage: stage });
+    expect((await result).pickup_point).toBeUndefined();
+    expect(calls.map(call => call.operation)).not.toContain('getParcelShopByID');
   });
 
   it("reads a driver's collection from a locker as one from a shop", async () => {
@@ -672,6 +684,21 @@ describe('DPD Germany app projection', () => {
   ])('keeps the shop name alone after %s', async (_, reply) => {
     const result = await lookup('HANDOVER_TO_PARCELSHOP', atShop, '', reply).result;
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Kiosk Muster' });
+  });
+
+  it('gives the parcel in time when the shop does not answer', async () => {
+    const collected: Row[] = [...atShop, ['06.01.2026', '09:57', 'Picked up from Pickup parcelshop by consignee.', 'Musterstadt (DE)', ['999', 'DE00001|Kiosk Muster']]];
+    for (const [rail, rows, stage] of [['DELIVERED', collected, 'delivered'], ['HANDOVER_TO_PARCELSHOP', atShop, 'ready_for_pickup']] as const) {
+      const app = service({ getTrackingData: [() => xml(railed(rail))], getTrackingScanList: [() => xml(scanList(rows))], getParcelShopByID: [
+        () => new Promise((_resolve, reject) => { app.calls.at(-1)!.signal!.addEventListener('abort', () => { reject(new Error('Aborted')); }); })] });
+      expect(await app.track()).toMatchObject({ current_stage: stage, pickup_point: 'Kiosk Muster' });
+    }
+  });
+
+  it('names no shop for a parcel left at an address after it waited there', async () => {
+    const left = lookup('DELIVERED', [...atShop, ['06.01.2026', '09:57', 'Parcel has been left in: mail box', 'Musterstadt (DE)']]);
+    expect(await left.result).toMatchObject({ current_stage: 'delivered' });
+    expect(await left.result).not.toHaveProperty('pickup_point');
   });
 
   it('ends a lookup cancelled during the address request', async () => {
