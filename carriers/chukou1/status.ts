@@ -29,6 +29,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrived at airport of origin', 'in_transit'],
   ['arrived export airport.', 'in_transit'], // The same airport in a partner's words.
   ['item is ready for departure.', 'in_transit'], // Waiting there for its flight.
+  ['international airport.', 'in_transit'], // The partner's next row, which names an airport and no movement.
   ['departed from airport of origin', 'in_transit'],
   ['shipment arrived at an air hub', 'in_transit'],
   // Export clearance started, or finished as its code says: a routine step before the flight, not a hold.

@@ -5,6 +5,7 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, LionTracker } from './adapter.js';
@@ -255,6 +256,13 @@ describe('360Lion guest adapter', () => {
     // An incident on the way, whatever reason its brackets give.
     expect(statusMapAnswer({ carrier: '360lion', providerCode: 'WSDE01', description: 'Incidente en transito(Se marca una incidencia[Motivo de ejemplo].)' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });
+    // A delivery incident by its code: the recipient's refusal is a problem, a wrong address a round that did not deliver.
+    for (const [providerCode, reason, stage, text] of [['WSD18', 'Rechazado por el cliente en la entrega', 'exception', 'delivery_refused'],
+      ['WSD25', 'Dirección incorrecta', 'failed_attempt', 'wrong_address']] as const) {
+      const description = `Incidencia de entrega(Se marca una incidencia[${reason}].)`;
+      expect(statusMapAnswer({ carrier: '360lion', providerCode, description }), providerCode).toEqual({ kind: 'mapped', stage });
+      expect(scanTemplate('360lion', { providerCode, description, stage })?.id, providerCode).toBe(text);
+    }
     expect(statusMapAnswer({ carrier: '360lion', providerCode: 'WARNING', description: 'Pre-alert' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: '360lion', providerCode: 'WSD999', description: 'Synthetic wording' })).toMatchObject({ kind: 'unknown' });
     // The scans at origin: the order's data, the pickup from the shipper, and the operation hub, whose

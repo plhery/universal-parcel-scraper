@@ -53,6 +53,12 @@ describe('BH Pošta guest tracking', () => {
     expect(statusMap.stage(null, normalizeStatusWording('Uručenje pošiljke'))).toBe('delivered');
   });
 
+  it('reads an item sent abroad at the office of exchange as on its way', () => {
+    const description = 'Prispijeće pošiljke u izmjeničnu poštu - Izvoz';
+    expect(parseBhPosta(fixture().replace('Pošiljka uručena', description), NUMBER).events![0]).toMatchObject({ description, stage: 'in_transit' });
+    expect(statusMap.stage(null, normalizeStatusWording(description))).toBe('in_transit');
+  });
+
   it('requires the whole number independently in both input and table heading', () => {
     for (const html of [fixture().replace(`value="${NUMBER}"`, `value="${OTHER}"`), fixture().replace(`broj: ${NUMBER}`, `broj: ${OTHER}`), fixture().replace(`broj: ${NUMBER}`, `broj: ${NUMBER}EXTRA`)]) {
       expect(() => parseBhPosta(html, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

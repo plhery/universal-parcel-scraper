@@ -212,6 +212,16 @@
       "note": "An incident marked on the way at the last mile's station, the reason in brackets after the wording, such as the parcel damaged with pieces missing; the parcel went on to its round after it."
     },
     {
+      "code": "WSD18",
+      "wording": "Incidencia de entrega(Se marca una incidencia[Rechazado por el cliente en la entrega].)",
+      "template": "delivery_refused",
+      "stage": "exception",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "A delivery incident whose reason, in brackets after the wording, is always the recipient's refusal of the parcel at the door."
+    },
+    {
       "code": "WSD22",
       "wording": "Incidencia de entrega",
       "template": "delivery_problem",

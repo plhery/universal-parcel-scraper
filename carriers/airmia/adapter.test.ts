@@ -37,13 +37,13 @@ describe('Airmia', () => {
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
-  it('reads the landing, and keeps the stage of the scan before the platform’s note on the delivery number', () => {
+  it('reads the landing and the customs after it, and keeps the stage of the scan before the platform’s note on the delivery number', () => {
     const row = (content: string, clock: string) => ({ track_content: content, track_date: clock, track_createdate: '', track_location: '', track_kind: '', track_signperson: '' });
     const record = [{ ack: 'true', data: [{ businessId: '1', businessStatusCode: 'TS', business_seqinvoicecode: UNKNOWN, consigneeCountry: 'DE', trackDetails: [
-      row('Parcel has arrived at the airport', '2026-02-11 16:43:29'), row('回传转单号=>成功[0]', '2026-02-11 08:52:17'),
+      row('Start Customs clearance', '2026-02-11 19:20:05'), row('Parcel has arrived at the airport', '2026-02-11 16:43:29'), row('回传转单号=>成功[0]', '2026-02-11 08:52:17'),
       row('Parcel received at Shenzhen Sorting Centre', '2026-02-10 13:08:51')] }] }];
     expect(parseHualeiTrack(record, UNKNOWN, TENANT, Date.parse('2026-02-12T04:17:36Z'))!.events?.map(({ stage, stage_source }) => [stage, stage_source]))
-      .toEqual([['in_transit', 'carrier_map'], ['accepted', 'none'], ['accepted', 'carrier_map']]);
+      .toEqual([['customs', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'none'], ['accepted', 'carrier_map']]);
     expect(statusMapAnswer({ carrier: 'airmia', providerCode: null, description: '回传转单号=>成功[0]' })).toMatchObject({ kind: 'intentional_gap' });
   });
 

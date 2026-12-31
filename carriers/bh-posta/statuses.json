@@ -10,6 +10,15 @@
       "note": "The item accepted from the sender, as providers relay it."
     },
     {
+      "wording": "Prispijeće pošiljke u izmjeničnu poštu - Izvoz",
+      "stage": "in_transit",
+      "language": "bs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "An item sent abroad at the office of exchange, before it is put in a bag for export.",
+      "template": "arrived_facility"
+    },
+    {
       "wording": "Ubacivanje pošiljke u vreću - Izvoz",
       "stage": "in_transit",
       "language": "bs",

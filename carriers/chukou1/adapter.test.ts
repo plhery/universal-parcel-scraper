@@ -440,8 +440,10 @@ describe('Chukou1 status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'chukou1', providerCode: null, description: 'Item received by Logistics Centre' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
-    // At the airport, before the flight.
-    expect(statusMapAnswer({ carrier: 'chukou1', providerCode: null, description: 'Item is ready for departure.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // At the airport, before the flight, and a row that only names an airport.
+    for (const description of ['Item is ready for departure.', 'International Airport.']) {
+      expect(statusMapAnswer({ carrier: 'chukou1', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     expect(statusMapAnswer({ carrier: 'chukou1', providerCode: null, description: '示例市, 已交承运商运输' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'chukou1', providerCode: null, description: '示例市, 中国邮政 已收取邮件' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'chukou1', providerCode: null, description: '示例市, 合成的记录' })).toEqual({ kind: 'unknown' });

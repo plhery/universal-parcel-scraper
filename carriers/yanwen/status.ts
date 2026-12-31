@@ -536,9 +536,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Item received at OE (OE)', { status: 'in_transit', stage: 'in_transit' }],
   ['Item has left OE for domestic channels (OE)', { status: 'in_transit', stage: 'in_transit' }],
   // A last mile in the United States after the hand-over to it: its facility processing the parcel, then the way to the one
-  // that delivers it.
+  // that delivers it and the arrival there.
   ['Processing at Designated Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['In transit to destination facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrival at Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Sorting - forwarding', { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's rounds in Canada that found nobody home or the business closed, its next round, and the parcel kept back.
   ['Undeliverable - Apartment No Answer', { status: 'exception', stage: 'failed_attempt' }],

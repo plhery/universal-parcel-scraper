@@ -3951,6 +3951,15 @@
       "template": "to_next_facility"
     },
     {
+      "wording": "Arrival at Destination Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "The same last mile: the parcel at the facility that delivers it.",
+      "template": "arrived_facility"
+    },
+    {
       "wording": "Ready for Departure",
       "language": "en",
       "stage": "in_transit",

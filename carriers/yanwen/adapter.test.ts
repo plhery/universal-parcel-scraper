@@ -238,7 +238,8 @@ describe('Yanwen result projection', () => {
     expect(bound('NZ')).toMatchObject({ destination_country: 'NZ', delivery_carrier: 'freightways-global', delivery_tracking_number: 'NZC999000107' });
     expect(bound('AU').delivery_carrier).toBeUndefined();
     expect(bound('NZ', '<div class="addNotes"><p>Distributor: Example Post</p></div>').delivery_carrier).toBeUndefined();
-    for (const wording of ['Customs cleared in NZ', 'Handed over to final mile carrier.', 'Your parcel is in transit to delivery depot', 'CBIN Internal Code Only']) {
+    for (const wording of ['Customs cleared in NZ', 'Handed over to final mile carrier.', 'Your parcel is in transit to delivery depot', 'CBIN Internal Code Only',
+      'Arrival at Destination Facility']) {
       expect(yanwenStatus(wording), wording).toMatchObject({ stage: 'in_transit' });
     }
   });
