@@ -318,7 +318,24 @@ describe('Correos Express direct tracking', () => {
       last_status_text: 'DISPONIBLE EN PUNTO DE CONVENIENCIA. Su envío ya está disponible en el punto de conveniencia seleccionado para poder ser recogido.' });
     // While it waits there, the point the drop named.
     expect(waiting.pickup_point).toBe('LIBRERIA EJEMPLO\nCALLE EJEMPLO 1, 99999 VALENCIA');
-    expect(result.pickup_point).toBeUndefined();
+    // Collected there, it keeps the point; a parcel that left it for the door or for its sender does not.
+    expect(result.pickup_point).toBe(waiting.pickup_point);
+    const after = (row: string, last: string) => parseCorreosExpress(edit($ => {
+      const [delivered, available] = [$('tbody tr').eq(0), $('tbody tr').eq(1)];
+      const moved = available.clone();
+      moved.find('td').last().text(row);
+      delivered.after(moved).find('td').last().text(last);
+    }, failedRound), NUMBER);
+    const round = after('EN REPARTO. Su envío se encuentra en reparto. Lo recibirá en la fecha de entrega prevista.', 'ENTREGADO. Su envío está entregado.');
+    expect(round).toMatchObject({ current_stage: 'delivered', events: [{}, { stage: 'out_for_delivery' }, { stage: 'ready_for_pickup' }, {}, {}, {}, {}, {}, {}, {}] });
+    expect(round.pickup_point).toBeUndefined();
+    const back = after('DISPONIBLE EN PUNTO DE CONVENIENCIA', 'DEVUELTO. Su envío se ha devuelto al remitente. Si necesita más información por favor contacte con su remitente.');
+    expect(back).toMatchObject({ current_stage: 'returned' });
+    expect(back.pickup_point).toBeUndefined();
+    // Delivered without a wait at the point, it was not collected there.
+    const straight = parseCorreosExpress(edit($ => $('tbody tr').eq(1).remove(), failedRound), NUMBER);
+    expect(straight).toMatchObject({ current_stage: 'delivered' });
+    expect(straight.pickup_point).toBeUndefined();
   });
 
   it('keeps newest unknown or malformed-clock rows ahead of older delivery and preserves unresolved digits', () => {
@@ -1017,10 +1034,14 @@ describe('Correos Express pages that speak to the recipient', () => {
     }
   });
 
-  it("keeps the point's name when the form writes no network before it", () => {
+  it("gives the point's name and address without the network the form writes before them", () => {
     const point = (text: string) => read(page(html, [['Mar 01/12/2026 16:14', `EN REPARTO. Tu envío está en reparto hacia el punto de conveniencia seleccionado ${text}`]])).pickup_point;
     expect(point('LIBRERIA EJEMPLO. CALLE EJEMPLO 1')).toBe('LIBRERIA EJEMPLO\nCALLE EJEMPLO 1');
     expect(point('PUNTOS CORREOS. LIBRERIA EJEMPLO. CALLE EJEMPLO 1')).toBe('LIBRERIA EJEMPLO\nCALLE EJEMPLO 1');
+    expect(point('PUNTOS CORREOS. LIBRERIA EJEMPLO - CALLE EJEMPLO 1')).toBe('LIBRERIA EJEMPLO - CALLE EJEMPLO 1');
+    // A post office: its name and town, then its street.
+    expect(point('OFICINAS CORREOS. EJEMPLO SUC 1 EJEMPLO - CALLE EJEMPLO 1')).toBe('EJEMPLO SUC 1 EJEMPLO\nCALLE EJEMPLO 1');
+    expect(point('OFICINAS CORREOS.')).toBeUndefined();
   });
 
   it('never takes a sentence about the parcel for the point, one the form words anew included', () => {

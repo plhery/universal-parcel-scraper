@@ -107,8 +107,10 @@ rescheduled round does not establish dispatch.
 A scan's description is its recognized label, the fixed sentences the
 carrier explains each situation with and whatever else the form writes after
 them, such as a courier's note or a pickup point's name and address. The point
-is also the `pickup_point` while the parcel is on its way to its shelf or waits
-there; the form can name its network first (`PUNTOS CORREOS`), which is left out.
+is also the `pickup_point` while the parcel is on its way to its shelf, waits
+there or was collected there; one brought to the door has none. The form can name
+its network first (`PUNTOS CORREOS`, or `OFICINAS CORREOS` for a post office),
+which is left out.
 A sentence about the parcel in its place, one the form words anew, is no point.
 A failed delivery round has no label, only a note that opens with
 "Su envío no ha podido ser entregado" ("Não foi possivel entregar o seu envio")

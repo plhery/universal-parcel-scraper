@@ -2,6 +2,7 @@ import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -168,7 +169,10 @@ const AT_POINT = /(?:recogerlo|punto indicado|poder ser recogido|retirá-la|para
 /** Those that end where it can name the network of points first: "PUNTOS CORREOS. EJEMPLO CALLE MAYOR 1". */
 const TO_POINT = /(?:punto de conveniencia seleccionado|ponto de conveniência selecionado)\.$/;
 
-const NETWORK = /^PUNTOS CORREOS\.\s+/i;
+/** The network names no point; "OFICINAS CORREOS" is that of Correos's post offices. */
+const NETWORK = /^(?:PUNTOS|OFICINAS) CORREOS(?:\.\s+|$)/i;
+/** A hyphen parts a post office's name from its street: "OFICINAS CORREOS. EJEMPLO SUC 1 EJEMPLO - CALLE MAYOR 1". */
+const OFFICE = /^(OFICINAS CORREOS\.\s+.+?)\s+-\s+/i;
 
 /** A sentence about the parcel in place of a point's name, by its letters alone: one the form words anew. */
 const aboutParcel = (note: string): boolean => /^(?:tu|su|(?:o )?seu|sua) (?:envio|remessa)\b/i.test(note.normalize('NFKD').replace(/[^a-z ]/gi, ''));
@@ -178,7 +182,7 @@ function namedPoint({ explanation, note = '' }: Scan): string | undefined {
   const onTheWay = TO_POINT.test(explanation);
   if (!note || aboutParcel(note) || !(onTheWay || AT_POINT.test(explanation))) return undefined;
   const written = note.replace(/[.\s]+$/, '');
-  const [name, ...address] = (onTheWay ? written.replace(NETWORK, '') : written).split(/\.\s+/);
+  const [name, ...address] = (onTheWay ? written.replace(OFFICE, '$1. ').replace(NETWORK, '') : written).split(/\.\s+/);
   return [name, address.join('. ')].filter(Boolean).join('\n');
 }
 
@@ -602,9 +606,10 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   // parcel that went back.
   const signatory = mapped?.status === 'delivered' ? clean($('#podNombre').val(), 120) : '';
   const pin = mapped?.stage === 'returned' ? '' : clean($('#pinModal .modal-body span').first().text(), 40);
-  // The point named by the parcel's drop there, while the newest scan is that drop or the wait after it.
+  // The point named by the parcel's drop there, while the newest scan is that drop, the wait after it or the collection.
   const dropped = scans.findIndex((scan) => namedPoint(scan));
-  const point = dropped >= 0 && scans.slice(0, dropped).every((scan) => scan.mapped?.stage === 'ready_for_pickup') ? namedPoint(scans[dropped]!) : undefined;
+  const point = dropped >= 0 && scans.slice(0, dropped).every((scan) => /^(?:ready_for_pickup|delivered)$/.test(scan.mapped?.stage ?? ''))
+    && (mapped?.stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup') ? namedPoint(scans[dropped]!) : undefined;
   return { unread, result: project(events, { expected_delivery: active && day && latestDay && day >= latestDay ? day : null,
     ...(shipment ? canonical(shipment) : {}), ...(bound ? shipmentFacts(feed) : {}),
     ...(signatory ? { signed_by: signatory } : {}), ...(pin ? { pickup_code: pin } : {}), ...(point ? { pickup_point: point } : {}) }) };
