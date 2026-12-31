@@ -116,6 +116,9 @@ describe('SpeedX tracking page', () => {
     // A hold at the parcelshop that ran out uncollected is a problem, before the return to the shipper.
     expect(statusMapAnswer({ carrier: 'speedx', providerCode: '57703', description: 'Parcel expired in Parcelshop' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });
+    // A pickup that failed at the shipper's leaves the parcel there: no delivery attempt.
+    expect(statusMapAnswer({ carrier: 'speedx', providerCode: '51105', description: 'Pickup Failure:Vehicle Access Limitations' }))
+      .toEqual({ kind: 'mapped', stage: 'registered' });
     // The arrival at the origin facility after the pickup is a transit scan, as the processing there.
     expect(statusMapAnswer({ carrier: 'speedx', providerCode: '52001', description: 'Arrived at Origin Facility' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

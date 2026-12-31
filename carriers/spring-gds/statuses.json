@@ -952,6 +952,17 @@
       "template": "sender_preparing"
     },
     {
+      "code": "1239/preparing",
+      "wording": "The item is ready for shipment",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "Status 1239 in the Preparing category: the shipper has the item ready, before PostNL gets it; a universal provider relays it without the category. After a movement it reads as in transit.",
+      "template": "awaiting_sender",
+      "templateAt": {"in_transit": "ready_for_transport"}
+    },
+    {
       "wording": "The item is ready for shipment",
       "language": "en",
       "stage": "in_transit",

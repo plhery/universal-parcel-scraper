@@ -10,6 +10,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { withReturnStates } from '../../core/status/returnState.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, fetchPostNL, mergePostNLTrackers, parsePostNLDomesticResponse, parsePostNLTrackingResponse, PostNLTracker } from './adapter.js';
@@ -1096,6 +1097,17 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage(null, 'The item has arrived in the country of destination.')).toBe('in_transit');
     for (const wording of ['The item is on transport to the country of destination', 'The consignment has arrived in the country of destination',
       'The item has been processed in the country of destination']) expect(statusMap.stage(null, wording), wording).toBe('in_transit');
+    // The shipper's own steps and PostNL's processing, relayed so too, as their categories stage them.
+    for (const [status, category, wording, stage] of [['1233', 'Pre-advised', 'The item is pre-advised to PostNL', 'registered'],
+      ['2004', 'Preparing', 'The Item is at the shippers warehouse', 'registered'], ['1239', 'Preparing', 'The item is ready for shipment', 'registered'],
+      ['3033', 'Transit', 'The item is being processed', 'in_transit']] as const) {
+      expect(statusMap.stage(null, wording), wording).toBe(stage);
+      expect(postNLStatus(category, wording, status)?.stage, wording).toBe(stage);
+    }
+    // Customs' work on it is not PostNL's, and the bulk's acceptance can follow a flight: the words and the history say.
+    for (const wording of ['The item is being processed by customs', 'The shipment is handed over in bulk final acceptance of the item to be confirmed']) {
+      expect(statusMap.stage(null, wording), wording).toBeUndefined();
+    }
     expect(postNLStatus('Transit', 'Synthetic relayed wording', '3116')).toEqual({ status: 'in_transit', stage: 'accepted' });
   });
 
@@ -1105,6 +1117,9 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage('2024/preparing', 'The item is ready for transport to the last mile carrier')).toBe('in_transit');
     expect(postNLStatus('Preparing', 'Item is being processed', '3179')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(statusMap.stage('1239/preparing', 'The item is ready for shipment')).toBe('registered');
+    // Ready at the shipper's, it still waits to be shipped; after a movement it is ready to go on.
+    expect(['registered', 'in_transit'].map((stage) => scanTemplate('spring-gds', { providerCode: '1239/preparing',
+      description: 'The item is ready for shipment', stage })?.id)).toEqual(['awaiting_sender', 'ready_for_transport']);
     expect(statusMap.stage('2004/preparing', 'The Item is at the shippers warehouse')).toBe('registered');
   });
 

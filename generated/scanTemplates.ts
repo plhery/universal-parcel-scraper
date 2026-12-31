@@ -10084,6 +10084,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "pickup failure:closed business hours": ["collection_failed","en"],
       "pickup failure:customer not available": ["collection_failed","en"],
       "pickup failure:discrepancy in parcel quantity": ["collection_failed","en"],
+      "pickup failure:vehicle access limitations": ["collection_failed","en"],
       "pickup requested": ["awaiting_carrier_pickup","en"],
       "processing at designated facility": ["processing_at_facility","en"],
       "processing at origin facility": ["processing_at_facility","en"],
@@ -10102,6 +10103,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
   },
   "spring-gds": {
+    both: {
+      "1239/preparing the item is ready for shipment": ["awaiting_sender","en",{"in_transit":"ready_for_transport"}],
+    },
     wordings: {
       "acceptance": ["received_by_carrier","en"],
       "accepted by carrier": ["received_by_carrier","en"],
@@ -11692,6 +11696,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at local carrier": ["handed_to_local_carrier","en"],
       "arrived at origin facility": ["received_by_carrier","en"],
       "arrived at sorting center": ["arrived_sorting_center","en"],
+      "arrived at the sorting center": ["arrived_sorting_center","en"],
       "arrived at the warehouse of customs broker": ["customs_warehouse","en"],
       "arrived at usps facility": ["arrived_facility","en"],
       "arrived processing center": ["arrived_facility","en"],
@@ -16027,6 +16032,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "pickup failure:closed business hours": ["collection_failed","en"],
   "pickup failure:customer not available": ["collection_failed","en"],
   "pickup failure:discrepancy in parcel quantity": ["collection_failed","en"],
+  "pickup failure:vehicle access limitations": ["collection_failed","en"],
   "pickup from destination cargo terminal": ["collected_from_terminal","en"],
   "pickup from packstation / deinfach locker": ["collected_by_recipient","en"],
   "pickup from seller": ["picked_up","en"],
@@ -18627,6 +18633,7 @@ export const CARRIER_BOUND_WORDINGS: ReadonlySet<string> = new Set([
   "shipment is on hold",
   "shipment picked up",
   "start customs clearance",
+  "the item is ready for shipment",
   "the shipment arrived in the region of recipient and will be transported to the delivery base in the next step",
   "the shipment could not be delivered",
   "the shipment has been processed in the parcel center of origin",

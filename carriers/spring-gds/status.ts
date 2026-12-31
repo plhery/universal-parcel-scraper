@@ -253,10 +253,17 @@ export function postNLLockerReminder(description: string): boolean {
 
 /**
  * International item scans a universal provider relays without their category, lowercase without
- * final punctuation: statuses 3070, 8, 101, 301 and 3178, which the Transit category stages, and 134,
- * 135 and 30, which the Arrived category stages.
+ * final punctuation: statuses 3070, 8, 101, 301, 3033 and 3178, which the Transit category stages, 134,
+ * 135 and 30, which the Arrived category stages, and 1233, 2004 and 1239, from before PostNL has the item.
+ * The bulk's acceptance (3116) is left to the words: it reads as in transit after a flight, which a label alone can't tell.
  */
 const RELAYED_STAGE = new Map<string, Stage>([
+  // The shipper's data and its own steps with the item (statuses 1233, 2004 and 1239).
+  ['the item is pre-advised to postnl', 'registered'],
+  ['the item is at the shippers warehouse', 'registered'],
+  ['the item is ready for shipment', 'registered'],
+  // PostNL's work on the item it took in (status 3033).
+  ['the item is being processed', 'in_transit'],
   ['the item is received by postnl', 'in_transit'],
   ['the item is at the postnl sorting center', 'in_transit'],
   ['the item is processed at the postnl sorting center', 'in_transit'],
