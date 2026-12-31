@@ -265,6 +265,38 @@
       "language": "en",
       "confirmedBy": "source",
       "note": "A collection from the recipient, which the guest tracker lists without a label of its own."
+    },
+    {
+      "wording": "Created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Dropped off at Veho",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "in_carrier_network"
+    },
+    {
+      "wording": "Package arrived at facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Picked up from Veho",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "out_for_delivery"
     }
   ]
 }

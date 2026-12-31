@@ -22,7 +22,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Proof of delivery recorded; the proof itself is never retained."
+      "note": "Proof of delivery recorded; the proof itself is never retained.",
+      "template": "delivered"
     },
     {
       "code": "SIG",
@@ -40,7 +41,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Shipment announced; the summary remains pending and the scan is registered."
+      "note": "Shipment announced; the summary remains pending and the scan is registered.",
+      "template": "shipment_info_received"
     },
     {
       "code": "RFS",
@@ -49,7 +51,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-04",
-      "note": "Goods received by the carrier."
+      "note": "Goods received by the carrier.",
+      "template": "received_by_carrier"
     },
     {
       "code": "SCA",
@@ -58,7 +61,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-04",
-      "note": "Loaded for delivery."
+      "note": "Loaded for delivery.",
+      "template": "out_for_delivery"
     },
     {
       "code": "IMG",

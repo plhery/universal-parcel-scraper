@@ -57,7 +57,7 @@
     {"wording": "Przesyłka została przyjęta w oddziale", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "note": "The Polish of \"Parcel has been accepted at the branch\".", "template": "arrived_facility"},
     {"wording": "Przesyłka została przekierowana do innego punktu", "language": "pl", "template": "other_pickup_point", "stage": "in_transit", "confirmedBy": "live", "note": "The Polish of \"Parcel has been redirected to a different point\"."},
     {"wording": "Przesyłka została przekierowana do maszyny", "language": "pl", "template": "redirected_to_locker", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The Polish of \"Parcel has been redirected to a parcel locker\"."},
-    {"wording": "Wyznaczono punkt alternatywny", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The Polish of \"Alternative point has been indicated\"."},
+    {"wording": "Wyznaczono punkt alternatywny", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The Polish of \"Alternative point has been indicated\".", "template": "other_pickup_point"},
     {"wording": "Przesyłka może zostać doręczona z opóźnieniem", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "note": "The Polish of \"Parcel may be delivered with delay\".", "template": "delivery_may_be_delayed"},
     {"wording": "Termin doręczenia przesyłki został ustalony z odbiorcą", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "note": "The Polish of \"Parcel delivery time has been arranged with the recipient\".", "template": "delivery_scheduled"},
     {"wording": "Przesyłka została wydana do doręczenia", "language": "pl", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The Polish of \"Parcel has been released for delivery\".", "template": "out_for_delivery"},
@@ -85,6 +85,7 @@
     {"wording": "Błędny region doręczenia", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "\"Wrong delivery region\": hours after the parcel was released for delivery, the branch or round it reached serves another region, so it is sent on to its own; no attempt at the door. Its English has not been seen, so the map reads the Polish."},
     {"wording": "Failed delivery attempt", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The round's outcome.", "template": "delivery_failed"},
     {"wording": "Repeated notice", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The second notice after a missed delivery.", "template": "delivery_failed"},
-    {"wording": "Parcel's delivery address has been changed as requested by the customer", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The new address: the parcel goes on.", "template": "delivery_address_changed"}
+    {"wording": "Parcel's delivery address has been changed as requested by the customer", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The new address: the parcel goes on.", "template": "delivery_address_changed"},
+    {"wording": "Odbiorca odmówił przyjęcia", "language": "pl", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivery_refused"}
   ]
 }

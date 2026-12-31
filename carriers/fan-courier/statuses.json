@@ -17,7 +17,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "to_next_facility"
     },
     {
       "code": "H10",
@@ -25,7 +26,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "to_next_facility"
     },
     {
       "code": "H1",
@@ -33,7 +35,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "arrived_facility"
     },
     {
       "code": "H3",
@@ -41,7 +44,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "processed_sorting_center"
     },
     {
       "code": "H12",
@@ -49,7 +53,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "arrived_facility"
     },
     {
       "code": "H13",
@@ -57,7 +62,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "arrived_facility"
     },
     {
       "code": "H17",
@@ -240,14 +246,16 @@
       "wording": "Shipment unloaded in the destination warehouse",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "H15",
       "wording": "Shipment in the warehouse",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "official-doc"
+      "confirmedBy": "official-doc",
+      "template": "arrived_facility"
     },
     {
       "code": "S9",

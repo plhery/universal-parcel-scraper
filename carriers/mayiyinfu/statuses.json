@@ -53,6 +53,7 @@
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-09"},
     {"wording": "到达寄达地处理中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The arrival at the destination country's processing centre, after the flight landed and before import customs.", "template": "arrived_sorting_center"},
     {"wording": "delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last-mile carrier's delivery in lower case, hours after its round."},
-    {"wording": "Wait for a flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The cargo at the airport, waiting for its flight."}
+    {"wording": "Wait for a flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The cargo at the airport, waiting for its flight."},
+    {"wording": "邮件到达【<town>】，准备发往【<facility>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"}
   ]
 }

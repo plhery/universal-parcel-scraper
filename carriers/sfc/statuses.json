@@ -146,7 +146,8 @@
       "wording": "Shipment ready for onward transportation to local delivery hub",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Released by customs",
@@ -160,7 +161,8 @@
       "wording": "Shipment handed over to local ground transport for delivery hub transfer",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Transfered to local courier",
@@ -168,14 +170,16 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "The hand-over to the courier that delivers the parcel in the destination country, in SFC's spelling."
+      "note": "The hand-over to the courier that delivers the parcel in the destination country, in SFC's spelling.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Local courier warehouse, received and ready for processing",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The delivering courier's first scan of the parcel."
+      "note": "The delivering courier's first scan of the parcel.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Arrived at RDC centre",
@@ -183,7 +187,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-27",
-      "note": "The delivering courier's regional distribution centre. The scan names no place."
+      "note": "The delivering courier's regional distribution centre. The scan names no place.",
+      "template": "arrived_facility"
     },
     {
       "wording": "In transit",
@@ -286,6 +291,22 @@
       "firstSeen": "2026-12-26",
       "note": "The flight's landing, at the airport's city in the destination country, before the parcel is collected from its terminal.",
       "template": "arrived_destination_airport"
+    },
+    {
+      "wording": "Delivered(THE SHIPMENT HAS BEEN SUCCESSFULLY DELIVERED)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered"
+    },
+    {
+      "wording": "Item out for delivery(THE SHIPMENT HAS BEEN LOADED ONTO THE DELIVERY VEHICLE. DELIVERY IS EXPECTED TO TAKE PLACE TODAY.)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "out_for_delivery_today"
     }
   ]
 }

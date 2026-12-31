@@ -24,6 +24,8 @@
     {"wording": "SALIO A DISTRIBUCION", "stage": "out_for_delivery", "language": "es", "confirmedBy": "source", "note": "Shown in the Serpost tracker output quoted by an open-source client's README."},
     {"wording": "SE INTENTO ENTREGAR PERO FUE IMPOSIBLE", "stage": "failed_attempt", "language": "es", "confirmedBy": "source", "note": "Shown in the Serpost tracker output quoted by an open-source client's README."},
     {"wording": "FUE ENTREGADO", "stage": "delivered", "language": "es", "confirmedBy": "source", "note": "Shown in the Serpost tracker output quoted by an open-source client's README."},
-    {"code": "012", "wording": "ENVÍO ADMITIDO EN <office>", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "received_by_carrier"}
+    {"code": "012", "wording": "ENVÍO ADMITIDO EN <office>", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "received_by_carrier"},
+    {"wording": "ENVIO ADMITIDO EN ADMINISTRACION POSTAL <town>", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"},
+    {"wording": "ENVIO ADMITIDO EN OFICINA POSTAL <town>", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"}
   ]
 }

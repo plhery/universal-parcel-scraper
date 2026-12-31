@@ -8,7 +8,7 @@
     {"code": "originCountry", "wording": "Package accepted at Joom Logistics sorting centre in Shenzhen", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "originCountry", "wording": "Package arrived at sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "template": "arrived_sorting_center"},
     {"code": "originCountry", "wording": "Package assigned to a carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
-    {"code": "originCountry", "wording": "Package handed over to carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
+    {"code": "originCountry", "wording": "Package handed over to carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "template": "handed_to_carrier"},
     {"code": "originCountry", "wording": "Package departed from warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "The air line's manifest, minutes before the flight lands; a relayed wall clock."},
     {"code": "originCountry", "wording": "Package will leave its departure country soon", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "originCountry", "wording": "International flight has departed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "SEKO's flight, written in the departure airport's wall clock."},
@@ -72,6 +72,9 @@
     {"wording": "ARRIVAL AT UNIT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"wording": "Delivery in progress", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "USPS's out for delivery, relayed without a code."},
     {"wording": "Data from the trading platform received", "stage": null, "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Joom Logistics received the order's data from the marketplace, after it took the parcel in; it moves nothing."},
-    {"code": "parcelCheckIn", "wording": "Package checked in at warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"}
+    {"code": "parcelCheckIn", "wording": "Package checked in at warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"},
+    {"code": "originCountry", "wording": "Package handed over to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_carrier"},
+    {"code": "inTransit", "wording": "Package left the facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"},
+    {"code": "originCountry", "wording": "Shipping info sent to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "shipment_data_received"}
   ]
 }

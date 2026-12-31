@@ -100,6 +100,7 @@ describe('recipient actions', () => {
       }
     }
     expect(flagged).toEqual([
+      'aliexpress duties: Import customs clearance delay. Customs duties payment requested',
       "aramex documents: The shipment is currently with customs clearance and the customer's documents are required (KYC)",
       'aramex documents: Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required',
       'aramex duties: The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer',
@@ -141,6 +142,7 @@ describe('recipient actions', () => {
       'smsa-express duties: Shipment On Hold At Customs - Waiting To Complete Payment To Customs',
       'smsa-express documents: Delivery on Hold - Waiting Customs Info/Invoice Completion',
       'speedpak duties: On hold awaiting for payment of shipment related fees',
+      'spring-gds duties: Request for payment sent out',
       'ups documents: Customs requires additional information or documents for clearance. Awaiting information from the customer.',
       'ups duties: Duties or taxes are due on this package.',
       'usps duties: Payment of charges - Item being held, addressee being notified',

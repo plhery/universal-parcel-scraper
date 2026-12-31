@@ -7,7 +7,7 @@
     {"code": "OFFICE_OF_EXCHANGE_RECEIVED", "wording": "Receive item at office of exchange (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "PostPlus's hub receives the item for dispatch abroad; the page shows it at the sorting hub."},
     {"code": "OFFICE_OF_EXCHANGE_SORTING", "wording": "Insert item into bag (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Bagged at PostPlus's hub for the outbound dispatch."},
     {"code": "OFFICE_OF_EXCHANGE_HANDLED", "wording": "OFFICE_OF_EXCHANGE_HANDLED", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "One of the hub's four scans the page shows at the sorting hub. Its message was not seen."},
-    {"code": "OFFICE_OF_EXCHANGE_DEPARTED", "wording": "Departed from office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The dispatch left PostPlus's hub; the page words it as left the sorting hub."},
+    {"code": "OFFICE_OF_EXCHANGE_DEPARTED", "wording": "Departed from office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The dispatch left PostPlus's hub; the page words it as left the sorting hub.", "template": "departed_facility"},
     {"code": "HELD_BY_CUSTOMS", "wording": "HELD_BY_CUSTOMS", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as held by customs. Its message was not seen."},
     {"code": "STOPPED_BY_CUSTOMS", "wording": "STOPPED_BY_CUSTOMS", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as held by customs, with HELD_BY_CUSTOMS. Its message was not seen."},
     {"code": "IN_DELIVERY", "wording": "IN_DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as out for delivery. Its message was not seen."},
@@ -26,6 +26,8 @@
     {"code": "INFO", "wording": "INFO", "language": "en", "confirmedBy": "bundle", "note": "A notice the page shows greyed out, keeping the stage of the event before it."},
     {"code": "INFO_INTERNAL", "wording": "INFO_INTERNAL", "language": "en", "confirmedBy": "bundle", "note": "An internal notice the page shows greyed out, keeping the stage of the event before it."},
     {"code": "ITEM_AT_DESTINATION_HUB", "wording": "Sorted", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Sorted at the destination hub, a day after the dispatch left the office of exchange: on its way to the last mile."},
-    {"code": "IN_LOCAL_TRANSIT", "wording": "Picked up at locker by courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The courier taking a parcel nobody collected out of the locker: a movement, not the parcel's acceptance."}
+    {"code": "IN_LOCAL_TRANSIT", "wording": "Picked up at locker by courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The courier taking a parcel nobody collected out of the locker: a movement, not the parcel's acceptance."},
+    {"code": "OFFICE_OF_EXCHANGE_RECEIVED", "wording": "Received at office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"},
+    {"code": "ITEM_AT_DESTINATION_HUB", "wording": "Vastaanotettu terminaalissa", "language": "fi", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"}
   ]
 }

@@ -32,6 +32,7 @@
     {"code": "On Shipping", "wording": "On Shipping | Paket tiba di …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "On Shipping", "wording": "On Shipping | Paket keluar dari …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"code": "On Shipping", "wording": "On Shipping | Paket diproses di …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility"},
-    {"code": "Accepted at Post Office", "wording": "Accepted at Post Office | Paket diterima di …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
+    {"code": "Accepted at Post Office", "wording": "Accepted at Post Office | Paket diterima di …", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"wording": "Barang anda telah melewati proses Receiving (inBag <number>) oleh : <name> (<number>) di <facility>", "language": "id", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"}
   ]
 }

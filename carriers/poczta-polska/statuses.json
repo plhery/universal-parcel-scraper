@@ -477,6 +477,40 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "on_the_way"
+    },
+    {
+      "code": "P_WYPL",
+      "wording": "Küldemény előkészítése nemzetközi szállításra",
+      "language": "hu",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "preparing_transport"
+    },
+    {
+      "wording": "Electronic shipment data received",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "shipment_data_received"
+    },
+    {
+      "code": "P_ZWOLDDOR",
+      "wording": "Obsługa celna II",
+      "language": "pl",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "in_customs"
+    },
+    {
+      "wording": "Stage before customs declaration",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "customs_preparing"
     }
   ]
 }

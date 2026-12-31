@@ -955,7 +955,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "The partner's missed delivery hours after its round, the recipient having asked for another day or time; Yanwen's coded copy is GTMS_DEL_FAILURE, and a new round followed the next day. The map reads the reason in brackets as an ellipsis."
+      "note": "The partner's missed delivery hours after its round, the recipient having asked for another day or time; Yanwen's coded copy is GTMS_DEL_FAILURE, and a new round followed the next day. The map reads the reason in brackets as an ellipsis.",
+      "template": "delivery_day_change_requested"
     },
     {
       "wording": "Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.",
@@ -1602,7 +1603,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "The destination post sending the item on to its delivery office, minutes before the delivery scan."
+      "note": "The destination post sending the item on to its delivery office, minutes before the delivery scan.",
+      "template": "to_next_facility"
     },
     {
       "wording": "Item arrived at delivery office",
@@ -1735,7 +1737,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The last mile's record of the order after the line's batch delivery to it: the parcel is already under way."
+      "note": "The last mile's record of the order after the line's batch delivery to it: the parcel is already under way.",
+      "template": "shipment_data_received"
     },
     {
       "wording": "preparing_customer_collection",
@@ -2068,7 +2071,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "A Japanese partner preparing to ship, after Yanwen's outbound scan and before the domestic terminal's arrival: on the way."
+      "note": "A Japanese partner preparing to ship, after Yanwen's outbound scan and before the domestic terminal's arrival: on the way.",
+      "template": "preparing_transport"
     },
     {
       "wording": "Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution",
@@ -2093,7 +2097,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "Colis Privé's driver receiving the parcel before the round, which follows as a scan of its own; relayed with its accents misread, which the adapter reads back."
+      "note": "Colis Privé's driver receiving the parcel before the round, which follows as a scan of its own; relayed with its accents misread, which the adapter reads back.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Votre colis est en cours de distribution par le livreur",
@@ -2247,7 +2252,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "The same line leaving the transit country, its last letter cut off."
+      "note": "The same line leaving the transit country, its last letter cut off.",
+      "template": "leaving_transit_country"
     },
     {
       "wording": "Received by local delivery company.",
@@ -3626,7 +3632,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "The same last mile keeping the parcel at its terminal after a missed delivery, until the recipient answers."
+      "note": "The same last mile keeping the parcel at its terminal after a missed delivery, until the recipient answers.",
+      "template": "held_at_depot"
     },
     {
       "code": "LM40",
@@ -3864,7 +3871,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-28",
-      "note": "Correios' record of the posting (Objeto postado), as 17TRACK translates it, hours after China Post took the parcel from Yanwen's batch: a hand-over on the way, not the parcel's acceptance."
+      "note": "Correios' record of the posting (Objeto postado), as 17TRACK translates it, hours after China Post took the parcel from Yanwen's batch: a hand-over on the way, not the parcel's acceptance.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Object received at the export unit in the country of origin",
@@ -3975,6 +3983,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "delivered_mailbox"
+    },
+    {
+      "wording": "Container entry to branch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Delivery attempt unsuccessful. Delivery attempt unsuccessful. Recipient not at home",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "recipient_absent"
+    },
+    {
+      "wording": "Package reception at Intermediate Warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Received at Branch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
     }
   ]
 }

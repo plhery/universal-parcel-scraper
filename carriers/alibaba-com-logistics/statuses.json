@@ -5,6 +5,11 @@
     {"wording": "Received by the shipping line", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_carrier"},
     {"wording": "Dispatched from the center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
     {"wording": "Sent out from the center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
-    {"wording": "Center has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
+    {"wording": "Center has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"},
+    {"wording": "Order confirmed by the shipping line", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "order_confirmed"},
+    {"wording": "快件在【<facility>】完成分拣，准备发往 【<facility>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_for_transport"},
+    {"wording": "末端承运商已提取", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_local_carrier"},
+    {"wording": "航班到达", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "flight_landed"},
+    {"wording": "顺丰速运 已收取快件，您的期待，我们定竭诚守护，不负所托。", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"}
   ]
 }

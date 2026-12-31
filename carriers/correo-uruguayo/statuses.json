@@ -1,7 +1,7 @@
 {
   "carrier": "correo-uruguayo",
   "entries": [
-    {"code": "15", "wording": "INGRESO A CORREO URUGUAYO", "stage": "accepted", "language": "es", "confirmedBy": "portal", "note": "Seen in an archived reply of Correo Uruguayo's tracking service."},
+    {"code": "15", "wording": "INGRESO A CORREO URUGUAYO", "stage": "accepted", "language": "es", "confirmedBy": "portal", "note": "Seen in an archived reply of Correo Uruguayo's tracking service.", "template": "received_by_carrier"},
     {"code": "12", "wording": "PROCESADO EN OFICINA", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "Seen in an archived reply of Correo Uruguayo's tracking service."},
     {"code": "1", "wording": "EN TRANSITO A DESTINO", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "Seen in an archived reply of Correo Uruguayo's tracking service."},
     {"code": "1", "wording": "ADMISION PAIS DE ORIGEN", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "The sending post accepted an item for Uruguay; a scan relayed from the international exchange."},

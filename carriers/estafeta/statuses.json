@@ -74,6 +74,14 @@
       "template": "awaiting_delivery_company",
       "stage": "registered",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "<town> Llegada a centro Operativo plaza Destino",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
     }
   ]
 }

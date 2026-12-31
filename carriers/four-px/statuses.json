@@ -483,7 +483,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
-      "note": "A line haul's pre-advice, placed seconds after the facility measured the parcel; read as transit when it follows a movement."
+      "note": "A line haul's pre-advice, placed seconds after the facility measured the parcel; read as transit when it follows a movement.",
+      "template": "shipment_info_received"
     },
     {
       "code": "FPX_O_DW",
@@ -603,7 +604,7 @@
     {"wording": "Votre Colissimo va bient?t nous être confié ! Il est en cours de préparation chez votre expéditeur.", "language": "fr", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed without a code: Colissimo's record of the label for the last mile in France, before 4PX's pickup. 4PX writes the ô as \"?\"; the adapter reads both spellings."},
     {"code": "FPX_O_IR", "wording": "Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.", "language": "fr", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The same record of Colissimo's label relayed under the code of a partner's step: the parcel is still with the sender."},
     {"wording": "Shipment received in … systems (not arrive in …)", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "Relayed without a code, naming a partner and where the parcel has not arrived: a pre-advice before the pickup, read as transit when it follows a movement."},
-    {"code": "FPX_D_TRAA", "wording": "Package arrived at the carrier facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The delivering partner's facility in the destination, in the minute that partner picked the parcel up (FPX_O_RR): not a delivery."},
+    {"code": "FPX_D_TRAA", "wording": "Package arrived at the carrier facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The delivering partner's facility in the destination, in the minute that partner picked the parcel up (FPX_O_RR): not a delivery.", "template": "arrived_facility"},
     {"code": "FPX_D_AAD", "wording": "Delivered to warehouse, waiting to be scanned（已交仓，待扫描）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Handed to the delivering partner's warehouse after the landing, before that partner's first scan: not a delivery to the recipient."},
     {"code": "FPX_C_BTC", "wording": "Return to customers.", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "4PX handing the parcel back to its client, the sender, at the origin after the pickup: it does not go abroad."},
     {"code": "FPX_C_CRM", "wording": "Hand over to airline failed-category restrictions: magnetic items", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "The airline refused the parcel for a magnetic item, as FPX_C_CRLD does for a liquid: 4PX handed this one back to its client days later."},
@@ -737,6 +738,12 @@
     {"code": "FPX_O_RR", "wording": "En delegacion destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_delivery_depot"},
     {"code": "FPX_D_SASPS", "wording": "Entregado en parcelshop gls", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "ready_at_shop"},
     {"code": "FPX_D_SASPS", "wording": "Recepcionado en ps gls", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "ready_at_shop"},
-    {"code": "FPX_O_RR", "wording": "Recibida informacion", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipment_data_received"}
+    {"code": "FPX_O_RR", "wording": "Recibida informacion", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipment_data_received"},
+    {"wording": "Ausente (anotado <time>) --", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "recipient_absent"},
+    {"code": "FPX_D_STPP", "wording": "In transit,it'sprogressing through delivery network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "on_the_way"},
+    {"code": "FPX_D_TRAA", "wording": "Package has left the carrier facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"},
+    {"code": "FPX_O_RR", "wording": "Package picked up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "collected_for_transport"},
+    {"code": "FPX_O_RR", "wording": "Received by delivery company", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_local_carrier"},
+    {"code": "FPX_M_CRSD", "wording": "Terminal notification of arrival", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "awaiting_terminal_pickup"}
   ]
 }

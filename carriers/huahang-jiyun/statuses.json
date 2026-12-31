@@ -1,4 +1,69 @@
 {
   "carrier": "huahang-jiyun",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Arrived at <town> Sorting Center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "Arrived at Regional Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Departed <town> Sorting Center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_sorting_center"
+    },
+    {
+      "wording": "Departed Origin Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Departed Regional Origin Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Flight arrived at international hub airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "flight_landed"
+    },
+    {
+      "wording": "Flight departed from <town> airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "flight_departed"
+    },
+    {
+      "wording": "Package picked up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "picked_up"
+    }
+  ]
 }

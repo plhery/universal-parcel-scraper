@@ -1369,6 +1369,74 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "packed_for_transport"
+    },
+    {
+      "code": "2",
+      "wording": "Processed by Asendia USA",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "being_processed"
+    },
+    {
+      "code": "2.1",
+      "wording": "Sorted by Asendia USA",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "DEPHUB",
+      "wording": "Departure transit facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "code": "2.2",
+      "wording": "Dispatched by Asendia USA",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Elec Advice recd by carrier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "shipment_data_received"
+    },
+    {
+      "wording": "In customs authorities",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "in_customs"
+    },
+    {
+      "wording": "REPARTO",
+      "language": "es",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "Your package has been dropped off by the sender at our postal partner in its country of origin",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
     }
   ]
 }

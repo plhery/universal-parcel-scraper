@@ -213,7 +213,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",
-      "note": "Collected abroad, at the destination's airport after the flight."
+      "note": "Collected abroad, at the destination's airport after the flight.",
+      "template": "collected_from_terminal"
     },
     {
       "wording": "Local courier has received the parcel",
@@ -399,7 +400,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-12-02",
-      "note": "\"Arrived at the transfer centre\", in China before the flight, relayed without a code: on the way."
+      "note": "\"Arrived at the transfer centre\", in China before the flight, relayed without a code: on the way.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Additional information: delivery date and time window updated by courier.",
@@ -507,6 +509,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "customs_warehouse"
+    },
+    {
+      "code": "DDRH",
+      "wording": "Delivery attempted: 1st delivery attempt",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivery_failed"
     }
   ]
 }

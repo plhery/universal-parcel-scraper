@@ -37,6 +37,10 @@
     {"code": "已收件", "wording": "【…】的【…】已收件,扫描员是【…】", "english": "Collected by the station.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "YFHEX's station took the parcel in; the adapter leaves out the collector's and the scanner's names."},
     {"code": "已揽收", "wording": "快运【…】已揽收，…", "english": "Collected.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's collection, with the hotline that follows."},
     {"code": "收货扫描", "wording": "收货扫描", "english": "Receiving scan.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "YFHEX's Shenzhen station took the parcel in.", "template": "received_by_carrier"},
-    {"code": "预报成功", "wording": "预报成功", "english": "Pre-advice received.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The shipper's order is in."}
+    {"code": "预报成功", "wording": "预报成功", "english": "Pre-advice received.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The shipper's order is in."},
+    {"wording": "Cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_cleared"},
+    {"wording": "INTERNATIONAL TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "on_the_way"},
+    {"wording": "Shipment departed from sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_sorting_center"},
+    {"wording": "Shipment in transit - To the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "to_airport"}
   ]
 }

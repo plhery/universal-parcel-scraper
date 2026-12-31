@@ -48,6 +48,7 @@
     {"code": "600", "wording": "Ready for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel waits for the recipient; the code only counts the parcel's steps."},
     {"code": "700", "wording": "Returning to the sender", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The start of the way back to the sender: the movements after it are the return under way."},
     {"code": "300", "wording": "Handed over to Skroutz Last Mile", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Skroutz Last Mile delivers the parcel."},
-    {"code": "400", "wording": "Delivered by Skroutz Last Mile", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivery by the carrier the parcel was handed to."}
+    {"code": "400", "wording": "Delivered by Skroutz Last Mile", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivery by the carrier the parcel was handed to."},
+    {"wording": "Departure to destination <town>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"}
   ]
 }

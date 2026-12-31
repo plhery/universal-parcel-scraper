@@ -474,6 +474,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "flight_departed"
+    },
+    {
+      "wording": "Arrived at the pickup point <number>",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "Accepted at pickup point <number>",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Received at pickup point <number>",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "collected_by_recipient"
+    },
+    {
+      "wording": "The plane arrived at <town>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "flight_landed"
     }
   ]
 }

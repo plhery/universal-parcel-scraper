@@ -13,6 +13,7 @@
     {"wording": "Package arrived at a carrier facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The delivery station the round leaves from has the parcel."},
     {"wording": "Package being processed at carrier facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Package is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
-    {"wording": "Package delivered near the front door or porch.", "stage": "delivered", "language": "en", "confirmedBy": "live"}
+    {"wording": "Package delivered near the front door or porch.", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Shipping label created at <time>", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "label_created"}
   ]
 }

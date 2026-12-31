@@ -4,7 +4,7 @@
     {"wording": "已装柜，预计…开船，预计…到港","stage": "in_transit","language": "zh","confirmedBy": "source","note": "The parcel is loaded in a container. The sailing and arrival dates are estimates."},
     {"wording": "已开船，预计美国时间…到港", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The ship has sailed; the day, in month.day form, is its estimated arrival at the US port on US time: a movement under way, not the arrival."},
     {"wording": "订单已提交，等待系统确认", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The customer submitted the shipping order for goods TSJY's warehouse stores; nothing is picked yet.", "template": "shipment_info_received"},
-    {"wording": "订单已录入，等待出库", "stage": "accepted", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The first row of a CFJY order, at TSJY's Kunshan warehouse: the order is entered for goods the warehouse holds and waits to leave."},
+    {"wording": "订单已录入，等待出库", "stage": "accepted", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The first row of a CFJY order, at TSJY's Kunshan warehouse: the order is entered for goods the warehouse holds and waits to leave.", "template": "being_processed"},
     {"wording": "仓库开始拣货", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The warehouse starts picking the order's goods.", "template": "being_processed"},
     {"wording": "仓库拣货完成", "stage": "accepted", "language": "zh", "confirmedBy": "live", "template": "being_processed"},
     {"wording": "订单打包完成，等待出库", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Packed and waiting to leave the warehouse; the row can repeat within a minute.", "template": "being_processed"},
@@ -20,7 +20,7 @@
     {"wording": "到达寄达地处理中心", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "China Post's scan: the destination post's processing centre received the item.", "template": "arrived_sorting_center"},
     {"wording": "…安排投递", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "China Post's operation 462: the destination post's round, the country in its brackets read as an ellipsis."},
     {"wording": "已出库", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The line booking the parcel out of its warehouse, relayed in Chinese without a place, a day after it took the parcel in there (\"已入库\") after TSJY's dispatch.", "template": "departed_facility"},
-    {"wording": "货物已入库 Origin Scan", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "A line's warehouse taking the parcel in, relayed without a place, two and a half hours after TSJY's dispatch."},
+    {"wording": "货物已入库 Origin Scan", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "A line's warehouse taking the parcel in, relayed without a place, two and a half hours after TSJY's dispatch.", "template": "arrived_facility"},
     {"wording": "货物出库 Left Origin Facility.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The same line's warehouse sending the parcel on after taking it in (货物已入库 Origin Scan)."},
     {"wording": "你的包裹转运中 Your parcel is in transit", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The same line's parcel on its way, hours after its warehouse sent it on (货物出库), relayed in Chinese and English.", "template": "on_the_way"},
     {"wording": "货物清关中 Clearing Customs", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "A line's import clearance under way, days after its flight landed and before the delivering courier's rows."},
@@ -56,6 +56,8 @@
     {"wording": "出口扫描", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's Export Scan (EP) in Chinese, at its second."},
     {"wording": "抵达设施", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's Arrived at Facility (AR) in Chinese, at its second.", "template": "arrived_facility"},
     {"wording": "离开设施", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's Departed from Facility (DP) in Chinese, at its second.", "template": "departed_facility"},
-    {"wording": "您的包裹正在途中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's \"Your package is on the way\" (DA) in Chinese, at its second.", "template": "on_the_way"}
+    {"wording": "您的包裹正在途中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UPS's \"Your package is on the way\" (DA) in Chinese, at its second.", "template": "on_the_way"},
+    {"wording": "US, <number>, Shipment information sent to FedEx", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "shipment_data_received"},
+    {"wording": "已离开处理中心 DEPARTED PROCESSING CENTER", "language": "mul", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_sorting_center"}
   ]
 }

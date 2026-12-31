@@ -35,7 +35,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "The sender handed the parcel in at a daoSHOP."
+      "note": "The sender handed the parcel in at a daoSHOP.",
+      "template": "dropped_off_shop"
     },
     {
       "code": "Shop/26",
@@ -52,7 +53,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "On the home leg the same event number is the delivery."
+      "note": "On the home leg the same event number is the delivery.",
+      "template": "arrived_facility"
     },
     {
       "code": "Shop/28",
@@ -67,7 +69,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-08"
+      "firstSeen": "2026-12-08",
+      "template": "processed_sorting_center"
     },
     {
       "code": "Shop/49",

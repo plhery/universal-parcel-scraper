@@ -176,7 +176,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-17",
-      "note": "The destination's pre-alert, sent before the flight, as Wangjing's tracker reads the same line."
+      "note": "The destination's pre-alert, sent before the flight, as Wangjing's tracker reads the same line.",
+      "template": "shipment_data_received"
     },
     {
       "code": "608",
@@ -350,7 +351,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "J&T collecting the load from the airline in Brazil, before its next scan in the country (680)."
+      "note": "J&T collecting the load from the airline in Brazil, before its next scan in the country (680).",
+      "template": "collected_from_terminal"
     },
     {
       "wording": "O pacote foi assinado! O signatário é [Assinar pelo próprio], …",
@@ -450,6 +452,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "delivery_problem"
+    },
+    {
+      "code": "680",
+      "wording": "Pacote presente no Brasil",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "Retorno-[<town>] [<facility>] O pacote devolvido foi verificado e o esscaneador é [<name>]",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "returning_to_sender"
     }
   ]
 }

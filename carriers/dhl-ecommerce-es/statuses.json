@@ -5,7 +5,7 @@
     {"wording": "Shipment received at DHL Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The row has no Code. Seen at the delivering depot between an arrival there and the round; no town is appended.", "template": "arrived_facility"},
     {"wording": "Your shipment will be delivered by our logistics partner CTT. You can check the delivery status here:", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-09", "note": "The row has no Code and links to CTT Express's tracker: DHL hands the parcel to CTT Express for delivery after its arrival at the destination depot."},
     {"wording": "Your shipment will be delivered by our logistics partner CTT.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-09", "note": "The same row as results give it, without the sentence that announces the link.", "template": "partner_delivers"},
-    {"code": "BS", "wording": "Parcel dropped off at DHL ServicePoint", "language": "en", "stage": "accepted", "confirmedBy": "live"},
+    {"code": "BS", "wording": "Parcel dropped off at DHL ServicePoint", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "dropped_off_shop"},
     {"code": "HS", "wording": "The shipment has been collected from the ServicePoint", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "DHL collects a parcel its sender dropped off."},
     {"code": "ZZZ", "wording": "Arrived at", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The portal appends the row's Town."},
     {"code": "ZZZ", "wording": "In transit in", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The portal appends the row's Town."},
@@ -29,7 +29,7 @@
     {"code": "SH", "wording": "Your shipment could not be delivered today at the designated ServicePoint. It will be delivered as soon as possible.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "A round to the ServicePoint that ended without a delivery there.", "template": "delivery_failed_retry"},
     {"code": "CR", "wording": "Receiver closed: delivery not possible", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},
     {"code": "DI", "wording": "Incorrect address details: delivery not possible", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-09", "note": "After the round: the address details do not let the courier deliver, an incidence the sender or recipient settles before the parcel moves on. Absence and a closed business are failed attempts instead.", "template": "address_incomplete"},
-    {"code": "CH", "wording": "Not delivered today: delivery expected for the next working day", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "After the round, at the minute DHL's own tracking and the delivering partner write a failed delivery."},
+    {"code": "CH", "wording": "Not delivered today: delivery expected for the next working day", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "After the round, at the minute DHL's own tracking and the delivering partner write a failed delivery.", "template": "delivery_failed_next_day"},
     {"code": "PE", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "NL", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The wording PE and AI also carry, here between the arrival in Spain and the delivering depot: staged as they are."},
     {"code": "NA", "wording": "the expected delivery date might be postponed one working day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The wording PE, NL and AI also carry, in lower case, hours after the arrival at the delivering depot: staged as they are."},
@@ -51,6 +51,7 @@
     {"wording": "Your shipment will be delivered by our logistics partner CTT. You can check the delivery status here…", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24"},
     {"wording": "Picked up <town>", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "picked_up"},
     {"wording": "Departed from <town>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
-    {"wording": "Der Empfänger hat Änderungen in der Zustellung beauftragt", "language": "de", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivery_preference_set"}
+    {"wording": "Der Empfänger hat Änderungen in der Zustellung beauftragt", "language": "de", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivery_preference_set"},
+    {"code": "MR", "wording": "Shipment refused by the recipient: not ordered", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivery_refused"}
   ]
 }

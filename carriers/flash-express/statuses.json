@@ -41,6 +41,7 @@
     {"code": "SHIPMENT_WAREHOUSE_SCAN", "wording": "Your shipment is in transit from … to ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
     {"code": "RECEIVE_WAREHOUSE_SCAN", "wording": "Your parcel has arrived at […].", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier"},
     {"code": "ARRIVAL_WAREHOUSE_SCAN", "wording": "Your parcel has arrived at …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
-    {"code": "DELIVERY_TICKET_CREATION_SCAN", "wording": "Your package is currently being delivered by a Flash Express courier. (…)", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"}
+    {"code": "DELIVERY_TICKET_CREATION_SCAN", "wording": "Your package is currently being delivered by a Flash Express courier. (…)", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"},
+    {"code": "DELIVERY_TICKET_CREATION_SCAN", "wording": "Your parcel is being delivered by Flash Express. (<name>, <number>)", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery"}
   ]
 }

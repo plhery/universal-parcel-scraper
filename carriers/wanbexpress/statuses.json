@@ -260,7 +260,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-06",
-      "note": "USPS's notice that the parcel is still moving but behind its expected day, relayed without a code: no failed attempt or problem."
+      "note": "USPS's notice that the parcel is still moving but behind its expected day, relayed without a code: no failed attempt or problem.",
+      "template": "delayed"
     },
     {
       "wording": "It is currently in transit to the next facility",
@@ -274,7 +275,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The same partner's next move between facilities, relayed without a code."
+      "note": "The same partner's next move between facilities, relayed without a code.",
+      "template": "to_next_facility"
     },
     {
       "wording": "The shipment has been processed in the parcel center of origin",
@@ -381,7 +383,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "A partner's round that found no one, hours after it took the parcel out; the parcel went to a parcel shop."
+      "note": "A partner's round that found no one, hours after it took the parcel out; the parcel went to a parcel shop.",
+      "template": "recipient_absent"
     },
     {
       "code": "LastMileWaitForCollection",
@@ -399,7 +402,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
-      "note": "A partner's courier with the parcel on its round, which WanbExpress files as transit; the missed attempt followed it within hours."
+      "note": "A partner's courier with the parcel on its round, which WanbExpress files as transit; the missed attempt followed it within hours.",
+      "template": "out_for_delivery"
     },
     {
       "code": "LastMileWaitForCollection",
@@ -784,7 +788,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "A partner's upload of the parcel's data, without a code, seconds after WanbExpress's own (DataReceived) and weeks before the sorting centre receives the parcel."
+      "note": "A partner's upload of the parcel's data, without a code, seconds after WanbExpress's own (DataReceived) and weeks before the sorting centre receives the parcel.",
+      "template": "shipment_data_received"
     },
     {
       "wording": "Processed",
@@ -907,7 +912,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "CTT Express's provisional receipt after the import clearance, in the second of its pending receipt."
+      "note": "CTT Express's provisional receipt after the import clearance, in the second of its pending receipt.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Delegación de tránsito,Te entregaremos tu envío lo antes posible.",
@@ -1851,6 +1857,47 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "delivery_failed"
+    },
+    {
+      "code": "LastMileInTransit",
+      "wording": "Shipment dispatched.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Delivered, Parcel was delivered successfully.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered"
+    },
+    {
+      "wording": "EN ROUTE TO DHL ECOMMERCE OR AWAITING PROCESSING",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_delivery_company"
+    },
+    {
+      "wording": "Parcel processed at <town> Sorting Centre.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "Parcel received at <town> Sorting Centre.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
     }
   ]
 }

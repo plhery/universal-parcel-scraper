@@ -417,6 +417,15 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24"
+    },
+    {
+      "code": "60",
+      "wording": "DELIVERY EXCEPTION (ADDRESS AND POSTAL CODE DO NOT MATCH)",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "address_incomplete"
     }
   ]
 }

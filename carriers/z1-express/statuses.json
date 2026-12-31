@@ -29,6 +29,8 @@
     {"code": "转运中(尾程单号轨迹内容)", "wording": "Loaded to movement / tour vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "DHL's in Germany, for a trunk run or a delivery round alike: the adapter reads it as out for delivery where the scan before it is the round's (carriers/dhl/loading.ts)."},
     {"code": "妥投", "wording": "delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"code": "尾程到达", "wording": "We're processing your parcel at our hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "DPD's row in the United Kingdom.", "template": "processing_at_facility"},
-    {"code": "尾程到达", "wording": "Votre envoi est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "on_the_way"}
+    {"code": "尾程到达", "wording": "Votre envoi est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "on_the_way"},
+    {"code": "转运中(尾程单号轨迹内容)", "wording": "<country>, Votre envoi est en cours de traitement sur le site de tri local.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "at_sorting_center"},
+    {"code": "转运中(尾程单号轨迹内容)", "wording": "<country>, Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.,null", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "preparing_delivery"}
   ]
 }

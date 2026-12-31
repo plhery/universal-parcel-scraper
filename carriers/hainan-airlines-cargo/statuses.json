@@ -25,7 +25,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "\"Departure\": the flight leaving with the cargo, beside its IATA DEP row."
+      "note": "\"Departure\": the flight leaving with the cargo, beside its IATA DEP row.",
+      "template": "flight_departed"
     },
     {
       "code": "DEP(已离港)",
@@ -34,7 +35,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "Departed (DEP in IATA's Cargo-IMP status codes, 已离港 \"left the port\"): the cargo is on its flight."
+      "note": "Departed (DEP in IATA's Cargo-IMP status codes, 已离港 \"left the port\"): the cargo is on its flight.",
+      "template": "flight_departed"
     },
     {
       "code": "RCF(已接收货物)",

@@ -16,6 +16,22 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The Thai guest reply uses the shared LEX status key, whose English title comes from the platform map."
+    },
+    {
+      "wording": "Arrived at the logistics hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Ready for pick-up",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "awaiting_carrier_pickup"
     }
   ]
 }

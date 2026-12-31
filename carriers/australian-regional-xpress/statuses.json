@@ -1,6 +1,6 @@
 {
   "carrier": "australian-regional-xpress",
   "entries": [
-    {"wording": "Manifest Allocated", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The consignment allocated to a manifest before the pickup: the shipment's data, not a scan."}
+    {"wording": "Manifest Allocated", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The consignment allocated to a manifest before the pickup: the shipment's data, not a scan.", "template": "shipment_info_received"}
   ]
 }

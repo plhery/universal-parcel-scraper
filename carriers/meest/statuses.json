@@ -668,7 +668,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "At the sorting centre abroad, not booked in yet."
+      "note": "At the sorting centre abroad, not booked in yet.",
+      "template": "at_sorting_center"
     },
     {
       "code": "101",
@@ -704,6 +705,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "arrived_facility"
+    },
+    {
+      "code": "1100",
+      "wording": "Arrived at the sorting center (at <town>. Delivery to Department <facility>)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "808",
+      "wording": "Departed from the international sorting center (Number <number> Tracking)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_sorting_center"
     }
   ]
 }

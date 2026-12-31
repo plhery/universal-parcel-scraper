@@ -20,7 +20,7 @@
     { "wording": "In transito", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-25", "note": "Exact match: registered mail's box 3 \"in data\" under the page's label for that box.", "template": "on_the_way" },
     { "wording": "In transito presso il paese estero", "language": "it", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-10-25", "note": "Exact match: a prior-art fragment under box 3's label, as is \"In transito all’estero\"." },
     { "wording": "In consegna", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-25", "note": "Exact match: registered mail's box 4 \"in data\" under the page's label for that box." },
-    { "wording": "cambio disposizioni di consegna", "language": "it", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "A change to the delivery instructions, before or during a round, after a failed one or before any: a notice that keeps the stage of the scan before it." },
+    { "wording": "cambio disposizioni di consegna", "language": "it", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "A change to the delivery instructions, before or during a round, after a failed one or before any: a notice that keeps the stage of the scan before it.", "template": "delivery_preference_set" },
     { "wording": "INIZIO GIACENZA", "language": "it", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "SDA's row in Ship24's copy: the delivering office starts to hold the parcel after a round that found nobody in. Poste's own scan says when it can be collected, so this one keeps the stage of the scan before it.", "template": "held_at_depot" },
     { "wording": "Per circostanze indipendenti dall'operatività di Poste Italiane si stanno registrando rallentamenti…", "language": "it", "confirmedBy": "live", "note": "Prefix match: a notice of slowdowns outside Poste Italiane's control, here for parcels from outside the EU, between the origin post's scans: it keeps the stage of the scan before it." },
     { "wording": "la spedizione è in consegna", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Exact match.", "template": "out_for_delivery" },
@@ -65,6 +65,13 @@
     { "wording": "la spedizione è stata presa in carico da un nostro operatore presso il domicilio del mittente", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up" },
     { "wording": "la spedizione è stata presa in carico presso il Punto Poste-Locker", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_locker" },
     {"wording": "la spedizione è in transito presso il Centro di lavorazione Internazionale", "stage": "in_transit", "language": "it", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
-    {"wording": "Scanned to vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "loaded_on_vehicle"}
+    {"wording": "Scanned to vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "loaded_on_vehicle"},
+    {"wording": "Presa in carico", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"},
+    {"wording": "Consegnata, la spedizione è stata consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivered"},
+    {"wording": "In consegna, in data", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery"},
+    {"wording": "In transito, in data", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "on_the_way"},
+    {"wording": "Presa in carico da un nostro operatore presso l'Ufficio Postale", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"},
+    {"wording": "USCITA CENTRO POSTALE", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"},
+    {"wording": "non è stato possibile effettuare la consegna. La spedizione sarà in consegna il primo giorno lavorativo utile a partire dal <time>", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivery_failed_next_day"}
   ]
 }

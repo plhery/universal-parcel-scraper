@@ -69,7 +69,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "The parcel back at UniUni's warehouse after its third attempt failed, the day after the scan saying it would go back (211). The official client groups 213 with the delivery attempts, not with the return to the sender (230)."
+      "note": "The parcel back at UniUni's warehouse after its third attempt failed, the day after the scan saying it would go back (211). The official client groups 213 with the delivery attempts, not with the return to the sender (230).",
+      "template": "returned_to_depot"
     },
     {
       "code": "203",
@@ -103,7 +104,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The partner courier's own scans follow, under UniUni's codes but in the partner's wording."
+      "note": "The partner courier's own scans follow, under UniUni's codes but in the partner's wording.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Parcel dropped off at Uni Store",
@@ -132,6 +134,9 @@
     {"code": "199", "wording": "Parcel received at UniUni Sorting Hub.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
     {"code": "195", "wording": "Parcel in transit to UniUni delivery facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "to_next_facility"},
     {"code": "1910", "wording": "Parcel scanned at checkpoint.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "scanned_on_the_way"},
-    {"code": "4010", "wording": "Parcel scanned and in transit.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "scanned_on_the_way"}
+    {"code": "4010", "wording": "Parcel scanned and in transit.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "scanned_on_the_way"},
+    {"code": "211", "wording": "The parcel will be returned to the UniUni warehouse. Delivery failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivery_failed"},
+    {"code": "204", "wording": "The parcel will be transferred to a third-party courier for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "partner_delivers"},
+    {"code": "202", "wording": "The shipment has arrived at NB hub warehouse and is waiting to be transferred to the local warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"}
   ]
 }

@@ -863,6 +863,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "received_by_carrier"
+    },
+    {
+      "code": "TAKEOVER/SHOP",
+      "wording": "Takeover by Pickup parcel shop",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "at_parcel_shop"
     }
   ]
 }

@@ -304,6 +304,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "arrived_facility"
+    },
+    {
+      "wording": "Departure from the origin post's office of exchange",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Arrival at the origin post's office of exchange",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Arrived, to leave for the next office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Departed for the airport's security check",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_airport"
+    },
+    {
+      "wording": "Delivery incomplete (recipient not available – mail item will be despatched to post office for collection)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "failed_to_pickup_point"
     }
   ]
 }

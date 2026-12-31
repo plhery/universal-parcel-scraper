@@ -95,7 +95,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Scan code (Customs - Out) with no parcelHistory twin. Its country is the UNDEFINED placeholder, so the scan has no place."
+      "note": "Scan code (Customs - Out) with no parcelHistory twin. Its country is the UNDEFINED placeholder, so the scan has no place.",
+      "template": "customs_cleared"
     },
     {
       "code": "ORI",

@@ -488,6 +488,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "code": "Customs Clearance",
+      "wording": "Customs Import submitted",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "import_customs_started"
     }
   ]
 }

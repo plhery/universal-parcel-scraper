@@ -13,6 +13,8 @@
     {"code": "미출고", "wording": "미출고", "stage": "registered", "language": "ko", "confirmedBy": "live", "note": "The summary's delivery result for a label without scans."},
     {"code": "예약취소", "wording": "예약취소", "stage": "exception", "language": "ko", "confirmedBy": "live", "note": "The summary's delivery result for a cancelled booking without scans."},
     {"wording": "셔틀발송", "stage": "in_transit", "language": "ko", "confirmedBy": "source", "note": "A blog on reading Lotte's tracker explains it as a shuttle run between local branch and terminal."},
-    {"wording": "간선상차", "stage": "in_transit", "language": "ko", "confirmedBy": "source", "note": "Loaded onto a trunk truck between hubs."}
+    {"wording": "간선상차", "stage": "in_transit", "language": "ko", "confirmedBy": "source", "note": "Loaded onto a trunk truck between hubs."},
+    {"wording": "<town>서브TML에 도착하였습니다.", "language": "ko", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"},
+    {"wording": "<town>집배센터에 도착하였습니다.", "language": "ko", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"}
   ]
 }

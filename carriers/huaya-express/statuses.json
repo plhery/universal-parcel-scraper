@@ -155,6 +155,7 @@
     {"wording": "发往航站楼中 已排航班", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_airport", "note": "On the way to the airline's terminal, the flight booked."},
     {"wording": "起运地航班起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "flight_departed"},
     {"wording": "已到达目的国 拆板中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_destination_country", "note": "Landed; the cargo is being unloaded from its pallets."},
-    {"wording": "拆板完成 清关中", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "import_customs_started", "note": "Unloaded, in the import clearance."}
+    {"wording": "拆板完成 清关中", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "import_customs_started", "note": "Unloaded, in the import clearance."},
+    {"wording": "The cargo is unloaded and being collected for customs clearance.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_preparing"}
   ]
 }

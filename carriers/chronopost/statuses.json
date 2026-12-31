@@ -452,7 +452,8 @@
       "firstSeen": "2026-10-30",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. A delivery partner's missed round, with or without its reason; the reason is restated when the recipient's instruction asks for another address, and a postponement follows.",
       "wording": "Colis non livré",
-      "language": "fr"
+      "language": "fr",
+      "template": "delivery_failed"
     },
     {
       "code": "N",
@@ -461,7 +462,8 @@
       "firstSeen": "2026-10-30",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. A delivery partner's missed round, with or without its reason; the reason is restated when the recipient's instruction asks for another address, and a postponement follows.",
       "wording": "Colis non livré : client absent",
-      "language": "fr"
+      "language": "fr",
+      "template": "recipient_absent"
     },
     {
       "code": "N",
@@ -607,7 +609,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-12",
-      "note": "A depot expects the parcel to be late, between transit scans: it moves on by itself, as the transit scans after it show."
+      "note": "A depot expects the parcel to be late, between transit scans: it moves on by itself, as the transit scans after it show.",
+      "template": "delivery_may_be_delayed"
     },
     {
       "code": "S",
@@ -1151,7 +1154,8 @@
       "language": "fr",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-12-24"
+      "firstSeen": "2026-12-24",
+      "template": "recipient_absent_rebook"
     },
     {
       "code": "P",
@@ -1196,6 +1200,39 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "arrived_facility"
+    },
+    {
+      "code": "SK",
+      "wording": "Awaiting for additional informations from you (Merci de nous transmettre vos instructions de livraison afin de recevoir votre colis dans les meilleurs délais, En attente d'informations complémentaires pour nouvelle livraison)",
+      "language": "mul",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "recipient_asked"
+    },
+    {
+      "wording": "Data Received With Prefix Label",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Depart Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Parcel Sorted At Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processed_sorting_center"
     }
   ]
 }

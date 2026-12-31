@@ -196,7 +196,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same category: being released from customs, waiting for a customs officer to inspect it."
+      "note": "Same category: being released from customs, waiting for a customs officer to inspect it.",
+      "template": "customs_inspection"
     },
     {
       "code": "2",
@@ -249,7 +250,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same category: back from the import inspection, released."
+      "note": "Same category: back from the import inspection, released.",
+      "template": "back_from_customs"
     },
     {
       "code": "33",
@@ -267,7 +269,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Same category: out for delivery."
+      "note": "Same category: out for delivery.",
+      "template": "out_for_delivery"
     },
     {
       "code": "34",
@@ -276,7 +279,8 @@
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "Category \"a delivery attempt was made\" (בוצע ניסיון מסירה): the address is wrong and the courier is trying to find the recipient's."
+      "note": "Category \"a delivery attempt was made\" (בוצע ניסיון מסירה): the address is wrong and the courier is trying to find the recipient's.",
+      "template": "wrong_address"
     },
     {
       "code": "35",
@@ -389,6 +393,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "delivered"
+    },
+    {
+      "code": "31",
+      "wording": "<town> - הפריט נמצא במרכז מיון.",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "33",
+      "wording": "הפריט נכנס לתהליך מיון.",
+      "language": "he",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "23",
+      "wording": "<facility> - התקבל למשלוח והועבר להמשך טיפול",
+      "language": "he",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
     }
   ]
 }

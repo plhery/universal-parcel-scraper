@@ -39,8 +39,8 @@
     {"wording": "Hoy retiramos", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "Heading."},
     {"wording": "Pickup order received.", "stage": "registered", "language": "en", "confirmedBy": "live"},
     {"wording": "Shipment has been picked up . The shipment is in transit to OCASA distribution center.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Picked up from the sender."},
-    {"wording": "The shipment has arrived at the OCASA hub.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "ODP", "wording": "The shipment is in transit to the destination address.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The English for a parcel out for delivery: its code gives the stage."},
+    {"wording": "The shipment has arrived at the OCASA hub.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_facility"},
+    {"code": "ODP", "wording": "The shipment is in transit to the destination address.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The English for a parcel out for delivery: its code gives the stage.", "template": "out_for_delivery"},
     {"wording": "Nobody answer at the destination address", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},
     {"wording": "Nobody answer at the destination address regresaremos nuevamente a visitarte dentro de las próximas 72 horas hábiles", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The tracker leaves the second half in Spanish."},
     {"wording": "Shipment has been delivered. Thank you for choosing OCASA.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The tracker names the person who received the parcel after \"delivered to\"; the stage is read without the name."},
@@ -49,6 +49,8 @@
     {"wording": "We arrive today", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Heading."},
     {"wording": "Undelivered", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Heading."},
     {"wording": "Undelivered regresaremos nuevamente a visitarte dentro de las próximas 72 horas hábiles", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Heading."},
-    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Heading."}
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Heading."},
+    {"code": "POD/Z4", "wording": "Shipment has been delivered to <name>. Thank you for choosing OCASA.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivered"},
+    {"code": "PUP", "wording": "Shipment has been picked up. The shipment is in transit to OCASA distribution center.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "picked_up"}
   ]
 }

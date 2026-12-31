@@ -113,7 +113,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The vessel left."
+      "note": "The vessel left.",
+      "template": "to_destination_country"
     },
     {
       "wording": "Your goods will be delayed to the port on …",
@@ -138,7 +139,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The parcel collected from the destination's seaport after the vessel docks, on its way to the delivery partner: not the first pickup in China."
+      "note": "The parcel collected from the destination's seaport after the vessel docks, on its way to the delivery partner: not the first pickup in China.",
+      "template": "collected_from_terminal"
     },
     {
       "wording": "Your parcel is being sent from USA to Canada",
@@ -244,7 +246,8 @@
       "wording": "the shipment has arrived at NB hub warehouse and is waiting to be transferred to the local warehouse",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "the shipment has left NB's hub warehouse and is in transit to NB last-mile dispatch facility",

@@ -2,7 +2,7 @@
   "carrier": "hr-parcel",
   "entries": [
     {"code": "1000", "wording": "Spedizione non ancora ricevuta presso i nostri magazzini", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The first scan of every history: the sender's data reached HR Parcel before the parcel."},
-    {"code": "1001", "wording": "Presa in carico all'HUB", "stage": "accepted", "language": "it", "confirmedBy": "live", "note": "Taken in at the hub; the page leaves out its town."},
+    {"code": "1001", "wording": "Presa in carico all'HUB", "stage": "accepted", "language": "it", "confirmedBy": "live", "note": "Taken in at the hub; the page leaves out its town.", "template": "in_carrier_network"},
     {"code": "1010", "wording": "Arrivata in Filiale", "stage": "in_transit", "language": "it", "confirmedBy": "live", "note": "Arrived at the delivering branch."},
     {"code": "1002", "wording": "In Consegna", "stage": "out_for_delivery", "language": "it", "confirmedBy": "live", "note": "Also the label of a parcel sent out again after a failed attempt or a hold."},
     {"code": "1003", "wording": "Spedizione Consegnata", "stage": "delivered", "language": "it", "confirmedBy": "live"},

@@ -361,7 +361,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
-      "note": "Attribute 30 of type 8, \"Поступило в ЦГП\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the hybrid mail centre taking the letter in."
+      "note": "Attribute 30 of type 8, \"Поступило в ЦГП\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the hybrid mail centre taking the letter in.",
+      "template": "arrived_facility"
     },
     {
       "code": "8.31",
@@ -370,7 +371,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
-      "note": "Attribute 31 of type 8, \"Покинуло ЦГП\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the printed letter leaving the hybrid mail centre."
+      "note": "Attribute 31 of type 8, \"Покинуло ЦГП\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the printed letter leaving the hybrid mail centre.",
+      "template": "departed_facility"
     },
     {
       "code": "8.52",
@@ -707,6 +709,9 @@
     {"code": "55.5", "wording": "Отмена заявки на доставку клиентом", "language": "ru", "stage": null, "confirmedBy": "source", "firstSeen": "2026-12-26", "note": "Operation type 55, \"Отказ от бронирования интервала доставки\", in the lapaygroup/RussianPost operation list: the reason the slot was given up, which moves nothing."},
     {"code": "55.6", "wording": "Отправление не прибыло в место вручения", "language": "ru", "stage": null, "confirmedBy": "source", "firstSeen": "2026-12-26", "note": "Operation type 55, \"Отказ от бронирования интервала доставки\", in the lapaygroup/RussianPost operation list: the reason the slot was given up, which moves nothing."},
     {"wording": "Arrived at international sorting center in country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center"},
-    {"wording": "Awaiting courier delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivery_in_preparation"}
+    {"wording": "Awaiting courier delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivery_in_preparation"},
+    {"code": "8.6", "wording": "Handed over for delivery within China", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_carrier"},
+    {"code": "14.1", "wording": "Customs procedures finished", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_cleared"},
+    {"wording": "Processing in <country>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "processing_at_facility"}
   ]
 }

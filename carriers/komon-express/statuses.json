@@ -4,12 +4,12 @@
     {"code": "KMDD", "wording": "Item information received.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The seller's order, before the parcel reaches Komon."},
     {"code": "KM02", "wording": "Item outbound in sorting center.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Leaving Komon's sorting centre in China."},
     {"code": "KM03", "wording": "Item is ready for departure.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Waiting for its flight."},
-    {"code": "KM04", "wording": "Item is awaiting customs clearance.", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Export clearance at the departing airport."},
+    {"code": "KM04", "wording": "Item is awaiting customs clearance.", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Export clearance at the departing airport.", "template": "in_customs"},
     {"code": "KM05", "wording": "Item was released from customs.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export clearance done."},
     {"code": "KM06", "wording": "Item arrived at destination.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Landed at the destination's airport."},
     {"wording": "Shipment departed from airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The flight leaving, a row without a code."},
     {"wording": "Arrived at destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The landing, a row without a code."},
-    {"wording": "Arrived at the International airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The landing at the destination's international airport, a row without a code."},
+    {"wording": "Arrived at the International airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The landing at the destination's international airport, a row without a code.", "template": "arrived_destination_airport"},
     {"code": "KM07", "wording": "Arrival at Customs in", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance at the destination."},
     {"code": "KM08", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The delivering network's round, in its wording after its place."},
     {"code": "KM12", "wording": "Delivered, In/At Mailbox", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivering network's delivery, in its wording after its place."},
@@ -22,6 +22,10 @@
     {"wording": "海关已经放行", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Released by customs (\"customs has released it\"), a row without a code."},
     {"wording": "已经在派送途中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The delivering network's round (\"already on its way for delivery\"), at the minute of the post's own out-for-delivery scan, a row without a code."},
     {"wording": "Delivery, Your order has assigned delivery drvier.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "iMile's scan abroad after its step label; the map reads iMile's sentence after any of its labels as iMile's map reads it. The misspelling is iMile's."},
-    {"wording": "Delivery, Route not completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "iMile's run that ended before it reached the parcel, after its label, hours after the round went out: no door was tried, so the parcel stays on its way, as JS Express reads the same row."}
+    {"wording": "Delivery, Route not completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "iMile's run that ended before it reached the parcel, after its label, hours after the round went out: no door was tried, so the parcel stays on its way, as JS Express reads the same row.", "template": "round_ended"},
+    {"wording": "Shipment is being sorted and ready to be sent out", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_for_transport"},
+    {"wording": "货件转运-交<town>机场", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_origin_airport"},
+    {"wording": "邮件到达处理中心<town>", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_sorting_center"},
+    {"wording": "邮件离开处理中心<town>", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_sorting_center"}
   ]
 }

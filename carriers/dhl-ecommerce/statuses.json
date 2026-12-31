@@ -46,6 +46,7 @@
     {"wording": "CLEARED CUSTOMS", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "customs_cleared"},
     {"wording": "PROCESSED AT EXPORT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "processing_at_facility"},
     {"wording": "DEPARTED FROM EXPORT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
-    {"wording": "DEPARTURE FROM DHL ECOMMERCE DISTRIBUTION CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"}
+    {"wording": "DEPARTURE FROM DHL ECOMMERCE DISTRIBUTION CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
+    {"wording": "Order created. Label generated", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "label_created"}
   ]
 }

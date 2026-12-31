@@ -155,7 +155,8 @@
       "stage": "out_for_delivery",
       "language": "id",
       "confirmedBy": "source",
-      "note": "Official app guest track_history code and wording; full public shipment provenance is in numbers.json."
+      "note": "Official app guest track_history code and wording; full public shipment provenance is in numbers.json.",
+      "template": "out_for_delivery"
     },
     {
       "code": "BAD ADDRESS",
@@ -196,6 +197,47 @@
       "language": "en",
       "confirmedBy": "source",
       "note": "Official SiCepat glossary: https://sahabatsicepat.com/35-istilah-status-paket-sicepat-yang-harus-kamu-tahu/ ."
+    },
+    {
+      "wording": "Paket keluar dari <town>",
+      "language": "id",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "code": "DROP",
+      "wording": "Paket telah di drop di gerai",
+      "language": "id",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "dropped_off_shop"
+    },
+    {
+      "wording": "Paket telah di input (manifested) di <town>",
+      "language": "id",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "being_processed"
+    },
+    {
+      "wording": "Paket telah di terima di <town>",
+      "language": "id",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Paket telah diproses sortir di <town>",
+      "language": "id",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processed_sorting_center"
     }
   ]
 }

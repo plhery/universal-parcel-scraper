@@ -230,7 +230,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The code-less partner feed's flight out."
+      "note": "The code-less partner feed's flight out.",
+      "template": "flight_departed"
     },
     {
       "wording": "Arrived at airport",
@@ -399,7 +400,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "A code-less feed dated with a space and no offset: the warehouse's first scan of the parcel, after the order's data."
+      "note": "A code-less feed dated with a space and no offset: the warehouse's first scan of the parcel, after the order's data.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "The Package Is Ready for Shipped Out",
@@ -407,7 +409,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The same feed: the warehouse sends the parcel off, before the airport's rows."
+      "note": "The same feed: the warehouse sends the parcel off, before the airport's rows.",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Waiting for flight loading information",
@@ -415,7 +418,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The same feed: the parcel waits for its flight, before the departure hub."
+      "note": "The same feed: the parcel waits for its flight, before the departure hub.",
+      "template": "awaiting_flight"
     },
     {
       "wording": "Delivery and reception",
@@ -423,7 +427,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The same feed: the delivering courier's receipt of the parcel after import clearance, already on its way."
+      "note": "The same feed: the delivering courier's receipt of the parcel after import clearance, already on its way.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "In transit at the destination",
@@ -431,7 +436,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The same feed: a move between the delivering courier's sites."
+      "note": "The same feed: a move between the delivering courier's sites.",
+      "template": "on_the_way"
     },
     {
       "wording": "Processing at sub facility",
@@ -439,7 +445,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The same feed: a sort at one of the delivering courier's sites."
+      "note": "The same feed: a sort at one of the delivering courier's sites.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "Delivery outside",
@@ -447,7 +454,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The same feed: the delivering courier's round, which that courier's own tracking calls out for delivery at the same minute."
+      "note": "The same feed: the delivering courier's round, which that courier's own tracking calls out for delivery at the same minute.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Delivery failed",
@@ -656,6 +664,8 @@
     {"code": "TRANSITHUB_ARRIVE", "wording": "Arrived at local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
     {"code": "IN_TRANSIT_CARRIER", "wording": "Arriving at the delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
     {"code": "IN_TRANSIT_CARRIER", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
-    {"code": "OTHER", "wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility", "note": "USPS's own line between two facilities."}
+    {"code": "OTHER", "wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility", "note": "USPS's own line between two facilities."},
+    {"code": "IN_TRANSIT_CARRIER", "wording": "Arrived at Last Mile Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_delivery_depot"},
+    {"code": "IN_TRANSIT_CARRIER", "wording": "The parcel was handed over to GLS.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_local_carrier"}
   ]
 }

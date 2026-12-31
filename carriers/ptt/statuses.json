@@ -4,7 +4,7 @@
     {"wording": "KABUL EDİLDİ", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "Accepted at the office the scan names."},
     {"wording": "Yurtdışı Kabul Edildi", "stage": "accepted", "language": "tr", "confirmedBy": "portal", "note": "Accepted from abroad; one of the statuses the tracking window on www.ptt.gov.tr styles."},
     {"wording": "TRANSFER SÜRECİNDE", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Sent on between offices. Abroad, the relayed foreign event comes before it, and a dispatch abroad follows it as \"Yurtdışına Sevk Edildi\"."},
-    {"wording": "İL İÇİ AKTARMADA", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Sent on within a province. \"PTT İşyerine Girdi\" (entered the office) or \"PTT İşyerinden Çıktı\" (left the office) can come before it."},
+    {"wording": "İL İÇİ AKTARMADA", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Sent on within a province. \"PTT İşyerine Girdi\" (entered the office) or \"PTT İşyerinden Çıktı\" (left the office) can come before it.", "template": "on_the_way"},
     {"wording": "Araca Yüklendi", "stage": "in_transit", "language": "tr", "confirmedBy": "portal", "note": "Loaded onto a vehicle; one of the statuses the tracking window on www.ptt.gov.tr styles."},
     {"wording": "Torbaya Eklendi", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Put in a bag at the office that accepted it.", "template": "packed_for_transport"},
     {"wording": "Torba Kapandı", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Its bag closed for dispatch.", "template": "packed_for_transport"},
@@ -17,7 +17,7 @@
     {"wording": "Talimat Etiketi Üretildi(Bekleme Suresini Değiştirme)", "language": "tr", "confirmedBy": "live", "unmapped": true, "note": "The label printed for an instruction given for the item, here a new holding period at the office that keeps it; the item does not move, so it keeps the stage of the scan before it."},
     {"wording": "Depodan Gönderi Çıkartıldı", "language": "tr", "confirmedBy": "live", "unmapped": true, "note": "The office taking the item out of its store, at the same minute as its wait at the office (\"PTT İşyerinde Bekliyor\"), after an instruction for a new holding period: the item stays at the office, so it keeps the stage of the scan before it."},
     {"wording": "PTT İşyerine Girdi Posta Teslim Bordrosu Mübadele Servisine Geldi", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Entered the receiving centre, its delivery list at the exchange service, before the centre opens the bag; not the wait at the office, \"PTT İŞYERİNDE\".", "template": "arrived_facility"},
-    {"wording": "PTT İşyerine Girdi Yurtdışı Kabul Geliş Kaydı Yapıldı", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "An item from abroad entering the PTT office that records its arrival in Türkiye, at the minute before it is sent to customs (\"Gümrüğe Sevk Edildi\")."},
+    {"wording": "PTT İşyerine Girdi Yurtdışı Kabul Geliş Kaydı Yapıldı", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "An item from abroad entering the PTT office that records its arrival in Türkiye, at the minute before it is sent to customs (\"Gümrüğe Sevk Edildi\").", "template": "arrived_destination_country"},
     {"wording": "PTT İşyerine Geldi", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Arrived at the office that delivers it, before it goes out; not the wait at the office, \"PTT İŞYERİNDE\".", "template": "arrived_facility"},
     {"wording": "DAĞITIMDA", "stage": "out_for_delivery", "language": "tr", "confirmedBy": "live"},
     {"wording": "Dağıtıcıya Verildi", "stage": "out_for_delivery", "language": "tr", "confirmedBy": "live", "note": "Handed to the postman for the round.", "template": "out_for_delivery"},
@@ -183,6 +183,9 @@
     {"wording": "Teslim Edildi", "language": "tr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"wording": "PTT İşyerinde Bekliyor", "language": "tr", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"},
     {"wording": "Kabul Edildi", "language": "tr", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"},
-    {"wording": "PTT İşyerine Sevk Edildi", "language": "tr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "to_next_facility"}
+    {"wording": "PTT İşyerine Sevk Edildi", "language": "tr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "to_next_facility"},
+    {"wording": "Gümrüğe Sevk Edildi", "language": "tr", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "in_customs"},
+    {"wording": "PTT İşyerinden Çıktı İL İÇİ AKTARMADA", "language": "tr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"},
+    {"wording": "PTT İşyerine Girdi İL İÇİ AKTARMADA", "language": "tr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"}
   ]
 }

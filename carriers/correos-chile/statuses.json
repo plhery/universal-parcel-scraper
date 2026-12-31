@@ -52,14 +52,16 @@
       "language": "es",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "A parcel leaving Chile, as a universal provider relays it without the portal code."
+      "note": "A parcel leaving Chile, as a universal provider relays it without the portal code.",
+      "template": "arrived_facility"
     },
     {
       "wording": "ENVIO DESPACHADO",
       "language": "es",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "A parcel leaving Chile, as a universal provider relays it without the portal code."
+      "note": "A parcel leaving Chile, as a universal provider relays it without the portal code.",
+      "template": "shipped"
     },
     {
       "wording": "DISPONIBLE PARA SALIR AL PAIS DE DESTINO",
@@ -124,7 +126,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The portal's arrival at the destination plant (icon 004), before the office that delivers or holds the parcel."
+      "note": "The portal's arrival at the destination plant (icon 004), before the office that delivers or holds the parcel.",
+      "template": "arrived_facility"
     },
     {
       "wording": "DISPONIBLE PARA RETIRAR EN AGENCIA",
@@ -154,6 +157,24 @@
       "stage": "failed_attempt",
       "confirmedBy": "portal",
       "note": "The destination post's attempt that did not succeed (icon 007); the parcel was delivered later the same day."
+    },
+    {
+      "code": "005",
+      "wording": "ENVIO EN REPARTO",
+      "language": "es",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "006",
+      "wording": "ENVIO ENTREGADO",
+      "language": "es",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered"
     }
   ]
 }

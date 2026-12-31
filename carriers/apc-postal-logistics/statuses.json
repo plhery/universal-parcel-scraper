@@ -5,9 +5,9 @@
     {"code": "DR", "wording": "A label was created for your order. We'll notify you when APC gets it.", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Older wording of the code in an archived reply on APC's tracker page."},
     {"code": "50", "wording": "Arrived at APC.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "50", "wording": "Your order has arrived at APC.", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Older wording of the code in an archived reply on APC's tracker page."},
-    {"code": "911", "wording": "Order processed and ready for export at APC.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
+    {"code": "911", "wording": "Order processed and ready for export at APC.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "ready_for_transport"},
     {"code": "911", "wording": "We processed your order and will ship it to you soon.", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Older wording of the code in an archived reply on APC's tracker page."},
-    {"code": "912", "wording": "Departed APC facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
+    {"code": "912", "wording": "Departed APC facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "departed_facility"},
     {"code": "912", "wording": "Your order has left APC and is on the way to your region.", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Older wording of the code in an archived reply on APC's tracker page."},
     {"code": "914", "wording": "Arrived at airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "915", "wording": "Departed airport.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
@@ -24,7 +24,7 @@
     {"code": "52", "wording": "Departed facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "52", "wording": "Your order is on the way to your country.", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Older wording of the code in an archived reply on APC's tracker page."},
     {"code": "57", "wording": "Your order arrived at a local courier.", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Older wording of the code in an archived reply on APC's tracker page. The tracker files it under In Transit."},
-    {"code": "64", "wording": "Arrived at facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
+    {"code": "64", "wording": "Arrived at facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "arrived_facility"},
     {"code": "02", "wording": "Customs inspection in progress.", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "customs_inspection"},
     {"code": "227", "wording": "Customs inspection in progress.", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup.", "template": "customs_inspection"},
     {"code": "03", "wording": "Cleared customs.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup. Released by customs, the parcel moves on.", "template": "customs_cleared"},
@@ -35,7 +35,7 @@
     {"code": "214", "wording": "Delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "215", "wording": "Delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Delivered to a safe place: the delivering post's own delivery scan at the same second."},
     {"code": "24", "wording": "Delayed.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Days after APC's departure: the parcel is held up on its way, nothing asked of the recipient."},
-    {"code": "51", "wording": "Arrived at facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "A facility on the way after APC's departure, before the last mile's round: transit, the facility's arrival twin of code 52."},
+    {"code": "51", "wording": "Arrived at facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "A facility on the way after APC's departure, before the last mile's round: transit, the facility's arrival twin of code 52.", "template": "arrived_facility"},
     {"code": "28", "wording": "Delivery attempted. Local carrier will try again.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's missed round after its out-for-delivery scan; the local carrier comes back."}
   ]
 }

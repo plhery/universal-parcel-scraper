@@ -35,7 +35,7 @@
     {"code": "F680", "wording": "Pesanan telah melewati batas pengiriman dan akan dikembalikan ke Penjual", "stage": "exception", "language": "id", "confirmedBy": "live", "note": "The delivery window has passed."},
     {"code": "F950", "wording": "Permintaan pickup dibatalkan.", "stage": "exception", "language": "id", "confirmedBy": "live", "note": "Hidden on the public page."},
     {"code": "F969", "wording": "Paket Anda dinyatakan hilang oleh jasa kirim.", "stage": "exception", "language": "id", "confirmedBy": "live"},
-    {"code": "F980", "wording": "Pesanan tiba di alamat tujuan.", "stage": "delivered", "language": "id", "confirmedBy": "live", "note": "Followed by who took the parcel, left out here."},
+    {"code": "F980", "wording": "Pesanan tiba di alamat tujuan.", "stage": "delivered", "language": "id", "confirmedBy": "live", "note": "Followed by who took the parcel, left out here.", "template": "delivered"},
     {"code": "F999", "wording": "Pesanan dikembalikan ke Pengirim", "stage": "returned", "language": "id", "confirmedBy": "live"},
     {"code": "Created", "wording": "Nomor Resi Pengiriman telah dibuat", "stage": "registered", "language": "id", "confirmedBy": "portal", "note": "Legacy feed status."},
     {"code": "Created", "wording": "Order has been created", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Legacy feed status."},

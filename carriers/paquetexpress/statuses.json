@@ -7,7 +7,7 @@
     {"code": "HCP", "wording": "Recolección Planeada", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A pickup is planned; the driver has not collected the parcel yet."},
     {"code": "IIM", "wording": "Incluida En Manifiesto", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "On the manifest of a pickup still to come: the driver collects the parcel after it."},
     {"code": "HCC", "wording": "Rad Cancelación", "language": "es", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The pickup request is cancelled. It moves nothing: the sender can still hand the parcel in."},
-    {"code": "BOK", "wording": "Documentada", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The sender handed the parcel in at a branch's counter."},
+    {"code": "BOK", "wording": "Documentada", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The sender handed the parcel in at a branch's counter.", "template": "received_by_carrier"},
     {"code": "HCM", "wording": "Recolección Realizada", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A driver collected the parcel. The service appends the sender after \"A\", which the adapter cuts.", "template": "picked_up"},
     {"code": "HCA", "wording": "Confirmación De Recolección En Almacen", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The collected parcel is in the branch's warehouse.", "template": "received_by_carrier"},
     {"code": "TRN", "wording": "Mercancía En Tránsito", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13"},
@@ -21,6 +21,7 @@
     {"code": "HDC", "wording": "Mercancía Entregada A Domicilio", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Delivered at the door. The service appends \", recibió\" and whoever took it, which the adapter cuts.", "template": "delivered"},
     {"code": "BDL", "wording": "Entregada En Sucursal", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Collected by the recipient at the branch; the name after \", recibió\" is cut."},
     {"code": "PDC", "wording": "Pagada En Destino (Contado)", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Paid for in cash and handed over at the destination; the tracker shows it as delivered. The name after \", recibió\" is cut."},
-    {"code": "HDR", "wording": "Devolución Ead Motivo", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "note": "Back from the round (\"entrega a domicilio\") without a delivery, on the evening of the round. The page leaves the reason out, and the parcel goes out again."}
+    {"code": "HDR", "wording": "Devolución Ead Motivo", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "note": "Back from the round (\"entrega a domicilio\") without a delivery, on the evening of the round. The page leaves the reason out, and the parcel goes out again."},
+    {"code": "HDC", "wording": "Mercancía Entregada A Domicilio, recibió <name>", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivered"}
   ]
 }

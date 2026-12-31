@@ -45,6 +45,7 @@
     {"code": "MailArrived", "wording": "Arrived at sorting Centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_sorting_center"},
     {"code": "HandedOverToAirportFacility", "wording": "Handed over to Airport facility by Airlines", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "collected_from_terminal"},
     {"code": "ArrivedAtDeliveryPostOffice", "wording": "Arrived at the delivery Post office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_delivery_depot"},
-    {"code": "ItemDispatched", "wording": "Send item out of sorting centre (inbound)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_sorting_center"}
+    {"code": "ItemDispatched", "wording": "Send item out of sorting centre (inbound)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_sorting_center"},
+    {"code": "Transfer to OOE (Inb)", "wording": "Transfer to OOE (inbound)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "to_next_facility"}
   ]
 }

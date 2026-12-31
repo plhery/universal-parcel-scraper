@@ -1,4 +1,101 @@
 {
   "carrier": "ges-dongfang-huanqiu",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Bagging into <number>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "packed_for_transport"
+    },
+    {
+      "wording": "Clearance processing complete at <town>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "Custom Release",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "Departed Facility in <town>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Depot scan in <town>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "scanned_on_the_way"
+    },
+    {
+      "wording": "Notification has been sent successfully!",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "recipient_notified"
+    },
+    {
+      "wording": "Processed for export",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processing_at_facility"
+    },
+    {
+      "wording": "Shipment check weight via machine scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "checked_by_carrier"
+    },
+    {
+      "wording": "Shipment in-scanned in <facility>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Shipment to coloader <name> with alternate number <number>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "handed_to_carrier"
+    },
+    {
+      "wording": "The package has been picked up in <town>",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "picked_up"
+    },
+    {
+      "wording": "The signature or the runsheet completed has been received. POD available",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered"
+    }
+  ]
 }

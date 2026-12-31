@@ -152,6 +152,8 @@
     {"code": "F", "wording": "離開寄達地互換局", "language": "zh-Hant", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The item leaving the office of exchange of the destination on its way to the delivery office, before its delivery."},
     {"wording": "出口", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "leaving_origin_country"},
     {"wording": "封發", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "packed_for_transport"},
-    {"wording": "承運商已承攬，運輸途中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "on_the_way"}
+    {"wording": "承運商已承攬，運輸途中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "on_the_way"},
+    {"wording": "Received at Destination Post", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_destination_country"},
+    {"wording": "Received by linehaul", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_carrier"}
   ]
 }

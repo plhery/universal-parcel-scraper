@@ -126,7 +126,7 @@
       "confirmedBy": "live",
       "note": "The shipper's forecast of the parcel reaching Take Send, minutes after the order's first row and before its distribution centre takes the parcel in."
     },
-    {"wording": "Your package has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel collected from the shipper, hours after the shipper's warehouse row and before Take Send's distribution centre takes it in."},
+    {"wording": "Your package has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The parcel collected from the shipper, hours after the shipper's warehouse row and before Take Send's distribution centre takes it in.", "template": "picked_up"},
     {
       "wording": "Enter the distribution center",
       "stage": "accepted",
@@ -303,7 +303,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
-      "note": "The origin hub's receipt of the parcel after it left Take Send's distribution centre."
+      "note": "The origin hub's receipt of the parcel after it left Take Send's distribution centre.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Shipment under processing at origin hub",
@@ -397,8 +398,8 @@
     {"wording": "实际美国时间…已到港，待卸船", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The ship in port in the United States on the day named as month/day."},
     {"wording": "美国时间…清关已放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "import_customs_cleared", "note": "Cleared in the United States on the day named as month/day."},
     {"wording": "航班已抵达，待拆板理货", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Landed, its pallet still to be broken down.", "template": "flight_landed"},
-    {"wording": "已催促拆板理货，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line presses the airport's terminal to break the pallet down, after the landing."},
-    {"wording": "拆板理货中，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airport's terminal is breaking the pallet down, after the landing."},
+    {"wording": "已催促拆板理货，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line presses the airport's terminal to break the pallet down, after the landing.", "template": "awaiting_terminal_pickup"},
+    {"wording": "拆板理货中，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airport's terminal is breaking the pallet down, after the landing.", "template": "awaiting_terminal_pickup"},
     {"wording": "已提到货，预计当地时间…号回传清关结果", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "The line's agent has collected the cargo from the airport's terminal, the customs' result expected on the day named.", "template": "collected_from_terminal"},
     {"wording": "清关放行，预计当地时间…号交…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "Released by the import customs, the hand-over to the delivery company expected on the day named, with what delays it, such as that company's holiday.", "template": "import_customs_cleared"},
     {"wording": "Your package is being prepared by the sender and will be handed over to us soon", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "GOFO France's data row, copied: the order's data, before GOFO has the parcel."},
@@ -409,6 +410,8 @@
     {"wording": "Delivery failed, type: Recipient absent or delivery location inaccessible. We will attempt redelivery as soon as possible.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "Copied from GOFO France: a visit that failed, with another to come."},
     {"wording": "Registered parcel data, parcel not dispatched yet", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received", "note": "The delivering carrier's record of the data, seconds after \"Parcel Data Received\"."},
     {"wording": "Custom clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "import_customs_cleared", "note": "The import clearance done, two days after the landing."},
-    {"wording": "预计美国时间…号提柜至海外仓", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Cleared in the United States, the container to be collected on the day named as month/day and taken to the overseas warehouse. A forecast: it keeps the stage of the scan before it."}
+    {"wording": "预计美国时间…号提柜至海外仓", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Cleared in the United States, the container to be collected on the day named as month/day and taken to the overseas warehouse. A forecast: it keeps the stage of the scan before it."},
+    {"wording": "shipment in transit to <town> airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "to_airport"},
+    {"wording": "美国时间<time>已卸船，待提柜", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "awaiting_terminal_pickup"}
   ]
 }

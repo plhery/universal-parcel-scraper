@@ -17,6 +17,18 @@
     {"wording": "Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "customs_cleared"},
     {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"},
     {"wording": "Customs clearance to release", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "customs_cleared"},
-    {"wording": "Flight is delayed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "flight_delayed"}
+    {"wording": "Flight is delayed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "flight_delayed"},
+    {"wording": "Aduanas liberadas", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_cleared"},
+    {"wording": "Entregado a la empresa de última milla", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_local_carrier"},
+    {"wording": "Liberación de aduanas de exportación completada", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "export_customs_cleared"},
+    {"wording": "Número de guía aérea maestra recibido", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "flight_documents_received"},
+    {"wording": "THE PARCEL HAS ARRIVED AT THE DESTINATION HUB FOR FINAL DELIVERY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_delivery_depot"},
+    {"wording": "THE PARCEL HAS ARRIVED AT TRANSIT FACILITY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"},
+    {"wording": "THE PARCEL IS READY FOR COLLECTION AT CTT STATION", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_for_pickup"},
+    {"wording": "THE PARCEL WAS DELIVERED", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivered"},
+    {"wording": "ENVIO PRESENTADO A LA ADUANA DE IMPORTACION", "language": "es", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "in_customs"},
+    {"wording": "Package left operation hub (lastmile tracking number <number> )", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"},
+    {"wording": "到达寄达地处理心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_sorting_center"},
+    {"wording": "国邮政已收取邮件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"}
   ]
 }

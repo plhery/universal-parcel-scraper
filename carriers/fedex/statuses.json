@@ -95,6 +95,10 @@
     {"wording": "Arrived at FedEx hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"},
     {"code": "PU", "wording": "Picked up — Package received after FedEx cutoff", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_too_late"},
     {"code": "IP", "wording": "In FedEx possession — Package received after final location pickup has occurred. Scheduled for pickup next business day.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_too_late"},
-    {"code": "DE", "wording": "Delivery exception — Delivery was refused by the recipient", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_refused"}
+    {"code": "DE", "wording": "Delivery exception — Delivery was refused by the recipient", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_refused"},
+    {"code": "CD", "wording": "Clearance delay - Import", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_delayed"},
+    {"code": "CD", "wording": "Clearance delay - Import — In clearance process.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_delayed"},
+    {"wording": "Delivery exception, Delivery was refused by the recipient", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivery_refused"},
+    {"code": "DO", "wording": "Dropped off at FedEx OnSite — Package received after final location pickup has occurred. Scheduled for pickup next business day.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_too_late"}
   ]
 }

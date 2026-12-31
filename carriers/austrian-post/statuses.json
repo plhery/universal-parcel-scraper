@@ -33,7 +33,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",
-      "note": "The courier collecting the parcel from the Hermes shop it was handed in at, after the PaketShop's own scan (AN)."
+      "note": "The courier collecting the parcel from the Hermes shop it was handed in at, after the PaketShop's own scan (AN).",
+      "template": "collected_for_transport"
     },
     {
       "wording": "Sendung im Logistikzentrum in Bearbeitung",
@@ -64,7 +65,8 @@
       "language": "de",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "PUG",
@@ -147,7 +149,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The item is in transit."
+      "note": "The item is in transit.",
+      "template": "on_the_way"
     },
     {
       "wording": "Sendungsannahme durchgeführt",
@@ -162,7 +165,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-18",
-      "note": "The collecting service picked the parcel up, here at a Hermes PaketShop."
+      "note": "The collecting service picked the parcel up, here at a Hermes PaketShop.",
+      "template": "collected_for_transport"
     },
     {
       "wording": "Annahme im Hermes Shop",
@@ -263,7 +267,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "An item Austrian Post sends abroad reaches Vienna airport for its flight to the destination country."
+      "note": "An item Austrian Post sends abroad reaches Vienna airport for its flight to the destination country.",
+      "template": "to_destination_country"
     },
     {
       "code": "IMP",
@@ -1574,7 +1579,8 @@
       "language": "de",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "SIN",
@@ -2374,6 +2380,32 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Item arrived in country of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_destination_country"
+    },
+    {
+      "code": "AN",
+      "wording": "Sendung im Hermes PaketShop zum Versand angenommen",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "dropped_off_shop"
+    },
+    {
+      "code": "AN",
+      "wording": "Sendung in Poststation zum Versand angenommen",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "dropped_off_locker"
     }
   ]
 }

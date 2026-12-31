@@ -592,6 +592,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
       "note": "A step of the progress rail, labelled Delivered. Its current step stands in only when the newest scan's sentence gives no stage."
+    },
+    {
+      "wording": "Zona servita in 48 ore, effettueremo la consegna entro i prossimi due giorni lavorativi.",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivery_within_two_working_days"
     }
   ]
 }

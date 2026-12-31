@@ -1,8 +1,8 @@
 {
   "carrier": "chilexpress",
   "entries": [
-    {"code": "-3", "wording": "Orden de transporte creada", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "The order was created; the tracking service's first row for some orders."},
-    {"code": "0", "wording": "Orden de Transporte creada", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "The order was created."},
+    {"code": "-3", "wording": "Orden de transporte creada", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "The order was created; the tracking service's first row for some orders.", "template": "shipment_info_received"},
+    {"code": "0", "wording": "Orden de Transporte creada", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "The order was created.", "template": "shipment_info_received"},
     {"code": "-1", "wording": "Envío retirado por Chilexpress", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Collected by Chilexpress: from the sender, or from the branch holding a parcel that goes back."},
     {"code": "4", "wording": "Envío recepcionado por Chilexpress", "stage": "accepted", "language": "es", "confirmedBy": "live"},
     {"code": "5", "wording": "Envío en SAN BERNARDO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "At a facility; the wording names its town."},

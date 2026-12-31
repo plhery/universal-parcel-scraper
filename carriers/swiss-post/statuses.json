@@ -1479,6 +1479,31 @@
       "firstSeen": "2026-12-26",
       "note": "The foreign sender announced the item with its data; it is not posted yet.",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Expédition à l'étranger",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_destination_country"
+    },
+    {
+      "code": "LETTER.*.93.4020",
+      "wording": "Inoltro all’estero",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_destination_country"
+    },
+    {
+      "wording": "Item posted at post office",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "carrier": "phlpost",
   "entries": [
-    {"code": "1", "wording": "Posting of item", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "An IPS scan."},
-    {"code": "2", "wording": "Enroute to next office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An IPS scan."},
-    {"code": "3", "wording": "Receive item at origin country gateway", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An IPS scan at the outward office of exchange. IPS gives code 3 to the customs data import too."},
+    {"code": "1", "wording": "Posting of item", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "An IPS scan.", "template": "received_by_carrier"},
+    {"code": "2", "wording": "Enroute to next office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An IPS scan.", "template": "to_next_facility"},
+    {"code": "3", "wording": "Receive item at origin country gateway", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An IPS scan at the outward office of exchange. IPS gives code 3 to the customs data import too.", "template": "arrived_facility"},
     {"code": "3", "wording": "Data Import for CN documents", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "An IPS record that the item's customs declaration arrived as data; no office has handled the item."},
     {"wording": "Item sent to office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "Listed for PHLPost on TrackingMore's carrier page."},
     {"code": "8", "wording": "Dispatch item to destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An IPS scan."},

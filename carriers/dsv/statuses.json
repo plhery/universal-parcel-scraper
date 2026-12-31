@@ -51,6 +51,7 @@
     { "code": "PUP", "wording": "Picked up by consignee", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments." },
     { "code": "PUF", "wording": "Picked up at agent", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments." },
     { "code": "POD", "wording": "ePOD available", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "Named in the DSV Tracking app for former DB Schenker road shipments. The electronic proof of delivery follows the delivery." },
-    {"code": "DIS", "wording": "To Consignee's Disposal: Changed Delivery Date by Consignee", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The code with the reason DSV gives: the consignee asked for another day.", "template": "delivery_day_change_requested"}
+    {"code": "DIS", "wording": "To Consignee's Disposal: Changed Delivery Date by Consignee", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The code with the reason DSV gives: the consignee asked for another day.", "template": "delivery_day_change_requested"},
+    {"code": "NCL", "wording": "Not Collected: Closed/Holiday", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "collection_failed"}
   ]
 }

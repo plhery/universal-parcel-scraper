@@ -443,6 +443,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "at_sorting_center"
+    },
+    {
+      "code": "210",
+      "wording": "Paczka nadana",
+      "language": "pl",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "100",
+      "wording": "Twoja paczka została przyjęta w sortowni <town>",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_sorting_center"
     }
   ]
 }

@@ -2,10 +2,10 @@
   "carrier": "tws-express",
   "entries": [
     {"code": "NV", "wording": "NUOVA", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The sender created the waybill."},
-    {"code": "CF", "wording": "CONFERMATA", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The sender confirmed the shipment; TWS has not scanned the parcel yet."},
+    {"code": "CF", "wording": "CONFERMATA", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The sender confirmed the shipment; TWS has not scanned the parcel yet.", "template": "order_confirmed"},
     {"code": "PRT", "wording": "IN PARTENZA TWS", "stage": "accepted", "language": "it", "confirmedBy": "live", "note": "First scan at TWS before the parcel leaves."},
     {"wording": "IN PARTENZA", "stage": "accepted", "language": "it", "confirmedBy": "portal", "note": "The same first scan in archived lookups on TWS's older tracker; one capture writes it In partenza."},
-    {"code": "PPP", "wording": "PARTITA", "stage": "in_transit", "language": "it", "confirmedBy": "live", "note": "The parcel has left the branch."},
+    {"code": "PPP", "wording": "PARTITA", "stage": "in_transit", "language": "it", "confirmedBy": "live", "note": "The parcel has left the branch.", "template": "departed_facility"},
     {"code": "THE", "wording": "IN TRANSITO", "stage": "in_transit", "language": "it", "confirmedBy": "live"},
     {"code": "HBS", "wording": "IN TRANSITO HUB", "stage": "in_transit", "language": "it", "confirmedBy": "live"},
     {"code": "GGG", "wording": "IN CONSEGNA (MATT)", "stage": "out_for_delivery", "language": "it", "confirmedBy": "live", "note": "Out for delivery on the morning round (MATT for mattina)."},

@@ -32,6 +32,11 @@
     {"code": "1", "wording": "O envio foi recolhido.", "stage": "accepted", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "picked_up"},
     {"code": "11", "wording": "Chegou ao local responsável pela entrega.", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_delivery_depot"},
     {"code": "11", "wording": "Receção ao local responsável pela entrega.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_delivery_depot"},
-    {"code": "13", "wording": "A entrega do envio não foi conseguida. O destinatário recusou a entrega.", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivery_refused"}
+    {"code": "13", "wording": "A entrega do envio não foi conseguida. O destinatário recusou a entrega.", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivery_refused"},
+    {"wording": "Em entrega, O envio saiu para entrega. Será entregue durante o dia.", "language": "pt", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery_today"},
+    {"wording": "Em importação, O envio foi selecionado para apresentação à Alfândega.", "language": "pt", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_preparing"},
+    {"wording": "Em trânsito, O envio foi desalfandegado.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_cleared"},
+    {"wording": "Em trânsito, Receção ao local responsável pela entrega.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_delivery_depot"},
+    {"wording": "邮件正在派送中，请耐心等待，保持电话畅通，准备签收，如有疑问请电联快递员【<name>，电话：<number>】或揽投部【电话：<number>】，服务热线<number>。", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery"}
   ]
 }

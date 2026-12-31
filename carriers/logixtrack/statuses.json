@@ -55,7 +55,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "The service's sorting centre sending the parcel on."
+      "note": "The service's sorting centre sending the parcel on.",
+      "template": "departed_sorting_center"
     },
     {
       "wording": "Release by Customs",

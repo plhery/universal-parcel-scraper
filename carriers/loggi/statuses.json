@@ -3,7 +3,7 @@
   "entries": [
     {"wording": "Adicionado no sistema", "stage": "registered", "language": "pt", "confirmedBy": "live", "note": "The shipment is registered and waits for pickup. Also listed in SuperFrete's guide to Loggi tracking.", "template": "shipment_info_received"},
     {"wording": "Conferido", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "Received and checked in at a Loggi unit. Also listed in SuperFrete's guide to Loggi tracking.", "template": "being_processed"},
-    {"wording": "Coletado", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "Collected from the sender."},
+    {"wording": "Coletado", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "Collected from the sender.", "template": "picked_up"},
     {"wording": "Medido e pesado", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Measured and weighed at a Loggi base after the pickup.", "template": "processing_at_facility"},
     {"wording": "Saiu de uma base", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The scan names the base's city and state.", "template": "departed_facility"},
     {"wording": "Chegou em uma base", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The scan names the base's city and state.", "template": "arrived_facility"},

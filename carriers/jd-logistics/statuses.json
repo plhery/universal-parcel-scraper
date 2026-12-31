@@ -54,7 +54,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
-      "note": "Between the handover to the last-mile partner (1060) and its pickup (DMPU): the partner is to collect the parcel."
+      "note": "Between the handover to the last-mile partner (1060) and its pickup (DMPU): the partner is to collect the parcel.",
+      "template": "ready_for_local_carrier"
     },
     {
       "code": "DMPU",
@@ -1028,6 +1029,87 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "Relabelled under a new waybill, as JD does when the sender calls the parcel back: the way back that starts there reads it as the return (returnTrip.ts)."
+    },
+    {
+      "wording": "<facility>分拣中心已收箱，箱号<number>",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "DMPU",
+      "wording": "已提货/Cargo has been picked up",
+      "language": "mul",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "collected_for_transport"
+    },
+    {
+      "wording": "您的快件到达【<town>】，准备发往【<facility>】。飞行任务达成，准备陆地冲刺咯！",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "您的快件在【<town>飞往<town>】的航班上，已起飞。嗖！正穿越云层开启酷炫之旅咯～",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "flight_departed"
+    },
+    {
+      "wording": "您的快件将由快递员<name>上门取件",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
+      "wording": "您的快件已发往机场",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_airport"
+    },
+    {
+      "wording": "您的快件已发往火车站",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "您的快件已离开【<facility>】，正在发往下一站【<facility>】的路上。<slogan>",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "您的快件已转由快递员<name>上门取件或<number>",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "awaiting_carrier_pickup"
+    },
+    {
+      "wording": "正在为您寻找更合适的快递员，如有疑问请联系【<facility>】",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "awaiting_carrier_pickup"
     }
   ]
 }

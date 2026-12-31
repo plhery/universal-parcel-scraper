@@ -538,7 +538,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "A label of PostNL's domestic tracker, with observation code Y01, on a parcel it delivers abroad: the round (Y05) ended without a delivery, the address being wrong, as the shared wording rules read it."
+      "note": "A label of PostNL's domestic tracker, with observation code Y01, on a parcel it delivers abroad: the round (Y05) ended without a delivery, the address being wrong, as the shared wording rules read it.",
+      "template": "wrong_address"
     },
     {
       "wording": "Sorry, delivery time has been updated. We're unable to deliver your parcel today.",
@@ -1242,6 +1243,118 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Consegnata, con successo in data",
+      "language": "it",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered"
+    },
+    {
+      "wording": "In consegna, in data",
+      "language": "it",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "In transito, in data",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "LA SPEDIZIONE E' PARTITA",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Leaving transit country or region. Parcel outbound from transit facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "leaving_transit_country"
+    },
+    {
+      "code": "1257/customs",
+      "wording": "Received payment",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "duties_paid"
+    },
+    {
+      "code": "1215/customs",
+      "wording": "Request for payment sent out",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "duties_due"
+    },
+    {
+      "code": "X17",
+      "wording": "Shipment weighed and weight determined at IMEC.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processing_at_facility"
+    },
+    {
+      "code": "2045/customs",
+      "wording": "Start import process by customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "import_customs_started"
+    },
+    {
+      "code": "36/unsuccesfull",
+      "wording": "The delivery of the item was unsuccessful",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "3058/pick-up point",
+      "wording": "The item could not be delivered and addressee is notified to pickup the item",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "3062/unsuccesfull",
+      "wording": "The item could not be delivered, because the address is incorrect",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "wrong_address"
+    },
+    {
+      "code": "1240/arrived",
+      "wording": "The item is in transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "on_the_way"
     }
   ]
 }

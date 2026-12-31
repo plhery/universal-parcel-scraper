@@ -14,6 +14,8 @@
     {"code": "86", "stage": "accepted", "confirmedBy": "live", "note": "GLS Online: the parcel picked up from its sender."},
     {"code": "01", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at a hub, routed and weighed."},
     {"code": "04", "stage": "out_for_delivery", "confirmedBy": "live", "note": "GLS Online: on the delivery list, with the round's window."},
-    {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."}
+    {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."},
+    {"code": "51", "wording": "Customer data received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "shipment_data_received"},
+    {"code": "97", "wording": "Placed in GLS Locker", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "dropped_off_locker"}
   ]
 }

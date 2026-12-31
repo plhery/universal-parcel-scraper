@@ -578,6 +578,118 @@
       "firstSeen": "2026-12-25",
       "note": "The parser's wording of a wait after a return scan.",
       "template": "pickup_on_way_back"
+    },
+    {
+      "wording": "Arrived at a facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Arrived at the Destination port",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_destination_country"
+    },
+    {
+      "wording": "Departed from the Original port",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_origin_country"
+    },
+    {
+      "wording": "Received for processing",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processing_at_facility"
+    },
+    {
+      "wording": "Drop at locker/drop at storage",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "Handed over to airlines",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "handed_to_airline"
+    },
+    {
+      "wording": "Move in",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Move out",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "On the way to the next sorting center.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "On truck",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "loaded_on_vehicle"
+    },
+    {
+      "wording": "Pickup failed: Parcel not ready",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "collection_not_ready"
+    },
+    {
+      "wording": "Scanned for bundling",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "packed_for_transport"
+    },
+    {
+      "wording": "Shipment received for sorting",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "您的快件已投递",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered"
     }
   ]
 }

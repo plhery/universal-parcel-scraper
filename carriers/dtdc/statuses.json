@@ -164,7 +164,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The collection from the sender put off: DTDC does not have the parcel yet."
+      "note": "The collection from the sender put off: DTDC does not have the parcel yet.",
+      "template": "awaiting_carrier_pickup"
     },
     {
       "wording": "Received at Origin Processing Center",
@@ -214,6 +215,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_facility"
+    },
+    {
+      "wording": "Pick up is scheduled",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "awaiting_carrier_pickup"
     }
   ]
 }

@@ -30,7 +30,7 @@
     {"wording": "… 已全部交仓 留意官网更新", "language": "zh", "english": "All handed over to the delivery carrier's depot; watch its website for updates", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The hand-over row once the whole shipment is at the delivery carrier's depot. It starts with a month-day, read as in the row without 全部."},
     {"wording": "The international shipment has been processed in the parcel center of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Relayed from DHL in Germany."},
     {"wording": "The international shipment has been processed in the export parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-31", "note": "Relayed from DHL in Germany."},
-    {"wording": "Item forwarded to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-31", "note": "Relayed from DHL in Germany, after its export parcel center."},
+    {"wording": "Item forwarded to destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-31", "note": "Relayed from DHL in Germany, after its export parcel center.", "template": "to_destination_country"},
     {"wording": "The shipment has arrived in the destination country/destination area.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-02", "note": "Relayed from DHL. The row ends with the destination post's tracking link in brackets, which the key leaves out."},
     {"wording": "The shipment has arrived at the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-02", "note": "Relayed from DHL: the destination post's parcel centre, after the arrival in the country."},
     {"wording": "Item distributed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-02", "note": "Relayed from DHL: the destination post's parcel centre sorted the parcel on to its delivery depot, the same minute it arrived there."},
@@ -51,6 +51,8 @@
     {"wording": "Item inbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A sorting centre on the way taking the parcel in.", "template": "arrived_sorting_center"},
     {"wording": "Item outbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The same sorting centre sending the parcel on."},
     {"wording": "Arrived at HK CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The line's Hong Kong centre taking the parcel in, two days after the sorting centre in China sent it out: on its way to the flight."},
-    {"wording": "Departed From HK CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The line's Hong Kong centre sending the parcel on, two days after taking it in: on its way to the flight."}
+    {"wording": "Departed From HK CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The line's Hong Kong centre sending the parcel on, two days after taking it in: on its way to the flight."},
+    {"wording": "Flight departed, not yet landed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "flight_departed"},
+    {"wording": "Landed, awaiting unloading for collection", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "flight_landed"}
   ]
 }

@@ -42,7 +42,7 @@
     {"code": "DF", "wording": "Processing at Transit Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The last mile's facility on the way."},
     {"code": "DF", "wording": "In transit to destination facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Between two of the last mile's facilities."},
     {"code": "IT", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "The last mile's round."},
-    {"code": "IS", "wording": "已清关放行，已交服务商，后续请关注官网查询运转信息，请知悉。", "language": "zh", "english": "Released from customs and handed over to the last-mile carrier", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Released from customs and handed to the last mile."},
+    {"code": "IS", "wording": "已清关放行，已交服务商，后续请关注官网查询运转信息，请知悉。", "language": "zh", "english": "Released from customs and handed over to the last-mile carrier", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Released from customs and handed to the last mile.", "template": "handed_to_local_carrier"},
     {"code": "AL", "wording": "Departed Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's first hub, after the clearance: the origin of its own leg."},
     {"code": "AF", "wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's first hub, after the clearance: the origin of its own leg, not the sender's hand-over."},
     {"code": "AL", "wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "arrived_facility", "note": "Copied from GOFO at the second of GOFO's own scan, after the clearance."},
@@ -55,6 +55,10 @@
     {"code": "OF", "wording": "Delivery Failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivery_failed", "note": "A round that did not deliver."},
     {"code": "IT", "wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "on_the_way", "note": "On the way between two facilities, under the round's code: no round has started."},
     {"code": "AL", "wording": "Arrived at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_delivery_depot", "note": "The delivering facility, before the round."},
-    {"code": "OT", "wording": "Out For Delivery Today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"}
+    {"code": "OT", "wording": "Out For Delivery Today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"},
+    {"wording": "已抵达目的地，等待航司理好货物后通知提货。", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "awaiting_terminal_pickup"},
+    {"wording": "航司还未拆好板，等待通知提货请知悉", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "awaiting_terminal_pickup"},
+    {"wording": "航班已飞，还未抵达目的地，有进一步消息及时更新，请知悉。", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "flight_departed"},
+    {"wording": "今日去机场货站提货，货站还未拆好板，等待通知提货请知悉", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "awaiting_terminal_pickup"}
   ]
 }

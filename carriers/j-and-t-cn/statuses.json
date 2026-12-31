@@ -33,6 +33,10 @@
     {"wording": "您的快件已送达，签收人：…", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
     {"wording": "您的快件已暂存于【…】，取件地址…", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_for_pickup"},
     {"wording": "您的快件已从【…】取出（凭取件码）…", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "collected_by_recipient"},
-    {"wording": "快件已由兔兔快递员…送达代收点暂存…", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_at_shop"}
+    {"wording": "快件已由兔兔快递员…送达代收点暂存…", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "ready_at_shop"},
+    {"wording": "【<facility>】的兔兔快递员：<name>正在为您派件，投诉电话（<number>/）。【<number>为极兔快递员外呼专属号码，请放心接听】", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery"},
+    {"wording": "快件离开【<facility>】已发往【<facility>】物流问题请联系<number>为您解决", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"},
+    {"wording": "您的快件已抵达【<facility>】，正在积极为您安排派送。物流问题请联系专属客服：【<number>|出港客服|进港客服】，我们将竭诚为您服务", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_delivery_depot"},
+    {"wording": "您的快件已签收，签收人：【<name>】。如遇物流问题无需找商家/平台，请联系兔兔快递员（<name>），投诉电话：（<number>/）（有事呼叫我，少一次投诉，多一份感恩）。", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivered"}
   ]
 }

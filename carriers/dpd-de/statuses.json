@@ -371,7 +371,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "The German app's progress rail, one state for the whole parcel."
+      "note": "The German app's progress rail, one state for the whole parcel.",
+      "template": "shipment_info_received"
     },
     {
       "code": "ON_THE_ROAD",
@@ -1181,6 +1182,55 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "departed_facility"
+    },
+    {
+      "wording": "Umleitung auf folgenden Pickup Paketshop:",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "redirected_to_pickup_point"
+    },
+    {
+      "wording": "ARRIVAL AT WAREHOUSE",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "DEPARTURE TO THE ISLANDS",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Release of shipment for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "Undelivered package - wrong address",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "wrong_address"
+    },
+    {
+      "code": "DEX",
+      "wording": "We couldn't deliver your parcel",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivery_failed"
     }
   ]
 }

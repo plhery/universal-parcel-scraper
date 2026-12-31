@@ -1173,6 +1173,39 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "ready_for_pickup"
+    },
+    {
+      "code": "ACHIECA/ET1",
+      "wording": "Une erreur s'est produite dans l'acheminement de votre colis. Nous mettons tout en œuvre pour qu'il reprenne son parcours.",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "problem_on_the_way"
+    },
+    {
+      "wording": "InTransit, <town>, Parcel departure in <town> Sorting Centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_sorting_center"
+    },
+    {
+      "wording": "Tri Usine",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "at_sorting_center"
+    },
+    {
+      "wording": "Your shipment will soon be handed to La Poste! It is being prepared by your sender",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "sender_preparing"
     }
   ]
 }

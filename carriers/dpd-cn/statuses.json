@@ -5,7 +5,7 @@
     { "wording": "Order Printed", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The label is printed; the parcel is not yet in DPD China's hands.", "template": "label_created" },
     { "wording": "Depot scan in Shenzhen", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The first scan of the parcel at DPD China's Shenzhen depot." },
     { "wording": "Add Hawb to Mawb …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel is consolidated under the master air waybill the wording names, read as an ellipsis." },
-    { "wording": "Processed for export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export processing in China before the flight; no customs hold is stated." },
+    { "wording": "Processed for export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export processing in China before the flight; no customs hold is stated.", "template": "processing_at_facility" },
     { "wording": "Shipment check weight via supplier", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "wording": "Shipment check weight via import with parameter", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-30", "note": "The same weighing, its weight imported: the parcel's first step after its label was printed." },
     { "wording": "Hub sorted", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "processed_sorting_center" },

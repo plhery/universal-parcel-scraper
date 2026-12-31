@@ -474,7 +474,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-25",
-      "note": "Delivery abroad failed because nobody was there to receive it"
+      "note": "Delivery abroad failed because nobody was there to receive it",
+      "template": "recipient_absent"
     },
     {
       "code": "INTERNATIONAL_PUDO_READY_FOR_COLLECTION",
@@ -938,6 +939,56 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "arrived_facility"
+    },
+    {
+      "wording": "Awaiting transit to the final delivery office. Package arrived at the local delivery company's facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Leaving transit country or region. Parcel outbound from transit facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "leaving_transit_country"
+    },
+    {
+      "wording": "Recipient could not be met. New delivery attempt will take place on the next working day or preferred delivery day.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "absent_next_day"
+    },
+    {
+      "wording": "Shipment added to loading unit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "packed_for_transport"
+    },
+    {
+      "code": "ATG_OUT_OF_WAREHOUSE",
+      "wording": "The shipment left the sender's storage and is on the way to Hermes. Further information will follow shortly.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_delivery_company"
+    },
+    {
+      "code": "INTERNATIONAL_DELIVERED_SAFEPLACE",
+      "wording": "The shipment was delivered at a storage place.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered_safe_place"
     }
   ]
 }

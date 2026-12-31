@@ -632,7 +632,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "A provider's French for a delivery day rescheduled, after the parcel reached Paack's centre: a registration as the direct lookup reads appointmentRescheduled, so the repeated registration is a notice."
+      "note": "A provider's French for a delivery day rescheduled, after the parcel reached Paack's centre: a registration as the direct lookup reads appointmentRescheduled, so the repeated registration is a notice.",
+      "template": "delivery_date_updated"
     },
     {
       "wording": "Votre date de livraison a été avancée.",
@@ -859,6 +860,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-25",
       "template": "delivery_failed_retry"
+    },
+    {
+      "wording": "Consolidated",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "packed_for_transport"
+    },
+    {
+      "wording": "Shipment exception",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "problem_on_the_way"
     }
   ]
 }

@@ -15,7 +15,7 @@
     {"code": "OtherDepot", "wording": "The shipment is in transit", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "HandedOverToForeignPartner", "wording": "The shipment has been handed over to a foreign partner for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11", "note": "A partner abroad delivers the parcel, and PPL relays the partner's milestones after it.", "template": "handed_to_local_carrier"},
     {"code": "HandedOverToDHLFreight", "wording": "The shipment was handed over to DHL Freight for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "The parcel exceeds parcel limits and DHL Freight delivers it."},
-    {"code": "InputDepot.Foreign", "wording": "The shipment is at the entry sorting hub abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11"},
+    {"code": "InputDepot.Foreign", "wording": "The shipment is at the entry sorting hub abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11", "template": "at_sorting_center"},
     {"code": "DeliveryToDepot.Foreign", "wording": "The shipment is on its way to the delivery depot at the destination", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "DeliveryDepot.Foreign", "wording": "The shipment is at the delivery depot at the destination", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "ExitDepot.Foreign", "wording": "The shipment is at the delivery depot at the destination", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},

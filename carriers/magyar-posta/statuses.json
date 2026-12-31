@@ -7,7 +7,7 @@
     { "code": "1", "wording": "Felvétel a feladótól", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The posting of a letter or an item from abroad." },
     { "code": "2", "wording": "A küldemény feldolgozás alatt", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "template": "processing_at_facility" },
     { "code": "2", "wording": "A küldemény feldolgozása folyamatban", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "The app's wording for an item being processed.", "template": "processing_at_facility" },
-    { "code": "2", "wording": "Küldemény előkészítése nemzetközi szállításra", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13" },
+    { "code": "2", "wording": "Küldemény előkészítése nemzetközi szállításra", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "template": "preparing_transport" },
     { "code": "2", "wording": "A bejövő küldemény átvétele a kicserélőben", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "An incoming item received at the exchange office.", "template": "arrived_destination_country" },
     { "code": "2", "wording": "A vámkezeléshez szükséges információk bekérése (ügyfélre vár)", "language": "hu", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "Customs asks the recipient for information and waits for it." },
     { "code": "2", "wording": "Online fizetés elérhető", "language": "hu", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Duties and fees can be paid online; the item waits for the payment." },
@@ -23,7 +23,7 @@
     { "code": "3", "wording": "Feldolgozás alatt", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "Being processed." },
     { "code": "3", "wording": "Járat indítás - egyéb", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A transport left.", "template": "departed_facility" },
     { "code": "3", "wording": "Járat érkeztetés - feldolgozás", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "A transport arrived for processing." },
-    { "code": "3", "wording": "Tartalmazó egységképző érkeztetés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The bag or container holding the item arrived." },
+    { "code": "3", "wording": "Tartalmazó egységképző érkeztetés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "The bag or container holding the item arrived.", "template": "arrived_facility" },
     { "code": "3", "wording": "Továbbítás belföldre", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Sent on into Hungary." },
     { "code": "3", "wording": "A küldemény továbbítása kézbesítésre", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Sent on to the delivery office." },
     { "code": "3", "wording": "A küldemény Csomagautomatából postára szállítva", "language": "hu", "stage": "in_transit", "confirmedBy": "documentation", "note": "Moved from a parcel locker to a post office." },
@@ -70,6 +70,7 @@
     {"code": "3", "wording": "Indítás a nemzetközi feldolgozó központból", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"code": "3", "wording": "Érkezés a nemzetközi feldolgozó központba", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "2", "wording": "Küldemény előkészítése szállításhoz", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "preparing_transport"},
-    {"code": "3", "wording": "Küldemény átadása nemzetközi szállításra", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_carrier"}
+    {"code": "3", "wording": "Küldemény átadása nemzetközi szállításra", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_carrier"},
+    {"code": "3", "wording": "Európa+ csomag érkeztetése", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"}
   ]
 }

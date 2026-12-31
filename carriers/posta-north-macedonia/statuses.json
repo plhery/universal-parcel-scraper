@@ -14,6 +14,8 @@
     {"wording": "Ne pobaral", "stage": "exception", "language": "mk", "confirmedBy": "portal", "note": "Not collected by the recipient, on a delivery-office line."},
     {"wording": "Испорачана", "stage": "delivered", "language": "mk", "confirmedBy": "official-doc", "note": "Delivered; the tracking page shows it for the service note Ispora~ana.", "template": "delivered"},
     {"wording": "Arrived at international sorting center in country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_sorting_center"},
-    {"wording": "Departed country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_origin_country"}
+    {"wording": "Departed country of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_origin_country"},
+    {"wording": "Acceptance, Sent To <country>", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"},
+    {"wording": "Pre-Shipment Info Sent To <country>", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "shipment_info_received"}
   ]
 }

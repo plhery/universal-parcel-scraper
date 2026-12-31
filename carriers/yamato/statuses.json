@@ -80,7 +80,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Delivered into a parcel box."
+      "note": "Delivered into a parcel box.",
+      "template": "delivered_locker"
     },
     {
       "wording": "持戻（ご不在）",
@@ -88,7 +89,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Brought back because nobody was home."
+      "note": "Brought back because nobody was home.",
+      "template": "recipient_absent"
     },
     {
       "wording": "持戻（置き配不能）サイズオーバー",

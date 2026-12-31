@@ -266,7 +266,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "That last mile's depot receiving the parcel, before its round."
+      "note": "That last mile's depot receiving the parcel, before its round.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Parcel processed at the hub",
@@ -539,7 +540,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-28",
-      "note": "The last-mile carrier's arrival in the country, relayed after the hand-over; not a delivery."
+      "note": "The last-mile carrier's arrival in the country, relayed after the hand-over; not a delivery.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Handled by local carrier",
@@ -547,7 +549,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-28",
-      "note": "The last-mile carrier's transit, relayed."
+      "note": "The last-mile carrier's transit, relayed.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Transport to delivery centre",
@@ -1428,7 +1431,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-09",
-      "note": "Relayed from the last-mile carrier in Europe, without a code."
+      "note": "Relayed from the last-mile carrier in Europe, without a code.",
+      "template": "departed_facility"
     },
     {
       "wording": "Sorting in hub",
@@ -1444,7 +1448,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-09",
-      "note": "Relayed from the last-mile carrier in Europe, without a code."
+      "note": "Relayed from the last-mile carrier in Europe, without a code.",
+      "template": "on_the_way"
     },
     {
       "wording": "Returned (Unclaimed item)",
@@ -1552,10 +1557,10 @@
     {"wording": "Delivery station scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The same partner's delivery station scanning the parcel, before its rounds.", "template": "arrived_delivery_depot"},
     {"wording": "Votre colis est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Votre Colissimo est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "Arrived at Pickup Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Arrived at Pickup Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility"},
     {"wording": "Delegación de tránsito", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "CTT Express's transit branch, relayed for a parcel it delivers, at the minute of CTT Express's own \"Enviado\".", "template": "arrived_facility"},
     {"wording": "En Transito Internacional", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "Relayed from CTT Express, delivering in Spain: its international leg, before its transit branch."},
-    {"wording": "Recepción provisional", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Relayed from CTT Express: its provisional receipt, hours after the hand-over to the local carrier and days before its transit branch. A hand-over on the way, not the parcel's acceptance."},
+    {"wording": "Recepción provisional", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Relayed from CTT Express: its provisional receipt, hours after the hand-over to the local carrier and days before its transit branch. A hand-over on the way, not the parcel's acceptance.", "template": "handed_to_local_carrier"},
     {"wording": "Delegación destino", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Relayed from CTT Express: its destination branch, after its transit branch."},
     {"wording": "En reparto", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Relayed from CTT Express: its round, hours before the delivery."},
     {"wording": "Delivery attempted, not delivered", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "A last mile's attempt that did not deliver, followed by its next round and the delivery."},
@@ -1585,7 +1590,7 @@
     {"wording": "The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Relayed from DHL Paket: the parcel on the van for its round.", "template": "out_for_delivery_today"},
     {"wording": "Delivery not possible. Forwarding in postal retail outlet", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Relayed from DHL Paket: the round did not deliver and takes the parcel to a post office, as DHL's own map reads it."},
     {"wording": "The shipment is available for pick-up from the retail outlet as of now.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Relayed from DHL Paket: the parcel waits at that post office."},
-    {"wording": "The shipment is on its way to the outlet.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Relayed from DHL Paket: the parcel sent on to the outlet the recipient chose, not ready there yet."},
+    {"wording": "The shipment is on its way to the outlet.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Relayed from DHL Paket: the parcel sent on to the outlet the recipient chose, not ready there yet.", "template": "to_pickup_point"},
     {"wording": "Available for pickup shortly", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Relayed from DHL Paket: on its way to the outlet, whose own scan says when it is ready."},
     {"wording": "The recipient has selected a retail outlet as the new delivery address.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Relayed from DHL Paket before the parcel reaches it: the recipient's choice of an outlet, not a movement, so it has no stage and the parcel keeps the one it had."},
     {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The postal feed's row for a parcel Canada Post delivers, in capitals: the flight taking the item on, an hour after the export clearance."},
@@ -1602,13 +1607,13 @@
     {"wording": "EXPECTED DELIVERY DATE UPDATED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed from Canada Post at the minute of the customs release: a note of a new delivery day, not a movement, so it has no stage and the parcel keeps the one it had."},
     {"wording": "Pick up at shipper's warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A partner line's collection at the shipper's warehouse, its first scan."},
     {"wording": "Package processed in operation hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The partner line's hub sorting the parcel after the collection."},
-    {"wording": "Ocean: Arrival at Port of Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel reaching the port of destination on the ocean line."},
-    {"wording": "Ocean: Departure from Port of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel leaving the port of origin on the ocean line."},
+    {"wording": "Ocean: Arrival at Port of Destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel reaching the port of destination on the ocean line.", "template": "arrived_destination_country"},
+    {"wording": "Ocean: Departure from Port of Origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The vessel leaving the port of origin on the ocean line.", "template": "departed_origin_country"},
     {"wording": "Outward Mail Centre Automation Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A post's outward mail centre taking the parcel in on its machines: on the way."},
     {"wording": "Inward MC - Automation Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A destination post's inward mail centre taking the parcel in on its machines: on the way."},
     {"wording": "Indoor Sorting - Ready For Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The sort that readies the parcel for its round, before the round leaves: still in transit."},
     {"wording": "User not at home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "iMile's driver's reason without its brackets, hours after the round out for delivery and before the parcel goes back to the station."},
-    {"wording": "Recipient absent at the first passage", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A last mile's round that found the recipient out, the hour after its round out for delivery."},
+    {"wording": "Recipient absent at the first passage", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A last mile's round that found the recipient out, the hour after its round out for delivery.", "template": "recipient_absent"},
     {"wording": "Delivery Not Attempted", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "A destination post's round that could not attempt the delivery, hours after its \"Due for delivery today\": a missed delivery, as that post's own map reads the scan."},
     {"wording": "Processed at the sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "A last mile's sorting centre after the hand-over, before its CityHub."},
     {"wording": "The item is at the local sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "PostNL's sorting centre, copied after the hand-over to it, as PostNL's own map reads it.", "template": "at_sorting_center"},
@@ -1661,7 +1666,7 @@
     {"wording": "The parcel has reached the Parcelshop.", "language": "en", "template": "at_parcel_shop", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Relayed from GLS, minutes after its drop at the ParcelShop: the ParcelShop's own scan of the parcel waiting there for its recipient. GLS has had the parcel since the hand-over, so it is never a sender's drop-off here."},
     {"wording": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.", "language": "en", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Relayed from GLS, days before its intake: GLS's data record of the parcel, as GLS's own maps read it."},
     {"wording": "The changed delivery option has been saved in the GLS system and will be implemented as requested.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Relayed from GLS, a minute after its depot's scan following a missed delivery: the recipient's new delivery option recorded, not a movement, so the parcel keeps the stage it had."},
-    {"wording": "Change tracking number and relabel", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The parcel relabelled under another tracking number at the warehouse in China: a handling step, as SXW's map reads it, not a hold."},
+    {"wording": "Change tracking number and relabel", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The parcel relabelled under another tracking number at the warehouse in China: a handling step, as SXW's map reads it, not a hold.", "template": "tracking_number_changed"},
     {"wording": "Loading:Mis - sort", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Relayed from Intelcom with its status after the colon: the loading found the parcel sorted to the wrong route. No round started; the parcel reaches a terminal again hours later."},
     {"wording": "Delivery Exception, Business Closed. Please contact the sender.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "GOFO's round that found the business closed, hours after it left, with another round two days later: a missed delivery, as GOFO's map reads its code 206.", "template": "delivery_failed"},
     {"wording": "Delivery Exception, Business Closed.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-28", "note": "The same missed round without the request to contact the sender.", "template": "delivery_failed"},
@@ -1760,7 +1765,7 @@
     {"wording": "Item accepted from customs office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_cleared", "note": "Swiss Post, relayed: it takes the item back from customs."},
     {"wording": "Item received at OE (OE)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility", "note": "Swiss Post, relayed: its office of exchange takes the item in after the hand-over, not its first acceptance."},
     {"wording": "Item has left OE for domestic channels (OE)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility", "note": "Swiss Post, relayed: the office of exchange sends the item on inside the country."},
-    {"wording": "Collected", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A last mile in Sweden, relayed: its truck taking the parcel over from the line."},
+    {"wording": "Collected", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A last mile in Sweden, relayed: its truck taking the parcel over from the line.", "template": "collected_for_transport"},
     {"wording": "Arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility", "note": "A last mile in Sweden, relayed: a terminal has the parcel."},
     {"wording": "Departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility", "note": "A last mile in Sweden, relayed: the parcel leaving that terminal."},
     {"wording": "Delivered, To Customs Terminal/Final Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A last mile in Sweden, relayed: its truck handing the parcel to the agent the recipient collects it from, minutes before that agent has it ready. The label covers a customs terminal too; the import clearance was done days before."},

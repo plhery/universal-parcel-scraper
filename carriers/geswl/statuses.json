@@ -1,4 +1,45 @@
 {
   "carrier": "geswl",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Arrived at Sort Facility <town>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "Clearance processing complete at <town>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "Departed Facility in <town>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "PROCESSED AT",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processed_by_carrier"
+    },
+    {
+      "wording": "The package has been picked up in <town>",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "picked_up"
+    }
+  ]
 }

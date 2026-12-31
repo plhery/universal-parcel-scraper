@@ -2491,7 +2491,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "The line into Canada: the customs broker's warehouse taking the parcel in, before the hand-over to Canada Post."
+      "note": "The line into Canada: the customs broker's warehouse taking the parcel in, before the hand-over to Canada Post.",
+      "template": "customs_warehouse"
     },
     {
       "wording": "Item processed",
@@ -2631,6 +2632,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "note": "Landed or docked in the destination country, before its import clearance."
+    },
+    {
+      "wording": "Departed Shipping Partner Facility -> Your item departed a shipping partner facility at <time> in <town> . A delivery date will be provided when USPS receives the package.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Goods sent to the airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_airport"
     }
   ]
 }

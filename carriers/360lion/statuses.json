@@ -190,7 +190,8 @@
       "language": "es",
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
-      "note": "The last mile's distribution centre (CEDI) receiving the parcel, minutes after its pickup from customs."
+      "note": "The last mile's distribution centre (CEDI) receiving the parcel, minutes after its pickup from customs.",
+      "template": "arrived_facility"
     },
     {
       "code": "WSD66",

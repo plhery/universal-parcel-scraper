@@ -98,7 +98,8 @@
       "wording": "Delivery attempt",
       "stage": "failed_attempt",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivery_failed"
     },
     {
       "wording": "Item not delivered",

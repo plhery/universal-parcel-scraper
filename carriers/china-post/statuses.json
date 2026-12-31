@@ -901,6 +901,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "flight_departed"
+    },
+    {
+      "code": "494",
+      "wording": "Departure from the origin post's office of exchange",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "code": "465",
+      "wording": "Arrival at the origin post's office of exchange",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
     }
   ]
 }

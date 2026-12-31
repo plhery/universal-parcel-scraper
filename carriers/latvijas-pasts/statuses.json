@@ -3,7 +3,7 @@
   "entries": [
     { "code": "1112", "wording": "Electronic data about shipment received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender's data reached Latvijas Pasts, here imported from Mans Pasts; the item is not handed over yet.", "template": "shipment_info_received" },
     { "code": "1114", "wording": "Item information received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender registered the item; Latvijas Pasts does not have it yet.", "template": "shipment_info_received" },
-    { "code": "78", "wording": "Item received from sender", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Comes before or beside the posting scan when a business sender hands items over." },
+    { "code": "78", "wording": "Item received from sender", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Comes before or beside the posting scan when a business sender hands items over.", "template": "received_by_carrier" },
     { "code": "1", "wording": "Item posted / received from customer", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Also the foreign post's posting scan of an item from abroad.", "template": "received_by_carrier" },
     { "code": "2", "wording": "Item sent to the processing facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Left the posting office for sorting." },
     { "code": "3", "wording": "Item arrived at office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The outward office of exchange, in Riga or in the foreign post of an item from abroad.", "template": "arrived_facility" },

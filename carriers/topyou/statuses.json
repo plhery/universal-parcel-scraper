@@ -114,6 +114,13 @@
     {"wording": "Delivered, Your order has been delivered successfully, Receiver Type:【Reception】.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered_reception"},
     {"wording": "Delivered, Your order has been delivered successfully, Receiver Type:【Self】.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered_to_recipient"},
     {"wording": "Delivered, Your order has been delivered successfully, Receiver Type:【Self or family】.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivered"},
-    {"code": "20", "wording": "The shipment could not be delivered and is being forwarded to a Packstation. The recipient has been notified.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "failed_to_pickup_point"}
+    {"code": "20", "wording": "The shipment could not be delivered and is being forwarded to a Packstation. The recipient has been notified.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "failed_to_pickup_point"},
+    {"wording": "Carrier received the shipment ,Last mile number <number>", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"},
+    {"wording": "Accepted by carrier ,Last mile number <number>", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"},
+    {"wording": "Arrived at the first mile sorting center ,Last mile number <number>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_sorting_center"},
+    {"code": "15", "wording": "Arrived, Please collect your parcel promptly using your pickup code.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_for_pickup"},
+    {"code": "20", "wording": "Delivery, User not at home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "recipient_absent"},
+    {"wording": "Inbound in sorting center ,Last mile number <number>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_sorting_center"},
+    {"code": "20", "wording": "В склад на ExpressOne", "language": "bg", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"}
   ]
 }

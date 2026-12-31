@@ -52,6 +52,7 @@
     {"code": "DELIVERY_EXD", "confirmedBy": "official-doc", "note": "Held at the office of exchange before leaving; the type does not say why, so the row's wording decides. Listed in https://www.post.lt/savitarna/api_doc.html."},
     {"code": "DELIVERY_HOLDING", "confirmedBy": "official-doc", "note": "Held; the type does not say where or why, so the row's wording decides. Listed in https://www.post.lt/savitarna/api_doc.html."},
     {"code": "DELIVERY_STORING", "confirmedBy": "official-doc", "note": "Stored; the type does not say whether for collection, so the row's wording decides. Listed in https://www.post.lt/savitarna/api_doc.html."},
-    {"code": "RECEIVED_LC", "wording": "Parcel received at logistics facility, delivery within next working day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_next_working_day"}
+    {"code": "RECEIVED_LC", "wording": "Parcel received at logistics facility, delivery within next working day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "delivery_next_working_day"},
+    {"code": "DELIVERY_EDD", "wording": "The parcel is sent to the distribution center of the recipient's country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "to_destination_country"}
   ]
 }

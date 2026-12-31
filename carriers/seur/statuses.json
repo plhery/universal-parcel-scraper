@@ -25,7 +25,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
-      "note": "Group SOLICITUD REGISTRADA: a collection from the sender is booked. The parcel is still with the sender."
+      "note": "Group SOLICITUD REGISTRADA: a collection from the sender is booked. The parcel is still with the sender.",
+      "template": "awaiting_carrier_pickup"
     },
     {
       "code": "GO002",
@@ -34,7 +35,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
-      "note": "Group SOLICITUD REGISTRADA: a collection booked, here a minute after the sender's drop at a SEUR Pickup point (GO008), for the courier to collect the parcel there. Once SEUR has the parcel, as after the drop at a SEUR Pickup point (GO008), it keeps the parcel's stage."
+      "note": "Group SOLICITUD REGISTRADA: a collection booked, here a minute after the sender's drop at a SEUR Pickup point (GO008), for the courier to collect the parcel there. Once SEUR has the parcel, as after the drop at a SEUR Pickup point (GO008), it keeps the parcel's stage.",
+      "template": "awaiting_carrier_pickup"
     },
     {
       "code": "GO001",
@@ -543,7 +545,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "Under the EN TRÁNSITO group, hours after the delivering facility took the parcel in: still on its way after a delay. Unlike the EN DEMORA notices, it says where the parcel is."
+      "note": "Under the EN TRÁNSITO group, hours after the delivering facility took the parcel in: still on its way after a delay. Unlike the EN DEMORA notices, it says where the parcel is.",
+      "template": "delayed"
     },
     {
       "code": "LJ524",
@@ -592,6 +595,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "in_customs"
+    },
+    {
+      "code": "LI876",
+      "wording": "EL ENVÍO CONTINÚA EN TRÁNSITO TRAS UN RETRASO PROVOCANDO UNA POSIBLE DEMORA EN LA ENTREGA. (EL ENVÍO ESTÁ EN TRÁNSITO.)",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delayed"
     }
   ]
 }

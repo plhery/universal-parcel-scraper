@@ -51,6 +51,7 @@
     {"wording": "Origin warehouse. Dispatched", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_facility"},
     {"wording": "Origin warehouse. Processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "processing_at_facility"},
     {"wording": "Origin warehouse. Received at Origin Warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "received_by_carrier"},
-    {"wording": "Received at Origin Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"}
+    {"wording": "Received at Origin Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "arrived_facility"},
+    {"wording": "Transshipment - Transfer", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "reloaded"}
   ]
 }

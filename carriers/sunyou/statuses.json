@@ -357,6 +357,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "customs_cleared"
+    },
+    {
+      "code": "DeliveryStationDepart",
+      "wording": "Departed From The Delivery Office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
     }
   ]
 }

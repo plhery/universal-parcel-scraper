@@ -192,15 +192,17 @@ describe('Veho parser', () => {
   });
 
   it('stages every operation of the catalogue as the map does, and an issue by the reason the driver met', () => {
-    expect(statuses.entries).toHaveLength(34);
-    for (const entry of statuses.entries) {
+    // An entry without a code is a provider's wording for one of them.
+    const operations = statuses.entries.flatMap(entry => 'code' in entry ? [entry] : []);
+    expect(operations).toHaveLength(34);
+    for (const entry of operations) {
       expect(statusMap.stage(entry.code, normalizeStatusWording(entry.wording))).toBe(entry.stage ?? undefined);
       if (entry.stage) expect(STAGES).toContain(entry.stage);
       if (!entry.wording.startsWith('Delivery issue:')) {
         expect(vehoEvent(entry.code, null, '')).toEqual({ wording: entry.wording, ...(entry.stage ? { stage: entry.stage } : {}) });
       }
     }
-    expect(statuses.entries.filter(entry => !entry.stage).map(entry => entry.code)).toEqual(statusMap.gaps.map(gap => gap.code));
+    expect(operations.filter(entry => !entry.stage).map(entry => entry.code)).toEqual(statusMap.gaps.map(gap => gap.code));
     expect(vehoEvent('PackageHadDeliveryIssue', 'CustomerRefused', '')).toEqual({ wording: 'Delivery issue: Driver reported delivery was refused', stage: 'failed_attempt' });
     expect(vehoEvent('PackageHadDeliveryIssue', 'ClosedLocation - Mailroom', '').stage).toBe('failed_attempt');
     // Back from a route that did not deliver it, before the next one.
@@ -208,7 +210,7 @@ describe('Veho parser', () => {
     expect(vehoEvent('PackageHadDeliveryIssue', 'Weather', '')).toEqual({ wording: 'Delivery issue: Unforeseen weather is impacting the speed of your delivery', stage: 'in_transit' });
     expect(vehoEvent('PackageHadDeliveryIssue', 'RanOutOfTime - RouteStartedLate', '')).toEqual({ wording: 'Delivery issue: Unforeseen issue during delivery route', stage: 'exception' });
     expect(vehoEvent('PackageHadDeliveryIssue', null, '')).toEqual({ wording: 'Delivery issue', stage: 'exception' });
-    const issues = statuses.entries.filter(entry => entry.wording.startsWith('Delivery issue: '));
+    const issues = operations.filter(entry => entry.wording.startsWith('Delivery issue: '));
     expect(issues).toHaveLength(9);
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
     expect(statusMap.stage('syntheticOperation', 'delivered')).toBeUndefined();

@@ -536,7 +536,8 @@
       "language": "pt",
       "stage": "returned",
       "confirmedBy": "live",
-      "note": "Back with the seller."
+      "note": "Back with the seller.",
+      "template": "returned_to_sender"
     },
     {
       "code": "Created",
@@ -1008,6 +1009,15 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24"
+    },
+    {
+      "code": "A105",
+      "wording": "Seu pedido continua na etapa de preparação. Após a separação e conferência dos produtos, ele seguirá para envio.",
+      "language": "pt",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "sender_preparing"
     }
   ]
 }

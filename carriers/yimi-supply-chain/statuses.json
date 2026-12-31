@@ -1,4 +1,53 @@
 {
   "carrier": "yimi-supply-chain",
-  "entries": []
+  "entries": [
+    {
+      "wording": "<town> <number>, 【<facility>】已出口直封",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "ready_for_transport"
+    },
+    {
+      "wording": "<town> <number>, 中国邮政已收取邮件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "<town> <number>, 已交承运商运输",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "handed_to_carrier"
+    },
+    {
+      "wording": "<town> <number>, 送交出口海关",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "export_customs"
+    },
+    {
+      "wording": "<town> <number>, 邮件已在【<facility>】完成分拣，准备发出",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processed_sorting_center"
+    },
+    {
+      "wording": "<town> <number>, 邮件离开【<facility>】，正在发往下一站",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_next_facility"
+    }
+  ]
 }

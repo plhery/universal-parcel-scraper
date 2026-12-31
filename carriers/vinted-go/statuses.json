@@ -110,6 +110,7 @@
     {"code": "dispose/disposed", "wording": "Spedizione smaltita", "language": "it", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "disposed"},
     {"code": "dispose/disposed", "wording": "O envio foi eliminado", "language": "pt", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "disposed"},
     {"code": "dispose/disposed", "wording": "Het pakket is verwijderd", "language": "nl", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "disposed"},
-    {"code": "delivery/created", "wording": "Shipment was created. Waiting for carrier to deliver to our network", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_delivery_company"}
+    {"code": "delivery/created", "wording": "Shipment was created. Waiting for carrier to deliver to our network", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "awaiting_delivery_company"},
+    {"code": "delivery/in_transit", "wording": "In transit to <country>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "on_the_way"}
   ]
 }

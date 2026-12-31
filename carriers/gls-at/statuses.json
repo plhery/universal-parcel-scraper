@@ -32,6 +32,7 @@
     {"code": "INWAREHOUSE", "wording": "Final parcel center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Progress-bar step; 'Ziel-Paketzentrum' on the Austrian page."},
     {"code": "INDELIVERY", "wording": "In delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Progress-bar step; 'In Zustellung' on the Austrian page."},
     {"code": "DELIVERED", "wording": "The parcel has been delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The current step's text, followed by a pointer to the detailed history; 'Das Paket wurde erfolgreich zugestellt.' on the Austrian page."},
-    {"wording": "The parcel is on its way to the final parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_next_facility"}
+    {"wording": "The parcel is on its way to the final parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "to_next_facility"},
+    {"wording": "The parcel has been delivered at the ParcelShop. Please check \"Shipment Information\" section to find the address.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_at_shop"}
   ]
 }

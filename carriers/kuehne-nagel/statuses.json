@@ -172,7 +172,7 @@
     {"code": "customs-manifest-filing-submission", "wording": "Customs manifest filing submission", "language": "en", "confirmedBy": "bundle", "note": "A document, filing or notice: it moves nothing."},
     {"code": "delivery-appointment-submission", "wording": "Delivery appointment submission", "language": "en", "confirmedBy": "live", "note": "A delivery date agreed for later: no scan, so the parcel keeps the stage of the scan before it."},
     {"code": "delivery-attempt-failed", "wording": "Delivery attempt failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle"},
-    {"code": "delivery-not-possible", "wording": "Delivery not possible", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "A delivery that failed."},
+    {"code": "delivery-not-possible", "wording": "Delivery not possible", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "A delivery that failed.", "template": "delivery_failed"},
     {"code": "document-handover", "wording": "Document handover", "language": "en", "confirmedBy": "bundle", "note": "A document, filing or notice: it moves nothing."},
     {"code": "document-upload-by-customer", "wording": "Document upload by customer", "language": "en", "confirmedBy": "bundle", "note": "A document, filing or notice: it moves nothing."},
     {"code": "freight-documents-handover", "wording": "Freight documents handover", "language": "en", "confirmedBy": "bundle", "note": "A document, filing or notice: it moves nothing."},

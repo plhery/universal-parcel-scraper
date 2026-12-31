@@ -13,7 +13,8 @@
       "wording": "Sorting It Out-Stay Tuned!",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "code": "MIS",
@@ -27,7 +28,8 @@
       "wording": "Package Has Arrived at Our Facility",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "RTN",
@@ -48,7 +50,8 @@
       "wording": "Picked Up and On the Move!",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "picked_up"
     },
     {
       "code": "NSR",

@@ -517,6 +517,7 @@
     {"wording": "HANDEDOVER TO LAST MILE CARRIER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "handed_to_local_carrier"},
     {"wording": "Package in Transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "on_the_way"},
     {"wording": "Departed from Local Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_facility"},
-    {"wording": "Arrived at Local Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"}
+    {"wording": "Arrived at Local Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "arrived_facility"},
+    {"wording": "RECEIVED BY LMC", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_local_carrier"}
   ]
 }

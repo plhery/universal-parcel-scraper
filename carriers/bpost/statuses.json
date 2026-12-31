@@ -47,7 +47,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "Relayed from the post abroad, at the same minute as the return to Landmark Global: the address could not be delivered to."
+      "note": "Relayed from the post abroad, at the same minute as the return to Landmark Global: the address could not be delivered to.",
+      "template": "address_incomplete"
     },
     {
       "wording": "Returned to Landmark Global (bpost), Incorrect / illegible / incomplete address",
@@ -390,6 +391,14 @@
       "firstSeen": "2026-12-24",
       "note": "Mail from abroad whose import charges the addressee has to pay before bpost brings it, where \"No extra costs\" says there are none.",
       "template": "duties_due"
+    },
+    {
+      "wording": "Shipment Data Uploaded",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "shipment_info_received"
     }
   ]
 }

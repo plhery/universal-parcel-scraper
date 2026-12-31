@@ -156,6 +156,15 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24"
+    },
+    {
+      "code": "204",
+      "wording": "Il Suo pacco è stato restituito al centro di smistamento, tipo: Altro",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "returned_to_depot"
     }
   ]
 }

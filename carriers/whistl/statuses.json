@@ -47,7 +47,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Whistl handed the parcel to the carrier the page names, which delivers it."
+      "note": "Whistl handed the parcel to the carrier the page names, which delivers it.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "Handover to RoyalMail",
@@ -385,7 +386,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "Whistl processed the parcel at its depot. Also \"Item Processed by Whistl - Format Updated\" and \"Item processed by Whistl - Width Dimension Changed\". The adapter drops such a note at the second of Whistl's receipt, which stands for it. Parcelhub's other notes under this sub category, the delivering carrier's readiness or a new final-mile tracking number, move nothing."
+      "note": "Whistl processed the parcel at its depot. Also \"Item Processed by Whistl - Format Updated\" and \"Item processed by Whistl - Width Dimension Changed\". The adapter drops such a note at the second of Whistl's receipt, which stands for it. Parcelhub's other notes under this sub category, the delivering carrier's readiness or a new final-mile tracking number, move nothing.",
+      "template": "processed_by_carrier"
     },
     {
       "code": "Item Weight Changed",
@@ -498,6 +500,33 @@
       "language": "en",
       "stage": "pending",
       "confirmedBy": "official-doc"
+    },
+    {
+      "code": "with Whistl",
+      "wording": "Item Process by Whistl",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processed_by_carrier"
+    },
+    {
+      "code": "Information",
+      "wording": "Item Processed by Whistl - Format Updated",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "processed_by_carrier"
+    },
+    {
+      "code": "with Whistl",
+      "wording": "Item receipted by Whistl",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
     }
   ]
 }

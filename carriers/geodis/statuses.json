@@ -62,6 +62,7 @@
     { "wording": "On delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "A provider writes the scheduled date after it." },
     { "wording": "Delivery in progress", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "", "template": "out_for_delivery" },
     { "wording": "En cours d’acheminement", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "on_the_way" },
-    { "wording": "On-going", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "on_the_way" }
+    { "wording": "On-going", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "on_the_way" },
+    { "wording": "Delivered. Signature: <name>", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivered" }
   ]
 }

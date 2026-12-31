@@ -433,7 +433,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The last-mile carrier taking over a parcel Cainiao accepted long before."
+      "note": "The last-mile carrier taking over a parcel Cainiao accepted long before.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "GTMS_DEL_FAILURE",
@@ -542,7 +543,8 @@
       "wording": "arrive at cainiao SC",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "TD_TRANS_ARRIVE_C",

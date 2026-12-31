@@ -94,7 +94,7 @@
     {"code": "2060", "wording": "Your order has been delivered successfully, Receiver Type:【Mail box】.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-10", "note": "A German delivery left in the mail box. A receiver type naming a person is read as the signatory."},
     {"code": "2060", "wording": "【DS CCA】Your package was received.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The Brazilian wording. The reply names who took the parcel, read as the signatory, and adds iMile's support contacts, which the adapter drops."},
     {"code": "2060", "wording": "【CDC-SP】 Loading completed.LM vendor:安骏快递", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A Brazilian parcel loaded for the carrier the scan names (Anjun Express), which delivers it: iMile files the end of its own part under Delivered (2060) while the parcel goes on."},
-    {"code": "2067", "wording": "Parcel already finished delivery.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The delivery done, written weeks after a city distribution centre took the parcel in, with no round before it: read by its words, as the code is not iMile's Delivered (2060)."},
+    {"code": "2067", "wording": "Parcel already finished delivery.", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The delivery done, written weeks after a city distribution centre took the parcel in, with no round before it: read by its words, as the code is not iMile's Delivered (2060).", "template": "delivered"},
     {"wording": "【Wuppertal01】Delivered, receiver type:【Self or Family】.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A German centre's delivery as JS Express relays it, without a code, naming who took the parcel."},
     {"code": "1008", "wording": "Order delivery failed, returning to sender.", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Return Handling Process, a return under way until Returned to Client (2065); the reply adds a support line, which the adapter drops.", "template": "returning_to_sender"},
     {"code": "1008", "wording": "Shipment received.", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Return Handling Process: the returning parcel back at a centre."},
@@ -157,6 +157,22 @@
     {"wording": "Back at the delivery station.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "returned_to_depot"},
     {"wording": "【<airport>】The flight has taken off.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "flight_departed"},
     {"wording": "【<airport>】Flight Arrived - Waiting for customs clearance.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "in_customs"},
-    {"code": "1003", "wording": "Número o Portal Incorrecto", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "wrong_address"}
+    {"code": "1003", "wording": "Número o Portal Incorrecto", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "wrong_address"},
+    {"code": "1002", "wording": "Bag/Pallet is offloaded.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"},
+    {"code": "1003", "wording": "Ruta no Completada", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "round_ended"},
+    {"code": "2065", "wording": "Shipment returned to origin.", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "returned_to_sender"},
+    {"code": "1002", "wording": "Complete the shipment and wait for the transfer，Destination Station <facility>。", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_for_transport"},
+    {"code": "1003", "wording": "Código Postal Incorrecto", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "wrong_address"},
+    {"code": "1003", "wording": "Giro non ultimato", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "round_ended"},
+    {"code": "1003", "wording": "Incorrect Postal Code", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "wrong_address"},
+    {"wording": "Loading completed.LM vendor:<name>", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "loaded_on_vehicle"},
+    {"wording": "<facility>: Llegado.", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"},
+    {"wording": "<facility>: Clearance start.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "import_customs_started"},
+    {"code": "1002", "wording": "Offloading finished.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_facility"},
+    {"code": "2065", "wording": "Paquete devuelto al origen", "language": "es", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "returned_to_sender"},
+    {"code": "1002", "wording": "Parcel Loaded.,barCode:[<number>],uuid:[<number>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "loaded_on_vehicle"},
+    {"code": "1003", "wording": "Parcel shipped to.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "to_next_facility"},
+    {"code": "1003", "wording": "Shipment out for delivery.(iMile Customer Service, Tel: Business hours: 8:30 am to 5:30 am from Monday to Friday; Saturday 9:00 am to 3:00 pm )", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery"},
+    {"code": "1008", "wording": "Shipment return to Return Center.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "returning_to_sender"}
   ]
 }

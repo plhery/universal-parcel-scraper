@@ -15,7 +15,8 @@
       "wording": "Courier Pick-up",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "picked_up"
     },
     {
       "code": "11",
@@ -23,7 +24,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "An office taking the parcel from a courier or at its counter; the Bulgarian wording is \"Приемане от куриер/служител\"."
+      "note": "An office taking the parcel from a courier or at its counter; the Bulgarian wording is \"Приемане от куриер/служител\".",
+      "template": "arrived_facility"
     },
     {
       "code": "2",
@@ -109,7 +111,8 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "note": "Its comments name the office or locker and its address; the documentation words it \"Prepared for Self-collecting Consignee\"."
+      "note": "Its comments name the office or locker and its address; the documentation words it \"Prepared for Self-collecting Consignee\".",
+      "template": "ready_for_pickup"
     },
     {
       "code": "1134",
@@ -117,7 +120,8 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "note": "The message to the recipient that follows code 134; the documentation words it \"Notification sent for parcel in office/locker\"."
+      "note": "The message to the recipient that follows code 134; the documentation words it \"Notification sent for parcel in office/locker\".",
+      "template": "ready_for_pickup"
     },
     {
       "code": "-14",
@@ -306,7 +310,8 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "bundle",
-      "note": "A shipment phase the official app names; the adapter reads it only when a reply has no scan."
+      "note": "A shipment phase the official app names; the adapter reads it only when a reply has no scan.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "OUT_FOR_DELIVERY",

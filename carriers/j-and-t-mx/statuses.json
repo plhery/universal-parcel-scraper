@@ -6,9 +6,9 @@
     {"wording": "En ruta de entrega", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "The delivering branch's round, after the moves in transit.", "template": "out_for_delivery"},
     {"wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live", "note": "The delivery to the recipient, after the round."},
     {"wording": "Paquete con problema", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "J&T's problem-parcel scan (问题件), with no reason given: the parcel is held until the problem is settled."},
-    {"wording": "Pick-up", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "\"Recolectado\" in an English reply: the collection, at the same instant and place."},
-    {"wording": "Shipped", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "\"En tránsito\" in an English reply, repeated scan after scan."},
-    {"wording": "Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "\"En ruta de entrega\" in an English reply: the round, at the same instant and place, not the delivery."},
+    {"wording": "Pick-up", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "\"Recolectado\" in an English reply: the collection, at the same instant and place.", "template": "picked_up"},
+    {"wording": "Shipped", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "\"En tránsito\" in an English reply, repeated scan after scan.", "template": "shipped"},
+    {"wording": "Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "\"En ruta de entrega\" in an English reply: the round, at the same instant and place, not the delivery.", "template": "out_for_delivery"},
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "\"Entregado\" in an English reply: the delivery, after the round."},
     {"wording": "Unusual package", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "\"Paquete con problema\" in an English reply: the parcel is held until the problem is settled."},
     {"wording": "已揽件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "picked_up", "note": "\"Recolectado\" in a Chinese reply: the collection."},
@@ -28,6 +28,14 @@
     {"wording": "已签收 (…)", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
     {"wording": "派件中 (…)", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"},
     {"wording": "Arrived at origin facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"},
-    {"wording": "Start Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "import_customs_started"}
+    {"wording": "Start Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "import_customs_started"},
+    {"wording": "【<town>】¡Envío entregado! Si requieres mayor información, contáctanos al: <number>", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivered"},
+    {"wording": "Arrive at international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_origin_airport"},
+    {"wording": "Flight departure from international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "flight_departed"},
+    {"wording": "Released by Customs(Released by customs)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "customs_cleared"},
+    {"wording": "【<town>】【<facility>】¡Recolección exitosa!. El mensajero de J&T asignado <name> recolectó tu envío. Si requieres mayor información, contáctanos al: <number>", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "picked_up"},
+    {"wording": "【<town>】[<facility>] [Información de dirección incompleta o incorrecta], problemType=<number>", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "wrong_address"},
+    {"wording": "【<town>】[<facility>] [Modificación del plazo de entrega a], Modificación del plazo de entrega a", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivery_date_updated"},
+    {"wording": "【<town>】【<facility>】El mensajero de J&T Express <name> está en camino a tu domicilio. Si requieres mayor información, contáctanos al <number>", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery"}
   ]
 }

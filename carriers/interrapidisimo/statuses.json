@@ -7,7 +7,7 @@
     {"wording": "En bodega de destino", "stage": "in_transit", "language": "es", "confirmedBy": "live", "template": "arrived_delivery_depot"},
     {"wording": "En reparto", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live"},
     {"wording": "Recoge en oficina", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "Kept at the destination office for the recipient to collect."},
-    {"wording": "1a entrega fallida", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The tracker numbers the attempts that did not deliver."},
+    {"wording": "1a entrega fallida", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The tracker numbers the attempts that did not deliver.", "template": "delivery_failed"},
     {"wording": "Esperando tu acción", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Held after a failed delivery or an uncollected wait until someone says what to do with it."},
     {"wording": "Entregamos tu envío", "stage": "delivered", "language": "es", "confirmedBy": "live", "template": "delivered"},
     {"wording": "Devuelto al remitente", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "The guide ends here; the way back travels under a new guide."},

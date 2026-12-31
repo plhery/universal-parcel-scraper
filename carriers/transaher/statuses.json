@@ -2,7 +2,7 @@
   "carrier": "transaher",
   "entries": [
     {"wording": "Notificado a Transaher", "stage": "registered", "language": "es", "confirmedBy": "portal", "note": "The summary's status in an archived lookup on Transaher's tracker, while the history held only the registration."},
-    {"wording": "REGISTRADO", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "A situation in the tracker's history: the sender's data recorded."},
+    {"wording": "REGISTRADO", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "A situation in the tracker's history: the sender's data recorded.", "template": "shipment_info_received"},
     {"wording": "SALIDA DE ORIGEN", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "A situation in the tracker's history: the parcel left the origin depot. A public Portal da Queixa complaint about a delayed Dyson delivery quotes it too."},
     {"wording": "PEDIR DIA Y HORA DESCARGA", "unmapped": true, "language": "es", "confirmedBy": "live", "note": "A situation in the tracker's history: a note to agree a day and time to unload with the recipient, which moves nothing."},
     {"wording": "ENTREGA PRIORITARIA", "unmapped": true, "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A situation in the tracker's history: a note marking the delivery as a priority one, the morning after the registration. It moves nothing."},

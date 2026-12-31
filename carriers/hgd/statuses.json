@@ -14,7 +14,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "\"The parcel leaves the warehouse\", for export."
+      "note": "\"The parcel leaves the warehouse\", for export.",
+      "template": "departed_facility"
     }
   ]
 }

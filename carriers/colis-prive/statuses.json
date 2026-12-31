@@ -52,6 +52,7 @@
     {"wording": "Votre demande de mise en relais est confirmée", "language": "fr", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "redirected_to_pickup_point", "note": "The recipient's request for a relay point, confirmed: it moves nothing, so the parcel keeps the stage of the scan before it."},
     {"wording": "Votre colis est arrivé chez le partenaire d'expédition.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"wording": "Votre colis est en transit vers Colis Privé", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility"},
-    {"wording": "Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.", "language": "fr", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier", "note": "The whole sentence of the first scan above: Colis Privé's own receipt, where the lines that relay it hand the parcel over."}
+    {"wording": "Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.", "language": "fr", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier", "note": "The whole sentence of the first scan above: Colis Privé's own receipt, where the lines that relay it hand the parcel over."},
+    {"wording": "Votre colis est arrivé sur notre agence régionale de distribution, il va être remis à votre livreur.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "arrived_delivery_depot"}
   ]
 }

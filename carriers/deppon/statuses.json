@@ -12,15 +12,15 @@
     {"code": "ADVANCE_NOTICE", "wording": "快递员…已电话联系收货人确认派送事宜，如有其他需求可呼叫快递员（电话:…）。", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The courier who has the parcel for the day's round phoning the recipient to settle the delivery, between the hand-over to that courier and the signature."},
     {"code": "CROSSBORDERDELIVER", "wording": "运输中,【…】", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The cross-border line's row on a parcel Deppon carries to it: the state label 运输中 (in transit), then the line's own words in brackets."},
     {"code": "FLIGHT_DEPARTURE", "wording": "航班起飞,【estimated time of departure 预计…起飞，预计…抵达】", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A cross-border parcel's flight taking off, with the expected departure and landing in brackets."},
-    {"code": "CROSSBORDERDELIVER", "wording": "国内运输中,【Package Picked Up 收到货物】Package Picked Up 收到货物", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The cross-border line's row under the state label 国内运输中 (in transit in the country): its receipt of a parcel Deppon has carried between hubs for days, not the pickup from the sender."},
+    {"code": "CROSSBORDERDELIVER", "wording": "国内运输中,【Package Picked Up 收到货物】Package Picked Up 收到货物", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The cross-border line's row under the state label 国内运输中 (in transit in the country): its receipt of a parcel Deppon has carried between hubs for days, not the pickup from the sender.", "template": "collected_for_transport"},
     {"code": "MANAGER_ASSIGN", "wording": "快件交给…（电话:…），今日将为您派送…", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "Deppon handing the parcel to the courier who delivers it that day, hours before the round's own delivery scan (SENT_SCAN)."},
     {"code": "ERROR", "wording": "已与客户预约，更改收派时间：…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "The delivery put off to a day and window agreed with the recipient, with the courier's contact: no attempt at the door, the parcel waits for the new round."},
     {"code": "CROSSBORDERDELIVER", "wording": "目的区域运输中,【Parcel has been picked up by our logistics partner …】", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The cross-border line's row under the state label 目的区域运输中 (in transit in the destination area), after the import release: the partner's pickup is a hand-over on the way, not the parcel's acceptance."},
     {"code": "CROSSBORDERDELIVER", "wording": "目的地运输中,【…】", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The cross-border line's row under the state label 目的地运输中 (in transit at the destination): the line's own words follow in brackets."},
     {"code": "IMPORT_CLEARANCE", "wording": "进口清关放行,【Cleared , in transit to sorting centre 清关完成，转运中】", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The import release under the clearance code: customs is done and the parcel goes on to the sorting centre."},
     {"code": "APPT_REDELIVER", "wording": "预计…为您派送，如有疑问可联系派送部门电话", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A redelivery booked for the day it names, with the delivering branch's phone: no round yet, the parcel waits for the one on that day."},
-    {"code": "FLIGHT_ARRIVAL", "wording": "航班落地,【Arrive at Dest, Pending clearance 航班抵达，清关中】Arrive at Dest, Pending clearance 航班抵达，清关中", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A cross-border parcel's flight landing at the destination, pending the import clearance that the release (进口清关放行) ends."},
-    {"code": "LDP_TRACK_DELIVER", "wording": "派送,【Parcel is out for delivery 外出派送】Parcel is out for delivery 外出派送", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The cross-border line's partner abroad on its delivery round."},
+    {"code": "FLIGHT_ARRIVAL", "wording": "航班落地,【Arrive at Dest, Pending clearance 航班抵达，清关中】Arrive at Dest, Pending clearance 航班抵达，清关中", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A cross-border parcel's flight landing at the destination, pending the import clearance that the release (进口清关放行) ends.", "template": "in_customs"},
+    {"code": "LDP_TRACK_DELIVER", "wording": "派送,【Parcel is out for delivery 外出派送】Parcel is out for delivery 外出派送", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The cross-border line's partner abroad on its delivery round.", "template": "out_for_delivery"},
     {"wording": "你的订单在…准备发往…转运场", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Relayed by a universal provider without its operation type: a branch or hub about to send the parcel on to the hub it names.", "template": "ready_for_transport"},
     {"wording": "你的订单在…准备发往…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The same scan, on to a branch.", "template": "ready_for_transport"},
     {"wording": "您的快件在…转运场已安检", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Relayed by a universal provider without its operation type: the hub's security check of the parcel.", "template": "security_check"},
@@ -36,7 +36,7 @@
     {"code": "OPERATETRACK", "wording": "此单转寄最新网点中，请耐心等待…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sent on to the branch that now serves the address."},
     {"code": "OPERATETRACK", "wording": "此单换新单号退回新网点中，请耐心等待…新单号为：…", "stage": "exception", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sent back under a new waybill, which the text names; this one ends before the sender has the parcel."},
     {"code": "FAILED", "wording": "客户拒签，货物退回中", "stage": "exception", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "The recipient refused the parcel and Deppon sends it back: the scans after it are the way back, until the sender signs (BACK_SIGNED)."},
-    {"code": "LDP_TRACK_DELIVER", "wording": "派送,【Delivery attempt was unsuccessful 派送失败】Delivery attempt was unsuccessful 派送失败", "stage": "failed_attempt", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The partner's round abroad that ended without a delivery; another round follows the next day."},
+    {"code": "LDP_TRACK_DELIVER", "wording": "派送,【Delivery attempt was unsuccessful 派送失败】Delivery attempt was unsuccessful 派送失败", "stage": "failed_attempt", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The partner's round abroad that ended without a delivery; another round follows the next day.", "template": "delivery_failed"},
     {"code": "SIGNED", "wording": "正常签收，此件已由本人签收，如有疑问可优先联系小哥，如未能及时处理，可联系部门负责人，您的体验对于我们至关重要，我们将全力以赴解决您的诉求，也可以通过小程序设置个人收件偏好，小哥会根据您的偏好进行投递，设置偏好路径：德邦小程序-我的-偏好设置-设置收件偏好", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_to_recipient"},
     {"code": "BACK_SIGNED", "stage": "returned", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The sender signs for a refused parcel at the branch that first took it, in the words of the recipient's signature (SIGNED): only the code tells the two apart, so the entry has no wording.", "template": "returned_to_sender"},
     {"wording": "您的订单已被收件员揽收…", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
@@ -78,6 +78,183 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "arrived_facility"
+    },
+    {
+      "wording": "国内运输中,【-】已打包，发往<town>",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "packed_for_transport"
+    },
+    {
+      "code": "SIGNED",
+      "wording": "已签收,运单已签收",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered"
+    },
+    {
+      "code": "FLIGHT_DEPARTURE",
+      "wording": "航班起飞,【-】机场航班已起飞",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "flight_departed"
+    },
+    {
+      "wording": "准备派送，快递小哥正在网点理货装车，准备派件，派件员：<name>，电话：",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "preparing_delivery"
+    },
+    {
+      "wording": "到达<facility>，部门电话：<number>，有事呼叫我，随时应答，快速解决您的问题，部门地址：<address>",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "到达<town>转运中心",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "到达<facility>经营分店",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "CROSSBORDERDELIVER",
+      "wording": "国内运输中,Shipper created a label, UPS has not received the package yet.",
+      "language": "mul",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "awaiting_delivery_company"
+    },
+    {
+      "wording": "<town>转运场清仓滞留中",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delayed"
+    },
+    {
+      "wording": "快递员<number>+<name>已电话联系收货人确认派送事宜，如有其他需求可呼叫快递员（电话:）。",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "recipient_notified"
+    },
+    {
+      "wording": "派送,【-】貨件由 <facility> 人員配送中。",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "目的区域运输中,【-】貨件已抵達 <facility> ，分貨中。",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "目的区域运输中,【-】貨件已由 <facility> 發出，前往配送站途中。",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "CROSSBORDERDELIVER",
+      "wording": "目的区域运输中,【Parcel has arrived at sorting facility 转运-站点转运中】Parcel has arrived at sorting facility 转运-站点转运中",
+      "language": "mul",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "CROSSBORDERDELIVER",
+      "wording": "目的区域运输中,【Parcel has been picked up by our logistics partner 转运-站点转运中】Parcel has been picked up by our logistics partner 转运-站点转运中",
+      "language": "mul",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "handed_to_carrier"
+    },
+    {
+      "wording": "目的地运输中,【<town>】收到货物",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "SIGNED",
+      "wording": "签收,【Parcel has been delivered 派送完成】Parcel has been delivered 派送完成",
+      "language": "mul",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered"
+    },
+    {
+      "code": "FLIGHT_ARRIVAL",
+      "wording": "航班落地,【-】航班抵达",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "flight_landed"
+    },
+    {
+      "wording": "航班落地,【-】貨件已抵達 <facility> ，貨件整理中。貨物件數共<number>件。",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "FLIGHT_DEPARTURE",
+      "wording": "航班起飞,【Depart From Ogigin 航班起飞】Depart From Ogigin 航班起飞",
+      "language": "mul",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "flight_departed"
+    },
+    {
+      "code": "IMPORT_CLEARANCE",
+      "wording": "进口清关放行,【Cleared , in transit to sorting centre 清关完成，转运中】Cleared , in transit to sorting centre 清关完成，转运中",
+      "language": "mul",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "import_customs_cleared"
     }
   ]
 }

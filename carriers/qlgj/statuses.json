@@ -416,7 +416,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "China Post taking the parcel in on the line's leg through its network, after the line's own acceptance."
+      "note": "China Post taking the parcel in on the line's leg through its network, after the line's own acceptance.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "邮件到达处理中心【…】",
@@ -1209,7 +1210,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-29",
-      "note": "With the delivering carrier, before its first scan."
+      "note": "With the delivering carrier, before its first scan.",
+      "template": "acceptance_pending"
     },
     {
       "wording": "The customs clearance has been completed and is awaiting delivery to the service provider",

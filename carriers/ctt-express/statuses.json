@@ -2,7 +2,7 @@
   "carrier": "ctt-express",
   "entries": [
     { "code": "0000", "wording": "Pendiente de recepción en CTT Express", "language": "es", "english": "Pending entry into network", "template": "awaiting_delivery_company", "stage": "registered", "confirmedBy": "live" },
-    { "code": "0500", "wording": "Recogido", "language": "es", "stage": "accepted", "confirmedBy": "live" },
+    { "code": "0500", "wording": "Recogido", "language": "es", "stage": "accepted", "confirmedBy": "live", "template": "picked_up" },
     { "code": "0600", "wording": "Recogida fallida", "language": "es", "stage": "exception", "confirmedBy": "live" },
     { "code": "1000", "wording": "Enviado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way" },
     { "code": "3900", "wording": "En tránsito internacional. Pendiente de recepción en CTT Express", "language": "es", "template": "international_not_received", "stage": "registered", "confirmedBy": "live", "note": "Written by a nightly run a day or so after the label, two or three weeks before CTT Express's first scan, or before none: it proves no movement." },
@@ -28,6 +28,8 @@
     { "wording": "Left destination country/region sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "departed_sorting_center" },
     { "wording": "Picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "picked_up" },
     { "wording": "Shipped", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "shipped" },
-    {"wording": "Leaving customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "customs_cleared"}
+    {"wording": "Leaving customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "customs_cleared"},
+    {"wording": "INCIDENCE. INCOMPLETE / INCORRECT ADDRESS", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "address_incomplete"},
+    {"wording": "Sent to warehouse, waiting for scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "acceptance_pending"}
   ]
 }

@@ -39,6 +39,10 @@
     { "code": "MRP", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "note": "Parcel handled by the Relais GLS, worded as LIP in the official tracking frontend." },
     { "code": "ACT", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "An instruction of the recipient or the sender, by its typeEvenement; its statutEvenement is the depot receipt's REC. It moves nothing and keeps the stage of the scan before it." },
     { "code": "CON", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received" },
-    { "wording": "The parcel has left the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_sorting_center" }
+    { "wording": "The parcel has left the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "departed_sorting_center" },
+    { "code": "LIP", "wording": "Ready for pickup at GLS ParcelShop", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_at_shop" },
+    { "code": "CCO", "wording": "Parcel prepared by the sender for collection", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "awaiting_carrier_pickup" },
+    { "code": "NLI", "wording": "Delivery attempt unsuccessful", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivery_failed" },
+    { "code": "DEL", "wording": "Delivery delayed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delayed" }
   ]
 }

@@ -45,6 +45,7 @@
     {"code": "In Transit", "wording": "Received by Carrier […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_carrier"},
     {"code": "Picked Up", "wording": "<town> <number>, SZHYWL已收取邮件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "received_by_carrier"},
     {"code": "Out for Delivery", "wording": "Dispatching [<town>]", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "out_for_delivery", "note": "The round as a script writes it, its town in the brackets."},
-    {"code": "Delivered", "wording": "Delivered [<town>]", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered", "note": "The delivery as a script writes it, its town in the brackets."}
+    {"code": "Delivered", "wording": "Delivered [<town>]", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "delivered", "note": "The delivery as a script writes it, its town in the brackets."},
+    {"code": "Picked Up", "wording": "<facility>, SZHYWL已收取邮件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"}
   ]
 }

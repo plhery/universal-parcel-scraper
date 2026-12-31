@@ -117,6 +117,51 @@
       "stage": "delivered",
       "language": "es",
       "confirmedBy": "portal"
+    },
+    {
+      "code": "210",
+      "wording": "At last-mile station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "201",
+      "wording": "At station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "130",
+      "wording": "Container closed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "packed_for_transport"
+    },
+    {
+      "code": "200",
+      "wording": "Received at station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "301",
+      "wording": "Assigned to delivery route",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivery_in_preparation"
     }
   ]
 }

@@ -15,6 +15,7 @@
     {"wording": "Entrega Realizada", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "The tracker's last phase."},
     {"wording": "Encomenda entregue no destino", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "Handed over at the destination; the scan names who took it.", "template": "delivered"},
     {"wording": "Tentativa de Entrega", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "A delivery attempt, numbered after the wording (\"Tentativa de Entrega 3\"), with its reason after it once the adapter reads the line below (\"Tentativa de Entrega 3: Local de entrega fechado\"); the map holds it without either. The tracker's phase can read Saiu para Entrega again after one, for the next round."},
-    {"wording": "Saída do voo , …", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_departed"}
+    {"wording": "Saída do voo , …", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "flight_departed"},
+    {"wording": "Embarque no veículo para transferência , <facility>", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "loaded_on_vehicle"}
   ]
 }

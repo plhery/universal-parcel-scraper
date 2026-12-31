@@ -521,6 +521,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "GOFO's delivery into the mailbox."
+    },
+    {
+      "wording": "Inbound scan【<number>】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
     }
   ]
 }

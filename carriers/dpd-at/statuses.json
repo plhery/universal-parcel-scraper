@@ -113,7 +113,8 @@
       "stage": "ready_for_pickup",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The Pickup parcelshop took the parcel over."
+      "note": "The Pickup parcelshop took the parcel over.",
+      "template": "at_parcel_shop"
     },
     {
       "code": "ERROR/LOAD_ERROR",
@@ -131,7 +132,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-27",
-      "note": "The round did not deliver the parcel. It comes back to the depot, which scans it again before another round."
+      "note": "The round did not deliver the parcel. It comes back to the depot, which scans it again before another round.",
+      "template": "delivery_failed"
     },
     {
       "code": "NOT_PICKED_UP",
@@ -140,7 +142,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "The recipient did not collect the parcel from the Pickup parcelshop it waited at in time. The return to the sender follows in the same minute."
+      "note": "The recipient did not collect the parcel from the Pickup parcelshop it waited at in time. The return to the sender follows in the same minute.",
+      "template": "pickup_deadline_passed"
     },
     {
       "code": "RETURN_TO_SENDER",

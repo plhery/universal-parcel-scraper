@@ -15,7 +15,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "LATAM Cargo received the goods at the origin station."
+      "note": "LATAM Cargo received the goods at the origin station.",
+      "template": "received_by_carrier"
     },
     {
       "code": "MAN",
@@ -23,7 +24,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The goods were put on a flight's manifest."
+      "note": "The goods were put on a flight's manifest.",
+      "template": "flight_booked"
     },
     {
       "code": "DEP",
@@ -71,7 +73,8 @@
       "stage": "in_transit",
       "language": "pt",
       "confirmedBy": "live",
-      "note": "Inspection at the station released the whole lot."
+      "note": "Inspection at the station released the whole lot.",
+      "template": "released_by_authority"
     },
     {
       "code": "OFD",
@@ -87,7 +90,8 @@
       "stage": "delivered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The goods were handed over at the door."
+      "note": "The goods were handed over at the door.",
+      "template": "delivered"
     },
     {
       "code": "DLV",

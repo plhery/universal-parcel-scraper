@@ -18,6 +18,6 @@
     {"code": "ST35", "wording": "Pokušaj uručenja (primaocu ostavljeno obaveštenje)", "stage": "failed_attempt", "language": "sr", "confirmedBy": "live", "note": "A delivery attempt; the recipient was left a notice."},
     {"code": "ST48", "wording": "Primalac ce doci po paket", "stage": "ready_for_pickup", "language": "sr", "confirmedBy": "live", "note": "The recipient will come for the parcel, which waits at the depot; repeated on every round until they collect it."},
     {"code": "ST52", "wording": "Preusmerena na zahtev primaoca", "stage": "in_transit", "language": "sr", "confirmedBy": "live", "note": "Redirected at the recipient's request, as ST11 is at the depot.", "template": "rerouted"},
-    {"code": "ST54", "wording": "Pošiljka ostavljena u paket šopu", "stage": "ready_for_pickup", "language": "sr", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Left at a parcel shop for the recipient, the morning after the collection from the sender: it waits there as ST15 does in a parcel locker."}
+    {"code": "ST54", "wording": "Pošiljka ostavljena u paket šopu", "stage": "ready_for_pickup", "language": "sr", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Left at a parcel shop for the recipient, the morning after the collection from the sender: it waits there as ST15 does in a parcel locker.", "template": "ready_at_shop"}
   ]
 }

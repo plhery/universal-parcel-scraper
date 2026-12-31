@@ -241,6 +241,30 @@
       "confirmedBy": "fixture",
       "firstSeen": "2026-09-12",
       "note": "Shared capability page route step, matched by substring; also recognizes \"delivered\", \"livré\", \"livrée\" and \"consegnat\"."
+    },
+    {
+      "wording": "IN CUSTOMS. CUSTOMS EXPORT DECLARATION",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "export_customs"
+    },
+    {
+      "wording": "IN TRANSIT - EXPORTED. EXPORT DECLARATION RELEASED",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "INFORMATION. CUSTOMS EXPORT SCAN COMPLETED",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "export_customs"
     }
   ]
 }

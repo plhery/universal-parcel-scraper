@@ -53,7 +53,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-12",
-      "note": "A forwarder taking the item over, without a place, the day after the international post office handed it to a transport company: on its way, not an acceptance."
+      "note": "A forwarder taking the item over, without a place, the day after the international post office handed it to a transport company: on its way, not an acceptance.",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Loaded",
@@ -218,7 +219,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The courier has the item for delivery."
+      "note": "The courier has the item for delivery.",
+      "template": "preparing_delivery"
     },
     {
       "wording": "배달완료",
@@ -234,6 +236,78 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The round failed: the page writes why after it, as \"폐문부재\" (nobody in), and when the next one is due."
+    },
+    {
+      "wording": "Arrival",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Departure",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Departure from the origin post's office of exchange",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Ready for dispatch, Dispatch number : <number>, Flight/Ship No : <number>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "ready_for_transport"
+    },
+    {
+      "wording": "Arrival at the origin post's office of exchange",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Posting/Collection, Posting office zip code : , <number>, , , Transit or Destination country : , <country>",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Unsuccessful delivery (Reason : Absence of addressee)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "recipient_absent"
+    },
+    {
+      "wording": "배달완료 ( 배달 ) (수령인:<name>님 - 회사동료)",
+      "language": "ko",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivered_at_address"
+    },
+    {
+      "wording": "배달준비 (집배원 정보 보기)",
+      "language": "ko",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "preparing_delivery"
     }
   ]
 }

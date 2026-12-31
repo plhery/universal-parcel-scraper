@@ -319,7 +319,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The consolidation warehouse still has the parcel, between \"Processing at warehouse\" (CW_COMMON_PROCESSING1) and \"Departed from warehouse\"."
+      "note": "The consolidation warehouse still has the parcel, between \"Processing at warehouse\" (CW_COMMON_PROCESSING1) and \"Departed from warehouse\".",
+      "template": "processing_at_facility"
     },
     {
       "code": "PU_PICKUP_SUCCESS",
@@ -2522,7 +2523,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "The return picked up by the courier in the country of departure: the way back, not a new shipment."
+      "note": "The return picked up by the courier in the country of departure: the way back, not a new shipment.",
+      "template": "returning_to_sender"
     },
     {
       "code": "RT_EX_SIGNED",
@@ -3217,6 +3219,78 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-26",
       "template": "customs_warehouse"
+    },
+    {
+      "code": "CC_IM_EXCEPTION",
+      "wording": "Import customs clearance delay. Customs duties payment requested",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "duties_due"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Delivery attempt unsuccessful",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Delivery attempt unsuccessful. Delivery address is incorrect",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "wrong_address"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Intento de entrega fallido. La dirección de entrega es incorrecta",
+      "language": "es",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "wrong_address"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Échec de la tentative de livraison.L'adresse de livraison est incorrecte",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "wrong_address"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Zustellversuch fehlgeschlagen.Lieferadresse ist falsch",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "wrong_address"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Tentativo di consegna non riuscito.L'indirizzo di consegna non è corretto",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "wrong_address"
+    },
+    {
+      "code": "GTMS_DEL_FAILURE",
+      "wording": "Falha na entrega.Endereço de entrega incorreto",
+      "language": "pt",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "wrong_address"
     }
   ]
 }

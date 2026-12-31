@@ -51,6 +51,9 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   '459': IN_TRANSIT,
   '460': IN_TRANSIT,
   '461': IN_TRANSIT,
+  // The origin post's own office of exchange, on an item from abroad: arrived (到达境外出口互换局) and left (离开境外出口互换局).
+  '465': IN_TRANSIT,
+  '494': IN_TRANSIT,
   // Arrived at and left a transit office abroad (到达境外经转局, 离开境外经转局).
   '488': IN_TRANSIT,
   '489': IN_TRANSIT,

@@ -47,7 +47,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "The delivery is planned for the next day, so the parcel is not on a round yet. The same sentence comes under onTransit."
+      "note": "The delivery is planned for the next day, so the parcel is not on a round yet. The same sentence comes under onTransit.",
+      "template": "delivery_next_working_day"
     },
     {
       "code": "delivered",
@@ -110,7 +111,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The delivery is put off to the next day. The same sentence comes under onTransit and onDelivery."
+      "note": "The delivery is put off to the next day. The same sentence comes under onTransit and onDelivery.",
+      "template": "delivery_next_working_day"
     },
     {
       "code": "incidence",

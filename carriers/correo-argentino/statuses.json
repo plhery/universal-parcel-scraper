@@ -1,7 +1,7 @@
 {
   "carrier": "correo-argentino",
   "entries": [
-    {"wording": "PREIMPOSICION", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "A shop registered the parcel and printed its label; the post takes it in later."},
+    {"wording": "PREIMPOSICION", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "A shop registered the parcel and printed its label; the post takes it in later.", "template": "shipment_info_received"},
     {"wording": "REPESAJE", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Weighed at the branch or depot, at the minute it was taken in."},
     {"wording": "INGRESO AL CORREO", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Posted at a branch.", "template": "received_by_carrier"},
     {"wording": "EN PROCESO DE CLASIFICACIÓN", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Sorting at a branch or processing centre.", "template": "processing_at_facility"},
@@ -14,12 +14,12 @@
     {"wording": "EN PODER DEL DISTRIBUIDOR", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "A shop's parcel with the driver for delivery.", "template": "out_for_delivery"},
     {"wording": "INTENTO DE ENTREGA", "language": "es", "confirmedBy": "portal", "note": "A delivery visit without its status column, which says whether it delivered the item; the wording alone has no stage. Seen in an archived capture of Correo Argentino's former tracker."},
     {"wording": "INTENTO DE ENTREGA: ENTREGADO", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "A delivery visit and its status column, joined by the adapter."},
-    {"wording": "INTENTO DE ENTREGA: ENTREGA EN SUCURSAL", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Collected at the branch it waited at."},
+    {"wording": "INTENTO DE ENTREGA: ENTREGA EN SUCURSAL", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Collected at the branch it waited at.", "template": "collected_by_recipient"},
     {"wording": "INTENTO DE ENTREGA: EN ESPERA EN SUCURSAL", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "Waiting at a branch for the addressee to collect it."},
-    {"wording": "INTENTO DE ENTREGA: DOMICILIO CERRADO/1 VISITA", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Nobody was in at the first visit."},
+    {"wording": "INTENTO DE ENTREGA: DOMICILIO CERRADO/1 VISITA", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Nobody was in at the first visit.", "template": "recipient_absent"},
     {"wording": "INTENTO DE ENTREGA: DESCONOCIDO", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The addressee is unknown at the address."},
     {"wording": "INTENTO DE ENTREGA: DIRECCIÓN INSUFICIENTE", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The address is incomplete."},
-    {"wording": "INTENTO DE ENTREGA: PLAZO VENCIDO NO RECLAMO", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "Nobody collected the item in time; it then goes back to its sender, abroad for an item from abroad."},
+    {"wording": "INTENTO DE ENTREGA: PLAZO VENCIDO NO RECLAMO", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "Nobody collected the item in time; it then goes back to its sender, abroad for an item from abroad.", "template": "pickup_deadline_passed"},
     {"wording": "Receive item from customer (Otb)", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Posted at the foreign post of an item sent to Argentina."},
     {"wording": "Receive item at office of exchange (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Record item reason for retention by customs (Otb)", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "The origin's export customs holding the item, at the minute of the origin post's own hold.", "template": "in_customs"},
@@ -35,6 +35,7 @@
     {"wording": "Send item out for physical delivery (Inb)", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "The national history's \"EN PODER DEL CARTERO\" in the posts' words: the item is with the postman.", "template": "out_for_delivery"},
     {"wording": "Unsuccessful item delivery attempt (Inb)", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},
     {"wording": "Receive item at collection point for pick-up (Inb)", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live"},
-    {"wording": "Deliver item (Inb)", "stage": "delivered", "language": "en", "confirmedBy": "live"}
+    {"wording": "Deliver item (Inb)", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Hold item at point of delivery (inbound)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "held_at_depot"}
   ]
 }
