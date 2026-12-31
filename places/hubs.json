@@ -247,6 +247,7 @@
   { "country": "TH", "names": ["วังน้อย"], "town": "Wang Noi", "latitude": 14.23, "longitude": 100.728, "source": "https://www.openstreetmap.org/node/6165040796" },
   { "country": "TH", "names": ["บางเสาธง"], "town": "Bang Sao Thong", "latitude": 13.6, "longitude": 100.82, "source": "https://www.openstreetmap.org/relation/13007887" },
   { "country": "IN", "carriers": ["ekart"], "names": ["Farukhnagar"], "town": "Farrukhnagar", "latitude": 28.448, "longitude": 76.823, "source": "https://www.openstreetmap.org/node/1397297781" },
+  { "country": "IN", "carriers": ["ekart"], "names": ["Bilaspur"], "town": "Bilaspur", "latitude": 28.288, "longitude": 76.87, "source": "https://www.openstreetmap.org/node/4373395278" },
   { "country": "IN", "carriers": ["blue-dart"], "names": ["Shahjahanpur"], "town": "Shahjahanpur", "latitude": 27.882, "longitude": 79.909, "source": "https://www.geonames.org/1256728" },
   { "country": "IN", "carriers": ["blue-dart"], "names": ["Guindy"], "town": "Chennai", "latitude": 13.009, "longitude": 80.22, "site": "Guindy", "source": "https://www.openstreetmap.org/node/249497729" },
   { "country": "IN", "carriers": ["blue-dart"], "names": ["Egmore"], "town": "Chennai", "latitude": 13.073, "longitude": 80.258, "site": "Egmore", "source": "https://www.openstreetmap.org/node/247689846" },

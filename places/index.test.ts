@@ -960,6 +960,9 @@ describe('locatePlace', () => {
     expect(place('Madeena', ['SA'])).toMatchObject({ country: 'SA', latitude: 24.471, longitude: 39.611 });
     expect(locatePlace('Baha', { carriers: ['naqel'], countries: ['SA'] })).toMatchObject({ country: 'SA', latitude: 20.014 });
     expect(locatePlace('Farrukh Nagar', { carriers: ['valmo'], countries: ['IN'] })).toMatchObject({ country: 'IN', latitude: 28.467 });
+    // Ekart's sort facility for Delhi's region is in the Bilaspur by Gurugram, not in the city of Chhattisgarh.
+    expect(locatePlace('BILASPUR', { carriers: ['ekart'], countries: ['IN'] })).toMatchObject({ country: 'IN', name: 'Bilaspur', latitude: 28.288 });
+    expect(locatePlace('Bilaspur, Chhattisgarh', { carriers: ['ekart'], countries: ['IN'] })).toMatchObject({ country: 'IN', latitude: 22.08 });
     // Joom writes Hong Kong under China's code, and towns by their UN/LOCODE before their country's.
     for (const [location, country, name] of [['HONG KONG, CN', 'HK', 'Hong Kong'], ['CNSZX, CN', 'CN', 'Shenzhen'], ['BELGG, BE', 'BE', 'Liège']] as const) {
       expect(locatePlace(location, { carriers: ['joom-logistics'] }), location).toMatchObject({ country, name, precision: 'city' });
