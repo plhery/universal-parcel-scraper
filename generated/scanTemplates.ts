@@ -5265,6 +5265,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "please collect your parcel promptly using your pickup code.": ["ready_for_pickup","en"],
       "received.": ["arrived_facility","en",{"accepted":"received_by_carrier"}],
       "refuse to accept": ["delivery_refused","en"],
+      "rejected by consignee": ["delivery_refused","en"],
       "route not completed": ["round_ended","en"],
       "seu pedido foi entregue com sucesso.": ["delivered","pt"],
       "seu pedido tem motorista de coleta designado.": ["awaiting_carrier_pickup","pt"],
@@ -10778,6 +10779,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "out for delivery": ["out_for_delivery","en"],
       "package arrived at airport, awaiting flight": ["awaiting_flight","en"],
       "package has been received at the pickup carrier's warehouse.": ["received_by_carrier","en"],
+      "picked up": ["picked_up","en"],
     },
     patterns: {
       "waybill generated for .+": ["label_created","en"],
@@ -16362,6 +16364,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "regjistrimi i informacionit doganor te objektit": ["in_customs","sq"],
   "regulatory warehouse inbound": ["customs_warehouse","en"],
   "reindirizzata a brt-fermopoint": ["redirected_to_pickup_point","it"],
+  "rejected by consignee": ["delivery_refused","en"],
   "relais de substitution choisi": ["other_pickup_point","fr"],
   "release by customs": ["export_customs_cleared","en"],
   "released and the package is being transferred": ["customs_cleared","en"],

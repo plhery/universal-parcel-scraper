@@ -518,6 +518,14 @@
       "note": "iMile's driver's reason after a round out for delivery: the business was closed when the round reached it, as iMile's own code 1003 says."
     },
     {
+      "wording": "<Rejected by Consignee>",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "iMile's driver's reason after a round out for delivery: the recipient refused the parcel, which goes back to the station and can go out again."
+    },
+    {
       "wording": "Processing at sort facility",
       "stage": "in_transit",
       "language": "en",

@@ -94,6 +94,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['<Invalid Number>', FAILED_ATTEMPT],
   // Another of them: the round reached a business that was closed, which iMile's own map reads the same (its code 1003).
   ['<The company/store is closed>', FAILED_ATTEMPT],
+  // And one the recipient refused at the door, a failed attempt at iMile too.
+  ['<Rejected by Consignee>', FAILED_ATTEMPT],
   // iMile's driver's reason without its brackets, hours after the round out for delivery and before the parcel goes back
   // to the station, as iMile's own map reads it.
   ['User not at home', FAILED_ATTEMPT],
