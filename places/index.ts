@@ -1270,6 +1270,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (imileSite) return imileSite;
   const mexican = context.includes('MX') && deliveredByImile(carriers) ? imileMexicoSite(data, text, carriers) : null;
   if (mexican) return mexican;
+  const partnerDepot = context.includes('AU') && deliveredByImile(carriers) ? imileAustraliaDepot(data, text, carriers) : null;
+  if (partnerDepot) return partnerDepot;
   // iMile Brazil's distribution centre by its state, "RDC-BA1" in Bahia: the state is known, the town is not.
   const stateCode = carriers.includes('imile') && context.includes('BR') ? IMILE_BRAZIL_CENTRE.exec(text)?.[1] : undefined;
   if (stateCode && ADMIN_CODES.BR![stateCode]) {
@@ -2464,6 +2466,16 @@ function imileMexicoSite(data: Gazetteer, text: string, carriers: readonly strin
   const named = town && (hub ? towns.find((place) => state(place) === state(hub.place)) ?? towns.find((place) =>
     distanceKm(place.latitude, place.longitude, hub.place.latitude, hub.place.longitude) <= IMILE_MEXICO_KM) : !town.twins?.length && town.place.country === 'MX' && town.place.precision === 'city' ? town.place : undefined);
   return named ? { place: named, text: true } : hub ? { place: hub.place, text: true } : countryPlace(data, 'MX', true);
+}
+
+// iMile Australia's partner depots, by an airport's code: "MEL CSP 3", "ADL DS".
+const IMILE_AUSTRALIA_DEPOT = /^([A-Z]{3}) (?:CSP \d+|DS)$/;
+
+/** An iMile partner depot in Australia, in the town of the Australian airport its code names. */
+function imileAustraliaDepot(data: Gazetteer, text: string, carriers: readonly string[]): Located | null {
+  const airport = airportCode(data, IMILE_AUSTRALIA_DEPOT.exec(text)?.[1] ?? '');
+  const town = airport?.country === 'AU' ? airportTown(airport, carriers) : null;
+  return town && { place: town.place, text: true };
 }
 
 /** The country a text names by its three-letter code alone ("ITA"), on a parcel in that country. */

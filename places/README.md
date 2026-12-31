@@ -508,7 +508,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   `region`, on any carrier's parcel there. iMile Mexico's sites, an airport's code and a name ("TGZ-OCOSINGO FRA.DS"),
   are in the town the name gives when it lies in the airport's state or within 100 km of it ("MEX-Toluca.DS"), else in the
   airport's town, on iMile's parcels in Mexico and those of the lines it delivers for; with a code no Mexican airport has,
-  they are in Mexico, unless the name is a town of one name there.
+  they are in Mexico, unless the name is a town of one name there. Its partner depots in Australia ("MEL CSP 3", "ADL DS")
+  are in the town of the airport their code names, on the same parcels there.
 - A parcel's scans give a town one name, since a map would draw it twice under two. Of the spellings of a name within 50 km
   ("Bogota" and "Bogotá") and of the names of one point ("Warszawa" and "Warsaw"), it is the gazetteer's own, then the one with
   its accents and capitals, then the one more scans have.

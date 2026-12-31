@@ -627,6 +627,16 @@ describe('locatePlace', () => {
     expect(mexico(['VER-Bruno Pagliai.HUB'], 'MX', 'estafeta')).not.toEqual([['Veracruz', 'city']]);
   });
 
+  it("puts iMile Australia's partner depots in the town of the airport their code names", () => {
+    const australia = (texts: string[], destinationCountry = 'AU') =>
+      placesForEvents(texts, { destinationCountry, carriers: ['imile'] }).map((found) => found?.name ?? null);
+    expect(australia(['MEL CSP 3', 'SYD CSP 1', 'ADL DS'])).toEqual(['Melbourne', 'Sydney', 'Adelaide']);
+    expect(australia(['LAX DS'])).toEqual([null]);
+    expect(australia(['MEL CSP 3', 'ADL DS'], 'NZ')).toEqual([null, null]);
+    expect(placesForEvents(['ADL DS'], { destinationCountry: 'AU', carriers: ['yunexpress'] })[0]).toMatchObject({ name: 'Adelaide' });
+    expect(placesForEvents(['ADL DS'], { destinationCountry: 'AU', carriers: ['australia-post'] })[0]?.name).not.toBe('Adelaide');
+  });
+
   it("puts a line's hub named by an airport's code at that airport, where the parcel is", () => {
     expect(place('LAX HUB', ['US'])).toMatchObject({ country: 'US', name: 'Los Angeles', site: 'Los Angeles International Airport' });
     expect(place('EWR-HUB', ['CN', 'US'])).toMatchObject({ country: 'US', name: 'Newark', site: 'Newark Liberty International Airport' });
