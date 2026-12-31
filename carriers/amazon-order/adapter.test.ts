@@ -120,6 +120,11 @@ describe('Amazon shared tracking pages', () => {
       .toMatchObject({ current_stage: 'registered', provider_code: 'SHIPPING_DELAY', expected_delivery_withdrawn: true });
     expect(read('NO_INFORMATION_AVAILABLE', 'LATE_LOST_INELIGIBLE', 'On the way, but running late'))
       .toMatchObject({ current_stage: 'in_transit', provider_code: 'LATE_LOST_INELIGIBLE', expected_delivery_withdrawn: true });
+    // Beside a status that says where the parcel is, late is no step.
+    for (const [status, exception, stage] of [['OUT_FOR_DELIVERY', 'LATE_LOST_INELIGIBLE', 'out_for_delivery'], ['AVAILABLE_FOR_PICKUP', 'LATE_LOST_INELIGIBLE', 'ready_for_pickup'],
+      ['DELIVERED', 'LATE_LOST_INELIGIBLE', 'delivered'], ['IN_TRANSIT', 'SHIPPING_DELAY', 'in_transit'], ['IN_TRANSIT', 'LOST', 'exception']] as const) {
+      expect(read(status, exception, 'Running late'), `${status} ${exception}`).toMatchObject({ current_stage: stage, provider_code: exception });
+    }
     for (const [status, exception, line] of [['UNTRACKABLE', 'UNTRACKABLE_POST_PROMISED_DELIVERY_DATE', 'Was expected 9 December'],
       ['NO_INFORMATION_AVAILABLE', 'EDD_IN_THE_PAST_PRE_FRD', 'Estimated to arrive by 9 December']] as const) {
       const unknown = read(status, exception, line);

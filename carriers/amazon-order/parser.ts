@@ -137,7 +137,9 @@ export function parseAmazonOrder(html: string, token: string, store: string, rea
   const exception = text(state.exceptionStateIdentifier);
   const status = text(state.shortStatus);
   const code = exception ?? status;
-  const stage = amazonOrderStage(exception) ?? amazonOrderStage(status) ?? amazonOrderStage(text(progress.lastReachedMilestone));
+  const reached = amazonOrderStage(status) ?? amazonOrderStage(text(progress.lastReachedMilestone));
+  // Late says less than the page's own step: a late parcel out for delivery is out for delivery, a delivered one delivered.
+  const stage = exception && LATE.has(exception) ? reached ?? amazonOrderStage(exception) : amazonOrderStage(exception) ?? reached;
   const promise = isRecord(state.promise) ? clean(state.promise.promiseMessage, 200) : '';
   const headline = promise || clean($('h1.pt-promise-main-slot').first().text(), 200);
   const carrier = namedCarrier($, store);
