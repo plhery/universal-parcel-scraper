@@ -5,8 +5,8 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { viewerText } from '../../testing/viewerText.js';
-import { ACS_PAGE, ACS_SEARCH, AcsCourierTracker, adapter } from './adapter.js';
-import { parseAcs } from './parser.js';
+import { ACS_PAGE, ACS_POINTS, ACS_SEARCH, AcsCourierTracker, adapter } from './adapter.js';
+import { parseAcs, parseAcsPoints } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -27,9 +27,10 @@ const reply = (name: string) => new Response(text(name), { headers: { 'Content-T
 const problem = (status: number) => new Response(`{"type":"https://httpstatuses.io/${status}","status":${status}}`,
   { status, headers: { 'Content-Type': 'application/problem+json; charset=utf-8', 'Retry-After': '120' } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-/** A transport that serves the tracking page, then the given API replies in turn. */
+/** A transport that serves the tracking page and the directory, and the given search replies in turn. */
 const site = (...answers: (() => Response)[]) => vi.fn<typeof fetch>(async input => {
   if (String(input) === ACS_PAGE) return page();
+  if (String(input) === ACS_POINTS) return reply('branches');
   const next = answers.length > 1 ? answers.shift()! : answers[0]!;
   return next();
 });
@@ -65,7 +66,7 @@ describe('ACS Courier HTTP adapter', () => {
     expect(urls(fetcher).filter(url => url === ACS_PAGE)).toHaveLength(1);
     now.mockReturnValue(1_900_000_000_000 + 5 * 60_000);
     await tracker.fetch(DELIVERED);
-    expect(urls(fetcher)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`, `${ACS_SEARCH}${DELIVERED}`, ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`]);
+    expect(urls(fetcher)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`, ACS_POINTS, `${ACS_SEARCH}${DELIVERED}`, ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`]);
   });
 
   it('refreshes a kept key the API refuses as expired, once', async () => {
@@ -73,13 +74,14 @@ describe('ACS Courier HTTP adapter', () => {
     let valid = KEY;
     const fetcher = vi.fn<typeof fetch>(async (input, init) => {
       if (String(input) === ACS_PAGE) return page(keys.shift() ?? 'CfDJ8SyntheticLaterKeyCfDJ8SyntheticLaterKey');
+      if (String(input) === ACS_POINTS) return reply('branches');
       return new Headers(init?.headers).get('X-Encrypted-Key') === valid ? reply('delivered') : problem(406);
     });
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     const tracker = new AcsCourierTracker({ fetcher, recorder });
     await expect(tracker.fetch(DELIVERED)).resolves.toMatchObject({ status: 'delivered' });
     await expect(tracker.fetch(DELIVERED)).resolves.toMatchObject({ status: 'delivered' });
-    expect(urls(fetcher)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`, `${ACS_SEARCH}${DELIVERED}`]);
+    expect(urls(fetcher)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`, ACS_POINTS, `${ACS_SEARCH}${DELIVERED}`]);
     valid = NEW_KEY;
     fetcher.mockClear();
     await expect(tracker.fetch(DELIVERED)).resolves.toMatchObject({ status: 'delivered' });
@@ -284,6 +286,79 @@ describe('ACS Courier HTTP adapter', () => {
       ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map']]);
   });
 
+  // The rows of a parcel the branch took to a locker, whose code is the branch's, and of its way back to the branch.
+  const AT_BRANCH = { controlPointDate: '2030-03-06T07:35:42', controlPoint: 'At the delivery store', controlPid: 300,
+    info: 'The shipment arrived at the ACS store and is being forwarded to the ACS Locker, Λεωφόρος Δοκιμής 109, Παράδειγμα.', controlPointCode: 'EX-2' };
+  const AT_LOCKER = { controlPointDate: '2030-03-06T17:46:39', controlPoint: 'At the ACS Locker', controlPid: 400,
+    info: 'The shipment was placed at ACS Locker, Λεωφόρος Δοκιμής 109, Παράδειγμα.', controlPointCode: '' };
+  const BACK_AT_BRANCH = { controlPointDate: '2030-03-08T10:00:10', controlPoint: 'Ready for pickup', controlPid: 700,
+    info: 'The shipment was returned from the ACS Locker to the ACS store and is available for collection.', controlPointCode: 'EX-2' };
+  const HANDED_OVER = { controlPointDate: '2030-03-09T15:55:24', controlPoint: 'Shipment delivery', controlPid: 800, info: 'J*** D**', controlPointCode: '' };
+  const LOCKER = 'ACS Locker Παράδειγμα\nΛεωφόρος Δοκιμής 109\n99902 Παράδειγμα';
+  const BRANCH = 'ACS Παράδειγμα\nΟδός Δοκιμής 36 και Δείγματος 2\n99901 Παράδειγμα';
+  const placed = (shipmentStatusId: number, ...statusHistory: Record<string, unknown>[]) => () => {
+    const payload = fixture('compact');
+    Object.assign(payload.items[0]!, { shipmentStatusId, statusHistory });
+    return new Response(JSON.stringify(payload));
+  };
+
+  it("gives the address of the branch or locker a parcel waits at, or was collected from, by ACS's directory", async () => {
+    for (const [answer, stage, point] of [
+      [placed(8, AT_BRANCH, AT_LOCKER), 'ready_for_pickup', LOCKER], [placed(4, AT_BRANCH, AT_LOCKER, HANDED_OVER), 'delivered', LOCKER],
+      [placed(8, AT_BRANCH, AT_LOCKER, BACK_AT_BRANCH), 'ready_for_pickup', BRANCH], [placed(4, AT_BRANCH, AT_LOCKER, BACK_AT_BRANCH, HANDED_OVER), 'delivered', BRANCH],
+    ] as const) {
+      await expect(carrier(site(answer)).track({ number: COMPACT })).resolves.toMatchObject({ current_stage: stage, pickup_point: point });
+    }
+    // The full history has the locker's own code.
+    const fetcher = site(() => reply('delivered'));
+    const instance = carrier(fetcher);
+    await expect(instance.track({ number: DELIVERED })).resolves.toEqual({ ...parseAcs(fixture('delivered'), DELIVERED), pickup_point: LOCKER });
+    expect(fetcher.mock.calls[2]).toMatchObject([ACS_POINTS, { headers: { 'X-Encrypted-Key': KEY, Origin: 'https://cyp.acscourier.net', 'Accept-Language': 'el-GR' } }]);
+    // The directory is in hand for the next check, and recognition does not need it.
+    await instance.track({ number: DELIVERED });
+    await instance.recognize!(DELIVERED);
+    expect(urls(fetcher).filter(url => url === ACS_POINTS)).toHaveLength(1);
+  });
+
+  it('asks the directory for no other parcel', async () => {
+    for (const answer of [placed(8, AT_BRANCH), placed(8, AT_BRANCH, AT_LOCKER, { controlPointDate: '2030-03-07T09:00:00', controlPoint: 'With the courier', controlPid: 500 })]) {
+      const fetcher = site(answer);
+      expect(await carrier(fetcher).track({ number: COMPACT })).not.toHaveProperty('pickup_point');
+      expect(urls(fetcher)).toEqual([ACS_PAGE, `${ACS_SEARCH}${COMPACT}`]);
+    }
+  });
+
+  it('leaves the point as the history has it when the directory fails or does not hold it', async () => {
+    const listed = (edit: (items: Record<string, unknown>[]) => void) => () => {
+      const list = JSON.parse(text('branches')) as { items: Record<string, unknown>[] };
+      edit(list.items);
+      return new Response(JSON.stringify(list));
+    };
+    const others = [() => problem(429), () => new Response('{}'), () => new Response('<html>Maintenance</html>'),
+      // Another code or address, and two lockers of one address that disagree about its postcode.
+      listed(items => { items.splice(1, 4); }), listed(items => { items[1]!.stationId = 'EW'; items[3]!.storeAddress = 'Λεωφόρος Δοκιμής 109, 99903'; })];
+    for (const [answer, point] of [[placed(8, AT_BRANCH, AT_LOCKER), 'ACS Locker, Λεωφόρος Δοκιμής 109, Παράδειγμα'], [placed(8, AT_LOCKER, BACK_AT_BRANCH), undefined]] as const) {
+      for (const list of others) {
+        const served = vi.fn<typeof fetch>(async input => String(input) === ACS_PAGE ? page() : String(input) === ACS_POINTS ? list() : answer());
+        const result = await carrier(served).track({ number: COMPACT });
+        expect(result.pickup_point).toBe(point);
+        expect(result.current_stage).toBe('ready_for_pickup');
+        expect(urls(served)).toContain(ACS_POINTS);
+      }
+    }
+  });
+
+  it("reads the directory's points by their codes and lockers by their lines, in Greece and Cyprus", () => {
+    const points = parseAcsPoints(JSON.parse(text('branches')));
+    expect(Object.fromEntries(points)).toEqual({
+      'EX-1': 'ACS Παράδειγμα Βόρεια\nΟδός Δοκιμής 2\n99900 Παράδειγμα Βόρεια', 'EX-2': BRANCH,
+      'EX-511': 'ACS Locker Παράδειγμα\nΟδός Δοκιμής 36 και Δείγματος 2\n99901 Παράδειγμα',
+      'ACS Locker, Οδός Δοκιμής 36 και Δείγματος 2, Παράδειγμα': 'ACS Locker Παράδειγμα\nΟδός Δοκιμής 36 και Δείγματος 2\n99901 Παράδειγμα',
+      'EX-512': LOCKER, 'EX-513': LOCKER, 'ACS Locker, Λεωφόρος Δοκιμής 109, Παράδειγμα': LOCKER,
+      'EY-1': 'ACS EXAMPLE (Point)\nΛΕΩΦ. ΔΟΚΙΜΗΣ 7\n9901 EXAMPLE',
+    });
+  });
+
   it("places a step at a sorting hub in the hub's city", () => {
     const sorted = steps(8, [4, 100, 'Picked up from the sender'], [5, 200, 'At the Athens sorting hub'], [6, 201, 'At the Thessaloniki sorting hub'],
       [7, 300, 'At the responsible ACS store for delivery']);
@@ -383,7 +458,7 @@ describe('ACS Courier HTTP adapter', () => {
     expect(once).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(1);
     await expect(answer).resolves.toMatchObject({ current_stage: 'delivered' });
-    expect(urls(once)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`, `${ACS_SEARCH}${DELIVERED}`]);
+    expect(urls(once)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`, `${ACS_SEARCH}${DELIVERED}`, ACS_POINTS]);
     // Throttled again, it stays so; without time for the wait and a search, it is not sent again.
     const twice = site(() => problem(429));
     const failure = expect(carrier(twice).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'rate_limited' });
@@ -448,7 +523,7 @@ describe('ACS Courier HTTP adapter', () => {
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'acs-courier' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'acs-courier', source: 'acs-courier', result: { current_stage: 'delivered' } });
     expect(answer.result.events[0]).toMatchObject({ local_time: '2030-03-07T15:55:24' });
-    expect(urls(fetcher).every(url => url === ACS_PAGE || url.startsWith(ACS_SEARCH))).toBe(true);
+    expect(urls(fetcher)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`, ACS_POINTS]);
   });
 });
 

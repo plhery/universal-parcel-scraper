@@ -63,8 +63,20 @@ no number for the parcel there.
 Scan clocks are wall clocks without an offset; the tracker shows them in the viewer's own zone.
 They stay local times. A pickup or delivery dated midnight exactly is a day without a clock.
 The reply's expected delivery day, which the page does not show, is kept while the parcel
-moves and the day has not passed. The pickup point is the name of the SmartPoint or branch, once the
-parcel waits there or was collected from it.
+moves and the day has not passed.
+
+The pickup point is the branch or SmartPoint locker the parcel waits at or was collected from: its
+name, street, and postcode and town, from ACS's own list of points at
+`https://api.acscourier.net/api/locators/branches`, which takes the search's key and `Origin`. The
+list is about 4 MB of JSON, so it is asked only for such a parcel, never for recognition, and kept
+for a day. A point is found by the code of the wait's own scan, whole. The scans before the wait do
+not count: "At the delivery store" has the code of the branch that takes the parcel to the locker.
+The shortened history leaves the code of a locker out and writes its street and town instead, in
+Greek in English replies too, so the list is asked in Greek and the locker found by that whole line.
+Lockers that share a line are used only when their address is the same. The list has no town of its
+own; the town is the point's name without "ACS", as ACS's messages to recipients write it. Without
+the list, or for a point it does not hold, the pickup point is what the history names. The list's
+opening hours are not read.
 
 The reply names the recipient and their address, masked. With a shortened history it masks both
 whole, and gives the first and last letters of the name in `recipient`, which is read then. Each

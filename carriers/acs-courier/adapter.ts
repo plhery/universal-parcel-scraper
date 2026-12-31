@@ -1,16 +1,21 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierErrorKind, ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import { paused } from '../../core/runner/pause.js';
+import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { ACS_MAX_BYTES, normalizeAcsNumber, parseAcs, PROVIDER } from './parser.js';
+import { ACS_MAX_BYTES, normalizeAcsNumber, parseAcsPoints, PROVIDER, readAcs, type AcsReading } from './parser.js';
 
 /** The Cypriot site's English tracker. Its page carries the key the API wants. */
 export const ACS_PAGE = 'https://cyp.acscourier.net/en/quick-access/non-registered-users/track-and-trace/';
 export const ACS_SEARCH = 'https://api.acscourier.net/api/parcels/search/';
+/** ACS's public directory of its branches, shops and lockers, about 4 MB of JSON. */
+export const ACS_POINTS = 'https://api.acscourier.net/api/locators/branches';
 const ORIGIN = 'https://cyp.acscourier.net';
 const PAGE_MAX_BYTES = 1_000_000;
+const POINTS_MAX_BYTES = 12_000_000;
 /** The page's key has lived about six minutes; reuse it for less. */
 const KEY_REUSE_MS = 4 * 60_000;
 const DEFAULT_BUDGET_MS = 15_000;
@@ -41,9 +46,37 @@ export function acsPageKey(html: string): string {
 export class AcsCourierTracker {
   private key?: { value: string; until: number };
 
+  private readonly points = new PointDirectory(async ({ signal, timeoutMs }) => {
+    const deadline = performance.now() + timeoutMs;
+    // The search before it left its key.
+    const key = this.key?.value ?? await this.loadKey(signal, timeoutMs, deadline);
+    // In Greek, as the search writes a locker's address in its English replies too.
+    const { bytes } = await fetchBounded(ACS_POINTS, { signal, headers: this.headers(key, 'el-GR') },
+      { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), maxBytes: POINTS_MAX_BYTES, fetcher: this.options.fetcher });
+    return parseAcsPoints(parseJsonBytes(bytes, PROVIDER));
+  });
+
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  async fetch(raw: string, context: TrackingContext = {}) {
+  /** The parcel, with the address of the point it waits at or was collected from, which ACS's directory holds. */
+  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const budgetMs = context.budgetMs ?? DEFAULT_BUDGET_MS;
+    const startedAt = performance.now();
+    const { result, point } = await this.read(raw, { ...context, budgetMs });
+    if (!point) return result;
+    // Asked as for a parcel that waits at a named point: a collected one keeps its address too, and a branch may have only its code.
+    const waiting: CarrierResult = { ...result, current_stage: 'ready_for_pickup', pickup_point: point };
+    const placed = await withPointAddress(waiting, { leftMs: budgetMs - (performance.now() - startedAt), signal: context.signal },
+      async (_point, request) => (await this.points.read(request))?.get(point));
+    return placed === waiting ? result : { ...result, pickup_point: placed.pickup_point };
+  }
+
+  /** The parcel's own answer, without the directory. */
+  async history(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    return (await this.read(raw, context)).result;
+  }
+
+  private async read(raw: string, context: TrackingContext): Promise<AcsReading> {
     const number = normalizeAcsNumber(raw);
     return runSteps({ carrier: 'acs-courier', budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
@@ -57,29 +90,35 @@ export class AcsCourierTracker {
     ]);
   }
 
-  private async lookup(number: string, step: StepContext, refresh: boolean) {
+  /** A new key, from the tracking page. */
+  private async loadKey(signal: AbortSignal | undefined, timeoutMs: number, deadline: number): Promise<string> {
+    this.key = undefined;
+    const { response, bytes } = await fetchBounded(ACS_PAGE, { signal,
+      headers: { Accept: 'text/html', 'User-Agent': userAgentOf(this.options.userAgent) } },
+    { provider: PROVIDER, timeoutMs, maxBytes: PAGE_MAX_BYTES, fetcher: this.options.fetcher,
+      allowHttpStatuses: [404, 410], retryTransient: true, deadline });
+    // A missing page is a moved tracker, not a missing parcel.
+    if (!response.ok) throw new TransportError(PROVIDER, 'ACS Courier tracking page is unavailable');
+    const value = acsPageKey(decodeText(bytes));
+    this.key = { value, until: Date.now() + KEY_REUSE_MS };
+    return value;
+  }
+
+  private headers(key: string, language: string): Record<string, string> {
+    return { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent), Origin: ORIGIN,
+      'X-Encrypted-Key': key,
+      // The country of the site whose tracker the adapter loads.
+      'X-Country': 'CY', 'Accept-Language': language };
+  }
+
+  private async lookup(number: string, step: StepContext, refresh: boolean): Promise<AcsReading> {
     const deadline = performance.now() + step.remainingMs;
     const timeoutMs = () => Math.max(1, Math.floor(deadline - performance.now()));
     const kept = !refresh && this.key && this.key.until > Date.now() ? this.key : undefined;
-    let key = kept?.value;
-    if (!key) {
-      this.key = undefined;
-      const { response, bytes } = await fetchBounded(ACS_PAGE, { signal: step.signal,
-        headers: { Accept: 'text/html', 'User-Agent': userAgentOf(this.options.userAgent) } },
-      { provider: PROVIDER, timeoutMs: timeoutMs(), maxBytes: PAGE_MAX_BYTES, fetcher: this.options.fetcher,
-        allowHttpStatuses: [404, 410], retryTransient: true, deadline });
-      // A missing page is a moved tracker, not a missing parcel.
-      if (!response.ok) throw new TransportError(PROVIDER, 'ACS Courier tracking page is unavailable');
-      key = acsPageKey(decodeText(bytes));
-      this.key = { value: key, until: Date.now() + KEY_REUSE_MS };
-    }
-    const { response, bytes } = await fetchBounded(`${ACS_SEARCH}${number}`, { signal: step.signal, headers: {
-      Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent), Origin: ORIGIN,
-      'X-Encrypted-Key': key,
-      // The country of the site whose tracker the adapter loads.
-      'X-Country': 'CY', 'Accept-Language': 'en-US',
-    } }, { provider: PROVIDER, timeoutMs: timeoutMs(), maxBytes: ACS_MAX_BYTES, fetcher: this.options.fetcher,
-      allowHttpStatuses: [404, 406], retryTransient: true, deadline });
+    const key = kept?.value ?? await this.loadKey(step.signal, timeoutMs(), deadline);
+    const { response, bytes } = await fetchBounded(`${ACS_SEARCH}${number}`, { signal: step.signal, headers: this.headers(key, 'en-US') },
+      { provider: PROVIDER, timeoutMs: timeoutMs(), maxBytes: ACS_MAX_BYTES, fetcher: this.options.fetcher,
+        allowHttpStatuses: [404, 406], retryTransient: true, deadline });
     if (response.status === 406) {
       if (this.key?.value === key) this.key = undefined;
       if (kept) throw new AcsKeyExpiredError();
@@ -95,7 +134,7 @@ export class AcsCourierTracker {
       }
       throw new SchemaError(PROVIDER, 'ACS Courier returned invalid tracking JSON', { cause });
     }
-    return parseAcs(payload, number);
+    return readAcs(payload, number);
   }
 }
 
@@ -103,6 +142,6 @@ export const adapter: AdapterFactory = environment => {
   const tracker = new AcsCourierTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return { id: 'acs-courier', recordsSteps: true, steps: ['direct', 'refresh', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.history(number, context),
       () => accepted(() => normalizeAcsNumber(number))) };
 };

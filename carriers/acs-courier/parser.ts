@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { acsMilestoneStage, acsScanStage, acsSummary, isAcsNotice, isAcsPending, namesSkroutz, startsAcsReturn } from './status.js';
 
@@ -13,6 +13,8 @@ export const PROVIDER = 'ACS Courier';
 export const ACS_MAX_BYTES = 512_000;
 const MAX_SCANS = 300;
 const MAX_EVENTS = 100;
+/** ACS's own countries in its directory, Greece and Cyprus. Its partners' offices elsewhere are written in other ways. */
+const COUNTRIES: readonly unknown[] = [1, 2];
 /** The reply's note for a number ACS does not know, in English and in Greek. */
 const NOT_FOUND_NOTES = new Set(['Shipment not found', 'Η αποστολή δεν βρέθηκε']);
 /** A naive wall clock, to the second with an optional fraction. */
@@ -52,6 +54,8 @@ interface Scan {
   notice: boolean;
   /** The row's information: on a delivery, who signed for the parcel; on the pickup, who sent it. */
   info: string;
+  /** The code of the branch or locker the row is at, which the shortened history leaves out for a locker. */
+  code: string;
 }
 
 /**
@@ -97,7 +101,7 @@ function scansOf(rows: readonly unknown[], summaryId: number): Scan[] {
     if (seen.has(key)) continue;
     seen.add(key);
     const info = clean(row.info, 120);
-    scans.push({ event, local, wording, notice: isAcsNotice(wording), info: info === '-' ? '' : info });
+    scans.push({ event, local, wording, notice: isAcsNotice(wording), info: info === '-' ? '' : info, code: clean(row.controlPointCode, 20) });
   }
   // Oldest first, as listed: a notice keeps the stage of the scan before it, and so does a delivery pending without a round.
   let previous: Stage | undefined;
@@ -117,12 +121,47 @@ function scansOf(rows: readonly unknown[], summaryId: number): Scan[] {
   return scans.reverse();
 }
 
+/** A line that names a locker, without the spaces ACS leaves before some commas. */
+const lockerLine = (line: string): string => line.replace(/\s*,\s*/g, ', ');
+
+/**
+ * ACS's directory of its branches, shops and lockers: the name, street, and postcode and town of each, by its code. The
+ * town is the name without "ACS", as ACS's own messages write it. A locker is also held by the line the shortened history
+ * names it with, "ACS Locker, street, town": two at one address share it, and two with other postcodes would leave it empty.
+ */
+export function parseAcsPoints(payload: unknown): Map<string, string> {
+  if (!isRecord(payload) || !Array.isArray(payload.items)) throw new SchemaError(PROVIDER, 'ACS Courier returned an unusable list of points');
+  const points = new Map<string, string>();
+  for (const row of payload.items) {
+    if (!isRecord(row) || !COUNTRIES.includes(row.country)) continue;
+    const [, locker = '', place] = /^ACS (Locker )?(.+?),?$/.exec(clean(row.storeDescription, 120)) ?? [];
+    const [, street, postcode] = /^(.*[^\s,])[\s,]*,\s*(\d{4,5})$/.exec(clean(row.storeAddress, 200)) ?? [];
+    if (!place || !street) continue;
+    const point = `ACS ${locker}${place}\n${street}\n${postcode} ${place.replace(/ ?\([^()]*\)$/, '')}`;
+    points.set(`${clean(row.stationId, 10)}-${cleanScalar(row.branchId, 10)}`, point);
+    if (!locker) continue;
+    const line = lockerLine(`ACS Locker, ${street}, ${place}`);
+    points.set(line, (points.get(line) ?? point) === point ? point : '');
+  }
+  return points;
+}
+
+/** A parcel, and what the directory holds its pickup point by: a code, or the line that names a locker. */
+export interface AcsReading {
+  result: CarrierResult;
+  point: string;
+}
+
+export function parseAcs(payload: unknown, raw: string): CarrierResult {
+  return readAcs(payload, raw).result;
+}
+
 /**
  * The search reply for one voucher number. The parcel's summary status
  * settles delivered, returned and problem parcels; while it says the parcel
  * is on its way, the newest scan's stage is the current one.
  */
-export function parseAcs(payload: unknown, raw: string): CarrierResult {
+export function readAcs(payload: unknown, raw: string): AcsReading {
   const number = normalizeAcsNumber(raw);
   if (!isRecord(payload) || !Array.isArray(payload.items)) throw new SchemaError(PROVIDER);
   if (payload.items.length !== 1) throw new SchemaError(PROVIDER, 'ACS Courier did not answer for one parcel');
@@ -161,9 +200,11 @@ export function parseAcs(payload: unknown, raw: string): CarrierResult {
   const delivered = stage === 'delivered' ? events.findIndex(event => event.stage === 'delivered') : -1;
   const collected = delivered >= 0 && lastMovement(events.slice(delivered + 1)) === 'ready_for_pickup';
   const waiting = stage === 'ready_for_pickup' || collected
-    ? events.slice(Math.max(0, delivered)).find(event => event.stage === 'ready_for_pickup' && event.stage_source === 'carrier_map')
+    ? scans.slice(Math.max(0, delivered)).find(({ event }) => event.stage === 'ready_for_pickup' && event.stage_source === 'carrier_map')
     : undefined;
-  const pickup = waiting?.location;
+  const pickup = waiting?.event.location ?? '';
+  // The wait's own code: a scan before it has the code of the branch that brings the parcel to the locker.
+  const point = waiting?.code || lockerLine(pickup);
   // The delivery's row names who signed for the parcel, masked.
   const signer = stage === 'delivered' ? scans.find(({ event, info }) => event.stage === 'delivered' && info)?.info : undefined;
   // The page writes the sender's name in full beside the pickup, and masked in the reply's `sender`.
@@ -178,7 +219,7 @@ export function parseAcs(payload: unknown, raw: string): CarrierResult {
   const moving = stage && ['registered', 'accepted', 'in_transit', 'out_for_delivery'].includes(stage);
   const expected = moving && estimate && (!latestDay || estimate >= latestDay) ? estimate : null;
 
-  return {
+  const result: CarrierResult = {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: text,
@@ -196,4 +237,5 @@ export function parseAcs(payload: unknown, raw: string): CarrierResult {
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
+  return { result, point };
 }
