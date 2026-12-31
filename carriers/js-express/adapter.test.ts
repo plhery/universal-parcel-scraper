@@ -551,6 +551,9 @@ describe('JS Express tracking adapter', () => {
     const notice = '交货异常，投递失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系当地，当地电话：邮箱：support@example.com';
     expect(jsExpressStage(notice, 'FFW')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'FFW', description: notice })).toEqual({ kind: 'mapped', stage: 'exception' });
+    const said = 'Delivery exception, failed. Fees per invoice. Recipient to contact local office, phone:+00 000/000';
+    expect(jsExpressStage(said, 'FFW')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'FFW', description: said })).toEqual({ kind: 'mapped', stage: 'exception' });
     // The same notice for a wrong or unknown address, under a code that settles nothing alone.
     const address = '收件人地址不详或有误，派送失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系下当地，当地电话：000';
     expect(jsExpressStage(address, 'DZW')).toEqual({ stage: 'exception', source: 'carrier_map' });

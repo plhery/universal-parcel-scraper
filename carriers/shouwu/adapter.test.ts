@@ -1689,7 +1689,7 @@ describe('Shouwu International status vocabulary', () => {
 
   it('holds a parcel at customs once the clearance agent has it, until its release and onward transfer', () => {
     for (const [wording, stage] of [['The customs clearance agent has collected the parcel.', 'customs'],
-      ['Import customs cleared', 'in_transit'], ['转运', 'in_transit']] as const) {
+      ['Import customs cleared', 'in_transit'], ['转运', 'in_transit'], ['Parcel is leaving the airport', 'in_transit']] as const) {
       expect(shouwuStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }

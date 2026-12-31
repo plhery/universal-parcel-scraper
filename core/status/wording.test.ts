@@ -1453,6 +1453,8 @@ describe('classifyWording', () => {
       ['The shipment has been predicted by the sender, we will start the processing after the handover', 'registered'],
       // wnDirect's manifest, its container scan and a misroute, as Ship24 relays them.
       ['Manifest received', 'registered'], ['Scanned to Container', 'in_transit'], ['Misroute', 'in_transit'], ['Mis-routed', 'in_transit'], ['Item misrouted', 'in_transit'],
+      // DHL's sentence, as a provider relays it for a parcel it files under no carrier.
+      ['The shipment was misrouted. The shipment will be redirected and forwarded to the recipient. The recipient has been informed. Please find more information here https://example.com/help', 'in_transit'],
       // Forwarders' line-haul scans, their place left unfilled or their step's name in front.
       ["Parti de l'AÉROPORT", 'in_transit'], ['Collecté au terminal de fret', 'in_transit'],
       ['International shipment release - Export', 'in_transit'], ['LOCATION, International shipment release - Import', 'in_transit'],

@@ -142,6 +142,7 @@ describe('Xinshu Logistics tracking adapter', () => {
     const row = (track_id: string, track_date: string, track_createdate: string, track_content: string, track_location = '') =>
       ({ business_id: '1', system_id: '1', track_id, track_date, track_createdate, track_content, track_location });
     const reply = [{ ack: 'true', data: [{ trackingNumber: NUMBER, business_seqinvoicecode: NUMBER, consigneeCountry: 'US', trackDetails: [
+      row('6', '2026-10-22 21:15:40', '2026-10-23 09:30:10', 'Departed Destination Hub', 'US, NORCROSS, ATL HUB'),
       row('5', '2026-10-21 04:40:00', '2026-10-21 18:05:20', 'Departed Origin Hub', 'US, LINDEN, EWR HUB'),
       row('4', '2026-10-20 14:25:36', '2026-10-21 02:44:10', 'Arrived at Origin Hub', 'US, LINDEN, EWR HUB'),
       row('3', '2026-10-06 16:10:25', '2026-10-06 16:10:25', 'Consignment Received At Transit Point', 'Shenzhen'),
@@ -150,6 +151,7 @@ describe('Xinshu Logistics tracking adapter', () => {
     ] }] }];
     const { events } = dateLocalClocks('xs-express', parseXsExpressTrack(reply, NUMBER, READ_AT)!);
     expect(events!.map(({ time, stage, description }) => [time, stage, description])).toEqual([
+      ['2026-10-22T21:15:40-04:00', 'in_transit', 'Departed Destination Hub'],
       ['2026-10-21T04:40:00-04:00', 'in_transit', 'Departed Origin Hub'], ['2026-10-20T14:25:36-04:00', 'in_transit', 'Arrived at Origin Hub'],
       ['2026-10-06T16:10:25+08:00', 'accepted', 'Consignment Received At Transit Point'],
       ['2026-10-01T18:30:17-07:00', 'registered', 'Shipping Label Created'], ['2026-10-02T09:30:12+08:00', 'registered', 'Shipment information received.'],

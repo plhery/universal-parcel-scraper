@@ -1741,8 +1741,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/\b(?:parcel|package|shipment|item) has been sent to (?!(?:the |your |a )?(?:recipient|customer|consignee|addressee|buyer|customs|sender|shipper|seller|merchant|origin|return\w*)\b)/.test(text)) return 'in_transit';
   // wnDirect's scans as Ship24 relays them, the whole scan: the parcel scanned into the container or the vehicle that carries it on,
   // and a misroute, a parcel sorted to the wrong depot and sent on, which the right depot's arrival follows. A provider
-  // also relays the misroute as "Item misrouted".
-  if (/^scanned (?:in)?to (?:a |the )?(?:container|vehicle)$|^(?:(?:item|parcel|package|shipment) )?mis ?rout(?:e|ed)$/.test(text)) return 'in_transit';
+  // also relays the misroute as "Item misrouted", and DHL's sentence in full: "The shipment was misrouted. The shipment
+  // will be redirected and forwarded to the recipient. …".
+  if (/^scanned (?:in)?to (?:a |the )?(?:container|vehicle)$|^(?:(?:item|parcel|package|shipment) )?mis ?rout(?:e|ed)$|^the shipment was mis ?routed(?:\. the shipment will be redirected and forwarded to the recipient\b.*)?\.?$/.test(text)) return 'in_transit';
   // Swiss Post's sort in a logistics centre as Ship24 relays it in English: "Classified, shipment has been classified in the
   // logistics centre". Only a sort in a centre: goods classified for customs or as dangerous are not.
   if (/\bclassified (?:in|at) (?:the |a )?(?:logistics|sorting|distribution|parcel|mail) cent(?:re|er)\b/.test(text)) return 'in_transit';

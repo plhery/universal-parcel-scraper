@@ -228,6 +228,8 @@ describe('BYT tracking adapter', () => {
     ['邮件离开处理中心【离开处理中心】', 'in_transit'], ['邮件到达始发地海关【等待出口清关】，等待清关', 'in_transit'], ['抵达', 'in_transit'],
     ['目的地转运【目的地转运】', 'in_transit'], ['出口清关完成【出口清关完成】', 'in_transit'], ['目的国清关完成【目的国清关完成】', 'in_transit'],
     ['arrived at airport,waitting for departure(arrived at airport,waitting for departure)', 'in_transit'],
+    ['Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.', 'in_transit'],
+    ['Votre colis est arrivé sur notre agence régionale de distribution.', 'in_transit'], ['Delivered, Left with Individual', 'delivered'],
   ])('reads the relayed scan %s', (description, stage) => {
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description })).toEqual({ kind: 'mapped', stage });
   });
