@@ -89,9 +89,10 @@ recipient's postcode.
   the courier's next visit and goes first. After a missed delivery it alone gives the estimate.
 - Beside "Définir une date de livraison" the page can say that the parcel was sent back to its sender
   when the status says only "Incident", so the result then says that the return is under way.
-- The pickup point is the "Colis relais" block's name and address, while the parcel waits there or the
-  relay drop-off is the last thing announced before or during the courier's round. The page keeps the block
-  after the collection, a return to the sender or a change of relay, so it is not read then. The relay's
+- The pickup point is the "Colis relais" block's name and address, while the parcel waits there, once it was
+  collected there or while the relay drop-off is the last thing announced before or during the courier's
+  round. The page also keeps the block after a return to the sender or a change of relay, so it is not read
+  then, nor for a parcel brought to the door or collected after such a change. The relay's
   number and opening hours are left out, and so is the hidden `hfNPAI` flag, which the page explains nowhere.
 - The heading's "expédié par" names the sender. A lone dot and `B2C` name nobody.
 - Unmatched wording gets no stage; the sync classifies it and records it for

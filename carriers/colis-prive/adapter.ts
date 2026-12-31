@@ -19,6 +19,8 @@ import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingCo
 import { colisPrivePostcode, isColisPriveCredential } from '../../core/catalog/postcode.js';
 import { InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
+import { broughtToAddress } from '../../core/status/deliveredTo.js';
 import type { Stage } from '../../core/status/index.js';
 import { UpstreamHttpError, clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -289,9 +291,12 @@ export function parseColisPriveTrackingHtml(
   const stage = current.stage ?? parsedEvents.find(({ event }) => event.stage)?.event.stage;
   const planned = parsedEvents.map(({ event }) => plannedDay(event.description ?? '')).find(Boolean) ?? null;
   // The page keeps the relay's block once the parcel is collected, sent back or sent on to another relay. The parcel is on
-  // its way there while the drop-off is the last thing announced, before or during the courier's round.
+  // its way there while the drop-off is the last thing announced, before or during the courier's round. Nothing shows
+  // that the block follows a parcel to another relay, so once it was collected there it has none.
   const announced = parsedEvents.find(({ event }) => stepOf(event) < 0);
-  const relayBound = stage === 'ready_for_pickup' || !(stage && SETTLED.has(stage))
+  const collected = stage === 'delivered' && !broughtToAddress(summary) && lastMovement(events) === 'ready_for_pickup'
+    && !events.some(({ description }) => /\bautre relais\b/.test(comparableText(description ?? '')));
+  const relayBound = stage === 'ready_for_pickup' || collected || !(stage && SETTLED.has(stage))
     && /\bva etre prochainement depose\b/.test(comparableText(announced?.event.description ?? ''));
   const relay = $('.infosRelais').first();
   const point = relayBound

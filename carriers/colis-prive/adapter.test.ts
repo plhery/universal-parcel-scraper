@@ -345,7 +345,7 @@ describe('Colis Privé HTML normalization', () => {
     expect(back("Votre colis est retourné à l'expéditeur", note)).not.toHaveProperty('return_state');
   });
 
-  it('gives the relay as the pickup point while the parcel waits there or is announced there, and not after', () => {
+  it('gives the relay as the pickup point while the parcel is announced there, waits there or was collected there, and not after', () => {
     const POINT = 'RELAIS EXEMPLE\n1 RUE DU MODELE\n75012 VILLE EXEMPLE';
     const announced: [string, string] = ['29/08/2026', 'Votre colis va être prochainement déposé en Point Relais. le 30/08/2026'];
     const round: [string, string] = ['30/08/2026', 'Votre colis est en cours de distribution par le livreur'];
@@ -355,7 +355,14 @@ describe('Colis Privé HTML normalization', () => {
     expect(point(announced, ...FIXTURE.rows)).toBe(POINT);
     expect(point(round, announced, ...FIXTURE.rows)).toBe(POINT);
     expect(point(waiting, round, announced, ...FIXTURE.rows)).toBe(POINT);
-    for (const newer of ['Votre colis vous a été remis au relais', "Votre colis a été renvoyé à l'expéditeur suite à l expiration de la période d'instance.",
+    const collected: [string, string] = ['31/08/2026', 'Votre colis vous a été remis au relais'];
+    expect(point(collected, waiting, round, announced, ...FIXTURE.rows)).toBe(POINT);
+    // Taken out again and delivered to the door, delivered without a wait, or collected from another relay.
+    expect(point(['31/08/2026', 'Votre colis a été livré en boîte aux lettres'], ['31/08/2026', round[1]], waiting, round, announced)).toBeUndefined();
+    expect(point(['30/08/2026', 'Votre colis a été livré en boîte aux lettres'], round, announced)).toBeUndefined();
+    expect(point(['31/08/2026', 'Votre colis a été livré en boîte aux lettres'], waiting, round, announced)).toBeUndefined();
+    expect(point(collected, waiting, ['29/08/2026', "Votre colis va être livré dans un autre relais. Vous serez informé de l'adresse et horaires par mail."])).toBeUndefined();
+    for (const newer of ["Votre colis a été renvoyé à l'expéditeur suite à l expiration de la période d'instance.",
       "Le délai d'instance de 10 jours est échu. Nous allons renvoyer le colis à l'expéditeur."]) {
       expect(point(['31/08/2026', newer], waiting, round, announced), newer).toBeUndefined();
     }
