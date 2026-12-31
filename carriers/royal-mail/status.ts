@@ -63,6 +63,9 @@ const EVENT_STAGES = new Map<string, Stage>([
   ['EVJIN', 'customs'],
   // The release ends the customs stage, as the summary category "Released from customs" does.
   ['EVJIA', 'in_transit'],
+  // Stopped at customs for papers that do not suffice: the destination's post words the same stop
+  // as an item it cannot deliver in its country.
+  ['EVHID', 'exception'],
   // After a missed delivery: the redelivery round comes as its own scan, and the item kept at a
   // Customer Service Point waits for its recipient, who can also book a redelivery. EVNAE says
   // the same in the same words, minutes after the round it missed, without a scan of the attempt.

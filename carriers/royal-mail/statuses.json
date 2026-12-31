@@ -613,6 +613,16 @@
       "template": "collected_by_recipient"
     },
     {
+      "code": "EVHID",
+      "wording": "Unable to Export - insufficient documentation",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "The item stopped at customs for papers that do not suffice: the destination's post words the same stop as an item it cannot deliver in its country.",
+      "template": "customs_documents_missing"
+    },
+    {
       "code": "EVHOI",
       "wording": "Item Leaving the UK",
       "language": "en",

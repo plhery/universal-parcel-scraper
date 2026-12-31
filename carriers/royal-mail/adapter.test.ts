@@ -19,6 +19,7 @@ import { resolveResult } from '../../core/result/resolve.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { withReturnStates } from '../../core/status/returnState.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { royalMailScanStage, royalMailStage, royalMailStatus, statusMap } from './status.js';
 import { classifyEvent } from '../../providers/shared/result.js';
 
@@ -473,6 +474,12 @@ describe('Royal Mail structured response', () => {
     // The same round sending the item back, as for a recipient not known there.
     expect(statusMap.stage('EVKAI', 'incorrectly addressed. returned to sender.')).toBe('exception');
     expect(statusMap.stage('EVKGA', 'recipient not at address. returned to sender.')).toBe('exception');
+    // Stopped for its papers, as the destination's post words the same stop.
+    expect(royalMailScanStage('EVHID', 'Unable to Export - insufficient documentation')).toBe('exception');
+    expect(statusMapAnswer({ carrier: 'royal-mail', providerCode: 'EVHID', description: 'Unable to Export - insufficient documentation' }))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
+    expect(scanTemplate('royal-mail', { providerCode: 'EVHID', description: 'Unable to Export - insufficient documentation', stage: 'exception' }))
+      .toMatchObject({ id: 'customs_documents_missing' });
     expect(royalMailStage('Item returning to sender')).toBe('exception');
     expect(royalMailStage('Item returned to sender')).toBe('returned');
   });
