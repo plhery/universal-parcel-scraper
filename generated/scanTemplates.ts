@@ -10825,6 +10825,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "out for delivery": ["out_for_delivery","en"],
       "package arrived at airport, awaiting flight": ["awaiting_flight","en"],
       "package has been received at the pickup carrier's warehouse.": ["received_by_carrier","en"],
+      "pick-up was successful.": ["picked_up","en"],
       "picked up": ["picked_up","en"],
     },
     patterns: {
@@ -11763,6 +11764,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "item was released by customs and is now with canada post for processing": ["customs_cleared","en"],
       "loaded on vehicle": ["loaded_on_vehicle","en"],
       "notice card left indicating where and when to pick up item": ["notice_left","en"],
+      "package has been picked up": ["picked_up","en"],
       "parcel information received": ["shipment_info_received","en"],
       "parcel processed at sorting centre.": ["processed_sorting_center","en"],
       "parcel received at sorting centre.": ["arrived_sorting_center","en"],

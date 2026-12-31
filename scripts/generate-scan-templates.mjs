@@ -94,6 +94,7 @@ const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required',
   'your parcel has been collected', 'shipment ready for collection', 'registered for collection', 'your order has been received',
   'arrived at the post office', 'arrived at the collection point', 'arrived to the branch', 'transferred to pick-up location',
   'collected at the post office', 'the parcel has been collected and is on its way', 'the goods have been picked up',
+  'package has been picked up',
   'packet has arrived at the final destination', 'arrival at the collection center', 'arrival processing center',
   'arrived at transit logistics facility', 'domestic sorting center inbound', 'the package has arrived at the operation center',
   'item created', 'arriving at the terminal', 'shipping by courier', 'customs declaration completed']);

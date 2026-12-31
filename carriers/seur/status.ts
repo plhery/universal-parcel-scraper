@@ -146,8 +146,13 @@ export function seurStatusGroup(code: string): string | undefined {
 
 /** What the map says about one scan, read with the group SEUR sends with its code. */
 export const statusMap: CarrierStatusMap = {
-  // A scan's comment follows its label in brackets.
-  stage: (code, wording) => (code ? classifySeurStatus(code, seurStatusGroup(code) ?? '', wording.replace(/ \(.*\)$/, ''))?.stage : undefined),
+  // A scan's comment follows its label in brackets. The adapter shows a delivery that says no more as "Delivered".
+  stage: (code, wording) => {
+    if (!code) return undefined;
+    const label = wording.replace(/ \(.*\)$/, '');
+    if (/^delivered$/i.test(label)) return Object.hasOwn(observed, code) && observed[code]!.mapped === delivered ? 'delivered' : undefined;
+    return classifySeurStatus(code, seurStatusGroup(code) ?? '', label)?.stage;
+  },
   gaps: ['LI300', 'LI582', 'LI557', 'LI587'].map((code) => ({ code, note: DELAY_NOTE })),
   gapNote: (_code, wording) => (delayWording(wording) ? DELAY_NOTE : undefined),
 };

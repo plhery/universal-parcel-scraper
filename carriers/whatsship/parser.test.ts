@@ -354,6 +354,22 @@ describe('WhatsShip public order-reference parser', () => {
     expect(() => parseWhatsShip(reply([scan(), scan({ ProcessTimezone: null })]), NUMBER)).toThrow(IndeterminateError);
   });
 
+  it('dates the order data of the feed without node codes in China beside a first scan that states its offset', () => {
+    const row = (ProcessDate: string, ProcessContent: string) => ({ ProcessDate, ProcessContent });
+    const order = row('2026-01-10 17:00:05', 'Shipment information received');
+    const collected = row('2026-01-10T09:00:30Z', 'Package has been picked up');
+    for (const rows of [[order, collected], [collected, order]]) {
+      const result = parseWhatsShip(reply(rows), NUMBER);
+      expect(result).toMatchObject({ status: 'in_transit', last_update: '2026-01-10T09:00:30Z' });
+      expect(result.events!.map(({ stage, stage_source, local_time, time }) => [stage, stage_source, local_time ?? time])).toEqual([
+        ['accepted', 'carrier_map', '2026-01-10T09:00:30Z'], ['registered', 'carrier_map', '2026-01-10T17:00:05']]);
+    }
+    // A minute before the order data by the instant, whatever the digits say.
+    expect(parseWhatsShip(reply([row('2026-01-10T08:59:00Z', 'Package has been picked up'), order]), NUMBER).events!.map(({ stage }) => stage)).toEqual(['registered', 'accepted']);
+    // Another row without an offset can be from anywhere.
+    expect(() => parseWhatsShip(reply([row('2026-01-10 17:00:05', 'Shipment processing at facility.'), collected]), NUMBER)).toThrow(IndeterminateError);
+  });
+
   it('accepts agreeing explicit offsets and rejects contradictory row labels', () => {
     expect(parseWhatsShip(reply([scan({ ProcessDate: '2026-01-10T09:00:00+08:00' })]), NUMBER).last_update).toBe('2026-01-10T09:00:00+08:00');
     expect(parseWhatsShip(reply([scan({ ProcessDate: '2026-01-10T09:00:00Z', ProcessTimezone: 'UTC+00:00' })]), NUMBER).last_update).toBe('2026-01-10T09:00:00Z');

@@ -2,6 +2,7 @@
   "carrier": "thailand-post",
   "entries": [
     { "code": "3", "wording": "Posting/Collection", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Also a foreign post's posting scan, relayed by EDI." },
+    { "code": "8", "wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "note": "At a partner's facility, after the departure from the airport. Not in the site's status table." },
     { "code": "9", "wording": "Arrival at outward office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A foreign post's scan, relayed by EDI." },
     { "code": "15", "wording": "Departure From Outward OE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A foreign post's scan, relayed by EDI." },
     { "code": "18", "wording": "Arrival at inward office of exchange", "language": "en", "stage": "in_transit", "confirmedBy": "live" },

@@ -278,6 +278,11 @@ describe('SEUR simplified anonymous tracking', () => {
     // The round to a SEUR Pickup point, in SEUR's "EN ENVÍO" wording.
     body.situaciones = [scan('LC009', '2026-01-25T08:00:00Z'), ...body.situaciones] as typeof body.situaciones;
     expect(parseSeur(body, NUMBER).events?.[0]).toMatchObject({ provider_code: 'LC009', stage: 'out_for_delivery' });
+    // The adapter shows the plain delivery label as "Delivered", which no other code means.
+    for (const description of ['Delivered', 'Delivered (JOHN EXAMPLE, 2B)']) {
+      expect(statusMapAnswer({ carrier: 'seur', providerCode: 'LL003', description }), description).toEqual({ kind: 'mapped', stage: 'delivered' });
+    }
+    expect(statusMapAnswer({ carrier: 'seur', providerCode: 'LC003', description: 'Delivered' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'seur', providerCode: 'LC009', description: 'en envío está en reparto.' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
 

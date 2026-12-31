@@ -166,6 +166,14 @@ function flightBeforeLanding(scans: Scan[]): Scan[] {
   return rest.flatMap(([scan, at]) => [scan, ...before.get(at) ?? []]);
 }
 
+/** The order data in the feed without node codes: WhatsShip's own row, which it files on China's clock without an offset. */
+const ORDER_DATA = /^shipment information received\.?$/i;
+/** When a scan was made, the order data dated in China; undefined for another scan without an offset. */
+function madeAt({ event, at, local }: Scan): number | undefined {
+  if (!local) return at;
+  return !event.provider_code && ORDER_DATA.test(event.description ?? '') ? isoTime(event.local_time!, CHINA)?.timestamp : undefined;
+}
+
 /** Keep source order for ties; its observed list runs from oldest to newest. */
 function newestFirst(scans: Scan[]): Scan[] {
   const direction = listsNewestFirst(scans.map(({ event }) => event));
@@ -174,8 +182,15 @@ function newestFirst(scans: Scan[]): Scan[] {
     return sorted[0]!.local ? flightBeforeLanding(sorted) : sorted;
   }
   // Unknown offsets cannot be compared to instants. The feed's own monotone
-  // order can place them, but a shuffled or directionless mixture cannot.
-  if (direction === null) throw new IndeterminateError(PROVIDER, 'WhatsShip returned history with an unresolved clock order');
+  // order can place them, but a shuffled or directionless mixture cannot, unless
+  // the order data is all that has no offset: a line's first scan states its own.
+  if (direction === null) {
+    const made = new Map(scans.map((scan) => [scan, madeAt(scan)]));
+    if ([...made.values()].every((at) => at !== undefined)) {
+      return scans.sort((left, right) => made.get(right)! - made.get(left)! || right.index - left.index);
+    }
+    throw new IndeterminateError(PROVIDER, 'WhatsShip returned history with an unresolved clock order');
+  }
   const ordered = direction ? scans : scans.reverse();
   const previous = new Map<boolean, number>();
   for (const { local, at } of ordered) {

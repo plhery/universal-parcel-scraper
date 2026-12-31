@@ -7,6 +7,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // are in statuses.json.
 const CODES: Readonly<Record<string, Stage>> = {
   '3': 'accepted',
+  // Not in the site's table: at a partner's facility, after the departure from the airport.
+  '8': 'in_transit',
   '9': 'in_transit',
   '15': 'in_transit',
   '18': 'in_transit',

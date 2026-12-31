@@ -182,6 +182,7 @@ describe('Temu step stages', () => {
       .toEqual({ stage: 'accepted', source: 'carrier_map' });
     // The carrier's first scan, before the parcel departs.
     expect(temuOrderStage('In Transit', 'PICKED UP')).toEqual({ stage: 'accepted', source: 'carrier_map' });
+    expect(temuOrderStage('In Transit', 'Pick-up was successful.')).toEqual({ stage: 'accepted', source: 'carrier_map' });
     // The delivery carrier's waybill comes with its number.
     expect(temuOrderStage('In Transit', 'Waybill Generated for EX000000001')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(temuOrderStage('Delivered', 'Delivered, Mail Room.')).toEqual({ stage: 'delivered', source: 'carrier_map' });
