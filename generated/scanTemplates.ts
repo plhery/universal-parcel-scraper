@@ -5087,6 +5087,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the item is processed at the postnl sorting center": ["processed_sorting_center","en"],
       "the item is received by postnl": ["arrived_facility","en"],
       "the shipment is handed over in bulk final acceptance of the item to be confirmed": ["acceptance_pending","en"],
+      "the shipment is in transit to dhl.": ["to_delivery_company","en"],
       "usps awaiting item, shipping label created -> a shipping label has been prepared for your item. a delivery date will be provided when usps receives the package; contact the shipper or shipping partner with any inquiries.": ["awaiting_delivery_company","en"],
       "votre colis est arrivé sur notre agence régionale de distribution.": ["arrived_delivery_depot","fr"],
       "votre colis est pris en charge par colis privé. il va être expédié vers notre agence régionale de distribution.": ["handed_to_local_carrier","fr"],
@@ -6147,6 +6148,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "delivery delayed to next business day": ["delivery_postponed_next_day","en"],
       "electronic information submitted by shipper": ["shipment_data_received","en"],
+      "item has been presented to canada border services agency for customs review.": ["in_customs","en"],
       "parcel in transit to local uniuni warehouse for delivery": ["to_next_facility","en"],
       "parcel received by uniuni": ["arrived_facility","en"],
       "parcel sent to local uniuni warehouse for delivery": ["to_next_facility","en"],
@@ -11637,6 +11639,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the item has been received by the courier and will be out for delivery soon.": ["preparing_delivery","en"],
       "the package is in transit within the country": ["on_the_way","en"],
       "the shipment has been postponed and will probably be delivered on the next working day": ["delivery_postponed_next_day","en"],
+      "the shipment is in transit to dhl.": ["to_delivery_company","en"],
       "we have your parcel. please check back for updates": ["received_by_carrier","en"],
       "we're expecting your parcel from your sender. we will provide updates here once we receive it": ["shipment_info_received","en"],
       "we're processing your parcel at our hub": ["processing_at_facility","en"],

@@ -2561,6 +2561,8 @@ describe('declared status maps', () => {
       ['huaya-express', '货物已安排航班，预计23号航班The goods have been arranged for shipment. The flight is scheduled for the 23rd.', 'in_transit'],
       ['huaya-express', '航班起飞，预计24号落地The flight has taken off and is expected to land on the 24th.', 'in_transit'],
       ['huaya-express', '查验已放行Check the items that have been released', 'customs'],
+      ['huaya-express', 'The shipment is in transit to DHL.', 'in_transit'], ['wanbexpress', 'The shipment is in transit to DHL.', 'in_transit'],
+      ['jiayou', 'Item has been presented to Canada Border Services Agency for customs review.', 'customs'],
       ['huaya-express', 'Accepted at USPS Facility', 'in_transit'], ['huaya-express', 'Departed USPS Facility', 'in_transit'],
       ['js-express', 'Parcel received by Destination Facility.', 'in_transit'], ['dpdex', 'Item distributed', 'in_transit'],
       ['takesend', 'Registered parcel data, parcel not dispatched yet', 'registered'], ['takesend', 'Custom clearance completed', 'in_transit'],

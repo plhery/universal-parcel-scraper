@@ -1398,6 +1398,15 @@
       "note": "The round leaves at the same minute."
     },
     {
+      "wording": "The shipment is in transit to DHL.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_delivery_company",
+      "note": "DHL's row with its full stop, at the second of WanbExpress's own under SupplierDataReceived."
+    },
+    {
       "wording": "The shipment was prepared for onward transport.",
       "language": "en",
       "stage": "in_transit",

@@ -224,7 +224,8 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // Hermes's lines in Germany: the parcel shop's receipt at the minute of the hand-over there, and a sorting slip.
   ['received at local depot: paketshop', 'ready_for_pickup'],
   ['processed at local depot: sorting error occurred', 'in_transit'],
-  // DHL's: a parcel sent on, then the branch that will hold it after a missed delivery, and a notice to the recipient.
+  // DHL's: a parcel on its way to it, one sent on, then the branch that will hold it after a missed delivery, and a notice to the recipient.
+  ['the shipment is in transit to dhl.', 'in_transit'],
   ['the shipment was prepared for onward transport.', 'in_transit'],
   ['germany, delivery not possible. forwarding in postal retail outlet', 'failed_attempt'],
   ['germany, ready for pickup next business day', 'in_transit'],

@@ -323,6 +323,7 @@
       "confirmedBy": "live",
       "note": "The parcel is back at JiaYou's warehouse abroad."
     },
+    {"wording": "Item has been presented to Canada Border Services Agency for customs review.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-31", "note": "Canada Post's row, copied: the parcel presented to customs on arrival, before its release.", "template": "in_customs"},
     {"wording": "Your parcel has been presented to Canada Border for customs review", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The parcel presented to the Canada Border Services Agency on arrival, before its release.", "template": "in_customs"},
     {"wording": "Left from departure country/region", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight leaving the country of origin, half an hour after the booked flight's notices."},
     {"wording": "Arrived at linehual office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "\"Linehual\" as JiaYou spells line-haul: the line-haul office reached after the flight left, before the arrival at the destination airport."},
