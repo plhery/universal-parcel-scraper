@@ -69,6 +69,19 @@ describe('standalone tracker', () => {
     expect(lookup.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
   });
 
+  it("keeps a USPS partner's rows written ahead of the parcel as its pre-advice", async () => {
+    const row = (time: string, description: string, location: string, stage: string) => ({ time, description, location, stage, stage_source: 'carrier_map' });
+    const tracker = createTracker({ registry: registry(async () => ({ status: 'in_transit', events: [
+      row('2026-01-06T09:00:00-06:00', 'Arrived Shipping Partner Facility', 'DALLAS, TX 75201', 'in_transit'),
+      row('2026-01-03T18:00:00-06:00', 'Departed Shipping Partner Facility', 'DALLAS, TX 75201', 'in_transit'),
+      row('2026-01-03T15:00:00-06:00', 'Picked Up by Shipping Partner', 'DALLAS, TX 75201', 'accepted'),
+      row('2026-01-03T10:00:00+08:00', 'Received at the sorting centre', 'Shenzhen', 'accepted'),
+    ] })), providers: [] });
+    const { result } = await tracker.track({ number });
+    expect(result.current_stage).toBe('in_transit');
+    expect(result.events.map(({ stage }) => stage)).toEqual(['in_transit', 'registered', 'registered', 'accepted']);
+  });
+
   it("hands the reader's language to the carrier, and refuses one that is not a tag's length of text", async () => {
     const lookup = vi.fn().mockResolvedValue({ status: 'in_transit', events: [{ time: '2026-01-02T12:00:00Z', description: 'In transit' }] });
     const tracker = createTracker({ registry: registry(lookup), providers: [] });

@@ -16,6 +16,7 @@ import { devToolsAddress } from '../core/transport/localBrowser.js';
 import { TrawlClient } from '../core/transport/trawl.js';
 import { sendsThrough } from '../core/transport/transportOf.js';
 import { userAgentOf } from '../core/transport/userAgent.js';
+import { readPartnerPreAdvice } from '../places/preAdvice.js';
 import { REGISTRY } from '#registry';
 import { universalPlan, universalSourceBudget, universalSourcePatience } from '../providers/plan.js';
 import type { UniversalSource } from '../providers/types.js';
@@ -342,7 +343,9 @@ export function createTracker(options: TrackerOptions = {}) {
     async function attempt(source: string, run: () => Promise<unknown>, cut: AbortSignal = signal): Promise<ResolvedResult | null> {
       const start = performance.now();
       try {
-        const result = resolveResult(await bounded(() => lookupSignals.run(cut, run), cut));
+        const resolved = resolveResult(await bounded(() => lookupSignals.run(cut, run), cut));
+        // Resolving takes a USPS partner's pre-advice in an adapter's finished answer for a late registration.
+        const result = sources.includes(source as UniversalSource) ? resolved : readPartnerPreAdvice(source, resolved) as ResolvedResult;
         if (result.events.length === 0 && !resultHasUpdate(result)) throw new IndeterminateError(source, 'No tracking history is available');
         attempts.push({ source, kind: 'ok', durationMs: Math.round(performance.now() - start) });
         return result;
