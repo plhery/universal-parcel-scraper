@@ -104,6 +104,10 @@ describe('JYKJ tracking adapter', () => {
     expect(jykjClock(row('Package picked up by last-mile carrier', 'Example Town,IL,00000,US'))).toEqual({ zone: 'America/Chicago', basis: 'place' });
     expect(jykjClock(row('Shipping Order Created.', 'Example Town,IL,US'))).toEqual({ zone: 'America/Chicago', basis: 'carrier' });
     expect(jykjClock(row('Shipping Label Created'))).toEqual({ zone: 'America/Los_Angeles', basis: 'carrier' });
+    // GOFO's scan at a station named without its state, and one without a place beside it.
+    const station = row('Departed GOFO Regional Hub', 'Houston');
+    expect(jykjClock(station, [station])).toEqual({ zone: 'America/Chicago', basis: 'carrier' });
+    expect(jykjClock(row('In Transit to Next Facility'), [station])).toEqual({ zone: 'America/Chicago', basis: 'carrier' });
     // Written too soon after its digits for a clock in the United States.
     expect(jykjClock(row('Out for delivery', 'EXAMPLE TOWN,NJ', '2026-10-17 03:00:00'))).toBe('platform');
     expect(splitJykjRow('Parcel departed from Facility.', 'Example Town,IL,00000,US')).toEqual({ content: 'Parcel departed from Facility.', location: 'Example Town,IL' });
